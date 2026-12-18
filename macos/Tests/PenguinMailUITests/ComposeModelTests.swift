@@ -420,4 +420,70 @@ struct ComposeModelTests {
         #expect(closed == 0, "a window that went has nothing to close")
         #expect(model.choosingTime == false)
     }
+
+    // MARK: The offer to save a send's new recipients
+
+    func offer() -> SaveOfferData {
+        SaveOfferData(
+            account: 1, title: "Save Nina New to contacts in Fastmail?",
+            people: ["Nina New <nina@newplace.example>"])
+    }
+
+    @Test func savingTheOfferSaysWhoWasSaved() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        defer { sending.stop() }
+        sending.saver = { _ in SavedData(line: "Saved Nina New to contacts in Fastmail", saved: true) }
+        sending.apply(.offered("Message sent", offer()))
+        #expect(sending.offering != nil)
+        #expect(sending.notice == "Message sent")
+        await sending.saveOffer()
+        #expect(sending.offering == nil)
+        #expect(sending.notice == "Saved Nina New to contacts in Fastmail")
+    }
+
+    @Test func closingTheOfferTakesItAway() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        defer { sending.stop() }
+        sending.apply(.offered("Message sent", offer()))
+        sending.closeOffer()
+        #expect(sending.offering == nil)
+        #expect(sending.notice == nil)
+    }
+
+    @Test func aTimedOutOfferGoesAndAReadOneStays() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        defer { sending.stop() }
+        sending.offerSeconds = (0.1, 0.1)
+        sending.hovering = true
+        sending.apply(.offered("Message sent", offer()))
+        try await Task.sleep(for: .milliseconds(450))
+        #expect(sending.offering != nil, "a pointer over the offer keeps it")
+        sending.hovering = false
+        try await until("the offer to time out") { sending.offering == nil }
+        #expect(sending.notice == nil)
+    }
+
+    @Test func anOfferAnsweredAfterTheAppCoreWentIsDropped() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        sending.saver = { _ in
+            for await _ in gate { break }
+            return SavedData(line: "Saved", saved: true)
+        }
+        sending.apply(.offered("Message sent", offer()))
+        let saving = Task { await sending.saveOffer() }
+        await Task.yield()
+        sending.stop()
+        release.yield()
+        await saving.value
+        #expect(sending.notice == "Message sent", "a stopped model says nothing more")
+    }
 }

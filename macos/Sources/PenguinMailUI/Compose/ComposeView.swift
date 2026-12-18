@@ -344,6 +344,21 @@ public struct SendingBanner: View {
             if model.waiting != nil {
                 Text(tr("Sending…"))
                 Button(tr("Undo")) { Task { await model.undo() } }
+            } else if let offer = model.offering {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let notice = model.notice { Text(notice).fontWeight(.medium) }
+                    Text(offer.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(tr("Save")) { Task { await model.saveOffer() } }
+                Button {
+                    model.closeOffer()
+                } label: {
+                    Label(tr("Close"), systemImage: "xmark")
+                        .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(tr("Close"))
             } else if let notice = model.notice {
                 Text(notice)
             }
@@ -351,6 +366,7 @@ public struct SendingBanner: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .glassEffect()
+        .onHover { model.hovering = $0 }
         .accessibilityElement(children: .contain)
     }
 }

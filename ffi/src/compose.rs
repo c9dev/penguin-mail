@@ -318,6 +318,9 @@ pub trait SendListener: Send + Sync {
     fn undone(&self, draft: DraftData);
     /// A line about the outbox, such as a message waiting there.
     fn toast(&self, text: String);
+    /// A message went out to people the sending account's address book
+    /// lacks: the offer to save them replaces the plain `sent` line.
+    fn offered(&self, said: String, offer: crate::recipients::SaveOfferData);
 }
 
 /// One message Swift edits: what it does not edit, and its saves.
@@ -352,11 +355,24 @@ pub(crate) struct Composing {
     preferences: RefCell<Option<Rc<dyn Preferences>>>,
     /// The people suggestions come from.
     pub(crate) people: crate::recipients::People,
+    /// What an offer to save recipients is worked out with.
+    desk: RefCell<Option<Desk>>,
+}
+
+/// The owner's core and task queue, for work that follows a send.
+struct Desk {
+    core: Rc<Core>,
+    spawner: crate::owner::TaskSpawner,
 }
 
 impl Composing {
     fn listener(&self) -> Option<Arc<dyn SendListener>> {
         self.listener.borrow().clone()
+    }
+
+    /// Gives the composers what the offer to save recipients needs.
+    pub(crate) fn work_with(&self, core: Rc<Core>, spawner: crate::owner::TaskSpawner) {
+        self.desk.replace(Some(Desk { core, spawner }));
     }
 
     /// Tells the composers where the person's settings are read.
@@ -506,9 +522,57 @@ impl SendNotices for Composing {
         if sent.went == mailrs_client::sending::Went::Now {
             self.people.stale();
         }
-        if let Some(listener) = self.listener() {
-            listener.sent(sent.said);
+        let Some(listener) = self.listener() else {
+            return;
+        };
+        let Sent {
+            said,
+            account_id,
+            recipients,
+            ..
+        } = sent;
+        let preferences = self.preferences.borrow().clone();
+        let accounts = self.accounts.borrow().clone();
+        let account = accounts.iter().find(|a| a.id == account_id);
+        let reads = account.zip(preferences.as_ref()).is_some_and(|(account, p)| {
+            p.settings().reads_contacts(&account.email)
+        });
+        let desk = self.desk.borrow();
+        let (Some(desk), Some(preferences), true) = (desk.as_ref(), preferences, reads) else {
+            return listener.sent(said);
+        };
+        if recipients.is_empty() {
+            return listener.sent(said);
         }
+        let (core, labels) = (
+            Rc::clone(&desk.core),
+            crate::recipients::labels(&accounts, &preferences.settings()),
+        );
+        desk.spawner.spawn(Box::pin(async move {
+            let book = core.contacts();
+            let found = core
+                .call(async move { book.new_recipients(account_id, &recipients).await })
+                .await;
+            let people = found.unwrap_or_else(|err| {
+                tracing::warn!(error = %err, "could not tell which recipients are new");
+                Vec::new()
+            });
+            if people.is_empty() {
+                return listener.sent(said);
+            }
+            let title = mailrs_client::contacts::offer_title(
+                &people,
+                &labels.get(&account_id).cloned().unwrap_or_default().short,
+            );
+            listener.offered(
+                said,
+                crate::recipients::SaveOfferData {
+                    account: account_id,
+                    title,
+                    people: people.iter().map(|p| format_recipients(std::slice::from_ref(p))).collect(),
+                },
+            );
+        }));
     }
 
     fn toast(&self, text: &str) {

@@ -194,6 +194,7 @@ impl Owned {
         let tasks = Tasks::new();
         let composing = Rc::new(Composing::default());
         composing.read_preferences_from(Rc::clone(&settings));
+        composing.work_with(Rc::clone(&core), tasks.spawner());
 
         let sending = {
             let clock = OwnerClock {

@@ -16,6 +16,11 @@ public final class SendingModel {
     }
 
     public private(set) var waiting: Waiting?
+    /// People the last message went to whom the sending account's address
+    /// book lacks, offered with the line that says it went.
+    public private(set) var offering: SaveOfferData?
+    /// Whether the pointer is over the offer, which keeps it up.
+    public var hovering = false
     /// A line to say once: the message went, or why it did not.
     public private(set) var notice: String?
     /// Where a message goes that Undo or a failure gave back, with its
@@ -26,6 +31,13 @@ public final class SendingModel {
     private var task: Task<Void, Never>?
     private var expiry: Task<Void, Never>?
     private var noticeExpiry: Task<Void, Never>?
+    private var offerTimer: Task<Void, Never>?
+    private var stopped = false
+    /// How an offer is saved. A test holds Rust's answer here.
+    @ObservationIgnored var saver: (@MainActor (SaveOfferData) async throws -> SavedData)?
+    /// How long an offer stays, and how much longer after it is read, in
+    /// seconds. Rust says; a test shortens them.
+    @ObservationIgnored var offerSeconds: (stay: Double, after: Double)?
     /// How long a line stays up, in seconds.
     var noticeSeconds: Double = 5
 
@@ -42,6 +54,9 @@ public final class SendingModel {
     }
 
     public func stop() {
+        stopped = true
+        offerTimer?.cancel()
+        offering = nil
         task?.cancel()
         expiry?.cancel()
         noticeExpiry?.cancel()
@@ -84,7 +99,72 @@ public final class SendingModel {
             reopen(draft)
         case .toast(let text):
             say(text)
+        case .offered(let said, let offer):
+            show(said, offering: offer)
         }
+    }
+
+    /// Says the message went and asks whether to save its new recipients.
+    private func show(_ said: String, offering offer: SaveOfferData) {
+        // A newer offer ends an older one the way a closed one ends.
+        if let older = offering { end(older, .closed) }
+        noticeExpiry?.cancel()
+        notice = said
+        offering = offer
+        let times = mail.offerTimes()
+        let seconds = offerSeconds ?? (Double(times.stay), Double(times.afterReading))
+        offerTimer?.cancel()
+        offerTimer = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds.stay))
+            // Someone reading it keeps it a little longer, each time.
+            while !Task.isCancelled, let self, self.offering == offer {
+                guard self.mail.offerWaits(hovered: self.hovering, focused: false) else {
+                    self.timedOut(offer)
+                    return
+                }
+                try? await Task.sleep(for: .seconds(seconds.after))
+            }
+        }
+    }
+
+    private func timedOut(_ offer: SaveOfferData) {
+        guard offering == offer else { return }
+        offering = nil
+        notice = nil
+        end(offer, .timedOut)
+    }
+
+    /// The writer pressed Save: the people become contacts and Rust says so.
+    public func saveOffer() async {
+        guard let offer = offering else { return }
+        offering = nil
+        offerTimer?.cancel()
+        do {
+            let saved: SavedData
+            if let saver {
+                saved = try await saver(offer)
+            } else {
+                saved = try await mail.saveOffered(offer: offer)
+            }
+            guard !stopped else { return }
+            say(saved.line)
+        } catch {
+            guard !stopped else { return }
+            say((error as? FfiError).flatMap(\.reason) ?? error.localizedDescription)
+        }
+    }
+
+    /// The writer closed the offer: those people are not offered again.
+    public func closeOffer() {
+        guard let offer = offering else { return }
+        offering = nil
+        notice = nil
+        offerTimer?.cancel()
+        end(offer, .closed)
+    }
+
+    private func end(_ offer: SaveOfferData, _ how: OfferEndData) {
+        Task { [mail] in try? await mail.endOffer(offer: offer, end: how) }
     }
 
     private func say(_ text: String) {
@@ -106,6 +186,7 @@ enum SendEvent: Sendable {
     case failed(String, DraftData)
     case undone(DraftData)
     case toast(String)
+    case offered(String, SaveOfferData)
 }
 
 /// The core's listener for sending. It is called on the owner's thread and
@@ -129,4 +210,5 @@ final class SendBridge: SendListener {
     func failed(reason: String, draft: DraftData) { events.yield(.failed(reason, draft)) }
     func undone(draft: DraftData) { events.yield(.undone(draft)) }
     func toast(text: String) { events.yield(.toast(text)) }
+    func offered(said: String, offer: SaveOfferData) { events.yield(.offered(said, offer)) }
 }

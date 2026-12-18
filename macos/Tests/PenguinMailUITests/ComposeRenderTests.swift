@@ -59,4 +59,21 @@ struct ComposeRenderTests {
             size: CGSize(width: 640, height: 420))
         #expect(drawn > 1500, "the composer draws its rows and chips: \(drawn) inked pixels")
     }
+
+    @Test func theSentOfferRenders() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        defer { sending.stop() }
+        sending.apply(
+            .offered(
+                "Message sent",
+                SaveOfferData(
+                    account: 1, title: "Save Nina New to contacts in Fastmail?",
+                    people: ["Nina New <nina@newplace.example>"])))
+        let drawn = try ThreadRowRenderTests().render(
+            SendingBanner(model: sending), named: "sent-offer", dark: false,
+            size: CGSize(width: 480, height: 80))
+        #expect(drawn > 200, "the banner draws its question: \(drawn) inked pixels")
+    }
 }

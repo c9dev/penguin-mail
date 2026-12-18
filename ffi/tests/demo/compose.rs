@@ -24,12 +24,13 @@ use mailrs_ffi::{
 /// fields it does not check.
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
-enum Heard {
+pub(crate) enum Heard {
     Queued { seconds: u32, token: u64 },
     Sent(String),
     Failed(String, DraftData),
     Undone(DraftData),
     Toast(String),
+    Offered(String, mailrs_ffi::SaveOfferData),
 }
 
 struct Recorder(async_channel::Sender<Heard>);
@@ -53,16 +54,19 @@ impl SendListener for Recorder {
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Heard::Toast(text));
     }
+    fn offered(&self, said: String, offer: mailrs_ffi::SaveOfferData) {
+        let _ = self.0.try_send(Heard::Offered(said, offer));
+    }
 }
 
-fn listen(running: &Running) -> async_channel::Receiver<Heard> {
+pub(crate) fn listen(running: &Running) -> async_channel::Receiver<Heard> {
     let (heard, hearing) = async_channel::unbounded();
     running.mail.on_sending(Arc::new(Recorder(heard)));
     hearing
 }
 
 /// The next thing the listener hears.
-fn next(running: &mut Running, hearing: &async_channel::Receiver<Heard>) -> Heard {
+pub(crate) fn next(running: &mut Running, hearing: &async_channel::Receiver<Heard>) -> Heard {
     let hearing = hearing.clone();
     running
         .wait_for(30, "the send listener", async move { hearing.recv().await })
@@ -81,7 +85,7 @@ fn on_owner<T: Send + 'static>(
 }
 
 /// A Gmail account of the demo and its address.
-fn account(running: &mut Running) -> (AccountId, String) {
+pub(crate) fn account(running: &mut Running) -> (AccountId, String) {
     on_owner(running, |core| {
         Box::pin(async move {
             let accounts = core
@@ -314,7 +318,7 @@ fn gone_out(running: &mut Running, account: AccountId) -> usize {
     })
 }
 
-fn blank(running: &mut Running, account: AccountId) -> DraftData {
+pub(crate) fn blank(running: &mut Running, account: AccountId) -> DraftData {
     let mail = Arc::clone(&running.mail);
     running
         .wait(30, mail.blank(Some(account)))
@@ -870,7 +874,7 @@ fn promising(running: &mut Running, account: AccountId) -> DraftData {
     draft
 }
 
-fn send_with(
+pub(crate) fn send_with(
     running: &mut Running,
     draft: DraftData,
     when: SendWhenData,

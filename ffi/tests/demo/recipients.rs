@@ -98,3 +98,132 @@ fn removing_a_chip_says_where_the_focus_goes() {
     assert_eq!(running.mail.chip_after_removal(2, 5, true), Some(1));
     assert_eq!(running.mail.chip_after_removal(2, 3, false), None);
 }
+
+// The offer to save a send's new recipients.
+
+use crate::common::change_settings;
+use crate::compose::{Heard, account, blank, listen, next, send_with};
+use mailrs_ffi::{OfferEndData, SendOutcome, SendWhenData};
+
+/// Sends a short message to `to` with Undo Send off, and returns what the
+/// listener hears of it.
+fn send_to(
+    running: &mut Running,
+    hearing: &async_channel::Receiver<Heard>,
+    account: i64,
+    to: &str,
+) -> Heard {
+    let mut draft = blank(running, account);
+    draft.to = vec![to.into()];
+    draft.subject = "Hello".into();
+    draft.html = "<p>Nice to meet you.</p>".into();
+    assert_eq!(
+        send_with(running, draft, SendWhenData::Now, None),
+        SendOutcome::Handed
+    );
+    next(running, hearing)
+}
+
+fn contacts_on(running: &mut Running, email: String) {
+    change_settings(running, move |settings| {
+        settings.undo_send = mailrs_client::settings::UndoSend::Off;
+        settings.contact_accounts.push(email.to_lowercase());
+    });
+    running.mail.accounts_changed();
+}
+
+#[test]
+fn a_send_to_a_new_person_offers_to_save_them_and_saving_says_so() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (id, email) = account(&mut running);
+        contacts_on(&mut running, email);
+        let Heard::Offered(said, offer) =
+            send_to(&mut running, &hearing, id, "Nina New <nina@newplace.example>")
+        else {
+            panic!("{mode:?}: a person the book lacks is offered");
+        };
+        assert!(!said.is_empty(), "{mode:?}");
+        assert_eq!(offer.account, id, "{mode:?}");
+        assert_eq!(offer.people, ["Nina New <nina@newplace.example>"], "{mode:?}");
+        assert!(offer.title.contains("Nina New"), "{mode:?}: {}", offer.title);
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save_offered(offer))
+            .expect("the save answers");
+        assert!(saved.saved, "{mode:?}: {}", saved.line);
+        assert!(saved.line.contains("Nina New"), "{mode:?}: {}", saved.line);
+        // Saved, so not offered again.
+        let Heard::Sent(_) =
+            send_to(&mut running, &hearing, id, "Nina New <nina@newplace.example>")
+        else {
+            panic!("{mode:?}: no second offer");
+        };
+    }
+}
+
+#[test]
+fn no_offer_when_the_account_keeps_no_contacts_here() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (id, _) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings.undo_send = mailrs_client::settings::UndoSend::Off;
+        });
+        running.mail.accounts_changed();
+        let Heard::Sent(_) = send_to(&mut running, &hearing, id, "nina@newplace.example") else {
+            panic!("{mode:?}: no offer for an account that reads no contacts");
+        };
+    }
+}
+
+#[test]
+fn closing_the_offer_declines_it_and_timing_out_does_not() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (id, email) = account(&mut running);
+        contacts_on(&mut running, email);
+        let Heard::Offered(_, closed) =
+            send_to(&mut running, &hearing, id, "carl@newplace.example")
+        else {
+            panic!("{mode:?}");
+        };
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.end_offer(closed, OfferEndData::Closed))
+            .expect("declines");
+        let Heard::Sent(_) = send_to(&mut running, &hearing, id, "carl@newplace.example") else {
+            panic!("{mode:?}: a closed offer is not made again");
+        };
+        let Heard::Offered(_, timed) =
+            send_to(&mut running, &hearing, id, "dora@newplace.example")
+        else {
+            panic!("{mode:?}");
+        };
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.end_offer(timed, OfferEndData::TimedOut))
+            .expect("records nothing");
+        let Heard::Offered(..) = send_to(&mut running, &hearing, id, "dora@newplace.example")
+        else {
+            panic!("{mode:?}: whoever looked away is asked again");
+        };
+    }
+}
+
+#[test]
+fn the_offer_waits_while_someone_reads_it() {
+    let _demo = demo_lock();
+    let running = Running::open(crate::common::BOTH[0]);
+    let times = running.mail.offer_times();
+    assert_eq!((times.stay, times.after_reading), (10, 3));
+    assert!(running.mail.offer_waits(true, false));
+    assert!(running.mail.offer_waits(false, true));
+    assert!(!running.mail.offer_waits(false, false));
+}

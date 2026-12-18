@@ -174,6 +174,14 @@ pub fn offer_title(people: &[Address], account: &str) -> String {
     }
 }
 
+/// How long the offer to save new recipients stays, in seconds: longer
+/// than a plain toast, since it asks something and the question takes a
+/// moment to read.
+pub const OFFER_SECONDS: u32 = 10;
+
+/// How long the offer stays after the pointer or the focus leaves it.
+pub const AFTER_READING_SECONDS: u32 = 3;
+
 /// How the offer to save new recipients went away.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OfferEnd {

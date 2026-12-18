@@ -29,7 +29,7 @@ public final class SendingPanel {
     /// whenever the model changes.
     private func track() {
         withObservationTracking {
-            _ = (model.waiting, model.notice)
+            _ = (model.waiting, model.notice, model.offering)
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
@@ -40,7 +40,7 @@ public final class SendingPanel {
     }
 
     private func refresh() {
-        guard model.waiting != nil || model.notice != nil else {
+        guard model.waiting != nil || model.notice != nil || model.offering != nil else {
             panel.orderOut(nil)
             return
         }
