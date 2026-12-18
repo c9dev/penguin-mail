@@ -344,6 +344,12 @@ impl Owned {
         }
         // The language the person reads, or the model that translates,
         // changed: every open message offers its card again.
+        // A band another window hid goes from the conversations open here.
+        if effects.has(Effect::ListNotices) {
+            for thread in self.open_threads() {
+                thread.hidden_lists_changed();
+            }
+        }
         if effects.has(Effect::Translation) {
             for thread in self.open_threads() {
                 thread.offer_translation_again();

@@ -80,6 +80,14 @@ pub(super) struct Ports {
 }
 
 impl Ports {
+    /// Another window hid the band for a sender: this one reads the
+    /// hidden senders again and draws what it shows.
+    pub(crate) fn hidden_lists_changed(&self) {
+        self.view
+            .know_hidden_lists(self.settings.settings().hidden_list_notices);
+        self.view.render();
+    }
+
     pub(super) fn new(owned: &Rc<Owned>, view: Rc<View>, hold: Option<Holding>) -> Ports {
         Ports {
             core: Rc::clone(&owned.core),
@@ -141,9 +149,19 @@ impl Ports {
     }
 
     /// Keeps that the list band stays hidden for `email`.
+    /// Hides the band for `email`, through the owner so every other
+    /// conversation hears of it. Without one, as when the app is closing,
+    /// the setting is still kept.
     pub(super) fn hide_list_notice(&self, email: String) {
-        self.settings
-            .change(mailrs_client::settings::Change::HideListNotice { email });
+        let change = mailrs_client::settings::Change::HideListNotice { email };
+        match self.owner() {
+            Some(owned) => {
+                owned.change_settings(change);
+            }
+            None => {
+                self.settings.change(change);
+            }
+        }
     }
 
     pub(super) fn reads(&self) -> &CoreThread {

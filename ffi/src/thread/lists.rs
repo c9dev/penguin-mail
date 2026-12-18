@@ -99,6 +99,13 @@ pub(super) struct Blocking {
     target: Target,
 }
 
+impl OpenConversation {
+    /// The senders whose band is hidden changed, as another window hid one.
+    pub(crate) fn hidden_lists_changed(&self) {
+        self.ports.hidden_lists_changed();
+    }
+}
+
 impl View {
     /// What the list band shows: whether this thread offers to leave a
     /// list and the person has not hidden it for this sender.

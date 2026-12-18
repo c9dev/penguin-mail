@@ -2751,3 +2751,25 @@ fn a_notice_for_the_thread_on_screen_is_not_posted() {
         "{posted:?}"
     );
 }
+
+/// A sender's band hidden in one window goes from every window that shows
+/// the same list mail, as the GTK app's `Effect::ListNotices` does.
+#[test]
+fn hiding_a_band_in_one_conversation_hides_it_in_another() {
+    let _demo = demo_lock();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let list = demo_thread(&mut running, NEWSLETTER);
+    let mut first = Shown::open(&running);
+    let mut second = Shown::open(&running);
+    first.thread.show(list.key.clone());
+    second.thread.show(list.key.clone());
+    first.until(&mut running, "the first band", |o| band(o) == Some(true));
+    second.until(&mut running, "the second band", |o| band(o) == Some(true));
+    let thread = Arc::clone(&first.thread);
+    running
+        .wait(30, async move { thread.hide_list_notice().await })
+        .expect("hidden");
+    second.until(&mut running, "the other band to go", |o| {
+        band(o) == Some(false)
+    });
+}

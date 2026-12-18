@@ -440,13 +440,7 @@ public final class MainModel {
         case .unreadChanged(let allInboxes):
             badge(allInboxes)
         case .settingsChanged(let effects):
-            if effects.contains(.shortcuts) { menu.reload() }
-            if effects.contains(where: { [.rowAppearance, .rowColors, .listShape].contains($0) }) {
-                Task { await readLook() }
-            }
-            if effects.contains(.contacts) || effects.contains(.rowAppearance) {
-                faces.forget()
-            }
+            apply(effects)
             settingsChanged(effects)
         case .storageChanged:
             storageChanged()

@@ -6,13 +6,14 @@ import SwiftUI
 public struct MainView: View {
     let model: MainModel
     @Environment(\.colorScheme) private var colorScheme
+    @State private var visibility = NavigationSplitViewVisibility.all
 
     public init(model: MainModel) {
         self.model = model
     }
 
     public var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 160, ideal: 200, max: 280)
         } content: {
@@ -82,6 +83,12 @@ public struct MainView: View {
         }
         .onSubmit(of: .search) { model.submitSearch() }
         .focusedSceneValue(\.menuTarget, model)
+        // One at a time shows the conversation alone once one is open. A
+        // three column split has no list-only state, so before that the
+        // list shows beside the empty reader.
+        .onChange(of: model.columns, initial: true) {
+            visibility = model.columns == .reader ? .detailOnly : .all
+        }
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light
         }
