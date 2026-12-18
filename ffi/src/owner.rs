@@ -205,6 +205,18 @@ impl Owned {
                 Rc::clone(&composing) as Rc<dyn mailrs_client::sending::SendNotices>,
             )
         };
+        // The copies a run before this one left behind: nothing waits on
+        // them now, and one can hold what an encrypted message kept from
+        // Gmail. The demo's folder goes with the demo.
+        let previews = mailrs_client::attachments::scratch::folder(core.demo_folder());
+        if core.demo_folder().is_none() {
+            let old = previews.clone();
+            std::thread::spawn(move || {
+                if let Err(err) = mailrs_client::attachments::scratch::sweep(&old) {
+                    tracing::warn!(error = %err, "could not delete old attachment previews");
+                }
+            });
+        }
         Owned {
             settings,
             tasks,
@@ -233,7 +245,7 @@ impl Owned {
             faces: crate::faces::Faces::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),
-            previews: mailrs_client::attachments::scratch::folder(core.demo_folder()),
+            previews,
             core,
         }
     }

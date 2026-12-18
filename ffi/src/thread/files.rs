@@ -157,7 +157,7 @@ impl OpenConversation {
             });
         };
         // The person moved on while the file came: nothing waits for it.
-        if !self.view.is_showing(&target) {
+        if self.closed.get() || !self.view.is_showing(&target) {
             let _ = std::fs::remove_file(&path);
             return Err(FfiError::Closed);
         }

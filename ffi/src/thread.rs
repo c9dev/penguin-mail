@@ -455,6 +455,7 @@ impl Drop for ThreadHandle {
         mail.post(move |owned| {
             let gone = owned.threads.borrow_mut().remove(&key);
             if let Some(gone) = gone {
+                gone.closed.set(true);
                 gone.ports.scratch.forget_all();
             }
         });
@@ -466,6 +467,9 @@ impl Drop for ThreadHandle {
 pub(crate) struct OpenConversation {
     view: Rc<View>,
     ports: Rc<Ports>,
+    /// Set when Swift let go of the handle, so a call still running for
+    /// it writes nothing that outlives it.
+    closed: Cell<bool>,
 }
 
 impl OpenConversation {
@@ -477,7 +481,11 @@ impl OpenConversation {
     ) -> OpenConversation {
         let view = Rc::new(View::new(sink, theme.theme()));
         let ports = Rc::new(Ports::new(owned, Rc::clone(&view), hold));
-        OpenConversation { view, ports }
+        OpenConversation {
+            view,
+            ports,
+            closed: Cell::new(false),
+        }
     }
 
     /// A run over this conversation's ports. Each call gets its own, as
