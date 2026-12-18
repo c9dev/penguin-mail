@@ -425,49 +425,10 @@ impl Effects for Ports {
         thread_id: String,
         bodies: Vec<(String, std::sync::Arc<mailrs_domain::MessageBody>)>,
     ) -> Answer<'_, Result<mailrs_client::open_thread::run::BookingCards, String>> {
-        Box::pin(async move {
-            // Not connected yet: the cards come once it is.
-            let Some(sync) = self.core.account(account_id) else {
-                return Ok(None);
-            };
-            // A boarding pass or ticket the message attaches, by its place
-            // among the attachments.
-            let files: std::collections::HashMap<String, usize> = bodies
-                .iter()
-                .filter_map(|(id, body)| {
-                    let at = body
-                        .attachments
-                        .iter()
-                        .position(|a| mailrs_domain::booking::is_boarding_file(&a.filename))?;
-                    Some((id.clone(), at))
-                })
-                .collect();
-            let reader = self.window().and_then(|w| {
-                w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai))
-            });
-            let found = self
-                .core
-                .call_for(account_id, async move {
-                    sync.open_bookings(&thread_id, bodies).await
-                })
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(found.map(|(message, rows)| {
-                let file = files.get(&message).map(|at| (message.clone(), *at));
-                let cards = rows
-                    .into_iter()
-                    .map(|row| mailrs_client::render::cards::Card {
-                        id: row.id,
-                        booking: row.booking,
-                        file: file.clone(),
-                        synced: row.synced,
-                        reader: reader.clone(),
-                        status: row.status,
-                    })
-                    .collect();
-                (message, cards)
-            }))
-        })
+        let reader = self.window().and_then(|w| {
+            w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai))
+        });
+        self.reads.bookings(account_id, thread_id, bodies, reader)
     }
 
     fn answer_receipt(

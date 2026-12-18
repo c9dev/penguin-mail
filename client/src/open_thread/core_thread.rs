@@ -564,3 +564,58 @@ impl CoreThread {
         })
     }
 }
+
+/// The booking and account cards of a thread, which both windows read
+/// the same way.
+impl CoreThread {
+    /// The cards for the messages of the thread. `reader` is where the
+    /// assistant would read a message that carries no markup, which the
+    /// card names when it asks. Not connected yet: the cards come once it is.
+    pub fn bookings(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+        bodies: Vec<(String, Arc<MessageBody>)>,
+        reader: Option<String>,
+    ) -> Answer<'_, Result<super::run::BookingCards, String>> {
+        Box::pin(async move {
+            let Some(sync) = self.0.account(account_id) else {
+                return Ok(None);
+            };
+            // A boarding pass or ticket the message attaches, by its place
+            // among the attachments.
+            let files: HashMap<String, usize> = bodies
+                .iter()
+                .filter_map(|(id, body)| {
+                    let at = body
+                        .attachments
+                        .iter()
+                        .position(|a| mailrs_domain::booking::is_boarding_file(&a.filename))?;
+                    Some((id.clone(), at))
+                })
+                .collect();
+            let found = self
+                .0
+                .call_for(account_id, async move {
+                    sync.open_bookings(&thread_id, bodies).await
+                })
+                .await
+                .map_err(|err| err.to_string())?;
+            Ok(found.map(|(message, rows)| {
+                let file = files.get(&message).map(|at| (message.clone(), *at));
+                let cards = rows
+                    .into_iter()
+                    .map(|row| crate::render::cards::Card {
+                        id: row.id,
+                        booking: row.booking,
+                        file: file.clone(),
+                        synced: row.synced,
+                        reader: reader.clone(),
+                        status: row.status,
+                    })
+                    .collect();
+                (message, cards)
+            }))
+        })
+    }
+}

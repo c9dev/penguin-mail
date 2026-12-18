@@ -32,6 +32,7 @@ use crate::listing::ThreadKey;
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
 
+mod booking;
 mod cards;
 mod engines;
 mod files;
@@ -39,6 +40,7 @@ mod invitation;
 mod ports;
 mod reading;
 
+pub use booking::{CardAnswer, PassLegData};
 pub use cards::{FindWordsData, NeverTranslateData, NeverTranslated, TranslationCardData};
 pub use engines::{SealData, SealTone};
 pub use files::{PreviewData, SavedAll, Scaler};
@@ -492,6 +494,9 @@ pub(crate) struct OpenConversation {
     /// Set when Swift let go of the handle, so a call still running for
     /// it writes nothing that outlives it.
     closed: Cell<bool>,
+    /// Reports that can still be taken back, by the token their toast holds.
+    reported: RefCell<booking::Reports>,
+    report_tokens: Cell<u64>,
 }
 
 impl OpenConversation {
@@ -508,6 +513,8 @@ impl OpenConversation {
             view,
             ports,
             closed: Cell::new(false),
+            reported: RefCell::default(),
+            report_tokens: Cell::new(0),
         }
     }
 

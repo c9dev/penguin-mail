@@ -451,11 +451,12 @@ impl Effects for Ports {
 
     fn bookings(
         &self,
-        _account_id: AccountId,
-        _thread_id: String,
-        _bodies: Vec<(String, Arc<MessageBody>)>,
+        account_id: AccountId,
+        thread_id: String,
+        bodies: Vec<(String, Arc<MessageBody>)>,
     ) -> Answer<'_, Result<BookingCards, String>> {
-        Box::pin(async { Ok(None) })
+        let reader = mailrs_client::booking_reader::off_computer(&self.settings.settings().ai);
+        self.reads.bookings(account_id, thread_id, bodies, reader)
     }
 
     fn answer_receipt(
@@ -557,7 +558,8 @@ impl Effects for Ports {
         self.view.receipt_card(card);
     }
 
-    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {
+    fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>) {
+        self.view.bookings_known(message_id, cards);
     }
 
     fn report_checked(&self, message_id: String, sent: bool) {

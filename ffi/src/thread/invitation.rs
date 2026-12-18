@@ -417,7 +417,7 @@ impl ThreadHandle {
 
 impl ThreadHandle {
     /// Runs `call` on the conversation this handle names, on the owner.
-    async fn on_conversation<T: Send + 'static>(
+    pub(super) async fn on_conversation<T: Send + 'static>(
         &self,
         call: impl FnOnce(
             std::rc::Rc<OpenConversation>,

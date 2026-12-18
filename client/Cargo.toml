@@ -30,6 +30,7 @@ mailrs-mime.workspace = true
 mailrs-ai.workspace = true
 # What each engine said about a message becomes the card above it.
 mailrs-pgp.workspace = true
+qrcode.workspace = true
 mailrs-smime.workspace = true
 # The open thread reads the store and the outbox, and asks sync to act.
 mailrs-store.workspace = true

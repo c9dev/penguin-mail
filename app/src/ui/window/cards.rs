@@ -6,14 +6,13 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_client::calendar_words::maps_url;
+use mailrs_client::cards::run;
 use mailrs_client::render::cards::Act;
 use mailrs_domain::AccountId;
-use mailrs_domain::booking::{Booking, Kind, calendar};
+use mailrs_domain::booking::{Booking, calendar};
 use mailrs_domain::invitation::Invitation;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::gettext;
 use mailrs_sync::Permitted;
-use qrcode::QrCode;
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
@@ -32,18 +31,13 @@ impl MainWindow {
             Act::Copy(text) => {
                 self.window.clipboard().set_text(&text);
                 self.toast_overlay()
-                    .add_toast(adw::Toast::new(&gettext("Copied")));
+                    .add_toast(adw::Toast::new(&run::copied_line()));
             }
             Act::Hide(id) => {
                 view.hide_card(id);
                 let this = Rc::clone(self);
                 glib::spawn_future_local(async move {
-                    if let Some(sync) = this.core.account(account_id) {
-                        let _ = this
-                            .core
-                            .call_for(account_id, async move { sync.hide_booking(id).await })
-                            .await;
-                    }
+                    run::hide(&this.core, account_id, id).await;
                 });
             }
             Act::Report(id) => self.report_card(view, account_id, id),
@@ -76,14 +70,12 @@ impl MainWindow {
                 }
             }),
             Act::Directions(id) => self.with_booking(account_id, id, |this, booking| {
-                let Some((text, geo)) = calendar::place_of(&booking) else {
+                let Some(run::Directions { geo, map }) = run::directions(&booking) else {
                     return;
                 };
-                let map = maps_url(&text);
                 let window = this.window.clone();
                 match geo {
-                    Some((lat, lon)) => {
-                        let geo = format!("geo:{lat:.6},{lon:.6}?q={lat:.6},{lon:.6}");
+                    Some(geo) => {
                         gtk::UriLauncher::new(&geo).launch(
                             Some(&window.clone()),
                             gio::Cancellable::NONE,
@@ -121,40 +113,22 @@ impl MainWindow {
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            let Some(sync) = this.core.account(account_id) else {
-                return view.restore_card(&target, message, card);
-            };
-            let (asked, said) = (sync.clone(), message.clone());
-            let done = this
-                .core
-                .call_for(
-                    account_id,
-                    async move { asked.report_booking(&said, id).await },
-                )
-                .await;
-            let Ok(hid) = done else {
+            let Some(hid) = run::report(&this.core, account_id, &message, id).await else {
                 view.restore_card(&target, message, card);
-                this.toast(&gettext("Could not report the card. Try again."));
+                this.toast(&run::report_failed_line());
                 return;
             };
             let toast = adw::Toast::builder()
-                .title(gettext("Card reported"))
+                .title(run::reported_line())
                 .button_label(gettext("Undo"))
                 .timeout(10)
                 .build();
             let again = Rc::clone(&this);
             toast.connect_button_clicked(move |_| {
-                let (again, view, sync) = (Rc::clone(&again), Rc::clone(&view), sync.clone());
+                let (again, view) = (Rc::clone(&again), Rc::clone(&view));
                 let (message, card, target) = (message.clone(), card.clone(), target.clone());
                 glib::spawn_future_local(async move {
-                    let said = message.clone();
-                    let undone = again
-                        .core
-                        .call_for(account_id, async move {
-                            sync.restore_booking(&said, id, hid).await
-                        })
-                        .await;
-                    if undone.is_ok() {
+                    if run::unreport(&again.core, account_id, &message, id, hid).await {
                         view.restore_card(&target, message, card);
                     }
                 });
@@ -223,13 +197,7 @@ impl MainWindow {
         account_id: AccountId,
         id: i64,
     ) -> Vec<mailrs_store::bookings::Filed> {
-        let Some(sync) = self.core.account(account_id) else {
-            return Vec::new();
-        };
-        self.core
-            .call_for(account_id, async move { sync.booking_events(id).await })
-            .await
-            .unwrap_or_default()
+        run::filed_events(&self.core, account_id, id).await
     }
 
     /// Opens the first filed event of a booking in the calendar. An event
@@ -273,15 +241,7 @@ impl MainWindow {
             let undone = move || {
                 let (back, window, shown) = (back.clone(), Rc::clone(&window), Rc::clone(&shown));
                 glib::spawn_future_local(async move {
-                    if let Some(sync) = window.core.account(account_id) {
-                        let _ = window
-                            .core
-                            .call_for(
-                                account_id,
-                                async move { sync.booking_filed(id, at, back).await },
-                            )
-                            .await;
-                    }
+                    run::refile(&window.core, account_id, id, at, back).await;
                     shown.card_synced(id, Some(at));
                 });
             };
@@ -291,41 +251,16 @@ impl MainWindow {
     }
 
     async fn unfile(&self, view: &Rc<ConversationView>, account_id: AccountId, id: i64) {
-        if let Some(sync) = self.core.account(account_id) {
-            let _ = self
-                .core
-                .call_for(account_id, async move { sync.booking_unfiled(id).await })
-                .await;
-        }
+        run::unfile(&self.core, account_id, id).await;
         view.card_synced(id, None);
     }
 
-    /// Where the copy holds each filed event of the booking, found by the
-    /// id the import gave it: Outlook reads an event back under its own
-    /// UID, so the booking's would find nothing. An event the person
-    /// deleted from the calendar is left out.
     async fn spots_of(
         &self,
         account_id: AccountId,
         filed: &[mailrs_store::bookings::Filed],
     ) -> Vec<mailrs_sync::Spot> {
-        let mut spots = Vec::new();
-        for f in filed.iter().filter(|f| !f.event_id.is_empty()) {
-            let id = f.event_id.clone();
-            let held = self
-                .core
-                .read(move |c| mailrs_store::calendar::find_event(c, account_id, &id))
-                .await;
-            if matches!(held, Ok(Some(_))) {
-                spots.push(mailrs_sync::Spot {
-                    account_id,
-                    calendar: f.calendar.clone(),
-                    id: f.event_id.clone(),
-                    start: f.event_start,
-                });
-            }
-        }
-        spots
+        run::spots_of(&self.core, account_id, filed).await
     }
 
     /// The calendar the person names in a dialog, starting on the
@@ -361,65 +296,15 @@ impl MainWindow {
         target: AddTo,
         update: bool,
     ) {
-        let (calendar, account_id) = (self.core.calendar(), target.account_id);
-        let name = target.label.clone();
-        let done = self
-            .core
-            .call(async move {
-                calendar
-                    .import(account_id, Some(&target.calendar), &events)
-                    .await
-            })
-            .await;
-        match done {
-            Ok(Permitted::Done(added)) if added.spots.is_empty() => self.toast(&gettext(
-                "Nothing here can be added, since it has no start time",
-            )),
-            Ok(Permitted::Done(added)) => {
-                let parts = calendar::events(booking);
-                let filed: Vec<_> = added
-                    .uids
-                    .iter()
-                    .zip(&added.spots)
-                    .filter_map(|(uid, spot)| {
-                        Some(mailrs_store::bookings::Filed {
-                            part: parts.iter().find(|e| e.uid == *uid)?.part.clone(),
-                            calendar: spot.calendar.clone(),
-                            uid: uid.clone(),
-                            event_id: spot.id.clone(),
-                            event_start: spot.start,
-                        })
-                    })
-                    .collect();
-                let (sync, at) = (self.core.account(account_id), booking.version_at);
-                if let Some(sync) = sync {
-                    let _ = self
-                        .core
-                        .call_for(account_id, async move {
-                            sync.booking_filed(id, at, filed).await
-                        })
-                        .await;
-                    view.card_synced(id, Some(at));
-                }
-                let calendar = if added.calendar.is_empty() {
-                    name
-                } else {
-                    added.calendar
-                };
-                let count = added.spots.len();
-                self.toast(&match (update, count) {
-                    (true, _) => fill(&gettext("Updated {calendar}"), &[("calendar", &calendar)]),
-                    (false, 1) => fill(&gettext("Added to {calendar}"), &[("calendar", &calendar)]),
-                    (false, _) => fill_plural(
-                        "Added {count} events to {calendar}",
-                        "Added {count} events to {calendar}",
-                        count,
-                        &[("count", &count.to_string()), ("calendar", &calendar)],
-                    ),
-                });
+        let account_id = target.account_id;
+        match run::file(&self.core, id, booking, events, target, update).await {
+            Ok(run::Filing::Nothing(line)) => self.toast(&line),
+            Ok(run::Filing::Done { line, at }) => {
+                view.card_synced(id, Some(at));
+                self.toast(&line);
                 self.calendar.reload();
             }
-            Ok(Permitted::NeedsPermission) => {
+            Ok(run::Filing::NeedsPermission) => {
                 self.ask_permission(account_id, Permission::Calendar, Occasion::Offer)
             }
             Err(err) => self.failed(&gettext("Could not add to your calendar: {reason}"), &err),
@@ -452,37 +337,21 @@ impl MainWindow {
     /// The QR code of a flight's boarding pass, in a dialog the person can
     /// hold up to a scanner.
     fn show_pass(self: &Rc<Self>, booking: &Booking) {
-        let Kind::Flight(trip) = &booking.kind else {
-            return;
-        };
         let column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(18)
             .build();
-        for leg in &trip.legs {
-            let Some(code) = leg
-                .qr_data()
-                .and_then(|data| QrCode::new(data.as_bytes()).ok())
-            else {
-                continue;
-            };
-            let name = format!(
-                "{} {}, {} → {}",
-                leg.airline.as_deref().unwrap_or_default(),
-                leg.number,
-                leg.from.code,
-                leg.to.code
-            );
-            column.append(&qr_area(&code, &name));
+        for leg in run::pass(booking) {
+            column.append(&qr_area(&leg));
             column.append(
                 &gtk::Label::builder()
-                    .label(name.trim())
+                    .label(&leg.name)
                     .css_classes(["heading"])
                     .build(),
             );
         }
         if column.first_child().is_none() {
-            return self.toast(&gettext("This boarding pass cannot be shown"));
+            return self.toast(&run::pass_missing_line());
         }
         let dialog = adw::AlertDialog::builder()
             .heading(gettext("Boarding Pass"))
@@ -501,14 +370,7 @@ impl MainWindow {
     ) {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let Some(sync) = this.core.account(account_id) else {
-                return;
-            };
-            let found = this
-                .core
-                .call_for(account_id, async move { sync.booking(id).await })
-                .await;
-            if let Ok(Some(booking)) = found {
+            if let Some(booking) = run::booking(&this.core, account_id, id).await {
                 then(&this, booking);
             }
         });
@@ -517,24 +379,19 @@ impl MainWindow {
 
 /// The code on a white square with its quiet zone, as a scanner needs it
 /// in the dark theme too.
-fn qr_area(code: &QrCode, name: &str) -> gtk::DrawingArea {
-    const QUIET: usize = 4;
-    let width = code.width();
-    let dark: Vec<bool> = code
-        .to_colors()
-        .into_iter()
-        .map(|c| c == qrcode::Color::Dark)
-        .collect();
-    let side = width + 2 * QUIET;
+fn qr_area(leg: &run::PassLeg) -> gtk::DrawingArea {
+    let quiet = run::QUIET_ZONE as usize;
+    let width = leg.width as usize;
+    let dark = leg.modules.clone();
+    let side = width + 2 * quiet;
     let cell = (260 / side).max(3);
     let area = gtk::DrawingArea::builder()
         .content_width((cell * side) as i32)
         .content_height((cell * side) as i32)
         .halign(gtk::Align::Center)
         .build();
-    area.update_property(&[gtk::accessible::Property::Label(&fill(
-        &gettext("Boarding pass code for {flight}"),
-        &[("flight", name.trim())],
+    area.update_property(&[gtk::accessible::Property::Label(&run::pass_label(
+        &leg.name,
     ))]);
     area.set_draw_func(move |_, cr, _, _| {
         cr.set_source_rgb(1.0, 1.0, 1.0);
@@ -542,7 +399,7 @@ fn qr_area(code: &QrCode, name: &str) -> gtk::DrawingArea {
         let _ = cr.fill();
         cr.set_source_rgb(0.0, 0.0, 0.0);
         for (at, _) in dark.iter().enumerate().filter(|(_, on)| **on) {
-            let (x, y) = ((at % width + QUIET) * cell, (at / width + QUIET) * cell);
+            let (x, y) = ((at % width + quiet) * cell, (at / width + quiet) * cell);
             cr.rectangle(x as f64, y as f64, cell as f64, cell as f64);
         }
         let _ = cr.fill();

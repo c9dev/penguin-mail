@@ -619,6 +619,190 @@ fn an_answer_after_close_still_goes_and_says_nothing() {
     }
 }
 
+/// The id of the booking the page's card for `verb` names.
+fn card_link(open: &Shown, verb: &str) -> Option<String> {
+    let needle = format!("mailrs:card/{verb}/");
+    let page = open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Whole { html, .. } if html.contains(&needle) => Some(html.clone()),
+        Seen::Patch(articles) => articles
+            .iter()
+            .find(|a| a.html.contains(&needle))
+            .map(|a| a.html.clone()),
+        _ => None,
+    })?;
+    let at = page.find(&needle)?;
+    let id: String = page[at + needle.len()..]
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    Some(format!("{needle}{id}"))
+}
+
+const STAY: &str = "Your booking is confirmed";
+
+#[test]
+fn a_demo_booking_adds_to_the_demo_calendar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        open.until(&mut running, "the booking card", |o| {
+            card_link(o, "calendar").is_some()
+        });
+        let link = card_link(&open, "calendar").unwrap();
+        let thread = Arc::clone(&open.thread);
+        let mut answer = running
+            .wait(30, async move { thread.card(link).await })
+            .expect("the card answers");
+        if let mailrs_ffi::CardAnswer::ChooseCalendar { booking, targets } = &answer {
+            let first = targets.first().expect("a calendar").clone();
+            let (thread, booking) = (Arc::clone(&open.thread), *booking);
+            answer = running
+                .wait(30, async move {
+                    thread
+                        .add_booking(booking, first.account, first.calendar)
+                        .await
+                })
+                .expect("the booking goes on the calendar");
+        }
+        match answer {
+            mailrs_ffi::CardAnswer::Said { line, .. } => {
+                assert!(line.starts_with("Added"), "{mode:?}: {line}")
+            }
+            other => panic!("{mode:?}: {other:?}"),
+        }
+        // The card offers Show in Calendar now.
+        open.until(&mut running, "the card to show the filed events", |o| {
+            card_link(o, "show").is_some()
+        });
+    }
+}
+
+/// Whether the latest drawing of the thread has `needle`: None before any.
+fn page_has(open: &Shown, needle: &str) -> Option<bool> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Whole { html, .. } => Some(html.contains(needle)),
+        Seen::Patch(articles) => articles
+            .iter()
+            .any(|a| a.html.contains("mailrs:card/") || a.html.contains("Casa do Miradouro"))
+            .then(|| articles.iter().any(|a| a.html.contains(needle))),
+        _ => None,
+    })
+}
+
+#[test]
+fn reporting_a_card_hides_it_and_undo_restores_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        open.until(&mut running, "the booking card", |o| {
+            card_link(o, "calendar").is_some()
+        });
+        // A card read from markup offers no Report button, but the link
+        // works for the booking all the same.
+        let link = card_link(&open, "calendar")
+            .unwrap()
+            .replace("card/calendar/", "card/report/");
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move { thread.card(link).await })
+            .expect("the report goes");
+        let mailrs_ffi::CardAnswer::Said {
+            line,
+            undo: Some(token),
+        } = said
+        else {
+            panic!("{mode:?}: {said:?}");
+        };
+        assert_eq!(line, "Card reported", "{mode:?}");
+        open.until(&mut running, "the card to go", |o| {
+            page_has(o, "mailrs:card/calendar/") == Some(false)
+        });
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.undo_card(token).await })
+            .expect("the undo goes");
+        open.until(&mut running, "the card back", |o| {
+            page_has(o, "mailrs:card/calendar/") == Some(true)
+        });
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_a_card_answer_and_keeps_the_act() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "card",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(stay.key.clone());
+        open.until(&mut running, "the booking card", |o| {
+            card_link(o, "calendar").is_some()
+        });
+        // A card read from markup offers no Report button, but the link
+        // works for the booking all the same.
+        let link = card_link(&open, "calendar")
+            .unwrap()
+            .replace("card/calendar/", "card/report/");
+        let thread = Arc::clone(&open.thread);
+        let answered = running.call(async move { thread.card(link).await });
+        // The report is made and waits to be told.
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        let said = running
+            .wait(30, answered.recv())
+            .unwrap()
+            .expect("the card answers");
+        assert_eq!(said, mailrs_ffi::CardAnswer::Nothing, "{mode:?}");
+        // The report was made all the same: the mail no longer carries it.
+        let (account, message) = (stay.key.account, stay.messages[0].clone());
+        let mail = Arc::clone(&running.mail);
+        let left = running
+            .wait(
+                30,
+                mail.on_owner(move |core| -> LocalBoxFuture<'static, i64> {
+                    Box::pin(async move {
+                        core.read(move |c| {
+                            c.query_row(
+                                "SELECT COUNT(*) FROM booking_messages WHERE account_id = ?1 AND message_id = ?2",
+                                rusqlite::params![account, message],
+                                |row| row.get(0),
+                            )
+                            .map_err(Into::into)
+                        })
+                        .await
+                        .unwrap()
+                    })
+                }),
+            )
+            .unwrap();
+        assert_eq!(left, 0, "{mode:?}: the report was kept");
+    }
+}
+
 /// Whether the store holds the thread as unread.
 fn unread(key: ThreadKey) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, bool> + Send {
     move |core| {
