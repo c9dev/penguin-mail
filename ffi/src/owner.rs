@@ -175,6 +175,10 @@ pub(crate) struct Owned {
     /// The space the main window shows, which the gates and the key
     /// readers answer for.
     pub(crate) space: std::cell::Cell<mailrs_client::settings::Space>,
+    /// The last calendar pass failed, and when one last worked, for the
+    /// offline line.
+    pub(crate) calendar_sync_failed: std::cell::Cell<bool>,
+    pub(crate) calendar_last_synced: std::cell::Cell<Option<chrono::NaiveTime>>,
     /// The switch has gone back to the space shown last, once.
     pub(crate) space_restored: std::cell::Cell<bool>,
     /// The calendars Swift has open, by their handle's key.
@@ -270,6 +274,8 @@ impl Owned {
             calendars_open: RefCell::default(),
             space: std::cell::Cell::new(mailrs_client::settings::Space::Mail),
             space_restored: std::cell::Cell::new(false),
+            calendar_sync_failed: std::cell::Cell::new(false),
+            calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),

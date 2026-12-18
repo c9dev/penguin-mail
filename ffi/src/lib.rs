@@ -238,6 +238,7 @@ impl PenguinMail {
     pub fn network_changed(&self, available: bool) {
         self.post(move |owned| {
             owned.core.set_network(available);
+            owned.calendars_bar();
             if available {
                 owned.calendars_now();
             }

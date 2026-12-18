@@ -44,9 +44,22 @@ impl Hears for OwnerEars {
         }
     }
 
-    fn ended(&self, _ok: bool) {}
+    fn ended(&self, ok: bool) {
+        let Some(owned) = self.owned.upgrade() else {
+            return;
+        };
+        owned.calendar_sync_failed.set(!ok);
+        if ok {
+            owned.calendar_last_synced.set(Some(chrono::Local::now().time()));
+        }
+        owned.calendars_bar();
+    }
 
-    fn offline(&self) {}
+    fn offline(&self) {
+        if let Some(owned) = self.owned.upgrade() {
+            owned.calendars_bar();
+        }
+    }
 
     fn no_accounts(&self) {}
 
@@ -101,6 +114,15 @@ impl Owned {
         self.listener.changed(EngineEvent::CalendarChanged);
         self.reload_calendars();
         self.spaces_changed();
+    }
+
+    /// Says each open calendar's header again, as after the network came or
+    /// went or a pass ended.
+    pub(crate) fn calendars_bar(&self) {
+        let open: Vec<_> = self.calendars_open.borrow().values().cloned().collect();
+        for calendar in open {
+            calendar.show_bar();
+        }
     }
 
     /// Reads again what each open calendar shows, as after the copy changed.

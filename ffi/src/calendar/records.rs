@@ -114,6 +114,9 @@ pub struct CalendarBarData {
     pub new_event: NewEventData,
     /// Whether declined events show.
     pub show_declined: bool,
+    /// "Offline, last updated 14:32" while the computer has no network or
+    /// the last pass failed; none otherwise.
+    pub offline: Option<String>,
     /// The note over the list while older events load, or cannot.
     pub older: Option<String>,
     /// Something is loading, so a spinner turns beside the note.
@@ -125,6 +128,7 @@ impl CalendarBarData {
         bar: &Bar,
         new_event: &NewEvent,
         show_declined: bool,
+        offline: Option<String>,
         older: Option<&OlderNote>,
     ) -> CalendarBarData {
         CalendarBarData {
@@ -144,6 +148,7 @@ impl CalendarBarData {
             next: bar.next.clone(),
             new_event: new_event.into(),
             show_declined,
+            offline,
             older: older.map(|note| note.line.clone()),
             older_busy: older.is_some_and(|note| note.busy),
         }

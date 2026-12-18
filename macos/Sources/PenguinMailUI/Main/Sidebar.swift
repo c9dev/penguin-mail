@@ -13,27 +13,35 @@ struct Sidebar: View {
         SidebarList(model: model)
         // A bar, so the list scrolls under it behind the edge effect rather
         // than through the buttons.
-        .safeAreaBar(edge: .bottom) {
-            HStack {
-                Button {
-                    model.addAccount()
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .buttonStyle(.borderless)
-                .help(tr("Add Account"))
-                .accessibilityLabel(tr("Add Account"))
-                Spacer()
-                SettingsLink {
-                    Image(systemName: "gearshape")
-                }
-                .buttonStyle(.borderless)
-                .help(tr("Preferences"))
-                .accessibilityLabel(tr("Preferences"))
-            }
-            .padding(8)
-        }
+        .safeAreaBar(edge: .top) { SpaceSwitchView(spaces: model.spaces) }
+        .safeAreaBar(edge: .bottom) { SidebarFoot(model: model) }
         .navigationTitle(tr("Mail"))
+    }
+}
+
+/// Add Account and Preferences, under either sidebar.
+struct SidebarFoot: View {
+    let model: MainModel
+
+    var body: some View {
+        HStack {
+            Button {
+                model.addAccount()
+            } label: {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(.borderless)
+            .help(tr("Add Account"))
+            .accessibilityLabel(tr("Add Account"))
+            Spacer()
+            SettingsLink {
+                Image(systemName: "gearshape")
+            }
+            .buttonStyle(.borderless)
+            .help(tr("Preferences"))
+            .accessibilityLabel(tr("Preferences"))
+        }
+        .padding(8)
     }
 }
 

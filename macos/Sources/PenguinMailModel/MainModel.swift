@@ -145,6 +145,10 @@ public final class MainModel {
     public var faces: Faces
     /// What each command says and whether it is on for the selection.
     public let commands: CommandStates
+    /// The switch between Mail and the Calendar.
+    public let spaces: Spaces
+    /// The calendar page, opened with the window.
+    public let calendar: CalendarModel
     /// The menus of the sidebar's rows and account headings.
     public let menus: SidebarMenus
     /// Making, renaming and deleting labels and folders.
@@ -328,6 +332,8 @@ public final class MainModel {
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)
+        spaces = Spaces(mail: mail)
+        calendar = CalendarModel(mail: mail)
         menus = SidebarMenus(mail: mail)
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
@@ -385,11 +391,14 @@ public final class MainModel {
             }
         }
         await readLook()
+        await calendar.open()
+        await spaces.refresh()
         if dayTask == nil {
             // "Yesterday" goes stale at midnight: Rust words the dates again.
             dayTask = Task { [weak self] in
                 for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
                     self?.list?.dayChanged()
+                    self?.calendar.dayChanged()
                 }
             }
         }
@@ -421,6 +430,7 @@ public final class MainModel {
         folders?.stop()
         folders = nil
         menus.close()
+        calendar.close()
         listTask?.cancel()
         listTask = nil
         dayTask?.cancel()
@@ -438,11 +448,15 @@ public final class MainModel {
         case .accountsChanged:
             accountsChanged()
             Task { await refreshSidebar() }
+            Task { await spaces.refresh() }
+        case .spacesChanged:
+            Task { await spaces.refresh() }
         case .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
             Task { await refreshCategoryBar() }
         case .unreadChanged(let allInboxes):
             badge(allInboxes)
+            Task { await spaces.refresh() }
         case .settingsChanged(let effects):
             apply(effects)
             settingsChanged(effects)

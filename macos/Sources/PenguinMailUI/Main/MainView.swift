@@ -13,6 +13,21 @@ public struct MainView: View {
     }
 
     public var body: some View {
+        Group {
+            if model.spaces.shown == .calendar {
+                CalendarSpace(model: model)
+            } else {
+                mailSpace
+            }
+        }
+        .onChange(of: colorScheme, initial: true) {
+            model.theme = colorScheme == .dark ? .dark : .light
+        }
+        .task { await model.start() }
+    }
+
+    /// Mail: mailboxes, the conversations in one, and the one open.
+    private var mailSpace: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
                 .navigationSplitViewColumnWidth(min: 160, ideal: 200, max: 280)
@@ -89,9 +104,5 @@ public struct MainView: View {
         .onChange(of: model.columns, initial: true) {
             visibility = model.columns == .reader ? .detailOnly : .all
         }
-        .onChange(of: colorScheme, initial: true) {
-            model.theme = colorScheme == .dark ? .dark : .light
-        }
-        .task { await model.start() }
     }
 }

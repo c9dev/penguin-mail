@@ -1084,3 +1084,33 @@ fn show_declined_events_redraws_the_week_with_them() {
         running.mail.close();
     }
 }
+
+#[test]
+fn with_no_network_the_bar_says_offline() {
+    let _demo = demo_lock();
+    let _offline = DemoVar::set("MAILRS_DEMO_NETWORK", "off");
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("an offline bar", &heard, |h| {
+            h.last_bar().is_some_and(|b| b.offline.is_some())
+        });
+        let line = heard.last_bar().unwrap().offline.unwrap();
+        assert!(line.starts_with("Offline"), "{line}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn with_a_network_the_bar_says_nothing_of_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        assert_eq!(heard.last_bar().unwrap().offline, None, "{mode:?}");
+        running.mail.close();
+    }
+}

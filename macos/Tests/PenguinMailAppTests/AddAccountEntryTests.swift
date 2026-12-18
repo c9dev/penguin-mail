@@ -34,7 +34,12 @@ struct AddAccountEntryTests {
         #expect(!core.main.needsWelcome, "the demo has three accounts")
         setenv("MAILRS_DEMO_FIRST_RUN", "1", 1)
         defer { unsetenv("MAILRS_DEMO_FIRST_RUN") }
-        await core.main.refreshSidebar()
+        // A read already under way answers with the old environment, and the
+        // call that finds one running leaves it to read again.
+        for _ in 0..<500 where !core.main.needsWelcome {
+            await core.main.refreshSidebar()
+            try await Task.sleep(for: .milliseconds(10))
+        }
         #expect(core.main.needsWelcome)
     }
 }

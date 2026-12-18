@@ -75,6 +75,8 @@ extension MainModel {
     /// press is not to go on; false while a text field has the focus, and
     /// for every key Rust does not know.
     public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
+        // The calendar's own keys answer first while it shows.
+        if spaces.shown == .calendar, calendar.letter(press, typing: typing) { return true }
         guard let action = mail.letter(press: press, typing: typing, textSelected: false) else {
             return false
         }

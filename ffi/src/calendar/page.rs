@@ -181,7 +181,7 @@ impl OpenCalendar {
     }
 
     /// Sends the header.
-    fn show_bar(&self) {
+    pub(crate) fn show_bar(&self) {
         let Some(owned) = self.owned.upgrade() else {
             return;
         };
@@ -190,10 +190,20 @@ impl OpenCalendar {
         let offered = bar::offered(&accounts, &self.calendars.borrow(), &self.hidden.borrow());
         let new_event = bar::new_event(&offered, |id| bar::offers_of(&accounts, id));
         let header = bar::bar(self.kind.get(), self.day.get());
+        let last = owned
+            .calendar_last_synced
+            .get()
+            .map(mailrs_client::clock_format::time_text);
+        let offline = words::offline_line(
+            owned.core.network(),
+            owned.calendar_sync_failed.get(),
+            last.as_deref(),
+        );
         self.sink.bar(CalendarBarData::of(
             &header,
             &new_event,
             show_declined,
+            offline,
             self.older.borrow().as_ref(),
         ));
     }

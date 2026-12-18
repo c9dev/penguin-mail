@@ -1,0 +1,43 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// The switch between Mail and the Calendar: which toggles Rust offers,
+/// what each counts and says, and the space on screen. Rust decides all of
+/// it; this keeps the answer and asks again when the engine says it may
+/// have changed.
+@MainActor @Observable
+public final class Spaces {
+    /// What the switch shows, once Rust has answered.
+    public private(set) var data: SpaceSwitchData?
+    /// The space on screen.
+    public var shown: SpaceKind { data?.shown ?? .mail }
+    /// Whether the switch is there at all.
+    public var visible: Bool { data?.visible ?? false }
+    public var toggles: [SpaceToggleData] { data?.toggles ?? [] }
+
+    private let mail: PenguinMail
+    @ObservationIgnored private var ticket = 0
+
+    public init(mail: PenguinMail) {
+        self.mail = mail
+    }
+
+    /// Asks Rust how the switch reads now. Only the newest answer counts: a
+    /// slow read that comes back after a newer one does not undo it.
+    public func refresh() async {
+        ticket += 1
+        let mine = ticket
+        guard let answer = try? await mail.spaces(), mine == ticket else { return }
+        data = answer
+    }
+
+    /// Shows `kind`, and remembers it. Rust refuses a space the accounts
+    /// leave nothing to show in; the switch then stays as it was.
+    public func show(_ kind: SpaceKind) async {
+        ticket += 1
+        let mine = ticket
+        guard let answer = try? await mail.showSpace(space: kind), mine == ticket else { return }
+        data = answer
+    }
+}
