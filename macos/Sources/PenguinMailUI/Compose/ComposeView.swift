@@ -71,6 +71,20 @@ public struct ComposeView: View {
         } message: { asked in
             Text(asked.detail)
         }
+        .background {
+            Color.clear.alert(
+                model.closeAsked?.title ?? "",
+                isPresented: Binding(get: { model.closeAsked != nil }, set: { _ in }),
+                presenting: model.closeAsked
+            ) { asked in
+                Button(asked.save) { Task { await model.answerClose(.save) } }
+                    .keyboardShortcut(.defaultAction)
+                Button(asked.discard, role: .destructive) { Task { await model.answerClose(.discard) } }
+                Button(asked.cancel, role: .cancel) { Task { await model.answerClose(.cancel) } }
+            } message: { asked in
+                Text(asked.detail)
+            }
+        }
         .sheet(isPresented: $model.choosingTime) { SendLaterSheet(model: model) }
         .background {
             // Mail sends on Command-Shift-D, which the toolbar's Send
@@ -359,6 +373,9 @@ public struct ComposeView: View {
                 }
                 if let notice = model.notice {
                     Text(notice).foregroundStyle(.secondary)
+                }
+                if let kept = model.keptLine, model.notice != nil {
+                    Text(kept).font(.caption).foregroundStyle(.tertiary)
                 }
             }
             .accessibilityElement(children: .combine)

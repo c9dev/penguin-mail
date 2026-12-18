@@ -185,6 +185,16 @@ struct MenuBarTests {
         #expect(core.pending[saved.composer]?.unsaved == false)
     }
 
+    @Test func undoInAComposerLeavesTheMainWindowsActionAlone() {
+        // A composer with its own Undo uses it.
+        #expect(UndoRoute.route(windowCanUndo: true, mainWindowIsKey: false) == .window)
+        #expect(UndoRoute.route(windowCanUndo: true, mainWindowIsKey: true) == .window)
+        // A composer or a message window with nothing to undo does nothing.
+        #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false) == .nothing)
+        // The main window takes back its last mail action.
+        #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true) == .mail)
+    }
+
     @Test func theFormatMenuActsOnTheKeyComposer() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

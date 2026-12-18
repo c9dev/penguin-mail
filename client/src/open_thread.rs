@@ -173,6 +173,12 @@ pub struct OpenThread {
     drawn: page::Drawn,
 }
 
+/// The message a reply to the conversation answers: the newest one that is
+/// not a draft. The window and the Mac composer's core both answer this one.
+pub fn reply_target(messages: &[MessageMeta]) -> Option<&MessageMeta> {
+    messages.iter().rev().find(|m| !m.in_role(Role::Drafts))
+}
+
 impl OpenThread {
     /// A thread as the store first shows it: `messages` oldest first and
     /// the bodies already fetched. Unread messages and the newest one
@@ -258,16 +264,14 @@ impl OpenThread {
         }
     }
 
-    /// The message a reply answers: the newest one that is not a draft.
-    /// A queued message has not gone yet, so nobody can answer it.
+    /// The message a reply answers: the newest one that is not a draft
+    /// ([`reply_target`]). A queued message has not gone yet, so nobody can
+    /// answer it.
     pub fn reply_target(&self) -> Option<&MessageMeta> {
         if self.queued.is_some() {
             return None;
         }
-        self.messages
-            .iter()
-            .rev()
-            .find(|m| !m.in_role(Role::Drafts))
+        reply_target(&self.messages)
     }
 
     /// What a reply to or a forward of one message starts from: `only`, or
@@ -779,6 +783,24 @@ mod tests {
             cleaned: HashMap::new(),
             drawn: super::page::Drawn::default(),
         }
+    }
+
+    #[test]
+    fn the_reply_target_is_the_newest_message_that_is_not_a_draft() {
+        use mailrs_domain::Role;
+
+        let mut draft = message("m3", false);
+        draft.roles = vec![Role::Drafts];
+        let messages = vec![message("m1", false), message("m2", false), draft];
+        assert_eq!(super::reply_target(&messages).map(|m| m.id.as_str()), Some("m2"));
+        // The thread answers with the same rule.
+        assert_eq!(
+            thread(messages.clone()).reply_target().map(|m| m.id.as_str()),
+            Some("m2")
+        );
+        // Nothing but a draft: nobody to answer.
+        assert!(super::reply_target(&messages[2..]).is_none());
+        assert!(super::reply_target(&[]).is_none());
     }
 
     #[test]

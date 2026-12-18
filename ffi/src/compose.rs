@@ -36,7 +36,7 @@ use mailrs_client::richtext::RichBody;
 use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature, Unkept};
 use mailrs_client::settings::{AccountUse, ComposeFormat, Settings};
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, Address, MessageMeta, Role};
+use mailrs_domain::{Account, AccountId, Address, MessageMeta};
 
 use crate::listing::ThreadKey;
 use crate::owner::{Owned, Preferences};
@@ -1086,11 +1086,7 @@ async fn answering(
     // what the GTK window answers.
     let target = match id {
         Some(id) => stored.messages.iter().find(|m| m.id == id),
-        None => stored
-            .messages
-            .iter()
-            .rev()
-            .find(|m| !m.in_role(Role::Drafts)),
+        None => mailrs_client::open_thread::reply_target(&stored.messages),
     }
     .cloned()
     .ok_or_else(|| FfiError::failed("the message is not in the conversation"))?;
@@ -1730,6 +1726,14 @@ impl PenguinMail {
     }
 
     /// Sets who hears of the messages Swift sends, in place of any before.
+    pub fn on_sending(&self, listener: Arc<dyn SendListener>) {
+        self.post(move |owned| {
+            owned.composing.listener.replace(Some(listener));
+        });
+    }
+}
+
+impl PenguinMail {
     /// The assistant's way in, for this crate's tests: a message with
     /// `subject` from `account`, saved or not, opened in a composer.
     #[cfg(feature = "fake")]
@@ -1758,12 +1762,6 @@ impl PenguinMail {
             })
         })
         .await?
-    }
-
-    pub fn on_sending(&self, listener: Arc<dyn SendListener>) {
-        self.post(move |owned| {
-            owned.composing.listener.replace(Some(listener));
-        });
     }
 }
 

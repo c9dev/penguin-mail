@@ -116,6 +116,63 @@ struct QueuedTests {
         release.yield()
         #expect(await reading.value == nil, "a card for a thread that left is dropped")
     }
+
+    @Test func undoSendReopensTheMessageUnsavedWithItsAttachmentsAndBcc() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        var reopened: [DraftData] = []
+        sending.reopen = { reopened.append($0) }
+        var draft = try await mail.blank(account: nil)
+        draft.to = ["ann@example.org"]
+        draft.bcc = ["grace@example.org"]
+        draft.subject = "With a file"
+        draft.html = "<p>See attached.</p>"
+        draft.attachments = [
+            AttachmentFile(
+                filename: "notes.txt", mimeType: "text/plain", data: Data("notes".utf8), contentId: nil)
+        ]
+        #expect(try await mail.send(draft: draft, when: .now, answer: nil) == .handed)
+        try await until("the queued message") { sending.waiting != nil }
+        await sending.undo()
+        try await until("the reopened draft") { !reopened.isEmpty }
+        let back = reopened[0]
+        #expect(back.bcc.contains { $0.contains("grace@example.org") })
+        #expect(back.attachments.map(\.filename) == ["notes.txt"])
+        #expect(back.attachments.first?.data == Data("notes".utf8))
+        // It is the only copy, so its composer starts with changes unsaved.
+        let model = ComposeModel(mail: mail, draft: back, unsaved: true)
+        defer { model.stop() }
+        #expect(model.hasUnsavedEdits)
+        // Nothing the outbox holds is replaced when it is saved again: it
+        // makes one draft of its own and saves over that one after.
+        model.autosaveDelay = .seconds(600)
+        #expect(back.draftId == nil)
+        await model.save()
+        let first = try #require(model.savedDraftId)
+        model.subject = "With a file, again"
+        await model.save()
+        #expect(model.savedDraftId == first, "the second save writes over the first")
+    }
+
+    @Test func aFailedSendReopensWithRustsProblem() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        var reopened: [(DraftData, String)] = []
+        sending.reopenFailed = { reopened.append(($0, $1)) }
+        let draft = try await mail.blank(account: nil)
+        sending.apply(.failed("Gmail refused the message: too large.", draft))
+        #expect(reopened.count == 1)
+        #expect(sending.notice == "Gmail refused the message: too large.")
+        // The composer says the problem in its notices line until the writer types.
+        let model = ComposeModel(mail: mail, draft: reopened[0].0, unsaved: true)
+        defer { model.stop() }
+        model.show(problem: reopened[0].1)
+        #expect(model.notice == "Gmail refused the message: too large.")
+        model.body.insertText("x")
+        #expect(model.notice == nil)
+    }
 }
 
 @Suite(.serialized, .takesTurns) @MainActor

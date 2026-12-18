@@ -130,6 +130,35 @@ final class NoticeResponses {
     }
 }
 
+/// Clicks on notifications that reach the app before its core is open, which
+/// is how a click that launched the app arrives. They wait and are answered,
+/// in order, once the core is up.
+@MainActor
+final class NoticeClicks {
+    private var waiting: [(id: String, action: String?)] = []
+    private var answer: ((String, String?) async -> Void)?
+
+    /// A click: answered now when the core is up, else when it is.
+    func clicked(id: String, action: String?) async {
+        guard let answer else {
+            waiting.append((id, action))
+            return
+        }
+        await answer(id, action)
+    }
+
+    /// The core is up and `answer` is what a click does. Clicks that came
+    /// first are answered now.
+    func ready(_ answer: @escaping (String, String?) async -> Void) {
+        self.answer = answer
+        let held = waiting
+        waiting = []
+        for click in held {
+            Task { await answer(click.id, click.action) }
+        }
+    }
+}
+
 /// The real notification center. It needs an app bundle, so a command-line
 /// process, such as the tests, never makes one.
 @MainActor

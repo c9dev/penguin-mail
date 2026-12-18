@@ -1,0 +1,104 @@
+//! When a composer saves on its own and what it says on closing. The
+//! timing and the words are the client crate's, so the Mac and GTK
+//! composers keep to the same rules.
+
+use mailrs_client::compose::autosave;
+use mailrs_domain::translate::gettext;
+use mailrs_sync::MailBackend;
+
+use crate::compose::{Answer, DraftData};
+use crate::{FfiError, PenguinMail};
+
+/// What a composer is doing, as far as saving goes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, uniffi::Record)]
+pub struct AutosaveState {
+    pub enabled: bool,
+    pub locked: bool,
+    pub handed: bool,
+    pub closing: bool,
+    pub prompting: bool,
+    pub send_queued: bool,
+    pub holding: bool,
+    pub busy: bool,
+    pub dirty: bool,
+    pub blank: bool,
+    pub secret: bool,
+}
+
+/// The question asked when a window with unsaved words closes.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CloseQuestionData {
+    pub title: String,
+    /// Where the draft would be kept.
+    pub detail: String,
+    pub save: String,
+    pub discard: String,
+    pub cancel: String,
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// How long, in seconds, the writer's last edit rests before a save:
+    /// the quiet time while saves work, the backoff after `fails` failed
+    /// ones. `quiet` says the writer has rested that long already.
+    pub fn autosave_wait(&self, fails: u32, quiet: bool) -> f64 {
+        autosave::wait(fails, quiet).as_secs_f64()
+    }
+
+    /// Whether a composer in `state` may save quietly.
+    pub fn autosave_allowed(&self, state: AutosaveState) -> bool {
+        autosave::State {
+            enabled: state.enabled,
+            locked: state.locked,
+            handed: state.handed,
+            closing: state.closing,
+            prompting: state.prompting,
+            send_queued: state.send_queued,
+            holding: state.holding,
+            busy: state.busy,
+            dirty: state.dirty,
+            blank: state.blank,
+            secret: state.secret,
+        }
+        .should_save()
+    }
+
+    /// Whether the person turned Autosave Drafts on. A composer asks again
+    /// as it opens, so a change shows in the next window.
+    pub async fn autosave_drafts(&self) -> Result<bool, FfiError> {
+        self.run(|owned| -> Answer<bool> {
+            Box::pin(async move { Ok(owned.settings.settings().autosave_drafts) })
+        })
+        .await?
+    }
+
+    /// Where `draft` would be kept if it were saved, in words.
+    pub async fn draft_kept_line(&self, draft: DraftData) -> Result<String, FfiError> {
+        self.run(move |owned| -> Answer<String> {
+            Box::pin(async move {
+                let Some(sync) = owned.core.account(draft.account) else {
+                    return Ok(gettext("That account is not connected."));
+                };
+                let mail = &sync.services().mail;
+                let provider = mailrs_discover::resolved_provider_name(mail.provider_name());
+                Ok(autosave::kept_line(
+                    Some(&provider),
+                    mail.capabilities().local_mailboxes,
+                ))
+            })
+        })
+        .await?
+    }
+
+    /// The question for closing the window of `draft` with unsaved words.
+    pub async fn close_question(&self, draft: DraftData) -> Result<CloseQuestionData, FfiError> {
+        let detail = self.draft_kept_line(draft).await?;
+        Ok(CloseQuestionData {
+            title: gettext("Save as Draft?"),
+            detail,
+            save: gettext("Save Draft"),
+            discard: gettext("Discard"),
+            cancel: gettext("Cancel"),
+        })
+    }
+}

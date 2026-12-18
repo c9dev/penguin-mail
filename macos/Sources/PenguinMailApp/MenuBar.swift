@@ -16,6 +16,36 @@ struct MenuBar: Commands {
         CommandGroup(replacing: .printItem) {
             items(.file)
         }
+        // Undo goes to a text field that has something to take back, as in
+        // any Mac app, and otherwise takes back the last mail action, as its
+        // toast's Undo does, but only from the main window: a composer or a
+        // message window with nothing to undo leaves that action alone.
+        CommandGroup(replacing: .undoRedo) {
+            Button(tr("Undo")) {
+                let manager = NSApp.keyWindow?.firstResponder?.undoManager
+                switch UndoRoute.route(
+                    windowCanUndo: manager?.canUndo == true, mainWindowIsKey: target is MainModel)
+                {
+                case .window: manager?.undo()
+                case .mail:
+                    if let core { Task { await core.main.undo() } }
+                case .nothing: break
+                }
+            }
+            .keyboardShortcut("z", modifiers: .command)
+            Button(tr("Redo")) {
+                if let manager = NSApp.keyWindow?.firstResponder?.undoManager, manager.canRedo {
+                    manager.redo()
+                }
+            }
+            .keyboardShortcut("z", modifiers: [.command, .shift])
+        }
+        // Save sits where Mail has it: Save Draft, on the composer in front.
+        CommandGroup(replacing: .saveItem) {
+            Button(tr("Save Draft")) { Task { await composer?.saveDraft() } }
+                .keyboardShortcut("s")
+                .disabled(composer == nil)
+        }
         // Find in the conversation, beside the text editing commands.
         CommandGroup(after: .textEditing) {
             Button(tr("Find in the conversation")) { run(.open) }

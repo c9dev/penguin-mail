@@ -15,6 +15,7 @@ mod account_menu;
 mod accounts;
 mod actions;
 mod auto_reply;
+mod autosave;
 mod body;
 mod categories;
 mod commands;
@@ -71,6 +72,7 @@ pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
 pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
+pub use autosave::{AutosaveState, CloseQuestionData};
 pub use protection::{ProtectionData, ProtectionShield};
 pub use templates::ComposerTemplate;
 #[cfg(feature = "fake")]

@@ -90,6 +90,21 @@ struct NotifierTests {
         #expect(revealed == [key])
     }
 
+    @Test func aNoticeClickedBeforeTheCoreIsUpOpensItsThreadOnceItIs() async throws {
+        let clicks = NoticeClicks()
+        var answered: [String] = []
+        // The click that launched the app comes first.
+        await clicks.clicked(id: "launch", action: nil)
+        await clicks.clicked(id: "again", action: "reply")
+        #expect(answered.isEmpty, "nothing is answered with no core")
+        clicks.ready { id, action in answered.append("\(id):\(action ?? "-")") }
+        try await until("the held clicks") { answered.count == 2 }
+        #expect(answered == ["launch:-", "again:reply"], "in the order they came")
+        // After that, a click is answered at once.
+        await clicks.clicked(id: "later", action: nil)
+        #expect(answered.last == "later:-")
+    }
+
     @Test func replyOpensAComposer() async throws {
         let responses = NoticeResponses()
         let key = ThreadKey(account: 1, threadId: "t", messageId: nil)

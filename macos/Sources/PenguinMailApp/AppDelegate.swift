@@ -8,9 +8,20 @@ import UserNotifications
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     /// Set by the main scene once the core is open or has failed.
-    var start: Start?
+    var start: Start? {
+        didSet {
+            guard case .running(let core) = start else { return }
+            clicks.ready { id, action in await core.notices.picked(id: id, action: action) }
+        }
+    }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    /// Clicks that arrive before the core is open, such as the one that
+    /// launched the app.
+    let clicks = NoticeClicks()
+
+    /// The center is given its delegate before the app finishes launching,
+    /// or the click that launched it is delivered to nobody.
+    func applicationWillFinishLaunching(_ notification: Notification) {
         if SystemCenter.available { UNUserNotificationCenter.current().delegate = self }
     }
 
@@ -32,10 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         // The center calls this back on the main thread, as it asks us to.
         nonisolated(unsafe) let finish = completionHandler
         Task { @MainActor in
-            if case .running(let core) = self.start {
-                await core.notices.picked(
-                    id: id, action: action == UNNotificationDefaultActionIdentifier ? nil : action)
-            }
+            // A click before the core is open waits for it.
+            await self.clicks.clicked(
+                id: id, action: action == UNNotificationDefaultActionIdentifier ? nil : action)
             finish()
         }
     }

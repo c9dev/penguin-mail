@@ -128,7 +128,7 @@ struct ComposerWindow: View {
                 ComposeView(model: model)
                     .background(
                         CloseGuard(
-                            allowed: { model.isFinished }, ask: { Task { await model.close() } },
+                            allowed: { model.isFinished }, ask: { Task { await model.closeRequested() } },
                             found: { window = $0 }))
             }
         }
@@ -142,6 +142,7 @@ struct ComposerWindow: View {
                 return
             }
             let made = ComposeModel(mail: core.mail, draft: pending.draft, unsaved: pending.unsaved)
+            made.show(problem: pending.problem)
             made.closeWindow = { dismiss() }
             made.told = { core.main.say($0) }
             made.reopen = { core.openComposer($0, unsaved: true) }

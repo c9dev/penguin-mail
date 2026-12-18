@@ -40,6 +40,24 @@ struct QuitTests {
         #expect(await core.prepareToQuit() == false, "so the app stays open")
     }
 
+    /// Review Focus 1: a window that asked what to do on closing is still a
+    /// composer with words in it, and quitting keeps them.
+    @Test func quitSavesAComposerWithAPendingQuestion() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let asking = ComposeModel(mail: core.mail, draft: try await core.mail.blank(account: nil))
+        asking.autosaveDelay = .seconds(600)
+        asking.subject = "Asked about, then quit"
+        await asking.closeRequested()
+        #expect(asking.closeAsked != nil, "the window is asking")
+        var closed = false
+        asking.closeWindow = { closed = true }
+        core.composers.add(asking, reveal: {})
+        #expect(await core.composers.saveAll(patience: .seconds(30)))
+        #expect(closed)
+        #expect(asking.savedDraftId != nil, "the words were kept")
+    }
+
     @Test func aComposerThatSavedClosesItsWindow() async throws {
         let core = try AppCore.open(demo: true)
         defer { core.close() }

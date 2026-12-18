@@ -1324,3 +1324,86 @@ fn a_listener_that_went_away_drops_the_draft_with_a_log() {
         assert_eq!(draft.composer, 0, "{mode:?}: the dropped draft took no composer");
     }
 }
+
+#[test]
+fn the_close_question_names_where_the_draft_would_go() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let draft = blank(&mut running, account);
+        let mail = Arc::clone(&running.mail);
+        let asked = running
+            .wait(30, mail.close_question(draft.clone()))
+            .expect("the question answers");
+        assert_eq!(asked.title, "Save as Draft?", "{mode:?}");
+        assert!(
+            asked.detail.starts_with("The draft is kept in "),
+            "{mode:?}: {}",
+            asked.detail
+        );
+        assert!(asked.detail.contains("any device"), "{mode:?}: {}", asked.detail);
+        assert_eq!(
+            (asked.save.as_str(), asked.discard.as_str(), asked.cancel.as_str()),
+            ("Save Draft", "Discard", "Cancel"),
+            "{mode:?}"
+        );
+        // An account that is not there keeps nothing.
+        let mut gone = draft;
+        gone.account = 9999;
+        let mail = Arc::clone(&running.mail);
+        let line = running.wait(30, mail.draft_kept_line(gone)).unwrap();
+        assert_eq!(line, "That account is not connected.", "{mode:?}");
+    }
+}
+
+#[test]
+fn the_autosave_timing_and_state_are_rusts() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let running = Running::open(mode);
+        let mail = &running.mail;
+        assert_eq!(mail.autosave_wait(0, true), 0.0, "{mode:?}");
+        assert_eq!(mail.autosave_wait(0, false), 5.0, "{mode:?}");
+        assert_eq!(mail.autosave_wait(1, false), 60.0, "{mode:?}");
+        assert_eq!(mail.autosave_wait(9, true), 300.0, "{mode:?}");
+        let ready = mailrs_ffi::AutosaveState {
+            enabled: true,
+            dirty: true,
+            ..Default::default()
+        };
+        assert!(mail.autosave_allowed(ready), "{mode:?}");
+        let encrypted = mailrs_ffi::AutosaveState {
+            secret: true,
+            ..ready
+        };
+        assert!(!mail.autosave_allowed(encrypted), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_reply_with_no_message_named_answers_the_same_one_the_window_does() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = fernwood(&mut running);
+        // A conversation that holds only a draft has no message to answer.
+        let mail = Arc::clone(&running.mail);
+        let refused = running.wait(
+            30,
+            mail.respond(
+                ReplyKindData::Reply,
+                ThreadKey {
+                    account,
+                    thread_id: "t-draft".into(),
+                    message_id: None,
+                },
+                None,
+            ),
+        );
+        assert!(
+            matches!(&refused, Err(FfiError::Failed { reason }) if reason.contains("not in the conversation")),
+            "{mode:?}: {refused:?}"
+        );
+    }
+}

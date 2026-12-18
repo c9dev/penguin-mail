@@ -26,6 +26,10 @@ public final class SendingModel {
     /// Where a message goes that Undo or a failure gave back, with its
     /// changes unsaved. The host sets it to open the composer window.
     public var reopen: (DraftData) -> Void = { _ in }
+    /// Where a message goes that could not be sent, with Rust's reason, which
+    /// its composer says in the notices line. The host sets it; unset, the
+    /// message opens by `reopen` and the reason is said here only.
+    public var reopenFailed: ((DraftData, String) -> Void)?
     /// Where a message the core wrote goes, as the assistant's drafts do.
     /// The host sets it to open the composer window, its changes saved.
     public var compose: (DraftData) -> Void = { _ in }
@@ -96,7 +100,11 @@ public final class SendingModel {
             say(said)
         case .failed(let reason, let draft):
             say(reason)
-            reopen(draft)
+            if let reopenFailed {
+                reopenFailed(draft, reason)
+            } else {
+                reopen(draft)
+            }
         case .undone(let draft):
             waiting = nil
             reopen(draft)

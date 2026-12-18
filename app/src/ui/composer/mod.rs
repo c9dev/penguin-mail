@@ -186,15 +186,7 @@ const HISTORY_ROOM: i32 = 40;
 const HISTORY_GAP: i32 = 12;
 /// How long the writer pauses before the body is read for Markdown.
 const MARKDOWN_PAUSE: std::time::Duration = std::time::Duration::from_millis(600);
-/// How often the autosave looks at the window, and how long the writer
-/// should have been quiet before it saves. A save also lands after
-/// AUTOSAVE_CAP of continuous writing, so typing for an hour into an
-/// unsaved message is not a thing that can happen.
-const AUTOSAVE_TICK: std::time::Duration = std::time::Duration::from_secs(5);
-const AUTOSAVE_QUIET: std::time::Duration = std::time::Duration::from_secs(5);
-const AUTOSAVE_CAP: std::time::Duration = std::time::Duration::from_secs(30);
-/// The longest autosave waits after failures before trying again.
-const AUTOSAVE_MAX_RETRY: std::time::Duration = std::time::Duration::from_secs(300);
+use mailrs_client::compose::autosave;
 
 /// How a draft is saved.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -372,7 +364,7 @@ pub struct Composer {
     /// did. Autosave counts this, not the clock, for the same reason.
     edits: Cell<u64>,
     /// When the writer last changed anything. A window quiet for
-    /// AUTOSAVE_QUIET is saved soon.
+    /// `autosave::QUIET` is saved soon.
     last_edit: Cell<std::time::Instant>,
     /// When a save last started. The autosave's waits, the cap and the
     /// backoff after failures (which doubles, so an offline account is not
@@ -941,7 +933,7 @@ impl Composer {
         // the window closes, the clock stops with it. The tick asks the
         // setting each time, and does nothing while it is off.
         let weak = Rc::downgrade(&composer);
-        glib::timeout_add_local(AUTOSAVE_TICK, move || match weak.upgrade() {
+        glib::timeout_add_local(autosave::TICK, move || match weak.upgrade() {
             Some(c) => {
                 c.autosave_tick();
                 glib::ControlFlow::Continue
@@ -2395,50 +2387,36 @@ impl Composer {
         });
     }
 
-    /// Whether the window is due for a quiet save: a pause of the writer
-    /// or a quiet stretch since the last save, and after failures a wait
-    /// measured from the last attempt, failure included, so a backoff
-    /// backs off from the attempt that failed rather than from a success
-    /// that may be hours old.
-    fn due(fails: u32, quiet: bool, since: std::time::Duration) -> bool {
-        match fails {
-            0 => quiet || since >= AUTOSAVE_CAP,
-            fails => {
-                since >= (AUTOSAVE_CAP.saturating_mul(1 << fails.min(4))).min(AUTOSAVE_MAX_RETRY)
-            }
-        }
-    }
-
     /// The autosave's look at the window: saves it once it is worth a
     /// draft, and stays out of the way otherwise. Anything the person is
     /// mid-way through (a dialog, a send, a schedule's hold) is left
     /// alone, and an encrypted draft is not saved quietly at all: a
     /// passphrase asked every few seconds is worse than no autosave.
     fn autosave_tick(self: &Rc<Self>) {
-        if !(self.autosave_drafts)()
-            || self.locked.get()
-            || self.handed.get()
-            || self.closing.get()
-            || self.prompting.get() > 0
-            || self.send_queued.get()
-            || self.holding.get()
-            || self.work.is_busy()
-            || !self.dirty.get()
-            || self.is_blank()
-        {
+        let Some(draft) = self.collect() else { return };
+        let state = autosave::State {
+            enabled: (self.autosave_drafts)(),
+            locked: self.locked.get(),
+            handed: self.handed.get(),
+            closing: self.closing.get(),
+            prompting: self.prompting.get() > 0,
+            send_queued: self.send_queued.get(),
+            holding: self.holding.get(),
+            busy: self.work.is_busy(),
+            dirty: self.dirty.get(),
+            blank: self.is_blank(),
+            // A save that seals asks for a passphrase, so it stays manual.
+            secret: self.secret.get() || draft.encrypt,
+        };
+        if !state.should_save() {
             return;
         }
         let now = std::time::Instant::now();
-        if !Self::due(
+        if !autosave::due(
             self.fails.get(),
-            now.duration_since(self.last_edit.get()) >= AUTOSAVE_QUIET,
+            now.duration_since(self.last_edit.get()) >= autosave::QUIET,
             now.duration_since(self.last_try.get()),
         ) {
-            return;
-        }
-        // A save that seals asks for a passphrase, so it stays manual.
-        let Some(draft) = self.collect() else { return };
-        if self.secret.get() || draft.encrypt {
             return;
         }
         self.save_collected(draft, Save::Quiet);
@@ -2461,7 +2439,7 @@ impl Composer {
         };
         let mail = &sync.services().mail;
         let provider = mailrs_discover::resolved_provider_name(mail.provider_name());
-        draft_kept(Some(&provider), mail.capabilities().local_mailboxes)
+        autosave::kept_line(Some(&provider), mail.capabilities().local_mailboxes)
     }
 
     fn confirm_close(self: &Rc<Self>) {
@@ -3862,53 +3840,9 @@ fn block_of(name: &str) -> BlockKind {
     }
 }
 
-/// Where closing the composer says the draft is kept.
-fn draft_kept(provider: Option<&str>, local: bool) -> String {
-    if local {
-        return gettext("The draft is kept on this computer, so you can finish it later here.");
-    }
-    match provider.filter(|name| !name.is_empty()) {
-        Some(provider) => fill(
-            &gettext("The draft is kept in {provider}, so you can finish it later on any device."),
-            &[("provider", provider)],
-        ),
-        None => {
-            gettext("The draft is kept in your account, so you can finish it later on any device.")
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn an_autosave_backs_off_from_the_attempt_that_failed() {
-        // A writer who paused gets a save at once; one who is running
-        // on waits out the quiet cap.
-        assert!(Composer::due(0, true, std::time::Duration::from_secs(0)));
-        assert!(!Composer::due(0, false, std::time::Duration::from_secs(29)));
-        assert!(Composer::due(0, false, std::time::Duration::from_secs(30)));
-        // Once saves have started failing, the wait runs from the last
-        // attempt (the failed one included) and doubles, capped.
-        // Hours since the last success may not mean trying again on
-        // every tick.
-        assert!(!Composer::due(1, false, std::time::Duration::from_secs(59)));
-        assert!(Composer::due(1, false, std::time::Duration::from_secs(60)));
-        assert!(!Composer::due(
-            2,
-            false,
-            std::time::Duration::from_secs(119)
-        ));
-        assert!(!Composer::due(
-            9,
-            false,
-            std::time::Duration::from_secs(299)
-        ));
-        assert!(Composer::due(9, false, std::time::Duration::from_secs(300)));
-        // A pause does not hurry a failing save: the backoff stands.
-        assert!(!Composer::due(1, true, std::time::Duration::from_secs(30)));
-    }
 
     /// The action of each item in each section of `menu`, in order.
     fn actions(menu: &gio::Menu) -> Vec<Vec<String>> {
@@ -4012,21 +3946,6 @@ mod tests {
             "the list is the same"
         );
         assert_ne!(to_only, now_blind, "and the question still has to be asked");
-    }
-
-    #[test]
-    fn a_saved_draft_names_the_account_that_keeps_it() {
-        assert_eq!(
-            draft_kept(Some("Fastmail"), false),
-            "The draft is kept in Fastmail, so you can finish it later on any device."
-        );
-        let here = draft_kept(Some("Gmail"), true);
-        assert!(here.contains("this computer"), "{here}");
-        assert!(!here.contains("any device"), "{here}");
-        let unnamed = draft_kept(None, false);
-        assert!(!unnamed.contains("Gmail"), "{unnamed}");
-        assert!(unnamed.contains("your account"), "{unnamed}");
-        assert!(!unnamed.contains("this computer"), "{unnamed}");
     }
 
     #[test]

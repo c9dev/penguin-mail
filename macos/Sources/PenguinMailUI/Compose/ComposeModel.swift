@@ -129,8 +129,23 @@ public final class ComposeModel {
     /// How a picture a signature names by address reaches Rust. A test holds
     /// an answer here.
     @ObservationIgnored var webFetcher: (@MainActor (String) async -> Data?)?
-    /// How long after the last edit the draft saves.
-    var autosaveDelay = Duration.seconds(2)
+    /// How long after the last edit the draft saves. Rust says, and a test
+    /// shortens it.
+    var autosaveDelay: Duration?
+    /// What the last edit is waiting for before it saves, as Rust timed it.
+    public private(set) var autosaveWaiting: Duration?
+    /// Whether the person turned Autosave Drafts on, read as the window opens.
+    @ObservationIgnored var autosaveOn = true
+    /// How many saves in a row failed, which Rust turns into a backoff.
+    @ObservationIgnored private var saveFailures = 0
+    /// How a draft is saved. A test holds an answer here.
+    @ObservationIgnored var saver: (@MainActor (DraftData) async throws -> String)?
+    /// How the close question reaches Rust. A test holds an answer here.
+    @ObservationIgnored var closeAsker: (@MainActor (DraftData) async throws -> CloseQuestionData)?
+    /// The question a window with unsaved words asks on closing, while it asks.
+    public private(set) var closeAsked: CloseQuestionData?
+    /// Where the draft is kept, said once the writer saved it.
+    public private(set) var keptLine: String?
 
     /// How a message goes to Rust. A test holds an answer here.
     @ObservationIgnored var sender: (@MainActor (DraftData, SendWhenData, SendAnswer?) async throws -> SendOutcome)?
@@ -258,9 +273,17 @@ public final class ComposeModel {
         try? await mail.keepWord(word: word)
     }
 
+    /// Says why a message came back from a failed send, in the line the
+    /// composer keeps for what is wrong. Typing clears it, as it does any.
+    public func show(problem: String?) {
+        guard let problem, !problem.isEmpty else { return }
+        notice = problem
+    }
+
     /// Reads the addresses the message may go out from.
     public func start() async {
         laterChoices = mail.sendLaterChoices()
+        autosaveOn = (try? await mail.autosaveDrafts()) ?? true
         let found = (try? await mail.identities()) ?? []
         guard !stopped else { return }
         identities = found
@@ -541,12 +564,38 @@ public final class ComposeModel {
     private func scheduleAutosave() {
         guard phase == .editing, locked == nil else { return }
         autosave?.cancel()
-        let delay = autosaveDelay
+        // Rust times it: the quiet time while saves work, the backoff after
+        // they fail.
+        let rust = Duration.seconds(mail.autosaveWait(fails: UInt32(saveFailures), quiet: false))
+        let delay = autosaveDelay ?? rust
+        autosaveWaiting = rust
         autosave = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
-            await self.save()
+            await self.autosaveNow()
         }
+    }
+
+    /// The autosave's look at the message: Rust says whether it may save now.
+    func autosaveNow() async {
+        let state = AutosaveState(
+            enabled: autosaveOn, locked: locked != nil, handed: phase == .handed,
+            closing: phase == .closing, prompting: question != nil || closeAsked != nil,
+            sendQueued: false, holding: false, busy: phase == .sending || phase == .closing,
+            dirty: hasUnsavedEdits, blank: isBlank, secret: encrypt)
+        guard mail.autosaveAllowed(state: state) else { return }
+        await save()
+    }
+
+    /// The writer saved the draft by hand: it saves now, whatever the
+    /// autosave setting says, and the line says where it is kept.
+    public func saveDraft() async {
+        guard phase == .editing, locked == nil else { return }
+        autosave?.cancel()
+        await save()
+        guard !stopped, savedEdits >= edits else { return }
+        notice = encrypt ? tr("Draft saved, encrypted to your own key") : tr("Draft saved")
+        keptLine = try? await mail.draftKeptLine(draft: draftData())
     }
 
     /// Saves what the writer has now, once any save running is over.
@@ -565,11 +614,19 @@ public final class ComposeModel {
         guard locked == nil, phase == .editing || phase == .closing, edits > savedEdits else { return }
         let seen = edits
         do {
-            savedDraftId = try await mail.save(draft: draftData())
+            if let saver {
+                savedDraftId = try await saver(draftData())
+            } else {
+                savedDraftId = try await mail.save(draft: draftData())
+            }
             savedEdits = max(savedEdits, seen)
+            saveFailures = 0
             notice = nil
         } catch {
+            saveFailures += 1
             notice = Self.words(error)
+            // A save that failed tries again after the backoff.
+            if !stopped, phase == .editing { scheduleAutosave() }
         }
     }
 
@@ -933,10 +990,14 @@ public final class ComposeModel {
     /// Whether leaving the message would lose nothing: nothing is in it, or
     /// it is as it was opened. A message that came back from Undo has no
     /// saved copy, so only an empty one counts.
-    private var holdsNothing: Bool {
-        let empty =
-            to.isEmpty && cc.isEmpty && bcc.isEmpty && subject.isBlank && attachments.isEmpty
+    /// Nothing is written: no address, subject, file or word.
+    private var isBlank: Bool {
+        to.isEmpty && cc.isEmpty && bcc.isEmpty && subject.isBlank && attachments.isEmpty
             && body.string.isBlank
+    }
+
+    private var holdsNothing: Bool {
+        let empty = isBlank
         // A draft the composer opened on was written over by its saves, so
         // leaving it as it opened still has to keep what they hold.
         if base.draftId != nil, savedDraftId != nil { return empty }
@@ -948,6 +1009,48 @@ public final class ComposeModel {
             bcc: bcc.texts.joined(separator: ", "), subject: subject,
             html: body.snapshot(), attachments: attachments)
         return now == opening
+    }
+
+    /// The window is closing. Words nothing has saved ask first, in Rust's
+    /// words; a message that is saved, empty or locked just closes.
+    public func closeRequested() async {
+        guard phase == .editing, closeAsked == nil else { return }
+        if locked != nil || holdsNothing || edits <= savedEdits {
+            await close()
+            return
+        }
+        autosave?.cancel()
+        let draft = draftData()
+        let asked: CloseQuestionData
+        do {
+            if let closeAsker {
+                asked = try await closeAsker(draft)
+            } else {
+                asked = try await mail.closeQuestion(draft: draft)
+            }
+        } catch {
+            // With no words to ask in, closing keeps what is written.
+            guard !stopped else { return }
+            await close()
+            return
+        }
+        guard !stopped, phase == .editing else { return }
+        closeAsked = asked
+    }
+
+    public enum CloseAnswer: Sendable {
+        case save, discard, cancel
+    }
+
+    /// The writer answered the close question.
+    public func answerClose(_ answer: CloseAnswer) async {
+        guard closeAsked != nil else { return }
+        closeAsked = nil
+        switch answer {
+        case .save: await close()
+        case .discard: await discard()
+        case .cancel: scheduleAutosave()
+        }
     }
 
     /// Closes the composer as the window closing asks: a message with

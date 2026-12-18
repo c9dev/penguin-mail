@@ -63,6 +63,8 @@ final class AppCore {
     struct Pending {
         var draft: DraftData
         var unsaved: Bool
+        /// Why a message came back from a failed send, for its notices line.
+        var problem: String?
     }
 
     /// Drafts waiting for their composer window, by `DraftData.composer`.
@@ -108,6 +110,9 @@ final class AppCore {
         }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
+        sending.reopenFailed = { [unowned self] draft, reason in
+            openComposer(draft, unsaved: true, problem: reason)
+        }
         // A message the core wrote, as the assistant's drafts will be. One it
         // never saved is the only copy, so its composer starts unsaved.
         sending.compose = { [unowned self] draft in openComposer(draft, unsaved: draft.draftId == nil) }
@@ -364,8 +369,8 @@ final class AppCore {
     }
 
     /// Opens a composer window on `draft`.
-    func openComposer(_ draft: DraftData, unsaved: Bool = false) {
-        pending[draft.composer] = Pending(draft: draft, unsaved: unsaved)
+    func openComposer(_ draft: DraftData, unsaved: Bool = false, problem: String? = nil) {
+        pending[draft.composer] = Pending(draft: draft, unsaved: unsaved, problem: problem)
         showComposer(draft.composer)
     }
 

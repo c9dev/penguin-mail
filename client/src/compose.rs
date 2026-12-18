@@ -8,6 +8,7 @@
 //! text: it then decides both parts, HTML from the styled blocks and plain
 //! text stripped from the same blocks.
 
+pub mod autosave;
 mod html_signature;
 pub mod outgoing;
 pub mod pictures;
