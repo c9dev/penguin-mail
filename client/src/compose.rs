@@ -10,6 +10,7 @@
 
 mod html_signature;
 pub mod outgoing;
+pub mod pictures;
 pub mod saving;
 mod senders;
 

@@ -15,6 +15,7 @@ mod account_menu;
 mod accounts;
 mod actions;
 mod auto_reply;
+mod body;
 mod categories;
 mod commands;
 mod compose;

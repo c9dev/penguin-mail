@@ -8,7 +8,8 @@
 //! so the first placeholder after the rewrite is the first picture before
 //! it, and the buffer keeps each picture in the anchor it already had.
 
-use mailrs_client::richtext::{RichBody, Span};
+use crate::richtext::{RichBody, Span};
+use crate::stray_markdown::Conversion;
 
 /// What stands in for a picture while its lines are rewritten.
 pub const HELD: char = '\u{fffc}';
@@ -69,10 +70,39 @@ pub fn restore(body: &mut RichBody, pictures: &[Span]) {
     }
 }
 
+/// The runs of `lines` that `convert` finds, each with its styled lines.
+/// A picture goes through as a placeholder, which no Markdown reads as
+/// anything, and is back in the styled lines where the placeholder lands.
+pub fn converted(
+    lines: &RichBody,
+    convert: fn(&RichBody) -> Vec<Conversion>,
+) -> Vec<Conversion> {
+    let mut held_lines = lines.clone();
+    hold(&mut held_lines);
+    let mut found = convert(&held_lines);
+    for conversion in &mut found {
+        let mut part = RichBody {
+            blocks: lines.blocks[conversion.lines.clone()].to_vec(),
+        };
+        let held = hold(&mut part);
+        restore(&mut conversion.body, &held);
+    }
+    found
+}
+
+/// Puts each conversion's lines in place of the lines it replaces.
+pub fn apply(body: &mut RichBody, found: Vec<Conversion>) {
+    // From the bottom up, so the line numbers above stay true.
+    for conversion in found.into_iter().rev() {
+        body.blocks
+            .splice(conversion.lines.clone(), conversion.body.blocks);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_client::richtext::{Block, BlockKind};
+    use crate::richtext::{Block, BlockKind};
 
     fn picture(cid: &str) -> Span {
         Span::image("image", format!("cid:{cid}"))
@@ -147,5 +177,29 @@ mod tests {
         restore(&mut body, &[picture("a")]);
         assert_eq!(body.blocks[0].spans[1], picture("a"));
         assert_eq!(body.blocks[0].text(), "one image two");
+    }
+
+    #[test]
+    fn converted_lines_take_their_pictures_with_them_and_apply_in_place() {
+        let line = |spans: Vec<Span>| Block::new(BlockKind::Paragraph, spans);
+        let mut body = RichBody {
+            blocks: vec![
+                line(vec![Span::plain("Hello")]),
+                line(vec![Span::plain("## Title"), picture("a")]),
+                line(vec![Span::plain("bye")]),
+            ],
+        };
+        let found = converted(&body, crate::stray_markdown::every_conversion);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].lines, 0..3);
+        apply(&mut body, found);
+        let heading = body
+            .blocks
+            .iter()
+            .find(|b| b.kind == BlockKind::Heading(2))
+            .expect("the line is a heading now");
+        assert_eq!(heading.spans.last(), Some(&picture("a")));
+        let words: Vec<String> = body.blocks.iter().map(Block::text).collect();
+        assert!(words.iter().any(|w| w == "Hello") && words.iter().any(|w| w == "bye"));
     }
 }

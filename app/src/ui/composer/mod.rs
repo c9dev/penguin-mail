@@ -12,7 +12,6 @@ mod body_view;
 mod clipboard;
 mod editor;
 mod files;
-mod pictures;
 mod recipients;
 mod removals;
 mod richbuffer;
@@ -3251,7 +3250,7 @@ impl Composer {
                     .map(|m| m.to_string())
                     .unwrap_or_else(|| "application/octet-stream".into());
                 if inline && mime_type.starts_with("image/") {
-                    let alt = pictures::alt_from_file_name(&filename);
+                    let alt = mailrs_client::compose::pictures::alt_from_file_name(&filename);
                     self.add_inline_image(filename, &alt, mime_type, bytes.to_vec());
                 } else {
                     self.attachments.borrow_mut().push(OutgoingAttachment {

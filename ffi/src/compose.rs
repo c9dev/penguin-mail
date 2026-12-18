@@ -347,7 +347,7 @@ pub trait SendListener: Send + Sync {
 }
 
 /// One message Swift edits: what it does not edit, and its saves.
-struct Composer {
+pub(crate) struct Composer {
     base: Draft,
     saving: Saving,
     /// Set once the writer answered Send Anyway about a promised file, so
@@ -490,7 +490,7 @@ impl Composing {
     }
 
     /// The composer `data` names, while it is open.
-    fn composer(&self, data: &DraftData) -> Result<Rc<Composer>, FfiError> {
+    pub(crate) fn composer(&self, data: &DraftData) -> Result<Rc<Composer>, FfiError> {
         self.composers
             .borrow()
             .get(&data.composer)
@@ -927,7 +927,11 @@ fn moved_to(data: DraftData, to: &str, template: &str) -> DraftData {
 /// `draft` written as `to`, which is `draft` itself when it already is.
 fn switched(draft: DraftData, to: WritingFormat) -> DraftData {
     if draft.format == to {
-        return draft;
+        // Format in a rich body styles the Markdown its plain lines hold.
+        return match to {
+            WritingFormat::Rich => crate::body::formatted(draft),
+            WritingFormat::Markdown => draft,
+        };
     }
     match to {
         WritingFormat::Markdown => DraftData {

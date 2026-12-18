@@ -16,7 +16,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::translate::gettext;
 
-use super::pictures;
+use mailrs_client::compose::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
 use mailrs_client::compose::{
@@ -1189,20 +1189,11 @@ impl Editor {
         lines: &RichBody,
         convert: fn(&RichBody) -> Vec<stray_markdown::Conversion>,
     ) -> bool {
-        // A picture goes through as a placeholder, which no Markdown reads
-        // as anything, and stays in its anchor where the placeholder lands.
-        let mut held_lines = lines.clone();
-        pictures::hold(&mut held_lines);
-        let mut found = convert(&held_lines);
+        // A picture goes through as a placeholder and stays in its anchor
+        // where the placeholder lands.
+        let found = pictures::converted(lines, convert);
         if found.is_empty() {
             return false;
-        }
-        for conversion in &mut found {
-            let mut part = RichBody {
-                blocks: lines.blocks[conversion.lines.clone()].to_vec(),
-            };
-            let held = pictures::hold(&mut part);
-            pictures::restore(&mut conversion.body, &held);
         }
         let buffer = &self.buffer;
         // A cursor inside a run that is rewritten ends up after the new
