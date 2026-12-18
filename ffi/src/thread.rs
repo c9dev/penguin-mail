@@ -32,8 +32,10 @@ use crate::listing::ThreadKey;
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
 
+mod files;
 mod ports;
 
+pub use files::{PreviewData, SavedAll, Scaler};
 use ports::Ports;
 
 /// Where a page with no address of its own loads from: nowhere, so it
@@ -178,6 +180,9 @@ pub trait ThreadHold: Send + Sync {
     fn bodies(&self, message_ids: Vec<String>) -> Option<futures::future::BoxFuture<'static, ()>>;
     /// Awaited in place of waiting `seconds`, when it answers.
     fn sleep(&self, seconds: u32) -> Option<futures::future::BoxFuture<'static, ()>>;
+    /// Awaited by an async call of the conversation (`preview`,
+    /// `save_all`) once its work is done and before its answer leaves.
+    fn acted(&self, call: &str) -> Option<futures::future::BoxFuture<'static, ()>>;
 }
 
 #[cfg(feature = "fake")]
@@ -359,7 +364,10 @@ impl ThreadHandle {
 
     /// Shows nothing, and drops a thread on its way to the screen.
     pub fn clear(&self) {
-        self.on_thread(|open| open.view.leave());
+        self.on_thread(|open| {
+            open.leave_previews();
+            open.view.leave();
+        });
     }
 
     /// Opens the message `message_id` names when it is closed and closes
@@ -445,7 +453,10 @@ impl Drop for ThreadHandle {
         };
         let key = self.key;
         mail.post(move |owned| {
-            owned.threads.borrow_mut().remove(&key);
+            let gone = owned.threads.borrow_mut().remove(&key);
+            if let Some(gone) = gone {
+                gone.ports.scratch.forget_all();
+            }
         });
     }
 }
@@ -477,6 +488,7 @@ impl OpenConversation {
     }
 
     fn show(&self, key: ThreadKey) {
+        self.leave_previews();
         // The row's other fields only stand in for what the store lacks:
         // the subject of a thread with no messages stored, and the flag
         // colour, which the page does not draw. A row for one message
@@ -549,12 +561,12 @@ impl OpenConversation {
         let found = id.rsplit_once('/').and_then(|(message_id, index)| {
             let index: usize = index.parse().ok()?;
             self.view.find(|open| {
-                let body = open.bodies.get(message_id)?.as_ref().ok()?;
-                let attachment = body.attachments.get(index)?.clone();
-                Some((open.target(), message_id.to_string(), attachment))
+                let (account_id, attachment, source) =
+                    mailrs_client::attachments::source_of(open, message_id, index)?;
+                Some((account_id, message_id.to_string(), attachment, source))
             })
         });
-        let Some((target, message_id, attachment)) = found else {
+        let Some((account_id, message_id, attachment, source)) = found else {
             return Err(FfiError::failed("the attachment is not on screen"));
         };
         let name = attachment.filename.clone();
@@ -563,7 +575,7 @@ impl OpenConversation {
             .toast(fill(&gettext("Downloading {file}…"), &[("file", &name)]));
         let saved = self
             .ports
-            .save_attachment(target.account_id, message_id, attachment, to.clone())
+            .save_attachment(account_id, message_id, &attachment, source, to.clone())
             .await;
         match saved {
             Ok(()) => {

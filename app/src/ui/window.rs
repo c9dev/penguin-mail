@@ -4,7 +4,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
@@ -4897,69 +4896,6 @@ fn sender_is_vip(view: &ConversationView, settings: &Settings) -> bool {
         .unwrap_or(false)
 }
 
-/// An attachment name that stays within the chosen folder on every
-/// system. The sender picks the name, so anything a path or a Windows
-/// file name cannot hold becomes `_`, a reserved device name such as
-/// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
-fn attachment_name(name: &str) -> String {
-    if !cfg!(windows) {
-        let clean: String = name
-            .chars()
-            .map(|c| if c == '/' || c == '\0' { '_' } else { c })
-            .collect();
-        return if clean.trim().is_empty() || clean == "." || clean == ".." {
-            "attachment".into()
-        } else {
-            clean
-        };
-    }
-    // Windows reads a backslash and a drive colon as path, refuses the
-    // other five, drops trailing dots and spaces, and keeps device names.
-    let mapped: String = name
-        .chars()
-        .map(|c| {
-            if c.is_control() || "/\\:*?\"<>|".contains(c) {
-                '_'
-            } else {
-                c
-            }
-        })
-        .collect();
-    let clean = mapped.trim_end_matches(['.', ' ']);
-    if clean.trim().is_empty() {
-        return "attachment".into();
-    }
-    let stem = clean.split('.').next().unwrap_or_default().trim_end();
-    let reserved = matches!(
-        stem.to_ascii_uppercase().as_str(),
-        "CON" | "PRN" | "AUX" | "NUL"
-    ) || matches!(stem.as_bytes(), [a, b, c, b'1'..=b'9']
-        if [a, b, c].map(u8::to_ascii_uppercase) == *b"COM"
-            || [a, b, c].map(u8::to_ascii_uppercase) == *b"LPT");
-    if reserved {
-        format!("_{clean}")
-    } else {
-        clean.to_string()
-    }
-}
-
-/// `dir/name`, or `dir/name (2).ext` and so on when that exists.
-fn unique_path(dir: &std::path::Path, name: &str) -> PathBuf {
-    let clean = attachment_name(name);
-    let candidate = dir.join(&clean);
-    if !candidate.exists() {
-        return candidate;
-    }
-    let (stem, ext) = match clean.rsplit_once('.') {
-        Some((stem, ext)) if !stem.is_empty() => (stem.to_string(), format!(".{ext}")),
-        _ => (clean.clone(), String::new()),
-    };
-    (2..)
-        .map(|n| dir.join(format!("{stem} ({n}){ext}")))
-        .find(|p| !p.exists())
-        .expect("some name is free")
-}
-
 /// The account and mailbox id to keep in step once `mailbox` lands on
 /// screen: a folder on an account whose mail sits in one mailbox at a
 /// time, since its window otherwise fills only as far as a listing has
@@ -5059,42 +4995,6 @@ fn arranged_room(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[cfg(not(windows))]
-    #[test]
-    fn attachment_names_stay_inside_the_folder_on_unix() {
-        for (given, kept) in [
-            ("a/b", "a_b"),
-            ("..\\x:y?", "..\\x:y?"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn attachment_names_stay_inside_the_folder() {
-        for (given, kept) in [
-            ("..\\..\\x.bat", ".._.._x.bat"),
-            ("C:\\Windows\\x.bat", "C__Windows_x.bat"),
-            ("CON.txt", "_CON.txt"),
-            ("com1", "_com1"),
-            ("Lpt9.tar.gz", "_Lpt9.tar.gz"),
-            ("COM0.txt", "COM0.txt"),
-            ("abé", "abé"),
-            ("Re: Invoice?", "Re_ Invoice_"),
-            ("a/b", "a_b"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("name. ", "name"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
-    }
 
     #[test]
     fn a_folder_on_a_folder_account_is_followed_when_opened() {

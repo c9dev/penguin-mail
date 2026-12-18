@@ -12,19 +12,11 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use futures::future::LocalBoxFuture;
-use mailrs_domain::{AccountId, MessageBody};
-
+use mailrs_client::attachments::{THUMBNAIL_EDGE, data_uri, thumbnail_cache};
 use mailrs_client::core::{Core, Sync};
-use mailrs_client::open_thread::pictures::{Inline, Picture, Recent, gather, thumbnails_wanted};
+use mailrs_client::open_thread::pictures::{Inline, Recent};
 use mailrs_client::open_thread::run::InlinePictures as Found;
-
-/// How wide the picture on a row is drawn, in pixels of the stored copy.
-/// Twice the 32 the page shows, so it stays sharp on a HiDPI screen.
-const THUMBNAIL_EDGE: i32 = 64;
-
-/// Bytes of row pictures kept, which is several hundred of them.
-const THUMBNAIL_BYTES: usize = 4 * 1024 * 1024;
+use mailrs_domain::{AccountId, MessageBody};
 
 /// What the window keeps of the pictures it fetched.
 pub(super) struct Pictures {
@@ -38,7 +30,7 @@ impl Pictures {
         Pictures {
             inline: Inline::new(Rc::clone(&core)),
             core,
-            thumbnails: RefCell::new(Recent::new(THUMBNAIL_BYTES)),
+            thumbnails: thumbnail_cache(),
         }
     }
 
@@ -63,48 +55,16 @@ impl Pictures {
         sync: &Arc<Sync>,
         bodies: &[(String, Arc<MessageBody>)],
     ) -> HashMap<String, String> {
-        let fetch = |picture: Picture| -> LocalBoxFuture<'static, Option<String>> {
-            let (core, sync) = (Rc::clone(&self.core), Arc::clone(sync));
-            Box::pin(async move {
-                let made = core
-                    .call(async move {
-                        let bytes = mailrs_sync::background(async move {
-                            sync.attachment(&picture.message_id, &picture.attachment_id)
-                                .await
-                        })
-                        .await?;
-                        // gdk-pixbuf decodes through glycin's sandboxed
-                        // loader, which can leave a caller waiting for
-                        // good. The row keeps its paperclip then.
-                        let shrunk = tokio::time::timeout(
-                            crate::ui::texture::WAIT,
-                            tokio::task::spawn_blocking(move || shrink(&bytes)),
-                        )
-                        .await??;
-                        Ok::<_, anyhow::Error>(shrunk)
-                    })
-                    .await;
-                made.ok().flatten()
-            })
-        };
-        gather(
+        mailrs_client::attachments::thumbnails(
+            &self.core,
             &self.thumbnails,
             account_id,
-            thumbnails_wanted(bodies),
-            fetch,
+            sync,
+            bodies,
+            Arc::new(|bytes| shrink(&bytes)),
         )
         .await
-        .into_iter()
-        .map(|(picture, uri)| (picture.attachment_id, uri))
-        .collect()
     }
-}
-
-/// `bytes` as a `data:` URI of type `mime`.
-fn data_uri(mime: &str, bytes: &[u8]) -> String {
-    use base64::Engine;
-    let encoded = base64::engine::general_purpose::STANDARD.encode(bytes);
-    format!("data:{mime};base64,{encoded}")
 }
 
 /// A picture small enough to sit in the page, as a PNG `data:` URI, or
@@ -117,8 +77,8 @@ fn shrink(data: &[u8]) -> Option<String> {
     let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from(data));
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
         &stream,
-        THUMBNAIL_EDGE,
-        THUMBNAIL_EDGE,
+        THUMBNAIL_EDGE as i32,
+        THUMBNAIL_EDGE as i32,
         true,
         gio::Cancellable::NONE,
     )

@@ -169,6 +169,14 @@ pub(crate) struct Owned {
         Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
+    /// Swift's picture shrinker, once it has handed it over.
+    pub(crate) scaler: RefCell<Option<Arc<dyn crate::Scaler>>>,
+    /// The small pictures the attachment rows show, kept for the next
+    /// opening of a conversation.
+    pub(crate) thumbnails: RefCell<mailrs_client::open_thread::pictures::Recent>,
+    /// Where previews of attachments are written: private to the person,
+    /// and swept at the next start.
+    pub(crate) previews: std::path::PathBuf,
 }
 
 impl Owned {
@@ -223,6 +231,9 @@ impl Owned {
                 Rc::clone(&core),
             )),
             faces: crate::faces::Faces::default(),
+            scaler: RefCell::new(None),
+            thumbnails: mailrs_client::attachments::thumbnail_cache(),
+            previews: mailrs_client::attachments::scratch::folder(core.demo_folder()),
             core,
         }
     }

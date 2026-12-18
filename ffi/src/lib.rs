@@ -27,8 +27,8 @@ mod listing;
 mod menus;
 mod message_menus;
 mod organize;
-mod queued;
 mod owner;
+mod queued;
 mod rules;
 mod settings;
 mod setup;
@@ -81,7 +81,6 @@ pub use listing::{
     SortByKind, SortData, SortField, ThreadKey, ThreadRow,
 };
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
-pub use queued::{CancelData, QueuedButtonData, QueuedButtonKind, QueuedCardData};
 pub use message_menus::{
     LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind,
     MessageMenuData, PageRequestData, PageScriptsData,
@@ -92,6 +91,7 @@ pub use organize::{
 };
 #[cfg(feature = "fake")]
 pub use organize::{ManageFoldersHold, OrganizeHold};
+pub use queued::{CancelData, QueuedButtonData, QueuedButtonKind, QueuedCardData};
 #[cfg(feature = "fake")]
 pub use rules::RulesHold;
 pub use rules::{
@@ -136,7 +136,8 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
-    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
+    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, PreviewData, SavedAll, Scaler,
+    ThemeKind, ThreadHandle, ThreadSink,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 

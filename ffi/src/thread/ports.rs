@@ -56,7 +56,7 @@ struct Known {
 
 /// One conversation's ports, as its runs see them.
 pub(super) struct Ports {
-    core: Rc<Core>,
+    pub(super) core: Rc<Core>,
     /// What the owner keeps, which a read mark brings in line as an
     /// action does. Weak, since the owner keeps the conversation.
     owned: Weak<Owned>,
@@ -67,7 +67,14 @@ pub(super) struct Ports {
     pictures: Rc<Inline>,
     known: RefCell<Known>,
     #[cfg_attr(not(feature = "fake"), allow(dead_code))]
-    hold: Option<Holding>,
+    pub(super) hold: Option<Holding>,
+    /// The scratch copies this conversation's previews wrote.
+    pub(super) scratch: mailrs_client::attachments::scratch::Scratch,
+    /// Where they go.
+    pub(super) previews: std::path::PathBuf,
+    /// The picture shrinker and the row pictures kept, which the owner
+    /// shares across conversations.
+    owned_pictures: Weak<Owned>,
 }
 
 impl Ports {
@@ -85,6 +92,9 @@ impl Ports {
             pictures: Rc::clone(&owned.pictures),
             known: RefCell::default(),
             hold,
+            scratch: Default::default(),
+            previews: owned.previews.clone(),
+            owned_pictures: Rc::downgrade(owned),
         }
     }
 
@@ -102,21 +112,12 @@ impl Ports {
         &self,
         account_id: AccountId,
         message_id: String,
-        attachment: Attachment,
+        attachment: &Attachment,
+        source: mailrs_client::attachments::Source,
         to: String,
     ) -> anyhow::Result<()> {
-        let sync = self
-            .core
-            .account(account_id)
-            .ok_or_else(|| anyhow::anyhow!("the account has stopped syncing"))?;
-        let part = attachment
-            .attachment_id
-            .ok_or_else(|| anyhow::anyhow!("the server names no way to fetch the file"))?;
         let data = self
-            .core
-            .call_for(account_id, async move {
-                sync.attachment(&message_id, &part).await
-            })
+            .bytes(account_id, message_id, attachment, source)
             .await?;
         self.core
             .call(
@@ -297,10 +298,35 @@ impl Effects for Ports {
 
     fn thumbnails(
         &self,
-        _account_id: AccountId,
-        _bodies: Vec<(String, Arc<MessageBody>)>,
+        account_id: AccountId,
+        bodies: Vec<(String, Arc<MessageBody>)>,
     ) -> Answer<'_, HashMap<String, String>> {
-        Box::pin(async { HashMap::new() })
+        Box::pin(async move {
+            let Some(owned) = self.owned_pictures.upgrade() else {
+                return HashMap::new();
+            };
+            // Until Swift hands over its shrinker the rows keep their
+            // paperclips.
+            let Some(scaler) = owned.scaler.borrow().clone() else {
+                return HashMap::new();
+            };
+            let Some(sync) = self.core.account(account_id) else {
+                return HashMap::new();
+            };
+            let shrink: mailrs_client::attachments::Shrink = Arc::new(move |bytes| {
+                let png = scaler.shrink(bytes, mailrs_client::attachments::THUMBNAIL_EDGE)?;
+                Some(mailrs_client::attachments::data_uri("image/png", &png))
+            });
+            mailrs_client::attachments::thumbnails(
+                &self.core,
+                &owned.thumbnails,
+                account_id,
+                &sync,
+                &bodies,
+                shrink,
+            )
+            .await
+        })
     }
 
     fn open_invitation(

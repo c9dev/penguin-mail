@@ -9,9 +9,10 @@ use crate::common::{BOTH, Running, demo_lock};
 use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_client::settings::{MarkRead, RemoteImages};
+use mailrs_ffi::Scaler;
 use mailrs_ffi::{
-    ArticlePatch, AttachmentRow, ImageOffer, PenguinMail, ThemeKind, ThreadHandle, ThreadHold,
-    ThreadKey, ThreadSink,
+    ArticlePatch, AttachmentRow, ImageOffer, PenguinMail, PreviewData, ThemeKind, ThreadHandle,
+    ThreadHold, ThreadKey, ThreadSink,
 };
 
 /// One call the sink heard.
@@ -244,6 +245,10 @@ impl ThreadHold for HoldBodies {
     fn sleep(&self, _seconds: u32) -> Option<BoxFuture<'static, ()>> {
         None
     }
+
+    fn acted(&self, _call: &str) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
 }
 
 #[test]
@@ -406,6 +411,10 @@ impl ThreadHold for HoldDelay {
                 let _ = release.await;
             }
         }))
+    }
+
+    fn acted(&self, _call: &str) -> Option<BoxFuture<'static, ()>> {
+        None
     }
 }
 
@@ -1036,4 +1045,270 @@ fn the_page_scripts_and_requests_come_from_rust() {
             .page_request("mailrs:toggle/m1".into())
             .is_none()
     );
+}
+
+/// Opens the lake photos' thread and waits for its two attachment rows.
+fn lake(running: &mut Running) -> (Shown, Demo, Vec<AttachmentRow>) {
+    let lake = demo_thread(running, "Photos from the lake");
+    let mut open = Shown::open(running);
+    open.thread.show(lake.key.clone());
+    open.until(running, "the files", |o| {
+        o.log
+            .iter()
+            .any(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+    });
+    let Some(Seen::Attachments(items)) = open
+        .log
+        .iter()
+        .rfind(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+        .cloned()
+    else {
+        unreachable!()
+    };
+    (open, lake, items)
+}
+
+#[test]
+fn previewing_a_demo_attachment_writes_a_scratch_file() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (open, _, items) = lake(&mut running);
+        let thread = Arc::clone(&open.thread);
+        let id = items[0].id.clone();
+        let shown = running
+            .wait(30, async move { thread.preview_attachment(id).await })
+            .expect("previewed");
+        let PreviewData::File { path } = shown else {
+            panic!("{mode:?}: {shown:?}");
+        };
+        let path = std::path::PathBuf::from(path);
+        assert_eq!(
+            path.file_name().unwrap().to_string_lossy(),
+            "dock-sunrise.jpg",
+            "{mode:?}"
+        );
+        assert!(!std::fs::read(&path).unwrap().is_empty(), "{mode:?}");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode_of =
+                |p: &std::path::Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode_of(&path), 0o600, "{mode:?}: private to the person");
+            assert_eq!(mode_of(path.parent().unwrap()), 0o700, "{mode:?}");
+        }
+        // Quick Look closing gives the copy back.
+        open.thread
+            .forget_preview(path.to_string_lossy().into_owned());
+        running.wait(30, async {});
+        for _ in 0..50 {
+            if !path.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            running.wait(30, async {});
+        }
+        assert!(!path.exists(), "{mode:?}: the copy goes with its panel");
+        let thread = Arc::clone(&open.thread);
+        let nothing = running.wait(30, async move {
+            thread.preview_attachment("nothing/9".into()).await
+        });
+        assert!(nothing.is_err(), "{mode:?}");
+    }
+}
+
+#[test]
+fn save_all_says_how_many() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (open, lake, items) = lake(&mut running);
+        let folder = tempfile::tempdir().unwrap();
+        let message = lake.messages[0].clone();
+        assert_eq!(items[0].message_id, message, "{mode:?}");
+        let name = folder
+            .path()
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let save = |running: &mut Running| {
+            let (thread, message) = (Arc::clone(&open.thread), message.clone());
+            let to = folder.path().to_string_lossy().into_owned();
+            running.wait(30, async move { thread.save_all(message, to).await })
+        };
+        let first = save(&mut running).expect("saved");
+        assert_eq!(
+            first.line,
+            format!("Saved 2 attachments to {name}"),
+            "{mode:?}"
+        );
+        assert_eq!(first.paths.len(), 2, "{mode:?}");
+        assert!(folder.path().join("dock-sunrise.jpg").exists(), "{mode:?}");
+        assert!(folder.path().join("ridge.jpg").exists(), "{mode:?}");
+        // A second Save All never writes over the first.
+        let second = save(&mut running).expect("saved again");
+        assert_eq!(second.paths.len(), 2, "{mode:?}");
+        assert!(
+            folder.path().join("dock-sunrise (2).jpg").exists(),
+            "{mode:?}"
+        );
+        // Rust said "Saving 2 attachments…" while it worked.
+        let mut open = open;
+        open.until(&mut running, "the toast", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Toast(t) if t == "Saving 2 attachments…"))
+        });
+        let thread = Arc::clone(&open.thread);
+        let none = running.wait(30, async move {
+            thread.save_all("nothing".into(), "/nowhere".into()).await
+        });
+        assert!(none.is_err(), "{mode:?}");
+    }
+}
+
+/// Holds the answer of one async call until the test lets it go.
+struct HoldActed {
+    call: &'static str,
+    held: async_channel::Sender<()>,
+    release: Mutex<Option<futures::channel::oneshot::Receiver<()>>>,
+}
+
+impl ThreadHold for HoldActed {
+    fn bodies(&self, _message_ids: Vec<String>) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn sleep(&self, _seconds: u32) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn acted(&self, call: &str) -> Option<BoxFuture<'static, ()>> {
+        if call != self.call {
+            return None;
+        }
+        let release = self.release.lock().unwrap().take()?;
+        let _ = self.held.try_send(());
+        Some(Box::pin(async move {
+            let _ = release.await;
+        }))
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_a_preview() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "preview",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the files", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+        });
+        let thread = Arc::clone(&open.thread);
+        let id = format!("{}/1", lake.messages[0]);
+        let answer = running.call(async move { thread.preview_attachment(id).await });
+        // The file is written and the answer waits.
+        running.wait(30, holding.recv()).unwrap();
+        // The person moves off the conversation.
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        let answered = running.wait(30, answer.recv()).unwrap();
+        assert!(answered.is_err(), "{mode:?}: {answered:?}");
+        // The owner still answers, and the copy went with the answer.
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            !running.wait(30, mail.accounts()).unwrap().is_empty(),
+            "{mode:?}"
+        );
+        let owner = Arc::clone(&running.mail);
+        let folder = owner.on_owner(|core: Rc<Core>| -> LocalBoxFuture<'static, _> {
+            Box::pin(async move { core.demo_folder().map(|p| p.to_path_buf()) })
+        });
+        let demo = running
+            .wait(30, folder)
+            .unwrap()
+            .expect("the demo's folder");
+        assert!(
+            !demo.join("previews").join("ridge.jpg").exists(),
+            "{mode:?}: a copy for a conversation that left stays"
+        );
+    }
+}
+
+/// Shrinks everything to the same three bytes and says what it was asked.
+struct Shrinker(async_channel::Sender<u32>);
+
+impl Scaler for Shrinker {
+    fn shrink(&self, bytes: Vec<u8>, edge: u32) -> Option<Vec<u8>> {
+        assert!(!bytes.is_empty());
+        let _ = self.0.try_send(edge);
+        Some(b"png".to_vec())
+    }
+}
+
+#[test]
+fn swifts_scaler_gives_the_attachment_rows_their_pictures() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (asked, edges) = async_channel::unbounded();
+        running.mail.set_scaler(Arc::new(Shrinker(asked)));
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let mut open = Shown::open(&running);
+        open.thread.show(lake.key.clone());
+        // "png" as a data: URI, in the row of a picture the body does not
+        // show.
+        let drawn = |s: &Seen| match s {
+            Seen::Whole { html, .. } => html.contains("data:image/png;base64,cG5n"),
+            Seen::Patch(articles) => articles
+                .iter()
+                .any(|a| a.html.contains("data:image/png;base64,cG5n")),
+            _ => false,
+        };
+        open.until(&mut running, "the pictures on the rows", |o| {
+            o.log.iter().any(drawn)
+        });
+        assert_eq!(running.wait(30, edges.recv()).unwrap(), 64, "{mode:?}");
+    }
+}
+
+#[test]
+fn rows_keep_their_paperclips_until_swift_hands_over_a_scaler() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (open, _, _) = lake(&mut running);
+        let mut open = open;
+        open.settle(&mut running, 2);
+        let drawn = |s: &Seen| match s {
+            Seen::Whole { html, .. } => html.contains("data:image/png;base64,"),
+            Seen::Patch(articles) => articles
+                .iter()
+                .any(|a| a.html.contains("data:image/png;base64,")),
+            _ => false,
+        };
+        assert!(!open.log.iter().any(drawn), "{mode:?}");
+    }
 }

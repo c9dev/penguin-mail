@@ -7,7 +7,6 @@
 //! the desktop keeps for it. Either way the file exists on disk by then,
 //! which is what lets it be dragged out into a folder.
 
-use std::io;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -17,7 +16,11 @@ use mailrs_domain::{AccountId, Attachment};
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
-use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
+use mailrs_client::attachments::{
+    all_held, attachment_name, is_message, save_all_of, save_under_free_name, saved_line,
+    saving_line, unique_path,
+};
+use mailrs_domain::translate::{fill, gettext, with_reason};
 
 impl MainWindow {
     /// Opens one attachment. A picture appears in a window; everything
@@ -91,32 +94,14 @@ impl MainWindow {
         view: &ConversationView,
         message_id: String,
     ) {
-        let found = view.find(|open| {
-            let held = open
-                .opened_files
-                .get(&message_id)
-                .cloned()
-                .unwrap_or_default();
-            let body = open.bodies.get(&message_id)?.as_ref().ok()?;
-            // A file that came out of an encrypted message has no
-            // attachment id and does not need one; its bytes are in `held`
-            // at the same index.
-            let files: Vec<(usize, Attachment)> = body
-                .attachments
-                .iter()
-                .enumerate()
-                .filter(|(index, a)| a.attachment_id.is_some() || held.len() > *index)
-                .filter(|(_, a)| !mailrs_client::render::shown_in_body(a, body))
-                .map(|(index, a)| (index, a.clone()))
-                .collect();
-            Some((open.account_id, files, held))
-        });
-        let Some((account_id, files, held)) = found else {
+        let Some(mailrs_client::attachments::SaveAll {
+            account_id,
+            files,
+            held,
+        }) = view.find(|open| save_all_of(open, &message_id))
+        else {
             return;
         };
-        if files.is_empty() {
-            return;
-        }
         // Files the window holds need no account; the rest are fetched.
         let sync = self.core.account(account_id);
         if !all_held(&files, &held) && sync.is_none() {
@@ -138,12 +123,7 @@ impl MainWindow {
             };
             let Some(folder) = folder.path() else { return };
             let count = files.len();
-            this.toast(&fill_plural(
-                "Saving {count} attachment…",
-                "Saving {count} attachments…",
-                count,
-                &[("count", &count.to_string())],
-            ));
+            this.toast(&saving_line(count));
             let mut saved = 0usize;
             let mut failed: Vec<String> = Vec::new();
             // The index is the one the message's own attachment list
@@ -173,7 +153,7 @@ impl MainWindow {
                     .core
                     .call_for(account_id, async move {
                         let data = s.attachment(&m, &attachment_id).await?;
-                        let path = super::unique_path(&folder, &name);
+                        let path = unique_path(&folder, &name);
                         tokio::task::spawn_blocking(move || {
                             std::fs::write(&path, data)?;
                             super::previews::mark_from_internet(&path);
@@ -188,27 +168,7 @@ impl MainWindow {
                     Err(_) => failed.push(attachment.filename),
                 }
             }
-            let where_to = folder
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_else(|| folder.to_string_lossy().into_owned());
-            if failed.is_empty() {
-                this.toast(&fill_plural(
-                    "Saved {count} attachment to {folder}",
-                    "Saved {count} attachments to {folder}",
-                    saved,
-                    &[("count", &saved.to_string()), ("folder", &where_to)],
-                ));
-            } else {
-                this.toast(&fill(
-                    &gettext("Saved {count} to {folder}. Could not save {files}"),
-                    &[
-                        ("count", &saved.to_string()),
-                        ("folder", &where_to),
-                        ("files", &failed.join(", ")),
-                    ],
-                ));
-            }
+            this.toast(&saved_line(saved, &failed, &folder));
         });
     }
 
@@ -288,7 +248,7 @@ impl MainWindow {
         let dialog = gtk::FileDialog::builder()
             .title(gettext("Save As…"))
             .modal(true)
-            .initial_name(super::attachment_name(&name))
+            .initial_name(attachment_name(&name))
             .build();
         if let Some(downloads) = glib::user_special_dir(glib::UserDirectory::Downloads) {
             dialog.set_initial_folder(Some(&gio::File::for_path(downloads)));
@@ -548,35 +508,6 @@ fn dismissed(error: &glib::Error) -> bool {
     error.matches(gtk::DialogError::Dismissed) || error.matches(gtk::DialogError::Cancelled)
 }
 
-/// Writes a file into `folder` under `name`, or `name (2)` and so on when
-/// that is taken, and returns where it went. It touches the disk, so the
-/// window calls it on a worker thread.
-fn save_under_free_name(
-    folder: &Path,
-    name: &str,
-    write: impl FnOnce(&Path) -> io::Result<()>,
-) -> io::Result<PathBuf> {
-    let path = super::unique_path(folder, name);
-    write(&path)?;
-    super::previews::mark_from_internet(&path);
-    Ok(path)
-}
-
-/// An attachment that is a message: `message/rfc822`, or an `.eml` name on
-/// a type that says nothing, as a sender's program that did not know the
-/// type labels it.
-pub(super) fn is_message(attachment: &Attachment) -> bool {
-    attachment.mime_type == "message/rfc822"
-        || (attachment.mime_type == "application/octet-stream"
-            && attachment.filename.to_lowercase().ends_with(".eml"))
-}
-
-/// Whether every file in `files` is among the bytes the window holds, so
-/// saving or forwarding them needs no account.
-pub(super) fn all_held(files: &[(usize, Attachment)], held: &[Vec<u8>]) -> bool {
-    files.iter().all(|(index, _)| held.len() > *index)
-}
-
 /// The bytes of one file that came out of an encrypted message, or of a
 /// loose message's own, when the open thread holds them.
 fn opened_file(view: &ConversationView, message_id: &str, index: usize) -> Option<Vec<u8>> {
@@ -602,58 +533,6 @@ fn fit(width: i32, height: i32) -> (i32, i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_message_attachment_is_known_by_type_or_by_its_eml_name() {
-        let mut a = Attachment {
-            part_id: "2".into(),
-            filename: "Fwd.eml".into(),
-            mime_type: "message/rfc822".into(),
-            size: 1,
-            attachment_id: None,
-            content_id: None,
-        };
-        assert!(is_message(&a));
-        a.mime_type = "application/octet-stream".into();
-        assert!(is_message(&a));
-        a.filename = "report.EML".into();
-        assert!(is_message(&a));
-        a.filename = "report.pdf".into();
-        assert!(!is_message(&a));
-    }
-
-    #[test]
-    fn files_the_window_holds_need_no_account() {
-        let file = |name: &str| Attachment {
-            part_id: "1".into(),
-            filename: name.into(),
-            mime_type: "text/plain".into(),
-            size: 1,
-            attachment_id: None,
-            content_id: None,
-        };
-        let held = vec![b"a".to_vec(), b"b".to_vec()];
-        assert!(all_held(&[(0, file("a")), (1, file("b"))], &held));
-        assert!(!all_held(&[(0, file("a")), (2, file("c"))], &held));
-        assert!(all_held(&[], &[]));
-    }
-
-    #[test]
-    fn saving_a_file_twice_keeps_both_copies() {
-        let folder = tempfile::tempdir().unwrap();
-        let write = |text: &'static str| {
-            save_under_free_name(folder.path(), "note.txt", move |path| {
-                std::fs::write(path, text)
-            })
-            .unwrap()
-        };
-        let first = write("one");
-        let second = write("two");
-        assert_eq!(first, folder.path().join("note.txt"));
-        assert_eq!(second, folder.path().join("note (2).txt"));
-        assert_eq!(std::fs::read_to_string(first).unwrap(), "one");
-        assert_eq!(std::fs::read_to_string(second).unwrap(), "two");
-    }
 
     #[test]
     fn a_preview_window_holds_the_picture_without_covering_the_screen() {
