@@ -32,6 +32,10 @@ public final class CalendarModel {
     public private(set) var results: [AgendaDayData] = []
     /// Why the search lists nothing, in Rust's words.
     public private(set) var noResults: String?
+    /// The mini month and the calendar list, as Rust says them.
+    public private(set) var sidebar: CalendarSidebarData?
+    /// The invitations waiting for an answer.
+    public private(set) var waiting: [WaitingCardData] = []
     /// The words in the search field.
     public var searchText = ""
     /// A search is on: the page gives way to its results.
@@ -81,6 +85,8 @@ public final class CalendarModel {
     public func close() {
         closed = true
         agenda = []
+        sidebar = nil
+        waiting = []
         results = []
         noResults = nil
         searching = false
@@ -181,6 +187,16 @@ public final class CalendarModel {
         }
     }
 
+    func heard(sidebar: CalendarSidebarData) {
+        guard !closed else { return }
+        self.sidebar = sidebar
+    }
+
+    func heard(waiting cards: [WaitingCardData]) {
+        guard !closed else { return }
+        waiting = cards
+    }
+
     func heard(results days: [AgendaDayData], none: String?) {
         guard !closed, searching else { return }
         results = days
@@ -262,6 +278,14 @@ final class CalendarBridge: CalendarSink, @unchecked Sendable {
 
     func agenda(change: AgendaChange) {
         Task { @MainActor [weak self] in self?.model?.heard(agenda: change) }
+    }
+
+    func sidebar(sidebar: CalendarSidebarData) {
+        Task { @MainActor [weak self] in self?.model?.heard(sidebar: sidebar) }
+    }
+
+    func waiting(cards: [WaitingCardData]) {
+        Task { @MainActor [weak self] in self?.model?.heard(waiting: cards) }
     }
 
     func results(days: [AgendaDayData], none: String?) {

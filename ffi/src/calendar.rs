@@ -17,6 +17,10 @@ pub use spaces::{
     SpaceSwitchData, SpaceToggleData,
 };
 pub use records::{
+    AddCalendarData, AddCalendarKind, CalendarAccountData, CalendarColorData, CalendarEditOutcome,
+    CalendarFixData, CalendarFixKind, CalendarListRowData, CalendarRowItemData,
+    CalendarRowItemKind, CalendarSidebarData, HiddenCalendarData, MiniDayData, MiniMonthData,
+    WaitingCardData,
     AgendaChange, AgendaDayData, AgendaRowData,
     CalendarBarData, CalendarMetricsData, CalendarPageData, CalendarViewKind, DayHeadingData,
     EventBlockData, EventLookKind, EventSpotData, EventStateKind, EventTypeData, EventTypeKind,

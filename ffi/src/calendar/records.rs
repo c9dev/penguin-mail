@@ -470,3 +470,289 @@ pub(crate) fn weekday_name_of(day: NaiveDate) -> String {
 pub(crate) fn number_of(day: NaiveDate) -> u32 {
     day.day()
 }
+
+// ---- The calendar list and the mini month --------------------------------
+
+/// One day of the mini month.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MiniDayData {
+    /// `2026-09-24`, which goes back through `go_to`.
+    pub day: String,
+    pub number: u32,
+    pub in_month: bool,
+    pub today: bool,
+    /// The day the page is on.
+    pub picked: bool,
+    /// Under the week the grid shows.
+    pub in_view: bool,
+    pub busy: bool,
+    pub spoken: String,
+}
+
+/// The mini month: the weeks that hold the month's days.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MiniMonthData {
+    pub title: String,
+    /// What the arrows are named, which step the mini month only.
+    pub previous: String,
+    pub next: String,
+    pub weekdays: Vec<String>,
+    pub days: Vec<MiniDayData>,
+}
+
+/// What an account's calendars need before they show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum CalendarFixKind {
+    Connect,
+    GrantAccess,
+    SignInAgain,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarFixData {
+    pub kind: CalendarFixKind,
+    pub title: String,
+    pub spoken: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum CalendarRowItemKind {
+    Hide,
+    MuteReminders,
+    Color,
+    Rename,
+    Delete,
+    Unsubscribe,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarRowItemData {
+    pub kind: CalendarRowItemKind,
+    pub title: String,
+    pub checked: bool,
+}
+
+/// One calendar in the list.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarListRowData {
+    pub account: i64,
+    pub calendar: String,
+    pub name: String,
+    /// What a screen reader says after the name.
+    pub detail: String,
+    pub color: String,
+    pub shown: bool,
+    pub muted: bool,
+    pub menu: Vec<CalendarRowItemData>,
+}
+
+/// One account's part of the list.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarAccountData {
+    pub account: i64,
+    pub address: String,
+    pub heading: bool,
+    pub folded: bool,
+    pub line: Option<String>,
+    pub fix: Option<CalendarFixData>,
+    /// It holds calendars and no mail, so its heading carries its menu.
+    pub calendar_only: bool,
+    pub rows: Vec<CalendarListRowData>,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct HiddenCalendarData {
+    pub account: i64,
+    pub calendar: String,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum AddCalendarKind {
+    New,
+    Subscribe,
+    Holidays,
+}
+
+/// What Add Calendar offers one account.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AddCalendarData {
+    pub account: i64,
+    pub address: String,
+    pub kinds: Vec<AddCalendarKind>,
+}
+
+/// One color a calendar can take.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarColorData {
+    pub hex: String,
+    pub name: String,
+}
+
+/// The calendar sidebar: the mini month and the calendar list.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarSidebarData {
+    pub mini: MiniMonthData,
+    pub accounts: Vec<CalendarAccountData>,
+    /// The Birthdays toggle, on or off.
+    pub birthdays: bool,
+    pub hidden_title: Option<String>,
+    pub hidden: Vec<HiddenCalendarData>,
+    pub add: Vec<AddCalendarData>,
+    pub colors: Vec<CalendarColorData>,
+    pub original_color: String,
+}
+
+/// One "Waiting for your answer" card.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct WaitingCardData {
+    pub spot: EventSpotData,
+    pub title: String,
+    /// "Wed 15:00".
+    pub when: String,
+    /// What a screen reader adds to the title.
+    pub detail: String,
+    /// The thread the invitation arrived in, when the store still holds it.
+    pub mail: Option<crate::ThreadKey>,
+    pub mail_name: String,
+}
+
+/// How an edit to the calendar list went.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+pub enum CalendarEditOutcome {
+    /// The copy took it; `line` says so when there is something to say.
+    Done {
+        line: Option<String>,
+    },
+    /// The account has not granted the permission yet.
+    NeedsPermission,
+    Failed {
+        line: String,
+    },
+    /// The calendar closed first, and nothing was done.
+    Closed,
+}
+
+impl MiniMonthData {
+    pub(crate) fn of(mini: &mailrs_client::calendar::list::Mini) -> Self {
+        use mailrs_domain::translate::gettext;
+        Self {
+            title: mini.title.clone(),
+            previous: gettext("Previous Month"),
+            next: gettext("Next Month"),
+            weekdays: mini.weekdays.clone(),
+            days: mini
+                .days
+                .iter()
+                .map(|d| MiniDayData {
+                    day: d.day.to_string(),
+                    number: d.number,
+                    in_month: d.in_month,
+                    today: d.today,
+                    picked: d.picked,
+                    in_view: d.in_view,
+                    busy: d.busy,
+                    spoken: d.spoken.clone(),
+                })
+                .collect(),
+        }
+    }
+}
+
+impl CalendarSidebarData {
+    pub(crate) fn of(side: &mailrs_client::calendar::list::Sidebar) -> Self {
+        use mailrs_client::calendar::list::{AddKind, FixKind, ItemKind};
+        Self {
+            mini: MiniMonthData::of(&side.mini),
+            accounts: side
+                .accounts
+                .iter()
+                .map(|a| CalendarAccountData {
+                    account: a.account,
+                    address: a.address.clone(),
+                    heading: a.heading,
+                    folded: a.folded,
+                    line: a.line.clone(),
+                    fix: a.fix.as_ref().map(|f| CalendarFixData {
+                        kind: match f.kind {
+                            FixKind::Connect => CalendarFixKind::Connect,
+                            FixKind::GrantAccess => CalendarFixKind::GrantAccess,
+                            FixKind::SignInAgain => CalendarFixKind::SignInAgain,
+                        },
+                        title: f.title.clone(),
+                        spoken: f.spoken.clone(),
+                    }),
+                    calendar_only: a.calendar_only,
+                    rows: a
+                        .rows
+                        .iter()
+                        .map(|r| CalendarListRowData {
+                            account: r.account,
+                            calendar: r.calendar.clone(),
+                            name: r.name.clone(),
+                            detail: r.detail.clone(),
+                            color: r.color.clone(),
+                            shown: r.shown,
+                            muted: r.muted,
+                            menu: r
+                                .menu
+                                .iter()
+                                .map(|i| CalendarRowItemData {
+                                    kind: match i.kind {
+                                        ItemKind::Hide => CalendarRowItemKind::Hide,
+                                        ItemKind::MuteReminders => {
+                                            CalendarRowItemKind::MuteReminders
+                                        }
+                                        ItemKind::Color => CalendarRowItemKind::Color,
+                                        ItemKind::Rename => CalendarRowItemKind::Rename,
+                                        ItemKind::Delete => CalendarRowItemKind::Delete,
+                                        ItemKind::Unsubscribe => CalendarRowItemKind::Unsubscribe,
+                                    },
+                                    title: i.title.clone(),
+                                    checked: i.checked,
+                                })
+                                .collect(),
+                        })
+                        .collect(),
+                })
+                .collect(),
+            birthdays: side.birthdays,
+            hidden_title: side.hidden_title.clone(),
+            hidden: side
+                .hidden
+                .iter()
+                .map(|h| HiddenCalendarData {
+                    account: h.account,
+                    calendar: h.calendar.clone(),
+                    title: h.title.clone(),
+                })
+                .collect(),
+            add: side
+                .add
+                .iter()
+                .map(|a| AddCalendarData {
+                    account: a.account,
+                    address: a.address.clone(),
+                    kinds: a
+                        .kinds
+                        .iter()
+                        .map(|k| match k {
+                            AddKind::New => AddCalendarKind::New,
+                            AddKind::Subscribe => AddCalendarKind::Subscribe,
+                            AddKind::Holidays => AddCalendarKind::Holidays,
+                        })
+                        .collect(),
+                })
+                .collect(),
+            colors: side
+                .colors
+                .iter()
+                .map(|c| CalendarColorData {
+                    hex: c.hex.clone(),
+                    name: c.name.clone(),
+                })
+                .collect(),
+            original_color: side.original_color.clone(),
+        }
+    }
+}

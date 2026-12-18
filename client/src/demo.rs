@@ -1304,6 +1304,12 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             // not about the banner.
             fake.withhold(mailrs_gmail::SETTINGS_SCOPE);
         }
+        if index == 2 && std::env::var_os("MAILRS_DEMO_WITHHOLD_CALENDAR").is_some() {
+            // The person left the calendar box unticked: the calendar list
+            // says so and offers Grant Access. Off by default, since it
+            // empties this account's week.
+            fake.withhold(mailrs_gmail::calendar::CALENDAR_SCOPE);
+        }
         let mine: Vec<&Sample> = samples.iter().filter(|s| s.account == index).collect();
         for sample in &mine {
             sample.put_in(&fake, account_id, now);

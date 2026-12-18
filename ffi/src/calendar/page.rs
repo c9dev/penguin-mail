@@ -13,6 +13,7 @@ use futures::future::LocalBoxFuture;
 use mailrs_client::calendar::bar::OlderNote;
 use mailrs_client::calendar::bar::{self, CalendarAccount, Calendars};
 use mailrs_client::calendar::core_calendar::{self, CoreCalendar};
+use mailrs_client::calendar::list;
 use mailrs_client::calendar::range::{Range, ViewKind};
 use mailrs_client::calendar::run;
 use mailrs_client::calendar::run::{
@@ -23,18 +24,18 @@ use mailrs_client::calendar::{agenda, drag, grid, kinds, month, range, shown};
 use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
 use mailrs_client::settings::Change;
-use mailrs_domain::calendar::{Event, Occurrence};
-use mailrs_domain::translate::gettext;
-use mailrs_domain::{AccountId, EpochMillis};
+use mailrs_domain::calendar::{Calendar, Event, Occurrence};
+use mailrs_domain::translate::{gettext, with_reason};
+use mailrs_domain::{Account, AccountId, EpochMillis};
 use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
-use mailrs_sync::{Permitted, Waiting};
+use mailrs_sync::{Offers, Permitted, Waiting, Withheld};
 
 use super::records::{
-    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarMetricsData,
-    CalendarPageData, CalendarViewKind, DayHeadingData, EventBlockData, EventSpotData,
-    MonthBarData, MonthDayData, MonthWeekData, MoreCardData, NowLineData, StripCardData,
-    TimedBlockData, WorkingBandData,
+    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarEditOutcome,
+    CalendarMetricsData, CalendarPageData, CalendarSidebarData, CalendarViewKind, DayHeadingData,
+    EventBlockData, EventSpotData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData,
+    NowLineData, StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -51,6 +52,10 @@ pub trait CalendarSink: Send + Sync {
     fn scroll(&self, hour: f64);
     /// What the agenda gained or lost.
     fn agenda(&self, change: AgendaChange);
+    /// The mini month and the calendar list.
+    fn sidebar(&self, sidebar: CalendarSidebarData);
+    /// The invitations waiting for an answer, soonest first.
+    fn waiting(&self, cards: Vec<WaitingCardData>);
     /// What a search found, a heading per day, soonest first, or why there
     /// is nothing to list.
     fn results(&self, days: Vec<AgendaDayData>, none: Option<String>);
@@ -90,6 +95,17 @@ pub(crate) struct OpenCalendar {
     size: Cell<Option<(f64, f64)>>,
     /// What the list says about older events.
     older: RefCell<Option<OlderNote>>,
+    /// What the copy listed and the mini month's busy days, for a redraw of
+    /// the sidebar that reads nothing.
+    listed: RefCell<Vec<Listed>>,
+    busy_days: RefCell<HashSet<NaiveDate>>,
+    /// The month a step of the mini month moved to, and the day the page was
+    /// on then: the mini month follows the page again once it moves.
+    mini_stepped: Cell<Option<(NaiveDate, NaiveDate)>>,
+    /// The sidebar last sent.
+    sidebar_sent: RefCell<Option<CalendarSidebarData>>,
+    /// The first day the agenda lists, which earlier days go above.
+    agenda_first: RefCell<Option<String>>,
     #[cfg(feature = "fake")]
     hold: Option<Holding>,
 }
@@ -182,6 +198,91 @@ impl OpenCalendar {
     }
 
     /// Sends the header.
+    /// The month the mini month shows: the page's, unless a step moved it
+    /// since the page last moved.
+    fn mini_month(&self) -> NaiveDate {
+        match self.mini_stepped.get() {
+            Some((day, month)) if day == self.day.get() => month,
+            _ => self.day.get(),
+        }
+    }
+
+    /// Moves the mini month by `by` months and reads its busy days; the page
+    /// stays where it is.
+    fn step_mini(&self, by: i32) {
+        let month = list::adjacent_month(self.mini_month(), by);
+        self.mini_stepped.set(Some((self.day.get(), month)));
+        if let Some(run) = self.run() {
+            run.read_sidebar(false);
+        }
+    }
+
+    /// Sends the mini month and the calendar list as the copy and the
+    /// settings say them now, when they differ from what was sent.
+    pub(crate) fn show_sidebar(&self) {
+        let Some(owned) = self.owned.upgrade() else {
+            return;
+        };
+        if !self.live() {
+            return;
+        }
+        let settings = owned.settings.settings();
+        let listed = self.listed.borrow();
+        let rows: Vec<(Account, Offers, Withheld, Vec<Calendar>)> = self
+            .accounts
+            .borrow()
+            .iter()
+            .map(|(account, offers, withheld)| {
+                let calendars = listed
+                    .iter()
+                    .find(|one| one.account_id == account.id)
+                    .map(|one| one.calendars.clone())
+                    .unwrap_or_default();
+                (account.clone(), *offers, *withheld, calendars)
+            })
+            .collect();
+        let unlisted = listed
+            .iter()
+            .map(|one| (one.account_id, one.unlisted.iter().cloned().collect()))
+            .collect();
+        let accounts = list::take_off_the_list(
+            list::sidebar_accounts(&rows, |id| {
+                owned.core.missed(id, mailrs_sync::Missing::Calendar)
+            }),
+            &unlisted,
+        );
+        let day = self.day.get();
+        let band = match self.kind.get() {
+            ViewKind::Agenda => None,
+            kind => list::in_view(kind, day),
+        };
+        let mini = list::mini_month(
+            self.mini_month(),
+            day,
+            band,
+            chrono::Local::now().date_naive(),
+            &self.busy_days.borrow(),
+        );
+        let folded: HashSet<String> = settings
+            .folded_calendar_accounts
+            .iter()
+            .map(|a| a.to_lowercase())
+            .collect();
+        let muted: HashSet<String> = settings.muted_calendars.iter().cloned().collect();
+        let side = list::sidebar(
+            &accounts,
+            mini,
+            &folded,
+            &muted,
+            settings.show_contact_birthdays,
+        );
+        let data = CalendarSidebarData::of(&side);
+        if self.sidebar_sent.borrow().as_ref() != Some(&data) {
+            self.sidebar_sent.replace(Some(data.clone()));
+            self.sink.sidebar(data);
+        }
+    }
+
     pub(crate) fn show_bar(&self) {
         let Some(owned) = self.owned.upgrade() else {
             return;
@@ -426,6 +527,18 @@ impl OpenCalendar {
 
     /// Sends what the agenda gained or lost.
     fn say_agenda(&self, change: AgendaChange) {
+        match &change {
+            AgendaChange::Replace { days } | AgendaChange::Redraw { days } => {
+                self.agenda_first
+                    .replace(days.first().map(|d| d.day.clone()));
+            }
+            AgendaChange::Prepend { days } => {
+                if let Some(first) = days.first() {
+                    self.agenda_first.replace(Some(first.day.clone()));
+                }
+            }
+            AgendaChange::Append { .. } | AgendaChange::NoEarlier => {}
+        }
         self.sink.agenda(change);
     }
 
@@ -698,10 +811,10 @@ impl Desk for Ports {
     }
 
     fn mini(&self) -> Range {
-        let day = self
+        let month = self
             .open()
-            .map_or_else(|| self.today(), |open| open.day.get());
-        Range::around(ViewKind::Month, day)
+            .map_or_else(|| self.today(), |open| open.mini_month());
+        Range::around(ViewKind::Month, month)
     }
 
     fn wanted_from(&self) -> EpochMillis {
@@ -891,8 +1004,8 @@ impl Effects for Ports {
 
     fn open_in_list(&self, _o: &Occurrence) {}
 
-    fn draw_sidebar(&self, listed: Vec<Listed>, _busy: Vec<Occurrence>, _mini: Range) {
-        let Some(open) = self.open().filter(|open| !open.closed.get()) else {
+    fn draw_sidebar(&self, listed: Vec<Listed>, busy: Vec<Occurrence>, mini: Range) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
             return;
         };
         let mut by_key: Calendars = HashMap::new();
@@ -912,10 +1025,49 @@ impl Effects for Ports {
                 .flat_map(|one| one.unlisted.iter().map(|id| (one.account_id, id.clone())))
                 .collect(),
         );
+        let (show_declined, pending) = open.keeping();
+        let kept: Vec<Occurrence> = busy
+            .into_iter()
+            .filter(|o| shown::keep(o, show_declined, pending.as_ref()))
+            .collect();
+        open.busy_days.replace(shown::busy_days(
+            &kept,
+            mini.first,
+            mini.days,
+            &chrono::Local,
+        ));
+        open.listed.replace(listed);
         open.show_bar();
+        open.show_sidebar();
     }
 
-    fn draw_waiting(&self, _waiting: Vec<Waiting>) {}
+    fn draw_waiting(&self, waiting: Vec<Waiting>) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        let zone = chrono::Local;
+        let cards = waiting
+            .iter()
+            .map(|w| WaitingCardData {
+                spot: EventSpotData {
+                    account: w.account_id,
+                    calendar: w.calendar.clone(),
+                    id: w.id.clone(),
+                    start: w.start,
+                },
+                title: w.title.clone(),
+                when: words::waiting_when_words(w.start, w.all_day, &zone),
+                detail: words::waiting_card_detail(w.start, w.all_day, &zone),
+                mail: w.thread_id.as_ref().map(|thread_id| crate::ThreadKey {
+                    account: w.account_id,
+                    thread_id: thread_id.clone(),
+                    message_id: None,
+                }),
+                mail_name: words::waiting_mail_name(&w.title),
+            })
+            .collect();
+        open.sink.waiting(cards);
+    }
 
     fn draw_list(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) {
         let Some(open) = self.open().filter(|open| open.live()) else {
@@ -944,7 +1096,13 @@ impl Effects for Ports {
             return;
         };
         let found = open.kept(shown::not_yet_listed(found, listed_from), first, last);
-        let days = open.agenda_days(&found);
+        let mut days = open.agenda_days(&found);
+        // An event that began earlier and runs on has a day for each of its
+        // days, but only the days up to where the list starts go above it:
+        // the list says the rest where it holds them.
+        if let Some(first_listed) = open.agenda_first.borrow().as_ref() {
+            days.retain(|day| &day.day <= first_listed);
+        }
         open.say_agenda(AgendaChange::Prepend { days });
     }
 
@@ -1031,6 +1189,47 @@ impl Changes for Ports {
 }
 
 impl OpenCalendar {
+    /// Reads the accounts again, with what each offers and withheld.
+    async fn read_accounts(&self, owned: &Rc<Owned>) {
+        let listed = owned
+            .core
+            .read(mailrs_store::accounts::list_accounts)
+            .await
+            .unwrap_or_default();
+        let accounts: Vec<CalendarAccount> = listed
+            .into_iter()
+            .map(|account| {
+                let running = owned.core.account(account.id);
+                let services = running.as_ref().map(|sync| sync.services());
+                let offers = mailrs_client::offered::offers_for(services);
+                let withheld = mailrs_client::offered::withheld_for(
+                    running.as_ref().map(|sync| sync.services()),
+                );
+                (account, offers, withheld)
+            })
+            .collect();
+        self.accounts.replace(accounts);
+    }
+
+    /// Reads the accounts and then the calendars again: an account that
+    /// signed in, lost its password or was removed changes what the list
+    /// says.
+    pub(crate) fn refresh(self: &Rc<Self>) {
+        let Some(owned) = self.owned.upgrade() else {
+            return;
+        };
+        let open = Rc::clone(self);
+        let spawner = owned.tasks.spawner();
+        spawner.spawn(Box::pin(async move {
+            open.read_accounts(&owned).await;
+            if open.live() {
+                open.show_bar();
+                open.show_sidebar();
+            }
+            open.reload();
+        }));
+    }
+
     /// Reads the calendars and the page again.
     pub(crate) fn reload(&self) {
         if self.closed.get() || !self.on_screen.get() {
@@ -1140,6 +1339,11 @@ impl PenguinMail {
                     sent: RefCell::default(),
                     size: Cell::new(None),
                     older: RefCell::default(),
+                    listed: RefCell::default(),
+                    busy_days: RefCell::default(),
+                    mini_stepped: Cell::new(None),
+                    sidebar_sent: RefCell::default(),
+                    agenda_first: RefCell::default(),
                     #[cfg(feature = "fake")]
                     hold,
                 });
@@ -1156,24 +1360,7 @@ impl PenguinMail {
                     .calendars_open
                     .borrow_mut()
                     .insert(key, Rc::clone(&open));
-                let listed = owned
-                    .core
-                    .read(mailrs_store::accounts::list_accounts)
-                    .await
-                    .unwrap_or_default();
-                let accounts: Vec<CalendarAccount> = listed
-                    .into_iter()
-                    .map(|account| {
-                        let running = owned.core.account(account.id);
-                        let services = running.as_ref().map(|sync| sync.services());
-                        let offers = mailrs_client::offered::offers_for(services);
-                        let withheld = mailrs_client::offered::withheld_for(
-                            running.as_ref().map(|sync| sync.services()),
-                        );
-                        (account, offers, withheld)
-                    })
-                    .collect();
-                open.accounts.replace(accounts);
+                open.read_accounts(&owned).await;
                 open.show_bar();
                 run.reload();
                 run.fill_all();
@@ -1187,7 +1374,47 @@ impl PenguinMail {
     }
 }
 
+/// What a call answers when the calendar had closed before it ran.
+trait Closable {
+    fn closed() -> Self;
+}
+
+impl Closable for CalendarEditOutcome {
+    fn closed() -> Self {
+        CalendarEditOutcome::Closed
+    }
+}
+
+impl Closable for () {
+    fn closed() -> Self {}
+}
+
 impl CalendarHandle {
+    /// Runs `job` on the owner's thread with this calendar, unless it has
+    /// closed: then nothing runs and the answer says so.
+    async fn on_open<T: Closable + Send + 'static>(
+        &self,
+        job: impl FnOnce(Rc<Owned>, Rc<OpenCalendar>) -> LocalBoxFuture<'static, T> + Send + 'static,
+    ) -> Result<T, FfiError> {
+        let Some(mail) = self.mail.upgrade() else {
+            return Ok(T::closed());
+        };
+        let key = self.key;
+        mail.run(move |owned| -> LocalBoxFuture<'static, T> {
+            let open = owned
+                .calendars_open
+                .borrow()
+                .get(&key)
+                .cloned()
+                .filter(|open| open.live());
+            match open {
+                Some(open) => job(owned, open),
+                None => Box::pin(async { T::closed() }),
+            }
+        })
+        .await
+    }
+
     fn post(&self, job: impl FnOnce(Rc<OpenCalendar>) + Send + 'static) {
         let Some(mail) = self.mail.upgrade() else {
             return;
@@ -1330,6 +1557,163 @@ impl CalendarHandle {
             open.set_view(ViewKind::Day);
             open.go_to(day);
         });
+    }
+
+    /// Moves the mini month by `by` months and leaves the page where it is.
+    pub fn mini_step(&self, by: i32) {
+        self.post(move |open| open.step_mini(by));
+    }
+
+    /// Goes to the invitation a waiting card names and opens it once the
+    /// range has drawn.
+    pub fn open_waiting(&self, spot: EventSpotData) {
+        self.post(move |open| {
+            if let Some(run) = open.run() {
+                run.open((spot.account, spot.calendar, spot.id), spot.start);
+            }
+        });
+    }
+
+    /// Shows or hides one calendar's events, then reads the ranges again.
+    /// The provider never hears of it.
+    pub async fn set_shown(
+        &self,
+        account: i64,
+        calendar: String,
+        shown: bool,
+    ) -> Result<CalendarEditOutcome, FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                if let Some(entry) = open
+                    .calendars
+                    .borrow_mut()
+                    .get_mut(&(account, calendar.clone()))
+                {
+                    entry.shown = shown;
+                }
+                for one in open.listed.borrow_mut().iter_mut() {
+                    for entry in one.calendars.iter_mut() {
+                        if one.account_id == account && entry.id == calendar {
+                            entry.shown = shown;
+                        }
+                    }
+                }
+                open.show_sidebar();
+                let copy = owned.core.calendar_copy();
+                let saved = owned
+                    .core
+                    .call(async move { copy.show_calendar(account, &calendar, shown).await })
+                    .await
+                    .map_err(|err| err.to_string());
+                // A test holds the answer here to close the calendar under it.
+                let saved = open.held("shown", Box::pin(async move { saved })).await;
+                match saved {
+                    Ok(()) if open.live() => {
+                        if let Some(run) = open.run() {
+                            run.reload();
+                        }
+                        CalendarEditOutcome::Done { line: None }
+                    }
+                    Ok(()) => CalendarEditOutcome::Closed,
+                    Err(err) => CalendarEditOutcome::Failed {
+                        line: with_reason(
+                            &gettext("Could not change the calendar list: {reason}"),
+                            &err,
+                            &[],
+                        ),
+                    },
+                }
+            })
+        })
+        .await
+    }
+
+    /// Takes a calendar off the list, or puts it back; the provider's own
+    /// list follows where the account allows it.
+    pub async fn set_listed(
+        &self,
+        account: i64,
+        calendar: String,
+        listed: bool,
+    ) -> Result<CalendarEditOutcome, FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                let copy = owned.core.calendar_copy();
+                let saved = owned
+                    .core
+                    .call(async move { copy.list_calendar(account, &calendar, listed).await })
+                    .await;
+                match saved {
+                    Ok(Permitted::Done(())) if open.live() => {
+                        if let Some(run) = open.run() {
+                            run.reload();
+                        }
+                        CalendarEditOutcome::Done { line: None }
+                    }
+                    Ok(Permitted::Done(())) => CalendarEditOutcome::Closed,
+                    Ok(Permitted::NeedsPermission) => CalendarEditOutcome::NeedsPermission,
+                    Err(err) => CalendarEditOutcome::Failed {
+                        line: with_reason(
+                            &gettext("Could not change the calendar list: {reason}"),
+                            &err,
+                            &[],
+                        ),
+                    },
+                }
+            })
+        })
+        .await
+    }
+
+    /// Mutes a calendar's event reminders, or turns them back on.
+    pub async fn set_muted(
+        &self,
+        account: i64,
+        calendar: String,
+        muted: bool,
+    ) -> Result<(), FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                owned.change_settings(Change::CalendarMuted {
+                    account,
+                    calendar,
+                    muted,
+                });
+                open.show_sidebar();
+            })
+        })
+        .await
+    }
+
+    /// Folds an account's calendars under its heading, or opens them.
+    pub async fn set_folded(&self, account: i64, folded: bool) -> Result<(), FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                let email = open
+                    .accounts
+                    .borrow()
+                    .iter()
+                    .find(|(a, _, _)| a.id == account)
+                    .map(|(a, _, _)| a.email.clone());
+                if let Some(email) = email {
+                    owned.change_settings(Change::CalendarAccountFolded { email, folded });
+                    open.show_sidebar();
+                }
+            })
+        })
+        .await
+    }
+
+    /// Lists contact birthdays in the calendar, or stops.
+    pub async fn set_birthdays(&self, on: bool) -> Result<(), FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                owned.change_settings(Change::ShowContactBirthdays(on));
+                open.show_sidebar();
+                owned.reload_calendars();
+            })
+        })
+        .await
     }
 
     /// Closes the calendar: answers still on their way are dropped.

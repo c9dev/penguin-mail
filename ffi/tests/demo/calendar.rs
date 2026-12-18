@@ -32,8 +32,9 @@ use std::sync::Mutex;
 
 use mailrs_ffi::{
     AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarCommandKind,
-    CalendarHandle, CalendarHold, CalendarKeyKind, CalendarPageData, CalendarSink,
-    CalendarViewKind, GridKeyKind, KeyPressData, SpaceKind, SpaceSwitchData,
+    CalendarEditOutcome, CalendarFixKind, CalendarHandle, CalendarHold, CalendarKeyKind,
+    CalendarPageData, CalendarSidebarData, CalendarSink, CalendarViewKind, GridKeyKind,
+    KeyPressData, SpaceKind, SpaceSwitchData, WaitingCardData,
 };
 
 /// What the page said, in order.
@@ -44,6 +45,8 @@ struct Heard {
     scrolls: Mutex<Vec<f64>>,
     agendas: Mutex<Vec<AgendaChange>>,
     results: Mutex<Vec<(Vec<AgendaDayData>, Option<String>)>>,
+    sidebars: Mutex<Vec<CalendarSidebarData>>,
+    waitings: Mutex<Vec<Vec<WaitingCardData>>>,
 }
 
 impl CalendarSink for Heard {
@@ -66,11 +69,23 @@ impl CalendarSink for Heard {
     fn results(&self, days: Vec<AgendaDayData>, none: Option<String>) {
         self.results.lock().unwrap().push((days, none));
     }
+
+    fn sidebar(&self, sidebar: CalendarSidebarData) {
+        self.sidebars.lock().unwrap().push(sidebar);
+    }
+
+    fn waiting(&self, cards: Vec<WaitingCardData>) {
+        self.waitings.lock().unwrap().push(cards);
+    }
 }
 
 impl Heard {
     fn last_page(&self) -> Option<CalendarPageData> {
         self.pages.lock().unwrap().last().cloned()
+    }
+
+    fn last_sidebar(&self) -> Option<CalendarSidebarData> {
+        self.sidebars.lock().unwrap().last().cloned()
     }
 
     fn last_bar(&self) -> Option<CalendarBarData> {
@@ -1155,6 +1170,474 @@ fn with_a_network_the_bar_says_nothing_of_it() {
         let _calendar = open(&mut running, &heard);
         until("the week", &heard, week_with_blocks);
         assert_eq!(heard.last_bar().unwrap().offline, None, "{mode:?}");
+        running.mail.close();
+    }
+}
+
+// ---- The calendar list and the mini month --------------------------------
+
+fn with_sidebar(heard: &Heard) -> bool {
+    heard
+        .last_sidebar()
+        .is_some_and(|s| s.accounts.iter().any(|a| !a.rows.is_empty()))
+}
+
+/// The first calendar the list shows, with the account it is on.
+fn a_row(heard: &Heard) -> (i64, String) {
+    let side = heard.last_sidebar().unwrap();
+    let row = side
+        .accounts
+        .iter()
+        .flat_map(|a| a.rows.iter())
+        .find(|r| r.shown)
+        .expect("a shown calendar");
+    (row.account, row.calendar.clone())
+}
+
+fn rows_of(heard: &Heard) -> Vec<(i64, String)> {
+    heard
+        .last_sidebar()
+        .map(|s| {
+            s.accounts
+                .iter()
+                .flat_map(|a| a.rows.iter().map(|r| (r.account, r.calendar.clone())))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn the_demo_sidebar_lists_each_accounts_calendars_in_their_colors() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let side = heard.last_sidebar().unwrap();
+        assert!(side.accounts.len() >= 2, "{mode:?}: one part per account");
+        for account in side.accounts.iter().filter(|a| !a.rows.is_empty()) {
+            for row in &account.rows {
+                assert!(
+                    row.color.starts_with('#'),
+                    "{mode:?}: {} has a color",
+                    row.name
+                );
+                assert!(!row.name.is_empty());
+                assert!(
+                    row.detail.contains(&account.address),
+                    "{mode:?}: the account's address tells two Personals apart"
+                );
+                assert!(!row.menu.is_empty());
+            }
+        }
+        assert!(side.mini.days.len() >= 28 && side.mini.days.len() % 7 == 0);
+        assert_eq!(side.mini.weekdays.len(), 7);
+        assert_eq!(side.mini.days.iter().filter(|d| d.today).count(), 1);
+        assert!(!side.colors.is_empty());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_mini_month_marks_its_busy_days() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let side = heard.last_sidebar().unwrap();
+        assert!(
+            side.mini.days.iter().any(|d| d.busy && d.in_month),
+            "{mode:?}: the demo's week has events"
+        );
+        assert!(
+            side.mini.days.iter().any(|d| d.in_view),
+            "{mode:?}: the week shows as a band"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_step_of_the_mini_month_leaves_the_page_alone() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        until("the week", &heard, week_with_blocks);
+        let before = heard.last_sidebar().unwrap().mini;
+        let pages = heard.pages.lock().unwrap().len();
+        let first = first_day(&heard);
+        calendar.mini_step(1);
+        until("the next month", &heard, |h| {
+            h.last_sidebar()
+                .is_some_and(|s| s.mini.title != before.title)
+        });
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert_eq!(first_day(&heard), first, "{mode:?}: the page did not move");
+        assert_eq!(
+            heard.pages.lock().unwrap().len(),
+            pages,
+            "{mode:?}: no page was drawn"
+        );
+        calendar.mini_step(-1);
+        until("back", &heard, |h| {
+            h.last_sidebar()
+                .is_some_and(|s| s.mini.title == before.title)
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn hiding_a_calendar_takes_its_events_off_the_week() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        until("the week", &heard, week_with_blocks);
+        let on_page = |h: &Heard, account: i64, id: &str| {
+            h.last_page().is_some_and(|p| {
+                p.timed
+                    .iter()
+                    .map(|t| &t.block.spot)
+                    .chain(p.strip.iter().map(|c| &c.block.spot))
+                    .any(|s| s.account == account && s.calendar == id)
+            })
+        };
+        // A calendar whose events the week shows.
+        let (account, id) = rows_of(&heard)
+            .into_iter()
+            .find(|(a, c)| on_page(&heard, *a, c))
+            .expect("a calendar with events this week");
+        let done = running
+            .wait(30, calendar.set_shown(account, id.clone(), false))
+            .unwrap();
+        assert_eq!(done, CalendarEditOutcome::Done { line: None });
+        until("its events gone", &heard, |h| !on_page(h, account, &id));
+        let side = heard.last_sidebar().unwrap();
+        let row = side
+            .accounts
+            .iter()
+            .flat_map(|a| a.rows.iter())
+            .find(|r| r.account == account && r.calendar == id)
+            .unwrap();
+        assert!(!row.shown, "{mode:?}: the check is off");
+        let done = running
+            .wait(30, calendar.set_shown(account, id.clone(), true))
+            .unwrap();
+        assert_eq!(done, CalendarEditOutcome::Done { line: None });
+        until("its events back", &heard, |h| on_page(h, account, &id));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_calendar_taken_off_the_list_goes_under_hidden_calendars_and_comes_back() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, id) = a_row(&heard);
+        let done = running
+            .wait(30, calendar.set_listed(account, id.clone(), false))
+            .unwrap();
+        assert_eq!(done, CalendarEditOutcome::Done { line: None }, "{mode:?}");
+        until("it hidden", &heard, |h| {
+            h.last_sidebar().is_some_and(|s| {
+                s.hidden
+                    .iter()
+                    .any(|x| x.account == account && x.calendar == id)
+                    && s.hidden_title.is_some()
+            })
+        });
+        assert!(
+            !rows_of(&heard).contains(&(account, id.clone())),
+            "{mode:?}: off the list"
+        );
+        let done = running
+            .wait(30, calendar.set_listed(account, id.clone(), true))
+            .unwrap();
+        assert_eq!(done, CalendarEditOutcome::Done { line: None });
+        until("it back", &heard, |h| {
+            rows_of(h).contains(&(account, id.clone()))
+        });
+        assert!(heard.last_sidebar().unwrap().hidden.is_empty());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn muting_a_calendar_is_kept_in_the_settings() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, id) = a_row(&heard);
+        running
+            .wait(30, calendar.set_muted(account, id.clone(), true))
+            .unwrap();
+        let muted = |h: &Heard| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts
+                    .iter()
+                    .flat_map(|a| a.rows.iter())
+                    .any(|r| r.account == account && r.calendar == id && r.muted)
+            })
+        };
+        until("muted", &heard, muted);
+        // Another reader of the settings finds it so.
+        let other = Arc::new(Heard::default());
+        let _second = open(&mut running, &other);
+        until("the second sidebar", &other, with_sidebar);
+        assert!(muted(&other), "{mode:?}: the setting was kept");
+        running
+            .wait(30, calendar.set_muted(account, id.clone(), false))
+            .unwrap();
+        running.mail.close();
+    }
+}
+
+#[test]
+fn folding_an_account_is_kept() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let account = heard
+            .last_sidebar()
+            .unwrap()
+            .accounts
+            .into_iter()
+            .find(|a| !a.rows.is_empty())
+            .unwrap()
+            .account;
+        running
+            .wait(30, calendar.set_folded(account, true))
+            .unwrap();
+        let folded = |h: &Heard| {
+            h.last_sidebar()
+                .is_some_and(|s| s.accounts.iter().any(|a| a.account == account && a.folded))
+        };
+        until("folded", &heard, folded);
+        let other = Arc::new(Heard::default());
+        let _second = open(&mut running, &other);
+        until("the second sidebar", &other, with_sidebar);
+        assert!(folded(&other), "{mode:?}: the fold was kept");
+        running
+            .wait(30, calendar.set_folded(account, false))
+            .unwrap();
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_waiting_card_opens_its_event() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        until("a waiting card", &heard, |h| {
+            h.waitings
+                .lock()
+                .unwrap()
+                .last()
+                .is_some_and(|c| !c.is_empty())
+        });
+        let cards = heard.waitings.lock().unwrap().last().cloned().unwrap();
+        let card = cards.last().unwrap().clone();
+        assert!(!card.title.is_empty() && !card.when.is_empty() && !card.mail_name.is_empty());
+        let day = chrono::DateTime::from_timestamp_millis(card.spot.start)
+            .unwrap()
+            .with_timezone(&chrono::Local)
+            .date_naive()
+            .to_string();
+        calendar.open_waiting(card.spot.clone());
+        until("its week", &heard, |h| {
+            h.last_page()
+                .is_some_and(|p| p.days.iter().any(|d| d.day == day))
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn an_account_that_withheld_the_calendar_offers_grant_access() {
+    let _demo = demo_lock();
+    let _withheld = DemoVar::set("MAILRS_DEMO_WITHHOLD_CALENDAR", "1");
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the grant row", &heard, |h| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts.iter().any(|a| {
+                    a.fix
+                        .as_ref()
+                        .is_some_and(|f| f.kind == CalendarFixKind::GrantAccess)
+                })
+            })
+        });
+        let side = heard.last_sidebar().unwrap();
+        let account = side
+            .accounts
+            .iter()
+            .find(|a| {
+                a.fix
+                    .as_ref()
+                    .is_some_and(|f| f.kind == CalendarFixKind::GrantAccess)
+            })
+            .unwrap();
+        assert!(
+            account.rows.is_empty(),
+            "{mode:?}: no calendars of that account show"
+        );
+        assert!(account.line.is_some());
+        assert!(
+            account
+                .fix
+                .as_ref()
+                .unwrap()
+                .spoken
+                .contains(&account.address)
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_calendar_account_its_server_refused_offers_sign_in_again() {
+    let _demo = demo_lock();
+    let _account = DemoVar::set("MAILRS_DEMO_CALENDAR_ACCOUNT", "1");
+    for mode in BOTH {
+        let mut first = Running::open(mode);
+        let mail = Arc::clone(&first.mail);
+        let accounts = first.wait(30, mail.accounts()).expect("the accounts");
+        // The mail accounts come first; the calendar account is the next.
+        let calendar_account = accounts.iter().map(|a| a.id).max().expect("accounts") + 1;
+        first.mail.close();
+        // The demo reads this when an account starts, so the next core
+        // finds that account's password refused.
+        let _refused = DemoVar::set("MAILRS_DEMO_REFUSED_KEYRING", calendar_account.to_string());
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the sign in row", &heard, |h| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts.iter().any(|a| {
+                    a.account == calendar_account
+                        && a.calendar_only
+                        && a.fix
+                            .as_ref()
+                            .is_some_and(|f| f.kind == CalendarFixKind::SignInAgain)
+                        && a.line.is_some()
+                })
+            })
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn closing_the_calendar_drops_a_sidebar_on_its_way() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("sidebar");
+        let mail = Arc::clone(&running.mail);
+        let calendar = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        calendar.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        assert!(
+            heard.sidebars.lock().unwrap().is_empty(),
+            "{mode:?}: the sidebar on its way was dropped"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_calendar_shown_after_close_stays_shown_and_draws_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let first = Arc::new(Heard::default());
+        let calendar = open(&mut running, &first);
+        until("the sidebar", &first, with_sidebar);
+        let (account, id) = a_row(&first);
+        running
+            .wait(30, calendar.set_shown(account, id.clone(), false))
+            .unwrap();
+        calendar.close();
+        // A second view, which holds the answer of the write.
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("shown");
+        let mail = Arc::clone(&running.mail);
+        let held = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("its sidebar", &heard, with_sidebar);
+        let asking = Arc::clone(&held);
+        let id_for = id.clone();
+        let outcome = std::thread::spawn(move || {
+            futures::executor::block_on(asking.set_shown(account, id_for, true))
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        let drawn = heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len();
+        held.close();
+        // The close is a job on the owner's thread: let it run first.
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        let outcome = outcome.join().unwrap().unwrap();
+        assert_eq!(outcome, CalendarEditOutcome::Closed, "{mode:?}");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert_eq!(
+            heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len(),
+            drawn,
+            "{mode:?}: nothing was drawn after the close"
+        );
+        // The write stood: a new view lists it shown.
+        let again = Arc::new(Heard::default());
+        let _third = open(&mut running, &again);
+        until("the third sidebar", &again, with_sidebar);
+        let shown = again
+            .last_sidebar()
+            .unwrap()
+            .accounts
+            .iter()
+            .flat_map(|a| a.rows.iter())
+            .any(|r| r.account == account && r.calendar == id && r.shown);
+        assert!(shown, "{mode:?}: the calendar stayed shown");
         running.mail.close();
     }
 }

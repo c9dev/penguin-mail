@@ -129,7 +129,7 @@ impl Owned {
     pub(crate) fn reload_calendars(&self) {
         let open: Vec<_> = self.calendars_open.borrow().values().cloned().collect();
         for calendar in open {
-            calendar.reload();
+            calendar.refresh();
         }
     }
 }

@@ -215,6 +215,18 @@ struct CalendarModelTests {
         #expect(model.results.isEmpty, "the page is back, and a slow answer does not cover it")
     }
 
+    @Test func theSidebarAndTheWaitingCardsArriveWithTheCalendar() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await until("the sidebar") { model.sidebar?.accounts.contains { !$0.rows.isEmpty } == true }
+        let side = try #require(model.sidebar)
+        #expect(side.mini.weekdays.count == 7)
+        #expect(side.mini.days.count % 7 == 0)
+        try await until("a waiting card") { !model.waiting.isEmpty }
+        model.close()
+        #expect(model.sidebar == nil && model.waiting.isEmpty, "closing forgot them")
+    }
+
     static func day(of milliseconds: Int64) -> String {
         let date = Date(timeIntervalSince1970: Double(milliseconds) / 1000)
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)

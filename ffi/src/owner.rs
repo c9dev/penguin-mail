@@ -294,6 +294,11 @@ impl Owned {
         for thread in self.open_threads() {
             thread.heard(event);
         }
+        // An account that signed in or lost its password changes what the
+        // calendar list says of it.
+        if matches!(event, ChangeEvent::AccountStateChanged { .. }) {
+            self.reload_calendars();
+        }
     }
 
     /// The accounts, or how the sidebar shows them, changed: the settings

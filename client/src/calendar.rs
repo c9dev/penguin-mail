@@ -8,6 +8,7 @@ pub mod block;
 pub mod core_calendar;
 pub mod holding;
 pub mod keeper;
+pub mod list;
 pub mod draft;
 pub mod drag;
 pub mod grid;
