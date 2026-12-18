@@ -140,10 +140,10 @@ pub use thread::{
     AddTargetData, ApiOffData, ArticlePatch, AttachmentRow, BlockOutcome, CalendarButtonKind,
     CardAnswer, DayStripData, FindWordsData, GuestRowData, GuestsData, ImageOffer, InlinePicture,
     InvitationAnswerData, InvitationAnswerKind, InvitationAnswerOutcome, InvitationCardData,
-    JoinData, NeverTranslateData, NeverTranslated, NewsData, NewsTone, PassLegData, PreviewData,
-    ProposalData, RememberData, RequestData, SavedAll, Scaler, SealData, SealTone, SourceData,
-    StripBlockData, StripHourData, ThemeKind, ThreadHandle, ThreadSink, TranslationCardData,
-    UnsubscribeLineData, UnsubscribeStep,
+    JoinData, NeverTranslateData, NeverTranslated, NewsData, NewsTone, PassLegData,
+    PermissionAskData, PreviewData, ProposalData, RememberData, RequestData, SavedAll, Scaler,
+    SealData, SealTone, SourceData, StripBlockData, StripHourData, ThemeKind, ThreadHandle,
+    ThreadSink, TranslationCardData, UnsubscribeLineData, UnsubscribeStep,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 

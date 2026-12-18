@@ -741,7 +741,7 @@ fn blocking_a_sender_trashes_their_mail() {
         let blocked = running
             .wait(30, async move { thread.block_sender(inbox).await })
             .expect("the answer");
-        assert!(!blocked.needs_permission, "{mode:?}");
+        assert!(blocked.permission.is_none(), "{mode:?}");
         let act = blocked.act.expect("the thread goes to the Trash");
         assert_eq!(
             act.toast.as_deref(),

@@ -57,6 +57,11 @@ struct ConversationView: View {
                             undo: { Task { await conversation.undoReport() } },
                             dismiss: { conversation.dismissCardUndo() })
                     }
+                    if conversation.listBand {
+                        ListBand(
+                            unsubscribe: { Task { await conversation.unsubscribe() } },
+                            hide: { Task { await conversation.hideListNotice() } })
+                    }
                     if let seal = conversation.seal {
                         SealCard(seal: seal)
                     }
@@ -154,6 +159,24 @@ struct ConversationView: View {
             await conversation.refreshQueued()
         }
         .sheet(
+            item: Binding(get: { conversation.unsubscribing }, set: { _ in })
+        ) { question in
+            UnsubscribeSheet(question: question) { yes in
+                Task { await conversation.answerUnsubscribe(yes) }
+            }
+        }
+        .alert(
+            conversation.blocking?.heading ?? "",
+            isPresented: Binding(
+                get: { conversation.blocking != nil }, set: { if !$0 { conversation.dropBlock() } }),
+            presenting: conversation.blocking
+        ) { question in
+            Button(question.verb, role: .destructive) { Task { await conversation.answerBlock(true) } }
+            Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerBlock(false) } }
+        } message: { question in
+            Text(question.body)
+        }
+        .sheet(
             item: Binding(get: { conversation.pass }, set: { conversation.pass = $0 })
         ) { pass in
             PassSheet(pass: pass) { conversation.pass = nil }
@@ -171,10 +194,21 @@ struct ConversationView: View {
             item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),
             arrowEdge: .top
         ) { card in
-            SenderPopover(card: card) { address in
-                conversation.closeCard()
-                mailto(mailtoURI(for: address))
-            }
+            SenderPopover(
+                card: card,
+                newMessage: { address in
+                    conversation.closeCard()
+                    mailto(mailtoURI(for: address))
+                },
+                unsubscribe: conversation.listBand
+                    ? {
+                        conversation.closeCard()
+                        Task { await conversation.unsubscribe() }
+                    } : nil,
+                block: {
+                    conversation.closeCard()
+                    Task { await conversation.blockSender() }
+                })
         }
         .alert(
             tr("Load Images from Multiple Senders?"),

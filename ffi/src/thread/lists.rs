@@ -70,8 +70,19 @@ pub struct BlockOutcome {
     pub line: Option<String>,
     /// The conversation moved to the Trash, with its Undo.
     pub act: Option<ActOutcome>,
-    /// The account withholds the Gmail settings permission.
-    pub needs_permission: bool,
+    /// The account withholds the Gmail settings permission: what Grant
+    /// Access asks, and where.
+    pub permission: Option<PermissionAskData>,
+}
+
+/// The question Grant Access puts when an account has not allowed what a
+/// step needs.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PermissionAskData {
+    pub account: i64,
+    pub heading: String,
+    pub body: String,
+    pub browser: crate::setup::BrowserKind,
 }
 
 /// A question put to the person and not answered yet.
@@ -383,13 +394,19 @@ impl OpenConversation {
                 Ok(BlockOutcome {
                     line: None,
                     act: Some(act),
-                    needs_permission: false,
+                    permission: None,
                 })
             }
-            Blocked::NeedsPermission => Ok(BlockOutcome {
-                needs_permission: true,
-                ..BlockOutcome::default()
-            }),
+            Blocked::NeedsPermission => {
+                let permission = permission_ask(&owned, account_id).await;
+                Ok(BlockOutcome {
+                    line: permission
+                        .is_none()
+                        .then(|| run::blocked_failure("permission")),
+                    permission,
+                    ..BlockOutcome::default()
+                })
+            }
             Blocked::Offline => self.said(&target, run::offline_line()),
             Blocked::Failed(line) => self.said(&target, line),
         }
@@ -401,4 +418,23 @@ impl OpenConversation {
             ..BlockOutcome::default()
         })
     }
+}
+
+/// What Grant Access asks for `account_id`, when the account is known.
+async fn permission_ask(owned: &Rc<Owned>, account_id: AccountId) -> Option<PermissionAskData> {
+    use mailrs_client::add_account::post::Browser;
+    use mailrs_client::permission::{Occasion, Permission};
+    let account = crate::categories::permission_account(owned, account_id).await?;
+    let wording = Permission::Settings.wording(Occasion::Needed, &account.email, account.provider);
+    Some(PermissionAskData {
+        account: account.id,
+        heading: wording.heading,
+        body: wording.body,
+        browser: Browser::of(account.provider)
+            .map(|b| match b {
+                Browser::Microsoft => crate::setup::BrowserKind::Microsoft,
+                _ => crate::setup::BrowserKind::Google,
+            })
+            .unwrap_or(crate::setup::BrowserKind::Google),
+    })
 }

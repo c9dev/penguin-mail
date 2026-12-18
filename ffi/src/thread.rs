@@ -50,7 +50,9 @@ pub use invitation::{
     InvitationAnswerData, InvitationAnswerKind, InvitationAnswerOutcome, InvitationCardData,
     JoinData, NewsData, NewsTone, ProposalData, StripBlockData, StripHourData,
 };
-pub use lists::{BlockOutcome, RequestData, UnsubscribeLineData, UnsubscribeStep};
+pub use lists::{
+    BlockOutcome, PermissionAskData, RequestData, UnsubscribeLineData, UnsubscribeStep,
+};
 use ports::Ports;
 pub use reading::{RememberData, SourceData};
 

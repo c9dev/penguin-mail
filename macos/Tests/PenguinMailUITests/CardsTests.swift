@@ -269,5 +269,102 @@ struct CardsTests {
         pass.scale = 2
         try write(try #require(pass.nsImage), "pass-sheet.png")
     }
+
+    @Test func unsubscribeAsksThenSaysRustsLine() async throws {
+        let (model, mail) = try await shown("Three things to do with a glut of tomatoes")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the list band") { conversation.listBand }
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        await conversation.unsubscribe()
+        let question = try #require(conversation.unsubscribing)
+        #expect(question.heading == "Unsubscribe from Cedar Kitchen?")
+        #expect(question.lines.first?.text == "ask the sender to take you off the list")
+        #expect(said.isEmpty, "nothing is left before the person says yes")
+        await conversation.answerUnsubscribe(true)
+        #expect(said == ["Unsubscribed from Cedar Kitchen"], "\(said)")
+        #expect(conversation.unsubscribing == nil)
+        try await until("the band to go") { !conversation.listBand }
+    }
+
+    @Test func aPageListOpensTheBrowserAfterAsking() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the list band") { conversation.listBand }
+        var opened: [URL] = []
+        conversation.openLink = { opened.append($0) }
+        await conversation.unsubscribe()
+        #expect(conversation.unsubscribing?.lines.first?.text == "open the page in the browser")
+        #expect(opened.isEmpty)
+        await conversation.answerUnsubscribe(true)
+        #expect(opened.count == 1 && opened[0].path.hasSuffix("/linden-books"), "\(opened)")
+    }
+
+    @Test func blockSenderAsksFirst() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var acts: [ActOutcome] = []
+        conversation.acted = { acts.append($0) }
+        await conversation.blockSender()
+        let question = try #require(conversation.blocking)
+        #expect(question.heading == "Block Linden Books?")
+        #expect(acts.isEmpty, "nothing goes before the person says yes")
+        // No answers the question and blocks nothing.
+        await conversation.answerBlock(false)
+        #expect(conversation.blocking == nil && acts.isEmpty)
+        await conversation.blockSender()
+        await conversation.answerBlock(true)
+        #expect(acts.count == 1)
+        #expect(acts.first?.toast == "Blocked offers@lindenbooks.example", "\(acts)")
+        #expect(acts.first?.undo != nil)
+    }
+
+    @Test func aClosedConversationDropsTheUnsubscribeStep() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var release: CheckedContinuation<Void, Never>?
+        conversation.leaver = { _, _ in
+            await withCheckedContinuation { release = $0 }
+            return .openPage(url: "https://lists.example/leave")
+        }
+        var opened: [URL] = []
+        var said: [String] = []
+        conversation.openLink = { opened.append($0) }
+        conversation.say = { said.append($0) }
+        let asking = Task { await conversation.answerUnsubscribe(true) }
+        try await until("the answer to wait") { release != nil }
+        conversation.leave()
+        release?.resume()
+        await asking.value
+        #expect(opened.isEmpty, "a page for a conversation that left")
+        #expect(said.isEmpty)
+    }
+
+    @Test func theListBandAndItsSheetRenderForALook() async throws {
+        let line = UnsubscribeLineData(
+            name: "Trail Notes", text: "send this request from h…@me.example",
+            request: RequestData(
+                to: "To: leave@trailnotes.example", subject: "Subject: unsubscribe", body: ""))
+        let question = UnsubscribeQuestion(
+            heading: "Unsubscribe from Trail Notes?", body: nil, lines: [line], verb: "Unsubscribe")
+        let sheet = UnsubscribeSheet(question: question) { _ in }.frame(width: 440)
+        let band = ListBand(unsubscribe: {}, hide: {}).frame(width: 640)
+        let folder = ProcessInfo.processInfo.environment["PENGUIN_RENDER_DIR"] ?? NSTemporaryDirectory()
+        func write(_ picture: NSImage?, _ name: String) throws {
+            let tiff = try #require(picture?.tiffRepresentation)
+            let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+            try png.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
+        }
+        let sheetRenderer = ImageRenderer(content: sheet)
+        sheetRenderer.scale = 2
+        try write(sheetRenderer.nsImage, "unsubscribe-sheet.png")
+        let bandRenderer = ImageRenderer(content: band)
+        bandRenderer.scale = 2
+        try write(bandRenderer.nsImage, "list-band.png")
+    }
 }
 

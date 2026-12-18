@@ -98,6 +98,19 @@ public final class Conversation {
     /// Puts text on the clipboard. The host sets it.
     public var copyText: (String) -> Void = { _ in }
 
+    /// The question Unsubscribe put, while its sheet is up.
+    public var unsubscribing: UnsubscribeQuestion?
+    /// The question about blocking the sender, while it is up.
+    public var blocking: QuestionData?
+    /// The mailbox the conversation was picked from, which blocking moves
+    /// the mail out of. The host sets it.
+    public var mailbox: () -> MailboxKey = { .unified(standard: .inbox) }
+    /// What a mail action on the conversation came to: the host shows its
+    /// words with the Undo, and steps past a conversation that left.
+    public var acted: (ActOutcome) -> Void = { _ in }
+    /// Gmail wants a permission before it goes on: the host asks.
+    public var permissionAsked: (PermissionAskData) -> Void = { _ in }
+
     /// The Undo a report offers, until it goes unused for a while.
     public internal(set) var cardUndo: CardUndo?
     /// The boarding pass sheet, while it is up.
@@ -108,6 +121,8 @@ public final class Conversation {
     /// How an answer to an invitation and a card's button are asked for;
     /// tests put their own here to hold an answer.
     @ObservationIgnored var answerer: (@MainActor (ThreadHandle, InvitationAnswerKind, Bool, String?) async throws -> InvitationAnswerOutcome)?
+    @ObservationIgnored var leaver: (@MainActor (ThreadHandle, Bool) async throws -> UnsubscribeStep)?
+    @ObservationIgnored var blocker: (@MainActor (ThreadHandle, MailboxKey) async throws -> BlockOutcome)?
     @ObservationIgnored var carder: (@MainActor (ThreadHandle, String) async throws -> CardAnswer)?
 
     /// Shows a message's source in a window of its own. The host sets it.
@@ -146,6 +161,8 @@ public final class Conversation {
         remember = nil
         translation = nil
         cardUndo = nil
+        unsubscribing = nil
+        blocking = nil
         pass = nil
         calendarChoice = nil
         seal = nil

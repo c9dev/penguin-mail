@@ -8,6 +8,9 @@ import SwiftUI
 struct SenderPopover: View {
     let card: SenderCard
     let newMessage: (String) -> Void
+    /// Leaves the sender's mailing list; nil when the message is from none.
+    var unsubscribe: (() -> Void)?
+    let block: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -22,6 +25,8 @@ struct SenderPopover: View {
                 NSPasteboard.general.setString(card.data.address, forType: .string)
             }
             Button(card.data.newMessageTitle) { newMessage(card.data.address) }
+            if let unsubscribe { Button(tr("Unsubscribe…"), action: unsubscribe) }
+            Button(tr("Block Sender…"), action: block)
         }
         .buttonStyle(.plain)
         .padding(12)

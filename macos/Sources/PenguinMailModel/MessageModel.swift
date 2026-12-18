@@ -46,6 +46,18 @@ public final class MessageModel {
         title = subject.isEmpty ? tr("Conversation") : subject
         flaggedHere = row?.flagged == true
         conversation.say = { [weak self] text in self?.toast = text }
+        conversation.mailbox = { [weak self] in self?.mailbox ?? mailbox }
+        conversation.acted = { [weak self] outcome in
+            guard let self else { return }
+            if outcome.moveOn {
+                handOff(outcome.toast, outcome.undo)
+                closeWindow()
+                return
+            }
+            if let text = outcome.toast { toast = text }
+            undoToken = outcome.undo
+        }
+        conversation.permissionAsked = { [weak self] ask in self?.toast = ask.heading }
     }
 
     public var theme: ThemeKind {

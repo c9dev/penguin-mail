@@ -180,7 +180,7 @@ pub(crate) async fn categorize(
     CategorizeAnswer::Done { line }
 }
 
-async fn permission_account(owned: &Rc<Owned>, id: AccountId) -> Option<Account> {
+pub(crate) async fn permission_account(owned: &Rc<Owned>, id: AccountId) -> Option<Account> {
     let settings = owned.settings.settings();
     let read = crate::accounts::read(&owned.core, &settings).await.ok()?;
     read.mail.into_iter().map(|(a, _)| a).find(|a| a.id == id)

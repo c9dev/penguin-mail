@@ -307,6 +307,20 @@ public final class MainModel {
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
+        conversation.mailbox = { [weak self] in self?.mailbox ?? .unified(standard: .inbox) }
+        conversation.acted = { [weak self] outcome in
+            guard let self else { return }
+            if let text = outcome.toast { self.toast = text }
+            self.undoToken = outcome.undo
+            self.refreshCommands()
+            if outcome.moveOn {
+                if let next = outcome.next { self.select(thread: next, byReader: false) } else { self.deselect() }
+            }
+        }
+        conversation.permissionAsked = { [weak self] ask in
+            self?.permission = PermissionAsk(
+                account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
+        }
         accountSheets.say = { [weak self] text in self?.say(text) }
         menus.say = { [weak self] text in self?.say(text) }
         organize.say = { [weak self] text in self?.say(text) }
