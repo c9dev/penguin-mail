@@ -460,6 +460,13 @@ pub(crate) fn weekday_of(day: NaiveDate) -> String {
         .to_string()
 }
 
+/// The weekday's whole name, which a screen reader says over a column.
+pub(crate) fn weekday_name_of(day: NaiveDate) -> String {
+    use mailrs_domain::translate::{date_locale, gettext};
+    day.format_localized(&gettext("%A"), date_locale())
+        .to_string()
+}
+
 pub(crate) fn number_of(day: NaiveDate) -> u32 {
     day.day()
 }

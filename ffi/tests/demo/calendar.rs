@@ -43,7 +43,7 @@ struct Heard {
     pages: Mutex<Vec<CalendarPageData>>,
     scrolls: Mutex<Vec<f64>>,
     agendas: Mutex<Vec<AgendaChange>>,
-    results: Mutex<Vec<(Vec<AgendaRowData>, Option<String>)>>,
+    results: Mutex<Vec<(Vec<AgendaDayData>, Option<String>)>>,
 }
 
 impl CalendarSink for Heard {
@@ -63,8 +63,8 @@ impl CalendarSink for Heard {
         self.agendas.lock().unwrap().push(change);
     }
 
-    fn results(&self, rows: Vec<AgendaRowData>, none: Option<String>) {
-        self.results.lock().unwrap().push((rows, none));
+    fn results(&self, days: Vec<AgendaDayData>, none: Option<String>) {
+        self.results.lock().unwrap().push((days, none));
     }
 }
 
@@ -534,6 +534,9 @@ fn the_demo_month_has_six_weeks_and_shares_its_height() {
         let page = month_page(&heard).unwrap();
         assert_eq!(page.view, CalendarViewKind::Month);
         assert!(page.weeks.iter().all(|w| w.days.len() == 7));
+        // The columns' names, which the cells do not carry.
+        assert_eq!(page.days.len(), 7, "{mode:?}: a heading for each weekday");
+        assert!(page.days.iter().all(|d| !d.weekday.is_empty()));
         let days: Vec<_> = page.weeks.iter().flat_map(|w| w.days.iter()).collect();
         assert_eq!(days.iter().filter(|d| d.today).count(), 1);
         assert!(days.iter().any(|d| d.in_month) && days.iter().any(|d| !d.in_month || d.in_month));
@@ -688,6 +691,42 @@ fn reaching_the_top_prepends_earlier_days_or_says_there_are_none() {
     }
 }
 
+/// Every row of a search's days, soonest first.
+fn result_rows(days: &[AgendaDayData]) -> Vec<AgendaRowData> {
+    days.iter().flat_map(|d| d.rows.clone()).collect()
+}
+
+#[test]
+fn a_search_groups_its_results_under_a_heading_per_day() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        search_for(&mut running, &calendar, &heard, "Stand");
+        let (days, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        assert!(none.is_none());
+        assert!(
+            days.len() > 1,
+            "{mode:?}: the stand-ups fall on several days"
+        );
+        for day in &days {
+            assert!(
+                !day.heading.is_empty(),
+                "{mode:?}: {} has a heading",
+                day.day
+            );
+            assert!(!day.rows.is_empty());
+        }
+        let ordered: Vec<&str> = days.iter().map(|d| d.day.as_str()).collect();
+        let mut sorted = ordered.clone();
+        sorted.sort_unstable();
+        assert_eq!(ordered, sorted, "{mode:?}: days run soonest first");
+        running.mail.close();
+    }
+}
+
 fn search_for(
     running: &mut Running,
     calendar: &Arc<CalendarHandle>,
@@ -711,7 +750,8 @@ fn a_search_finds_an_event_by_a_word_of_its_title() {
         let calendar = open(&mut running, &heard);
         until("the week", &heard, week_with_blocks);
         search_for(&mut running, &calendar, &heard, "Lunch");
-        let (rows, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        let (days, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        let rows = result_rows(&days);
         assert!(none.is_none());
         assert!(
             rows.iter().any(|r| r.block.title == "Lunch with Ana"),
@@ -721,8 +761,8 @@ fn a_search_finds_an_event_by_a_word_of_its_title() {
                 .collect::<Vec<_>>()
         );
         search_for(&mut running, &calendar, &heard, "zzzznothing");
-        let (rows, none) = heard.results.lock().unwrap().last().cloned().unwrap();
-        assert!(rows.is_empty());
+        let (days, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        assert!(result_rows(&days).is_empty());
         assert_eq!(none.as_deref(), Some("No matches"));
         running.mail.close();
     }
@@ -754,7 +794,11 @@ fn a_search_typed_over_shows_only_the_newer_words() {
         std::thread::sleep(std::time::Duration::from_millis(500));
         let results = heard.results.lock().unwrap().clone();
         assert_eq!(results.len(), 1, "{mode:?}: the older words were dropped");
-        assert!(results[0].0.iter().any(|r| r.block.title == "Gym"));
+        assert!(
+            result_rows(&results[0].0)
+                .iter()
+                .any(|r| r.block.title == "Gym")
+        );
         running.mail.close();
     }
 }
@@ -770,8 +814,8 @@ fn picking_a_result_goes_to_its_day() {
         let home = first_day(&heard).unwrap();
         // The week after next holds no Lunch with Ana, so picking goes there.
         search_for(&mut running, &calendar, &heard, "Lunch");
-        let (rows, _) = heard.results.lock().unwrap().last().cloned().unwrap();
-        let far = rows
+        let (days, _) = heard.results.lock().unwrap().last().cloned().unwrap();
+        let far = result_rows(&days)
             .iter()
             .filter(|r| r.block.title == "Lunch with Ana")
             .map(|r| r.block.spot.clone())

@@ -51,8 +51,9 @@ pub trait CalendarSink: Send + Sync {
     fn scroll(&self, hour: f64);
     /// What the agenda gained or lost.
     fn agenda(&self, change: AgendaChange);
-    /// What a search found, soonest first, or why there is nothing to list.
-    fn results(&self, rows: Vec<AgendaRowData>, none: Option<String>);
+    /// What a search found, a heading per day, soonest first, or why there
+    /// is nothing to list.
+    fn results(&self, days: Vec<AgendaDayData>, none: Option<String>);
 }
 
 /// Lets this crate's tests hold an answer back until the calendar closed.
@@ -375,6 +376,19 @@ impl OpenCalendar {
             .collect::<Vec<_>>()
             .join(" ");
         page.weeks = weeks;
+        // The weekday names over the columns: the first week's days say them.
+        page.days = days
+            .iter()
+            .take(7)
+            .map(|&day| DayHeadingData {
+                day: day.to_string(),
+                weekday: super::records::weekday_of(day),
+                number: super::records::number_of(day),
+                today: false,
+                place: None,
+                spoken: super::records::weekday_name_of(day),
+            })
+            .collect();
         page
     }
 
@@ -954,9 +968,9 @@ impl Effects for Ports {
         let Some(open) = self.open().filter(|open| open.live()) else {
             return;
         };
-        let rows: Vec<AgendaRowData> = found.iter().map(|o| open.agenda_row(o)).collect();
-        let none = rows.is_empty().then(|| gettext("No matches"));
-        open.sink.results(rows, none);
+        let days = open.agenda_days(&found);
+        let none = days.is_empty().then(|| gettext("No matches"));
+        open.sink.results(days, none);
     }
 
     fn older_note(&self, saying: Option<Older>) {

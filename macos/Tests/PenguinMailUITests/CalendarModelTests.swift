@@ -87,4 +87,137 @@ struct CalendarModelTests {
         #expect(model.page == nil, "closing forgot the page and a late one did not bring it back")
         #expect(model.scroll == nil)
     }
+
+    // MARK: Month, agenda and search
+
+    func inView(_ model: CalendarModel, _ view: CalendarViewKind) async throws {
+        model.setView(view)
+        try await until("the \(view)") {
+            switch view {
+            case .month: model.page?.view == .month && model.page?.weeks.isEmpty == false
+            case .agenda: !model.agenda.isEmpty
+            default: model.page?.view == view
+            }
+        }
+    }
+
+    @Test func theMonthFoldsAsRustSays() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await inView(model, .month)
+        let weeks = try #require(model.page?.weeks)
+        #expect((4...6).contains(weeks.count))
+        #expect(weeks.allSatisfy { $0.days.count == 7 })
+        // The drawing takes each row's height from Rust and adds none.
+        #expect(MonthLayout.heights(weeks) == weeks.map { CGFloat($0.height) })
+        let bar = try #require(weeks.flatMap(\.bars).first { $0.multiDay })
+        let frame = MonthLayout.frame(of: bar, in: weeks[0], width: 700, metrics: try #require(model.metrics))
+        #expect(abs(frame.width - 700.0 / 7 * CGFloat(bar.span)) <= 4.001, "a bar spans its days less its inset")
+    }
+
+    @Test func aDayNumberOpensItsDay() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await inView(model, .month)
+        let cell = try #require(model.page?.weeks.flatMap(\.days).first { $0.inMonth && !$0.today })
+        model.openDay(cell.day)
+        try await until("the day") { model.page?.view == .day && model.page?.days.first?.day == cell.day }
+        #expect(model.bar?.view == .day)
+    }
+
+    @Test func theAgendaAsksForLaterDaysNearItsEnd() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await inView(model, .agenda)
+        let before = model.agenda.count
+        let last = model.agenda.last?.day
+        model.nearEnd()
+        try await until("later days") { model.agenda.count > before }
+        #expect(model.agenda.last?.day != last)
+        let days = model.agenda.map(\.day)
+        #expect(days == days.sorted(), "the new days went below the last")
+        #expect(Set(days).count == days.count, "a day never shows twice")
+    }
+
+    @Test func earlierDaysJoinTheDayTheyRunInto() {
+        func row(_ title: String) -> AgendaRowData {
+            let spot = EventSpotData(account: 1, calendar: "c", id: title, start: 0)
+            let block = EventBlockData(
+                spot: spot, title: title, time: "", startTime: "", color: "", state: .answered,
+                look: .plain, pending: false, compact: false, movable: false, spoken: title, hint: "",
+                tooltip: "")
+            return AgendaRowData(block: block, when: "", subtitle: "")
+        }
+        let held = [AgendaDayData(day: "2026-12-14", heading: "Mon", rows: [row("own")])]
+        let earlier = [
+            AgendaDayData(day: "2026-12-13", heading: "Sun", rows: [row("old")]),
+            AgendaDayData(day: "2026-12-14", heading: "Mon", rows: [row("ran in")]),
+        ]
+        let joined = AgendaJoin.days(earlier, then: held)
+        #expect(joined.map(\.day) == ["2026-12-13", "2026-12-14"])
+        #expect(joined[1].rows.map(\.block.title) == ["ran in", "own"])
+    }
+
+    @Test func aSearchShowsRustsResultsAndAPickOpensItsDay() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.search("Lunch")
+        try await until("the results") { !model.results.isEmpty }
+        #expect(model.searching)
+        let rows = model.results.flatMap(\.rows)
+        #expect(rows.contains { $0.block.title == "Lunch with Ana" })
+        model.search("zzzznothing")
+        try await until("the empty line") { model.noResults != nil }
+        #expect(model.noResults == tr("No matches"))
+        #expect(model.results.isEmpty)
+        model.search("Lunch")
+        try await until("the results again") { !model.results.isEmpty }
+        let spot = try #require(model.results.flatMap(\.rows).last { $0.block.title == "Lunch with Ana" }).block.spot
+        model.pick(spot)
+        #expect(!model.searching, "a pick ends the search")
+        try await until("its page") {
+            model.page?.days.contains { $0.day == CalendarModelTests.day(of: spot.start) } == true
+        }
+    }
+
+    @Test func escapeEndsTheSearch() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let week = try #require(model.page?.days.first?.day)
+        model.search("Lunch")
+        try await until("the results") { !model.results.isEmpty }
+        model.endSearch()
+        #expect(!model.searching)
+        #expect(model.results.isEmpty)
+        #expect(model.searchText.isEmpty)
+        try await until("the page") { model.page?.days.first?.day == week }
+    }
+
+    @Test func aClosedWindowDropsALateSearch() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        model.search("Lunch")
+        try await until("the results") { !model.results.isEmpty }
+        model.close()
+        model.heard(results: [AgendaDayData(day: "2026-12-14", heading: "Mon", rows: [])], none: nil)
+        model.heard(agenda: .replace(days: [AgendaDayData(day: "2026-12-14", heading: "Mon", rows: [])]))
+        #expect(model.results.isEmpty, "a search answer after the window closed is not kept")
+        #expect(model.agenda.isEmpty)
+    }
+
+    @Test func aLateAnswerAfterTheSearchEndedIsDropped() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.search("Lunch")
+        try await until("the results") { !model.results.isEmpty }
+        model.endSearch()
+        model.heard(results: [AgendaDayData(day: "2026-12-14", heading: "Mon", rows: [])], none: nil)
+        #expect(model.results.isEmpty, "the page is back, and a slow answer does not cover it")
+    }
+
+    static func day(of milliseconds: Int64) -> String {
+        let date = Date(timeIntervalSince1970: Double(milliseconds) / 1000)
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
 }

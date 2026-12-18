@@ -45,4 +45,28 @@ struct CalendarRenderTests {
         defer { model.close(); mail.close() }
         try draw(model, named: "calendar-day", size: CGSize(width: 700, height: 720))
     }
+
+    @Test func theDemoMonthRenders() async throws {
+        let (model, mail) = try await page(.week)
+        defer { model.close(); mail.close() }
+        model.setView(.month)
+        try await until("the month") { model.page?.weeks.isEmpty == false }
+        try draw(model, named: "calendar-month", size: CGSize(width: 1000, height: 720))
+    }
+
+    @Test func theDemoAgendaRenders() async throws {
+        let (model, mail) = try await page(.week)
+        defer { model.close(); mail.close() }
+        model.setView(.agenda)
+        try await until("the agenda") { !model.agenda.isEmpty }
+        try draw(model, named: "calendar-agenda", size: CGSize(width: 700, height: 720))
+    }
+
+    @Test func theDemoResultsRender() async throws {
+        let (model, mail) = try await page(.week)
+        defer { model.close(); mail.close() }
+        model.search("Stand")
+        try await until("the results") { !model.results.isEmpty }
+        try draw(model, named: "calendar-results", size: CGSize(width: 700, height: 520))
+    }
 }

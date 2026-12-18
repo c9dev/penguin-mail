@@ -193,6 +193,8 @@ struct MainModelTests {
         await model.start()
         defer { model.stop(); mail.close() }
         let inbox = MailboxKey.unified(standard: .inbox)
+        // The first read of the sidebar comes after start() returns.
+        try await until("the sidebar's first count") { model.unread(inbox) > 0 }
         let before = model.unread(inbox)
         // All Mail lists through its server, so the store's events alone
         // never redraw its rows.

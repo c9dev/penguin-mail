@@ -18,6 +18,30 @@ public final class CalendarModel {
     /// same hour twice scrolls twice.
     public private(set) var scroll: ScrollRequest?
 
+    /// The agenda's days, as Rust has sent them.
+    public private(set) var agenda: [AgendaDayData] = []
+    /// Rust says the copy holds nothing earlier than the agenda's first day.
+    public private(set) var noEarlier = false
+    /// Counts the agenda's fresh lists: each one starts at its top.
+    public private(set) var agendaStarts = 0
+    /// The day the agenda held first before earlier days went above it, so
+    /// the list can keep it where it was; the number tells one such change
+    /// from the next.
+    public private(set) var agendaKept: KeptDay?
+    /// What the search found, a heading per day.
+    public private(set) var results: [AgendaDayData] = []
+    /// Why the search lists nothing, in Rust's words.
+    public private(set) var noResults: String?
+    /// The words in the search field.
+    public var searchText = ""
+    /// A search is on: the page gives way to its results.
+    public private(set) var searching = false
+
+    public struct KeptDay: Equatable {
+        public let day: String
+        public let number: Int
+    }
+
     public struct ScrollRequest: Equatable {
         public let hour: Double
         public let number: Int
@@ -56,6 +80,11 @@ public final class CalendarModel {
     /// Closes the page: no answer is wanted any more.
     public func close() {
         closed = true
+        agenda = []
+        results = []
+        noResults = nil
+        searching = false
+        noEarlier = false
         handle?.close()
         handle = nil
         bridge = nil
@@ -99,10 +128,15 @@ public final class CalendarModel {
         case .agenda: setView(.agenda)
         case .previous: step(-1)
         case .next: step(1)
-        case .search, .delete, .newEvent, .goToDate, .undo, .refresh:
+        case .search:
+            searchRequested += 1
+        case .delete, .newEvent, .goToDate, .undo, .refresh:
             requested(key)
         }
     }
+
+    /// Counts Command-F presses: the toolbar's search field takes the focus.
+    public private(set) var searchRequested = 0
 
     /// A key whose work belongs to a later part of the window: the host sets
     /// it as those parts arrive.
@@ -126,8 +160,87 @@ public final class CalendarModel {
         scroll = ScrollRequest(hour: hour, number: scrolls)
     }
 
-    func heard(agenda change: AgendaChange) {}
-    func heard(results rows: [AgendaRowData], none: String?) {}
+    func heard(agenda change: AgendaChange) {
+        guard !closed else { return }
+        switch change {
+        case .replace(let days):
+            agenda = days
+            noEarlier = false
+            agendaStarts += 1
+        case .redraw(let days):
+            agenda = days
+        case .prepend(let days):
+            if let first = agenda.first {
+                agendaKept = KeptDay(day: first.day, number: (agendaKept?.number ?? 0) + 1)
+            }
+            agenda = AgendaJoin.days(days, then: agenda)
+        case .append(let days):
+            agenda = AgendaJoin.days(agenda, then: days)
+        case .noEarlier:
+            noEarlier = true
+        }
+    }
+
+    func heard(results days: [AgendaDayData], none: String?) {
+        guard !closed, searching else { return }
+        results = days
+        noResults = none
+    }
+
+    // MARK: The agenda, the month and the search
+
+    /// Shows `day` alone, as a click on its number does.
+    public func openDay(_ day: String) { handle?.openDay(day: day) }
+    /// The agenda scrolled near its end.
+    public func nearEnd() { handle?.nearEnd() }
+    /// The agenda scrolled to its top.
+    public func nearStart() { handle?.nearStart() }
+    /// The page's size, which the month's rows are laid out for.
+    public func resized(width: Double, height: Double) { handle?.resized(width: width, height: height) }
+
+    /// Lists the events that mention `text`; empty text ends the search.
+    public func search(_ text: String) {
+        searchText = text
+        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !words.isEmpty else {
+            if searching { endSearch() }
+            return
+        }
+        searching = true
+        handle?.search(text: text)
+    }
+
+    /// Leaves the search: the page it covered comes back.
+    public func endSearch() {
+        let was = searching
+        searching = false
+        searchText = ""
+        results = []
+        noResults = nil
+        if was { handle?.endSearch() }
+    }
+
+    /// Goes to the day a result falls on and opens it.
+    public func pick(_ spot: EventSpotData) {
+        searching = false
+        searchText = ""
+        results = []
+        noResults = nil
+        handle?.pickResult(spot: spot)
+    }
+}
+
+/// Puts agenda days together: the days Rust sends for one end of the list
+/// may end, or start, on the day the list already holds, when an event
+/// that began before it runs in. Their rows then go in the one day.
+public enum AgendaJoin {
+    public static func days(_ earlier: [AgendaDayData], then later: [AgendaDayData]) -> [AgendaDayData] {
+        guard let meeting = earlier.last, let next = later.first, meeting.day == next.day else {
+            return earlier + later
+        }
+        let joined = AgendaDayData(day: next.day, heading: next.heading, rows: meeting.rows + next.rows)
+        return earlier.dropLast() + [joined] + later.dropFirst()
+    }
 }
 
 /// Hears the core on its owner's thread and tells the model on the main
@@ -151,7 +264,7 @@ final class CalendarBridge: CalendarSink, @unchecked Sendable {
         Task { @MainActor [weak self] in self?.model?.heard(agenda: change) }
     }
 
-    func results(rows: [AgendaRowData], none: String?) {
-        Task { @MainActor [weak self] in self?.model?.heard(results: rows, none: none) }
+    func results(days: [AgendaDayData], none: String?) {
+        Task { @MainActor [weak self] in self?.model?.heard(results: days, none: none) }
     }
 }

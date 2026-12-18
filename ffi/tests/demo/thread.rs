@@ -582,7 +582,7 @@ impl mailrs_ffi::CalendarSink for Pages {
 
     fn agenda(&self, _change: mailrs_ffi::AgendaChange) {}
 
-    fn results(&self, _rows: Vec<mailrs_ffi::AgendaRowData>, _none: Option<String>) {}
+    fn results(&self, _days: Vec<mailrs_ffi::AgendaDayData>, _none: Option<String>) {}
 }
 
 #[test]

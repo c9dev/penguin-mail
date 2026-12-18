@@ -7,6 +7,7 @@ import SwiftUI
 /// month or the agenda, at the right.
 struct CalendarSpace: View {
     let model: MainModel
+    @State private var searchShown = false
 
     var body: some View {
         NavigationSplitView {
@@ -16,6 +17,18 @@ struct CalendarSpace: View {
             CalendarContent(model: model.calendar)
         }
         .toolbar { CalendarToolbar(model: model.calendar) }
+        .searchable(
+            text: Binding(
+                get: { model.calendar.searchText },
+                set: { model.calendar.search($0) }),
+            isPresented: $searchShown,
+            placement: .toolbar, prompt: Text(tr("Search the Calendar"))
+        )
+        // Command-F, which Rust names, puts the cursor in the field.
+        .onChange(of: model.calendar.searchRequested) { searchShown = true }
+        .onChange(of: searchShown) {
+            if !searchShown, model.calendar.searching { model.calendar.endSearch() }
+        }
         .navigationTitle(tr("Calendar"))
     }
 }
@@ -46,15 +59,22 @@ struct CalendarContent: View {
                     .background(.bar)
                     .accessibilityLabel(line)
             }
-            if let page = model.page, let metrics = model.metrics {
+            if model.searching {
+                CalendarResults(model: model)
+            } else if let page = model.page, let metrics = model.metrics {
                 switch page.view {
                 case .day, .week:
                     TimeGridView(
                         page: page, metrics: metrics, scroll: model.scroll,
-                        open: { _ in }, openDay: { model.goTo($0); model.setView(.day) },
+                        open: { _ in }, openDay: { model.openDay($0) },
                         more: { _ in })
-                case .month, .agenda:
-                    ContentUnavailableView(tr("Calendar"), systemImage: "calendar")
+                case .month:
+                    MonthView(
+                        page: page, metrics: metrics,
+                        resized: { model.resized(width: $0, height: $1) },
+                        openDay: { model.openDay($0) }, open: { _ in }, more: { _ in })
+                case .agenda:
+                    AgendaView(model: model, open: { _ in })
                 }
             } else {
                 Spacer()
