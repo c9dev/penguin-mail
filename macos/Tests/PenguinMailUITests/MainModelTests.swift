@@ -816,4 +816,57 @@ struct SidebarMenuTests {
         await loading.value
         #expect(model.menus.rows[inbox] == nil, "a window that closed keeps no late menu")
     }
+
+    @Test func aSuggestionSearchesItsQuery() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.searchText = "invoice mara"
+        try await until("Rust's suggestions") { model.suggestions.count >= 2 }
+        let subject = try #require(model.suggestions.first)
+        #expect(subject.label == "Subject contains “mara”" && subject.query == "invoice subject:mara")
+        #expect(model.suggestions.contains { $0.query == "invoice from:mara.okafor@example.org" })
+        // Choosing one puts its query in the field and searches it at once.
+        let from = try #require(model.suggestions.first { $0.label.hasPrefix("From ") })
+        model.searchText = from.query
+        model.submitSearch()
+        try await until("the search to show") { model.mailbox?.isSearch == true }
+    }
+
+    @Test func pickingAMailboxEndsTheSearchThroughRust() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.searchText = "hike"
+        model.submitSearch()
+        try await until("the search to show") { model.mailbox?.isSearch == true }
+        model.select(mailbox: .unified(standard: .sent))
+        #expect(model.searchText.isEmpty)
+        try await until("Sent") { model.listState == .loaded && model.mailbox == .unified(standard: .sent) }
+        // Whatever the search had in flight lands, and changes nothing.
+        try await Task.sleep(for: .seconds(2))
+        #expect(model.mailbox == .unified(standard: .sent), "the search put a mailbox back: \(String(describing: model.mailbox))")
+        #expect(model.suggestions.isEmpty)
+    }
+
+    @Test func aLateSuggestionAfterAMailboxPickIsDropped() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        var release: CheckedContinuation<Void, Never>?
+        model.suggester = { _ in
+            await withCheckedContinuation { release = $0 }
+            return [SuggestionData(label: "Late", query: "late")]
+        }
+        model.searchText = "hike"
+        try await until("the suggestion to wait") { release != nil }
+        model.select(mailbox: .unified(standard: .sent))
+        release?.resume()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.suggestions.isEmpty, "a suggestion for a search that ended: \(model.suggestions)")
+    }
 }
+

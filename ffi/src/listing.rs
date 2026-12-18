@@ -680,11 +680,61 @@ impl ListHandle {
         });
     }
 
+    /// What to offer under the search field for `text`: the subject, people
+    /// it could be from or to, and labels it could name. Choosing one
+    /// searches its `query`.
+    pub async fn suggestions(&self, text: String) -> Result<Vec<SuggestionData>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        mail.run(
+            move |owned| -> LocalBoxFuture<'static, Vec<SuggestionData>> {
+                Box::pin(async move {
+                    let found = owned
+                        .core
+                        .read(|c| {
+                            let people = mailrs_store::contacts::suggestions(c)?;
+                            let mut labels = Vec::new();
+                            for account in mailrs_store::accounts::list_accounts(c)? {
+                                labels.extend(
+                                    mailrs_client::rules::run::user_labels(
+                                        mailrs_store::labels::list_labels(c, account.id)?,
+                                    )
+                                    .into_iter()
+                                    .map(|l| l.name),
+                                );
+                            }
+                            labels.sort();
+                            labels.dedup();
+                            Ok((people, labels))
+                        })
+                        .await
+                        .unwrap_or_default();
+                    mailrs_client::search::suggestions(&text, &found.0, &found.1)
+                        .into_iter()
+                        .map(|s| SuggestionData {
+                            label: s.label,
+                            query: s.query,
+                        })
+                        .collect()
+                })
+            },
+        )
+        .await
+    }
+
     /// The search field closed: a search still out stops, and the mailbox
     /// the search started from comes back.
     pub fn end_search(&self) {
         self.on_list(|list| list.ask(Asked::EndSearch));
     }
+}
+
+/// One thing the search field offers while typing.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SuggestionData {
+    /// What the list shows.
+    pub label: String,
+    /// The whole search to run when picked.
+    pub query: String,
 }
 
 impl ListHandle {

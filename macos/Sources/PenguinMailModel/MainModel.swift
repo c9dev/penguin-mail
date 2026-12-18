@@ -73,9 +73,21 @@ public final class MainModel {
     /// text puts the mailbox back.
     public var searchText = "" {
         didSet {
-            if searchText != oldValue { list?.typed(text: searchText) }
+            guard searchText != oldValue else { return }
+            // A search Rust ended itself has nothing to hear of the field
+            // emptying: that would put the mailbox it started from back.
+            if !endingSearch { list?.typed(text: searchText) }
+            askForSuggestions()
         }
     }
+    @ObservationIgnored private var endingSearch = false
+    @ObservationIgnored private var suggestionTicket = 0
+
+    /// What the search field offers under the words typed, from Rust.
+    public private(set) var suggestions: [SuggestionData] = []
+    /// How suggestions are asked for; tests put their own here to hold an
+    /// answer.
+    @ObservationIgnored var suggester: (@MainActor (String) async -> [SuggestionData])?
 
     public private(set) var selection: ThreadKey?
     /// Every row selected: the one shown, or several, whose page Rust words.
@@ -587,10 +599,37 @@ public final class MainModel {
         hasMore = false
         deselect()
         categoryBar = nil
+        // A mailbox chosen in the sidebar replaces the search: Rust ends
+        // it before it shows the mailbox, and the field empties without
+        // telling Rust again, which would put the old mailbox back.
+        if mailbox?.isSearch == true || !searchText.isEmpty { list?.endSearch() }
         list?.show(mailbox: key)
         Task { await refreshCategoryBar() }
-        // A mailbox chosen in the sidebar replaces the search.
+        endingSearch = true
         searchText = ""
+        endingSearch = false
+    }
+
+    /// Asks Rust what to offer under `searchText`. An answer for words
+    /// since changed, or for a field emptied by a mailbox pick, is dropped.
+    private func askForSuggestions() {
+        suggestionTicket += 1
+        let (mine, text) = (suggestionTicket, searchText)
+        guard !text.isEmpty else {
+            suggestions = []
+            return
+        }
+        Task { [weak self] in
+            guard let self else { return }
+            let found: [SuggestionData]
+            if let suggester {
+                found = await suggester(text)
+            } else {
+                found = (try? await list?.suggestions(text: text)) ?? []
+            }
+            guard !isClosed, mine == suggestionTicket else { return }
+            suggestions = found
+        }
     }
 
     /// Return in the search field: searches for its words at once.

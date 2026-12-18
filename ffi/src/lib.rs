@@ -79,7 +79,7 @@ pub use listing::Hold;
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
     ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
-    SortByKind, SortData, SortField, ThreadKey, ThreadRow,
+    SortByKind, SortData, SortField, SuggestionData, ThreadKey, ThreadRow,
 };
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use message_menus::{

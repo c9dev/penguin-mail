@@ -74,6 +74,11 @@ public struct MainView: View {
             text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
             placement: .toolbar, prompt: Text(tr("Search mail"))
         )
+        .searchSuggestions {
+            ForEach(model.suggestions, id: \.query) { suggestion in
+                Text(suggestion.label).searchCompletion(suggestion.query)
+            }
+        }
         .onSubmit(of: .search) { model.submitSearch() }
         .background {
             // Command-O opens the conversation shown in a window of its

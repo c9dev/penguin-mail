@@ -532,6 +532,76 @@ fn a_search_from_one_account_searches_that_account() {
     }
 }
 
+#[test]
+fn typing_a_demo_name_suggests_from_them() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let shown = Shown::open(&running);
+        let list = Arc::clone(&shown.list);
+        let found = running
+            .wait(
+                30,
+                async move { list.suggestions("invoice mara".into()).await },
+            )
+            .unwrap();
+        assert_eq!(
+            found[0].label, "Subject contains “mara”",
+            "{mode:?}: {found:?}"
+        );
+        assert_eq!(found[0].query, "invoice subject:mara", "{mode:?}");
+        let from: Vec<_> = found
+            .iter()
+            .filter(|s| s.label.starts_with("From "))
+            .collect();
+        assert!(
+            !from.is_empty(),
+            "{mode:?}: nobody was suggested: {found:?}"
+        );
+        assert!(
+            from.iter().all(|s| s.query.starts_with("invoice from:")),
+            "{mode:?}"
+        );
+        // A finished word is a question the person has not asked yet.
+        let list = Arc::clone(&shown.list);
+        let none = running
+            .wait(30, async move { list.suggestions("invoice ".into()).await })
+            .unwrap();
+        assert!(none.is_empty(), "{mode:?}: {none:?}");
+    }
+}
+
+#[test]
+fn picking_a_mailbox_while_searching_shows_that_mailbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
+        shown.list.search("hike".into());
+        shown.until(&mut running, "the search to show", |s| {
+            s.showing() == Some(&search("hike", None))
+        });
+        // The pick ends the search through Rust, then shows its mailbox.
+        shown.list.end_search();
+        shown.list.show(unified(StandardBox::Sent));
+        shown.until(&mut running, "the Sent mailbox", |s| {
+            s.showing() == Some(&unified(StandardBox::Sent))
+        });
+        // Whatever else the search had in flight lands, and is taken in.
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        while let Ok(heard) = shown.heard.try_recv() {
+            shown.take(heard);
+        }
+        assert_eq!(
+            shown.showing(),
+            Some(&unified(StandardBox::Sent)),
+            "{mode:?}: the search put the inbox back over the pick"
+        );
+    }
+}
+
 /// Holds back the answers to one search until the test lets them go.
 struct HoldSearch {
     query: &'static str,
