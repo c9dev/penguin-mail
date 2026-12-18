@@ -275,7 +275,7 @@ async fn commands(
     };
     let one = rows.len() == 1;
     let scene = Scene {
-        space: mailrs_client::settings::Space::Mail,
+        space: owned.space.get(),
         mailbox: mailbox.clone(),
         detached: false,
         open: one.then(|| reached[0].1),
@@ -299,7 +299,10 @@ async fn commands(
     use CommandId::*;
     let state = |id: CommandId, on: bool, title: String| CommandState { id, on, title };
     let word = mailrs_domain::translate::gettext;
-    Ok(vec![
+    // Every command here acts on a conversation, which the calendar and the
+    // contacts hide, so they give way while either shows.
+    let here = owned.space.get() == mailrs_client::settings::Space::Mail;
+    let states = vec![
         state(Archive, any, word("Archive")),
         state(
             Trash,
@@ -357,7 +360,14 @@ async fn commands(
         state(OutboxSend, any && gate("outbox-send"), word("Send Now")),
         state(OutboxEdit, any && gate("outbox-edit"), word("Edit")),
         state(OutboxDelete, any && gate("outbox-delete"), word("Delete")),
-    ])
+    ];
+    Ok(states
+        .into_iter()
+        .map(|state| CommandState {
+            on: state.on && here,
+            ..state
+        })
+        .collect())
 }
 
 #[uniffi::export]

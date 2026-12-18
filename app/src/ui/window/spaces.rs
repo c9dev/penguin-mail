@@ -178,19 +178,19 @@ impl MainWindow {
     /// none does. The first read also goes back to the space shown last.
     pub(super) fn accounts_for_calendar(self: &Rc<Self>, accounts: &[Account]) {
         let remembered = self.settings().space;
-        // With calendar accounts alone there is no mail to switch to: the
-        // calendar shows, and the switch stays away.
-        let only_calendars = mailrs_client::offered::only_calendars(accounts);
-        let calendar = !accounts.is_empty();
-        self.sidebar.set_calendar_offered(calendar);
-        let visible = !only_calendars && !accounts.is_empty();
-        self.sidebar.set_switch_visible(visible);
-        if only_calendars {
-            self.show_space(Space::Calendar);
-        } else if !calendar && self.space() == Space::Calendar {
-            self.show_space(Space::Mail);
+        let shown = mailrs_client::calendar::spaces::spaces(
+            accounts,
+            &started,
+            waiting,
+            remembered,
+            self.space(),
+        );
+        self.sidebar.set_calendar_offered(shown.calendar_offered);
+        self.sidebar.set_switch_visible(shown.switch_visible);
+        if let Some(space) = shown.forced {
+            self.show_space(space);
         }
-        if visible && !self.space_restored.get() {
+        if shown.switch_visible && !self.space_restored.get() {
             self.space_restored.set(true);
             self.show_space(remembered);
         }

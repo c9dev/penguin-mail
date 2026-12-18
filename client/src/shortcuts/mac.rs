@@ -1,7 +1,10 @@
 //! A Mac key press as a recording for the Keyboard pane.
 
-use super::edit::Chord;
+use super::edit::{Chord, Keymap};
 use super::names;
+use super::{Place, lines_for};
+use crate::calendar::drag::{GridKey, grid_key_of};
+use crate::calendar::spaces::{CalendarKey, calendar_key};
 
 /// A key press as AppKit reports it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +58,30 @@ pub fn chord_of(press: &Press) -> Option<Chord> {
     }
     let name = key_name(press)?;
     Chord::from_key(&name, press.command, press.shift, press.option)
+}
+
+/// The calendar's own key a press stands for under `map`, if any. The
+/// letters give way while a field has the focus, as mail's do, and the
+/// chords answer anywhere on the calendar page.
+pub fn calendar_press(map: &Keymap, press: &Press, typing: bool) -> Option<CalendarKey> {
+    let chord = chord_of(press)?;
+    if typing {
+        return None;
+    }
+    let key = lines_for(map.preset())
+        .flat_map(|line| line.keys)
+        .find(|key| key.place == Place::Calendar && map.chord_of(key) == chord)?;
+    calendar_key(key.trigger)
+}
+
+/// What a press does to the event the time grid has focused, if it is one
+/// of the grid's own keys.
+pub fn grid_press(map: &Keymap, press: &Press) -> Option<GridKey> {
+    let chord = chord_of(press)?;
+    let key = lines_for(map.preset())
+        .flat_map(|line| line.keys)
+        .find(|key| key.place == Place::CalendarGrid && map.chord_of(key) == chord)?;
+    grid_key_of(key.trigger)
 }
 
 /// GDK's name for the key `press` is.
@@ -158,5 +185,49 @@ mod tests {
     #[test]
     fn a_key_with_no_name_records_nothing() {
         assert_eq!(recording(&press(0, "")), None);
+    }
+
+    #[test]
+    fn t_is_today_and_gives_way_while_typing() {
+        let map = Keymap::of(crate::settings::ShortcutPreset::PenguinMail, &[]);
+        let t = press(17, "t");
+        assert_eq!(calendar_press(&map, &t, false), Some(CalendarKey::Today));
+        assert_eq!(calendar_press(&map, &t, true), None);
+        assert_eq!(calendar_press(&map, &press(14, "e"), false), None);
+    }
+
+    #[test]
+    fn command_r_refreshes_and_a_letter_with_option_does_not() {
+        let map = Keymap::of(crate::settings::ShortcutPreset::PenguinMail, &[]);
+        let refresh = Press {
+            command: true,
+            ..press(15, "r")
+        };
+        assert_eq!(
+            calendar_press(&map, &refresh, false),
+            Some(CalendarKey::Refresh)
+        );
+        let option_t = Press {
+            option: true,
+            ..press(17, "t")
+        };
+        assert_eq!(calendar_press(&map, &option_t, false), None);
+    }
+
+    #[test]
+    fn the_grid_keys_are_shift_with_the_arrows() {
+        let map = Keymap::of(crate::settings::ShortcutPreset::PenguinMail, &[]);
+        let up = Press {
+            shift: true,
+            ..press(126, "")
+        };
+        assert_eq!(grid_press(&map, &up), Some(GridKey::Move(-1)));
+        let end_down = Press {
+            shift: true,
+            option: true,
+            ..press(125, "")
+        };
+        assert_eq!(grid_press(&map, &end_down), Some(GridKey::End(1)));
+        assert_eq!(grid_press(&map, &press(126, "")), None);
     }
 }

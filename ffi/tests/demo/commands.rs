@@ -203,3 +203,39 @@ fn the_badge_counts_all_inboxes_unread() {
         running.mail.close();
     }
 }
+
+#[test]
+fn a_mail_letter_does_nothing_while_the_calendar_shows() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        // `e` archives, in the table's own keys.
+        let archive = press(14, "e", false, false);
+        assert_eq!(
+            letter(&running, archive.clone(), false),
+            Some(LetterAction::Command {
+                id: CommandId::Archive
+            }),
+            "{mode:?}"
+        );
+        // The calendar must be offered before it may show.
+        for _ in 0..300 {
+            let mail = Arc::clone(&running.mail);
+            let now = running
+                .wait(30, async move { mail.spaces().await })
+                .unwrap();
+            if now.toggles.len() > 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move {
+                mail.show_space(mailrs_ffi::SpaceKind::Calendar).await
+            })
+            .unwrap();
+        assert_eq!(letter(&running, archive, false), None, "{mode:?}");
+        running.mail.close();
+    }
+}

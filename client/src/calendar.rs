@@ -19,6 +19,7 @@ pub mod range;
 pub mod run;
 pub mod scope;
 pub mod shown;
+pub mod spaces;
 pub mod tint;
 
 use mailrs_domain::AccountId;

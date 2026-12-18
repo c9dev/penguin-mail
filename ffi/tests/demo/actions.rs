@@ -733,6 +733,42 @@ fn the_commands_of_a_demo_inbox_row_say_their_words() {
 }
 
 #[test]
+fn mail_commands_are_off_while_the_calendar_shows() {
+    use mailrs_ffi::CommandId::*;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let row = shown.rows.first().expect("a row");
+        let ask = |running: &mut Running| {
+            let mail = Arc::clone(&running.mail);
+            let (keys, from) = (vec![key(row)], unified(StandardBox::Inbox));
+            running
+                .wait(30, async move { mail.commands(keys, from).await })
+                .unwrap()
+        };
+        assert!(command(&ask(&mut running), Archive).on, "{mode:?}: mail shows");
+        for _ in 0..300 {
+            let mail = Arc::clone(&running.mail);
+            let now = running.wait(30, async move { mail.spaces().await }).unwrap();
+            if now.toggles.len() > 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move { mail.show_space(mailrs_ffi::SpaceKind::Calendar).await })
+            .unwrap();
+        let states = ask(&mut running);
+        assert!(!command(&states, Archive).on, "{mode:?}: the calendar hides the list");
+        assert!(!command(&states, Reply).on, "{mode:?}");
+    }
+}
+
+#[test]
 fn a_selection_across_two_accounts_offers_no_tags_and_no_reply() {
     use mailrs_ffi::CommandId::*;
     let _demo = demo_lock();

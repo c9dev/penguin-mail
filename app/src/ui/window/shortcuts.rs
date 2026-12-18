@@ -128,45 +128,14 @@ fn letter_in(
         .find(|key| key.letter && key.pressed_as(&map.trigger(key), pressed, modifiers))
 }
 
-/// What a key on the calendar page asks the calendar to do.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum CalendarKey {
-    Today,
-    Day,
-    Week,
-    Month,
-    Agenda,
-    Previous,
-    Next,
-    Search,
-    Delete,
-    NewEvent,
-    GoToDate,
-    Undo,
-    Refresh,
-}
+pub(super) use mailrs_client::calendar::spaces::CalendarKey;
 
 /// The calendar's own key a press stands for, if any. Enter is listed in
 /// the dialog but answers nothing here: a focused event block is a
 /// button, and GTK activates it on Enter.
 pub(super) fn calendar_key(pressed: gdk::Key, modifiers: gdk::ModifierType) -> Option<CalendarKey> {
     let key = keys().find(|k| k.place == Place::Calendar && k.pressed(pressed, modifiers))?;
-    Some(match key.trigger {
-        "t" => CalendarKey::Today,
-        "d" => CalendarKey::Day,
-        "w" => CalendarKey::Week,
-        "m" => CalendarKey::Month,
-        "a" => CalendarKey::Agenda,
-        "Left" => CalendarKey::Previous,
-        "Right" => CalendarKey::Next,
-        "<Primary>f" => CalendarKey::Search,
-        "Delete" | "KP_Delete" => CalendarKey::Delete,
-        "n" => CalendarKey::NewEvent,
-        "g" => CalendarKey::GoToDate,
-        "<Primary>z" => CalendarKey::Undo,
-        "F5" | "<Primary>r" => CalendarKey::Refresh,
-        _ => return None,
-    })
+    mailrs_client::calendar::spaces::calendar_key(key.trigger)
 }
 
 thread_local! {

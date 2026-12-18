@@ -172,6 +172,11 @@ pub(crate) struct Owned {
     /// start and then hourly.
     pub(crate) storage:
         Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
+    /// The space the main window shows, which the gates and the key
+    /// readers answer for.
+    pub(crate) space: std::cell::Cell<mailrs_client::settings::Space>,
+    /// The switch has gone back to the space shown last, once.
+    pub(crate) space_restored: std::cell::Cell<bool>,
     /// The calendars Swift has open, by their handle's key.
     pub(crate) calendars_open: RefCell<HashMap<u64, Rc<crate::calendar::OpenCalendar>>>,
     /// Keeps the calendar copy fresh, once the owner started it.
@@ -263,6 +268,8 @@ impl Owned {
             )),
             keeper: RefCell::new(None),
             calendars_open: RefCell::default(),
+            space: std::cell::Cell::new(mailrs_client::settings::Space::Mail),
+            space_restored: std::cell::Cell::new(false),
             faces: crate::faces::Faces::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),
@@ -295,6 +302,7 @@ impl Owned {
         for thread in self.open_threads() {
             thread.accounts_changed();
         }
+        self.spaces_changed();
     }
 
     /// Tells the space checks which accounts there are now.

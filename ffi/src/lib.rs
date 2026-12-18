@@ -65,6 +65,8 @@ pub use auto_reply::AutoReplyHold;
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
 pub use calendar::{
+    CalendarCommandData, CalendarCommandKind, CalendarKeyKind, GridKeyKind, SpaceKind,
+    SpaceSwitchData, SpaceToggleData,
     AgendaChange, AgendaDayData, AgendaRowData,
     CalendarBarData, CalendarHandle, CalendarMetricsData, CalendarPageData, CalendarSink,
     CalendarViewKind, DayHeadingData, EventBlockData, EventLookKind, EventSpotData,
@@ -217,6 +219,8 @@ impl PenguinMail {
         listener: Arc<dyn EngineListener>,
     ) -> Result<Arc<PenguinMail>, FfiError> {
         bind_language();
+        // A new owner starts on mail, whatever the last one was showing.
+        calendar::start_on_mail();
         let owner = Owner::own_thread(demo, Arc::clone(&listener))?;
         Ok(Arc::new(PenguinMail::new(owner, listener)))
     }

@@ -29,6 +29,7 @@ impl Hears for OwnerEars {
             && let Some(owned) = self.owned.upgrade()
         {
             owned.reload_calendars();
+            owned.spaces_changed();
         }
         // An invitation open in a conversation looks for its event again.
         if changed.threads
@@ -99,6 +100,7 @@ impl Owned {
     pub(crate) fn calendar_changed(&self) {
         self.listener.changed(EngineEvent::CalendarChanged);
         self.reload_calendars();
+        self.spaces_changed();
     }
 
     /// Reads again what each open calendar shows, as after the copy changed.

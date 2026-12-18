@@ -5,11 +5,17 @@
 mod keep;
 mod page;
 mod records;
+mod spaces;
 
 #[cfg(feature = "fake")]
 pub use page::CalendarHold;
 pub use page::{CalendarHandle, CalendarSink};
 pub(crate) use page::OpenCalendar;
+pub(crate) use spaces::{on_screen, start_on_mail};
+pub use spaces::{
+    CalendarCommandData, CalendarCommandKind, CalendarKeyKind, GridKeyKind, SpaceKind,
+    SpaceSwitchData, SpaceToggleData,
+};
 pub use records::{
     AgendaChange, AgendaDayData, AgendaRowData,
     CalendarBarData, CalendarMetricsData, CalendarPageData, CalendarViewKind, DayHeadingData,

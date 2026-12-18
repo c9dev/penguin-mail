@@ -241,6 +241,16 @@ fn letter_in(
     }
     let (found, pending) = letters::press_in(map, pending, now, press, typing);
     let action = match found {
+        // What the space on screen hides, the mail's own keys do nothing
+        // to.
+        Letter::Run(key)
+            if letters::route(
+                crate::calendar::on_screen(),
+                key.action.trim_start_matches("win."),
+            ) == letters::Route::Skip =>
+        {
+            None
+        }
         Letter::Run(key) => action_of(key.action, key.argument),
         Letter::Wait => Some(LetterAction::Wait),
         Letter::None => None,

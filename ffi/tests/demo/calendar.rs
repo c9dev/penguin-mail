@@ -31,8 +31,9 @@ fn a_tick_without_a_network_reads_nothing() {
 use std::sync::Mutex;
 
 use mailrs_ffi::{
-    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarHandle, CalendarHold,
-    CalendarPageData, CalendarSink, CalendarViewKind,
+    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarCommandKind,
+    CalendarHandle, CalendarHold, CalendarKeyKind, CalendarPageData, CalendarSink,
+    CalendarViewKind, GridKeyKind, KeyPressData, SpaceKind, SpaceSwitchData,
 };
 
 /// What the page said, in order.
@@ -869,6 +870,217 @@ fn closing_the_calendar_drops_a_search_on_its_way() {
             heard.results.lock().unwrap().is_empty(),
             "{mode:?}: the search on its way was dropped"
         );
+        running.mail.close();
+    }
+}
+
+fn switch(running: &mut Running) -> SpaceSwitchData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, async move { mail.spaces().await })
+        .unwrap()
+}
+
+/// The switch once the accounts have started and offer a calendar.
+fn started_switch(running: &mut Running) -> SpaceSwitchData {
+    for _ in 0..300 {
+        let now = switch(running);
+        if now.toggles.iter().any(|t| t.kind == SpaceKind::Calendar) {
+            return now;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    panic!("the calendar was never offered");
+}
+
+fn key(code: u16, characters: &str) -> KeyPressData {
+    KeyPressData {
+        key_code: code,
+        characters: characters.into(),
+        command: false,
+        shift: false,
+        option: false,
+        control: false,
+    }
+}
+
+fn show(running: &mut Running, space: SpaceKind) -> SpaceSwitchData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, async move { mail.show_space(space).await })
+        .unwrap()
+}
+
+#[test]
+fn the_demo_offers_mail_and_calendar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let now = started_switch(&mut running);
+        assert!(now.visible, "{mode:?}");
+        let kinds: Vec<SpaceKind> = now.toggles.iter().map(|t| t.kind).collect();
+        assert_eq!(kinds, [SpaceKind::Mail, SpaceKind::Calendar]);
+        assert_eq!(now.shown, SpaceKind::Mail);
+        assert_eq!(now.toggles[0].title, "Mail");
+        assert_eq!(now.toggles[1].title, "Calendar");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn showing_the_calendar_is_remembered() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        started_switch(&mut running);
+        let now = show(&mut running, SpaceKind::Calendar);
+        assert_eq!(now.shown, SpaceKind::Calendar);
+        let mail = Arc::clone(&running.mail);
+        let path = running
+            .wait(
+                30,
+                mail.on_owner(
+                    |core| -> futures::future::LocalBoxFuture<'static, std::path::PathBuf> {
+                        let path = mailrs_client::settings::Settings::path_for(core.demo_folder());
+                        Box::pin(async move { path })
+                    },
+                ),
+            )
+            .unwrap();
+        let mut space = mailrs_client::settings::Settings::load(&path).space;
+        for _ in 0..50 {
+            if space == mailrs_client::settings::Space::Calendar {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            space = mailrs_client::settings::Settings::load(&path).space;
+        }
+        assert_eq!(space, mailrs_client::settings::Space::Calendar);
+        assert_eq!(switch(&mut running).shown, SpaceKind::Calendar);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_calendar_toggle_counts_what_waits_for_an_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        started_switch(&mut running);
+        let mail_shows = show(&mut running, SpaceKind::Mail);
+        let calendar = mail_shows
+            .toggles
+            .iter()
+            .find(|t| t.kind == SpaceKind::Calendar)
+            .unwrap();
+        assert!(calendar.badge >= 1, "the demo's invitation is unanswered");
+        assert!(
+            calendar.spoken.starts_with("Calendar, ")
+                && calendar.spoken.ends_with("waiting for your answer"),
+            "{}",
+            calendar.spoken
+        );
+        assert_eq!(calendar.badge_text, Some(calendar.badge.to_string()));
+        // The space on screen shows its own numbers, so it carries none.
+        let calendar_shows = show(&mut running, SpaceKind::Calendar);
+        let calendar = calendar_shows
+            .toggles
+            .iter()
+            .find(|t| t.kind == SpaceKind::Calendar)
+            .unwrap();
+        assert_eq!(calendar.badge, 0);
+        assert_eq!(calendar.spoken, "Calendar");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_calendar_commands_carry_their_words_and_chords() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let running = Running::open(mode);
+        let commands = running.mail.calendar_commands();
+        let of = |kind| commands.iter().find(|c| c.kind == kind).expect("a command");
+        assert_eq!(of(CalendarCommandKind::Today).title, "Today");
+        assert_eq!(
+            of(CalendarCommandKind::ShowDeclinedEvents).title,
+            "Show Declined Events"
+        );
+        let refresh = of(CalendarCommandKind::Refresh)
+            .key
+            .clone()
+            .expect("Command-R");
+        assert_eq!(
+            (refresh.key.as_str(), refresh.command, refresh.option),
+            ("r", true, false)
+        );
+        let mail = of(CalendarCommandKind::ShowMail)
+            .key
+            .clone()
+            .expect("Option-1");
+        assert_eq!(
+            (mail.key.as_str(), mail.command, mail.option),
+            ("1", false, true)
+        );
+        let calendar = of(CalendarCommandKind::ShowCalendar)
+            .key
+            .clone()
+            .expect("Option-2");
+        assert_eq!(calendar.key, "2");
+        // A letter answers through calendar_letter and shows no chord.
+        assert_eq!(of(CalendarCommandKind::Day).key, None);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn t_is_today_only_while_the_calendar_shows_and_not_while_typing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        started_switch(&mut running);
+        assert_eq!(
+            running.mail.calendar_letter(key(17, "t"), false),
+            None,
+            "{mode:?}: mail shows"
+        );
+        show(&mut running, SpaceKind::Calendar);
+        assert_eq!(
+            running.mail.calendar_letter(key(17, "t"), false),
+            Some(CalendarKeyKind::Today)
+        );
+        assert_eq!(running.mail.calendar_letter(key(17, "t"), true), None);
+        let shift_up = KeyPressData {
+            shift: true,
+            ..key(126, "")
+        };
+        assert_eq!(
+            running.mail.grid_letter(shift_up),
+            Some(GridKeyKind::Move { steps: -1 })
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn show_declined_events_redraws_the_week_with_them() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        let has_vendor = |h: &Heard| {
+            h.last_page()
+                .is_some_and(|p| p.timed.iter().any(|t| t.block.title == "Vendor demo"))
+        };
+        assert!(!has_vendor(&heard), "{mode:?}: declined events are hidden");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move { mail.set_show_declined(true).await })
+            .unwrap();
+        until("the declined event", &heard, has_vendor);
+        assert!(heard.last_bar().unwrap().show_declined);
         running.mail.close();
     }
 }
