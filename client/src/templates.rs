@@ -73,6 +73,39 @@ pub fn fill(body: &RichBody, filling: &Filling) -> RichBody {
     RichBody { blocks }
 }
 
+/// Puts `template` into `body`, its placeholders filled for the message
+/// `filling` describes. It goes in under what is written, with an empty
+/// line between when something stands there. A template with a subject
+/// hands it back, filled, for a message that has none of its own; the
+/// body's placeholders then fill with that subject.
+pub fn insert(
+    body: &mut RichBody,
+    template: &mailrs_store::templates::Template,
+    filling: &mut Filling,
+) -> Option<String> {
+    let mut given = None;
+    if filling.subject.trim().is_empty() && !template.subject.trim().is_empty() {
+        let subject = expand(&template.subject, filling).trim().to_string();
+        filling.subject.clone_from(&subject);
+        given = Some(subject);
+    }
+    let filled = fill(&RichBody::from_markdown(&template.markdown), filling);
+    if body.is_empty() {
+        // Nothing the writer wrote stands in the way, but a quote or a
+        // signature below an empty line might.
+        let quoted = body.blocks.iter().any(|block| block.quote > 0);
+        if !quoted {
+            body.blocks = filled.blocks;
+            return given;
+        }
+    }
+    if body.blocks.last().is_some_and(|last| !last.is_blank()) {
+        body.blocks.push(Block::default());
+    }
+    body.blocks.extend(filled.blocks);
+    given
+}
+
 /// What one placeholder stands for, or nothing when the name is not one of
 /// ours. A recipient who gave no display name stands in with their address,
 /// so a greeting names something they recognize either way.
@@ -247,5 +280,38 @@ mod tests {
             (template.id, template.name.as_str(), template.subject.as_str(), template.markdown.as_str()),
             (4, "Thanks", "Re", "Body ")
         );
+    }
+
+    #[test]
+    fn a_template_goes_in_at_the_end_of_what_was_written() {
+        let template = saved("", "Thanks, {{first_name}}.");
+        let mut filling = filling(Some("Ann Silva"), "ann@example.com");
+        let mut body = RichBody::from_markdown("Hello there");
+        assert_eq!(insert(&mut body, &template, &mut filling), None);
+        let lines: Vec<String> = body.blocks.iter().map(Block::text).collect();
+        assert_eq!(lines, ["Hello there", "", "Thanks, Ann."]);
+        // An empty body takes it as it is.
+        let mut empty = RichBody::default();
+        insert(&mut empty, &template, &mut filling);
+        let lines: Vec<String> = empty.blocks.iter().map(Block::text).collect();
+        assert_eq!(lines, ["Thanks, Ann."]);
+    }
+
+    #[test]
+    fn a_template_subject_goes_to_a_message_with_none() {
+        let template = saved("Re: {{subject}} for {{first_name}}", "Body");
+        let mut with = filling(Some("Ann Silva"), "ann@example.com");
+        // The message has a subject already: it stays.
+        let mut body = RichBody::default();
+        assert_eq!(insert(&mut body, &template, &mut with), None);
+        assert_eq!(with.subject, "Lunch plans");
+        // With none, the template's fills in and the body fills with it.
+        let mut none = filling(Some("Ann Silva"), "ann@example.com");
+        none.subject = String::new();
+        let template = saved("Lunch with {{first_name}}", "About {{subject}}");
+        let mut body = RichBody::default();
+        let given = insert(&mut body, &template, &mut none);
+        assert_eq!(given.as_deref(), Some("Lunch with Ann"));
+        assert_eq!(body.blocks[0].text(), "About Lunch with Ann");
     }
 }

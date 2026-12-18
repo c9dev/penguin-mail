@@ -71,6 +71,17 @@ public final class ComposeModel {
     @ObservationIgnored private var keyCheck: Task<Void, Never>?
     /// Counts the questions asked, so an answer for an earlier one is dropped.
     @ObservationIgnored private var keyQuestions = 0
+    /// The saved templates the Templates menu lists.
+    public private(set) var templates: [ComposerTemplate] = []
+    /// The Save as Template sheet, the name in it, and what Rust says is
+    /// wrong with it.
+    public var savingTemplate = false
+    public var templateName = ""
+    public private(set) var templateProblem: String?
+    /// How a template reaches the draft and how one is kept. A test holds an
+    /// answer here.
+    @ObservationIgnored var templateInserter: (@MainActor (DraftData, Int64) async throws -> DraftData)?
+    @ObservationIgnored var templateSaver: (@MainActor (DraftData, String) async throws -> ComposerTemplate)?
     /// The writer asked for the link form, from the toolbar or the menu.
     public var linkRequested = false
 
@@ -250,6 +261,88 @@ public final class ComposeModel {
         await readSpelling()
         fetchWebPictures()
         await askKeys()
+        await loadTemplates()
+    }
+
+    // MARK: Templates
+
+    func loadTemplates() async {
+        let found = try? await mail.composerTemplates()
+        guard !stopped, let found else { return }
+        templates = found
+    }
+
+    /// Puts template `id` in at the cursor, its placeholders filled for this
+    /// message. Rust fills it into an empty body, so only the template comes
+    /// back and it goes in where the writer is.
+    public func insertTemplate(_ id: Int64) async {
+        guard phase == .editing else { return }
+        var draft = draftData()
+        draft.html = ""
+        draft.markdown = ""
+        do {
+            let filled: DraftData
+            if let templateInserter {
+                filled = try await templateInserter(draft, id)
+            } else {
+                filled = try await mail.insertTemplate(draft: draft, id: id)
+            }
+            guard !stopped, phase == .editing else { return }
+            if format == .markdown {
+                body.insertText(filled.markdown)
+            } else {
+                body.insert(lines: bodyLines(html: filled.html))
+            }
+            // A template with a subject gives it to a message with none.
+            if subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !filled.subject.isEmpty {
+                subject = filled.subject
+            }
+            edited()
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
+    }
+
+    /// Opens the sheet that keeps what is written as a template.
+    public func beginSavingTemplate() {
+        templateName = subject.trimmingCharacters(in: .whitespacesAndNewlines)
+        templateProblem = nil
+        savingTemplate = true
+    }
+
+    public func cancelSavingTemplate() {
+        savingTemplate = false
+        templateProblem = nil
+    }
+
+    /// Keeps the message as a template under `templateName`. Rust says what
+    /// is wrong with a name, and the words stay under the field.
+    public func saveTemplate() async {
+        guard savingTemplate else { return }
+        let name = templateName
+        if let problem = mail.templateNameProblem(name: name) {
+            templateProblem = problem
+            return
+        }
+        do {
+            let draft = draftData()
+            if let templateSaver {
+                _ = try await templateSaver(draft, name)
+            } else {
+                _ = try await mail.saveAsTemplate(draft: draft, name: name)
+            }
+            // A sheet the writer closed meanwhile, or a window that is
+            // gone, has nobody to tell.
+            guard !stopped, savingTemplate else { return }
+            savingTemplate = false
+            templateProblem = nil
+            notice = tr("Template saved")
+            await loadTemplates()
+        } catch {
+            guard !stopped, savingTemplate else { return }
+            templateProblem = fill(tr("Template not saved: {reason}"), ["reason": Self.words(error)])
+        }
     }
 
     // MARK: Security

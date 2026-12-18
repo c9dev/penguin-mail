@@ -92,6 +92,7 @@ public struct ComposeView: View {
             dropping = $0
         }
         .task { await model.start() }
+        .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
         .frame(minWidth: 480, minHeight: 380)
     }
 
@@ -144,6 +145,7 @@ public struct ComposeView: View {
             }
             .help(tr("Header Fields"))
             .accessibilityLabel(tr("Header Fields"))
+            TemplateMenu(model: model)
             SecurityMenu(model: model)
         }
         ToolbarItemGroup(placement: .primaryAction) {

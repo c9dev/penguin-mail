@@ -3366,12 +3366,10 @@ impl Composer {
         let found = self.templates.borrow().iter().find(|t| t.id == id).cloned();
         let Some(template) = found else { return };
         let mut filling = self.filling();
-        if filling.subject.is_empty() && !template.subject.trim().is_empty() {
-            self.subject
-                .set_text(&templates::expand(&template.subject, &filling));
-            filling.subject = self.subject.text().trim().to_string();
+        let mut body = RichBody::default();
+        if let Some(subject) = templates::insert(&mut body, &template, &mut filling) {
+            self.subject.set_text(&subject);
         }
-        let body = templates::fill(&RichBody::from_markdown(&template.markdown), &filling);
         self.editor.insert_body(&body);
         self.touch();
         self.body.grab_focus();

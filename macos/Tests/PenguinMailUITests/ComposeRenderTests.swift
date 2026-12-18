@@ -164,4 +164,19 @@ struct ComposeRenderTests {
             size: CGSize(width: 640, height: 420))
         #expect(drawn > 800)
     }
+
+    @Test func theSaveTemplateSheetDrawsItsRefusal() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let draft = try await mail.blank(account: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        model.beginSavingTemplate()
+        model.templateName = " "
+        await model.saveTemplate()
+        let drawn = try ThreadRowRenderTests().render(
+            ComposeTemplateSheet(model: model), named: "template-sheet", dark: false,
+            size: CGSize(width: 380, height: 220))
+        #expect(drawn > 300)
+    }
 }

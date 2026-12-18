@@ -41,6 +41,7 @@ mod shared;
 mod smart;
 mod spelling;
 mod switch;
+mod templates;
 mod notify;
 mod thread;
 mod unread;
@@ -70,6 +71,9 @@ pub use notify::{
 };
 pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
 pub use protection::{ProtectionData, ProtectionShield};
+pub use templates::ComposerTemplate;
+#[cfg(feature = "fake")]
+pub use templates::TemplatesHold;
 #[cfg(feature = "fake")]
 pub use protection::KeysHold;
 pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
