@@ -106,6 +106,14 @@ struct PenguinMailApp: App {
         .defaultSize(width: 820, height: 760)
         .restorationBehavior(.disabled)
 
+        WindowGroup(id: "source", for: UInt64.self) { $id in
+            if case .running(let core) = start, let id {
+                SourceWindowScene(core: core, id: id)
+            }
+        }
+        .defaultSize(width: 760, height: 640)
+        .restorationBehavior(.disabled)
+
         Settings {
             if case .running(let core) = start {
                 SettingsWindow(model: core.settings)

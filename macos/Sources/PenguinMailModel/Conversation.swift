@@ -15,6 +15,13 @@ public final class Conversation {
     public private(set) var patch: PatchState?
     public private(set) var attachments: [AttachmentRow] = []
     public private(set) var imageOffer: ImageOffer?
+    /// The offer to remember the newest sender's pictures, made once the
+    /// thread's were loaded for this once.
+    public internal(set) var remember: RememberData?
+    /// How much larger or smaller than normal the page draws its text.
+    public internal(set) var zoom: Double = 1
+    /// Prints the page, once the web view is there to do it.
+    public let printer = PagePrinter()
     /// The card above a queued message, while the conversation is one.
     public private(set) var queued: QueuedCardData?
     /// How the card is read; tests put their own here to hold an answer.
@@ -72,6 +79,13 @@ public final class Conversation {
     /// is gone, which gives the scratch copy back to Rust.
     public var quickLook: (URL, @escaping @MainActor () -> Void) -> Void = { _, _ in }
 
+    /// Shows a message's source in a window of its own. The host sets it.
+    public var showSource: (SourceData) -> Void = { _ in }
+
+    /// How the source is asked for; tests put their own here to hold an
+    /// answer.
+    @ObservationIgnored var sourcer: (@MainActor (ThreadHandle, String?) async throws -> SourceData)?
+
     /// How a preview is asked for; tests put their own here to hold an
     /// answer.
     @ObservationIgnored var previewer: (@MainActor (ThreadHandle, String) async throws -> PreviewData)?
@@ -94,6 +108,7 @@ public final class Conversation {
         patch = nil
         attachments = []
         imageOffer = nil
+        remember = nil
         session?.end()
         let (events, sink) = ThreadBridge.make()
         serial += 1
@@ -110,6 +125,7 @@ public final class Conversation {
         }
         session = opened
         handle.show(key: key)
+        Task { [weak self] in await self?.readTextSize() }
     }
 
     /// Shows nothing, and lets go of the thread's handle.
@@ -120,6 +136,7 @@ public final class Conversation {
         patch = nil
         attachments = []
         imageOffer = nil
+        remember = nil
         session?.end()
         session = nil
     }
@@ -137,6 +154,8 @@ public final class Conversation {
             attachments = items
         case .offerImages(let offer):
             imageOffer = offer
+        case .remember(let offer):
+            remember = offer
         case .toast(let text):
             say(text)
         case .cleared:
@@ -144,6 +163,7 @@ public final class Conversation {
             patch = nil
             attachments = []
             imageOffer = nil
+            remember = nil
         }
     }
 
@@ -251,6 +271,7 @@ enum ThreadEvent: Sendable {
     case whole(html: String, base: String, imagesAllowed: Bool)
     case patch([ArticlePatch])
     case attachments([AttachmentRow])
+    case remember(RememberData?)
     case offerImages(ImageOffer?)
     case toast(String)
     case cleared
@@ -276,6 +297,7 @@ final class ThreadBridge: ThreadSink {
     func patch(articles: [ArticlePatch]) { events.yield(.patch(articles)) }
     func attachments(items: [AttachmentRow]) { events.yield(.attachments(items)) }
     func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }
+    func offerRemember(offer: RememberData?) { events.yield(.remember(offer)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func cleared() { events.yield(.cleared) }
 }

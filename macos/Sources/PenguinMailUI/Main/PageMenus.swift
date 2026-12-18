@@ -12,11 +12,11 @@ protocol MessageMenuHost: AnyObject {
     func setFlag(_ color: FlagColorKind?, on messageId: String, in key: ThreadKey) async
 }
 
-/// The items a Mac window runs today. The rest (Reply, Forward, Export,
-/// Tags, Create Rule) come with the composer, export and rule screens.
+/// The items a Mac window runs today. The rest (Reply, Forward, Tags,
+/// Create Rule) come with the composer and rule screens.
 let supportedMessageItems: Set<MessageItemKind> = [
     .archive, .trash, .deleteForever, .markRead, .markUnread, .flag, .unflag, .flagColor, .label,
-    .moveToFolder, .copyAddress,
+    .moveToFolder, .copyAddress, .export,
 ]
 
 /// Builds the right-click menu for a request the page made. Rust lists the
@@ -131,6 +131,7 @@ extension MainModel: MessageMenuHost {
         case .markUnread: await perform(.markUnread, on: one)
         case .flag, .unflag: await perform(.toggleFlag, on: one)
         case .label, .moveToFolder: await beginFiling(on: one)
+        case .export: await conversation.exportMessage(messageId)
         default: break
         }
     }

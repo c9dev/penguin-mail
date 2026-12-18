@@ -15,6 +15,7 @@ private struct WindowOpener: ViewModifier {
         content.onAppear {
             core.showComposer = { openWindow(id: "composer", value: $0) }
             core.showConversation = { openWindow(id: "conversation", value: $0) }
+            core.showSourceWindow = { openWindow(id: "source", value: $0) }
             core.showWindow = { openWindow(id: $0) }
             core.showSettings = { openSettings() }
         }
@@ -185,6 +186,29 @@ struct ConversationWindow: View {
                 model.stop()
                 core.conversations.closed(model)
             }
+        }
+    }
+}
+
+/// A message's source in a window of its own.
+struct SourceWindowScene: View {
+    let core: AppCore
+    let id: UInt64
+    @State private var model: SourceModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let model { SourceWindow(model: model) }
+        }
+        .onAppear {
+            guard model == nil else { return }
+            // A window restored without its text has nothing to show.
+            guard let found = core.take(source: id) else {
+                dismiss()
+                return
+            }
+            model = found
         }
     }
 }

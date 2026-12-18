@@ -24,6 +24,12 @@ struct WebPage: NSViewRepresentable {
     var previewAttachment: @MainActor (String) -> Void = { _ in }
     /// The message whose files the person asked to save all at once.
     var saveAllAttachments: @MainActor (String) -> Void = { _ in }
+    /// The message whose source the person asked to see.
+    var viewSource: @MainActor (String) -> Void = { _ in }
+    /// How much larger or smaller than normal the text draws.
+    var zoom: Double = 1
+    /// Where the page's print action goes.
+    var printer: PagePrinter?
     /// The address of a sender whose face or name the person clicked.
     let openContact: @MainActor (String) -> Void
     /// The page could not take a patch: send it whole.
@@ -72,6 +78,9 @@ struct WebPage: NSViewRepresentable {
         coordinator.saveAttachment = saveAttachment
         coordinator.previewAttachment = previewAttachment
         coordinator.saveAllAttachments = saveAllAttachments
+        coordinator.viewSource = viewSource
+        view.pageZoom = zoom
+        coordinator.install(printer: printer)
         coordinator.openContact = openContact
         coordinator.needsWhole = needsWhole
         coordinator.menu = menu
@@ -94,6 +103,7 @@ struct WebPage: NSViewRepresentable {
         var saveAttachment: @MainActor (String) -> Void = { _ in }
         var previewAttachment: @MainActor (String) -> Void = { _ in }
         var saveAllAttachments: @MainActor (String) -> Void = { _ in }
+        var viewSource: @MainActor (String) -> Void = { _ in }
         var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
         var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
@@ -101,6 +111,17 @@ struct WebPage: NSViewRepresentable {
         var request: @MainActor (String) -> PageRequestData? = { _ in nil }
         private var installed = false
         private let hover = HoverHandler()
+
+        /// Gives the model's printer the web view to print.
+        func install(printer: PagePrinter?) {
+            guard let printer, let view else { return }
+            printer.action = { [weak view] in
+                guard let view, let window = view.window else { return }
+                let operation = view.printOperation(with: NSPrintInfo.shared)
+                operation.view?.frame = view.bounds
+                operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+            }
+        }
 
         /// Puts Rust's menu and link-preview scripts into the page, once.
         func install(_ scripts: PageScriptsData?) {
@@ -244,6 +265,8 @@ struct WebPage: NSViewRepresentable {
                     saveAttachment(id.removingPercentEncoding ?? id)
                 } else if let id = text.stripping("mailrs:preview/") {
                     previewAttachment(id.removingPercentEncoding ?? id)
+                } else if let id = text.stripping("mailrs:source/") {
+                    viewSource(id.removingPercentEncoding ?? id)
                 } else if let id = text.stripping("mailrs:attachments/") {
                     saveAllAttachments(id.removingPercentEncoding ?? id)
                 } else if let address = text.stripping("mailrs:contact/") {

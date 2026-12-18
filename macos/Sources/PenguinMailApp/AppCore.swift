@@ -64,6 +64,10 @@ final class AppCore {
     @ObservationIgnored var showWindow: (_ id: String) -> Void = { _ in }
     @ObservationIgnored var showComposer: (UInt64) -> Void = { _ in }
     @ObservationIgnored var showConversation: (ThreadKey) -> Void = { _ in }
+    @ObservationIgnored var showSourceWindow: (UInt64) -> Void = { _ in }
+    /// Sources waiting for their window, by the id the window opens with.
+    @ObservationIgnored private(set) var sources: [UInt64: SourceModel] = [:]
+    @ObservationIgnored private var nextSource: UInt64 = 0
 
     private init(mail: PenguinMail) {
         self.mail = mail
@@ -73,7 +77,7 @@ final class AppCore {
         main.compose = { [unowned self] draft in openComposer(draft) }
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
-        Self.wireFiles(main.conversation)
+        Self.wireFiles(main.conversation, core: self)
         main.addAccount = { [unowned self] in addAccount() }
         main.addSharedMailbox = { [unowned self] owner in Task { await addSharedMailbox(owner: owner) } }
         main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
@@ -342,6 +346,20 @@ final class AppCore {
         showComposer(draft.composer)
     }
 
+    /// Opens a window on a message's source.
+    func openSource(_ data: SourceData) {
+        nextSource += 1
+        let model = SourceModel(data)
+        model.chooseFile = { await FilePanels.save(named: $0) }
+        sources[nextSource] = model
+        showSourceWindow(nextSource)
+    }
+
+    /// Hands a source window its model, once.
+    func take(source id: UInt64) -> SourceModel? {
+        sources.removeValue(forKey: id)
+    }
+
     /// Hands a composer window its draft, once.
     func take(composer id: UInt64) -> Pending? {
         pending.removeValue(forKey: id)
@@ -352,14 +370,15 @@ final class AppCore {
     func conversation(_ key: ThreadKey) -> MessageModel {
         let model = conversations.open(key) { main.messageModel(for: $0) }.model
         model.compose = main.compose
-        Self.wireFiles(model.conversation)
+        Self.wireFiles(model.conversation, core: self)
         return model
     }
 
     /// Gives a conversation the panels its attachments use: Quick Look and
     /// the folder chooser for Save All.
-    private static func wireFiles(_ conversation: Conversation) {
+    private static func wireFiles(_ conversation: Conversation, core: AppCore) {
         conversation.chooseFolder = { await FilePanels.chooseFolder() }
+        conversation.showSource = { [weak core] data in core?.openSource(data) }
         conversation.quickLook = { url, closed in QuickLook.shared.show(url, closed: closed) }
     }
 

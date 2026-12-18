@@ -30,6 +30,25 @@ struct ConversationView: View {
                         .padding(8)
                         .background(.bar)
                     }
+                    if let offer = conversation.remember {
+                        HStack {
+                            Text(offer.line)
+                            Spacer()
+                            Button(tr("Always")) { Task { await conversation.alwaysLoadImages(domain: false) } }
+                            if let title = offer.fromDomain {
+                                Button(title) { Task { await conversation.alwaysLoadImages(domain: true) } }
+                            }
+                            Button {
+                                conversation.dismissRemember()
+                            } label: {
+                                Image(systemName: "xmark")
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(tr("Cancel"))
+                        }
+                        .padding(8)
+                        .background(.bar)
+                    }
                     if let card = conversation.queued, let queuedPress {
                         QueuedCard(card: card, press: queuedPress)
                     }
@@ -51,6 +70,9 @@ struct ConversationView: View {
                             }
                         },
                         saveAllAttachments: { id in Task { await conversation.saveAll(message: id) } },
+                        viewSource: { id in Task { await conversation.viewSource(message: id) } },
+                        zoom: conversation.zoom,
+                        printer: conversation.printer,
                         openContact: { address in Task { await conversation.openCard(address) } },
                         needsWhole: { conversation.redraw() },
                         scripts: conversation.pageScripts(),
