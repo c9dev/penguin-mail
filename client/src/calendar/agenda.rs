@@ -1,0 +1,291 @@
+//! How the agenda groups and words its rows: sorted into days, all-day
+//! first, with each day's heading. The GTK list and the Mac app's draw
+//! from it.
+
+use chrono::{NaiveDate, TimeZone};
+use mailrs_domain::EpochMillis;
+use mailrs_domain::calendar::Occurrence;
+
+use crate::calendar_words as words;
+
+/// The class that marks how the account stands with an event: an
+/// unanswered invitation becomes a ring, as Week and Month draw such an
+/// event dashed, and a declined or canceled one fades, as they strike it.
+pub fn answer_mark(event: &mailrs_domain::calendar::Event) -> Option<&'static str> {
+    use super::block::AnswerState;
+    match super::block::answer_state(event) {
+        AnswerState::Unanswered => Some("unanswered"),
+        AnswerState::Declined | AnswerState::Cancelled => Some("faded"),
+        AnswerState::Tentative | AnswerState::Answered => None,
+    }
+}
+
+/// One row's data: the occurrence, the local date it groups under, and
+/// the heading its section shares, computed once in [`Agenda::show`] or
+/// [`Agenda::prepend`] so neither the row factory nor the header
+/// factory needs the zone again. `date` is kept on the row, rather than
+/// alongside it, so [`AgendaModel::prepend_rows`] can recompute every
+/// section boundary after splicing old and new rows together.
+#[derive(Debug, Clone)]
+pub struct Row {
+    pub occurrence: Occurrence,
+    pub date: NaiveDate,
+    pub heading: String,
+}
+
+/// Turns `occurrences` into rows in the order the agenda always shows
+/// them: earliest date first, an all-day occurrence before a timed one
+/// on the same date, then by start time. Shared by [`Agenda::show`],
+/// which replaces every row, and [`Agenda::prepend`], which adds rows
+/// before them.
+pub fn sorted_rows<Z: TimeZone>(occurrences: &[Occurrence], zone: &Z) -> Vec<Row> {
+    days_of(occurrences, zone)
+        .into_iter()
+        .flat_map(|(date, day)| {
+            let heading = words::full_date_words(date);
+            day.into_iter().map(move |occurrence| Row {
+                heading: heading.clone(),
+                date,
+                occurrence,
+            })
+        })
+        .collect()
+}
+
+/// `occurrences` grouped into days, earliest first; within a day an
+/// all-day occurrence comes before a timed one, then by start time.
+pub fn days_of<Z: TimeZone>(
+    occurrences: &[Occurrence],
+    zone: &Z,
+) -> Vec<(NaiveDate, Vec<Occurrence>)> {
+    let mut dated: Vec<(NaiveDate, Occurrence)> = occurrences
+        .iter()
+        .map(|o| (agenda_date(o, zone), o.clone()))
+        .collect();
+    dated.sort_by_key(|(date, o)| (*date, !o.event.all_day, o.start));
+    let mut days: Vec<(NaiveDate, Vec<Occurrence>)> = Vec::new();
+    for (date, o) in dated {
+        match days.last_mut() {
+            Some((last, day)) if *last == date => day.push(o),
+            _ => days.push((date, vec![o])),
+        }
+    }
+    days
+}
+
+/// The occurrences that group under `first` or a later day. A read of
+/// later days also returns an event that began before them and runs
+/// into them, which the list already shows under its own first day.
+pub fn starting_from<Z: TimeZone>(
+    occurrences: &[Occurrence],
+    first: NaiveDate,
+    zone: &Z,
+) -> Vec<Occurrence> {
+    occurrences
+        .iter()
+        .filter(|o| agenda_date(o, zone) >= first)
+        .cloned()
+        .collect()
+}
+
+/// The local date a row groups under: an all-day occurrence by its own
+/// UTC date, a timed one by local wall time. An all-day event's
+/// midnights are UTC's, and read in local time west of UTC they would
+/// land on the day before.
+pub fn agenda_date<Z: TimeZone>(o: &Occurrence, zone: &Z) -> NaiveDate {
+    let start: EpochMillis = o.start;
+    let utc = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(start).unwrap_or_default();
+    if o.event.all_day {
+        utc.date_naive()
+    } else {
+        utc.with_timezone(zone).date_naive()
+    }
+}
+
+/// The section boundaries [`model::AgendaModel`] answers with: one run
+/// per stretch of consecutive equal dates in `dates`. [`Agenda::show`]
+/// sorts occurrences by date first, so each date's rows are already
+/// contiguous.
+pub fn sections_of(dates: &[NaiveDate]) -> Vec<(u32, u32)> {
+    let mut sections = Vec::new();
+    let mut start = 0usize;
+    for i in 1..=dates.len() {
+        if i == dates.len() || dates[i] != dates[start] {
+            sections.push((start as u32, i as u32));
+            start = i;
+        }
+    }
+    sections
+}
+
+/// Whether the row at `position` is the first of its date in `sections`,
+/// and so draws the date's heading above itself.
+pub fn opens_section(sections: &[(u32, u32)], position: u32) -> bool {
+    sections.iter().any(|&(start, _)| start == position)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn sections_of_groups_consecutive_equal_dates() {
+        let dates = [
+            d(2026, 9, 23),
+            d(2026, 9, 23),
+            d(2026, 9, 24),
+            d(2026, 9, 25),
+            d(2026, 9, 25),
+        ];
+        assert_eq!(sections_of(&dates), vec![(0, 2), (2, 3), (3, 5)]);
+    }
+
+    fn timed(start: i64) -> Occurrence {
+        Occurrence {
+            account_id: 1,
+            event: std::sync::Arc::new(mailrs_domain::calendar::Event {
+                start,
+                end: start + 3_600_000,
+                ..Default::default()
+            }),
+            start,
+            end: start + 3_600_000,
+        }
+    }
+
+    fn invitation(
+        answer: Option<mailrs_domain::invitation::Answer>,
+    ) -> mailrs_domain::calendar::Event {
+        mailrs_domain::calendar::Event {
+            guests: vec![mailrs_domain::calendar::Guest {
+                me: true,
+                organizer: false,
+                answer,
+                ..Default::default()
+            }],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn an_unanswered_invitation_takes_the_ring_the_grids_dash_stands_for() {
+        assert_eq!(answer_mark(&invitation(None)), Some("unanswered"));
+    }
+
+    #[test]
+    fn a_declined_or_canceled_event_fades_its_dot() {
+        let mut event = timed(0).event;
+        std::sync::Arc::make_mut(&mut event).status = mailrs_domain::calendar::Status::Cancelled;
+        assert_eq!(answer_mark(&event), Some("faded"));
+    }
+
+    #[test]
+    fn an_answered_or_own_event_takes_no_ring() {
+        assert_eq!(
+            answer_mark(&invitation(Some(mailrs_domain::invitation::Answer::Yes))),
+            None
+        );
+        assert_eq!(answer_mark(&timed(0).event), None);
+    }
+
+    #[test]
+    fn events_group_into_days_earliest_first_with_all_day_ahead_of_timed() {
+        let zone = chrono_tz::Europe::Lisbon;
+        let at = |day, hour| {
+            zone.with_ymd_and_hms(2026, 9, day, hour, 0, 0)
+                .unwrap()
+                .timestamp_millis()
+        };
+        let mut all_day = timed(
+            chrono::Utc
+                .with_ymd_and_hms(2026, 9, 24, 0, 0, 0)
+                .unwrap()
+                .timestamp_millis(),
+        );
+        std::sync::Arc::make_mut(&mut all_day.event).all_day = true;
+        let found = [
+            timed(at(25, 9)),
+            timed(at(24, 15)),
+            all_day,
+            timed(at(24, 8)),
+        ];
+        let days = days_of(&found, &zone);
+        let shape: Vec<(NaiveDate, Vec<bool>)> = days
+            .iter()
+            .map(|(d, os)| (*d, os.iter().map(|o| o.event.all_day).collect()))
+            .collect();
+        assert_eq!(
+            shape,
+            vec![
+                (d(2026, 9, 24), vec![true, false, false]),
+                (d(2026, 9, 25), vec![false])
+            ]
+        );
+        assert!(days[0].1[1].start < days[0].1[2].start);
+    }
+
+    #[test]
+    fn a_later_read_drops_what_an_earlier_day_already_listed() {
+        let zone = chrono_tz::Europe::Lisbon;
+        let at = |day, hour| {
+            zone.with_ymd_and_hms(2026, 9, day, hour, 0, 0)
+                .unwrap()
+                .timestamp_millis()
+        };
+        // The store returns a multi-day event again when a later read
+        // overlaps it; its own start still sits before that read.
+        let found = [timed(at(23, 22)), timed(at(24, 9))];
+        let kept = starting_from(&found, d(2026, 9, 24), &zone);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].start, at(24, 9));
+    }
+
+    #[test]
+    fn rows_appended_on_the_last_date_join_its_section() {
+        // The model recomputes every boundary from all its dates after an
+        // append, so a later read that starts on the day the list ended
+        // on adds to that day's section rather than opening a new one.
+        let mut dates = vec![d(2026, 9, 23), d(2026, 9, 24)];
+        dates.extend([d(2026, 9, 24), d(2026, 9, 25)]);
+        assert_eq!(sections_of(&dates), vec![(0, 1), (1, 3), (3, 4)]);
+    }
+
+    #[test]
+    fn the_first_row_of_each_day_carries_its_heading() {
+        let sections = [(0, 2), (2, 3), (3, 5)];
+        let heads: Vec<u32> = (0..5).filter(|&p| opens_section(&sections, p)).collect();
+        assert_eq!(heads, vec![0, 2, 3]);
+    }
+
+    #[test]
+    fn sections_of_an_empty_list_is_empty() {
+        assert_eq!(sections_of(&[]), Vec::new());
+    }
+
+    #[test]
+    fn an_all_day_occurrence_groups_by_its_utc_date() {
+        // Lisbon is UTC-1 in winter, so 23:30 UTC on the 30th is already
+        // the 31st in local time; an all-day occurrence must not follow
+        // it there.
+        let start = chrono::Utc
+            .with_ymd_and_hms(2026, 1, 31, 0, 0, 0)
+            .unwrap()
+            .timestamp_millis();
+        let o = Occurrence {
+            account_id: 1,
+            event: std::sync::Arc::new(mailrs_domain::calendar::Event {
+                all_day: true,
+                start,
+                end: start + 86_400_000,
+                ..Default::default()
+            }),
+            start,
+            end: start + 86_400_000,
+        };
+        assert_eq!(agenda_date(&o, &chrono_tz::Europe::Lisbon), d(2026, 1, 31));
+    }
+}

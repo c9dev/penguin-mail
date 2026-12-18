@@ -19,13 +19,12 @@ use mailrs_domain::calendar::{Calendar, Occurrence};
 use mailrs_domain::{AccountId, EpochMillis};
 
 use super::block::{self, EventBlock, EventKey, key_of};
-use super::range::{Range, ViewKind};
+use super::range::Range;
 use super::time_grid::{focused_key, focused_occurrence};
+use mailrs_client::calendar::month::{self, WEEKS, day_occurrences, grid_days};
 use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
 
-/// Week rows in a month: enough for any month on any first weekday.
-const WEEKS: usize = 6;
 /// Space a bar or chip keeps from the day lines, on each end it does
 /// not carry on past; the week view's all-day cards keep the same.
 const INSET: f32 = 3.0;
@@ -817,45 +816,23 @@ impl MonthGrid {
             cell.append(&day_button);
         }
 
-        let mut sorted: Vec<&Occurrence> = occurrences.iter().collect();
-        sorted.sort_by_key(|o| (!o.event.all_day, o.start));
-        let mut weeks: Vec<Vec<(&Occurrence, bool, layout::Segment)>> = vec![Vec::new(); WEEKS];
-        for o in sorted {
-            let (first, end) = grid_days(o, range.first, &chrono::Local);
-            let is_bar = end - first > 1;
-            for segment in layout::week_segments(first, end, WEEKS) {
-                weeks[segment.week].push((o, is_bar, segment));
-            }
-        }
-
         self.widget.clear_items();
         let rows = self.rows.borrow().clone();
+        let fits: Vec<usize> = rows.map(|rows| rows.to_vec()).unwrap_or_default();
+        let laid = month::weeks(range, &occurrences, &fits, &chrono::Local);
         let mut needs = Vec::with_capacity(WEEKS);
         let mut built = Vec::with_capacity(WEEKS);
         let mut blocks = Vec::new();
         let mut item_days = Vec::new();
-        for (week, entries) in weeks.iter().enumerate() {
-            let spans: Vec<(EpochMillis, EpochMillis)> = entries
-                .iter()
-                .map(|(_, _, s)| (s.start as EpochMillis, s.end as EpochMillis))
-                .collect();
-            let (placed, _) = layout::lanes_within(&spans, usize::MAX);
-            let lines: Vec<usize> = placed.iter().map(|p| p.lane).collect();
-            let need = lines.iter().max().map_or(0, |l| l + 1);
-            let fits = rows.as_ref().map_or(need, |rows| rows[week]).max(1);
-            needs.push(need);
-            built.push((fits < need).then_some(fits));
-
-            let columns: Vec<(usize, usize)> =
-                entries.iter().map(|(_, _, s)| (s.start, s.end)).collect();
-            let (shown, more) = layout::fold_week(&columns, &lines, fits);
-            for (((o, is_bar, segment), line), shown) in entries.iter().zip(&lines).zip(shown) {
-                if !shown {
-                    continue;
-                }
-                let first_cell = week * 7 + segment.start;
+        for (week, row) in laid.iter().enumerate() {
+            let fits = fits.get(week).copied().unwrap_or(row.needs).max(1);
+            needs.push(row.needs);
+            built.push((fits < row.needs).then_some(fits));
+            for bar in &row.bars {
+                let o = &occurrences[bar.index];
+                let first_cell = week * 7 + bar.first;
                 let (colour, name) = calendar_of(o, &calendars);
-                let on_edit = edit_closure(self, (*o).clone());
+                let on_edit = edit_closure(self, o.clone());
                 let block = EventBlock::new(
                     o,
                     colour,
@@ -865,30 +842,31 @@ impl MonthGrid {
                     &chrono::Local,
                     on_edit,
                 );
-                if *is_bar {
+                if bar.multi_day {
                     name_bar(&block.widget, o, name);
                     block.widget.add_css_class("month-bar");
-                    if segment.squared_start {
+                    if bar.starts_before {
                         block.widget.add_css_class("continues-before");
                     }
-                    if segment.squared_end {
+                    if bar.ends_after {
                         block.widget.add_css_class("continues-after");
                     }
                 }
-                connect_event(self, &block.widget, (*o).clone());
+                connect_event(self, &block.widget, o.clone());
                 let place = Place {
                     week,
-                    start: segment.start,
-                    end: segment.end,
-                    line: *line,
-                    squared_start: segment.squared_start,
-                    squared_end: segment.squared_end,
+                    start: bar.first,
+                    end: bar.first + bar.span,
+                    line: bar.line,
+                    squared_start: bar.starts_before,
+                    squared_end: bar.ends_after,
                 };
                 self.widget.add_item(&block.widget, place);
-                blocks.push((key_of(o), (*o).clone(), block.widget.clone().upcast()));
+                blocks.push((key_of(o), o.clone(), block.widget.clone().upcast()));
                 item_days.push((block.widget.upcast(), first_cell));
             }
-            for (column, &hidden) in more.iter().enumerate().filter(|(_, hidden)| **hidden > 0) {
+            for (column, hidden) in &row.more {
+                let (column, hidden) = (*column, hidden.len());
                 let day = days[week * 7 + column];
                 let more = gtk::Button::builder()
                     .css_classes(["flat", "month-more"])
@@ -926,24 +904,6 @@ fn name_bar(button: &gtk::Button, o: &Occurrence, calendar_name: &str) {
     let name = words::bar_words(o, calendar_name, &chrono::Local);
     crate::ui::describe(button, &name, &block::description(&o.event));
     button.set_tooltip_text(Some(&name));
-}
-
-/// The occurrences that touch `day`: an all-day one by its own UTC date,
-/// a timed one by local wall time.
-fn day_occurrences(occurrences: &[Occurrence], day: NaiveDate) -> Vec<&Occurrence> {
-    let (local_start, local_end) = Range::around(ViewKind::Day, day).span(&chrono::Local);
-    let (utc_start, utc_end) = Range::around(ViewKind::Day, day).span(&chrono::Utc);
-    occurrences
-        .iter()
-        .filter(|o| {
-            let (start, end): (EpochMillis, EpochMillis) = if o.event.all_day {
-                (utc_start, utc_end)
-            } else {
-                (local_start, local_end)
-            };
-            o.start < end && o.end > start
-        })
-        .collect()
 }
 
 /// The date button a cell opens its day with: the number visible, the
@@ -1035,109 +995,4 @@ fn edit_closure(grid: &Rc<MonthGrid>, occurrence: Occurrence) -> Rc<dyn Fn()> {
             f(&grid, &occurrence);
         }
     })
-}
-
-/// The days `o` covers, counted from the grid's `first` day, end
-/// exclusive: an all-day occurrence by its own UTC dates, a timed one by
-/// the wall dates in `zone` of its start and of its last instant, so a
-/// meeting that ends at midnight stays on one day.
-fn grid_days<Z: chrono::TimeZone>(o: &Occurrence, first: NaiveDate, zone: &Z) -> (i64, i64) {
-    let date = |at: EpochMillis, local: bool| {
-        let utc = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(at).unwrap_or_default();
-        if local {
-            utc.with_timezone(zone).date_naive()
-        } else {
-            utc.date_naive()
-        }
-    };
-    let (start, end) = if o.event.all_day {
-        let start = date(o.start, false);
-        (start, date(o.end, false).max(start + Days::new(1)))
-    } else {
-        let start = date(o.start, true);
-        (
-            start,
-            date(o.end.saturating_sub(1).max(o.start), true) + Days::new(1),
-        )
-    };
-    ((start - first).num_days(), (end - first).num_days())
-}
-
-#[cfg(test)]
-mod tests {
-    use std::sync::Arc;
-
-    use chrono::{TimeZone, Utc};
-    use mailrs_domain::calendar::Event;
-
-    use super::*;
-
-    fn at(d: u32, h: u32) -> EpochMillis {
-        Utc.with_ymd_and_hms(2026, 10, d, h, 0, 0)
-            .unwrap()
-            .timestamp_millis()
-    }
-
-    fn occurrence(all_day: bool, start: EpochMillis, end: EpochMillis) -> Occurrence {
-        Occurrence {
-            account_id: 1,
-            event: Arc::new(Event {
-                all_day,
-                start,
-                end,
-                ..Event::default()
-            }),
-            start,
-            end,
-        }
-    }
-
-    fn first() -> NaiveDate {
-        NaiveDate::from_ymd_opt(2026, 9, 28).unwrap()
-    }
-
-    #[test]
-    fn an_all_day_event_covers_its_own_utc_dates() {
-        // 2 to 4 October, the grid starting on 28 September.
-        assert_eq!(
-            grid_days(&occurrence(true, at(2, 0), at(5, 0)), first(), &Utc),
-            (4, 7)
-        );
-    }
-
-    #[test]
-    fn a_timed_event_past_midnight_covers_both_days() {
-        assert_eq!(
-            grid_days(&occurrence(false, at(2, 22), at(3, 2)), first(), &Utc),
-            (4, 6)
-        );
-    }
-
-    #[test]
-    fn a_timed_event_ending_at_midnight_stays_on_its_day() {
-        assert_eq!(
-            grid_days(&occurrence(false, at(2, 22), at(3, 0)), first(), &Utc),
-            (4, 5)
-        );
-    }
-
-    #[test]
-    fn a_timed_event_of_no_length_still_takes_its_day() {
-        assert_eq!(
-            grid_days(&occurrence(false, at(2, 9), at(2, 9)), first(), &Utc),
-            (4, 5)
-        );
-    }
-
-    #[test]
-    fn an_event_from_before_the_grid_counts_back_from_it() {
-        assert_eq!(
-            grid_days(
-                &occurrence(true, at(1, 0), at(3, 0)),
-                NaiveDate::from_ymd_opt(2026, 10, 2).unwrap(),
-                &Utc
-            ),
-            (-1, 1)
-        );
-    }
 }

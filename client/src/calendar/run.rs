@@ -600,7 +600,7 @@ impl CalendarRun {
             return None;
         }
         let opening = opens
-            .filter(|o| !grid::in_strip(o))
+            .filter(|o| !grid::in_strip(o, &chrono::Local))
             .map(|o| layout::open_hour(o.start, &chrono::Local));
         match opening {
             Some(hour) => Some(hour),
@@ -1131,7 +1131,7 @@ fn first_hour(found: &[Occurrence], range: Range) -> f64 {
     let (from, to) = range.span(&chrono::Local);
     let starts: Vec<f64> = found
         .iter()
-        .filter(|o| !grid::in_strip(o) && o.start >= from && o.start < to)
+        .filter(|o| !grid::in_strip(o, &chrono::Local) && o.start >= from && o.start < to)
         .filter_map(|o| {
             let local =
                 DateTime::<Utc>::from_timestamp_millis(o.start)?.with_timezone(&chrono::Local);
