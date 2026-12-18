@@ -164,6 +164,9 @@ pub async fn fetch(url: &str) -> Option<Vec<u8>> {
     // time cannot lead into the writer's network.
     let client = reqwest::Client::builder()
         .dns_resolver(std::sync::Arc::new(PublicOnly))
+        // A proxy would look the name up itself, past `PublicOnly`. Behind
+        // one a picture is left out rather than fetched unchecked.
+        .no_proxy()
         .user_agent(format!("penguin-mail/{}", env!("CARGO_PKG_VERSION")))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             // Three hops at most, none of them into a private address.
