@@ -26,6 +26,10 @@ struct WebPage: NSViewRepresentable {
     var saveAllAttachments: @MainActor (String) -> Void = { _ in }
     /// The message whose source the person asked to see.
     var viewSource: @MainActor (String) -> Void = { _ in }
+    /// A read receipt the person answered: the message, and whether to send.
+    var answerReceipt: @MainActor (String, Bool) -> Void = { _, _ in }
+    /// Where the find bar's engine goes.
+    var find: FindModel?
     /// How much larger or smaller than normal the text draws.
     var zoom: Double = 1
     /// Where the page's print action goes.
@@ -79,6 +83,8 @@ struct WebPage: NSViewRepresentable {
         coordinator.previewAttachment = previewAttachment
         coordinator.saveAllAttachments = saveAllAttachments
         coordinator.viewSource = viewSource
+        coordinator.answerReceipt = answerReceipt
+        coordinator.install(find: find)
         view.pageZoom = zoom
         coordinator.install(printer: printer)
         coordinator.openContact = openContact
@@ -104,6 +110,7 @@ struct WebPage: NSViewRepresentable {
         var previewAttachment: @MainActor (String) -> Void = { _ in }
         var saveAllAttachments: @MainActor (String) -> Void = { _ in }
         var viewSource: @MainActor (String) -> Void = { _ in }
+        var answerReceipt: @MainActor (String, Bool) -> Void = { _, _ in }
         var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
         var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
@@ -111,6 +118,58 @@ struct WebPage: NSViewRepresentable {
         var request: @MainActor (String) -> PageRequestData? = { _ in nil }
         private var installed = false
         private let hover = HoverHandler()
+
+        /// Gives the find bar the web view's own search, and a count of the
+        /// matches through the page, shadow trees and all.
+        func install(find: FindModel?) {
+            guard let find, let view else { return }
+            find.use(
+                FindEngine(
+                    find: { [weak view] query, forward, caseSensitive in
+                        guard let view else { return false }
+                        let configuration = WKFindConfiguration()
+                        configuration.backwards = !forward
+                        configuration.caseSensitive = caseSensitive
+                        configuration.wraps = true
+                        return (try? await view.find(query, configuration: configuration))?.matchFound ?? false
+                    },
+                    count: { [weak view] query, caseSensitive in
+                        guard let view else { return 0 }
+                        let found = try? await view.callAsyncJavaScript(
+                            Self.countScript, arguments: ["query": query, "caseSensitive": caseSensitive],
+                            in: nil, contentWorld: .defaultClient)
+                        return (found as? Int) ?? 0
+                    },
+                    clear: { [weak view] in
+                        // An empty search takes the highlight away.
+                        guard let view else { return }
+                        Task { _ = try? await view.find("", configuration: WKFindConfiguration()) }
+                    }))
+        }
+
+        /// Counts the text matches of a query in the page and in every open
+        /// shadow tree, which is where a message's own body sits.
+        static let countScript = #"""
+            const needle = caseSensitive ? query : query.toLowerCase();
+            let total = 0;
+            const visit = (root) => {
+              const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+              let node;
+              while ((node = walker.nextNode())) {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                  if (node.shadowRoot) visit(node.shadowRoot);
+                  continue;
+                }
+                const parent = node.parentElement;
+                if (parent && ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(parent.tagName)) continue;
+                const text = caseSensitive ? node.nodeValue : node.nodeValue.toLowerCase();
+                let from = 0, at;
+                while ((at = text.indexOf(needle, from)) !== -1) { total++; from = at + Math.max(needle.length, 1); }
+              }
+            };
+            if (needle.length) visit(document.body);
+            return total;
+            """#
 
         /// Gives the model's printer the web view to print.
         func install(printer: PagePrinter?) {
@@ -265,6 +324,10 @@ struct WebPage: NSViewRepresentable {
                     saveAttachment(id.removingPercentEncoding ?? id)
                 } else if let id = text.stripping("mailrs:preview/") {
                     previewAttachment(id.removingPercentEncoding ?? id)
+                } else if let id = text.stripping("mailrs:receipt/send/") {
+                    answerReceipt(id.removingPercentEncoding ?? id, true)
+                } else if let id = text.stripping("mailrs:receipt/decline/") {
+                    answerReceipt(id.removingPercentEncoding ?? id, false)
                 } else if let id = text.stripping("mailrs:source/") {
                     viewSource(id.removingPercentEncoding ?? id)
                 } else if let id = text.stripping("mailrs:attachments/") {

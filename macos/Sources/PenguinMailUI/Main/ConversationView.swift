@@ -30,6 +30,21 @@ struct ConversationView: View {
                         .padding(8)
                         .background(.bar)
                     }
+                    if conversation.find.isOpen {
+                        FindBar(find: conversation.find)
+                    }
+                    if let card = conversation.translation {
+                        TranslationCard(
+                            card: card,
+                            translate: { conversation.translate() },
+                            never: { language in Task { await conversation.neverTranslate(language) } })
+                    }
+                    if let note = conversation.neverNote {
+                        NeverTranslatedNote(
+                            note: note,
+                            undo: { Task { await conversation.undoNeverTranslate() } },
+                            dismiss: { conversation.dismissNeverNote() })
+                    }
                     if let offer = conversation.remember {
                         HStack {
                             Text(offer.line)
@@ -75,6 +90,8 @@ struct ConversationView: View {
                         },
                         saveAllAttachments: { id in Task { await conversation.saveAll(message: id) } },
                         viewSource: { id in Task { await conversation.viewSource(message: id) } },
+                        answerReceipt: { id, send in conversation.answerReceipt(id, send: send) },
+                        find: conversation.find,
                         zoom: conversation.zoom,
                         printer: conversation.printer,
                         openContact: { address in Task { await conversation.openCard(address) } },
@@ -88,6 +105,20 @@ struct ConversationView: View {
                     }
                 }
             }
+        }
+        // Find, Find Next and Find Previous, until the menu bar has them (D43).
+        .background {
+            VStack {
+                Button(tr("Find in the conversation")) { conversation.find.open() }
+                    .keyboardShortcut("f")
+                Button(tr("Next Match")) { Task { await conversation.find.step(forward: true) } }
+                    .keyboardShortcut("g")
+                Button(tr("Previous Match")) { Task { await conversation.find.step(forward: false) } }
+                    .keyboardShortcut("g", modifiers: [.command, .shift])
+            }
+            .opacity(0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         // Rust says whether the thread shown is a queued message, and its
         // card follows each page and patch: the line ages as the hour nears.

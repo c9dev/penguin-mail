@@ -18,6 +18,12 @@ public final class Conversation {
     /// The offer to remember the newest sender's pictures, made once the
     /// thread's were loaded for this once.
     public internal(set) var remember: RememberData?
+    /// The translation card above the page, while Rust offers one.
+    public internal(set) var translation: TranslationCardData?
+    /// What Never Translate said, while its Undo is on offer.
+    public internal(set) var neverNote: NeverTranslated?
+    /// The find bar over the page.
+    public let find: FindModel
     /// How much larger or smaller than normal the page draws its text.
     public internal(set) var zoom: Double = 1
     /// Prints the page, once the web view is there to do it.
@@ -88,6 +94,9 @@ public final class Conversation {
 
     /// How a preview is asked for; tests put their own here to hold an
     /// answer.
+    /// Asks Rust to stop offering a language. A test stands in to hold the
+    /// answer.
+    @ObservationIgnored var neverTranslator: (@MainActor (ThreadHandle, String) async throws -> NeverTranslated)?
     @ObservationIgnored var previewer: (@MainActor (ThreadHandle, String) async throws -> PreviewData)?
 
     let mail: PenguinMail
@@ -96,6 +105,7 @@ public final class Conversation {
 
     init(mail: PenguinMail) {
         self.mail = mail
+        find = FindModel(mail: mail)
     }
 
     /// Shows the thread `key` names, in place of whatever was there.
@@ -109,6 +119,9 @@ public final class Conversation {
         attachments = []
         imageOffer = nil
         remember = nil
+        translation = nil
+        neverNote = nil
+        find.close()
         session?.end()
         let (events, sink) = ThreadBridge.make()
         serial += 1
@@ -137,11 +150,14 @@ public final class Conversation {
         attachments = []
         imageOffer = nil
         remember = nil
+        translation = nil
+        neverNote = nil
+        find.close()
         session?.end()
         session = nil
     }
 
-    private func apply(_ event: ThreadEvent) {
+    func apply(_ event: ThreadEvent) {
         switch event {
         case .whole(let html, let base, let imagesAllowed):
             serial += 1
@@ -156,6 +172,8 @@ public final class Conversation {
             imageOffer = offer
         case .remember(let offer):
             remember = offer
+        case .translation(let card):
+            translation = card
         case .toast(let text):
             say(text)
         case .cleared:
@@ -272,6 +290,7 @@ enum ThreadEvent: Sendable {
     case patch([ArticlePatch])
     case attachments([AttachmentRow])
     case remember(RememberData?)
+    case translation(TranslationCardData?)
     case offerImages(ImageOffer?)
     case toast(String)
     case cleared
@@ -298,6 +317,7 @@ final class ThreadBridge: ThreadSink {
     func attachments(items: [AttachmentRow]) { events.yield(.attachments(items)) }
     func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }
     func offerRemember(offer: RememberData?) { events.yield(.remember(offer)) }
+    func translation(card: TranslationCardData?) { events.yield(.translation(card)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func cleared() { events.yield(.cleared) }
 }
