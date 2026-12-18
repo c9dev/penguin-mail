@@ -172,6 +172,8 @@ pub(crate) struct Owned {
     /// start and then hourly.
     pub(crate) storage:
         Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
+    /// The calendars Swift has open, by their handle's key.
+    pub(crate) calendars_open: RefCell<HashMap<u64, Rc<crate::calendar::OpenCalendar>>>,
     /// Keeps the calendar copy fresh, once the owner started it.
     pub(crate) keeper: RefCell<Option<Rc<mailrs_client::calendar::keeper::Keeper>>>,
     /// What faces remember: the contact photo index and the logo lookups.
@@ -260,6 +262,7 @@ impl Owned {
                 Rc::clone(&core),
             )),
             keeper: RefCell::new(None),
+            calendars_open: RefCell::default(),
             faces: crate::faces::Faces::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),

@@ -567,6 +567,72 @@ fn answering_the_demo_invitation_says_the_calendar_changed() {
     }
 }
 
+/// Counts the pages an open calendar draws.
+#[derive(Default)]
+struct Pages(std::sync::atomic::AtomicUsize);
+
+impl mailrs_ffi::CalendarSink for Pages {
+    fn bar(&self, _bar: mailrs_ffi::CalendarBarData) {}
+
+    fn page(&self, _page: mailrs_ffi::CalendarPageData) {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    fn scroll(&self, _hour: f64) {}
+}
+
+#[test]
+fn answering_the_demo_invitation_draws_an_open_calendar_again() {
+    use std::sync::atomic::Ordering;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        let pages = Arc::new(Pages::default());
+        let mail = Arc::clone(&running.mail);
+        let _calendar = running
+            .wait(
+                30,
+                mail.open_calendar(Arc::clone(&pages) as Arc<dyn mailrs_ffi::CalendarSink>),
+            )
+            .unwrap();
+        for _ in 0..300 {
+            if pages.0.load(Ordering::SeqCst) > 0 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        // What the start-up passes drew is not the answer's.
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.calendar_tick_for_tests());
+        std::thread::sleep(std::time::Duration::from_millis(800));
+        let before = pages.0.load(Ordering::SeqCst);
+        assert!(before > 0, "{mode:?}: the calendar drew once");
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move {
+                thread
+                    .answer_invitation(mailrs_ffi::InvitationAnswerKind::Yes, false, None)
+                    .await
+            })
+            .expect("the answer goes");
+        let mut drew = false;
+        for _ in 0..300 {
+            if pages.0.load(Ordering::SeqCst) > before {
+                drew = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(drew, "{mode:?}: the open calendar drew again");
+    }
+}
+
 #[test]
 fn answering_a_demo_invitation_sends_the_reply() {
     let _demo = demo_lock();

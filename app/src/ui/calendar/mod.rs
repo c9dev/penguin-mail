@@ -18,7 +18,7 @@
 use crate::ui::safe_popover::safe_popup;
 use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
-pub use mailrs_client::calendar::{core_calendar, holding, holidays, kinds, next, range, run, shown};
+pub use mailrs_client::calendar::{bar, core_calendar, holding, holidays, kinds, next, range, run, shown};
 pub mod agenda;
 pub mod attachments;
 pub mod block;
@@ -116,7 +116,7 @@ pub struct Hooks {
 
 /// An account as the calendar reads it: who it is, what its provider
 /// offers, and what its consent withheld.
-pub type CalendarAccount = (Account, Offers, Withheld);
+pub use mailrs_client::calendar::bar::CalendarAccount;
 
 type Calendars = HashMap<(AccountId, String), Calendar>;
 
@@ -2573,30 +2573,13 @@ impl CalendarView {
     /// provider offers a calendar and has not withheld it, so an IMAP
     /// account or one waiting on the calendar permission offers neither.
     fn writable(&self) -> Vec<(AccountId, String, Calendar)> {
-        let accounts = self.accounts.borrow();
-        let mut writable = self
-            .calendars
-            .borrow()
-            .iter()
-            .filter(|(_, c)| c.access.can_write())
-            .filter_map(|((account_id, _), c)| {
-                accounts
-                    .iter()
-                    .find(|(a, offers, withheld)| {
-                        a.id == *account_id && offers.calendar && !withheld.calendar
-                    })
-                    .map(|(a, _, _)| (*account_id, a.email.clone(), c.clone()))
-            })
-            .collect::<Vec<_>>();
-        let order: Vec<AccountId> = accounts.iter().map(|(a, _, _)| a.id).collect();
-        draft::sort_writable(&mut writable, &order);
-        writable
+        bar::writable(&self.accounts.borrow(), &self.calendars.borrow())
     }
 
     /// [`Self::writable`] without the calendars the person took off the
     /// list, for quick create and the calendar a new event starts on.
     fn offered(&self) -> Vec<(AccountId, String, Calendar)> {
-        draft::without_hidden(self.writable(), &self.hidden.borrow())
+        bar::offered(&self.accounts.borrow(), &self.calendars.borrow(), &self.hidden.borrow())
     }
 
     /// Insensitive, with why, while no calendar takes new events: an
@@ -2608,28 +2591,26 @@ impl CalendarView {
     /// types the calendars take (`draft::menu_types`).
     fn update_new_event(&self) {
         let offered = self.offered();
-        let can = !offered.is_empty();
-        self.new_event.set_sensitive(can);
-        if can {
-            crate::ui::name_with_shortcut(&self.new_event, &gettext("New Event (N)"));
+        let new = bar::new_event(&offered, |id| self.offers_of(id));
+        self.new_event.set_sensitive(new.enabled);
+        if new.enabled {
+            crate::ui::name_with_shortcut(&self.new_event, &new.name);
         } else {
-            crate::ui::name(
-                &self.new_event,
-                &gettext("None of your calendars take new events"),
-            );
+            crate::ui::name(&self.new_event, &new.name);
         }
-        let types = draft::menu_types(&offered, |id| self.offers_of(id));
+        let types = new.types;
         let split = types.len() > 1;
         self.new_event.set_visible(!split);
         self.new_split.set_visible(split);
         if *self.new_types.borrow() != types {
             let menu = gio::Menu::new();
             for choice in &types {
-                let (label, target) = match choice {
-                    draft::TypeChoice::Event => (gettext("Event"), "event"),
-                    draft::TypeChoice::Focus => (gettext("Focus Time"), "focus"),
-                    draft::TypeChoice::OutOfOffice => (gettext("Out of Office"), "away"),
+                let target = match choice {
+                    draft::TypeChoice::Event => "event",
+                    draft::TypeChoice::Focus => "focus",
+                    draft::TypeChoice::OutOfOffice => "away",
                 };
+                let label = draft::type_name(*choice);
                 menu.append(Some(&label), Some(&format!("new.as::{target}")));
             }
             self.new_split.set_menu_model(Some(&menu));
@@ -2649,11 +2630,7 @@ impl CalendarView {
     /// What `account_id`'s provider keeps, or what an account still
     /// starting is assumed to: no types beyond events.
     fn offers_of(&self, account_id: AccountId) -> Offers {
-        self.accounts
-            .borrow()
-            .iter()
-            .find(|(a, _, _)| a.id == account_id)
-            .map_or(Offers::EVERYTHING, |(_, offers, _)| *offers)
+        bar::offers_of(&self.accounts.borrow(), account_id)
     }
 
     /// The draft for a new event from `start` to `end` on the default

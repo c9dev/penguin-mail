@@ -3,6 +3,7 @@
 //! calendar and the Mac app's calendar both read them from here.
 
 pub mod agenda;
+pub mod bar;
 pub mod block;
 pub mod core_calendar;
 pub mod holding;

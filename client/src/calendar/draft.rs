@@ -38,6 +38,15 @@ pub const TYPE_ORDER: [TypeChoice; 3] = [
     TypeChoice::OutOfOffice,
 ];
 
+/// The name the New Event menu and the editor's Type row give a type.
+pub fn type_name(choice: TypeChoice) -> String {
+    match choice {
+        TypeChoice::Event => gettext("Event"),
+        TypeChoice::Focus => gettext("Focus Time"),
+        TypeChoice::OutOfOffice => gettext("Out of Office"),
+    }
+}
+
 /// The types the account's primary calendar takes.
 pub fn account_types(offers: &Offers) -> Vec<TypeChoice> {
     TYPE_ORDER

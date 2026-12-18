@@ -1,0 +1,408 @@
+//! What the calendar page says to Swift. Rust builds every record: the
+//! words, the lanes, the hours; Swift draws and hands back an
+//! [`EventSpotData`] unchanged.
+
+use chrono::{Datelike, NaiveDate};
+use mailrs_client::calendar::bar::{Bar, NewEvent};
+use mailrs_client::calendar::block::{self, AnswerState};
+use mailrs_client::calendar::draft::TypeChoice;
+use mailrs_client::calendar::kinds::{self, Look};
+use mailrs_client::calendar::range::ViewKind;
+use mailrs_domain::calendar::Occurrence;
+
+/// The view on screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum CalendarViewKind {
+    Day,
+    Week,
+    Month,
+    Agenda,
+}
+
+impl From<ViewKind> for CalendarViewKind {
+    fn from(kind: ViewKind) -> Self {
+        match kind {
+            ViewKind::Day => CalendarViewKind::Day,
+            ViewKind::Week => CalendarViewKind::Week,
+            ViewKind::Month => CalendarViewKind::Month,
+            ViewKind::Agenda => CalendarViewKind::Agenda,
+        }
+    }
+}
+
+impl From<CalendarViewKind> for ViewKind {
+    fn from(kind: CalendarViewKind) -> Self {
+        match kind {
+            CalendarViewKind::Day => ViewKind::Day,
+            CalendarViewKind::Week => ViewKind::Week,
+            CalendarViewKind::Month => ViewKind::Month,
+            CalendarViewKind::Agenda => ViewKind::Agenda,
+        }
+    }
+}
+
+/// A kind of new entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum EventTypeKind {
+    Event,
+    FocusTime,
+    OutOfOffice,
+}
+
+impl From<TypeChoice> for EventTypeKind {
+    fn from(choice: TypeChoice) -> Self {
+        match choice {
+            TypeChoice::Event => EventTypeKind::Event,
+            TypeChoice::Focus => EventTypeKind::FocusTime,
+            TypeChoice::OutOfOffice => EventTypeKind::OutOfOffice,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct EventTypeData {
+    pub kind: EventTypeKind,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ViewChoiceData {
+    pub view: CalendarViewKind,
+    pub title: String,
+}
+
+/// The New Event button.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct NewEventData {
+    pub enabled: bool,
+    /// The button's accessible name.
+    pub name: String,
+    /// The types its menu lists; a menu only when there are several.
+    pub types: Vec<EventTypeData>,
+}
+
+impl From<&NewEvent> for NewEventData {
+    fn from(new: &NewEvent) -> Self {
+        NewEventData {
+            enabled: new.enabled,
+            name: new.name.clone(),
+            types: new
+                .types
+                .iter()
+                .map(|choice| EventTypeData {
+                    kind: (*choice).into(),
+                    title: mailrs_client::calendar::draft::type_name(*choice),
+                })
+                .collect(),
+        }
+    }
+}
+
+/// The calendar's header.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CalendarBarData {
+    pub view: CalendarViewKind,
+    /// The title's bold part, "September" or "Monday 21".
+    pub title: String,
+    /// The year, or the month and year, beside it.
+    pub title_rest: String,
+    /// The week tag, "W39"; empty for a month.
+    pub week: String,
+    pub views: Vec<ViewChoiceData>,
+    pub previous: String,
+    pub next: String,
+    pub new_event: NewEventData,
+    /// Whether declined events show.
+    pub show_declined: bool,
+}
+
+impl CalendarBarData {
+    pub(crate) fn of(bar: &Bar, new_event: &NewEvent, show_declined: bool) -> CalendarBarData {
+        CalendarBarData {
+            view: bar.view.into(),
+            title: bar.title.clone(),
+            title_rest: bar.title_rest.clone(),
+            week: bar.week.clone(),
+            views: bar
+                .views
+                .iter()
+                .map(|choice| ViewChoiceData {
+                    view: choice.view.into(),
+                    title: choice.title.clone(),
+                })
+                .collect(),
+            previous: bar.previous.clone(),
+            next: bar.next.clone(),
+            new_event: new_event.into(),
+            show_declined,
+        }
+    }
+}
+
+/// Which occurrence of which event a block draws. Swift hands it back to
+/// open the event.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, uniffi::Record)]
+pub struct EventSpotData {
+    pub account: i64,
+    pub calendar: String,
+    pub id: String,
+    /// The occurrence's own start, in milliseconds.
+    pub start: i64,
+}
+
+impl EventSpotData {
+    pub(crate) fn of(o: &Occurrence) -> EventSpotData {
+        EventSpotData {
+            account: o.account_id,
+            calendar: o.event.calendar.clone(),
+            id: o.event.id.clone(),
+            start: o.start,
+        }
+    }
+}
+
+/// How the event stands with the reader.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum EventStateKind {
+    Answered,
+    Unanswered,
+    Tentative,
+    Declined,
+    Canceled,
+}
+
+impl From<AnswerState> for EventStateKind {
+    fn from(state: AnswerState) -> Self {
+        match state {
+            AnswerState::Answered => EventStateKind::Answered,
+            AnswerState::Unanswered => EventStateKind::Unanswered,
+            AnswerState::Tentative => EventStateKind::Tentative,
+            AnswerState::Declined => EventStateKind::Declined,
+            AnswerState::Cancelled => EventStateKind::Canceled,
+        }
+    }
+}
+
+/// How the block is drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum EventLookKind {
+    Plain,
+    OutOfOffice,
+    FocusTime,
+    Birthday,
+}
+
+impl From<Look> for EventLookKind {
+    fn from(look: Look) -> Self {
+        match look {
+            Look::Plain => EventLookKind::Plain,
+            Look::Away => EventLookKind::OutOfOffice,
+            Look::Focus => EventLookKind::FocusTime,
+            Look::Birthday => EventLookKind::Birthday,
+        }
+    }
+}
+
+/// One event's block, the words and marks it carries.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct EventBlockData {
+    pub spot: EventSpotData,
+    pub title: String,
+    /// The time line, "10:00 to 11:30"; empty for an all-day event.
+    pub time: String,
+    /// The start alone, for a compact block or a lane too narrow for both.
+    pub start_time: String,
+    /// The block's own color, or its calendar's, as `#rrggbb`; empty when
+    /// neither names one and the accent shows.
+    pub color: String,
+    pub state: EventStateKind,
+    pub look: EventLookKind,
+    /// A change waits to be sent.
+    pub pending: bool,
+    /// The time sits beside the title.
+    pub compact: bool,
+    /// The person may drag it.
+    pub movable: bool,
+    /// What a screen reader says.
+    pub spoken: String,
+    /// What a screen reader adds: the state, and how to move a movable
+    /// block with the keyboard.
+    pub hint: String,
+    pub tooltip: String,
+}
+
+impl EventBlockData {
+    /// The block for `o`, drawn on `day` when the view shows several, in
+    /// the calendar named `calendar_name` and colored `calendar_color`.
+    pub(crate) fn of(
+        o: &Occurrence,
+        calendar_color: &str,
+        calendar_name: &str,
+        compact: bool,
+        movable: bool,
+        day: Option<NaiveDate>,
+    ) -> EventBlockData {
+        let zone = chrono::Local;
+        let (full, start) = block::time_words(o, &zone);
+        let whole_days = block::is_whole_days(o, &zone);
+        let spoken = block::accessible_name(o, calendar_name, day, &zone);
+        let hint = block::drag_hint(&o.event, movable);
+        EventBlockData {
+            spot: EventSpotData::of(o),
+            title: o.event.title.clone(),
+            time: if whole_days { String::new() } else { full },
+            start_time: if whole_days { String::new() } else { start },
+            color: o
+                .event
+                .color
+                .clone()
+                .unwrap_or_else(|| calendar_color.to_string()),
+            state: block::answer_state(&o.event).into(),
+            look: kinds::look(&o.event.kind).into(),
+            pending: o.event.pending,
+            compact,
+            movable,
+            tooltip: spoken.clone(),
+            spoken,
+            hint,
+        }
+    }
+}
+
+/// One day's heading over a grid.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DayHeadingData {
+    /// The day as `2026-09-24`.
+    pub day: String,
+    /// "Thu".
+    pub weekday: String,
+    pub number: u32,
+    pub today: bool,
+    /// Where the person works that day, "Home" or "Office".
+    pub place: Option<String>,
+    pub spoken: String,
+}
+
+/// A timed block in a day's column. Hours count from the column's midnight.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct TimedBlockData {
+    pub block: EventBlockData,
+    pub column: u32,
+    pub lane: u32,
+    pub lanes: u32,
+    pub top: f64,
+    pub bottom: f64,
+    /// How far down it may run on for a second line of title.
+    pub reach: f64,
+    pub lines: i32,
+}
+
+/// An all-day card in the strip over the grid.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct StripCardData {
+    pub block: EventBlockData,
+    pub first: u32,
+    pub end: u32,
+    pub lane: u32,
+}
+
+/// The "N more" card of a crowded column or strip.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MoreCardData {
+    pub column: u32,
+    pub lane: u32,
+    pub top: f64,
+    pub bottom: f64,
+    /// Sits in the strip, spanning `column` to `end_column`.
+    pub all_day: bool,
+    pub end_column: u32,
+    pub label: String,
+    pub spots: Vec<EventSpotData>,
+}
+
+/// The now line, in today's column.
+#[derive(Debug, Clone, Copy, PartialEq, uniffi::Record)]
+pub struct NowLineData {
+    pub column: u32,
+    pub hour: f64,
+}
+
+/// The hours of a day outside the working stretch, shaded.
+#[derive(Debug, Clone, Copy, PartialEq, uniffi::Record)]
+pub struct WorkingBandData {
+    pub column: u32,
+    pub from: f64,
+    pub to: f64,
+}
+
+/// One bar or chip of a month week row.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MonthBarData {
+    pub block: EventBlockData,
+    pub first: u32,
+    pub span: u32,
+    pub line: u32,
+    pub starts_before: bool,
+    pub ends_after: bool,
+}
+
+/// One day cell of a month.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MonthDayData {
+    pub day: String,
+    pub number: u32,
+    pub today: bool,
+    pub in_month: bool,
+    pub shaded: bool,
+    pub place: Option<String>,
+    pub spoken: String,
+    pub more: Option<MoreCardData>,
+}
+
+/// One week row of a month.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct MonthWeekData {
+    pub height: f64,
+    pub days: Vec<MonthDayData>,
+    pub bars: Vec<MonthBarData>,
+}
+
+/// The page on screen: a day, a week or a month.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarPageData {
+    pub view: CalendarViewKind,
+    /// What a screen reader names the grid.
+    pub spoken: String,
+    pub days: Vec<DayHeadingData>,
+    pub timed: Vec<TimedBlockData>,
+    pub strip: Vec<StripCardData>,
+    pub strip_rows: u32,
+    pub more: Vec<MoreCardData>,
+    pub now: Option<NowLineData>,
+    pub working: Vec<WorkingBandData>,
+    /// The month's week rows; empty for a day or a week.
+    pub weeks: Vec<MonthWeekData>,
+}
+
+/// The sizes the page's drawing shares with Rust's placement.
+#[derive(Debug, Clone, Copy, PartialEq, uniffi::Record)]
+pub struct CalendarMetricsData {
+    /// One hour's height on the time grid.
+    pub hour: f64,
+    /// How many minutes a card needs before it clears the minimum height.
+    pub short_card_minutes: f64,
+    pub most_lanes: u32,
+    /// The date heading's height in a month cell.
+    pub month_heading: f64,
+    /// One line of events in a month week.
+    pub month_line: f64,
+}
+
+pub(crate) fn weekday_of(day: NaiveDate) -> String {
+    use mailrs_domain::translate::{date_locale, gettext};
+    day.format_localized(&gettext("%a"), date_locale()).to_string()
+}
+
+pub(crate) fn number_of(day: NaiveDate) -> u32 {
+    day.day()
+}

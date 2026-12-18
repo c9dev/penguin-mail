@@ -62,6 +62,15 @@ pub use accounts::{
 pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData};
 #[cfg(feature = "fake")]
 pub use auto_reply::AutoReplyHold;
+#[cfg(feature = "fake")]
+pub use calendar::CalendarHold;
+pub use calendar::{
+    CalendarBarData, CalendarHandle, CalendarMetricsData, CalendarPageData, CalendarSink,
+    CalendarViewKind, DayHeadingData, EventBlockData, EventLookKind, EventSpotData,
+    EventStateKind, EventTypeData, EventTypeKind, MoreCardData, MonthBarData, MonthDayData,
+    MonthWeekData, NewEventData, NowLineData, StripCardData, TimedBlockData, ViewChoiceData,
+    WorkingBandData,
+};
 pub use auto_reply::{
     AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
