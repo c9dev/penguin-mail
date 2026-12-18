@@ -37,6 +37,7 @@ mod setup;
 mod shared;
 mod smart;
 mod switch;
+mod notify;
 mod thread;
 mod unread;
 mod words;
@@ -59,6 +60,9 @@ pub use auto_reply::{
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
 pub use commands::{
     DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuCommandData, MenuKind,
+};
+pub use notify::{
+    NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
 pub use compose::{
     AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,

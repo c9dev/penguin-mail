@@ -36,7 +36,10 @@ pub enum EngineEvent {
         thread_ids: Vec<String>,
     },
     /// Unread mail arrived in an inbox.
-    NewMail { count: u32 },
+    NewMail {
+        account: i64,
+        message_ids: Vec<String>,
+    },
     /// A change could not be written, in words for the person.
     WriteFailed { message: String },
     /// The toast an action's Undo token names counts something else now,
@@ -170,8 +173,12 @@ impl EngineEvent {
                 account: *account_id,
                 thread_ids: thread_ids.clone(),
             },
-            ChangeEvent::NewMail { message_ids, .. } => EngineEvent::NewMail {
-                count: u32::try_from(message_ids.len()).unwrap_or(u32::MAX),
+            ChangeEvent::NewMail {
+                account_id,
+                message_ids,
+            } => EngineEvent::NewMail {
+                account: *account_id,
+                message_ids: message_ids.clone(),
             },
             ChangeEvent::WriteFailed { message, .. } => EngineEvent::WriteFailed {
                 message: message.clone(),
@@ -193,6 +200,7 @@ pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListene
     let changes = async {
         while let Ok(event) = core.events.recv().await {
             owned.unread.heard(&event);
+            owned.notices_hear(&event);
             owned.heard(&event);
             if let Some(event) = EngineEvent::of(&event) {
                 listener.changed(event);
@@ -261,14 +269,17 @@ mod tests {
     }
 
     #[test]
-    fn new_mail_counts_its_messages() {
+    fn new_mail_names_its_messages() {
         let new = ChangeEvent::NewMail {
             account_id: 1,
             message_ids: vec!["a".into(), "b".into()],
         };
         assert_eq!(
             EngineEvent::of(&new),
-            Some(EngineEvent::NewMail { count: 2 })
+            Some(EngineEvent::NewMail {
+                account: 1,
+                message_ids: vec!["a".into(), "b".into()]
+            })
         );
     }
 }

@@ -2700,3 +2700,54 @@ fn answering_a_receipt_sends_it_once() {
         );
     }
 }
+
+/// A notice for mail in the conversation on screen would only repeat what
+/// the person is reading, so it is not posted; mail in another thread is.
+#[test]
+fn a_notice_for_the_thread_on_screen_is_not_posted() {
+    let _demo = demo_lock();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let center = Arc::new(crate::notify::Center::default());
+    let mail = Arc::clone(&running.mail);
+    let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
+    running
+        .wait(30, async move { mail.set_notifier(notifier).await })
+        .unwrap();
+    let mut open = Shown::open(&running);
+    open.thread.show(ThreadKey {
+        account: 1,
+        thread_id: "t-stay".into(),
+        message_id: None,
+    });
+    open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+    // Mail in the thread on screen.
+    let (mail, event) = (
+        Arc::clone(&running.mail),
+        crate::notify::new_mail(1, "stay-1"),
+    );
+    running
+        .wait(30, async move { mail.hear_for_tests(event).await })
+        .unwrap();
+    // Mail in another thread follows it, so the first one has had its turn.
+    let (mail, event) = (
+        Arc::clone(&running.mail),
+        crate::notify::new_mail(1, "flight-1"),
+    );
+    running
+        .wait(30, async move { mail.hear_for_tests(event).await })
+        .unwrap();
+    crate::notify::until(&mut running, "the other thread's notice", &center, |c| {
+        !c.posted.lock().unwrap().is_empty()
+    });
+    let posted = center.posted.lock().unwrap();
+    assert_eq!(posted.len(), 1, "{posted:?}");
+    assert!(
+        posted[0].title.contains("Lusa Air")
+            || posted[0].body.contains("London")
+            || posted[0]
+                .subtitle
+                .as_deref()
+                .is_some_and(|s| s.contains("London")),
+        "{posted:?}"
+    );
+}

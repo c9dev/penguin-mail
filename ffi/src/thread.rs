@@ -511,6 +511,11 @@ pub(crate) struct OpenConversation {
 }
 
 impl OpenConversation {
+    /// The thread this conversation shows, once it has opened.
+    pub(crate) fn target(&self) -> Option<Target> {
+        self.view.read(|open| open.target())
+    }
+
     fn new(
         owned: &Rc<Owned>,
         sink: Arc<dyn ThreadSink>,

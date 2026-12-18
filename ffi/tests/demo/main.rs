@@ -22,6 +22,7 @@ mod hidden;
 mod keychain;
 mod labels;
 mod listing;
+mod notify;
 mod offline;
 mod organize;
 mod owners;

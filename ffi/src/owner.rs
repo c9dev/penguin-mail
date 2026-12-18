@@ -162,6 +162,8 @@ pub(crate) struct Owned {
     pub(crate) sending: Rc<Sending>,
     /// The unread counts, and what the last of them said.
     pub(crate) unread: crate::unread::Run,
+    /// The new-mail notifications.
+    pub(crate) flow: crate::notify::Flow,
     pub(crate) latest: Rc<crate::unread::Latest>,
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
@@ -220,6 +222,10 @@ impl Owned {
                 }
             });
         }
+        let flow = crate::notify::Flow::new(crate::notify::OwnDesk::new(
+            Rc::clone(&core),
+            Rc::clone(&settings),
+        ));
         Owned {
             settings,
             tasks,
@@ -241,6 +247,7 @@ impl Owned {
             asked: Default::default(),
             composing,
             sending,
+            flow,
             unread: mailrs_client::unread::Unread::new(crate::unread::OwnCounts(Rc::clone(&core))),
             latest: Rc::default(),
             listener,
@@ -474,6 +481,7 @@ impl Owner {
                 let _ = opened.send(Ok(()));
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
                 let owned = Rc::new(Owned::new(core, Rc::new(settings), Arc::clone(&listener)));
+                owned.flow.desk().bind(&owned);
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));

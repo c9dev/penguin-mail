@@ -112,7 +112,8 @@ impl SendNotices for AppSide {
         let settings = app.settings();
         if settings.notifications {
             for message in newest {
-                app.announce_mail(vec![message], &settings, &Default::default());
+                app.announcer
+                    .post(vec![message], &settings, &Default::default());
             }
         }
     }
