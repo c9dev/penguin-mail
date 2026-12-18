@@ -45,6 +45,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .build();
     text.buffer()
         .set_text(settings.signature_text(account, email));
+    crate::ui::signature_paste::keep_formatting(&text);
     crate::ui::name(&text, &title);
     let help = gettext(
         "Markdown or HTML works. <email> becomes the sending address, including its suffix; <domain> becomes its domain.",
