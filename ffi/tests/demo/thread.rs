@@ -395,6 +395,33 @@ fn an_encrypted_message_reads_with_the_fixture_key() {
 }
 
 #[test]
+fn a_reply_to_a_message_that_arrived_encrypted_starts_encrypted() {
+    let _demo = demo_lock();
+    let Some(gpg) = gpg() else {
+        return;
+    };
+    let raw = gpg.encrypted();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let sealed = deliver_and_find(&mut running, raw, "Sealed shed news");
+    let mut open = Shown::open(&running);
+    open.thread.show(sealed.key.clone());
+    open.until(&mut running, "the seal", |o| last_seal(o).is_some());
+    let mail = Arc::clone(&running.mail);
+    let key = sealed.key.clone();
+    let reply = running
+        .wait(
+            30,
+            mail.respond(mailrs_ffi::ReplyKindData::Reply, key, None),
+        )
+        .expect("the reply opens");
+    assert!(reply.encrypt, "a reply to what arrived encrypted starts encrypted");
+    assert!(
+        reply.html.contains("The shed code is 4417.") || reply.markdown.contains("The shed code is 4417."),
+        "the quote is what was read, not the ciphertext: {reply:?}"
+    );
+}
+
+#[test]
 fn closing_the_conversation_drops_the_engine_answer() {
     let _demo = demo_lock();
     let Some(gpg) = gpg() else {

@@ -290,8 +290,7 @@ public struct ComposeView: View {
     private var fromChoice: Binding<Identity> {
         Binding(
             get: {
-                model.identities.first { $0.account == model.account && $0.email == model.from }
-                    ?? model.identities[0]
+                model.currentIdentity ?? model.identities[0]
             },
             set: { identity in Task { await model.changeFrom(identity) } })
     }

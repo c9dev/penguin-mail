@@ -1361,8 +1361,10 @@ fn the_close_question_names_where_the_draft_would_go() {
 fn the_autosave_timing_and_state_are_rusts() {
     for mode in BOTH {
         let _demo = demo_lock();
-        let running = Running::open(mode);
-        let mail = &running.mail;
+        let mut running = Running::open(mode);
+        let (id, _) = account(&mut running);
+        let draft = blank(&mut running, id);
+        let mail = Arc::clone(&running.mail);
         assert_eq!(mail.autosave_wait(0, true), 0.0, "{mode:?}");
         assert_eq!(mail.autosave_wait(0, false), 5.0, "{mode:?}");
         assert_eq!(mail.autosave_wait(1, false), 60.0, "{mode:?}");
@@ -1372,12 +1374,12 @@ fn the_autosave_timing_and_state_are_rusts() {
             dirty: true,
             ..Default::default()
         };
-        assert!(mail.autosave_allowed(ready), "{mode:?}");
+        assert!(running.wait(30, mail.autosave_allowed(draft.clone(), ready)).unwrap(), "{mode:?}");
         let encrypted = mailrs_ffi::AutosaveState {
             secret: true,
             ..ready
         };
-        assert!(!mail.autosave_allowed(encrypted), "{mode:?}");
+        assert!(!running.wait(30, mail.autosave_allowed(draft.clone(), encrypted)).unwrap(), "{mode:?}");
     }
 }
 

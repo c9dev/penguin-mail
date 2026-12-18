@@ -45,22 +45,41 @@ impl PenguinMail {
         autosave::wait(fails, quiet).as_secs_f64()
     }
 
-    /// Whether a composer in `state` may save quietly.
-    pub fn autosave_allowed(&self, state: AutosaveState) -> bool {
-        autosave::State {
-            enabled: state.enabled,
-            locked: state.locked,
-            handed: state.handed,
-            closing: state.closing,
-            prompting: state.prompting,
-            send_queued: state.send_queued,
-            holding: state.holding,
-            busy: state.busy,
-            dirty: state.dirty,
-            blank: state.blank,
-            secret: state.secret,
-        }
-        .should_save()
+    /// Whether a composer in `state` may save quietly. A message the writer
+    /// chose to encrypt is saved only by hand, since sealing it may ask for
+    /// a passphrase, and stays so after Encrypt turned itself off for want
+    /// of a recipient's key: the composer remembers what the writer meant.
+    pub async fn autosave_allowed(
+        &self,
+        draft: DraftData,
+        state: AutosaveState,
+    ) -> Result<bool, FfiError> {
+        self.run(move |owned| -> Answer<bool> {
+            Box::pin(async move {
+                let composer = owned.composing.composer(&draft)?;
+                let secret = state.secret || composer.secret.get() || draft.encrypt;
+                Ok(autosave::State {
+                    enabled: state.enabled,
+                    locked: state.locked,
+                    handed: state.handed,
+                    closing: state.closing,
+                    prompting: state.prompting,
+                    send_queued: state.send_queued,
+                    holding: state.holding,
+                    busy: state.busy,
+                    dirty: state.dirty,
+                    blank: state.blank,
+                    secret,
+                }
+                .should_save())
+            })
+        })
+        .await?
+    }
+
+    /// How long a writer who never pauses goes between saves, in seconds.
+    pub fn autosave_cap(&self) -> f64 {
+        autosave::CAP.as_secs_f64()
     }
 
     /// Whether the person turned Autosave Drafts on. A composer asks again

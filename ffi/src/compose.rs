@@ -451,6 +451,7 @@ impl Composing {
         reply_to: Option<ThreadKey>,
         format: ComposeFormat,
     ) -> DraftData {
+        self.people.window_opened();
         if let Some(history) = draft.take_history() {
             draft.markdown = unfolded_markdown(&draft.markdown, &history.markdown);
             draft.rich = draft
@@ -792,11 +793,23 @@ pub(crate) async fn request_draft(
     ))
 }
 
+/// The draft a save in `account` replaces: the one this composer saved
+/// there, if it did, else the one it opened on when that is in the same
+/// account. Window state is not asked, so a message moved to another
+/// account and back never asks a provider to replace a draft it does not
+/// hold.
+fn draft_to_replace(composer: &Composer, account: AccountId) -> Option<String> {
+    composer.saving.latest(account).or_else(|| {
+        (composer.base.account_id == account)
+            .then(|| composer.base.draft_id.clone())
+            .flatten()
+    })
+}
+
 /// The message `data` describes, over what its composer keeps, as the GTK
 /// composer collects its fields over its base draft.
 fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     let mut draft = composer.base.clone();
-    draft.draft_id = data.draft_id;
     let from = outgoing
         .identities()
         .into_iter()
@@ -807,9 +820,7 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
             email: data.from.clone(),
         });
     draft.use_account(data.account, from);
-    // The draft this composer saved in that account, if it did, is the one
-    // to replace; else the one it opened on.
-    draft.draft_id = composer.saving.latest(draft.account_id).or(draft.draft_id);
+    draft.draft_id = draft_to_replace(composer, draft.account_id);
     let people = |list: &[String]| {
         list.iter()
             .flat_map(|one| parse_recipients(one))
@@ -1119,8 +1130,8 @@ async fn answering(
             .filter(|_| forward)
             .map(|body| body.attachments)
             .unwrap_or_default(),
-        // Swift opens no signed or encrypted message yet, so none is
-        // answered encrypted.
+        // What arrived encrypted is known only to a window that opened it:
+        // `respond` asks that window first.
         secret: false,
         thread: stored.messages,
         target,
@@ -1283,13 +1294,16 @@ impl PenguinMail {
                 let kind = ReplyKind::from(kind);
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let answering = answering(
-                    &owned.core,
-                    &to,
-                    message_id.as_deref(),
-                    kind == ReplyKind::Forward,
-                )
-                .await?;
+                let forward = kind == ReplyKind::Forward;
+                // A window showing this thread has what the engines opened.
+                let shown = owned
+                    .open_threads()
+                    .iter()
+                    .find_map(|open| open.answering(&to, message_id.as_deref(), forward));
+                let answering = match shown {
+                    Some(shown) => shown,
+                    None => answering(&owned.core, &to, message_id.as_deref(), forward).await?,
+                };
                 let mut draft = with_outgoing(
                     &owned.core,
                     &*owned.settings,
@@ -1397,7 +1411,10 @@ impl PenguinMail {
                 let saved = mailrs_client::protection::saving::save(
                     &owned.core,
                     &draft,
-                    draft.encrypt,
+                    // What the writer meant, not what Encrypt shows now: it
+                    // turns itself off when a recipient has no key, and the
+                    // message must still not go to Drafts readable.
+                    composer.secret.get() || draft.encrypt,
                     draft.standard,
                 )
                 .await;
@@ -1771,6 +1788,41 @@ mod tests {
     use mailrs_client::compose::Draft;
     use mailrs_client::settings::ComposeFormat;
     use mailrs_domain::Address;
+
+    #[test]
+    fn the_suggestions_are_read_again_for_a_new_window_and_for_new_mail() {
+        let composing = Composing::default();
+        // A list that was read.
+        composing.people.found_for_test();
+        assert!(!composing.people.is_stale());
+        composing.open(a_ready_draft(), None);
+        assert!(composing.people.is_stale(), "a new composer reads the list again");
+        composing.people.found_for_test();
+        composing.people.heard(&mailrs_domain::ChangeEvent::NewMail {
+            account_id: 1,
+            message_ids: Vec::new(),
+        });
+        assert!(composing.people.is_stale(), "new mail brings new people");
+        composing.people.found_for_test();
+        composing.people.heard(&mailrs_domain::ChangeEvent::LabelsChanged { account_id: 1 });
+        assert!(!composing.people.is_stale(), "other news leaves the list");
+    }
+
+    #[test]
+    fn a_save_replaces_only_a_draft_its_account_holds() {
+        use super::draft_to_replace;
+        let composer = Composing::default();
+        let mut draft = a_ready_draft();
+        draft.draft_id = Some("a0".into());
+        let data = composer.open(draft, None);
+        let held = composer.composer(&data).unwrap();
+        // Saved once in the other account, then moved back.
+        held.saving.began(2);
+        held.saving.landed(2, None, Some("b1"));
+        assert_eq!(draft_to_replace(&held, 2).as_deref(), Some("b1"));
+        assert_eq!(draft_to_replace(&held, 1).as_deref(), Some("a0"));
+        assert_eq!(draft_to_replace(&held, 3), None, "a third account holds none");
+    }
 
     #[test]
     fn a_scheduled_message_says_when_it_goes() {

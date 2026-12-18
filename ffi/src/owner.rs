@@ -268,6 +268,7 @@ impl Owned {
     /// Hands an engine event to every open list and conversation.
     pub(crate) fn heard(&self, event: &ChangeEvent) {
         self.storage.heard(event);
+        self.composing.people.heard(event);
         for list in self.open_lists() {
             list.heard(event);
         }

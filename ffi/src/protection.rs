@@ -73,7 +73,12 @@ impl Asked {
 
 /// What a composer remembers of the engines' answers.
 pub(crate) struct Keys {
+    /// The latest question put to the engines, answered or not.
     asked: RefCell<Option<Asked>>,
+    /// The question `choice` is the answer to. A second call for the same
+    /// recipients while the engines still answer must not read `choice`
+    /// before it is true, so it asks again rather than trust `asked`.
+    answered: RefCell<Option<Asked>>,
     /// The standard that would encrypt, or what stands in the way.
     choice: RefCell<Result<Standard, String>>,
     /// The address the signing standard was worked out for, and that
@@ -88,6 +93,7 @@ impl Default for Keys {
     fn default() -> Self {
         Keys {
             asked: RefCell::default(),
+            answered: RefCell::default(),
             choice: RefCell::new(Err(String::new())),
             signing_from: RefCell::default(),
             signing_with: Cell::default(),
@@ -187,7 +193,7 @@ async fn check(owned: &Owned, composer: &Composer, draft: &DraftData) {
         return;
     }
     let asked = Asked::of(draft);
-    if composer.keys.asked.borrow().as_ref() != Some(&asked) {
+    if composer.keys.answered.borrow().as_ref() != Some(&asked) {
         *composer.keys.asked.borrow_mut() = Some(asked.clone());
         let held = protection::held(&owned.core, &asked.addresses).await;
         #[cfg(feature = "fake")]
@@ -198,6 +204,7 @@ async fn check(owned: &Owned, composer: &Composer, draft: &DraftData) {
         // newer question's answer is the one that counts.
         if composer.keys.asked.borrow().as_ref() == Some(&asked) {
             *composer.keys.choice.borrow_mut() = protection::encrypting(&held, asked.blind);
+            *composer.keys.answered.borrow_mut() = Some(asked.clone());
         }
     }
     let from = draft.from.trim().to_lowercase();

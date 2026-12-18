@@ -267,3 +267,59 @@ fn a_key_answer_for_recipients_that_moved_on_is_dropped() {
         assert_eq!(asked.questions.load(Ordering::SeqCst), before, "{mode:?}");
     }
 }
+
+#[test]
+fn a_message_the_writer_chose_to_encrypt_is_never_saved_readable() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["ann@example.com"]), None);
+        let (_, mut draft) = to(&mut running, &["Ann <ann@example.com>"]);
+        draft.subject = "Secret".into();
+        draft.html = "the plan".into();
+        assert!(choose(&mut running, &draft, true).encrypt, "{mode:?}");
+        // Bob has no key, so Encrypt turns itself off, yet the writer still
+        // means the message to be secret.
+        draft.to.push("Bob <bob@example.com>".into());
+        let got = options(&mut running, &draft);
+        assert!(!got.encrypt, "{mode:?}");
+        draft.encrypt = false;
+        let mail = Arc::clone(&running.mail);
+        let state = mailrs_ffi::AutosaveState {
+            enabled: true,
+            dirty: true,
+            ..Default::default()
+        };
+        assert!(
+            !running.wait(30, mail.autosave_allowed(draft.clone(), state)).unwrap(),
+            "{mode:?}: a secret message is never autosaved"
+        );
+        // Saved by hand it goes in sealed, which this computer cannot do
+        // for want of the writer's own key, rather than readable.
+        let saved = running.wait(30, mail.save(draft.clone()));
+        assert!(saved.is_err(), "{mode:?}: saved readable: {saved:?}");
+    }
+}
+
+#[test]
+fn a_second_question_for_the_same_recipients_waits_for_the_first_answer() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["a@example.com"]), None);
+        let (asked, reached, let_go) = watching(&mut running);
+        let (_, draft) = to(&mut running, &["a@example.com"]);
+        asked.holds.store(1, Ordering::SeqCst);
+        let mail = Arc::clone(&running.mail);
+        let waiting = draft.clone();
+        let first = running.call(async move { mail.protection_options(waiting).await });
+        running.wait(30, reached.recv()).unwrap();
+        // Sign was toggled while the engines were still answering: the same
+        // recipients, asked again, must not read an answer not yet given.
+        let second = options(&mut running, &draft);
+        assert!(second.can_encrypt, "{mode:?}: {second:?}");
+        let_go.send_blocking(()).unwrap();
+        let first = running.wait(30, first.recv()).unwrap().expect("answers");
+        assert!(first.can_encrypt, "{mode:?}: {first:?}");
+    }
+}

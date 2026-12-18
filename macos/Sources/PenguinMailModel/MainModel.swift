@@ -972,6 +972,10 @@ public final class MainModel {
     /// How a draft reaches Rust. A test holds an answer here.
     @ObservationIgnored var drafter: (@MainActor (ThreadKey) async throws -> DraftData)?
 
+    /// How a draft that opened in a window that was gone is given back. A
+    /// test watches it.
+    @ObservationIgnored var giveBack: ((DraftData) async -> Void)?
+
     /// Opens the draft of the conversation `key` names, or the one shown, in
     /// its composer, as it was written, Bcc and all.
     public func editDraft(_ key: ThreadKey? = nil) async {
@@ -983,9 +987,19 @@ public final class MainModel {
             } else {
                 draft = try await mail.editDraft(key: key)
             }
-            // A closed window opens nothing. The draft it called back stays
-            // with the server, as one the composer never opened.
-            guard !isClosed else { return }
+            // A closed window opens nothing. Rust has already called a
+            // server-held draft back, so it is handed back unchanged:
+            // otherwise it would wait on this computer, closed, and no longer
+            // go out on time.
+            guard !isClosed else {
+                if let giveBack {
+                    await giveBack(draft)
+                } else {
+                    _ = try? await mail.holdUnchanged(draft: draft)
+                    try? await mail.closeComposer(draft: draft)
+                }
+                return
+            }
             compose(draft)
         } catch {
             guard !isClosed else { return }

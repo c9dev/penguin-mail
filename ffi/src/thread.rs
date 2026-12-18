@@ -511,6 +511,25 @@ pub(crate) struct OpenConversation {
 }
 
 impl OpenConversation {
+    /// What a reply or forward of `id` in `key`'s thread starts from, when
+    /// this conversation shows that thread. It holds what the engines
+    /// opened, so an encrypted message is quoted as read and answered
+    /// encrypted, which the stored copy cannot say.
+    pub(crate) fn answering(
+        &self,
+        key: &ThreadKey,
+        id: Option<&str>,
+        forward: bool,
+    ) -> Option<mailrs_client::open_thread::Answering> {
+        self.view
+            .read(|open| {
+                (open.account_id == key.account && open.thread_id == key.thread_id)
+                    .then(|| open.answering(id, forward))
+                    .flatten()
+            })
+            .flatten()
+    }
+
     /// The thread this conversation shows, once it has opened.
     pub(crate) fn target(&self) -> Option<Target> {
         self.view.read(|open| open.target())

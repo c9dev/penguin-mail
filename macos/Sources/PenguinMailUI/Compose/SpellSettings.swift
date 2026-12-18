@@ -10,7 +10,10 @@ enum SpellSettings {
         let checker = NSSpellChecker.shared
         switch spelling.languages.count {
         case 0:
-            break
+            // Back to the system's own, which an earlier composer may have
+            // left set to its account's language.
+            checker.automaticallyIdentifiesLanguages = true
+            if let system = checker.userPreferredLanguages.first { checker.setLanguage(system) }
         case 1:
             checker.automaticallyIdentifiesLanguages = false
             checker.setLanguage(spelling.languages[0])

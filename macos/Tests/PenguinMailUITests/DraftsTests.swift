@@ -66,7 +66,9 @@ struct DraftsTests {
             return try await mail.blank(account: nil)
         }
         var opened: [DraftData] = []
+        var given: [DraftData] = []
         model.compose = { opened.append($0) }
+        model.giveBack = { given.append($0) }
         let key = ThreadKey(account: 1, threadId: "t", messageId: nil)
         let editing = Task { await model.editDraft(key) }
         await Task.yield()
@@ -74,6 +76,7 @@ struct DraftsTests {
         release.yield()
         await editing.value
         #expect(opened.isEmpty, "a closed window opens no composer")
+        #expect(given.count == 1, "and a message Rust called back from the server is handed back")
     }
 
     func composer(locked: LockedData? = nil) async throws -> (PenguinMail, ComposeModel) {

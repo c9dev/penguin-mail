@@ -159,6 +159,31 @@ impl People {
     pub(crate) fn stale(&self) {
         self.found.replace(None);
     }
+
+    /// Stands in for a list that was read.
+    #[cfg(test)]
+    pub(crate) fn found_for_test(&self) {
+        self.found.replace(Some(Rc::new(Vec::new())));
+    }
+
+    /// Whether the list is waiting to be read.
+    #[cfg(test)]
+    pub(crate) fn is_stale(&self) -> bool {
+        self.found.borrow().is_none()
+    }
+
+    /// New mail brings new people, as the GTK app counts it.
+    pub(crate) fn heard(&self, event: &mailrs_domain::ChangeEvent) {
+        if matches!(event, mailrs_domain::ChangeEvent::NewMail { .. }) {
+            self.stale();
+        }
+    }
+
+    /// A list read before the composer opened may be old, so each window
+    /// starts from the store.
+    pub(crate) fn window_opened(&self) {
+        self.stale();
+    }
 }
 
 #[uniffi::export]

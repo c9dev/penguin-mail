@@ -1,6 +1,7 @@
 import Foundation
 import PenguinMailFFI
 import PenguinMailTestSupport
+import AppKit
 import SwiftUI
 import Testing
 
@@ -556,5 +557,53 @@ struct ComposeModelTests {
         release.yield()
         await moving.value
         #expect(model.from == before, "a closed window takes no late address")
+    }
+
+    @Test func theFromMenuFindsASuffixedAddressByItsBase() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { model.stop() }
+        await model.start()
+        try #require(model.identities.count >= 2)
+        let second = model.identities[1]
+        await model.changeFrom(second)
+        model.from = second.email.replacingOccurrences(of: "@", with: "+shop@")
+        model.fromRow = FromRowData(
+            base: second.email.uppercased(), suffix: "+shop", suffixes: true, masks: false,
+            masked: false, shown: model.from)
+        #expect(model.currentIdentity == second, "not the first account's address")
+    }
+
+    @Test func wordsTypedWhileAMaskedAddressIsMadeAreKept() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let draft = try await mail.blank(account: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var answer = draft
+        answer.from = "mask@example.com"
+        let made = answer
+        model.addressMaker = { _, _ in
+            for await _ in gate { break }
+            return made
+        }
+        let making = Task { await model.makeMaskedAddress() }
+        await Task.yield()
+        model.body.insertText("typed meanwhile")
+        release.yield()
+        await making.value
+        #expect(model.from == "mask@example.com")
+        #expect(model.body.string.contains("typed meanwhile"), "the answer's older body did not overwrite it")
+    }
+
+    @Test func spellingGoesBackToTheSystemLanguageForAnAccountWithNone() {
+        SpellSettings.apply(SpellingForData(languages: ["en"], words: []), tag: 4242)
+        #expect(!NSSpellChecker.shared.automaticallyIdentifiesLanguages)
+        SpellSettings.apply(SpellingForData(languages: [], words: []), tag: 4242)
+        #expect(
+            NSSpellChecker.shared.automaticallyIdentifiesLanguages,
+            "the last composer's language does not stay on for the next")
     }
 }

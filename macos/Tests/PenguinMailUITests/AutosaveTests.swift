@@ -202,4 +202,105 @@ struct AutosaveTests {
         #expect(model.notice == "Draft saved")
         #expect(model.keptLine?.hasPrefix("The draft is kept in ") == true)
     }
+
+    @Test func aWriterWhoNeverPausesIsStillSavedAtTheCap() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        var saves = 0
+        model.saver = { _ in
+            saves += 1
+            return "draft-1"
+        }
+        // Each edit waits 300 ms, so a steady typist would never be saved.
+        model.autosaveDelay = .milliseconds(300)
+        model.autosaveCap = .milliseconds(150)
+        var finished = false
+        let typing = Task { @MainActor in
+            for _ in 0..<20 {
+                model.body.insertText("x")
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            finished = true
+        }
+        try await until("a save") { saves >= 1 }
+        #expect(!finished, "saved while the writer was still typing")
+        await typing.value
+    }
+
+    @Test func typingOnDoesNotPushAFailedSavesRetryAway() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        struct Refused: Error {}
+        var attempts = 0
+        model.saver = { _ in
+            attempts += 1
+            throw Refused()
+        }
+        model.autosaveDelay = .milliseconds(100)
+        model.autosaveCap = .milliseconds(100)
+        model.body.insertText("a")
+        try await until("the first try") { attempts == 1 }
+        // The retry is due 100 ms after that attempt, however often the
+        // writer types meanwhile.
+        var finished = false
+        let typing = Task { @MainActor in
+            for _ in 0..<30 {
+                model.body.insertText("x")
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            finished = true
+        }
+        try await until("the retry") { attempts >= 2 }
+        #expect(!finished, "retried while the writer was still typing")
+        typing.cancel()
+    }
+
+    @Test func aMessageThatCameBackIsSavedWithoutAnEdit() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.subject = "Re: lunch"
+        let model = ComposeModel(mail: mail, draft: draft, unsaved: true)
+        defer { model.stop() }
+        var saves = 0
+        model.saver = { _ in
+            saves += 1
+            return "draft-1"
+        }
+        model.autosaveDelay = .milliseconds(30)
+        await model.start()
+        try await until("the save") { saves >= 1 }
+    }
+
+    @Test func saveDraftSavesAMessageThatWasNotTouched() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.subject = "Fwd: lunch"
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        var saves = 0
+        model.saver = { _ in
+            saves += 1
+            return "draft-1"
+        }
+        model.autosaveDelay = .seconds(600)
+        await model.saveDraft()
+        #expect(saves == 1, "Command-S on a forward saves it, whatever the dirty flag says")
+        #expect(model.notice == "Draft saved")
+    }
+
+    @Test func anEnginesAnswerThatTurnsEncryptOffIsNotAnEdit() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.encrypt = true
+        model.protector = { _, _ in
+            ProtectionData(
+                offered: true, sign: false, canEncrypt: false, encrypt: false,
+                note: "Bob has no key.", shield: nil)
+        }
+        await model.askKeys()
+        #expect(!model.encrypt)
+        #expect(!model.hasUnsavedEdits, "the sealed draft was not touched, so nothing saves it readable")
+    }
 }

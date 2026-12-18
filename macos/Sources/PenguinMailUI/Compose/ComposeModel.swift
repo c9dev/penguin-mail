@@ -96,7 +96,7 @@ public final class ComposeModel {
     public var linkRequested = false
 
     public private(set) var account: Int64
-    public private(set) var from: String
+    public internal(set) var from: String
     public private(set) var identities: [Identity] = []
     /// What the From row shows of the address: the suffix on it, whether
     /// it takes one, and whether it is a masked address made for this
@@ -132,6 +132,11 @@ public final class ComposeModel {
     /// How long after the last edit the draft saves. Rust says, and a test
     /// shortens it.
     var autosaveDelay: Duration?
+    /// The longest a writer who never pauses goes unsaved. Rust says, and a
+    /// test shortens it.
+    var autosaveCap: Duration?
+    /// A test's stand-in for Rust's say on whether an autosave may happen.
+    @ObservationIgnored var autosaveJudge: (@MainActor (AutosaveState) async -> Bool)?
     /// What the last edit is waiting for before it saves, as Rust timed it.
     public private(set) var autosaveWaiting: Duration?
     /// Whether the person turned Autosave Drafts on, read as the window opens.
@@ -174,6 +179,14 @@ public final class ComposeModel {
     private var lastBodyHTML: String
     private let cameBack: Bool
     private var autosave: Task<Void, Never>?
+    /// An autosave is waiting out its delay.
+    @ObservationIgnored private var autosavePending = false
+    /// A masked or suffixed address is being made.
+    @ObservationIgnored private var movingAddress = false
+    /// The writer saved a draft with Save Draft.
+    @ObservationIgnored private var keptByHand = false
+    /// When a save last began, or the window opened.
+    @ObservationIgnored private var lastAttempt = ContinuousClock.now
     private var chain: Task<Void, Never>?
 
     private struct Opening: Equatable {
@@ -296,6 +309,8 @@ public final class ComposeModel {
         fetchWebPictures()
         await askKeys()
         await loadTemplates()
+        // A message that came back from Undo Send has no saved copy yet.
+        if edits > savedEdits, !stopped { scheduleAutosave() }
     }
 
     // MARK: Templates
@@ -434,10 +449,10 @@ public final class ComposeModel {
 
     private func take(_ answer: ProtectionData) {
         protection = answer
-        if encrypt != answer.encrypt {
-            encrypt = answer.encrypt
-            edited()
-        }
+        // Encrypt turning itself off for want of a key is the engines'
+        // answer, not an edit by the writer: counting it would save a
+        // sealed draft readable, or ask about one nobody touched.
+        if encrypt != answer.encrypt { encrypt = answer.encrypt }
     }
 
     public func setReceipt(_ on: Bool) {
@@ -465,7 +480,10 @@ public final class ComposeModel {
     }
 
     private func moveToAddress(suffix: String?) async {
-        guard phase == .editing else { return }
+        guard phase == .editing, !movingAddress else { return }
+        movingAddress = true
+        defer { movingAddress = false }
+        let seen = edits
         let draft = draftData()
         do {
             let changed: DraftData
@@ -478,7 +496,9 @@ public final class ComposeModel {
             }
             guard !stopped, phase == .editing else { return }
             from = changed.from
-            show(changed)
+            // Rust's answer carries the body as it was when asked. Words typed
+            // while it worked are kept, and the signature stays as it was.
+            if edits == seen { show(changed) }
             edited()
             await readFromRow()
             recipientsChanged()
@@ -563,15 +583,26 @@ public final class ComposeModel {
 
     private func scheduleAutosave() {
         guard phase == .editing, locked == nil else { return }
+        // After failures the retry is measured from the attempt that failed,
+        // so typing on does not push it away.
+        if saveFailures > 0, autosavePending { return }
         autosave?.cancel()
         // Rust times it: the quiet time while saves work, the backoff after
         // they fail.
         let rust = Duration.seconds(mail.autosaveWait(fails: UInt32(saveFailures), quiet: false))
-        let delay = autosaveDelay ?? rust
+        var delay = autosaveDelay ?? rust
         autosaveWaiting = rust
+        if saveFailures == 0 {
+            // A writer who never pauses is still saved every so often.
+            let cap = autosaveCap ?? .seconds(mail.autosaveCap())
+            let left = max(.zero, cap - (ContinuousClock.now - lastAttempt))
+            delay = min(delay, left)
+        }
+        autosavePending = true
         autosave = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
+            self.autosavePending = false
             await self.autosaveNow()
         }
     }
@@ -583,7 +614,15 @@ public final class ComposeModel {
             closing: phase == .closing, prompting: question != nil || closeAsked != nil,
             sendQueued: false, holding: false, busy: phase == .sending || phase == .closing,
             dirty: hasUnsavedEdits, blank: isBlank, secret: encrypt)
-        guard mail.autosaveAllowed(state: state) else { return }
+        // Rust knows what the writer meant for the message, which Encrypt
+        // being off for the moment does not say.
+        let allowed: Bool
+        if let autosaveJudge {
+            allowed = await autosaveJudge(state)
+        } else {
+            allowed = (try? await mail.autosaveAllowed(draft: draftData(), state: state)) ?? false
+        }
+        guard !stopped, allowed else { return }
         await save()
     }
 
@@ -592,8 +631,13 @@ public final class ComposeModel {
     public func saveDraft() async {
         guard phase == .editing, locked == nil else { return }
         autosave?.cancel()
+        autosavePending = false
+        // Saving by hand saves a message that was not touched too, such as a
+        // forward: the writer asked for a draft, and one must exist.
+        if edits == savedEdits, !isBlank { edits += 1 }
         await save()
         guard !stopped, savedEdits >= edits else { return }
+        keptByHand = true
         notice = encrypt ? tr("Draft saved, encrypted to your own key") : tr("Draft saved")
         keptLine = try? await mail.draftKeptLine(draft: draftData())
     }
@@ -612,6 +656,7 @@ public final class ComposeModel {
 
     private func saveOnce() async {
         guard locked == nil, phase == .editing || phase == .closing, edits > savedEdits else { return }
+        lastAttempt = .now
         let seen = edits
         do {
             if let saver {
@@ -646,6 +691,14 @@ public final class ComposeModel {
         } catch {
             notice = Self.words(error)
         }
+    }
+
+    /// The identity the message goes out from, found among those it may. An
+    /// address with a suffix, or a masked one, is found by its base.
+    public var currentIdentity: Identity? {
+        let base = fromRow?.base
+        func same(_ a: String, _ b: String?) -> Bool { b.map { a.caseInsensitiveCompare($0) == .orderedSame } ?? false }
+        return identities.first { $0.account == account && (same($0.email, from) || same($0.email, base)) }
     }
 
     /// Shows a draft Rust sent back as the body: its styled lines, or its
@@ -998,6 +1051,8 @@ public final class ComposeModel {
 
     private var holdsNothing: Bool {
         let empty = isBlank
+        // A draft the writer saved by hand is kept, as written.
+        if keptByHand { return empty }
         // A draft the composer opened on was written over by its saves, so
         // leaving it as it opened still has to keep what they hold.
         if base.draftId != nil, savedDraftId != nil { return empty }

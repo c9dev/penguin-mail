@@ -139,6 +139,8 @@ fn the_preview_matches_what_goes_out() {
 /// Serves `body` once on a port of this computer, with `content_type`, and
 /// says where.
 fn serve_once(content_type: &'static str, body: Vec<u8>, claimed: Option<usize>) -> String {
+    // This computer is where the test's picture lives.
+    mailrs_client::compose::web_picture::ALLOW_PRIVATE.store(true, std::sync::atomic::Ordering::SeqCst);
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
     let address = listener.local_addr().unwrap();
@@ -191,6 +193,19 @@ fn a_quoted_picture_is_never_fetched() {
     let mail = Arc::clone(&running.mail);
     let own = running.wait(30, mail.web_picture(url, false)).unwrap();
     assert!(own.is_some_and(|bytes| bytes.starts_with(b"\x89PNG")));
+}
+
+#[test]
+fn a_picture_on_the_writers_own_network_is_never_asked_for() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let url = serve_once("image/png", b"\x89PNG\r\n\x1a\nrest".to_vec(), None);
+    // A mail link can put any address in a body, so the composer asks no
+    // machine of the writer's own for it.
+    mailrs_client::compose::web_picture::ALLOW_PRIVATE
+        .store(false, std::sync::atomic::Ordering::SeqCst);
+    let mail = Arc::clone(&running.mail);
+    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
 }
 
 #[test]
