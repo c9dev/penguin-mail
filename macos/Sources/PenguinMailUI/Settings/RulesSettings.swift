@@ -91,7 +91,7 @@ struct RulesList: View {
                 .formStyle(.grouped)
             }
         }
-        .task(id: model.account) { await model.load() }
+        .task(id: model.account) { await model.loadOnce() }
         .sheet(item: $model.form) { draft in RuleSheet(model: model, draft: draft) }
         .confirmationDialog(
             model.replace?.heading ?? "",
@@ -166,6 +166,9 @@ struct RuleSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(draft.words.title).font(.headline).padding([.horizontal, .top], 20)
             Form {
+                if let source = draft.words.source {
+                    Section(source.heading) { Text(source.detail).textSelection(.enabled) }
+                }
                 Section {
                     Picker(
                         tr("Match Sender"),
@@ -187,11 +190,24 @@ struct RuleSheet: View {
                             ) { EmptyView() }
                         }
                     }
+                    if let source = draft.words.source {
+                        Picker(source.recipientTitle, selection: $draft.recipient) {
+                            Text(source.anyRecipient).tag(0)
+                            ForEach(Array(source.recipients.enumerated()), id: \.offset) { i, address in
+                                Text(address).tag(i + 1)
+                            }
+                        }
+                    }
                     TextField(tr("To"), text: $draft.to)
+                    if let source = draft.words.source {
+                        Toggle(source.useSubjectTitle, isOn: $draft.useSubject)
+                            .disabled(!source.subjectUsable)
+                    }
                     TextField(tr("Subject Contains"), text: $draft.subject)
                     TextField(tr("Has the Words"), text: $draft.hasWords)
                     TextField(tr("Doesn't Have"), text: $draft.notWords)
                     Toggle(tr("Has an Attachment"), isOn: $draft.hasAttachment)
+                        .disabled(draft.words.source.map { !$0.attachmentUsable } ?? false)
                 } header: {
                     Text(tr("When Mail Matches"))
                 } footer: {

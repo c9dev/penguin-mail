@@ -10,9 +10,10 @@ use std::sync::{Arc, Weak};
 use futures::future::LocalBoxFuture;
 use mailrs_client::offered::Filing;
 use mailrs_client::rules::run::{self, Loaded, Saved};
-use mailrs_client::rules::{RuleForm, Unshown};
+use mailrs_client::rules::{RuleForm, Unshown, from};
 use mailrs_domain::{Account, Filter, Label, MailRoute, SenderDomain};
 
+use crate::listing::ThreadKey;
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
 
@@ -41,6 +42,8 @@ pub(crate) struct OpenRules {
     closed: Cell<bool>,
     /// The rule the form edits, and what its form cannot show.
     editing: RefCell<Option<(Filter, Unshown)>>,
+    /// The latest form asked for: an answer for an earlier one is dropped.
+    forms: Cell<u64>,
     pending: RefCell<Option<Pending>>,
     #[cfg(feature = "fake")]
     hold: Option<Holding>,
@@ -130,6 +133,32 @@ pub struct RuleFormInput {
     pub trash: bool,
 }
 
+/// What the form shows about the message it starts from.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RuleSourceData {
+    pub heading: String,
+    pub detail: String,
+    /// What "Sender Contains" starts with, and "Sender Domain".
+    pub sender: String,
+    pub domain: String,
+    pub recipient_title: String,
+    pub any_recipient: String,
+    pub recipients: Vec<String>,
+    pub use_subject_title: String,
+    pub subject: String,
+    pub subject_usable: bool,
+    pub attachment_usable: bool,
+}
+
+/// Where creating a rule from a selection stands.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RuleFromData {
+    /// Open Rules on `account` and ask its form for a rule based on `message`.
+    Open { account: i64, message: ThreadKey },
+    /// Say why not.
+    Refused { line: String },
+}
+
 /// The form and what it offers.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct RuleFormData {
@@ -141,6 +170,8 @@ pub struct RuleFormData {
     pub labels: Vec<RuleLabelData>,
     pub never_spam_offered: bool,
     pub unshown_note: Option<String>,
+    /// The message a new rule starts from, when it does.
+    pub source: Option<RuleSourceData>,
     pub fields: RuleFormInput,
 }
 
@@ -279,6 +310,64 @@ impl PenguinMail {
     }
 }
 
+#[uniffi::export]
+impl PenguinMail {
+    /// Which message a rule would start from, for the rows selected or the
+    /// conversation on screen: open Rules on its account and ask for its
+    /// form, or say why there is none.
+    pub async fn rule_from(&self, keys: Vec<ThreadKey>) -> Result<RuleFromData, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, RuleFromData> {
+            Box::pin(async move {
+                if let Err(line) = from::selection(keys.len()) {
+                    return RuleFromData::Refused { line };
+                }
+                let Some(key) = keys.into_iter().next() else {
+                    return RuleFromData::Refused {
+                        line: from::gone_line(),
+                    };
+                };
+                let settings = owned.settings.settings();
+                let (account, thread, id) = (key.account, key.thread_id, key.message_id);
+                let loaded = owned
+                    .core
+                    .read(move |c| {
+                        let email = mailrs_store::accounts::account(c, account)?.map(|a| a.email);
+                        let messages =
+                            mailrs_store::messages::thread_messages(c, account, &thread)?;
+                        Ok((email, messages))
+                    })
+                    .await;
+                let Ok((email, messages)) = loaded else {
+                    return RuleFromData::Refused {
+                        line: from::gone_line(),
+                    };
+                };
+                let mine: Vec<String> = email
+                    .map(|email| {
+                        settings
+                            .senders(&email)
+                            .into_iter()
+                            .map(|a| a.email)
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                match from::choose(&messages, id.as_deref(), &mine) {
+                    Ok(message) => RuleFromData::Open {
+                        account: message.account_id,
+                        message: ThreadKey {
+                            account: message.account_id,
+                            thread_id: message.thread_id.clone(),
+                            message_id: Some(message.id),
+                        },
+                    },
+                    Err(line) => RuleFromData::Refused { line },
+                }
+            })
+        })
+        .await
+    }
+}
+
 impl PenguinMail {
     /// [`PenguinMail::open_rules`], with `hold` deciding when each answer
     /// leaves the owner, for this crate's tests.
@@ -317,6 +406,7 @@ impl PenguinMail {
                             account,
                             closed: Cell::new(false),
                             editing: RefCell::default(),
+                            forms: Cell::new(0),
                             pending: RefCell::default(),
                             #[cfg(feature = "fake")]
                             hold,
@@ -439,10 +529,19 @@ impl RulesHandle {
         .await
     }
 
-    /// The form for a new rule, or for the rule `editing` names.
-    pub async fn form(&self, editing: Option<String>) -> Result<Option<RuleFormData>, FfiError> {
+    /// The form for a new rule, or for the rule `editing` names. `from`
+    /// names the message a new rule starts from: its sender and the
+    /// choices of its recipients and subject come with the form. Only the
+    /// latest form asked for answers; an earlier one comes back as nothing.
+    pub async fn form(
+        &self,
+        editing: Option<String>,
+        from: Option<ThreadKey>,
+    ) -> Result<Option<RuleFormData>, FfiError> {
         self.ask(None, move |owned, open| {
             Box::pin(async move {
+                let ticket = open.forms.get() + 1;
+                open.forms.set(ticket);
                 let f = facts(&owned, open.account).await?;
                 let rule = match &editing {
                     Some(id) => match run::load(&owned.core, &f.account).await {
@@ -453,8 +552,37 @@ impl RulesHandle {
                     },
                     None => None,
                 };
-                let (setup, form, unshown) =
+                let based = match (&from, &rule) {
+                    (Some(key), None) => {
+                        let (account, thread, id) =
+                            (key.account, key.thread_id.clone(), key.message_id.clone());
+                        let messages = owned
+                            .core
+                            .read(move |c| {
+                                mailrs_store::messages::thread_messages(c, account, &thread)
+                            })
+                            .await
+                            .ok()?;
+                        let chosen = messages.iter().find(|m| Some(&m.id) == id.as_ref())?;
+                        Some(from::source(chosen))
+                    }
+                    _ => None,
+                };
+                // A form asked for since is the one the person is waiting for.
+                if open.forms.get() != ticket {
+                    return None;
+                }
+                let (setup, mut form, unshown) =
                     run::form(&f.account, f.route, f.filing, &f.labels, rule.as_ref());
+                if let Some(source) = &based {
+                    form.from = source.sender.clone();
+                    form.sender_domain = None;
+                }
+                let mut fields = input_of(&form);
+                if let Some(source) = &based {
+                    fields.sender_mode = u32::from(!source.sender.is_empty());
+                    fields.include_subdomains = true;
+                }
                 // A new rule keeps nothing unshown.
                 open.editing.replace(rule.map(|rule| (rule, unshown)));
                 open.pending.replace(None);
@@ -471,7 +599,20 @@ impl RulesHandle {
                         .collect(),
                     never_spam_offered: setup.never_spam,
                     unshown_note: setup.unshown_note,
-                    fields: input_of(&form),
+                    source: based.map(|s| RuleSourceData {
+                        heading: s.heading,
+                        detail: s.detail,
+                        sender: s.sender,
+                        domain: s.domain,
+                        recipient_title: s.recipient_title,
+                        any_recipient: s.any_recipient,
+                        recipients: s.recipients,
+                        use_subject_title: s.use_subject_title,
+                        subject: s.subject,
+                        subject_usable: s.subject_usable,
+                        attachment_usable: s.attachment_usable,
+                    }),
+                    fields,
                 })
             })
         })

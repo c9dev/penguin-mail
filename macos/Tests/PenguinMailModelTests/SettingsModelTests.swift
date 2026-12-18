@@ -594,4 +594,39 @@ struct SettingsModelTests {
         model.sheets.cancelRemoval()
         #expect(model.sheets.removing == nil)
     }
+
+    @Test func showRulesTwiceOpensOneHandle() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let account = try #require(model.rulesAccounts.first?.id)
+        await model.openRules(nil)
+        let before = RulesModel.live
+        async let first: Void = model.openRules(account)
+        async let second: Void = model.openRules(account)
+        _ = await (first, second)
+        #expect(model.rules?.account == account)
+        #expect(RulesModel.live == before + 1, "a handle was left open: \(RulesModel.live - before)")
+    }
+
+    @Test func aClosedRuleSheetDropsItsForm() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        var release: CheckedContinuation<Void, Never>?
+        rules.opener = { handle, id, message in
+            let data = try await handle.form(editing: id, from: message)
+            await withCheckedContinuation { release = $0 }
+            return data
+        }
+        let asking = Task { await rules.openForm() }
+        for _ in 0..<200 where release == nil { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(release != nil)
+        rules.close()
+        release?.resume()
+        await asking.value
+        #expect(rules.form == nil, "a form for rules that closed")
+    }
 }
+

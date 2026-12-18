@@ -403,18 +403,24 @@ public final class SettingsModel {
     }
 
     /// Shows the Rules of `account`, closing the ones before.
-    public func openRules(_ account: Int64?) async {
+    public func openRules(_ account: Int64?, from message: ThreadKey? = nil) async {
+        // Claimed before the await: two asks at once leave one handle, the
+        // later ask's, and the earlier one's is closed.
+        rulesTicket += 1
+        let mine = rulesTicket
         rules?.close()
         rules = nil
         selectedAccount = account
         guard let account, let model = await RulesModel.open(mail: mail, account: account) else {
             return
         }
-        guard !closed, selectedAccount == account else { return model.close() }
+        guard !closed, selectedAccount == account, mine == rulesTicket else { return model.close() }
         model.grant = { [weak self] id in self?.grant(id, .signInAgain) }
         rules = model
-        await model.load()
+        await model.loadOnce()
+        if let message, !closed, mine == rulesTicket { await model.openForm(from: message) }
     }
+    @ObservationIgnored private var rulesTicket = 0
 
     /// Opens the editor on template `id`, or on a new one with none.
     public func editTemplate(_ id: Int64?) async {

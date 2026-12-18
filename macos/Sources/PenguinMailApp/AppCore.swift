@@ -40,7 +40,7 @@ final class AppCore {
     /// appears, since only a view can reach SwiftUI's open action.
     @ObservationIgnored var showSettings: () -> Void = {}
     /// What the window asked to open on, until the window has its model.
-    @ObservationIgnored private var settingsFor: (SettingsModel.Pane, Int64?)?
+    @ObservationIgnored private var settingsFor: (SettingsModel.Pane, Int64?, ThreadKey?)?
     private var quitting = false
     /// A sheet whose open is waiting on the core holds its place here, so a
     /// second click while it waits opens nothing.
@@ -84,6 +84,7 @@ final class AppCore {
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         main.showRules = { [unowned self] account in openSettings(.rules, account: account) }
+        main.showRuleFrom = { [unowned self] account, message in openSettings(.rules, account: account, ruleFrom: message) }
         main.showAccount = { [unowned self] account in openSettings(.accounts, account: account) }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         // The engine can speak after the app core went, so these hold it weakly.
@@ -241,13 +242,13 @@ final class AppCore {
     }
 
     /// Opens Settings on `pane`, and on `account`'s section when given.
-    func openSettings(_ pane: SettingsModel.Pane, account: Int64? = nil) {
+    func openSettings(_ pane: SettingsModel.Pane, account: Int64? = nil, ruleFrom: ThreadKey? = nil) {
         if let settings {
             settings.selected = pane
             settings.selectedAccount = account
-            if pane == .rules { Task { await settings.openRules(account) } }
+            if pane == .rules { Task { await settings.openRules(account, from: ruleFrom) } }
         } else {
-            settingsFor = (pane, account)
+            settingsFor = (pane, account, ruleFrom)
         }
         showSettings()
     }
@@ -289,11 +290,11 @@ final class AppCore {
             }
         }
         settings = model
-        if let (pane, account) = settingsFor {
+        if let (pane, account, ruleFrom) = settingsFor {
             settingsFor = nil
             model?.selected = pane
             model?.selectedAccount = account
-            if pane == .rules { await model?.openRules(account) }
+            if pane == .rules { await model?.openRules(account, from: ruleFrom) }
         }
     }
 

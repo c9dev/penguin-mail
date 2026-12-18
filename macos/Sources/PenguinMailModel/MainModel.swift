@@ -799,6 +799,11 @@ public final class MainModel {
     /// Opens the Rules of an account. The host sets it.
     public var showRules: (Int64) -> Void = { _ in }
 
+    /// Opens the Rules of an account on a new rule based on a message. The
+    /// host sets it.
+    @ObservationIgnored var ruleFinder: (@MainActor ([ThreadKey]) async throws -> RuleFromData)?
+    public var showRuleFrom: (Int64, ThreadKey) -> Void = { _, _ in }
+
     /// Opens Settings on an account's own section, where its signature and
     /// its other settings are. The host sets it.
     public var showAccount: (Int64) -> Void = { _ in }

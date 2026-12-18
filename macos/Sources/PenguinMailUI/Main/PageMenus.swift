@@ -16,7 +16,7 @@ protocol MessageMenuHost: AnyObject {
 /// Create Rule) come with the composer and rule screens.
 let supportedMessageItems: Set<MessageItemKind> = [
     .archive, .trash, .deleteForever, .markRead, .markUnread, .flag, .unflag, .flagColor, .label,
-    .moveToFolder, .copyAddress, .export,
+    .moveToFolder, .copyAddress, .export, .createRule,
 ]
 
 /// Builds the right-click menu for a request the page made. Rust lists the
@@ -132,6 +132,7 @@ extension MainModel: MessageMenuHost {
         case .flag, .unflag: await perform(.toggleFlag, on: one)
         case .label, .moveToFolder: await beginFiling(on: one)
         case .export: await conversation.exportMessage(messageId)
+        case .createRule: await createRule(of: one)
         default: break
         }
     }

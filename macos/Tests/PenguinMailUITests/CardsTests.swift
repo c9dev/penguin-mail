@@ -366,5 +366,40 @@ struct CardsTests {
         bandRenderer.scale = 2
         try write(bandRenderer.nsImage, "list-band.png")
     }
+
+    @Test func createRuleOpensTheSheetPrefilled() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        var asked: [(Int64, ThreadKey)] = []
+        model.showRuleFrom = { asked.append(($0, $1)) }
+        await model.createRule()
+        let (account, message) = try #require(asked.first)
+        let rules = try #require(await RulesModel.open(mail: mail, account: account))
+        defer { rules.close() }
+        await rules.openForm(from: message)
+        let draft = try #require(rules.form)
+        let source = try #require(draft.words.source)
+        #expect(source.sender == "offers@lindenbooks.example")
+        #expect(draft.senderMode == 1 && draft.from == "offers@lindenbooks.example")
+        draft.senderMode = 2
+        #expect(draft.from == "lindenbooks.example")
+        draft.recipient = 1
+        #expect(draft.to == source.recipients[0])
+        draft.useSubject = true
+        #expect(draft.subject == source.subject)
+        draft.useSubject = false
+        #expect(draft.subject.isEmpty)
+    }
+
+    @Test func createRuleWithTwoRowsSaysWhyNot() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        var opened = false
+        model.showRuleFrom = { _, _ in opened = true }
+        model.ruleFinder = { _ in .refused(line: "Select one message to create a rule") }
+        await model.createRule()
+        #expect(!opened)
+        #expect(model.toast == "Select one message to create a rule")
+    }
 }
 

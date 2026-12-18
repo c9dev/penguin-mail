@@ -96,8 +96,8 @@ pub use queued::{CancelData, QueuedButtonData, QueuedButtonKind, QueuedCardData}
 #[cfg(feature = "fake")]
 pub use rules::RulesHold;
 pub use rules::{
-    BannerData, RuleFormData, RuleFormInput, RuleLabelData, RuleRowData, RuleSaved, RulesHandle,
-    RulesLoad, RulesPageData,
+    BannerData, RuleFormData, RuleFormInput, RuleFromData, RuleLabelData, RuleRowData, RuleSaved,
+    RuleSourceData, RulesHandle, RulesLoad, RulesPageData,
 };
 #[cfg(feature = "fake")]
 pub use settings::SettingsHold;

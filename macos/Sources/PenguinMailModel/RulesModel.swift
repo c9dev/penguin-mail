@@ -29,9 +29,13 @@ public final class RulesModel {
     @ObservationIgnored private var handle: RulesHandle?
     @ObservationIgnored private(set) var closed = false
 
+    /// Handles open now, which a test counts to see none is left behind.
+    nonisolated(unsafe) static var live = 0
+
     private init(handle: RulesHandle, account: Int64) {
         self.handle = handle
         self.account = account
+        Self.live += 1
     }
 
     /// Opens the rules of `account`, or nothing when it keeps none.
@@ -52,12 +56,30 @@ public final class RulesModel {
         }
     }
 
-    /// Opens the form for a new rule, or for the rule `id`.
-    public func openForm(editing id: String? = nil) async {
+    /// Opens the form for a new rule, or for the rule `id`, or for a new
+    /// rule based on the message `message` names. Rust drops the answer
+    /// for a form asked for before another, so a late one never replaces it.
+    public func openForm(editing id: String? = nil, from message: ThreadKey? = nil) async {
         guard let handle else { return }
-        let data = try? await handle.form(editing: id)
+        let data: RuleFormData?
+        if let opener {
+            data = try? await opener(handle, id, message)
+        } else {
+            data = try? await handle.form(editing: id, from: message)
+        }
         guard !closed, let data else { return }
         form = RuleDraft(data: data)
+    }
+
+    /// How a form is asked for; tests put their own here to hold an answer.
+    @ObservationIgnored var opener: (@MainActor (RulesHandle, String?, ThreadKey?) async throws -> RuleFormData?)?
+    @ObservationIgnored private var started = false
+
+    /// Loads the rules once, however many views ask when they appear.
+    public func loadOnce() async {
+        guard !started else { return }
+        started = true
+        await load()
     }
 
     /// Saves the form. Rust checks it and says what is missing; a refusal
@@ -122,7 +144,9 @@ public final class RulesModel {
     }
 
     public func close() {
+        guard !closed else { return }
         closed = true
+        Self.live -= 1
         handle?.close()
         handle = nil
     }
@@ -132,7 +156,14 @@ public final class RulesModel {
 @MainActor @Observable
 public final class RuleDraft: Identifiable {
     public let words: RuleFormData
-    public var senderMode: UInt32
+    public var senderMode: UInt32 {
+        didSet {
+            // A form based on a message starts "Sender Contains" with the
+            // address and "Sender Domain" with what follows its @.
+            guard let source = words.source, senderMode != oldValue else { return }
+            if senderMode == 2 { from = source.domain } else if senderMode == 1 { from = source.sender }
+        }
+    }
     public var from: String
     public var includeSubdomains: Bool
     public var to: String
@@ -147,6 +178,17 @@ public final class RuleDraft: Identifiable {
     public var neverSpam: Bool
     public var trash: Bool
     public var problem: String?
+    /// Which of the message's recipients the rule matches, or none.
+    public var recipient = 0 {
+        didSet {
+            guard let source = words.source else { return }
+            to = recipient > 0 && recipient <= source.recipients.count ? source.recipients[recipient - 1] : ""
+        }
+    }
+    /// Whether the rule matches on the message's subject.
+    public var useSubject = false {
+        didSet { subject = useSubject ? (words.source?.subject ?? "") : "" }
+    }
 
     init(data: RuleFormData) {
         words = data

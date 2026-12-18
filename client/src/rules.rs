@@ -6,6 +6,7 @@ use mailrs_sync::RulesPlace;
 
 use crate::offered::Filing;
 
+pub mod from;
 pub mod run;
 
 /// The line under the rules list saying where they run.

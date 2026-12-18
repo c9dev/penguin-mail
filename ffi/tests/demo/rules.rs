@@ -62,15 +62,20 @@ fn the_demo_lists_adds_and_deletes_a_rule_in_words() {
         assert!(before.title.starts_with("Rules for "));
         let r = Arc::clone(&rules);
         let form = running
-            .wait(30, async move { r.form(None).await })
+            .wait(30, async move { r.form(None, None).await })
             .unwrap()
             .expect("a new rule's form");
         assert_eq!(form.title, "New Rule");
         assert_eq!(form.verb, "Create");
         assert!(form.sender_modes.len() >= 2);
         let r = Arc::clone(&rules);
-        let added = running.wait(30, async move { r.save(from_ann()).await }).unwrap();
-        assert!(matches!(added, RuleSaved::Added { ref line } if line == "Rule added"), "{added:?}");
+        let added = running
+            .wait(30, async move { r.save(from_ann()).await })
+            .unwrap();
+        assert!(
+            matches!(added, RuleSaved::Added { ref line } if line == "Rule added"),
+            "{added:?}"
+        );
         let after = listed(&mut running, &rules);
         assert_eq!(after.rows.len(), before.rows.len() + 1);
         let row = after
@@ -81,14 +86,19 @@ fn the_demo_lists_adds_and_deletes_a_rule_in_words() {
         let rule = row.id.clone().expect("a rule of ours has an id");
         let (r, rid) = (Arc::clone(&rules), rule.clone());
         let edit = running
-            .wait(30, async move { r.form(Some(rid)).await })
+            .wait(30, async move { r.form(Some(rid), None).await })
             .unwrap()
             .expect("the rule's form");
         assert_eq!(edit.title, "Edit Rule");
         assert_eq!(edit.fields.from, "ann@example.com");
         let (r, rid) = (Arc::clone(&rules), rule);
-        let gone = running.wait(30, async move { r.delete(rid).await }).unwrap();
-        assert!(matches!(gone, RuleSaved::Saved { ref line } if line == "Rule deleted"), "{gone:?}");
+        let gone = running
+            .wait(30, async move { r.delete(rid).await })
+            .unwrap();
+        assert!(
+            matches!(gone, RuleSaved::Saved { ref line } if line == "Rule deleted"),
+            "{gone:?}"
+        );
         assert_eq!(listed(&mut running, &rules).rows.len(), before.rows.len());
         running.mail.close();
     }
@@ -102,7 +112,9 @@ fn a_bad_domain_and_an_empty_form_are_refused_in_rusts_words() {
         let id = gmail(&mut running);
         let rules = open(&mut running, id);
         let r = Arc::clone(&rules);
-        running.wait(30, async move { r.form(None).await }).unwrap();
+        running
+            .wait(30, async move { r.form(None, None).await })
+            .unwrap();
         let mut bad = from_ann();
         bad.sender_mode = 2;
         bad.from = "@example.com".into();
@@ -117,8 +129,12 @@ fn a_bad_domain_and_an_empty_form_are_refused_in_rusts_words() {
         empty.sender_mode = 0;
         let r = Arc::clone(&rules);
         assert_eq!(
-            running.wait(30, async move { r.save(empty).await }).unwrap(),
-            RuleSaved::Refused { line: "Say which mail the rule is for".into() }
+            running
+                .wait(30, async move { r.save(empty).await })
+                .unwrap(),
+            RuleSaved::Refused {
+                line: "Say which mail the rule is for".into()
+            }
         );
         running.mail.close();
     }
@@ -132,8 +148,16 @@ struct Hold {
 }
 
 impl Hold {
-    fn after(skip: usize, reached: async_channel::Sender<()>, release: async_channel::Receiver<()>) -> Hold {
-        Hold { reached, release, skip: skip.into() }
+    fn after(
+        skip: usize,
+        reached: async_channel::Sender<()>,
+        release: async_channel::Receiver<()>,
+    ) -> Hold {
+        Hold {
+            reached,
+            release,
+            skip: skip.into(),
+        }
     }
 }
 
@@ -163,7 +187,10 @@ fn closing_the_rules_drops_the_list() {
         let (let_go, release) = async_channel::bounded(1);
         let mail = Arc::clone(&running.mail);
         let held = running
-            .wait(30, mail.open_rules_holding(id, Arc::new(Hold::after(0, reached, release))))
+            .wait(
+                30,
+                mail.open_rules_holding(id, Arc::new(Hold::after(0, reached, release))),
+            )
             .unwrap()
             .unwrap();
         let late = running.call({
@@ -175,7 +202,10 @@ fn closing_the_rules_drops_the_list() {
         let mail = Arc::clone(&running.mail);
         assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
         let _ = let_go.try_send(());
-        let answer = running.wait(30, async { late.recv().await }).unwrap().unwrap();
+        let answer = running
+            .wait(30, async { late.recv().await })
+            .unwrap()
+            .unwrap();
         assert_eq!(answer, RulesLoad::Nothing, "the answer was dropped");
         running.mail.close();
     }
@@ -191,11 +221,16 @@ fn a_rule_saved_as_the_rules_close_is_kept() {
         let (let_go, release) = async_channel::bounded(1);
         let mail = Arc::clone(&running.mail);
         let held = running
-            .wait(30, mail.open_rules_holding(id, Arc::new(Hold::after(1, reached, release))))
+            .wait(
+                30,
+                mail.open_rules_holding(id, Arc::new(Hold::after(1, reached, release))),
+            )
             .unwrap()
             .unwrap();
         let r = Arc::clone(&held);
-        running.wait(30, async move { r.form(None).await }).unwrap();
+        running
+            .wait(30, async move { r.form(None, None).await })
+            .unwrap();
         let saving = running.call({
             let held = Arc::clone(&held);
             async move { held.save(from_ann()).await }
@@ -207,14 +242,111 @@ fn a_rule_saved_as_the_rules_close_is_kept() {
         let mail = Arc::clone(&running.mail);
         assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
         let _ = let_go.try_send(());
-        let answer = running.wait(30, async { saving.recv().await }).unwrap().unwrap();
+        let answer = running
+            .wait(30, async { saving.recv().await })
+            .unwrap()
+            .unwrap();
         assert_eq!(answer, RuleSaved::Nothing, "the answer was dropped");
         let again = open(&mut running, id);
         let page = listed(&mut running, &again);
         assert!(
-            page.rows.iter().any(|r| r.criteria.contains("ann@example.com")),
+            page.rows
+                .iter()
+                .any(|r| r.criteria.contains("ann@example.com")),
             "the save reached the server"
         );
+        running.mail.close();
+    }
+}
+
+fn sale(account: i64) -> mailrs_ffi::ThreadKey {
+    mailrs_ffi::ThreadKey {
+        account,
+        thread_id: "t-sale".into(),
+        message_id: None,
+    }
+}
+
+#[test]
+fn a_rule_from_a_demo_message_offers_its_sender() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = gmail(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let key = sale(id);
+        let asked = running
+            .wait(30, async move { mail.rule_from(vec![key]).await })
+            .unwrap();
+        let mailrs_ffi::RuleFromData::Open { account, message } = asked else {
+            panic!("{mode:?}: {asked:?}");
+        };
+        assert_eq!(account, id, "{mode:?}");
+        assert!(message.message_id.is_some(), "{mode:?}");
+        let rules = open(&mut running, account);
+        let r = Arc::clone(&rules);
+        let form = running
+            .wait(30, async move { r.form(None, Some(message)).await })
+            .unwrap()
+            .expect("the form");
+        let source = form.source.expect("a form based on the message");
+        assert_eq!(source.heading, "Based on This Message", "{mode:?}");
+        assert_eq!(source.sender, "offers@lindenbooks.example", "{mode:?}");
+        assert_eq!(source.domain, "lindenbooks.example", "{mode:?}");
+        assert!(source.subject_usable, "{mode:?}");
+        assert_eq!(form.fields.sender_mode, 1, "{mode:?}");
+        assert_eq!(form.fields.from, "offers@lindenbooks.example", "{mode:?}");
+        // Nothing is matched on the subject until the person asks.
+        assert_eq!(form.fields.subject, "", "{mode:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn two_selected_rows_make_no_rule() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = gmail(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let keys = vec![sale(id), sale(id)];
+        let asked = running
+            .wait(30, async move { mail.rule_from(keys).await })
+            .unwrap();
+        assert_eq!(
+            asked,
+            mailrs_ffi::RuleFromData::Refused {
+                line: "Select one message to create a rule".into()
+            },
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_stale_form_is_dropped() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = gmail(&mut running);
+        let rules = open(&mut running, id);
+        let (first, second) = (Arc::clone(&rules), Arc::clone(&rules));
+        let early = running.call(async move { first.form(None, None).await });
+        let late = running.call(async move { second.form(None, None).await });
+        let early = running
+            .wait(30, async { early.recv().await })
+            .unwrap()
+            .unwrap();
+        let late = running
+            .wait(30, async { late.recv().await })
+            .unwrap()
+            .unwrap();
+        assert!(
+            early.is_none(),
+            "{mode:?}: the form asked for first still answered"
+        );
+        assert!(late.is_some(), "{mode:?}: the form asked for last did not");
         running.mail.close();
     }
 }
