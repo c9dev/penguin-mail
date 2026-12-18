@@ -8,16 +8,21 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use mailrs_domain::invitation::{Invitation, When};
 use mailrs_domain::translate::gettext;
-use mailrs_domain::{AccountId, FlagColor, MessageBody, MessageMeta};
+use mailrs_domain::{AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta};
+use mailrs_store::calendar::CalendarScope;
 use mailrs_store::outbox::Queued;
 use mailrs_store::{messages, threads, unsubscribes};
+use mailrs_sync::{Opened, Spot};
 
 use super::loose::{self, Parsed};
 use super::run::Stored;
 use super::{Cleaned, ToClean};
 use crate::assistant;
 use crate::core::{Core, Sync};
+use crate::invitation::AddTo;
+use crate::invitation::strip::{self, Strip};
 use crate::protection::run::Installed;
 use crate::protection::{Engine, Read};
 use crate::settings::{Feature, Settings};
@@ -394,5 +399,168 @@ impl CoreThread {
     pub fn remember(&self, opening: Engine, message_id: String, read: &Read) {
         let keyring = self.0.keyring_stamp(opening);
         self.0.verdicts.borrow_mut().keep(message_id, keyring, read);
+    }
+}
+
+/// What the invitation card asks of the calendar, which both windows
+/// answer the same way.
+impl CoreThread {
+    /// Reads the invitation in `ics` against the account's calendar.
+    pub fn open_invitation(
+        &self,
+        account_id: AccountId,
+        message_id: String,
+        ics: String,
+    ) -> Answer<'_, Result<Option<Opened>, String>> {
+        let invitations = self.0.invitations();
+        Box::pin(async move {
+            self.0
+                .call_for(account_id, async move {
+                    invitations
+                        .open(account_id, &message_id, &ics, mailrs_sync::now_millis())
+                        .await
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// What else the person has on while the event runs.
+    pub fn busy(
+        &self,
+        account_id: AccountId,
+        invitation: Invitation,
+    ) -> Answer<'_, Result<Vec<String>, String>> {
+        let invitations = self.0.invitations();
+        Box::pin(async move {
+            self.0
+                .call_for(account_id, async move {
+                    invitations.busy(account_id, &invitation).await
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// How a repeating event runs.
+    pub fn series(
+        &self,
+        account_id: AccountId,
+        invitation: Invitation,
+    ) -> Answer<'_, Result<Option<String>, String>> {
+        let invitations = self.0.invitations();
+        Box::pin(async move {
+            self.0
+                .call_for(account_id, async move {
+                    invitations
+                        .series(account_id, &invitation, mailrs_sync::now_millis())
+                        .await
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// The calendars the account's file events can go on. `usable` says the
+    /// account has a calendar and has not withheld it; without one the card
+    /// hands the file to the desktop.
+    pub fn add_targets(
+        &self,
+        account_id: AccountId,
+        usable: bool,
+    ) -> Answer<'_, Result<Vec<AddTo>, String>> {
+        let calendar = self.0.calendar();
+        Box::pin(async move {
+            if !usable {
+                return Ok(Vec::new());
+            }
+            let listed = self
+                .0
+                .call_for(
+                    account_id,
+                    async move { calendar.calendars(account_id).await },
+                )
+                .await
+                .map_err(|err| err.to_string())?;
+            Ok(match listed {
+                mailrs_sync::Permitted::Done(list) => {
+                    crate::invitation::card::targets_of(account_id, list, None)
+                }
+                mailrs_sync::Permitted::NeedsPermission => Vec::new(),
+            })
+        })
+    }
+
+    /// Where the event sits in the calendar's copy.
+    pub fn on_calendar(
+        &self,
+        account_id: AccountId,
+        invitation: Invitation,
+    ) -> Answer<'_, Result<Option<Spot>, String>> {
+        let invitations = self.0.invitations();
+        Box::pin(async move {
+            self.0
+                .call_for(account_id, async move {
+                    invitations
+                        .on_calendar(account_id, &invitation, mailrs_sync::now_millis())
+                        .await
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// The hours around the event, from the calendar's copy.
+    pub fn strip(
+        &self,
+        account_id: AccountId,
+        invitation: Invitation,
+        at: Option<EpochMillis>,
+    ) -> Answer<'_, Result<Option<Strip>, String>> {
+        Box::pin(async move {
+            let Some(When::At { starts_at, ends_at }) = invitation.when else {
+                return Ok(None);
+            };
+            // An invitation with no end runs an hour, as the clash line
+            // assumes. A series keeps its length on the occurrence the
+            // calendar found.
+            let length = ends_at.unwrap_or(starts_at + 3_600_000) - starts_at;
+            let start = at.unwrap_or(starts_at);
+            let end = start + length;
+            let Some(span) = strip::window(start, &chrono::Local) else {
+                return Ok(None);
+            };
+            let read = (span.0.min(start), span.1.max(end));
+            let found = self
+                .0
+                .read(move |c| {
+                    if !mailrs_store::calendar::synced(c, account_id)? {
+                        return Ok(None);
+                    }
+                    let around = mailrs_store::calendar::occurrences(
+                        c,
+                        &[account_id],
+                        read.0,
+                        read.1,
+                        CalendarScope::Owned,
+                    )?;
+                    let colours: HashMap<String, String> =
+                        mailrs_store::calendar::calendars(c, account_id)?
+                            .into_iter()
+                            .map(|calendar| (calendar.id, calendar.color))
+                            .collect();
+                    Ok(Some((around, colours)))
+                })
+                .await
+                .map_err(|err| err.to_string())?;
+            Ok(found.map(|(around, colours)| {
+                let asked = strip::Asked {
+                    uid: &invitation.uid,
+                    start,
+                    end,
+                };
+                strip::build(&asked, span, &around, &colours, &chrono::Local)
+            }))
+        })
     }
 }

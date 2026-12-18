@@ -11,19 +11,18 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
 use gtk::glib;
-use mailrs_domain::invitation::{Invitation, When};
+use mailrs_domain::invitation::Invitation;
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
 };
-use mailrs_store::calendar::CalendarScope;
 use mailrs_store::outbox::Queued;
-use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
+use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction};
 
 use super::MainWindow;
 use super::pictures::Pictures;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::core::Core;
-use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::strip::Strip;
 use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::open_thread::run::{
@@ -331,17 +330,11 @@ impl Effects for Ports {
         message_id: String,
         ics: String,
     ) -> Answer<'_, Result<Option<Opened>, String>> {
-        let invitations = self.core.invitations();
         Box::pin(async move {
             let opened = self
-                .core
-                .call_for(account_id, async move {
-                    invitations
-                        .open(account_id, &message_id, &ics, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string());
+                .reads
+                .open_invitation(account_id, message_id, ics)
+                .await;
             // Opening saved the message the invitation came in, which is
             // what gives its "Waiting for your answer" card an "Open mail"
             // door.
@@ -357,15 +350,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations.busy(account_id, &invitation).await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.busy(account_id, invitation)
     }
 
     fn series(
@@ -373,17 +358,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Option<String>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations
-                        .series(account_id, &invitation, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.series(account_id, invitation)
     }
 
     fn add_targets(&self, account_id: AccountId) -> Answer<'_, Result<Vec<AddTo>, String>> {
@@ -392,26 +367,7 @@ impl Effects for Ports {
         let usable = self
             .window()
             .is_some_and(|w| w.offers(account_id).calendar && !w.withheld(account_id).calendar);
-        let calendar = self.core.calendar();
-        Box::pin(async move {
-            if !usable {
-                return Ok(Vec::new());
-            }
-            let listed = self
-                .core
-                .call_for(
-                    account_id,
-                    async move { calendar.calendars(account_id).await },
-                )
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(match listed {
-                mailrs_sync::Permitted::Done(list) => {
-                    crate::ui::invitation::targets_of(account_id, list, None)
-                }
-                mailrs_sync::Permitted::NeedsPermission => Vec::new(),
-            })
-        })
+        self.reads.add_targets(account_id, usable)
     }
 
     fn on_calendar(
@@ -419,17 +375,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Option<Spot>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations
-                        .on_calendar(account_id, &invitation, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.on_calendar(account_id, invitation)
     }
 
     fn strip(
@@ -438,51 +384,7 @@ impl Effects for Ports {
         invitation: Invitation,
         at: Option<EpochMillis>,
     ) -> Answer<'_, Result<Option<Strip>, String>> {
-        Box::pin(async move {
-            let Some(When::At { starts_at, ends_at }) = invitation.when else {
-                return Ok(None);
-            };
-            // An invitation with no end runs an hour, as the clash line
-            // assumes. A series keeps its length on the occurrence the
-            // calendar found.
-            let length = ends_at.unwrap_or(starts_at + 3_600_000) - starts_at;
-            let start = at.unwrap_or(starts_at);
-            let end = start + length;
-            let Some(span) = strip::window(start, &chrono::Local) else {
-                return Ok(None);
-            };
-            let read = (span.0.min(start), span.1.max(end));
-            let found = self
-                .core
-                .read(move |c| {
-                    if !mailrs_store::calendar::synced(c, account_id)? {
-                        return Ok(None);
-                    }
-                    let around = mailrs_store::calendar::occurrences(
-                        c,
-                        &[account_id],
-                        read.0,
-                        read.1,
-                        CalendarScope::Owned,
-                    )?;
-                    let colours: HashMap<String, String> =
-                        mailrs_store::calendar::calendars(c, account_id)?
-                            .into_iter()
-                            .map(|calendar| (calendar.id, calendar.color))
-                            .collect();
-                    Ok(Some((around, colours)))
-                })
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(found.map(|(around, colours)| {
-                let asked = strip::Asked {
-                    uid: &invitation.uid,
-                    start,
-                    end,
-                };
-                strip::build(&asked, span, &around, &colours, &chrono::Local)
-            }))
-        })
+        self.reads.strip(account_id, invitation, at)
     }
 
     fn flag_color(

@@ -209,7 +209,7 @@ impl Desk for Ports {
     }
 
     fn invitation_off_calendar(&self) -> Option<Invitation> {
-        None
+        self.view.invitation_off_calendar()
     }
 
     fn translation_destination(&self) -> Result<String, String> {
@@ -356,48 +356,54 @@ impl Effects for Ports {
 
     fn open_invitation(
         &self,
-        _account_id: AccountId,
-        _message_id: String,
-        _ics: String,
+        account_id: AccountId,
+        message_id: String,
+        ics: String,
     ) -> Answer<'_, Result<Option<Opened>, String>> {
-        Box::pin(async { Ok(None) })
+        self.reads.open_invitation(account_id, message_id, ics)
     }
 
     fn busy(
         &self,
-        _account_id: AccountId,
-        _invitation: Invitation,
+        account_id: AccountId,
+        invitation: Invitation,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        Box::pin(async { Ok(Vec::new()) })
+        self.reads.busy(account_id, invitation)
     }
 
     fn series(
         &self,
-        _account_id: AccountId,
-        _invitation: Invitation,
+        account_id: AccountId,
+        invitation: Invitation,
     ) -> Answer<'_, Result<Option<String>, String>> {
-        Box::pin(async { Ok(None) })
+        self.reads.series(account_id, invitation)
     }
 
-    fn add_targets(&self, _account_id: AccountId) -> Answer<'_, Result<Vec<AddTo>, String>> {
-        Box::pin(async { Ok(Vec::new()) })
+    fn add_targets(&self, account_id: AccountId) -> Answer<'_, Result<Vec<AddTo>, String>> {
+        // The native window asks the account for its calendars; a mailbox
+        // with none answers an empty list and the card hands the file on.
+        let running = self.core.account(account_id);
+        let services = running.as_ref().map(|sync| sync.services());
+        let usable = mailrs_client::offered::offers_for(services).calendar
+            && !mailrs_client::offered::withheld_for(services).calendar;
+        self.reads.add_targets(account_id, usable)
     }
 
     fn on_calendar(
         &self,
-        _account_id: AccountId,
-        _invitation: Invitation,
+        account_id: AccountId,
+        invitation: Invitation,
     ) -> Answer<'_, Result<Option<Spot>, String>> {
-        Box::pin(async { Ok(None) })
+        self.reads.on_calendar(account_id, invitation)
     }
 
     fn strip(
         &self,
-        _account_id: AccountId,
-        _invitation: Invitation,
-        _at: Option<EpochMillis>,
+        account_id: AccountId,
+        invitation: Invitation,
+        at: Option<EpochMillis>,
     ) -> Answer<'_, Result<Option<Strip>, String>> {
-        Box::pin(async { Ok(None) })
+        self.reads.strip(account_id, invitation, at)
     }
 
     fn flag_color(
@@ -508,21 +514,36 @@ impl Effects for Ports {
     }
 
     fn show_invitation(&self, showing: Option<Showing>) {
-        self.view
-            .take_invitation_place(showing.map(|showing| showing.message_id));
+        self.view.show_invitation(showing);
     }
 
-    fn offer_calendar_access(&self, _account_id: AccountId) {}
+    fn offer_calendar_access(&self, _account_id: AccountId) {
+        self.view.offer_calendar_access();
+    }
 
-    fn clashes(&self, _uid: String, _busy: Vec<String>) {}
+    fn clashes(&self, uid: String, busy: Vec<String>) {
+        self.view
+            .change_invitation(|held| held.set_busy(&uid, busy));
+    }
 
-    fn series_known(&self, _uid: String, _line: String) {}
+    fn series_known(&self, uid: String, line: String) {
+        self.view
+            .change_invitation(|held| held.set_series(&uid, line));
+    }
 
-    fn add_targets_known(&self, _uid: String, _targets: Vec<AddTo>) {}
+    fn add_targets_known(&self, uid: String, targets: Vec<AddTo>) {
+        self.view
+            .change_invitation(|held| held.set_targets(&uid, targets));
+    }
 
-    fn on_calendar_known(&self, _uid: String, _spot: Spot) {}
+    fn on_calendar_known(&self, uid: String, spot: Spot) {
+        self.view.invitation_spot(&uid, spot);
+    }
 
-    fn strip_known(&self, _uid: String, _strip: Strip) {}
+    fn strip_known(&self, uid: String, strip: Strip) {
+        self.view
+            .change_invitation(|held| held.set_strip(&uid, strip));
+    }
 
     fn start_engines(&self) {
         self.start_engines_now();

@@ -35,12 +35,18 @@ use crate::{FfiError, PenguinMail};
 mod cards;
 mod engines;
 mod files;
+mod invitation;
 mod ports;
 mod reading;
 
 pub use cards::{FindWordsData, NeverTranslateData, NeverTranslated, TranslationCardData};
 pub use engines::{SealData, SealTone};
 pub use files::{PreviewData, SavedAll, Scaler};
+pub use invitation::{
+    AddTargetData, CalendarButtonKind, DayStripData, GuestRowData, GuestsData,
+    InvitationAnswerData, InvitationAnswerKind, InvitationCardData, JoinData, NewsData, NewsTone,
+    ProposalData, StripBlockData, StripHourData,
+};
 use ports::Ports;
 pub use reading::{RememberData, SourceData};
 
@@ -176,6 +182,8 @@ pub trait ThreadSink: Send + Sync {
     /// The offer to remember the newest sender's pictures, made after the
     /// thread's were loaded for this once. None takes it back.
     fn offer_remember(&self, offer: Option<RememberData>);
+    /// The invitation card above the message, or None to take it away.
+    fn invitation(&self, card: Option<InvitationCardData>);
     /// What the engine said about the newest checked message, or None for
     /// a thread no engine read.
     fn seal(&self, seal: Option<SealData>);
@@ -640,6 +648,10 @@ pub(crate) struct View {
     /// new thread on screen turns away.
     held: RefCell<Vec<(Address, oneshot::Sender<Served>)>>,
     listed: RefCell<Option<Vec<AttachmentRow>>>,
+    /// The invitation on the card, with what the calendar told it.
+    invitation: RefCell<Option<mailrs_client::invitation::card::Held>>,
+    /// The card Swift was last told.
+    invited: RefCell<Option<Option<InvitationCardData>>>,
     /// The seal Swift was last told, so it hears of a change only.
     sealed: RefCell<Option<Option<SealData>>>,
     /// The translation card's heading, which a state with none of its own
@@ -658,6 +670,8 @@ impl View {
             held: RefCell::default(),
             listed: RefCell::default(),
             sealed: RefCell::default(),
+            invitation: RefCell::default(),
+            invited: RefCell::default(),
             translation_title: RefCell::default(),
         }
     }
@@ -697,8 +711,7 @@ impl View {
         self.offered.replace(None);
         self.held.take();
         self.listed.replace(None);
-        self.sealed.replace(None);
-        self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
+        self.retract_cards();
         self.render();
     }
 
@@ -707,8 +720,19 @@ impl View {
         self.offered.replace(None);
         self.held.take();
         self.listed.replace(None);
-        self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
+        self.retract_cards();
         self.sink.cleared();
+    }
+
+    /// Takes down every card above the page, telling Swift of each one that
+    /// was up, so a conversation that left leaves none behind.
+    fn retract_cards(&self) {
+        self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
+        if matches!(self.sealed.take(), Some(Some(_))) {
+            self.sink.seal(None);
+        }
+        self.invitation.replace(None);
+        self.draw_invitation();
     }
 
     /// Clears the view and drops the thread on its way into it.

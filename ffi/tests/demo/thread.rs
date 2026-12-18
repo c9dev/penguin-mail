@@ -29,6 +29,7 @@ enum Seen {
     Remember(#[allow(dead_code)] Option<mailrs_ffi::RememberData>),
     Card(#[allow(dead_code)] Option<mailrs_ffi::TranslationCardData>),
     Seal(Option<mailrs_ffi::SealData>),
+    Invitation(#[allow(dead_code)] Option<Box<mailrs_ffi::InvitationCardData>>),
     Toast(String),
     Cleared,
 }
@@ -60,6 +61,9 @@ impl ThreadSink for Recorder {
     }
     fn seal(&self, seal: Option<mailrs_ffi::SealData>) {
         let _ = self.0.try_send(Seen::Seal(seal));
+    }
+    fn invitation(&self, card: Option<mailrs_ffi::InvitationCardData>) {
+        let _ = self.0.try_send(Seen::Invitation(card.map(Box::new)));
     }
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Seen::Toast(text));
@@ -427,6 +431,73 @@ fn closing_the_conversation_drops_the_engine_answer() {
         "a seal for a conversation that left: {:?}",
         &open.log[since..]
     );
+}
+
+fn last_invitation(open: &Shown) -> Option<mailrs_ffi::InvitationCardData> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Invitation(card) => Some(card.clone().map(|card| *card)),
+        _ => None,
+    })?
+}
+
+#[test]
+fn a_demo_invitation_shows_its_card() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        let card = last_invitation(&open).unwrap();
+        assert_eq!(card.title, "Offline editor design review", "{mode:?}");
+        assert!(card.answerable, "{mode:?}");
+        assert_eq!(card.answers.len(), 3, "{mode:?}");
+        assert!(card.answers.iter().all(|a| !a.pressed), "{mode:?}");
+        // Four times near the asked one, and Pick a Time last.
+        assert_eq!(card.proposals.len(), 5, "{mode:?}");
+        assert_eq!(card.proposals.last().map(|p| p.at), Some(None), "{mode:?}");
+        assert!(
+            card.meta
+                .as_deref()
+                .is_some_and(|m| m.contains("organizer")),
+            "{mode:?}: {:?}",
+            card.meta
+        );
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_the_card() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        // Leaving takes the card down, and nothing the calendar says after
+        // that puts one back.
+        open.thread.clear();
+        open.until(&mut running, "the card to go", |o| {
+            o.log.iter().rev().find_map(|s| match s {
+                Seen::Invitation(card) => Some(card.is_none()),
+                _ => None,
+            }) == Some(true)
+        });
+        let since = open.log.len();
+        open.settle(&mut running, 2);
+        assert!(
+            open.log[since..]
+                .iter()
+                .all(|s| !matches!(s, Seen::Invitation(Some(_)))),
+            "{mode:?}: a card for a conversation that left"
+        );
+    }
 }
 
 /// Whether the store holds the thread as unread.

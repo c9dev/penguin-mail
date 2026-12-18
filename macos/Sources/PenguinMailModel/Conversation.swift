@@ -18,6 +18,8 @@ public final class Conversation {
     /// The offer to remember the newest sender's pictures, made once the
     /// thread's were loaded for this once.
     public internal(set) var remember: RememberData?
+    /// The invitation card above the page, while the message holds one.
+    public internal(set) var invitation: InvitationCardData?
     /// What the engine said about the message being read: signed, sealed, or
     /// neither, for the card above the page.
     public internal(set) var seal: SealData?
@@ -124,6 +126,7 @@ public final class Conversation {
         remember = nil
         translation = nil
         seal = nil
+        invitation = nil
         neverNote = nil
         find.close()
         session?.end()
@@ -156,6 +159,7 @@ public final class Conversation {
         remember = nil
         translation = nil
         seal = nil
+        invitation = nil
         neverNote = nil
         find.close()
         session?.end()
@@ -181,6 +185,8 @@ public final class Conversation {
             translation = card
         case .seal(let said):
             seal = said
+        case .invitation(let card):
+            invitation = card
         case .toast(let text):
             say(text)
         case .cleared:
@@ -299,6 +305,7 @@ enum ThreadEvent: Sendable {
     case remember(RememberData?)
     case translation(TranslationCardData?)
     case seal(SealData?)
+    case invitation(InvitationCardData?)
     case offerImages(ImageOffer?)
     case toast(String)
     case cleared
@@ -327,6 +334,7 @@ final class ThreadBridge: ThreadSink {
     func offerRemember(offer: RememberData?) { events.yield(.remember(offer)) }
     func translation(card: TranslationCardData?) { events.yield(.translation(card)) }
     func seal(seal: SealData?) { events.yield(.seal(seal)) }
+    func invitation(card: InvitationCardData?) { events.yield(.invitation(card)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func cleared() { events.yield(.cleared) }
 }

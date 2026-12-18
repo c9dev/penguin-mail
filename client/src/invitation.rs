@@ -3,6 +3,7 @@
 //! holds, and the hours around the event for the card's strip. The card
 //! that draws them belongs to the frontend.
 
+pub mod card;
 pub mod strip;
 
 use mailrs_domain::invitation::{Answer, Invitation, Method, Scope};

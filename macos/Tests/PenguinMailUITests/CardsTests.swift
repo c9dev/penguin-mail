@@ -152,4 +152,19 @@ struct CardsTests {
         model.select(thread: other.key)
         try await until("the seal to go") { conversation.seal == nil }
     }
+
+    @Test func theInvitationCardFollowsRust() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the invitation card") { conversation.invitation != nil }
+        let card = try #require(conversation.invitation)
+        #expect(card.title == "Offline editor design review")
+        #expect(card.answerable)
+        #expect(card.answers.map(\.kind) == [.yes, .maybe, .no])
+        let other = try #require(model.rows.first { $0.subject != "Invitation: Offline editor design review" })
+        model.select(thread: other.key)
+        try await until("the card to go") { conversation.invitation == nil }
+    }
 }
+
