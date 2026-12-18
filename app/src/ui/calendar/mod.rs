@@ -18,7 +18,7 @@
 use crate::ui::safe_popover::safe_popup;
 use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
-pub use mailrs_client::calendar::{holding, holidays, kinds, next, range, shown};
+pub use mailrs_client::calendar::{core_calendar, holding, holidays, kinds, next, range, run, shown};
 pub mod agenda;
 pub mod attachments;
 pub mod block;
@@ -33,7 +33,6 @@ pub(crate) mod pager;
 pub mod popover;
 mod ports;
 pub mod quick;
-pub mod run;
 pub mod scope;
 pub mod sidebar;
 pub mod time_grid;
@@ -70,13 +69,11 @@ use month::MonthGrid;
 use popover::EventPopover;
 use quick::Quick;
 use range::{Range, ViewKind};
+use core_calendar::CoreCalendar;
 use run::{CalendarRun, Changing, MOST_EVENTS, Outcome, PageId, date_of, day_span};
 use shown::{Refocus, Showing};
 use sidebar::{CalendarSidebar, ListChange};
 use time_grid::{AllDayStrip, GUTTER, TimeGrid};
-
-/// The most results a search lists.
-const SEARCH_LIMIT: usize = 50;
 
 /// The window's side of the view: what the view cannot do on its own.
 pub struct Hooks {
@@ -1521,18 +1518,7 @@ impl CalendarView {
     /// The rules of the series `o` belongs to: its own, or for a changed
     /// occurrence the series row's.
     pub(super) async fn series_rules(&self, o: &Occurrence) -> Vec<String> {
-        let Some(series_id) = o.event.series.clone() else {
-            return o.event.rules.clone();
-        };
-        let (account, calendar) = (o.account_id, o.event.calendar.clone());
-        let copy = self.core.calendar_copy();
-        self.core
-            .call(async move { copy.event(account, &calendar, &series_id).await })
-            .await
-            .ok()
-            .flatten()
-            .map(|e| e.rules)
-            .unwrap_or_default()
+        CoreCalendar(Rc::clone(&self.core)).series_rules(o).await
     }
 
     /// Whether a drag may move `o`: its calendar must be one the
@@ -3117,15 +3103,11 @@ impl CalendarView {
 
     fn birthday_accounts(&self) -> Vec<AccountId> {
         self.settings_with(|settings| {
-            self.accounts
-                .borrow()
-                .iter()
-                .filter(|(account, _, _)| {
-                    settings.show_contact_birthdays
-                        && (self.core.demo || settings.reads_contacts(&account.email))
-                })
-                .map(|(account, _, _)| account.id)
-                .collect()
+            core_calendar::birthday_accounts(
+                settings,
+                self.accounts.borrow().iter().map(|(account, _, _)| account),
+                self.core.demo,
+            )
         })
     }
 

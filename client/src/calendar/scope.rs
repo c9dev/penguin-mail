@@ -6,8 +6,8 @@
 //! buttons and reads the one pressed. The rules for the buttons are pure
 //! functions under tests; `ask` only shows them.
 
-use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::calendar::Notify;
+use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::calendar_copy::event_change::Choice;
 pub use mailrs_sync::calendar_copy::event_change::{Action, Question};

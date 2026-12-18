@@ -26,11 +26,12 @@ use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
 use mailrs_sync::{Permitted, Waiting};
 
 use super::{
-    Answer, CalendarRun, Desk, Effects, Older, PageId, Place, Shows, SidebarRead, Unreached, Work,
+    Answer, CalendarRun, Changes, Desk, Effects, Older, PageId, Place, Shows, SidebarRead,
+    Unreached, Work,
 };
-use crate::ui::calendar::block::{EventKey, key_of};
-use crate::ui::calendar::range::{Range, ViewKind};
-use crate::ui::calendar::scope;
+use crate::calendar::range::{Range, ViewKind};
+use crate::calendar::scope;
+use crate::calendar::{EventKey, key_of};
 
 /// The one account every fixture belongs to.
 pub const ACCOUNT: AccountId = 1;
@@ -400,7 +401,7 @@ impl Desk for FakeWindow {
     }
 
     fn list_window(&self) -> (NaiveDate, NaiveDate) {
-        crate::ui::calendar::range::agenda_window(self.view.borrow().day)
+        crate::calendar::range::agenda_window(self.view.borrow().day)
     }
 
     fn today(&self) -> NaiveDate {
@@ -626,7 +627,9 @@ impl Effects for FakeWindow {
         self.record(Step::Refresh);
         self.with(|v| v.refreshes += 1);
     }
+}
 
+impl Changes for FakeWindow {
     fn choose(
         &self,
         _account_id: AccountId,

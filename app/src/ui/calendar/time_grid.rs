@@ -84,7 +84,7 @@ pub struct Nudging {
 /// `AllDayStrip` so the day columns of both widgets line up. The values
 /// here are the approved mockup's (`calendar-mockup/mockups.py`).
 pub const GUTTER: f32 = 60.0;
-pub use mailrs_client::calendar::grid::HOUR;
+pub use mailrs_client::calendar::grid::{HOUR, in_strip};
 /// How far one all-day lane sits below the one above it.
 pub const ALL_DAY_ROW: f32 = 28.0;
 /// Height of an all-day card, and the space above the first lane and
@@ -257,12 +257,6 @@ fn strip_columns(
     }
     let (first, last) = layout::whole_days(start, end, &chrono::Local)?;
     date_columns(first, last, days)
-}
-
-/// Whether the strip draws `o` rather than the grid: an all-day event,
-/// or a timed entry that covers whole days (`layout::whole_days`).
-pub fn in_strip(o: &Occurrence) -> bool {
-    o.event.all_day || layout::whole_days(o.start, o.end, &chrono::Local).is_some()
 }
 
 /// [`all_day_span`] for an all-day span from `start` to `end`.

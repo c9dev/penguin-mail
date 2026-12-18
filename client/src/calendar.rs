@@ -2,6 +2,7 @@
 //! it offers and when, how an event is told apart and tinted. The GTK
 //! calendar and the Mac app's calendar both read them from here.
 
+pub mod core_calendar;
 pub mod holding;
 pub mod draft;
 pub mod drag;
@@ -10,6 +11,7 @@ pub mod holidays;
 pub mod kinds;
 pub mod next;
 pub mod range;
+pub mod run;
 pub mod scope;
 pub mod shown;
 pub mod tint;

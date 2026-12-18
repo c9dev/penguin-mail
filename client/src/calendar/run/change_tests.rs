@@ -7,7 +7,7 @@ use mailrs_sync::calendar_copy::event_change::{Edit, EventChange, Undo};
 
 use super::fake::{ACCOUNT, FakeWindow, Step, event_at, fixture_day};
 use super::{Changing, Outcome};
-use crate::ui::calendar::scope;
+use crate::calendar::scope;
 
 const MOVED: &str = "Moved “{title}”";
 const FAILED: &str = "Could not move the event: {reason}";
@@ -159,4 +159,25 @@ async fn a_question_that_could_not_be_asked_says_why_and_writes_nothing() {
     assert_eq!(outcome, Outcome::Failed);
     assert_eq!(window.count(Step::Write), 0);
     assert_eq!(window.view.borrow().toasts.len(), 1);
+}
+
+#[tokio::test]
+async fn a_change_with_no_page_asks_writes_and_offers_undo() {
+    let window = FakeWindow::new();
+    window.with(|v| v.written = Ok(Permitted::Done(Some(9))));
+    let reloads = std::cell::Cell::new(0);
+    let outcome = super::change_with(
+        &*window,
+        &|| reloads.set(reloads.get() + 1),
+        moving(&standup()),
+    )
+    .await;
+    assert_eq!(outcome, Outcome::Done);
+    assert_eq!(reloads.get(), 1, "the pages, if any, are read again");
+    assert_eq!(window.count(Step::Choose), 1);
+    assert_eq!(window.count(Step::Write), 1);
+    assert_eq!(
+        window.view.borrow().undos,
+        vec![("Moved “Standup”".to_string(), 9)]
+    );
 }

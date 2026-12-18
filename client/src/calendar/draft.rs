@@ -2262,10 +2262,8 @@ mod tests {
     #[test]
     fn a_pick_after_unparsed_text_keeps_only_that_text_in_the_field() {
         let mut draft = fresh();
-        let text = crate::contacts::picked_text(
-            "ann@example.com, typo, Lo",
-            "Love <love@example.com>",
-        );
+        let text =
+            crate::contacts::picked_text("ann@example.com, typo, Lo", "Love <love@example.com>");
         assert_eq!(draft.take_guests(&text), "typo");
         let emails: Vec<&str> = draft.guests.iter().map(|g| g.email.as_str()).collect();
         assert_eq!(emails, ["ann@example.com", "love@example.com"]);

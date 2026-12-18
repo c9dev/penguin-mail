@@ -11,7 +11,7 @@ use mailrs_domain::calendar::Occurrence;
 
 use super::fake::{event_at, fixture_day};
 use super::{Answer, Card, CardRead, NextCard, Work};
-use crate::ui::calendar::next::NextUp;
+use crate::calendar::next::NextUp;
 
 /// What happens while a read waits for its answer.
 type During = Box<dyn FnOnce(&Rc<FakeCard>, &Rc<NextCard>)>;

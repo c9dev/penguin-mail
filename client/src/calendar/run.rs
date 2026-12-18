@@ -39,13 +39,13 @@ use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
 use mailrs_sync::{Permitted, Waiting};
 
-use super::block::{EventKey, key_of};
 use super::next::{self, NextUp};
 use super::range::{self, Range, ViewKind};
-use super::{scope, time_grid};
-use mailrs_client::calendar_layout as layout;
-pub use mailrs_client::wanted::Answer;
-use mailrs_client::wanted::{Screen, Wanted};
+use super::{EventKey, key_of};
+use super::{grid, scope};
+use crate::calendar_layout as layout;
+pub use crate::wanted::Answer;
+use crate::wanted::{Screen, Wanted};
 
 #[cfg(test)]
 mod change_tests;
@@ -240,7 +240,7 @@ pub trait Desk {
 
 /// What the run asks of the copy and the view. A test answers with what
 /// it likes and records the rest.
-pub trait Effects {
+pub trait Effects: Changes {
     /// The occurrences on the shown calendars from `from` to `to`.
     fn occurrences(
         &self,
@@ -332,7 +332,13 @@ pub trait Effects {
     fn go_to(&self, day: NaiveDate);
     /// Starts a calendar sync of every account.
     fn refresh(&self);
+}
 
+/// What a change of an event asks of the window and the copy: the
+/// question, the write, the Undo toast, the permission prompt. The owner
+/// of the Mac app makes changes with no page open, so these ports stand
+/// apart from the ones that read and draw a page.
+pub trait Changes {
     /// What the person chose about `change`: the copy's question over the
     /// page about `shown`, with `when` naming a new time, or what the copy
     /// settles on when nothing needs asking. `None` for Cancel.
@@ -594,7 +600,7 @@ impl CalendarRun {
             return None;
         }
         let opening = opens
-            .filter(|o| !time_grid::in_strip(o))
+            .filter(|o| !grid::in_strip(o))
             .map(|o| layout::open_hour(o.start, &chrono::Local));
         match opening {
             Some(hour) => Some(hour),
@@ -770,54 +776,7 @@ impl CalendarRun {
     /// waits for no ticket: the person stays to answer the question, and a
     /// write they made counts wherever they have moved since.
     pub async fn change(self: &Rc<Self>, changing: Changing) -> Outcome {
-        let Changing {
-            account_id,
-            change,
-            kept_time,
-            shown,
-            when,
-            undo,
-            said,
-            failed,
-        } = changing;
-        let title = shown.title.clone();
-        let asked = self
-            .effects
-            .choose(account_id, change.clone(), shown, when)
-            .await;
-        let answer = match asked {
-            Ok(Some(answer)) => answer,
-            Ok(None) => return Outcome::Canceled,
-            Err(err) => {
-                self.effects.toast(with_reason(&failed, &err, &[]));
-                return Outcome::Failed;
-            }
-        };
-        let change = match (answer.keep_time, kept_time) {
-            (true, Some(kept)) => kept,
-            _ => change,
-        };
-        match self.effects.write(account_id, change, answer, undo).await {
-            Ok(Permitted::Done(held)) => {
-                self.reload();
-                match held {
-                    Some(held) => self
-                        .effects
-                        .offer_undo(fill(&said, &[("title", &title)]), held),
-                    None if undo == Undo::Skip => self.effects.push(account_id),
-                    None => {}
-                }
-                Outcome::Done
-            }
-            Ok(Permitted::NeedsPermission) => {
-                self.effects.needs_permission(account_id);
-                Outcome::NeedsPermission
-            }
-            Err(err) => {
-                self.effects.toast(with_reason(&failed, &err, &[]));
-                Outcome::Failed
-            }
-        }
+        change_with(&*self.effects, &|| self.reload(), changing).await
     }
 
     // ---- The list -----------------------------------------------------------
@@ -1097,6 +1056,57 @@ impl CalendarRun {
     }
 }
 
+/// Asks the copy's question about a change and writes it, with no page
+/// needed: `reload` reads the pages again, when there are any. A held
+/// change gets its Undo toast; one written for good goes out at once.
+pub async fn change_with(changes: &dyn Changes, reload: &dyn Fn(), changing: Changing) -> Outcome {
+    let Changing {
+        account_id,
+        change,
+        kept_time,
+        shown,
+        when,
+        undo,
+        said,
+        failed,
+    } = changing;
+    let title = shown.title.clone();
+    let asked = changes
+        .choose(account_id, change.clone(), shown, when)
+        .await;
+    let answer = match asked {
+        Ok(Some(answer)) => answer,
+        Ok(None) => return Outcome::Canceled,
+        Err(err) => {
+            changes.toast(with_reason(&failed, &err, &[]));
+            return Outcome::Failed;
+        }
+    };
+    let change = match (answer.keep_time, kept_time) {
+        (true, Some(kept)) => kept,
+        _ => change,
+    };
+    match changes.write(account_id, change, answer, undo).await {
+        Ok(Permitted::Done(held)) => {
+            reload();
+            match held {
+                Some(held) => changes.offer_undo(fill(&said, &[("title", &title)]), held),
+                None if undo == Undo::Skip => changes.push(account_id),
+                None => {}
+            }
+            Outcome::Done
+        }
+        Ok(Permitted::NeedsPermission) => {
+            changes.needs_permission(account_id);
+            Outcome::NeedsPermission
+        }
+        Err(err) => {
+            changes.toast(with_reason(&failed, &err, &[]));
+            Outcome::Failed
+        }
+    }
+}
+
 /// Local midnight of `first` to local midnight after `last`, for a read
 /// covering whole days.
 pub fn day_span(first: NaiveDate, last: NaiveDate) -> (EpochMillis, EpochMillis) {
@@ -1121,7 +1131,7 @@ fn first_hour(found: &[Occurrence], range: Range) -> f64 {
     let (from, to) = range.span(&chrono::Local);
     let starts: Vec<f64> = found
         .iter()
-        .filter(|o| !time_grid::in_strip(o) && o.start >= from && o.start < to)
+        .filter(|o| !grid::in_strip(o) && o.start >= from && o.start < to)
         .filter_map(|o| {
             let local =
                 DateTime::<Utc>::from_timestamp_millis(o.start)?.with_timezone(&chrono::Local);
@@ -1202,7 +1212,7 @@ impl NextCard {
 
 /// The local midnight after `now`.
 fn local_midnight_after(now: EpochMillis) -> Option<EpochMillis> {
-    mailrs_client::format::local(now)
+    crate::format::local(now)
         .and_then(|today| today.date_naive().succ_opt())
         .and_then(|day| day.and_hms_opt(0, 0, 0))
         .and_then(|midnight| midnight.and_local_timezone(chrono::Local).earliest())

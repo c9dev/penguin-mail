@@ -4,8 +4,8 @@
 
 use super::fake::{FakeWindow, Step, event_at, fixture_day};
 use super::{Older, PageId, Unreached};
-use crate::ui::calendar::block::key_of;
-use crate::ui::calendar::range::{Range, ViewKind};
+use crate::calendar::key_of;
+use crate::calendar::range::{Range, ViewKind};
 
 /// The page on screen in a fresh fake.
 const ON_SCREEN: PageId = PageId(1);
