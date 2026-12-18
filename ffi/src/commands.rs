@@ -4,6 +4,7 @@
 //! are `mailrs_client::shortcuts` and `mailrs_client::tray_menu`.
 
 use std::rc::Rc;
+use std::sync::Mutex;
 use std::time::Instant;
 
 use futures::future::LocalBoxFuture;
@@ -18,6 +19,10 @@ use mailrs_domain::translate::gettext;
 use crate::actions::CommandId;
 use crate::settings::KeyPressData;
 use crate::{FfiError, PenguinMail};
+
+/// When the first key of a two-key sequence came. The keys are process-wide
+/// as well, so this is too: one app has one keyboard.
+static SEQUENCE: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// The menu a command belongs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -254,39 +259,35 @@ impl PenguinMail {
     /// What a key press in the main window asks for, if anything: a letter
     /// key, or the second key of a sequence. `typing` is true while a text
     /// field has the focus, and `text_selected` while the message's text
-    /// does. A press answered here is taken.
-    pub async fn letter(
+    /// does. A press answered here is taken. It answers at once, from the
+    /// keys the owner applied, because a key monitor must say whether it
+    /// took the press before the press goes on.
+    pub fn letter(
         &self,
         press: KeyPressData,
         typing: bool,
         text_selected: bool,
-    ) -> Result<Option<LetterAction>, FfiError> {
-        self.run(
-            move |owned| -> LocalBoxFuture<'static, Option<LetterAction>> {
-                Box::pin(async move {
-                    let press = Press {
-                        key_code: press.key_code,
-                        characters: press.characters,
-                        command: press.command,
-                        shift: press.shift,
-                        option: press.option,
-                        control: press.control,
-                    };
-                    let map = KEYMAP.read().unwrap_or_else(|e| e.into_inner());
-                    let (action, pending) = letter_in(
-                        &map,
-                        owned.sequence.get(),
-                        Instant::now(),
-                        &press,
-                        typing,
-                        text_selected,
-                    );
-                    owned.sequence.set(pending);
-                    action
-                })
-            },
-        )
-        .await
+    ) -> Option<LetterAction> {
+        let press = Press {
+            key_code: press.key_code,
+            characters: press.characters,
+            command: press.command,
+            shift: press.shift,
+            option: press.option,
+            control: press.control,
+        };
+        let map = KEYMAP.read().unwrap_or_else(|e| e.into_inner());
+        let mut pending = SEQUENCE.lock().unwrap_or_else(|e| e.into_inner());
+        let (action, next) = letter_in(
+            &map,
+            *pending,
+            Instant::now(),
+            &press,
+            typing,
+            text_selected,
+        );
+        *pending = next;
+        action
     }
 
     /// The Dock menu: each inbox with unread mail, then the commands.

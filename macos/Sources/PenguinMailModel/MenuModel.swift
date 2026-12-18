@@ -1,0 +1,207 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// The menu bar's commands, as Rust offers them: each one's menu, words and
+/// key equivalent. Rust reads the keys the person recorded, so the model
+/// reads them again whenever the settings say the shortcuts changed.
+@MainActor @Observable
+public final class MenuModel {
+    /// What Rust offers now.
+    public private(set) var commands: [MenuCommandData] = []
+    /// How many times the commands were read, for tests.
+    public private(set) var reads = 0
+    @ObservationIgnored private let source: () -> [MenuCommandData]
+
+    /// The commands this app can run from a menu. Rust offers more, such as
+    /// the labels picker and Always Load Images, that the app reaches from
+    /// the window itself.
+    public static let runnable: Set<CommandId> = [
+        .reply, .replyAll, .forward, .toggleFlag, .toggleRead, .markRead, .markUnread, .mute,
+        .archive, .trash, .junk, .createRule, .unsubscribe, .blockSender, .openWindow,
+        .print, .export, .viewSource,
+    ]
+
+    public init(source: @escaping () -> [MenuCommandData]) {
+        self.source = source
+        reload()
+    }
+
+    /// Reads the commands again, after a change to the shortcuts.
+    public func reload() {
+        commands = source()
+        reads += 1
+    }
+
+    /// The commands of `menu`, in the order Rust lists them.
+    public func commands(in menu: MenuKind) -> [MenuCommandData] {
+        commands.filter { $0.menu == menu && Self.runnable.contains($0.id) }
+    }
+
+    public func command(_ id: CommandId) -> MenuCommandData? {
+        commands.first { $0.id == id }
+    }
+}
+
+extension MainModel {
+    /// Runs the command a menu item names on the selection, or the
+    /// conversation shown.
+    public func runMenu(_ id: CommandId) async {
+        switch id {
+        case .reply: await respond(.reply)
+        case .replyAll: await respond(.replyAll)
+        case .forward: await respond(.forward)
+        case .archive: await perform(.archive)
+        case .trash: await perform(commands.isOn(.deleteForever) ? .deleteForever : .trash)
+        case .junk: await perform(.junk)
+        case .toggleFlag: await perform(.toggleFlag)
+        case .mute: await perform(.mute)
+        case .markRead: await perform(.markRead)
+        case .markUnread: await perform(.markUnread)
+        case .toggleRead: await perform(flags(for: nil).unread ? .markRead : .markUnread)
+        case .createRule: await createRule()
+        case .unsubscribe: await conversation.unsubscribe()
+        case .blockSender: await conversation.blockSender()
+        case .openWindow: openInWindow()
+        case .print: conversation.printer.print()
+        case .export: await conversation.exportMessage()
+        case .viewSource: await conversation.viewSource()
+        default: break
+        }
+    }
+
+    /// Hands a key press in the main window to Rust, which says whether it
+    /// is a letter key or half of a sequence. True when it was, and the
+    /// press is not to go on; false while a text field has the focus, and
+    /// for every key Rust does not know.
+    public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
+        guard let action = mail.letter(press: press, typing: typing, textSelected: false) else {
+            return false
+        }
+        Task { await runLetter(action) }
+        return true
+    }
+
+    /// What a letter key asks for.
+    public func runLetter(_ action: LetterAction) async {
+        switch action {
+        case .command(let id): await runMenu(id)
+        case .compose: await newMessage()
+        case .nextConversation: step(by: 1)
+        case .previousConversation: step(by: -1)
+        case .openFocused, .selectFocused, .wait: break
+        case .clearSelection, .backToList: select(thread: nil)
+        case .search: searching = true
+        case .selectAll: select(many: Set(rows.map(\.key)))
+        case .undo: await undo()
+        case .goTo(let name):
+            if let key = Self.mailbox(named: name) { select(mailbox: key) }
+        }
+    }
+
+    /// The mailbox a sequence names, such as `g` then `i`.
+    static func mailbox(named name: String) -> MailboxKey? {
+        switch name {
+        case "inbox": .unified(standard: .inbox)
+        case "flagged": .unified(standard: .flagged)
+        case "drafts": .unified(standard: .drafts)
+        case "sent": .unified(standard: .sent)
+        case "all-mail": .folder(account: nil, folder: .archive)
+        default: nil
+        }
+    }
+
+    /// Moves the selection by `delta` rows, and stays at either end.
+    private func step(by delta: Int) {
+        guard !rows.isEmpty else { return }
+        let at = selection.flatMap { key in rows.firstIndex { $0.key == key } }
+        let next = min(max((at ?? (delta > 0 ? -1 : rows.count)) + delta, 0), rows.count - 1)
+        select(thread: rows[next].key)
+    }
+}
+
+/// What the menu bar acts on: the main window's model, or a message
+/// window's, whichever window is in front. Rust names the commands, the
+/// words and the keys; the target runs them.
+@MainActor
+public protocol MenuTarget: AnyObject {
+    func menuRun(_ id: CommandId) async
+    func menuIsOn(_ id: CommandId) -> Bool
+    func menuTitle(_ id: CommandId, or fallback: String) -> String
+    /// The find bar of the conversation shown: open it, or step to the
+    /// next or previous match.
+    func menuFind(_ step: FindStep) async
+}
+
+public enum FindStep: Sendable {
+    case open, next, previous
+}
+
+extension MainModel: MenuTarget {
+    public func menuRun(_ id: CommandId) async { await runMenu(id) }
+
+    public func menuIsOn(_ id: CommandId) -> Bool {
+        // Before Rust's first answer the items follow the selection.
+        if commands.states.isEmpty { return hasTarget }
+        if id == .trash { return commands.isOn(.trash) || commands.isOn(.deleteForever) }
+        return commands.isOn(id)
+    }
+
+    public func menuTitle(_ id: CommandId, or fallback: String) -> String {
+        if id == .trash, commands.isOn(.deleteForever) {
+            return commands.title(.deleteForever, or: fallback)
+        }
+        return commands.title(id, or: fallback)
+    }
+
+    public func menuFind(_ step: FindStep) async {
+        await conversation.menuFind(step)
+    }
+}
+
+extension MessageModel: MenuTarget {
+    public func menuRun(_ id: CommandId) async {
+        switch id {
+        case .reply: await respond(.reply)
+        case .replyAll: await respond(.replyAll)
+        case .forward: await respond(.forward)
+        case .archive: await perform(.archive)
+        case .trash: await perform(.trash)
+        case .junk: await perform(.junk)
+        case .toggleFlag: await perform(.toggleFlag)
+        case .print: conversation.printer.print()
+        case .export: await conversation.exportMessage()
+        case .viewSource: await conversation.viewSource()
+        case .unsubscribe: await conversation.unsubscribe()
+        case .blockSender: await conversation.blockSender()
+        default: break
+        }
+    }
+
+    public func menuIsOn(_ id: CommandId) -> Bool {
+        switch id {
+        case .reply, .replyAll, .forward, .archive, .trash, .junk, .toggleFlag, .print, .export,
+            .viewSource, .unsubscribe, .blockSender:
+            true
+        default: false
+        }
+    }
+
+    public func menuTitle(_ id: CommandId, or fallback: String) -> String {
+        id == .toggleFlag ? (flagged ? tr("Unflag") : tr("Flag")) : fallback
+    }
+
+    public func menuFind(_ step: FindStep) async {
+        await conversation.menuFind(step)
+    }
+}
+
+extension Conversation {
+    func menuFind(_ step: FindStep) async {
+        switch step {
+        case .open: find.open()
+        case .next: await find.step(forward: true)
+        case .previous: await find.step(forward: false)
+        }
+    }
+}

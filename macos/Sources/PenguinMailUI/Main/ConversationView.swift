@@ -139,20 +139,6 @@ struct ConversationView: View {
                 }
             }
         }
-        // Find, Find Next and Find Previous, until the menu bar has them (D43).
-        .background {
-            VStack {
-                Button(tr("Find in the conversation")) { conversation.find.open() }
-                    .keyboardShortcut("f")
-                Button(tr("Next Match")) { Task { await conversation.find.step(forward: true) } }
-                    .keyboardShortcut("g")
-                Button(tr("Previous Match")) { Task { await conversation.find.step(forward: false) } }
-                    .keyboardShortcut("g", modifiers: [.command, .shift])
-            }
-            .opacity(0)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
         // Rust says whether the thread shown is a queued message, and its
         // card follows each page and patch: the line ages as the hour nears.
         .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {

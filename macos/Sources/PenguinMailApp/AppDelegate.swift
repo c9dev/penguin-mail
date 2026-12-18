@@ -38,6 +38,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// The Dock menu: each inbox with unread mail, then the commands.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        guard case .running(let core) = start else { return nil }
+        return core.dockMenu()
+    }
+
     private func openMailto(_ link: String) {
         Task {
             guard case .running(let core) = start else { return }

@@ -22,6 +22,7 @@ public struct MessageView: View {
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
         .toolbar { MessageToolbar(model: model) }
+        .focusedSceneValue(\.menuTarget, model)
         .navigationTitle(model.title)
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light

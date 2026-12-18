@@ -46,6 +46,7 @@ struct PenguinMailApp: App {
         .defaultSize(width: 1180, height: 760)
         .windowToolbarStyle(.unified)
         .commands {
+            MenuBar(core: { if case .running(let core) = start { core } else { nil } }())
             // Mail keeps Add Account beside its Settings.
             CommandGroup(after: .appSettings) {
                 Button(tr("Add Account…")) {

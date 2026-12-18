@@ -1,0 +1,155 @@
+import AppKit
+import Foundation
+import PenguinMailFFI
+import PenguinMailTestSupport
+import SwiftUI
+import Testing
+
+@testable import PenguinMailApp
+@testable import PenguinMailModel
+@testable import PenguinMailUI
+
+/// The menu bar's keys, the letter keys, the Dock badge and the Dock menu,
+/// against a demo core.
+@Suite(.serialized, .takesTurns) @MainActor
+struct MenuBarTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        return (model, mail)
+    }
+
+    func press(_ code: UInt16, _ characters: String, command: Bool = false) -> KeyPressData {
+        KeyPressData(
+            keyCode: code, characters: characters, command: command, shift: false, option: false,
+            control: false)
+    }
+
+    @Test func aRecordedKeyChangesTheMenuItem() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let before = try #require(model.menu.command(.archive)?.key)
+        #expect(before.key == "a")
+        let settings = try await mail.openSettings()
+        let pane = try await settings.keyboard()
+        let row = try #require(
+            pane.sections.flatMap(\.rows).firstIndex { $0.title.lowercased().contains("archive") })
+        _ = try await settings.recordKey(row: UInt32(row), press: press(16, "y", command: true))
+        // Rust has the key, and the menu says so once the settings do.
+        #expect(model.menu.command(.archive)?.key == before)
+        let reads = model.menu.reads
+        model.engineChanged(.settingsChanged(effects: [.shortcuts]))
+        #expect(model.menu.reads == reads + 1)
+        let after = try #require(model.menu.command(.archive)?.key)
+        #expect(after.key == "y")
+        #expect(after.command && !after.option)
+        // A setting that moves no key leaves the menu alone.
+        model.engineChanged(.settingsChanged(effects: [.theme]))
+        #expect(model.menu.reads == reads + 1)
+        _ = try await settings.resetKeys()
+    }
+
+    @Test func theLetterEArchivesWhenNoFieldHasFocus() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let settings = try await mail.openSettings()
+        _ = try await settings.setChoice(key: "shortcut-preset", index: 1)
+        defer { Task { _ = try? await settings.setChoice(key: "shortcut-preset", index: 0) } }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 2 }
+        let first = model.rows[0].key
+        model.select(thread: first)
+        try await until("the conversation") { model.page != nil }
+        #expect(model.letter(press(14, "e"), typing: false))
+        try await until("the row to leave") { !model.rows.contains { $0.key == first } }
+    }
+
+    @Test func aLetterInTheSearchFieldTypes() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let settings = try await mail.openSettings()
+        _ = try await settings.setChoice(key: "shortcut-preset", index: 1)
+        defer { Task { _ = try? await settings.setChoice(key: "shortcut-preset", index: 0) } }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 2 }
+        let first = model.rows[0].key
+        model.select(thread: first)
+        try await until("the conversation") { model.page != nil }
+        // The field has the focus: the press is the text's, and nothing moves.
+        #expect(!model.letter(press(14, "e"), typing: true))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.rows.contains { $0.key == first })
+        // What counts as a field is the text views that take text.
+        let field = NSTextView()
+        field.isEditable = true
+        #expect(LetterKeys.typing(field))
+        let reader = NSTextView()
+        reader.isEditable = false
+        #expect(!LetterKeys.typing(reader))
+        #expect(!LetterKeys.typing(nil))
+    }
+
+    @Test func theBadgeFollowsUnreadChanged() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var shown: [UInt32] = []
+        model.badge = { shown.append($0) }
+        model.engineChanged(.unreadChanged(allInboxes: 7))
+        model.engineChanged(.unreadChanged(allInboxes: 0))
+        #expect(shown == [7, 0])
+        #expect(Dock.badgeLabel(7) == "7")
+        #expect(Dock.badgeLabel(0) == "")
+    }
+
+    @Test func theDockMenuListsEachInbox() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var rows: [DockRowData] = []
+        try await until("an inbox in the Dock menu") {
+            Task { rows = (try? await mail.dockMenu()) ?? rows }
+            return rows.contains { $0.kind == .inbox }
+        }
+        let menu = Dock.menu(rows) { _ in }
+        #expect(menu.items.map(\.title) == rows.map(\.title))
+        #expect(menu.items.last?.title == tr("Check for Mail"))
+        // A row Rust turned off is off in the menu too.
+        #expect(zip(menu.items, rows).allSatisfy { $0.isEnabled == $1.enabled })
+    }
+
+    @Test func aKeyRustNamesBecomesAMenuKey() {
+        func shortcut(_ name: String, shift: Bool = false) -> KeyboardShortcut? {
+            keyboardShortcut(KeyEquivalentData(key: name, command: true, shift: shift, option: false))
+        }
+        #expect(shortcut("Delete")?.key == .delete)
+        #expect(shortcut("Return")?.key == .return)
+        #expect(shortcut("Left")?.key == .leftArrow)
+        #expect(shortcut("r", shift: true)?.modifiers == [.command, .shift])
+        #expect(shortcut("F5")?.key == KeyEquivalent(Character(Unicode.Scalar(0xF708)!)))
+        #expect(shortcut("Hyper") == nil)
+        #expect(keyboardShortcut(nil) == nil)
+    }
+
+    @Test func aMessageWindowOffersWhatItCanDo() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        let window = model.messageModel(for: model.rows[0].key)
+        defer { window.stop() }
+        #expect(window.menuIsOn(.reply))
+        #expect(!window.menuIsOn(.mute))
+        #expect(!window.menuIsOn(.openWindow))
+    }
+}

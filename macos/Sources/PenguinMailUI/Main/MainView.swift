@@ -72,6 +72,7 @@ public struct MainView: View {
         // mailbox spans them.
         .searchable(
             text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
+            isPresented: Binding(get: { model.searching }, set: { model.searching = $0 }),
             placement: .toolbar, prompt: Text(tr("Search mail"))
         )
         .searchSuggestions {
@@ -80,17 +81,7 @@ public struct MainView: View {
             }
         }
         .onSubmit(of: .search) { model.submitSearch() }
-        .background {
-            // Command-O opens the conversation shown in a window of its
-            // own. Mail keeps Open in New Window in menus rather than the
-            // toolbar, so the key has a button that nobody sees.
-            Button(tr("Open in New Window")) { model.openInWindow() }
-                .keyboardShortcut("o", modifiers: .command)
-                .disabled(model.selection == nil)
-                .opacity(0)
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
-        }
+        .focusedSceneValue(\.menuTarget, model)
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light
         }

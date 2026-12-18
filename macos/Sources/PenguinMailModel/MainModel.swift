@@ -35,6 +35,14 @@ public struct PatchState: Equatable, Sendable {
 @MainActor @Observable
 public final class MainModel {
     public private(set) var accounts: [AccountRow] = []
+    /// The menu bar's commands, which Rust words and keys.
+    public let menu: MenuModel
+    /// Whether the search field has the focus: a letter key (Rust's Search)
+    /// puts it there, and the window follows.
+    public var searching = false
+    /// Says how many unread messages All Inboxes holds, for the Dock badge.
+    /// The host sets it.
+    public var badge: (UInt32) -> Void = { _ in }
     /// What the sidebar shows, as Rust words it: sections, rows, counts.
     public private(set) var sidebar: SidebarData?
     /// Accounts the person opened or closed in the sidebar; the others
@@ -312,6 +320,7 @@ public final class MainModel {
 
     public init(mail: PenguinMail) {
         self.mail = mail
+        menu = MenuModel { mail.menuCommands() }
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)
@@ -428,7 +437,10 @@ public final class MainModel {
         case .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
             Task { await refreshCategoryBar() }
+        case .unreadChanged(let allInboxes):
+            badge(allInboxes)
         case .settingsChanged(let effects):
+            if effects.contains(.shortcuts) { menu.reload() }
             if effects.contains(where: { [.rowAppearance, .rowColors, .listShape].contains($0) }) {
                 Task { await readLook() }
             }

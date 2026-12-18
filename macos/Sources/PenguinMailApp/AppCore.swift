@@ -46,6 +46,11 @@ final class AppCore {
     /// second click while it waits opens nothing.
     @ObservationIgnored private var opening: Set<String> = []
     @ObservationIgnored private var settingsWanted = false
+    /// The Dock menu's rows, as Rust last worded them. The Dock asks for the
+    /// menu at once, so it gets these, and they are read again for the next
+    /// time whenever the unread counts move.
+    @ObservationIgnored private var dockRows: [DockRowData] = []
+    @ObservationIgnored private var letters: LetterKeys?
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
     @ObservationIgnored private(set) var networkWatch: NetworkWatch?
@@ -90,6 +95,10 @@ final class AppCore {
         // The engine can speak after the app core went, so these hold it weakly.
         main.accountsChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
+        main.badge = { [weak self] count in
+            Dock.badge(count)
+            self?.refreshDock()
+        }
         main.settingsChanged = { [unowned self] effects in
             if effects.contains(.theme) { Task { await applyAppearance() } }
         }
@@ -108,12 +117,17 @@ final class AppCore {
         relay.model = core.main
         if !demo { core.networkWatch = NetworkWatch(mail: mail) }
         Task { await core.applyAppearance() }
+        core.refreshDock()
+        core.letters = LetterKeys(main: core.main)
+        core.letters?.start()
         return core
     }
 
     /// Lets the core go. A message inside its Undo delay is sent first, or
     /// kept in the Outbox, as `ffi`'s owner does when it stops.
     func close() {
+        letters?.stop()
+        letters = nil
         sheetClosed()
         switchingClosed()
         hidingClosed()
@@ -386,6 +400,40 @@ final class AppCore {
         conversation.copyText = { text in
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
+        }
+    }
+
+    /// Reads the Dock menu's rows again, for the next time it opens.
+    func refreshDock() {
+        Task { [weak self] in
+            guard let self, let rows = try? await mail.dockMenu() else { return }
+            dockRows = rows
+        }
+    }
+
+    /// The Dock menu, from the rows Rust last gave.
+    func dockMenu() -> NSMenu {
+        refreshDock()
+        return Dock.menu(dockRows) { [weak self] row in self?.dockChosen(row) }
+    }
+
+    func dockChosen(_ row: DockRowData) {
+        switch row.kind {
+        case .inbox:
+            if let account = row.account {
+                showWindow("main")
+                main.select(mailbox: .standard(account: account, standard: .inbox))
+            }
+        case .markAllRead:
+            Task {
+                if let line = try? await mail.markInboxesRead(), !line.isEmpty { main.say(line) }
+            }
+        case .newMessage:
+            Task { await main.newMessage() }
+        case .checkMail:
+            mail.checkMail(account: nil)
+        case .noUnread:
+            break
         }
     }
 

@@ -23,11 +23,8 @@ fn of(commands: &[MenuCommandData], id: CommandId) -> &MenuCommandData {
     commands.iter().find(|c| c.id == id).expect("the command")
 }
 
-fn letter(running: &mut Running, press: KeyPressData, typing: bool) -> Option<LetterAction> {
-    let mail = Arc::clone(&running.mail);
-    running
-        .wait(30, async move { mail.letter(press, typing, false).await })
-        .unwrap()
+fn letter(running: &Running, press: KeyPressData, typing: bool) -> Option<LetterAction> {
+    running.mail.letter(press, typing, false)
 }
 
 #[test]
@@ -96,7 +93,7 @@ fn the_gmail_preset_gives_the_letters_and_typing_keeps_them() {
             })
             .unwrap();
         assert_eq!(
-            letter(&mut running, press(14, "e", false, false), false),
+            letter(&running, press(14, "e", false, false), false),
             Some(LetterAction::Command {
                 id: CommandId::Archive
             }),
@@ -104,7 +101,7 @@ fn the_gmail_preset_gives_the_letters_and_typing_keeps_them() {
         );
         // While typing, the letter is the text's.
         assert_eq!(
-            letter(&mut running, press(14, "e", false, false), true),
+            letter(&running, press(14, "e", false, false), true),
             None,
             "{mode:?}"
         );
@@ -132,12 +129,12 @@ fn g_then_i_goes_to_the_inbox() {
             })
             .unwrap();
         assert_eq!(
-            letter(&mut running, press(5, "g", false, false), false),
+            letter(&running, press(5, "g", false, false), false),
             Some(LetterAction::Wait),
             "{mode:?}"
         );
         assert_eq!(
-            letter(&mut running, press(34, "i", false, false), false),
+            letter(&running, press(34, "i", false, false), false),
             Some(LetterAction::GoTo {
                 mailbox: "inbox".into()
             }),

@@ -71,18 +71,11 @@ enum MainAction: CaseIterable, Identifiable {
         }
     }
 
-    var shortcut: KeyboardShortcut {
-        switch self {
-        case .newMessage: KeyboardShortcut("n", modifiers: .command)
-        case .reply: KeyboardShortcut("r", modifiers: .command)
-        case .replyAll: KeyboardShortcut("r", modifiers: [.command, .shift])
-        case .forward: KeyboardShortcut("f", modifiers: [.command, .shift])
-        case .archive: KeyboardShortcut("a", modifiers: [.command, .control])
-        case .trash: KeyboardShortcut(.delete, modifiers: .command)
-        case .junk: KeyboardShortcut("j", modifiers: [.command, .shift])
-        case .flag: KeyboardShortcut("l", modifiers: [.command, .shift])
-        case .readState: KeyboardShortcut("u", modifiers: [.command, .shift])
-        }
+    /// New Message keeps Command-N here. The rest take their keys from
+    /// Rust through the menu bar, so a key the person recorded moves with
+    /// the menu item and no button here fights it.
+    var shortcut: KeyboardShortcut? {
+        self == .newMessage ? KeyboardShortcut("n", modifiers: .command) : nil
     }
 
     /// A new message needs no conversation; the rest act on the one shown.
@@ -310,9 +303,16 @@ private struct ActionButton: View {
         } label: {
             Label(title, systemImage: symbol)
         }
-        .keyboardShortcut(action.shortcut)
+        .optionalShortcut(action.shortcut)
         .disabled(!enabled)
         .help(title)
         .accessibilityLabel(title)
+    }
+}
+
+extension View {
+    /// A key equivalent when there is one.
+    @ViewBuilder fileprivate func optionalShortcut(_ shortcut: KeyboardShortcut?) -> some View {
+        if let shortcut { keyboardShortcut(shortcut) } else { self }
     }
 }

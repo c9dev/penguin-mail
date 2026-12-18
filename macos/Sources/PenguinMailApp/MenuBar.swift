@@ -1,0 +1,77 @@
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailUI
+import SwiftUI
+
+/// The menu bar's mail commands. Rust offers each one with its words and
+/// its key; the window in front is what they act on, and says whether each
+/// applies to the selection.
+struct MenuBar: Commands {
+    let core: AppCore?
+    @FocusedValue(\.menuTarget) private var target
+
+    var body: some Commands {
+        // Print and Export sit where Mail has them, in File.
+        CommandGroup(replacing: .printItem) {
+            items(.file)
+        }
+        // Find in the conversation, beside the text editing commands.
+        CommandGroup(after: .textEditing) {
+            Button(tr("Find in the conversation")) { run(.open) }
+                .keyboardShortcut("f")
+                .disabled(target == nil)
+            Button(tr("Next Match")) { run(.next) }
+                .keyboardShortcut("g")
+                .disabled(target == nil)
+            Button(tr("Previous Match")) { run(.previous) }
+                .keyboardShortcut("g", modifiers: [.command, .shift])
+                .disabled(target == nil)
+        }
+        CommandGroup(after: .toolbar) {
+            items(.view)
+        }
+        CommandMenu(tr("Message")) {
+            items(.message)
+        }
+        CommandGroup(after: .newItem) {
+            Button(tr("Check for Mail")) { core?.mail.checkMail(account: nil) }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(core == nil)
+        }
+        // Mail has no help book here; the keys are in Settings, where they
+        // can be changed.
+        CommandGroup(replacing: .help) {
+            Button(tr("Keyboard Shortcuts")) { core?.openSettings(.keyboard) }
+                .keyboardShortcut("?", modifiers: .command)
+                .disabled(core == nil)
+        }
+    }
+
+    @ViewBuilder private func items(_ menu: MenuKind) -> some View {
+        if let model = core?.main.menu {
+            ForEach(model.commands(in: menu), id: \.id) { command in
+                Button(title(command)) {
+                    guard let target else { return }
+                    Task { await target.menuRun(command.id) }
+                }
+                .optionalShortcut(keyboardShortcut(command.key))
+                .disabled(!(target?.menuIsOn(command.id) ?? false))
+            }
+        }
+    }
+
+    private func title(_ command: MenuCommandData) -> String {
+        target?.menuTitle(command.id, or: command.title) ?? command.title
+    }
+
+    private func run(_ step: FindStep) {
+        guard let target else { return }
+        Task { await target.menuFind(step) }
+    }
+}
+
+extension View {
+    @ViewBuilder func optionalShortcut(_ shortcut: KeyboardShortcut?) -> some View {
+        if let shortcut { keyboardShortcut(shortcut) } else { self }
+    }
+}

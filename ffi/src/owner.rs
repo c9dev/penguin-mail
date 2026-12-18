@@ -4,7 +4,7 @@
 //! it. So one thread owns it, which `ffi` starts, and every call is a job
 //! sent there.
 
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
@@ -163,8 +163,6 @@ pub(crate) struct Owned {
     /// The unread counts, and what the last of them said.
     pub(crate) unread: crate::unread::Run,
     pub(crate) latest: Rc<crate::unread::Latest>,
-    /// When the first key of a two-key sequence came.
-    pub(crate) sequence: Cell<Option<std::time::Instant>>,
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
     pub(crate) listener: Arc<dyn EngineListener>,
@@ -245,7 +243,6 @@ impl Owned {
             sending,
             unread: mailrs_client::unread::Unread::new(crate::unread::OwnCounts(Rc::clone(&core))),
             latest: Rc::default(),
-            sequence: Cell::new(None),
             listener,
             storage: mailrs_client::storage::ServerSpace::new(mailrs_client::storage::CoreStorage(
                 Rc::clone(&core),
