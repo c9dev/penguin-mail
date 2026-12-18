@@ -51,6 +51,9 @@ final class AppCore {
     /// time whenever the unread counts move.
     @ObservationIgnored private var dockRows: [DockRowData] = []
     @ObservationIgnored private var letters: LetterKeys?
+    /// Picks on notifications, which Rust words and this app carries out.
+    @ObservationIgnored let notices = NoticeResponses()
+    @ObservationIgnored private var notifier: MacNotifier?
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
     @ObservationIgnored private(set) var networkWatch: NetworkWatch?
@@ -118,6 +121,7 @@ final class AppCore {
         if !demo { core.networkWatch = NetworkWatch(mail: mail) }
         Task { await core.applyAppearance() }
         core.refreshDock()
+        core.wireNotices(center: SystemCenter.available ? SystemCenter() : nil)
         core.letters = LetterKeys(main: core.main)
         core.letters?.start()
         return core
@@ -401,6 +405,29 @@ final class AppCore {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
         }
+    }
+
+    /// Hands Rust the notification center, and carries out what a pick on a
+    /// notification asks. With no center, as in a command-line process,
+    /// nothing is posted.
+    func wireNotices(center: NoticeCenter?) {
+        notices.choose = { [mail] id, button in
+            (try? await mail.notificationChosen(id: id, button: button)) ?? .done
+        }
+        notices.reveal = { [weak self] key in
+            self?.showWindow("main")
+            NSApp.activate()
+            self?.main.reveal(thread: key)
+        }
+        notices.reply = { [weak self] key in await self?.main.respond(.reply, to: key) }
+        notices.copy = { code in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(code, forType: .string)
+        }
+        guard let center else { return }
+        let notifier = MacNotifier(center: center)
+        self.notifier = notifier
+        Task { try? await mail.setNotifier(notifier: notifier) }
     }
 
     /// Reads the Dock menu's rows again, for the next time it opens.

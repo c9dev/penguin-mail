@@ -1,13 +1,44 @@
 import AppKit
 import PenguinMailFFI
 import PenguinMailModel
+import UserNotifications
 
 /// What SwiftUI's lifecycle leaves to AppKit: files and links opened with
 /// the app, and quitting.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     /// Set by the main scene once the core is open or has failed.
     var start: Start?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if SystemCenter.available { UNUserNotificationCenter.current().delegate = self }
+    }
+
+    /// A banner shows even while the app is in front, as Mail's does.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    /// A click on a notification or one of its buttons.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let id = response.notification.request.identifier
+        let action = response.actionIdentifier
+        // The center calls this back on the main thread, as it asks us to.
+        nonisolated(unsafe) let finish = completionHandler
+        Task { @MainActor in
+            if case .running(let core) = self.start {
+                await core.notices.picked(
+                    id: id, action: action == UNNotificationDefaultActionIdentifier ? nil : action)
+            }
+            finish()
+        }
+    }
 
     /// Like Mail, the app stays open with no windows.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
