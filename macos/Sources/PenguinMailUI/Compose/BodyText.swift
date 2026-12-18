@@ -21,8 +21,13 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     var onChange: () -> Void = {}
     /// Called after the selection moved.
     var onSelection: () -> Void = {}
+    /// Called with pasted text and what the pasteboard offers, before the
+    /// text view pastes it. True when the paste was handled.
+    var onPaste: (String, [String]) -> Bool = { _, _ in false }
     private var loading = 0
     private var fixing = false
+    /// Whether the body is Markdown source, one monospaced run of text.
+    public private(set) var isMarkdown = false
 
     public init(lines: [BodyLine]) {
         super.init()
@@ -30,10 +35,36 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         load(lines)
     }
 
+    /// A body written as Markdown source.
+    public convenience init(markdown: String) {
+        self.init(lines: [])
+        load(markdown: markdown)
+    }
+
+    /// Replaces everything with Markdown source in a monospaced font.
+    func load(markdown: String) {
+        loading += 1
+        defer { loading -= 1 }
+        isMarkdown = true
+        storage.setAttributedString(
+            NSAttributedString(string: markdown, attributes: BodyStyle.source))
+        selection = NSRange(location: 0, length: 0)
+        view?.typingAttributes = BodyStyle.source
+        view?.undoManager?.removeAllActions()
+    }
+
+    /// What the body holds, written out for Rust: the HTML of its lines, or
+    /// the Markdown source.
+    func snapshot() -> String {
+        isMarkdown ? storage.string : html()
+    }
+
     /// Replaces everything with `lines`, as a new message opens.
     func load(_ lines: [BodyLine]) {
         loading += 1
         defer { loading -= 1 }
+        isMarkdown = false
+        view?.typingAttributes = BodyStyle.typing
         storage.setAttributedString(Self.attributed(lines))
         selection = NSRange(location: 0, length: 0)
         view?.undoManager?.removeAllActions()
@@ -45,6 +76,14 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     }
 
     public var string: String { storage.string }
+
+    /// The words of `range`.
+    func substring(_ range: NSRange) -> String {
+        let clamped = NSRange(
+            location: min(range.location, storage.length),
+            length: min(range.length, max(0, storage.length - range.location)))
+        return (storage.string as NSString).substring(with: clamped)
+    }
 
     nonisolated public func textStorage(
         _ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
@@ -185,6 +224,18 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         select(NSRange(location: range.location + (text as NSString).length, length: 0))
     }
 
+    /// Puts styled `lines` in place of the selection, as a paste of rich
+    /// text would. Gives the range they fill.
+    @discardableResult
+    func insert(lines: [BodyLine]) -> NSRange {
+        let drawn = Self.attributed(lines)
+        let at = selection.location
+        replace(selection, with: drawn)
+        let range = NSRange(location: at, length: drawn.length)
+        select(NSRange(location: NSMaxRange(range), length: 0))
+        return range
+    }
+
     /// Moves the selection, in the view when there is one.
     func select(_ range: NSRange) {
         let location = min(max(0, range.location), storage.length)
@@ -259,11 +310,17 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     }
 
     private func flag(_ style: TextStyle, in attributes: [NSAttributedString.Key: Any]) -> Bool {
-        guard let font = attributes[.font] as? NSFont else { return false }
-        let traits = BodyStyle.traits(of: font)
         switch style {
-        case .bold: return traits.bold
-        case .italic: return traits.italic
+        case .strike:
+            return (attributes[.strikethroughStyle] as? Int ?? 0) != 0
+        case .bold, .italic, .code:
+            guard let font = attributes[.font] as? NSFont else { return false }
+            let traits = BodyStyle.traits(of: font)
+            switch style {
+            case .bold: return traits.bold
+            case .italic: return traits.italic
+            default: return traits.monospaced
+            }
         }
     }
 
@@ -281,20 +338,30 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         return every
     }
 
+    /// `attributes` with `style` set to `on`.
+    private func restyled(
+        _ attributes: [NSAttributedString.Key: Any], _ style: TextStyle, _ on: Bool
+    ) -> [NSAttributedString.Key: Any] {
+        var out = attributes
+        if style == .strike {
+            out[.strikethroughStyle] = on ? NSUnderlineStyle.single.rawValue : nil
+            return out
+        }
+        guard let font = attributes[.font] as? NSFont else { return out }
+        let traits = BodyStyle.traits(of: font)
+        let kind = (attributes[BodyKey.kind] as? String).map(BodyKind.init(name:)) ?? .paragraph
+        out[.font] = BodyStyle.font(
+            kind: kind, bold: style == .bold ? on : traits.bold,
+            italic: style == .italic ? on : traits.italic,
+            code: style == .code ? on : (traits.monospaced && kind != .code))
+        return out
+    }
+
     public func toggle(_ style: TextStyle) {
         let on = !isActive(style)
-        func restyled(_ attributes: [NSAttributedString.Key: Any]) -> NSFont? {
-            guard let font = attributes[.font] as? NSFont else { return nil }
-            let traits = BodyStyle.traits(of: font)
-            let name = (attributes[BodyKey.kind] as? String).map(BodyKind.init(name:)) ?? .paragraph
-            return BodyStyle.font(
-                kind: name, bold: style == .bold ? on : traits.bold,
-                italic: style == .italic ? on : traits.italic,
-                code: traits.monospaced && name != .code)
-        }
         guard selection.length > 0 else {
-            if let view, let font = restyled(view.typingAttributes) {
-                view.typingAttributes[.font] = font
+            if let view {
+                view.typingAttributes = restyled(view.typingAttributes, style, on)
                 onSelection()
             }
             return
@@ -302,7 +369,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let kept = selection
         let changed = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: kept))
         changed.enumerateAttributes(in: NSRange(location: 0, length: changed.length)) { attributes, range, _ in
-            if let font = restyled(attributes) { changed.addAttribute(.font, value: font, range: range) }
+            changed.setAttributes(restyled(attributes, style, on), range: range)
         }
         replace(kept, with: changed)
         select(kept)
@@ -347,6 +414,73 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let lines = lines()
         let all = touchedLines().allSatisfy { lines.indices.contains($0) && lines[$0].kind == wanted }
         change { $0.kind = all ? .paragraph : wanted }
+    }
+
+    /// Whether the cursor is at the start of a line's words.
+    var atStartOfLine: Bool {
+        selection.length == 0 && place(of: selection.location).offset == 0
+    }
+
+    /// The kind of the line the selection starts in.
+    public var paragraphKind: BodyKind {
+        let starts = lineStarts()
+        let line = starts.lastIndex { $0 <= selection.location } ?? 0
+        return kind(at: starts[line]).kind
+    }
+
+    /// Makes the lines the selection touches paragraphs, headings or code.
+    public func setKind(_ kind: BodyKind) {
+        change { $0.kind = kind }
+    }
+
+    /// Moves the written lines the selection touches `delta` quotes deeper
+    /// or shallower. A line with no words has nothing to quote.
+    public func quote(by delta: Int) {
+        change { line in
+            guard line.spans.contains(where: { !$0.text.isEmpty }) else { return }
+            line.quote = UInt8(clamping: min(max(Int(line.quote) + delta, 0), 6))
+        }
+    }
+
+    /// Takes every style off the selection and makes its lines paragraphs;
+    /// with nothing selected, off the whole body. A quote stays: it is
+    /// somebody else's words, not the writer's styling.
+    public func clearFormatting() {
+        var lines = lines()
+        let first = place(of: selection.location)
+        let last = place(of: NSMaxRange(selection))
+        let ends = (first, last)
+        guard selection.length > 0 else {
+            for index in lines.indices {
+                lines[index].kind = .paragraph
+                lines[index].spans = Self.clearing(lines[index].spans, from: 0, to: Int.max)
+            }
+            redraw(lines, keeping: ends)
+            return
+        }
+        for index in first.line...last.line where lines.indices.contains(index) {
+            let from = index == first.line ? first.offset : 0
+            let to = index == last.line ? last.offset : Int.max
+            lines[index].spans = Self.clearing(lines[index].spans, from: from, to: to)
+            lines[index].kind = .paragraph
+        }
+        redraw(lines, keeping: ends)
+    }
+
+    /// `spans` with the styles and links taken off between `from` and `to`.
+    static func clearing(_ spans: [BodySpan], from: Int, to: Int) -> [BodySpan] {
+        let (head, rest) = split(spans, at: from)
+        let (middle, tail) = to == Int.max ? (rest, []) : split(rest, at: to - from)
+        let plain = middle.map { span -> BodySpan in
+            var span = span
+            span.bold = false
+            span.italic = false
+            span.strike = false
+            span.code = false
+            span.link = nil
+            return span
+        }
+        return head + plain + tail
     }
 
     // MARK: Keys

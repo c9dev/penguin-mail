@@ -8,7 +8,33 @@ import SwiftUI
 final class BodyTextView: NSTextView {
     weak var body: BodyText?
 
+    /// What the pasteboard offers, as the MIME types Rust asks about.
+    static func mimeTypes(of board: NSPasteboard) -> [String] {
+        var types: [String] = []
+        for type in board.types ?? [] {
+            let name: String
+            switch type {
+            case .string: name = "text/plain"
+            case .html: name = "text/html"
+            case .rtf, .rtfd: name = "text/rtf"
+            case .fileURL, .URL: name = "text/uri-list"
+            case .tiff, .png: name = "image/png"
+            default: name = type.rawValue
+            }
+            if !types.contains(name) { types.append(name) }
+        }
+        return types
+    }
+
     override func paste(_ sender: Any?) {
+        // Source is plain words, whatever the other app copied.
+        if body?.isMarkdown == true { return pasteAsPlainText(sender) }
+        let board = NSPasteboard.general
+        if let body, let text = board.string(forType: .string),
+            body.onPaste(text, Self.mimeTypes(of: board))
+        {
+            return
+        }
         super.paste(sender)
         body?.selection = selectedRange()
         body?.normalize()
@@ -66,6 +92,15 @@ struct BodyEditor: NSViewRepresentable {
         return textView
     }
 
+    /// The address a click on `link` may open: http, https and mailto only.
+    static func openable(_ link: Any) -> URL? {
+        let url = (link as? URL) ?? (link as? String).flatMap { URL(string: $0) }
+        guard let url, let scheme = url.scheme?.lowercased(),
+            ["http", "https", "mailto"].contains(scheme)
+        else { return nil }
+        return url
+    }
+
     func updateNSView(_ scroll: NSScrollView, context: Context) {}
 
     static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {
@@ -99,6 +134,14 @@ struct BodyEditor: NSViewRepresentable {
             kept[BodyKey.marker] = nil
             kept[BodyKey.picture] = nil
             return kept
+        }
+
+        /// A link in the body is the writer's or a quoted message's, and may
+        /// name anything: a click opens only web and mail addresses, and
+        /// does nothing for the rest.
+        func textView(_ view: NSTextView, clickedOnLink link: Any, at index: Int) -> Bool {
+            if let url = BodyEditor.openable(link) { NSWorkspace.shared.open(url) }
+            return true
         }
 
         func textView(_ view: NSTextView, doCommandBy selector: Selector) -> Bool {

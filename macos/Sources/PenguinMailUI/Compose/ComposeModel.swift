@@ -3,10 +3,11 @@ import Observation
 import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
+import AppKit
 
 /// The character styles the toolbar and the keyboard change.
 public enum TextStyle: CaseIterable, Sendable {
-    case bold, italic
+    case bold, italic, strike, code
 }
 
 /// The two kinds of list a line can start.
@@ -43,9 +44,21 @@ public final class ComposeModel {
     /// Counts the edits and moves of the selection that change what the
     /// style buttons show.
     public private(set) var bodyState = 0
+    /// How the message is written: styled, or as Markdown source.
+    public private(set) var format: WritingFormat
+    /// Whether the bar that offers to format typed Markdown shows.
+    public private(set) var markdownBarShown = false
+    /// What a paste of Markdown put in as styled lines, until the next edit,
+    /// so the writer can take it back as the words they pasted.
+    public private(set) var pastedAsRich: PastedMarkdown?
+    /// Whether the preview shows instead of the body.
+    public private(set) var previewing = false
+    public private(set) var previewPage = ""
     /// Whether the Bcc row shows. Cc always does, as in Mail; Bcc waits
     /// until the writer asks for it or the draft already has one.
     public var showsBcc: Bool
+    /// The writer asked for the link form, from the toolbar or the menu.
+    public var linkRequested = false
 
     public private(set) var account: Int64
     public private(set) var from: String
@@ -83,6 +96,11 @@ public final class ComposeModel {
     @ObservationIgnored var sender: (@MainActor (DraftData, SendWhenData, SendAnswer?) async throws -> SendOutcome)?
     /// How the From row's suffix and masked address reach Rust. A test holds
     /// an answer here: the suffix to use, or nil for a new masked address.
+    @ObservationIgnored var formatChanger: (@MainActor (DraftData, WritingFormat) async throws -> DraftData)?
+    /// How long the body rests before it is read for typed Markdown.
+    @ObservationIgnored var markdownPause = Duration.milliseconds(600)
+    @ObservationIgnored private var markdownCheck: Task<Void, Never>?
+    @ObservationIgnored private var barDismissed = false
     @ObservationIgnored var addressMaker: (@MainActor (DraftData, String?) async throws -> DraftData)?
 
     let mail: PenguinMail
@@ -124,11 +142,14 @@ public final class ComposeModel {
         cc = Recipients(field: .cc, mail: mail, texts: draft.cc)
         bcc = Recipients(field: .bcc, mail: mail, texts: draft.bcc)
         subject = draft.subject
-        body = BodyText(lines: bodyLines(html: draft.html))
+        format = draft.format
+        body =
+            draft.format == .markdown
+            ? BodyText(markdown: draft.markdown) : BodyText(lines: bodyLines(html: draft.html))
         attachments = draft.attachments
         showsBcc = !draft.bcc.isEmpty
         savedDraftId = nil
-        let html = body.html()
+        let html = body.snapshot()
         lastBodyHTML = html
         opening = Opening(
             from: draft.from, to: to.texts.joined(separator: ", "),
@@ -140,6 +161,7 @@ public final class ComposeModel {
             fields.changed = { [weak self] in self?.edited() }
             fields.sending = { [weak self] in self?.account }
         }
+        body.onPaste = { [weak self] text, types in self?.pasted(text: text, types: types) ?? false }
         body.onChange = { [weak self] in self?.bodyChanged() }
         body.onSelection = { [weak self] in self?.bodyState += 1 }
     }
@@ -209,8 +231,7 @@ public final class ComposeModel {
             }
             guard !stopped, phase == .editing else { return }
             from = changed.from
-            body.load(bodyLines(html: changed.html))
-            lastBodyHTML = body.html()
+            show(changed)
             edited()
             await readFromRow()
         } catch {
@@ -224,6 +245,7 @@ public final class ComposeModel {
         stopped = true
         for fields in [to, cc, bcc] { fields.stop() }
         autosave?.cancel()
+        markdownCheck?.cancel()
         question = nil
         choosingTime = false
     }
@@ -255,7 +277,14 @@ public final class ComposeModel {
         data.cc = cc.texts
         data.bcc = bcc.texts
         data.subject = subject
-        data.html = body.html()
+        data.format = format
+        if format == .markdown {
+            data.markdown = body.string
+            data.html = ""
+        } else {
+            data.html = body.html()
+            data.markdown = ""
+        }
         data.attachments = attachments
         data.draftId = savedDraftId ?? base.draftId
         return data
@@ -266,10 +295,12 @@ public final class ComposeModel {
     private func bodyChanged() {
         // The editor may hand the same words back with other bookkeeping.
         bodyState += 1
-        let html = body.html()
+        let html = body.snapshot()
         guard html != lastBodyHTML else { return }
         lastBodyHTML = html
+        pastedAsRich = nil
         edited()
+        checkMarkdownSoon()
     }
 
     private func edited() {
@@ -321,13 +352,142 @@ public final class ComposeModel {
             account = changed.account
             from = changed.from
             // Rust's answer is the body, with the other signature in it.
-            body.load(bodyLines(html: changed.html))
-            lastBodyHTML = body.html()
+            show(changed)
             edited()
             await readFromRow()
         } catch {
             notice = Self.words(error)
         }
+    }
+
+    /// Shows a draft Rust sent back as the body: its styled lines, or its
+    /// Markdown source.
+    private func show(_ draft: DraftData) {
+        if draft.format == .markdown {
+            body.load(markdown: draft.markdown)
+        } else {
+            body.load(bodyLines(html: draft.html))
+        }
+        format = draft.format
+        lastBodyHTML = body.snapshot()
+    }
+
+    // MARK: Markdown
+
+    /// Writes the message the other way: its styles as source, or its
+    /// source as styles. The words stay.
+    public func switchFormat(to wanted: WritingFormat) async {
+        guard phase == .editing, wanted != format else { return }
+        let draft = draftData()
+        do {
+            let changed: DraftData
+            if let formatChanger {
+                changed = try await formatChanger(draft, wanted)
+            } else {
+                changed = try await mail.switchFormat(draft: draft, to: wanted)
+            }
+            guard !stopped, phase == .editing else { return }
+            show(changed)
+            markdownBarShown = false
+            previewing = false
+            pastedAsRich = nil
+            edited()
+            notice = wanted == .markdown ? tr("Editing as Markdown") : tr("Markdown formatted")
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
+    }
+
+    /// Turn Markdown into Formatting: in Markdown source, the styles it
+    /// names; in a styled body, the Markdown typed in its plain lines.
+    public func formatMarkdown() async {
+        guard phase == .editing else { return }
+        if format == .markdown { return await switchFormat(to: .rich) }
+        let draft = draftData()
+        do {
+            let changed = try await mail.switchFormat(draft: draft, to: .rich)
+            guard !stopped, phase == .editing, format == .rich else { return }
+            show(changed)
+            markdownBarShown = false
+            edited()
+            notice = tr("Markdown formatted")
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
+    }
+
+    /// The bar's Format: styles the Markdown where it stands, and says
+    /// nothing is there when there is nothing.
+    public func formatTyped() async {
+        guard phase == .editing, format == .rich else { return }
+        markdownBarShown = false
+        do {
+            let found = try await mail.formatStrayMarkdown(draft: draftData())
+            guard !stopped, phase == .editing, format == .rich, let found else { return }
+            show(found)
+            edited()
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
+    }
+
+    /// The bar's close: it stays closed for this message.
+    public func dismissMarkdownBar() {
+        barDismissed = true
+        markdownBarShown = false
+    }
+
+    /// Looks for Markdown in the body once the writer rests, rather than
+    /// reading it on every key.
+    private func checkMarkdownSoon() {
+        markdownCheck?.cancel()
+        guard format == .rich, !barDismissed else { return }
+        let pause = markdownPause
+        markdownCheck = Task { [weak self] in
+            try? await Task.sleep(for: pause)
+            guard !Task.isCancelled, let self, !self.stopped, self.format == .rich else { return }
+            self.markdownBarShown = !self.barDismissed && self.mail.markdownLeft(html: self.body.html())
+        }
+    }
+
+    /// Text pasted into a styled body: Markdown arrives as styled lines and
+    /// the writer may take it back as the words. False leaves the paste to
+    /// the text view.
+    func pasted(text: String, types: [String]) -> Bool {
+        guard phase == .editing, format == .rich,
+            let html = mail.pasteAsRich(text: text, mimeTypes: types)
+        else { return false }
+        var lines = bodyLines(html: html)
+        // A heading, a list or code starts on a line of its own.
+        if let first = lines.first, first.kind != .paragraph, !body.atStartOfLine {
+            lines.insert(BodyLine(kind: .paragraph, quote: 0, spans: []), at: 0)
+        }
+        let range = body.insert(lines: lines)
+        pastedAsRich = PastedMarkdown(text: text, range: range, shown: body.substring(range))
+        notice = tr("Pasted as rich text")
+        return true
+    }
+
+    /// Paste as Plain Text: the pasted lines go, and the words the writer
+    /// pasted take their place. Nothing changes when the lines were edited.
+    public func pasteAsPlainText() {
+        guard let pasted = pastedAsRich, body.substring(pasted.range) == pasted.shown else {
+            pastedAsRich = nil
+            return
+        }
+        pastedAsRich = nil
+        body.select(pasted.range)
+        body.insertText(pasted.text)
+        notice = nil
+    }
+
+    /// Shows the preview instead of the body, or the body again.
+    public func setPreviewing(_ on: Bool, dark: Bool) {
+        previewing = on
+        if on { previewPage = mail.previewPage(draft: draftData(), dark: dark) }
     }
 
     // MARK: Styles
@@ -358,6 +518,21 @@ public final class ComposeModel {
     /// Starts or ends a list on the lines the selection touches.
     public func toggle(list: ListStyle) {
         body.toggle(list: list)
+    }
+
+    /// Makes the lines the selection touches a paragraph, a heading or code.
+    public func setStyle(_ kind: BodyKind) {
+        body.setKind(kind)
+    }
+
+    /// Moves the selected lines deeper into a quote, or out of one.
+    public func quote(by delta: Int) {
+        body.quote(by: delta)
+    }
+
+    /// Takes every style off the selection, or off the whole body.
+    public func clearFormatting() {
+        body.clearFormatting()
     }
 
     // MARK: Files
@@ -475,7 +650,7 @@ public final class ComposeModel {
         let now = Opening(
             from: from, to: to.texts.joined(separator: ", "), cc: cc.texts.joined(separator: ", "),
             bcc: bcc.texts.joined(separator: ", "), subject: subject,
-            html: body.html(), attachments: attachments)
+            html: body.snapshot(), attachments: attachments)
         return now == opening
     }
 

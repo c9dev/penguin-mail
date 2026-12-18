@@ -170,4 +170,29 @@ struct MenuBarTests {
         core.main.compose(plain)
         #expect(core.pending[plain.composer]?.unsaved == false)
     }
+
+    @Test func theFormatMenuActsOnTheKeyComposer() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let key = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        let other = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { key.stop(); other.stop() }
+        for model in [key, other] {
+            model.body.insertText("some words")
+            model.body.select(NSRange(location: 0, length: 4))
+        }
+        // The menu holds the composer in front, which is the only one it changes.
+        key.run(.bold)
+        key.run(.heading2)
+        #expect(key.isOn(.bold) && key.isOn(.heading2))
+        #expect(!other.isOn(.bold) && !other.isOn(.heading2))
+        key.run(.clear)
+        #expect(!key.isOn(.bold) && key.isOn(.paragraph))
+        key.run(.link)
+        #expect(key.linkRequested && !other.linkRequested)
+        // A message that is going has nothing to format.
+        #expect(key.canFormat)
+        // Every command has words and an item in the menu.
+        #expect(FormatCommand.allCases.allSatisfy { !$0.title.isEmpty })
+    }
 }

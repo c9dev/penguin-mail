@@ -362,21 +362,9 @@ final class AppCore {
 
     /// Opens a composer window on `draft`.
     func openComposer(_ draft: DraftData, unsaved: Bool = false) {
-        // The body editor writes styled text until Markdown mode comes to
-        // it (Task E13): a message that starts as Markdown source is
-        // styled first, so none of it is lost.
-        guard draft.format == .markdown else { return place(draft, unsaved: unsaved) }
-        Task {
-            let styled = (try? await mail.switchFormat(draft: draft, to: .rich)) ?? draft
-            place(styled, unsaved: unsaved)
-        }
-    }
-
-    private func place(_ draft: DraftData, unsaved: Bool) {
         pending[draft.composer] = Pending(draft: draft, unsaved: unsaved)
         showComposer(draft.composer)
     }
-
 
     /// Opens a window on a message's source.
     func openSource(_ data: SourceData) {

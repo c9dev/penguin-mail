@@ -8,7 +8,7 @@ import SwiftUI
 /// window's toolbar, which the host bridges from `.toolbar`.
 public struct ComposeView: View {
     @Bindable var model: ComposeModel
-    @State private var linking = false
+    @Environment(\.colorScheme) private var colorScheme
     @State private var address = ""
     @State private var dropping = false
 
@@ -21,17 +21,33 @@ public struct ComposeView: View {
             fields
                 .zIndex(1)
             Divider()
-            BodyEditor(body: model.body)
+            if model.markdownBarShown {
+                MarkdownBar(model: model)
+                Divider()
+            }
+            ZStack {
+                BodyEditor(body: model.body)
+                    .opacity(model.previewing ? 0 : 1)
+                    .allowsHitTesting(!model.previewing)
+                    .accessibilityHidden(model.previewing)
+                if model.previewing {
+                    PreviewPane(page: model.previewPage)
+                        .background(.background)
+                }
+            }
             if !model.attachments.isEmpty {
                 Divider()
                 files
             }
-            if !model.problems.isEmpty || model.notice != nil || model.closeFailed {
+            if !model.problems.isEmpty || model.notice != nil || model.closeFailed
+                || model.pastedAsRich != nil
+            {
                 Divider()
                 notices
             }
         }
         .background(.background)
+        .focusedSceneValue(\.composeModel, model)
         .navigationTitle(model.title)
         .navigationSubtitle(model.scheduledLine ?? "")
         .toolbar { toolbar }
@@ -126,14 +142,29 @@ public struct ComposeView: View {
             styleButton(.italic, title: tr("Italic"), symbol: "italic")
             Button {
                 address = model.selectedLink?.absoluteString ?? ""
-                linking = true
+                model.linkRequested = true
             } label: {
                 Label(tr("Add Link"), systemImage: "link")
             }
             .help(tr("Add Link"))
             .accessibilityLabel(tr("Add Link"))
-            .keyboardShortcut("k", modifiers: .command)
-            .popover(isPresented: $linking) { linkForm }
+            .popover(isPresented: $model.linkRequested) { linkForm }
+            Toggle(
+                isOn: Binding(
+                    get: { model.previewing },
+                    set: { model.setPreviewing($0, dark: colorScheme == .dark) })
+            ) {
+                Label(tr("Preview"), systemImage: "eye")
+            }
+            .help(tr("Preview"))
+            .accessibilityLabel(tr("Preview"))
+            Menu {
+                FormatItems(model: model)
+            } label: {
+                Label(tr("Format"), systemImage: "textformat")
+            }
+            .help(tr("Format"))
+            .accessibilityLabel(tr("Format"))
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button {
@@ -255,11 +286,11 @@ public struct ComposeView: View {
                 if model.selectedLink != nil {
                     Button(tr("Remove Link")) {
                         model.setLink(nil)
-                        linking = false
+                        model.linkRequested = false
                     }
                 }
                 Spacer()
-                Button(tr("Cancel")) { linking = false }
+                Button(tr("Cancel")) { model.linkRequested = false }
                     .keyboardShortcut(.cancelAction)
                 Button(tr("Add"), action: applyLink)
                     .keyboardShortcut(.defaultAction)
@@ -274,7 +305,7 @@ public struct ComposeView: View {
             return
         }
         model.setLink(url)
-        linking = false
+        model.linkRequested = false
     }
 
     private var files: some View {
@@ -315,6 +346,9 @@ public struct ComposeView: View {
             }
             .accessibilityElement(children: .combine)
             Spacer()
+            if model.pastedAsRich != nil {
+                Button(tr("Paste as Plain Text")) { model.pasteAsPlainText() }
+            }
             if model.closeFailed {
                 Button(tr("Discard"), role: .destructive) { Task { await model.discard() } }
             }

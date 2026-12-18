@@ -91,6 +91,14 @@ enum BodyStyle {
         return attributes
     }
 
+    /// What Markdown source looks like: one monospaced run of words.
+    static var source: [NSAttributedString.Key: Any] {
+        [
+            .font: NSFont.monospacedSystemFont(ofSize: size, weight: .regular),
+            .foregroundColor: NSColor.labelColor,
+        ]
+    }
+
     /// What every character of a line carries.
     static func line(kind: BodyKind, quote: Int) -> [NSAttributedString.Key: Any] {
         [

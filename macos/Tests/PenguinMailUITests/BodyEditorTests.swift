@@ -167,4 +167,118 @@ struct BodyEditorTests {
         #expect(kept[BodyKey.marker] == nil)
         #expect(kept[BodyKey.kind] as? String == "bullet")
     }
+
+    @Test func aClickOpensOnlyWebAndMailLinks() {
+        #expect(BodyEditor.openable(URL(string: "https://example.org/a")!) != nil)
+        #expect(BodyEditor.openable("mailto:ann@example.org") != nil)
+        #expect(BodyEditor.openable(URL(string: "HTTP://example.org")!) != nil)
+        for hostile in ["file:///etc/passwd", "javascript:alert(1)", "ssh://host", "x-apple.systempreferences:", "tel:123"] {
+            #expect(BodyEditor.openable(hostile) == nil, "\(hostile) is not opened")
+        }
+    }
+
+    @Test func eachParagraphStyleReadsBackAsItself() {
+        let body = BodyText(lines: [plain("words")])
+        body.select(NSRange(location: 2, length: 0))
+        for kind: BodyKind in [
+            .heading(level: 1), .heading(level: 2), .heading(level: 3), .code, .paragraph,
+        ] {
+            body.setKind(kind)
+            #expect(body.lines().map(\.kind) == [kind])
+            #expect(body.paragraphKind == kind)
+            #expect(body.string == "words")
+            // Rust reads the same kind from what goes out.
+            #expect(bodyLines(html: body.html()).contains { $0.kind == kind && !$0.spans.isEmpty })
+        }
+    }
+
+    @Test func aListLineMarksNoParagraphStyle() {
+        let body = BodyText(lines: [plain("soup")])
+        body.select(NSRange(location: 0, length: 0))
+        body.toggle(list: .bullets)
+        #expect(body.paragraphKind == .bullet)
+        let model = FormatCommand.allCases.filter { $0.paragraph != nil }
+        #expect(model.allSatisfy { $0.paragraph != body.paragraphKind })
+        // A heading style turns the item back into words with the style.
+        body.setKind(.heading(level: 2))
+        #expect(body.string == "soup")
+    }
+
+    @Test func clearFormattingTakesEveryStyleOffTheSelection() {
+        let styled = BodyLine(
+            kind: .heading(level: 1), quote: 0,
+            spans: [
+                BodySpan(
+                    text: "Big ", bold: false, italic: true, strike: false, code: false, link: nil,
+                    image: nil),
+                BodySpan(
+                    text: "linked", bold: true, italic: false, strike: true, code: false,
+                    link: "https://example.org", image: nil),
+            ])
+        let body = BodyText(lines: [styled])
+        body.select(NSRange(location: 0, length: body.string.utf16.count))
+        body.clearFormatting()
+        let line = body.lines()[0]
+        #expect(line.kind == .paragraph)
+        #expect(line.spans.count == 1)
+        #expect(line.spans[0].text == "Big linked")
+        #expect(!line.spans[0].bold && !line.spans[0].italic && !line.spans[0].strike)
+        #expect(line.spans[0].link == nil)
+    }
+
+    @Test func clearFormattingOnAPartLeavesTheRestStyled() {
+        let line = BodyLine(
+            kind: .paragraph, quote: 0,
+            spans: [
+                BodySpan(
+                    text: "all bold here", bold: true, italic: false, strike: false, code: false,
+                    link: nil, image: nil)
+            ])
+        let body = BodyText(lines: [line])
+        body.select(NSRange(location: 4, length: 4))
+        body.clearFormatting()
+        let spans = body.lines()[0].spans
+        #expect(spans.map(\.text) == ["all ", "bold", " here"])
+        #expect(spans.map(\.bold) == [true, false, true])
+    }
+
+    @Test func clearFormattingKeepsTheQuoteItIsNotTheWritersStyle() {
+        var quoted = plain("they wrote")
+        quoted.quote = 1
+        let body = BodyText(lines: [plain("mine"), quoted])
+        body.select(NSRange(location: 0, length: 0))
+        body.clearFormatting()
+        #expect(body.lines().map(\.quote) == [0, 1])
+    }
+
+    @Test func quoteLevelAddsAndRemovesAMark() {
+        let body = BodyText(lines: [plain("one"), plain(""), plain("two")])
+        body.select(NSRange(location: 0, length: body.string.utf16.count))
+        body.quote(by: 1)
+        // A line with no words has nothing to quote.
+        #expect(body.lines().map(\.quote) == [1, 0, 1])
+        body.quote(by: 1)
+        #expect(body.lines().map(\.quote) == [2, 0, 2])
+        body.quote(by: -1)
+        body.quote(by: -1)
+        body.quote(by: -1)
+        #expect(body.lines().map(\.quote) == [0, 0, 0])
+        body.quote(by: 1)
+        #expect(bodyLines(html: body.html()).contains { $0.quote == 1 })
+    }
+
+    @Test func strikethroughAndCodeToggleLikeBold() {
+        let body = BodyText(lines: [plain("make this strike and code")])
+        body.select(NSRange(location: 5, length: 4))
+        body.toggle(.strike)
+        #expect(body.isActive(.strike))
+        body.select(NSRange(location: 21, length: 4))
+        body.toggle(.code)
+        #expect(body.isActive(.code))
+        let spans = body.lines()[0].spans
+        #expect(spans.filter(\.strike).map(\.text) == ["this"])
+        #expect(spans.filter(\.code).map(\.text) == ["code"])
+        #expect(body.html().contains("<del"))
+        #expect(body.html().contains("<code"))
+    }
 }

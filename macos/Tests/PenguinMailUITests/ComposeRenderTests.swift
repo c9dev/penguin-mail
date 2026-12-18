@@ -112,4 +112,29 @@ struct ComposeRenderTests {
             size: CGSize(width: 640, height: 560))
         #expect(drawn > 500, "the body draws its lines: \(drawn) inked pixels")
     }
+
+    @Test func theMarkdownBarAndTheSourceAndThePreviewDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.html = "<p>Hello <strong>Ann</strong></p>"
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        model.markdownPause = .milliseconds(20)
+        model.body.select(NSRange(location: model.body.string.utf16.count, length: 0))
+        model.body.insertText("\n## Next steps\n- call Ann")
+        let limit = ContinuousClock.now + .seconds(30)
+        while !model.markdownBarShown, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.markdownBarShown)
+        let bar = try ThreadRowRenderTests().render(
+            ComposeView(model: model), named: "markdown-bar", dark: false,
+            size: CGSize(width: 640, height: 420))
+        await model.switchFormat(to: .markdown)
+        let source = try ThreadRowRenderTests().render(
+            ComposeView(model: model), named: "markdown-source", dark: false,
+            size: CGSize(width: 640, height: 420))
+        #expect(bar > 300 && source > 300)
+    }
 }

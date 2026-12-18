@@ -9,6 +9,7 @@ import SwiftUI
 struct MenuBar: Commands {
     let core: AppCore?
     @FocusedValue(\.menuTarget) private var target
+    @FocusedValue(\.composeModel) private var composer
 
     var body: some Commands {
         // Print and Export sit where Mail has them, in File.
@@ -29,6 +30,9 @@ struct MenuBar: Commands {
         }
         CommandGroup(after: .toolbar) {
             items(.view)
+        }
+        CommandMenu(tr("Format")) {
+            FormatItems(model: composer)
         }
         CommandMenu(tr("Message")) {
             items(.message)
