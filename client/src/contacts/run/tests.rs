@@ -347,7 +347,10 @@ async fn showing_a_contact_opens_the_person_in_all_and_a_stranger_does_nothing()
     run.reload().await;
     run.show_list(List::Vips).await;
     assert_eq!(desk.last_list().list_id, "vips");
-    assert!(run.show_contact("PRIYA@x.example").await.found, "any case matches");
+    assert!(
+        run.show_contact("PRIYA@x.example").await.found,
+        "any case matches"
+    );
     let list = desk.last_list();
     assert_eq!(list.list_id, "all");
     assert_eq!(name_of(&desk.last_page()), "Priya Raman");
@@ -364,6 +367,35 @@ async fn showing_a_contact_reads_the_book_when_the_space_has_just_opened() {
     // No reload yet: the first read is still on its way.
     assert!(run.show_contact("zed@x.example").await.found);
     assert_eq!(name_of(&desk.last_page()), "Zed Zimmer");
+}
+
+#[tokio::test]
+async fn showing_a_contact_asks_again_when_a_newer_read_overtook_its_own() {
+    let (run, port, _desk) = over(&PEOPLE);
+    // Its own read waits at gate A; another read starts and waits at gate B,
+    // so when A lets go the first read finds a newer one running and is
+    // dropped, with the book still empty.
+    let gate_a = port.hold_load();
+    let showing = run.show_contact("zed@x.example");
+    tokio::pin!(showing);
+    tokio::select! {
+        biased;
+        _ = &mut showing => panic!("it finished with nothing read"),
+        _ = tokio::task::yield_now() => {}
+    }
+    let gate_b = port.hold_load();
+    let racing = run.reload();
+    tokio::pin!(racing);
+    tokio::select! {
+        biased;
+        _ = &mut racing => panic!("the held read finished"),
+        _ = tokio::task::yield_now() => {}
+    }
+    gate_a.notify_one();
+    let shown = showing.await;
+    gate_b.notify_one();
+    racing.await;
+    assert!(shown.found, "a read that was dropped is asked for again");
 }
 
 #[tokio::test]
@@ -705,6 +737,84 @@ async fn edit_ada(day: &str, edit: impl FnOnce(&mut Values)) -> (FakeRun, Rc<Fak
         Saved::Done
     );
     (run, desk)
+}
+
+#[tokio::test]
+async fn a_save_compares_against_the_contact_as_the_form_opened() {
+    let (run, port, desk) = over(&[]);
+    address_book::save(
+        &port.store.conn.lock().unwrap(),
+        &with_birthday("1990-01-01"),
+    )
+    .unwrap();
+    run.reload().await;
+    let key = key_of(&run, "Ada Lovelace");
+    run.begin_edit(Some(key)).await;
+    let PageData::Form(open) = desk.last_page() else {
+        panic!("the form opens");
+    };
+    // Another device sets her organization while the form is open.
+    let mut remote = with_birthday("1990-01-01");
+    remote[0].organization = Some("Remote Org".into());
+    address_book::save(&port.store.conn.lock().unwrap(), &remote).unwrap();
+    run.reload().await;
+    let mut values = open.values;
+    values.name = "Ada L".into();
+    assert_eq!(
+        run.save_form(values, PhotoChange::Keep, 1).await,
+        Saved::Done
+    );
+    let ada = port
+        .store
+        .stored()
+        .into_iter()
+        .find(|c| c.resource == "r/1/ada")
+        .unwrap();
+    assert_eq!(ada.name.as_deref(), Some("Ada L"));
+    assert_eq!(
+        ada.organization.as_deref(),
+        Some("Remote Org"),
+        "the name was the only change this save made"
+    );
+}
+
+#[tokio::test]
+async fn deleting_another_row_leaves_an_open_form_and_its_typing_alone() {
+    let (run, _port, desk) = over(&PEOPLE);
+    run.reload().await;
+    let ada = key_of(&run, "Ada Lovelace");
+    let zed = key_of(&run, "Zed Zimmer");
+    run.begin_edit(Some(ada.clone())).await;
+    run.form_changed(true);
+    let before = run.with(|s| s.selected.clone());
+    run.delete(vec![zed]).await;
+    assert_eq!(
+        run.with(|s| s.pane.clone()),
+        Pane::Edit(ada),
+        "the form stays"
+    );
+    assert!(run.with(|s| s.form_dirty), "its typing is still unsaved");
+    assert_eq!(run.with(|s| s.selected.clone()), before);
+    assert!(matches!(desk.last_page(), PageData::Form(_)));
+}
+
+#[tokio::test]
+async fn deleting_the_person_on_the_page_still_clears_the_page() {
+    let (run, _port, _desk) = over(&PEOPLE);
+    run.reload().await;
+    let zed = key_of(&run, "Zed Zimmer");
+    let row = run.with(|s| {
+        s.rows
+            .iter()
+            .find(|r| r.name == "Zed Zimmer")
+            .unwrap()
+            .id
+            .clone()
+    });
+    run.select(Some(row)).await;
+    run.delete(vec![zed]).await;
+    assert_eq!(run.with(|s| s.pane.clone()), Pane::View);
+    assert!(run.with(|s| s.rows.iter().all(|r| r.name != "Zed Zimmer")));
 }
 
 #[tokio::test]

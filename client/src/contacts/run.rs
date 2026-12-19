@@ -242,6 +242,11 @@ pub struct State {
     /// Whether a link shows the first contact's name, by the row's id.
     pub shown_a: HashMap<String, bool>,
     pub form_dirty: bool,
+    /// The contact an edit form was opened on, as it stood then. A save
+    /// compares the form against this, not against what a read brought
+    /// in since: another device's change is not undone by an unrelated
+    /// edit.
+    pub form_original: Option<mailrs_store::address_book::Contact>,
     /// What the lane on screen takes back, and which lane it is.
     pub undo: Option<writes::Undo>,
     pub lane_token: u64,
@@ -306,6 +311,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 keep: HashMap::new(),
                 shown_a: HashMap::new(),
                 form_dirty: false,
+                form_original: None,
                 undo: None,
                 lane_token: 0,
                 generation: 0,
@@ -764,7 +770,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                     .data
                     .contacts
                     .iter()
-                    .find(|c| c.account_id == *account && &c.resource == resource),
+                    .find(|c| c.account_id == *account && &c.resource == resource)
+                    .cloned(),
                 _ => None,
             };
             if matches!(state.pane, Pane::Edit(_)) && contact.is_none() {
@@ -777,11 +784,12 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                     .filter(|a| Self::reads(&state, a))
                     .map(|a| a.id)
                     .collect();
-                Some(form::open(&state.data, contact, &state.list, &targets))
+                Some(form::open(&state.data, contact.as_ref(), &state.list, &targets))
             }
         };
         match opened {
             Some(opened) => {
+                self.state.borrow_mut().form_original = opened.original.clone();
                 if let Some(desk) = self.desk() {
                     desk.page(PageData::Form(Box::new(opened)));
                 }
@@ -807,7 +815,12 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     pub async fn show_contact(&self, email: &str) -> Shown {
         // The space may have opened a moment ago, with its first read still
         // on the way: nobody can be found in a book that is not here yet.
-        if self.state.borrow().data.contacts.is_empty() {
+        // A read that a newer one overtakes is dropped and leaves the book
+        // empty, so ask again, a few times at most.
+        for _ in 0..3 {
+            if self.closed.get() || !self.state.borrow().data.contacts.is_empty() {
+                break;
+            }
             self.reload().await;
         }
         let id = {

@@ -189,9 +189,26 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
             [one] => pairs::deleted_one_words(one, self.still_has(one).as_deref()),
             many => pairs::deleted_words(many),
         };
-        let (shown, links) = {
+        let (shown, shown_goes, links) = {
             let state = self.state.borrow();
-            (state.selected.clone(), state.data.links.clone())
+            // Whether the person on the page is one of those deleted.
+            let shown_goes = state
+                .selected
+                .as_ref()
+                .and_then(|id| state.rows.iter().find(|r| &r.id == id))
+                .and_then(|row| match row.kind {
+                    RowKind::Person(i) => Some(&state.people[i]),
+                    _ => None,
+                })
+                .is_some_and(|person| {
+                    person.members.iter().any(|&m| {
+                        let held = &state.data.contacts[m];
+                        contacts
+                            .iter()
+                            .any(|c| c.account_id == held.account_id && c.resource == held.resource)
+                    })
+                });
+            (state.selected.clone(), shown_goes, state.data.links.clone())
         };
         let ops::Deleted { gone, failure } =
             ops::delete_many(&self.env.port, contacts, &links).await;
@@ -207,7 +224,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         {
             let mut state = self.state.borrow_mut();
             // The person may have opened someone else meanwhile.
-            if state.selected == shown {
+            if state.selected == shown && shown_goes {
                 state.pane = Pane::View;
                 state.selected = None;
             }
@@ -482,13 +499,10 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     ) -> Saved {
         let (original, owner, reads, demo) = {
             let state = self.state.borrow();
+            // The contact as the form opened on it; a book read since then
+            // may hold a newer one, which this save must not undo.
             let original = match &state.pane {
-                Pane::Edit(key) => state
-                    .data
-                    .contacts
-                    .iter()
-                    .find(|c| c.account_id == key.0 && c.resource == key.1)
-                    .cloned(),
+                Pane::Edit(_) => state.form_original.clone(),
                 _ => None,
             };
             let Some(owner) = state.data.accounts.iter().find(|a| a.id == target).cloned() else {
