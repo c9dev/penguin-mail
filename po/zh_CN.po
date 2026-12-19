@@ -414,7 +414,7 @@ msgstr "打开 Penguin Mail"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4113
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4114
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -432,7 +432,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:287 app/src/ui/window.rs:4135
+#: app/src/tray.rs:287 app/src/ui/window.rs:4136
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "退出"
@@ -459,7 +459,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4134
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4135
 msgid "Donate"
 msgstr "捐款"
 
@@ -467,7 +467,7 @@ msgstr "捐款"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4133
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4134
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -516,12 +516,12 @@ msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1734
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1735
 msgid "Copy Command"
 msgstr "复制命令"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1741
+#: app/src/ui/window.rs:1742
 msgid "Command copied"
 msgstr "已复制命令"
 
@@ -630,24 +630,25 @@ msgstr "重试"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
-#: app/src/ui/composer/mod.rs:2254 app/src/ui/composer/mod.rs:2478
-#: app/src/ui/composer/mod.rs:2902 app/src/ui/composer/mod.rs:3360
-#: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
-#: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
-#: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:672
-#: app/src/ui/rules.rs:880 app/src/ui/sender_prefs.rs:210
-#: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
-#: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
-#: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:50
-#: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
-#: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:344 app/src/ui/window/images.rs:87
-#: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:79
-#: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
+#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
+#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:2254
+#: app/src/ui/composer/mod.rs:2478 app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:3360 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
+#: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
+#: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
+#: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
+#: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
+#: app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
 msgstr "取消"
 
@@ -656,7 +657,7 @@ msgstr "取消"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1677
+#: app/src/ui/window.rs:1678
 msgid "Sign In"
 msgstr "登录"
 
@@ -783,9 +784,9 @@ msgid "Not Now"
 msgstr "暂时不要"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
-#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
+#: app/src/ui/calendar/sidebar.rs:1096 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1814
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1815
 msgid "Grant Access"
 msgstr "授予访问权限"
 
@@ -888,8 +889,8 @@ msgstr ""
 "CalDAV 服务器，例如 Nextcloud。若服务器使用两步登录，请为 Penguin Mail 创建应"
 "用密码。"
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1536
-#: app/src/ui/calendar/sidebar.rs:1547
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1615
+#: app/src/ui/calendar/sidebar.rs:1626
 msgid "Add Calendar"
 msgstr "添加日历"
 
@@ -959,7 +960,7 @@ msgid "Could not sign in"
 msgstr "无法登录"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1337
+#: app/src/ui/calendar/sidebar.rs:1402
 msgid "Sign In Again"
 msgstr "重新登录"
 
@@ -970,7 +971,7 @@ msgstr "再次使用你的 Google 项目"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2517
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2518
 msgid "Open Google Cloud"
 msgstr "打开 Google Cloud"
 
@@ -1064,14 +1065,14 @@ msgstr "解释此会话"
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4252
-#: app/src/ui/window.rs:4253
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4253
+#: app/src/ui/window.rs:4254
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5043 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5044 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "关闭"
 
@@ -1298,7 +1299,7 @@ msgstr "编辑 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2618 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3843
+#: app/src/ui/window.rs:3844
 msgid "Remove"
 msgstr "移除"
 
@@ -1342,7 +1343,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents。可在前方加上 NAME=value "
 "设置环境变量。URL 则通过 HTTP 连接至服务器。"
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
 #: app/src/ui/composer/mod.rs:3355 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1389,7 +1390,7 @@ msgstr "测试"
 msgid "Save"
 msgstr "保存"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:586
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "添加"
@@ -2242,8 +2243,8 @@ msgstr "私密"
 msgid "Only people who can change this calendar see the details"
 msgstr "仅有可更改此日历的人能查看详细数据"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:423
-#: app/src/ui/calendar/sidebar.rs:1600 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/sidebar.rs:1679 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "颜色"
@@ -2567,35 +2568,36 @@ msgstr[0] "所有设备上的此日历及其 {count} 个活动都会删除。此
 msgid "A calendar of your own on {account}, on every device."
 msgstr "在 {account} 创建自己的日历，所有设备都可使用。"
 
-#: app/src/ui/calendar/manage.rs:157
+#: app/src/ui/calendar/manage.rs:159
 msgid "Could not change the calendar list: {reason}"
 msgstr "无法更改日历列表：{reason}"
 
-#: app/src/ui/calendar/manage.rs:167 app/src/ui/window/organize.rs:271
+#: app/src/ui/calendar/manage.rs:169 app/src/ui/window/organize.rs:271
 msgid "Could not change the color: {reason}"
 msgstr "无法更改颜色：{reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:295
 msgid "Rename Calendar"
 msgstr "重命名日历"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
+#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
+#: app/src/ui/calendar/manage.rs:562
 msgid "Calendar name"
 msgstr "日历名称"
 
-#: app/src/ui/calendar/manage.rs:295 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "重命名"
 
-#: app/src/ui/calendar/manage.rs:316
+#: app/src/ui/calendar/manage.rs:325
 msgid "Could not rename the calendar: {reason}"
 msgstr "无法重命名日历：{reason}"
 
-#: app/src/ui/calendar/manage.rs:340
+#: app/src/ui/calendar/manage.rs:349
 msgid "Delete “{calendar}”?"
 msgstr "是否删除「{calendar}」？"
 
-#: app/src/ui/calendar/manage.rs:344 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:779
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2604,53 +2606,53 @@ msgstr "是否删除「{calendar}」？"
 msgid "Delete"
 msgstr "删除"
 
-#: app/src/ui/calendar/manage.rs:352
+#: app/src/ui/calendar/manage.rs:361
 msgid "Deleted “{calendar}”"
 msgstr "已删除「{calendar}」"
 
-#: app/src/ui/calendar/manage.rs:359
+#: app/src/ui/calendar/manage.rs:368
 msgid "Could not delete the calendar: {reason}"
 msgstr "无法删除日历：{reason}"
 
-#: app/src/ui/calendar/manage.rs:377
+#: app/src/ui/calendar/manage.rs:386
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "是否取消订阅「{calendar}」？"
 
-#: app/src/ui/calendar/manage.rs:381
+#: app/src/ui/calendar/manage.rs:390
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
 msgstr "所有设备的 Google 日历列表都会移除此日历。之后仍可重新订阅。"
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2399
+#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2399
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消订阅"
 
-#: app/src/ui/calendar/manage.rs:394
+#: app/src/ui/calendar/manage.rs:403
 msgid "Could not unsubscribe: {reason}"
 msgstr "无法取消订阅：{reason}"
 
-#: app/src/ui/calendar/manage.rs:411
+#: app/src/ui/calendar/manage.rs:420
 msgid "New Calendar"
 msgstr "新建日历"
 
-#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "创建"
 
-#: app/src/ui/calendar/manage.rs:476
+#: app/src/ui/calendar/manage.rs:485
 msgid "Could not make the calendar: {reason}"
 msgstr "无法创建日历：{reason}"
 
-#: app/src/ui/calendar/manage.rs:487
+#: app/src/ui/calendar/manage.rs:496
 msgid "Subscribe to Calendar"
 msgstr "订阅日历"
 
-#: app/src/ui/calendar/manage.rs:489
+#: app/src/ui/calendar/manage.rs:498
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2659,39 +2661,62 @@ msgstr ""
 "请输入已发布日历的网址，网址须以 https 或 webcal 开头。Google 日历会定期获取"
 "内容，并在所有设备上显示。可查看此日历，但无法更改内容。"
 
-#: app/src/ui/calendar/manage.rs:499
+#: app/src/ui/calendar/manage.rs:508
 msgid "Calendar address"
 msgstr "日历网址"
 
-#: app/src/ui/calendar/manage.rs:503
+#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
 msgid "Subscribe"
 msgstr "订阅"
 
-#: app/src/ui/calendar/manage.rs:526
+#: app/src/ui/calendar/manage.rs:535
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "已订阅。Google 日历读取此地址后，活动就会显示。"
 
-#: app/src/ui/calendar/manage.rs:528
+#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
 msgid "Could not subscribe: {reason}"
 msgstr "无法订阅：{reason}"
 
-#: app/src/ui/calendar/manage.rs:541
+#: app/src/ui/calendar/manage.rs:547
+msgid "Subscribe to Calendar Link"
+msgstr "订阅日历链接"
+
+#: app/src/ui/calendar/manage.rs:549
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"粘贴以 https 或 webcal 开头的公开日历链接。无需登录。你可以阅读，但不能修改。"
+
+#: app/src/ui/calendar/manage.rs:557
+msgid "Calendar link"
+msgstr "日历链接"
+
+#: app/src/ui/calendar/manage.rs:559
+msgid "Name (optional)"
+msgstr "名称（可选）"
+
+#: app/src/ui/calendar/manage.rs:594
+msgid "Subscribed. The events arrive in a moment."
+msgstr "已订阅。日程稍后出现。"
+
+#: app/src/ui/calendar/manage.rs:611
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "将 Google 日历的公共假日加入 {account}。"
 
-#: app/src/ui/calendar/manage.rs:554
+#: app/src/ui/calendar/manage.rs:624
 msgid "Holiday Calendars"
 msgstr "假日日历"
 
-#: app/src/ui/calendar/manage.rs:569
+#: app/src/ui/calendar/manage.rs:639
 msgid "Added"
 msgstr "已添加"
 
-#: app/src/ui/calendar/manage.rs:592
+#: app/src/ui/calendar/manage.rs:662
 msgid "Add holidays in {region}"
 msgstr "添加 {region} 的假日"
 
-#: app/src/ui/calendar/manage.rs:610
+#: app/src/ui/calendar/manage.rs:680
 msgid "Could not add the holidays: {reason}"
 msgstr "无法添加假日：{reason}"
 
@@ -2753,8 +2778,8 @@ msgstr "全天活动"
 msgid "All-day"
 msgstr "全天"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
+#: app/src/ui/calendar/sidebar.rs:390 app/src/ui/preferences.rs:1576
 #: app/src/ui/preferences.rs:1767
 msgid "%a"
 msgstr "%a"
@@ -2924,7 +2949,7 @@ msgstr "日历：{name}"
 msgid "%A %-d"
 msgstr "%-d 日（%A）"
 
-#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:996
+#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1037
 msgid "%B %Y"
 msgstr "%Y 年 %B"
 
@@ -3060,148 +3085,172 @@ msgstr "下一周"
 msgid "Previous Week"
 msgstr "前一周"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:618
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:659
 msgid "Next Month"
 msgstr "下一个月"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:617
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:658
 msgid "Previous Month"
 msgstr "前一个月"
 
-#: app/src/ui/calendar/sidebar.rs:700 app/src/ui/calendar/sidebar.rs:704
+#: app/src/ui/calendar/sidebar.rs:79
+msgid "Subscriptions"
+msgstr "订阅"
+
+#: app/src/ui/calendar/sidebar.rs:741 app/src/ui/calendar/sidebar.rs:745
 msgid "Birthdays"
 msgstr "生日"
 
-#: app/src/ui/calendar/sidebar.rs:722
+#: app/src/ui/calendar/sidebar.rs:763
 msgid "Waiting for your answer"
 msgstr "正在等待回复"
 
-#: app/src/ui/calendar/sidebar.rs:885
+#: app/src/ui/calendar/sidebar.rs:926
 msgid "Open mail"
 msgstr "打开邮件"
 
-#: app/src/ui/calendar/sidebar.rs:1040
+#: app/src/ui/calendar/sidebar.rs:1086
 msgid "Grant Access to show shared calendars"
 msgstr "授予访问权限以显示共享日历"
 
-#: app/src/ui/calendar/sidebar.rs:1046
+#: app/src/ui/calendar/sidebar.rs:1092
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail 无法查看此账号的日历"
 
-#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:405
+#: app/src/ui/calendar/sidebar.rs:1104 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "未连接"
 
-#: app/src/ui/calendar/sidebar.rs:1063
+#: app/src/ui/calendar/sidebar.rs:1109
 msgid "The server refused the password"
 msgstr "服务器拒绝此密码"
 
-#: app/src/ui/calendar/sidebar.rs:1152
+#: app/src/ui/calendar/sidebar.rs:1204
 msgid "Show or hide this account's calendars"
 msgstr "显示或隐藏此账号的日历"
 
-#: app/src/ui/calendar/sidebar.rs:1238
+#: app/src/ui/calendar/sidebar.rs:1256
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "订阅。你只能阅读此日历。{reason}"
+
+#: app/src/ui/calendar/sidebar.rs:1259
+msgid "Subscription. You can only read this calendar"
+msgstr "订阅。你只能阅读此日历"
+
+#: app/src/ui/calendar/sidebar.rs:1303
 msgid "Calendar options"
 msgstr "日历选项"
 
-#: app/src/ui/calendar/sidebar.rs:1243
+#: app/src/ui/calendar/sidebar.rs:1308
 msgid "Options for {calendar}"
 msgstr "{calendar} 的选项"
 
-#: app/src/ui/calendar/sidebar.rs:1286 app/src/ui/contacts_prefs.rs:408
+#: app/src/ui/calendar/sidebar.rs:1351 app/src/ui/contacts_prefs.rs:408
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "连接"
 
-#: app/src/ui/calendar/sidebar.rs:1293 app/src/ui/contacts_prefs.rs:414
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/contacts_prefs.rs:414
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "连接 {account} 的日历"
 
-#: app/src/ui/calendar/sidebar.rs:1315 app/src/ui/contacts_prefs.rs:524
+#: app/src/ui/calendar/sidebar.rs:1380 app/src/ui/contacts_prefs.rs:524
 msgid "Grant Access for {account}"
 msgstr "授予 {account} 访问权限"
 
-#: app/src/ui/calendar/sidebar.rs:1346
+#: app/src/ui/calendar/sidebar.rs:1411
 msgid "Sign in again to {account}"
 msgstr "重新登录 {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1359 app/src/ui/sidebar.rs:2941
+#: app/src/ui/calendar/sidebar.rs:1424 app/src/ui/sidebar.rs:2941
 msgid "Sign In Again…"
 msgstr "重新登录…"
 
-#: app/src/ui/calendar/sidebar.rs:1360
+#: app/src/ui/calendar/sidebar.rs:1425
 msgid "Contacts Server…"
 msgstr "联系人服务器…"
 
-#: app/src/ui/calendar/sidebar.rs:1361 app/src/ui/sidebar.rs:2949
+#: app/src/ui/calendar/sidebar.rs:1426 app/src/ui/sidebar.rs:2949
 msgid "Remove Account…"
 msgstr "移除账号…"
 
-#: app/src/ui/calendar/sidebar.rs:1375 app/src/ui/sidebar.rs:2956
+#: app/src/ui/calendar/sidebar.rs:1440 app/src/ui/sidebar.rs:2956
 msgid "Account options"
 msgstr "账号选项"
 
-#: app/src/ui/calendar/sidebar.rs:1380 app/src/ui/sidebar.rs:2961
+#: app/src/ui/calendar/sidebar.rs:1445 app/src/ui/sidebar.rs:2961
 msgid "Options for {account}"
 msgstr "{account} 的选项"
 
-#: app/src/ui/calendar/sidebar.rs:1492
+#: app/src/ui/calendar/sidebar.rs:1562
 msgid "{address}. You can only read this calendar"
 msgstr "{address}。此为只读日历"
 
-#: app/src/ui/calendar/sidebar.rs:1516
+#: app/src/ui/calendar/sidebar.rs:1586
 msgid "New Calendar…"
 msgstr "新建日历…"
 
-#: app/src/ui/calendar/sidebar.rs:1517
+#: app/src/ui/calendar/sidebar.rs:1587
 msgid "Subscribe to Calendar…"
 msgstr "订阅日历…"
 
-#: app/src/ui/calendar/sidebar.rs:1518
+#: app/src/ui/calendar/sidebar.rs:1588
 msgid "Holiday Calendars…"
 msgstr "假日日历…"
 
-#: app/src/ui/calendar/sidebar.rs:1567
+#: app/src/ui/calendar/sidebar.rs:1600
+msgid "Subscribe to Calendar Link…"
+msgstr "订阅日历链接…"
+
+#: app/src/ui/calendar/sidebar.rs:1604
+msgid "Without an Account"
+msgstr "无账户"
+
+#: app/src/ui/calendar/sidebar.rs:1646
 msgid "Hide from the List"
 msgstr "从列表隐藏"
 
-#: app/src/ui/calendar/sidebar.rs:1572
+#: app/src/ui/calendar/sidebar.rs:1651
 msgid "Unmute Reminders"
 msgstr "取消静音提醒"
 
-#: app/src/ui/calendar/sidebar.rs:1573
+#: app/src/ui/calendar/sidebar.rs:1652
 msgid "Mute Reminders"
 msgstr "静音提醒"
 
-#: app/src/ui/calendar/sidebar.rs:1592
+#: app/src/ui/calendar/sidebar.rs:1671
 msgid "Original Color"
 msgstr "原始颜色"
 
-#: app/src/ui/calendar/sidebar.rs:1604 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/window.rs:4095
+msgid "Refresh"
+msgstr "刷新"
+
+#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "重命名…"
 
-#: app/src/ui/calendar/sidebar.rs:1605 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1685 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "删除…"
 
-#: app/src/ui/calendar/sidebar.rs:1608 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "取消订阅…"
 
-#: app/src/ui/calendar/sidebar.rs:1635
+#: app/src/ui/calendar/sidebar.rs:1715
 msgid "Show {calendar}"
 msgstr "显示 {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1653
+#: app/src/ui/calendar/sidebar.rs:1734
 msgid "Hidden Calendars"
 msgstr "隐藏的日历"
 
-#: app/src/ui/calendar/sidebar.rs:1673
+#: app/src/ui/calendar/sidebar.rs:1754
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} 个隐藏的日历"
@@ -4163,7 +4212,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4114
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4115
 msgid "Contacts"
 msgstr "联系人"
 
@@ -4811,7 +4860,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4124
+#: app/src/ui/window.rs:4125
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -5431,7 +5480,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4351
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4352
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -6240,7 +6289,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4098
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4099
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -6777,7 +6826,7 @@ msgstr "将 {account} 下移"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4131 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "首选项"
 
@@ -7465,7 +7514,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4117
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4118
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -8067,7 +8116,7 @@ msgstr "无法加载邮件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已添加 {account}。正在下载邮件…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3419
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3420
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登录。"
 
@@ -8200,167 +8249,163 @@ msgstr "Penguin Mail（演示）"
 msgid "Could not read accounts: {reason}"
 msgstr "无法读取账号：{reason}"
 
-#: app/src/ui/window.rs:1854
+#: app/src/ui/window.rs:1855
 msgid "Review Certificate"
 msgstr "检查证书"
 
-#: app/src/ui/window.rs:1891
+#: app/src/ui/window.rs:1892
 msgid "Could not keep the certificate"
 msgstr "无法保存证书"
 
-#: app/src/ui/window.rs:2405
+#: app/src/ui/window.rs:2406
 msgid "Could not delete the mail: {reason}"
 msgstr "无法删除邮件：{reason}"
 
-#: app/src/ui/window.rs:2515
+#: app/src/ui/window.rs:2516
 msgid "Turn On the {service}"
 msgstr "启用 {service}"
 
-#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2723
+#: app/src/ui/window.rs:2721 app/src/ui/window.rs:2724
 msgid "Move to Inbox"
 msgstr "移至收件箱"
 
-#: app/src/ui/window.rs:2900
+#: app/src/ui/window.rs:2901
 msgid "Search all folders"
 msgstr "搜索所有文件夹"
 
-#: app/src/ui/window.rs:2964
+#: app/src/ui/window.rs:2965
 msgid "Select mail from one account to tag it."
 msgstr "请选择同一账号中的邮件以添加类别。"
 
-#: app/src/ui/window.rs:2976
+#: app/src/ui/window.rs:2977
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此账号尚无类别。请在 Outlook 中创建。"
 
-#: app/src/ui/window.rs:3097
+#: app/src/ui/window.rs:3098
 msgid "Add an account to reply or forward"
 msgstr "添加账号后即可回复或转发"
 
-#: app/src/ui/window.rs:3202
+#: app/src/ui/window.rs:3203
 msgid "Could not include {file}: {reason}"
 msgstr "无法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3283
+#: app/src/ui/window.rs:3284
 msgid "The server had already sent this message."
 msgstr "服务器已经发送这封邮件。"
 
-#: app/src/ui/window.rs:3288
+#: app/src/ui/window.rs:3289
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "这封邮件已在其他应用中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3304 app/src/ui/window.rs:3327
+#: app/src/ui/window.rs:3305 app/src/ui/window.rs:3328
 msgid "Could not open the draft: {reason}"
 msgstr "无法打开草稿：{reason}"
 
-#: app/src/ui/window.rs:3619
+#: app/src/ui/window.rs:3620
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登录功能。"
 
-#: app/src/ui/window.rs:3633
+#: app/src/ui/window.rs:3634
 msgid "Continue in your browser"
 msgstr "请在浏览器中继续"
 
-#: app/src/ui/window.rs:3683
+#: app/src/ui/window.rs:3684
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登录功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3686
+#: app/src/ui/window.rs:3687
 msgid "Set up your own Google project"
 msgstr "设置您自己的 Google 项目"
 
-#: app/src/ui/window.rs:3705
+#: app/src/ui/window.rs:3706
 msgid "Get a Release"
 msgstr "取得发行版本"
 
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3830
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "无法检查服务器保留待稍后发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3840
+#: app/src/ui/window.rs:3841
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3860
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3873
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3874
+#: app/src/ui/window.rs:3875
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4094
-msgid "Refresh"
-msgstr "刷新"
-
-#: app/src/ui/window.rs:4107 app/src/ui/window.rs:4205
+#: app/src/ui/window.rs:4108 app/src/ui/window.rs:4206
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/ui/window.rs:4115
+#: app/src/ui/window.rs:4116
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4116
+#: app/src/ui/window.rs:4117
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4128
+#: app/src/ui/window.rs:4129
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4133 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4143
+#: app/src/ui/window.rs:4142 app/src/ui/window.rs:4144
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4217 app/src/ui/window.rs:4218
+#: app/src/ui/window.rs:4218 app/src/ui/window.rs:4219
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4298
+#: app/src/ui/window.rs:4299
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/ui/window.rs:4352
+#: app/src/ui/window.rs:4353
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4669
+#: app/src/ui/window.rs:4670
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:4785
+#: app/src/ui/window.rs:4786
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:4925
+#: app/src/ui/window.rs:4926
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:4927 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4928 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:4992
+#: app/src/ui/window.rs:4993
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5018
+#: app/src/ui/window.rs:5019
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5020
+#: app/src/ui/window.rs:5021
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11215,19 +11260,19 @@ msgstr ""
 "命令在沙箱中运行，无法访问您的邮件或主文件夹。{network}“始终允许”仅适用于此命"
 "令及完全相同的标准输入。"
 
-#: client/src/assistant/sources/web.rs:78
+#: client/src/assistant/sources/web.rs:79
 msgid "Add a Brave Search API key."
 msgstr "请添加 Brave Search API 密钥。"
 
-#: client/src/assistant/sources/web.rs:80
+#: client/src/assistant/sources/web.rs:81
 msgid "Enter the address of a SearXNG server."
 msgstr "请输入 SearXNG 服务器的地址。"
 
-#: client/src/assistant/sources/web.rs:90
+#: client/src/assistant/sources/web.rs:91
 msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr "请选择 Brave Search 或 SearXNG 供本地模型搜索。"
 
-#: client/src/assistant/sources/web.rs:356
+#: client/src/assistant/sources/web.rs:357
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -11243,7 +11288,7 @@ msgstr ""
 "网站会收到完整网址，包括问号后的所有内容。[始终允许] 只适用于此网址，不包含其"
 "他网址。"
 
-#: client/src/assistant/sources/web.rs:470
+#: client/src/assistant/sources/web.rs:471
 msgid "Keenable refused the API key."
 msgstr "Keenable 拒绝了 API 密钥。"
 
@@ -11688,29 +11733,29 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 无法更新邮件数据库，已保留旧数据库。"
 
 #: client/src/core.rs:1064 client/src/core.rs:1137 client/src/core.rs:1213
-#: client/src/core.rs:1342 client/src/core.rs:1356 client/src/core.rs:1409
-#: client/src/core.rs:1464 client/src/core.rs:1563 client/src/core.rs:1819
+#: client/src/core.rs:1372 client/src/core.rs:1386 client/src/core.rs:1439
+#: client/src/core.rs:1494 client/src/core.rs:1593 client/src/core.rs:1849
 msgid "Demo mode cannot add real accounts."
 msgstr "演示模式无法添加真实账号。"
 
-#: client/src/core.rs:1738 client/src/core.rs:1764
+#: client/src/core.rs:1768 client/src/core.rs:1794
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此账号没有保存日历或联系人服务器接受的密码。"
 
-#: client/src/core.rs:1888
+#: client/src/core.rs:1918
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "请先移除此账户的共享邮箱，再移除用于登录的账户。"
 
-#: client/src/core.rs:2085 client/src/core.rs:2185
+#: client/src/core.rs:2115 client/src/core.rs:2215
 msgid "The demo cannot switch accounts."
 msgstr "演示模式无法切换账号。"
 
-#: client/src/core.rs:2139
+#: client/src/core.rs:2169
 msgid "The demo cannot connect a calendar."
 msgstr "演示模式下无法连接日历。"
 
-#: client/src/core.rs:2205
+#: client/src/core.rs:2235
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等待浏览器五分钟，停止等待。"
 
@@ -12821,15 +12866,15 @@ msgstr "由 Nix 提供更新"
 msgid "Download a new AppImage to update"
 msgstr "下载新的 AppImage 即可更新"
 
-#: client/src/permission.rs:92
+#: client/src/permission.rs:94
 msgid "Penguin Mail needs permission to change {service} settings"
 msgstr "Penguin Mail 需要权限才能更改 {service} 的设置"
 
-#: client/src/permission.rs:131
+#: client/src/permission.rs:133
 msgid "Allow Changes to {service} Settings"
 msgstr "允许更改 {service} 设置"
 
-#: client/src/permission.rs:135
+#: client/src/permission.rs:137
 msgid ""
 "Penguin Mail needs permission to change {service} settings for {account}. "
 "{company} asks you to confirm in your browser."
@@ -12837,22 +12882,22 @@ msgstr ""
 "Penguin Mail 需要权限才能更改 {service} 的设置（账号：{account}）。{company} "
 "会要求在浏览器中确认。"
 
-#: client/src/permission.rs:140
+#: client/src/permission.rs:142
 msgid "Allow Penguin Mail to Delete Mail"
 msgstr "允许 Penguin Mail 删除邮件"
 
-#: client/src/permission.rs:142
+#: client/src/permission.rs:144
 msgid ""
 "Deleting mail for good needs one more permission for {account}. {company} "
 "asks you to confirm in your browser."
 msgstr ""
 "永久删除邮件需要 {account} 的另一项权限。{company} 会要求在浏览器中确认。"
 
-#: client/src/permission.rs:147
+#: client/src/permission.rs:149
 msgid "Allow Penguin Mail to Read Your Contacts"
 msgstr "允许 Penguin Mail 读取联系人"
 
-#: client/src/permission.rs:149
+#: client/src/permission.rs:151
 msgid ""
 "Reading the contacts of {account} needs one more permission. {company} asks "
 "you to confirm in your browser. Names and photos stay on this computer."
@@ -12860,29 +12905,29 @@ msgstr ""
 "读取 {account} 的联系人需要另一项权限。{company} 会要求在浏览器中确认。姓名与"
 "照片会留在此电脑上。"
 
-#: client/src/permission.rs:155
+#: client/src/permission.rs:157
 msgid "Allow Penguin Mail to Change Your Contacts"
 msgstr "允许 Penguin Mail 更改联系人"
 
-#: client/src/permission.rs:157
+#: client/src/permission.rs:159
 msgid ""
 "The assistant needs permission to add and change the contacts of {account}. "
 "{company} asks you to confirm in your browser."
 msgstr ""
 "助手需要添加及更改 {account} 联系人的权限。{company} 会要求在浏览器中确认。"
 
-#: client/src/permission.rs:162 client/src/permission.rs:169
+#: client/src/permission.rs:164 client/src/permission.rs:171
 msgid "Allow Penguin Mail to Use Your Calendar"
 msgstr "允许 Penguin Mail 使用日历"
 
-#: client/src/permission.rs:164
+#: client/src/permission.rs:166
 msgid ""
 "The assistant needs permission to read and change events on the calendar for "
 "{account}. {company} asks you to confirm in your browser."
 msgstr ""
 "助手需要读取及更改 {account} 日历活动的权限。{company} 会要求在浏览器中确认。"
 
-#: client/src/permission.rs:171
+#: client/src/permission.rs:173
 msgid ""
 "Your reply went to the organizer as mail. With permission to change events "
 "on the calendar for {account}, the meeting is marked on your own calendar "
@@ -12891,11 +12936,11 @@ msgstr ""
 "已以邮件回复组织者。取得更改 {account} 日历活动的权限后，也会在自己的日历中标"
 "记此会议。{company} 会要求在浏览器中确认。"
 
-#: client/src/permission.rs:177
+#: client/src/permission.rs:179
 msgid "Allow Penguin Mail to Manage Your Calendars"
 msgstr "允许 Penguin Mail 管理日历"
 
-#: client/src/permission.rs:179
+#: client/src/permission.rs:181
 msgid ""
 "Making, renaming and deleting calendars, and subscribing to one, needs one "
 "more permission for {account}. {company} asks you to confirm in your browser."
@@ -12903,11 +12948,11 @@ msgstr ""
 "创建、重命名、删除及订阅日历需要 {account} 的另一项权限。{company} 会要求在浏"
 "览器中确认。"
 
-#: client/src/permission.rs:185
+#: client/src/permission.rs:187
 msgid "Allow Penguin Mail to Add Files to Google Drive"
 msgstr "允许 Penguin Mail 添加文件至 Google 云端硬盘"
 
-#: client/src/permission.rs:187
+#: client/src/permission.rs:189
 msgid ""
 "Attaching a file from this computer to an event puts it in Google Drive for "
 "{account}. Penguin Mail can reach only the files it adds there. Google asks "
@@ -12916,99 +12961,99 @@ msgstr ""
 "将此电脑上的文件附加至活动时，会上传至 {account} 的 Google 云端硬盘。Penguin "
 "Mail 只能访问自己添加的文件。Google 会要求在浏览器中确认。"
 
-#: client/src/permission.rs:262
+#: client/src/permission.rs:264
 msgid "change {service} settings"
 msgstr "更改 {service} 设置"
 
-#: client/src/permission.rs:265
+#: client/src/permission.rs:267
 msgid "delete mail for good"
 msgstr "永久删除邮件"
 
-#: client/src/permission.rs:266
+#: client/src/permission.rs:268
 msgid "read contacts"
 msgstr "读取联系人"
 
-#: client/src/permission.rs:267
+#: client/src/permission.rs:269
 msgid "add and change contacts"
 msgstr "添加及更改联系人"
 
-#: client/src/permission.rs:268
+#: client/src/permission.rs:270
 msgid "use the calendar"
 msgstr "使用日历"
 
-#: client/src/permission.rs:269
+#: client/src/permission.rs:271
 msgid "manage calendars"
 msgstr "管理日历"
 
-#: client/src/permission.rs:270
+#: client/src/permission.rs:272
 msgid "add files to Google Drive"
 msgstr "添加文件至 Google 云端硬盘"
 
-#: client/src/permission.rs:282
+#: client/src/permission.rs:284
 msgid "Change {service} settings"
 msgstr "更改 {service} 设置"
 
-#: client/src/permission.rs:285
+#: client/src/permission.rs:287
 msgid "Rules and automatic reply"
 msgstr "规则与自动回复"
 
-#: client/src/permission.rs:288
+#: client/src/permission.rs:290
 msgid "Change Gmail settings"
 msgstr "更改 Gmail 设置"
 
-#: client/src/permission.rs:289
+#: client/src/permission.rs:291
 msgid "Rules, automatic reply, send-as addresses"
 msgstr "规则、自动回复、发件别名地址"
 
-#: client/src/permission.rs:292
+#: client/src/permission.rs:294
 msgid "Delete mail for good"
 msgstr "永久删除邮件"
 
-#: client/src/permission.rs:293
+#: client/src/permission.rs:295
 msgid "Emptying the trash and spam"
 msgstr "清空回收站与垃圾邮件"
 
-#: client/src/permission.rs:296
+#: client/src/permission.rs:298
 msgid "Read contacts"
 msgstr "读取联系人"
 
-#: client/src/permission.rs:297
+#: client/src/permission.rs:299
 msgid "Names and photos as you write"
 msgstr "撰写时显示姓名与照片"
 
-#: client/src/permission.rs:300
+#: client/src/permission.rs:302
 msgid "Add and change contacts"
 msgstr "添加及更改联系人"
 
-#: client/src/permission.rs:301
+#: client/src/permission.rs:303
 msgid "Saving a sender as a contact"
 msgstr "将发件人保存为联系人"
 
-#: client/src/permission.rs:304
+#: client/src/permission.rs:306
 msgid "Use the calendar"
 msgstr "使用日历"
 
-#: client/src/permission.rs:305
+#: client/src/permission.rs:307
 msgid "Events, invitations, reminders"
 msgstr "活动、邀请、提醒"
 
-#: client/src/permission.rs:308
+#: client/src/permission.rs:310
 msgid "Manage calendars"
 msgstr "管理日历"
 
-#: client/src/permission.rs:309
+#: client/src/permission.rs:311
 msgid "New calendars, colors, subscriptions"
 msgstr "添加日历、颜色、订阅"
 
-#: client/src/permission.rs:312
+#: client/src/permission.rs:314
 msgid "Add files to Google Drive"
 msgstr "添加文件至 Google 云端硬盘"
 
-#: client/src/permission.rs:313
+#: client/src/permission.rs:315
 msgid "Files attached to events"
 msgstr "活动附件"
 
-#: client/src/permission.rs:337
+#: client/src/permission.rs:339
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} 尚未允许 Penguin Mail {missing}"
 
@@ -15122,6 +15167,10 @@ msgstr "{name}的生日（{age}）"
 msgid "{name}'s birthday"
 msgstr "{name}的生日"
 
+#: sync/src/calendar_copy/event_change.rs:450
+msgid "This calendar can only be read."
+msgstr "此日历只能阅读。"
+
 #. A structure read left out required text. Background prefetch retries
 #. with backoff rather than keeping or abandoning the incomplete body.
 #: sync/src/error.rs:17
@@ -15394,6 +15443,38 @@ msgstr "部分分组更改未能保存。请先刷新联系人再重试：{reaso
 #: sync/src/services/ews/outgoing.rs:17
 msgid "The message has no Message-ID."
 msgstr "邮件没有 Message-ID。"
+
+#: sync/src/services/feeds.rs:63
+msgid "A calendar you subscribe to can only be read."
+msgstr "你订阅的日历只能阅读。"
+
+#: sync/src/services/feeds.rs:69
+msgid "This link leads to this computer or the local network."
+msgstr "此链接指向这台电脑或本地网络。"
+
+#: sync/src/services/feeds.rs:71
+msgid "The server answered with the error {status}."
+msgstr "服务器返回了错误 {status}。"
+
+#: sync/src/services/feeds.rs:74
+msgid "The server is busy. Penguin Mail will try again later."
+msgstr "服务器正忙。Penguin Mail 稍后会重试。"
+
+#: sync/src/services/feeds.rs:75
+msgid "The calendar is too large to read."
+msgstr "日历太大，无法读取。"
+
+#: sync/src/services/feeds.rs:76
+msgid "The link does not hold a calendar."
+msgstr "此链接不包含日历。"
+
+#: sync/src/services/feeds.rs:77
+msgid "This is not a calendar link."
+msgstr "这不是日历链接。"
+
+#: sync/src/services/feeds.rs:78
+msgid "Penguin Mail could not reach the server."
+msgstr "Penguin Mail 无法连接到服务器。"
 
 #: sync/src/services/finding.rs:410
 msgid "Enter the password for that user name."
@@ -15750,34 +15831,34 @@ msgstr ""
 "[重新登录] 会让 {name} 继续使用位于 {address} 的服务器。若要使用其他服务器或"
 "用户名，请将它添加为独立的日历账号。"
 
-#: sync/src/sign_in/browser.rs:98
+#: sync/src/sign_in/browser.rs:101
 msgid "This address is already in Penguin Mail."
 msgstr "此地址已在 Penguin Mail 中。"
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:124
+#: sync/src/sign_in/browser.rs:127
 msgid "This server does not offer a sign-in in the browser."
 msgstr "此服务器不提供在浏览器中登录。"
 
-#: sync/src/sign_in/browser.rs:131
+#: sync/src/sign_in/browser.rs:134
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
 msgstr "服务器未让 Penguin Mail 保持登录。请改用密码或令牌登录。"
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:146
+#: sync/src/sign_in/browser.rs:149
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "已等待浏览器十分钟，停止等待。"
 
-#: sync/src/sign_in/browser.rs:159
+#: sync/src/sign_in/browser.rs:162
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
 msgstr ""
 "Penguin Mail 在这台电脑上找不到你的 Google 项目。请再次提供密钥以登录。"
 
-#: sync/src/sign_in/browser.rs:171
+#: sync/src/sign_in/browser.rs:174
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -15785,22 +15866,22 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Google 登录功能。请从 github.com/c9dev/penguin-"
 "mail/releases 取得发行版本。"
 
-#: sync/src/sign_in/browser.rs:184
+#: sync/src/sign_in/browser.rs:187
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr "已以 {account} 登录。请选择 {wanted} 以重新连接至该账号。"
 
-#: sync/src/sign_in/browser.rs:194
+#: sync/src/sign_in/browser.rs:197
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
 msgstr ""
 "Penguin Mail 需要邮件访问权限才能运作。请重新登录，并保留勾选 Gmail 权限。"
 
-#: sync/src/sign_in/browser.rs:204
+#: sync/src/sign_in/browser.rs:207
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "所属组织的管理员必须批准 Penguin Mail。"
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:210
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

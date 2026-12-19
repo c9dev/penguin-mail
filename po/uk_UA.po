@@ -440,7 +440,7 @@ msgstr "Відкрити Penguin Mail"
 msgid "New Message"
 msgstr "Нове повідомлення"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4113
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4114
 msgid "Check for Mail"
 msgstr "Перевірити пошту"
 
@@ -458,7 +458,7 @@ msgstr "Що нового у {version}"
 msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
-#: app/src/tray.rs:287 app/src/ui/window.rs:4135
+#: app/src/tray.rs:287 app/src/ui/window.rs:4136
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Вийти"
@@ -486,7 +486,7 @@ msgstr "Що нового"
 msgid "Website"
 msgstr "Вебсайт"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4134
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4135
 msgid "Donate"
 msgstr "Пожертвувати"
 
@@ -494,7 +494,7 @@ msgstr "Пожертвувати"
 msgid "License"
 msgstr "Ліцензія"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4133
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4134
 msgid "About Penguin Mail"
 msgstr "Про Penguin Mail"
 
@@ -544,12 +544,12 @@ msgid "The update to {version} failed"
 msgstr "Не вдалося оновити до {version}"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1734
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1735
 msgid "Copy Command"
 msgstr "Копіювати команду"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1741
+#: app/src/ui/window.rs:1742
 msgid "Command copied"
 msgstr "Команду скопійовано"
 
@@ -659,24 +659,25 @@ msgstr "Повторити спробу"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
-#: app/src/ui/composer/mod.rs:2254 app/src/ui/composer/mod.rs:2478
-#: app/src/ui/composer/mod.rs:2902 app/src/ui/composer/mod.rs:3360
-#: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
-#: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
-#: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:672
-#: app/src/ui/rules.rs:880 app/src/ui/sender_prefs.rs:210
-#: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
-#: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
-#: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:50
-#: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
-#: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:344 app/src/ui/window/images.rs:87
-#: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:79
-#: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
+#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
+#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:2254
+#: app/src/ui/composer/mod.rs:2478 app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:3360 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
+#: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
+#: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
+#: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
+#: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
+#: app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -685,7 +686,7 @@ msgstr "Скасувати"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1677
+#: app/src/ui/window.rs:1678
 msgid "Sign In"
 msgstr "Увійти"
 
@@ -817,9 +818,9 @@ msgid "Not Now"
 msgstr "Не зараз"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
-#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
+#: app/src/ui/calendar/sidebar.rs:1096 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1814
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1815
 msgid "Grant Access"
 msgstr "Надати доступ"
 
@@ -923,8 +924,8 @@ msgstr ""
 "Сервер CalDAV, наприклад Nextcloud. Якщо він використовує двоетапний вхід, "
 "створіть пароль програми для Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1536
-#: app/src/ui/calendar/sidebar.rs:1547
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1615
+#: app/src/ui/calendar/sidebar.rs:1626
 msgid "Add Calendar"
 msgstr "Додати календар"
 
@@ -995,7 +996,7 @@ msgid "Could not sign in"
 msgstr "Не вдалося увійти"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1337
+#: app/src/ui/calendar/sidebar.rs:1402
 msgid "Sign In Again"
 msgstr "Увійти знову"
 
@@ -1006,7 +1007,7 @@ msgstr "Знову використати ваш проєкт Google"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2517
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2518
 msgid "Open Google Cloud"
 msgstr "Відкрити Google Cloud"
 
@@ -1104,14 +1105,14 @@ msgstr "Пояснити це листування"
 msgid "Choose a Model"
 msgstr "Вибрати модель"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4252
-#: app/src/ui/window.rs:4253
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4253
+#: app/src/ui/window.rs:4254
 msgid "Detach"
 msgstr "Відкріпити"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5043 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5044 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Закрити"
 
@@ -1346,7 +1347,7 @@ msgstr "Змінити {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2618 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3843
+#: app/src/ui/window.rs:3844
 msgid "Remove"
 msgstr "Прибрати"
 
@@ -1393,7 +1394,7 @@ msgstr ""
 "Documents. Щоб задати змінні середовища, додайте NAME=value на початку. URL "
 "з'єднується із сервером через HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
 #: app/src/ui/composer/mod.rs:3355 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1440,7 +1441,7 @@ msgstr "Перевірити"
 msgid "Save"
 msgstr "Зберегти"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:586
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Додати"
@@ -2328,8 +2329,8 @@ msgstr "Приватна"
 msgid "Only people who can change this calendar see the details"
 msgstr "Подробиці бачать лише ті, хто може змінювати цей календар"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:423
-#: app/src/ui/calendar/sidebar.rs:1600 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/sidebar.rs:1679 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "Колір"
@@ -2673,35 +2674,36 @@ msgstr[2] ""
 msgid "A calendar of your own on {account}, on every device."
 msgstr "Ваш власний календар в обліковому записі {account}, на всіх пристроях."
 
-#: app/src/ui/calendar/manage.rs:157
+#: app/src/ui/calendar/manage.rs:159
 msgid "Could not change the calendar list: {reason}"
 msgstr "Не вдалося змінити список календарів: {reason}"
 
-#: app/src/ui/calendar/manage.rs:167 app/src/ui/window/organize.rs:271
+#: app/src/ui/calendar/manage.rs:169 app/src/ui/window/organize.rs:271
 msgid "Could not change the color: {reason}"
 msgstr "Не вдалося змінити колір: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:295
 msgid "Rename Calendar"
 msgstr "Перейменувати календар"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
+#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
+#: app/src/ui/calendar/manage.rs:562
 msgid "Calendar name"
 msgstr "Назва календаря"
 
-#: app/src/ui/calendar/manage.rs:295 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Перейменувати"
 
-#: app/src/ui/calendar/manage.rs:316
+#: app/src/ui/calendar/manage.rs:325
 msgid "Could not rename the calendar: {reason}"
 msgstr "Не вдалося перейменувати календар: {reason}"
 
-#: app/src/ui/calendar/manage.rs:340
+#: app/src/ui/calendar/manage.rs:349
 msgid "Delete “{calendar}”?"
 msgstr "Вилучити «{calendar}»?"
 
-#: app/src/ui/calendar/manage.rs:344 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:779
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2710,19 +2712,19 @@ msgstr "Вилучити «{calendar}»?"
 msgid "Delete"
 msgstr "Вилучити"
 
-#: app/src/ui/calendar/manage.rs:352
+#: app/src/ui/calendar/manage.rs:361
 msgid "Deleted “{calendar}”"
 msgstr "Вилучено «{calendar}»"
 
-#: app/src/ui/calendar/manage.rs:359
+#: app/src/ui/calendar/manage.rs:368
 msgid "Could not delete the calendar: {reason}"
 msgstr "Не вдалося вилучити календар: {reason}"
 
-#: app/src/ui/calendar/manage.rs:377
+#: app/src/ui/calendar/manage.rs:386
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Відписатися від «{calendar}»?"
 
-#: app/src/ui/calendar/manage.rs:381
+#: app/src/ui/calendar/manage.rs:390
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2730,35 +2732,35 @@ msgstr ""
 "Його буде прибрано зі списку календарів у Google Calendar на всіх пристроях. "
 "Пізніше ви зможете підписатися на нього знову."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2399
+#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2399
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Відписатися"
 
-#: app/src/ui/calendar/manage.rs:394
+#: app/src/ui/calendar/manage.rs:403
 msgid "Could not unsubscribe: {reason}"
 msgstr "Не вдалося відписатися: {reason}"
 
-#: app/src/ui/calendar/manage.rs:411
+#: app/src/ui/calendar/manage.rs:420
 msgid "New Calendar"
 msgstr "Новий календар"
 
-#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "Створити"
 
-#: app/src/ui/calendar/manage.rs:476
+#: app/src/ui/calendar/manage.rs:485
 msgid "Could not make the calendar: {reason}"
 msgstr "Не вдалося створити календар: {reason}"
 
-#: app/src/ui/calendar/manage.rs:487
+#: app/src/ui/calendar/manage.rs:496
 msgid "Subscribe to Calendar"
 msgstr "Підписатися на календар"
 
-#: app/src/ui/calendar/manage.rs:489
+#: app/src/ui/calendar/manage.rs:498
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2768,40 +2770,65 @@ msgstr ""
 "Відтоді Google Calendar отримуватиме його й показуватиме на всіх пристроях. "
 "Ви зможете переглядати його, але не змінювати."
 
-#: app/src/ui/calendar/manage.rs:499
+#: app/src/ui/calendar/manage.rs:508
 msgid "Calendar address"
 msgstr "Адреса календаря"
 
-#: app/src/ui/calendar/manage.rs:503
+#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
 msgid "Subscribe"
 msgstr "Підписатися"
 
-#: app/src/ui/calendar/manage.rs:526
+#: app/src/ui/calendar/manage.rs:535
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Підписку оформлено. Події з'являться, щойно Google Calendar прочитає адресу."
 
-#: app/src/ui/calendar/manage.rs:528
+#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
 msgid "Could not subscribe: {reason}"
 msgstr "Не вдалося підписатися: {reason}"
 
-#: app/src/ui/calendar/manage.rs:541
+#: app/src/ui/calendar/manage.rs:547
+msgid "Subscribe to Calendar Link"
+msgstr "Підписатися на посилання календаря"
+
+#: app/src/ui/calendar/manage.rs:549
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"Вставте посилання на публічний календар, яке починається з https або webcal. "
+"Входити в обліковий запис не потрібно. Календар можна читати, але не "
+"змінювати."
+
+#: app/src/ui/calendar/manage.rs:557
+msgid "Calendar link"
+msgstr "Посилання на календар"
+
+#: app/src/ui/calendar/manage.rs:559
+msgid "Name (optional)"
+msgstr "Назва (необов’язково)"
+
+#: app/src/ui/calendar/manage.rs:594
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Підписку оформлено. Події з’являться за мить."
+
+#: app/src/ui/calendar/manage.rs:611
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Державні свята з Google Calendar, додані до {account}."
 
-#: app/src/ui/calendar/manage.rs:554
+#: app/src/ui/calendar/manage.rs:624
 msgid "Holiday Calendars"
 msgstr "Календарі свят"
 
-#: app/src/ui/calendar/manage.rs:569
+#: app/src/ui/calendar/manage.rs:639
 msgid "Added"
 msgstr "Додано"
 
-#: app/src/ui/calendar/manage.rs:592
+#: app/src/ui/calendar/manage.rs:662
 msgid "Add holidays in {region}"
 msgstr "Додати свята: {region}"
 
-#: app/src/ui/calendar/manage.rs:610
+#: app/src/ui/calendar/manage.rs:680
 msgid "Could not add the holidays: {reason}"
 msgstr "Не вдалося додати свята: {reason}"
 
@@ -2863,8 +2890,8 @@ msgstr "Події на весь день"
 msgid "All-day"
 msgstr "Увесь день"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
+#: app/src/ui/calendar/sidebar.rs:390 app/src/ui/preferences.rs:1576
 #: app/src/ui/preferences.rs:1767
 msgid "%a"
 msgstr "%a"
@@ -3038,7 +3065,7 @@ msgstr "Календар: {name}"
 msgid "%A %-d"
 msgstr "%A, %-d"
 
-#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:996
+#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1037
 msgid "%B %Y"
 msgstr "%b %Y"
 
@@ -3176,148 +3203,172 @@ msgstr "Наступний тиждень"
 msgid "Previous Week"
 msgstr "Попередній тиждень"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:618
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:659
 msgid "Next Month"
 msgstr "Наступний місяць"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:617
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:658
 msgid "Previous Month"
 msgstr "Попередній місяць"
 
-#: app/src/ui/calendar/sidebar.rs:700 app/src/ui/calendar/sidebar.rs:704
+#: app/src/ui/calendar/sidebar.rs:79
+msgid "Subscriptions"
+msgstr "Підписки"
+
+#: app/src/ui/calendar/sidebar.rs:741 app/src/ui/calendar/sidebar.rs:745
 msgid "Birthdays"
 msgstr "Дні народження"
 
-#: app/src/ui/calendar/sidebar.rs:722
+#: app/src/ui/calendar/sidebar.rs:763
 msgid "Waiting for your answer"
 msgstr "Очікує вашої відповіді"
 
-#: app/src/ui/calendar/sidebar.rs:885
+#: app/src/ui/calendar/sidebar.rs:926
 msgid "Open mail"
 msgstr "Відкрити лист"
 
-#: app/src/ui/calendar/sidebar.rs:1040
+#: app/src/ui/calendar/sidebar.rs:1086
 msgid "Grant Access to show shared calendars"
 msgstr "Надати доступ, щоб показати спільні календарі"
 
-#: app/src/ui/calendar/sidebar.rs:1046
+#: app/src/ui/calendar/sidebar.rs:1092
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail не бачить календарів цього облікового запису"
 
-#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:405
+#: app/src/ui/calendar/sidebar.rs:1104 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "Не підключено"
 
-#: app/src/ui/calendar/sidebar.rs:1063
+#: app/src/ui/calendar/sidebar.rs:1109
 msgid "The server refused the password"
 msgstr "Сервер відхилив пароль"
 
-#: app/src/ui/calendar/sidebar.rs:1152
+#: app/src/ui/calendar/sidebar.rs:1204
 msgid "Show or hide this account's calendars"
 msgstr "Показати або сховати календарі цього облікового запису"
 
-#: app/src/ui/calendar/sidebar.rs:1238
+#: app/src/ui/calendar/sidebar.rs:1256
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Підписка. Цей календар можна лише читати. {reason}"
+
+#: app/src/ui/calendar/sidebar.rs:1259
+msgid "Subscription. You can only read this calendar"
+msgstr "Підписка. Цей календар можна лише читати"
+
+#: app/src/ui/calendar/sidebar.rs:1303
 msgid "Calendar options"
 msgstr "Параметри календаря"
 
-#: app/src/ui/calendar/sidebar.rs:1243
+#: app/src/ui/calendar/sidebar.rs:1308
 msgid "Options for {calendar}"
 msgstr "Параметри для {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1286 app/src/ui/contacts_prefs.rs:408
+#: app/src/ui/calendar/sidebar.rs:1351 app/src/ui/contacts_prefs.rs:408
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Підключити"
 
-#: app/src/ui/calendar/sidebar.rs:1293 app/src/ui/contacts_prefs.rs:414
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/contacts_prefs.rs:414
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Підключити календар для {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1315 app/src/ui/contacts_prefs.rs:524
+#: app/src/ui/calendar/sidebar.rs:1380 app/src/ui/contacts_prefs.rs:524
 msgid "Grant Access for {account}"
 msgstr "Надати доступ для {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1346
+#: app/src/ui/calendar/sidebar.rs:1411
 msgid "Sign in again to {account}"
 msgstr "Увійти знову до {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1359 app/src/ui/sidebar.rs:2941
+#: app/src/ui/calendar/sidebar.rs:1424 app/src/ui/sidebar.rs:2941
 msgid "Sign In Again…"
 msgstr "Увійти знову…"
 
-#: app/src/ui/calendar/sidebar.rs:1360
+#: app/src/ui/calendar/sidebar.rs:1425
 msgid "Contacts Server…"
 msgstr "Сервер контактів…"
 
-#: app/src/ui/calendar/sidebar.rs:1361 app/src/ui/sidebar.rs:2949
+#: app/src/ui/calendar/sidebar.rs:1426 app/src/ui/sidebar.rs:2949
 msgid "Remove Account…"
 msgstr "Прибрати обліковий запис…"
 
-#: app/src/ui/calendar/sidebar.rs:1375 app/src/ui/sidebar.rs:2956
+#: app/src/ui/calendar/sidebar.rs:1440 app/src/ui/sidebar.rs:2956
 msgid "Account options"
 msgstr "Параметри облікового запису"
 
-#: app/src/ui/calendar/sidebar.rs:1380 app/src/ui/sidebar.rs:2961
+#: app/src/ui/calendar/sidebar.rs:1445 app/src/ui/sidebar.rs:2961
 msgid "Options for {account}"
 msgstr "Параметри для {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1492
+#: app/src/ui/calendar/sidebar.rs:1562
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Цей календар можна лише переглядати"
 
-#: app/src/ui/calendar/sidebar.rs:1516
+#: app/src/ui/calendar/sidebar.rs:1586
 msgid "New Calendar…"
 msgstr "Новий календар…"
 
-#: app/src/ui/calendar/sidebar.rs:1517
+#: app/src/ui/calendar/sidebar.rs:1587
 msgid "Subscribe to Calendar…"
 msgstr "Підписатися на календар…"
 
-#: app/src/ui/calendar/sidebar.rs:1518
+#: app/src/ui/calendar/sidebar.rs:1588
 msgid "Holiday Calendars…"
 msgstr "Календарі свят…"
 
-#: app/src/ui/calendar/sidebar.rs:1567
+#: app/src/ui/calendar/sidebar.rs:1600
+msgid "Subscribe to Calendar Link…"
+msgstr "Підписатися на посилання календаря…"
+
+#: app/src/ui/calendar/sidebar.rs:1604
+msgid "Without an Account"
+msgstr "Без облікового запису"
+
+#: app/src/ui/calendar/sidebar.rs:1646
 msgid "Hide from the List"
 msgstr "Сховати зі списку"
 
-#: app/src/ui/calendar/sidebar.rs:1572
+#: app/src/ui/calendar/sidebar.rs:1651
 msgid "Unmute Reminders"
 msgstr "Увімкнути нагадування"
 
-#: app/src/ui/calendar/sidebar.rs:1573
+#: app/src/ui/calendar/sidebar.rs:1652
 msgid "Mute Reminders"
 msgstr "Вимкнути нагадування"
 
-#: app/src/ui/calendar/sidebar.rs:1592
+#: app/src/ui/calendar/sidebar.rs:1671
 msgid "Original Color"
 msgstr "Початковий колір"
 
-#: app/src/ui/calendar/sidebar.rs:1604 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/window.rs:4095
+msgid "Refresh"
+msgstr "Оновити"
+
+#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "Перейменувати…"
 
-#: app/src/ui/calendar/sidebar.rs:1605 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1685 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "Вилучити…"
 
-#: app/src/ui/calendar/sidebar.rs:1608 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "Відписатися…"
 
-#: app/src/ui/calendar/sidebar.rs:1635
+#: app/src/ui/calendar/sidebar.rs:1715
 msgid "Show {calendar}"
 msgstr "Показати {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1653
+#: app/src/ui/calendar/sidebar.rs:1734
 msgid "Hidden Calendars"
 msgstr "Приховані календарі"
 
-#: app/src/ui/calendar/sidebar.rs:1673
+#: app/src/ui/calendar/sidebar.rs:1754
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} прихований календар"
@@ -4311,7 +4362,7 @@ msgstr[2] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4114
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4115
 msgid "Contacts"
 msgstr "Контакти"
 
@@ -5006,7 +5057,7 @@ msgid "Export…"
 msgstr "Експортувати…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4124
+#: app/src/ui/window.rs:4125
 msgid "Customize Toolbar…"
 msgstr "Налаштувати панель інструментів…"
 
@@ -5646,7 +5697,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Дозволити «Сховати e-mail»"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4351
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4352
 msgid "Add an account first"
 msgstr "Спершу додайте обліковий запис"
 
@@ -6517,7 +6568,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Сповіщення перед кожною подією в час, заданий подією або її календарем"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4098
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4099
 msgid "Show Declined Events"
 msgstr "Показувати відхилені події"
 
@@ -7083,7 +7134,7 @@ msgstr "Перемістити {account} вниз"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4131 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -7797,7 +7848,7 @@ msgstr "Автовідповідь…"
 msgid "Rules…"
 msgstr "Правила…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4117
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4118
 msgid "Hide My Email…"
 msgstr "Сховати e-mail…"
 
@@ -8427,7 +8478,7 @@ msgstr "Не вдалося завантажити пошту: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "Додано {account}. Завантаження пошти…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3419
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3420
 msgid "{account} is signed in again."
 msgstr "Вхід до {account} виконано знову."
 
@@ -8586,82 +8637,82 @@ msgstr "Penguin Mail (демо)"
 msgid "Could not read accounts: {reason}"
 msgstr "Не вдалося прочитати облікові записи: {reason}"
 
-#: app/src/ui/window.rs:1854
+#: app/src/ui/window.rs:1855
 msgid "Review Certificate"
 msgstr "Перевірити сертифікат"
 
-#: app/src/ui/window.rs:1891
+#: app/src/ui/window.rs:1892
 msgid "Could not keep the certificate"
 msgstr "Не вдалося зберегти сертифікат"
 
-#: app/src/ui/window.rs:2405
+#: app/src/ui/window.rs:2406
 msgid "Could not delete the mail: {reason}"
 msgstr "Не вдалося вилучити пошту: {reason}"
 
-#: app/src/ui/window.rs:2515
+#: app/src/ui/window.rs:2516
 msgid "Turn On the {service}"
 msgstr "Увімкніть {service}"
 
-#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2723
+#: app/src/ui/window.rs:2721 app/src/ui/window.rs:2724
 msgid "Move to Inbox"
 msgstr "Перемістити до «Вхідних»"
 
-#: app/src/ui/window.rs:2900
+#: app/src/ui/window.rs:2901
 msgid "Search all folders"
 msgstr "Шукати в усіх теках"
 
-#: app/src/ui/window.rs:2964
+#: app/src/ui/window.rs:2965
 msgid "Select mail from one account to tag it."
 msgstr "Щоб додати тег, виберіть пошту з одного облікового запису."
 
-#: app/src/ui/window.rs:2976
+#: app/src/ui/window.rs:2977
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Цей обліковий запис ще не має тегів. Створіть тег в Outlook."
 
-#: app/src/ui/window.rs:3097
+#: app/src/ui/window.rs:3098
 msgid "Add an account to reply or forward"
 msgstr "Додайте обліковий запис, щоб відповідати або пересилати"
 
-#: app/src/ui/window.rs:3202
+#: app/src/ui/window.rs:3203
 msgid "Could not include {file}: {reason}"
 msgstr "Не вдалося додати {file}: {reason}"
 
-#: app/src/ui/window.rs:3283
+#: app/src/ui/window.rs:3284
 msgid "The server had already sent this message."
 msgstr "Сервер уже надіслав це повідомлення."
 
-#: app/src/ui/window.rs:3288
+#: app/src/ui/window.rs:3289
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Це повідомлення скасовано в іншій програмі, і його більше немає в "
 "«Чернетках»."
 
-#: app/src/ui/window.rs:3304 app/src/ui/window.rs:3327
+#: app/src/ui/window.rs:3305 app/src/ui/window.rs:3328
 msgid "Could not open the draft: {reason}"
 msgstr "Не вдалося відкрити чернетку: {reason}"
 
-#: app/src/ui/window.rs:3619
+#: app/src/ui/window.rs:3620
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Цю копію Penguin Mail зібрано без підтримки входу через Microsoft."
 
-#: app/src/ui/window.rs:3633
+#: app/src/ui/window.rs:3634
 msgid "Continue in your browser"
 msgstr "Продовжте в браузері"
 
-#: app/src/ui/window.rs:3683
+#: app/src/ui/window.rs:3684
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Цю копію Penguin Mail зібрано без входу через Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3686
+#: app/src/ui/window.rs:3687
 msgid "Set up your own Google project"
 msgstr "Налаштувати власний проєкт Google"
 
-#: app/src/ui/window.rs:3705
+#: app/src/ui/window.rs:3706
 msgid "Get a Release"
 msgstr "Отримати випуск"
 
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3830
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8669,88 +8720,84 @@ msgstr ""
 "Не вдалося перевірити, чи сервер зберігає повідомлення для пізнішого "
 "надсилання, тому {account} залишається: {reason}"
 
-#: app/src/ui/window.rs:3840
+#: app/src/ui/window.rs:3841
 msgid "Remove {account}?"
 msgstr "Прибрати {account}?"
 
-#: app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3860
 msgid "Remove Anyway"
 msgstr "Усе одно прибрати"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3873
 msgid "Removed {account}"
 msgstr "{account} прибрано"
 
-#: app/src/ui/window.rs:3874
+#: app/src/ui/window.rs:3875
 msgid "Could not remove {account}: {reason}"
 msgstr "Не вдалося прибрати {account}: {reason}"
 
-#: app/src/ui/window.rs:4094
-msgid "Refresh"
-msgstr "Оновити"
-
-#: app/src/ui/window.rs:4107 app/src/ui/window.rs:4205
+#: app/src/ui/window.rs:4108 app/src/ui/window.rs:4206
 msgid "Assistant"
 msgstr "Асистент"
 
-#: app/src/ui/window.rs:4115
+#: app/src/ui/window.rs:4116
 msgid "Add Account…"
 msgstr "Додати обліковий запис…"
 
-#: app/src/ui/window.rs:4116
+#: app/src/ui/window.rs:4117
 msgid "New Smart Mailbox…"
 msgstr "Нова розумна скринька…"
 
-#: app/src/ui/window.rs:4128
+#: app/src/ui/window.rs:4129
 msgid "Customize Mailboxes…"
 msgstr "Налаштувати скриньки…"
 
-#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4133 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Комбінації клавіш"
 
-#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4143
+#: app/src/ui/window.rs:4142 app/src/ui/window.rs:4144
 msgid "Main Menu"
 msgstr "Головне меню"
 
-#: app/src/ui/window.rs:4217 app/src/ui/window.rs:4218
+#: app/src/ui/window.rs:4218 app/src/ui/window.rs:4219
 msgid "Dock"
 msgstr "Закріпити"
 
-#: app/src/ui/window.rs:4298
+#: app/src/ui/window.rs:4299
 msgid "Open a conversation first."
 msgstr "Спочатку відкрийте листування."
 
-#: app/src/ui/window.rs:4352
+#: app/src/ui/window.rs:4353
 msgid "Add a mail account first"
 msgstr "Спочатку додайте поштовий обліковий запис"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4669
+#: app/src/ui/window.rs:4670
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Календар і контакти {account} підключено."
 
-#: app/src/ui/window.rs:4785
+#: app/src/ui/window.rs:4786
 msgid "Open a message from the person first"
 msgstr "Спочатку відкрийте повідомлення від цієї людини"
 
-#: app/src/ui/window.rs:4925
+#: app/src/ui/window.rs:4926
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
-#: app/src/ui/window.rs:4927 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4928 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Перезапустити"
 
-#: app/src/ui/window.rs:4992
+#: app/src/ui/window.rs:4993
 msgid "Show Rules"
 msgstr "Показати правила"
 
-#: app/src/ui/window.rs:5018
+#: app/src/ui/window.rs:5019
 msgid "Messages That Will Not Download"
 msgstr "Повідомлення, які не завантажуються"
 
-#: app/src/ui/window.rs:5020
+#: app/src/ui/window.rs:5021
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11833,19 +11880,19 @@ msgstr ""
 "{network} Завжди дозволяти стосується лише цієї точної команди та цього "
 "стандартного введення."
 
-#: client/src/assistant/sources/web.rs:78
+#: client/src/assistant/sources/web.rs:79
 msgid "Add a Brave Search API key."
 msgstr "Додайте ключ API Brave Search."
 
-#: client/src/assistant/sources/web.rs:80
+#: client/src/assistant/sources/web.rs:81
 msgid "Enter the address of a SearXNG server."
 msgstr "Введіть адресу сервера SearXNG."
 
-#: client/src/assistant/sources/web.rs:90
+#: client/src/assistant/sources/web.rs:91
 msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr "Виберіть Brave Search або SearXNG, щоб локальна модель могла шукати."
 
-#: client/src/assistant/sources/web.rs:356
+#: client/src/assistant/sources/web.rs:357
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -11861,7 +11908,7 @@ msgstr ""
 "Сайт отримає всю адресу, зокрема все після знака питання. «Завжди дозволяти» "
 "стосується лише саме цієї адреси."
 
-#: client/src/assistant/sources/web.rs:470
+#: client/src/assistant/sources/web.rs:471
 msgid "Keenable refused the API key."
 msgstr "Keenable відхилив ключ API."
 
@@ -12334,33 +12381,33 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail не вдалося оновити сховище пошти, тому залишено старе."
 
 #: client/src/core.rs:1064 client/src/core.rs:1137 client/src/core.rs:1213
-#: client/src/core.rs:1342 client/src/core.rs:1356 client/src/core.rs:1409
-#: client/src/core.rs:1464 client/src/core.rs:1563 client/src/core.rs:1819
+#: client/src/core.rs:1372 client/src/core.rs:1386 client/src/core.rs:1439
+#: client/src/core.rs:1494 client/src/core.rs:1593 client/src/core.rs:1849
 msgid "Demo mode cannot add real accounts."
 msgstr "Демонстраційний режим не може додавати справжні облікові записи."
 
-#: client/src/core.rs:1738 client/src/core.rs:1764
+#: client/src/core.rs:1768 client/src/core.rs:1794
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Цей обліковий запис не зберігає пароля, який приймає сервер календаря чи "
 "контактів."
 
-#: client/src/core.rs:1888
+#: client/src/core.rs:1918
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Вилучіть спільні поштові скриньки цього облікового запису, перш ніж вилучати "
 "обліковий запис для входу."
 
-#: client/src/core.rs:2085 client/src/core.rs:2185
+#: client/src/core.rs:2115 client/src/core.rs:2215
 msgid "The demo cannot switch accounts."
 msgstr "Демонстраційний режим не може перемикати облікові записи."
 
-#: client/src/core.rs:2139
+#: client/src/core.rs:2169
 msgid "The demo cannot connect a calendar."
 msgstr "Демонстрація не може підключити календар."
 
-#: client/src/core.rs:2205
+#: client/src/core.rs:2235
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Очікування браузера припинено через п'ять хвилин."
 
@@ -13552,15 +13599,15 @@ msgstr "Оновлення надходять через Nix"
 msgid "Download a new AppImage to update"
 msgstr "Щоб оновити, завантажте новий AppImage"
 
-#: client/src/permission.rs:92
+#: client/src/permission.rs:94
 msgid "Penguin Mail needs permission to change {service} settings"
 msgstr "Penguin Mail потрібен дозвіл на зміну налаштувань {service}"
 
-#: client/src/permission.rs:131
+#: client/src/permission.rs:133
 msgid "Allow Changes to {service} Settings"
 msgstr "Дозволити зміну налаштувань {service}"
 
-#: client/src/permission.rs:135
+#: client/src/permission.rs:137
 msgid ""
 "Penguin Mail needs permission to change {service} settings for {account}. "
 "{company} asks you to confirm in your browser."
@@ -13568,11 +13615,11 @@ msgstr ""
 "Penguin Mail потрібен дозвіл на зміну налаштувань {service} для {account}. "
 "{company} попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:140
+#: client/src/permission.rs:142
 msgid "Allow Penguin Mail to Delete Mail"
 msgstr "Дозволити Penguin Mail вилучати пошту"
 
-#: client/src/permission.rs:142
+#: client/src/permission.rs:144
 msgid ""
 "Deleting mail for good needs one more permission for {account}. {company} "
 "asks you to confirm in your browser."
@@ -13580,11 +13627,11 @@ msgstr ""
 "Для остаточного вилучення пошти потрібен ще один дозвіл для {account}. "
 "{company} попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:147
+#: client/src/permission.rs:149
 msgid "Allow Penguin Mail to Read Your Contacts"
 msgstr "Дозволити Penguin Mail читати ваші контакти"
 
-#: client/src/permission.rs:149
+#: client/src/permission.rs:151
 msgid ""
 "Reading the contacts of {account} needs one more permission. {company} asks "
 "you to confirm in your browser. Names and photos stay on this computer."
@@ -13592,11 +13639,11 @@ msgstr ""
 "Для читання контактів {account} потрібен ще один дозвіл. {company} попросить "
 "вас підтвердити це в браузері. Імена та фото залишаться на цьому комп'ютері."
 
-#: client/src/permission.rs:155
+#: client/src/permission.rs:157
 msgid "Allow Penguin Mail to Change Your Contacts"
 msgstr "Дозволити Penguin Mail змінювати ваші контакти"
 
-#: client/src/permission.rs:157
+#: client/src/permission.rs:159
 msgid ""
 "The assistant needs permission to add and change the contacts of {account}. "
 "{company} asks you to confirm in your browser."
@@ -13604,11 +13651,11 @@ msgstr ""
 "Асистенту потрібен дозвіл на додавання та зміну контактів {account}. "
 "{company} попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:162 client/src/permission.rs:169
+#: client/src/permission.rs:164 client/src/permission.rs:171
 msgid "Allow Penguin Mail to Use Your Calendar"
 msgstr "Дозволити Penguin Mail користуватися вашим календарем"
 
-#: client/src/permission.rs:164
+#: client/src/permission.rs:166
 msgid ""
 "The assistant needs permission to read and change events on the calendar for "
 "{account}. {company} asks you to confirm in your browser."
@@ -13616,7 +13663,7 @@ msgstr ""
 "Асистенту потрібен дозвіл на читання та зміну подій у календарі {account}. "
 "{company} попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:171
+#: client/src/permission.rs:173
 msgid ""
 "Your reply went to the organizer as mail. With permission to change events "
 "on the calendar for {account}, the meeting is marked on your own calendar "
@@ -13626,11 +13673,11 @@ msgstr ""
 "календарі {account}, зустріч буде позначено й у вашому календарі. {company} "
 "попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:177
+#: client/src/permission.rs:179
 msgid "Allow Penguin Mail to Manage Your Calendars"
 msgstr "Дозволити Penguin Mail керувати вашими календарями"
 
-#: client/src/permission.rs:179
+#: client/src/permission.rs:181
 msgid ""
 "Making, renaming and deleting calendars, and subscribing to one, needs one "
 "more permission for {account}. {company} asks you to confirm in your browser."
@@ -13639,11 +13686,11 @@ msgstr ""
 "них, потрібен ще один дозвіл для {account}. {company} попросить вас "
 "підтвердити це в браузері."
 
-#: client/src/permission.rs:185
+#: client/src/permission.rs:187
 msgid "Allow Penguin Mail to Add Files to Google Drive"
 msgstr "Дозволити Penguin Mail додавати файли на Google Drive"
 
-#: client/src/permission.rs:187
+#: client/src/permission.rs:189
 msgid ""
 "Attaching a file from this computer to an event puts it in Google Drive for "
 "{account}. Penguin Mail can reach only the files it adds there. Google asks "
@@ -13653,99 +13700,99 @@ msgstr ""
 "{account}. Penguin Mail має доступ лише до тих файлів, які сам туди додає. "
 "Google попросить вас підтвердити це в браузері."
 
-#: client/src/permission.rs:262
+#: client/src/permission.rs:264
 msgid "change {service} settings"
 msgstr "змінювати налаштування {service}"
 
-#: client/src/permission.rs:265
+#: client/src/permission.rs:267
 msgid "delete mail for good"
 msgstr "остаточно вилучати пошту"
 
-#: client/src/permission.rs:266
+#: client/src/permission.rs:268
 msgid "read contacts"
 msgstr "читати контакти"
 
-#: client/src/permission.rs:267
+#: client/src/permission.rs:269
 msgid "add and change contacts"
 msgstr "додавати та змінювати контакти"
 
-#: client/src/permission.rs:268
+#: client/src/permission.rs:270
 msgid "use the calendar"
 msgstr "користуватися календарем"
 
-#: client/src/permission.rs:269
+#: client/src/permission.rs:271
 msgid "manage calendars"
 msgstr "керувати календарями"
 
-#: client/src/permission.rs:270
+#: client/src/permission.rs:272
 msgid "add files to Google Drive"
 msgstr "додавати файли на Google Drive"
 
-#: client/src/permission.rs:282
+#: client/src/permission.rs:284
 msgid "Change {service} settings"
 msgstr "Змінювати налаштування {service}"
 
-#: client/src/permission.rs:285
+#: client/src/permission.rs:287
 msgid "Rules and automatic reply"
 msgstr "Правила та автовідповідь"
 
-#: client/src/permission.rs:288
+#: client/src/permission.rs:290
 msgid "Change Gmail settings"
 msgstr "Змінювати налаштування Gmail"
 
-#: client/src/permission.rs:289
+#: client/src/permission.rs:291
 msgid "Rules, automatic reply, send-as addresses"
 msgstr "Правила, автовідповідь, адреси для надсилання від імені"
 
-#: client/src/permission.rs:292
+#: client/src/permission.rs:294
 msgid "Delete mail for good"
 msgstr "Остаточно вилучати пошту"
 
-#: client/src/permission.rs:293
+#: client/src/permission.rs:295
 msgid "Emptying the trash and spam"
 msgstr "Очищення смітника та спаму"
 
-#: client/src/permission.rs:296
+#: client/src/permission.rs:298
 msgid "Read contacts"
 msgstr "Читати контакти"
 
-#: client/src/permission.rs:297
+#: client/src/permission.rs:299
 msgid "Names and photos as you write"
 msgstr "Імена та фото під час написання"
 
-#: client/src/permission.rs:300
+#: client/src/permission.rs:302
 msgid "Add and change contacts"
 msgstr "Додавати та змінювати контакти"
 
-#: client/src/permission.rs:301
+#: client/src/permission.rs:303
 msgid "Saving a sender as a contact"
 msgstr "Збереження відправника як контакту"
 
-#: client/src/permission.rs:304
+#: client/src/permission.rs:306
 msgid "Use the calendar"
 msgstr "Користуватися календарем"
 
-#: client/src/permission.rs:305
+#: client/src/permission.rs:307
 msgid "Events, invitations, reminders"
 msgstr "Події, запрошення, нагадування"
 
-#: client/src/permission.rs:308
+#: client/src/permission.rs:310
 msgid "Manage calendars"
 msgstr "Керувати календарями"
 
-#: client/src/permission.rs:309
+#: client/src/permission.rs:311
 msgid "New calendars, colors, subscriptions"
 msgstr "Нові календарі, кольори, підписки"
 
-#: client/src/permission.rs:312
+#: client/src/permission.rs:314
 msgid "Add files to Google Drive"
 msgstr "Додавати файли на Google Drive"
 
-#: client/src/permission.rs:313
+#: client/src/permission.rs:315
 msgid "Files attached to events"
 msgstr "Файли, долучені до подій"
 
-#: client/src/permission.rs:337
+#: client/src/permission.rs:339
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} не дозволив Penguin Mail {missing}"
 
@@ -15971,6 +16018,10 @@ msgstr "День народження: {name} ({age})"
 msgid "{name}'s birthday"
 msgstr "День народження: {name}"
 
+#: sync/src/calendar_copy/event_change.rs:450
+msgid "This calendar can only be read."
+msgstr "Цей календар доступний лише для читання."
+
 #. A structure read left out required text. Background prefetch retries
 #. with backoff rather than keeping or abandoning the incomplete body.
 #: sync/src/error.rs:17
@@ -16266,6 +16317,38 @@ msgstr ""
 #: sync/src/services/ews/outgoing.rs:17
 msgid "The message has no Message-ID."
 msgstr "Повідомлення не має Message-ID."
+
+#: sync/src/services/feeds.rs:63
+msgid "A calendar you subscribe to can only be read."
+msgstr "Календар, на який ви підписані, доступний лише для читання."
+
+#: sync/src/services/feeds.rs:69
+msgid "This link leads to this computer or the local network."
+msgstr "Це посилання веде на цей комп’ютер або в локальну мережу."
+
+#: sync/src/services/feeds.rs:71
+msgid "The server answered with the error {status}."
+msgstr "Сервер відповів помилкою {status}."
+
+#: sync/src/services/feeds.rs:74
+msgid "The server is busy. Penguin Mail will try again later."
+msgstr "Сервер зайнятий. Penguin Mail спробує пізніше."
+
+#: sync/src/services/feeds.rs:75
+msgid "The calendar is too large to read."
+msgstr "Календар завеликий, щоб його прочитати."
+
+#: sync/src/services/feeds.rs:76
+msgid "The link does not hold a calendar."
+msgstr "За посиланням немає календаря."
+
+#: sync/src/services/feeds.rs:77
+msgid "This is not a calendar link."
+msgstr "Це не посилання на календар."
+
+#: sync/src/services/feeds.rs:78
+msgid "Penguin Mail could not reach the server."
+msgstr "Penguin Mail не зміг зв’язатися із сервером."
 
 #: sync/src/services/finding.rs:410
 msgid "Enter the password for that user name."
@@ -16651,16 +16734,16 @@ msgstr ""
 "використати інший сервер або ім'я користувача, додайте його як окремий "
 "обліковий запис календаря."
 
-#: sync/src/sign_in/browser.rs:98
+#: sync/src/sign_in/browser.rs:101
 msgid "This address is already in Penguin Mail."
 msgstr "Ця адреса вже є в Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:124
+#: sync/src/sign_in/browser.rs:127
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Цей сервер не пропонує входу через браузер."
 
-#: sync/src/sign_in/browser.rs:131
+#: sync/src/sign_in/browser.rs:134
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -16669,11 +16752,11 @@ msgstr ""
 "допомогою пароля або токена."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:146
+#: sync/src/sign_in/browser.rs:149
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Очікування браузера припинено через десять хвилин."
 
-#: sync/src/sign_in/browser.rs:159
+#: sync/src/sign_in/browser.rs:162
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -16681,7 +16764,7 @@ msgstr ""
 "Penguin Mail не знаходить ваш проєкт Google на цьому комп’ютері. Передайте "
 "ключ знову, щоб увійти."
 
-#: sync/src/sign_in/browser.rs:171
+#: sync/src/sign_in/browser.rs:174
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -16689,13 +16772,13 @@ msgstr ""
 "Цю копію Penguin Mail зібрано без входу через Google. Завантажте випуск із "
 "github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:184
+#: sync/src/sign_in/browser.rs:187
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Ви увійшли як {account}. Виберіть {wanted}, щоб знову під'єднати цей "
 "обліковий запис."
 
-#: sync/src/sign_in/browser.rs:194
+#: sync/src/sign_in/browser.rs:197
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -16703,11 +16786,11 @@ msgstr ""
 "Penguin Mail не може працювати без доступу до вашої пошти. Увійдіть знову й "
 "залиште позначеним дозвіл Gmail."
 
-#: sync/src/sign_in/browser.rs:204
+#: sync/src/sign_in/browser.rs:207
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Адміністратор вашої організації має схвалити Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:210
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

@@ -208,6 +208,7 @@ sync/src/actions/carry.rs
 sync/src/actions.rs
 sync/src/calendar_copy.rs
 sync/src/calendar_copy/birthdays.rs
+sync/src/calendar_copy/event_change.rs
 sync/src/error.rs
 sync/src/mailbox.rs
 sync/src/outbox.rs
@@ -221,6 +222,7 @@ sync/src/sign_in/own_client.rs
 sync/src/triage.rs
 # the template from the crate roots and warns when this list has drifted
 sync/src/rules/forward.rs
+sync/src/services/feeds.rs
 sync/src/services/local.rs
 sync/src/services/sieve.rs
 sync/src/services/microsoft/errors.rs
