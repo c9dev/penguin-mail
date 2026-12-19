@@ -126,11 +126,39 @@ fn answer(
     }
 }
 
-struct Recorder(async_channel::Sender<AssistantChange>);
+/// What the pane's window was asked to do, besides drawing.
+#[derive(Debug, Clone, PartialEq)]
+enum Asked {
+    Permission(i64),
+    ApiOff(String),
+    Open(String),
+    Copy(String),
+    Show(ThreadKey),
+}
+
+struct Recorder {
+    changes: async_channel::Sender<AssistantChange>,
+    asked: async_channel::Sender<Asked>,
+}
 
 impl AssistantSink for Recorder {
     fn changed(&self, change: AssistantChange) {
-        let _ = self.0.try_send(change);
+        let _ = self.changes.try_send(change);
+    }
+    fn permission(&self, ask: mailrs_ffi::PermissionAskData) {
+        let _ = self.asked.try_send(Asked::Permission(ask.account));
+    }
+    fn api_off(&self, service: String, _enable_url: String) {
+        let _ = self.asked.try_send(Asked::ApiOff(service));
+    }
+    fn open_url(&self, url: String) {
+        let _ = self.asked.try_send(Asked::Open(url));
+    }
+    fn copy(&self, text: String) {
+        let _ = self.asked.try_send(Asked::Copy(text));
+    }
+    fn show_thread(&self, key: ThreadKey) {
+        let _ = self.asked.try_send(Asked::Show(key));
     }
 }
 
@@ -140,6 +168,7 @@ struct Chat {
     running: Running,
     assistant: Arc<AssistantHandle>,
     seen: async_channel::Receiver<AssistantChange>,
+    asked: async_channel::Receiver<Asked>,
     log: Vec<AssistantChange>,
 }
 
@@ -156,16 +185,64 @@ impl Chat {
         });
         running.mail.accounts_changed();
         let (heard, seen) = async_channel::unbounded();
+        let (asking, asked) = async_channel::unbounded();
         let mail = Arc::clone(&running.mail);
+        let recorder = Recorder {
+            changes: heard,
+            asked: asking,
+        };
         let assistant = running
-            .wait(30, mail.open_assistant(Arc::new(Recorder(heard))))
+            .wait(30, mail.open_assistant(Arc::new(recorder)))
             .expect("the assistant opens");
         Chat {
             running,
             assistant,
             seen,
+            asked,
             log: Vec::new(),
         }
+    }
+
+    /// The next thing the pane's window was asked to do.
+    fn next_asked(&mut self, what: &str) -> Asked {
+        let asked = self.asked.clone();
+        self.running
+            .wait_for(30, what, async move { asked.recv().await })
+            .expect("the sink is open")
+    }
+
+    /// Sends a question and answers the first card it raises with `verdict`,
+    /// then waits for the turn to end.
+    fn ask_and_decide(&mut self, text: &str, verdict: VerdictData) {
+        let assistant = Arc::clone(&self.assistant);
+        let text = text.to_string();
+        self.running
+            .wait(30, async move { assistant.submit(text).await })
+            .unwrap();
+        self.until("a card", |log| {
+            log.iter().any(|c| {
+                matches!(
+                    c,
+                    AssistantChange::Row {
+                        row: RowData::Card { .. },
+                        ..
+                    }
+                )
+            })
+        });
+        let id = self
+            .log
+            .iter()
+            .find_map(|c| match c {
+                AssistantChange::Row {
+                    row: RowData::Card { card },
+                    ..
+                } => Some(card.id),
+                _ => None,
+            })
+            .unwrap();
+        self.assistant.decide(id, verdict);
+        self.until("the turn to end", ended);
     }
 
     /// Takes what the sink hears until `done` is satisfied.
@@ -497,33 +574,7 @@ fn analyze_sends_only_the_conversation_and_no_tools() {
     let _demo = demo_lock();
     let model = Model::serving(vec![Reply::Text("It is about a design review.")]);
     let mut chat = Chat::open(&model);
-    let mail = Arc::clone(&chat.running.mail);
-    let key = {
-        let found = chat.running.wait(
-            30,
-            mail.on_owner(
-                |core| -> futures::future::LocalBoxFuture<'static, ThreadKey> {
-                    Box::pin(async move {
-                        core.read(|c| {
-                            let (account, thread_id): (i64, String) = c.query_row(
-                                "SELECT account_id, id FROM threads WHERE subject = ?1",
-                                ["Invitation: Offline editor design review"],
-                                |row| Ok((row.get(0)?, row.get(1)?)),
-                            )?;
-                            Ok(ThreadKey {
-                                account,
-                                thread_id,
-                                message_id: None,
-                            })
-                        })
-                        .await
-                        .expect("the demo thread")
-                    })
-                },
-            ),
-        );
-        found.unwrap()
-    };
+    let key = demo_key(&mut chat);
     let (shown, arrived) = async_channel::unbounded();
     let thread = Arc::clone(&chat.running.mail)
         .open_thread(Arc::new(Quiet(shown)), mailrs_ffi::ThemeKind::Light);
@@ -552,4 +603,140 @@ fn analyze_sends_only_the_conversation_and_no_tools() {
         !request.contains("\"tools\""),
         "an analysis chat offers the model no tools: {request}"
     );
+}
+
+/// The demo conversation the effect tests name.
+fn demo_key(chat: &mut Chat) -> ThreadKey {
+    let mail = Arc::clone(&chat.running.mail);
+    chat.running
+        .wait(
+            30,
+            mail.on_owner(
+                |core| -> futures::future::LocalBoxFuture<'static, ThreadKey> {
+                    Box::pin(async move {
+                        core.read(|c| {
+                            let (account, thread_id): (i64, String) = c.query_row(
+                                "SELECT account_id, id FROM threads WHERE subject = ?1",
+                                ["Invitation: Offline editor design review"],
+                                |row| Ok((row.get(0)?, row.get(1)?)),
+                            )?;
+                            Ok(ThreadKey {
+                                account,
+                                thread_id,
+                                message_id: None,
+                            })
+                        })
+                        .await
+                        .expect("the demo thread")
+                    })
+                },
+            ),
+        )
+        .unwrap()
+}
+
+struct Composers(async_channel::Sender<String>);
+
+impl mailrs_ffi::SendListener for Composers {
+    fn queued(&self, _undo_seconds: u32, _token: u64) {
+        let _ = self.0.try_send("queued".into());
+    }
+    fn sent(&self, _said: String) {
+        let _ = self.0.try_send("sent".into());
+    }
+    fn failed(&self, reason: String, _draft: mailrs_ffi::DraftData) {
+        let _ = self.0.try_send(format!("failed: {reason}"));
+    }
+    fn undone(&self, _draft: mailrs_ffi::DraftData) {
+        let _ = self.0.try_send("undone".into());
+    }
+    fn toast(&self, _text: String) {}
+    fn compose(&self, draft: mailrs_ffi::DraftData) {
+        let _ = self.0.try_send(format!("compose: {}", draft.subject));
+    }
+    fn offered(&self, _said: String, _offer: mailrs_ffi::SaveOfferData) {}
+}
+
+fn composers(chat: &Chat) -> async_channel::Receiver<String> {
+    let (heard, hearing) = async_channel::unbounded();
+    chat.running.mail.on_sending(Arc::new(Composers(heard)));
+    hearing
+}
+
+fn next_composer(chat: &mut Chat, hearing: &async_channel::Receiver<String>) -> String {
+    let hearing = hearing.clone();
+    chat.running
+        .wait_for(
+            30,
+            "the composer listener",
+            async move { hearing.recv().await },
+        )
+        .expect("the listener is open")
+}
+
+#[test]
+fn a_draft_opens_a_composer_through_the_send_listener() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "draft_email",
+            arguments: r#"{"to":["mara.okafor@example.org"],"subject":"Lunch","body":"Noon?"}"#,
+        },
+        Reply::Text("Drafted."),
+    ]);
+    let mut chat = Chat::open(&model);
+    let hearing = composers(&chat);
+    chat.ask("Draft a note to Mara");
+    assert_eq!(next_composer(&mut chat, &hearing), "compose: Lunch");
+}
+
+#[test]
+fn a_send_waits_for_its_card_and_goes_through_sending() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "send_email",
+            arguments: r#"{"to":["mara.okafor@example.org"],"subject":"Lunch","body":"Noon?"}"#,
+        },
+        Reply::Text("Sent."),
+    ]);
+    let mut chat = Chat::open(&model);
+    let hearing = composers(&chat);
+    chat.ask_and_decide("Send Mara a note", VerdictData::Allow);
+    let heard = next_composer(&mut chat, &hearing);
+    assert!(heard == "queued" || heard == "sent", "{heard}");
+}
+
+#[test]
+fn a_denied_send_sends_nothing() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "send_email",
+            arguments: r#"{"to":["mara.okafor@example.org"],"subject":"Lunch","body":"Noon?"}"#,
+        },
+        Reply::Text("Not sent."),
+    ]);
+    let mut chat = Chat::open(&model);
+    let hearing = composers(&chat);
+    chat.ask_and_decide("Send Mara a note", VerdictData::DontAllow);
+    assert!(hearing.try_recv().is_err(), "nothing was queued");
+}
+
+#[test]
+fn opening_a_conversation_asks_the_window_to_show_it() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "open_conversation",
+            arguments: r#"{"account":"dana.reyes@example.com","thread_id":"thread-9"}"#,
+        },
+        Reply::Text("Shown."),
+    ]);
+    let mut chat = Chat::open(&model);
+    chat.ask("Show me thread 9");
+    let Asked::Show(shown) = chat.next_asked("the window to show it") else {
+        panic!("the window was asked something else");
+    };
+    assert_eq!(shown.thread_id, "thread-9");
 }

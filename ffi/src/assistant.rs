@@ -36,7 +36,7 @@ use desk::{AssistantDesk, AssistantEffects, Known};
 
 use crate::listing::ThreadKey;
 use crate::owner::Owned;
-use crate::thread::ThreadHandle;
+use crate::thread::{PermissionAskData, ThreadHandle};
 use crate::{FfiError, PenguinMail};
 
 static NEXT_ASSISTANT: AtomicU64 = AtomicU64::new(0);
@@ -46,6 +46,18 @@ static NEXT_ASSISTANT: AtomicU64 = AtomicU64::new(0);
 pub trait AssistantSink: Send + Sync {
     /// The pane changed. Changes come in the order they happened.
     fn changed(&self, change: AssistantChange);
+    /// A tool found an account lacking a Google permission: the question
+    /// Grant Access puts.
+    fn permission(&self, ask: PermissionAskData);
+    /// The Google Cloud project has `service` switched off. The page at
+    /// `enable_url` turns it on.
+    fn api_off(&self, service: String, enable_url: String);
+    /// Open this address in the person's browser.
+    fn open_url(&self, url: String);
+    /// Put this text on the pasteboard.
+    fn copy(&self, text: String);
+    /// Select this conversation in the main window.
+    fn show_thread(&self, key: ThreadKey);
 }
 
 /// The answer to a card.
@@ -189,6 +201,7 @@ impl Screen for OwnerScreen {
 /// The assistant, as the owner keeps it.
 pub(crate) struct OpenAssistant {
     pub(crate) pane: RefCell<Pane>,
+    pub(crate) sink: Arc<dyn AssistantSink>,
     owned: std::rc::Weak<Owned>,
     known: Rc<RefCell<Known>>,
     reported: RefCell<OnScreenData>,
@@ -354,12 +367,13 @@ impl PenguinMail {
                 }
                 let (requests, tool_calls) = async_channel::unbounded();
                 let screen = OwnerScreen {
-                    sink: SinkScreen(sink),
+                    sink: SinkScreen(Arc::clone(&sink)),
                     owned: Rc::downgrade(&owned),
                 };
                 let (pane, asked) = Pane::new(Rc::new(screen), requests);
                 let open = Rc::new(OpenAssistant {
                     pane: RefCell::new(pane),
+                    sink,
                     owned: Rc::downgrade(&owned),
                     known: Rc::default(),
                     reported: RefCell::default(),

@@ -528,6 +528,17 @@ impl OpenConversation {
         self.view.read(f)
     }
 
+    /// The list `thread_id` is in let go: the Unsubscribe band leaves it
+    /// when this conversation shows that thread.
+    pub(crate) fn left_list_of(&self, account_id: mailrs_domain::AccountId, thread_id: &str) {
+        let showing = self
+            .read(|open| open.account_id == account_id && open.thread_id == thread_id)
+            .unwrap_or(false);
+        if showing {
+            self.view.left_list();
+        }
+    }
+
     /// What a reply or forward of `id` in `key`'s thread starts from, when
     /// this conversation shows that thread. It holds what the engines
     /// opened, so an encrypted message is quoted as read and answered

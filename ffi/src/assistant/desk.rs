@@ -7,19 +7,25 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
+use std::sync::Arc;
 
 use mailrs_client::assistant::run::{
     Answer, Desk, Effects, OnScreen, OpenConversation, Permission,
 };
-use mailrs_client::compose::Draft;
+use mailrs_client::assistant::sources::Verdict;
+use mailrs_client::compose::{Draft, SendWhen};
+use mailrs_client::press::aftermath::Cause;
 use mailrs_client::protection::{Held, Standard};
+use mailrs_client::sending::{SendNotices, Signature};
 use mailrs_client::settings::{AccountUse, Change, Settings};
 use mailrs_client::unsubscribe::{ListLine, RequestSent, Way};
 use mailrs_client::unsubscribe_page::{Adviser, Browser, PageError, PageForm, Plan};
 use mailrs_domain::{Account, AccountId, EpochMillis, Label, ThreadSummary};
-use mailrs_sync::{MailAction, Outcome, View};
+use mailrs_sync::{History, MailAction, Outcome, View};
 
 use super::OpenAssistant;
+use crate::events::EngineEvent;
+use crate::listing::ThreadKey;
 use crate::owner::Owned;
 
 /// What the tools ask the window of without waiting for a read: the
@@ -107,6 +113,10 @@ impl AssistantEffects {
     fn owned(&self) -> Result<Rc<Owned>, String> {
         self.owned.upgrade().ok_or_else(closing)
     }
+
+    fn open(&self) -> Result<Rc<OpenAssistant>, String> {
+        self.open.upgrade().ok_or_else(closing)
+    }
 }
 
 /// A hidden page view the Mac app does not have yet: every page fails to
@@ -137,37 +147,75 @@ impl Effects for AssistantEffects {
             return Box::pin(async { false });
         };
         let answer = open.pane.borrow_mut().confirm(question);
-        Box::pin(async move {
-            matches!(
-                answer.recv().await,
-                Ok(mailrs_client::assistant::sources::Verdict::Once)
-                    | Ok(mailrs_client::assistant::sources::Verdict::Always)
-            )
-        })
+        Box::pin(
+            async move { matches!(answer.recv().await, Ok(Verdict::Once) | Ok(Verdict::Always)) },
+        )
     }
 
-    fn ask_permission(&self, _account_id: AccountId, _permission: Permission) {}
+    fn ask_permission(&self, account_id: AccountId, permission: Permission) {
+        let (Ok(owned), Ok(open)) = (self.owned(), self.open()) else {
+            return;
+        };
+        let spawner = owned.tasks.spawner();
+        spawner.spawn(Box::pin(async move {
+            if let Some(ask) =
+                crate::thread::permission_ask_for(&owned, account_id, permission).await
+            {
+                open.sink.permission(ask);
+            }
+        }));
+    }
 
-    fn explain_api_off(&self, _service: &str, _enable_url: &str) {}
+    fn explain_api_off(&self, service: &str, enable_url: &str) {
+        if let Ok(open) = self.open() {
+            open.sink
+                .api_off(service.to_string(), enable_url.to_string());
+        }
+    }
 
-    fn send_later(&self, _draft: Draft, _at: EpochMillis) -> Result<(), String> {
-        Err(not_yet())
+    fn send_later(&self, draft: Draft, at: EpochMillis) -> Result<(), String> {
+        let owned = self.owned()?;
+        let signature = match draft.draft_id {
+            Some(_) => Signature::AsWritten,
+            None => Signature::Add,
+        };
+        let window: Rc<dyn SendNotices> = owned.composing.clone();
+        owned
+            .sending
+            .send_for(draft, SendWhen::At(at), signature, window);
+        Ok(())
     }
 
     fn send_request(
         &self,
-        _account_id: AccountId,
-        _from: String,
-        _to: String,
-        _subject: String,
-        _body: String,
+        account_id: AccountId,
+        from: String,
+        to: String,
+        subject: String,
+        body: String,
     ) -> Answer<'_, Result<RequestSent, String>> {
-        Box::pin(async { Err(not_yet()) })
+        Box::pin(async move {
+            let owned = self.owned()?;
+            let draft = crate::compose::request_draft(&owned, account_id, &from)
+                .await
+                .map_err(|err| err.to_string())?;
+            owned.sending.send_request(draft, &to, subject, body).await
+        })
     }
 
-    fn open_page(&self, _url: &str) {}
+    fn open_page(&self, url: &str) {
+        if let Ok(open) = self.open() {
+            open.sink.open_url(url.to_string());
+        }
+    }
 
-    fn left_list(&self, _account_id: AccountId, _thread_id: &str) {}
+    fn left_list(&self, account_id: AccountId, thread_id: &str) {
+        if let Ok(owned) = self.owned() {
+            for thread in owned.open_threads() {
+                thread.left_list_of(account_id, thread_id);
+            }
+        }
+    }
 
     fn page_browser(&self) -> Rc<dyn Browser> {
         Rc::new(NoBrowser)
@@ -194,57 +242,151 @@ impl Effects for AssistantEffects {
         Ok(())
     }
 
-    fn new_draft(&self, _account_id: AccountId) -> Result<Draft, String> {
-        Err(not_yet())
+    fn new_draft(&self, account_id: AccountId) -> Result<Draft, String> {
+        let owned = self.owned()?;
+        let open = self.open()?;
+        let known = open.known.borrow();
+        let settings = owned.settings.settings();
+        Ok(crate::compose::with_outgoing(
+            &owned.core,
+            &*owned.settings,
+            &settings,
+            &known.accounts,
+            |outgoing| outgoing.blank(account_id),
+        ))
     }
 
-    fn compose(&self, _draft: Draft) -> Result<(), String> {
-        Err(not_yet())
+    fn compose(&self, draft: Draft) -> Result<(), String> {
+        let owned = self.owned()?;
+        let open = self.open()?;
+        let accounts = open.known.borrow().accounts.clone();
+        owned.open_for_assistant(&accounts, draft)
     }
 
-    fn send(&self, _draft: Draft) -> Result<(), String> {
-        Err(not_yet())
+    fn send(&self, draft: Draft) -> Result<(), String> {
+        let owned = self.owned()?;
+        let window: Rc<dyn SendNotices> = owned.composing.clone();
+        owned
+            .sending
+            .send_for(draft, SendWhen::Now, Signature::Add, window);
+        Ok(())
     }
 
-    fn show_thread(&self, _summary: ThreadSummary) {}
-
-    fn copy(&self, _text: &str) {}
-
-    fn mail_changed(&self, _action: &MailAction, _outcome: &Outcome) {}
-
-    fn relist(&self) {}
-
-    fn categories_moved(&self) {}
-
-    fn reopen_unsent(&self, _draft: Draft) -> Result<(), String> {
-        Err(not_yet())
+    fn show_thread(&self, summary: ThreadSummary) {
+        if let Ok(open) = self.open() {
+            open.sink.show_thread(ThreadKey {
+                account: summary.account_id,
+                thread_id: summary.id,
+                message_id: summary.message_id,
+            });
+        }
     }
 
-    fn queue_changed(&self) {}
+    fn copy(&self, text: &str) {
+        if let Ok(open) = self.open() {
+            open.sink.copy(text.to_string());
+        }
+    }
 
-    fn undone(&self, _outcome: &Outcome) {}
+    fn mail_changed(&self, action: &MailAction, outcome: &Outcome) {
+        if let Ok(owned) = self.owned() {
+            let listener = Arc::clone(&owned.listener);
+            crate::actions::after_mail(
+                &owned,
+                &listener,
+                Cause::Did(action, History::Record),
+                outcome,
+            );
+        }
+    }
 
+    fn relist(&self) {
+        let Ok(owned) = self.owned() else { return };
+        for list in owned.open_lists() {
+            list.reload();
+        }
+        owned.listener.changed(EngineEvent::CountsStale);
+    }
+
+    fn categories_moved(&self) {
+        let Ok(owned) = self.owned() else { return };
+        owned.core.forget_remote();
+        for list in owned.open_lists() {
+            list.reload_remote();
+        }
+        owned.listener.changed(EngineEvent::CountsStale);
+    }
+
+    fn reopen_unsent(&self, draft: Draft) -> Result<(), String> {
+        let owned = self.owned()?;
+        let Some(listener) = owned.composing.listener() else {
+            return Err(closing());
+        };
+        // The only copy Penguin Mail holds, so its composer opens unsaved,
+        // as it does for a message Undo Send called back.
+        listener.undone(owned.composing.open(draft, None));
+        Ok(())
+    }
+
+    fn queue_changed(&self) {
+        if let Ok(owned) = self.owned() {
+            crate::queued::changed(&owned);
+        }
+    }
+
+    fn undone(&self, outcome: &Outcome) {
+        if let Ok(owned) = self.owned() {
+            let listener = Arc::clone(&owned.listener);
+            crate::actions::after_mail(&owned, &listener, Cause::Undid, outcome);
+        }
+    }
+
+    /// Each conversation reads the senders whose pictures load from the
+    /// store when it shows a thread, so there is no copy to bring in line.
     fn image_senders_changed(&self) {}
 
-    fn keys(&self, _addresses: Vec<String>) -> Answer<'_, Held> {
-        Box::pin(async {
-            Held {
-                pgp: None,
-                smime: None,
+    fn keys(&self, addresses: Vec<String>) -> Answer<'_, Held> {
+        Box::pin(async move {
+            match self.owned() {
+                Ok(owned) => mailrs_client::protection::held(&owned.core, &addresses).await,
+                Err(_) => Held {
+                    pgp: None,
+                    smime: None,
+                },
             }
         })
     }
 
-    fn signing_standard(&self, _from: String) -> Answer<'_, Standard> {
-        Box::pin(async { Standard::Pgp })
+    fn signing_standard(&self, from: String) -> Answer<'_, Standard> {
+        Box::pin(async move {
+            match self.owned() {
+                Ok(owned) => mailrs_client::protection::signing_for(&owned.core, &from).await,
+                Err(_) => Standard::Pgp,
+            }
+        })
     }
 
-    fn reopen_draft(&self, _raw: Vec<u8>, _draft: Draft) -> Answer<'_, Result<Draft, String>> {
-        Box::pin(async { Err(not_yet()) })
+    fn reopen_draft(&self, raw: Vec<u8>, draft: Draft) -> Answer<'_, Result<Draft, String>> {
+        Box::pin(async move {
+            let owned = self.owned()?;
+            let mut draft = draft;
+            mailrs_client::protection::saving::reopened(&owned.core, raw, &mut draft).await?;
+            Ok(draft)
+        })
     }
 
-    fn save_draft(&self, _draft: Draft) -> Answer<'_, Result<(), String>> {
-        Box::pin(async { Err(not_yet()) })
+    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<(), String>> {
+        Box::pin(async move {
+            let owned = self.owned()?;
+            mailrs_client::protection::saving::save(
+                &owned.core,
+                &draft,
+                draft.encrypt,
+                draft.standard,
+            )
+            .await
+            .map(|_| ())
+        })
     }
 }
 

@@ -889,6 +889,12 @@ impl Shared {
 }
 
 impl OpenList {
+    /// Lists the mailbox on screen again, leaving its rows up until the
+    /// new ones land.
+    pub(crate) fn reload(&self) {
+        self.ask(Asked::Reload);
+    }
+
     /// The rows this list holds for `keys`, in the list's order.
     pub(crate) fn rows_for(&self, keys: &[ThreadKey]) -> Vec<ThreadSummary> {
         self.shared

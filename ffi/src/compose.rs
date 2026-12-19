@@ -403,7 +403,7 @@ struct Desk {
 }
 
 impl Composing {
-    fn listener(&self) -> Option<Arc<dyn SendListener>> {
+    pub(crate) fn listener(&self) -> Option<Arc<dyn SendListener>> {
         self.listener.borrow().clone()
     }
 
@@ -1171,7 +1171,21 @@ impl Owned {
     /// assistant saved already is left as it was written, signature and all.
     /// With nobody to open the composer the draft is dropped, and the reason
     /// goes to the log and to the caller.
+    #[cfg(feature = "fake")]
     pub(crate) async fn compose_for_assistant(self: &Rc<Self>, draft: Draft) -> Result<(), String> {
+        let settings = self.settings.settings();
+        let known = accounts(self, &settings)
+            .await
+            .map_err(|err| err.to_string())?;
+        self.open_for_assistant(&known, draft)
+    }
+
+    /// [`Owned::compose_for_assistant`] with the accounts already read.
+    pub(crate) fn open_for_assistant(
+        self: &Rc<Self>,
+        known: &[Account],
+        draft: Draft,
+    ) -> Result<(), String> {
         let Some(listener) = self.composing.listener() else {
             tracing::warn!("no window to open the assistant's draft in; it is dropped");
             return Err(gettext("The app is closing."));
@@ -1180,10 +1194,7 @@ impl Owned {
             Some(_) => draft,
             None => {
                 let settings = self.settings.settings();
-                let known = accounts(self, &settings)
-                    .await
-                    .map_err(|err| err.to_string())?;
-                with_outgoing(&self.core, &*self.settings, &settings, &known, |outgoing| {
+                with_outgoing(&self.core, &*self.settings, &settings, known, |outgoing| {
                     outgoing.signed(draft)
                 })
             }
