@@ -174,11 +174,11 @@ msgstr "Un răspuns în lucru, cu istoricul citat restrâns"
 msgid "The assistant beside your mail"
 msgstr "Asistentul lângă corespondență"
 
-#: app/src/app.rs:546
+#: app/src/app.rs:556
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Nu s-a putut marca toată corespondența ca citită: {reason}"
 
-#: app/src/app.rs:593
+#: app/src/app.rs:603
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -427,46 +427,46 @@ msgstr[0] "{account}, {count} mesaj necitit"
 msgstr[1] "{account}, {count} mesaje necitite"
 msgstr[2] "{account}, {count} de mesaje necitite"
 
-#: app/src/tray.rs:250 app/src/ui/sidebar.rs:2617
+#: app/src/tray.rs:260 app/src/ui/sidebar.rs:2617
 msgid "Mark All as Read"
 msgstr "Marchează tot ca citit"
 
-#: app/src/tray.rs:254
+#: app/src/tray.rs:264
 msgid "Open Penguin Mail"
 msgstr "Deschide Penguin Mail"
 
-#: app/src/tray.rs:255 app/src/ui/composer/mod.rs:432
+#: app/src/tray.rs:265 app/src/ui/composer/mod.rs:432
 #: app/src/ui/composer/mod.rs:773 app/src/ui/composer/mod.rs:1752
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:597
+#: app/src/ui/thread_list.rs:644
 msgid "New Message"
 msgstr "Mesaj nou"
 
-#: app/src/tray.rs:256 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4102
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4113
 msgid "Check for Mail"
 msgstr "Verifică corespondența"
 
-#: app/src/tray.rs:261 app/src/update/mod.rs:98
+#: app/src/tray.rs:271 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Instalează actualizarea {version}"
 
-#: app/src/tray.rs:267
+#: app/src/tray.rs:277
 msgid "What's New in {version}"
 msgstr "Noutăți în {version}"
 
-#: app/src/tray.rs:272 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:282 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1377 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1389 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Caută actualizări"
 
-#: app/src/tray.rs:277 app/src/ui/window.rs:4124
+#: app/src/tray.rs:287 app/src/ui/window.rs:4135
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Ieșire"
 
-#: app/src/tray.rs:289 app/src/tray.rs:336 app/src/tray/windows.rs:179
+#: app/src/tray.rs:299 app/src/tray.rs:346 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -490,7 +490,7 @@ msgstr "Noutăți"
 msgid "Website"
 msgstr "Site web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4123
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4134
 msgid "Donate"
 msgstr "Donează"
 
@@ -498,7 +498,7 @@ msgstr "Donează"
 msgid "License"
 msgstr "Licență"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4122
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4133
 msgid "About Penguin Mail"
 msgstr "Despre Penguin Mail"
 
@@ -844,7 +844,7 @@ msgstr ""
 "Penguin Mail păstrează pe acest calculator fiecare mesaj pe care îl descarcă."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1747
+#: app/src/ui/preferences.rs:1759
 msgid "Days"
 msgstr "Zile"
 
@@ -1012,7 +1012,7 @@ msgstr "Folosiți din nou proiectul dvs. Google"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2509
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2517
 msgid "Open Google Cloud"
 msgstr "Deschide Google Cloud"
 
@@ -1064,7 +1064,8 @@ msgstr "{account} a fost adăugat"
 msgid "{account} is ready"
 msgstr "{account} este gata"
 
-#. Translators: the button that goes back to a step of the Google project setup.
+#. Translators: the button that goes back to a step of the Google project
+#. setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "Mergi la pasul {number}"
@@ -1111,14 +1112,14 @@ msgstr "Explică această conversație"
 msgid "Choose a Model"
 msgstr "Alege un model"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4241
-#: app/src/ui/window.rs:4242
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4252
+#: app/src/ui/window.rs:4253
 msgid "Detach"
 msgstr "Detașează"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5032 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5043 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Închide"
 
@@ -1353,7 +1354,7 @@ msgstr "Editează {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2612 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3843
 msgid "Remove"
 msgstr "Elimină"
 
@@ -2033,7 +2034,7 @@ msgstr "Anulat"
 msgid "Tentative"
 msgstr "Provizoriu"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1544
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1556
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2149,11 +2150,11 @@ msgstr "Data de sfârșit"
 msgid "End time"
 msgstr "Ora de sfârșit"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1699
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1711
 msgid "Starts"
 msgstr "Începe"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1701
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1713
 msgid "Ends"
 msgstr "Se termină"
 
@@ -2320,8 +2321,8 @@ msgid "Time zone"
 msgstr "Fus orar"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:477
-#: app/src/ui/thread_list.rs:437 app/src/ui/thread_list.rs:443
-#: app/src/ui/thread_list.rs:1391
+#: app/src/ui/thread_list.rs:482 app/src/ui/thread_list.rs:488
+#: app/src/ui/thread_list.rs:1491
 msgid "More"
 msgstr "Mai multe"
 
@@ -2874,8 +2875,8 @@ msgid "All-day"
 msgstr "Toată ziua"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1564
-#: app/src/ui/preferences.rs:1755
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1576
+#: app/src/ui/preferences.rs:1767
 msgid "%a"
 msgstr "%a"
 
@@ -4210,7 +4211,7 @@ msgstr[2] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4114
 msgid "Contacts"
 msgstr "Contacte"
 
@@ -4489,7 +4490,7 @@ msgstr "Adaugă {name} la VIP"
 msgid "Every conversation with this person"
 msgstr "Fiecare conversație cu această persoană"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:384
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:429
 msgid "New Message (C)"
 msgstr "Mesaj nou (C)"
 
@@ -4526,7 +4527,7 @@ msgstr[2] "{count} de conversații"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:517
 #: app/src/ui/sidebar.rs:587 app/src/ui/sidebar.rs:2213
-#: app/src/ui/thread_list.rs:458
+#: app/src/ui/thread_list.rs:503
 msgid "Mail"
 msgstr "Corespondență"
 
@@ -4911,7 +4912,7 @@ msgid "Export…"
 msgstr "Exportă…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4113
+#: app/src/ui/window.rs:4124
 msgid "Customize Toolbar…"
 msgstr "Personalizează bara de instrumente…"
 
@@ -5237,7 +5238,8 @@ msgstr "Potrivirea anterioară"
 msgid "Next Match"
 msgstr "Potrivirea următoare"
 
-#. Translators: App password is the name of Google's page; use the words Google's own
+#. Translators: App password is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5252,25 +5254,29 @@ msgstr ""
 "Google dă fiecărei aplicații propria parolă. O creați în contul dvs. Google "
 "și o lipiți aici. Parola dvs. Google rămâne la Google."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "Activați Verificarea în doi pași, dacă nu este deja activă."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "Deschide Verificarea în doi pași"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's own
+#. Translators: App password and Penguin Mail are names; use the words Google's
+#. own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "Creați o parolă pentru aplicații. Numiți-o Penguin Mail."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5285,7 +5291,8 @@ msgstr ""
 "Copiați cele 16 litere afișate de Google și lipiți-le mai jos. Google le "
 "arată o singură dată."
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name of
+#. Translators: Google is a name; keep it as it is. App passwords is the name
+#. of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5295,31 +5302,36 @@ msgstr ""
 "Dacă schimbați parola Google, parolele pentru aplicații sunt șterse. Creați "
 "una nouă ca să primiți în continuare corespondența."
 
-#. Translators: App password is the name of Google's page; use the words Google's own
+#. Translators: App password is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "Parolă pentru aplicații"
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "Pagina Parole pentru aplicații spune că setarea nu este disponibilă?"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "Verificarea în doi pași este dezactivată pentru acest cont."
 
-#. Translators: Advanced Protection is Google's name for it; use the words Google's
+#. Translators: Advanced Protection is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "Contul folosește Protecția avansată."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5376,7 +5388,8 @@ msgstr "Ați adăugat {address}. Îl folosiți pe acesta?"
 msgid "Wait for {address}"
 msgstr "Așteaptă {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
@@ -5385,7 +5398,8 @@ msgstr ""
 "Deschideți <b>Conturi online</b> din meniul de aplicații, adăugați contul "
 "Google și reveniți."
 
-#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the
+#. gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
@@ -5394,13 +5408,16 @@ msgstr ""
 "Instalați „Conturi online” din centrul de programe, adăugați acolo contul "
 "Google și reveniți."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr ""
 "Penguin Mail are nevoie de permisiune pentru a folosi „Conturi online”."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5413,7 +5430,8 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "Folosește {address} în schimb"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "Deschide „Conturi online”"
@@ -5557,7 +5575,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Permite Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4340
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4351
 msgid "Add an account first"
 msgstr "Adăugați mai întâi un cont"
 
@@ -6055,7 +6073,8 @@ msgid "To sign in another way, remove this account and add it again."
 msgstr ""
 "Ca să vă conectați în alt mod, eliminați acest cont și adăugați-l din nou."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "Folosiți în schimb „Conturi online”"
@@ -6080,7 +6099,8 @@ msgstr "Am deja o cheie"
 msgid "Sign in with Google"
 msgstr "Conectare cu Google"
 
-#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the
+#. four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "Activați-le pe rând"
@@ -6105,12 +6125,14 @@ msgstr "Aruncați aici fișierul descărcat"
 msgid "Choose File…"
 msgstr "Alege fișierul…"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "ID client"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "Cod secret client"
@@ -6438,7 +6460,7 @@ msgstr ""
 "O notificare înaintea fiecărui eveniment, la orele stabilite de eveniment "
 "sau de calendarul său"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4087
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4098
 msgid "Show Declined Events"
 msgstr "Arată evenimentele refuzate"
 
@@ -6763,113 +6785,125 @@ msgid "Not available in demo mode"
 msgstr "Indisponibil în modul demonstrativ"
 
 #: app/src/ui/preferences.rs:1378
+msgid "Top Bar Icon"
+msgstr "Pictograma din bara de sus"
+
+#: app/src/ui/preferences.rs:1380
+msgid ""
+"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
+"until you open it again"
+msgstr ""
+"„Ascunsă” elimină pictograma. Penguin Mail continuă apoi să sincronizeze "
+"fără fereastră, până îl deschizi din nou"
+
+#: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"
 msgstr "Caută o versiune nouă o dată pe zi"
 
-#: app/src/ui/preferences.rs:1385
+#: app/src/ui/preferences.rs:1397
 msgid "Updates"
 msgstr "Actualizări"
 
-#: app/src/ui/preferences.rs:1419
+#: app/src/ui/preferences.rs:1431
 msgid "{used} of {limit}"
 msgstr "{used} din {limit}"
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1443
 msgid "{amount} · Full"
 msgstr "{amount} · Plin"
 
-#: app/src/ui/preferences.rs:1433
+#: app/src/ui/preferences.rs:1445
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Aproape plin"
 
-#: app/src/ui/preferences.rs:1445
+#: app/src/ui/preferences.rs:1457
 msgid "Senders Who May Load Images"
 msgstr "Expeditori care pot încărca imagini"
 
-#: app/src/ui/preferences.rs:1446 app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1458 app/src/ui/preferences.rs:1467
 msgid "Nobody yet"
 msgstr "Nimeni încă"
 
-#: app/src/ui/preferences.rs:1457
+#: app/src/ui/preferences.rs:1469
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} expeditor"
 msgstr[1] "{count} expeditori"
 msgstr[2] "{count} de expeditori"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1479
 msgid "Anyone at this domain"
 msgstr "Oricine din acest domeniu"
 
-#: app/src/ui/preferences.rs:1469
+#: app/src/ui/preferences.rs:1481
 msgid "This address"
 msgstr "Această adresă"
 
-#: app/src/ui/preferences.rs:1474
+#: app/src/ui/preferences.rs:1486
 msgid "Stop Loading Images from This Sender"
 msgstr "Nu mai încărca imagini de la acest expeditor"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1493
 msgid "Stop loading images from {sender}"
 msgstr "Nu mai încărca imagini de la {sender}"
 
-#: app/src/ui/preferences.rs:1557
+#: app/src/ui/preferences.rs:1569
 msgid "Monday to Friday"
 msgstr "De luni până vineri"
 
-#: app/src/ui/preferences.rs:1558
+#: app/src/ui/preferences.rs:1570
 msgid "Every day of the week"
 msgstr "În fiecare zi a săptămânii"
 
-#: app/src/ui/preferences.rs:1559
+#: app/src/ui/preferences.rs:1571
 msgid "No days"
 msgstr "Nicio zi"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1578
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1569
+#: app/src/ui/preferences.rs:1581
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1635
+#: app/src/ui/preferences.rs:1647
 msgid "Time Format"
 msgstr "Formatul orei"
 
-#: app/src/ui/preferences.rs:1639
+#: app/src/ui/preferences.rs:1651
 msgid "Automatic follows the system clock format"
 msgstr "Automat urmează formatul orei din sistem"
 
-#: app/src/ui/preferences.rs:1653
+#: app/src/ui/preferences.rs:1665
 msgid "Week Starts On"
 msgstr "Săptămâna începe"
 
-#: app/src/ui/preferences.rs:1658
+#: app/src/ui/preferences.rs:1670
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "„Automat” folosește prima zi a săptămânii din setările regionale"
 
-#: app/src/ui/preferences.rs:1672
+#: app/src/ui/preferences.rs:1684
 msgid "Working Hours"
 msgstr "Program de lucru"
 
-#: app/src/ui/preferences.rs:1691
+#: app/src/ui/preferences.rs:1703
 msgid "Hours"
 msgstr "Ore"
 
-#: app/src/ui/preferences.rs:1742
+#: app/src/ui/preferences.rs:1754
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1777
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1812
 msgid "Show Only Subscribed Folders"
 msgstr "Arată doar dosarele abonate"
 
-#: app/src/ui/preferences.rs:1802
+#: app/src/ui/preferences.rs:1814
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -6877,31 +6911,31 @@ msgstr ""
 "Dosarele la care nu sunteți abonat nu apar în bara laterală. Alegeți-le din "
 "Gestionează dosarele, în meniul contului."
 
-#: app/src/ui/preferences.rs:1846
+#: app/src/ui/preferences.rs:1858
 msgid "Could not change the folders: {reason}"
 msgstr "Dosarele nu au putut fi schimbate: {reason}"
 
-#: app/src/ui/preferences.rs:1890
+#: app/src/ui/preferences.rs:1902
 msgid "Never Translate"
 msgstr "Nu traduce niciodată"
 
-#: app/src/ui/preferences.rs:1892
+#: app/src/ui/preferences.rs:1904
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Pentru mesajele în aceste limbi nu se oferă traducerea"
 
-#: app/src/ui/preferences.rs:1921
+#: app/src/ui/preferences.rs:1933
 msgid "Follow System"
 msgstr "Ca sistemul"
 
-#: app/src/ui/preferences.rs:1925
+#: app/src/ui/preferences.rs:1937
 msgid "Language"
 msgstr "Limbă"
 
-#: app/src/ui/preferences.rs:1926
+#: app/src/ui/preferences.rs:1938
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după repornire"
 
-#: app/src/ui/preferences.rs:2007 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2019 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Fără semnătură"
 
@@ -6981,7 +7015,7 @@ msgstr "Ultimul cont de calendar folosit"
 msgid "Same as New Messages"
 msgstr "La fel ca la mesajele noi"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:359
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:404
 msgid "All Inboxes"
 msgstr "Toate mesajele primite"
 
@@ -7000,7 +7034,7 @@ msgstr "Mută {account} în jos"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4120 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4131 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Preferințe"
 
@@ -7195,7 +7229,8 @@ msgstr ""
 "le adaugă în Drive. Google va afișa propriul ecran. Corespondența dvs. este "
 "deja configurată."
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The
+#. two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7526,7 +7561,8 @@ msgstr "{check}: {result}"
 msgid "Not encrypted"
 msgstr "Necriptat"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in
+#. your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -7719,7 +7755,7 @@ msgstr "Răspuns automat…"
 msgid "Rules…"
 msgstr "Reguli…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4106
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4117
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -7992,26 +8028,26 @@ msgstr "Corpul mesajului"
 msgid "New Template"
 msgstr "Șablon nou"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:367
 msgid "No Mail"
 msgstr "Nicio corespondență"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:340
+#: app/src/ui/thread_list.rs:385
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Căutați în corespondență, de ex. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:379 app/src/ui/thread_list.rs:399
+#: app/src/ui/thread_list.rs:424 app/src/ui/thread_list.rs:444
 msgid "Show Mailboxes"
 msgstr "Arată căsuțele poștale"
 
-#: app/src/ui/thread_list.rs:389
+#: app/src/ui/thread_list.rs:434
 msgid "Search (/)"
 msgstr "Caută (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:398
+#: app/src/ui/thread_list.rs:443
 msgid "Search mail"
 msgstr "Caută în corespondență"
 
@@ -8346,7 +8382,7 @@ msgstr "Corespondența nu a putut fi încărcată: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "S-a adăugat {account}. Se descarcă corespondența…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3408
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3419
 msgid "{account} is signed in again."
 msgstr "{account} este din nou conectat."
 
@@ -8514,73 +8550,73 @@ msgstr "Verificați certificatul"
 msgid "Could not keep the certificate"
 msgstr "Certificatul nu a putut fi păstrat"
 
-#: app/src/ui/window.rs:2397
+#: app/src/ui/window.rs:2405
 msgid "Could not delete the mail: {reason}"
 msgstr "Corespondența nu a putut fi ștearsă: {reason}"
 
-#: app/src/ui/window.rs:2507
+#: app/src/ui/window.rs:2515
 msgid "Turn On the {service}"
 msgstr "Activați {service}"
 
-#: app/src/ui/window.rs:2709 app/src/ui/window.rs:2712
+#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2723
 msgid "Move to Inbox"
 msgstr "Mută în Mesaje primite"
 
-#: app/src/ui/window.rs:2889
+#: app/src/ui/window.rs:2900
 msgid "Search all folders"
 msgstr "Caută în toate dosarele"
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2964
 msgid "Select mail from one account to tag it."
 msgstr "Selectați mesaje dintr-un singur cont pentru a le eticheta."
 
-#: app/src/ui/window.rs:2965
+#: app/src/ui/window.rs:2976
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Acest cont nu are încă etichete. Creați una în Outlook."
 
-#: app/src/ui/window.rs:3086
+#: app/src/ui/window.rs:3097
 msgid "Add an account to reply or forward"
 msgstr "Adăugați un cont pentru a răspunde sau a redirecționa"
 
-#: app/src/ui/window.rs:3191
+#: app/src/ui/window.rs:3202
 msgid "Could not include {file}: {reason}"
 msgstr "{file} nu a putut fi inclus: {reason}"
 
-#: app/src/ui/window.rs:3272
+#: app/src/ui/window.rs:3283
 msgid "The server had already sent this message."
 msgstr "Serverul trimisese deja acest mesaj."
 
-#: app/src/ui/window.rs:3277
+#: app/src/ui/window.rs:3288
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "Acest mesaj a fost anulat în altă aplicație și nu mai este în Ciorne."
 
-#: app/src/ui/window.rs:3293 app/src/ui/window.rs:3316
+#: app/src/ui/window.rs:3304 app/src/ui/window.rs:3327
 msgid "Could not open the draft: {reason}"
 msgstr "Nu s-a putut deschide ciorna: {reason}"
 
-#: app/src/ui/window.rs:3608
+#: app/src/ui/window.rs:3619
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Această copie a Penguin Mail a fost compilată fără conectare Microsoft."
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3633
 msgid "Continue in your browser"
 msgstr "Continuați în navigator"
 
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3683
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Această copie a Penguin Mail a fost compilată fără conectare Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3675
+#: app/src/ui/window.rs:3686
 msgid "Set up your own Google project"
 msgstr "Configurați propriul proiect Google"
 
-#: app/src/ui/window.rs:3694
+#: app/src/ui/window.rs:3705
 msgid "Get a Release"
 msgstr "Obține o versiune oficială"
 
-#: app/src/ui/window.rs:3818
+#: app/src/ui/window.rs:3829
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8588,88 +8624,88 @@ msgstr ""
 "Nu s-a putut verifica dacă serverul păstrează mesaje de trimis mai târziu, "
 "așa că {account} rămâne: {reason}"
 
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3840
 msgid "Remove {account}?"
 msgstr "Eliminați {account}?"
 
-#: app/src/ui/window.rs:3848
+#: app/src/ui/window.rs:3859
 msgid "Remove Anyway"
 msgstr "Elimină oricum"
 
-#: app/src/ui/window.rs:3861
+#: app/src/ui/window.rs:3872
 msgid "Removed {account}"
 msgstr "{account} a fost eliminat"
 
-#: app/src/ui/window.rs:3863
+#: app/src/ui/window.rs:3874
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} nu a putut fi eliminat: {reason}"
 
-#: app/src/ui/window.rs:4083
+#: app/src/ui/window.rs:4094
 msgid "Refresh"
 msgstr "Reîmprospătează"
 
-#: app/src/ui/window.rs:4096 app/src/ui/window.rs:4194
+#: app/src/ui/window.rs:4107 app/src/ui/window.rs:4205
 msgid "Assistant"
 msgstr "Asistent"
 
-#: app/src/ui/window.rs:4104
+#: app/src/ui/window.rs:4115
 msgid "Add Account…"
 msgstr "Adaugă un cont…"
 
-#: app/src/ui/window.rs:4105
+#: app/src/ui/window.rs:4116
 msgid "New Smart Mailbox…"
 msgstr "Căsuță inteligentă nouă…"
 
-#: app/src/ui/window.rs:4117
+#: app/src/ui/window.rs:4128
 msgid "Customize Mailboxes…"
 msgstr "Personalizează căsuțele…"
 
-#: app/src/ui/window.rs:4121 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Scurtături de tastatură"
 
-#: app/src/ui/window.rs:4130 app/src/ui/window.rs:4132
+#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4143
 msgid "Main Menu"
 msgstr "Meniu principal"
 
-#: app/src/ui/window.rs:4206 app/src/ui/window.rs:4207
+#: app/src/ui/window.rs:4217 app/src/ui/window.rs:4218
 msgid "Dock"
 msgstr "Andochează"
 
-#: app/src/ui/window.rs:4287
+#: app/src/ui/window.rs:4298
 msgid "Open a conversation first."
 msgstr "Deschide mai întâi o conversație."
 
-#: app/src/ui/window.rs:4341
+#: app/src/ui/window.rs:4352
 msgid "Add a mail account first"
 msgstr "Adăugați mai întâi un cont de e-mail"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4658
+#: app/src/ui/window.rs:4669
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Calendarul și contactele pentru {account} sunt conectate."
 
-#: app/src/ui/window.rs:4774
+#: app/src/ui/window.rs:4785
 msgid "Open a message from the person first"
 msgstr "Deschideți mai întâi un mesaj de la persoana respectivă"
 
-#: app/src/ui/window.rs:4914
+#: app/src/ui/window.rs:4925
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după o repornire"
 
-#: app/src/ui/window.rs:4916 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4927 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Repornește"
 
-#: app/src/ui/window.rs:4981
+#: app/src/ui/window.rs:4992
 msgid "Show Rules"
 msgstr "Arată regulile"
 
-#: app/src/ui/window.rs:5007
+#: app/src/ui/window.rs:5018
 msgid "Messages That Will Not Download"
 msgstr "Mesaje care nu se descarcă"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:5020
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12462,7 +12498,8 @@ msgstr "Ardezie"
 msgid "Sign In Another Way"
 msgstr "Conectare în alt mod"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings
+#. show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -12492,7 +12529,8 @@ msgstr ""
 msgid "This doesn't look like Gmail's server."
 msgstr "Acesta nu pare să fie serverul Gmail."
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own
+#. settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -12502,13 +12540,16 @@ msgstr ""
 "Gmail ascunde „Toate mesajele” de aplicații. În setările Gmail, deschideți "
 "Etichete și bifați „Afișează în IMAP” lângă „Toate mesajele”."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr "Parolele pentru aplicații au 16 litere. Aceasta pare altă parolă."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "Conectați-vă din nou la {address} în „Conturi online”."
@@ -12517,14 +12558,18 @@ msgstr "Conectați-vă din nou la {address} în „Conturi online”."
 msgid "Add It Again"
 msgstr "Adaugă din nou"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr ""
 "{address} a fost eliminat din „Conturi online”. Mesajele dvs. de aici sunt "
 "păstrate."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "Corespondența este oprită pentru {address} în „Conturi online”."
@@ -12538,7 +12583,8 @@ msgstr ""
 "Google a refuzat conectarea acestui computer pentru corespondență. Este IMAP "
 "activat pentru acest cont?"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "„Conturi online” nu pot fi accesate pe acest computer."
@@ -13225,7 +13271,8 @@ msgstr "Modelul nu a putut traduce acest text: {reason}"
 msgid "Step {number} of 6"
 msgstr "Pasul {number} din 6"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
+#. button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "Deschideți Google Cloud, apoi urmați lista."
@@ -13235,7 +13282,8 @@ msgstr "Deschideți Google Cloud, apoi urmați lista."
 msgid "Your own Google project"
 msgstr "Propriul dvs. proiect Google"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
+#. are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -13270,12 +13318,14 @@ msgstr ""
 "Dacă Google vă cere mai întâi să acceptați termenii, alegeți țara și "
 "acceptați."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "În <b>Numele proiectului</b>, scrieți <tt>Penguin Mail</tt>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "Lăsați <b>Locație</b> așa cum este și faceți clic pe <b>Creează</b>."
@@ -13295,7 +13345,8 @@ msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr ""
 "Penguin Mail vă citește corespondența, calendarul și contactele prin acestea."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -13304,7 +13355,8 @@ msgstr ""
 "Verificați că proiectul din partea de sus spune <b>Penguin Mail</b>. Dacă "
 "nu, faceți clic pe el și alegeți Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "Faceți clic pe <b>Următorul</b>, apoi pe <b>Activează</b>."
@@ -13318,12 +13370,14 @@ msgstr "Dați un nume ecranului de conectare"
 msgid "Google shows this name when you sign in."
 msgstr "Google arată acest nume când vă conectați."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "Faceți clic pe <b>Începeți</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -13332,7 +13386,8 @@ msgstr ""
 "<b>Numele aplicației</b>: <tt>Penguin Mail</tt>. <b>E-mail de asistență "
 "pentru utilizatori</b>: adresa dvs."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -13343,12 +13398,14 @@ msgstr ""
 "dintr-o organizație poate arăta <b>Intern</b>; și asta merge și nu cere mai "
 "târziu un ecran de avertizare. Alegeți-l dacă este oferit.)"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>Date de contact</b>: din nou adresa dvs."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "Bifați acordul și faceți clic pe <b>Creează</b>."
@@ -13361,7 +13418,8 @@ msgstr "Publicați-l"
 msgid "Publishing keeps you signed in."
 msgstr "Publicarea vă ține conectat."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
@@ -13370,7 +13428,8 @@ msgstr ""
 "La <b>Stare publicare</b>, faceți clic pe <b>Publică aplicația</b>, apoi pe "
 "<b>Confirmă</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "Acum ar trebui să spună <b>În producție</b>."
@@ -13382,7 +13441,8 @@ msgstr ""
 "Dacă săriți peste acest pas, Google vă deconectează de la Penguin Mail la "
 "fiecare 7 zile."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "Ați ales Intern? Atunci nu aveți nimic de făcut aici."
@@ -13397,17 +13457,20 @@ msgstr "Creați cheia pentru Penguin Mail"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "Cheia îi permite lui Penguin Mail să se conecteze prin proiectul dvs."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>Tip de aplicație</b>: alegeți <b>Aplicație pentru computer</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>Nume</b>: <tt>Penguin Mail</tt>, apoi <b>Creează</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr ""
@@ -13428,7 +13491,8 @@ msgstr ""
 msgid "Give the file to Penguin Mail"
 msgstr "Dați fișierul lui Penguin Mail"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -13441,7 +13505,8 @@ msgstr ""
 "<b>Avansat</b>, apoi pe <b>Accesați Penguin Mail (nesigur)</b>. Apoi bifați "
 "toate casetele, ca să funcționeze toate funcțiile."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr ""
@@ -14967,232 +15032,244 @@ msgstr "{host} a refuzat autentificarea: {reason}"
 msgid "Rules"
 msgstr "Reguli"
 
-#: client/src/settings/mod.rs:300
+#: client/src/settings/mod.rs:302
 msgid "Local Server"
 msgstr "Server local"
 
-#: client/src/settings/mod.rs:301
+#: client/src/settings/mod.rs:303
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: client/src/settings/mod.rs:302
+#: client/src/settings/mod.rs:304
 msgid "Claude Subscription"
 msgstr "Abonament Claude"
 
-#: client/src/settings/mod.rs:306
+#: client/src/settings/mod.rs:308
 msgid "API Key"
 msgstr "Cheie API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:359
+#: client/src/settings/mod.rs:361
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Dezabonare"
 
-#: client/src/settings/mod.rs:366
+#: client/src/settings/mod.rs:368
 msgid "Answers questions and acts on your mail"
 msgstr "Răspunde la întrebări și acționează asupra corespondenței"
 
-#: client/src/settings/mod.rs:367
+#: client/src/settings/mod.rs:369
 msgid "Translates a message when you ask"
 msgstr "Traduce un mesaj când cereți"
 
-#: client/src/settings/mod.rs:369
+#: client/src/settings/mod.rs:371
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Citește pagina de dezabonare a unui buletin informativ când regulile nu pot"
 
-#: client/src/settings/mod.rs:372
+#: client/src/settings/mod.rs:374
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Completează un card pentru mesajele de rezervare care nu au detalii "
 "încorporate"
 
-#: client/src/settings/mod.rs:410
+#: client/src/settings/mod.rs:412
 msgid "Same as the Assistant"
 msgstr "La fel ca Asistentul"
 
-#: client/src/settings/mod.rs:552
+#: client/src/settings/mod.rs:554
 msgid "Claude's own only"
 msgstr "Doar căutarea proprie Claude"
 
-#: client/src/settings/mod.rs:553
+#: client/src/settings/mod.rs:555
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:554
+#: client/src/settings/mod.rs:556
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:555
+#: client/src/settings/mod.rs:557
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:792
+#: client/src/settings/mod.rs:795
 msgid "Rich text"
 msgstr "Text formatat"
 
-#: client/src/settings/mod.rs:793
+#: client/src/settings/mod.rs:796
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:835
+#: client/src/settings/mod.rs:838
 msgid "12-hour (AM/PM)"
 msgstr "12 ore (AM/PM)"
 
-#: client/src/settings/mod.rs:836
+#: client/src/settings/mod.rs:839
 msgid "24-hour"
 msgstr "24 de ore"
 
-#: client/src/settings/mod.rs:874
+#: client/src/settings/mod.rs:877
 msgid "When opened"
 msgstr "La deschidere"
 
-#: client/src/settings/mod.rs:875
+#: client/src/settings/mod.rs:878
 msgid "After 2 seconds"
 msgstr "După 2 secunde"
 
-#: client/src/settings/mod.rs:876
+#: client/src/settings/mod.rs:879
 msgid "Only when I choose"
 msgstr "Doar când aleg eu"
 
-#: client/src/settings/mod.rs:892 client/src/settings/mod.rs:910
+#: client/src/settings/mod.rs:895 client/src/settings/mod.rs:913
 msgid "Ask each time"
 msgstr "Întreabă de fiecare dată"
 
-#: client/src/settings/mod.rs:893
+#: client/src/settings/mod.rs:896
 msgid "Always load"
 msgstr "Încarcă întotdeauna"
 
-#: client/src/settings/mod.rs:911
+#: client/src/settings/mod.rs:914
 msgid "Never ask"
 msgstr "Nu întreba niciodată"
 
-#: client/src/settings/mod.rs:938
+#: client/src/settings/mod.rs:941
 msgid "No Preview"
 msgstr "Fără previzualizare"
 
-#: client/src/settings/mod.rs:939
+#: client/src/settings/mod.rs:942
 msgid "1 Line"
 msgstr "1 rând"
 
-#: client/src/settings/mod.rs:940
+#: client/src/settings/mod.rs:943
 msgid "2 Lines"
 msgstr "2 rânduri"
 
-#: client/src/settings/mod.rs:973
+#: client/src/settings/mod.rs:976
 msgid "Comfortable"
 msgstr "Confortabilă"
 
-#: client/src/settings/mod.rs:974
+#: client/src/settings/mod.rs:977
 msgid "Compact"
 msgstr "Compactă"
 
-#: client/src/settings/mod.rs:999
+#: client/src/settings/mod.rs:1002
 msgid "Beside the Message"
 msgstr "Lângă mesaj"
 
-#: client/src/settings/mod.rs:1000
+#: client/src/settings/mod.rs:1003
 msgid "Full Window Width"
 msgstr "Lățimea întregii ferestre"
 
-#: client/src/settings/mod.rs:1027
+#: client/src/settings/mod.rs:1030
 msgid "Short (80 Characters)"
 msgstr "Scurt (80 de caractere)"
 
-#: client/src/settings/mod.rs:1028
+#: client/src/settings/mod.rs:1031
 msgid "Medium (140 Characters)"
 msgstr "Mediu (140 de caractere)"
 
-#: client/src/settings/mod.rs:1029
+#: client/src/settings/mod.rs:1032
 msgid "Long (280 Characters)"
 msgstr "Lung (280 de caractere)"
 
-#: client/src/settings/mod.rs:1063
+#: client/src/settings/mod.rs:1050
+msgid "With Unread Count"
+msgstr "Cu numărul de necitite"
+
+#: client/src/settings/mod.rs:1051
+msgid "Icon Only"
+msgstr "Doar pictograma"
+
+#: client/src/settings/mod.rs:1052
+msgid "Hidden"
+msgstr "Ascunsă"
+
+#: client/src/settings/mod.rs:1086
 msgid "Small"
 msgstr "Mic"
 
-#: client/src/settings/mod.rs:1064
+#: client/src/settings/mod.rs:1087
 msgid "Default"
 msgstr "Implicit"
 
-#: client/src/settings/mod.rs:1065
+#: client/src/settings/mod.rs:1088
 msgid "Large"
 msgstr "Mare"
 
-#: client/src/settings/mod.rs:1066
+#: client/src/settings/mod.rs:1089
 msgid "Larger"
 msgstr "Mai mare"
 
-#: client/src/settings/mod.rs:1104
+#: client/src/settings/mod.rs:1127
 msgid "5 seconds"
 msgstr "5 secunde"
 
-#: client/src/settings/mod.rs:1105
+#: client/src/settings/mod.rs:1128
 msgid "10 seconds"
 msgstr "10 secunde"
 
-#: client/src/settings/mod.rs:1106
+#: client/src/settings/mod.rs:1129
 msgid "20 seconds"
 msgstr "20 de secunde"
 
-#: client/src/settings/mod.rs:1107
+#: client/src/settings/mod.rs:1130
 msgid "30 seconds"
 msgstr "30 de secunde"
 
-#: client/src/settings/mod.rs:1124
+#: client/src/settings/mod.rs:1147
 msgid "Follow system"
 msgstr "Ca sistemul"
 
-#: client/src/settings/mod.rs:1125
+#: client/src/settings/mod.rs:1148
 msgid "Light"
 msgstr "Luminos"
 
-#: client/src/settings/mod.rs:1126
+#: client/src/settings/mod.rs:1149
 msgid "Dark"
 msgstr "Întunecat"
 
-#: client/src/settings/mod.rs:1162
+#: client/src/settings/mod.rs:1185
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "În fiecare secundă"
 msgstr[1] "La fiecare {count} secunde"
 msgstr[2] "La fiecare {count} de secunde"
 
-#: client/src/settings/mod.rs:1170
+#: client/src/settings/mod.rs:1193
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "În fiecare minut"
 msgstr[1] "La fiecare {count} minute"
 msgstr[2] "La fiecare {count} de minute"
 
-#: client/src/settings/mod.rs:1187
+#: client/src/settings/mod.rs:1210
 msgid "2 weeks"
 msgstr "2 săptămâni"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1211
 msgid "30 days"
 msgstr "30 de zile"
 
-#: client/src/settings/mod.rs:1189
+#: client/src/settings/mod.rs:1212
 msgid "90 days"
 msgstr "90 de zile"
 
-#: client/src/settings/mod.rs:1190
+#: client/src/settings/mod.rs:1213
 msgid "1 year"
 msgstr "1 an"
 
-#: client/src/settings/mod.rs:1191
+#: client/src/settings/mod.rs:1214
 msgid "2 years"
 msgstr "2 ani"
 
-#: client/src/settings/mod.rs:1192
+#: client/src/settings/mod.rs:1215
 msgid "5 years"
 msgstr "5 ani"
 
-#: client/src/settings/mod.rs:1214
+#: client/src/settings/mod.rs:1237
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15200,21 +15277,21 @@ msgstr ""
 "Fiecare mesaj rămâne pe acest calculator. Un cont mare ocupă mult spațiu pe "
 "disc și multă memorie, iar corespondența mai veche se descarcă în fundal."
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1239
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Tot ce se află în Mesaje primite rămâne și el, iar corespondența mai veche "
 "poate fi căutată în continuare"
 
-#: client/src/settings/mod.rs:1223
+#: client/src/settings/mod.rs:1246
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1224
+#: client/src/settings/mod.rs:1247
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1225
+#: client/src/settings/mod.rs:1248
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16683,13 +16760,16 @@ msgstr ""
 "Penguin Mail nu poate funcționa fără acces la corespondența dumneavoastră. "
 "Conectați-vă din nou și permiteți-l."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. Google is a
+#. name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr ""
 "„Conturi online” nu s-au putut conecta la Google. Conectați-vă din nou acolo."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "Corespondența este oprită pentru acest cont în „Conturi online”."
@@ -16703,7 +16783,8 @@ msgstr ""
 "conecta cu propriul client Google sau niciunul pentru a-l folosi pe cel al "
 "Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr ""
@@ -16722,12 +16803,14 @@ msgstr ""
 "Acest fișier nu are cod secret. Creați o cheie nouă la pasul 5 și descărcați-"
 "o imediat."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "Lipiți atât ID client, cât și Cod secret client"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
@@ -16735,7 +16818,8 @@ msgstr ""
 "Copiați din nou ID client de la pasul 5. Se termină "
 "cu .apps.googleusercontent.com."
 
-#. Translators: said under the key file a person chose in the Google project setup.
+#. Translators: said under the key file a person chose in the Google project
+#. setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail nu poate deschide acest fișier. Alegeți altul."

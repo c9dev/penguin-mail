@@ -1371,6 +1371,18 @@ fn sync_page(
         }
     }
     startup.add(&login);
+    // The StatusNotifier tray is a Linux desktop's; macOS and Windows draw their own.
+    if cfg!(target_os = "linux") {
+        startup.add(&combo(
+            app,
+            &gettext("Top Bar Icon"),
+            Some(&gettext(
+                "Hidden removes the icon. Penguin Mail then keeps syncing with no window until you open it again",
+            )),
+            app.settings().top_bar_icon,
+            Change::TopBarIcon,
+        ));
+    }
     if app.can_update() {
         startup.add(&switch(
             app,

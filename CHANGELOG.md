@@ -13,6 +13,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Send as Plain Text, in the composer's More menu, sends a message as plain text only, with no HTML version. Line breaks, quote marks and attachments stay.
 - A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.
 - Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
+- A Top Bar Icon setting in Preferences, under Startup, shows the tray icon with the unread count, as an icon only, or hides it. Hidden keeps Penguin Mail syncing and notifying with no window open. Start Penguin Mail again to open the window. It applies at once.
 
 ### Improved
 
@@ -21,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+- A message you open in an unread list, such as a smart mailbox with Is unread or the Unread Only filter, stays in the list and selected after it is marked read. It leaves when you pick another message or change mailbox or filter, so Delete and Archive move on to the next message.
 
 ### Fixed
 

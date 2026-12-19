@@ -167,11 +167,11 @@ msgstr "Menulis balasan, dengan riwayat kutipan dilipat"
 msgid "The assistant beside your mail"
 msgstr "Asisten di samping email Anda"
 
-#: app/src/app.rs:546
+#: app/src/app.rs:556
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tidak dapat menandai semua email sebagai sudah dibaca: {reason}"
 
-#: app/src/app.rs:593
+#: app/src/app.rs:603
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -415,46 +415,46 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} pesan belum dibaca"
 msgstr[1] "{account}, {count} pesan belum dibaca"
 
-#: app/src/tray.rs:250 app/src/ui/sidebar.rs:2617
+#: app/src/tray.rs:260 app/src/ui/sidebar.rs:2617
 msgid "Mark All as Read"
 msgstr "Tandai Semua Sudah Dibaca"
 
-#: app/src/tray.rs:254
+#: app/src/tray.rs:264
 msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
-#: app/src/tray.rs:255 app/src/ui/composer/mod.rs:432
+#: app/src/tray.rs:265 app/src/ui/composer/mod.rs:432
 #: app/src/ui/composer/mod.rs:773 app/src/ui/composer/mod.rs:1752
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:597
+#: app/src/ui/thread_list.rs:644
 msgid "New Message"
 msgstr "Pesan Baru"
 
-#: app/src/tray.rs:256 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4102
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4113
 msgid "Check for Mail"
 msgstr "Periksa Email"
 
-#: app/src/tray.rs:261 app/src/update/mod.rs:98
+#: app/src/tray.rs:271 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Pasang Pembaruan {version}"
 
-#: app/src/tray.rs:267
+#: app/src/tray.rs:277
 msgid "What's New in {version}"
 msgstr "Yang Baru di {version}"
 
-#: app/src/tray.rs:272 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:282 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1377 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1389 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
-#: app/src/tray.rs:277 app/src/ui/window.rs:4124
+#: app/src/tray.rs:287 app/src/ui/window.rs:4135
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Keluar"
 
-#: app/src/tray.rs:289 app/src/tray.rs:336 app/src/tray/windows.rs:179
+#: app/src/tray.rs:299 app/src/tray.rs:346 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -476,7 +476,7 @@ msgstr "Yang Baru"
 msgid "Website"
 msgstr "Situs Web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4123
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4134
 msgid "Donate"
 msgstr "Donasi"
 
@@ -484,7 +484,7 @@ msgstr "Donasi"
 msgid "License"
 msgstr "Lisensi"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4122
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4133
 msgid "About Penguin Mail"
 msgstr "Tentang Penguin Mail"
 
@@ -827,7 +827,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail menyimpan semua pesan yang diunduh di komputer ini."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1747
+#: app/src/ui/preferences.rs:1759
 msgid "Days"
 msgstr "Hari"
 
@@ -992,7 +992,7 @@ msgstr "Pakai lagi proyek Google Anda"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2509
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2517
 msgid "Open Google Cloud"
 msgstr "Buka Google Cloud"
 
@@ -1044,7 +1044,8 @@ msgstr "{account} telah ditambahkan"
 msgid "{account} is ready"
 msgstr "{account} siap"
 
-#. Translators: the button that goes back to a step of the Google project setup.
+#. Translators: the button that goes back to a step of the Google project
+#. setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "Ke Langkah {number}"
@@ -1090,14 +1091,14 @@ msgstr "Jelaskan percakapan ini"
 msgid "Choose a Model"
 msgstr "Pilih Model"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4241
-#: app/src/ui/window.rs:4242
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4252
+#: app/src/ui/window.rs:4253
 msgid "Detach"
 msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5032 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5043 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Tutup"
 
@@ -1333,7 +1334,7 @@ msgstr "Edit {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2612 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3843
 msgid "Remove"
 msgstr "Hapus"
 
@@ -2008,7 +2009,7 @@ msgstr "Dibatalkan"
 msgid "Tentative"
 msgstr "Tentatif"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1544
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1556
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2122,11 +2123,11 @@ msgstr "Tanggal selesai"
 msgid "End time"
 msgstr "Waktu selesai"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1699
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1711
 msgid "Starts"
 msgstr "Mulai"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1701
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1713
 msgid "Ends"
 msgstr "Selesai"
 
@@ -2293,8 +2294,8 @@ msgid "Time zone"
 msgstr "Zona waktu"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:477
-#: app/src/ui/thread_list.rs:437 app/src/ui/thread_list.rs:443
-#: app/src/ui/thread_list.rs:1391
+#: app/src/ui/thread_list.rs:482 app/src/ui/thread_list.rs:488
+#: app/src/ui/thread_list.rs:1491
 msgid "More"
 msgstr "Lainnya"
 
@@ -2842,8 +2843,8 @@ msgid "All-day"
 msgstr "Sepanjang Hari"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1564
-#: app/src/ui/preferences.rs:1755
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1576
+#: app/src/ui/preferences.rs:1767
 msgid "%a"
 msgstr "%a"
 
@@ -4171,7 +4172,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4114
 msgid "Contacts"
 msgstr "Kontak"
 
@@ -4440,7 +4441,7 @@ msgstr "Tambahkan {name} ke VIP"
 msgid "Every conversation with this person"
 msgstr "Semua percakapan dengan orang ini"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:384
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:429
 msgid "New Message (C)"
 msgstr "Pesan Baru (C)"
 
@@ -4476,7 +4477,7 @@ msgstr[1] "{count} percakapan"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:517
 #: app/src/ui/sidebar.rs:587 app/src/ui/sidebar.rs:2213
-#: app/src/ui/thread_list.rs:458
+#: app/src/ui/thread_list.rs:503
 msgid "Mail"
 msgstr "Email"
 
@@ -4857,7 +4858,7 @@ msgid "Export…"
 msgstr "Ekspor…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4113
+#: app/src/ui/window.rs:4124
 msgid "Customize Toolbar…"
 msgstr "Sesuaikan Bilah Alat…"
 
@@ -5177,7 +5178,8 @@ msgstr "Kecocokan Sebelumnya"
 msgid "Next Match"
 msgstr "Kecocokan Berikutnya"
 
-#. Translators: App password is the name of Google's page; use the words Google's own
+#. Translators: App password is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5192,25 +5194,29 @@ msgstr ""
 "Google memberi setiap aplikasi sandinya sendiri. Anda membuatnya di akun "
 "Google Anda dan menempelkannya di sini. Sandi Google Anda tetap di Google."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "Aktifkan Verifikasi 2 Langkah, jika belum aktif."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "Buka Verifikasi 2 Langkah"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's own
+#. Translators: App password and Penguin Mail are names; use the words Google's
+#. own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "Buat sandi aplikasi. Beri nama Penguin Mail."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5225,7 +5231,8 @@ msgstr ""
 "Salin 16 huruf yang ditampilkan Google dan tempel di bawah. Google hanya "
 "menampilkannya sekali."
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name of
+#. Translators: Google is a name; keep it as it is. App passwords is the name
+#. of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5235,31 +5242,36 @@ msgstr ""
 "Mengganti sandi Google Anda menghapus sandi aplikasi Anda. Buat yang baru "
 "agar tetap menerima email."
 
-#. Translators: App password is the name of Google's page; use the words Google's own
+#. Translators: App password is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "Sandi aplikasi"
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "Halaman Sandi aplikasi menyebut pengaturannya tidak tersedia?"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "Verifikasi 2 Langkah mati untuk akun ini."
 
-#. Translators: Advanced Protection is Google's name for it; use the words Google's
+#. Translators: Advanced Protection is Google's name for it; use the words
+#. Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "Akun ini memakai Program Perlindungan Lanjutan."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5314,7 +5326,8 @@ msgstr "Anda menambahkan {address}. Pakai akun itu saja?"
 msgid "Wait for {address}"
 msgstr "Tunggu {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
@@ -5323,7 +5336,8 @@ msgstr ""
 "Buka <b>Akun Daring</b> dari menu aplikasi, tambahkan akun Google Anda, lalu "
 "kembali."
 
-#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the
+#. gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
@@ -5332,12 +5346,15 @@ msgstr ""
 "Pasang Akun Daring dari pusat perangkat lunak Anda, tambahkan akun Google "
 "Anda di sana, lalu kembali."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr "Penguin Mail memerlukan izin untuk memakai Akun Daring."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5350,7 +5367,8 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "Pakai {address} saja"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "Buka Akun Daring"
@@ -5493,7 +5511,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Izinkan Sembunyikan Email Saya"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4340
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4351
 msgid "Add an account first"
 msgstr "Tambahkan akun terlebih dahulu"
 
@@ -5969,7 +5987,8 @@ msgstr "Email sudah ada di Semua Email"
 msgid "To sign in another way, remove this account and add it again."
 msgstr "Untuk masuk dengan cara lain, hapus akun ini lalu tambahkan lagi."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "Gunakan Akun Daring sebagai gantinya"
@@ -5994,7 +6013,8 @@ msgstr "Saya Sudah Punya Kunci"
 msgid "Sign in with Google"
 msgstr "Masuk dengan Google"
 
-#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the
+#. four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "Aktifkan satu per satu saja"
@@ -6019,12 +6039,14 @@ msgstr "Letakkan berkas yang Anda unduh di sini"
 msgid "Choose File…"
 msgstr "Pilih Berkas…"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "ID Klien"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "Rahasia klien"
@@ -6351,7 +6373,7 @@ msgstr ""
 "Notifikasi sebelum setiap acara, pada waktu yang ditentukan acara atau "
 "kalendernya"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4087
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4098
 msgid "Show Declined Events"
 msgstr "Tampilkan Acara yang Ditolak"
 
@@ -6668,112 +6690,124 @@ msgid "Not available in demo mode"
 msgstr "Tidak tersedia dalam mode demo"
 
 #: app/src/ui/preferences.rs:1378
+msgid "Top Bar Icon"
+msgstr "Ikon Bilah Atas"
+
+#: app/src/ui/preferences.rs:1380
+msgid ""
+"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
+"until you open it again"
+msgstr ""
+"Disembunyikan menghapus ikon. Penguin Mail tetap menyinkronkan tanpa jendela "
+"sampai Anda membukanya lagi"
+
+#: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"
 msgstr "Cari rilis baru sekali sehari"
 
-#: app/src/ui/preferences.rs:1385
+#: app/src/ui/preferences.rs:1397
 msgid "Updates"
 msgstr "Pembaruan"
 
-#: app/src/ui/preferences.rs:1419
+#: app/src/ui/preferences.rs:1431
 msgid "{used} of {limit}"
 msgstr "{used} dari {limit}"
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1443
 msgid "{amount} · Full"
 msgstr "{amount} · Penuh"
 
-#: app/src/ui/preferences.rs:1433
+#: app/src/ui/preferences.rs:1445
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Hampir penuh"
 
-#: app/src/ui/preferences.rs:1445
+#: app/src/ui/preferences.rs:1457
 msgid "Senders Who May Load Images"
 msgstr "Pengirim yang Boleh Memuat Gambar"
 
-#: app/src/ui/preferences.rs:1446 app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1458 app/src/ui/preferences.rs:1467
 msgid "Nobody yet"
 msgstr "Belum ada"
 
-#: app/src/ui/preferences.rs:1457
+#: app/src/ui/preferences.rs:1469
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} pengirim"
 msgstr[1] "{count} pengirim"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1479
 msgid "Anyone at this domain"
 msgstr "Siapa pun di domain ini"
 
-#: app/src/ui/preferences.rs:1469
+#: app/src/ui/preferences.rs:1481
 msgid "This address"
 msgstr "Alamat ini"
 
-#: app/src/ui/preferences.rs:1474
+#: app/src/ui/preferences.rs:1486
 msgid "Stop Loading Images from This Sender"
 msgstr "Berhenti Memuat Gambar dari Pengirim Ini"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1493
 msgid "Stop loading images from {sender}"
 msgstr "Berhenti memuat gambar dari {sender}"
 
-#: app/src/ui/preferences.rs:1557
+#: app/src/ui/preferences.rs:1569
 msgid "Monday to Friday"
 msgstr "Senin sampai Jumat"
 
-#: app/src/ui/preferences.rs:1558
+#: app/src/ui/preferences.rs:1570
 msgid "Every day of the week"
 msgstr "Setiap hari dalam seminggu"
 
-#: app/src/ui/preferences.rs:1559
+#: app/src/ui/preferences.rs:1571
 msgid "No days"
 msgstr "Tidak ada hari"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1578
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1569
+#: app/src/ui/preferences.rs:1581
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1635
+#: app/src/ui/preferences.rs:1647
 msgid "Time Format"
 msgstr "Format Waktu"
 
-#: app/src/ui/preferences.rs:1639
+#: app/src/ui/preferences.rs:1651
 msgid "Automatic follows the system clock format"
 msgstr "Otomatis mengikuti format waktu sistem"
 
-#: app/src/ui/preferences.rs:1653
+#: app/src/ui/preferences.rs:1665
 msgid "Week Starts On"
 msgstr "Awal Minggu"
 
-#: app/src/ui/preferences.rs:1658
+#: app/src/ui/preferences.rs:1670
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Otomatis mengikuti hari pertama dalam seminggu menurut lokal"
 
-#: app/src/ui/preferences.rs:1672
+#: app/src/ui/preferences.rs:1684
 msgid "Working Hours"
 msgstr "Jam Kerja"
 
-#: app/src/ui/preferences.rs:1691
+#: app/src/ui/preferences.rs:1703
 msgid "Hours"
 msgstr "Jam"
 
-#: app/src/ui/preferences.rs:1742
+#: app/src/ui/preferences.rs:1754
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1777
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1812
 msgid "Show Only Subscribed Folders"
 msgstr "Tampilkan Hanya Folder yang Dilanggani"
 
-#: app/src/ui/preferences.rs:1802
+#: app/src/ui/preferences.rs:1814
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -6781,31 +6815,31 @@ msgstr ""
 "Folder yang tidak Anda langgani tidak muncul di bilah samping. Pilih folder "
 "di Kelola Folder, di menu akun."
 
-#: app/src/ui/preferences.rs:1846
+#: app/src/ui/preferences.rs:1858
 msgid "Could not change the folders: {reason}"
 msgstr "Tidak dapat mengubah folder: {reason}"
 
-#: app/src/ui/preferences.rs:1890
+#: app/src/ui/preferences.rs:1902
 msgid "Never Translate"
 msgstr "Jangan Terjemahkan"
 
-#: app/src/ui/preferences.rs:1892
+#: app/src/ui/preferences.rs:1904
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Pesan dalam bahasa ini tidak mendapat tawaran terjemahan"
 
-#: app/src/ui/preferences.rs:1921
+#: app/src/ui/preferences.rs:1933
 msgid "Follow System"
 msgstr "Ikuti Sistem"
 
-#: app/src/ui/preferences.rs:1925
+#: app/src/ui/preferences.rs:1937
 msgid "Language"
 msgstr "Bahasa"
 
-#: app/src/ui/preferences.rs:1926
+#: app/src/ui/preferences.rs:1938
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/preferences.rs:2007 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2019 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Tanpa tanda tangan"
 
@@ -6885,7 +6919,7 @@ msgstr "Akun Kalender Terakhir Digunakan"
 msgid "Same as New Messages"
 msgstr "Sama dengan Pesan Baru"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:359
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:404
 msgid "All Inboxes"
 msgstr "Semua Kotak Masuk"
 
@@ -6904,7 +6938,7 @@ msgstr "Pindahkan {account} ke Bawah"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4120 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4131 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Preferensi"
 
@@ -7098,7 +7132,8 @@ msgstr ""
 "ditambahkannya ke Drive. Google akan menampilkan layarnya sendiri. Email "
 "Anda sudah disiapkan."
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The
+#. two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7426,7 +7461,8 @@ msgstr "{check}: {result}"
 msgid "Not encrypted"
 msgstr "Tidak terenkripsi"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in
+#. your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -7615,7 +7651,7 @@ msgstr "Balasan Otomatis…"
 msgid "Rules…"
 msgstr "Aturan…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4106
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4117
 msgid "Hide My Email…"
 msgstr "Sembunyikan Email Saya…"
 
@@ -7889,26 +7925,26 @@ msgstr "Isi"
 msgid "New Template"
 msgstr "Templat Baru"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:367
 msgid "No Mail"
 msgstr "Tidak Ada Email"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:340
+#: app/src/ui/thread_list.rs:385
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Cari email, misalnya from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:379 app/src/ui/thread_list.rs:399
+#: app/src/ui/thread_list.rs:424 app/src/ui/thread_list.rs:444
 msgid "Show Mailboxes"
 msgstr "Tampilkan Kotak Surat"
 
-#: app/src/ui/thread_list.rs:389
+#: app/src/ui/thread_list.rs:434
 msgid "Search (/)"
 msgstr "Cari (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:398
+#: app/src/ui/thread_list.rs:443
 msgid "Search mail"
 msgstr "Cari email"
 
@@ -8237,7 +8273,7 @@ msgstr "Tidak dapat memuat email: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ditambahkan. Mengunduh email…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3408
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3419
 msgid "{account} is signed in again."
 msgstr "{account} sudah masuk kembali."
 
@@ -8392,72 +8428,72 @@ msgstr "Periksa Sertifikat"
 msgid "Could not keep the certificate"
 msgstr "Sertifikat tidak dapat disimpan"
 
-#: app/src/ui/window.rs:2397
+#: app/src/ui/window.rs:2405
 msgid "Could not delete the mail: {reason}"
 msgstr "Tidak dapat menghapus email: {reason}"
 
-#: app/src/ui/window.rs:2507
+#: app/src/ui/window.rs:2515
 msgid "Turn On the {service}"
 msgstr "Aktifkan {service}"
 
-#: app/src/ui/window.rs:2709 app/src/ui/window.rs:2712
+#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2723
 msgid "Move to Inbox"
 msgstr "Pindahkan ke Kotak Masuk"
 
-#: app/src/ui/window.rs:2889
+#: app/src/ui/window.rs:2900
 msgid "Search all folders"
 msgstr "Cari di semua folder"
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2964
 msgid "Select mail from one account to tag it."
 msgstr "Pilih email dari satu akun untuk memberinya tag."
 
-#: app/src/ui/window.rs:2965
+#: app/src/ui/window.rs:2976
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Akun ini belum memiliki tag. Buat tag di Outlook."
 
-#: app/src/ui/window.rs:3086
+#: app/src/ui/window.rs:3097
 msgid "Add an account to reply or forward"
 msgstr "Tambahkan akun untuk membalas atau meneruskan"
 
-#: app/src/ui/window.rs:3191
+#: app/src/ui/window.rs:3202
 msgid "Could not include {file}: {reason}"
 msgstr "Tidak dapat menyertakan {file}: {reason}"
 
-#: app/src/ui/window.rs:3272
+#: app/src/ui/window.rs:3283
 msgid "The server had already sent this message."
 msgstr "Server sudah mengirim pesan ini."
 
-#: app/src/ui/window.rs:3277
+#: app/src/ui/window.rs:3288
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "Pesan ini dibatalkan di aplikasi lain dan tidak lagi berada di Draf."
 
-#: app/src/ui/window.rs:3293 app/src/ui/window.rs:3316
+#: app/src/ui/window.rs:3304 app/src/ui/window.rs:3327
 msgid "Could not open the draft: {reason}"
 msgstr "Tidak dapat membuka draf: {reason}"
 
-#: app/src/ui/window.rs:3608
+#: app/src/ui/window.rs:3619
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Salinan Penguin Mail ini dibuat tanpa dukungan masuk Microsoft."
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3633
 msgid "Continue in your browser"
 msgstr "Lanjutkan di peramban Anda"
 
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3683
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Salinan Penguin Mail ini dibuat tanpa dukungan masuk Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3675
+#: app/src/ui/window.rs:3686
 msgid "Set up your own Google project"
 msgstr "Siapkan proyek Google Anda sendiri"
 
-#: app/src/ui/window.rs:3694
+#: app/src/ui/window.rs:3705
 msgid "Get a Release"
 msgstr "Dapatkan Rilis"
 
-#: app/src/ui/window.rs:3818
+#: app/src/ui/window.rs:3829
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8465,88 +8501,88 @@ msgstr ""
 "Tidak dapat memeriksa pesan yang ditahan server untuk dikirim nanti, "
 "sehingga {account} tetap ada: {reason}"
 
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3840
 msgid "Remove {account}?"
 msgstr "Hapus {account}?"
 
-#: app/src/ui/window.rs:3848
+#: app/src/ui/window.rs:3859
 msgid "Remove Anyway"
 msgstr "Tetap Hapus"
 
-#: app/src/ui/window.rs:3861
+#: app/src/ui/window.rs:3872
 msgid "Removed {account}"
 msgstr "{account} dihapus"
 
-#: app/src/ui/window.rs:3863
+#: app/src/ui/window.rs:3874
 msgid "Could not remove {account}: {reason}"
 msgstr "Tidak dapat menghapus {account}: {reason}"
 
-#: app/src/ui/window.rs:4083
+#: app/src/ui/window.rs:4094
 msgid "Refresh"
 msgstr "Segarkan"
 
-#: app/src/ui/window.rs:4096 app/src/ui/window.rs:4194
+#: app/src/ui/window.rs:4107 app/src/ui/window.rs:4205
 msgid "Assistant"
 msgstr "Asisten"
 
-#: app/src/ui/window.rs:4104
+#: app/src/ui/window.rs:4115
 msgid "Add Account…"
 msgstr "Tambahkan Akun…"
 
-#: app/src/ui/window.rs:4105
+#: app/src/ui/window.rs:4116
 msgid "New Smart Mailbox…"
 msgstr "Kotak Surat Cerdas Baru…"
 
-#: app/src/ui/window.rs:4117
+#: app/src/ui/window.rs:4128
 msgid "Customize Mailboxes…"
 msgstr "Sesuaikan Kotak Surat…"
 
-#: app/src/ui/window.rs:4121 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Pintasan Papan Ketik"
 
-#: app/src/ui/window.rs:4130 app/src/ui/window.rs:4132
+#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4143
 msgid "Main Menu"
 msgstr "Menu Utama"
 
-#: app/src/ui/window.rs:4206 app/src/ui/window.rs:4207
+#: app/src/ui/window.rs:4217 app/src/ui/window.rs:4218
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4287
+#: app/src/ui/window.rs:4298
 msgid "Open a conversation first."
 msgstr "Buka percakapan terlebih dahulu."
 
-#: app/src/ui/window.rs:4341
+#: app/src/ui/window.rs:4352
 msgid "Add a mail account first"
 msgstr "Tambahkan akun email terlebih dahulu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4658
+#: app/src/ui/window.rs:4669
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender dan kontak {account} telah terhubung."
 
-#: app/src/ui/window.rs:4774
+#: app/src/ui/window.rs:4785
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:4914
+#: app/src/ui/window.rs:4925
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:4916 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4927 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:4981
+#: app/src/ui/window.rs:4992
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:5007
+#: app/src/ui/window.rs:5018
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:5020
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12252,7 +12288,8 @@ msgstr "Abu-Abu Kebiruan"
 msgid "Sign In Another Way"
 msgstr "Masuk dengan Cara Lain"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings
+#. show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -12281,7 +12318,8 @@ msgstr ""
 msgid "This doesn't look like Gmail's server."
 msgstr "Ini tidak tampak seperti server Gmail."
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own
+#. settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -12291,14 +12329,17 @@ msgstr ""
 "Gmail menyembunyikan Semua Email dari aplikasi. Di pengaturan Gmail, buka "
 "Label dan centang Tampilkan di IMAP di samping Semua Email."
 
-#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. Translators: App passwords is the name of Google's page; use the words
+#. Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr ""
 "Sandi aplikasi terdiri dari 16 huruf. Ini tampak seperti sandi yang lain."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "Masuk lagi ke {address} di Akun Daring."
@@ -12307,13 +12348,17 @@ msgstr "Masuk lagi ke {address} di Akun Daring."
 msgid "Add It Again"
 msgstr "Tambahkan Lagi"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr ""
 "{address} dihapus dari Akun Daring. Email Anda di sini tetap tersimpan."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. {address} is
+#. an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "Email dimatikan untuk {address} di Akun Daring."
@@ -12327,7 +12372,8 @@ msgstr ""
 "Google menolak akses masuk komputer ini untuk email. Apakah IMAP aktif untuk "
 "akun ini?"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "Akun Daring tidak dapat dijangkau di komputer ini."
@@ -12984,7 +13030,8 @@ msgstr "Model tidak dapat menerjemahkan ini: {reason}"
 msgid "Step {number} of 6"
 msgstr "Langkah {number} dari 6"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
+#. button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "Buka Google Cloud, lalu ikuti daftarnya."
@@ -12994,7 +13041,8 @@ msgstr "Buka Google Cloud, lalu ikuti daftarnya."
 msgid "Your own Google project"
 msgstr "Proyek Google Anda sendiri"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
+#. are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -13029,12 +13077,14 @@ msgstr ""
 "Jika Google meminta Anda menyetujui persyaratannya dulu, pilih negara Anda "
 "dan setujui."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "Di <b>Nama project</b>, ketik <tt>Penguin Mail</tt>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "Biarkan <b>Lokasi</b> apa adanya dan klik <b>Buat</b>."
@@ -13053,7 +13103,8 @@ msgstr "Aktifkan Gmail, Kalender, dan Kontak"
 msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr "Melalui ini Penguin Mail membaca email, kalender, dan kontak Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -13062,7 +13113,8 @@ msgstr ""
 "Pastikan proyek di bagian atas bertuliskan <b>Penguin Mail</b>. Jika tidak, "
 "klik lalu pilih Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "Klik <b>Berikutnya</b>, lalu <b>Aktifkan</b>."
@@ -13076,12 +13128,14 @@ msgstr "Beri nama layar masuk"
 msgid "Google shows this name when you sign in."
 msgstr "Google menampilkan nama ini saat Anda masuk."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "Klik <b>Mulai</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -13090,7 +13144,8 @@ msgstr ""
 "<b>Nama aplikasi</b>: <tt>Penguin Mail</tt>. <b>Email dukungan pengguna</b>: "
 "alamat Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -13101,12 +13156,14 @@ msgstr ""
 "organisasi mungkin melihat <b>Internal</b>; itu juga bisa dan nanti tidak "
 "perlu layar peringatan. Pilih jika ada.)"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>Informasi kontak</b>: alamat Anda lagi."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "Centang perjanjian dan klik <b>Buat</b>."
@@ -13119,7 +13176,8 @@ msgstr "Publikasikan"
 msgid "Publishing keeps you signed in."
 msgstr "Memublikasikan membuat Anda tetap masuk."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
@@ -13128,7 +13186,8 @@ msgstr ""
 "Di bawah <b>Status publikasi</b>, klik <b>Publikasikan aplikasi</b>, lalu "
 "<b>Konfirmasi</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "Sekarang seharusnya tertulis <b>Dalam produksi</b>."
@@ -13140,7 +13199,8 @@ msgstr ""
 "Jika Anda melewati ini, Google mengeluarkan Anda dari Penguin Mail setiap 7 "
 "hari."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "Memilih Internal? Maka tidak ada yang perlu dilakukan di sini."
@@ -13155,17 +13215,20 @@ msgstr "Buat kunci untuk Penguin Mail"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "Kunci ini membuat Penguin Mail bisa masuk melalui proyek Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>Jenis aplikasi</b>: pilih <b>Aplikasi desktop</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>Nama</b>: <tt>Penguin Mail</tt>, lalu <b>Buat</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr "Di layar berikutnya, klik <b>Download JSON</b> sebelum menutupnya."
@@ -13184,7 +13247,8 @@ msgstr ""
 msgid "Give the file to Penguin Mail"
 msgstr "Berikan berkas ke Penguin Mail"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -13197,7 +13261,8 @@ msgstr ""
 "memakainya. Klik <b>Lanjutan</b>, lalu <b>Buka Penguin Mail (tidak aman)</"
 "b>. Lalu centang setiap kotak agar semua fitur berjalan."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr ""
@@ -14728,229 +14793,241 @@ msgstr "{host} menolak masuk: {reason}"
 msgid "Rules"
 msgstr "Aturan"
 
-#: client/src/settings/mod.rs:300
+#: client/src/settings/mod.rs:302
 msgid "Local Server"
 msgstr "Server Lokal"
 
-#: client/src/settings/mod.rs:301
+#: client/src/settings/mod.rs:303
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: client/src/settings/mod.rs:302
+#: client/src/settings/mod.rs:304
 msgid "Claude Subscription"
 msgstr "Langganan Claude"
 
-#: client/src/settings/mod.rs:306
+#: client/src/settings/mod.rs:308
 msgid "API Key"
 msgstr "Kunci API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:359
+#: client/src/settings/mod.rs:361
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Berhenti Berlangganan"
 
-#: client/src/settings/mod.rs:366
+#: client/src/settings/mod.rs:368
 msgid "Answers questions and acts on your mail"
 msgstr "Menjawab pertanyaan dan melakukan tindakan pada email Anda"
 
-#: client/src/settings/mod.rs:367
+#: client/src/settings/mod.rs:369
 msgid "Translates a message when you ask"
 msgstr "Menerjemahkan pesan saat Anda meminta"
 
-#: client/src/settings/mod.rs:369
+#: client/src/settings/mod.rs:371
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Membaca halaman berhenti berlangganan nawala jika aturan tidak dapat "
 "melakukannya"
 
-#: client/src/settings/mod.rs:372
+#: client/src/settings/mod.rs:374
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "Mengisi kartu untuk email pemesanan yang tidak membawa rincian bawaan"
 
-#: client/src/settings/mod.rs:410
+#: client/src/settings/mod.rs:412
 msgid "Same as the Assistant"
 msgstr "Sama dengan Asisten"
 
-#: client/src/settings/mod.rs:552
+#: client/src/settings/mod.rs:554
 msgid "Claude's own only"
 msgstr "Hanya milik Claude"
 
-#: client/src/settings/mod.rs:553
+#: client/src/settings/mod.rs:555
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:554
+#: client/src/settings/mod.rs:556
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:555
+#: client/src/settings/mod.rs:557
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:792
+#: client/src/settings/mod.rs:795
 msgid "Rich text"
 msgstr "Teks berformat"
 
-#: client/src/settings/mod.rs:793
+#: client/src/settings/mod.rs:796
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:835
+#: client/src/settings/mod.rs:838
 msgid "12-hour (AM/PM)"
 msgstr "12 jam (AM/PM)"
 
-#: client/src/settings/mod.rs:836
+#: client/src/settings/mod.rs:839
 msgid "24-hour"
 msgstr "24 jam"
 
-#: client/src/settings/mod.rs:874
+#: client/src/settings/mod.rs:877
 msgid "When opened"
 msgstr "Saat dibuka"
 
-#: client/src/settings/mod.rs:875
+#: client/src/settings/mod.rs:878
 msgid "After 2 seconds"
 msgstr "Setelah 2 detik"
 
-#: client/src/settings/mod.rs:876
+#: client/src/settings/mod.rs:879
 msgid "Only when I choose"
 msgstr "Hanya saat saya memilih"
 
-#: client/src/settings/mod.rs:892 client/src/settings/mod.rs:910
+#: client/src/settings/mod.rs:895 client/src/settings/mod.rs:913
 msgid "Ask each time"
 msgstr "Tanyakan setiap kali"
 
-#: client/src/settings/mod.rs:893
+#: client/src/settings/mod.rs:896
 msgid "Always load"
 msgstr "Selalu muat"
 
-#: client/src/settings/mod.rs:911
+#: client/src/settings/mod.rs:914
 msgid "Never ask"
 msgstr "Jangan tanya"
 
-#: client/src/settings/mod.rs:938
+#: client/src/settings/mod.rs:941
 msgid "No Preview"
 msgstr "Tanpa Pratinjau"
 
-#: client/src/settings/mod.rs:939
+#: client/src/settings/mod.rs:942
 msgid "1 Line"
 msgstr "1 Baris"
 
-#: client/src/settings/mod.rs:940
+#: client/src/settings/mod.rs:943
 msgid "2 Lines"
 msgstr "2 Baris"
 
-#: client/src/settings/mod.rs:973
+#: client/src/settings/mod.rs:976
 msgid "Comfortable"
 msgstr "Longgar"
 
-#: client/src/settings/mod.rs:974
+#: client/src/settings/mod.rs:977
 msgid "Compact"
 msgstr "Ringkas"
 
-#: client/src/settings/mod.rs:999
+#: client/src/settings/mod.rs:1002
 msgid "Beside the Message"
 msgstr "Di samping pesan"
 
-#: client/src/settings/mod.rs:1000
+#: client/src/settings/mod.rs:1003
 msgid "Full Window Width"
 msgstr "Selebar jendela"
 
-#: client/src/settings/mod.rs:1027
+#: client/src/settings/mod.rs:1030
 msgid "Short (80 Characters)"
 msgstr "Pendek (80 Karakter)"
 
-#: client/src/settings/mod.rs:1028
+#: client/src/settings/mod.rs:1031
 msgid "Medium (140 Characters)"
 msgstr "Sedang (140 Karakter)"
 
-#: client/src/settings/mod.rs:1029
+#: client/src/settings/mod.rs:1032
 msgid "Long (280 Characters)"
 msgstr "Panjang (280 Karakter)"
 
-#: client/src/settings/mod.rs:1063
+#: client/src/settings/mod.rs:1050
+msgid "With Unread Count"
+msgstr "Dengan Jumlah Belum Dibaca"
+
+#: client/src/settings/mod.rs:1051
+msgid "Icon Only"
+msgstr "Hanya Ikon"
+
+#: client/src/settings/mod.rs:1052
+msgid "Hidden"
+msgstr "Disembunyikan"
+
+#: client/src/settings/mod.rs:1086
 msgid "Small"
 msgstr "Kecil"
 
-#: client/src/settings/mod.rs:1064
+#: client/src/settings/mod.rs:1087
 msgid "Default"
 msgstr "Bawaan"
 
-#: client/src/settings/mod.rs:1065
+#: client/src/settings/mod.rs:1088
 msgid "Large"
 msgstr "Besar"
 
-#: client/src/settings/mod.rs:1066
+#: client/src/settings/mod.rs:1089
 msgid "Larger"
 msgstr "Lebih besar"
 
-#: client/src/settings/mod.rs:1104
+#: client/src/settings/mod.rs:1127
 msgid "5 seconds"
 msgstr "5 detik"
 
-#: client/src/settings/mod.rs:1105
+#: client/src/settings/mod.rs:1128
 msgid "10 seconds"
 msgstr "10 detik"
 
-#: client/src/settings/mod.rs:1106
+#: client/src/settings/mod.rs:1129
 msgid "20 seconds"
 msgstr "20 detik"
 
-#: client/src/settings/mod.rs:1107
+#: client/src/settings/mod.rs:1130
 msgid "30 seconds"
 msgstr "30 detik"
 
-#: client/src/settings/mod.rs:1124
+#: client/src/settings/mod.rs:1147
 msgid "Follow system"
 msgstr "Ikuti sistem"
 
-#: client/src/settings/mod.rs:1125
+#: client/src/settings/mod.rs:1148
 msgid "Light"
 msgstr "Terang"
 
-#: client/src/settings/mod.rs:1126
+#: client/src/settings/mod.rs:1149
 msgid "Dark"
 msgstr "Gelap"
 
-#: client/src/settings/mod.rs:1162
+#: client/src/settings/mod.rs:1185
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Setiap {count} detik"
 msgstr[1] "Setiap {count} detik"
 
-#: client/src/settings/mod.rs:1170
+#: client/src/settings/mod.rs:1193
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Setiap {count} menit"
 msgstr[1] "Setiap {count} menit"
 
-#: client/src/settings/mod.rs:1187
+#: client/src/settings/mod.rs:1210
 msgid "2 weeks"
 msgstr "2 minggu"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1211
 msgid "30 days"
 msgstr "30 hari"
 
-#: client/src/settings/mod.rs:1189
+#: client/src/settings/mod.rs:1212
 msgid "90 days"
 msgstr "90 hari"
 
-#: client/src/settings/mod.rs:1190
+#: client/src/settings/mod.rs:1213
 msgid "1 year"
 msgstr "1 tahun"
 
-#: client/src/settings/mod.rs:1191
+#: client/src/settings/mod.rs:1214
 msgid "2 years"
 msgstr "2 tahun"
 
-#: client/src/settings/mod.rs:1192
+#: client/src/settings/mod.rs:1215
 msgid "5 years"
 msgstr "5 tahun"
 
-#: client/src/settings/mod.rs:1214
+#: client/src/settings/mod.rs:1237
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -14958,20 +15035,20 @@ msgstr ""
 "Semua pesan tetap di komputer ini. Akun besar memerlukan banyak ruang disk "
 "dan memori, dan email lamanya diunduh di latar belakang."
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1239
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Semua isi kotak masuk juga tetap disimpan, dan email lama tetap dapat dicari"
 
-#: client/src/settings/mod.rs:1223
+#: client/src/settings/mod.rs:1246
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1224
+#: client/src/settings/mod.rs:1247
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1225
+#: client/src/settings/mod.rs:1248
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16406,12 +16483,15 @@ msgstr ""
 "Penguin Mail tidak dapat berfungsi tanpa akses ke email Anda. Masuk kembali "
 "dan izinkan akses."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language. Google is a
+#. name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr "Akun Daring tidak bisa masuk ke Google. Masuk lagi di sana."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
+#. this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "Email dimatikan untuk akun ini di Akun Daring."
@@ -16425,7 +16505,8 @@ msgstr ""
 "klien Google Anda sendiri, atau kosongkan keduanya untuk menggunakan klien "
 "Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr ""
@@ -16443,19 +16524,22 @@ msgstr ""
 "Berkas ini tidak berisi rahasia. Buat kunci baru di langkah 5 dan langsung "
 "unduh."
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "Tempel ID Klien dan Rahasia klien"
 
-#. This is a button on Google's page; use the words Google's page shows in your language.
+#. This is a button on Google's page; use the words Google's page shows in your
+#. language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
 msgstr ""
 "Salin lagi ID Klien dari langkah 5. Akhirnya .apps.googleusercontent.com."
 
-#. Translators: said under the key file a person chose in the Google project setup.
+#. Translators: said under the key file a person chose in the Google project
+#. setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail tidak dapat membuka berkas ini. Pilih berkas lain."
