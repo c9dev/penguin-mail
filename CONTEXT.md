@@ -566,4 +566,6 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 
 **Sender logo**: the picture a sender's domain publishes in its BIMI DNS record, shown on the avatar when the person has no contact photo. A message earns it only when DMARC passed on the account's own server (`messages.security`). One lookup per registrable domain, never per message, kept as a small PNG for a week (a miss for a day) in the cache folder. `logos::Logos`, `logos::fetch`. _Avoid_: BIMI image, brand icon.
 
+**Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.
+
 **Sender domain rule**: a rule matching the domain part of the sender's email address, with an option to include subdomains. `allegro.cz` with subdomains includes `lists.allegro.cz`, but not `notallegro.cz` or `allegro.cz.example.org`. Sieve and local rules support it; Gmail and Outlook do not expose this condition. `mailrs_domain::SenderDomain`, `FilterCriteria::sender_domain`.

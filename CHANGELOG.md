@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The assistant can read long conversations and text or PDF attachments in parts.
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.
@@ -26,6 +27,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Asking the assistant to read a PDF no longer crashes the app.
 - The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
 - A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
 - The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.

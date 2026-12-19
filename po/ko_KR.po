@@ -10447,92 +10447,92 @@ msgstr "{provider}에는 브라우저에서 로그인합니다"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "계속을 선택하면 브라우저에서 {provider} 로그인 페이지가 열립니다."
 
-#: client/src/assistant.rs:124
+#: client/src/assistant.rs:125
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "도우미가 꺼져 있습니다. 환경설정에서 모델을 선택하세요."
 
-#: client/src/assistant.rs:126
+#: client/src/assistant.rs:127
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "번역 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: client/src/assistant.rs:129
+#: client/src/assistant.rs:130
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "구독 해지 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: client/src/assistant.rs:132
+#: client/src/assistant.rs:133
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr "예약 읽기 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: client/src/assistant.rs:138
+#: client/src/assistant.rs:139
 msgid "Choose a model for the local server in Preferences."
 msgstr "환경설정에서 로컬 서버의 모델을 선택하세요."
 
-#: client/src/assistant.rs:150
+#: client/src/assistant.rs:151
 msgid "Add an Anthropic API key in Preferences."
 msgstr "환경설정에 Anthropic API 키를 추가하세요."
 
-#: client/src/assistant.rs:157 client/src/assistant.rs:180
+#: client/src/assistant.rs:158 client/src/assistant.rs:181
 msgid "Choose a model for {provider} in Preferences."
 msgstr "환경설정에서 {provider}용 모델을 선택하세요."
 
-#: client/src/assistant.rs:165
+#: client/src/assistant.rs:166
 msgid "Add a {provider} API key in Preferences."
 msgstr "환경설정에 {provider} API 키를 추가하세요."
 
-#: client/src/assistant.rs:186
+#: client/src/assistant.rs:187
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool}이(가) 설치되어 있지 않습니다. 설치하고 로그인한 다음 다시 시도하세요."
 
-#: client/src/assistant.rs:200
+#: client/src/assistant.rs:201
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code가 설치되어 있지 않습니다. 설치하고 로그인한 후 다시 시도하세요."
 
-#: client/src/assistant.rs:310
+#: client/src/assistant.rs:311
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "대화가 모두 로드될 때까지 기다린 후 다시 시도하세요."
 
-#: client/src/assistant.rs:335
+#: client/src/assistant.rs:336
 msgid "This message's headers are too large to analyze."
 msgstr "이 메시지의 헤더가 너무 커서 분석할 수 없습니다."
 
-#: client/src/assistant/run.rs:1128
+#: client/src/assistant/run.rs:1157
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "대화 {count}개를 휴지통으로 이동할까요?"
 
-#: client/src/assistant/run.rs:1298
+#: client/src/assistant/run.rs:1327
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "허용 안 함을 선택하면 해당 라벨이 이미 있는 계정의 메일에만 라벨을 적용합니"
 "다."
 
-#: client/src/assistant/run.rs:1335
+#: client/src/assistant/run.rs:1364
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "{address}를 차단할까요? 앞으로 이 주소의 메일은 바로 휴지통으로 이동합니다."
 
-#: client/src/assistant/run.rs:1417 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1446 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%-m월 %-d일 %a"
 
-#: client/src/assistant/run.rs:1423
+#: client/src/assistant/run.rs:1452
 msgid " from {first} to {last}"
 msgstr ", {first}부터 {last}까지"
 
-#: client/src/assistant/run.rs:1426
+#: client/src/assistant/run.rs:1455
 msgid " until {last}"
 msgstr ", {last}까지"
 
-#: client/src/assistant/run.rs:1427
+#: client/src/assistant/run.rs:1456
 msgid " from {first}"
 msgstr ", {first}부터"
 
-#: client/src/assistant/run.rs:1433
+#: client/src/assistant/run.rs:1462
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -10544,31 +10544,31 @@ msgstr ""
 "\"{subject}\"\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1444
+#: client/src/assistant/run.rs:1473
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account}의 자동 회신을 끌까요?"
 
-#: client/src/assistant/run.rs:1547
+#: client/src/assistant/run.rs:1576
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account}에 규칙을 만들까요: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1590
+#: client/src/assistant/run.rs:1619
 msgid "Delete a rule from {account}?"
 msgstr "{account}에서 규칙을 삭제할까요?"
 
-#: client/src/assistant/run.rs:1641
+#: client/src/assistant/run.rs:1670
 msgid "Load remote images from every sender?"
 msgstr "모든 발신자의 외부 이미지를 불러올까요?"
 
-#: client/src/assistant/run.rs:1649
+#: client/src/assistant/run.rs:1678
 msgid "Change the setting {name} to {value}?"
 msgstr "{name} 설정을 {value}(으)로 변경할까요?"
 
-#: client/src/assistant/run.rs:1678
+#: client/src/assistant/run.rs:1707
 msgid "Remove your signature for {account}?"
 msgstr "{account}의 서명을 삭제할까요?"
 
-#: client/src/assistant/run.rs:1682
+#: client/src/assistant/run.rs:1711
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -10578,7 +10578,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1829
+#: client/src/assistant/run.rs:1858
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -10586,15 +10586,15 @@ msgstr ""
 "이메일 가리기에는 가려진 주소나 라벨이 필요하지만 {provider}에서는 이 계정에 "
 "둘 다 제공하지 않습니다."
 
-#: client/src/assistant/run.rs:1897
+#: client/src/assistant/run.rs:1926
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "{address}를 끌까요? 이 주소로 보낸 메일은 휴지통으로 이동합니다."
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1930
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "{address}를 다시 켤까요? 이 주소로 보낸 메일을 다시 받게 됩니다."
 
-#: client/src/assistant/run.rs:2010
+#: client/src/assistant/run.rs:2039
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -10602,7 +10602,7 @@ msgstr ""
 "{account}에서 {sender}의 메일을 {category}(으)로 이동하고 앞으로 받을 메일도 "
 "그곳으로 보낼까요?"
 
-#: client/src/assistant/run.rs:2022
+#: client/src/assistant/run.rs:2051
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -10703,283 +10703,283 @@ msgstr "메일 검색 중"
 msgid "Reading a conversation"
 msgstr "대화 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:319
+#: client/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "메일 정리 중"
 
-#: client/src/assistant/run/catalog.rs:334
+#: client/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "라벨 변경 중"
 
-#: client/src/assistant/run/catalog.rs:349
+#: client/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "알림 설정 중"
 
-#: client/src/assistant/run/catalog.rs:363
+#: client/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "임시보관 메일 작성 중"
 
-#: client/src/assistant/run/catalog.rs:371
+#: client/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "메일 보내는 중"
 
-#: client/src/assistant/run/catalog.rs:379
+#: client/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "임시보관 메일 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:387
+#: client/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "임시보관 메일 변경 중"
 
-#: client/src/assistant/run/catalog.rs:409
+#: client/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "임시보관 메일 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:422
+#: client/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "발신자 차단 중"
 
-#: client/src/assistant/run/catalog.rs:435
+#: client/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "자동 회신 확인 중"
 
-#: client/src/assistant/run/catalog.rs:443
+#: client/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "자동 회신 설정 중"
 
-#: client/src/assistant/run/catalog.rs:461
+#: client/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "규칙 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:469
+#: client/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "규칙 만드는 중"
 
-#: client/src/assistant/run/catalog.rs:493
+#: client/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "규칙 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:501
+#: client/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "라벨 만드는 중"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "라벨 이름 변경 중"
 
-#: client/src/assistant/run/catalog.rs:523
+#: client/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "라벨 색 변경 중"
 
-#: client/src/assistant/run/catalog.rs:537
+#: client/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "라벨 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:545
+#: client/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "스마트 메일함 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:553
+#: client/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "스마트 메일함 변경 중"
 
-#: client/src/assistant/run/catalog.rs:581
+#: client/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "스마트 메일함 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:589
+#: client/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "템플릿 저장 중"
 
-#: client/src/assistant/run/catalog.rs:603
+#: client/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "템플릿 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:611
+#: client/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "연락처 추가 중"
 
-#: client/src/assistant/run/catalog.rs:627
+#: client/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "연락처 변경 중"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "연락처 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:657
+#: client/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "이미지 허용 발신자 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:665
+#: client/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "외부 이미지 허용 중"
 
-#: client/src/assistant/run/catalog.rs:678
+#: client/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "외부 이미지 차단 중"
 
-#: client/src/assistant/run/catalog.rs:686
+#: client/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "메일 내보내는 중"
 
-#: client/src/assistant/run/catalog.rs:700
+#: client/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "설정 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:708
+#: client/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "설정 변경 중"
 
-#: client/src/assistant/run/catalog.rs:721
+#: client/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "서명 설정 중"
 
-#: client/src/assistant/run/catalog.rs:729
+#: client/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "VIP 업데이트 중"
 
-#: client/src/assistant/run/catalog.rs:743
+#: client/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "스마트 메일함 만드는 중"
 
-#: client/src/assistant/run/catalog.rs:769
+#: client/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "발신자 분류 중"
 
-#: client/src/assistant/run/catalog.rs:784
+#: client/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "후속 조치 알림 해제 중"
 
-#: client/src/assistant/run/catalog.rs:792
+#: client/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "가려진 주소 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:800
+#: client/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "가려진 주소 만드는 중"
 
-#: client/src/assistant/run/catalog.rs:814
+#: client/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "가려진 주소 변경 중"
 
-#: client/src/assistant/run/catalog.rs:822
+#: client/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "대화 여는 중"
 
-#: client/src/assistant/run/catalog.rs:830
+#: client/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "대화 알림 끄는 중"
 
-#: client/src/assistant/run/catalog.rs:844
+#: client/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "메일 영구 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:852
+#: client/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "메시지 발송 예약 중"
 
-#: client/src/assistant/run/catalog.rs:874
+#: client/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "대기 중인 메시지 보내는 중"
 
-#: client/src/assistant/run/catalog.rs:882
+#: client/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "예약 발송 취소 중"
 
-#: client/src/assistant/run/catalog.rs:890
+#: client/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "보낼편지함에서 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:898
+#: client/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "발송 시간 변경 중"
 
-#: client/src/assistant/run/catalog.rs:911
+#: client/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "알림 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:919
+#: client/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "알림 취소 중"
 
-#: client/src/assistant/run/catalog.rs:927
+#: client/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "알림 변경 중"
 
-#: client/src/assistant/run/catalog.rs:940
+#: client/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "대화 알림 켜는 중"
 
-#: client/src/assistant/run/catalog.rs:948
+#: client/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "마지막 변경 취소 중"
 
-#: client/src/assistant/run/catalog.rs:956
+#: client/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "템플릿 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:964
+#: client/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "템플릿으로 작성 중"
 
-#: client/src/assistant/run/catalog.rs:979
+#: client/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "뉴스레터 찾는 중"
 
-#: client/src/assistant/run/catalog.rs:992
+#: client/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "구독 해지 중"
 
-#: client/src/assistant/run/catalog.rs:1023
+#: client/src/assistant/run/catalog.rs:1027
 msgid "Reading an attachment"
 msgstr "첨부 파일 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:1037
+#: client/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "연락처 찾는 중"
 
-#: client/src/assistant/run/catalog.rs:1045
+#: client/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "캘린더 읽는 중"
 
-#: client/src/assistant/run/catalog.rs:1059
+#: client/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "빈 시간 찾는 중"
 
-#: client/src/assistant/run/catalog.rs:1077
+#: client/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "캘린더 목록 불러오는 중"
 
-#: client/src/assistant/run/catalog.rs:1085
+#: client/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "일정 추가 중"
 
-#: client/src/assistant/run/catalog.rs:1104
+#: client/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "일정 변경 중"
 
-#: client/src/assistant/run/catalog.rs:1124
+#: client/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "일정 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:1138
+#: client/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "초대 응답 중"
 
-#: client/src/assistant/run/catalog.rs:1184 client/src/assistant/turn.rs:287
+#: client/src/assistant/run/catalog.rs:1189 client/src/assistant/turn.rs:287
 msgid "Working"
 msgstr "작업 중"
 
-#: client/src/assistant/run/mail.rs:271
+#: client/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "\"{subject}\"을(를) {recipients}에게 {when}에 보낼까요?"
 
-#: client/src/assistant/run/mail.rs:432
+#: client/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "각 계정의 서버"
 
-#: client/src/assistant/run/mail.rs:435
+#: client/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
