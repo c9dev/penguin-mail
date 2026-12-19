@@ -56,6 +56,12 @@ struct AccountsSettings: View {
         .sheet(item: $model.senderSignature) { draft in
             SenderSignatureSheet(model: model, draft: draft)
         }
+        .sheet(
+            item: Binding(
+                get: { model.typedServers }, set: { if $0 == nil { model.closeTypedServers() } })
+        ) { typed in
+            TypedServersSheet(model: typed)
+        }
     }
 }
 
@@ -299,6 +305,13 @@ private struct ServersSection: View {
                         Button(servers.useIt) { Task { await model.useServer(page.id, kind) } }
                             .accessibilityLabel(line.askName)
                     }
+                }
+            }
+            if servers.canEdit {
+                HStack {
+                    Spacer()
+                    Button(tr("Edit…")) { Task { await model.editServers(page.id) } }
+                        .accessibilityLabel(fill(tr("Edit Servers for {account}"), page.email))
                 }
             }
         }

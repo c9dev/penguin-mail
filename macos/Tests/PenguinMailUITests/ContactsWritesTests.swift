@@ -68,7 +68,8 @@ struct ContactsWritesTests {
         #expect(words.title == "2 contacts selected")
         #expect(words.delete == "Delete 2")
         model.deleteSelection()
-        try await until("both gone") { rows(model) == 10 }
+        // Rust draws the list, then the lane: the lane can come a beat late.
+        try await until("both gone and the lane") { rows(model) == 10 && model.lane != nil }
         #expect(model.marked.isEmpty)
         let lane = try #require(model.lane)
         #expect(lane.words.contains("Rui Pinto") && lane.words.contains("Sam Iyer"))

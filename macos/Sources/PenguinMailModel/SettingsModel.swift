@@ -408,6 +408,24 @@ public final class SettingsModel {
         await loadAccount(id)
     }
 
+    /// The Calendar and Contacts Servers sheet, while one is open.
+    public var typedServers: TypedServersModel?
+
+    /// Opens the sheet that types `id`'s calendar and contacts servers.
+    public func editServers(_ id: Int64) async {
+        typedServers?.close()
+        typedServers = nil
+        guard let opened = await TypedServersModel.open(mail: mail, account: id), !closed else { return }
+        opened.kept = { [weak self] in await self?.loadAccount(id) }
+        opened.dismiss = { [weak self] in self?.typedServers = nil }
+        typedServers = opened
+    }
+
+    public func closeTypedServers() {
+        typedServers?.close()
+        typedServers = nil
+    }
+
     public func useServer(_ id: Int64, _ kind: ServiceKindData) async {
         guard let handle else { return }
         try? await handle.useServer(account: id, kind: kind)
@@ -551,6 +569,8 @@ public final class SettingsModel {
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
+        typedServers?.close()
+        typedServers = nil
         signatureTask?.cancel()
         rules?.close()
         rules = nil
