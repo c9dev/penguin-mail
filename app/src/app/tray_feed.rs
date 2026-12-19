@@ -7,15 +7,18 @@ use tokio::sync::watch;
 /// Applies the newest value of `values`, starting with the one it holds
 /// now, then again each time it changes, one at a time. An older value
 /// never lands after a newer one, and the values that come while one is
-/// applied give way to the last of them. Ends when the sender goes.
-pub(super) async fn follow<T: Clone, F: Future<Output = ()>>(
+/// applied give way to the last of them. Ends when the sender goes, or when
+/// `apply` answers false because the tray it feeds has gone.
+pub(super) async fn follow<T: Clone, F: Future<Output = bool>>(
     mut values: watch::Receiver<T>,
     mut apply: impl FnMut(T) -> F,
 ) {
     values.mark_changed();
     while values.changed().await.is_ok() {
         let value = values.borrow_and_update().clone();
-        apply(value).await;
+        if !apply(value).await {
+            break;
+        }
     }
 }
 
@@ -29,7 +32,7 @@ mod tests {
     /// A tray that takes a while to take each count, longer for some.
     fn slow_tray(
         seen: &Arc<Mutex<Vec<i64>>>,
-    ) -> impl FnMut(i64) -> std::pin::Pin<Box<dyn Future<Output = ()> + Send>> + use<> {
+    ) -> impl FnMut(i64) -> std::pin::Pin<Box<dyn Future<Output = bool> + Send>> + use<> {
         let seen = Arc::clone(seen);
         move |count| {
             let seen = Arc::clone(&seen);
@@ -37,6 +40,7 @@ mod tests {
                 tokio::time::sleep(Duration::from_millis(if count % 2 == 0 { 30 } else { 5 }))
                     .await;
                 seen.lock().unwrap().push(count);
+                true
             })
         }
     }
@@ -73,5 +77,24 @@ mod tests {
         drop(counts);
         feed.await.unwrap();
         assert_eq!(*seen.lock().unwrap(), [3]);
+    }
+
+    #[tokio::test]
+    async fn a_tray_that_has_gone_ends_the_feed() {
+        let (counts, values) = watch::channel(1);
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let feed = tokio::spawn(follow(values, {
+            let seen = Arc::clone(&seen);
+            move |count| {
+                seen.lock().unwrap().push(count);
+                async { false }
+            }
+        }));
+        tokio::time::timeout(Duration::from_secs(1), feed)
+            .await
+            .expect("the feed ends with the tray")
+            .unwrap();
+        assert_eq!(*seen.lock().unwrap(), vec![1]);
+        drop(counts);
     }
 }

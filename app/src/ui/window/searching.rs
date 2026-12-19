@@ -30,6 +30,7 @@ impl MainWindow {
         let weak = Rc::downgrade(self);
         self.list.filters.connect_changed(move || {
             if let Some(win) = weak.upgrade() {
+                win.list.release_kept();
                 win.listing.reload();
             }
         });
@@ -101,6 +102,12 @@ impl Pane for ListPane {
     fn redraw(&self, redraw: &Redraw) {
         if let Some(win) = self.window() {
             win.redraw(redraw);
+        }
+    }
+
+    fn release_kept(&self) {
+        if let Some(win) = self.window() {
+            win.list.release_kept();
         }
     }
 

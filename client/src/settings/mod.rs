@@ -83,6 +83,8 @@ pub struct Settings {
     pub notification_message_preview: bool,
     pub notification_bold_subject: bool,
     pub notification_preview_length: NotificationPreviewLength,
+    /// What the top bar's tray icon shows, if the desktop has one.
+    pub top_bar_icon: TopBarIcon,
     /// The general default account; each task can follow it or keep its context.
     pub default_account: Option<String>,
     /// Per-task choices, preserving context unless the person overrides it.
@@ -665,6 +667,7 @@ impl Default for Settings {
             notification_message_preview: false,
             notification_bold_subject: false,
             notification_preview_length: NotificationPreviewLength::Medium,
+            top_bar_icon: TopBarIcon::default(),
             never_translate: Vec::new(),
             default_account: None,
             account_defaults: AccountDefaults::default(),
@@ -1027,6 +1030,26 @@ impl Choice for NotificationPreviewLength {
             Self::Short => gettext("Short (80 Characters)"),
             Self::Medium => gettext("Medium (140 Characters)"),
             Self::Long => gettext("Long (280 Characters)"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TopBarIcon {
+    #[default]
+    WithCount,
+    IconOnly,
+    Hidden,
+}
+
+impl Choice for TopBarIcon {
+    const ALL: &'static [Self] = &[Self::WithCount, Self::IconOnly, Self::Hidden];
+    fn label(self) -> String {
+        match self {
+            Self::WithCount => gettext("With Unread Count"),
+            Self::IconOnly => gettext("Icon Only"),
+            Self::Hidden => gettext("Hidden"),
         }
     }
 }
@@ -1706,6 +1729,16 @@ mod tests {
             restored.notification_preview_length,
             NotificationPreviewLength::Long
         );
+    }
+
+    #[test]
+    fn the_top_bar_icon_shows_the_count_until_changed_and_survives_restart() {
+        let mut settings: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(settings.top_bar_icon, TopBarIcon::WithCount);
+        Change::TopBarIcon(TopBarIcon::Hidden).apply(&mut settings);
+        let restored: Settings =
+            serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(restored.top_bar_icon, TopBarIcon::Hidden);
     }
 
     #[test]
