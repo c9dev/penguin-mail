@@ -16,6 +16,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::loose::loose_row;
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, Memberships, MessageBody, MessageMeta, Target};
 use mailrs_mime::Summary;
 
@@ -134,6 +135,47 @@ impl OpenThread {
 
     pub fn is_loose(&self) -> bool {
         self.loose.is_some()
+    }
+}
+
+/// Which account a message opened from `open` acts as, and whether that
+/// account exists: a loose message keeps what it was opened with, so a
+/// message nested in a file opened with no account has none either.
+pub fn account_of(open: &OpenThread) -> (AccountId, bool) {
+    (
+        open.account_id,
+        open.loose.as_ref().is_none_or(|loose| loose.has_account),
+    )
+}
+
+/// The window's title and subtitle: the subject, or "Message" when it
+/// has none, over where the message came from.
+pub fn window_title(open: &OpenThread) -> (String, String) {
+    let title = match open.subject.trim() {
+        "" => gettext("Message"),
+        subject => subject.to_string(),
+    };
+    let subtitle = match open.loose.as_ref().map(|l| &l.origin) {
+        Some(Origin::File(path)) => path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+        Some(Origin::Attachment { subject }) => {
+            fill(&gettext("Attached to {subject}"), &[("subject", subject)])
+        }
+        None => String::new(),
+    };
+    (title, subtitle)
+}
+
+/// A loose message made of `raw`, acting as `account_id` when
+/// `has_account`, out of the message `subject` it was attached to.
+pub fn attached(raw: Vec<u8>, account_id: AccountId, has_account: bool, subject: String) -> Loose {
+    Loose {
+        raw: Arc::new(raw),
+        account_id,
+        has_account,
+        origin: Origin::Attachment { subject },
     }
 }
 
@@ -263,6 +305,65 @@ mod tests {
             Some(fixture_raw().len())
         );
         assert!(thread.is_loose());
+    }
+
+    #[test]
+    fn the_title_is_the_subject_over_where_the_message_came_from() {
+        let mut thread = OpenThread::loose(
+            &Loose {
+                raw: Arc::new(fixture_raw()),
+                account_id: 1,
+                has_account: true,
+                origin: Origin::File("/home/ann/kites.eml".into()),
+            },
+            parse(&fixture_raw()),
+            vec![],
+        );
+        assert_eq!(
+            window_title(&thread),
+            ("Kite plans".to_string(), "kites.eml".to_string())
+        );
+        thread.loose.as_mut().unwrap().origin = Origin::Attachment {
+            subject: "Fwd: plans".into(),
+        };
+        assert_eq!(window_title(&thread).1, "Attached to Fwd: plans");
+        thread.subject.clear();
+        assert_eq!(window_title(&thread).0, "Message");
+    }
+
+    #[test]
+    fn a_nested_message_acts_as_the_account_of_the_message_around_it() {
+        let stored = OpenThread::new(
+            &mailrs_domain::Target::thread(3, "t1"),
+            String::new(),
+            vec![],
+            Default::default(),
+            vec![],
+        );
+        assert_eq!(account_of(&stored), (3, true));
+        let no_account = OpenThread::loose(
+            &Loose {
+                raw: Arc::new(fixture_raw()),
+                account_id: 0,
+                has_account: false,
+                origin: Origin::File("/tmp/kites.eml".into()),
+            },
+            parse(&fixture_raw()),
+            vec![],
+        );
+        assert_eq!(account_of(&no_account), (0, false));
+    }
+
+    #[test]
+    fn a_message_attached_to_another_names_it_in_its_origin() {
+        let loose = attached(fixture_raw(), 2, true, "Fwd: plans".into());
+        assert_eq!(
+            loose.origin,
+            Origin::Attachment {
+                subject: "Fwd: plans".into()
+            }
+        );
+        assert_eq!((loose.account_id, loose.has_account), (2, true));
     }
 
     #[test]

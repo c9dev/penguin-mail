@@ -41,11 +41,11 @@ impl MainWindow {
         // A message nested in a loose one acts as the account the loose one
         // was opened with, which a file opened with no account lacks.
         let has_account = view
-            .read(super::loose::account_of)
+            .read(mailrs_client::open_thread::loose::account_of)
             .is_none_or(|(_, has)| has);
         if let Some(data) = opened_file(view, &message_id, index) {
             match is_message(&attachment) {
-                true => self.open_loose(super::loose::attached(
+                true => self.open_loose(mailrs_client::open_thread::loose::attached(
                     data,
                     account_id,
                     has_account,
@@ -71,7 +71,7 @@ impl MainWindow {
                 })
                 .await;
             match fetched {
-                Ok(data) if is_message(&attachment) => this.open_loose(super::loose::attached(
+                Ok(data) if is_message(&attachment) => this.open_loose(mailrs_client::open_thread::loose::attached(
                     data,
                     account_id,
                     has_account,

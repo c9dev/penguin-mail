@@ -119,6 +119,10 @@ public final class Conversation {
     /// Opens a link or a file with the desktop. The host sets it.
     public var openLink: (URL) -> Void = { _ in }
     public var openFile: (URL) -> Void = { _ in }
+    /// Opens a message attached to this one in a window of its own. The
+    /// host sets it; Rust holds the message under the file's id until the
+    /// window shows it.
+    public var openMessage: (LooseFileData) -> Void = { _ in }
     /// Puts text on the clipboard. The host sets it.
     public var copyText: (String) -> Void = { _ in }
 

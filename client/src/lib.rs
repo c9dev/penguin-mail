@@ -47,6 +47,7 @@ pub mod listing;
 pub mod locale_time;
 pub mod logos;
 pub mod loose;
+pub mod mail_file;
 pub mod moving;
 pub mod notify;
 pub mod offered;

@@ -33,6 +33,14 @@ extension Conversation {
             let copy = URL(fileURLWithPath: path)
             Self.quarantine(copy)
             quickLook(copy) { handle.forgetPreview(path: path) }
+        case .message(let file):
+            // A window for the message, or nothing when the person left
+            // this conversation meanwhile: the held message goes with it.
+            guard session?.id == id else {
+                handle.forgetLoose(id: file.id)
+                return
+            }
+            openMessage(file)
         case .failed(let line):
             guard session?.id == id else { return }
             say(line)

@@ -15,8 +15,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use mailrs_client::attachments::{
-    self, Source, all_held, save_all_of, saved_line, saving_line, source_of,
+    self, Source, all_held, is_message, save_all_of, saved_line, saving_line, source_of,
 };
+use mailrs_client::open_thread::loose::{account_of, attached};
 use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{AccountId, Attachment};
 
@@ -40,6 +41,10 @@ pub enum PreviewData {
     /// Quick Look. Swift gives it back to
     /// [`ThreadHandle::forget_preview`] when the panel closes.
     File { path: String },
+    /// A message attached to this one: it opens in a window of its own,
+    /// through `ThreadHandle::show_loose` on a conversation Swift opens
+    /// for it.
+    Message { file: crate::LooseFileData },
     /// Why there is nothing to show, in words for a toast.
     Failed { line: String },
 }
@@ -70,7 +75,7 @@ impl PenguinMail {
 impl ThreadHandle {
     /// Writes the attachment `id` names, as [`AttachmentRow::id`] gives
     /// it, to a scratch copy and says where it is. A message attached to
-    /// this one is a file here: Phase J opens it in a window of its own.
+    /// this one is held as a loose message instead, for a window of its own.
     pub async fn preview_attachment(&self, id: String) -> Result<PreviewData, FfiError> {
         let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
         let key = self.key;
@@ -122,16 +127,23 @@ impl OpenConversation {
         let found = row_of(id).and_then(|(message_id, index)| {
             self.view.find(|open| {
                 let (account_id, attachment, source) = source_of(open, message_id, index)?;
+                // A message nested in a loose one acts as the account the
+                // loose one was opened with, which a file opened with no
+                // account lacks.
+                let (_, has_account) = account_of(open);
                 Some((
                     open.target(),
                     message_id.to_string(),
                     account_id,
                     attachment,
                     source,
+                    (open.subject.clone(), has_account),
                 ))
             })
         });
-        let Some((target, message_id, account_id, attachment, source)) = found else {
+        let Some((target, message_id, account_id, attachment, source, (subject, has_account))) =
+            found
+        else {
             return Err(FfiError::failed("the attachment is not on screen"));
         };
         let name = attachment.filename.clone();
@@ -151,6 +163,20 @@ impl OpenConversation {
             Ok(data) => data,
             Err(err) => return Ok(words(&err)),
         };
+        if is_message(&attachment) {
+            self.ports.acted("preview").await;
+            // The person moved on while the message came: nothing waits.
+            if self.closed.get() || !self.view.is_showing(&target) {
+                return Err(FfiError::Closed);
+            }
+            let Some(owned) = self.ports.owner() else {
+                return Err(FfiError::Closed);
+            };
+            let loose = attached(data, account_id, has_account, subject);
+            return Ok(PreviewData::Message {
+                file: owned.loose.put(loose),
+            });
+        }
         let written = self.ports.write_scratch(&name, data).await;
         self.ports.acted("preview").await;
         let Ok(path) = written else {

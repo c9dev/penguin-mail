@@ -210,6 +210,8 @@ pub(crate) struct Owned {
     >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
+    /// The mail files and attached messages read and not yet shown.
+    pub(crate) loose: crate::loose::Stash,
     /// Swift's picture shrinker, once it has handed it over.
     pub(crate) scaler: RefCell<Option<Arc<dyn crate::Scaler>>>,
     /// The small pictures the attachment rows show, kept for the next
@@ -317,6 +319,7 @@ impl Owned {
             calendar_sync_failed: std::cell::Cell::new(false),
             calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
+            loose: Default::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),
             previews,

@@ -33,6 +33,7 @@ mod filing;
 mod hidden;
 mod keys;
 mod listing;
+mod loose;
 mod menus;
 mod message_menus;
 mod organize;
@@ -170,6 +171,7 @@ pub use hidden::{
 };
 #[cfg(feature = "fake")]
 pub use listing::Hold;
+pub use loose::{LooseFileData, TitleData};
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
     ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
