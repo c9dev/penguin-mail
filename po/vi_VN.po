@@ -1041,8 +1041,7 @@ msgstr "Đã thêm {account}"
 msgid "{account} is ready"
 msgstr "{account} đã sẵn sàng"
 
-#. Translators: the button that goes back to a step of the Google project
-#. setup.
+#. Translators: the button that goes back to a step of the Google project setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "Đến Bước {number}"
@@ -5115,8 +5114,7 @@ msgstr "Kết quả trước"
 msgid "Next Match"
 msgstr "Kết quả sau"
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5132,29 +5130,25 @@ msgstr ""
 "tài khoản Google rồi dán vào đây. Mật khẩu Google của bạn vẫn ở lại với "
 "Google."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "Bật Xác minh 2 bước, nếu chưa bật."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "Mở Xác minh 2 bước"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's
-#. own
+#. Translators: App password and Penguin Mail are names; use the words Google's own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "Tạo một mật khẩu ứng dụng. Đặt tên là Penguin Mail."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's
+#. Translators: App passwords is the name of Google's page; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5169,8 +5163,7 @@ msgstr ""
 "Sao chép 16 chữ cái Google hiển thị và dán vào bên dưới. Google chỉ hiển thị "
 "một lần."
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name
-#. of
+#. Translators: Google is a name; keep it as it is. App passwords is the name of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5180,36 +5173,31 @@ msgstr ""
 "Đổi mật khẩu Google sẽ xóa các mật khẩu ứng dụng của bạn. Hãy tạo mật khẩu "
 "mới để tiếp tục nhận thư."
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "Mật khẩu ứng dụng"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "Trang Mật khẩu ứng dụng báo rằng cài đặt này không khả dụng?"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "Xác minh 2 bước đang tắt cho tài khoản này."
 
-#. Translators: Advanced Protection is Google's name for it; use the words
-#. Google's
+#. Translators: Advanced Protection is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "Tài khoản này dùng Chương trình Bảo vệ nâng cao."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5264,8 +5252,7 @@ msgstr "Bạn đã thêm {address}. Dùng tài khoản đó thay thế?"
 msgid "Wait for {address}"
 msgstr "Chờ {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
@@ -5274,8 +5261,7 @@ msgstr ""
 "Mở <b>Tài khoản trực tuyến</b> từ menu ứng dụng, thêm tài khoản Google của "
 "bạn rồi quay lại."
 
-#. Translators: "Online Accounts" is the name the software center shows for the
-#. gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
@@ -5284,15 +5270,12 @@ msgstr ""
 "Cài đặt Tài khoản trực tuyến từ trung tâm phần mềm, thêm tài khoản Google "
 "của bạn ở đó rồi quay lại."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr "Penguin Mail cần quyền dùng Tài khoản trực tuyến."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5305,8 +5288,7 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "Dùng {address} thay thế"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "Mở Tài khoản trực tuyến"
@@ -5901,8 +5883,7 @@ msgstr "Thư đã ở trong Tất cả thư"
 msgid "To sign in another way, remove this account and add it again."
 msgstr "Để đăng nhập theo cách khác, hãy xóa tài khoản này rồi thêm lại."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "Dùng Tài khoản trực tuyến thay thế"
@@ -5927,8 +5908,7 @@ msgstr "Tôi Đã Có Khóa"
 msgid "Sign in with Google"
 msgstr "Đăng nhập bằng Google"
 
-#. Translators: the services are Google's, switched on one at a time with the
-#. four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "Hoặc bật từng cái một"
@@ -5953,14 +5933,12 @@ msgstr "Thả tệp bạn đã tải xuống vào đây"
 msgid "Choose File…"
 msgstr "Chọn Tệp…"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "Mã ứng dụng khách"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "Mã bí mật của ứng dụng khách"
@@ -7021,8 +6999,7 @@ msgstr ""
 "Penguin Mail yêu cầu Google cung cấp lịch, danh bạ của bạn và các tệp nó "
 "thêm vào Drive. Google sẽ hiện màn hình riêng. Thư của bạn đã được thiết lập."
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The
-#. two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7346,8 +7323,7 @@ msgstr "{check}: {result}"
 msgid "Not encrypted"
 msgstr "Chưa mã hóa"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in
-#. your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -12018,8 +11994,7 @@ msgstr "Xám đá"
 msgid "Sign In Another Way"
 msgstr "Đăng nhập bằng cách khác"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings
-#. show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -12050,8 +12025,7 @@ msgstr ""
 msgid "This doesn't look like Gmail's server."
 msgstr "Đây có vẻ không phải máy chủ của Gmail."
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own
-#. settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -12061,16 +12035,13 @@ msgstr ""
 "Gmail ẩn Tất cả thư khỏi các ứng dụng. Trong cài đặt Gmail, mở Nhãn và đánh "
 "dấu Hiển thị trong IMAP bên cạnh Tất cả thư."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr "Mật khẩu ứng dụng gồm 16 chữ cái. Đây có vẻ là một mật khẩu khác."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "Hãy đăng nhập lại {address} trong Tài khoản trực tuyến."
@@ -12079,18 +12050,14 @@ msgstr "Hãy đăng nhập lại {address} trong Tài khoản trực tuyến."
 msgid "Add It Again"
 msgstr "Thêm lại"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr ""
 "{address} đã bị xóa khỏi Tài khoản trực tuyến. Thư của bạn ở đây vẫn được "
 "giữ."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "Thư đang tắt cho {address} trong Tài khoản trực tuyến."
@@ -12104,8 +12071,7 @@ msgstr ""
 "Google đã từ chối đăng nhập của máy tính này cho thư. IMAP có đang bật cho "
 "tài khoản này không?"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "Không thể kết nối Tài khoản trực tuyến trên máy tính này."
@@ -12738,8 +12704,7 @@ msgstr "Mô hình không thể dịch nội dung này: {reason}"
 msgid "Step {number} of 6"
 msgstr "Bước {number}/6"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
-#. button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "Mở Google Cloud, rồi làm theo danh sách."
@@ -12749,8 +12714,7 @@ msgstr "Mở Google Cloud, rồi làm theo danh sách."
 msgid "Your own Google project"
 msgstr "Dự án Google của riêng bạn"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
-#. are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -12785,14 +12749,12 @@ msgstr ""
 "Nếu Google yêu cầu bạn đồng ý với điều khoản trước, hãy chọn quốc gia của "
 "bạn và đồng ý."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "Trong <b>Tên dự án</b>, nhập <tt>Penguin Mail</tt>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "Để nguyên <b>Vị trí</b> và nhấp vào <b>Tạo</b>."
@@ -12811,8 +12773,7 @@ msgstr "Bật Gmail, Lịch và Danh bạ"
 msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr "Penguin Mail đọc thư, lịch và danh bạ của bạn qua những dịch vụ này."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -12821,8 +12782,7 @@ msgstr ""
 "Kiểm tra rằng dự án ở trên cùng là <b>Penguin Mail</b>. Nếu không, hãy nhấp "
 "vào đó và chọn Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "Nhấp vào <b>Tiếp theo</b>, rồi <b>Bật</b>."
@@ -12836,14 +12796,12 @@ msgstr "Đặt tên cho màn hình đăng nhập"
 msgid "Google shows this name when you sign in."
 msgstr "Google hiển thị tên này khi bạn đăng nhập."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "Nhấp vào <b>Bắt đầu</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -12852,8 +12810,7 @@ msgstr ""
 "<b>Tên ứng dụng</b>: <tt>Penguin Mail</tt>. <b>Email hỗ trợ người dùng</b>: "
 "địa chỉ của bạn."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -12864,14 +12821,12 @@ msgstr ""
 "học thuộc một tổ chức có thể thấy <b>Nội bộ</b>; lựa chọn đó cũng dùng được "
 "và sau này không cần màn hình cảnh báo. Hãy chọn nếu có.)"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>Thông tin liên hệ</b>: lại là địa chỉ của bạn."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "Đánh dấu thỏa thuận và nhấp vào <b>Tạo</b>."
@@ -12884,8 +12839,7 @@ msgstr "Xuất bản"
 msgid "Publishing keeps you signed in."
 msgstr "Xuất bản giúp bạn luôn đăng nhập."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
@@ -12894,8 +12848,7 @@ msgstr ""
 "Trong <b>Trạng thái xuất bản</b>, nhấp vào <b>Xuất bản ứng dụng</b>, rồi "
 "<b>Xác nhận</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "Bây giờ nó sẽ ghi <b>Đang sản xuất</b>."
@@ -12907,8 +12860,7 @@ msgstr ""
 "Nếu bạn bỏ qua bước này, Google sẽ đăng xuất bạn khỏi Penguin Mail mỗi 7 "
 "ngày."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "Đã chọn Nội bộ? Vậy thì ở đây không cần làm gì."
@@ -12923,20 +12875,17 @@ msgstr "Tạo khóa cho Penguin Mail"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "Khóa cho phép Penguin Mail đăng nhập qua dự án của bạn."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>Loại ứng dụng</b>: chọn <b>Ứng dụng dành cho máy tính</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>Tên</b>: <tt>Penguin Mail</tt>, rồi <b>Tạo</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr "Ở màn hình tiếp theo, nhấp vào <b>Tải JSON xuống</b> trước khi đóng."
@@ -12955,8 +12904,7 @@ msgstr ""
 msgid "Give the file to Penguin Mail"
 msgstr "Đưa tệp cho Penguin Mail"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -12969,8 +12917,7 @@ msgstr ""
 "cao</b>, rồi <b>Truy cập Penguin Mail (không an toàn)</b>. Sau đó đánh dấu "
 "mọi ô để mọi tính năng đều hoạt động."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr "Bạn đã xuất bản dự án chưa? Nếu vẫn ghi Thử nghiệm, hãy đến bước 4."
@@ -16098,16 +16045,13 @@ msgstr ""
 "Penguin Mail không thể hoạt động nếu không có quyền truy cập thư. Đăng nhập "
 "lại và cho phép truy cập."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. Google is a
-#. name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr ""
 "Tài khoản trực tuyến không thể đăng nhập vào Google. Hãy đăng nhập lại ở đó."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "Thư đang tắt cho tài khoản này trong Tài khoản trực tuyến."
@@ -16120,8 +16064,7 @@ msgstr ""
 "Đã đặt {set} nhưng chưa đặt {missing}. Đặt cả hai để đăng nhập bằng ứng dụng "
 "khách Google của bạn hoặc bỏ cả hai để dùng ứng dụng khách của Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr ""
@@ -16139,14 +16082,12 @@ msgid ""
 msgstr ""
 "Tệp này không có mã bí mật. Hãy tạo khóa mới ở bước 5 và tải xuống ngay."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "Dán cả Mã ứng dụng khách và Mã bí mật của ứng dụng khách"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
@@ -16154,8 +16095,7 @@ msgstr ""
 "Sao chép lại Mã ứng dụng khách từ bước 5. Mã kết thúc "
 "bằng .apps.googleusercontent.com."
 
-#. Translators: said under the key file a person chose in the Google project
-#. setup.
+#. Translators: said under the key file a person chose in the Google project setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail không thể mở tệp này. Hãy chọn tệp khác."

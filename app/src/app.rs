@@ -2336,12 +2336,14 @@ impl App {
                     tray_feed::follow(counts, move |(total, accounts)| {
                         let handle = handle.clone();
                         async move {
+                            // None once Top Bar Icon Hidden has shut the icon down.
                             handle
                                 .update(move |tray: &mut MailTray| {
                                     tray.unread = total;
                                     tray.accounts = accounts;
                                 })
-                                .await;
+                                .await
+                                .is_some()
                         }
                     })
                     .await;
@@ -2374,6 +2376,7 @@ impl App {
                             tray.accounts = accounts;
                         })
                         .await;
+                    true
                 }
             }));
     }

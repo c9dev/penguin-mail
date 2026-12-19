@@ -1032,8 +1032,7 @@ msgstr "{account} 추가됨"
 msgid "{account} is ready"
 msgstr "{account} 준비 완료"
 
-#. Translators: the button that goes back to a step of the Google project
-#. setup.
+#. Translators: the button that goes back to a step of the Google project setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "{number}단계로 가기"
@@ -5103,8 +5102,7 @@ msgstr "이전 일치 항목"
 msgid "Next Match"
 msgstr "다음 일치 항목"
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5119,29 +5117,25 @@ msgstr ""
 "Google은 앱마다 고유한 비밀번호를 줍니다. Google 계정에서 만들어 여기에 붙여"
 "넣으세요. Google 비밀번호는 Google에만 남습니다."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "2단계 인증이 아직 켜져 있지 않다면 켜세요."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "2단계 인증 열기"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's
-#. own
+#. Translators: App password and Penguin Mail are names; use the words Google's own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "앱 비밀번호를 만들고 이름을 Penguin Mail로 지정하세요."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's
+#. Translators: App passwords is the name of Google's page; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5156,8 +5150,7 @@ msgstr ""
 "Google이 보여 주는 16자를 복사해 아래에 붙여넣으세요. Google은 한 번만 보여 "
 "줍니다."
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name
-#. of
+#. Translators: Google is a name; keep it as it is. App passwords is the name of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5167,36 +5160,31 @@ msgstr ""
 "Google 비밀번호를 바꾸면 앱 비밀번호가 삭제됩니다. 메일을 계속 받으려면 새로 "
 "만드세요."
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "앱 비밀번호"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "앱 비밀번호 페이지에 설정을 사용할 수 없다고 나오나요?"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "이 계정은 2단계 인증이 꺼져 있습니다."
 
-#. Translators: Advanced Protection is Google's name for it; use the words
-#. Google's
+#. Translators: Advanced Protection is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "이 계정은 고급 보호 프로그램을 사용합니다."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5251,8 +5239,7 @@ msgstr "{address}을(를) 추가했습니다. 대신 사용할까요?"
 msgid "Wait for {address}"
 msgstr "{address} 기다리기"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
@@ -5260,8 +5247,7 @@ msgid ""
 msgstr ""
 "앱 메뉴에서 <b>온라인 계정</b>을 열고 Google 계정을 추가한 뒤 돌아오세요."
 
-#. Translators: "Online Accounts" is the name the software center shows for the
-#. gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
@@ -5270,15 +5256,12 @@ msgstr ""
 "소프트웨어 센터에서 온라인 계정을 설치하고 그곳에서 Google 계정을 추가한 뒤 "
 "돌아오세요."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr "Penguin Mail이 온라인 계정을 사용하려면 권한이 필요합니다."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5291,8 +5274,7 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "대신 {address} 사용"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "온라인 계정 열기"
@@ -5884,8 +5866,7 @@ msgstr "메일이 이미 전체보관함에 있습니다"
 msgid "To sign in another way, remove this account and add it again."
 msgstr "다른 방법으로 로그인하려면 이 계정을 제거한 뒤 다시 추가하세요."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "대신 온라인 계정 사용"
@@ -5910,8 +5891,7 @@ msgstr "이미 키가 있습니다"
 msgid "Sign in with Google"
 msgstr "Google로 로그인"
 
-#. Translators: the services are Google's, switched on one at a time with the
-#. four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "대신 하나씩 켜기"
@@ -5936,14 +5916,12 @@ msgstr "다운로드한 파일을 여기에 놓으세요"
 msgid "Choose File…"
 msgstr "파일 선택…"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "클라이언트 ID"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "클라이언트 보안 비밀번호"
@@ -7000,8 +6978,7 @@ msgstr ""
 "Penguin Mail이 Google에 캘린더, 연락처, 그리고 Drive에 추가하는 파일을 요청합"
 "니다. Google이 자체 화면을 표시합니다. 메일은 이미 설정되어 있습니다."
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The
-#. two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7327,8 +7304,7 @@ msgstr "{check}: {result}"
 msgid "Not encrypted"
 msgstr "암호화되지 않음"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in
-#. your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -11998,8 +11974,7 @@ msgstr "청회색"
 msgid "Sign In Another Way"
 msgstr "다른 방법으로 로그인"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings
-#. show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -12029,8 +12004,7 @@ msgstr ""
 msgid "This doesn't look like Gmail's server."
 msgstr "Gmail 서버가 아닌 것 같습니다."
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own
-#. settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -12040,16 +12014,13 @@ msgstr ""
 "Gmail은 앱에서 전체보관함을 숨깁니다. Gmail 설정에서 라벨을 열고 전체보관함 "
 "옆의 IMAP에 표시를 선택하세요."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr "앱 비밀번호는 16자입니다. 다른 비밀번호인 것 같습니다."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "온라인 계정에서 {address}에 다시 로그인하세요."
@@ -12058,18 +12029,14 @@ msgstr "온라인 계정에서 {address}에 다시 로그인하세요."
 msgid "Add It Again"
 msgstr "다시 추가"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr ""
 "{address} 계정이 온라인 계정에서 삭제되었습니다. 여기 있는 메일은 그대로 유지"
 "됩니다."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "온라인 계정에서 {address}의 메일이 꺼져 있습니다."
@@ -12083,8 +12050,7 @@ msgstr ""
 "Google이 이 컴퓨터의 로그인으로 메일에 접속하는 것을 거부했습니다. 이 계정에"
 "서 IMAP이 켜져 있나요?"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "이 컴퓨터의 온라인 계정에 연결할 수 없습니다."
@@ -12720,8 +12686,7 @@ msgstr "모델이 번역할 수 없습니다: {reason}"
 msgid "Step {number} of 6"
 msgstr "{number}/6단계"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
-#. button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "Google Cloud를 열고 목록을 따라가세요."
@@ -12731,8 +12696,7 @@ msgstr "Google Cloud를 열고 목록을 따라가세요."
 msgid "Your own Google project"
 msgstr "내 Google 프로젝트"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
-#. are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -12765,14 +12729,12 @@ msgid ""
 "agree."
 msgstr "Google이 먼저 약관 동의를 요청하면 국가를 고르고 동의합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "<b>프로젝트 이름</b>에 <tt>Penguin Mail</tt>을 입력합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "<b>위치</b>는 그대로 두고 <b>만들기</b>를 클릭합니다."
@@ -12791,8 +12753,7 @@ msgstr "Gmail, 캘린더, 연락처 켜기"
 msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr "Penguin Mail은 이것들을 통해 메일, 캘린더, 연락처를 읽습니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -12801,8 +12762,7 @@ msgstr ""
 "위쪽의 프로젝트가 <b>Penguin Mail</b>인지 확인합니다. 아니면 클릭해서 "
 "Penguin Mail을 고릅니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "<b>다음</b>, 그다음 <b>사용</b>을 클릭합니다."
@@ -12816,14 +12776,12 @@ msgstr "로그인 화면 이름 정하기"
 msgid "Google shows this name when you sign in."
 msgstr "로그인할 때 Google이 이 이름을 보여줍니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "<b>시작하기</b>를 클릭합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -12831,8 +12789,7 @@ msgid ""
 msgstr ""
 "<b>앱 이름</b>: <tt>Penguin Mail</tt>. <b>사용자 지원 이메일</b>: 내 주소."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -12843,14 +12800,12 @@ msgstr ""
 "<b>내부</b>가 보일 수 있습니다. 그것도 되며 나중에 경고 화면이 필요 없습니"
 "다. 보이면 그것을 선택하세요.)"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>연락처 정보</b>: 다시 내 주소."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "동의 항목을 선택하고 <b>만들기</b>를 클릭합니다."
@@ -12863,16 +12818,14 @@ msgstr "게시하기"
 msgid "Publishing keeps you signed in."
 msgstr "게시하면 로그인 상태가 유지됩니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
 "b>."
 msgstr "<b>게시 상태</b>에서 <b>앱 게시</b>, 그다음 <b>확인</b>을 클릭합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "이제 <b>프로덕션 단계</b>라고 표시되어야 합니다."
@@ -12882,8 +12835,7 @@ msgstr "이제 <b>프로덕션 단계</b>라고 표시되어야 합니다."
 msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
 msgstr "이 단계를 건너뛰면 Google이 7일마다 Penguin Mail에서 로그아웃시킵니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "내부를 선택했나요? 그러면 여기서 할 일은 없습니다."
@@ -12898,20 +12850,17 @@ msgstr "Penguin Mail용 키 만들기"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "이 키로 Penguin Mail이 내 프로젝트를 통해 로그인합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>애플리케이션 유형</b>: <b>데스크톱 앱</b>을 선택합니다."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>이름</b>: <tt>Penguin Mail</tt>, 그다음 <b>만들기</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr "다음 화면에서 닫기 전에 <b>JSON 다운로드</b>를 클릭합니다."
@@ -12930,8 +12879,7 @@ msgstr ""
 msgid "Give the file to Penguin Mail"
 msgstr "Penguin Mail에 파일 넘기기"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -12944,8 +12892,7 @@ msgstr ""
 "<b>Penguin Mail(으)로 이동(안전하지 않음)</b>을 클릭하세요. 그런 다음 모든 기"
 "능이 작동하도록 모든 상자를 선택하세요."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr "프로젝트를 게시했나요? 아직 테스트 중이라고 나오면 4단계로 가세요."
@@ -16079,16 +16026,13 @@ msgstr ""
 "Penguin Mail을 사용하려면 메일 접근 권한이 필요합니다. 다시 로그인하고 접근"
 "을 허용하세요."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. Google is a
-#. name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr ""
 "온라인 계정이 Google에 로그인하지 못했습니다. 거기서 다시 로그인하세요."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "온라인 계정에서 이 계정의 메일이 꺼져 있습니다."
@@ -16102,8 +16046,7 @@ msgstr ""
 "이언트로 로그인하려면 둘 다 설정하고, Penguin Mail의 클라이언트를 사용하려면 "
 "둘 다 설정하지 마세요."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr "이 키는 웹사이트용입니다. 5단계로 돌아가 데스크톱 앱을 선택하세요."
@@ -16120,14 +16063,12 @@ msgstr ""
 "이 파일에는 보안 비밀번호가 없습니다. 5단계에서 새 키를 만들고 바로 다운로드"
 "하세요."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "클라이언트 ID와 클라이언트 보안 비밀번호를 모두 붙여넣으세요"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
@@ -16135,8 +16076,7 @@ msgstr ""
 "5단계의 클라이언트 ID를 다시 복사하세요. .apps.googleusercontent.com으로 끝납"
 "니다."
 
-#. Translators: said under the key file a person chose in the Google project
-#. setup.
+#. Translators: said under the key file a person chose in the Google project setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail에서 이 파일을 열 수 없습니다. 다른 파일을 선택하세요."

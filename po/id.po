@@ -1044,8 +1044,7 @@ msgstr "{account} telah ditambahkan"
 msgid "{account} is ready"
 msgstr "{account} siap"
 
-#. Translators: the button that goes back to a step of the Google project
-#. setup.
+#. Translators: the button that goes back to a step of the Google project setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "Ke Langkah {number}"
@@ -5178,8 +5177,7 @@ msgstr "Kecocokan Sebelumnya"
 msgid "Next Match"
 msgstr "Kecocokan Berikutnya"
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5194,29 +5192,25 @@ msgstr ""
 "Google memberi setiap aplikasi sandinya sendiri. Anda membuatnya di akun "
 "Google Anda dan menempelkannya di sini. Sandi Google Anda tetap di Google."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "Aktifkan Verifikasi 2 Langkah, jika belum aktif."
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "Buka Verifikasi 2 Langkah"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's
-#. own
+#. Translators: App password and Penguin Mail are names; use the words Google's own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "Buat sandi aplikasi. Beri nama Penguin Mail."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's
+#. Translators: App passwords is the name of Google's page; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5231,8 +5225,7 @@ msgstr ""
 "Salin 16 huruf yang ditampilkan Google dan tempel di bawah. Google hanya "
 "menampilkannya sekali."
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name
-#. of
+#. Translators: Google is a name; keep it as it is. App passwords is the name of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5242,36 +5235,31 @@ msgstr ""
 "Mengganti sandi Google Anda menghapus sandi aplikasi Anda. Buat yang baru "
 "agar tetap menerima email."
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "Sandi aplikasi"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "Halaman Sandi aplikasi menyebut pengaturannya tidak tersedia?"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "Verifikasi 2 Langkah mati untuk akun ini."
 
-#. Translators: Advanced Protection is Google's name for it; use the words
-#. Google's
+#. Translators: Advanced Protection is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "Akun ini memakai Program Perlindungan Lanjutan."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5326,8 +5314,7 @@ msgstr "Anda menambahkan {address}. Pakai akun itu saja?"
 msgid "Wait for {address}"
 msgstr "Tunggu {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
@@ -5336,8 +5323,7 @@ msgstr ""
 "Buka <b>Akun Daring</b> dari menu aplikasi, tambahkan akun Google Anda, lalu "
 "kembali."
 
-#. Translators: "Online Accounts" is the name the software center shows for the
-#. gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
@@ -5346,15 +5332,12 @@ msgstr ""
 "Pasang Akun Daring dari pusat perangkat lunak Anda, tambahkan akun Google "
 "Anda di sana, lalu kembali."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr "Penguin Mail memerlukan izin untuk memakai Akun Daring."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5367,8 +5350,7 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "Pakai {address} saja"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "Buka Akun Daring"
@@ -5987,8 +5969,7 @@ msgstr "Email sudah ada di Semua Email"
 msgid "To sign in another way, remove this account and add it again."
 msgstr "Untuk masuk dengan cara lain, hapus akun ini lalu tambahkan lagi."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "Gunakan Akun Daring sebagai gantinya"
@@ -6013,8 +5994,7 @@ msgstr "Saya Sudah Punya Kunci"
 msgid "Sign in with Google"
 msgstr "Masuk dengan Google"
 
-#. Translators: the services are Google's, switched on one at a time with the
-#. four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "Aktifkan satu per satu saja"
@@ -6039,14 +6019,12 @@ msgstr "Letakkan berkas yang Anda unduh di sini"
 msgid "Choose File…"
 msgstr "Pilih Berkas…"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "ID Klien"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "Rahasia klien"
@@ -7128,8 +7106,7 @@ msgstr ""
 "ditambahkannya ke Drive. Google akan menampilkan layarnya sendiri. Email "
 "Anda sudah disiapkan."
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The
-#. two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7457,8 +7434,7 @@ msgstr "{check}: {result}"
 msgid "Not encrypted"
 msgstr "Tidak terenkripsi"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in
-#. your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -12284,8 +12260,7 @@ msgstr "Abu-Abu Kebiruan"
 msgid "Sign In Another Way"
 msgstr "Masuk dengan Cara Lain"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings
-#. show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -12314,8 +12289,7 @@ msgstr ""
 msgid "This doesn't look like Gmail's server."
 msgstr "Ini tidak tampak seperti server Gmail."
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own
-#. settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -12325,17 +12299,14 @@ msgstr ""
 "Gmail menyembunyikan Semua Email dari aplikasi. Di pengaturan Gmail, buka "
 "Label dan centang Tampilkan di IMAP di samping Semua Email."
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr ""
 "Sandi aplikasi terdiri dari 16 huruf. Ini tampak seperti sandi yang lain."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "Masuk lagi ke {address} di Akun Daring."
@@ -12344,17 +12315,13 @@ msgstr "Masuk lagi ke {address} di Akun Daring."
 msgid "Add It Again"
 msgstr "Tambahkan Lagi"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr ""
 "{address} dihapus dari Akun Daring. Email Anda di sini tetap tersimpan."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "Email dimatikan untuk {address} di Akun Daring."
@@ -12368,8 +12335,7 @@ msgstr ""
 "Google menolak akses masuk komputer ini untuk email. Apakah IMAP aktif untuk "
 "akun ini?"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "Akun Daring tidak dapat dijangkau di komputer ini."
@@ -13026,8 +12992,7 @@ msgstr "Model tidak dapat menerjemahkan ini: {reason}"
 msgid "Step {number} of 6"
 msgstr "Langkah {number} dari 6"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
-#. button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "Buka Google Cloud, lalu ikuti daftarnya."
@@ -13037,8 +13002,7 @@ msgstr "Buka Google Cloud, lalu ikuti daftarnya."
 msgid "Your own Google project"
 msgstr "Proyek Google Anda sendiri"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
-#. are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -13073,14 +13037,12 @@ msgstr ""
 "Jika Google meminta Anda menyetujui persyaratannya dulu, pilih negara Anda "
 "dan setujui."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "Di <b>Nama project</b>, ketik <tt>Penguin Mail</tt>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "Biarkan <b>Lokasi</b> apa adanya dan klik <b>Buat</b>."
@@ -13099,8 +13061,7 @@ msgstr "Aktifkan Gmail, Kalender, dan Kontak"
 msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr "Melalui ini Penguin Mail membaca email, kalender, dan kontak Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -13109,8 +13070,7 @@ msgstr ""
 "Pastikan proyek di bagian atas bertuliskan <b>Penguin Mail</b>. Jika tidak, "
 "klik lalu pilih Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "Klik <b>Berikutnya</b>, lalu <b>Aktifkan</b>."
@@ -13124,14 +13084,12 @@ msgstr "Beri nama layar masuk"
 msgid "Google shows this name when you sign in."
 msgstr "Google menampilkan nama ini saat Anda masuk."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "Klik <b>Mulai</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -13140,8 +13098,7 @@ msgstr ""
 "<b>Nama aplikasi</b>: <tt>Penguin Mail</tt>. <b>Email dukungan pengguna</b>: "
 "alamat Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -13152,14 +13109,12 @@ msgstr ""
 "organisasi mungkin melihat <b>Internal</b>; itu juga bisa dan nanti tidak "
 "perlu layar peringatan. Pilih jika ada.)"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>Informasi kontak</b>: alamat Anda lagi."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "Centang perjanjian dan klik <b>Buat</b>."
@@ -13172,8 +13127,7 @@ msgstr "Publikasikan"
 msgid "Publishing keeps you signed in."
 msgstr "Memublikasikan membuat Anda tetap masuk."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
@@ -13182,8 +13136,7 @@ msgstr ""
 "Di bawah <b>Status publikasi</b>, klik <b>Publikasikan aplikasi</b>, lalu "
 "<b>Konfirmasi</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "Sekarang seharusnya tertulis <b>Dalam produksi</b>."
@@ -13195,8 +13148,7 @@ msgstr ""
 "Jika Anda melewati ini, Google mengeluarkan Anda dari Penguin Mail setiap 7 "
 "hari."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "Memilih Internal? Maka tidak ada yang perlu dilakukan di sini."
@@ -13211,20 +13163,17 @@ msgstr "Buat kunci untuk Penguin Mail"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "Kunci ini membuat Penguin Mail bisa masuk melalui proyek Anda."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>Jenis aplikasi</b>: pilih <b>Aplikasi desktop</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>Nama</b>: <tt>Penguin Mail</tt>, lalu <b>Buat</b>."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr "Di layar berikutnya, klik <b>Download JSON</b> sebelum menutupnya."
@@ -13243,8 +13192,7 @@ msgstr ""
 msgid "Give the file to Penguin Mail"
 msgstr "Berikan berkas ke Penguin Mail"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -13257,8 +13205,7 @@ msgstr ""
 "memakainya. Klik <b>Lanjutan</b>, lalu <b>Buka Penguin Mail (tidak aman)</"
 "b>. Lalu centang setiap kotak agar semua fitur berjalan."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr ""
@@ -16479,15 +16426,12 @@ msgstr ""
 "Penguin Mail tidak dapat berfungsi tanpa akses ke email Anda. Masuk kembali "
 "dan izinkan akses."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. Google is a
-#. name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr "Akun Daring tidak bisa masuk ke Google. Masuk lagi di sana."
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "Email dimatikan untuk akun ini di Akun Daring."
@@ -16501,8 +16445,7 @@ msgstr ""
 "klien Google Anda sendiri, atau kosongkan keduanya untuk menggunakan klien "
 "Penguin Mail."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr ""
@@ -16520,22 +16463,19 @@ msgstr ""
 "Berkas ini tidak berisi rahasia. Buat kunci baru di langkah 5 dan langsung "
 "unduh."
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "Tempel ID Klien dan Rahasia klien"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
 msgstr ""
 "Salin lagi ID Klien dari langkah 5. Akhirnya .apps.googleusercontent.com."
 
-#. Translators: said under the key file a person chose in the Google project
-#. setup.
+#. Translators: said under the key file a person chose in the Google project setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail tidak dapat membuka berkas ini. Pilih berkas lain."

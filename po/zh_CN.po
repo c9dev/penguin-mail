@@ -1020,8 +1020,7 @@ msgstr "已添加 {account}"
 msgid "{account} is ready"
 msgstr "{account} 已准备就绪"
 
-#. Translators: the button that goes back to a step of the Google project
-#. setup.
+#. Translators: the button that goes back to a step of the Google project setup.
 #: app/src/ui/add_account.rs:4886
 msgid "Go to Step {number}"
 msgstr "前往第 {number} 步"
@@ -5022,8 +5021,7 @@ msgstr "上一处匹配"
 msgid "Next Match"
 msgstr "下一处匹配"
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:35
 msgid "Sign in with an app password"
@@ -5038,29 +5036,25 @@ msgstr ""
 "Google 为每个应用提供单独的密码。你在 Google 账号中创建一个，再粘贴到这里。你"
 "的 Google 密码仍只保存在 Google。"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:59
 msgid "Turn on 2-Step Verification, if it isn't on yet."
 msgstr "如果尚未开启两步验证，请先开启。"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:63
 msgid "Open 2-Step Verification"
 msgstr "打开两步验证"
 
-#. Translators: App password and Penguin Mail are names; use the words Google's
-#. own
+#. Translators: App password and Penguin Mail are names; use the words Google's own
 #. page shows in your language for App passwords.
 #: app/src/ui/gmail_password_page.rs:71
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "创建一个应用专用密码，并将其命名为 Penguin Mail。"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's
+#. Translators: App passwords is the name of Google's page; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:75
 msgid "Open App passwords"
@@ -5073,8 +5067,7 @@ msgid ""
 "only once."
 msgstr "复制 Google 显示的 16 个字母，并粘贴到下方。Google 只显示一次。"
 
-#. Translators: Google is a name; keep it as it is. App passwords is the name
-#. of
+#. Translators: Google is a name; keep it as it is. App passwords is the name of
 #. Google's page; use the words Google's own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:92
 msgid ""
@@ -5083,36 +5076,31 @@ msgid ""
 msgstr ""
 "更改 Google 密码会移除你的应用专用密码。请创建一个新的，以便继续收邮件。"
 
-#. Translators: App password is the name of Google's page; use the words
-#. Google's own
+#. Translators: App password is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:105
 msgid "App password"
 msgstr "应用专用密码"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:146
 msgid "App passwords page says the setting isn't available?"
 msgstr "“应用专用密码”页面提示该设置不可用？"
 
-#. Translators: 2-Step Verification is Google's name for it; use the words
-#. Google's
+#. Translators: 2-Step Verification is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:153
 msgid "2-Step Verification is off for this account."
 msgstr "此账号已关闭两步验证。"
 
-#. Translators: Advanced Protection is Google's name for it; use the words
-#. Google's
+#. Translators: Advanced Protection is Google's name for it; use the words Google's
 #. own page shows in your language.
 #: app/src/ui/gmail_password_page.rs:156
 msgid "The account uses Advanced Protection."
 msgstr "此账号使用了高级保护计划。"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: app/src/ui/gmail_password_page.rs:159
 msgid "A work or school admin turned app passwords off."
@@ -5166,31 +5154,26 @@ msgstr "你添加了 {address}。要改用它吗？"
 msgid "Wait for {address}"
 msgstr "等待 {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:339
 msgid ""
 "Open <b>Online Accounts</b> from your applications menu, add your Google "
 "account, and come back."
 msgstr "从应用菜单打开<b>在线账号</b>，添加你的 Google 账号，然后回来。"
 
-#. Translators: "Online Accounts" is the name the software center shows for the
-#. gnome-online-accounts-gtk package; use the name it shows in your language.
+#. Translators: "Online Accounts" is the name the software center shows for the gnome-online-accounts-gtk package; use the name it shows in your language.
 #: app/src/ui/goa_page.rs:356
 msgid ""
 "Install Online Accounts from your software center, add your Google account "
 "there, and come back."
 msgstr "从软件中心安装“在线账号”，在其中添加你的 Google 账号，然后回来。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:367
 msgid "Penguin Mail needs permission to use Online Accounts."
 msgstr "Penguin Mail 需要获得使用在线账号的权限。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: app/src/ui/goa_page.rs:392
 msgid ""
 "Penguin Mail reads Gmail through your computer's Online Accounts. Add "
@@ -5203,8 +5186,7 @@ msgstr ""
 msgid "Use {address} instead"
 msgstr "改用 {address}"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/goa_page.rs:435
 msgid "Open Online Accounts"
 msgstr "打开在线账号"
@@ -5788,8 +5770,7 @@ msgstr "邮件已在所有邮件中"
 msgid "To sign in another way, remove this account and add it again."
 msgstr "若要用其他方式登录，请移除此账号后重新添加。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: app/src/ui/own_project.rs:72
 msgid "Use Online Accounts instead"
 msgstr "改用在线账号"
@@ -5814,8 +5795,7 @@ msgstr "我已有密钥"
 msgid "Sign in with Google"
 msgstr "使用 Google 登录"
 
-#. Translators: the services are Google's, switched on one at a time with the
-#. four links below, in place of the one button above.
+#. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
 msgid "Turn them on one at a time instead"
 msgstr "改为逐个开启"
@@ -5840,14 +5820,12 @@ msgstr "将下载的文件拖放到这里"
 msgid "Choose File…"
 msgstr "选择文件…"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:847
 msgid "Client ID"
 msgstr "客户端 ID"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: app/src/ui/own_project.rs:851
 msgid "Client secret"
 msgstr "客户端密钥"
@@ -6881,8 +6859,7 @@ msgstr ""
 "Penguin Mail 会向 Google 请求您的日历、联系人，以及它添加到 Drive 的文件。"
 "Google 会显示它自己的页面。您的邮件已设置完成。"
 
-#. Translators: Google and Penguin Mail are names; keep them as they are. The
-#. two
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
 #: app/src/ui/route_page.rs:132
 msgid ""
@@ -7203,8 +7180,7 @@ msgstr "{check}：{result}"
 msgid "Not encrypted"
 msgstr "未加密"
 
-#. Translators: Gmail is a name; use the words Gmail's own settings show in
-#. your language for
+#. Translators: Gmail is a name; use the words Gmail's own settings show in your language for
 #. Send mail as.
 #: app/src/ui/sender_prefs.rs:34
 msgid ""
@@ -11779,8 +11755,7 @@ msgstr "石板灰色"
 msgid "Sign In Another Way"
 msgstr "用其他方式登录"
 
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings
-#. show
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
 #. in your language.
 #: client/src/gmail_password.rs:58
 msgid "Open Gmail Labels"
@@ -11806,8 +11781,7 @@ msgstr "你的组织已关闭这种登录方式。请询问组织，或用其他
 msgid "This doesn't look like Gmail's server."
 msgstr "这看起来不像 Gmail 的服务器。"
 
-#. Translators: Gmail and All Mail are names; use the words Gmail's own
-#. settings show
+#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
 #. in your language for Labels, Show in IMAP and All Mail.
 #: client/src/gmail_password.rs:116
 msgid ""
@@ -11817,16 +11791,13 @@ msgstr ""
 "Gmail 不会向应用显示“所有邮件”。请在 Gmail 设置中打开“标签”，并勾选“所有邮件”"
 "旁的“在 IMAP 中显示”。"
 
-#. Translators: App passwords is the name of Google's page; use the words
-#. Google's own
+#. Translators: App passwords is the name of Google's page; use the words Google's own
 #. page shows in your language.
 #: client/src/gmail_password.rs:144
 msgid "App passwords are 16 letters. This looks like a different password."
 msgstr "应用专用密码为 16 个字母。这看起来是另一个密码。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:84
 msgid "Sign in to {address} again in Online Accounts."
 msgstr "请在在线账号中重新登录 {address}。"
@@ -11835,16 +11806,12 @@ msgstr "请在在线账号中重新登录 {address}。"
 msgid "Add It Again"
 msgstr "重新添加"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:92
 msgid "{address} was removed from Online Accounts. Your mail here is kept."
 msgstr "{address} 已从在线账号中移除。你在这里的邮件会保留。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. {address} is
-#. an email address.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
 #: client/src/goa_notice.rs:100
 msgid "Mail is turned off for {address} in Online Accounts."
 msgstr "在线账号中已关闭 {address} 的邮件。"
@@ -11856,8 +11823,7 @@ msgid ""
 "account?"
 msgstr "Google 拒绝了这台计算机的邮件登录。此账号是否已开启 IMAP？"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: client/src/goa_notice.rs:109
 msgid "Can't reach Online Accounts on this computer."
 msgstr "无法连接这台计算机上的在线账号。"
@@ -12474,8 +12440,7 @@ msgstr "模型无法翻译此内容：{reason}"
 msgid "Step {number} of 6"
 msgstr "第 {number} 步，共 6 步"
 
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the
-#. button above this line.
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
 #: client/src/own_project.rs:180
 msgid "Open Google Cloud, then follow the list."
 msgstr "打开 Google Cloud，然后按列表操作。"
@@ -12485,8 +12450,7 @@ msgstr "打开 Google Cloud，然后按列表操作。"
 msgid "Your own Google project"
 msgstr "你自己的 Google 项目"
 
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they
-#. are.
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
 #: client/src/own_project.rs:191
 msgid ""
 "A Google project of your own gives Penguin Mail every Gmail feature. It's "
@@ -12519,14 +12483,12 @@ msgid ""
 "agree."
 msgstr "如果 Google 先要求你同意其条款，请选择你的国家/地区并同意。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:211
 msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
 msgstr "在<b>项目名称</b>中输入 <tt>Penguin Mail</tt>。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:213
 msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
 msgstr "<b>位置</b>保持不变，然后点击<b>创建</b>。"
@@ -12545,8 +12507,7 @@ msgstr "开启 Gmail、日历和通讯录"
 msgid "Penguin Mail reads your mail, calendar and contacts through these."
 msgstr "Penguin Mail 通过它们读取你的邮件、日历和通讯录。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:228
 msgid ""
 "Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
@@ -12555,8 +12516,7 @@ msgstr ""
 "确认顶部的项目显示为 <b>Penguin Mail</b>。如果不是，点击它并选择 Penguin "
 "Mail。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:231
 msgid "Click <b>Next</b>, then <b>Enable</b>."
 msgstr "点击<b>下一步</b>，然后点击<b>启用</b>。"
@@ -12570,14 +12530,12 @@ msgstr "为登录页面命名"
 msgid "Google shows this name when you sign in."
 msgstr "登录时 Google 会显示此名称。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:241
 msgid "Click <b>Get started</b>."
 msgstr "点击<b>开始</b>。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:244
 msgid ""
 "<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
@@ -12585,8 +12543,7 @@ msgid ""
 msgstr ""
 "<b>应用名称</b>：<tt>Penguin Mail</tt>。<b>用户支持电子邮件</b>：你的地址。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:248
 msgid ""
 "<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
@@ -12596,14 +12553,12 @@ msgstr ""
 "<b>受众群体</b>：选择<b>外部</b>。（属于某个组织的工作或学校账号可能会看到<b>"
 "内部</b>；它也可以用，之后不需要警告页面。如有就选它。）"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:251
 msgid "<b>Contact information</b>: your address again."
 msgstr "<b>联系信息</b>：再次填写你的地址。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:253
 msgid "Tick the agreement and click <b>Create</b>."
 msgstr "勾选协议，然后点击<b>创建</b>。"
@@ -12616,16 +12571,14 @@ msgstr "发布"
 msgid "Publishing keeps you signed in."
 msgstr "发布后会保持登录。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:263
 msgid ""
 "Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
 "b>."
 msgstr "在<b>发布状态</b>下，点击<b>发布应用</b>，然后点击<b>确认</b>。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:266
 msgid "It should now say <b>In production</b>."
 msgstr "现在应显示<b>正式版</b>。"
@@ -12635,8 +12588,7 @@ msgstr "现在应显示<b>正式版</b>。"
 msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
 msgstr "如果跳过这一步，Google 每 7 天会让你退出 Penguin Mail。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:272
 msgid "Chose Internal? Then there's nothing to do here."
 msgstr "选择了内部？那这里无需任何操作。"
@@ -12651,20 +12603,17 @@ msgstr "为 Penguin Mail 创建密钥"
 msgid "The key lets Penguin Mail sign in through your project."
 msgstr "有了此密钥，Penguin Mail 可以通过你的项目登录。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:284
 msgid "<b>Application type</b>: choose <b>Desktop app</b>."
 msgstr "<b>应用类型</b>：选择<b>桌面应用</b>。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:286
 msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
 msgstr "<b>名称</b>：<tt>Penguin Mail</tt>，然后点击<b>创建</b>。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:288
 msgid "On the next screen, click <b>Download JSON</b> before you close it."
 msgstr "在下一个页面关闭之前，点击<b>下载 JSON</b>。"
@@ -12681,8 +12630,7 @@ msgstr "Google 只会显示一次。如果已经关闭，请删除该密钥并�
 msgid "Give the file to Penguin Mail"
 msgstr "将文件交给 Penguin Mail"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:311
 msgid ""
 "Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
@@ -12694,8 +12642,7 @@ msgstr ""
 "只有你在使用。点击<b>高级</b>，然后点击<b>转至 Penguin Mail（不安全）</b>。然"
 "后勾选所有复选框，以便所有功能正常工作。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:341
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr "你发布项目了吗？如果仍显示“测试”，请前往第 4 步。"
@@ -15745,15 +15692,12 @@ msgid ""
 "allow it."
 msgstr "Penguin Mail 需要邮件访问权限才能运作。请重新登录并允许访问。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language. Google is a
-#. name.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. Google is a name.
 #: sync/src/sign_in/goa_link.rs:37
 msgid "Online Accounts couldn't sign in to Google. Sign in again there."
 msgstr "在线账号无法登录 Google。请在那里重新登录。"
 
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for
-#. this window; use the name your desktop shows in your language.
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: sync/src/sign_in/goa_link.rs:42
 msgid "Mail is turned off for this account in Online Accounts."
 msgstr "在线账号中已关闭此账号的邮件。"
@@ -15766,8 +15710,7 @@ msgstr ""
 "已设置 {set}，但未设置 {missing}。两者都设置即可使用自己的 Google 客户端登"
 "录，两者都不设置则使用 Penguin Mail 的客户端。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:187
 msgid "This key is for a website. Go back to step 5 and choose Desktop app."
 msgstr "此密钥用于网站。请返回第 5 步并选择桌面应用。"
@@ -15782,21 +15725,18 @@ msgid ""
 "away."
 msgstr "此文件没有密钥。请在第 5 步新建密钥并立即下载。"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:195
 msgid "Paste both the Client ID and the Client secret"
 msgstr "请同时粘贴客户端 ID 和客户端密钥"
 
-#. This is a button on Google's page; use the words Google's page shows in your
-#. language.
+#. This is a button on Google's page; use the words Google's page shows in your language.
 #: sync/src/sign_in/own_client.rs:199
 msgid ""
 "Copy the Client ID from step 5 again. It ends in .apps.googleusercontent.com."
 msgstr "请重新从第 5 步复制客户端 ID。它以 .apps.googleusercontent.com 结尾。"
 
-#. Translators: said under the key file a person chose in the Google project
-#. setup.
+#. Translators: said under the key file a person chose in the Google project setup.
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail 无法打开此文件。请选择其他文件。"
