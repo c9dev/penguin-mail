@@ -3340,7 +3340,7 @@ msgstr "Escrever uma mensagem…"
 
 #: app/src/ui/composer/ai.rs:16
 msgid "Write a message based on these notes:"
-msgstr "Escreve uma mensagem com base nestas notas:"
+msgstr "Escreva uma mensagem com base nestas notas:"
 
 #: app/src/ui/composer/ai.rs:20
 msgid "Improve Writing…"
@@ -3348,7 +3348,7 @@ msgstr "Melhorar o texto…"
 
 #: app/src/ui/composer/ai.rs:21
 msgid "Improve clarity and tone while keeping the meaning."
-msgstr "Melhora a clareza e o tom, mantendo o significado."
+msgstr "Melhore a clareza e o tom, mantendo o significado."
 
 #: app/src/ui/composer/ai.rs:25
 msgid "Correct Spelling and Grammar…"
@@ -3356,7 +3356,7 @@ msgstr "Corrigir ortografia e gramática…"
 
 #: app/src/ui/composer/ai.rs:26
 msgid "Correct spelling and grammar without changing the meaning."
-msgstr "Corrige a ortografia e a gramática sem alterar o significado."
+msgstr "Corrija a ortografia e a gramática sem alterar o significado."
 
 #: app/src/ui/composer/ai.rs:30
 msgid "Translate…"
@@ -3364,7 +3364,7 @@ msgstr "Traduzir…"
 
 #: app/src/ui/composer/ai.rs:31
 msgid "Translate into the language chosen in AI preferences."
-msgstr "Traduz para o idioma escolhido nas preferências de IA."
+msgstr "Traduza para o idioma escolhido nas preferências de IA."
 
 #: app/src/ui/composer/ai.rs:35
 msgid "Suggest a Reply…"
@@ -3468,7 +3468,7 @@ msgstr ""
 
 #: app/src/ui/composer/editor.rs:825
 msgid "Select text without inline images to edit with AI."
-msgstr "Seleciona texto sem imagens incorporadas para editar com IA."
+msgstr "Selecione texto sem imagens incorporadas para editar com IA."
 
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
