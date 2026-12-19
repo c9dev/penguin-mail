@@ -400,6 +400,11 @@ impl OpenAssistant {
         }));
     }
 
+    /// Ends the chat as the app quits.
+    pub(crate) fn close_for_quit(&self) {
+        self.close();
+    }
+
     fn close(&self) {
         if !self.closed.replace(true) {
             self.pane.borrow_mut().close();

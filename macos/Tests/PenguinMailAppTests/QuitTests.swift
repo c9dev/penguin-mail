@@ -120,4 +120,16 @@ struct QuitTests {
         #expect(await core.prepareToQuit())
         try await until("the offer to end") { core.main.eventChanges.offer == nil }
     }
+
+    @Test func quittingEndsTheChatWithoutAQuestion() async throws {
+        let core = try AppCore.open(demo: true)
+        await core.main.assistant.start()
+        core.main.assistant.apply(.running(running: true))
+        #expect(await core.prepareToQuit(), "a running turn does not hold the quit or ask anything")
+        core.close()
+        #expect(core.main.assistant.closed)
+        core.main.assistant.sink.changed(change: .added(item: .you(text: "late")))
+        try await Task.sleep(for: .milliseconds(80))
+        #expect(core.main.assistant.entries.isEmpty, "nothing draws after the quit")
+    }
 }

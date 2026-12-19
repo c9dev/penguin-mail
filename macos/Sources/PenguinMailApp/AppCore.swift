@@ -189,6 +189,10 @@ final class AppCore {
         networkWatch?.stop()
         networkWatch = nil
         main.stop()
+        // The chat ends with the app: Rust denies what waits on a yes and
+        // drops the turn without waiting on a model, and nothing it says
+        // after this draws.
+        main.assistant.close()
         sending.stop()
         mail.close()
     }
@@ -349,6 +353,13 @@ final class AppCore {
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }
         model?.say = { [unowned self] text in main.say(text) }
+        // Open Folder shows the skills folder in Finder; Copy Settings puts
+        // the text for another AI app on the pasteboard.
+        model?.ai.outside.reveal = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
+        model?.ai.outside.copy = { text in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+        }
         model?.grant = { [unowned self] account, how in
             switch how {
             case .connectCalendar: addAccount(.consent(account: account))

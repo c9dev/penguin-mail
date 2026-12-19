@@ -591,6 +591,15 @@ impl Owner {
                 // A change made just before quitting reaches the disk, as
                 // the GTK app's quit waits for its saver.
                 owned.settings.flush();
+                // The assistants answer No to every open card and end the
+                // turn they run, and the MCP servers this process started
+                // stop, since nothing else would stop a stdio server. The
+                // turn's own future is dropped below, never awaited: a model
+                // that never answers must not hold the quit.
+                for open in owned.assistants.borrow().values() {
+                    open.close_for_quit();
+                }
+                mailrs_client::assistant::sources::mcp::registry().stop_all();
                 // The jobs still running go first, so their callers hear
                 // Closed, and the core, its folder and its sync lock go
                 // after them, before `close` returns.

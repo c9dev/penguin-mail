@@ -72,7 +72,7 @@ struct AssistantChromeTests {
         #expect(closed == 1)
         model.detach()
         model.detachedWindowClosed()
-        #expect(model.place == .hidden, "closing the window hides the assistant")
+        #expect(model.place == .docked, "closing the window docks the chat instead of ending it")
         #expect(closed == 1, "the window was already gone")
         model.detach()
         model.hide()
@@ -206,5 +206,15 @@ struct AssistantChromeTests {
         model.confirmLink()
         #expect(opened == [url])
         #expect(model.pendingLink == nil)
+    }
+
+    @Test func closingTheDetachedWindowDocksTheChat() {
+        let model = AssistantModel(mail: nil)
+        model.apply(.added(item: .you(text: "Archive the receipts")))
+        model.apply(.running(running: true))
+        model.detach()
+        model.detachedWindowClosed()
+        #expect(model.place == .docked)
+        #expect(model.entries.count == 1 && model.running, "the chat goes on, in the main window")
     }
 }

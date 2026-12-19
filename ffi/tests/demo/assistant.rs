@@ -864,3 +864,89 @@ fn the_view_menu_names_the_assistant_and_takes_its_key_from_the_table() {
     assert_eq!(key.key, "j");
     assert!(key.command && !key.shift && !key.option, "{key:?}");
 }
+
+#[test]
+fn quitting_during_a_turn_stops_it_and_denies_the_cards() {
+    let _demo = demo_lock();
+    // A tool call that needs a yes, then nothing more is asked of the model.
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "block_sender",
+            arguments: r#"{"account":"dana.reyes@example.com","email":"spam@junk.example"}"#,
+        },
+        Reply::Hang,
+    ]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    chat.running
+        .wait(30, async move { assistant.submit("Block it".into()).await })
+        .unwrap();
+    chat.until("a card to wait", |log| {
+        log.iter().any(|c| {
+            matches!(
+                c,
+                AssistantChange::Added {
+                    item: ItemData::Card { .. }
+                } | AssistantChange::Row {
+                    row: RowData::Card { .. },
+                    ..
+                }
+            )
+        })
+    });
+    let before = model.requests().len();
+    chat.running.mail.close();
+    std::thread::sleep(Duration::from_millis(400));
+    assert_eq!(
+        model.requests().len(),
+        before,
+        "the open card was denied, not sent to the model as an answer, and no turn went on"
+    );
+}
+
+#[test]
+fn quitting_does_not_wait_for_a_model_that_never_answers() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Hang]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    chat.running
+        .wait(30, async move { assistant.submit("Hello?".into()).await })
+        .unwrap();
+    chat.until("the turn to start", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Running { running: true }))
+    });
+    let began = std::time::Instant::now();
+    chat.running.mail.close();
+    assert!(
+        began.elapsed() < Duration::from_secs(5),
+        "quit waited {:?} on a model that never answers",
+        began.elapsed()
+    );
+}
+
+#[test]
+fn quitting_stops_the_mcp_children() {
+    use mailrs_client::assistant::sources::mcp::{McpServer, McpTransport, registry};
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    let held = registry().held();
+    let server = McpServer {
+        name: "quit-test".into(),
+        enabled: true,
+        transport: McpTransport::Stdio {
+            command: "/bin/cat".into(),
+            args: Vec::new(),
+            env: Default::default(),
+        },
+    };
+    let _sources = registry().sources(&[server]);
+    assert_eq!(registry().held(), held + 1);
+    running.mail.close();
+    assert_eq!(
+        registry().held(),
+        0,
+        "every server was stopped as the app went"
+    );
+}

@@ -431,9 +431,11 @@ public final class AssistantModel {
         if was == .detached { closeDetached?() }
     }
 
-    /// The window the chat detached into went away, however it went.
+    /// The window the chat detached into went away, however it went. The
+    /// chat is not ended: it docks, still holding what was said, and Close
+    /// hides it from there.
     public func detachedWindowClosed() {
-        if place == .detached { place = .hidden }
+        if place == .detached { place = .docked }
     }
 
     // MARK: What the main window shows
