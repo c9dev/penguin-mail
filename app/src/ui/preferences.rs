@@ -1377,7 +1377,7 @@ fn sync_page(
             app,
             &gettext("Top Bar Icon"),
             Some(&gettext(
-                "Hidden removes the icon. Penguin Mail then keeps syncing with no window until you open it again",
+                "Hidden removes the icon; Penguin Mail keeps syncing",
             )),
             app.settings().top_bar_icon,
             Change::TopBarIcon,

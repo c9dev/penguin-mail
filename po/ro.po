@@ -6789,12 +6789,8 @@ msgid "Top Bar Icon"
 msgstr "Pictograma din bara de sus"
 
 #: app/src/ui/preferences.rs:1380
-msgid ""
-"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
-"until you open it again"
-msgstr ""
-"„Ascunsă” elimină pictograma. Penguin Mail continuă apoi să sincronizeze "
-"fără fereastră, până îl deschizi din nou"
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
+msgstr "„Ascunsă” elimină pictograma; Penguin Mail continuă să sincronizeze"
 
 #: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"

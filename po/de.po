@@ -6777,12 +6777,8 @@ msgid "Top Bar Icon"
 msgstr "Symbol in der Menüleiste"
 
 #: app/src/ui/preferences.rs:1380
-msgid ""
-"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
-"until you open it again"
-msgstr ""
-"„Ausgeblendet“ entfernt das Symbol. Penguin Mail gleicht dann ohne Fenster "
-"weiter ab, bis Sie es wieder öffnen"
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
+msgstr "„Ausgeblendet“ entfernt das Symbol; Penguin Mail gleicht weiter ab"
 
 #: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"

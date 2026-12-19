@@ -6591,12 +6591,8 @@ msgid "Top Bar Icon"
 msgstr "Biểu tượng trên thanh trên cùng"
 
 #: app/src/ui/preferences.rs:1380
-msgid ""
-"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
-"until you open it again"
-msgstr ""
-"“Ẩn” sẽ gỡ biểu tượng. Penguin Mail vẫn tiếp tục đồng bộ khi không có cửa "
-"sổ, cho đến khi bạn mở lại"
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
+msgstr "“Ẩn” sẽ gỡ biểu tượng; Penguin Mail vẫn tiếp tục đồng bộ"
 
 #: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"

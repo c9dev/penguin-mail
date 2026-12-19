@@ -6808,12 +6808,9 @@ msgid "Top Bar Icon"
 msgstr "Εικονίδιο στην επάνω γραμμή"
 
 #: app/src/ui/preferences.rs:1380
-msgid ""
-"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
-"until you open it again"
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr ""
-"Το «Κρυφό» αφαιρεί το εικονίδιο. Το Penguin Mail συνεχίζει τότε να "
-"συγχρονίζεται χωρίς παράθυρο, μέχρι να το ανοίξετε ξανά"
+"Το «Κρυφό» αφαιρεί το εικονίδιο· το Penguin Mail συνεχίζει τον συγχρονισμό"
 
 #: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"

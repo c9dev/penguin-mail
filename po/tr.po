@@ -6674,12 +6674,8 @@ msgid "Top Bar Icon"
 msgstr "Üst Çubuk Simgesi"
 
 #: app/src/ui/preferences.rs:1380
-msgid ""
-"Hidden removes the icon. Penguin Mail then keeps syncing with no window "
-"until you open it again"
-msgstr ""
-"Gizli, simgeyi kaldırır. Penguin Mail, siz yeniden açana kadar pencere "
-"olmadan eşitlemeyi sürdürür"
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
+msgstr "Gizli, simgeyi kaldırır; Penguin Mail eşitlemeyi sürdürür"
 
 #: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"
