@@ -36,6 +36,7 @@ struct AIConnectionsTests {
         var saved: [(String, UInt32?, String)] = []
         var used = [UInt32]()
         var asked: [String] = []
+        var changes: [String] = []
         var saved_ = false
         var uses: UsedForData
         var hold: CheckedContinuation<Void, Never>?
@@ -82,6 +83,14 @@ struct AIConnectionsTests {
             useFound: { index in
                 script.used.append(index)
                 script.uses = self.used(selected: 1)
+            },
+            change: { key, value in
+                switch value {
+                case .text(let text): script.changes.append("\(key)=\(text)")
+                case .index(let index): script.changes.append("\(key)=\(index)")
+                case .on(let on): script.changes.append("\(key)=\(on)")
+                case .count(let count): script.changes.append("\(key)=\(count)")
+                }
             })
         return model
     }
@@ -202,5 +211,45 @@ struct AIConnectionsTests {
         #expect(connections.rows.contains { $0.keyField != nil })
         let used = try #require(settings.ai.connections.usedFor)
         #expect(used.rows.map(\.key).contains("assistant"))
+    }
+
+    @Test func theTypedAddressIsSavedWhenCommitted() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        model.typeAddress("http://192.168.1.5:11434/v1/ ", for: "local")
+        #expect(script.changes.isEmpty, "typing alone saves nothing")
+        await model.commitAddress("local")
+        #expect(script.changes == ["server-address=http://192.168.1.5:11434/v1/ "], "Rust trims it")
+        #expect(!model.draft("local").addressEdited, "the row shows what was saved again")
+    }
+
+    @Test func aClearedAddressIsSavedAsEmptyNotSnappedBack() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        model.typeAddress("", for: "local")
+        #expect(model.draft("local").addressEdited)
+        await model.commitAddress("local")
+        #expect(script.changes == ["server-address="])
+    }
+
+    @Test func anUntouchedAddressIsNotSent() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        await model.commitAddress("local")
+        #expect(script.changes.isEmpty)
+    }
+
+    @Test func choosingTheApiProviderSavesItAndReadsTheRowsAgain() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        script.asked = []
+        await model.chooseProvider("api", 1)
+        #expect(script.changes == ["api-provider=1"])
+        #expect(model.draft("api").provider == 1)
+        #expect(script.asked.contains("connections"), "the key line belongs to the new provider")
     }
 }

@@ -217,4 +217,13 @@ struct AssistantChromeTests {
         #expect(model.place == .docked)
         #expect(model.entries.count == 1 && model.running, "the chat goes on, in the main window")
     }
+
+    @Test func theQuestionBeingTypedSurvivesDetachAndDock() {
+        let model = AssistantModel(mail: nil)
+        model.draft = "Which newsletters do I get?"
+        model.detach()
+        #expect(model.draft == "Which newsletters do I get?", "the detached window draws the same box")
+        model.dock()
+        #expect(model.draft == "Which newsletters do I get?")
+    }
 }

@@ -430,9 +430,6 @@ impl PenguinMail {
         let key = NEXT_ASSISTANT.fetch_add(1, Ordering::Relaxed);
         self.run(move |owned| -> LocalBoxFuture<'static, ()> {
             Box::pin(async move {
-                if !owned.core.demo {
-                    assistant::preload_keys();
-                }
                 let (requests, tool_calls) = async_channel::unbounded();
                 let screen = OwnerScreen {
                     sink: SinkScreen(Arc::clone(&sink)),

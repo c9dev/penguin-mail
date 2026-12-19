@@ -866,7 +866,7 @@ fn the_view_menu_names_the_assistant_and_takes_its_key_from_the_table() {
 }
 
 #[test]
-fn quitting_during_a_turn_stops_it_and_denies_the_cards() {
+fn quitting_during_a_turn_sends_the_model_nothing_more() {
     let _demo = demo_lock();
     // A tool call that needs a yes, then nothing more is asked of the model.
     let model = Model::serving(vec![
@@ -927,7 +927,7 @@ fn quitting_does_not_wait_for_a_model_that_never_answers() {
 }
 
 #[test]
-fn quitting_stops_the_mcp_children() {
+fn quitting_empties_the_mcp_registry() {
     use mailrs_client::assistant::sources::mcp::{McpServer, McpTransport, registry};
     let _demo = demo_lock();
     let running = Running::open(BOTH[0]);

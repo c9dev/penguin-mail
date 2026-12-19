@@ -186,6 +186,15 @@ pub fn saved_words(text: &str) -> String {
     }
 }
 
+/// What a key the keychain refused says, for the line under the field. The
+/// key works until the app quits.
+pub fn not_kept_words(reason: &str) -> String {
+    fill(
+        &gettext("Could not keep the key in the keychain ({reason}). It works until you quit."),
+        &[("reason", reason)],
+    )
+}
+
 fn key_state(saved: bool) -> String {
     if saved {
         gettext("Key saved in the keyring")

@@ -43,7 +43,7 @@ private struct ConnectionRow: View {
                         provider.title,
                         selection: Binding(
                             get: { Int(draft.wrappedValue.provider ?? provider.selected) },
-                            set: { draft.wrappedValue.provider = UInt32($0) })
+                            set: { index in Task { await model.chooseProvider(row.key, index) } })
                     ) {
                         ForEach(Array(provider.labels.enumerated()), id: \.offset) { index, label in
                             Text(label).tag(index)
@@ -52,8 +52,9 @@ private struct ConnectionRow: View {
                 }
                 if let address = row.address {
                     TextField(address.title, text: Binding(
-                        get: { draft.wrappedValue.address.isEmpty ? address.value : draft.wrappedValue.address },
-                        set: { draft.wrappedValue.address = $0 }))
+                        get: { draft.wrappedValue.addressEdited ? draft.wrappedValue.address : address.value },
+                        set: { model.typeAddress($0, for: row.key) }))
+                        .onSubmit { Task { await model.commitAddress(row.key) } }
                 }
                 if let key = row.keyField {
                     HStack {

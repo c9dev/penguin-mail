@@ -1195,3 +1195,78 @@ fn the_relay_says_when_it_has_nothing_to_reach() {
         1
     );
 }
+
+#[test]
+fn a_key_the_keychain_refuses_is_not_reported_as_saved() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    mailrs_client::assistant::refuse_key_writes(true);
+    let said = {
+        let settings = Arc::clone(&settings);
+        running.wait(30, async move {
+            settings
+                .ai_save_key("local".into(), None, "s3cret".into())
+                .await
+        })
+    };
+    let web = {
+        let settings = Arc::clone(&settings);
+        running.wait(30, async move {
+            settings
+                .ai_save_web_key("brave".into(), "brave-key".into())
+                .await
+        })
+    };
+    mailrs_client::assistant::refuse_key_writes(false);
+    let said = said.unwrap();
+    assert!(
+        said.starts_with("Could not keep the key in the keychain"),
+        "{said}"
+    );
+    assert!(said.contains("the keychain refused"), "{said}");
+    let web = web.unwrap();
+    assert!(
+        web.starts_with("Could not keep the key in the keychain"),
+        "{web}"
+    );
+}
+
+#[test]
+fn an_mcp_token_the_keychain_refuses_stops_the_save() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    mailrs_client::assistant::refuse_key_writes(true);
+    let refused = save_mcp(
+        &mut running,
+        &settings,
+        None,
+        url_input(
+            "tools",
+            "https://tools.example/mcp",
+            mailrs_ffi::McpTokenData::Set {
+                text: "a-token".into(),
+            },
+        ),
+    );
+    mailrs_client::assistant::refuse_key_writes(false);
+    let Err(FfiError::Failed { reason }) = refused else {
+        panic!("a refused token must refuse the save: {refused:?}");
+    };
+    assert!(reason.contains("keychain"), "{reason}");
+    let listed = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move { settings.ai_mcp().await })
+            .unwrap()
+    };
+    assert!(
+        listed.rows.is_empty(),
+        "the server was not saved without its token"
+    );
+}

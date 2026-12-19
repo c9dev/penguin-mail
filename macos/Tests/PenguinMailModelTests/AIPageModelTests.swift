@@ -141,6 +141,32 @@ struct AIPageModelTests {
         #expect(on(settings.ai, "ask-before-acting") == false)
     }
 
+    /// Every switch row of every group on the page, by key.
+    func switches(_ page: AiPageData) -> [String: Bool] {
+        var found: [String: Bool] = [:]
+        for group in [page.safety, page.reasoning, page.conversation.details] {
+            for row in group.rows {
+                if case .switch(let key, _, _, let on, _) = row { found[key] = on }
+            }
+        }
+        return found
+    }
+
+    @Test func everySwitchOnTheRealPageTakesThroughTheOneEntry() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let settings = try #require(await SettingsModel.open(mail: mail))
+        defer { settings.close(); mail.close() }
+        await settings.load(.ai)
+        let before = switches(try #require(settings.ai.page))
+        #expect(before.count >= 6, "safety, the three reasoning switches and conversation: \(before.keys.sorted())")
+        for (key, was) in before.sorted(by: { $0.key < $1.key }) {
+            #expect(await settings.ai.change(key, .on(on: !was)), Comment(rawValue: key))
+            #expect(switches(try #require(settings.ai.page))[key] == !was, "\(key) did not change")
+        }
+        let reasoning = try #require(settings.ai.page?.reasoning.rows.count)
+        #expect(reasoning == 3, "the page has the three Reasoning switches the pane must wire")
+    }
+
     @Test func settingsSearchFindsAskBeforeActing() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         let settings = try #require(await SettingsModel.open(mail: mail))

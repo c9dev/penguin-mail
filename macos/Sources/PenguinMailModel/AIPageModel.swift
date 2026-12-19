@@ -55,6 +55,12 @@ public final class AIPageModel {
         return shown
     }
 
+    /// A switch of any group on the page: the one entry the pane draws
+    /// every switch through, so no group can be left unwired.
+    public func setSwitch(_ key: String, _ on: Bool) {
+        Task { await change(key, .on(on: on)) }
+    }
+
     /// Hands a change to Rust. `true` when it took.
     @discardableResult
     public func change(_ key: String, _ value: AiValue) async -> Bool {

@@ -4,12 +4,21 @@ import PenguinMailFFI
 
 /// What a connection's row holds before it is saved: the address, a key
 /// typed and not yet applied, and the hosted API shown.
+/// The keys of the two settings a connection row saves.
+enum AIKeys {
+    static let serverAddress = "server-address"
+    static let apiProvider = "api-provider"
+}
+
 public struct ConnectionDraft: Equatable, Sendable {
     public var address = ""
     /// A key being typed. A saved key is never read back, so this holds
     /// only what the person typed and clears once it was applied.
     public var key = ""
     public var provider: UInt32?
+    /// Whether the person has typed in the address, so that clearing it
+    /// is a change and an untouched field is not.
+    public var addressEdited = false
     public init() {}
 }
 
@@ -25,6 +34,8 @@ struct AIBackend {
     var chooseUse: @MainActor (String, UInt32) async throws -> UsedForData
     var chooseModel: @MainActor (String, String) async throws -> UsedForData
     var useFound: @MainActor (UInt32) async throws -> Void
+    /// Saves one setting by its key, as the AI page's own switches do.
+    var change: @MainActor (String, AiValue) async throws -> Void
 }
 
 /// Settings > AI > Connections, Found and Used For. Every word and
@@ -103,6 +114,37 @@ public final class AIConnectionsModel {
 
     /// Saves the key typed in a row, or removes the saved one when the
     /// field is empty, and clears the field.
+    /// Keeps what is typed in a row's address; nothing is saved until the
+    /// person commits it.
+    public func typeAddress(_ text: String, for connection: String) {
+        var draft = draft(connection)
+        draft.address = text
+        draft.addressEdited = true
+        drafts[connection] = draft
+    }
+
+    /// Saves the typed address (Rust trims it) and shows the row from what
+    /// was saved again. An address nobody typed in is not sent.
+    public func commitAddress(_ connection: String) async {
+        guard let backend, !closed, draft(connection).addressEdited else { return }
+        let text = draft(connection).address
+        guard (try? await backend.change(AIKeys.serverAddress, .text(text: text))) != nil, !closed else { return }
+        drafts[connection]?.addressEdited = false
+        drafts[connection]?.address = ""
+        await load()
+    }
+
+    /// Saves the hosted provider the person picked, so that a key saved
+    /// next belongs to the provider the assistant will use.
+    public func chooseProvider(_ connection: String, _ index: Int) async {
+        guard let backend, !closed else { return }
+        var draft = draft(connection)
+        draft.provider = UInt32(index)
+        drafts[connection] = draft
+        guard (try? await backend.change(AIKeys.apiProvider, .index(index: UInt32(index)))) != nil, !closed else { return }
+        if let now = try? await backend.connections(), !closed { connections = now }
+    }
+
     public func apply(key connection: String) async {
         guard let backend, !closed else { return }
         let typed = draft(connection)

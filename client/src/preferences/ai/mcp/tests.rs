@@ -294,3 +294,21 @@ fn a_test_token_is_the_typed_one_or_the_saved_one() {
     assert_eq!(test_token(None, &Token::Keep), None);
     assistant::save_key(&server.token_key(), "");
 }
+
+#[test]
+fn a_move_the_keychain_refuses_keeps_the_old_token() {
+    assistant::keep_keys_in_memory();
+    assistant::save_key("mcp:refused-from", "the-token");
+    assistant::refuse_key_writes(true);
+    let result = apply_keys_checked(&[KeyOp::Move {
+        from: "mcp:refused-from".into(),
+        to: "mcp:refused-to".into(),
+    }]);
+    assistant::refuse_key_writes(false);
+    assert!(result.is_err());
+    assert_eq!(
+        assistant::load_key("mcp:refused-from").as_deref(),
+        Some("the-token"),
+        "the old key goes only after the new one is kept"
+    );
+}

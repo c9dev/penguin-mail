@@ -294,6 +294,10 @@ public final class AssistantModel {
         return (try? await handle.submit(text: text)) ?? false
     }
 
+    /// The question being typed. It lives here, not in the view, so that
+    /// Detach and Dock, which draw the pane again in another place, keep it.
+    public var draft = ""
+
     /// Whether a conversation is open for Summarize and Explain to read.
     public var canAnalyze: Bool { !closed && thread?() != nil }
 

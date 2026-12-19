@@ -8,7 +8,13 @@ import UniformTypeIdentifiers
 /// is the main window's inspector and the detached window's content.
 public struct AssistantPane: View {
     let model: AssistantModel
-    @State private var draft = ""
+    private var draft: String {
+        get { model.draft }
+        nonmutating set { model.draft = newValue }
+    }
+    private var draftBinding: Binding<String> {
+        Binding(get: { model.draft }, set: { model.draft = $0 })
+    }
     @State private var boxHeight: CGFloat = 30
     @State private var choosingModel = false
     @State private var choosingTools = false
@@ -154,7 +160,7 @@ public struct AssistantPane: View {
                     }
                 ZStack(alignment: .topLeading) {
                     QuestionBox(
-                        text: $draft, height: $boxHeight,
+                        text: draftBinding, height: $boxHeight,
                         label: model.words?.placeholder ?? tr("Ask Penguin Mail")
                     ) { sendDraft() }
                     .frame(height: boxHeight)

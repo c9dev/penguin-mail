@@ -19,13 +19,13 @@ struct AIPane: View {
             if let page = model.ai.page {
                 PaneForm(
                     groups: [page.safety],
-                    setSwitch: { key, on in Task { await model.ai.change(key, .on(on: on)) } },
+                    setSwitch: model.ai.setSwitch,
                     choose: { _, _ in })
                 AllowedGroup(model: model.ai, allowed: page.allowed)
                 LanguageGroup(model: model.ai, language: page.language)
                 PaneForm(
                     groups: [page.reasoning],
-                    setSwitch: { _, _ in },
+                    setSwitch: model.ai.setSwitch,
                     choose: { key, index in Task { await model.ai.change(key, .index(index: index)) } })
                 ConversationGroup(model: model.ai, conversation: page.conversation)
             } else {

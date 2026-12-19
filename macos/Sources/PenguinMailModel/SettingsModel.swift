@@ -97,7 +97,8 @@ public final class SettingsModel {
             models: { try await handle.aiModels(feature: $0, entered: $1) },
             chooseUse: { try await handle.aiChooseUse(feature: $0, index: $1) },
             chooseModel: { try await handle.aiChooseModel(feature: $0, model: $1) },
-            useFound: { try await handle.aiUseFound(index: $0) })
+            useFound: { try await handle.aiUseFound(index: $0) },
+            change: { _ = try await handle.aiChange(key: $0, value: $1) })
         ai.tools.backend = AIToolsBackend(
             web: { try await handle.aiWeb() },
             chooseEngine: { try await handle.aiChooseEngine(index: $0) },

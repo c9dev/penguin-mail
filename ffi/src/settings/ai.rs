@@ -473,8 +473,7 @@ impl SettingsHandle {
                 let ai = owned.settings.settings().ai;
                 let name = conn::key_name(&ai, which, provider.map(|at| at as usize))
                     .ok_or_else(|| not_a_connection(&connection))?;
-                mailrs_client::assistant::save_key(&name, &text);
-                Ok::<_, FfiError>(conn::saved_words(&text))
+                Ok::<_, FfiError>(kept_words(&owned, name, text).await)
             })
         })
         .await?
@@ -723,11 +722,8 @@ impl SettingsHandle {
         let Some(name) = websearch::save_key_name(&key) else {
             return Err(FfiError::failed(format!("There is no key field {key:?}.")));
         };
-        self.ask(move |_, _| {
-            Box::pin(async move {
-                mailrs_client::assistant::save_key(name, &text);
-                conn::saved_words(&text)
-            })
+        self.ask(move |owned, _| {
+            Box::pin(async move { kept_words(&owned, name.to_string(), text).await })
         })
         .await
     }
@@ -960,6 +956,21 @@ async fn keyring<T: Send + 'static>(
         .ok()
 }
 
+/// Keeps `text` under `name` in the keychain, waiting for it, and answers
+/// the line for the field: saved, removed, or why the keychain refused.
+async fn kept_words(owned: &crate::owner::Owned, name: String, text: String) -> String {
+    let words = conn::saved_words(&text);
+    let kept = keyring(owned, move || {
+        mailrs_client::assistant::store_key(&name, &text)
+    })
+    .await;
+    match kept {
+        Some(Ok(())) => words,
+        Some(Err(reason)) => conn::not_kept_words(&reason),
+        None => conn::not_kept_words("the keychain did not answer"),
+    }
+}
+
 fn saved_server(
     owned: &crate::owner::Owned,
     name: &str,
@@ -1018,7 +1029,16 @@ impl SettingsHandle {
                     let server =
                         servers::read(&owned.settings.settings(), before.as_ref(), &input)?;
                     let ops = servers::plan_save(before.as_ref(), &server, &input.token);
-                    keyring(&owned, move || servers::apply_keys(&ops)).await;
+                    // A token the keychain would not keep stops the save: the
+                    // server would otherwise be listed without the token it
+                    // was given, and a rename would lose the old one.
+                    match keyring(&owned, move || servers::apply_keys_checked(&ops)).await {
+                        Some(Ok(())) => {}
+                        Some(Err(reason)) => return Err(conn::not_kept_words(&reason)),
+                        None => {
+                            return Err(conn::not_kept_words("the keychain did not answer"));
+                        }
+                    }
                     let name = server.name.clone();
                     owned.change_settings(servers::save_change(before.as_ref(), server));
                     let registry = mailrs_client::assistant::sources::mcp::registry();

@@ -249,6 +249,13 @@ impl Owned {
                 Rc::clone(&composing) as Rc<dyn mailrs_client::sending::SendNotices>,
             )
         };
+        // The assistant's keys are read once, as the GTK app does at start:
+        // Settings > AI and the features that run without the pane open
+        // look keys up in this cache, never in the keyring itself. The
+        // demo has no keys of its own.
+        if !core.demo {
+            mailrs_client::assistant::preload_keys();
+        }
         // The copies a run before this one left behind: nothing waits on
         // them now, and one can hold what an encrypted message kept from
         // Gmail. The demo's folder goes with the demo.

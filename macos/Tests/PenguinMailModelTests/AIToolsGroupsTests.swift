@@ -166,6 +166,18 @@ struct AIToolsGroupsTests {
         #expect(!again.tokenSaved)
     }
 
+    @Test func aStrayKeystrokeInTheTokenFieldDoesNotRemoveTheSavedToken() async throws {
+        let script = Script()
+        let model = model(script)
+        await model.openSheet(editing: "files")
+        let sheet = try #require(model.sheet)
+        sheet.token = "x"
+        sheet.token = ""
+        #expect(sheet.input().token == .keep, "typed and deleted again is not a removal")
+        sheet.removeToken()
+        #expect(sheet.input().token == .set(text: ""), "only Remove takes the saved token out")
+    }
+
     @Test func aSheetClosedBeforeTheTestAnswersSaysNothing() async throws {
         let script = Script()
         script.holdTest = true

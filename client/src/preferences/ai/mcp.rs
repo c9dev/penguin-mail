@@ -353,13 +353,34 @@ pub fn apply_keys(ops: &[KeyOp]) {
             KeyOp::Save { key, text } => assistant::save_key(key, text),
             KeyOp::Remove { key } => assistant::save_key(key, ""),
             KeyOp::Move { from, to } => {
+                // The old key goes only once the token is read, so a keychain
+                // that refuses the read does not cost the person the token.
                 if let Some(token) = assistant::read_key(from) {
                     assistant::save_key(to, &token);
+                    assistant::save_key(from, "");
                 }
-                assistant::save_key(from, "");
             }
         }
     }
+}
+
+/// Carries out a keyring plan as `apply_keys` does, but waits for the
+/// keyring and stops at the first write it refuses, saying why. A move
+/// deletes the old key only after the new one is kept.
+pub fn apply_keys_checked(ops: &[KeyOp]) -> Result<(), String> {
+    for op in ops {
+        match op {
+            KeyOp::Save { key, text } => assistant::store_key(key, text)?,
+            KeyOp::Remove { key } => assistant::store_key(key, "")?,
+            KeyOp::Move { from, to } => {
+                if let Some(token) = assistant::read_key(from) {
+                    assistant::store_key(to, &token)?;
+                    assistant::store_key(from, "")?;
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The token a test connects with: the one typed, else the saved one of

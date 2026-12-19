@@ -168,8 +168,7 @@ public final class McpSheetModel {
     public var url: String
     /// A token being typed. Left untouched, the saved one stays, and a
     /// rename carries it along.
-    public var token = "" { didSet { tokenTouched = true } }
-    public private(set) var tokenTouched = false
+    public var token = ""
     /// Whether the saved token goes when this is saved.
     public private(set) var removesToken = false
     public private(set) var testLine: String?
@@ -199,7 +198,7 @@ public final class McpSheetModel {
     }
 
     func input() -> McpInputData {
-        let kept: McpTokenData = tokenTouched || removesToken ? .set(text: token) : .keep
+        let kept: McpTokenData = removesToken || !token.isEmpty ? .set(text: token) : .keep
         return McpInputData(name: name, kind: kind, commandLine: commandLine, url: url, token: kept)
     }
 
