@@ -2,7 +2,7 @@
 //! Allowed groups, as `mailrs_client::preferences::ai` describes them.
 
 use mailrs_client::preferences::ai::connections::{self as conn, Entered};
-use mailrs_client::preferences::ai::{self, Value};
+use mailrs_client::preferences::ai::{self, Value, web as websearch};
 
 use super::SettingsHandle;
 use super::panes::{PaneGroup, groups};
@@ -619,5 +619,157 @@ impl SettingsHandle {
                 })
             })
             .await;
+    }
+}
+
+/// A key field of Web Search: whether a key is saved, never the key.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct WebKeyData {
+    /// What `ai_save_web_key` takes.
+    pub key: String,
+    pub title: String,
+    pub saved: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct WebShowsData {
+    pub brave: bool,
+    pub searxng: bool,
+    pub keenable: bool,
+    pub test: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct WebData {
+    pub title: String,
+    pub description: String,
+    pub engine_title: String,
+    pub engines: Vec<String>,
+    pub selected: u32,
+    pub brave: WebKeyData,
+    pub searxng: AddressFieldData,
+    pub keenable: WebKeyData,
+    pub test_title: String,
+    pub test_line: String,
+    pub test_label: String,
+    pub searching: String,
+    pub shows: WebShowsData,
+}
+
+impl From<websearch::Web> for WebData {
+    fn from(w: websearch::Web) -> WebData {
+        let key = |k: websearch::KeyRow| WebKeyData {
+            key: k.key,
+            title: k.title,
+            saved: k.saved,
+        };
+        WebData {
+            title: w.title,
+            description: w.description,
+            engine_title: w.engine_title,
+            engines: w.engines,
+            selected: count(w.selected),
+            brave: key(w.brave),
+            searxng: AddressFieldData {
+                title: w.searxng.title,
+                value: w.searxng.value,
+            },
+            keenable: key(w.keenable),
+            test_title: w.test.title,
+            test_line: w.test.line,
+            test_label: w.test.label,
+            searching: w.test.searching,
+            shows: WebShowsData {
+                brave: w.shows.brave,
+                searxng: w.shows.searxng,
+                keenable: w.shows.keenable,
+                test: w.shows.test,
+            },
+        }
+    }
+}
+
+fn web_page(owned: &crate::owner::Owned) -> WebData {
+    let found = conn::Where::look();
+    websearch::web(&owned.settings.settings().ai, |name| found.has_key(name)).into()
+}
+
+#[uniffi::export]
+impl SettingsHandle {
+    /// The Web Search group.
+    pub async fn ai_web(&self) -> Result<WebData, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { web_page(&owned) }))
+            .await
+    }
+
+    /// Chooses what a local model searches with, by its place in
+    /// `engines`, and answers the group again.
+    pub async fn ai_choose_engine(&self, index: u32) -> Result<WebData, FfiError> {
+        self.ai_web_change(ai::key::WEB_ENGINE, Value::Index(index as usize))
+            .await
+    }
+
+    /// Sets the SearXNG server's address and answers the group again.
+    pub async fn ai_set_searxng(&self, address: String) -> Result<WebData, FfiError> {
+        self.ai_web_change(ai::key::SEARXNG_URL, Value::Text(address))
+            .await
+    }
+
+    /// Saves the key typed in a Web Search key field, or removes it when
+    /// empty, and answers the words for the toast.
+    pub async fn ai_save_web_key(&self, key: String, text: String) -> Result<String, FfiError> {
+        let Some(name) = websearch::save_key_name(&key) else {
+            return Err(FfiError::failed(format!("There is no key field {key:?}.")));
+        };
+        self.ask(move |_, _| {
+            Box::pin(async move {
+                mailrs_client::assistant::save_key(name, &text);
+                conn::saved_words(&text)
+            })
+        })
+        .await
+    }
+
+    /// Runs one search with the engine chosen and `address` as the SearXNG
+    /// address the sheet shows, applied or not, and answers the words for
+    /// the row under it. A handle closed before the search answers ends
+    /// the call Closed, and nothing is said.
+    pub async fn ai_test_search(&self, address: String) -> Result<String, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let engine =
+                    match websearch::engine_for_test(&owned.settings.settings().ai, &address) {
+                        Ok(engine) => engine,
+                        Err(problem) => return problem,
+                    };
+                let result = owned
+                    .core
+                    .call(async move {
+                        websearch::test_search(engine)
+                            .await
+                            .map_err(anyhow::Error::msg)
+                    })
+                    .await
+                    .map_err(|err| err.to_string());
+                websearch::test_words(result)
+            })
+        })
+        .await
+    }
+}
+
+impl SettingsHandle {
+    async fn ai_web_change(&self, key: &'static str, value: Value) -> Result<WebData, FfiError> {
+        let made = self
+            .ask(move |owned, _| {
+                Box::pin(async move {
+                    if let Some(change) = ai::change(key, value)? {
+                        owned.change_settings(change);
+                    }
+                    Ok::<WebData, String>(web_page(&owned))
+                })
+            })
+            .await?;
+        made.map_err(FfiError::failed)
     }
 }

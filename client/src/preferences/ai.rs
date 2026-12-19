@@ -12,10 +12,11 @@ use mailrs_domain::translate::{fill, gettext};
 
 use super::pane::{self, Group, Row};
 use crate::assistant::language;
-use crate::settings::{AiChange, Change, MAX_ROUNDS, MIN_ROUNDS, Settings};
+use crate::settings::{AiChange, Change, Choice, MAX_ROUNDS, MIN_ROUNDS, Settings, WebSearch};
 use crate::translation;
 
 pub mod connections;
+pub mod web;
 
 /// The keys of the rows [`page`] offers, which [`change`] takes back.
 pub mod key {
@@ -31,6 +32,8 @@ pub mod key {
     pub const ASK_AGAIN: &str = "ask-again";
     pub const SERVER_ADDRESS: &str = "server-address";
     pub const API_PROVIDER: &str = "api-provider";
+    pub const WEB_ENGINE: &str = "web-engine";
+    pub const SEARXNG_URL: &str = "searxng-url";
 }
 
 /// What a row's control hands back.
@@ -352,6 +355,17 @@ pub fn change(key: &str, value: Value) -> Result<Option<Change>, String> {
                 Some(provider) => ai(AiChange::ApiProvider(*provider)),
                 None => Err(wrong_value(key)),
             },
+            _ => Err(wrong_value(key)),
+        },
+        key::WEB_ENGINE => match value {
+            Value::Index(at) => match WebSearch::ALL.get(at) {
+                Some(engine) => ai(AiChange::WebSearch(*engine)),
+                None => Err(wrong_value(key)),
+            },
+            _ => Err(wrong_value(key)),
+        },
+        key::SEARXNG_URL => match value {
+            Value::Text(address) => ai(AiChange::SearxngUrl(address)),
             _ => Err(wrong_value(key)),
         },
         key::ASK_AGAIN => match value {

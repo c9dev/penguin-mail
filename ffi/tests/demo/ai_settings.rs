@@ -432,3 +432,178 @@ fn use_on_a_found_server_sets_the_connection_and_the_assistant() {
     );
     settings.close();
 }
+
+/// A server that answers every request with `status` and `body` as JSON.
+fn json_server(status: u16, body: &'static str) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut seen = Vec::new();
+            let mut chunk = [0u8; 2048];
+            while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                match stream.read(&mut chunk) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => seen.extend_from_slice(&chunk[..n]),
+                }
+            }
+            let reply = format!(
+                "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(reply.as_bytes());
+        }
+    });
+    address
+}
+
+fn web(running: &mut Running, settings: &Arc<SettingsHandle>) -> mailrs_ffi::WebData {
+    let settings = Arc::clone(settings);
+    running
+        .wait(30, async move { settings.ai_web().await })
+        .unwrap()
+}
+
+fn choose_engine(
+    running: &mut Running,
+    settings: &Arc<SettingsHandle>,
+    label: &str,
+) -> mailrs_ffi::WebData {
+    let at = web(running, settings)
+        .engines
+        .iter()
+        .position(|e| e == label)
+        .unwrap() as u32;
+    let settings = Arc::clone(settings);
+    running
+        .wait(30, async move { settings.ai_choose_engine(at).await })
+        .unwrap()
+}
+
+fn test_search(
+    running: &mut Running,
+    settings: &Arc<SettingsHandle>,
+    address: &str,
+) -> Result<String, FfiError> {
+    let (settings, address) = (Arc::clone(settings), address.to_string());
+    running.wait(60, async move { settings.ai_test_search(address).await })
+}
+
+#[test]
+fn each_engine_shows_only_its_own_fields_through_the_handle() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let off = web(&mut running, &settings);
+    assert!(!off.shows.test && !off.shows.brave && !off.shows.searxng && !off.shows.keenable);
+    let searx = choose_engine(&mut running, &settings, "SearXNG");
+    assert!(searx.shows.searxng && searx.shows.test && !searx.shows.brave);
+    let brave = choose_engine(&mut running, &settings, "Brave Search");
+    assert!(brave.shows.brave && !brave.shows.searxng);
+    assert_eq!(brave.engines[brave.selected as usize], "Brave Search");
+    settings.close();
+}
+
+#[test]
+fn a_search_test_shows_the_first_result_or_the_problem() {
+    let _demo = demo_lock();
+    let good = json_server(
+        200,
+        r#"{"results":[{"title":"Penguin Mail home","url":"https://example.org/","content":"A mail app"}]}"#,
+    );
+    let broken = json_server(500, "{}");
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    choose_engine(&mut running, &settings, "SearXNG");
+    assert_eq!(
+        test_search(&mut running, &settings, &good).unwrap(),
+        "First result: Penguin Mail home"
+    );
+    assert_eq!(
+        test_search(&mut running, &settings, &broken).unwrap(),
+        "No answer: SearXNG answered HTTP 500."
+    );
+    settings.close();
+}
+
+#[test]
+fn a_search_test_with_no_address_says_what_is_missing_and_a_typed_one_is_not_saved() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    choose_engine(&mut running, &settings, "SearXNG");
+    assert_eq!(
+        test_search(&mut running, &settings, " ").unwrap(),
+        "Enter the address of a SearXNG server."
+    );
+    let good = json_server(
+        200,
+        r#"{"results":[{"title":"Hit","url":"https://example.org/","content":""}]}"#,
+    );
+    test_search(&mut running, &settings, &good).unwrap();
+    assert_eq!(
+        web(&mut running, &settings).searxng.value,
+        "",
+        "testing saves nothing"
+    );
+    let saved = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                settings.ai_set_searxng(" http://s.example/ ".into()).await
+            })
+            .unwrap()
+    };
+    assert_eq!(saved.searxng.value, "http://s.example");
+    settings.close();
+}
+
+#[test]
+fn closing_before_the_search_answers_says_nothing() {
+    let _demo = demo_lock();
+    let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", silent.local_addr().unwrap());
+    let keep = std::thread::spawn(move || {
+        let held: Vec<_> = silent.incoming().take(1).flatten().collect();
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        drop(held);
+    });
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    choose_engine(&mut running, &settings, "SearXNG");
+    let asking = Arc::clone(&settings);
+    let call =
+        std::thread::spawn(move || futures::executor::block_on(asking.ai_test_search(address)));
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    settings.close();
+    let answer = call.join().unwrap();
+    assert!(matches!(answer, Err(FfiError::Closed)), "{answer:?}");
+    keep.join().unwrap();
+}
+
+#[test]
+fn a_web_key_is_never_in_a_record() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let save = |running: &mut Running, key: &str, text: &str| {
+        let (settings, key, text) = (Arc::clone(&settings), key.to_string(), text.to_string());
+        running.wait(30, async move { settings.ai_save_web_key(key, text).await })
+    };
+    assert_eq!(
+        save(&mut running, "brave", "s3cret-brave").unwrap(),
+        "Saved in the keyring"
+    );
+    let shown = web(&mut running, &settings);
+    assert!(shown.brave.saved && !shown.keenable.saved);
+    assert_eq!(shown.brave.title, "Brave Search API Key (Saved)");
+    assert!(!format!("{shown:?}").contains("s3cret"));
+    assert_eq!(save(&mut running, "brave", "").unwrap(), "Removed the key");
+    assert!(!web(&mut running, &settings).brave.saved);
+    assert!(save(&mut running, "nonsense", "x").is_err());
+    mailrs_client::assistant::forget_keys();
+    settings.close();
+}

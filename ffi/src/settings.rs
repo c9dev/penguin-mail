@@ -32,7 +32,7 @@ pub use ai::{
     AddressFieldData, AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData,
     AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
     KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
-    UsedForData,
+    UsedForData, WebData, WebKeyData, WebShowsData,
 };
 pub use servers::{
     TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,

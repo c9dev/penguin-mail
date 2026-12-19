@@ -196,7 +196,7 @@ pub use settings::{
     AddressFieldData, AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData,
     AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
     KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
-    UsedForData,
+    UsedForData, WebData, WebKeyData, WebShowsData,
     AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
     DayData, GmailLineData, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
     KeyPressData, KeyRowData, KeySectionData, KeyboardPane, MissingData, NeverRowData, PaneGroup,

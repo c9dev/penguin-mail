@@ -75,8 +75,13 @@ impl Where {
     /// Looks on this computer. The key cache is what the startup preload
     /// read, so a read the keychain refused is simply not there.
     pub fn look() -> Where {
-        let names = [LOCAL_KEY.to_string(), ANTHROPIC_KEY.to_string()]
-            .into_iter()
+        let names = [
+            LOCAL_KEY.to_string(),
+            ANTHROPIC_KEY.to_string(),
+            assistant::BRAVE_KEY.to_string(),
+            assistant::KEENABLE_KEY.to_string(),
+        ]
+        .into_iter()
             .chain(ApiProvider::ALL.map(ApiProvider::key_name));
         Where {
             claude: assistant::find_claude(),
@@ -90,7 +95,7 @@ impl Where {
         }
     }
 
-    fn has_key(&self, name: &str) -> bool {
+    pub fn has_key(&self, name: &str) -> bool {
         self.saved.iter().any(|saved| saved == name)
     }
 
