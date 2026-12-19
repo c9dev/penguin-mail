@@ -4,6 +4,7 @@
 
 pub mod book;
 pub mod keeper;
+pub mod lists;
 pub mod people;
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};

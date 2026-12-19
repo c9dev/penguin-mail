@@ -14,6 +14,7 @@ use mailrs_store::address_book::{Contact, MailWith};
 use crate::app::App;
 use mailrs_client::format::account_label;
 use mailrs_client::contacts::book::{self, Data};
+use mailrs_client::contacts::lists;
 use mailrs_client::settings::Change;
 
 mod editor;
@@ -36,17 +37,7 @@ pub struct Hooks {
     pub birthdays_changed: Box<dyn Fn()>,
 }
 
-/// A list the sidebar offers.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum List {
-    All,
-    Vips,
-    FromMail,
-    SameAddress,
-    SamePerson,
-    Group(String),
-    Account(AccountId),
-}
+pub use mailrs_client::contacts::lists::List;
 
 /// What the person pane shows.
 #[derive(Clone)]
@@ -59,24 +50,7 @@ pub(super) enum Pane {
     New,
 }
 
-/// A row of the list pane, ready to draw.
-#[derive(Clone)]
-pub(super) struct Row {
-    pub id: String,
-    pub name: String,
-    pub sub: String,
-    pub accounts: Vec<AccountId>,
-    pub kind: RowKind,
-    pub checked: bool,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum RowKind {
-    Person(usize),
-    Merge(usize),
-    Pair(usize),
-    Mail(usize),
-}
+pub(super) use mailrs_client::contacts::lists::{Row, RowKind};
 
 /// What one Undo does.
 pub(super) type UndoRun = Box<dyn FnOnce(&Rc<Contacts>)>;
@@ -771,168 +745,22 @@ impl Contacts {
             return;
         };
         {
+            let settings = app.settings();
             let mut state = self.state.borrow_mut();
             if state.list.is_none() {
                 state.list = Some(List::All);
             }
             let list = state.list.clone().unwrap_or(List::All);
-            let d = &state.data;
-            let grouped = &d.grouped;
-            let (merges, pairs) = (d.merges.clone(), d.pairs.clone());
-            let settings = app.settings();
-            let query = state.query.clone();
-            let mut rows: Vec<Row> = Vec::new();
-            let mut people_for_rows: Vec<Person> = Vec::new();
-            let contacts = &d.contacts;
-            let describe = |p: &Person, accounts: bool, idx: usize| Row {
-                id: format!(
-                    "p:{}/{}",
-                    contacts[p.members[0]].account_id, contacts[p.members[0]].resource
-                ),
-                name: p.name.clone(),
-                sub: p.email.clone(),
-                accounts: if accounts {
-                    p.accounts.clone()
-                } else {
-                    Vec::new()
-                },
-                kind: RowKind::Person(idx),
-                checked: false,
-            };
-            match &list {
-                List::All | List::Vips | List::Group(_) => {
-                    for p in grouped {
-                        let keep = match &list {
-                            List::Vips => p.emails(contacts).iter().any(|e| settings.is_vip(e)),
-                            List::Group(g) => p
-                                .members
-                                .iter()
-                                .any(|&i| contacts[i].details.groups.contains(g)),
-                            _ => true,
-                        };
-                        if keep && (query.is_empty() || people::matches(p, contacts, &query)) {
-                            people_for_rows.push(p.clone());
-                        }
-                    }
-                    for (idx, p) in people_for_rows.iter().enumerate() {
-                        rows.push(describe(p, true, idx));
-                    }
-                }
-                List::Account(id) => {
-                    for p in people::of_account(contacts, *id) {
-                        if query.is_empty() || people::matches(&p, contacts, &query) {
-                            people_for_rows.push(p);
-                        }
-                    }
-                    for (idx, p) in people_for_rows.iter().enumerate() {
-                        rows.push(describe(p, false, idx));
-                    }
-                }
-                List::SameAddress => {
-                    for (idx, m) in merges.iter().enumerate() {
-                        let (keep, drop) = (&contacts[m.keep], &contacts[m.drop]);
-                        let name = keep.display().to_string();
-                        if !query.is_empty() && !name.to_lowercase().contains(&query.to_lowercase())
-                        {
-                            continue;
-                        }
-                        rows.push(Row {
-                            id: format!(
-                                "m:{}/{}|{}",
-                                keep.account_id, keep.resource, drop.resource
-                            ),
-                            name,
-                            sub: fill(
-                                &gettext("Deletes {name} in {account}"),
-                                &[
-                                    ("name", drop.display()),
-                                    ("account", &account_label(m.account).short),
-                                ],
-                            ),
-                            accounts: Vec::new(),
-                            kind: RowKind::Merge(idx),
-                            checked: false,
-                        });
-                    }
-                }
-                List::SamePerson => {
-                    for (idx, pr) in pairs.iter().enumerate() {
-                        let a = &contacts[pr.a];
-                        let name = a.display().to_string();
-                        if !query.is_empty() && !name.to_lowercase().contains(&query.to_lowercase())
-                        {
-                            continue;
-                        }
-                        rows.push(Row {
-                            id: format!(
-                                "s:{}/{}|{}",
-                                a.account_id, a.resource, contacts[pr.b].resource
-                            ),
-                            name,
-                            sub: gettext("Keeps both contacts. Nothing is deleted."),
-                            accounts: Vec::new(),
-                            kind: RowKind::Pair(idx),
-                            checked: false,
-                        });
-                    }
-                }
-                List::FromMail => {
-                    for (idx, c) in book::from_mail(&state.data).into_iter().enumerate() {
-                        let correspondent = &state.data.correspondents[c];
-                        let name = correspondent
-                            .name
-                            .clone()
-                            .filter(|n| !n.trim().is_empty())
-                            .unwrap_or_else(|| correspondent.email.clone());
-                        let seen = state
-                            .data
-                            .seen
-                            .get(&correspondent.email.to_lowercase())
-                            .copied()
-                            .unwrap_or(1);
-                        if !query.is_empty()
-                            && !format!("{name} {}", correspondent.email)
-                                .to_lowercase()
-                                .contains(&query.to_lowercase())
-                        {
-                            continue;
-                        }
-                        let _ = idx;
-                        rows.push(Row {
-                            id: format!("c:{}", correspondent.email.to_lowercase()),
-                            name,
-                            sub: fill_plural(
-                                "Seen in {count} message",
-                                "Seen in {count} messages",
-                                seen as usize,
-                                &[("count", &seen.to_string())],
-                            ),
-                            accounts: Vec::new(),
-                            kind: RowKind::Mail(c),
-                            checked: false,
-                        });
-                    }
-                }
-            }
-            state.people = match &list {
-                List::SameAddress | List::SamePerson | List::FromMail => Vec::new(),
-                _ => people_for_rows,
-            };
-            state.merges = merges;
-            state.pairs = pairs;
-            state.rows = rows;
+            let built = lists::rows(&state.data, &list, &state.query, &|e| settings.is_vip(e));
+            state.people = built.people;
+            state.merges = state.data.merges.clone();
+            state.pairs = state.data.pairs.clone();
+            state.rows = built.rows;
             // A selection that vanished falls to the first row, as the
             // mockup opens each list on its first row.
-            let selected_ok = state
-                .selected
-                .as_ref()
-                .is_some_and(|id| state.rows.iter().any(|r| &r.id == id));
-            if !selected_ok {
-                state.selected = state.rows.first().map(|r| r.id.clone());
-            }
-            let ids: HashSet<String> = state.rows.iter().map(|r| r.id.clone()).collect();
-            if let Some(pick) = state.select.as_mut() {
-                pick.retain(|id| ids.contains(id));
+            state.selected = lists::keep_selection(&state.rows, state.selected.as_deref());
+            if let Some(pick) = state.select.take() {
+                state.select = Some(lists::still_rows(&state.rows, &pick));
             }
         }
         self.banner
@@ -1004,106 +832,30 @@ impl Contacts {
         while let Some(child) = self.status.first_child() {
             self.status.remove(&child);
         }
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
-        let account = match list {
-            List::Account(id) => self
-                .state
-                .borrow()
-                .data
-                .accounts
-                .iter()
-                .find(|a| a.id == *id)
-                .cloned(),
-            _ => None,
-        };
-        let off = account.as_ref().is_some_and(|a| !self.reads(a));
-        let (title, text, button) = if off {
-            let name = account
+        let none_on = self.accounts_with_contacts().is_empty();
+        let (shown, account) = {
+            let state = self.state.borrow();
+            let shown = lists::shown(&state.data, list, empty, query, &|a| self.reads(a), none_on);
+            let account = shown
+                .status
                 .as_ref()
-                .map(|a| account_label(a.id).short)
-                .unwrap_or_default();
-            let local = account
-                .as_ref()
-                .is_some_and(|a| self.state.borrow().data.local.contains(&a.id));
-            (
-                gettext("Contacts are off"),
-                fill(
-                    &if local {
-                        gettext(
-                            "{account} keeps its address book on this computer. Turn contacts on to show it here.",
-                        )
-                    } else {
-                        gettext(
-                            "{account} can keep an address book. That book is on the server, not on this computer. Turn contacts on to copy it here. Turning contacts off later deletes that copy.",
-                        )
-                    },
-                    &[("account", &name)],
-                ),
-                account.clone(),
-            )
-        } else if !empty {
-            self.search_row.set_visible(true);
+                .and_then(|s| s.turn_on)
+                .and_then(|id| state.data.accounts.iter().find(|a| a.id == id).cloned());
+            (shown, account)
+        };
+        self.search_row.set_visible(shown.search_visible);
+        let Some(status) = shown.status else {
             self.list_stack.set_visible_child_name("rows");
             return;
-        } else if !query.is_empty() {
-            (
-                gettext("No matching contacts"),
-                gettext("Nothing matches that search."),
-                None,
-            )
-        } else {
-            match list {
-                List::SameAddress => (
-                    gettext("No shared addresses"),
-                    gettext(
-                        "No two contacts in one account share an address. Nothing is waiting to be deleted.",
-                    ),
-                    None,
-                ),
-                List::SamePerson => (
-                    gettext("No close names"),
-                    gettext("No two accounts hold a close name that is not linked yet."),
-                    None,
-                ),
-                List::FromMail => (
-                    gettext("Everyone is a contact"),
-                    gettext("Everyone the mailbox has seen is saved as a contact already."),
-                    None,
-                ),
-                List::Vips => (
-                    gettext("No VIPs yet"),
-                    gettext(
-                        "Add a person to VIPs from their page, so you can open them from this list.",
-                    ),
-                    None,
-                ),
-                List::All if self.accounts_with_contacts().is_empty() => (
-                    gettext("Contacts are off"),
-                    gettext("Turn contacts on for an account first."),
-                    None,
-                ),
-                _ => (
-                    gettext("No contacts yet"),
-                    gettext(
-                        "Contacts are on for this account. Nothing has been copied onto this computer.",
-                    ),
-                    None,
-                ),
-            }
         };
-        self.search_row.set_visible(
-            !off && !matches!(list, List::Account(_)) || !off && !empty || !query.is_empty(),
-        );
         let heading = gtk::Label::builder()
-            .label(&title)
+            .label(&status.title)
             .css_classes(["cts-status-title"])
             .wrap(true)
             .justify(gtk::Justification::Center)
             .build();
         let body = gtk::Label::builder()
-            .label(&text)
+            .label(&status.text)
             .wrap(true)
             .justify(gtk::Justification::Center)
             .max_width_chars(42)
@@ -1111,7 +863,7 @@ impl Contacts {
             .build();
         self.status.append(&heading);
         self.status.append(&body);
-        if let Some(account) = button {
+        if let Some(account) = account {
             let turn_on = parts::button(&gettext("Turn On"), &["yes"]);
             let weak = Rc::downgrade(self);
             turn_on.connect_clicked(move |_| {
@@ -1122,7 +874,6 @@ impl Contacts {
             turn_on.set_halign(gtk::Align::Center);
             self.status.append(&turn_on);
         }
-        let _ = app;
         self.list_stack.set_visible_child_name("status");
     }
 
@@ -1138,12 +889,9 @@ impl Contacts {
         });
         let name = account_label(account.id).short;
         let (email, account_id) = (account.email.clone(), account.id);
-        let words = match self.state.borrow().data.local.contains(&account.id) {
-            true => gettext("Contacts are on for {account}."),
-            false => gettext("Contacts are on for {account}. The book on this computer is empty."),
-        };
+        let words = lists::turn_on_words(&name, self.state.borrow().data.local.contains(&account.id));
         self.tell(
-            &fill(&words, &[("account", &name)]),
+            &words,
             Some(Box::new(move |this| {
                 this.state.borrow_mut().switches.forget_on(account_id);
                 if let Some(app) = this.app.upgrade() {
@@ -1161,21 +909,12 @@ impl Contacts {
     pub(super) fn turn_off(self: &Rc<Self>, account: Account) {
         let name = account_label(account.id).short;
         let local = self.state.borrow().data.local.contains(&account.id);
+        let asking = lists::turn_off_question(&name, local);
         let dialog = adw::AlertDialog::builder()
-            .heading(gettext("Turn Off Contacts?"))
-            .body(fill(
-                &if local {
-                    gettext("Turn off contacts for {account}? Its contacts stay saved on this computer and come back when you turn them on.")
-                } else {
-                    gettext("Turn off contacts for {account}? Its contacts are removed from this computer; the server keeps them.")
-                },
-                &[("account", &name)],
-            ))
+            .heading(&asking.heading)
+            .body(&asking.body)
             .build();
-        dialog.add_responses(&[
-            ("cancel", &gettext("Cancel")),
-            ("off", &gettext("Turn Off")),
-        ]);
+        dialog.add_responses(&[("cancel", &asking.cancel), ("off", &asking.ok)]);
         dialog.set_response_appearance("off", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
@@ -1199,10 +938,7 @@ impl Contacts {
             });
             let undo_account = account.clone();
             this.tell(
-                &fill(
-                    &gettext("Contacts are off for {account}."),
-                    &[("account", &account_label(account.id).short)],
-                ),
+                &lists::turned_off_words(&account_label(account.id).short),
                 Some(Box::new(move |this: &Rc<Contacts>| {
                     this.turn_on(undo_account)
                 })),
@@ -1276,12 +1012,8 @@ impl Contacts {
             return;
         }
         self.head.remove_css_class("accounthead");
-        self.search.set_placeholder_text(Some(&match list {
-            List::SameAddress => gettext("Search same address"),
-            List::SamePerson => gettext("Search same person"),
-            List::FromMail => gettext("Search correspondents"),
-            _ => gettext("Search contacts"),
-        }));
+        self.search
+            .set_placeholder_text(Some(&lists::placeholder(list)));
         super::name(
             &self.search,
             &self.search.placeholder_text().unwrap_or_default(),
@@ -1362,88 +1094,9 @@ impl Contacts {
     }
 
     fn list_title(&self, list: &List, count: usize) -> (String, String) {
-        let query = self.state.borrow().query.clone();
-        let total = self.state.borrow().data.contacts.len();
-        let people = |n: usize| {
-            fill_plural(
-                "{count} person",
-                "{count} people",
-                n,
-                &[("count", &n.to_string())],
-            )
-        };
-        let sub_for = |n: usize, of: usize| {
-            if query.is_empty() {
-                people(n)
-            } else {
-                fill(
-                    &gettext("{count} of {total}"),
-                    &[("count", &n.to_string()), ("total", &of.to_string())],
-                )
-            }
-        };
-        let _ = total;
         let state = self.state.borrow();
-        let all = state.data.grouped.len();
-        match list {
-            List::All => (gettext("All contacts"), sub_for(count, all)),
-            List::Vips => (
-                gettext("VIPs"),
-                fill_plural(
-                    "{count} person",
-                    "{count} people",
-                    count,
-                    &[("count", &count.to_string())],
-                ),
-            ),
-            List::FromMail => (gettext("From mail"), gettext("Not contacts yet")),
-            List::SameAddress => (
-                gettext("Same address"),
-                if count == 0 {
-                    gettext("None")
-                } else {
-                    fill_plural(
-                        "{count} pair",
-                        "{count} pairs",
-                        count,
-                        &[("count", &count.to_string())],
-                    )
-                },
-            ),
-            List::SamePerson => (
-                gettext("Same person"),
-                if count == 0 {
-                    gettext("None")
-                } else {
-                    fill_plural(
-                        "{count} pair",
-                        "{count} pairs",
-                        count,
-                        &[("count", &count.to_string())],
-                    )
-                },
-            ),
-            List::Group(name) => (name.clone(), people(count)),
-            List::Account(id) => {
-                let name = account_label(*id);
-                let off = state
-                    .data
-                    .accounts
-                    .iter()
-                    .find(|a| a.id == *id)
-                    .is_some_and(|a| !self.reads(a));
-                let sub = if off || query.is_empty() {
-                    if off || count == 0 {
-                        name.full.clone()
-                    } else {
-                        people(count)
-                    }
-                } else {
-                    sub_for(count, count)
-                };
-                (name.short, sub)
-            }
-        }
+        let heading = lists::heading(&state.data, list, count, &state.query, &|a| self.reads(a));
+        (heading.title, heading.sub)
     }
 
     /// Draws the Undo lane with `words`, and runs `undo` if Undo is
