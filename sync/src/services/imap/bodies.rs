@@ -212,7 +212,7 @@ pub(in crate::services) fn text_paths(parts: &Parts) -> Vec<String> {
         .into_iter()
         .filter(|part| {
             let file = part.attachment || part.filename.is_some();
-            let text = (part.mime_type == "text/plain" || part.mime_type == "text/html") && !file;
+            let text = mailrs_mime::is_readable(&part.mime_type) && !file;
             let calendar = part.mime_type == "text/calendar"
                 || (!has_calendar
                     && mailrs_mime::is_calendar(

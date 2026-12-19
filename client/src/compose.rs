@@ -3801,6 +3801,13 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_body_is_quoted_from_its_source() {
+        let raw = b"Content-Type: text/markdown\r\n\r\n# Plan\r\n\r\n- one\r\n";
+        let body = mailrs_mime::read(raw);
+        assert_eq!(body_text(&body), "# Plan\n\n- one\n");
+    }
+
+    #[test]
     fn the_part_handed_to_gpg_is_the_body_and_nothing_about_the_sender() {
         let mut draft = Draft::new(1, me());
         draft.to = vec![addr(None, "ann@example.com")];
