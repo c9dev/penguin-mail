@@ -30,6 +30,7 @@ mod export;
 mod faces;
 mod filing;
 mod hidden;
+mod keys;
 mod listing;
 mod menus;
 mod message_menus;
@@ -127,6 +128,7 @@ pub use templates::ComposerTemplate;
 pub use templates::TemplatesHold;
 #[cfg(feature = "fake")]
 pub use protection::KeysHold;
+pub use keys::{ImportLineData, ImportPickerData, ImportReportData, KeyKind};
 pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
 pub use recipients::{
     ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion, SaveOfferData,

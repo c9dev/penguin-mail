@@ -27,6 +27,7 @@ mod drafts;
 mod faces;
 mod hidden;
 mod keychain;
+mod keys;
 mod labels;
 mod listing;
 mod notify;

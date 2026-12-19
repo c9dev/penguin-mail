@@ -9,7 +9,9 @@
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_pgp::PgpError;
-use mailrs_pgp::gnupg::{Change, Import};
+use mailrs_pgp::gnupg::Change;
+
+pub use mailrs_pgp::gnupg::Import;
 use mailrs_smime::SmimeError;
 
 use crate::core::Core;
@@ -42,6 +44,9 @@ pub struct Report {
     pub more: usize,
     /// Whether to offer Try Again.
     pub retry: bool,
+    /// Whether anything came in or changed, which is when the rows that say
+    /// what the keyring holds are worth asking again.
+    pub changed: bool,
 }
 
 /// One key or certificate on the dialog.
@@ -76,6 +81,7 @@ pub fn report(kind: Kind, outcome: Result<&[Import], Failure>) -> Report {
                 lines: Vec::new(),
                 more: 0,
                 retry,
+                changed: false,
             };
         }
     };
@@ -129,6 +135,7 @@ pub fn report(kind: Kind, outcome: Result<&[Import], Failure>) -> Report {
         lines: found.iter().take(SHOWN).map(line).collect(),
         more: found.len().saturating_sub(SHOWN),
         retry: false,
+        changed: changed > 0,
     }
 }
 
@@ -229,8 +236,15 @@ pub fn failure_of_smime(err: &SmimeError) -> Failure {
     }
 }
 
-/// Imports `file` through the engine for `kind`.
+/// Imports `file` through the engine for `kind`. The demo runs nothing: its
+/// core would reach the person's own keyring, which a throwaway store of
+/// sample accounts has no business changing.
 pub async fn import(core: &Core, kind: Kind, file: &[u8]) -> Result<Vec<Import>, Failure> {
+    if core.demo {
+        return Err(Failure::Other(gettext(
+            "Importing keys is turned off in the demo.",
+        )));
+    }
     // The engines run on a blocking thread, which takes its own copy.
     let bytes = file.to_vec();
     match kind {
@@ -351,6 +365,16 @@ mod tests {
         assert_eq!(line(&bare).subtitle, None);
         bare.address = None;
         assert_eq!(line(&bare).title, "5DC5 D840 8E89 6ECA");
+    }
+
+    #[test]
+    fn a_report_says_whether_anything_changed() {
+        let new = report(Kind::Pgp, Ok(&[import(Change::New, false)]));
+        let updated = report(Kind::Pgp, Ok(&[import(Change::Updated, false)]));
+        let held = report(Kind::Pgp, Ok(&[import(Change::Unchanged, false)]));
+        let failed = report(Kind::Pgp, Err(Failure::Other("no".into())));
+        assert!(new.changed && updated.changed);
+        assert!(!held.changed && !failed.changed);
     }
 
     #[test]
