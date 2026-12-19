@@ -740,3 +740,116 @@ fn opening_a_conversation_asks_the_window_to_show_it() {
     };
     assert_eq!(shown.thread_id, "thread-9");
 }
+
+/// A model that calls `unsubscribe` on `threads`, then says what the
+/// tool answered.
+fn leaving(threads: &[&str]) -> Model {
+    let conversations: Vec<String> = threads
+        .iter()
+        .map(|t| format!(r#"{{"account":"dana.reyes@example.com","thread_id":"{t}"}}"#))
+        .collect();
+    let arguments: &'static str =
+        Box::leak(format!(r#"{{"conversations":[{}]}}"#, conversations.join(",")).into_boxed_str());
+    Model::serving(vec![
+        Reply::Tool {
+            name: "unsubscribe",
+            arguments,
+        },
+        Reply::Text("Done."),
+    ])
+}
+
+/// Asks to leave `count` lists and waits until the card has read every
+/// one, then gives the card.
+fn list_card(chat: &mut Chat, count: usize) -> mailrs_ffi::CardData {
+    let assistant = Arc::clone(&chat.assistant);
+    chat.running
+        .wait(30, async move {
+            assistant.submit("Unsubscribe me".into()).await
+        })
+        .unwrap();
+    chat.until("a card with every list read", |log| {
+        latest_list_card(log).is_some_and(|card| {
+            card.lines.len() == count && card.lines.iter().all(|line| line.ready)
+        })
+    });
+    latest_list_card(&chat.log).unwrap()
+}
+
+fn latest_list_card(log: &[AssistantChange]) -> Option<mailrs_ffi::CardData> {
+    log.iter().rev().find_map(|c| match c {
+        AssistantChange::Row {
+            row: RowData::Card { card },
+            ..
+        } if !card.lines.is_empty() => Some(card.clone()),
+        _ => None,
+    })
+}
+
+/// What the tool told the model, which is the second request's body.
+fn told(model: &Model) -> String {
+    model.requests()[1].clone()
+}
+
+#[test]
+fn the_card_names_every_list_and_how_each_will_go() {
+    let _demo = demo_lock();
+    let model = leaving(&["t-recipes", "t-sale"]);
+    let mut chat = Chat::open(&model);
+    let card = list_card(&mut chat, 2);
+    assert!(card.lines.iter().all(|line| line.ticked));
+    assert_eq!(card.lines[0].name, "Cedar Kitchen");
+    assert_eq!(
+        card.lines[0].text,
+        "ask the sender to take you off the list"
+    );
+    assert_eq!(card.lines[1].name, "Linden Books");
+    assert_eq!(card.lines[1].text, "open the page in the browser");
+    assert!(card.question.contains("Unsubscribe"), "{}", card.question);
+    chat.assistant.decide(card.id, VerdictData::DontAllow);
+    chat.until("the turn to end", ended);
+}
+
+#[test]
+fn declining_the_card_leaves_every_list_alone() {
+    let _demo = demo_lock();
+    let model = leaving(&["t-recipes", "t-sale"]);
+    let mut chat = Chat::open(&model);
+    let card = list_card(&mut chat, 2);
+    chat.assistant.decide(card.id, VerdictData::DontAllow);
+    chat.until("the turn to end", ended);
+    let said = told(&model);
+    assert!(said.contains("The user said no."), "{said}");
+    assert!(chat.asked.try_recv().is_err(), "no page was opened");
+}
+
+#[test]
+fn unticked_lists_are_left_alone() {
+    let _demo = demo_lock();
+    let model = leaving(&["t-recipes", "t-sale"]);
+    let mut chat = Chat::open(&model);
+    let card = list_card(&mut chat, 2);
+    chat.assistant.tick(card.id, 0, false);
+    chat.assistant.tick(card.id, 1, false);
+    chat.assistant.decide(card.id, VerdictData::Allow);
+    chat.until("the turn to end", ended);
+    let said = told(&model);
+    assert!(said.contains("The user unticked this list."), "{said}");
+    assert!(chat.asked.try_recv().is_err(), "no page was opened");
+}
+
+#[test]
+fn a_ticked_page_list_opens_in_the_browser_and_nothing_loads_out_of_sight() {
+    let _demo = demo_lock();
+    let model = leaving(&["t-sale"]);
+    let mut chat = Chat::open(&model);
+    let card = list_card(&mut chat, 1);
+    chat.assistant.decide(card.id, VerdictData::Allow);
+    let Asked::Open(url) = chat.next_asked("the page to open") else {
+        panic!("something else was asked");
+    };
+    assert!(url.contains("/linden-books"), "{url}");
+    chat.until("the turn to end", ended);
+    let said = told(&model);
+    assert!(said.contains("opened"), "{said}");
+}

@@ -126,6 +126,21 @@ pub struct CardData {
     pub always: bool,
     /// What replaces the buttons once the person answered.
     pub answer: Option<String>,
+    /// The mailing lists a card about leaving them names, each with a box
+    /// to tick. Empty for every other card.
+    pub lines: Vec<CardLineData>,
+}
+
+/// One mailing list on a card.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CardLineData {
+    pub name: String,
+    pub text: String,
+    /// The mail the line sends, to show whole beneath the sentence.
+    pub request: Option<crate::thread::RequestData>,
+    pub ticked: bool,
+    /// False while the list's page is still being read.
+    pub ready: bool,
 }
 
 impl From<Card> for CardData {
@@ -135,6 +150,21 @@ impl From<Card> for CardData {
             question: card.question,
             always: card.always,
             answer: card.answer,
+            lines: card
+                .lines
+                .into_iter()
+                .map(|line| CardLineData {
+                    name: line.name,
+                    text: line.text,
+                    request: line.request.map(|r| crate::thread::RequestData {
+                        to: r.to,
+                        subject: r.subject,
+                        body: r.body,
+                    }),
+                    ticked: line.ticked,
+                    ready: line.ready,
+                })
+                .collect(),
         }
     }
 }
@@ -381,5 +411,38 @@ impl From<Snapshot> for AssistantState {
             mcp: snapshot.mcp,
             skills: snapshot.skills,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_client::assistant::pane::{Card, Line, Request};
+
+    use super::CardData;
+
+    #[test]
+    fn a_request_line_reaches_swift_with_its_address_whole() {
+        let card = Card {
+            id: 4,
+            question: "Leave?".into(),
+            always: false,
+            answer: None,
+            lines: vec![Line {
+                name: "Trail Notes".into(),
+                text: "send this request".into(),
+                request: Some(Request {
+                    to: "leave@trailnotes.example".into(),
+                    subject: "unsubscribe".into(),
+                    body: "Please take me off.".into(),
+                }),
+                ticked: true,
+                ready: true,
+            }],
+        };
+        let data = CardData::from(card);
+        let request = data.lines[0].request.as_ref().expect("the request");
+        assert_eq!(request.to, "leave@trailnotes.example");
+        assert_eq!(request.subject, "unsubscribe");
+        assert!(data.lines[0].ticked && data.lines[0].ready);
     }
 }

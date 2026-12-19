@@ -602,6 +602,14 @@ impl AssistantHandle {
         self.post_open(move |_, open| open.pane.borrow_mut().unattach(index as usize));
     }
 
+    /// The person ticked or unticked line `index` of the mailing-list card
+    /// `card`. A line still being read stays unticked.
+    pub fn tick(&self, card: u64, index: u32, ticked: bool) {
+        self.post_open(move |_, open| {
+            open.pane.borrow_mut().tick(card, index as usize, ticked);
+        });
+    }
+
     /// The Tools switches, which apply to the next question.
     pub fn set_tools(&self, mcp: bool, skills: bool) {
         self.post_open(move |_, open| open.pane.borrow_mut().set_tools(mcp, skills));

@@ -9,6 +9,8 @@ use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
+use futures::future::{Either, select};
+use mailrs_client::assistant::pane::{Line, Request};
 use mailrs_client::assistant::run::{
     Answer, Desk, Effects, OnScreen, OpenConversation, Permission,
 };
@@ -18,7 +20,7 @@ use mailrs_client::press::aftermath::Cause;
 use mailrs_client::protection::{Held, Standard};
 use mailrs_client::sending::{SendNotices, Signature};
 use mailrs_client::settings::{AccountUse, Change, Settings};
-use mailrs_client::unsubscribe::{ListLine, RequestSent, Way};
+use mailrs_client::unsubscribe::{self, ListLine, RequestSent, Way};
 use mailrs_client::unsubscribe_page::{Adviser, Browser, PageError, PageForm, Plan};
 use mailrs_domain::{Account, AccountId, EpochMillis, Label, ThreadSummary};
 use mailrs_sync::{History, MailAction, Outcome, View};
@@ -99,8 +101,24 @@ fn closing() -> String {
 }
 
 /// The answer of an effect no Mac window carries out yet.
-fn not_yet() -> String {
-    "This is not available in the Mac app yet.".to_string()
+/// One list as the card shows it: ticked once its way is known.
+fn card_line(name: &str, way: &Way) -> Line {
+    let ready = !matches!(way, Way::Reading);
+    Line {
+        name: name.to_string(),
+        text: unsubscribe::line_text(way),
+        request: unsubscribe::request_text(way).map(|r| Request {
+            to: r.to,
+            subject: r.subject,
+            body: r.body,
+        }),
+        ticked: ready,
+        ready,
+    }
+}
+
+fn no_pages() -> String {
+    "The Mac app does not read pages out of sight.".to_string()
 }
 
 /// What the tools ask the window to do.
@@ -119,21 +137,23 @@ impl AssistantEffects {
     }
 }
 
-/// A hidden page view the Mac app does not have yet: every page fails to
-/// load, which the unsubscribe run reports as a list left open.
+/// The Mac app reads no page out of sight, as its conversation's
+/// Unsubscribe button does not: every page fails to load, which the
+/// unsubscribe run reports as a list the person finishes in their own
+/// browser.
 struct NoBrowser;
 
 impl Browser for NoBrowser {
     fn load(&self, _url: &str) -> Answer<'_, Result<PageForm, PageError>> {
-        Box::pin(async { Err(PageError::Load(not_yet())) })
+        Box::pin(async { Err(PageError::Load(no_pages())) })
     }
 
     fn submit(&self, _plan: &Plan, _address: &str) -> Answer<'_, Result<PageForm, PageError>> {
-        Box::pin(async { Err(PageError::Load(not_yet())) })
+        Box::pin(async { Err(PageError::Load(no_pages())) })
     }
 
     fn reread(&self) -> Answer<'_, Result<PageForm, PageError>> {
-        Box::pin(async { Err(PageError::Load(not_yet())) })
+        Box::pin(async { Err(PageError::Load(no_pages())) })
     }
 
     fn at(&self) -> String {
@@ -225,16 +245,63 @@ impl Effects for AssistantEffects {
         None
     }
 
+    /// Nothing loads on a Mac, so there is no page to ask about: a page
+    /// list opens in the person's own browser once they tick it.
     fn confirm_unsubscribe_pages(&self, _urls: Vec<String>) -> Answer<'_, bool> {
-        Box::pin(async { false })
+        Box::pin(async { true })
     }
 
     fn confirm_unsubscribe(
         &self,
-        _lines: Vec<ListLine>,
-        _updates: async_channel::Receiver<(usize, Way)>,
+        lines: Vec<ListLine>,
+        updates: async_channel::Receiver<(usize, Way)>,
     ) -> Answer<'_, Option<Vec<(usize, Way)>>> {
-        Box::pin(async { None })
+        let Some(open) = self.open.upgrade() else {
+            return Box::pin(async { None });
+        };
+        let question = match unsubscribe::body(&lines) {
+            Some(body) => format!("{}\n\n{body}", unsubscribe::heading(&lines)),
+            None => unsubscribe::heading(&lines),
+        };
+        let shown = lines
+            .iter()
+            .map(|line| card_line(&line.name, &line.way))
+            .collect();
+        let (card, answer) = open.pane.borrow_mut().confirm_lines(question, shown);
+        let mut ways: Vec<Option<Way>> = lines.into_iter().map(|line| Some(line.way)).collect();
+        Box::pin(async move {
+            let mut hearing = true;
+            let verdict = loop {
+                if !hearing {
+                    break answer.recv().await;
+                }
+                match select(Box::pin(answer.recv()), Box::pin(updates.recv())).await {
+                    Either::Left((verdict, _)) => break verdict,
+                    Either::Right((Ok((at, way)), _)) => {
+                        let line = card_line("", &way);
+                        open.pane
+                            .borrow_mut()
+                            .set_line(card, at, line.text, line.request);
+                        if let Some(slot) = ways.get_mut(at) {
+                            *slot = Some(way);
+                        }
+                    }
+                    Either::Right((Err(_), _)) => hearing = false,
+                }
+            };
+            match verdict {
+                Ok(Verdict::Once | Verdict::Always) => {
+                    let ticked = open.pane.borrow_mut().take_ticked(card);
+                    Some(
+                        ticked
+                            .into_iter()
+                            .filter_map(|at| ways.get_mut(at)?.take().map(|way| (at, way)))
+                            .collect(),
+                    )
+                }
+                _ => None,
+            }
+        })
     }
 
     fn change_settings(&self, change: Change) -> Result<(), String> {

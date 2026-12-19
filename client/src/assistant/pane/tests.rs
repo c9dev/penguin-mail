@@ -587,3 +587,84 @@ fn the_tools_switches_are_kept_for_the_next_question() {
     pane.set_tools(false, true);
     assert_eq!((pane.snapshot().mcp, pane.snapshot().skills), (false, true));
 }
+
+fn line(name: &str, ready: bool) -> Line {
+    Line {
+        name: name.into(),
+        text: if ready {
+            "ready".into()
+        } else {
+            "reading".into()
+        },
+        request: None,
+        ticked: ready,
+        ready,
+    }
+}
+
+#[test]
+fn a_list_card_answers_with_the_ticked_ready_lines_only() {
+    let (mut pane, _, _) = pane();
+    let (card, answer) = pane.confirm_lines(
+        "Leave these lists?".into(),
+        vec![line("One", true), line("Two", false), line("Three", true)],
+    );
+    pane.tick(card, 0, false);
+    // A line still being read cannot be ticked.
+    pane.tick(card, 1, true);
+    pane.set_line(card, 1, "now ready".into(), None);
+    pane.tick(card, 2, true);
+    pane.decide(card, Verdict::Once);
+    assert_eq!(answer.try_recv(), Ok(Verdict::Once));
+    assert_eq!(pane.take_ticked(card), vec![1, 2]);
+    assert!(pane.take_ticked(card).is_empty(), "taken once");
+}
+
+#[test]
+fn an_unready_line_is_left_out_of_the_answer() {
+    let (mut pane, _, _) = pane();
+    let (card, _answer) = pane.confirm_lines("Leave?".into(), vec![line("One", false)]);
+    pane.tick(card, 0, true);
+    pane.decide(card, Verdict::Once);
+    assert!(pane.take_ticked(card).is_empty());
+}
+
+#[test]
+fn denying_a_list_card_ticks_nothing_and_a_closed_pane_denies_it() {
+    let (mut pane, _, _) = pane();
+    let (card, answer) = pane.confirm_lines("Leave?".into(), vec![line("One", true)]);
+    pane.decide(card, Verdict::Deny);
+    assert_eq!(answer.try_recv(), Ok(Verdict::Deny));
+    assert!(pane.take_ticked(card).is_empty());
+    let (_, open) = pane.confirm_lines("Leave?".into(), vec![line("One", true)]);
+    pane.close();
+    assert_eq!(open.try_recv(), Ok(Verdict::Deny));
+    let (_, shut) = pane.confirm_lines("Leave?".into(), vec![line("One", true)]);
+    assert_eq!(shut.try_recv(), Ok(Verdict::Deny));
+}
+
+#[test]
+fn a_line_update_reaches_the_screen_and_a_late_one_is_dropped() {
+    let (mut pane, screen, _) = pane();
+    let (card, _answer) = pane.confirm_lines("Leave?".into(), vec![line("One", false)]);
+    pane.set_line(card, 0, "open the page".into(), None);
+    let card_now = pane
+        .snapshot()
+        .items
+        .into_iter()
+        .find_map(|item| match item {
+            Item::Card(card) => Some(card),
+            _ => None,
+        })
+        .expect("a loose card");
+    assert_eq!(card_now.lines[0].text, "open the page");
+    assert!(card_now.lines[0].ticked && card_now.lines[0].ready);
+    pane.decide(card, Verdict::Deny);
+    let heard = screen.changes.borrow().len();
+    pane.set_line(card, 0, "too late".into(), None);
+    assert_eq!(
+        screen.changes.borrow().len(),
+        heard,
+        "nothing after the answer"
+    );
+}

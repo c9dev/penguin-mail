@@ -49,6 +49,31 @@ pub struct Card {
     pub always: bool,
     /// The words that replace the buttons once the person answered.
     pub answer: Option<String>,
+    /// The lists a card about leaving mailing lists names, each with a box
+    /// to tick. Empty for every other card.
+    pub lines: Vec<Line>,
+}
+
+/// One mailing list on a card, and what leaving it will do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Line {
+    pub name: String,
+    /// What pressing the card's button does to this list, in a sentence.
+    pub text: String,
+    /// The mail a request line sends, shown whole beneath the sentence.
+    pub request: Option<Request>,
+    pub ticked: bool,
+    /// False while the list's page is still being read: such a line cannot
+    /// be ticked, and leaving it out of the answer is the safe thing.
+    pub ready: bool,
+}
+
+/// The mail a [`Line`] sends, as it goes out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Request {
+    pub to: String,
+    pub subject: String,
+    pub body: String,
 }
 
 /// One row under "What it did", in the order things happened.
@@ -217,6 +242,8 @@ pub struct Pane {
     pending: Vec<Pending>,
     next_turn: u64,
     next_card: u64,
+    /// The lines each answered list card left ticked, until taken.
+    ticked: std::collections::HashMap<u64, Vec<usize>>,
     running: bool,
     closed: bool,
     setup: bool,
@@ -245,6 +272,7 @@ impl Pane {
             pending: Vec::new(),
             next_turn: 1,
             next_card: 1,
+            ticked: Default::default(),
             running: false,
             closed: false,
             setup: false,
@@ -662,19 +690,74 @@ impl Pane {
     /// A question from a tool or a source, to put to the person.
     pub fn card(&mut self, request: ApprovalRequest) {
         let always = !request.key.is_empty();
-        self.open_card(request.question, always, request.key, request.reply);
+        self.open_card(
+            request.question,
+            always,
+            request.key,
+            request.reply,
+            Vec::new(),
+        );
     }
 
     /// A yes-or-no question with no Always Allow. The answer comes on the
     /// returned channel; a closed pane answers Don't Allow.
     pub fn confirm(&mut self, question: String) -> async_channel::Receiver<Verdict> {
+        self.confirm_lines(question, Vec::new()).1
+    }
+
+    /// [`Pane::confirm`] over `lines`, the mailing lists to leave. Allow
+    /// means every ticked line that is ready; [`Pane::take_ticked`] says
+    /// which. The card's id comes first, for what updates its lines.
+    pub fn confirm_lines(
+        &mut self,
+        question: String,
+        lines: Vec<Line>,
+    ) -> (u64, async_channel::Receiver<Verdict>) {
         let (reply, answer) = async_channel::bounded(1);
         if self.closed {
             let _ = reply.try_send(Verdict::Deny);
-        } else {
-            self.open_card(question, false, String::new(), reply);
+            return (0, answer);
         }
-        answer
+        let id = self.open_card(question, false, String::new(), reply, lines);
+        (id, answer)
+    }
+
+    /// Changes one line of an open card, as its page is read.
+    pub fn set_line(&mut self, card: u64, index: usize, text: String, request: Option<Request>) {
+        if !self.pending.iter().any(|p| p.card == card) {
+            return;
+        }
+        self.change_card(card, |card| {
+            if let Some(line) = card.lines.get_mut(index) {
+                line.text = text;
+                line.request = request;
+                // A line that has been read is offered ticked, as the
+                // window's dialog does.
+                line.ready = true;
+                line.ticked = true;
+            }
+        });
+    }
+
+    /// The person ticked or unticked a line. A line still being read stays
+    /// unticked.
+    pub fn tick(&mut self, card: u64, index: usize, ticked: bool) {
+        if !self.pending.iter().any(|p| p.card == card) {
+            return;
+        }
+        self.change_card(card, |card| {
+            if let Some(line) = card.lines.get_mut(index)
+                && line.ready
+            {
+                line.ticked = ticked;
+            }
+        });
+    }
+
+    /// The lines that were ticked and ready when `card` was answered, in
+    /// order. Empty when it was denied, and for a card nobody answered.
+    pub fn take_ticked(&mut self, card: u64) -> Vec<usize> {
+        self.ticked.remove(&card).unwrap_or_default()
     }
 
     fn open_card(
@@ -683,10 +766,11 @@ impl Pane {
         always: bool,
         key: String,
         reply: async_channel::Sender<Verdict>,
-    ) {
+        lines: Vec<Line>,
+    ) -> u64 {
         if self.closed {
             let _ = reply.try_send(Verdict::Deny);
-            return;
+            return 0;
         }
         let id = self.next_card;
         self.next_card += 1;
@@ -695,6 +779,7 @@ impl Pane {
             question,
             always,
             answer: None,
+            lines,
         };
         self.pending.push(Pending {
             card: id,
@@ -722,6 +807,7 @@ impl Pane {
             }
             None => self.add(Item::Card(card)),
         }
+        id
     }
 
     /// The person's answer to a card.
@@ -730,6 +816,9 @@ impl Pane {
             return;
         };
         let pending = self.pending.remove(at);
+        if verdict != Verdict::Deny {
+            self.collect_ticked(card);
+        }
         if verdict == Verdict::Always && !pending.key.is_empty() && !self.closed {
             self.screen.allow(pending.key.clone());
         }
@@ -755,6 +844,12 @@ impl Pane {
 
     fn answer_card(&mut self, id: u64, verdict: Verdict) {
         let word = words::approval_answer(verdict);
+        self.change_card(id, |card| card.answer = Some(word));
+    }
+
+    /// Changes card `id` wherever it is, in the turn that raised it or
+    /// loose, and tells the window.
+    fn change_card(&mut self, id: u64, change: impl FnOnce(&mut Card)) {
         if let Some(live) = self.live.as_ref()
             && let Some(index) = live
                 .slots
@@ -763,7 +858,7 @@ impl Pane {
             && let Some(Item::Turn(item)) = self.items.get_mut(live.item)
             && let Some(Row::Card(card)) = item.rows.get_mut(index)
         {
-            card.answer = Some(word);
+            change(card);
             let (turn, row) = (live.id, Row::Card(card.clone()));
             self.tell(Change::Row {
                 turn,
@@ -777,11 +872,29 @@ impl Pane {
             if let Item::Card(card) = item
                 && card.id == id
             {
-                card.answer = Some(word);
+                change(card);
                 let card = card.clone();
                 self.tell(Change::Loose(card));
                 return;
             }
+        }
+    }
+
+    /// Remembers which lines of `id` were ticked and ready, for
+    /// [`Pane::take_ticked`].
+    fn collect_ticked(&mut self, id: u64) {
+        let mut ticked = Vec::new();
+        self.change_card(id, |card| {
+            ticked = card
+                .lines
+                .iter()
+                .enumerate()
+                .filter(|(_, line)| line.ticked && line.ready)
+                .map(|(at, _)| at)
+                .collect();
+        });
+        if !ticked.is_empty() {
+            self.ticked.insert(id, ticked);
         }
     }
 
