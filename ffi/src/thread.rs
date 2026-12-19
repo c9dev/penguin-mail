@@ -434,6 +434,13 @@ impl ThreadHandle {
     }
 }
 
+impl ThreadHandle {
+    /// The key the owner keeps this conversation under.
+    pub(crate) fn key(&self) -> u64 {
+        self.key
+    }
+}
+
 #[cfg(feature = "fake")]
 impl ThreadHandle {
     /// The flag colour of the thread on screen, or None with nothing on
@@ -513,6 +520,14 @@ pub(crate) struct OpenConversation {
 }
 
 impl OpenConversation {
+    /// Reads the thread this conversation shows, when it shows one.
+    pub(crate) fn read<R>(
+        &self,
+        f: impl FnOnce(&mailrs_client::open_thread::OpenThread) -> R,
+    ) -> Option<R> {
+        self.view.read(f)
+    }
+
     /// What a reply or forward of `id` in `key`'s thread starts from, when
     /// this conversation shows that thread. It holds what the engines
     /// opened, so an encrypted message is quoted as read and answered

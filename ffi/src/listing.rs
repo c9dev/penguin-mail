@@ -889,6 +889,17 @@ impl Shared {
 }
 
 impl OpenList {
+    /// The rows this list holds for `keys`, in the list's order.
+    pub(crate) fn rows_for(&self, keys: &[ThreadKey]) -> Vec<ThreadSummary> {
+        self.shared
+            .rows
+            .borrow()
+            .iter()
+            .filter(|row| keys.contains(&key_of(row)))
+            .cloned()
+            .collect()
+    }
+
     /// Where to land when `gone` leave; see [`Shared::next_after`].
     pub(crate) fn next_after(&self, gone: &[ThreadKey]) -> Option<ThreadKey> {
         self.shared.next_after(gone)

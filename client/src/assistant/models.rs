@@ -45,6 +45,11 @@ impl ModelCache {
     }
 }
 
+/// Asks the connection for its models.
+pub async fn list(config: &ProviderConfig) -> Result<ModelList, mailrs_ai::AiError> {
+    mailrs_ai::list_models(config).await
+}
+
 /// What the menu says while the list is on its way.
 pub fn waiting_note() -> String {
     gettext("Asking for the model list…")

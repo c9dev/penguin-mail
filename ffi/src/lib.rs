@@ -14,6 +14,7 @@ use mailrs_client::core::Core;
 mod account_menu;
 mod accounts;
 mod actions;
+mod assistant;
 mod auto_reply;
 mod autosave;
 mod body;
@@ -74,6 +75,12 @@ pub use contacts::{
     ContactVipData, ContactsHandle, ContactsQuestionData, ContactsSidebarData, ContactsSink,
     ContactFaceData, FormSectionData, FormSectionKind, FormShapeKind, FromPageData, LinkPageData,
     MergePageData, PersonPageData, TextSpan,
+};
+pub use assistant::{
+    AnalysisKind, AssistantChange, AssistantHandle, AssistantSink, AssistantState, AssistantWords,
+    AttachmentChipData, BlockData, CardData, ItemData, ModelMenuData, ModelRowData, OnScreenData,
+    OpenConversationData, RowData, SpanData, StarterData, StarterKind, ToolStateData,
+    ToolSwitchData, TurnData, TurnMarkData, VerdictData,
 };
 #[cfg(feature = "fake")]
 pub use auto_reply::AutoReplyHold;

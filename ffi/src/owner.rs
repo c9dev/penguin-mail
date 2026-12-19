@@ -127,6 +127,8 @@ pub(crate) struct Owned {
     pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
     /// The conversations Swift has open, by their handle's key.
     pub(crate) threads: RefCell<HashMap<u64, Rc<OpenConversation>>>,
+    /// The assistants Swift has open, by their handle's key.
+    pub(crate) assistants: RefCell<HashMap<u64, Rc<crate::assistant::OpenAssistant>>>,
     /// The Add Account sheets Swift has open, by their handle's key.
     pub(crate) setups: RefCell<HashMap<u64, Rc<crate::setup::OpenSetup>>>,
     /// The Switch to JMAP sheets Swift has open, by their handle's key.
@@ -264,6 +266,7 @@ impl Owned {
             tasks,
             lists: RefCell::default(),
             threads: RefCell::default(),
+            assistants: RefCell::default(),
             setups: RefCell::default(),
             switches: RefCell::default(),
             shared: RefCell::default(),

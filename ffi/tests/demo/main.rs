@@ -14,6 +14,7 @@ mod common;
 
 mod account_menu;
 mod actions;
+mod assistant;
 mod auto_reply;
 mod body;
 mod calendar;

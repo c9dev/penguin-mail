@@ -1,0 +1,555 @@
+//! The assistant through `PenguinMail`, against a model this file serves
+//! on a loopback port: a scripted answer per request, so what the owner
+//! runs, asks and draws is what the test reads back.
+
+use std::collections::VecDeque;
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use mailrs_client::settings::{AiProvider, WebSearch};
+use mailrs_ffi::{
+    AnalysisKind, AssistantChange, AssistantHandle, AssistantSink, ItemData, OnScreenData, RowData,
+    ThreadKey, ThreadSink, TurnMarkData, VerdictData,
+};
+
+use crate::common::{BOTH, Running, change_settings, demo_lock};
+
+/// What the model answers to one request.
+enum Reply {
+    Text(&'static str),
+    Tool {
+        name: &'static str,
+        arguments: &'static str,
+    },
+    /// The model never answers.
+    Hang,
+    /// The model answers after a while.
+    Late(Duration, &'static str),
+}
+
+struct Model {
+    base: String,
+    bodies: Arc<Mutex<Vec<String>>>,
+}
+
+impl Model {
+    fn serving(script: Vec<Reply>) -> Model {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port");
+        let base = format!("http://{}/v1", listener.local_addr().unwrap());
+        let script = Arc::new(Mutex::new(VecDeque::from(script)));
+        let bodies = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&bodies);
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let (script, bodies) = (Arc::clone(&script), Arc::clone(&seen));
+                std::thread::spawn(move || answer(stream, &script, &bodies));
+            }
+        });
+        Model { base, bodies }
+    }
+
+    fn requests(&self) -> Vec<String> {
+        self.bodies.lock().unwrap().clone()
+    }
+}
+
+fn answer(
+    mut stream: std::net::TcpStream,
+    script: &Mutex<VecDeque<Reply>>,
+    bodies: &Mutex<Vec<String>>,
+) {
+    let mut raw = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let header_end = loop {
+        let n = stream.read(&mut chunk).unwrap_or(0);
+        if n == 0 {
+            return;
+        }
+        raw.extend_from_slice(&chunk[..n]);
+        if let Some(at) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+            break at + 4;
+        }
+    };
+    let head = String::from_utf8_lossy(&raw[..header_end]).to_string();
+    let length = head
+        .lines()
+        .find_map(|line| {
+            let (name, value) = line.split_once(':')?;
+            name.eq_ignore_ascii_case("content-length")
+                .then(|| value.trim().parse::<usize>().ok())?
+        })
+        .unwrap_or(0);
+    while raw.len() < header_end + length {
+        let n = stream.read(&mut chunk).unwrap_or(0);
+        if n == 0 {
+            break;
+        }
+        raw.extend_from_slice(&chunk[..n]);
+    }
+    let body = String::from_utf8_lossy(&raw[header_end..]).to_string();
+    let respond = |stream: &mut std::net::TcpStream, kind: &str, text: &str| {
+        let reply = format!(
+            "HTTP/1.1 200 OK\r\ncontent-type: {kind}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{text}",
+            text.len()
+        );
+        let _ = stream.write_all(reply.as_bytes());
+    };
+    if head.starts_with("GET /v1/models") {
+        let list = r#"{"data":[{"id":"a-model"},{"id":"other-model"}]}"#;
+        return respond(&mut stream, "application/json", list);
+    }
+    bodies.lock().unwrap().push(body);
+    let next = script.lock().unwrap().pop_front();
+    let text = |content: &str| {
+        format!(
+            "data: {{\"choices\":[{{\"index\":0,\"delta\":{{\"content\":\"{content}\"}},\"finish_reason\":null}}]}}\n\n\
+             data: {{\"choices\":[{{\"index\":0,\"delta\":{{}},\"finish_reason\":\"stop\"}}]}}\n\ndata: [DONE]\n\n"
+        )
+    };
+    match next {
+        Some(Reply::Text(content)) => respond(&mut stream, "text/event-stream", &text(content)),
+        Some(Reply::Late(wait, content)) => {
+            std::thread::sleep(wait);
+            respond(&mut stream, "text/event-stream", &text(content));
+        }
+        Some(Reply::Tool { name, arguments }) => {
+            let arguments = arguments.replace('"', "\\\"");
+            let call = format!(
+                "data: {{\"choices\":[{{\"index\":0,\"delta\":{{\"tool_calls\":[{{\"index\":0,\"id\":\"call1\",\"type\":\"function\",\"function\":{{\"name\":\"{name}\",\"arguments\":\"{arguments}\"}}}}]}},\"finish_reason\":\"tool_calls\"}}]}}\n\ndata: [DONE]\n\n"
+            );
+            respond(&mut stream, "text/event-stream", &call);
+        }
+        Some(Reply::Hang) => std::thread::sleep(Duration::from_secs(60)),
+        None => respond(&mut stream, "text/event-stream", &text("Nothing more.")),
+    }
+}
+
+struct Recorder(async_channel::Sender<AssistantChange>);
+
+impl AssistantSink for Recorder {
+    fn changed(&self, change: AssistantChange) {
+        let _ = self.0.try_send(change);
+    }
+}
+
+/// An open assistant on a demo core whose model is `model`, and what its
+/// sink heard.
+struct Chat {
+    running: Running,
+    assistant: Arc<AssistantHandle>,
+    seen: async_channel::Receiver<AssistantChange>,
+    log: Vec<AssistantChange>,
+}
+
+impl Chat {
+    fn open(model: &Model) -> Chat {
+        let mut running = Running::open(BOTH[0]);
+        let base = model.base.clone();
+        change_settings(&mut running, move |settings| {
+            settings.ai.provider = AiProvider::Local;
+            settings.ai.local_model = "a-model".into();
+            settings.ai.base_url = base;
+            settings.ai.web_search = WebSearch::Off;
+            settings.ai.confirm_actions = true;
+        });
+        running.mail.accounts_changed();
+        let (heard, seen) = async_channel::unbounded();
+        let mail = Arc::clone(&running.mail);
+        let assistant = running
+            .wait(30, mail.open_assistant(Arc::new(Recorder(heard))))
+            .expect("the assistant opens");
+        Chat {
+            running,
+            assistant,
+            seen,
+            log: Vec::new(),
+        }
+    }
+
+    /// Takes what the sink hears until `done` is satisfied.
+    fn until(&mut self, what: &str, done: impl Fn(&[AssistantChange]) -> bool) {
+        while !done(&self.log) {
+            let seen = self.seen.clone();
+            let next = self
+                .running
+                .wait_for(30, what, async move { seen.recv().await })
+                .expect("the sink is open");
+            self.log.push(next);
+        }
+    }
+
+    /// Sends a question and waits for the turn to end.
+    fn ask(&mut self, text: &str) {
+        let assistant = Arc::clone(&self.assistant);
+        let text = text.to_string();
+        let taken = self
+            .running
+            .wait(30, async move { assistant.submit(text).await })
+            .unwrap();
+        assert!(taken, "the question went");
+        self.until("the turn to end", ended);
+    }
+
+    fn state(&mut self) -> mailrs_ffi::AssistantState {
+        let assistant = Arc::clone(&self.assistant);
+        self.running
+            .wait(30, async move { assistant.state().await })
+            .unwrap()
+    }
+}
+
+/// Whether the log holds a turn that began and ended.
+fn ended(log: &[AssistantChange]) -> bool {
+    let began = log
+        .iter()
+        .position(|c| matches!(c, AssistantChange::Running { running: true }));
+    began.is_some_and(|at| {
+        log[at..]
+            .iter()
+            .any(|c| matches!(c, AssistantChange::Running { running: false }))
+    })
+}
+
+fn the_turn(state: &mailrs_ffi::AssistantState) -> mailrs_ffi::TurnData {
+    state
+        .items
+        .iter()
+        .rev()
+        .find_map(|item| match item {
+            ItemData::Turn { turn } => Some(turn.clone()),
+            _ => None,
+        })
+        .expect("a turn")
+}
+
+#[test]
+fn a_question_streams_a_turn_and_ends() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Text("Hello there.")]);
+    let mut chat = Chat::open(&model);
+    chat.ask("Hi");
+    let state = chat.state();
+    assert!(!state.running && !state.starters);
+    assert!(matches!(&state.items[0], ItemData::You { text } if text == "Hi"));
+    let turn = the_turn(&state);
+    assert_eq!(turn.mark, TurnMarkData::Done);
+    assert!(matches!(&turn.rows[..], [RowData::Reply { text, .. }] if text == "Hello there."));
+    assert!(
+        chat.log
+            .iter()
+            .any(|c| matches!(c, AssistantChange::Row { added: true, .. })),
+        "the sink heard the reply arrive"
+    );
+}
+
+#[test]
+fn a_tool_call_runs_on_the_owner_and_its_result_reaches_the_model() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "list_accounts",
+            arguments: "{}",
+        },
+        Reply::Text("Three accounts."),
+    ]);
+    let mut chat = Chat::open(&model);
+    chat.ask("Which accounts do I have?");
+    let turn = the_turn(&chat.state());
+    let RowData::Tool { state, output, .. } = &turn.rows[0] else {
+        panic!("a tool row first, not {:?}", turn.rows);
+    };
+    assert_eq!(*state, mailrs_ffi::ToolStateData::Done);
+    assert!(output.contains("dana.reyes@example.com"), "{output}");
+    let requests = model.requests();
+    assert_eq!(requests.len(), 2);
+    assert!(
+        requests[1].contains("dana.reyes@example.com"),
+        "the tool's result went back to the model"
+    );
+}
+
+#[test]
+fn a_card_waits_for_its_verdict_and_deny_reaches_the_tool() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "block_sender",
+            arguments: r#"{"account":"dana.reyes@example.com","email":"spam@junk.example"}"#,
+        },
+        Reply::Text("Not blocked."),
+    ]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    let taken = chat
+        .running
+        .wait(30, async move {
+            assistant.submit("Block spam@junk.example".into()).await
+        })
+        .unwrap();
+    assert!(taken);
+    chat.until("a card", |log| {
+        log.iter().any(|c| {
+            matches!(
+                c,
+                AssistantChange::Row {
+                    row: RowData::Card { .. },
+                    ..
+                }
+            )
+        })
+    });
+    let card = chat
+        .log
+        .iter()
+        .find_map(|c| match c {
+            AssistantChange::Row {
+                row: RowData::Card { card },
+                ..
+            } => Some(card.clone()),
+            _ => None,
+        })
+        .unwrap();
+    assert!(!card.always, "the mail tools offer no Always Allow");
+    assert!(
+        card.question.contains("spam@junk.example"),
+        "{}",
+        card.question
+    );
+    chat.assistant.decide(card.id, VerdictData::DontAllow);
+    chat.until("the turn to end", ended);
+    let turn = the_turn(&chat.state());
+    let answered = turn.rows.iter().find_map(|row| match row {
+        RowData::Card { card } => card.answer.clone(),
+        _ => None,
+    });
+    assert_eq!(answered.as_deref(), Some("Not allowed"));
+    let second = &model.requests()[1];
+    assert!(
+        !second.contains("\"blocked\":true"),
+        "nothing was blocked: {second}"
+    );
+}
+
+#[test]
+fn stop_ends_the_turn_and_denies_open_cards() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Hang]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    chat.running
+        .wait(30, async move { assistant.submit("Hello?".into()).await })
+        .unwrap();
+    chat.until("the turn to start", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Running { running: true }))
+    });
+    chat.assistant.stop();
+    chat.until("the turn to end", ended);
+    let state = chat.state();
+    assert!(!state.running);
+    assert_eq!(the_turn(&state).mark, TurnMarkData::Failed);
+    assert!(
+        state
+            .items
+            .iter()
+            .any(|item| matches!(item, ItemData::Note { problem: true, .. }))
+    );
+}
+
+#[test]
+fn closing_the_handle_before_the_answer_draws_nothing() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Late(Duration::from_millis(1500), "Too late.")]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    chat.running
+        .wait(30, async move { assistant.submit("Hello?".into()).await })
+        .unwrap();
+    chat.until("the turn to start", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Running { running: true }))
+    });
+    chat.assistant.close();
+    std::thread::sleep(Duration::from_millis(300));
+    while chat.seen.try_recv().is_ok() {}
+    std::thread::sleep(Duration::from_millis(2500));
+    assert!(
+        chat.seen.try_recv().is_err(),
+        "the late answer drew into a closed pane"
+    );
+}
+
+#[test]
+fn new_chat_while_a_turn_runs_does_nothing_and_after_it_clears() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Text("One.")]);
+    let mut chat = Chat::open(&model);
+    chat.ask("First");
+    chat.assistant.new_chat();
+    chat.until("the chat to clear", |log| {
+        log.iter().any(|c| matches!(c, AssistantChange::Cleared))
+    });
+    let state = chat.state();
+    assert!(state.items.is_empty() && state.starters);
+}
+
+#[test]
+fn attach_reports_chips_and_a_turn_names_only_those_paths() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Text("Seen.")]);
+    let mut chat = Chat::open(&model);
+    chat.assistant.attach(vec![
+        "/missing/lease.pdf".into(),
+        "/missing/lease.pdf".into(),
+    ]);
+    chat.until("the chip", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Chips { chips } if chips.len() == 1))
+    });
+    chat.ask("Look at it");
+    let state = chat.state();
+    assert!(state.chips.is_empty());
+    assert!(matches!(
+        &state.items[0],
+        ItemData::You { text } if text == "Look at it\n\nAttached: lease.pdf"
+    ));
+    assert!(model.requests()[0].contains("/missing/lease.pdf"));
+}
+
+#[test]
+fn on_screen_follows_what_swift_reports() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "get_context",
+            arguments: "{}",
+        },
+        Reply::Text("Noted."),
+    ]);
+    let mut chat = Chat::open(&model);
+    chat.assistant.report_on_screen(OnScreenData {
+        mailbox: "Inbox of the test".into(),
+        account: None,
+        open: None,
+        selected: Vec::new(),
+    });
+    chat.ask("Where am I?");
+    assert!(
+        model.requests()[1].contains("Inbox of the test"),
+        "{}",
+        model.requests()[1]
+    );
+}
+
+#[test]
+fn the_model_menu_lists_the_connections_models_and_marks_the_current_one() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![]);
+    let mut chat = Chat::open(&model);
+    let assistant = Arc::clone(&chat.assistant);
+    let menu = chat
+        .running
+        .wait(30, async move { assistant.models(String::new()).await })
+        .unwrap();
+    assert_eq!(menu.heading, "Local Server");
+    let rows: Vec<_> = menu
+        .rows
+        .iter()
+        .map(|r| (r.id.as_str(), r.chosen))
+        .collect();
+    assert_eq!(rows, [("a-model", true), ("other-model", false)]);
+    let assistant = Arc::clone(&chat.assistant);
+    let found = chat
+        .running
+        .wait(30, async move { assistant.models("OTHER".into()).await })
+        .unwrap();
+    assert_eq!(found.rows.len(), 1);
+    chat.assistant.choose_model("other-model".into());
+    chat.until("the new model's name", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Mode { model, .. } if model == "other-model"))
+    });
+}
+
+/// A thread sink that says when a page arrived.
+struct Quiet(async_channel::Sender<()>);
+
+impl ThreadSink for Quiet {
+    fn whole(&self, _html: String, _base_url: String, _images_allowed: bool) {
+        let _ = self.0.try_send(());
+    }
+    fn patch(&self, _articles: Vec<mailrs_ffi::ArticlePatch>) {}
+    fn attachments(&self, _items: Vec<mailrs_ffi::AttachmentRow>) {}
+    fn offer_images(&self, _offer: Option<mailrs_ffi::ImageOffer>) {}
+    fn toast(&self, _text: String) {}
+    fn offer_remember(&self, _offer: Option<mailrs_ffi::RememberData>) {}
+    fn invitation(&self, _card: Option<mailrs_ffi::InvitationCardData>) {}
+    fn seal(&self, _seal: Option<mailrs_ffi::SealData>) {}
+    fn translation(&self, _card: Option<mailrs_ffi::TranslationCardData>) {}
+    fn list_band(&self, _offered: bool) {}
+    fn cleared(&self) {}
+}
+
+#[test]
+fn analyze_sends_only_the_conversation_and_no_tools() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![Reply::Text("It is about a design review.")]);
+    let mut chat = Chat::open(&model);
+    let mail = Arc::clone(&chat.running.mail);
+    let key = {
+        let found = chat.running.wait(
+            30,
+            mail.on_owner(
+                |core| -> futures::future::LocalBoxFuture<'static, ThreadKey> {
+                    Box::pin(async move {
+                        core.read(|c| {
+                            let (account, thread_id): (i64, String) = c.query_row(
+                                "SELECT account_id, id FROM threads WHERE subject = ?1",
+                                ["Invitation: Offline editor design review"],
+                                |row| Ok((row.get(0)?, row.get(1)?)),
+                            )?;
+                            Ok(ThreadKey {
+                                account,
+                                thread_id,
+                                message_id: None,
+                            })
+                        })
+                        .await
+                        .expect("the demo thread")
+                    })
+                },
+            ),
+        );
+        found.unwrap()
+    };
+    let (shown, arrived) = async_channel::unbounded();
+    let thread = Arc::clone(&chat.running.mail)
+        .open_thread(Arc::new(Quiet(shown)), mailrs_ffi::ThemeKind::Light);
+    thread.show(key);
+    chat.running
+        .wait_for(30, "the page", async move { arrived.recv().await })
+        .unwrap();
+    let assistant = Arc::clone(&chat.assistant);
+    let thread_for_analysis = Arc::clone(&thread);
+    let started = chat
+        .running
+        .wait(30, async move {
+            assistant
+                .analyze(AnalysisKind::Summarize, thread_for_analysis)
+                .await
+        })
+        .unwrap();
+    assert!(started);
+    chat.until("the turn to end", ended);
+    let request = &model.requests()[0];
+    assert!(
+        request.contains("Offline editor design review"),
+        "{request}"
+    );
+    assert!(
+        !request.contains("\"tools\""),
+        "an analysis chat offers the model no tools: {request}"
+    );
+}

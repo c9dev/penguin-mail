@@ -461,8 +461,16 @@ impl Pane {
         self.tell(Change::Added(item));
     }
 
-    fn note(&mut self, text: String, problem: bool) {
-        self.add(Item::Note { text, problem });
+    /// A line from the app itself, such as an error.
+    pub fn note(&mut self, text: String, problem: bool) {
+        if !self.closed {
+            self.add(Item::Note { text, problem });
+        }
+    }
+
+    /// Whether a turn runs now.
+    pub fn is_running(&self) -> bool {
+        self.running
     }
 
     /// Starts over with an empty chat. A turn that runs finishes first.
@@ -510,11 +518,11 @@ impl Pane {
         self.show_phase();
     }
 
-    /// Feeds what the events channel still holds, as the host does once the
-    /// answer lands: those events belong above the end of the turn.
-    pub fn drain(&mut self, started: &Started) {
-        while let Ok(event) = started.events.try_recv() {
-            self.event(started.turn, event);
+    /// Feeds what `events` still holds, as the host does once the answer
+    /// lands: those events belong above the end of the turn.
+    pub fn drain(&mut self, turn: u64, events: &async_channel::Receiver<AgentEvent>) {
+        while let Ok(event) = events.try_recv() {
+            self.event(turn, event);
         }
     }
 
