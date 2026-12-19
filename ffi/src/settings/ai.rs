@@ -2,6 +2,7 @@
 //! Allowed groups, as `mailrs_client::preferences::ai` describes them.
 
 use mailrs_client::preferences::ai::connections::{self as conn, Entered};
+use mailrs_client::preferences::ai::mcp as servers;
 use mailrs_client::preferences::ai::{self, Value, web as websearch};
 
 use super::SettingsHandle;
@@ -771,5 +772,334 @@ impl SettingsHandle {
             })
             .await?;
         made.map_err(FfiError::failed)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct McpRowData {
+    pub name: String,
+    pub summary: String,
+    pub status: String,
+    pub enabled: bool,
+    pub use_name: String,
+    pub edit_label: String,
+    pub edit_name: String,
+    pub remove_label: String,
+    pub remove_name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct McpData {
+    pub title: String,
+    pub count_line: String,
+    pub about_title: String,
+    pub about_line: String,
+    pub add_label: String,
+    pub rows: Vec<McpRowData>,
+}
+
+impl From<servers::Mcp> for McpData {
+    fn from(m: servers::Mcp) -> McpData {
+        McpData {
+            title: m.title,
+            count_line: m.count_line,
+            about_title: m.about_title,
+            about_line: m.about_line,
+            add_label: m.add_label,
+            rows: m
+                .rows
+                .into_iter()
+                .map(|r| McpRowData {
+                    name: r.name,
+                    summary: r.summary,
+                    status: r.status,
+                    enabled: r.enabled,
+                    use_name: r.use_name,
+                    edit_label: r.edit_label,
+                    edit_name: r.edit_name,
+                    remove_label: r.remove_label,
+                    remove_name: r.remove_name,
+                })
+                .collect(),
+        }
+    }
+}
+
+/// How a server connects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum McpKindData {
+    Command,
+    Url,
+}
+
+impl From<McpKindData> for servers::Kind {
+    fn from(kind: McpKindData) -> servers::Kind {
+        match kind {
+            McpKindData::Command => servers::Kind::Command,
+            McpKindData::Url => servers::Kind::Url,
+        }
+    }
+}
+
+impl From<servers::Kind> for McpKindData {
+    fn from(kind: servers::Kind) -> McpKindData {
+        match kind {
+            servers::Kind::Command => McpKindData::Command,
+            servers::Kind::Url => McpKindData::Url,
+        }
+    }
+}
+
+/// What the token field says: untouched, or typed (empty removes it).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum McpTokenData {
+    Keep,
+    Set { text: String },
+}
+
+/// What the editor's fields hold.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct McpInputData {
+    pub name: String,
+    pub kind: McpKindData,
+    pub command_line: String,
+    pub url: String,
+    pub token: McpTokenData,
+}
+
+impl From<McpInputData> for servers::Input {
+    fn from(i: McpInputData) -> servers::Input {
+        servers::Input {
+            name: i.name,
+            kind: i.kind.into(),
+            command_line: i.command_line,
+            url: i.url,
+            token: match i.token {
+                McpTokenData::Keep => servers::Token::Keep,
+                McpTokenData::Set { text } => servers::Token::Set(text),
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct McpValuesData {
+    pub name: String,
+    pub kind: McpKindData,
+    pub command_line: String,
+    pub url: String,
+    pub token_saved: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct McpEditorData {
+    pub title: String,
+    pub save_label: String,
+    pub cancel_label: String,
+    pub description: String,
+    pub name_title: String,
+    pub kind_title: String,
+    pub kinds: Vec<String>,
+    pub command_title: String,
+    pub url_title: String,
+    pub token_title: String,
+    pub test_title: String,
+    pub test_label: String,
+    pub connecting: String,
+    pub values: McpValuesData,
+}
+
+impl From<servers::Editor> for McpEditorData {
+    fn from(e: servers::Editor) -> McpEditorData {
+        McpEditorData {
+            title: e.title,
+            save_label: e.save_label,
+            cancel_label: e.cancel_label,
+            description: e.description,
+            name_title: e.name_title,
+            kind_title: e.kind_title,
+            kinds: e.kinds,
+            command_title: e.command_title,
+            url_title: e.url_title,
+            token_title: e.token_title,
+            test_title: e.test_title,
+            test_label: e.test_label,
+            connecting: e.connecting,
+            values: McpValuesData {
+                name: e.values.name,
+                kind: e.values.kind.into(),
+                command_line: e.values.command_line,
+                url: e.values.url,
+                token_saved: e.values.token_saved,
+            },
+        }
+    }
+}
+
+fn mcp_page(owned: &crate::owner::Owned) -> McpData {
+    servers::mcp(&owned.settings.settings(), |name| {
+        mailrs_client::assistant::sources::mcp::registry().status(name)
+    })
+    .into()
+}
+
+/// Runs a keyring job where it may wait, off the thread that owns the app.
+async fn keyring<T: Send + 'static>(
+    owned: &crate::owner::Owned,
+    job: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    owned
+        .core
+        .call(async move {
+            tokio::task::spawn_blocking(job)
+                .await
+                .map_err(anyhow::Error::from)
+        })
+        .await
+        .ok()
+}
+
+fn saved_server(
+    owned: &crate::owner::Owned,
+    name: &str,
+) -> Option<mailrs_client::assistant::sources::mcp::McpServer> {
+    owned
+        .settings
+        .settings()
+        .mcp_servers
+        .into_iter()
+        .find(|server| server.name == name)
+}
+
+#[uniffi::export]
+impl SettingsHandle {
+    /// The MCP Servers group. A status is how the server stands now, so
+    /// ask again every few seconds while the pane shows.
+    pub async fn ai_mcp(&self) -> Result<McpData, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { mcp_page(&owned) }))
+            .await
+    }
+
+    /// The Add Server dialog for `name` not yet saved, or the Edit one for
+    /// the saved server of that name.
+    pub async fn ai_mcp_editor(&self, name: Option<String>) -> Result<McpEditorData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let saved = name.as_deref().and_then(|name| saved_server(&owned, name));
+                let key = saved.as_ref().map(|server| server.token_key());
+                let token_saved = match key {
+                    Some(key) => keyring(&owned, move || mailrs_client::assistant::read_key(&key))
+                        .await
+                        .flatten()
+                        .is_some(),
+                    None => false,
+                };
+                servers::editor(saved.as_ref(), token_saved).into()
+            })
+        })
+        .await
+    }
+
+    /// Saves the server the editor describes over `was`, with the token
+    /// and the registry as the GTK page leaves them, and answers the
+    /// group. A name or command line that does not read answers Failed
+    /// with words for the person and saves nothing.
+    pub async fn ai_mcp_save(
+        &self,
+        was: Option<String>,
+        input: McpInputData,
+    ) -> Result<McpData, FfiError> {
+        let made = self
+            .ask(move |owned, _| {
+                Box::pin(async move {
+                    let before = was.as_deref().and_then(|name| saved_server(&owned, name));
+                    let input: servers::Input = input.into();
+                    let server =
+                        servers::read(&owned.settings.settings(), before.as_ref(), &input)?;
+                    let ops = servers::plan_save(before.as_ref(), &server, &input.token);
+                    keyring(&owned, move || servers::apply_keys(&ops)).await;
+                    let name = server.name.clone();
+                    owned.change_settings(servers::save_change(before.as_ref(), server));
+                    let registry = mailrs_client::assistant::sources::mcp::registry();
+                    registry.reconcile(&owned.settings.settings().mcp_servers);
+                    // The token may be new even where the settings are not,
+                    // so the next turn starts the server afresh either way.
+                    registry.restart(&name);
+                    Ok::<McpData, String>(mcp_page(&owned))
+                })
+            })
+            .await?;
+        made.map_err(FfiError::failed)
+    }
+
+    /// Removes a server and its token.
+    pub async fn ai_mcp_remove(&self, name: String) -> Result<McpData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(server) = saved_server(&owned, &name) {
+                    let (ops, change) = servers::plan_remove(&server);
+                    keyring(&owned, move || servers::apply_keys(&ops)).await;
+                    owned.change_settings(change);
+                    mailrs_client::assistant::sources::mcp::registry()
+                        .reconcile(&owned.settings.settings().mcp_servers);
+                }
+                mcp_page(&owned)
+            })
+        })
+        .await
+    }
+
+    /// Turns a server on or off; off stops it.
+    pub async fn ai_mcp_enable(&self, name: String, on: bool) -> Result<McpData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned.change_settings(servers::enable_change(&name, on));
+                mailrs_client::assistant::sources::mcp::registry()
+                    .reconcile(&owned.settings.settings().mcp_servers);
+                mcp_page(&owned)
+            })
+        })
+        .await
+    }
+
+    /// Connects to the server as the editor describes it and answers how
+    /// many tools it has or what went wrong. A handle closed before the
+    /// answer ends the call Closed, and nothing is said.
+    pub async fn ai_mcp_test(
+        &self,
+        was: Option<String>,
+        input: McpInputData,
+    ) -> Result<String, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let before = was.as_deref().and_then(|name| saved_server(&owned, name));
+                let input: servers::Input = input.into();
+                let server =
+                    match servers::read(&owned.settings.settings(), before.as_ref(), &input) {
+                        Ok(server) => server,
+                        Err(problem) => return problem,
+                    };
+                let (was_server, token) = (before, input.token);
+                let token = keyring(&owned, move || {
+                    servers::test_token(was_server.as_ref(), &token)
+                })
+                .await
+                .flatten();
+                owned
+                    .core
+                    .call(async move {
+                        Ok::<_, anyhow::Error>(servers::test_server(server, token).await)
+                    })
+                    .await
+                    .unwrap_or_else(|err| {
+                        servers::status_text(
+                            &mailrs_client::assistant::sources::mcp::Status::Failed(
+                                err.to_string(),
+                            ),
+                        )
+                    })
+            })
+        })
+        .await
     }
 }

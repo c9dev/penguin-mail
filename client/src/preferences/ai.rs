@@ -16,6 +16,7 @@ use crate::settings::{AiChange, Change, Choice, MAX_ROUNDS, MIN_ROUNDS, Settings
 use crate::translation;
 
 pub mod connections;
+pub mod mcp;
 pub mod web;
 
 /// The keys of the rows [`page`] offers, which [`change`] takes back.

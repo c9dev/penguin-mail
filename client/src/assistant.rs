@@ -103,6 +103,11 @@ pub fn read_key(name: &str) -> Option<String> {
     if let Some(key) = load_key(name) {
         return Some(key);
     }
+    // A test that keeps its keys in memory has no keyring to ask.
+    #[cfg(any(test, feature = "fake"))]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return None;
+    }
     let key = keys().load(name).ok().flatten().filter(|k| !k.is_empty())?;
     CACHE
         .lock()

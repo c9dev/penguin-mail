@@ -607,3 +607,331 @@ fn a_web_key_is_never_in_a_record() {
     mailrs_client::assistant::forget_keys();
     settings.close();
 }
+
+/// A Streamable HTTP MCP server with `tools` tools, which records the
+/// bearer token each request carried.
+fn mcp_server(tools: usize) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/mcp", listener.local_addr().unwrap());
+    let tokens = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = std::sync::Arc::clone(&tokens);
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let seen = std::sync::Arc::clone(&seen);
+            std::thread::spawn(move || {
+                let mut raw = Vec::new();
+                let mut chunk = [0u8; 4096];
+                let end = loop {
+                    let n = stream.read(&mut chunk).unwrap_or(0);
+                    if n == 0 {
+                        return;
+                    }
+                    raw.extend_from_slice(&chunk[..n]);
+                    if let Some(at) = raw.windows(4).position(|w| w == b"\r\n\r\n") {
+                        break at + 4;
+                    }
+                };
+                let head = String::from_utf8_lossy(&raw[..end]).to_string();
+                let length: usize = head
+                    .lines()
+                    .find_map(|l| {
+                        let (n, v) = l.split_once(':')?;
+                        n.eq_ignore_ascii_case("content-length")
+                            .then(|| v.trim().parse().ok())?
+                    })
+                    .unwrap_or(0);
+                while raw.len() < end + length {
+                    let n = stream.read(&mut chunk).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    raw.extend_from_slice(&chunk[..n]);
+                }
+                if let Some(auth) = head.lines().find_map(|l| {
+                    let (n, v) = l.split_once(':')?;
+                    n.eq_ignore_ascii_case("authorization")
+                        .then(|| v.trim().to_string())
+                }) {
+                    seen.lock().unwrap().push(auth);
+                }
+                let body = String::from_utf8_lossy(&raw[end..]).to_string();
+                // The few fields the handshake needs, read without a JSON
+                // library: this crate has none, and the body is the client's own.
+                let after =
+                    |marker: &str| body.split_once(marker).map(|(_, rest)| rest.to_string());
+                let id = after("\"id\":")
+                    .map(|rest| {
+                        rest.chars()
+                            .take_while(|c| !matches!(c, ',' | '}'))
+                            .collect::<String>()
+                    })
+                    .unwrap_or_else(|| "null".into());
+                let quoted = |marker: &str| {
+                    after(marker)
+                        .map(|rest| rest.chars().take_while(|c| *c != '"').collect::<String>())
+                };
+                let result = match quoted("\"method\":\"").as_deref() {
+                    Some("initialize") => Some(format!(
+                        "{{\"protocolVersion\":\"{}\",\"capabilities\":{{\"tools\":{{}}}},\"serverInfo\":{{\"name\":\"fake\",\"version\":\"1\"}}}}",
+                        quoted("\"protocolVersion\":\"").unwrap_or_default()
+                    )),
+                    Some("tools/list") => Some(format!(
+                        "{{\"tools\":[{}]}}",
+                        (0..tools)
+                            .map(|n| format!(
+                                "{{\"name\":\"tool_{n}\",\"description\":\"a tool\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{}}}}}}"
+                            ))
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    )),
+                    _ => None,
+                };
+                let reply = match result {
+                    Some(result) => {
+                        let text =
+                            format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"result\":{result}}}");
+                        format!(
+                            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{text}",
+                            text.len()
+                        )
+                    }
+                    // A method this server does not know, as an older one
+                    // answers the newest handshake: the client then falls back.
+                    None if id != "null" => {
+                        let text = format!(
+                            "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"error\":{{\"code\":-32601,\"message\":\"Method not found\"}}}}"
+                        );
+                        format!(
+                            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{text}",
+                            text.len()
+                        )
+                    }
+                    None => {
+                        "HTTP/1.1 202 Accepted\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+                            .into()
+                    }
+                };
+                let _ = stream.write_all(reply.as_bytes());
+            });
+        }
+    });
+    (address, tokens)
+}
+
+fn mcp(running: &mut Running, settings: &Arc<SettingsHandle>) -> mailrs_ffi::McpData {
+    let settings = Arc::clone(settings);
+    running
+        .wait(30, async move { settings.ai_mcp().await })
+        .unwrap()
+}
+
+fn url_input(name: &str, url: &str, token: mailrs_ffi::McpTokenData) -> mailrs_ffi::McpInputData {
+    mailrs_ffi::McpInputData {
+        name: name.into(),
+        kind: mailrs_ffi::McpKindData::Url,
+        command_line: String::new(),
+        url: url.into(),
+        token,
+    }
+}
+
+fn command_input(name: &str, line: &str) -> mailrs_ffi::McpInputData {
+    mailrs_ffi::McpInputData {
+        name: name.into(),
+        kind: mailrs_ffi::McpKindData::Command,
+        command_line: line.into(),
+        url: String::new(),
+        token: mailrs_ffi::McpTokenData::Keep,
+    }
+}
+
+fn save_mcp(
+    running: &mut Running,
+    settings: &Arc<SettingsHandle>,
+    was: Option<&str>,
+    input: mailrs_ffi::McpInputData,
+) -> Result<mailrs_ffi::McpData, FfiError> {
+    let (settings, was) = (Arc::clone(settings), was.map(str::to_string));
+    running.wait(30, async move { settings.ai_mcp_save(was, input).await })
+}
+
+#[test]
+fn a_test_says_how_many_tools_or_what_went_wrong() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let (address, tokens) = mcp_server(3);
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let test = |running: &mut Running, input| {
+        let settings = Arc::clone(&settings);
+        running.wait(60, async move { settings.ai_mcp_test(None, input).await })
+    };
+    let said = test(
+        &mut running,
+        url_input(
+            "tools",
+            &address,
+            mailrs_ffi::McpTokenData::Set {
+                text: "typed-token".into(),
+            },
+        ),
+    )
+    .unwrap();
+    assert_eq!(said, "Connected, 3 tools");
+    assert!(
+        tokens
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|a| a == "Bearer typed-token"),
+        "the test connected with the token typed"
+    );
+    let failed = test(
+        &mut running,
+        url_input(
+            "dead",
+            "http://127.0.0.1:9/mcp",
+            mailrs_ffi::McpTokenData::Keep,
+        ),
+    )
+    .unwrap();
+    assert!(failed.starts_with("Could not connect: "), "{failed}");
+    let bad_name = test(&mut running, command_input("two words", "npx x")).unwrap();
+    assert_eq!(
+        bad_name,
+        "Give the server a short name of letters, digits, - and _"
+    );
+    settings.close();
+}
+
+#[test]
+fn closing_the_sheet_before_the_test_answers_says_nothing() {
+    let _demo = demo_lock();
+    let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/mcp", silent.local_addr().unwrap());
+    let keep = std::thread::spawn(move || {
+        let held: Vec<_> = silent.incoming().take(1).flatten().collect();
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        drop(held);
+    });
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let asking = Arc::clone(&settings);
+    let call = std::thread::spawn(move || {
+        futures::executor::block_on(asking.ai_mcp_test(
+            None,
+            url_input("slow", &address, mailrs_ffi::McpTokenData::Keep),
+        ))
+    });
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    settings.close();
+    let answer = call.join().unwrap();
+    assert!(matches!(answer, Err(FfiError::Closed)), "{answer:?}");
+    keep.join().unwrap();
+}
+
+#[test]
+fn saving_renaming_switching_and_removing_a_server_follow_the_keyring_and_the_registry() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    assert!(mcp(&mut running, &settings).rows.is_empty());
+    let saved = save_mcp(
+        &mut running,
+        &settings,
+        None,
+        url_input(
+            "tools",
+            "https://tools.example/mcp",
+            mailrs_ffi::McpTokenData::Set {
+                text: "bearer-secret".into(),
+            },
+        ),
+    )
+    .unwrap();
+    assert_eq!(saved.rows.len(), 1);
+    assert_eq!(saved.count_line, "1 server");
+    assert!(!format!("{saved:?}").contains("bearer-secret"));
+    assert_eq!(
+        mailrs_client::assistant::load_key("mcp:tools").as_deref(),
+        Some("bearer-secret"),
+        "the token is in the keyring"
+    );
+    let editor = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                settings.ai_mcp_editor(Some("tools".into())).await
+            })
+            .unwrap()
+    };
+    assert!(editor.values.token_saved);
+    assert!(!format!("{editor:?}").contains("bearer-secret"));
+    // A rename keeps the token under the new name.
+    let renamed = save_mcp(
+        &mut running,
+        &settings,
+        Some("tools"),
+        url_input(
+            "work",
+            "https://tools.example/mcp",
+            mailrs_ffi::McpTokenData::Keep,
+        ),
+    )
+    .unwrap();
+    assert_eq!(renamed.rows[0].name, "work");
+    assert_eq!(
+        mailrs_client::assistant::load_key("mcp:work").as_deref(),
+        Some("bearer-secret")
+    );
+    assert_eq!(mailrs_client::assistant::load_key("mcp:tools"), None);
+    // A name already taken, a bad name and a bad command line save nothing.
+    let bad = save_mcp(
+        &mut running,
+        &settings,
+        None,
+        command_input("work", "npx x"),
+    );
+    assert_eq!(bad.unwrap_err().to_string(), "Another server has that name");
+    let bad = save_mcp(
+        &mut running,
+        &settings,
+        None,
+        command_input("new", "npx \"unclosed"),
+    );
+    assert!(
+        bad.unwrap_err()
+            .to_string()
+            .starts_with("The command line does not read")
+    );
+    assert_eq!(mcp(&mut running, &settings).rows.len(), 1);
+    // Turning it off says Off.
+    let off = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                settings.ai_mcp_enable("work".into(), false).await
+            })
+            .unwrap()
+    };
+    assert_eq!(off.rows[0].status, "Off");
+    assert!(!off.rows[0].enabled);
+    // Removing it removes its token.
+    let gone = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(
+                30,
+                async move { settings.ai_mcp_remove("work".into()).await },
+            )
+            .unwrap()
+    };
+    assert!(gone.rows.is_empty());
+    assert_eq!(mailrs_client::assistant::load_key("mcp:work"), None);
+    mailrs_client::assistant::forget_keys();
+    settings.close();
+}

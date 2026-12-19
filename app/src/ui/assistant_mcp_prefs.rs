@@ -11,8 +11,9 @@ use gtk::glib;
 use crate::app::App;
 use mailrs_client::assistant;
 use mailrs_client::assistant::sources::mcp::{
-    self, McpServer, McpTransport, Status, join_command_line, registry, split_command_line,
+    self, McpServer, McpTransport, Status, join_command_line, registry,
 };
+use mailrs_client::preferences::ai::mcp as servers;
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
@@ -163,8 +164,9 @@ impl List {
         let (weak, saved) = (Rc::downgrade(self), server.clone());
         remove.connect_clicked(move |_| {
             if let Some(list) = weak.upgrade() {
-                assistant::save_key(&saved.token_key(), "");
-                list.change(Change::RemoveMcpServer(saved.name.clone()));
+                let (keys, change) = servers::plan_remove(&saved);
+                servers::apply_keys(&keys);
+                list.change(change);
                 if let Some(dialog) = list.dialog.upgrade() {
                     dialog.add_toast(crate::ui::toast(&fill(
                         &gettext("Removed {server}"),
@@ -197,7 +199,7 @@ impl List {
                 .find(|s| s.name == server.name)
                 .is_some_and(|s| s.enabled);
             let status = if enabled {
-                status_text(&registry().status(&server.name))
+                servers::status_text(&registry().status(&server.name))
             } else {
                 gettext("Off")
             };
@@ -214,42 +216,17 @@ impl List {
         let weak = Rc::downgrade(self);
         editor(&app, &dialog, saved, move |was, server, token| {
             let Some(list) = weak.upgrade() else { return };
-            let key = server.token_key();
-            if let Some(old) = was.as_ref().filter(|old| old.name != server.name) {
-                assistant::save_key(&old.token_key(), "");
-            }
-            match (&server.transport, token) {
-                (McpTransport::Http { .. }, Some(token)) => assistant::save_key(&key, &token),
-                _ => assistant::save_key(&key, ""),
-            }
+            // The field shows the saved token, so what it holds is the token
+            // to keep, and empty removes it.
+            let token = servers::Token::Set(token.unwrap_or_default());
+            servers::apply_keys(&servers::plan_save(was.as_ref(), &server, &token));
             let name = server.name.clone();
-            list.change(Change::SaveMcpServer {
-                was: was.map(|old| old.name),
-                server,
-            });
+            list.change(servers::save_change(was.as_ref(), server));
             // The token may be new even where the settings are not, so the
             // next turn starts the server afresh either way.
             registry().restart(&name);
             list.fill();
         });
-    }
-}
-
-/// What a row says about a running, failed or waiting server.
-fn status_text(status: &Status) -> String {
-    match status {
-        Status::Waiting => gettext("Starts when the assistant needs it"),
-        Status::Starting => gettext("Starting…"),
-        Status::Connected { tools } => fill_plural(
-            "Connected, {count} tool",
-            "Connected, {count} tools",
-            *tools,
-            &[("count", &tools.to_string())],
-        ),
-        Status::Failed(reason) => fill(
-            &gettext("Could not connect: {reason}"),
-            &[("reason", reason)],
-        ),
     }
 }
 
@@ -395,45 +372,19 @@ fn editor(
         );
         let saved = saved.clone();
         move || -> Result<(McpServer, Option<String>), String> {
-            let typed = name.text().trim().to_string();
-            if !mcp::valid_name(&typed) {
-                return Err(gettext(
-                    "Give the server a short name of letters, digits, - and _",
-                ));
-            }
-            let taken = app.upgrade().is_some_and(|app| {
-                app.settings().mcp_servers.iter().any(|s| {
-                    s.name == typed && saved.as_ref().is_none_or(|saved| saved.name != typed)
-                })
-            });
-            if taken {
-                return Err(gettext("Another server has that name"));
-            }
-            let transport = if kind.selected() == 1 {
-                let url = url.text().trim().to_string();
-                if !(url.starts_with("http://") || url.starts_with("https://")) {
-                    return Err(gettext("Enter a URL that starts with http:// or https://"));
-                }
-                McpTransport::Http { url }
-            } else {
-                let line = split_command_line(&command.text()).map_err(|problem| {
-                    fill(
-                        &gettext("The command line does not read: {problem}"),
-                        &[("problem", &problem)],
-                    )
-                })?;
-                McpTransport::Stdio {
-                    command: line.command,
-                    args: line.args,
-                    env: line.env,
-                }
+            let settings = app.upgrade().map(|app| app.settings()).unwrap_or_default();
+            let input = servers::Input {
+                name: name.text().to_string(),
+                kind: match kind.selected() {
+                    1 => servers::Kind::Url,
+                    _ => servers::Kind::Command,
+                },
+                command_line: command.text().to_string(),
+                url: url.text().to_string(),
+                token: servers::Token::Keep,
             };
+            let server = servers::read(&settings, saved.as_ref(), &input)?;
             let token = Some(token.text().trim().to_string()).filter(|t| !t.is_empty());
-            let server = McpServer {
-                name: typed,
-                enabled: saved.as_ref().is_none_or(|s| s.enabled),
-                transport,
-            };
             Ok((server, token))
         }
     };
@@ -461,7 +412,7 @@ fn editor(
                 .await
                 .unwrap_or_else(|err| Status::Failed(err.to_string()));
             button.set_sensitive(true);
-            result.set_subtitle(&glib::markup_escape_text(&status_text(&status)));
+            result.set_subtitle(&glib::markup_escape_text(&servers::status_text(&status)));
         });
     });
 
