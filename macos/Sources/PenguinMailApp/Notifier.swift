@@ -24,16 +24,56 @@ struct PostedNotice: Equatable {
     let subtitle: String?
     let body: String
     let category: String
+    /// The reminder Rust sends back with a click on it. Nil for mail.
+    var target: String? = nil
 }
 
 /// What the app needs of the notification center, so a test can stand in
 /// for it: the real one needs an app bundle.
 @MainActor
 protocol NoticeCenter: AnyObject {
-    func authorize() async
+    /// Asks for permission and answers whether the person gave it.
+    func authorize() async -> Bool
     func register(_ categories: [NoticeCategory])
-    func add(_ notice: PostedNotice)
+    /// Adds the notice and answers whether the center took it.
+    func add(_ notice: PostedNotice) async -> Bool
     func remove(_ ids: [String])
+}
+
+/// The one center and its one authorization, shared by the mail notices and
+/// the event reminders. The center keeps one set of categories for the whole
+/// app, so both register theirs here.
+@MainActor
+final class NoticeDesk {
+    let center: NoticeCenter
+    private var categories: [String: NoticeCategory] = [:]
+    private var granted = false
+    private var asking: Task<Bool, Never>?
+
+    init(center: NoticeCenter) { self.center = center }
+
+    /// Whether notices may go up. The prompt is asked once: a notice that
+    /// comes while it is open waits for the answer rather than going ahead
+    /// of it. A refusal is asked again at the next notice, which the system
+    /// answers without a prompt, so turning notifications on in System
+    /// Settings later takes effect without a restart.
+    func authorized() async -> Bool {
+        if granted { return true }
+        if let asking { return await asking.value }
+        let question = Task { @MainActor in await center.authorize() }
+        asking = question
+        let answer = await question.value
+        asking = nil
+        granted = answer
+        return answer
+    }
+
+    /// Puts `category` among the center's, once.
+    func register(_ category: NoticeCategory) {
+        guard categories[category.id] == nil else { return }
+        categories[category.id] = category
+        center.register(Array(categories.values))
+    }
 }
 
 extension NoticeButtonKind {
@@ -62,32 +102,25 @@ extension NoticeButtonKind {
 /// Posts what Rust says new mail deserves. Rust decides which mail, which
 /// buttons and when a notice goes; this hands them to the center.
 final class MacNotifier: PenguinMailFFI.Notifier, @unchecked Sendable {
-    private let center: NoticeCenter
-    @MainActor private var categories: [String: NoticeCategory] = [:]
-    @MainActor private var authorized = false
+    private let desk: NoticeDesk
 
-    init(center: NoticeCenter) { self.center = center }
+    @MainActor init(center: NoticeCenter, desk: NoticeDesk? = nil) {
+        self.desk = desk ?? NoticeDesk(center: center)
+    }
 
     func post(notice: NoticeData) {
         Task { @MainActor in await self.show(notice) }
     }
 
     func withdraw(ids: [String]) {
-        Task { @MainActor in self.center.remove(ids) }
+        Task { @MainActor in self.desk.center.remove(ids) }
     }
 
-    /// Asks for permission the first time, once.
     @MainActor private func show(_ notice: NoticeData) async {
-        if !authorized {
-            authorized = true
-            await center.authorize()
-        }
+        guard await desk.authorized() else { return }
         let category = Self.category(for: notice.buttons)
-        if categories[category.id] == nil {
-            categories[category.id] = category
-            center.register(Array(categories.values))
-        }
-        center.add(
+        desk.register(category)
+        _ = await desk.center.add(
             PostedNotice(
                 id: notice.id, title: notice.title, subtitle: notice.subtitle, body: notice.body,
                 category: category.id))
@@ -103,6 +136,73 @@ final class MacNotifier: PenguinMailFFI.Notifier, @unchecked Sendable {
     }
 }
 
+extension ReminderButtonKind {
+    /// The name the center's actions carry.
+    var action: String {
+        switch self {
+        case .join: "join"
+        case .snooze: "snooze"
+        }
+    }
+
+    init?(action: String) {
+        switch action {
+        case "join": self = .join
+        case "snooze": self = .snooze
+        default: return nil
+        }
+    }
+
+    /// Join opens the call, so the app comes forward with it; Snooze works in
+    /// the background.
+    var foreground: Bool { self == .join }
+}
+
+/// Posts the event reminders Rust plans, and tells Rust whether the system
+/// took each one, so one it refused is posted again.
+final class MacReminders: PenguinMailFFI.ReminderPoster, @unchecked Sendable {
+    private let desk: NoticeDesk
+    private let heard: @Sendable (String, Bool) -> Void
+
+    /// `heard` is `PenguinMail.reminderPosted`.
+    @MainActor init(desk: NoticeDesk, heard: @escaping @Sendable (String, Bool) -> Void) {
+        self.desk = desk
+        self.heard = heard
+    }
+
+    func post(notice: ReminderNoticeData) {
+        Task { @MainActor in
+            let taken = await self.show(notice)
+            self.heard(notice.id, taken)
+        }
+    }
+
+    func withdraw(ids: [String]) {
+        Task { @MainActor in self.desk.center.remove(ids) }
+    }
+
+    /// A reminder posted again goes up under the same id, which replaces the
+    /// one before.
+    @MainActor private func show(_ notice: ReminderNoticeData) async -> Bool {
+        guard await desk.authorized() else { return false }
+        let category = Self.category(for: notice.buttons)
+        desk.register(category)
+        return await desk.center.add(
+            PostedNotice(
+                id: notice.id, title: notice.title, subtitle: nil, body: notice.body,
+                category: category.id, target: notice.target))
+    }
+
+    /// The category for a reminder's buttons, apart from mail's.
+    static func category(for buttons: [ReminderButtonData]) -> NoticeCategory {
+        NoticeCategory(
+            id: "reminder." + buttons.map(\.kind.action).joined(separator: "+"),
+            actions: buttons.map {
+                .init(id: $0.kind.action, title: $0.title, foreground: $0.kind.foreground)
+            })
+    }
+}
+
 /// What a pick on a notification does in the app, once Rust has said what
 /// it means.
 @MainActor
@@ -112,10 +212,18 @@ final class NoticeResponses {
     var reveal: (ThreadKey) -> Void = { _ in }
     var reply: (ThreadKey) async -> Void = { _ in }
     var copy: (String) -> Void = { _ in }
+    /// Asks Rust what a pick on a reminder means: `PenguinMail.reminderChosen`.
+    var chooseReminder: (String, ReminderButtonKind?) async -> ReminderOutcome = { _, _ in .done }
+    var showEvent: (EventSpotData) async -> Void = { _ in }
+    var open: (URL) -> Void = { _ in }
 
     /// `action` is the center's action id: nil for a click on the notice
-    /// itself.
-    func picked(id: String, action: String?) async {
+    /// itself. A reminder carries the `target` Rust gave it.
+    func picked(id: String, action: String?, target: String? = nil) async {
+        if let target {
+            await pickedReminder(target: target, action: action)
+            return
+        }
         let kind = action.flatMap { NoticeButtonKind(action: $0) }
         // An action this app did not register asks for nothing.
         if action != nil, kind == nil { return }
@@ -128,6 +236,19 @@ final class NoticeResponses {
         case .done: break
         }
     }
+
+    private func pickedReminder(target: String, action: String?) async {
+        let kind = action.flatMap { ReminderButtonKind(action: $0) }
+        if action != nil, kind == nil { return }
+        switch await chooseReminder(target, kind) {
+        case .show(let spot): await showEvent(spot)
+        case .join(let url):
+            // Rust gives an https link from the event itself; nothing else
+            // is opened on the strength of a notification.
+            if let link = URL(string: url), link.scheme == "https" { open(link) }
+        case .snoozed, .done: break
+        }
+    }
 }
 
 /// Clicks on notifications that reach the app before its core is open, which
@@ -135,26 +256,27 @@ final class NoticeResponses {
 /// in order, once the core is up.
 @MainActor
 final class NoticeClicks {
-    private var waiting: [(id: String, action: String?)] = []
-    private var answer: ((String, String?) async -> Void)?
+    private var waiting: [(id: String, action: String?, target: String?)] = []
+    private var answer: ((String, String?, String?) async -> Void)?
 
-    /// A click: answered now when the core is up, else when it is.
-    func clicked(id: String, action: String?) async {
+    /// A click: answered now when the core is up, else when it is. A
+    /// reminder's click carries its `target`.
+    func clicked(id: String, action: String?, target: String? = nil) async {
         guard let answer else {
-            waiting.append((id, action))
+            waiting.append((id, action, target))
             return
         }
-        await answer(id, action)
+        await answer(id, action, target)
     }
 
     /// The core is up and `answer` is what a click does. Clicks that came
     /// first are answered now.
-    func ready(_ answer: @escaping (String, String?) async -> Void) {
+    func ready(_ answer: @escaping (String, String?, String?) async -> Void) {
         self.answer = answer
         let held = waiting
         waiting = []
         for click in held {
-            Task { await answer(click.id, click.action) }
+            Task { await answer(click.id, click.action, click.target) }
         }
     }
 }
@@ -167,8 +289,8 @@ final class SystemCenter: NoticeCenter {
 
     static var available: Bool { Bundle.main.bundleURL.pathExtension == "app" }
 
-    func authorize() async {
-        _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+    func authorize() async -> Bool {
+        (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
     func register(_ categories: [NoticeCategory]) {
@@ -186,14 +308,21 @@ final class SystemCenter: NoticeCenter {
                 }))
     }
 
-    func add(_ notice: PostedNotice) {
+    func add(_ notice: PostedNotice) async -> Bool {
         let content = UNMutableNotificationContent()
         content.title = notice.title
         if let subtitle = notice.subtitle { content.subtitle = subtitle }
         content.body = notice.body
         content.categoryIdentifier = notice.category
         content.sound = .default
-        center.add(UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
+        if let target = notice.target { content.userInfo = ["target": target] }
+        do {
+            try await center.add(
+                UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
+            return true
+        } catch {
+            return false
+        }
     }
 
     func remove(_ ids: [String]) {

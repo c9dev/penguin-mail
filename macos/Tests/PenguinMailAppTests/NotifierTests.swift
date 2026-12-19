@@ -12,10 +12,35 @@ final class FakeCenter: NoticeCenter {
     var categories: [NoticeCategory] = []
     var added: [PostedNotice] = []
     var removed: [String] = []
+    /// What the person answers the prompt, and whether the center takes what
+    /// is added.
+    var grants = true
+    var takes = true
+    /// While set, the prompt stays open until `answer()`.
+    var holdsPrompt = false
+    private var open: [CheckedContinuation<Void, Never>] = []
 
-    func authorize() async { authorizations += 1 }
+    func authorize() async -> Bool {
+        authorizations += 1
+        if holdsPrompt { await withCheckedContinuation { open.append($0) } }
+        return grants
+    }
+
+    func answer() {
+        holdsPrompt = false
+        let waiting = open
+        open = []
+        for one in waiting { one.resume() }
+    }
+
     func register(_ categories: [NoticeCategory]) { self.categories = categories }
-    func add(_ notice: PostedNotice) { added.append(notice) }
+
+    func add(_ notice: PostedNotice) async -> Bool {
+        guard takes else { return false }
+        added.append(notice)
+        return true
+    }
+
     func remove(_ ids: [String]) { removed += ids }
 }
 
@@ -55,6 +80,38 @@ struct NotifierTests {
         try await until("the second notice") { center.added.count == 2 }
         #expect(center.authorizations == 1)
         #expect(center.categories.count == 1)
+    }
+
+    /// Phase D review M2: a notice that comes while the prompt is open waits
+    /// for the answer, and the prompt is asked once.
+    @Test func aNoticeWaitsForTheAuthorizationAnswer() async throws {
+        let center = FakeCenter()
+        center.holdsPrompt = true
+        let notifier = MacNotifier(center: center)
+        notifier.post(notice: notice("first"))
+        try await until("the prompt") { center.authorizations == 1 }
+        notifier.post(notice: notice("second"))
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(center.added.isEmpty, "nothing goes up before the person answers")
+        center.answer()
+        try await until("both notices") { center.added.count == 2 }
+        #expect(Set(center.added.map(\.id)) == ["first", "second"])
+        #expect(center.authorizations == 1)
+    }
+
+    @Test func aRefusalPostsNothingAndIsAskedAgainNextTime() async throws {
+        let center = FakeCenter()
+        center.grants = false
+        let notifier = MacNotifier(center: center)
+        notifier.post(notice: notice("first"))
+        try await until("the first answer") { center.authorizations == 1 }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(center.added.isEmpty)
+        // The person turns notifications on in System Settings.
+        center.grants = true
+        notifier.post(notice: notice("second"))
+        try await until("the second notice") { !center.added.isEmpty }
+        #expect(center.added.map(\.id) == ["second"])
     }
 
     @Test func aNoticeWithOtherButtonsGetsItsOwnCategory() async throws {
@@ -97,7 +154,7 @@ struct NotifierTests {
         await clicks.clicked(id: "launch", action: nil)
         await clicks.clicked(id: "again", action: "reply")
         #expect(answered.isEmpty, "nothing is answered with no core")
-        clicks.ready { id, action in answered.append("\(id):\(action ?? "-")") }
+        clicks.ready { id, action, _ in answered.append("\(id):\(action ?? "-")") }
         try await until("the held clicks") { answered.count == 2 }
         #expect(answered == ["launch:-", "again:reply"], "in the order they came")
         // After that, a click is answered at once.

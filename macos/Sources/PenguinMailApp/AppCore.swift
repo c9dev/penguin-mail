@@ -54,6 +54,7 @@ final class AppCore {
     /// Picks on notifications, which Rust words and this app carries out.
     @ObservationIgnored let notices = NoticeResponses()
     @ObservationIgnored private var notifier: MacNotifier?
+    @ObservationIgnored private var reminders: MacReminders?
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
     @ObservationIgnored private(set) var networkWatch: NetworkWatch?
@@ -460,10 +461,28 @@ final class AppCore {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(code, forType: .string)
         }
+        notices.chooseReminder = { [mail] target, button in
+            (try? await mail.reminderChosen(target: target, button: button)) ?? .done
+        }
+        notices.showEvent = { [weak self] spot in
+            self?.showWindow("main")
+            NSApp.activate()
+            await self?.main.showEvent(spot)
+        }
+        notices.open = { NSWorkspace.shared.open($0) }
         guard let center else { return }
-        let notifier = MacNotifier(center: center)
+        // Mail and reminders go through one center and one authorization.
+        let desk = NoticeDesk(center: center)
+        let notifier = MacNotifier(center: center, desk: desk)
         self.notifier = notifier
-        Task { try? await mail.setNotifier(notifier: notifier) }
+        let reminders = MacReminders(desk: desk) { [mail] id, taken in
+            mail.reminderPosted(id: id, accepted: taken)
+        }
+        self.reminders = reminders
+        Task {
+            try? await mail.setNotifier(notifier: notifier)
+            await mail.setReminderPoster(poster: reminders)
+        }
     }
 
     /// Reads the Dock menu's rows again, for the next time it opens.

@@ -11,7 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     var start: Start? {
         didSet {
             guard case .running(let core) = start else { return }
-            clicks.ready { id, action in await core.notices.picked(id: id, action: action) }
+            clicks.ready { id, action, target in
+                await core.notices.picked(id: id, action: action, target: target)
+            }
         }
     }
 
@@ -40,12 +42,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     ) {
         let id = response.notification.request.identifier
         let action = response.actionIdentifier
+        // A reminder carries the target Rust gave it.
+        let target = response.notification.request.content.userInfo["target"] as? String
         // The center calls this back on the main thread, as it asks us to.
         nonisolated(unsafe) let finish = completionHandler
         Task { @MainActor in
             // A click before the core is open waits for it.
             await self.clicks.clicked(
-                id: id, action: action == UNNotificationDefaultActionIdentifier ? nil : action)
+                id: id, action: action == UNNotificationDefaultActionIdentifier ? nil : action,
+                target: target)
             finish()
         }
     }
