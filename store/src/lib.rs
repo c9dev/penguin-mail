@@ -16,6 +16,7 @@ pub mod drafts;
 mod error;
 pub mod event_reminders;
 pub mod ews;
+pub mod feeds;
 pub mod flags;
 pub mod follow_ups;
 pub mod image_senders;

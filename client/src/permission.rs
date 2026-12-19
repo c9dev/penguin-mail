@@ -68,7 +68,8 @@ fn company(provider: Provider) -> &'static str {
         | Provider::Pop3
         | Provider::Jmap
         | Provider::Ews
-        | Provider::CalDav => "Google",
+        | Provider::CalDav
+        | Provider::Feeds => "Google",
     }
 }
 
@@ -81,7 +82,8 @@ fn settings_of(provider: Provider) -> &'static str {
         | Provider::Pop3
         | Provider::Jmap
         | Provider::Ews
-        | Provider::CalDav => "Gmail",
+        | Provider::CalDav
+        | Provider::Feeds => "Gmail",
     }
 }
 

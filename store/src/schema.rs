@@ -1260,6 +1260,24 @@ CREATE TABLE ews_accounts (
 "#,
     "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
     "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
+    // Calendars subscribed to by link: the link, what the last fetch left
+    // for the next one to send, and why it failed. The calendar and its
+    // events are stored as any calendar's.
+    r#"
+CREATE TABLE feeds (
+    account_id    INTEGER NOT NULL,
+    calendar      TEXT NOT NULL,
+    url           TEXT NOT NULL,
+    named         INTEGER NOT NULL DEFAULT 0,
+    etag          TEXT,
+    last_modified TEXT,
+    fetched_at    INTEGER,
+    interval_secs INTEGER,
+    error         TEXT,
+    PRIMARY KEY (account_id, calendar),
+    FOREIGN KEY (account_id, calendar) REFERENCES calendars(account_id, id) ON DELETE CASCADE
+);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

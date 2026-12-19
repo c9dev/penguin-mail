@@ -381,3 +381,48 @@ fn an_outlook_exdate_in_a_windows_zone_keeps_the_series_repeating() {
     let shown = mailrs_domain::calendar::expand(event, event.start, event.start + 5 * week);
     assert_eq!(shown.len(), 3, "four weeks less the one skipped: {shown:?}");
 }
+
+fn feed(name: &str) -> mailrs_dav::ical::Feed {
+    mailrs_dav::ical::read_feed(&fixture(name), "cal").unwrap()
+}
+
+#[test]
+fn a_google_holiday_feed_reads_as_all_day_events_under_ids_without_underscores() {
+    let feed = feed("google-us-holidays.ics");
+    assert_eq!(feed.name.as_deref(), Some("Holidays in United States"));
+    assert_eq!(feed.events.len(), 24);
+    assert!(feed.events.iter().all(|e| e.all_day));
+    assert!(feed.events.iter().all(|e| !e.id.contains('_')));
+    assert!(feed.series.is_empty());
+    assert_eq!(feed.events[0].title, "Martin Luther King Jr. Day");
+}
+
+#[test]
+fn a_team_feed_keeps_its_series_exception_exdate_zone_and_refresh() {
+    let feed = feed("team-feed.ics");
+    assert_eq!(feed.name.as_deref(), Some("Team schedule"));
+    assert_eq!(feed.zone.as_deref(), Some("Europe/Lisbon"));
+    assert_eq!(feed.refresh, Some(12 * 3600));
+    assert_eq!(feed.series, ["standup-1@example.test"]);
+    let master = feed
+        .events
+        .iter()
+        .find(|e| e.id == "standup-1@example.test")
+        .unwrap();
+    assert!(master.rules.iter().any(|r| r.starts_with("RRULE")));
+    assert!(master.rules.iter().any(|r| r.starts_with("EXDATE")));
+    assert_eq!(master.zone, "Europe/Lisbon");
+    let changed: Vec<_> = feed.events.iter().filter(|e| e.series.is_some()).collect();
+    assert_eq!(changed.len(), 1);
+    assert_eq!(changed[0].title, "Stand-up (late)");
+    assert!(feed.events.iter().any(|e| e.all_day && e.title == "Offsite"));
+}
+
+#[test]
+fn a_published_ttl_counts_when_no_refresh_interval_is_given() {
+    let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-PUBLISHED-TTL:PT24H\r\nEND:VCALENDAR\r\n";
+    assert_eq!(
+        mailrs_dav::ical::read_feed(text, "c").unwrap().refresh,
+        Some(86_400)
+    );
+}

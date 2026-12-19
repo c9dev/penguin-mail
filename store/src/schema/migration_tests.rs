@@ -1469,13 +1469,13 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
     assert_eq!(sign_in.goa_id(), None);
 }
 
-/// The sixth to last migration copies the wrapper of each cached body onto
+/// The seventh to last migration copies the wrapper of each cached body onto
 /// its message, so the list can mark mail whose body is no longer cached.
 #[test]
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1502,13 +1502,13 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     assert_eq!(security, 0);
 }
 
-/// The fourth to last migration marks the events a booking already filed as filed
+/// The fifth to last migration marks the events a booking already filed as filed
 /// from no version, so a changed booking offers Update Calendar.
 #[test]
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1523,4 +1523,43 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
         .query_row("SELECT synced_at FROM booking_events", [], |r| r.get(0))
         .unwrap();
     assert_eq!(synced, 0);
+}
+
+/// The last migration adds the subscriptions' table and touches nothing
+/// else: a store held back one version keeps its account, calendar and
+/// events, and a subscription's events go with it when it is removed.
+#[test]
+fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
+             VALUES (1, 'primary', 'Me', '#fff', 'owner', 'UTC', 1);",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let kept: i64 = conn
+        .query_row("SELECT COUNT(*) FROM calendars", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kept, 1);
+    let holder = crate::feeds::holder(&conn, 5).unwrap();
+    assert_eq!(holder.provider, mailrs_domain::Provider::Feeds);
+    assert_eq!(crate::feeds::holder(&conn, 9).unwrap().id, holder.id);
+    crate::feeds::add(&conn, holder.id, "feed:a", "A", false, "https://x.test/a.ics").unwrap();
+    conn.execute(
+        "INSERT INTO events (account_id, calendar, id, uid, etag, starts_at, ends_at, zone, all_day, title, place, description, busy, status, private)
+         VALUES (?1, 'feed:a', 'e', 'e', '', 0, 1, 'UTC', 1, 'T', '', '', 0, 'confirmed', 0)",
+        [holder.id],
+    )
+    .unwrap();
+    crate::calendar_list::remove_calendar(&conn, holder.id, "feed:a").unwrap();
+    for table in ["events", "feeds"] {
+        let left: i64 = conn
+            .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "{table}");
+    }
 }

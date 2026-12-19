@@ -545,6 +545,8 @@ impl Secrets {
                     ])
                 })
             }
+            // The holder of subscriptions signs in nowhere and keeps no secret.
+            Provider::Feeds => Box::new(|| Ok(())),
             Provider::Microsoft => {
                 let tokens = Arc::clone(&self.microsoft);
                 Box::new(move || tokens.delete(id))
