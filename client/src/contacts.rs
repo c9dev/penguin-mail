@@ -3,6 +3,7 @@
 //! after a message goes out.
 
 pub mod book;
+pub mod keeper;
 pub mod people;
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};

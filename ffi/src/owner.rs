@@ -196,6 +196,10 @@ pub(crate) struct Owned {
     pub(crate) calendar_changes: crate::calendar::OwnedChanges,
     /// Keeps the calendar copy fresh, once the owner started it.
     pub(crate) keeper: RefCell<Option<Rc<mailrs_client::calendar::keeper::Keeper>>>,
+    /// Reads the address books, once the owner started it.
+    pub(crate) contacts_keeper: RefCell<
+        Option<Rc<mailrs_client::contacts::keeper::Keeper<crate::contacts::keep::OwnerEars>>>,
+    >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
     /// Swift's picture shrinker, once it has handed it over.
@@ -282,6 +286,7 @@ impl Owned {
                 Rc::clone(&core),
             )),
             keeper: RefCell::new(None),
+            contacts_keeper: RefCell::new(None),
             calendars_open: RefCell::default(),
             next: RefCell::default(),
             reminders: RefCell::default(),
@@ -415,20 +420,18 @@ impl Owned {
             });
         }
         if books.read || !books.forget.is_empty() {
-            let (core, listener) = (Rc::clone(&self.core), Arc::clone(&self.listener));
+            let (core, keeper) = (Rc::clone(&self.core), self.contacts_keeper());
             self.tasks.spawner().spawn(Box::pin(async move {
                 let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
                     return;
                 };
-                let read = mailrs_client::settings::carry::contacts(
-                    &mailrs_client::settings::carry::CoreBooks(&core),
-                    &settings,
-                    &accounts,
-                    &books,
-                )
-                .await;
-                for account in read.needs_permission() {
-                    listener.changed(EngineEvent::ContactsNeedPermission { account });
+                let port = mailrs_client::settings::carry::CoreBooks(&core);
+                mailrs_client::settings::carry::forgetting(&port, &accounts, &books).await;
+                if books.read
+                    && let Some(keeper) = keeper
+                {
+                    let on = mailrs_client::settings::carry::reading(&settings, &accounts);
+                    keeper.read(&port, &on, true).await;
                 }
             }));
         }
@@ -549,6 +552,7 @@ impl Owner {
                 owned.sending.start_scheduler();
                 owned.start_storage_checks();
                 owned.start_calendars();
+                owned.start_contacts();
                 owned.start_unread();
                 mailrs_client::shortcuts::edit::apply(&owned.settings.settings());
                 pool.run_until(async {

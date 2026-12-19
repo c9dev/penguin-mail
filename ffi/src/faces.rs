@@ -40,6 +40,14 @@ pub(crate) struct Faces {
     settled: RefCell<HashSet<String>>,
 }
 
+impl Faces {
+    /// An address book was read: the photo index is read again at the
+    /// next face.
+    pub(crate) fn stale(&self) {
+        *self.files.borrow_mut() = None;
+    }
+}
+
 #[uniffi::export]
 impl PenguinMail {
     /// The face for `email`: the contact's photo, else the sender's logo

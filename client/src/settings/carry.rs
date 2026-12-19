@@ -83,15 +83,9 @@ impl Read {
     }
 }
 
-/// Reads the address books of the accounts switched on when a change
-/// asked for it, and forgets those switched off. Forgetting waits for
+/// Forgets the stored contacts of the accounts switched off. It waits for
 /// nothing: a failure is logged and the next change tries again.
-pub async fn contacts(
-    books: &impl Books,
-    settings: &Settings,
-    accounts: &[Account],
-    asked: &AddressBooks,
-) -> Read {
+pub async fn forgetting(books: &impl Books, accounts: &[Account], asked: &AddressBooks) {
     for email in &asked.forget {
         let Some(id) = account_of(accounts, email) else {
             continue;
@@ -100,6 +94,17 @@ pub async fn contacts(
             tracing::warn!(error = %err, "could not delete the stored contacts");
         }
     }
+}
+
+/// Reads the address books of the accounts switched on when a change
+/// asked for it, and forgets those switched off.
+pub async fn contacts(
+    books: &impl Books,
+    settings: &Settings,
+    accounts: &[Account],
+    asked: &AddressBooks,
+) -> Read {
+    forgetting(books, accounts, asked).await;
     let on = reading(settings, accounts);
     let refreshed = if asked.read && !on.is_empty() {
         Some(books.refresh_stale(&on).await)

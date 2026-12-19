@@ -21,6 +21,7 @@ mod calendar;
 mod categories;
 mod commands;
 mod compose;
+mod contacts;
 mod customize;
 mod drafts;
 mod error;

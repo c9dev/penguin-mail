@@ -22,6 +22,7 @@ mod calendar_editor;
 mod calendar_next;
 mod commands;
 mod compose;
+mod contacts;
 mod drafts;
 mod faces;
 mod hidden;

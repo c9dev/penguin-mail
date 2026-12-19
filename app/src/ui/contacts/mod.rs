@@ -577,7 +577,7 @@ impl Contacts {
                 app.refresh_contacts(true);
                 return;
             }
-            if let Some((_, url)) = app.contacts_api_off.borrow().clone() {
+            if let Some((_, url)) = app.contacts_keeper().off() {
                 gtk::UriLauncher::new(&url).launch(
                     banner.root().and_downcast_ref::<gtk::Window>(),
                     gio::Cancellable::NONE,
@@ -936,7 +936,7 @@ impl Contacts {
             }
         }
         self.banner
-            .set_revealed(app.contacts_api_off.borrow().is_some());
+            .set_revealed(app.contacts_keeper().off().is_some());
         self.draw_side();
         self.draw_list();
         // A reload under an open form keeps what the person typed.

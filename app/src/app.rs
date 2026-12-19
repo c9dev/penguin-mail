@@ -22,8 +22,9 @@ use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
 use crate::ui::window::{MainWindow, Notice};
-use mailrs_client::calendar::keeper::{self, CoreSource, Hears, Keeper, api_off};
+use mailrs_client::calendar::keeper::{self, CoreSource, Hears, Keeper};
 use mailrs_client::compose::Identity;
+use mailrs_client::contacts::keeper as contacts_keeper;
 use mailrs_client::core::Core;
 use mailrs_client::listing::on_screen::Reveal;
 use mailrs_client::notify::{self, run::Carry};
@@ -156,9 +157,10 @@ pub struct App {
     /// list reloads only after new mail arrives.
     contacts: Contacts,
     pub(crate) contacts_stale: Cell<bool>,
-    /// The People API is off in the person's Google project: the service
-    /// and the address that turns it on, until a read works again.
-    pub contacts_api_off: RefCell<Option<(String, String)>>,
+    /// Reads the address books and remembers that the People API is off in
+    /// the person's Google project, until a read works again. Made on first
+    /// use over this app's window.
+    contacts_keeper: RefCell<Option<Rc<contacts_keeper::Keeper<ContactsEars>>>>,
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
@@ -270,7 +272,7 @@ impl App {
             settings_broken: RefCell::new(opened.broken),
             contacts: Rc::new(RefCell::new(Rc::new(Vec::new()))),
             contacts_stale: Cell::new(true),
-            contacts_api_off: RefCell::new(None),
+            contacts_keeper: RefCell::new(None),
             contacts_visible: Cell::new(false),
             calendars: RefCell::new(None),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
@@ -1286,61 +1288,21 @@ impl App {
         if accounts.is_empty() {
             return;
         }
-        let this = Rc::clone(self);
+        let (this, keeper) = (Rc::clone(self), self.contacts_keeper());
         glib::spawn_future_local(async move {
-            let book = this.core.contacts();
-            let now = mailrs_sync::now_millis();
-            let read = {
-                let accounts = accounts.clone();
-                this.core
-                    .call(async move { book.refresh_stale(&accounts, now).await })
-                    .await
-            };
-            match read {
-                Ok(refreshed) => {
-                    // Each account Google refused asks for itself, so the
-                    // person grants the one they just switched on.
-                    if let (true, Some(window)) = (ask, this.window()) {
-                        for account_id in &refreshed.needs_permission {
-                            window.ask_permission(
-                                *account_id,
-                                Permission::Contacts,
-                                Occasion::Needed,
-                            );
-                        }
-                    }
-                    if this.contacts_api_off.borrow_mut().take().is_some() {
-                        this.tell_window(Notice::ContactsLoaded);
-                    }
-                    this.contacts_added();
-                    if refreshed.contacts == 0 && refreshed.photos == 0 {
-                        return;
-                    }
-                    tracing::info!(
-                        contacts = refreshed.contacts,
-                        photos = refreshed.photos,
-                        "read the address book"
-                    );
-                }
-                Err(err) => {
-                    // A People API switched off in the Google Cloud project
-                    // refuses before Google can ask for the permission, so
-                    // the person has to hear what to turn on.
-                    if let Some((service, url)) = api_off(&err) {
-                        // Contacts says so in a banner of its own.
-                        if ask && !this.contacts_visible.get() {
-                            this.tell_window(Notice::ApiOff {
-                                service: &service,
-                                enable_url: &url,
-                            });
-                        }
-                        *this.contacts_api_off.borrow_mut() = Some((service, url));
-                        this.tell_window(Notice::ContactsLoaded);
-                    }
-                    tracing::warn!(error = %err, "could not read the address book");
-                }
-            }
+            let books = mailrs_client::settings::carry::CoreBooks(&this.core);
+            keeper.read(&books, &accounts, ask).await;
         });
+    }
+
+    /// The address book keeper, made on first use over this app's window.
+    pub fn contacts_keeper(self: &Rc<Self>) -> Rc<contacts_keeper::Keeper<ContactsEars>> {
+        let mut slot = self.contacts_keeper.borrow_mut();
+        Rc::clone(slot.get_or_insert_with(|| {
+            Rc::new(contacts_keeper::Keeper::new(ContactsEars(Rc::downgrade(
+                self,
+            ))))
+        }))
     }
 
     /// Reads the address books at startup and every hour after that.
@@ -2160,6 +2122,43 @@ impl mailrs_client::add_account::added::AccountSettings for AppSettings<'_> {
 
     fn change(&self, change: Change) {
         self.0.change_settings(change);
+    }
+}
+
+/// The app's side of the address book keeper: a refused permission asks,
+/// a switched-off API tells the person, and a read refreshes what shows.
+pub struct ContactsEars(std::rc::Weak<App>);
+
+impl contacts_keeper::Ears for ContactsEars {
+    fn needs_permission(&self, account: AccountId) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.ask_permission(account, Permission::Contacts, Occasion::Needed);
+        }
+    }
+
+    fn api_off(&self, service: &str, enable_url: &str, ask: bool) {
+        // Contacts says so in a banner of its own.
+        if let Some(app) = self.0.upgrade()
+            && ask
+            && !app.contacts_visible.get()
+        {
+            app.tell_window(Notice::ApiOff {
+                service,
+                enable_url,
+            });
+        }
+    }
+
+    fn banner(&self) {
+        if let Some(app) = self.0.upgrade() {
+            app.tell_window(Notice::ContactsLoaded);
+        }
+    }
+
+    fn changed(&self) {
+        if let Some(app) = self.0.upgrade() {
+            app.contacts_added();
+        }
     }
 }
 

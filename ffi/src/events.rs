@@ -62,6 +62,14 @@ pub enum EngineEvent {
     /// Reading an account's contacts needs the person to grant a
     /// permission Google withheld.
     ContactsNeedPermission { account: i64 },
+    /// The People API is switched off in the person's Google project:
+    /// the service and the page that turns it on. Contacts says so in a
+    /// banner; `ContactsChanged` takes it down again.
+    ContactsApiOff { service: String, enable_url: String },
+    /// An address book was read, or the banner for a switched-off API
+    /// changed: Contacts, the composers' suggestions and the contact
+    /// photos read again.
+    ContactsChanged,
     /// An account's reported space on the server changed.
     StorageChanged,
     /// The calendar copy changed: a read of a provider found events, or

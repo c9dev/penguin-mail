@@ -110,6 +110,20 @@ impl Running {
     }
 }
 
+/// Where the owner keeps its settings file.
+pub fn settings_path(running: &mut Running) -> std::path::PathBuf {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(|core| -> LocalBoxFuture<'static, std::path::PathBuf> {
+                let path = Settings::path_for(core.demo_folder());
+                Box::pin(async move { path })
+            }),
+        )
+        .unwrap()
+}
+
 /// Changes the settings as Preferences does: in the file the owner reads,
 /// which it reads again when `accounts_changed` says the accounts or the
 /// sidebar changed.
