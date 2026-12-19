@@ -114,8 +114,9 @@ and in that pane, also has Rename, Color and Remove Account. Rules is a pane
 and Automatic Reply is a sheet from the account's menu; when a switch to JMAP
 turned rules off, its line has a Show Rules button. Keyboard shortcuts are
 recorded with a sheet that reads the key press and sends it to Rust, which
-decides what it means, swaps and refusals included. The assistant's settings
-come with the assistant. Settings > Writing holds Signing and Encryption
+decides what it means, swaps and refusals included. Settings > AI holds the
+assistant's switches, connections, web search, MCP servers, skills and Other
+AI Apps, described below. Settings > Writing holds Signing and Encryption
 where gpg or gpgsm is installed, described below.
 
 The main window is at parity with the GTK app. Several rows can be selected,
@@ -256,6 +257,43 @@ the sheet waits for it for five minutes. The keychain holds every secret
 under the same names as the legacy app, so either app finds what the other
 stored, though each asks once for an item it did not make.
 
+## The assistant
+
+Command-J, or the sparkle button in the toolbar, opens the assistant as an
+inspector on the right of the main window. Detach moves the same chat into
+a window of its own and Dock brings it back; closing the detached window
+docks the chat instead of ending it. The words, the markdown blocks, the
+approval cards, the model list and the rules for what a question may do
+come from Rust (`client::assistant::{words,markdown,pane,models}`), and the
+window draws them. One chat belongs to the app, not to a window. Summarize and Explain sit above
+the open conversation and in the View menu. A link in an answer asks
+"Open this link?" before it opens, and an approval card has no default
+button, so Return never allows an action.
+
+Settings > AI has the same groups as the GTK Preferences page, from
+`client::preferences::ai`: Safety, Always Allowed, AI Language, Reasoning
+and Conversation; Connections with Test; what each feature uses; Web Search;
+MCP Servers with a status line that refreshes while the page is open;
+Skills; and Other AI Apps. A saved key or token is write-only: the field
+never shows it, and an empty typed value removes it.
+
+What differs on a Mac:
+
+- **Skill scripts do not run.** They need a Linux sandbox (`bwrap`), so the
+  Skills group says scripts are unavailable and offers no Allow Network. A
+  skill's instructions still work. Open Folder shows the skills folder
+  (`~/Library/Application Support/penguin-mail/skills`) in Finder.
+- **Other AI Apps go through a relay.** The app listens on a standing
+  socket while the switch is on, and the settings text it shows starts
+  the app's own executable with `--mcp` (or `--mcp-bridge` for Claude's
+  subscription tools). That start is answered before SwiftUI loads. The
+  socket and its file go when the app quits.
+- **Quitting needs no question.** Command-Q with a turn running stops it,
+  answers No to every open card, stops the MCP servers the app started and
+  closes the socket. It does not wait for a model.
+- **Reading an unsubscribe page out of sight** needs a hidden web view,
+  which the Mac app does not have yet.
+
 ## Linux only
 
 GNOME Online Accounts and the snap keyring plug notice appear only in the
@@ -264,9 +302,8 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: the
-assistant with its pills (I), and the remaining app shell with loose
-messages, storage warnings and the restart offer (J). The main window's
+in `docs/superpowers/plans`: the remaining app shell with loose messages,
+storage warnings and the restart offer (J). The main window's
 toolbar is the system's own, which the person customizes.
 
 The calendar differs from the GTK app in a few places the owner decides on:

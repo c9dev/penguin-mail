@@ -170,11 +170,15 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           account setup and the certificate review, what an account
           offers, rules, contacts, the model that reads bookings,
           search words, notifications and event reminders, the
-          assistant and its tools, reading an unsubscribe page, the
+          assistant and its tools (client::assistant::{words, markdown,
+          pane, models, relay}, the AI settings in client::preferences::ai),
+          reading an unsubscribe page, the
           demo, and the core each frontend starts the engine through
 ffi/      the core as Swift reaches it, through UniFFI: async calls,
           plain records and one listener for engine events, with the
-          core on a thread of its own;
+          core on a thread of its own; the assistant is ffi::assistant,
+          the outside-apps socket and relay ffi::relay, and the AI
+          settings ffi::settings::ai;
           ffi/bindgen/ is UniFFI's Swift generator at the same version
 macos/    the Swift package of the SwiftUI Mac app, built into
           Penguin Mail.app by scripts/build-macos-app.sh
