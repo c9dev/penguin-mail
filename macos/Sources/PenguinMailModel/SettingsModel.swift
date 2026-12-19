@@ -88,6 +88,16 @@ public final class SettingsModel {
         sheets = AccountSheets(mail: mail)
         ai.loader = { try await handle.aiPage() }
         ai.changer = { key, value in try await handle.aiChange(key: key, value: value) }
+        ai.connections.backend = AIBackend(
+            connections: { try await handle.aiConnections() },
+            usedFor: { try await handle.aiUsedFor() },
+            found: { try await handle.aiFound() },
+            test: { try await handle.aiTest(connection: $0, entered: $1) },
+            saveKey: { try await handle.aiSaveKey(connection: $0, provider: $1, text: $2) },
+            models: { try await handle.aiModels(feature: $0, entered: $1) },
+            chooseUse: { try await handle.aiChooseUse(feature: $0, index: $1) },
+            chooseModel: { try await handle.aiChooseModel(feature: $0, model: $1) },
+            useFound: { try await handle.aiUseFound(index: $0) })
     }
 
     /// Opens the window's side of the core, or nothing when the core is
@@ -167,6 +177,7 @@ public final class SettingsModel {
             if rules?.account != wanted { await openRules(wanted) }
         case .ai:
             await ai.load()
+            await ai.connections.load()
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }

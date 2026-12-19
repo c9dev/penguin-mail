@@ -55,7 +55,8 @@ struct SettingsRenderTests {
         let page = try #require(model.ai.page)
         #expect(!page.safety.rows.isEmpty)
         #expect(page.allowed.tools.isEmpty, "nothing was answered Always Allow, so the group hides")
-        try render(AIPane(model: model), named: "settings-ai", size: CGSize(width: 600, height: 900))
+        try await Task.sleep(for: .milliseconds(500))
+        try render(AIPane(model: model), named: "settings-ai", size: CGSize(width: 600, height: 1500))
         // Other shows the name field.
         await model.ai.change("language", .index(index: page.language.other))
         #expect(model.ai.page?.language.showsName == true)

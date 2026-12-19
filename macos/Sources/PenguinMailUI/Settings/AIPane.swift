@@ -10,6 +10,8 @@ struct AIPane: View {
 
     var body: some View {
         Form {
+            ConnectionsGroup(model: model.ai.connections)
+            UsedForGroup(model: model.ai.connections)
             if let page = model.ai.page {
                 PaneForm(
                     groups: [page.safety],
