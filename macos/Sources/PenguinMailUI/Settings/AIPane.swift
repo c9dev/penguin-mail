@@ -14,6 +14,8 @@ struct AIPane: View {
             UsedForGroup(model: model.ai.connections)
             WebSearchGroup(model: model.ai.tools)
             McpGroup(model: model.ai.tools)
+            SkillsGroup(model: model.ai.outside)
+            OutsideAppsGroup(model: model.ai.outside)
             if let page = model.ai.page {
                 PaneForm(
                     groups: [page.safety],

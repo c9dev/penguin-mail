@@ -14,6 +14,8 @@ public final class AIPageModel {
     public let connections = AIConnectionsModel()
     /// Web Search and MCP Servers.
     public let tools = AIToolsModel()
+    /// Skills and Other AI Apps.
+    public let outside = AIOutsideModel()
     /// What a language name that failed its check said, until the next
     /// change that works.
     public private(set) var languageError: String?
@@ -93,6 +95,7 @@ public final class AIPageModel {
         closed = true
         connections.close()
         tools.close()
+        outside.close()
         loader = nil
         changer = nil
     }

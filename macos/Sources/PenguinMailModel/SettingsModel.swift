@@ -110,6 +110,13 @@ public final class SettingsModel {
             remove: { try await handle.aiMcpRemove(name: $0) },
             enable: { try await handle.aiMcpEnable(name: $0, on: $1) },
             test: { try await handle.aiMcpTest(was: $0, input: $1) })
+        ai.outside.backend = AIOutsideBackend(
+            skills: { try await handle.aiSkills() },
+            enable: { try await handle.aiSkillEnable(id: $0, on: $1) },
+            network: { try await handle.aiSkillNetwork(id: $0, on: $1) },
+            openFolder: { try await handle.aiOpenSkillsFolder() },
+            outside: { try await handle.aiOutside() },
+            setOutside: { try await handle.aiOutsideSet(on: $0) })
     }
 
     /// Opens the window's side of the core, or nothing when the core is
@@ -191,6 +198,7 @@ public final class SettingsModel {
             await ai.load()
             await ai.connections.load()
             await ai.tools.load()
+            await ai.outside.load()
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }
