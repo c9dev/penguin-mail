@@ -36,6 +36,7 @@ async fn opening_loads_then_draws_the_sidebar_list_and_first_person() {
     assert!(matches!(drawn[0], Drawn::Banner(None)));
     assert!(matches!(drawn[1], Drawn::Sidebar(_)));
     let list = desk.last_list();
+    assert_eq!(list.list_id, "all");
     let names: Vec<&str> = list.rows.iter().map(|r| r.name.as_str()).collect();
     assert_eq!(names, ["Ada Lovelace", "Priya Raman", "Zed Zimmer"]);
     assert_eq!(list.selected.as_deref(), Some(list.rows[0].id.as_str()));

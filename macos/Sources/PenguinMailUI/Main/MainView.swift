@@ -16,6 +16,8 @@ public struct MainView: View {
         Group {
             if model.spaces.shown == .calendar {
                 CalendarSpace(model: model)
+            } else if model.spaces.shown == .contacts {
+                ContactsSpace(model: model)
             } else {
                 mailSpace
             }
@@ -36,7 +38,7 @@ public struct MainView: View {
     private var mailSpace: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 160, ideal: 200, max: 280)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)

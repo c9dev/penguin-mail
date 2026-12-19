@@ -295,6 +295,7 @@ fn the_demo_lists_its_contacts_as_twelve_people() {
         until("the list", &heard, all_listed);
         let list = heard.last_list().unwrap();
         assert_eq!(list.title, "All contacts", "{mode:?}");
+        assert_eq!(list.list_id, "all");
         assert_eq!(
             list.rows.len(),
             12,

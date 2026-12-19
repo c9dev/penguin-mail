@@ -23,6 +23,7 @@ struct SpaceSwitchView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .controlSize(.small)
             .labelsHidden()
             .padding(.horizontal, 10).padding(.vertical, 6)
         }

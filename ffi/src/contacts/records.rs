@@ -15,17 +15,30 @@ use mailrs_domain::AccountId;
 /// The picture beside a name.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ContactFaceData {
-    /// The photo's file name under the photo folder.
+    /// The whole path of the photo's file.
     pub file: Option<String>,
     pub initials: String,
     /// Which of the nine colors the initials sit on.
     pub hue: u32,
 }
 
+thread_local! {
+    /// Where the photos of contacts are kept, which the owner's thread
+    /// says each time it loads: a face names its photo by the whole path.
+    static PHOTOS: std::cell::RefCell<std::path::PathBuf> = Default::default();
+}
+
+/// Says where the photos are kept, for the faces drawn on this thread.
+pub(crate) fn set_photo_dir(dir: std::path::PathBuf) {
+    PHOTOS.with(|p| *p.borrow_mut() = dir);
+}
+
 impl From<page::Face> for ContactFaceData {
     fn from(face: page::Face) -> Self {
         ContactFaceData {
-            file: face.file,
+            file: face
+                .file
+                .map(|f| PHOTOS.with(|p| p.borrow().join(f).to_string_lossy().into_owned())),
             initials: face.initials,
             hue: face.hue as u32,
         }
@@ -137,6 +150,8 @@ pub struct ContactListData {
     pub sub: String,
     pub status: Option<ContactStatusData>,
     pub rows: Vec<ContactRowData>,
+    /// The list on screen: the id `show_list` takes.
+    pub list_id: String,
     pub selected: Option<String>,
     /// How many rows are picked, while Select is on.
     pub picked: Option<u32>,
@@ -151,6 +166,7 @@ impl From<ListData> for ContactListData {
     fn from(list: ListData) -> Self {
         let query = list.query;
         ContactListData {
+            list_id: list.list_id,
             title: list.heading.title,
             sub: list.heading.sub,
             status: list.status.map(|s| ContactStatusData {

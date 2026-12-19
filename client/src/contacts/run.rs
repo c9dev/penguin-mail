@@ -94,6 +94,8 @@ pub struct Lane {
 /// What the list column shows.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ListData {
+    /// The list on screen, as `List::id` says it.
+    pub list_id: String,
     pub heading: Heading,
     /// Words in place of rows, when the list has none or its account is
     /// off.
@@ -472,6 +474,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 _ => None,
             };
             ListData {
+                list_id: state.list.id(),
                 heading: lists::heading(&state.data, &state.list, rows.len(), &state.query, &reads),
                 status: shown.status,
                 selected: state.selected.clone(),

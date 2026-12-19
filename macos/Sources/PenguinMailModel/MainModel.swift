@@ -149,6 +149,8 @@ public final class MainModel {
     public let spaces: Spaces
     /// The calendar page, opened with the window.
     public let calendar: CalendarModel
+    /// The Contacts space, opened when it first shows.
+    public let contacts: ContactsModel
     /// The next event, under the mailboxes.
     public let next: NextEventModel
     /// What Rust tells the window of changes to events: the question, the
@@ -339,6 +341,7 @@ public final class MainModel {
         commands = CommandStates(mail: mail)
         spaces = Spaces(mail: mail)
         calendar = CalendarModel(mail: mail)
+        contacts = ContactsModel(mail: mail)
         eventChanges = CalendarChanges(mail: mail)
         next = NextEventModel(mail: mail)
         menus = SidebarMenus(mail: mail)
@@ -486,6 +489,7 @@ public final class MainModel {
         eventChanges.stop()
         next.stop()
         calendar.close()
+        contacts.close()
         listTask?.cancel()
         listTask = nil
         dayTask?.cancel()
