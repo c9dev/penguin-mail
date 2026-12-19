@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
 - Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.
 - A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.
 - Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.
@@ -29,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
 - Asking the assistant to read a PDF no longer crashes the app.
 - The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
 - A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
