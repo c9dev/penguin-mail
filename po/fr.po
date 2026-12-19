@@ -13404,31 +13404,31 @@ msgstr ""
 "désactivé, Google refuse donc avant de pouvoir vous demander votre "
 "autorisation. Activez-le, attendez une minute et réessayez."
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "Téléchargez un nouveau fichier .deb pour mettre à jour"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "Les mises à jour viennent de dnf"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "Les mises à jour viennent de pacman"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "Les mises à jour viennent de Flathub"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "Les mises à jour viennent du Snap Store"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "Les mises à jour viennent de Nix"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "Téléchargez une nouvelle AppImage pour mettre à jour"
 

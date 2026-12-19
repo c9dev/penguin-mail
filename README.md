@@ -316,15 +316,20 @@ method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
 downloaded copy, use a flag instead: `sh install.sh --flatpak`. Read a script
 before you pipe it into a shell: [install.sh](install.sh) is short.
 
-Penguin Mail runs on Linux x86_64, macOS Apple Silicon and Intel, and
-Windows 10 or later on x86_64. On
+Penguin Mail runs on Linux x86_64, macOS on Apple Silicon, and
+Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
+also come for 64-bit ARM (arm64): the files end in `_arm64.deb`,
+`.aarch64.rpm` and `-aarch64.AppImage`, and the tarball and zip are named `-aarch64`, and the apt and dnf repositories
+serve both kinds of computer. The Arch package, Flatpak and snap are
+x86_64 only. On
 Linux, the .deb, the rpm and the Arch package need GTK 4.20, libadwaita
 1.8 and WebKitGTK 6.0 from your distribution, as Ubuntu 26.04, Fedora 43
 and Arch's own repositories
 have; the snap brings its own. Debian 13 has GTK 4.18 and libadwaita 1.7,
 which that .deb refuses; each release carries a second .deb built on
-Debian 13, `penguin-mail_<version>~deb13_amd64.deb`, which installs there
-with `sudo apt install ./penguin-mail_*~deb13_amd64.deb` and updates by
+Debian 13, `penguin-mail_<version>~deb13_amd64.deb` (`_arm64.deb` on
+arm64), which installs there
+with `sudo apt install ./penguin-mail_*~deb13_*.deb` and updates by
 hand from the next release. On Ubuntu 24.04 and the releases built on
 it, such as Pop!_OS 24.04 and Linux Mint 22, apt refuses the .deb for its
 older GTK and libadwaita; install the snap there. The Flatpak comes from
@@ -349,7 +354,8 @@ has the details.
 
 Download the macOS zip for your computer from the
 [latest release](https://github.com/c9dev/penguin-mail/releases/latest):
-`macos-arm64` for Apple Silicon or `macos-x86_64` for an Intel Mac. Unzip it,
+`macos-arm64`, for Apple Silicon. Intel Macs can stay on version 1.1.1 for
+now. Unzip it,
 move `Penguin Mail.app` to Applications, and open it from Finder. The bundle
 includes its GTK libraries, so you do not need Homebrew to run it. The app
 bundle records the minimum macOS version each build requires.
@@ -407,6 +413,8 @@ install it, replacing `X.Y.Z` with the version:
 sudo apt install ./penguin-mail_X.Y.Z_amd64.deb
 ```
 
+On an arm64 computer, download `penguin-mail_X.Y.Z_arm64.deb` instead.
+
 apt pulls in the libraries it needs. The `.deb` also adds the apt
 repository above, so later versions arrive with `sudo apt upgrade`.
 
@@ -419,6 +427,8 @@ tar xzf penguin-mail-X.Y.Z-x86_64.tar.gz
 cd penguin-mail-X.Y.Z-x86_64
 ./install-files.sh .
 ```
+
+On an arm64 computer, use `penguin-mail-X.Y.Z-aarch64.tar.gz` instead.
 
 It starts in the tray at login unless you run it as
 `NO_AUTOSTART=1 ./install-files.sh .`.

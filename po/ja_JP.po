@@ -13010,31 +13010,31 @@ msgstr ""
 "Googleが権限確認の前に拒否しています。有効にしてから1分待ち、再試行してくださ"
 "い。"
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "新しい .deb ファイルをダウンロードして更新"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "dnf で更新します"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "pacman で更新します"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "Flathub で更新します"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "Snap Store で更新します"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "Nix で更新します"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "更新するには新しい AppImage をダウンロードしてください"
 

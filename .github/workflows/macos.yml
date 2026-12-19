@@ -9,11 +9,13 @@ on:
       use_cache:
         type: boolean
         default: true
-      # A JSON list of the architectures to build. Omitted, both build, which
-      # is what the release workflow wants.
+      # A JSON list of the architectures to build. Homebrew no longer ships
+      # Intel bottles, so an x86_64 run compiles GTK's whole stack from source
+      # and passes the job time limit. Only arm64 builds until Intel gets
+      # another source of GTK.
       arches:
         type: string
-        default: '["arm64","x86_64"]'
+        default: '["arm64"]'
     # A run without them still builds: without the clients the app cannot
     # sign in to Google or Microsoft, and without the Apple credentials the
     # zips are marked -unsigned. Pull requests run without any of them.

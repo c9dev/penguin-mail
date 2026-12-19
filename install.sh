@@ -267,7 +267,7 @@ Linux) ;;
 Darwin)
     step System "macOS"
     step Download "$RELEASES/latest"
-    step Next "Get the macOS zip for your Mac (macos-arm64 or macos-x86_64), unzip it and move Penguin Mail.app to Applications."
+    step Next "Get the macos-arm64 zip, unzip it and move Penguin Mail.app to Applications. It needs an Apple silicon Mac."
     return 0 ;;
 *) die "$os is not supported. Downloads: $RELEASES/latest" ;;
 esac

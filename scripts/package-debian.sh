@@ -12,7 +12,7 @@
 # libjavascriptcoregtk-6.0-dev and libsoup-3.0-dev. The package carries no
 # apt repository entry: the repository serves Ubuntu builds.
 #
-# Then: sudo apt install ./dist-debian/penguin-mail_<version>~deb13_amd64.deb
+# Then: sudo apt install ./dist-debian/penguin-mail_<version>~deb13_<amd64 or arm64>.deb
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

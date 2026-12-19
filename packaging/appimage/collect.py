@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect Ubuntu's runtime files without changing the application's build."""
 import glob
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -9,6 +10,8 @@ import sys
 
 root = Path(sys.argv[1]).resolve()
 seen = set()
+# Debian's name for the library folder: x86_64-linux-gnu or aarch64-linux-gnu.
+triplet = f'{platform.machine()}-linux-gnu'
 
 
 def copy(path):
@@ -35,15 +38,15 @@ def copy(path):
 
 # Libraries loaded at runtime do not appear in the app's ELF dependencies.
 for pattern in [
-    '/usr/lib/x86_64-linux-gnu/webkitgtk-6.0',
-    '/usr/lib/x86_64-linux-gnu/gio/modules/libgiognutls.so',
-    '/usr/lib/x86_64-linux-gnu/gio/modules/libdconfsettings.so',
-    '/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0',
-    '/usr/lib/x86_64-linux-gnu/gstreamer-1.0',
-    '/usr/lib/x86_64-linux-gnu/dri',
-    '/usr/lib/x86_64-linux-gnu/libgallium-*.so',
-    '/usr/lib/x86_64-linux-gnu/libEGL_mesa.so.0',
-    '/usr/lib/x86_64-linux-gnu/libGLESv2.so.2',
+    f'/usr/lib/{triplet}/webkitgtk-6.0',
+    f'/usr/lib/{triplet}/gio/modules/libgiognutls.so',
+    f'/usr/lib/{triplet}/gio/modules/libdconfsettings.so',
+    f'/usr/lib/{triplet}/gdk-pixbuf-2.0',
+    f'/usr/lib/{triplet}/gstreamer-1.0',
+    f'/usr/lib/{triplet}/dri',
+    f'/usr/lib/{triplet}/libgallium-*.so',
+    f'/usr/lib/{triplet}/libEGL_mesa.so.0',
+    f'/usr/lib/{triplet}/libGLESv2.so.2',
     '/usr/libexec/glycin-loaders',
     '/usr/share/glycin-loaders', '/usr/share/glvnd/egl_vendor.d/50_mesa.json',
     '/usr/share/glib-2.0/schemas', '/usr/share/mime',
@@ -71,7 +74,7 @@ for path in Path('/usr/share/doc').glob('*/copyright'):
 copy('/usr/share/common-licenses')
 print(f'Collected {len(seen)} runtime paths')
 
-subprocess.run(['gio-querymodules', str(root / 'usr/lib/x86_64-linux-gnu/gio/modules')], check=True)
+subprocess.run(['gio-querymodules', str(root / f'usr/lib/{triplet}/gio/modules')], check=True)
 
 fonts = root / 'etc/fonts/fonts.conf'
 fonts.write_text(fonts.read_text().replace('</fontconfig>', '<dir prefix="relative">../../usr/share/fonts</dir>\n</fontconfig>'))
