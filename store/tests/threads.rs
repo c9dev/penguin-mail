@@ -535,3 +535,67 @@ fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
             .any(|r| r.message_id.as_deref() == Some("a2") && r.security == Some(kept))
     );
 }
+
+#[test]
+fn sent_sorts_and_dates_a_conversation_by_the_newest_message_sent() {
+    let (conn, a) = common::db();
+    store(
+        &conn,
+        &[
+            meta(a, "mine1", "t1", 100, &["SENT"]),
+            // Someone replied to t1 long after, and t2 holds only sent mail.
+            meta(a, "reply1", "t1", 900, &["INBOX"]),
+            meta(a, "mine2", "t2", 500, &["SENT"]),
+            meta(a, "mine3", "t3", 300, &["SENT"]),
+            meta(a, "reply3", "t3", 400, &["INBOX"]),
+        ],
+    );
+    let sent = ThreadFilter::account(a, set("SENT"));
+    let rows = threads::list_threads(&conn, &sent, 0, 10).unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|r| (r.id.as_str(), r.last_message_at))
+            .collect::<Vec<_>>(),
+        [("t2", 500), ("t3", 300), ("t1", 100)]
+    );
+    // The row stands for the sent message, and paging by it keeps the order.
+    assert_eq!(rows[2].preview_message_id.as_deref(), Some("mine1"));
+    let first = threads::list_threads_after(&conn, &sent, None, 2).unwrap();
+    let next = threads::list_threads_after(&conn, &sent, first.last(), 2).unwrap();
+    assert_eq!(ids(next), ["t1"]);
+    // Other folders still go by the newest message overall.
+    let inbox = ThreadFilter::account(a, set("INBOX"));
+    let rows = threads::list_threads(&conn, &inbox, 0, 10).unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|r| (r.id.as_str(), r.last_message_at))
+            .collect::<Vec<_>>(),
+        [("t1", 900), ("t3", 400)]
+    );
+}
+
+#[test]
+fn sent_date_follows_a_message_leaving_the_folder() {
+    let (conn, a) = common::db();
+    store(
+        &conn,
+        &[
+            meta(a, "m1", "t1", 100, &["SENT"]),
+            meta(a, "m2", "t1", 200, &["SENT"]),
+            meta(a, "m3", "t2", 150, &["SENT"]),
+        ],
+    );
+    let sent = ThreadFilter::account(a, set("SENT"));
+    assert_eq!(
+        ids(threads::list_threads(&conn, &sent, 0, 10).unwrap()),
+        ["t1", "t2"]
+    );
+    messages::apply(&conn, a, &[Change::label("m2", "SENT", false)]).unwrap();
+    let rows = threads::list_threads(&conn, &sent, 0, 10).unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|r| (r.id.as_str(), r.last_message_at))
+            .collect::<Vec<_>>(),
+        [("t2", 150), ("t1", 100)]
+    );
+}

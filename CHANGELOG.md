@@ -30,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.
 - Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
 - Asking the assistant to read a PDF no longer crashes the app.
 - The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.

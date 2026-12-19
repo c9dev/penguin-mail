@@ -1260,6 +1260,19 @@ CREATE TABLE ews_accounts (
 "#,
     "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
     "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
+    // The date of the newest message of a thread that sits in a Sent
+    // mailbox, 0 for a thread with none. The Sent list sorts and dates its
+    // threads by it, so a reply from someone else does not move your own
+    // mail down the list.
+    r#"
+ALTER TABLE threads ADD COLUMN sent_at INTEGER NOT NULL DEFAULT 0;
+UPDATE threads SET sent_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+    JOIN mailboxes b ON b.key = l.mailbox
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0);
+CREATE INDEX threads_by_sent_order ON threads(sent_at DESC, account_id, id) WHERE sent_at > 0;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

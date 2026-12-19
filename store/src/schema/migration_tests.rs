@@ -1475,7 +1475,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1502,13 +1502,13 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     assert_eq!(security, 0);
 }
 
-/// The fourth to last migration marks the events a booking already filed as filed
+/// The fifth to last migration marks the events a booking already filed as filed
 /// from no version, so a changed booking offers Update Calendar.
 #[test]
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1523,4 +1523,37 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
         .query_row("SELECT synced_at FROM booking_events", [], |r| r.get(0))
         .unwrap();
     assert_eq!(synced, 0);
+}
+
+/// A thread's `sent_at` starts as the date of its newest message in a Sent
+/// mailbox, and 0 for a thread with none.
+#[test]
+fn threads_get_the_date_of_their_newest_sent_message() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
+             (1, 1, 'SENT', 'Sent', 'folder', 'sent'), (2, 1, 'INBOX', 'Inbox', 'folder', 'inbox');
+         INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'm1', 't1', 'a@example.org', '[]', '[]', 'Hi', 10, '', 1, 0, 1),
+                    (1, 'm2', 't1', 'a@example.org', '[]', '[]', 'Hi', 90, '', 1, 0, 1),
+                    (1, 'm3', 't2', 'a@example.org', '[]', '[]', 'Hi', 50, '', 1, 0, 1);
+         INSERT INTO message_mailboxes (account_id, message_id, mailbox) VALUES
+             (1, 'm1', 1), (1, 'm2', 2), (1, 'm3', 2);
+         INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, unread, starred, has_attachments) VALUES
+             (1, 't1', 90, 'Hi', '', '', 2, 0, 0, 0), (1, 't2', 50, 'Hi', '', '', 1, 0, 0, 0);",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let sent: Vec<i64> = conn
+        .prepare("SELECT sent_at FROM threads ORDER BY id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(sent, [10, 0]);
 }
