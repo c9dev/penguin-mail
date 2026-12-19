@@ -10,7 +10,11 @@ case "${1:-}" in
     --runtime-probe) command="$APPDIR/usr/lib/penguin-mail/probe"; preload='$ORIGIN/appimage-runtime.so'; shift ;;
     --runtime-cli) command="$APPDIR/usr/bin/penguin-mail-cli"; shift ;;
 esac
-exec "$APPDIR/lib64/ld-linux-x86-64.so.2" \
-    --library-path "$APPDIR/usr/lib/x86_64-linux-gnu:$APPDIR/lib/x86_64-linux-gnu" \
+case $(uname -m) in
+    aarch64) loader=lib/ld-linux-aarch64.so.1; triplet=aarch64-linux-gnu ;;
+    *) loader=lib64/ld-linux-x86-64.so.2; triplet=x86_64-linux-gnu ;;
+esac
+exec "$APPDIR/$loader" \
+    --library-path "$APPDIR/usr/lib/$triplet:$APPDIR/lib/$triplet" \
     --preload "$preload" \
     "$command" "$@"

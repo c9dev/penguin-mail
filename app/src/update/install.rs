@@ -165,7 +165,7 @@ pub async fn run(
             if !unpacked.success() {
                 return Err(fail(format!("could not unpack {}", package.display())));
             }
-            let tree = work.join(format!("penguin-mail-{version}-x86_64"));
+            let tree = work.join(super::version::tarball_name(&version));
             let mut script = tokio::process::Command::new(tree.join("install-files.sh"));
             script
                 .arg(&tree)
@@ -293,7 +293,8 @@ mod tests {
     #[tokio::test]
     async fn a_tarball_installs_into_the_prefix_through_its_own_script() {
         let dir = tempfile::tempdir().unwrap();
-        let name = "penguin-mail-9.9.9-x86_64";
+        let name = super::super::version::tarball_name(&Version::parse("9.9.9").unwrap());
+        let name = name.as_str();
         let tree = dir.path().join("src").join(name);
         std::fs::create_dir_all(tree.join("bin")).unwrap();
         std::fs::write(tree.join("bin/penguin-mail"), "new").unwrap();

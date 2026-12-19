@@ -170,11 +170,11 @@ msgstr "Alıntılanan geçmiş daraltılmışken yanıtlama"
 msgid "The assistant beside your mail"
 msgstr "Postanızın yanındaki asistan"
 
-#: app/src/app.rs:546
+#: app/src/app.rs:556
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tüm postalar okundu olarak işaretlenemedi: {reason}"
 
-#: app/src/app.rs:593
+#: app/src/app.rs:603
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -416,46 +416,46 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} okunmamış ileti"
 msgstr[1] "{account}, {count} okunmamış ileti"
 
-#: app/src/tray.rs:250 app/src/ui/sidebar.rs:2617
+#: app/src/tray.rs:260 app/src/ui/sidebar.rs:2617
 msgid "Mark All as Read"
 msgstr "Tümünü Okundu Olarak İşaretle"
 
-#: app/src/tray.rs:254
+#: app/src/tray.rs:264
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail'i Aç"
 
-#: app/src/tray.rs:255 app/src/ui/composer/mod.rs:432
+#: app/src/tray.rs:265 app/src/ui/composer/mod.rs:432
 #: app/src/ui/composer/mod.rs:773 app/src/ui/composer/mod.rs:1752
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:597
+#: app/src/ui/thread_list.rs:644
 msgid "New Message"
 msgstr "Yeni İleti"
 
-#: app/src/tray.rs:256 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4102
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4113
 msgid "Check for Mail"
 msgstr "Postaları Kontrol Et"
 
-#: app/src/tray.rs:261 app/src/update/mod.rs:98
+#: app/src/tray.rs:271 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "{version} Güncellemesini Kur"
 
-#: app/src/tray.rs:267
+#: app/src/tray.rs:277
 msgid "What's New in {version}"
 msgstr "{version} Sürümündeki Yenilikler"
 
-#: app/src/tray.rs:272 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:282 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1377 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1389 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Güncellemeleri Kontrol Et"
 
-#: app/src/tray.rs:277 app/src/ui/window.rs:4124
+#: app/src/tray.rs:287 app/src/ui/window.rs:4135
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Çık"
 
-#: app/src/tray.rs:289 app/src/tray.rs:336 app/src/tray/windows.rs:179
+#: app/src/tray.rs:299 app/src/tray.rs:346 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -477,7 +477,7 @@ msgstr "Yenilikler"
 msgid "Website"
 msgstr "Web Sitesi"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4123
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4134
 msgid "Donate"
 msgstr "Bağış Yap"
 
@@ -485,7 +485,7 @@ msgstr "Bağış Yap"
 msgid "License"
 msgstr "Lisans"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4122
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4133
 msgid "About Penguin Mail"
 msgstr "Penguin Mail Hakkında"
 
@@ -650,7 +650,7 @@ msgstr "Tekrar Dene"
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
+#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
 #: app/src/ui/composer/mod.rs:2248 app/src/ui/composer/mod.rs:2472
 #: app/src/ui/composer/mod.rs:2896 app/src/ui/composer/mod.rs:3354
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
@@ -829,7 +829,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail indirdiği tüm iletileri bu bilgisayarda tutar."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1747
+#: app/src/ui/preferences.rs:1759
 msgid "Days"
 msgstr "Gün"
 
@@ -994,7 +994,7 @@ msgstr "Google projenizi yeniden kullanın"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2509
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2517
 msgid "Open Google Cloud"
 msgstr "Google Cloud'u Aç"
 
@@ -1092,14 +1092,14 @@ msgstr "Bu konuşmayı açıkla"
 msgid "Choose a Model"
 msgstr "Model Seç"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4241
-#: app/src/ui/window.rs:4242
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4252
+#: app/src/ui/window.rs:4253
 msgid "Detach"
 msgstr "Ayır"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5032 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5043 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Kapat"
 
@@ -1332,7 +1332,7 @@ msgstr "{server} düzenle"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2612 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3843
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -1415,7 +1415,7 @@ msgstr "Sına"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3354
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:3354
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -2006,7 +2006,7 @@ msgstr "İptal Edildi"
 msgid "Tentative"
 msgstr "Kesin Değil"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1544
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1556
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2120,11 +2120,11 @@ msgstr "Bitiş tarihi"
 msgid "End time"
 msgstr "Bitiş saati"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1699
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1711
 msgid "Starts"
 msgstr "Başlangıç"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1701
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1713
 msgid "Ends"
 msgstr "Bitiş"
 
@@ -2290,8 +2290,8 @@ msgid "Time zone"
 msgstr "Saat dilimi"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:477
-#: app/src/ui/thread_list.rs:437 app/src/ui/thread_list.rs:443
-#: app/src/ui/thread_list.rs:1391
+#: app/src/ui/thread_list.rs:482 app/src/ui/thread_list.rs:488
+#: app/src/ui/thread_list.rs:1491
 msgid "More"
 msgstr "Diğer"
 
@@ -2836,8 +2836,8 @@ msgid "All-day"
 msgstr "Tüm gün"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1564
-#: app/src/ui/preferences.rs:1755
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1576
+#: app/src/ui/preferences.rs:1767
 msgid "%a"
 msgstr "%a"
 
@@ -3320,15 +3320,15 @@ msgstr "Bu Sertifikayı Kabul Et"
 msgid "Could not paste the image"
 msgstr "Resim yapıştırılamadı"
 
-#: app/src/ui/composer/editor.rs:301
+#: app/src/ui/composer/editor.rs:315
 msgid "Describe Picture…"
 msgstr "Resmi Açıkla…"
 
-#: app/src/ui/composer/editor.rs:332
+#: app/src/ui/composer/editor.rs:346
 msgid "Describe Picture"
 msgstr "Resmi Açıkla"
 
-#: app/src/ui/composer/editor.rs:334
+#: app/src/ui/composer/editor.rs:348
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -3336,7 +3336,7 @@ msgstr ""
 "Ekran okuyucular resim yerine bu sözcükleri okur. Resim yüklenemediğinde de "
 "bu metin gösterilir."
 
-#: app/src/ui/composer/editor.rs:338 app/src/ui/composer/editor.rs:342
+#: app/src/ui/composer/editor.rs:352 app/src/ui/composer/editor.rs:356
 msgid "Description"
 msgstr "Açıklama"
 
@@ -4161,7 +4161,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4114
 msgid "Contacts"
 msgstr "Kişiler"
 
@@ -4427,7 +4427,7 @@ msgstr "{name} kişisini VIP’lere ekle"
 msgid "Every conversation with this person"
 msgstr "Bu kişiyle olan tüm yazışmalar"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:384
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:429
 msgid "New Message (C)"
 msgstr "Yeni İleti (C)"
 
@@ -4463,7 +4463,7 @@ msgstr[1] "{count} yazışma"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:517
 #: app/src/ui/sidebar.rs:587 app/src/ui/sidebar.rs:2213
-#: app/src/ui/thread_list.rs:458
+#: app/src/ui/thread_list.rs:503
 msgid "Mail"
 msgstr "Posta"
 
@@ -4843,7 +4843,7 @@ msgid "Export…"
 msgstr "Dışa Aktar…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4113
+#: app/src/ui/window.rs:4124
 msgid "Customize Toolbar…"
 msgstr "Araç Çubuğunu Özelleştir…"
 
@@ -5478,7 +5478,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "E-postamı Gizle'ye İzin Ver"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4340
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4351
 msgid "Add an account first"
 msgstr "Önce bir hesap ekleyin"
 
@@ -6333,7 +6333,7 @@ msgstr ""
 "Her etkinlikten önce, etkinliğin veya takviminin belirlediği zamanlarda "
 "bildirim"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4087
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4098
 msgid "Show Declined Events"
 msgstr "Reddedilen Etkinlikleri Göster"
 
@@ -6648,112 +6648,120 @@ msgid "Not available in demo mode"
 msgstr "Demo kipinde kullanılamaz"
 
 #: app/src/ui/preferences.rs:1378
+msgid "Top Bar Icon"
+msgstr "Üst Çubuk Simgesi"
+
+#: app/src/ui/preferences.rs:1380
+msgid "Hidden removes the icon; Penguin Mail keeps syncing"
+msgstr "Gizli, simgeyi kaldırır; Penguin Mail eşitlemeyi sürdürür"
+
+#: app/src/ui/preferences.rs:1390
 msgid "Look for a new release once a day"
 msgstr "Günde bir kez yeni sürüm ara"
 
-#: app/src/ui/preferences.rs:1385
+#: app/src/ui/preferences.rs:1397
 msgid "Updates"
 msgstr "Güncellemeler"
 
-#: app/src/ui/preferences.rs:1419
+#: app/src/ui/preferences.rs:1431
 msgid "{used} of {limit}"
 msgstr "{used} / {limit}"
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1443
 msgid "{amount} · Full"
 msgstr "{amount} · Dolu"
 
-#: app/src/ui/preferences.rs:1433
+#: app/src/ui/preferences.rs:1445
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Neredeyse dolu"
 
-#: app/src/ui/preferences.rs:1445
+#: app/src/ui/preferences.rs:1457
 msgid "Senders Who May Load Images"
 msgstr "Resim Yükleyebilen Gönderenler"
 
-#: app/src/ui/preferences.rs:1446 app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1458 app/src/ui/preferences.rs:1467
 msgid "Nobody yet"
 msgstr "Henüz kimse yok"
 
-#: app/src/ui/preferences.rs:1457
+#: app/src/ui/preferences.rs:1469
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} gönderen"
 msgstr[1] "{count} gönderen"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1479
 msgid "Anyone at this domain"
 msgstr "Bu alan adındaki herkes"
 
-#: app/src/ui/preferences.rs:1469
+#: app/src/ui/preferences.rs:1481
 msgid "This address"
 msgstr "Bu adres"
 
-#: app/src/ui/preferences.rs:1474
+#: app/src/ui/preferences.rs:1486
 msgid "Stop Loading Images from This Sender"
 msgstr "Bu Gönderenin Resimlerini Yüklemeyi Durdur"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1493
 msgid "Stop loading images from {sender}"
 msgstr "{sender} göndericisinden resim yüklemeyi durdur"
 
-#: app/src/ui/preferences.rs:1557
+#: app/src/ui/preferences.rs:1569
 msgid "Monday to Friday"
 msgstr "Pazartesiden Cumaya"
 
-#: app/src/ui/preferences.rs:1558
+#: app/src/ui/preferences.rs:1570
 msgid "Every day of the week"
 msgstr "Haftanın her günü"
 
-#: app/src/ui/preferences.rs:1559
+#: app/src/ui/preferences.rs:1571
 msgid "No days"
 msgstr "Hiçbir gün"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1578
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1569
+#: app/src/ui/preferences.rs:1581
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1635
+#: app/src/ui/preferences.rs:1647
 msgid "Time Format"
 msgstr "Saat Biçimi"
 
-#: app/src/ui/preferences.rs:1639
+#: app/src/ui/preferences.rs:1651
 msgid "Automatic follows the system clock format"
 msgstr "Otomatik, sistemin saat biçimini izler"
 
-#: app/src/ui/preferences.rs:1653
+#: app/src/ui/preferences.rs:1665
 msgid "Week Starts On"
 msgstr "Haftanın İlk Günü"
 
-#: app/src/ui/preferences.rs:1658
+#: app/src/ui/preferences.rs:1670
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Otomatik, yerel ayarın haftanın ilk gününü izler"
 
-#: app/src/ui/preferences.rs:1672
+#: app/src/ui/preferences.rs:1684
 msgid "Working Hours"
 msgstr "Çalışma Saatleri"
 
-#: app/src/ui/preferences.rs:1691
+#: app/src/ui/preferences.rs:1703
 msgid "Hours"
 msgstr "Saatler"
 
-#: app/src/ui/preferences.rs:1742
+#: app/src/ui/preferences.rs:1754
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1777
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1812
 msgid "Show Only Subscribed Folders"
 msgstr "Yalnızca Abone Olunan Klasörleri Göster"
 
-#: app/src/ui/preferences.rs:1802
+#: app/src/ui/preferences.rs:1814
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -6761,31 +6769,31 @@ msgstr ""
 "Abone olmadığınız klasörler kenar çubuğunda görünmez. Bunları hesabın "
 "menüsündeki Klasörleri Yönet bölümünden seçin."
 
-#: app/src/ui/preferences.rs:1846
+#: app/src/ui/preferences.rs:1858
 msgid "Could not change the folders: {reason}"
 msgstr "Klasörler değiştirilemedi: {reason}"
 
-#: app/src/ui/preferences.rs:1890
+#: app/src/ui/preferences.rs:1902
 msgid "Never Translate"
 msgstr "Asla Çevirme"
 
-#: app/src/ui/preferences.rs:1892
+#: app/src/ui/preferences.rs:1904
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Bu dillerdeki iletiler için çeviri önerilmez"
 
-#: app/src/ui/preferences.rs:1921
+#: app/src/ui/preferences.rs:1933
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: app/src/ui/preferences.rs:1925
+#: app/src/ui/preferences.rs:1937
 msgid "Language"
 msgstr "Dil"
 
-#: app/src/ui/preferences.rs:1926
+#: app/src/ui/preferences.rs:1938
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail yeni dili yeniden başlatıldıktan sonra gösterir"
 
-#: app/src/ui/preferences.rs:2007 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2019 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "İmza yok"
 
@@ -6865,7 +6873,7 @@ msgstr "Son Kullanılan Takvim Hesabı"
 msgid "Same as New Messages"
 msgstr "Yeni İletilerle Aynı"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:359
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:404
 msgid "All Inboxes"
 msgstr "Tüm Gelen Kutuları"
 
@@ -6884,7 +6892,7 @@ msgstr "{account} Hesabını Aşağı Taşı"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4120 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4131 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Tercihler"
 
@@ -7598,7 +7606,7 @@ msgstr "Otomatik Yanıt…"
 msgid "Rules…"
 msgstr "Kurallar…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4106
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4117
 msgid "Hide My Email…"
 msgstr "E-postamı Gizle…"
 
@@ -7870,26 +7878,26 @@ msgstr "Gövde"
 msgid "New Template"
 msgstr "Yeni Şablon"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:367
 msgid "No Mail"
 msgstr "Posta Yok"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:340
+#: app/src/ui/thread_list.rs:385
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Posta ara, ör. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:379 app/src/ui/thread_list.rs:399
+#: app/src/ui/thread_list.rs:424 app/src/ui/thread_list.rs:444
 msgid "Show Mailboxes"
 msgstr "Posta Kutularını Göster"
 
-#: app/src/ui/thread_list.rs:389
+#: app/src/ui/thread_list.rs:434
 msgid "Search (/)"
 msgstr "Ara (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:398
+#: app/src/ui/thread_list.rs:443
 msgid "Search mail"
 msgstr "Posta ara"
 
@@ -8219,7 +8227,7 @@ msgstr "Postalar yüklenemedi: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} eklendi. Postalar indiriliyor…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3408
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3419
 msgid "{account} is signed in again."
 msgstr "{account} hesabında yeniden oturum açıldı."
 
@@ -8374,73 +8382,73 @@ msgstr "Sertifikayı İncele"
 msgid "Could not keep the certificate"
 msgstr "Sertifika kaydedilemedi"
 
-#: app/src/ui/window.rs:2397
+#: app/src/ui/window.rs:2405
 msgid "Could not delete the mail: {reason}"
 msgstr "Postalar silinemedi: {reason}"
 
-#: app/src/ui/window.rs:2507
+#: app/src/ui/window.rs:2515
 msgid "Turn On the {service}"
 msgstr "{service} Hizmetini Aç"
 
-#: app/src/ui/window.rs:2709 app/src/ui/window.rs:2712
+#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2723
 msgid "Move to Inbox"
 msgstr "Gelen Kutusu'na taşı"
 
-#: app/src/ui/window.rs:2889
+#: app/src/ui/window.rs:2900
 msgid "Search all folders"
 msgstr "Tüm klasörlerde ara"
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2964
 msgid "Select mail from one account to tag it."
 msgstr "İşaret etiketi eklemek için tek bir hesaptan posta seçin."
 
-#: app/src/ui/window.rs:2965
+#: app/src/ui/window.rs:2976
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Bu hesapta henüz işaret etiketi yok. Outlook'ta bir tane oluşturun."
 
-#: app/src/ui/window.rs:3086
+#: app/src/ui/window.rs:3097
 msgid "Add an account to reply or forward"
 msgstr "Yanıtlamak veya iletmek için bir hesap ekleyin"
 
-#: app/src/ui/window.rs:3191
+#: app/src/ui/window.rs:3202
 msgid "Could not include {file}: {reason}"
 msgstr "{file} eklenemedi: {reason}"
 
-#: app/src/ui/window.rs:3272
+#: app/src/ui/window.rs:3283
 msgid "The server had already sent this message."
 msgstr "Sunucu bu iletiyi zaten göndermişti."
 
-#: app/src/ui/window.rs:3277
+#: app/src/ui/window.rs:3288
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Bu ileti başka bir uygulamada iptal edildi ve artık Taslaklar'da değil."
 
-#: app/src/ui/window.rs:3293 app/src/ui/window.rs:3316
+#: app/src/ui/window.rs:3304 app/src/ui/window.rs:3327
 msgid "Could not open the draft: {reason}"
 msgstr "Taslak açılamadı: {reason}"
 
-#: app/src/ui/window.rs:3608
+#: app/src/ui/window.rs:3619
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Penguin Mail'in bu derlemesinde Microsoft ile oturum açma yok."
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3633
 msgid "Continue in your browser"
 msgstr "Tarayıcınızda devam edin"
 
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3683
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Penguin Mail'in bu derlemesinde Google ile oturum açma yok."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3675
+#: app/src/ui/window.rs:3686
 msgid "Set up your own Google project"
 msgstr "Kendi Google projenizi kurun"
 
-#: app/src/ui/window.rs:3694
+#: app/src/ui/window.rs:3705
 msgid "Get a Release"
 msgstr "Sürüm İndir"
 
-#: app/src/ui/window.rs:3818
+#: app/src/ui/window.rs:3829
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8448,88 +8456,88 @@ msgstr ""
 "Sunucunun daha sonra göndermek üzere tuttuğu iletiler kontrol edilemedi, bu "
 "yüzden {account} kaldırılmadı: {reason}"
 
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3840
 msgid "Remove {account}?"
 msgstr "{account} kaldırılsın mı?"
 
-#: app/src/ui/window.rs:3848
+#: app/src/ui/window.rs:3859
 msgid "Remove Anyway"
 msgstr "Yine de Kaldır"
 
-#: app/src/ui/window.rs:3861
+#: app/src/ui/window.rs:3872
 msgid "Removed {account}"
 msgstr "{account} kaldırıldı"
 
-#: app/src/ui/window.rs:3863
+#: app/src/ui/window.rs:3874
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} kaldırılamadı: {reason}"
 
-#: app/src/ui/window.rs:4083
+#: app/src/ui/window.rs:4094
 msgid "Refresh"
 msgstr "Yenile"
 
-#: app/src/ui/window.rs:4096 app/src/ui/window.rs:4194
+#: app/src/ui/window.rs:4107 app/src/ui/window.rs:4205
 msgid "Assistant"
 msgstr "Asistan"
 
-#: app/src/ui/window.rs:4104
+#: app/src/ui/window.rs:4115
 msgid "Add Account…"
 msgstr "Hesap Ekle…"
 
-#: app/src/ui/window.rs:4105
+#: app/src/ui/window.rs:4116
 msgid "New Smart Mailbox…"
 msgstr "Yeni Akıllı Posta Kutusu…"
 
-#: app/src/ui/window.rs:4117
+#: app/src/ui/window.rs:4128
 msgid "Customize Mailboxes…"
 msgstr "Posta Kutularını Özelleştir…"
 
-#: app/src/ui/window.rs:4121 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4132 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
-#: app/src/ui/window.rs:4130 app/src/ui/window.rs:4132
+#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4143
 msgid "Main Menu"
 msgstr "Ana Menü"
 
-#: app/src/ui/window.rs:4206 app/src/ui/window.rs:4207
+#: app/src/ui/window.rs:4217 app/src/ui/window.rs:4218
 msgid "Dock"
 msgstr "Sabitle"
 
-#: app/src/ui/window.rs:4287
+#: app/src/ui/window.rs:4298
 msgid "Open a conversation first."
 msgstr "Önce bir konuşma açın."
 
-#: app/src/ui/window.rs:4341
+#: app/src/ui/window.rs:4352
 msgid "Add a mail account first"
 msgstr "Önce bir posta hesabı ekleyin"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4658
+#: app/src/ui/window.rs:4669
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} hesabının takvimi ve kişileri bağlandı."
 
-#: app/src/ui/window.rs:4774
+#: app/src/ui/window.rs:4785
 msgid "Open a message from the person first"
 msgstr "Önce bu kişiden gelen bir iletiyi açın"
 
-#: app/src/ui/window.rs:4914
+#: app/src/ui/window.rs:4925
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail yeni dili yeniden başlatıldıktan sonra gösterir"
 
-#: app/src/ui/window.rs:4916 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4927 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Yeniden Başlat"
 
-#: app/src/ui/window.rs:4981
+#: app/src/ui/window.rs:4992
 msgid "Show Rules"
 msgstr "Kuralları Göster"
 
-#: app/src/ui/window.rs:5007
+#: app/src/ui/window.rs:5018
 msgid "Messages That Will Not Download"
 msgstr "İndirilemeyen İletiler"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:5020
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -10643,96 +10651,96 @@ msgstr "{provider}, tarayıcınız üzerinden oturum açar"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Devam, tarayıcınızda {provider} oturum açma sayfasını açar."
 
-#: client/src/assistant.rs:124
+#: client/src/assistant.rs:125
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Asistan kapalı. Tercihler'den bir model seçin."
 
-#: client/src/assistant.rs:126
+#: client/src/assistant.rs:127
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Çeviri için model yok. Tercihler'in Yapay Zekâ sayfasından bir model seçin."
 
-#: client/src/assistant.rs:129
+#: client/src/assistant.rs:130
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Abonelikten çıkmak için model yok. Tercihler'in Yapay Zekâ sayfasından bir "
 "model seçin."
 
-#: client/src/assistant.rs:132
+#: client/src/assistant.rs:133
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Rezervasyonları okumak için model yok. Tercihler'in Yapay Zekâ sayfasından "
 "bir model seçin."
 
-#: client/src/assistant.rs:138
+#: client/src/assistant.rs:139
 msgid "Choose a model for the local server in Preferences."
 msgstr "Tercihler'den yerel sunucu için bir model seçin."
 
-#: client/src/assistant.rs:150
+#: client/src/assistant.rs:151
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Tercihler'den Anthropic API anahtarı ekleyin."
 
-#: client/src/assistant.rs:157 client/src/assistant.rs:180
+#: client/src/assistant.rs:158 client/src/assistant.rs:181
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Tercihler'den {provider} için bir model seçin."
 
-#: client/src/assistant.rs:165
+#: client/src/assistant.rs:166
 msgid "Add a {provider} API key in Preferences."
 msgstr "Tercihler'den bir {provider} API anahtarı ekleyin."
 
-#: client/src/assistant.rs:186
+#: client/src/assistant.rs:187
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} kurulu değil. Kurun, oturum açın ve yeniden deneyin."
 
-#: client/src/assistant.rs:200
+#: client/src/assistant.rs:201
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code kurulu değil. Kurup oturum açın, ardından tekrar deneyin."
 
-#: client/src/assistant.rs:310
+#: client/src/assistant.rs:311
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Konuşmanın yüklenmesini bekleyip yeniden deneyin."
 
-#: client/src/assistant.rs:335
+#: client/src/assistant.rs:336
 msgid "This message's headers are too large to analyze."
 msgstr "Bu iletinin üstbilgileri analiz edilemeyecek kadar büyük."
 
-#: client/src/assistant/run.rs:1128
+#: client/src/assistant/run.rs:1157
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "{count} yazışma Çöp Kutusu'na taşınsın mı?"
 msgstr[1] "{count} yazışma Çöp Kutusu'na taşınsın mı?"
 
-#: client/src/assistant/run.rs:1298
+#: client/src/assistant/run.rs:1327
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "İzin Verme, yalnızca etiketin zaten bulunduğu hesaplardaki postaları "
 "etiketler."
 
-#: client/src/assistant/run.rs:1335
+#: client/src/assistant/run.rs:1364
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "{address} engellensin mi? Gelecekteki postaları doğrudan Çöp Kutusu'na gider."
 
-#: client/src/assistant/run.rs:1417 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1446 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1423
+#: client/src/assistant/run.rs:1452
 msgid " from {first} to {last}"
 msgstr " {first} ile {last} arasında"
 
-#: client/src/assistant/run.rs:1426
+#: client/src/assistant/run.rs:1455
 msgid " until {last}"
 msgstr " {last} tarihine kadar"
 
-#: client/src/assistant/run.rs:1427
+#: client/src/assistant/run.rs:1456
 msgid " from {first}"
 msgstr " {first} tarihinden itibaren"
 
-#: client/src/assistant/run.rs:1433
+#: client/src/assistant/run.rs:1462
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -10744,31 +10752,31 @@ msgstr ""
 "“{subject}”\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1444
+#: client/src/assistant/run.rs:1473
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account} için otomatik yanıt kapatılsın mı?"
 
-#: client/src/assistant/run.rs:1547
+#: client/src/assistant/run.rs:1576
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account} için şu kural oluşturulsun mu: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1590
+#: client/src/assistant/run.rs:1619
 msgid "Delete a rule from {account}?"
 msgstr "{account} hesabından bir kural silinsin mi?"
 
-#: client/src/assistant/run.rs:1641
+#: client/src/assistant/run.rs:1670
 msgid "Load remote images from every sender?"
 msgstr "Tüm gönderenlerin uzak resimleri yüklensin mi?"
 
-#: client/src/assistant/run.rs:1649
+#: client/src/assistant/run.rs:1678
 msgid "Change the setting {name} to {value}?"
 msgstr "{name} ayarı {value} olarak değiştirilsin mi?"
 
-#: client/src/assistant/run.rs:1678
+#: client/src/assistant/run.rs:1707
 msgid "Remove your signature for {account}?"
 msgstr "{account} için imzanız kaldırılsın mı?"
 
-#: client/src/assistant/run.rs:1682
+#: client/src/assistant/run.rs:1711
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -10778,7 +10786,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1829
+#: client/src/assistant/run.rs:1858
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -10786,17 +10794,17 @@ msgstr ""
 "E-postamı Gizle için maskeli adresler veya etiketler gerekir. {provider} bu "
 "hesapta ikisini de sunmuyor."
 
-#: client/src/assistant/run.rs:1897
+#: client/src/assistant/run.rs:1926
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "{address} kapatılsın mı? Bu adrese gönderilen postalar Çöp Kutusu'na gider."
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1930
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "{address} tekrar açılsın mı? Bu adrese gönderilen postalar yeniden ulaşır."
 
-#: client/src/assistant/run.rs:2010
+#: client/src/assistant/run.rs:2039
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -10804,7 +10812,7 @@ msgstr ""
 "{account} hesabında {sender} göndericisinden gelen postalar {category} "
 "kategorisine taşınsın ve gelecekteki postaları da oraya gönderilsin mi?"
 
-#: client/src/assistant/run.rs:2022
+#: client/src/assistant/run.rs:2051
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -10906,283 +10914,283 @@ msgstr "Postalar aranıyor"
 msgid "Reading a conversation"
 msgstr "Yazışma okunuyor"
 
-#: client/src/assistant/run/catalog.rs:319
+#: client/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "Postalar düzenleniyor"
 
-#: client/src/assistant/run/catalog.rs:334
+#: client/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "Etiketler değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:349
+#: client/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "Hatırlatıcılar ayarlanıyor"
 
-#: client/src/assistant/run/catalog.rs:363
+#: client/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "Taslak yazılıyor"
 
-#: client/src/assistant/run/catalog.rs:371
+#: client/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "Posta gönderiliyor"
 
-#: client/src/assistant/run/catalog.rs:379
+#: client/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "Taslaklar okunuyor"
 
-#: client/src/assistant/run/catalog.rs:387
+#: client/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "Taslak değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:409
+#: client/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "Taslak siliniyor"
 
-#: client/src/assistant/run/catalog.rs:422
+#: client/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "Gönderen engelleniyor"
 
-#: client/src/assistant/run/catalog.rs:435
+#: client/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "Otomatik yanıt kontrol ediliyor"
 
-#: client/src/assistant/run/catalog.rs:443
+#: client/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "Otomatik yanıt ayarlanıyor"
 
-#: client/src/assistant/run/catalog.rs:461
+#: client/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "Kurallar okunuyor"
 
-#: client/src/assistant/run/catalog.rs:469
+#: client/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "Kural oluşturuluyor"
 
-#: client/src/assistant/run/catalog.rs:493
+#: client/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "Kural siliniyor"
 
-#: client/src/assistant/run/catalog.rs:501
+#: client/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "Etiket oluşturuluyor"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "Etiket yeniden adlandırılıyor"
 
-#: client/src/assistant/run/catalog.rs:523
+#: client/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "Etiket renklendiriliyor"
 
-#: client/src/assistant/run/catalog.rs:537
+#: client/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "Etiket siliniyor"
 
-#: client/src/assistant/run/catalog.rs:545
+#: client/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "Akıllı posta kutuları okunuyor"
 
-#: client/src/assistant/run/catalog.rs:553
+#: client/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "Akıllı posta kutusu değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:581
+#: client/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "Akıllı posta kutusu siliniyor"
 
-#: client/src/assistant/run/catalog.rs:589
+#: client/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "Şablon kaydediliyor"
 
-#: client/src/assistant/run/catalog.rs:603
+#: client/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "Şablon siliniyor"
 
-#: client/src/assistant/run/catalog.rs:611
+#: client/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "Kişi ekleniyor"
 
-#: client/src/assistant/run/catalog.rs:627
+#: client/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "Kişi değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "Kişi siliniyor"
 
-#: client/src/assistant/run/catalog.rs:657
+#: client/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "Kimlerin resim yükleyebildiği okunuyor"
 
-#: client/src/assistant/run/catalog.rs:665
+#: client/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "Uzak resimlere izin veriliyor"
 
-#: client/src/assistant/run/catalog.rs:678
+#: client/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "Uzak resimler engelleniyor"
 
-#: client/src/assistant/run/catalog.rs:686
+#: client/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "Postalar dışa aktarılıyor"
 
-#: client/src/assistant/run/catalog.rs:700
+#: client/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "Ayarlar okunuyor"
 
-#: client/src/assistant/run/catalog.rs:708
+#: client/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "Bir ayar değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:721
+#: client/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "İmza ayarlanıyor"
 
-#: client/src/assistant/run/catalog.rs:729
+#: client/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "VIP'ler güncelleniyor"
 
-#: client/src/assistant/run/catalog.rs:743
+#: client/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "Akıllı posta kutusu oluşturuluyor"
 
-#: client/src/assistant/run/catalog.rs:769
+#: client/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "Gönderen sınıflandırılıyor"
 
-#: client/src/assistant/run/catalog.rs:784
+#: client/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "Takip kapatılıyor"
 
-#: client/src/assistant/run/catalog.rs:792
+#: client/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "Gizli adresler okunuyor"
 
-#: client/src/assistant/run/catalog.rs:800
+#: client/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "Gizli adres oluşturuluyor"
 
-#: client/src/assistant/run/catalog.rs:814
+#: client/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "Gizli adres değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:822
+#: client/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "Yazışma açılıyor"
 
-#: client/src/assistant/run/catalog.rs:830
+#: client/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "Yazışmalar sessize alınıyor"
 
-#: client/src/assistant/run/catalog.rs:844
+#: client/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "Postalar kalıcı olarak siliniyor"
 
-#: client/src/assistant/run/catalog.rs:852
+#: client/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "İleti zamanlanıyor"
 
-#: client/src/assistant/run/catalog.rs:874
+#: client/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "Bekleyen ileti gönderiliyor"
 
-#: client/src/assistant/run/catalog.rs:882
+#: client/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "Zamanlanmış ileti iptal ediliyor"
 
-#: client/src/assistant/run/catalog.rs:890
+#: client/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "Giden Kutusu'ndan siliniyor"
 
-#: client/src/assistant/run/catalog.rs:898
+#: client/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "İletinin gönderim zamanı değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:911
+#: client/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "Hatırlatıcılar okunuyor"
 
-#: client/src/assistant/run/catalog.rs:919
+#: client/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "Hatırlatıcı iptal ediliyor"
 
-#: client/src/assistant/run/catalog.rs:927
+#: client/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "Hatırlatıcı değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:940
+#: client/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "Yazışmaların sesi açılıyor"
 
-#: client/src/assistant/run/catalog.rs:948
+#: client/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "Son değişiklik geri alınıyor"
 
-#: client/src/assistant/run/catalog.rs:956
+#: client/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "Şablonlar okunuyor"
 
-#: client/src/assistant/run/catalog.rs:964
+#: client/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "Şablondan yazılıyor"
 
-#: client/src/assistant/run/catalog.rs:979
+#: client/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "Bültenleriniz bulunuyor"
 
-#: client/src/assistant/run/catalog.rs:992
+#: client/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "Abonelikten çıkılıyor"
 
-#: client/src/assistant/run/catalog.rs:1023
+#: client/src/assistant/run/catalog.rs:1027
 msgid "Reading an attachment"
 msgstr "Ek okunuyor"
 
-#: client/src/assistant/run/catalog.rs:1037
+#: client/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "Kişi aranıyor"
 
-#: client/src/assistant/run/catalog.rs:1045
+#: client/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "Takvim okunuyor"
 
-#: client/src/assistant/run/catalog.rs:1059
+#: client/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "Boş zaman bulunuyor"
 
-#: client/src/assistant/run/catalog.rs:1077
+#: client/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "Takvimler listeleniyor"
 
-#: client/src/assistant/run/catalog.rs:1085
+#: client/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "Etkinlik ekleniyor"
 
-#: client/src/assistant/run/catalog.rs:1104
+#: client/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "Etkinlik değiştiriliyor"
 
-#: client/src/assistant/run/catalog.rs:1124
+#: client/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "Etkinlik siliniyor"
 
-#: client/src/assistant/run/catalog.rs:1138
+#: client/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "Davet yanıtlanıyor"
 
-#: client/src/assistant/run/catalog.rs:1184 client/src/assistant/turn.rs:287
+#: client/src/assistant/run/catalog.rs:1189 client/src/assistant/turn.rs:287
 msgid "Working"
 msgstr "Çalışıyor"
 
-#: client/src/assistant/run/mail.rs:271
+#: client/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "“{subject}” iletisi {recipients} alıcılarına {when} gönderilsin mi?"
 
-#: client/src/assistant/run/mail.rs:432
+#: client/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "Her hesabın sunucusu"
 
-#: client/src/assistant/run/mail.rs:435
+#: client/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -13203,31 +13211,31 @@ msgstr ""
 "kapalı. Bu nedenle Google, izninizi soramadan isteği reddediyor. Hizmeti "
 "açın, bir dakika bekleyin ve tekrar deneyin."
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "Güncellemek için yeni bir .deb dosyası indirin"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "Güncellemeler dnf üzerinden gelir"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "Güncellemeler pacman üzerinden gelir"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "Güncellemeler Flathub üzerinden gelir"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "Güncellemeler Snap Store üzerinden gelir"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "Güncellemeler Nix üzerinden gelir"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "Güncellemek için yeni bir AppImage indirin"
 
@@ -14670,228 +14678,240 @@ msgstr "{host} oturum açmayı reddetti: {reason}"
 msgid "Rules"
 msgstr "Kurallar"
 
-#: client/src/settings/mod.rs:300
+#: client/src/settings/mod.rs:302
 msgid "Local Server"
 msgstr "Yerel Sunucu"
 
-#: client/src/settings/mod.rs:301
+#: client/src/settings/mod.rs:303
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: client/src/settings/mod.rs:302
+#: client/src/settings/mod.rs:304
 msgid "Claude Subscription"
 msgstr "Claude Aboneliği"
 
-#: client/src/settings/mod.rs:306
+#: client/src/settings/mod.rs:308
 msgid "API Key"
 msgstr "API Anahtarı"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:359
+#: client/src/settings/mod.rs:361
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Abonelikten Çıkma"
 
-#: client/src/settings/mod.rs:366
+#: client/src/settings/mod.rs:368
 msgid "Answers questions and acts on your mail"
 msgstr "Soruları yanıtlar ve postalarınızla ilgili işlemler yapar"
 
-#: client/src/settings/mod.rs:367
+#: client/src/settings/mod.rs:369
 msgid "Translates a message when you ask"
 msgstr "İstediğinizde iletiyi çevirir"
 
-#: client/src/settings/mod.rs:369
+#: client/src/settings/mod.rs:371
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "Kurallar yetersiz kaldığında bültenin abonelikten çıkma sayfasını okur"
 
-#: client/src/settings/mod.rs:372
+#: client/src/settings/mod.rs:374
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Ayrıntıları yerleşik olmayan rezervasyon iletileri için bir kart doldurur"
 
-#: client/src/settings/mod.rs:410
+#: client/src/settings/mod.rs:412
 msgid "Same as the Assistant"
 msgstr "Asistanla Aynı"
 
-#: client/src/settings/mod.rs:552
+#: client/src/settings/mod.rs:554
 msgid "Claude's own only"
 msgstr "Yalnızca Claude'un kendi araması"
 
-#: client/src/settings/mod.rs:553
+#: client/src/settings/mod.rs:555
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:554
+#: client/src/settings/mod.rs:556
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:555
+#: client/src/settings/mod.rs:557
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:792
+#: client/src/settings/mod.rs:795
 msgid "Rich text"
 msgstr "Zengin metin"
 
-#: client/src/settings/mod.rs:793
+#: client/src/settings/mod.rs:796
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:835
+#: client/src/settings/mod.rs:838
 msgid "12-hour (AM/PM)"
 msgstr "12 saat (AM/PM)"
 
-#: client/src/settings/mod.rs:836
+#: client/src/settings/mod.rs:839
 msgid "24-hour"
 msgstr "24 saat"
 
-#: client/src/settings/mod.rs:874
+#: client/src/settings/mod.rs:877
 msgid "When opened"
 msgstr "Açıldığında"
 
-#: client/src/settings/mod.rs:875
+#: client/src/settings/mod.rs:878
 msgid "After 2 seconds"
 msgstr "2 saniye sonra"
 
-#: client/src/settings/mod.rs:876
+#: client/src/settings/mod.rs:879
 msgid "Only when I choose"
 msgstr "Yalnızca ben seçtiğimde"
 
-#: client/src/settings/mod.rs:892 client/src/settings/mod.rs:910
+#: client/src/settings/mod.rs:895 client/src/settings/mod.rs:913
 msgid "Ask each time"
 msgstr "Her seferinde sor"
 
-#: client/src/settings/mod.rs:893
+#: client/src/settings/mod.rs:896
 msgid "Always load"
 msgstr "Her zaman yükle"
 
-#: client/src/settings/mod.rs:911
+#: client/src/settings/mod.rs:914
 msgid "Never ask"
 msgstr "Asla sorma"
 
-#: client/src/settings/mod.rs:938
+#: client/src/settings/mod.rs:941
 msgid "No Preview"
 msgstr "Önizleme Yok"
 
-#: client/src/settings/mod.rs:939
+#: client/src/settings/mod.rs:942
 msgid "1 Line"
 msgstr "1 Satır"
 
-#: client/src/settings/mod.rs:940
+#: client/src/settings/mod.rs:943
 msgid "2 Lines"
 msgstr "2 Satır"
 
-#: client/src/settings/mod.rs:973
+#: client/src/settings/mod.rs:976
 msgid "Comfortable"
 msgstr "Rahat"
 
-#: client/src/settings/mod.rs:974
+#: client/src/settings/mod.rs:977
 msgid "Compact"
 msgstr "Sıkı"
 
-#: client/src/settings/mod.rs:999
+#: client/src/settings/mod.rs:1002
 msgid "Beside the Message"
 msgstr "İletinin yanında"
 
-#: client/src/settings/mod.rs:1000
+#: client/src/settings/mod.rs:1003
 msgid "Full Window Width"
 msgstr "Pencerenin tam genişliği"
 
-#: client/src/settings/mod.rs:1027
+#: client/src/settings/mod.rs:1030
 msgid "Short (80 Characters)"
 msgstr "Kısa (80 Karakter)"
 
-#: client/src/settings/mod.rs:1028
+#: client/src/settings/mod.rs:1031
 msgid "Medium (140 Characters)"
 msgstr "Orta (140 Karakter)"
 
-#: client/src/settings/mod.rs:1029
+#: client/src/settings/mod.rs:1032
 msgid "Long (280 Characters)"
 msgstr "Uzun (280 Karakter)"
 
-#: client/src/settings/mod.rs:1063
+#: client/src/settings/mod.rs:1050
+msgid "With Unread Count"
+msgstr "Okunmamış Sayısıyla"
+
+#: client/src/settings/mod.rs:1051
+msgid "Icon Only"
+msgstr "Yalnızca Simge"
+
+#: client/src/settings/mod.rs:1052
+msgid "Hidden"
+msgstr "Gizli"
+
+#: client/src/settings/mod.rs:1086
 msgid "Small"
 msgstr "Küçük"
 
-#: client/src/settings/mod.rs:1064
+#: client/src/settings/mod.rs:1087
 msgid "Default"
 msgstr "Varsayılan"
 
-#: client/src/settings/mod.rs:1065
+#: client/src/settings/mod.rs:1088
 msgid "Large"
 msgstr "Büyük"
 
-#: client/src/settings/mod.rs:1066
+#: client/src/settings/mod.rs:1089
 msgid "Larger"
 msgstr "Daha büyük"
 
-#: client/src/settings/mod.rs:1104
+#: client/src/settings/mod.rs:1127
 msgid "5 seconds"
 msgstr "5 saniye"
 
-#: client/src/settings/mod.rs:1105
+#: client/src/settings/mod.rs:1128
 msgid "10 seconds"
 msgstr "10 saniye"
 
-#: client/src/settings/mod.rs:1106
+#: client/src/settings/mod.rs:1129
 msgid "20 seconds"
 msgstr "20 saniye"
 
-#: client/src/settings/mod.rs:1107
+#: client/src/settings/mod.rs:1130
 msgid "30 seconds"
 msgstr "30 saniye"
 
-#: client/src/settings/mod.rs:1124
+#: client/src/settings/mod.rs:1147
 msgid "Follow system"
 msgstr "Sistemi izle"
 
-#: client/src/settings/mod.rs:1125
+#: client/src/settings/mod.rs:1148
 msgid "Light"
 msgstr "Açık"
 
-#: client/src/settings/mod.rs:1126
+#: client/src/settings/mod.rs:1149
 msgid "Dark"
 msgstr "Koyu"
 
-#: client/src/settings/mod.rs:1162
+#: client/src/settings/mod.rs:1185
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Her saniye"
 msgstr[1] "Her {count} saniyede"
 
-#: client/src/settings/mod.rs:1170
+#: client/src/settings/mod.rs:1193
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Her dakika"
 msgstr[1] "Her {count} dakikada"
 
-#: client/src/settings/mod.rs:1187
+#: client/src/settings/mod.rs:1210
 msgid "2 weeks"
 msgstr "2 hafta"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1211
 msgid "30 days"
 msgstr "30 gün"
 
-#: client/src/settings/mod.rs:1189
+#: client/src/settings/mod.rs:1212
 msgid "90 days"
 msgstr "90 gün"
 
-#: client/src/settings/mod.rs:1190
+#: client/src/settings/mod.rs:1213
 msgid "1 year"
 msgstr "1 yıl"
 
-#: client/src/settings/mod.rs:1191
+#: client/src/settings/mod.rs:1214
 msgid "2 years"
 msgstr "2 yıl"
 
-#: client/src/settings/mod.rs:1192
+#: client/src/settings/mod.rs:1215
 msgid "5 years"
 msgstr "5 yıl"
 
-#: client/src/settings/mod.rs:1214
+#: client/src/settings/mod.rs:1237
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -14899,19 +14919,19 @@ msgstr ""
 "Tüm iletiler bu bilgisayarda kalır. Büyük hesaplar çok disk alanı ve bellek "
 "kullanır. Eski postaları arka planda indirilir."
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1239
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "Gelen kutunuzdaki her şey de saklanır, eski postalar aranabilir kalır"
 
-#: client/src/settings/mod.rs:1223
+#: client/src/settings/mod.rs:1246
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1224
+#: client/src/settings/mod.rs:1247
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1225
+#: client/src/settings/mod.rs:1248
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -15836,23 +15856,23 @@ msgstr ""
 "Bu bilgisayardaki bir kural, {address} adresinden gelen ekteki iletiyi "
 "yönlendirdi."
 
-#: sync/src/services/caldav.rs:650
+#: sync/src/services/caldav.rs:654
 msgid "An event needs an ID to be imported."
 msgstr "Etkinliğin içe aktarılabilmesi için kimliği olmalıdır."
 
-#: sync/src/services/caldav.rs:709
+#: sync/src/services/caldav.rs:713
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "CalDAV takvimi ekli dosyaları saklayamaz."
 
-#: sync/src/services/caldav.rs:715
+#: sync/src/services/caldav.rs:719
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV takviminde paylaşılacak dosya yok."
 
-#: sync/src/services/caldav.rs:771
+#: sync/src/services/caldav.rs:775
 msgid "You are not a guest of this event."
 msgstr "Bu etkinliğin konuğu değilsiniz."
 
-#: sync/src/services/caldav.rs:780
+#: sync/src/services/caldav.rs:784
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail, CalDAV sunucusunun takvim listesini değiştiremez."
 

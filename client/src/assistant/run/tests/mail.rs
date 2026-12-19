@@ -816,3 +816,109 @@ async fn find_contact_looks_in_the_address_book_then_in_mail() {
         "someone who only wrote in is found in mail"
     );
 }
+
+#[tokio::test]
+async fn a_large_attachment_can_be_read_to_its_end() {
+    let text = format!("{}THE END", "ž".repeat(9000));
+    let h = with_files(&[("notes.txt", "text/plain", text.as_bytes())]).await;
+    let mut input = json!({"account": ME, "message_id": "m1", "attachment": "notes.txt"});
+    let first = h.ok("read_attachment", input.clone()).await;
+    input["offset"] = first["next_offset"].clone();
+    let rest = h.ok("read_attachment", input).await;
+    assert_eq!(
+        format!(
+            "{}{}",
+            first["text"].as_str().unwrap(),
+            rest["text"].as_str().unwrap()
+        ),
+        text
+    );
+    assert!(rest["next_offset"].is_null());
+}
+
+#[tokio::test]
+async fn conversation_pages_and_message_selection_stay_inside_the_thread() {
+    let messages = (0..25)
+        .map(|i| meta(&format!("m{i}"), "long", ME, "Pages", NOW + i))
+        .collect();
+    let h = Harness::with(messages).await;
+    let first = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "headers_only": true}),
+        )
+        .await;
+    assert_eq!(first["messages"].as_array().unwrap().len(), 20);
+    assert_eq!(first["next_message_offset"], 20);
+    assert_eq!(first["messages"][0]["text"], "");
+    assert!(first["messages"][0].get("body_available").is_none());
+    let rest = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_offset": 20}),
+        )
+        .await;
+    assert_eq!(rest["messages"].as_array().unwrap().len(), 5);
+    assert!(rest["next_message_offset"].is_null());
+    let one = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_id": "m24"}),
+        )
+        .await;
+    assert_eq!(one["messages"].as_array().unwrap().len(), 1);
+    assert_eq!(one["messages"][0]["message_id"], "m24");
+    assert!(
+        h.run(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_id": "other"})
+        )
+        .await
+        .is_err()
+    );
+}
+
+#[test]
+fn a_pdf_tool_runs_without_a_runtime_on_the_calling_thread() {
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let h = runtime.block_on(with_files(&[(
+        "invoice.pdf",
+        "application/pdf",
+        PDF.as_bytes(),
+    )]));
+    let result = futures::executor::block_on(h.ok(
+        "read_attachment",
+        json!({
+            "account": ME, "message_id": "m1", "attachment": "invoice.pdf"
+        }),
+    ));
+    if let Some(text) = result["text"].as_str() {
+        assert!(text.contains("Kite invoice"));
+    } else {
+        assert!(result["note"].as_str().unwrap().contains("pdftotext"));
+    }
+}
+
+#[tokio::test]
+async fn oversized_attachment_metadata_is_refused_before_download() {
+    let h = with_files(&[("notes.txt", "text/plain", b"small fixture")]).await;
+    let body = h.gmail.with(|i| {
+        let mut body = i.bodies["m1"].clone();
+        body.attachments[0].size = 26 * 1024 * 1024;
+        i.attachments.clear();
+        body
+    });
+    h.db.write(move |c| mailrs_store::bodies::put_body(c, 1, "m1", &body, NOW))
+        .await
+        .unwrap();
+    let error = h
+        .run(
+            "read_attachment",
+            json!({
+                "account": ME, "message_id": "m1", "attachment": "notes.txt"
+            }),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(error, "This attachment is larger than 25 MB.");
+}

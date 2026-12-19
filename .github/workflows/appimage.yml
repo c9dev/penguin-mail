@@ -8,6 +8,10 @@ on:
       source_ref:
         type: string
         default: ""
+      # A JSON list. CI builds the default alone; the release adds aarch64.
+      arches:
+        type: string
+        default: '["x86_64"]'
     secrets:
       PENGUIN_MAIL_GOOGLE_CLIENT_ID:
         required: false
@@ -16,14 +20,23 @@ on:
       MICROSOFT_CLIENT_ID:
         required: false
   workflow_dispatch:
+    inputs:
+      arches:
+        description: JSON list of architectures to build
+        type: string
+        default: '["x86_64"]'
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build the AppImage
-    runs-on: ubuntu-latest
+    name: Build the AppImage${{ matrix.arch == 'aarch64' && ' (arm64)' || '' }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arches) }}
     container:
       image: ubuntu:26.04@sha256:f144425ff09be612d6d9ad965196e9cdc23dae1f42110a8a11a3e9a8198759f7
       # Hosted runners have failed to resolve Ubuntu mirrors through their DNS.
@@ -69,21 +82,23 @@ jobs:
           scripts/appimage.sh appimage-tree "$VERSION" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-${{ steps.version.outputs.version }}-appimage
+          name: penguin-mail-${{ steps.version.outputs.version }}-appimage${{ matrix.arch == 'aarch64' && '-arm64' || '' }}
           path: dist/*.AppImage
           if-no-files-found: error
 
   test:
-    name: Test on ${{ matrix.system }}
+    name: Test on ${{ matrix.system }}${{ matrix.arch == 'aarch64' && ' (arm64)' || '' }}
     needs: build
     # The mounted check needs FUSE inside a container, which the
     # ubuntu-26.04 image that ubuntu-latest now names refuses with
     # "fusermount: mount failed: Permission denied". 24.04 allows it.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        arch: ${{ fromJSON(inputs.arches) }}
+        system: [Ubuntu 22.04, Ubuntu 24.04, Debian 13]
         include:
           - system: Ubuntu 22.04
             image: ubuntu:22.04@sha256:5ec03bb3441e8b0bf3b4f9cd4629a1ae763010dc3035bb8da3ae6cf026486401
@@ -100,7 +115,7 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: penguin-mail-${{ needs.build.outputs.version }}-appimage
+          name: penguin-mail-${{ needs.build.outputs.version }}-appimage${{ matrix.arch == 'aarch64' && '-arm64' || '' }}
           path: dist
       # The containers share the runner's kernel and AppArmor, and the
       # runner's Ubuntu 24.04 stops bubblewrap. The job below tests that.
@@ -131,12 +146,16 @@ jobs:
           scripts/test-appimage.sh dist/*.AppImage "$BASE_IMAGE"
 
   blocked:
-    name: Ubuntu 24.04's sandbox rules
+    name: Ubuntu 24.04's sandbox rules${{ matrix.arch == 'aarch64' && ' (arm64)' || '' }}
     needs: build
     # The runner itself, not a container: a stock Ubuntu 24.04, where
     # AppArmor stops bubblewrap for any program no profile names.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arches) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,7 +163,7 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: penguin-mail-${{ needs.build.outputs.version }}-appimage
+          name: penguin-mail-${{ needs.build.outputs.version }}-appimage${{ matrix.arch == 'aarch64' && '-arm64' || '' }}
           path: dist
       - name: Install the desktop pieces
         run: |

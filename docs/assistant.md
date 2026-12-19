@@ -81,6 +81,20 @@ seconds, so twenty of them can take minutes. Each list comes back as
 done, sent but unconfirmed, failed, opened in your browser for you to
 finish, or declined.
 
+## Reading long conversations
+
+The assistant can page through `read_conversation` with `message_offset`, request
+headers alone, select a `message_id`, and continue message or attachment text
+with `offset`. Each page holds up to 20 messages, with 8,000 Unicode characters
+per body. Text, HTML and PDF attachments can be read in parts, up to 25 MB per
+file. Each result names the next offset or null when it ends. PDF extraction
+requires `pdftotext`; it does not perform OCR.
+
+The API chat history retains about 240,000 serialized bytes before removing
+older whole turns. This is a history budget, not the model's token limit. The
+current turn can exceed that budget. Provider limits and Model Requests per
+Answer still apply, so a long task may need follow-up questions.
+
 ## Summarize and Explain
 
 The Summarize and Explain buttons above a conversation start a fresh chat

@@ -388,8 +388,8 @@ remove the override once the account is added.
 
 ## Building your own copy
 
-A build signs in to Google or Microsoft only when it was compiled with the
-project's client, from these variables:
+A build signs in to Google only when it was compiled with the project's
+client, from these variables:
 
 - `PENGUIN_MAIL_GOOGLE_CLIENT_ID`
 - `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET`
@@ -401,7 +401,9 @@ The release workflow takes them from the secrets
 read them from `packaging/secrets.env` when that file exists. A copy built
 without them works in every other way and says so when you try to add a
 Google account.
-A copy built without the Microsoft one hides Microsoft in Add Account.
+Without `PENGUIN_MAIL_MICROSOFT_CLIENT_ID`, a build signs in to Microsoft
+with the project's client from `graph/microsoft-client-id`. It is a public
+client with no secret.
 
 To build with a client of your own instead, make one as
 [Your own Google client](#your-own-google-client) says, and put its ID and
@@ -497,7 +499,7 @@ instead of Linux's WebKitGTK and tray.
   cannot see those programs. A local model, the Anthropic API and MCP
   servers you reach by address work in every package. On macOS, install
   command-line programs separately and make them available on the app's PATH.
-- **AppImage.** The x86_64 AppImage carries the current app and its runtime
+- **AppImage.** The AppImage, for x86_64 and arm64 (aarch64), carries the current app and its runtime
   for Ubuntu 22.04 and newer, and Debian 13. It keeps WebKit and image-loader
   sandboxes enabled and uses your desktop's services and GnuPG. On Ubuntu
   24.04 it shows a command to run once, which lets it start those sandboxes.

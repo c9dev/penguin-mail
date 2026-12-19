@@ -99,6 +99,11 @@ pub struct Editor {
     /// The first and last line an edit touched since the buffer last
     /// settled, so the upkeep after it looks at those and no others.
     touched: Cell<Option<(i32, i32)>>,
+    /// The lines whose list numbers wait for the edit's signal to end.
+    /// Renumbering changes the text, and a change made while `changed`
+    /// is still going leaves GTK's own handlers after it holding stale
+    /// iterators.
+    renumber: Cell<Option<(i32, i32)>>,
     /// Lines the per-keystroke upkeep looked at, for the checks.
     #[cfg(test)]
     looked_at: Cell<usize>,
@@ -128,6 +133,7 @@ impl Editor {
             replaying: Cell::new(false),
             history_start: RefCell::new(None),
             touched: Cell::new(None),
+            renumber: Cell::new(None),
             #[cfg(test)]
             looked_at: Cell::new(0),
             #[cfg(test)]
@@ -156,6 +162,14 @@ impl Editor {
         self.buffer.connect_local("insert-text", true, move |_| {
             if let Some(editor) = weak.upgrade() {
                 editor.swap_pictures();
+                editor.renumber_lists();
+            }
+            None
+        });
+        let weak = Rc::downgrade(self);
+        self.buffer.connect_local("delete-range", true, move |_| {
+            if let Some(editor) = weak.upgrade() {
+                editor.renumber_lists();
             }
             None
         });
@@ -1582,10 +1596,21 @@ impl Editor {
         // a change of ours in between would leave GTK's history out of
         // step with the buffer.
         if !replaying {
-            let _looked = richbuffer::renumber(buffer, first, last);
-            #[cfg(test)]
-            self.looked_at.set(self.looked_at.get() + _looked);
+            let (from, to) = self.renumber.get().unwrap_or((first, last));
+            self.renumber.set(Some((from.min(first), to.max(last))));
         }
+        self.busy.set(false);
+    }
+
+    /// Keeps list numbers in order once the edit's own signal is over.
+    fn renumber_lists(&self) {
+        let Some((first, last)) = self.renumber.take() else {
+            return;
+        };
+        self.busy.set(true);
+        let _looked = richbuffer::renumber(&self.buffer, first, last);
+        #[cfg(test)]
+        self.looked_at.set(self.looked_at.get() + _looked);
         self.busy.set(false);
     }
 
@@ -1733,6 +1758,7 @@ pub(super) mod checks {
     use mailrs_client::richtext::Span;
 
     pub fn run() {
+        a_large_signature_survives_paste_and_delete();
         a_style_goes_on_the_selection_and_comes_off_again();
         a_style_chosen_at_the_cursor_goes_on_what_is_typed();
         lines_become_lists_and_headings();
@@ -2739,6 +2765,72 @@ three",
             assert!(editor.swap_signature(old, "Dana Reyes", true));
             assert_eq!(editor.rich().blocks.last(), Some(&quote));
         }
+    }
+
+    /// GTK warns about a stale iterator when a handler changes the text
+    /// inside an edit's signal, and a loop on such an iterator froze the
+    /// composer. Counts those warnings; a watchdog ends a hang.
+    fn a_large_signature_survives_paste_and_delete() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        static STALE: AtomicUsize = AtomicUsize::new(0);
+        glib::log_set_writer_func(|level, fields| {
+            let stale = fields.iter().any(|f| {
+                f.key() == "MESSAGE"
+                    && f.value_str()
+                        .is_some_and(|m| m.contains("Invalid text buffer iterator"))
+            });
+            if stale {
+                STALE.fetch_add(1, Ordering::SeqCst);
+            }
+            glib::log_writer_default(level, fields)
+        });
+        let finished = std::sync::Arc::new(AtomicBool::new(false));
+        let watching = finished.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(120));
+            if !watching.load(Ordering::SeqCst) {
+                eprintln!("the composer hung on a large signature");
+                std::process::abort();
+            }
+        });
+        let mut sig = String::from("-- \n**Dana Reyes**  \nSales\n\n");
+        for n in 0..20 {
+            sig.push_str(&format!("| Name {n} | [site](https://example.com/{n}) |\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("- item {n} with *style* and **bold**\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("{}. numbered **{n}**\n", n + 1));
+        }
+        let body = format!("Hi Ann,\n\nSome words.\n\n{sig}\nOn Monday, Ann wrote:\n> hi\n");
+        let (_view, editor) = opened(&body);
+        let end = editor.buffer.end_iter().offset();
+        for at in [0, 5, end / 2, end - 3] {
+            cursor_at(&editor, at);
+            editor.buffer.begin_user_action();
+            editor.buffer.insert_at_cursor("pasted\nlines\n1. a\n2. b");
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            select(&editor, at, at + 40);
+            editor.buffer.begin_user_action();
+            editor.buffer.delete_selection(true, true);
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            editor.paste_markdown("# head\n\n- one\n- two\n\n**bold** text");
+            for _ in 0..3 {
+                editor.view.emit_by_name::<()>("backspace", &[]);
+            }
+            editor.buffer.undo();
+            editor.buffer.undo();
+            editor.buffer.redo();
+        }
+        finished.store(true, Ordering::SeqCst);
+        assert_eq!(
+            STALE.load(Ordering::SeqCst),
+            0,
+            "an edit left GTK a stale iterator"
+        );
     }
 
     fn a_new_signature_leaves_the_cursor_and_undo_alone() {
