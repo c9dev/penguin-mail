@@ -4,26 +4,13 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_domain::{Account, AccountId};
-use mailrs_store::address_book::{self, Contact, Link};
+use mailrs_domain::Account;
+use mailrs_domain::translate::gettext;
+use mailrs_store::address_book::{self, Contact};
 
-use super::people::{phone_of, sub_of};
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
-use mailrs_client::contacts::page;
-use mailrs_client::format::account_label;
+use mailrs_client::contacts::{page, pairs};
 use mailrs_client::settings::Change;
-
-fn short(account: AccountId) -> String {
-    account_label(account).short
-}
-
-fn date_of(ts: i64) -> String {
-    let today = chrono::Local::now().date_naive();
-    mailrs_client::format::local(ts)
-        .map(|d| mailrs_client::format::short_date(d.date_naive(), today))
-        .unwrap_or_default()
-}
 
 /// A column that scrolls under a fixed header.
 fn scrolled(body: &gtk::Box) -> gtk::ScrolledWindow {
@@ -528,22 +515,7 @@ impl Contacts {
             return;
         };
         let weak = Rc::downgrade(self);
-        let words = {
-            let base = fill(
-                &gettext("Deleted {name} from {account}."),
-                &[
-                    ("name", contact.display()),
-                    ("account", &short(contact.account_id)),
-                ],
-            );
-            match still {
-                Some(other) => fill(
-                    &gettext("{base} {other} still has this person."),
-                    &[("base", &base), ("other", &other)],
-                ),
-                None => base,
-            }
-        };
+        let words = pairs::deleted_one_words(&contact, still.as_deref());
         let shown = self.state.borrow().selected.clone();
         let links = self.state.borrow().data.links.clone();
         glib::spawn_future_local(async move {
@@ -576,25 +548,21 @@ impl Contacts {
     // Merge
 
     fn merge_pane(self: &Rc<Self>, index: usize, id: &str) {
-        let (merge, contacts) = {
+        let (merge, data) = {
             let state = self.state.borrow();
             (state.merges[index].clone(), state.data.contacts.clone())
         };
         let flipped = self.state.borrow().keep.get(id).copied();
-        let (keep_i, drop_i) = match flipped {
-            Some(k) if k == merge.drop => (merge.drop, merge.keep),
-            _ => (merge.keep, merge.drop),
+        let page = {
+            let state = self.state.borrow();
+            pairs::merge_page(&state.data, &merge, flipped)
         };
-        let (keep, drop) = (contacts[keep_i].clone(), contacts[drop_i].clone());
-        let account = short(merge.account);
+        let (keep, drop) = (data[page.keep].clone(), data[page.drop].clone());
         let phead = gtk::Box::builder()
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(
-            &fill(&gettext("Merge in {account}"), &[("account", &account)]),
-            &["cts-h2"],
-        ));
+        phead.append(&parts::label(&page.heading, &["cts-h2"]));
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let weak = Rc::downgrade(self);
         let cancel = parts::button(&gettext("Cancel"), &[]);
@@ -606,13 +574,7 @@ impl Contacts {
                 }
             });
         }
-        let delete = parts::button(
-            &fill(
-                &gettext("Delete {name} from {account}"),
-                &[("name", drop.display()), ("account", &account)],
-            ),
-            &["dangerfill"],
-        );
+        let delete = parts::button(&page.delete, &["dangerfill"]);
         {
             let (weak, keep, drop) = (weak.clone(), keep.clone(), drop.clone());
             delete.connect_clicked(move |_| {
@@ -635,27 +597,14 @@ impl Contacts {
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
             .build();
-        let shared = keep
-            .emails
-            .iter()
-            .find(|e| drop.emails.iter().any(|d| d.eq_ignore_ascii_case(e)))
-            .cloned()
-            .unwrap_or_default();
-        left.append(&parts::hint(&fill(
-            &gettext("Both contacts use {email}. {account} keeps one contact and deletes the other. Other accounts are not changed."),
-            &[("email", &shared), ("account", &account)],
-        )));
-        left.append(&parts::sec(&gettext("Which contact")));
+        left.append(&parts::hint(&page.intro));
+        left.append(&parts::sec(&page.which_title));
         let mut head: Option<gtk::CheckButton> = None;
         let mut rows: Vec<gtk::Widget> = Vec::new();
-        for (c, index) in [
-            (&contacts[merge.keep], merge.keep),
-            (&contacts[merge.drop], merge.drop),
-        ] {
-            let (row, check) =
-                parts::choice(head.as_ref(), c.display(), &sub_of(c), index == keep_i);
+        for choice in &page.which {
+            let (row, check) = parts::choice(head.as_ref(), &choice.name, &choice.sub, choice.on);
             head.get_or_insert(check.clone());
-            let (weak, id) = (weak.clone(), id.to_string());
+            let (weak, id, index) = (weak.clone(), id.to_string(), choice.index);
             check.connect_toggled(move |c| {
                 if c.is_active()
                     && let Some(this) = weak.upgrade()
@@ -668,48 +617,51 @@ impl Contacts {
         }
         left.append(&parts::group(&rows));
         decide.append(&left);
+        let right = self.keep_card(&page.keeps, Some(&keep));
+        decide.append(&right);
+        body.append(&decide);
+        self.pane.append(&scrolled(&body));
+    }
+
+    /// The right-hand card of the merge and link pages: who the row will
+    /// show, and what it holds.
+    fn keep_card(self: &Rc<Self>, card: &pairs::Card, contact: Option<&Contact>) -> gtk::Box {
         let right = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
             .build();
-        right.append(&parts::sec(&fill(
-            &gettext("{account} keeps"),
-            &[("account", &account)],
-        )));
+        right.append(&parts::sec(&card.title));
         let who = gtk::Box::builder()
             .spacing(16)
             .css_classes(["cts-who", "cts-keepwho"])
             .build();
-        who.append(&self.photo_avatar(keep.display(), 56, Some(&keep)));
-        who.append(&parts::label(keep.display(), &["cts-keep-name"]));
-        let mut card: Vec<gtk::Widget> = vec![who.upcast()];
-        for e in &keep.emails {
-            card.push(parts::line(Some("mail"), e, &gettext("Email"), None).upcast());
+        who.append(&self.photo_avatar(&card.name, 56, contact));
+        match &card.sub {
+            None => who.append(&parts::label(&card.name, &["cts-keep-name"])),
+            Some(sub) => {
+                let text = gtk::Box::builder()
+                    .orientation(gtk::Orientation::Vertical)
+                    .valign(gtk::Align::Center)
+                    .build();
+                text.append(&parts::label(&card.name, &["cts-keep-name"]));
+                text.append(&parts::label(sub, &["cts-who-sub"]));
+                let chips = parts::chips(&card.accounts, 6);
+                chips.add_css_class("cts-who-chips");
+                text.append(&chips);
+                who.append(&text);
+            }
         }
-        if let Some(o) = keep.organization.as_deref().filter(|o| !o.is_empty()) {
-            card.push(parts::line(Some("building"), o, &gettext("Organization"), None).upcast());
-        }
-        if let Some(p) = phone_of(&keep) {
-            card.push(parts::line(Some("phone"), &p, &gettext("Phone"), None).upcast());
-        }
-        right.append(&parts::group(&card));
-        decide.append(&right);
-        body.append(&decide);
-        self.pane.append(&scrolled(&body));
+        let mut lines: Vec<gtk::Widget> = vec![who.upcast()];
+        lines.extend(card.lines.iter().map(|l| self.page_line(l)));
+        right.append(&parts::group(&lines));
+        right
     }
 
     fn do_merge(self: &Rc<Self>, keep: Contact, drop: Contact) {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let words = fill(
-            &gettext("Deleted {name} from {account}. {kept} is the contact {account} keeps."),
-            &[
-                ("name", drop.display()),
-                ("account", &short(drop.account_id)),
-                ("kept", keep.display()),
-            ],
-        );
+        let words = pairs::merged_words(&keep, &drop);
         let weak = Rc::downgrade(self);
         let shown = self.state.borrow().selected.clone();
         let links = self.state.borrow().data.links.clone();
@@ -747,13 +699,17 @@ impl Contacts {
         };
         let (a, b) = (contacts[pair.a].clone(), contacts[pair.b].clone());
         let shown_a = self.state.borrow().shown_a.get(id).copied().unwrap_or(true);
+        let page = {
+            let state = self.state.borrow();
+            pairs::link_page(&state.data, &pair, shown_a)
+        };
         let shown = if shown_a { &a } else { &b };
         let weak = Rc::downgrade(self);
         let phead = gtk::Box::builder()
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(&gettext("Same person"), &["cts-h2"]));
+        phead.append(&parts::label(&page.heading, &["cts-h2"]));
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let cancel = parts::button(&gettext("Cancel"), &[]);
         {
@@ -764,7 +720,7 @@ impl Contacts {
                 }
             });
         }
-        let link = parts::button(&gettext("Link"), &["yes"]);
+        let link = parts::button(&page.link, &["yes"]);
         {
             let (weak, a, b) = (weak.clone(), a.clone(), b.clone());
             link.connect_clicked(move |_| {
@@ -786,38 +742,25 @@ impl Contacts {
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
             .build();
-        left.append(&parts::hint(&fill(
-            &gettext("{a} is in {account_a}. {b} is in {account_b}. The names differ, and the addresses differ. Linking keeps both contacts. All contacts shows one row."),
-            &[
-                ("a", a.display()),
-                ("account_a", &short(a.account_id)),
-                ("b", b.display()),
-                ("account_b", &short(b.account_id)),
-            ],
-        )));
-        left.append(&parts::sec(&gettext("The two contacts")));
-        let two: Vec<gtk::Widget> = [&a, &b]
+        left.append(&parts::hint(&page.intro));
+        left.append(&parts::sec(&page.two_title));
+        let two: Vec<gtk::Widget> = page
+            .two
             .iter()
             .map(|c| {
-                let row = parts::line(
-                    None,
-                    c.display(),
-                    &format!("{}, {}", short(c.account_id), c.email().unwrap_or_default()),
-                    None,
-                );
-                row.prepend(&parts::avatar(c.display(), 36, None));
+                let row = parts::line(None, &c.name, &c.sub, None);
+                row.prepend(&parts::avatar(&c.name, 36, None));
                 row.upcast()
             })
             .collect();
         left.append(&parts::group(&two));
-        left.append(&parts::sec(&gettext("Name in All contacts")));
+        left.append(&parts::sec(&page.name_title));
         let mut head: Option<gtk::CheckButton> = None;
         let mut rows: Vec<gtk::Widget> = Vec::new();
-        for (c, is_a) in [(&a, true), (&b, false)] {
-            let sub = format!("{}, {}", short(c.account_id), c.email().unwrap_or_default());
-            let (row, check) = parts::choice(head.as_ref(), c.display(), &sub, is_a == shown_a);
+        for choice in &page.names {
+            let (row, check) = parts::choice(head.as_ref(), &choice.name, &choice.sub, choice.on);
             head.get_or_insert(check.clone());
-            let (weak, id) = (weak.clone(), id.to_string());
+            let (weak, id, is_a) = (weak.clone(), id.to_string(), choice.index == 0);
             check.connect_toggled(move |c| {
                 if c.is_active()
                     && let Some(this) = weak.upgrade()
@@ -830,37 +773,7 @@ impl Contacts {
         }
         left.append(&parts::group(&rows));
         decide.append(&left);
-        let right = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .hexpand(true)
-            .build();
-        right.append(&parts::sec(&gettext("All contacts will show")));
-        let who = gtk::Box::builder()
-            .spacing(16)
-            .css_classes(["cts-who", "cts-keepwho"])
-            .build();
-        who.append(&self.photo_avatar(shown.display(), 56, Some(shown)));
-        let text = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .valign(gtk::Align::Center)
-            .build();
-        text.append(&parts::label(shown.display(), &["cts-keep-name"]));
-        text.append(&parts::label(
-            &gettext("One row, two accounts"),
-            &["cts-who-sub"],
-        ));
-        let chips = parts::chips(&[a.account_id, b.account_id], 6);
-        chips.add_css_class("cts-who-chips");
-        text.append(&chips);
-        who.append(&text);
-        let mut card: Vec<gtk::Widget> = vec![who.upcast()];
-        for c in [&a, &b] {
-            for e in &c.emails {
-                card.push(parts::line(Some("mail"), e, &short(c.account_id), None).upcast());
-            }
-        }
-        right.append(&parts::group(&card));
-        decide.append(&right);
+        decide.append(&self.keep_card(&page.shows, Some(shown)));
         body.append(&decide);
         self.pane.append(&scrolled(&body));
     }
@@ -873,12 +786,8 @@ impl Contacts {
             (a.account_id, a.resource.clone()),
             (b.account_id, b.resource.clone()),
         );
-        let link = Link {
-            a: ends.0.clone(),
-            b: ends.1.clone(),
-            shown_a,
-        };
-        let name = if shown_a { a.display() } else { b.display() }.to_string();
+        let link = pairs::link_for(&a, &b, shown_a);
+        let words = pairs::linked_words(&a, &b, shown_a);
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let result = app.core.write(move |c| address_book::link(c, &link)).await;
@@ -906,15 +815,7 @@ impl Contacts {
                             }
                         });
                     });
-                    this.tell(
-                        &fill(
-                            &gettext(
-                                "All contacts now shows one row for {name}. Nothing was deleted.",
-                            ),
-                            &[("name", &name)],
-                        ),
-                        Some(undo),
-                    );
+                    this.tell(&words, Some(undo));
                 }
                 Err(err) => this.say_error(&err),
             }
@@ -924,7 +825,7 @@ impl Contacts {
     // From mail
 
     fn from_pane(self: &Rc<Self>, index: usize) {
-        let (c, seen) = {
+        let (c, seen, found) = {
             let state = self.state.borrow();
             let c = state.data.correspondents[index].clone();
             let seen = state
@@ -933,34 +834,41 @@ impl Contacts {
                 .get(&c.email.to_lowercase())
                 .copied()
                 .unwrap_or(1);
-            (c, seen)
+            let found = state
+                .mail
+                .get(&format!("c:{}", c.email.to_lowercase()))
+                .cloned();
+            (c, seen, found)
         };
         let targets = self.accounts_with_contacts();
-        let name = c
-            .name
-            .clone()
-            .filter(|n| !n.trim().is_empty())
-            .unwrap_or_else(|| c.email.clone());
+        let ids: Vec<mailrs_domain::AccountId> = targets.iter().map(|a| a.id).collect();
+        let page = pairs::from_page(
+            &c,
+            seen,
+            &ids,
+            found.as_ref(),
+            chrono::Local::now().date_naive(),
+        );
         let actions = Self::actions_box();
         let their = parts::button(&gettext("All Their Mail"), &[]);
         their.set_tooltip_text(Some(&gettext("Every conversation with this person")));
         let weak = Rc::downgrade(self);
         {
-            let (weak, email) = (weak.clone(), c.email.clone());
+            let (weak, emails) = (weak.clone(), page.all_mail.clone());
             their.connect_clicked(move |_| {
                 if let Some(this) = weak.upgrade() {
-                    (this.hooks.search_mail)(vec![email.clone()]);
+                    (this.hooks.search_mail)(emails.clone());
                 }
             });
         }
         actions.append(&their);
         let chosen = std::rc::Rc::new(std::cell::Cell::new(0usize));
-        let save = parts::button(&gettext("Save to Contacts"), &["yes"]);
+        let save = parts::button(&page.save, &["yes"]);
         save.set_sensitive(!targets.is_empty());
         {
             let (weak, name, email, targets, chosen) = (
                 weak.clone(),
-                name.clone(),
+                page.name.clone(),
                 c.email.clone(),
                 targets.clone(),
                 chosen.clone(),
@@ -972,65 +880,31 @@ impl Contacts {
             });
         }
         actions.append(&save);
-        let who = parts::avatar(&name, 72, None);
-        let header = self.ident(&who, &name, &gettext("Not a contact"), None, &actions);
+        let who = parts::avatar(&page.name, 72, None);
+        let header = self.ident(&who, &page.name, &page.sub, None, &actions);
         self.pane.append(&header);
         let body = body_box();
-        body.append(&parts::hint(&fill_plural(
-            "From mail lists people the mailbox has seen who are not saved as contacts. Seen in {count} message. Saving writes a contact into the account you pick.",
-            "From mail lists people the mailbox has seen who are not saved as contacts. Seen in {count} messages. Saving writes a contact into the account you pick.",
-            seen as usize,
-            &[("count", &seen.to_string())],
-        )));
-        let mail = self
-            .state
-            .borrow()
-            .mail
-            .get(&format!("c:{}", c.email.to_lowercase()))
-            .cloned();
-        match mail {
-            None => self.load_mail(
-                format!("c:{}", c.email.to_lowercase()),
-                vec![c.email.clone()],
-            ),
-            Some(found) => {
-                if let Some((account, thread, subject, date)) = found.last {
-                    body.append(&parts::sec(&gettext("Latest message")));
-                    let weak = Rc::downgrade(self);
-                    body.append(&parts::group(&[parts::go_line(
-                        "mail",
-                        &subject,
-                        &date_of(date),
-                        move || {
-                            if let Some(this) = weak.upgrade() {
-                                (this.hooks.open_thread)(account, thread.clone());
-                            }
-                        },
-                    )
-                    .upcast()]));
-                }
+        body.append(&parts::hint(&page.hint));
+        if page.mail_pending {
+            self.load_mail(page.mail_id.clone(), vec![c.email.clone()]);
+        }
+        if let Some((title, line)) = &page.latest {
+            body.append(&parts::sec(title));
+            body.append(&parts::group(&[self.page_line(line)]));
+        }
+        body.append(&parts::sec(&page.save_to));
+        match &page.no_targets {
+            Some(words) => body.append(&parts::hint(words)),
+            None => {
+                let names: Vec<String> = page.targets.iter().map(|(_, n)| n.clone()).collect();
+                body.append(&parts::seg(&page.save_to, &names, 0, {
+                    let chosen = chosen.clone();
+                    move |at| chosen.set(at)
+                }));
             }
         }
-        body.append(&parts::sec(&gettext("Save to")));
-        if targets.is_empty() {
-            body.append(&parts::hint(&gettext(
-                "Turn contacts on for an account first.",
-            )));
-        } else {
-            let names: Vec<String> = targets.iter().map(|a| short(a.id)).collect();
-            body.append(&parts::seg(&gettext("Save to"), &names, 0, {
-                let chosen = chosen.clone();
-                move |at| chosen.set(at)
-            }));
-        }
-        body.append(&parts::sec(&gettext("Address")));
-        body.append(&parts::group(&[parts::line(
-            Some("mail"),
-            &c.email,
-            &gettext("From the messages"),
-            None,
-        )
-        .upcast()]));
+        body.append(&parts::sec(&page.address_title));
+        body.append(&parts::group(&[self.page_line(&page.address)]));
         self.pane.append(&scrolled(&body));
     }
 
@@ -1057,10 +931,7 @@ impl Contacts {
             match result {
                 Ok(made) => {
                     app.contacts_added();
-                    let words = fill(
-                        &gettext("Saved {name} to {account}."),
-                        &[("name", &name), ("account", &short(account.id))],
-                    );
+                    let words = pairs::saved_words(&name, account.id);
                     this.reload();
                     // Undo deletes the card the save made, and only that one.
                     let undo: UndoRun = Box::new(move |this| {
