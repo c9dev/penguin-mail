@@ -29,6 +29,17 @@ struct ContactsSpace: View {
                 prompt: contacts.list?.placeholder ?? tr("Search contacts")))
         // Command-F puts the cursor in the field.
         .onChange(of: contacts.searchRequested) { searchShown = true }
+        .alert(
+            contacts.turnOffAsk?.ask.heading ?? "",
+            isPresented: Binding(
+                get: { contacts.turnOffAsk != nil }, set: { if !$0 { contacts.cancelTurnOff() } }),
+            presenting: contacts.turnOffAsk
+        ) { asked in
+            Button(asked.ask.cancel, role: .cancel) { contacts.cancelTurnOff() }
+            Button(asked.ask.ok, role: .destructive) { Task { await contacts.confirmTurnOff() } }
+        } message: { asked in
+            Text(asked.ask.body)
+        }
         .task { await contacts.open() }
     }
 }
@@ -51,19 +62,45 @@ private struct ContactSearch: ViewModifier {
     }
 }
 
-/// The right column: the person's page, or nothing while none is chosen.
+/// The right column: the page Rust drew for the row, or nothing while none
+/// is chosen.
 struct ContactDetail: View {
     let model: ContactsModel
     let palette: [String]
 
     var body: some View {
         Group {
-            if case .person(let page) = model.page {
-                PersonPage(page: page, model: model, palette: palette)
+            if !model.marked.isEmpty {
+                ManyContacts(model: model)
             } else {
-                Color.clear
+                switch model.page {
+                case .person(let page): PersonPage(page: page, model: model, palette: palette)
+                case .merge(let page): MergePage(page: page, model: model, palette: palette)
+                case .link(let page): LinkPage(page: page, model: model, palette: palette)
+                case .from(let page): FromMailPage(page: page, model: model, palette: palette)
+                default: Color.clear
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// While several people are picked: how many, in Rust's words, and the
+/// button that deletes them all.
+struct ManyContacts: View {
+    let model: ContactsModel
+
+    var body: some View {
+        let words = model.manyWords()
+        VStack(spacing: 16) {
+            Image(systemName: "person.2")
+                .font(.system(size: 44)).foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(words.title).font(.title2)
+            Button(words.delete, role: .destructive) { model.deleteSelection() }
+                .controlSize(.large)
+        }
+        .accessibilityElement(children: .contain)
     }
 }

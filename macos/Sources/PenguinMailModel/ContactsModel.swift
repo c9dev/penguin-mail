@@ -29,6 +29,23 @@ public final class ContactsModel {
 
     /// The person's large photo, while View Photo shows it.
     public var viewingPhoto: ContactFaceData?
+    /// The rows Command-click or Shift-click picked together, when there are
+    /// several: the page column then offers to delete them all.
+    public private(set) var marked: Set<String> = []
+    /// Rust's question before contacts are turned off for an account, while
+    /// it is up.
+    public private(set) var turnOffAsk: TurnOffAsk?
+
+    /// The question and the account it is about.
+    public struct TurnOffAsk: Equatable, Identifiable {
+        public let account: Int64
+        public let ask: ContactAskData
+        public var id: Int64 { account }
+    }
+
+    /// How long a lane's seconds last. A test shortens it.
+    @ObservationIgnored var laneClock: (UInt32) -> Duration = { .seconds($0) }
+    @ObservationIgnored private var laneTimer: Task<Void, Never>?
 
     /// Opens an address in the browser. The host sets it.
     @ObservationIgnored public var openURL: (String) -> Void = { _ in }
@@ -39,15 +56,19 @@ public final class ContactsModel {
     @ObservationIgnored public var searchMail: (String) -> Void = { _ in }
     /// Starts a message to an address from an account. The host sets it.
     @ObservationIgnored public var write: (Int64, String) -> Void = { _, _ in }
-    /// Turns the remote images switch of the page's person. G14 gives
-    /// Rust the call; a test names what the control asks.
-    @ObservationIgnored public var setImages: @MainActor (Bool) async -> Void = { _ in }
+    /// Where the remote images switch goes instead of Rust, for a test.
+    @ObservationIgnored public var setImages: (@MainActor (Bool) async -> Void)?
 
     let mail: PenguinMail
     @ObservationIgnored var handle: ContactsHandle?
     @ObservationIgnored private var bridge: ContactsBridge?
     @ObservationIgnored private(set) var closed = true
     @ObservationIgnored private var opening = false
+    /// The last call to Rust still on its way: the next one waits for it,
+    /// so presses reach Rust in the order they were made.
+    @ObservationIgnored private var chain: Task<Void, Never>?
+    @ObservationIgnored private var selectTicket = 0
+    @ObservationIgnored private var searchTicket = 0
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -71,9 +92,35 @@ public final class ContactsModel {
         handle = opened
     }
 
+    /// Sends one call to Rust after every earlier one. Each call used to go
+    /// out as a task of its own, and two quick presses reached Rust in
+    /// either order: the older select could land last.
+    @discardableResult
+    private func send(_ call: @escaping @MainActor (ContactsHandle) async -> Void) -> Task<Void, Never> {
+        let previous = chain
+        let next = Task { @MainActor [weak self] in
+            await previous?.value
+            guard let self, !self.closed, let handle = self.handle else { return }
+            await call(handle)
+        }
+        chain = next
+        return next
+    }
+
+    /// [`send`], and waits until Rust has answered.
+    private func perform(_ call: @escaping @MainActor (ContactsHandle) async -> Void) async {
+        await send(call).value
+    }
+
     /// Closes the space: no answer is wanted any more.
     public func close() {
         closed = true
+        laneTimer?.cancel()
+        laneTimer = nil
+        chain?.cancel()
+        chain = nil
+        marked = []
+        turnOffAsk = nil
         handle?.close()
         handle = nil
         bridge = nil
@@ -91,25 +138,34 @@ public final class ContactsModel {
     /// search field empties with it, as Rust does.
     public func show(list id: String) async {
         searchText = ""
-        _ = try? await handle?.showList(id: id)
+        await perform { _ = try? await $0.showList(id: id) }
     }
 
     /// The search field changed.
     public func search(_ text: String) {
         searchText = text
-        guard let handle else { return }
-        Task { _ = try? await handle.search(query: text) }
+        // Only the newest words matter: one queued behind another goes.
+        searchTicket += 1
+        let mine = searchTicket
+        send { [weak self] handle in
+            guard self?.searchTicket == mine else { return }
+            _ = try? await handle.search(query: text)
+        }
     }
 
     /// Selects a row of the list, or none.
     public func select(_ id: String?) {
-        guard let handle else { return }
-        Task { _ = try? await handle.select(id: id) }
+        selectTicket += 1
+        let mine = selectTicket
+        send { [weak self] handle in
+            guard self?.selectTicket == mine else { return }
+            _ = try? await handle.select(id: id)
+        }
     }
 
     /// Reads the book again.
     public func reload() async {
-        _ = try? await handle?.reload()
+        await perform { _ = try? await $0.reload() }
     }
 
     /// What pressing a line of the page does: a site opens in the
@@ -126,6 +182,11 @@ public final class ContactsModel {
         }
     }
 
+    /// Searches mail for the addresses of a correspondent.
+    public func searchMail(for emails: [String]) {
+        searchMail(mail.contactsMailQuery(emails: emails))
+    }
+
     /// All Their Mail.
     public func allTheirMail(_ person: PersonPageData) {
         searchMail(mail.contactsMailQuery(emails: person.actions.allMail))
@@ -138,7 +199,11 @@ public final class ContactsModel {
 
     /// Asks Rust to turn remote images on or off for the person.
     public func images(_ on: Bool) async {
-        await setImages(on)
+        if let setImages {
+            await setImages(on)
+        } else if let row = shownRow {
+            await perform { _ = try? await $0.setImages(row: row, on: on) }
+        }
     }
 
     /// Asks for the search field, as Command-F does.
@@ -146,10 +211,108 @@ public final class ContactsModel {
         searchRequested += 1
     }
 
-    /// Turns contacts on for an account. Rust writes the setting and reads
-    /// the book; the list then draws again.
+    /// The row the page column shows, which Rust keeps.
+    private var shownRow: String? { list?.selected }
+
+    /// The list's selection changed to `ids`. One row is Rust's selection;
+    /// several are kept here for Delete.
+    public func choose(_ ids: Set<String>) {
+        if ids.count > 1 {
+            marked = ids
+            return
+        }
+        marked = []
+        select(ids.first)
+    }
+
+    /// Deletes the picked rows, or the one shown: the Delete key, the
+    /// context menu and the button all end here. Rust says what went in the
+    /// lane.
+    public func deleteSelection() {
+        let ids = marked.isEmpty ? shownRow.map { [$0] } ?? [] : Array(marked)
+        guard !ids.isEmpty else { return }
+        marked = []
+        send { _ = try? await $0.delete(ids: ids) }
+    }
+
+    /// Delete from one row's context menu: the picked rows when the row is
+    /// one of them, else that row alone.
+    public func delete(row id: String) {
+        let ids = marked.contains(id) ? Array(marked) : [id]
+        marked = []
+        send { _ = try? await $0.delete(ids: ids) }
+    }
+
+    /// Takes back what the lane offers.
+    public func undo() async {
+        await perform { _ = try? await $0.undo() }
+    }
+
+    /// Whether Edit > Undo has a contact change to take back.
+    public var canUndo: Bool { lane?.undo == true }
+
+    /// What the page says while several rows are picked, in Rust's words.
+    public func manyWords() -> ContactManyData {
+        mail.contactsManyWords(count: UInt32(marked.count))
+    }
+
+    /// Turns contacts on for an account.
     public func turnOn(_ account: Int64) async {
-        // The writes arrive with the page's own (G15).
+        await perform { _ = try? await $0.turnOn(account: account) }
+    }
+
+    /// Asks Rust to word the question before contacts go off for an
+    /// account, and puts it up.
+    public func askTurnOff(_ account: Int64) async {
+        let answer = Answer<ContactAskData>()
+        await perform { answer.value = (try? await $0.turnOffQuestion(account: account)) ?? nil }
+        guard let ask = answer.value, !closed else { return }
+        turnOffAsk = TurnOffAsk(account: account, ask: ask)
+    }
+
+    /// The person said yes.
+    public func confirmTurnOff() async {
+        guard let asked = turnOffAsk else { return }
+        turnOffAsk = nil
+        await perform { _ = try? await $0.turnOff(account: asked.account) }
+    }
+
+    public func cancelTurnOff() { turnOffAsk = nil }
+
+    /// Which of a merge row's two contacts is kept.
+    public func keepContact(_ index: UInt32) async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.keepContact(row: row, index: index) }
+    }
+
+    /// The merge button: deletes the contact that is not kept.
+    public func merge() async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.merge(row: row) }
+    }
+
+    /// Whose name a link shows: the first contact's or the second's.
+    public func showNameOf(first: Bool) async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.showNameOf(row: row, first: first) }
+    }
+
+    /// The link button: one person from two contacts.
+    public func link() async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.link(row: row) }
+    }
+
+    /// Saves the correspondent of a From mail row to `account`.
+    public func saveFromMail(to account: Int64) async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.saveFromMail(row: row, account: account) }
+    }
+
+    /// The VIP button of the person on the page.
+    public func toggleVIP() async {
+        guard let row = shownRow else { return }
+        await perform { _ = try? await $0.toggleVip(row: row) }
     }
 
     // What Rust says, on the main actor. A closed space hears nothing.
@@ -163,6 +326,8 @@ public final class ContactsModel {
         guard !closed else { return }
         // The field shows what Rust searched for when it moved the list.
         if list.query != searchText { searchText = list.query }
+        // A picked row that left the list is no longer picked.
+        if !marked.isEmpty { marked.formIntersection(list.rows.map(\.id)) }
         self.list = list
     }
 
@@ -179,6 +344,21 @@ public final class ContactsModel {
     func heard(lane: ContactLaneData?) {
         guard !closed else { return }
         self.lane = lane
+        startLaneTimer(lane)
+    }
+
+    /// The lane goes when its time is up: the host keeps the clock and
+    /// Rust decides whether this lane is still the newest.
+    private func startLaneTimer(_ lane: ContactLaneData?) {
+        laneTimer?.cancel()
+        laneTimer = nil
+        guard let lane else { return }
+        let wait = laneClock(lane.seconds)
+        laneTimer = Task { [weak self] in
+            try? await Task.sleep(for: wait)
+            guard !Task.isCancelled, let self, !self.closed else { return }
+            await self.perform { _ = try? await $0.laneEnded(token: lane.token) }
+        }
     }
 
     func heard(question: ContactsQuestionData) {
@@ -190,6 +370,11 @@ public final class ContactsModel {
         guard !closed else { return }
         changes += 1
     }
+}
+
+/// Where a call's answer waits for the model to read it.
+@MainActor final class Answer<T> {
+    var value: T?
 }
 
 /// Hears the core on its owner's thread and tells the model on the main

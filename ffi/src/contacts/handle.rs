@@ -22,7 +22,8 @@ use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{self, Contact, MailWith};
 
 use super::records::{
-    ContactLaneData, ContactListData, ContactPageData, ContactsQuestionData, ContactsSidebarData,
+    ContactLaneData, ContactListData, ContactManyData, ContactPageData, ContactsQuestionData,
+    ContactsSidebarData,
 };
 use crate::ApiOffData;
 use crate::owner::Owned;
@@ -349,6 +350,16 @@ pub struct ContactsHandle {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// What the page column says while `count` rows are selected, and the
+    /// words of the button that deletes them all.
+    pub fn contacts_many_words(&self, count: u32) -> ContactManyData {
+        let words = mailrs_client::contacts::lists::many_words(count as usize);
+        ContactManyData {
+            title: words.title,
+            delete: words.delete,
+        }
+    }
+
     /// The mail search for every message to or from `emails`.
     pub fn contacts_mail_query(&self, emails: Vec<String>) -> String {
         mailrs_client::contacts::page::mail_query(&emails)

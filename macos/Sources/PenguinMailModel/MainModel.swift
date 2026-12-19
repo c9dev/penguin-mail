@@ -943,6 +943,10 @@ public final class MainModel {
     /// shows and an Undo offer is up.
     public var calendarCanUndo: Bool { spaces.shown == .calendar && eventChanges.canUndo }
 
+    /// Whether Edit > Undo takes a contact change back: Contacts shows and
+    /// its lane offers Undo.
+    public var contactsCanUndo: Bool { spaces.shown == .contacts && contacts.canUndo }
+
     /// Shows the calendar and opens the event `spot` names.
     public func showEvent(_ spot: EventSpotData) async {
         await spaces.show(.calendar)

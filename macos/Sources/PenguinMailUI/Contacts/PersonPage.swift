@@ -56,6 +56,8 @@ struct PersonPage: View {
                 HStack {
                     Button(tr("New Message")) { model.newMessage(page) }
                     Button(tr("All Their Mail")) { model.allTheirMail(page) }
+                    Button(page.actions.vip.title) { Task { await model.toggleVIP() } }
+                        .help(page.actions.vip.tip)
                 }
                 .padding(.top, 4)
             }

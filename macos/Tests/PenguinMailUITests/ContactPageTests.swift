@@ -24,11 +24,11 @@ struct ContactPageTests {
 
     /// The page of the person named `name`, once its mail and key lines
     /// came.
-    func page(of name: String, _ model: ContactsModel) async throws -> PersonPageData {
+    func page(of name: String, _ model: ContactsModel, key: Bool = true) async throws -> PersonPageData {
         let row = try #require(model.list?.rows.first { $0.name.hasPrefix(name) })
         model.select(row.id)
         try await until("\(name)'s page") {
-            if case .person(let page) = model.page { return page.name == row.name && !page.mailPending && !page.keyPending }
+            if case .person(let page) = model.page { return page.name == row.name && !page.mailPending && !(key && page.keyPending) }
             return false
         }
         guard case .person(let page) = model.page else { throw CancellationError() }
@@ -40,7 +40,7 @@ struct ContactPageTests {
         -> (PersonPageData, ContactLinkData)
     {
         for row in model.list?.rows ?? [] {
-            let page = try await self.page(of: row.name, model)
+            let page = try await self.page(of: row.name, model, key: false)
             for line in page.sections.flatMap(\.lines) {
                 if let link = line.link, wanted(link) { return (page, link) }
             }

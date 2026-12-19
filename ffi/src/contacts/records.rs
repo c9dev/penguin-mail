@@ -849,3 +849,10 @@ impl From<mailrs_client::contacts::lists::Asking> for ContactAskData {
         }
     }
 }
+
+/// The words while several rows are selected.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactManyData {
+    pub title: String,
+    pub delete: String,
+}

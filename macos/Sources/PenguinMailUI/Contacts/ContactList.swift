@@ -17,18 +17,30 @@ struct ContactList: View {
                 } else {
                     List(
                         selection: Binding(
-                            get: { list.selected },
-                            set: { model.select($0) })
+                            get: {
+                                model.marked.isEmpty
+                                    ? Set(list.selected.map { [$0] } ?? []) : model.marked
+                            },
+                            set: { model.choose($0) })
                     ) {
                         ForEach(list.rows, id: \.id) { row in
                             ContactRow(row: row, palette: palette).tag(row.id)
+                                .contextMenu {
+                                    if row.kind == .person {
+                                        Button(tr("Delete"), role: .destructive) {
+                                            model.delete(row: row.id)
+                                        }
+                                    }
+                                }
                         }
                     }
+                    .onDeleteCommand { model.deleteSelection() }
                 }
             } else {
                 Color.clear
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoLane(model: model) }
         .navigationTitle(model.list?.title ?? tr("Contacts"))
         .navigationSubtitle(model.list?.sub ?? "")
     }

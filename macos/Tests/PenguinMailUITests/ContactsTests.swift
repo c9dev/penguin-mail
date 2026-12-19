@@ -110,6 +110,29 @@ struct ContactsTests {
         #expect(drawn > 150, "the row draws: \(drawn) inked pixels")
     }
 
+    @Test func aQuickSecondSelectIsNotLostToTheFirst() async throws {
+        // Each call from the model went out as a task of its own, and two
+        // of them reached Rust in either order: the older select could
+        // land last and put the list back on the first row.
+        for round in 0..<8 {
+            let mail = try demo()
+            let model = try await opened(mail)
+            defer { model.close(); mail.close() }
+            let rows = try #require(model.list?.rows)
+            model.select(rows[0].id)
+            model.select(rows[1].id)
+            try await until("round \(round): the second row's page") {
+                if case .person(let page) = model.page {
+                    return model.list?.selected == rows[1].id && page.name == rows[1].name
+                }
+                return false
+            }
+            // And it stays there once every answer has come.
+            try await Task.sleep(for: .milliseconds(150))
+            #expect(model.list?.selected == rows[1].id, "round \(round)")
+        }
+    }
+
     @Test func theSearchFieldTakesCommandF() async throws {
         let mail = try demo()
         let model = ContactsModel(mail: mail)

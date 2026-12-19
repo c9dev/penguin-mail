@@ -58,6 +58,17 @@ struct ContactsSidebar: View {
                         .tag(account.id)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(account.spoken)
+                        .contextMenu {
+                            if account.state == .off {
+                                Button(tr("Turn On Contacts")) {
+                                    Task { await contacts.turnOn(account.account) }
+                                }
+                            } else if account.canTurnOff {
+                                Button(tr("Turn Off Contacts…")) {
+                                    Task { await contacts.askTurnOff(account.account) }
+                                }
+                            }
+                        }
                     }
                 }
             }

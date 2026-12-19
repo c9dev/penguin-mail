@@ -25,11 +25,14 @@ struct MenuBar: Commands {
                 let manager = NSApp.keyWindow?.firstResponder?.undoManager
                 switch UndoRoute.route(
                     windowCanUndo: manager?.canUndo == true, mainWindowIsKey: target is MainModel,
-                    calendarCanUndo: (target as? MainModel)?.calendarCanUndo == true)
+                    calendarCanUndo: (target as? MainModel)?.calendarCanUndo == true,
+                    contactsCanUndo: (target as? MainModel)?.contactsCanUndo == true)
                 {
                 case .window: manager?.undo()
                 case .calendar:
                     if let core { Task { await core.main.eventChanges.undo() } }
+                case .contacts:
+                    if let core { Task { await core.main.contacts.undo() } }
                 case .mail:
                     if let core { Task { await core.main.undo() } }
                 case .nothing: break

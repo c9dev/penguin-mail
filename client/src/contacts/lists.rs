@@ -632,6 +632,27 @@ pub fn turned_off_words(account: &str) -> String {
     )
 }
 
+/// What the page column says while several rows are selected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManyWords {
+    pub title: String,
+    pub delete: String,
+}
+
+/// The words for `count` selected rows.
+pub fn many_words(count: usize) -> ManyWords {
+    let n = count.to_string();
+    ManyWords {
+        title: fill_plural(
+            "{count} contact selected",
+            "{count} contacts selected",
+            count,
+            &[("count", &n)],
+        ),
+        delete: fill(&gettext("Delete {count}"), &[("count", &n)]),
+    }
+}
+
 /// A question with two answers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asking {
@@ -664,6 +685,14 @@ pub fn turn_off_question(account: &str, local: bool) -> Asking {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn several_selected_rows_are_counted_and_can_all_be_deleted() {
+        let words = many_words(3);
+        assert_eq!(words.title, "3 contacts selected");
+        assert_eq!(words.delete, "Delete 3");
+        assert_eq!(many_words(1).title, "1 contact selected");
+    }
+
     use std::collections::HashMap;
 
     use mailrs_domain::AccountState as MailState;

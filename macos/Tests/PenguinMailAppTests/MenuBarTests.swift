@@ -246,6 +246,24 @@ struct MenuBarTests {
         #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true) == .mail)
     }
 
+    @Test func undoInTheMenuTakesTheLastContactChangeBackOnlyWhileContactsShows() {
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true, contactsCanUndo: true)
+                == .contacts)
+        // A text field's own Undo still comes first, and another window
+        // never takes it.
+        #expect(
+            UndoRoute.route(windowCanUndo: true, mainWindowIsKey: true, contactsCanUndo: true)
+                == .window)
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false, contactsCanUndo: true)
+                == .nothing)
+        // Without an offer the mail action stays what Undo takes back.
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true, contactsCanUndo: false)
+                == .mail)
+    }
+
     @Test func undoInTheMenuTakesTheCalendarsChangeBackOnlyWhileTheCalendarShows() {
         // The calendar's own change is what Undo takes back while it shows.
         #expect(
