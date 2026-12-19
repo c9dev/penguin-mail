@@ -189,6 +189,12 @@ fn key_for(map: &Keymap, action: &str) -> Option<KeyEquivalentData> {
         })
 }
 
+/// The key a window action shows in the menu bar under the keys now in
+/// force.
+pub(crate) fn key_of(action: &str) -> Option<KeyEquivalentData> {
+    key_for(&KEYMAP.read().unwrap_or_else(|e| e.into_inner()), action)
+}
+
 fn menu_commands_in(map: &Keymap) -> Vec<MenuCommandData> {
     COMMANDS
         .iter()

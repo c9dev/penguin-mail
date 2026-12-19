@@ -103,6 +103,14 @@ struct PenguinMailApp: App {
         .defaultSize(width: 820, height: 760)
         .restorationBehavior(.disabled)
 
+        Window(tr("Assistant"), id: "assistant") {
+            if case .running(let core) = start {
+                AssistantWindow(core: core)
+            }
+        }
+        .defaultSize(width: 420, height: 640)
+        .restorationBehavior(.disabled)
+
         WindowGroup(id: "source", for: UInt64.self) { $id in
             if case .running(let core) = start, let id {
                 SourceWindowScene(core: core, id: id)

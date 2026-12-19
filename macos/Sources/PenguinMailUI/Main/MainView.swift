@@ -23,6 +23,21 @@ public struct MainView: View {
             }
         }
         .modifier(MainHosts(model: model))
+        // The assistant docks as the trailing inspector. Detached, it has
+        // a window of its own and none shows here.
+        .inspector(
+            isPresented: Binding(
+                get: { model.assistant.place == .docked },
+                set: { if !$0, model.assistant.place == .docked { model.assistant.hide() } })
+        ) {
+            AssistantPane(model: model.assistant)
+                .inspectorColumnWidth(min: 300, ideal: 360, max: 560)
+        }
+        // What the window shows is what the assistant's tools read as "on
+        // screen".
+        .onChange(of: model.onScreen, initial: true) {
+            model.assistant.report(model.onScreen)
+        }
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light
         }

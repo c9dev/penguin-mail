@@ -134,6 +134,13 @@ pub struct AssistantWords {
     pub waiting_note: String,
 }
 
+/// The View menu's Assistant item.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AssistantMenuData {
+    pub title: String,
+    pub key: Option<crate::commands::KeyEquivalentData>,
+}
+
 /// One model of the model menu.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ModelRowData {
@@ -449,6 +456,16 @@ impl PenguinMail {
             mail: Arc::downgrade(&self),
             key,
         }))
+    }
+
+    /// The View menu's item for the assistant: its name, and the key the
+    /// shortcut table gives `win.assistant` now. Read again after the
+    /// shortcuts change.
+    pub fn assistant_menu(&self) -> AssistantMenuData {
+        AssistantMenuData {
+            title: mailrs_domain::translate::gettext("Assistant"),
+            key: crate::commands::key_of("win.assistant"),
+        }
     }
 
     /// The pane's fixed words.

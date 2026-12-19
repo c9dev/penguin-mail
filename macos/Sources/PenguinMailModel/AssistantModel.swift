@@ -38,6 +38,19 @@ public final class AssistantModel {
     /// Whether the handle was closed: nothing Rust says after that draws.
     public private(set) var closed = false
 
+    /// Where the assistant shows: nowhere, as the main window's trailing
+    /// inspector, or in a window of its own. One place at a time, so the
+    /// same chat is never drawn twice.
+    public enum Place: Equatable, Sendable {
+        case hidden, docked, detached
+    }
+
+    public private(set) var place = Place.hidden
+    /// The model menu's list, while it is open or was read.
+    public private(set) var modelMenu: ModelMenuData?
+    /// A link in a reply the person clicked, waiting on their yes.
+    public private(set) var pendingLink: URL?
+
     /// What the "What it did" rows the reader opened or shut by hand say,
     /// over what Rust started them as.
     private var opened: [UInt64: Bool] = [:]
@@ -51,9 +64,29 @@ public final class AssistantModel {
     /// Where an answer to a card goes; tests hold it to count them.
     @ObservationIgnored var answerer: (@MainActor (UInt64, VerdictData) -> Void)?
     @ObservationIgnored private var answered: Set<UInt64> = []
+    @ObservationIgnored private var starting = false
+    @ObservationIgnored private var lastReported: OnScreenData?
+    /// Opens and closes the window the assistant detaches into; the app
+    /// holds the way to do either.
+    @ObservationIgnored public var openDetached: (@MainActor () -> Void)?
+    @ObservationIgnored public var closeDetached: (@MainActor () -> Void)?
+    /// Opens Settings > AI, for the set-up page and the model menu.
+    @ObservationIgnored public var openSettings: (@MainActor () -> Void)?
+    /// Starts Summarize or Explain on the conversation the main window
+    /// shows; the app holds the way to reach it.
+    @ObservationIgnored public var analyzing: (@MainActor (AnalysisKind) -> Void)?
+    /// Opens an address the person agreed to open.
+    @ObservationIgnored public var openLink: (@MainActor (URL) -> Void)?
+    /// Where a question goes; tests hold the answer here.
+    @ObservationIgnored var submitter: (@MainActor (String) async -> Bool)?
+    /// Where the model list is asked for; tests hold the answer here.
+    @ObservationIgnored var menuLoader: (@MainActor (String) async -> ModelMenuData?)?
+    /// Where what the main window shows goes; tests listen here.
+    @ObservationIgnored var reporter: (@MainActor (OnScreenData) -> Void)?
 
     public init(mail: PenguinMail?) {
         self.mail = mail
+        words = mail?.assistantWords()
         buffer.deliver = { [weak self] changes in
             MainActor.assumeIsolated { self?.receive(changes) }
         }
@@ -64,13 +97,22 @@ public final class AssistantModel {
 
     /// Opens the assistant and draws what it holds.
     public func start() async {
-        guard let mail, handle == nil, !closed else { return }
-        words = mail.assistantWords()
+        guard let mail, handle == nil, !starting, !closed else { return }
+        starting = true
+        defer { starting = false }
         guard let opened = try? await mail.openAssistant(sink: buffer), !closed else {
             return
         }
         handle = opened
         if let state = try? await opened.state(), !closed { show(state) }
+        if let lastReported { opened.reportOnScreen(shown: lastReported) }
+    }
+
+    /// Reads everything again from Rust, as after a setting changed.
+    public func reload() async {
+        guard let handle, !closed else { return }
+        handle.refresh()
+        if let state = try? await handle.state(), !closed { show(state) }
     }
 
     // MARK: Drawing what Rust says
@@ -207,10 +249,161 @@ public final class AssistantModel {
         }
     }
 
-    /// Sends what the question box holds. `true` when the box should empty.
-    public func submit(_ text: String) async -> Bool {
-        guard let handle, !closed else { return false }
+    /// Sends what the question box holds. `true` when the box should
+    /// empty. While a turn runs, or with nothing typed, the box keeps what
+    /// it holds.
+    public func send(_ text: String) async -> Bool {
+        guard !closed, !running, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return false }
+        if let submitter { return await submitter(text) }
+        guard let handle else { return false }
         return (try? await handle.submit(text: text)) ?? false
+    }
+
+    /// What a starting suggestion does when picked.
+    public func pick(_ starter: StarterData) {
+        switch starter.kind {
+        case .ask: Task { await ask(starter.text) }
+        case .summarize: analyzing?(.summarize)
+        case .explain: analyzing?(.explain)
+        }
+    }
+
+    /// Asks something as if it were typed, as a starting suggestion does.
+    public func ask(_ text: String) async {
+        guard let handle, !closed, !running else { return }
+        _ = try? await handle.ask(text: text)
+    }
+
+    /// What Return does in the question box: it sends, unless the text is
+    /// being composed (the input method's Return picks a candidate), and
+    /// Shift-Return starts another line.
+    public enum ReturnKey: Equatable, Sendable {
+        case send, newline, passThrough
+    }
+
+    public static func returnKey(shift: Bool, composing: Bool) -> ReturnKey {
+        if composing { return .passThrough }
+        return shift ? .newline : .send
+    }
+
+    /// The button beside the box: Stop while a turn runs, Send otherwise.
+    public enum Primary: Equatable, Sendable {
+        case send, stop
+    }
+
+    public var primary: Primary { running ? .stop : .send }
+
+    /// Attaches files to the next question; one already attached stays one.
+    public func attach(_ paths: [String]) {
+        guard !closed else { return }
+        handle?.attach(paths: paths)
+    }
+
+    public func unattach(_ index: Int) {
+        guard !closed else { return }
+        handle?.unattach(index: UInt32(index))
+    }
+
+    /// The Tools switches, which apply to the next question.
+    public func setTools(mcp: Bool, skills: Bool) {
+        guard !closed else { return }
+        self.mcp = mcp
+        self.skills = skills
+        handle?.setTools(mcp: mcp, skills: skills)
+    }
+
+    // MARK: The model menu
+
+    /// Reads the model menu for what was typed in its search field. An
+    /// answer that arrives after the window closed is dropped.
+    public func loadModels(query: String = "") async {
+        guard !closed else { return }
+        let found: ModelMenuData?
+        if let menuLoader {
+            found = await menuLoader(query)
+        } else if let handle {
+            found = try? await handle.models(query: query)
+        } else {
+            found = nil
+        }
+        guard !closed else { return }
+        modelMenu = found
+    }
+
+    public func chooseModel(_ id: String) {
+        guard !closed else { return }
+        handle?.chooseModel(id: id)
+    }
+
+    // MARK: Where it shows
+
+    /// The View menu's command and the toolbar's button: shows the
+    /// assistant docked, or hides it wherever it is.
+    public func toggle() {
+        switch place {
+        case .hidden: place = .docked
+        case .docked: place = .hidden
+        case .detached:
+            place = .hidden
+            closeDetached?()
+        }
+    }
+
+    /// Moves the chat out of the main window into a window of its own.
+    public func detach() {
+        guard place != .detached else { return }
+        place = .detached
+        openDetached?()
+    }
+
+    /// Brings the chat back into the main window.
+    public func dock() {
+        guard place != .docked else { return }
+        let was = place
+        place = .docked
+        if was == .detached { closeDetached?() }
+    }
+
+    /// Hides the assistant, wherever it is.
+    public func hide() {
+        let was = place
+        place = .hidden
+        if was == .detached { closeDetached?() }
+    }
+
+    /// The window the chat detached into went away, however it went.
+    public func detachedWindowClosed() {
+        if place == .detached { place = .hidden }
+    }
+
+    // MARK: What the main window shows
+
+    /// Tells Rust what the main window shows, which the tools read as "on
+    /// screen". Saying the same thing again says nothing.
+    public func report(_ shown: OnScreenData) {
+        guard !closed, shown != lastReported else { return }
+        lastReported = shown
+        if let reporter { reporter(shown) } else { handle?.reportOnScreen(shown: shown) }
+    }
+
+    // MARK: Links
+
+    /// A link in a reply was clicked. The model wrote the link, so the
+    /// person sees where it goes and says yes before anything opens.
+    public func link(clicked url: URL) {
+        guard !closed else { return }
+        pendingLink = url
+    }
+
+    public func confirmLink() {
+        guard let url = pendingLink else { return }
+        pendingLink = nil
+        openLink?(url)
+    }
+
+    public func cancelLink() {
+        pendingLink = nil
     }
 
     /// Ends the running turn, keeping what it did.

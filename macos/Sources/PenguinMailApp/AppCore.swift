@@ -98,6 +98,8 @@ final class AppCore {
         main.showRules = { [unowned self] account in openSettings(.rules, account: account) }
         main.showRuleFrom = { [unowned self] account, message in openSettings(.rules, account: account, ruleFrom: message) }
         main.showAccount = { [unowned self] account in openSettings(.accounts, account: account) }
+        main.assistant.openSettings = { [unowned self] in openSettings(.ai) }
+        main.assistant.openLink = { NSWorkspace.shared.open($0) }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         // The engine can speak after the app core went, so these hold it weakly.
         // The calendar's sidebar sends the person to what an account needs,

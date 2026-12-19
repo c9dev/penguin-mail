@@ -159,4 +159,41 @@ struct AssistantRenderTests {
         // Without words there is nothing to say yet, and the transcript is empty.
         #expect(inked >= 0)
     }
+
+    @Test func thePaneRendersItsHeaderChatAndBoxInLightAndDark() throws {
+        let model = chat()
+        model.apply(.mode(setup: false, model: "a-model"))
+        model.apply(.chips(chips: [AttachmentChipData(name: "notes.txt", path: "/tmp/notes.txt")]))
+        for (dark, width) in [(false, 420), (true, 420), (false, 300)] {
+            let name = "assistant-pane-\(dark ? "dark" : "light")-\(width)"
+            let inked = try render(
+                AssistantPane(model: model), named: name, dark: dark,
+                size: CGSize(width: CGFloat(width), height: 640))
+            #expect(inked > 400, "\(name) drew nothing")
+        }
+    }
+}
+
+/// The pane's set-up page and starting suggestions, which need Rust's
+/// words and so a demo core.
+@Suite(.serialized, .takesTurns) @MainActor
+struct AssistantPaneWordsRenderTests {
+    @Test func theSetupPageAndTheSuggestionsRender() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = AssistantModel(mail: mail)
+        defer { model.close(); mail.close() }
+        await model.start()
+        let helper = AssistantRenderTests()
+        #expect(model.setup, "a demo core has no connection yet")
+        var inked = try helper.render(
+            AssistantPane(model: model), named: "assistant-setup", dark: false,
+            size: CGSize(width: 380, height: 520))
+        #expect(inked > 300)
+        model.apply(.mode(setup: false, model: "a-model"))
+        model.apply(.starters(show: true))
+        inked = try helper.render(
+            AssistantPane(model: model), named: "assistant-suggestions", dark: true,
+            size: CGSize(width: 380, height: 640))
+        #expect(inked > 300)
+    }
 }

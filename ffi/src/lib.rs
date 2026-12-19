@@ -79,6 +79,7 @@ pub use contacts::{
 };
 pub use relay::{is_mcp_relay, run_mcp_relay};
 pub use assistant::{
+    AssistantMenuData,
     AnalysisKind, AssistantChange, AssistantHandle, AssistantSink, AssistantState, AssistantWords,
     AttachmentChipData, BlockData, CardData, ItemData, ModelMenuData, ModelRowData, OnScreenData,
     OpenConversationData, RowData, SpanData, StarterData, StarterKind, ToolStateData,

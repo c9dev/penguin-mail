@@ -37,6 +37,9 @@ public final class MainModel {
     public private(set) var accounts: [AccountRow] = []
     /// The menu bar's commands, which Rust words and keys.
     public let menu: MenuModel
+    /// The assistant, which the toolbar, the View menu and Command-J show
+    /// docked here or in a window of its own.
+    public let assistant: AssistantModel
     /// Whether the search field has the focus: a letter key (Rust's Search)
     /// puts it there, and the window follows.
     public var searching = false
@@ -335,7 +338,10 @@ public final class MainModel {
 
     public init(mail: PenguinMail) {
         self.mail = mail
-        menu = MenuModel(source: { mail.menuCommands() }, calendar: { mail.calendarCommands() })
+        menu = MenuModel(
+            source: { mail.menuCommands() }, calendar: { mail.calendarCommands() },
+            assistant: { mail.assistantMenu() })
+        assistant = AssistantModel(mail: mail)
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)
@@ -1255,4 +1261,25 @@ final class ListBridge: ListSink {
     func loading() { events.yield(.loading) }
     func failed(reason: String) { events.yield(.failed(reason)) }
     func showing(mailbox: MailboxKey) { events.yield(.showing(mailbox)) }
+}
+
+extension MainModel {
+    /// What the window shows, for the assistant's tools to read as "on
+    /// screen": the mailbox's title and account, the conversation open,
+    /// and the rows selected.
+    public var onScreen: OnScreenData {
+        let account: Int64? =
+            switch mailbox {
+            case .standard(let account, _), .label(let account, _): account
+            case .folder(let account, _): account
+            default: nil
+            }
+        let open = selection.map { key in
+            OpenConversationData(key: key, subject: row(key)?.subject ?? "")
+        }
+        let chosen = selected.sorted {
+            ($0.account, $0.threadId, $0.messageId ?? "") < ($1.account, $1.threadId, $1.messageId ?? "")
+        }
+        return OnScreenData(mailbox: listTitle, account: account, open: open, selected: chosen)
+    }
 }

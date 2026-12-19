@@ -13,6 +13,9 @@ public final class MenuModel {
     public private(set) var reads = 0
     /// What Rust offers the calendar's menus now.
     public private(set) var calendarCommands: [CalendarCommandData] = []
+    /// The View menu's Assistant item: its name and the key Rust gives it.
+    public private(set) var assistant: AssistantMenuData
+    @ObservationIgnored private let assistantSource: () -> AssistantMenuData
     @ObservationIgnored private let source: () -> [MenuCommandData]
     @ObservationIgnored private let calendarSource: () -> [CalendarCommandData]
 
@@ -27,10 +30,13 @@ public final class MenuModel {
 
     public init(
         source: @escaping () -> [MenuCommandData],
-        calendar: @escaping () -> [CalendarCommandData] = { [] }
+        calendar: @escaping () -> [CalendarCommandData] = { [] },
+        assistant: @escaping () -> AssistantMenuData = { AssistantMenuData(title: "Assistant", key: nil) }
     ) {
         self.source = source
         self.calendarSource = calendar
+        self.assistantSource = assistant
+        self.assistant = assistant()
         reload()
     }
 
@@ -38,6 +44,7 @@ public final class MenuModel {
     public func reload() {
         commands = source()
         calendarCommands = calendarSource()
+        assistant = assistantSource()
         reads += 1
     }
 

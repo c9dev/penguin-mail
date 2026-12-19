@@ -853,3 +853,14 @@ fn a_ticked_page_list_opens_in_the_browser_and_nothing_loads_out_of_sight() {
     let said = told(&model);
     assert!(said.contains("opened"), "{said}");
 }
+
+#[test]
+fn the_view_menu_names_the_assistant_and_takes_its_key_from_the_table() {
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    let menu = running.mail.assistant_menu();
+    assert_eq!(menu.title, "Assistant");
+    let key = menu.key.expect("Command-J is bound by default");
+    assert_eq!(key.key, "j");
+    assert!(key.command && !key.shift && !key.option, "{key:?}");
+}

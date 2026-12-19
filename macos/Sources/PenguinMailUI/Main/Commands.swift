@@ -256,6 +256,7 @@ struct MainToolbar: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
         ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
+        ToolbarItem(placement: .primaryAction) { AssistantToggle(model: model.assistant) }
     }
 
     private func button(_ action: MainAction) -> some View {
@@ -326,5 +327,22 @@ extension View {
     /// A key equivalent when there is one.
     @ViewBuilder fileprivate func optionalShortcut(_ shortcut: KeyboardShortcut?) -> some View {
         if let shortcut { keyboardShortcut(shortcut) } else { self }
+    }
+}
+
+/// The toolbar's Assistant button: shows or hides the assistant, and says
+/// whether it shows.
+struct AssistantToggle: View {
+    let model: AssistantModel
+
+    var body: some View {
+        Button {
+            model.toggle()
+        } label: {
+            Label(tr("Assistant"), systemImage: "sparkles")
+        }
+        .help(tr("Assistant"))
+        .accessibilityLabel(tr("Assistant"))
+        .accessibilityAddTraits(model.place == .hidden ? [] : .isSelected)
     }
 }

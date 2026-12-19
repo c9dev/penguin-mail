@@ -20,8 +20,9 @@ struct ApprovalCard: View {
             } else {
                 HStack {
                     Button(tr("Don't Allow")) { model.decide(card: card.id, .dontAllow) }
+                    // No button is the default: Return in the question box or a
+                    // stray Return must never approve what the model asked for.
                     Button(tr("Allow")) { model.decide(card: card.id, .allow) }
-                        .keyboardShortcut(.defaultAction)
                     if card.always {
                         Button(tr("Always Allow")) { model.decide(card: card.id, .alwaysAllow) }
                     }

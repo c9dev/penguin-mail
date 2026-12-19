@@ -20,6 +20,8 @@ public enum EffectStep: Hashable, Sendable {
     case textSize
     /// Says the language shows after a restart.
     case restart
+    /// Reads the assistant's connection and model again.
+    case assistant
 }
 
 /// How the main window follows an effect.
@@ -60,7 +62,7 @@ extension MainModel {
         case .mailLayout: .steps([.look])
         case .smartMailboxes, .vips, .followUps: .steps([.sidebar, .relist])
         case .categories: .steps([.categories, .relist])
-        case .assistant: .elsewhere("The assistant comes in Phase I.")
+        case .assistant: .steps([.assistant])
         case .textSize: .steps([.textSize])
         case .contacts: .steps([.faces])
         case .theme: .elsewhere("The app restyles itself.")
@@ -82,6 +84,7 @@ extension MainModel {
         }
         // The menu is read at once; the rest wait on Rust.
         if steps.contains(.menu) { menu.reload() }
+        if steps.contains(.assistant) { Task { await assistant.reload() } }
         if steps.contains(.faces) { faces.forget() }
         if steps.contains(.restart) { say(tr("Penguin Mail shows the new language after a restart")) }
         let later = steps.filter { [.relist, .sidebar, .categories, .look, .textSize].contains($0) }

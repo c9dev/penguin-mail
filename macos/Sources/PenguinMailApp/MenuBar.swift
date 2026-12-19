@@ -66,6 +66,12 @@ struct MenuBar: Commands {
                 .disabled(target == nil)
         }
         CommandGroup(after: .toolbar) {
+            // Named, and keyed, by Rust's shortcut table.
+            if let core {
+                Button(core.main.menu.assistant.title) { core.main.assistant.toggle() }
+                    .optionalShortcut(keyboardShortcut(core.main.menu.assistant.key))
+                    .disabled(core.main.needsWelcome)
+            }
             items(.view)
             calendarItems(.view)
         }

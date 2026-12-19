@@ -10,6 +10,7 @@ private struct WindowOpener: ViewModifier {
     let core: AppCore
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.dismissWindow) private var dismissWindow
 
     func body(content: Content) -> some View {
         content.onAppear {
@@ -18,6 +19,10 @@ private struct WindowOpener: ViewModifier {
             core.showSourceWindow = { openWindow(id: "source", value: $0) }
             core.showWindow = { openWindow(id: $0) }
             core.showSettings = { openSettings() }
+            // The assistant's detached window: the one model shows in it
+            // while it is open, and in the inspector otherwise.
+            core.main.assistant.openDetached = { openWindow(id: "assistant") }
+            core.main.assistant.closeDetached = { dismissWindow(id: "assistant") }
         }
     }
 }
@@ -191,6 +196,19 @@ struct ConversationWindow: View {
                 core.conversations.closed(model)
             }
         }
+    }
+}
+
+/// The assistant in a window of its own. Closing it hides the assistant,
+/// which Dock instead moves back into the main window.
+struct AssistantWindow: View {
+    let core: AppCore
+
+    var body: some View {
+        AssistantPane(model: core.main.assistant)
+            .frame(minWidth: 360, minHeight: 420)
+            .modifier(WindowOpener(core: core))
+            .onDisappear { core.main.assistant.detachedWindowClosed() }
     }
 }
 
