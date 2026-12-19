@@ -756,3 +756,33 @@ impl CalendarSidebarData {
         }
     }
 }
+
+/// A sheet that asks for a name, a color or an address.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarSheetData {
+    pub heading: String,
+    pub body: Option<String>,
+    /// What the field starts with.
+    pub text: String,
+    /// The index of the color the swatches start on, into the sidebar's colors.
+    pub color: u32,
+}
+
+/// A question before something goes, with its verb.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct CalendarAskData {
+    pub heading: String,
+    pub body: String,
+    pub verb: String,
+    pub destructive: bool,
+}
+
+/// One region's holiday calendar, and whether the account has it.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct HolidayRegionData {
+    pub id: String,
+    pub title: String,
+    pub added: bool,
+    /// What a screen reader says of the switch.
+    pub spoken: String,
+}

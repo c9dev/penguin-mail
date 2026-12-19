@@ -1641,3 +1641,351 @@ fn a_calendar_shown_after_close_stays_shown_and_draws_nothing() {
         running.mail.close();
     }
 }
+
+// ---- Managing calendars ---------------------------------------------------
+
+/// The account of the first changeable calendar row, and the row.
+fn changeable_row(heard: &Heard) -> (i64, mailrs_ffi::CalendarListRowData) {
+    let side = heard.last_sidebar().unwrap();
+    side.accounts
+        .iter()
+        .filter(|a| a.fix.is_none())
+        .flat_map(|a| a.rows.iter())
+        .find(|r| {
+            r.menu
+                .iter()
+                .any(|i| i.kind == mailrs_ffi::CalendarRowItemKind::Rename)
+        })
+        .map(|r| (r.account, r.clone()))
+        .expect("a calendar the account owns")
+}
+
+fn row_named(heard: &Heard, name: &str) -> Option<mailrs_ffi::CalendarListRowData> {
+    heard.last_sidebar().and_then(|s| {
+        s.accounts
+            .iter()
+            .flat_map(|a| a.rows.iter())
+            .find(|r| r.name == name)
+            .cloned()
+    })
+}
+
+#[test]
+fn a_new_calendar_shows_in_the_list_in_its_color() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, _) = changeable_row(&heard);
+        let sheet = running
+            .wait(30, calendar.new_calendar_page(account))
+            .unwrap()
+            .expect("the sheet");
+        assert_eq!(sheet.heading, "New Calendar");
+        assert!(sheet.body.unwrap().contains("every device"));
+        let colors = heard.last_sidebar().unwrap().colors;
+        assert!(colors.len() > 2);
+        assert_eq!(colors[sheet.color as usize].name, "Blue");
+        let done = running
+            .wait(30, calendar.new_calendar(account, "  Hobbies ".into(), 2))
+            .unwrap();
+        assert!(
+            matches!(done, CalendarEditOutcome::Done { .. }),
+            "{mode:?}: {done:?}"
+        );
+        until("its row", &heard, |h| row_named(h, "Hobbies").is_some());
+        let row = row_named(&heard, "Hobbies").unwrap();
+        assert_eq!(
+            row.color, colors[2].hex,
+            "{mode:?}: the color it was made in"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn renaming_a_calendar_renames_its_row() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, row) = changeable_row(&heard);
+        let sheet = running
+            .wait(30, calendar.rename_page(account, row.calendar.clone()))
+            .unwrap()
+            .expect("the sheet");
+        assert_eq!(sheet.heading, "Rename Calendar");
+        assert_eq!(
+            sheet.text, row.name,
+            "{mode:?}: the field starts on the name"
+        );
+        let done = running
+            .wait(
+                30,
+                calendar.rename_calendar(account, row.calendar.clone(), "Renamed".into()),
+            )
+            .unwrap();
+        assert!(
+            matches!(done, CalendarEditOutcome::Done { .. }),
+            "{mode:?}: {done:?}"
+        );
+        until("the new name", &heard, |h| {
+            row_named(h, "Renamed").is_some()
+        });
+        assert_eq!(row_named(&heard, "Renamed").unwrap().calendar, row.calendar);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn deleting_a_calendar_asks_with_its_event_count_then_removes_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        // A calendar the account owns, other than its primary.
+        let side = heard.last_sidebar().unwrap();
+        let row = side
+            .accounts
+            .iter()
+            .flat_map(|a| a.rows.iter())
+            .find(|r| {
+                r.menu
+                    .iter()
+                    .any(|i| i.kind == mailrs_ffi::CalendarRowItemKind::Delete)
+            })
+            .cloned()
+            .expect("a calendar that can be deleted");
+        let account = row.account;
+        let ask = running
+            .wait(30, calendar.delete_question(account, row.calendar.clone()))
+            .unwrap()
+            .expect("the question");
+        assert_eq!(ask.heading, format!("Delete “{}”?", row.name));
+        assert!(ask.body.contains("This cannot be undone."), "{}", ask.body);
+        assert!(ask.destructive && ask.verb == "Delete");
+        let done = running
+            .wait(30, calendar.delete_calendar(account, row.calendar.clone()))
+            .unwrap();
+        assert_eq!(
+            done,
+            CalendarEditOutcome::Done {
+                line: Some(format!("Deleted “{}”", row.name))
+            },
+            "{mode:?}"
+        );
+        until("its row gone", &heard, |h| {
+            !rows_of(h).contains(&(account, row.calendar.clone()))
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_new_color_redraws_the_week() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        until("the week", &heard, week_with_blocks);
+        let colors = heard.last_sidebar().unwrap().colors;
+        let (account, row) = changeable_row(&heard);
+        let target = colors.iter().position(|c| c.hex != row.color).unwrap();
+        let done = running
+            .wait(
+                30,
+                calendar.recolor_calendar(account, row.calendar.clone(), Some(target as u32)),
+            )
+            .unwrap();
+        assert!(
+            matches!(done, CalendarEditOutcome::Done { .. }),
+            "{mode:?}: {done:?}"
+        );
+        until("the row in its new color", &heard, |h| {
+            row_named(h, &row.name).is_some_and(|r| r.color == colors[target].hex)
+        });
+        let on_page = |h: &Heard| {
+            h.last_page().is_some_and(|p| {
+                p.timed.iter().any(|t| {
+                    t.block.spot.account == account
+                        && t.block.spot.calendar == row.calendar
+                        && t.block.color == colors[target].hex
+                })
+            })
+        };
+        // Only a calendar with events this week shows on the page.
+        if heard.last_page().is_some_and(|p| {
+            p.timed
+                .iter()
+                .any(|t| t.block.spot.calendar == row.calendar)
+        }) {
+            until("the week in the new color", &heard, on_page);
+        }
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_holiday_calendar_is_added_and_taken_off() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, _) = changeable_row(&heard);
+        let regions = running.wait(30, calendar.holidays(account)).unwrap();
+        assert!(regions.len() > 10, "{mode:?}: the regions");
+        let first = regions
+            .iter()
+            .find(|r| !r.added)
+            .expect("a region the account lacks")
+            .clone();
+        assert!(first.spoken.contains(&first.title));
+        let done = running
+            .wait(30, calendar.set_holiday(account, first.id.clone(), true))
+            .unwrap();
+        assert!(
+            matches!(done, CalendarEditOutcome::Done { .. }),
+            "{mode:?}: {done:?}"
+        );
+        let held = |h: &Heard, on: bool| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts
+                    .iter()
+                    .filter(|a| a.account == account)
+                    .flat_map(|a| a.rows.iter())
+                    .any(|r| r.name == format!("Holidays in {}", first.title))
+                    == on
+            })
+        };
+        until("its row", &heard, |h| held(h, true));
+        let regions = running.wait(30, calendar.holidays(account)).unwrap();
+        assert!(regions.iter().any(|r| r.id == first.id && r.added));
+        let done = running
+            .wait(30, calendar.set_holiday(account, first.id.clone(), false))
+            .unwrap();
+        assert!(
+            matches!(done, CalendarEditOutcome::Done { .. }),
+            "{mode:?}: {done:?}"
+        );
+        until("its row gone", &heard, |h| held(h, false));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn subscribing_says_the_events_arrive_later() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let (account, _) = changeable_row(&heard);
+        let sheet = running
+            .wait(30, calendar.subscribe_page(account))
+            .unwrap()
+            .expect("the sheet");
+        assert_eq!(sheet.heading, "Subscribe to Calendar");
+        let done = running
+            .wait(
+                30,
+                calendar.subscribe(account, "https://example.com/fixtures.ics".into()),
+            )
+            .unwrap();
+        assert_eq!(
+            done,
+            CalendarEditOutcome::Done {
+                line: Some(
+                    "Subscribed. The events arrive once Google Calendar reads the address.".into()
+                )
+            },
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_read_only_calendar_offers_only_hide_and_color_as_rust_lists_them() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the sidebar", &heard, with_sidebar);
+        let side = heard.last_sidebar().unwrap();
+        let read_only: Vec<_> = side
+            .accounts
+            .iter()
+            .flat_map(|a| a.rows.iter())
+            .filter(|r| r.detail.contains("only read"))
+            .collect();
+        assert!(
+            !read_only.is_empty(),
+            "{mode:?}: the demo holds a calendar it only reads"
+        );
+        for row in read_only {
+            let kinds: Vec<_> = row.menu.iter().map(|i| i.kind).collect();
+            assert!(
+                !kinds.contains(&mailrs_ffi::CalendarRowItemKind::Rename)
+                    && !kinds.contains(&mailrs_ffi::CalendarRowItemKind::Delete),
+                "{mode:?}: {} offers {kinds:?}",
+                row.name
+            );
+            assert!(kinds.contains(&mailrs_ffi::CalendarRowItemKind::Hide));
+        }
+        running.mail.close();
+    }
+}
+
+#[test]
+fn an_edit_answered_after_close_is_kept_and_says_closed() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("edit");
+        let mail = Arc::clone(&running.mail);
+        let held = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("the sidebar", &heard, with_sidebar);
+        let (account, _) = changeable_row(&heard);
+        let asking = Arc::clone(&held);
+        let outcome = std::thread::spawn(move || {
+            futures::executor::block_on(asking.new_calendar(account, "Late".into(), 1))
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        let drawn = heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len();
+        held.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        let outcome = outcome.join().unwrap().unwrap();
+        assert_eq!(outcome, CalendarEditOutcome::Closed, "{mode:?}");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert_eq!(
+            heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len(),
+            drawn,
+            "{mode:?}: nothing was drawn after the close"
+        );
+        // The calendar was made all the same.
+        let again = Arc::new(Heard::default());
+        let _second = open(&mut running, &again);
+        until("the new list", &again, |h| row_named(h, "Late").is_some());
+        running.mail.close();
+    }
+}

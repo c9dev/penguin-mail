@@ -32,10 +32,11 @@ use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
 use mailrs_sync::{Offers, Permitted, Waiting, Withheld};
 
 use super::records::{
-    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarEditOutcome,
-    CalendarMetricsData, CalendarPageData, CalendarSidebarData, CalendarViewKind, DayHeadingData,
-    EventBlockData, EventSpotData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData,
-    NowLineData, StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
+    AgendaChange, AgendaDayData, AgendaRowData, CalendarAskData, CalendarBarData,
+    CalendarEditOutcome, CalendarMetricsData, CalendarPageData, CalendarSheetData,
+    CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData, EventSpotData,
+    HolidayRegionData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData, NowLineData,
+    StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -84,8 +85,8 @@ pub(crate) struct OpenCalendar {
     kind: Cell<ViewKind>,
     day: Cell<NaiveDate>,
     search: RefCell<String>,
-    accounts: RefCell<Vec<CalendarAccount>>,
-    calendars: RefCell<Calendars>,
+    pub(super) accounts: RefCell<Vec<CalendarAccount>>,
+    pub(super) calendars: RefCell<Calendars>,
     hidden: RefCell<HashSet<(AccountId, String)>>,
     /// What the page last read, for a redraw that reads nothing.
     found: RefCell<Vec<Occurrence>>,
@@ -130,11 +131,11 @@ fn closed<T>() -> Result<T, String> {
 }
 
 impl OpenCalendar {
-    fn run(&self) -> Option<Rc<CalendarRun>> {
+    pub(super) fn run(&self) -> Option<Rc<CalendarRun>> {
         self.run.borrow().clone()
     }
 
-    fn live(&self) -> bool {
+    pub(super) fn live(&self) -> bool {
         !self.closed.get() && self.on_screen.get()
     }
 
@@ -178,7 +179,7 @@ impl OpenCalendar {
     }
 
     /// Holds `answer` back for a test until the calendar closed.
-    fn held<T: 'static>(
+    pub(super) fn held<T: 'static>(
         &self,
         what: &'static str,
         answer: Answer<'static, T>,
@@ -1375,8 +1376,26 @@ impl PenguinMail {
 }
 
 /// What a call answers when the calendar had closed before it ran.
-trait Closable {
+pub(super) trait Closable {
     fn closed() -> Self;
+}
+
+impl Closable for Option<CalendarSheetData> {
+    fn closed() -> Self {
+        None
+    }
+}
+
+impl Closable for Option<CalendarAskData> {
+    fn closed() -> Self {
+        None
+    }
+}
+
+impl Closable for Vec<HolidayRegionData> {
+    fn closed() -> Self {
+        Vec::new()
+    }
 }
 
 impl Closable for CalendarEditOutcome {
@@ -1392,7 +1411,7 @@ impl Closable for () {
 impl CalendarHandle {
     /// Runs `job` on the owner's thread with this calendar, unless it has
     /// closed: then nothing runs and the answer says so.
-    async fn on_open<T: Closable + Send + 'static>(
+    pub(super) async fn on_open<T: Closable + Send + 'static>(
         &self,
         job: impl FnOnce(Rc<Owned>, Rc<OpenCalendar>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {

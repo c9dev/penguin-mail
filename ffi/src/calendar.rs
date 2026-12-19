@@ -3,6 +3,7 @@
 //! `mailrs_client` (`page`), its answers drawn as the records in `records`.
 
 mod keep;
+mod manage;
 mod page;
 mod records;
 mod spaces;
@@ -17,6 +18,7 @@ pub use spaces::{
     SpaceSwitchData, SpaceToggleData,
 };
 pub use records::{
+    CalendarAskData, CalendarSheetData, HolidayRegionData,
     AddCalendarData, AddCalendarKind, CalendarAccountData, CalendarColorData, CalendarEditOutcome,
     CalendarFixData, CalendarFixKind, CalendarListRowData, CalendarRowItemData,
     CalendarRowItemKind, CalendarSidebarData, HiddenCalendarData, MiniDayData, MiniMonthData,
