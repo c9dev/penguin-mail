@@ -89,6 +89,8 @@ fn account_lines(accounts: &[AccountUnread]) -> Vec<AccountLine> {
 
 pub struct MailTray {
     pub unread: i64,
+    /// Draw the unread count beside the icon.
+    pub show_count: bool,
     /// Each account's id, address and unread INBOX count.
     pub accounts: Vec<AccountUnread>,
     pub commands: async_channel::Sender<TrayCommand>,
@@ -224,6 +226,14 @@ impl MailTray {
         summary(self.unread)
     }
 
+    fn shown_label(&self) -> String {
+        if self.show_count {
+            label(self.unread)
+        } else {
+            String::new()
+        }
+    }
+
     /// The full menu as platform-neutral rows, so the AppIndicator menu
     /// and the Windows context menu stay the same menu.
     pub fn menu_model(&self) -> Vec<MenuRow> {
@@ -323,11 +333,11 @@ impl ksni::Tray for MailTray {
     /// GNOME's AppIndicator extension and Ayatana panels draw this beside
     /// the icon at the panel's font size.
     fn x_ayatana_label(&self) -> String {
-        label(self.unread)
+        self.shown_label()
     }
 
     fn x_ayatana_label_guide(&self) -> String {
-        label(self.unread)
+        self.shown_label()
     }
 
     fn tool_tip(&self) -> ksni::ToolTip {
@@ -388,6 +398,7 @@ mod tests {
         let (commands, _received) = async_channel::unbounded();
         super::MailTray {
             unread,
+            show_count: true,
             accounts: Vec::new(),
             commands,
             can_update: false,
@@ -453,6 +464,16 @@ mod tests {
             "Penguin Mail: 1 unread message"
         );
         assert!(tray.icon_pixmap().is_empty());
+    }
+
+    #[test]
+    fn icon_only_draws_the_dot_but_no_count() {
+        use ksni::Tray;
+        let mut tray = tray(7);
+        tray.show_count = false;
+        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
+        assert_eq!(tray.x_ayatana_label(), "");
+        assert_eq!(tray.x_ayatana_label_guide(), "");
     }
 
     #[test]
@@ -650,6 +671,7 @@ mod tests {
         let (commands, received) = async_channel::unbounded();
         let mut tray = super::MailTray {
             unread: 4,
+            show_count: true,
             accounts: vec![unread(1, "a@example.com", 0), unread(2, "b@example.com", 4)],
             commands,
             can_update: false,

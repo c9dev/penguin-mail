@@ -2,8 +2,7 @@
 
 ## Installing a release
 
-Choose `macos-arm64` on an Apple Silicon Mac or `macos-x86_64` on an Intel
-Mac from the [latest release](https://github.com/c9dev/penguin-mail/releases/latest).
+Choose `macos-arm64` on an Apple Silicon Mac from the [latest release](https://github.com/c9dev/penguin-mail/releases/latest).
 Unzip the download, move `Penguin Mail.app` to Applications, and open it in
 Finder. The app includes its GTK libraries and does not need Homebrew on
 the computer where you use it. The bundle's `Contents/Info.plist` records
@@ -18,8 +17,11 @@ Applications. Your mail and settings remain in
 Keychain. The macOS app has no tray icon or in-app installer. GnuPG and
 command-line assistants need separate installs.
 
-The release workflow builds separate Apple Silicon (`arm64`) and Intel
-(`x86_64`) apps on GitHub's macOS 15 runners. Each zip contains
+The release workflow builds the Apple Silicon (`arm64`) app on GitHub's
+macOS 15 runners. Releases up to 1.1.1 also had an Intel (`x86_64`) app.
+Homebrew stopped shipping Intel bottles, and building GTK's stack from
+source on the Intel runner takes longer than a job may run, so the Intel
+app is paused until it has another source of GTK. The zip contains
 `Penguin Mail.app`, including GTK, libadwaita, image loaders, icons, fonts
 configuration and translations. WebKit and the other Apple frameworks
 come from macOS. Homebrew is needed on the build machine only.
