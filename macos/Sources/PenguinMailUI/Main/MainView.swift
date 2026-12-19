@@ -65,7 +65,10 @@ public struct MainView: View {
                     ConversationView(
                         conversation: model.conversation, host: model,
                         queuedPress: { model.pressQueued($0) },
-                        palette: model.listLook?.palette ?? []
+                        palette: model.listLook?.palette ?? [],
+                        analysis: AnalysisActions(
+                            title: { model.assistant.title(of: $0) },
+                            run: { kind in Task { await model.assistant.analyze(kind) } })
                     ) { link in
                         Task { await model.mailto(link) }
                     }

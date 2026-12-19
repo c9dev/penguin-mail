@@ -75,6 +75,11 @@ public final class AssistantModel {
     /// Starts Summarize or Explain on the conversation the main window
     /// shows; the app holds the way to reach it.
     @ObservationIgnored public var analyzing: (@MainActor (AnalysisKind) -> Void)?
+    /// The conversation the main window has open, for Summarize and
+    /// Explain to read.
+    @ObservationIgnored public var thread: (@MainActor () -> ThreadHandle?)?
+    /// Where an analysis goes; tests hold the answer here.
+    @ObservationIgnored var analyzer: (@MainActor (AnalysisKind, ThreadHandle) async -> Bool)?
     /// Opens an address the person agreed to open.
     @ObservationIgnored public var openLink: (@MainActor (URL) -> Void)?
     /// Where a question goes; tests hold the answer here.
@@ -258,6 +263,31 @@ public final class AssistantModel {
         if let submitter { return await submitter(text) }
         guard let handle else { return false }
         return (try? await handle.submit(text: text)) ?? false
+    }
+
+    /// Whether a conversation is open for Summarize and Explain to read.
+    public var canAnalyze: Bool { !closed && thread?() != nil }
+
+    /// The words of the Summarize or Explain suggestion, which name the
+    /// two commands too.
+    public func title(of kind: AnalysisKind) -> String? {
+        let wanted: StarterKind = kind == .summarize ? .summarize : .explain
+        return words?.starters.first { $0.kind == wanted }?.text
+    }
+
+    /// Starts a fresh chat about the open conversation. The pane opens
+    /// first, so what Rust says (a note when the conversation is still
+    /// loading, when text was left out, or when no model is set up) is seen.
+    public func analyze(_ kind: AnalysisKind) async {
+        guard !closed, let found = thread?() else { return }
+        if place == .hidden { place = .docked }
+        if let analyzer {
+            _ = await analyzer(kind, found)
+            return
+        }
+        await start()
+        guard let handle, !closed else { return }
+        _ = try? await handle.analyze(kind: kind, thread: found)
     }
 
     /// What a starting suggestion does when picked.

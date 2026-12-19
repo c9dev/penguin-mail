@@ -353,6 +353,12 @@ public final class MainModel {
         menus = SidebarMenus(mail: mail)
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
+        // Summarize and Explain read the conversation shown here.
+        assistant.thread = { [weak self] in self?.conversation.currentHandle }
+        assistant.analyzing = { [weak self] kind in
+            guard let self else { return }
+            Task { await self.assistant.analyze(kind) }
+        }
         next.show = { [weak self] spot in await self?.showEvent(spot) }
         conversation.say = { [weak self] text in self?.toast = text }
         conversation.mailbox = { [weak self] in self?.mailbox ?? .unified(standard: .inbox) }

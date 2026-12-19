@@ -72,6 +72,15 @@ struct MenuBar: Commands {
                     .optionalShortcut(keyboardShortcut(core.main.menu.assistant.key))
                     .disabled(core.main.needsWelcome)
             }
+            // Summarize and Explain take the words of the two suggestions.
+            if let core {
+                ForEach(AnalysisKind.allCases, id: \.self) { kind in
+                    if let title = core.main.assistant.title(of: kind) {
+                        Button(title) { Task { await core.main.assistant.analyze(kind) } }
+                            .disabled(core.main.needsWelcome || core.main.selection == nil)
+                    }
+                }
+            }
             items(.view)
             calendarItems(.view)
         }
