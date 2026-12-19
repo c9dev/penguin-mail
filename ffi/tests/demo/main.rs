@@ -53,4 +53,5 @@ mod spelling;
 mod switch;
 mod templates;
 mod thread;
+mod wake;
 mod welcome;

@@ -87,6 +87,7 @@ pub mod trackers;
 pub mod translation;
 pub mod tray_menu;
 pub mod unread;
+pub mod wake;
 pub mod unsubscribe;
 pub mod unsubscribe_page;
 pub mod wanted;

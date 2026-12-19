@@ -210,6 +210,16 @@ pub(crate) struct Owned {
     >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
+    /// What the system last said about the network, so only a change
+    /// resets the connections.
+    pub(crate) network_heard: std::cell::Cell<Option<bool>>,
+    /// The burst of wake and network signals waiting for its reset.
+    wake: Rc<mailrs_client::wake::Burst>,
+    /// How long a burst gathers before the reset runs.
+    settle: std::cell::Cell<std::time::Duration>,
+    /// How many resets have run, for this crate's tests.
+    #[cfg_attr(not(feature = "fake"), allow(dead_code))]
+    resets: std::cell::Cell<u32>,
     /// The calendar files Swift has open, by their handle's key.
     pub(crate) calendar_files: RefCell<HashMap<u64, Rc<crate::calendar_file::OpenFile>>>,
     /// The mail files and attached messages read and not yet shown.
@@ -321,6 +331,10 @@ impl Owned {
             calendar_sync_failed: std::cell::Cell::new(false),
             calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
+            network_heard: std::cell::Cell::new(None),
+            wake: Rc::default(),
+            settle: std::cell::Cell::new(mailrs_client::wake::SETTLE),
+            resets: std::cell::Cell::new(0),
             calendar_files: RefCell::default(),
             loose: Default::default(),
             scaler: RefCell::new(None),
@@ -361,6 +375,39 @@ impl Owned {
             thread.accounts_changed();
         }
         self.spaces_changed();
+    }
+
+    /// A wake or a network change: every account's connections are reset
+    /// once the burst it belongs to has settled.
+    pub(crate) fn stir(&self) {
+        let clock = OwnerClock {
+            core: Rc::clone(&self.core),
+            tasks: self.tasks.spawner(),
+        };
+        let me = self.me.borrow().clone();
+        let core = Rc::clone(&self.core);
+        let settle = self.settle.get();
+        self.tasks.spawner().spawn(Box::pin(mailrs_client::wake::stir(
+            Rc::clone(&self.wake),
+            settle,
+            move |time| mailrs_client::sending::Clock::sleep(&clock, time),
+            move || {
+                if let Some(owned) = me.upgrade() {
+                    owned.resets.set(owned.resets.get() + 1);
+                }
+                core.reconnect_all();
+            },
+        )));
+    }
+
+    #[cfg(feature = "fake")]
+    pub(crate) fn set_settle(&self, settle: std::time::Duration) {
+        self.settle.set(settle);
+    }
+
+    #[cfg(feature = "fake")]
+    pub(crate) fn resets(&self) -> u32 {
+        self.resets.get()
     }
 
     /// Tells the space checks which accounts there are now.

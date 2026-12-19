@@ -297,15 +297,31 @@ impl PenguinMail {
     /// Says whether the computer has a network, as the system's network
     /// watch last said. With none, every account waits and says it is
     /// offline; when it returns, each account checks for mail at once
-    /// rather than at the end of its backoff.
+    /// rather than at the end of its backoff. Every answer after the first
+    /// also resets every account's connections once its burst has settled,
+    /// as the GTK app does on GIO's `network-changed`; the first only says
+    /// where things stand.
     pub fn network_changed(&self, available: bool) {
         self.post(move |owned| {
+            if owned.network_heard.replace(Some(available)).is_some() {
+                owned.stir();
+            }
             owned.core.set_network(available);
             owned.calendars_bar();
             if available {
                 owned.calendars_now();
             }
         });
+    }
+
+    /// Says the computer woke up, or its network changed in a way
+    /// `network_changed` did not hear. A suspend leaves each account's
+    /// sockets dead, and the network's availability often stays true across
+    /// it, so nothing else says to sign in again. Every account's
+    /// connections are dropped and checked once for a burst of these and
+    /// of `network_changed` calls.
+    pub fn connections_stirred(&self) {
+        self.post(|owned| owned.stir());
     }
 
     /// Says the accounts, or how the sidebar shows them, changed: an
@@ -333,6 +349,24 @@ impl PenguinMail {
 }
 
 impl PenguinMail {
+    /// Makes a burst of wake and network signals gather for `ms`
+    /// milliseconds instead of the usual few seconds, for this crate's
+    /// tests.
+    #[cfg(feature = "fake")]
+    pub fn settle_for_tests(&self, ms: u64) {
+        self.post(move |owned| owned.set_settle(std::time::Duration::from_millis(ms)));
+    }
+
+    /// How many times every account's connections were reset, for this
+    /// crate's tests.
+    #[cfg(feature = "fake")]
+    pub async fn connection_resets_for_tests(&self) -> Result<u32, FfiError> {
+        self.run(|owned| -> LocalBoxFuture<'static, u32> {
+            Box::pin(async move { owned.resets() })
+        })
+        .await
+    }
+
     /// Runs `job` on the owner, for this crate's tests.
     #[cfg(feature = "fake")]
     pub async fn on_owner<T: Send + 'static>(
