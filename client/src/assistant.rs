@@ -4,6 +4,7 @@
 pub mod chat;
 pub mod external;
 mod host;
+pub mod pane;
 pub mod language;
 pub mod markdown;
 mod prompt;
