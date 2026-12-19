@@ -12,8 +12,8 @@
 #       PENGUIN_MAIL_GOOGLE_CLIENT_ID and _SECRET, and the Microsoft
 #       client from PENGUIN_MAIL_MICROSOFT_CLIENT_ID, read from the
 #       environment or from the gitignored packaging/secrets.env. A
-#       manifest without the Microsoft id builds a Flatpak that hides
-#       Microsoft in Add Account; the script does not fail without it.
+#       manifest without the Microsoft id builds with the one in
+#       graph/microsoft-client-id; the script does not fail without it.
 #
 # flatpak-cargo-generator comes from flatpak-builder-tools at a fixed
 # commit, and runs in a Python environment under ~/.cache made on first
