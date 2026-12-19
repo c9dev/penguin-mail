@@ -69,6 +69,7 @@ struct EventBlockView: View {
             .opacity(struck ? 0.7 : 1)
         }
         .buttonStyle(.plain)
+        .eventPopover(block.spot)
         .help(block.tooltip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(BlockSpeech(block).label)

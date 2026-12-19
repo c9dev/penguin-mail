@@ -149,6 +149,9 @@ public final class MainModel {
     public let spaces: Spaces
     /// The calendar page, opened with the window.
     public let calendar: CalendarModel
+    /// What Rust tells the window of changes to events: the question, the
+    /// Undo offer, a change the provider turned down.
+    public let eventChanges: CalendarChanges
     /// The menus of the sidebar's rows and account headings.
     public let menus: SidebarMenus
     /// Making, renaming and deleting labels and folders.
@@ -334,6 +337,7 @@ public final class MainModel {
         commands = CommandStates(mail: mail)
         spaces = Spaces(mail: mail)
         calendar = CalendarModel(mail: mail)
+        eventChanges = CalendarChanges(mail: mail)
         menus = SidebarMenus(mail: mail)
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
@@ -351,6 +355,43 @@ public final class MainModel {
         conversation.permissionAsked = { [weak self] ask in
             self?.permission = PermissionAsk(
                 account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
+        }
+        calendar.say = { [weak self] text in self?.say(text) }
+        eventChanges.say = { [weak self] text in self?.say(text) }
+        // An Undo offer is the toast with its button, for the seconds Rust
+        // gave it; the toast goes when the offer does.
+        eventChanges.offered = { [weak self] offer in
+            guard let self else { return }
+            say(
+                offer.line,
+                button: ToastButton(title: tr("Undo")) { [weak self] in
+                    Task { await self?.eventChanges.undo(offer.token) }
+                })
+        }
+        eventChanges.ended = { [weak self] offer in
+            guard let self, toast == offer.line else { return }
+            dismissToast()
+        }
+        eventChanges.needsPermission = { [weak self] ask in
+            self?.permission = PermissionAsk(
+                account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
+        }
+        eventChanges.turnedDown = { [weak self] line, spot in
+            guard let self else { return }
+            guard let spot else { return say(line) }
+            say(
+                line,
+                button: ToastButton(title: tr("Show Event")) { [weak self] in
+                    Task { await self?.showEvent(spot) }
+                })
+        }
+        eventChanges.apiOff = { [weak self] off in
+            guard let self else { return }
+            say(
+                mail.apiOffLine(service: off.service),
+                button: ToastButton(title: tr("Open Google Cloud")) { [weak self] in
+                    self?.calendar.openURL(off.enableUrl)
+                })
         }
         accountSheets.say = { [weak self] text in self?.say(text) }
         menus.say = { [weak self] text in self?.say(text) }
@@ -372,6 +413,7 @@ public final class MainModel {
     public func start() async {
         // A window opened again after it closed hears Rust again.
         closed = false
+        eventChanges.start()
         menus.reopen()
         organize.reopen()
         if list == nil {
@@ -430,6 +472,7 @@ public final class MainModel {
         folders?.stop()
         folders = nil
         menus.close()
+        eventChanges.stop()
         calendar.close()
         listTask?.cancel()
         listTask = nil
@@ -857,6 +900,16 @@ public final class MainModel {
     public func say(_ text: String, button: ToastButton) {
         toast = text
         toastButton = button
+    }
+
+    /// Whether Edit > Undo takes a change of an event back: the calendar
+    /// shows and an Undo offer is up.
+    public var calendarCanUndo: Bool { spaces.shown == .calendar && eventChanges.canUndo }
+
+    /// Shows the calendar and opens the event `spot` names.
+    public func showEvent(_ spot: EventSpotData) async {
+        await spaces.show(.calendar)
+        calendar.reveal(spot)
     }
 
     /// Opens the Rules of an account. The host sets it.

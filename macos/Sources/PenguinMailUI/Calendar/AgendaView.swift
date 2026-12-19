@@ -41,6 +41,7 @@ struct AgendaRowView: View {
             .padding(.vertical, 4).padding(.horizontal, 12)
         }
         .buttonStyle(.plain)
+        .eventPopover(row.block.spot)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.block.spoken)
         .accessibilityHint(row.block.hint)

@@ -109,11 +109,18 @@ final class AppCore {
             case .signInAgain: Task { await signInAgain(account: account) }
             }
         }
-        side.openMail = { [unowned self] key in
+        let openMail: (ThreadKey) -> Void = { [unowned self] key in
             Task {
                 await main.spaces.show(.mail)
                 main.reveal(thread: key)
             }
+        }
+        side.openMail = openMail
+        main.calendar.openMail = openMail
+        // An address in an event opens in the browser, when it is a web one.
+        main.calendar.openURL = { address in
+            guard let url = URL(string: address), url.scheme?.lowercased() == "https" else { return }
+            NSWorkspace.shared.open(url)
         }
         side.removeAccount = { [unowned self] account in
             Task { await main.accountSheets.beginRemove(account: account) }

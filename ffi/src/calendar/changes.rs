@@ -120,6 +120,9 @@ pub trait CalendarListener: Send + Sync {
     /// A change the provider turned down, with its event while the copy
     /// still holds it.
     fn turned_down(&self, line: String, spot: Option<EventSpotData>);
+    /// The provider says the calendar API is switched off in the person's
+    /// own project. Said once, not at every tick.
+    fn api_off(&self, off: crate::thread::ApiOffData);
 }
 
 struct Pending {
@@ -318,6 +321,35 @@ pub(super) fn toast(owned: &Rc<Owned>, line: String) {
     }
 }
 
+/// Tells the window a change was turned down, with its event while the
+/// copy still holds it, so the toast can offer Show Event.
+pub(super) fn turned_down(owned: &Rc<Owned>, turned: mailrs_sync::calendar_copy::TurnedDown) {
+    let work = Rc::clone(owned);
+    owned.tasks.spawner().spawn(Box::pin(async move {
+        let line = mailrs_client::calendar::keeper::turned_down_words(&turned);
+        let (account, calendar, id) = (
+            turned.account_id,
+            turned.calendar.clone(),
+            turned.event.clone(),
+        );
+        let held = work
+            .core
+            .read(move |c| mailrs_store::calendar::event(c, account, &calendar, &id))
+            .await
+            .ok()
+            .flatten();
+        let spot = held.map(|event| EventSpotData {
+            account: turned.account_id,
+            calendar: turned.calendar.clone(),
+            id: turned.event.clone(),
+            start: event.start,
+        });
+        if let Some(listener) = work.calendar_changes.listener() {
+            listener.turned_down(line, spot);
+        }
+    }));
+}
+
 /// Asks the window to take the person to Grant Access for `account_id`.
 pub(super) fn needs_permission(owned: &Rc<Owned>, account_id: AccountId) {
     let owned = Rc::clone(owned);
@@ -477,6 +509,11 @@ impl PenguinMail {
             },
         )
         .await
+    }
+
+    /// The line that says the calendar API is switched off for `service`.
+    pub fn api_off_line(&self, service: String) -> String {
+        mailrs_client::own_project::api_off_body(&service)
     }
 
     /// Takes back the change an Undo offer holds: the offer `token`, or

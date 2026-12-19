@@ -38,6 +38,7 @@ impl CalendarListener for Listening {
         self.asks.lock().unwrap().push(ask);
     }
     fn turned_down(&self, _line: String, _spot: Option<EventSpotData>) {}
+    fn api_off(&self, _off: mailrs_ffi::ApiOffData) {}
 }
 
 /// Waits, a little at a time, until `done` holds of what the window heard.

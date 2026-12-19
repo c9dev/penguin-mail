@@ -64,6 +64,7 @@ public struct MainView: View {
         } message: { ask in
             Text(ask.body)
         }
+        .eventQuestion(model.eventChanges)
         .modifier(SidebarMenuAlerts(model: model))
         .modifier(FolderAlerts(model: model))
         .sheet(item: Bindable(model).reminding) { ask in RemindSheet(model: model, ask: ask) }

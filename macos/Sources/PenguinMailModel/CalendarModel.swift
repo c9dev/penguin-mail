@@ -38,7 +38,18 @@ public final class CalendarModel {
     public private(set) var waiting: [WaitingCardData] = []
     /// The event whose popover Rust asked to show: Show in Calendar, a
     /// waiting card, a reminder or a search result opened it.
-    public internal(set) var popover: EventDetailsData?
+    public internal(set) var popover: EventPopover?
+    /// What a "N more" card hides, while its list shows.
+    public internal(set) var more: MoreEvents?
+    @ObservationIgnored var popoverTicket = 0
+    /// Says a line at the foot of the window. The host sets it.
+    @ObservationIgnored public var say: (String) -> Void = { _ in }
+    /// Opens an address in the browser. The host sets it.
+    @ObservationIgnored public var openURL: (String) -> Void = { _ in }
+    /// Shows the conversation an invitation came in. The host sets it.
+    @ObservationIgnored public var openMail: (ThreadKey) -> Void = { _ in }
+    /// Opens the editor on an event. The host sets it.
+    @ObservationIgnored public var edit: (EventSpotData) -> Void = { _ in }
     /// The words in the search field.
     public var searchText = ""
     /// A search is on: the page gives way to its results.
@@ -105,6 +116,8 @@ public final class CalendarModel {
         bar = nil
         scroll = nil
         popover = nil
+        more = nil
+        popoverTicket += 1
         side.sheet = nil
         side.ask = nil
         side.holidays = nil
@@ -206,7 +219,8 @@ public final class CalendarModel {
 
     func heard(opened details: EventDetailsData) {
         guard !closed else { return }
-        popover = details
+        popoverTicket += 1
+        Task { await present(details) }
     }
 
     func heard(waiting cards: [WaitingCardData]) {

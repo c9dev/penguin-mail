@@ -149,9 +149,9 @@ struct CalendarSidebarTests {
         #expect(shown == [try #require(card.mail)])
         model.side.open(card)
         try await until("the card's event opens with Rust's details") {
-            model.popover?.spot == card.spot
+            model.popover?.details.spot == card.spot
         }
-        let details = try #require(model.popover)
+        let details = try #require(model.popover).details
         #expect(!details.when.isEmpty && !details.title.isEmpty)
         let again = await model.details(card.spot)
         #expect(again?.title == details.title)

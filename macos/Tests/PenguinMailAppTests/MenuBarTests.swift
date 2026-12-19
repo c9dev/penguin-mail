@@ -195,6 +195,21 @@ struct MenuBarTests {
         #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true) == .mail)
     }
 
+    @Test func undoInTheMenuTakesTheCalendarsChangeBackOnlyWhileTheCalendarShows() {
+        // The calendar's own change is what Undo takes back while it shows.
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true, calendarCanUndo: true)
+                == .calendar)
+        // A text field's own Undo still comes first.
+        #expect(
+            UndoRoute.route(windowCanUndo: true, mainWindowIsKey: true, calendarCanUndo: true)
+                == .window)
+        // Another window never takes it.
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false, calendarCanUndo: true)
+                == .nothing)
+    }
+
     @Test func theFormatMenuActsOnTheKeyComposer() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

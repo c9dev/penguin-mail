@@ -67,19 +67,21 @@ struct CalendarContent: View {
                 case .day, .week:
                     TimeGridView(
                         page: page, metrics: metrics, scroll: model.scroll,
-                        open: { _ in }, openDay: { model.openDay($0) },
-                        more: { _ in })
+                        open: { spot in Task { await model.show(spot) } }, openDay: { model.openDay($0) },
+                        more: { card in Task { await model.showMore(card) } })
                 case .month:
                     MonthView(
                         page: page, metrics: metrics,
                         resized: { model.resized(width: $0, height: $1) },
-                        openDay: { model.openDay($0) }, open: { _ in }, more: { _ in })
+                        openDay: { model.openDay($0) }, open: { spot in Task { await model.show(spot) } },
+                        more: { card in Task { await model.showMore(card) } })
                 case .agenda:
-                    AgendaView(model: model, open: { _ in })
+                    AgendaView(model: model, open: { spot in Task { await model.show(spot) } })
                 }
             } else {
                 Spacer()
             }
         }
+        .environment(model)
     }
 }

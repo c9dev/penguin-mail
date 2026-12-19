@@ -39,8 +39,11 @@ impl Hears for OwnerEars {
                 thread.calendar_read();
             }
         }
-        for turned_down in &changed.turned_down {
+        for turned_down in changed.turned_down {
             tracing::info!(event = %turned_down.event, "a calendar change was turned down");
+            if let Some(owned) = self.owned.upgrade() {
+                super::changes::turned_down(&owned, turned_down);
+            }
         }
     }
 
@@ -50,7 +53,9 @@ impl Hears for OwnerEars {
         };
         owned.calendar_sync_failed.set(!ok);
         if ok {
-            owned.calendar_last_synced.set(Some(chrono::Local::now().time()));
+            owned
+                .calendar_last_synced
+                .set(Some(chrono::Local::now().time()));
         }
         owned.calendars_bar();
     }
@@ -65,6 +70,16 @@ impl Hears for OwnerEars {
 
     fn api_off(&self, service: String, enable_url: String) {
         tracing::warn!(%service, %enable_url, "the calendar API is switched off");
+        if let Some(listener) = self
+            .owned
+            .upgrade()
+            .and_then(|owned| owned.calendar_changes.listener())
+        {
+            listener.api_off(crate::thread::ApiOffData {
+                service,
+                enable_url,
+            });
+        }
     }
 }
 

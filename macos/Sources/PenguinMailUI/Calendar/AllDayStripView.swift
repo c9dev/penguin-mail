@@ -53,6 +53,7 @@ struct MoreButton: View {
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 5))
         }
         .buttonStyle(.plain)
+        .modifier(MoreEventsHost(card: card))
         .accessibilityLabel(card.spoken)
     }
 }

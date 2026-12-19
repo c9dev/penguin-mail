@@ -164,6 +164,7 @@ struct MonthChip: View {
             .opacity(struck ? 0.7 : 1)
         }
         .buttonStyle(.plain)
+        .eventPopover(block.spot)
         .help(block.tooltip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(block.spoken)

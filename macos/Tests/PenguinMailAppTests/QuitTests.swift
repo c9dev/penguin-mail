@@ -99,4 +99,18 @@ struct QuitTests {
         #expect(await core.prepareToQuit())
         try await until("the line after the send") { core.sending.notice != nil }
     }
+    /// Review Focus 1: a delete whose Undo is still up goes out before the
+    /// app quits.
+    @Test func quitSendsAHeldCalendarChange() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        await core.main.start()
+        await core.main.calendar.open()
+        try await until("the week") { core.main.calendar.page?.timed.isEmpty == false }
+        let block = try #require(core.main.calendar.page?.timed.first { $0.block.title == "Dentist" })
+        _ = await core.main.calendar.delete(block.block.spot)
+        try await until("the offer") { core.main.eventChanges.offer != nil }
+        #expect(await core.prepareToQuit())
+        try await until("the offer to end") { core.main.eventChanges.offer == nil }
+    }
 }
