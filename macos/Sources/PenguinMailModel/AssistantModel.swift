@@ -80,6 +80,17 @@ public final class AssistantModel {
     @ObservationIgnored public var thread: (@MainActor () -> ThreadHandle?)?
     /// Where an analysis goes; tests hold the answer here.
     @ObservationIgnored var analyzer: (@MainActor (AnalysisKind, ThreadHandle) async -> Bool)?
+    /// A tool found an account lacking a Google permission: the question
+    /// Grant Access puts.
+    @ObservationIgnored public var askedPermission: (@MainActor (PermissionAskData) -> Void)?
+    /// The Google Cloud project has a service switched off.
+    @ObservationIgnored public var apiWasOff: (@MainActor (_ service: String, _ enableUrl: String) -> Void)?
+    /// Puts text on the pasteboard.
+    @ObservationIgnored public var copied: (@MainActor (String) -> Void)?
+    /// Selects a conversation in the main window.
+    @ObservationIgnored public var showThread: (@MainActor (ThreadKey) -> Void)?
+    /// Where a tick on a mailing-list card goes; tests listen here.
+    @ObservationIgnored var ticker: (@MainActor (UInt64, Int, Bool) -> Void)?
     /// Opens an address the person agreed to open.
     @ObservationIgnored public var openLink: (@MainActor (URL) -> Void)?
     /// Where a question goes; tests hold the answer here.
@@ -92,8 +103,8 @@ public final class AssistantModel {
     public init(mail: PenguinMail?) {
         self.mail = mail
         words = mail?.assistantWords()
-        buffer.deliver = { [weak self] changes in
-            MainActor.assumeIsolated { self?.receive(changes) }
+        buffer.deliver = { [weak self] events in
+            MainActor.assumeIsolated { self?.receive(events) }
         }
     }
 
@@ -122,9 +133,27 @@ public final class AssistantModel {
 
     // MARK: Drawing what Rust says
 
-    private func receive(_ changes: [AssistantChange]) {
+    private func receive(_ events: [SinkBuffer.Event]) {
         guard !closed else { return }
-        for change in changes { apply(change) }
+        for event in events {
+            switch event {
+            case .change(let change): apply(change)
+            case .permission(let ask): askedPermission?(ask)
+            case .apiOff(let service, let url): apiWasOff?(service, url)
+            case .openUrl(let url): open(address: url)
+            case .copy(let text): copied?(text)
+            case .showThread(let key): showThread?(key)
+            }
+        }
+    }
+
+    /// Opens an address a tool chose, after the person approved the tool:
+    /// only web and mail addresses, whatever the tool says.
+    private func open(address: String) {
+        guard let url = URL(string: address), let scheme = url.scheme?.lowercased(),
+            ["http", "https", "mailto"].contains(scheme)
+        else { return }
+        openLink?(url)
     }
 
     /// Draws everything a state holds, from nothing.
@@ -446,9 +475,31 @@ public final class AssistantModel {
         handle?.newChat()
     }
 
-    /// Ticks or unticks a line of a card about leaving mailing lists.
+    /// Ticks or unticks a line of a card about leaving mailing lists. A
+    /// line whose page is still being read, or on a card already answered,
+    /// stays as it is.
     public func tick(card: UInt64, line: Int, _ ticked: Bool) {
-        handle?.tick(card: card, index: UInt32(line), ticked: ticked)
+        guard !closed, let found = self.card(card), found.answer == nil,
+            found.lines.indices.contains(line), found.lines[line].ready
+        else { return }
+        if let ticker { ticker(card, line, ticked) } else {
+            handle?.tick(card: card, index: UInt32(line), ticked: ticked)
+        }
+    }
+
+    /// The card with this number, wherever it sits.
+    func card(_ id: UInt64) -> CardData? {
+        for entry in entries {
+            switch entry.kind {
+            case .card(let card) where card.id == id: return card
+            case .turn(let turn):
+                for row in turn.rows {
+                    if case .card(let card) = row, card.id == id { return card }
+                }
+            default: break
+            }
+        }
+        return nil
     }
 
     /// Closes the assistant: nothing Rust says afterward draws.
@@ -461,42 +512,50 @@ public final class AssistantModel {
     }
 }
 
-/// What the Rust side calls from its own thread. It keeps the changes in
-/// the order they came and hands them to the main actor together, so a
+/// What the Rust side calls from its own thread. It keeps what it is told
+/// in the order it came and hands it to the main actor together, so a
 /// change never overtakes the one before it.
 final class SinkBuffer: AssistantSink, @unchecked Sendable {
+    enum Event: Sendable {
+        case change(AssistantChange)
+        case permission(PermissionAskData)
+        case apiOff(service: String, enableUrl: String)
+        case openUrl(String)
+        case copy(String)
+        case showThread(ThreadKey)
+    }
+
     private let lock = NSLock()
-    private var pending: [AssistantChange] = []
+    private var pending: [Event] = []
     private var scheduled = false
-    var deliver: (@Sendable ([AssistantChange]) -> Void)? {
+    private var delivery: (@Sendable ([Event]) -> Void)?
+    var deliver: (@Sendable ([Event]) -> Void)? {
         get { lock.withLock { delivery } }
         set { lock.withLock { delivery = newValue } }
     }
-    private var delivery: (@Sendable ([AssistantChange]) -> Void)?
 
-    func changed(change: AssistantChange) {
+    private func add(_ event: Event) {
         lock.lock()
-        pending.append(change)
+        pending.append(event)
         let schedule = !scheduled
         scheduled = true
         lock.unlock()
         guard schedule else { return }
         DispatchQueue.main.async { [self] in
             lock.lock()
-            let changes = pending
+            let events = pending
             pending = []
             scheduled = false
             let delivery = delivery
             lock.unlock()
-            delivery?(changes)
+            delivery?(events)
         }
     }
 
-    // The windows these need (a permission question, the browser, the
-    // pasteboard, the main window) are the next tasks'.
-    func permission(ask: PermissionAskData) {}
-    func apiOff(service: String, enableUrl: String) {}
-    func openUrl(url: String) {}
-    func copy(text: String) {}
-    func showThread(key: ThreadKey) {}
+    func changed(change: AssistantChange) { add(.change(change)) }
+    func permission(ask: PermissionAskData) { add(.permission(ask)) }
+    func apiOff(service: String, enableUrl: String) { add(.apiOff(service: service, enableUrl: enableUrl)) }
+    func openUrl(url: String) { add(.openUrl(url)) }
+    func copy(text: String) { add(.copy(text)) }
+    func showThread(key: ThreadKey) { add(.showThread(key)) }
 }

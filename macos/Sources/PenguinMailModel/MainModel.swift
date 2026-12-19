@@ -359,6 +359,25 @@ public final class MainModel {
             guard let self else { return }
             Task { await self.assistant.analyze(kind) }
         }
+        assistant.askedPermission = { [weak self] ask in
+            self?.permission = PermissionAsk(
+                account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
+        }
+        assistant.apiWasOff = { [weak self] service, url in
+            guard let self else { return }
+            say(
+                mail.apiOffLine(service: service),
+                button: ToastButton(title: tr("Open Google Cloud")) { [weak self] in
+                    self?.calendar.openURL(url)
+                })
+        }
+        assistant.showThread = { [weak self] key in
+            guard let self else { return }
+            Task {
+                await self.spaces.show(.mail)
+                self.reveal(thread: key)
+            }
+        }
         next.show = { [weak self] spot in await self?.showEvent(spot) }
         conversation.say = { [weak self] text in self?.toast = text }
         conversation.mailbox = { [weak self] in self?.mailbox ?? .unified(standard: .inbox) }

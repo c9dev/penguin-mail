@@ -100,6 +100,10 @@ final class AppCore {
         main.showAccount = { [unowned self] account in openSettings(.accounts, account: account) }
         main.assistant.openSettings = { [unowned self] in openSettings(.ai) }
         main.assistant.openLink = { NSWorkspace.shared.open($0) }
+        main.assistant.copied = { text in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+        }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         // The engine can speak after the app core went, so these hold it weakly.
         // The calendar's sidebar sends the person to what an account needs,

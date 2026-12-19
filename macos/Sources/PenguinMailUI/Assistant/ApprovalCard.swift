@@ -14,7 +14,7 @@ struct ApprovalCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(card.question)
                 .fixedSize(horizontal: false, vertical: true)
-            if !card.lines.isEmpty { lines }
+            if !card.lines.isEmpty { UnsubscribeLines(card: card, model: model) }
             if let answer = card.answer {
                 Text(answer).font(.callout).foregroundStyle(.secondary)
             } else {
@@ -39,29 +39,5 @@ struct ApprovalCard: View {
     /// What a screen reader says for the card as a whole.
     static func spoken(_ card: CardData) -> String {
         [card.question, card.answer].compactMap { $0 }.joined(separator: " ")
-    }
-
-    private var lines: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(card.lines.enumerated()), id: \.offset) { index, line in
-                Toggle(
-                    isOn: Binding(
-                        get: { line.ticked },
-                        set: { model.tick(card: card.id, line: index, $0) })
-                ) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(line.name).bold()
-                        Text(line.text).font(.callout).foregroundStyle(.secondary)
-                        if let request = line.request {
-                            Text("\(request.to)\n\(request.subject)\n\(request.body)")
-                                .font(.system(.caption, design: .monospaced))
-                                .foregroundStyle(.secondary)
-                                .textSelection(.enabled)
-                        }
-                    }
-                }
-                .disabled(!line.ready || card.answer != nil)
-            }
-        }
     }
 }
