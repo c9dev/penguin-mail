@@ -481,20 +481,7 @@ impl Contacts {
         let emails = emails.to_vec();
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let now = chrono::Utc::now().timestamp_millis();
-            let written = app
-                .core
-                .write(move |c| {
-                    for e in &emails {
-                        if on {
-                            mailrs_store::image_senders::allow(c, e, false, now)?;
-                        } else {
-                            mailrs_store::image_senders::forget(c, e)?;
-                        }
-                    }
-                    mailrs_store::image_senders::list(c)
-                })
-                .await;
+            let written = ops::set_images(&app, emails, on).await;
             let Some(this) = weak.upgrade() else { return };
             match written {
                 Ok(list) => {
@@ -666,11 +653,10 @@ impl Contacts {
         let shown = self.state.borrow().selected.clone();
         let links = self.state.borrow().data.links.clone();
         glib::spawn_future_local(async move {
-            let gone = ops::gone(&app, drop.clone(), &links);
-            let result = ops::delete(&app, drop.clone()).await;
+            let result = ops::merge(&app, drop.clone(), &links).await;
             let Some(this) = weak.upgrade() else { return };
             match result {
-                Ok(()) => {
+                Ok(gone) => {
                     app.contacts_added();
                     let mut state = this.state.borrow_mut();
                     // The person may have opened someone else meanwhile.
@@ -782,19 +768,15 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let ends = (
-            (a.account_id, a.resource.clone()),
-            (b.account_id, b.resource.clone()),
-        );
         let link = pairs::link_for(&a, &b, shown_a);
+        let undo_link = link.clone();
         let words = pairs::linked_words(&a, &b, shown_a);
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let result = app.core.write(move |c| address_book::link(c, &link)).await;
+            let result = ops::link_pair(&app, link).await;
             let Some(this) = weak.upgrade() else { return };
             match result {
                 Ok(()) => {
-                    let (x, y) = ends;
                     this.state.borrow_mut().selected = None;
                     this.state.borrow_mut().list = Some(List::All);
                     this.reload();
@@ -802,13 +784,9 @@ impl Contacts {
                         let Some(app) = this.app.upgrade() else {
                             return;
                         };
-                        let (x, y) = (x, y);
                         let weak = Rc::downgrade(this);
                         glib::spawn_future_local(async move {
-                            let _ = app
-                                .core
-                                .write(move |c| address_book::unlink(c, &x, &y))
-                                .await;
+                            let _ = ops::unlink(&app, undo_link).await;
                             if let Some(this) = weak.upgrade() {
                                 this.state.borrow_mut().list = Some(List::SamePerson);
                                 this.reload();
@@ -912,21 +890,9 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let fields = mailrs_gmail::ContactFields {
-            name: Some(name.clone()),
-            emails: Some(vec![email.clone()]),
-            ..Default::default()
-        };
-        let demo = Contact {
-            account_id: account.id,
-            resource: format!("demo/{}", glib::uuid_string_random()),
-            name: Some(name.clone()),
-            emails: vec![email.clone()],
-            ..Default::default()
-        };
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let result = ops::save(&app, account.id, None, fields, demo).await;
+            let result = ops::save_correspondent(&app, account.id, &name, &email).await;
             let Some(this) = weak.upgrade() else { return };
             match result {
                 Ok(made) => {

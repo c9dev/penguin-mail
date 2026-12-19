@@ -1203,18 +1203,7 @@ impl Contacts {
         self.state.borrow_mut().select = None;
         let links = self.state.borrow().data.links.clone();
         glib::spawn_future_local(async move {
-            let mut gone = Vec::new();
-            let mut failure = None;
-            for contact in targets {
-                let undo = ops::gone(&app, contact.clone(), &links);
-                match ops::delete(&app, contact).await {
-                    Ok(()) => gone.push(undo),
-                    Err(err) => {
-                        failure = Some(err.to_string());
-                        break;
-                    }
-                }
-            }
+            let ops::Deleted { gone, failure } = ops::delete_many(&app, targets, &links).await;
             let Some(this) = weak.upgrade() else { return };
             app.contacts_added();
             this.reload();
@@ -1237,13 +1226,11 @@ impl Contacts {
         };
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            for one in gone {
-                if let Err(err) = ops::restore(&app, one).await {
-                    if let Some(this) = weak.upgrade() {
-                        this.say_error(&err);
-                    }
-                    return;
+            if let Err(err) = ops::restore_all(&app, gone).await {
+                if let Some(this) = weak.upgrade() {
+                    this.say_error(&err);
                 }
+                return;
             }
             app.contacts_added();
             if let Some(this) = weak.upgrade() {

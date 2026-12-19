@@ -5,6 +5,7 @@
 pub mod book;
 pub mod keeper;
 pub mod lists;
+pub mod ops;
 pub mod page;
 pub mod pairs;
 pub mod people;
