@@ -42,6 +42,28 @@ public final class CalendarModel {
     /// What a "N more" card hides, while its list shows.
     public internal(set) var more: MoreEvents?
     @ObservationIgnored var popoverTicket = 0
+    /// The quick create popover, while one is open.
+    public internal(set) var quick: QuickEventModel?
+    /// The Month cell quick create hangs from, when a click or N on a day opened it.
+    public internal(set) var quickDay: String?
+    /// The span a ghost block marks on the grid: where quick create points.
+    public internal(set) var ghost: EventSpanData?
+    /// Where a card the person dropped or nudged sits until Rust has
+    /// written the move and the page draws it there, or turned it down.
+    public internal(set) var landed: [EventSpotData: EventSpanData] = [:]
+    /// The block with the keyboard focus, which Shift with the arrows nudges.
+    public internal(set) var focused: EventSpotData?
+    /// Counts the times the page closed, so an answer that comes after one
+    /// does not touch the page that follows.
+    @ObservationIgnored var generation = 0
+    /// How a drop reaches Rust. A test holds an answer here.
+    @ObservationIgnored var mover: (@MainActor (EventSpotData, EventSpanData) async -> EventChangeOutcome)?
+    /// How quick create opens. A test holds an answer here.
+    @ObservationIgnored var quickOpener:
+        (@MainActor (EventSpotData?, Int64?, String?, EventSpanData?) async -> QuickEventData?)?
+    /// How a quick create saves. A test holds an answer here.
+    @ObservationIgnored var quickSaver:
+        (@MainActor (UInt64, String, UInt32, EventTypeKind) async -> EventChangeOutcome)?
     /// Says a line at the foot of the window. The host sets it.
     @ObservationIgnored public var say: (String) -> Void = { _ in }
     /// Opens an address in the browser. The host sets it.
@@ -118,6 +140,12 @@ public final class CalendarModel {
         popover = nil
         more = nil
         popoverTicket += 1
+        generation += 1
+        quick = nil
+        quickDay = nil
+        ghost = nil
+        landed = [:]
+        focused = nil
         side.sheet = nil
         side.ask = nil
         side.holidays = nil
@@ -141,6 +169,11 @@ public final class CalendarModel {
     /// calendar's own. True when it was, and the press is not to go on; the
     /// letters give way while a field has the focus.
     public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
+        // Shift with the arrows nudges the block with the focus.
+        if !typing, let focused, handle != nil, let key = mail.gridLetter(press: press) {
+            Task { await nudge(focused, key) }
+            return true
+        }
         guard handle != nil, let key = mail.calendarLetter(press: press, typing: typing) else {
             return false
         }
@@ -160,9 +193,18 @@ public final class CalendarModel {
         case .next: step(1)
         case .search:
             searchRequested += 1
-        case .delete, .newEvent, .goToDate, .undo, .refresh:
+        case .newEvent:
+            Task { await openQuick(focused: focused, day: monthSlotDay) }
+        case .delete, .goToDate, .undo, .refresh:
             requested(key)
         }
+    }
+
+    /// The day N opens quick create on in Month: today, a month cell having
+    /// no time of its own to point at. Nil for the grids, which use a slot.
+    var monthSlotDay: String? {
+        guard page?.view == .month else { return nil }
+        return page?.weeks.lazy.flatMap(\.days).first(where: \.today)?.day
     }
 
     /// Counts Command-F presses: the toolbar's search field takes the focus.
@@ -182,6 +224,17 @@ public final class CalendarModel {
     func heard(page: CalendarPageData) {
         guard !closed else { return }
         self.page = page
+        // A card that was written to its new place is drawn there now; one
+        // still on its way keeps where the person put it.
+        landed = landed.filter { held in
+            page.timed.contains { $0.block.spot == held.key }
+                || page.strip.contains { $0.block.spot == held.key }
+        }
+    }
+
+    func heard(nudgeOver spot: EventSpotData, done: Bool) {
+        guard !closed, !done else { return }
+        landed[spot] = nil
     }
 
     func heard(scroll hour: Double) {
@@ -331,6 +384,10 @@ final class CalendarBridge: CalendarSink, @unchecked Sendable {
 
     func sidebar(sidebar: CalendarSidebarData) {
         Task { @MainActor [weak self] in self?.model?.heard(sidebar: sidebar) }
+    }
+
+    func nudgeOver(spot: EventSpotData, done: Bool) {
+        Task { @MainActor [weak self] in self?.model?.heard(nudgeOver: spot, done: done) }
     }
 
     func showDetails(details: EventDetailsData) {

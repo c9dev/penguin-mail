@@ -79,6 +79,8 @@ impl CalendarSink for Heard {
         self.waitings.lock().unwrap().push(cards);
     }
 
+    fn nudge_over(&self, _spot: mailrs_ffi::EventSpotData, _done: bool) {}
+
     fn show_details(&self, details: mailrs_ffi::EventDetailsData) {
         self.opened.lock().unwrap().push(details);
     }

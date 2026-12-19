@@ -585,6 +585,7 @@ impl mailrs_ffi::CalendarSink for Pages {
     fn results(&self, _days: Vec<mailrs_ffi::AgendaDayData>, _none: Option<String>) {}
     fn sidebar(&self, _sidebar: mailrs_ffi::CalendarSidebarData) {}
     fn waiting(&self, _cards: Vec<mailrs_ffi::WaitingCardData>) {}
+    fn nudge_over(&self, _spot: mailrs_ffi::EventSpotData, _done: bool) {}
     fn show_details(&self, _details: mailrs_ffi::EventDetailsData) {}
 }
 

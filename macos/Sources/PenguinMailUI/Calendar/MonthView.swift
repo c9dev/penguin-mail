@@ -29,12 +29,24 @@ enum MonthLayout {
 struct MonthView: View {
     let page: CalendarPageData
     let metrics: CalendarMetricsData
+    let model: CalendarModel
     let resized: (Double, Double) -> Void
     let openDay: (String) -> Void
     let open: (EventSpotData) -> Void
     let more: (MoreCardData) -> Void
 
     private static let names: CGFloat = 24
+    static let space = "calendarMonth"
+
+    /// The cell under `point` in the weeks' space, counted from the first.
+    private func cell(at point: CGPoint, width: CGFloat) -> Int? {
+        dragMonthDayAt(
+            x: Double(point.x), y: Double(point.y), width: Double(width),
+            weeks: page.weeks.map { Int32($0.height) }, rtl: layoutDirection == .rightToLeft
+        ).map(Int.init)
+    }
+
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         GeometryReader { geometry in
@@ -55,6 +67,7 @@ struct MonthView: View {
                         row(week, width: width)
                     }
                 }
+                .coordinateSpace(.named(Self.space))
             }
             .onChange(of: geometry.size, initial: true) {
                 // Rust lays the rows out for the height under the names.
@@ -74,7 +87,9 @@ struct MonthView: View {
             }
             ForEach(Array(week.bars.enumerated()), id: \.offset) { _, bar in
                 let frame = MonthLayout.frame(of: bar, in: week, width: width, metrics: metrics)
-                MonthChip(bar: bar, open: open)
+                MonthChip(
+                    bar: bar, model: model, open: open,
+                    locate: { cell(at: $0, width: width) })
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
             }
@@ -86,6 +101,9 @@ struct MonthView: View {
     private func cell(_ day: MonthDayData) -> some View {
         ZStack(alignment: .topLeading) {
             Rectangle().fill(day.shaded ? Color.gray.opacity(0.08) : .clear)
+                .contentShape(Rectangle())
+                .onTapGesture { Task { await model.openQuick(day: day.day) } }
+                .quickPopover(model, anchoredHere: model.quickDay == day.day)
             Rectangle().fill(.quaternary).frame(width: 1).frame(maxHeight: .infinity)
                 .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
@@ -125,7 +143,11 @@ struct MonthView: View {
 /// edge), a dot, the title and the start time when it does not.
 struct MonthChip: View {
     let bar: MonthBarData
+    let model: CalendarModel
     let open: (EventSpotData) -> Void
+    /// The month cell under a point in the weeks' space.
+    let locate: (CGPoint) -> Int?
+    @State private var travel: CGSize?
 
     private var block: EventBlockData { bar.block }
     private var tint: Color { block.color.isEmpty ? .accentColor : Color(hex: block.color) }
@@ -164,11 +186,37 @@ struct MonthChip: View {
             .opacity(struck ? 0.7 : 1)
         }
         .buttonStyle(.plain)
+        .offset(travel ?? .zero)
+        .opacity(travel == nil ? 1 : 0.8)
+        .zIndex(travel == nil ? 0 : 1)
+        .animation(travel == nil ? .snappy(duration: 0.18) : nil, value: travel)
+        .highPriorityGesture(drag, isEnabled: block.movable)
         .eventPopover(block.spot)
         .help(block.tooltip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(block.spoken)
         .accessibilityHint(block.hint)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// A drag carries the bar to another day; Rust moves it by the days
+    /// between the cell the press began in and the one it ended over.
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .named(MonthView.space))
+            .onChanged { value in
+                if travel == nil { model.focus(block.spot) }
+                travel = value.translation
+            }
+            .onEnded { value in
+                defer { travel = nil }
+                if model.release(block.spot, dx: Double(value.translation.width), dy: Double(value.translation.height)) {
+                    return
+                }
+                guard let from = locate(value.startLocation), let to = locate(value.location), from != to else { return }
+                let landing = dragByDays(
+                    start: block.spot.start, end: block.end, allDay: block.allDay,
+                    days: Int64(to - from), zone: block.zone)
+                Task { await model.move(block.spot, to: landing) }
+            }
     }
 }

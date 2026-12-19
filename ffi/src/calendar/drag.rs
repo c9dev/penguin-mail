@@ -300,6 +300,10 @@ impl OpenCalendar {
             {
                 run.reload();
             }
+            if !open.closed.get() {
+                open.sink
+                    .nudge_over(nudging.spot.clone(), done == Outcome::Done);
+            }
         }));
     }
 

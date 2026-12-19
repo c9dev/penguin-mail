@@ -66,12 +66,15 @@ struct CalendarContent: View {
                 switch page.view {
                 case .day, .week:
                     TimeGridView(
-                        page: page, metrics: metrics, scroll: model.scroll,
-                        open: { spot in Task { await model.show(spot) } }, openDay: { model.openDay($0) },
+                        page: page, metrics: metrics, scroll: model.scroll, model: model,
+                        open: { spot in
+                            model.focus(spot)
+                            Task { await model.show(spot) }
+                        }, openDay: { model.openDay($0) },
                         more: { card in Task { await model.showMore(card) } })
                 case .month:
                     MonthView(
-                        page: page, metrics: metrics,
+                        page: page, metrics: metrics, model: model,
                         resized: { model.resized(width: $0, height: $1) },
                         openDay: { model.openDay($0) }, open: { spot in Task { await model.show(spot) } },
                         more: { card in Task { await model.showMore(card) } })

@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// The all-day entries over the grid: a row per lane, each card across the
@@ -6,6 +7,8 @@ import SwiftUI
 struct AllDayStripView: View {
     let page: CalendarPageData
     let columnWidth: CGFloat
+    let model: CalendarModel
+    let measure: GridMeasure
     let open: (EventSpotData) -> Void
     let more: (MoreCardData) -> Void
 
@@ -15,12 +18,11 @@ struct AllDayStripView: View {
         let rows = max(Int(page.stripRows), 1)
         ZStack(alignment: .topLeading) {
             ForEach(Array(page.strip.enumerated()), id: \.offset) { _, card in
-                EventBlockView(block: card.block, open: open)
-                    .frame(
-                        width: CGFloat(card.end - card.first) * columnWidth - 4,
-                        height: Self.row - 3
-                    )
-                    .offset(x: CGFloat(card.first) * columnWidth + 2, y: CGFloat(card.lane) * Self.row)
+                StripCardView(
+                    card: card, measure: measure, model: model, open: open,
+                    size: CGSize(
+                        width: CGFloat(card.end - card.first) * columnWidth - 4, height: Self.row - 3),
+                    origin: CGPoint(x: CGFloat(card.first) * columnWidth + 2, y: CGFloat(card.lane) * Self.row))
             }
             ForEach(Array(page.more.filter(\.allDay).enumerated()), id: \.offset) { _, card in
                 MoreButton(card: card, action: more)

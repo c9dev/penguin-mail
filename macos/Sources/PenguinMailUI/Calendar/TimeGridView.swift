@@ -11,11 +11,26 @@ struct TimeGridView: View {
     let page: CalendarPageData
     let metrics: CalendarMetricsData
     let scroll: CalendarModel.ScrollRequest?
+    let model: CalendarModel
     let open: (EventSpotData) -> Void
     let openDay: (String) -> Void
     let more: (MoreCardData) -> Void
 
     static let gutter: CGFloat = 52
+
+    /// How far the hours are scrolled, and where their viewport starts in
+    /// the page's space, for the drags that cross the strip and the hours.
+    @State private var scrollY: CGFloat = 0
+    @State private var viewportTop: CGFloat = 0
+    /// The span a drag across empty time covers so far.
+    @State private var selecting: EventSpanData?
+    @State private var selectionStart: (column: Int, instant: Int64)?
+
+    private func measure(width: CGFloat) -> GridMeasure {
+        GridMeasure(
+            gutter: Self.gutter, width: width, hour: CGFloat(metrics.hour), viewportTop: viewportTop,
+            scrollY: scrollY, days: page.days.map(\.day))
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -28,7 +43,9 @@ struct TimeGridView: View {
                     Text(page.strip.isEmpty && page.more.filter(\.allDay).isEmpty ? "" : tr("All day"))
                         .font(.caption2).foregroundStyle(.secondary)
                         .frame(width: Self.gutter, alignment: .trailing).padding(.trailing, 4)
-                    AllDayStripView(page: page, columnWidth: width, open: open, more: more)
+                    AllDayStripView(
+                        page: page, columnWidth: width, model: model, measure: measure(width: width),
+                        open: open, more: more)
                 }
                 .padding(.vertical, page.strip.isEmpty ? 0 : 2)
                 Divider()
@@ -40,9 +57,16 @@ struct TimeGridView: View {
                         guard let scroll else { return }
                         reader.scrollTo(Int(scroll.hour.rounded(.down)), anchor: .top)
                     }
+                    .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, new in
+                        scrollY = new
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(calendarPage)).minY } action: { new in
+                        viewportTop = new
+                    }
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+            .coordinateSpace(.named(calendarPage))
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(page.spoken)
@@ -103,15 +127,19 @@ struct TimeGridView: View {
                         .frame(width: width, height: CGFloat(band.to - band.from) * hour)
                         .offset(x: CGFloat(band.column) * width, y: CGFloat(band.from) * hour)
                 }
+                emptyTime(width: width)
                 ForEach(Array(page.timed.enumerated()), id: \.offset) { _, card in
                     let lane = CGFloat(card.lane), lanes = CGFloat(max(card.lanes, 1))
                     let height = max(CGFloat(card.bottom - card.top) * hour - 1, 20)
-                    EventBlockView(block: card.block, open: open)
-                        .frame(width: width / lanes - 3, height: height)
-                        .offset(
+                    TimedCardView(
+                        card: card,
+                        origin: CGPoint(
                             x: CGFloat(card.column) * width + lane * (width / lanes) + 1,
-                            y: CGFloat(card.top) * hour + 0.5)
+                            y: CGFloat(card.top) * hour + 0.5),
+                        size: CGSize(width: width / lanes - 3, height: height),
+                        measure: measure(width: width), model: model, open: open)
                 }
+                ghost(width: width)
                 ForEach(Array(page.more.filter { !$0.allDay }.enumerated()), id: \.offset) { _, card in
                     MoreButton(card: card, action: more)
                         .frame(width: width - 4, height: 22)
@@ -144,5 +172,80 @@ struct NowLine: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+extension TimeGridView {
+    /// The empty time under the cards: a click opens quick create on the
+    /// half hour it fell in, a drag across it on the span it covers, which
+    /// shows as a ghost block while it grows.
+    func emptyTime(width: CGFloat) -> some View {
+        let measure = measure(width: width)
+        return Color.clear
+            .contentShape(Rectangle())
+            .frame(width: width * CGFloat(max(page.days.count, 1)), height: CGFloat(metrics.hour) * 24)
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .named(calendarPage))
+                    .onChanged { value in
+                        let start = selectionStart ?? (
+                            measure.column(atX: value.startLocation.x), measure.instant(at: value.startLocation)
+                        )
+                        selectionStart = start
+                        let here = measure.instant(
+                            at: CGPoint(x: CGFloat(start.column) * width + Self.gutter + 1, y: value.location.y))
+                        if !dragIsClick(dx: Double(value.translation.width), dy: Double(value.translation.height)) {
+                            selecting = dragSelection(a: start.instant, b: here)
+                        }
+                    }
+                    .onEnded { value in
+                        defer {
+                            selecting = nil
+                            selectionStart = nil
+                        }
+                        guard let start = selectionStart else { return }
+                        let here = measure.instant(
+                            at: CGPoint(x: CGFloat(start.column) * width + Self.gutter + 1, y: value.location.y))
+                        let span =
+                            dragIsClick(dx: Double(value.translation.width), dy: Double(value.translation.height))
+                            ? dragClickSlot(at: start.instant) : dragSelection(a: start.instant, b: here)
+                        model.focus(nil)
+                        Task { await model.openQuick(span: span) }
+                    }
+            )
+    }
+
+    /// The ghost block over the span quick create points at, which the
+    /// popover hangs from, or the span a drag across empty time covers.
+    @ViewBuilder
+    func ghost(width: CGFloat) -> some View {
+        let measure = measure(width: width)
+        let span = selecting ?? model.ghost
+        if let span, let column = measure.days.indices.last(where: { measure.bounds(ofColumn: $0).0 <= span.start }) {
+            let midnight = measure.bounds(ofColumn: column).0
+            let top = CGFloat(Double(span.start - midnight) / 3_600_000) * measure.hour
+            let height = max(CGFloat(Double(span.end - span.start) / 3_600_000) * measure.hour, 12)
+            GhostBlock()
+                .frame(width: width - 4, height: height)
+                .offset(x: CGFloat(column) * width + 2, y: top)
+                .quickPopover(model, anchoredHere: selecting == nil)
+        } else if model.quick != nil {
+            // Whole days have no block in the hours; the popover hangs from the column's top.
+            Color.clear.frame(width: width, height: 1)
+                .quickPopover(model, anchoredHere: true)
+        }
+    }
+}
+
+/// The mark of the time quick create points at.
+struct GhostBlock: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 5)
+            .fill(Color.accentColor.opacity(0.18))
+            .overlay {
+                RoundedRectangle(cornerRadius: 5)
+                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

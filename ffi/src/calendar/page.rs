@@ -65,6 +65,10 @@ pub trait CalendarSink: Send + Sync {
     /// or a search result asked for it, and its day has drawn. Not named
     /// `open`, which a callback method cannot be in the C header.
     fn show_details(&self, details: EventDetailsData);
+    /// A run of keyboard nudges on `spot` went out, and `done` says whether
+    /// the move was written. The card the presses moved goes back to the
+    /// copy's own place unless it was.
+    fn nudge_over(&self, spot: EventSpotData, done: bool);
 }
 
 /// Lets this crate's tests hold an answer back until the calendar closed.
@@ -84,10 +88,10 @@ pub(crate) struct OpenCalendar {
     pub(super) owned: RcWeak<Owned>,
     /// The key the owner files this calendar under.
     pub(super) key: u64,
-    sink: Arc<dyn CalendarSink>,
+    pub(super) sink: Arc<dyn CalendarSink>,
     run: RefCell<Option<Rc<CalendarRun>>>,
     page: Cell<PageId>,
-    closed: Cell<bool>,
+    pub(super) closed: Cell<bool>,
     on_screen: Cell<bool>,
     kind: Cell<ViewKind>,
     pub(super) day: Cell<NaiveDate>,
