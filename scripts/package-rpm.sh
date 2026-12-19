@@ -57,7 +57,7 @@ Requires:       gnome-online-accounts
 Requires:       gnome-online-accounts-gtk
 Recommends:     gnupg2-smime
 Recommends:     bubblewrap
-Recommends:     gnome-shell-extension-appindicator
+Recommends:     (gnome-shell-extension-appindicator if gnome-shell)
 
 %description
 Reads, sorts and sends mail for several Gmail accounts, keeps them in
