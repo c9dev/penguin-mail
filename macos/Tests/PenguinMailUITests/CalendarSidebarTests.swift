@@ -1,0 +1,205 @@
+import AppKit
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailTestSupport
+import SwiftUI
+import Testing
+
+@testable import PenguinMailModel
+@testable import PenguinMailUI
+
+/// The calendar sidebar's model and views on a demo core. Rust words the
+/// rows, the sheets and the questions; these check that the model asks it and
+/// shows what it answers.
+@Suite(.serialized, .takesTurns) @MainActor
+struct CalendarSidebarTests {
+    func opened() async throws -> (CalendarModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = CalendarModel(mail: mail)
+        await model.open()
+        try await until("the week and its sidebar") {
+            model.page?.timed.isEmpty == false && model.sidebar != nil
+        }
+        return (model, mail)
+    }
+
+    func rows(_ model: CalendarModel) -> [CalendarListRowData] {
+        (model.sidebar?.accounts ?? []).flatMap(\.rows)
+    }
+
+    func row(_ model: CalendarModel, named name: String) -> CalendarListRowData? {
+        rows(model).first { $0.name == name }
+    }
+
+    /// A calendar its account owns and may delete, as Rust lists it.
+    func deletable(_ model: CalendarModel) throws -> CalendarListRowData {
+        try #require(rows(model).first { $0.menu.contains { $0.kind == .delete } })
+    }
+
+    @Test func tickingACalendarAsksRustAndRedrawsTheWeek() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let target = try #require(
+            rows(model).first { row in
+                row.shown
+                    && (model.page?.timed ?? []).contains {
+                        $0.block.spot.calendar == row.calendar && $0.block.spot.account == row.account
+                    }
+            })
+        await model.side.tick(target, on: false)
+        try await until("the row unchecked") {
+            rows(model).first { $0.calendar == target.calendar && $0.account == target.account }?.shown == false
+        }
+        try await until("its events off the week") {
+            !(model.page?.timed ?? []).contains {
+                $0.block.spot.calendar == target.calendar && $0.block.spot.account == target.account
+            }
+        }
+        await model.side.tick(target, on: true)
+        try await until("its events back") {
+            (model.page?.timed ?? []).contains {
+                $0.block.spot.calendar == target.calendar && $0.block.spot.account == target.account
+            }
+        }
+    }
+
+    @Test func theRowMenuIsRusts() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let readOnly = try #require(rows(model).first { $0.detail.contains("only read") })
+        #expect(!readOnly.menu.contains { $0.kind == .rename || $0.kind == .delete })
+        // Choosing Rename on a calendar Rust lets be renamed opens Rust's sheet.
+        let owned = try deletable(model)
+        let rename = try #require(owned.menu.first { $0.kind == .rename })
+        await model.side.choose(rename, of: owned)
+        let sheet = try #require(model.side.sheet)
+        #expect(sheet.data.heading == "Rename Calendar")
+        #expect(sheet.text == owned.name)
+        #expect(!sheet.canSave, "the name has not changed")
+        sheet.text = "Elsewhere"
+        #expect(sheet.canSave)
+        model.side.cancelSheet()
+        #expect(model.side.sheet == nil)
+    }
+
+    @Test func aNewCalendarIsSavedAndItsSheetCloses() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let account = try deletable(model).account
+        await model.side.beginNew(account: account)
+        let sheet = try #require(model.side.sheet)
+        #expect(sheet.data.heading == "New Calendar")
+        #expect(!sheet.canSave, "no name yet")
+        sheet.text = "Hobbies"
+        sheet.color = 2
+        await model.side.save(sheet)
+        #expect(model.side.sheet == nil)
+        try await until("its row") { row(model, named: "Hobbies") != nil }
+        #expect(row(model, named: "Hobbies")?.color == model.sidebar?.colors[2].hex)
+    }
+
+    @Test func deleteAsksWithRustsWordsFirst() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let target = try deletable(model)
+        await model.side.beginDelete(target)
+        let ask = try #require(model.side.ask)
+        #expect(ask.data.heading.contains(target.name))
+        #expect(ask.data.body.contains("This cannot be undone."))
+        #expect(ask.data.destructive)
+        #expect(row(model, named: target.name) != nil, "nothing goes before the answer")
+        var said: [String] = []
+        model.side.say = { said.append($0) }
+        await model.side.confirm(ask)
+        #expect(model.side.ask == nil)
+        try await until("its row gone") { row(model, named: target.name) == nil }
+        #expect(said.contains { $0.contains(target.name) }, "Rust's line: \(said)")
+    }
+
+    @Test func aHolidaySwitchAddsItsCalendar() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let account = try deletable(model).account
+        await model.side.beginHolidays(account: account)
+        let state = try #require(model.side.holidays)
+        let region = try #require(state.regions.first { !$0.added })
+        #expect(!state.body.isEmpty)
+        await model.side.setHoliday(region, on: true)
+        try await until("its row") { row(model, named: "Holidays in \(region.title)") != nil }
+        try await until("its switch on") { state.regions.first { $0.id == region.id }?.added == true }
+        await model.side.setHoliday(region, on: false)
+        try await until("its row gone") { row(model, named: "Holidays in \(region.title)") == nil }
+    }
+
+    @Test func aWaitingCardOpensItsEventAndOpenMailShowsTheThread() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await until("a waiting card") { !model.waiting.isEmpty }
+        var shown: [ThreadKey] = []
+        model.side.openMail = { shown.append($0) }
+        let card = try #require(model.waiting.first { $0.mail != nil })
+        model.side.openMail(of: card)
+        #expect(shown == [try #require(card.mail)])
+        model.side.open(card)
+    }
+
+    @Test func aMiniMonthDayGoesToThatDay() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let mini = try #require(model.sidebar?.mini)
+        let other = try #require(mini.days.first { $0.inMonth && !$0.inView })
+        model.side.go(to: other.day)
+        try await until("that day") { model.page?.days.contains { $0.day == other.day } == true }
+        model.side.stepMonth(1)
+        try await until("the next month") { model.sidebar?.mini.title != mini.title }
+    }
+
+    @Test func aClosedWindowKeepsNoLateSidebar() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let account = try deletable(model).account
+        var fixes: [Int64] = []
+        model.side.fix = { account, _ in fixes.append(account) }
+        let asking = Task { await model.side.beginNew(account: account) }
+        // The call is on its way to Rust when the window goes.
+        await Task.yield()
+        model.close()
+        await asking.value
+        #expect(model.side.sheet == nil, "a closed calendar shows no sheet")
+        #expect(fixes.isEmpty, "and sends nobody to Grant Access for an answer it never read")
+    }
+
+    @Test func aClosedSheetDropsItsAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let account = try deletable(model).account
+        await model.side.beginNew(account: account)
+        let sheet = try #require(model.side.sheet)
+        sheet.text = "Late"
+        var said: [String] = []
+        model.side.say = { said.append($0) }
+        let saving = Task { await model.side.save(sheet) }
+        await Task.yield()
+        model.close()
+        await saving.value
+        #expect(model.side.sheet == nil)
+        #expect(said.isEmpty, "Rust said the calendar closed, and there is nothing to say: \(said)")
+    }
+
+    @Test func theDemoCalendarSidebarRenders() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let main = MainModel(mail: mail)
+        defer { main.stop(); mail.close() }
+        await main.start()
+        await main.calendar.open()
+        try await until("the sidebar") { main.calendar.sidebar != nil }
+        let pictures = ThreadRowRenderTests()
+        for dark in [false, true] {
+            let drawn = try pictures.render(
+                CalendarSidebar(model: main).background(Color(nsColor: .windowBackgroundColor)),
+                named: "calendar-sidebar-\(dark ? "dark" : "light")", dark: dark,
+                size: CGSize(width: 260, height: 1100))
+            #expect(drawn > 800, "the sidebar draws its rows: \(drawn) inked pixels")
+        }
+    }
+}

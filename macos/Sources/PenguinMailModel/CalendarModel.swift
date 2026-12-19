@@ -51,15 +51,19 @@ public final class CalendarModel {
         public let number: Int
     }
 
-    private let mail: PenguinMail
-    @ObservationIgnored private var handle: CalendarHandle?
+    let mail: PenguinMail
+    @ObservationIgnored var handle: CalendarHandle?
     @ObservationIgnored private var bridge: CalendarBridge?
-    @ObservationIgnored private var closed = true
+    @ObservationIgnored private(set) var closed = true
     @ObservationIgnored private var opening = false
     @ObservationIgnored private var scrolls = 0
 
+    /// The sidebar's work: the list, the sheets and the mini month.
+    @ObservationIgnored public private(set) var side: CalendarSidebarModel!
+
     public init(mail: PenguinMail) {
         self.mail = mail
+        side = CalendarSidebarModel(calendar: self)
     }
 
     /// Opens the page, which then reads and draws. A page already open stays.
@@ -97,6 +101,9 @@ public final class CalendarModel {
         page = nil
         bar = nil
         scroll = nil
+        side.sheet = nil
+        side.ask = nil
+        side.holidays = nil
     }
 
     /// Whether the calendar is on screen. Off screen the page draws
@@ -190,6 +197,7 @@ public final class CalendarModel {
     func heard(sidebar: CalendarSidebarData) {
         guard !closed else { return }
         self.sidebar = sidebar
+        side.sidebarChanged()
     }
 
     func heard(waiting cards: [WaitingCardData]) {

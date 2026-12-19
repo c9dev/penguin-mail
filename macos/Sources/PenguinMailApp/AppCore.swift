@@ -99,6 +99,25 @@ final class AppCore {
         main.showAccount = { [unowned self] account in openSettings(.accounts, account: account) }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         // The engine can speak after the app core went, so these hold it weakly.
+        // The calendar's sidebar sends the person to what an account needs,
+        // and to the mail a waiting card came in.
+        let side = main.calendar.side!
+        side.say = { [unowned self] line in main.say(line) }
+        side.fix = { [unowned self] account, kind in
+            switch kind {
+            case .connect, .grantAccess: addAccount(.consent(account: account))
+            case .signInAgain: Task { await signInAgain(account: account) }
+            }
+        }
+        side.openMail = { [unowned self] key in
+            Task {
+                await main.spaces.show(.mail)
+                main.reveal(thread: key)
+            }
+        }
+        side.removeAccount = { [unowned self] account in
+            Task { await main.accountSheets.beginRemove(account: account) }
+        }
         main.accountsChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.badge = { [weak self] count in

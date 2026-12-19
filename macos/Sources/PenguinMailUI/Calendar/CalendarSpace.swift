@@ -17,6 +17,10 @@ struct CalendarSpace: View {
             CalendarContent(model: model.calendar)
         }
         .toolbar { CalendarToolbar(model: model.calendar) }
+        .calendarSheets(model.calendar.side)
+        .sheet(item: Bindable(model.accountSheets).removing) { sheet in
+            AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet)
+        }
         .searchable(
             text: Binding(
                 get: { model.calendar.searchText },
@@ -33,16 +37,13 @@ struct CalendarSpace: View {
     }
 }
 
-/// The left column while the calendar shows. The calendar list comes in a
-/// later step; until then it holds the switch and the buttons Mail's
-/// sidebar has.
+/// The left column while the calendar shows: the switch, the invitations
+/// waiting, the calendars of each account, the mini month and Add Calendar.
 struct CalendarSidebarColumn: View {
     let model: MainModel
 
     var body: some View {
-        List {}
-            .safeAreaBar(edge: .top) { SpaceSwitchView(spaces: model.spaces) }
-            .safeAreaBar(edge: .bottom) { SidebarFoot(model: model) }
+        CalendarSidebar(model: model)
     }
 }
 
