@@ -2,6 +2,8 @@
 //! each one comes from, and the words of the offer to save new recipients
 //! after a message goes out.
 
+pub mod people;
+
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, Address};
 use mailrs_store::contacts::Suggestion;

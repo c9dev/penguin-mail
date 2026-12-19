@@ -8,7 +8,7 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{self, Contact, Link};
 
-use super::people::Person;
+use super::people::{Person, editable_members, humane, person_link, phone_of, sub_of, website_uri};
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
 use mailrs_client::format::account_label;
 use mailrs_client::settings::Change;
@@ -1293,7 +1293,7 @@ fn email_line(email: &str, sub: &str) -> gtk::Widget {
 
 fn website_line(site: &str) -> gtk::Widget {
     let line = parts::line(Some("globe"), site, &gettext("Website"), None);
-    let Some(uri) = super::website_uri(site) else {
+    let Some(uri) = website_uri(site) else {
         return line.upcast();
     };
     // A button, so the keyboard and screen readers reach the site too.
@@ -1312,70 +1312,6 @@ fn website_line(site: &str) -> gtk::Widget {
     });
     button.set_cursor_from_name(Some("pointer"));
     button.upcast()
-}
-
-pub(super) fn phone_of(c: &Contact) -> Option<String> {
-    c.details
-        .phones
-        .first()
-        .cloned()
-        .or_else(|| c.phone.clone())
-}
-
-fn sub_of(c: &Contact) -> String {
-    let org = c.organization.as_deref().filter(|o| !o.is_empty());
-    let phone = phone_of(c);
-    match (org, phone) {
-        (None, None) => gettext("No organization, no phone"),
-        (org, phone) => [
-            org.map(|o| fill(&gettext("Organization {value}"), &[("value", o)])),
-            phone.map(|p| fill(&gettext("Phone {value}"), &[("value", &p)])),
-        ]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join("\n"),
-    }
-}
-
-/// The link a person's members come from, if one joins two of them.
-fn person_link<'a>(person: &Person, contacts: &[Contact], links: &'a [Link]) -> Option<&'a Link> {
-    links.iter().find(|l| {
-        let has = |k: &(AccountId, String)| {
-            person
-                .members
-                .iter()
-                .any(|&i| contacts[i].account_id == k.0 && contacts[i].resource == k.1)
-        };
-        has(&l.a) && has(&l.b)
-    })
-}
-
-/// The contacts Edit may change: only the shown one of a linked person,
-/// else the first of each account.
-pub(super) fn editable_members(
-    person: &Person,
-    contacts: &[Contact],
-    links: &[Link],
-) -> Vec<usize> {
-    if let Some(link) = person_link(person, contacts, links) {
-        let key = if link.shown_a { &link.a } else { &link.b };
-        return person
-            .members
-            .iter()
-            .copied()
-            .filter(|&i| contacts[i].account_id == key.0 && contacts[i].resource == key.1)
-            .collect();
-    }
-    let mut seen: Vec<AccountId> = Vec::new();
-    let mut out = Vec::new();
-    for &i in &person.members {
-        if !seen.contains(&contacts[i].account_id) {
-            seen.push(contacts[i].account_id);
-            out.push(i);
-        }
-    }
-    out
 }
 
 fn person_hint(person: &Person, contacts: &[Contact], list: &List, linked: bool) -> Option<String> {
@@ -1448,58 +1384,5 @@ fn person_hint(person: &Person, contacts: &[Contact], list: &List, linked: bool)
             &[("accounts", &names(&person.accounts))],
         )),
         _ => None,
-    }
-}
-
-/// A card's own field name for people: `X-CUSTOMER-ID` reads "Customer ID".
-/// Short all-capital words such as ID stay capitals; others take sentence case.
-pub(super) fn humane(label: &str) -> String {
-    // Only a raw property name is rewritten; a label someone typed stays.
-    if label.chars().any(|c| c.is_lowercase() || c.is_whitespace()) {
-        return label.to_string();
-    }
-    let name = label
-        .strip_prefix("X-")
-        .or_else(|| label.strip_prefix("x-"))
-        .unwrap_or(label);
-    let words: Vec<String> = name
-        .split(['-', '_'])
-        .filter(|w| !w.is_empty())
-        .enumerate()
-        .map(|(i, w)| {
-            if w.len() <= 2 && w.chars().all(|c| c.is_ascii_uppercase()) {
-                w.to_string()
-            } else if i == 0 {
-                let mut c = w.chars();
-                c.next()
-                    .map(|f| {
-                        f.to_uppercase()
-                            .chain(c.flat_map(char::to_lowercase))
-                            .collect()
-                    })
-                    .unwrap_or_default()
-            } else {
-                w.to_lowercase()
-            }
-        })
-        .collect();
-    if words.is_empty() {
-        label.to_string()
-    } else {
-        words.join(" ")
-    }
-}
-
-#[cfg(test)]
-mod humane_tests {
-    use super::humane;
-
-    #[test]
-    fn raw_property_names_read_as_words_and_typed_labels_stay() {
-        assert_eq!(humane("X-CUSTOMER-ID"), "Customer ID");
-        assert_eq!(humane("X-ANNIVERSARY"), "Anniversary");
-        assert_eq!(humane("SPOUSE_NAME"), "Spouse name");
-        assert_eq!(humane("Customer ID"), "Customer ID");
-        assert_eq!(humane("Badge"), "Badge");
     }
 }

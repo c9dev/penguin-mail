@@ -12,7 +12,8 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_gmail::ContactFields;
 use mailrs_store::address_book::Contact;
 
-use super::person::{body_box, editable_members};
+use super::people::editable_members;
+use super::person::body_box;
 use super::{Contacts, List, Pane, parts, people};
 use mailrs_client::format::account_label;
 
