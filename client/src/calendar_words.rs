@@ -737,21 +737,41 @@ pub fn notes_collapsed(notes: &str) -> String {
 /// clickable.
 pub fn notes_markup(notes: &str) -> String {
     let mut out = String::with_capacity(notes.len());
+    for (text, link) in notes_runs(notes) {
+        let escaped = escape_markup(&text);
+        match link {
+            Some(_) => {
+                let _ = write!(out, "<a href=\"{escaped}\">{escaped}</a>");
+            }
+            None => out.push_str(&escaped),
+        }
+    }
+    out
+}
+
+/// The notes in runs: plain text, and each `http` or `https` address as a
+/// run that carries its own link. A window that has no markup draws these
+/// directly.
+pub fn notes_runs(notes: &str) -> Vec<(String, Option<String>)> {
+    let mut runs = Vec::new();
     let mut rest = notes;
     while let Some(start) = find_url(rest) {
-        out.push_str(&escape_markup(&rest[..start]));
+        if start > 0 {
+            runs.push((rest[..start].to_string(), None));
+        }
         let candidate = &rest[start..];
         let end = candidate
             .find(|c: char| c.is_whitespace())
             .unwrap_or(candidate.len());
         // Punctuation after the address ends the sentence, not the link.
         let url = candidate[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', ')', ']']);
-        let escaped = escape_markup(url);
-        let _ = write!(out, "<a href=\"{escaped}\">{escaped}</a>");
+        runs.push((url.to_string(), Some(url.to_string())));
         rest = &candidate[url.len()..];
     }
-    out.push_str(&escape_markup(rest));
-    out
+    if !rest.is_empty() {
+        runs.push((rest.to_string(), None));
+    }
+    runs
 }
 
 /// `text` with the characters Pango markup reads as tags written as
@@ -842,6 +862,27 @@ mod tests {
     use mailrs_domain::calendar::Event;
 
     use super::*;
+
+    #[test]
+    fn an_address_in_the_notes_is_a_link_that_stops_before_the_full_stop() {
+        let runs = notes_runs("See https://example.com/plan. Then call.");
+        assert_eq!(
+            runs,
+            [
+                ("See ".to_string(), None),
+                (
+                    "https://example.com/plan".to_string(),
+                    Some("https://example.com/plan".to_string())
+                ),
+                (". Then call.".to_string(), None),
+            ]
+        );
+        assert_eq!(
+            notes_markup("a & b https://x.example/?a=1&b=2)"),
+            "a &amp; b <a href=\"https://x.example/?a=1&amp;b=2\">https://x.example/?a=1&amp;b=2</a>)"
+        );
+        assert!(notes_runs("").is_empty());
+    }
 
     #[test]
     fn a_failed_undo_says_the_change_stays_and_why() {

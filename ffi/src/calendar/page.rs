@@ -31,6 +31,7 @@ use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
 use mailrs_sync::{Offers, Permitted, Waiting, Withheld};
 
+use super::details::EventDetailsData;
 use super::records::{
     AgendaChange, AgendaDayData, AgendaRowData, CalendarAskData, CalendarBarData,
     CalendarEditOutcome, CalendarMetricsData, CalendarPageData, CalendarSheetData,
@@ -60,6 +61,10 @@ pub trait CalendarSink: Send + Sync {
     /// What a search found, a heading per day, soonest first, or why there
     /// is nothing to list.
     fn results(&self, days: Vec<AgendaDayData>, none: Option<String>);
+    /// An event to show open: Show in Calendar, a waiting card, a reminder
+    /// or a search result asked for it, and its day has drawn. Not named
+    /// `open`, which a callback method cannot be in the C header.
+    fn show_details(&self, details: EventDetailsData);
 }
 
 /// Lets this crate's tests hold an answer back until the calendar closed.
@@ -89,7 +94,7 @@ pub(crate) struct OpenCalendar {
     pub(super) calendars: RefCell<Calendars>,
     hidden: RefCell<HashSet<(AccountId, String)>>,
     /// What the page last read, for a redraw that reads nothing.
-    found: RefCell<Vec<Occurrence>>,
+    pub(super) found: RefCell<Vec<Occurrence>>,
     /// The page last sent, so a size that changes nothing sends nothing.
     sent: RefCell<Option<CalendarPageData>>,
     /// The size of the month Swift draws in.
@@ -151,7 +156,7 @@ impl OpenCalendar {
         Range::around(self.effective_kind(), self.day.get())
     }
 
-    fn birthday_accounts(&self) -> Vec<AccountId> {
+    pub(super) fn birthday_accounts(&self) -> Vec<AccountId> {
         let Some(owned) = self.owned.upgrade() else {
             return Vec::new();
         };
@@ -172,7 +177,11 @@ impl OpenCalendar {
             .collect()
     }
 
-    fn core_calendar(&self) -> Option<CoreCalendar> {
+    pub(super) fn owned_now(&self) -> Option<Rc<Owned>> {
+        self.owned.upgrade()
+    }
+
+    pub(super) fn core_calendar(&self) -> Option<CoreCalendar> {
         self.owned
             .upgrade()
             .map(|owned| CoreCalendar(Rc::clone(&owned.core)))
@@ -507,7 +516,7 @@ impl OpenCalendar {
             .collect()
     }
 
-    fn agenda_row(&self, o: &Occurrence) -> AgendaRowData {
+    pub(super) fn agenda_row(&self, o: &Occurrence) -> AgendaRowData {
         let zone = chrono::Local;
         let (colour, name) = self.colour_name(o);
         let mut block = EventBlockData::of(o, &colour, &name, true, self.movable(o), None);
@@ -998,12 +1007,23 @@ impl Effects for Ports {
         }
     }
 
-    // The popover comes with the event's details.
-    fn open_popover(&self, _page: PageId, _o: &Occurrence) -> bool {
-        false
+    fn open_popover(&self, _page: PageId, o: &Occurrence) -> bool {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return false;
+        };
+        // The page the block is on has drawn, or this event is not on it.
+        if open.page.get() != _page {
+            return false;
+        }
+        open.sink.show_details(open.details_of(o));
+        true
     }
 
-    fn open_in_list(&self, _o: &Occurrence) {}
+    fn open_in_list(&self, o: &Occurrence) {
+        if let Some(open) = self.open().filter(|open| open.live()) {
+            open.sink.show_details(open.details_of(o));
+        }
+    }
 
     fn draw_sidebar(&self, listed: Vec<Listed>, busy: Vec<Occurrence>, mini: Range) {
         let Some(open) = self.open().filter(|open| open.live()) else {
@@ -1401,6 +1421,24 @@ impl Closable for Vec<HolidayRegionData> {
 impl Closable for CalendarEditOutcome {
     fn closed() -> Self {
         CalendarEditOutcome::Closed
+    }
+}
+
+impl Closable for Option<EventDetailsData> {
+    fn closed() -> Self {
+        None
+    }
+}
+
+impl Closable for Option<crate::ThreadKey> {
+    fn closed() -> Self {
+        None
+    }
+}
+
+impl Closable for Vec<AgendaRowData> {
+    fn closed() -> Self {
+        Vec::new()
     }
 }
 

@@ -32,6 +32,10 @@ mailrs-tls.workspace = true
 mailrs-discover.workspace = true
 # A row dates itself against the clock now.
 chrono.workspace = true
+# The zone the Mac is set to, which an event in another zone names beside
+# its time.
+iana-time-zone = "0.1"
+chrono-tz.workspace = true
 uniffi.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true

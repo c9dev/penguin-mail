@@ -120,15 +120,22 @@ struct CalendarSidebarTests {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
         let account = try deletable(model).account
+        // The provider may rename a holiday calendar once it hears of it,
+        // so the rows are counted rather than named.
+        func holidays() -> Int {
+            (model.sidebar?.accounts ?? []).filter { $0.account == account }
+                .flatMap(\.rows).filter { $0.name.hasPrefix("Holidays") }.count
+        }
+        let before = holidays()
         await model.side.beginHolidays(account: account)
         let state = try #require(model.side.holidays)
         let region = try #require(state.regions.first { !$0.added })
         #expect(!state.body.isEmpty)
         await model.side.setHoliday(region, on: true)
-        try await until("its row") { row(model, named: "Holidays in \(region.title)") != nil }
+        try await until("its row") { holidays() == before + 1 }
         try await until("its switch on") { state.regions.first { $0.id == region.id }?.added == true }
         await model.side.setHoliday(region, on: false)
-        try await until("its row gone") { row(model, named: "Holidays in \(region.title)") == nil }
+        try await until("its row gone") { holidays() == before }
     }
 
     @Test func aWaitingCardOpensItsEventAndOpenMailShowsTheThread() async throws {
@@ -141,6 +148,16 @@ struct CalendarSidebarTests {
         model.side.openMail(of: card)
         #expect(shown == [try #require(card.mail)])
         model.side.open(card)
+        try await until("the card's event opens with Rust's details") {
+            model.popover?.spot == card.spot
+        }
+        let details = try #require(model.popover)
+        #expect(!details.when.isEmpty && !details.title.isEmpty)
+        let again = await model.details(card.spot)
+        #expect(again?.title == details.title)
+        #expect(await model.invitationMail(card.spot) != nil, "a waiting card is an invitation that came by mail")
+        let rows = await model.rows([card.spot])
+        #expect(rows.count <= 1)
     }
 
     @Test func aMiniMonthDayGoesToThatDay() async throws {

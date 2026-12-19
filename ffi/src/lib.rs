@@ -65,7 +65,9 @@ pub use auto_reply::AutoReplyHold;
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
 pub use calendar::{
-    CalendarAskData, CalendarSheetData, HolidayRegionData,
+    CalendarAskData, CalendarSheetData, DetailsFocusKind, DetailsGuestData, DetailsLinkData,
+    EventAnswerData, EventAnswersData, EventDetailsData, EventFileData, HolidayRegionData,
+    NoteRunData,
     AddCalendarData, AddCalendarKind, CalendarAccountData, CalendarColorData, CalendarEditOutcome,
     CalendarFixData, CalendarFixKind, CalendarListRowData, CalendarRowItemData,
     CalendarRowItemKind, CalendarSidebarData, HiddenCalendarData, MiniDayData, MiniMonthData,

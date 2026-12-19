@@ -47,6 +47,7 @@ struct Heard {
     results: Mutex<Vec<(Vec<AgendaDayData>, Option<String>)>>,
     sidebars: Mutex<Vec<CalendarSidebarData>>,
     waitings: Mutex<Vec<Vec<WaitingCardData>>>,
+    opened: Mutex<Vec<mailrs_ffi::EventDetailsData>>,
 }
 
 impl CalendarSink for Heard {
@@ -76,6 +77,10 @@ impl CalendarSink for Heard {
 
     fn waiting(&self, cards: Vec<WaitingCardData>) {
         self.waitings.lock().unwrap().push(cards);
+    }
+
+    fn show_details(&self, details: mailrs_ffi::EventDetailsData) {
+        self.opened.lock().unwrap().push(details);
     }
 }
 
@@ -1842,6 +1847,19 @@ fn a_holiday_calendar_is_added_and_taken_off() {
         let calendar = open(&mut running, &heard);
         until("the sidebar", &heard, with_sidebar);
         let (account, _) = changeable_row(&heard);
+        // The provider may rename a holiday calendar once it hears of it,
+        // so the rows are counted rather than named.
+        let holidays = |h: &Heard| {
+            h.last_sidebar().map_or(0, |s| {
+                s.accounts
+                    .iter()
+                    .filter(|a| a.account == account)
+                    .flat_map(|a| a.rows.iter())
+                    .filter(|r| r.name.starts_with("Holidays"))
+                    .count()
+            })
+        };
+        let before = holidays(&heard);
         let regions = running.wait(30, calendar.holidays(account)).unwrap();
         assert!(regions.len() > 10, "{mode:?}: the regions");
         let first = regions
@@ -1857,19 +1875,18 @@ fn a_holiday_calendar_is_added_and_taken_off() {
             matches!(done, CalendarEditOutcome::Done { .. }),
             "{mode:?}: {done:?}"
         );
-        let held = |h: &Heard, on: bool| {
-            h.last_sidebar().is_some_and(|s| {
-                s.accounts
-                    .iter()
-                    .filter(|a| a.account == account)
-                    .flat_map(|a| a.rows.iter())
-                    .any(|r| r.name == format!("Holidays in {}", first.title))
-                    == on
-            })
-        };
-        until("its row", &heard, |h| held(h, true));
-        let regions = running.wait(30, calendar.holidays(account)).unwrap();
-        assert!(regions.iter().any(|r| r.id == first.id && r.added));
+        until("its row", &heard, |h| holidays(h) == before + 1);
+        // The list the switches read follows the row a moment later.
+        let mut added = false;
+        for _ in 0..50 {
+            let regions = running.wait(30, calendar.holidays(account)).unwrap();
+            added = regions.iter().any(|r| r.id == first.id && r.added);
+            if added {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(added, "{mode:?}: the switch is on");
         let done = running
             .wait(30, calendar.set_holiday(account, first.id.clone(), false))
             .unwrap();
@@ -1877,7 +1894,7 @@ fn a_holiday_calendar_is_added_and_taken_off() {
             matches!(done, CalendarEditOutcome::Done { .. }),
             "{mode:?}: {done:?}"
         );
-        until("its row gone", &heard, |h| held(h, false));
+        until("its row gone", &heard, |h| holidays(h) == before);
         running.mail.close();
     }
 }
@@ -1986,6 +2003,212 @@ fn an_edit_answered_after_close_is_kept_and_says_closed() {
         let again = Arc::new(Heard::default());
         let _second = open(&mut running, &again);
         until("the new list", &again, |h| row_named(h, "Late").is_some());
+        running.mail.close();
+    }
+}
+
+// ---- An event's details ---------------------------------------------------
+
+/// The spot of the block titled `title` on the week the page shows.
+fn spot_of(heard: &Heard, title: &str) -> Option<mailrs_ffi::EventSpotData> {
+    heard.last_page().and_then(|p| {
+        p.timed
+            .iter()
+            .find(|t| t.block.title == title)
+            .map(|t| t.block.spot.clone())
+    })
+}
+
+#[test]
+fn the_demo_quarterly_review_shows_join_and_its_calendar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, |h| {
+            spot_of(h, "Quarterly review").is_some()
+        });
+        let spot = spot_of(&heard, "Quarterly review").unwrap();
+        let shown = running
+            .wait(30, calendar.details(spot.clone()))
+            .unwrap()
+            .expect("the details");
+        assert_eq!(shown.spot, spot);
+        assert_eq!(shown.title, "Quarterly review");
+        assert_eq!(shown.calendar, "Design team");
+        assert_eq!(shown.join.as_ref().unwrap().title, "Join with Google Meet");
+        assert!(
+            shown
+                .join
+                .unwrap()
+                .url
+                .starts_with("https://meet.google.com/")
+        );
+        assert_eq!(shown.place.unwrap().title, "Room 2.04, Rua Augusta 24");
+        // The notes run past the cap, so Show More has a short form, and the
+        // address in them is a link of its own.
+        assert!(shown.notes_short.is_some(), "{mode:?}");
+        assert!(
+            shown
+                .notes
+                .iter()
+                .any(|r| r.link.as_deref() == Some("https://docs.example.com/quarterly-review"))
+        );
+        assert_eq!(shown.people.as_deref(), Some("4 of 6 said yes"));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_demo_quarterly_review_lists_its_guests_and_its_files() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, |h| {
+            spot_of(h, "Quarterly review").is_some()
+        });
+        let spot = spot_of(&heard, "Quarterly review").unwrap();
+        let shown = running.wait(30, calendar.details(spot)).unwrap().unwrap();
+        assert_eq!(shown.guests.len(), 6, "{mode:?}");
+        assert_eq!(shown.guests_shown, 5);
+        assert_eq!(shown.guests_more.as_deref(), Some("and 1 more"));
+        assert_eq!(shown.guests[0].name, "Rita Lopes, organizer");
+        assert_eq!(shown.files.len(), 1);
+        let file = &shown.files[0];
+        assert_eq!(file.title, "Quarterly review deck");
+        assert!(
+            file.url
+                .as_deref()
+                .unwrap()
+                .starts_with("https://drive.google.com/")
+        );
+        assert!(file.spoken.contains("Quarterly review deck"));
+        // The guest's three answers, none given yet.
+        let answers = shown.answers.expect("a guest answers");
+        assert_eq!(answers.buttons.len(), 3);
+        assert!(answers.buttons.iter().all(|b| !b.filled));
+        assert_eq!(answers.hint, "Not answered yet");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn an_invitation_on_the_calendar_finds_its_mail() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, |h| {
+            spot_of(h, "Call with Rita").is_some()
+        });
+        let call = spot_of(&heard, "Call with Rita").unwrap();
+        // The design review repeats on Tuesdays, which may have passed.
+        calendar.step(1);
+        until("next week", &heard, |h| {
+            spot_of(h, "Offline editor design review").is_some()
+        });
+        let invited = spot_of(&heard, "Offline editor design review").unwrap();
+        let found = running
+            .wait(30, calendar.invitation_mail(invited.clone()))
+            .unwrap()
+            .expect("the mail the invitation came in");
+        assert_eq!(found.account, invited.account);
+        assert!(!found.thread_id.is_empty());
+        assert!(
+            running
+                .wait(30, calendar.invitation_mail(call))
+                .unwrap()
+                .is_none(),
+            "{mode:?}: no mail brought it"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_more_card_lists_what_it_hides() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, |h| {
+            h.last_page().is_some_and(|p| p.timed.len() > 3)
+        });
+        let page = heard.last_page().unwrap();
+        let spots: Vec<_> = page
+            .timed
+            .iter()
+            .take(3)
+            .map(|t| t.block.spot.clone())
+            .collect();
+        let rows = running.wait(30, calendar.rows(spots.clone())).unwrap();
+        let titles: Vec<_> = rows.iter().map(|r| r.block.title.clone()).collect();
+        let wanted: Vec<_> = page
+            .timed
+            .iter()
+            .take(3)
+            .map(|t| t.block.title.clone())
+            .collect();
+        assert_eq!(titles, wanted, "{mode:?}");
+        assert!(rows.iter().all(|r| !r.when.is_empty()));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_waiting_card_opens_its_event_with_its_details() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("a waiting card", &heard, |h| {
+            h.waitings
+                .lock()
+                .unwrap()
+                .last()
+                .is_some_and(|c| !c.is_empty())
+        });
+        let card = heard.waitings.lock().unwrap().last().unwrap()[0].clone();
+        calendar.open_waiting(card.spot.clone());
+        until("its details", &heard, |h| {
+            h.opened.lock().unwrap().iter().any(|d| d.spot == card.spot)
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn closing_the_calendar_drops_details_on_their_way() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("details");
+        let mail = Arc::clone(&running.mail);
+        let held = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("the week", &heard, |h| {
+            spot_of(h, "Quarterly review").is_some()
+        });
+        let spot = spot_of(&heard, "Quarterly review").unwrap();
+        let asking = Arc::clone(&held);
+        let answer = std::thread::spawn(move || futures::executor::block_on(asking.details(spot)));
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        held.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        assert_eq!(answer.join().unwrap().unwrap(), None, "{mode:?}");
         running.mail.close();
     }
 }

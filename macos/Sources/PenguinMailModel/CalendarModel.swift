@@ -36,6 +36,9 @@ public final class CalendarModel {
     public private(set) var sidebar: CalendarSidebarData?
     /// The invitations waiting for an answer.
     public private(set) var waiting: [WaitingCardData] = []
+    /// The event whose popover Rust asked to show: Show in Calendar, a
+    /// waiting card, a reminder or a search result opened it.
+    public internal(set) var popover: EventDetailsData?
     /// The words in the search field.
     public var searchText = ""
     /// A search is on: the page gives way to its results.
@@ -101,6 +104,7 @@ public final class CalendarModel {
         page = nil
         bar = nil
         scroll = nil
+        popover = nil
         side.sheet = nil
         side.ask = nil
         side.holidays = nil
@@ -200,6 +204,11 @@ public final class CalendarModel {
         side.sidebarChanged()
     }
 
+    func heard(opened details: EventDetailsData) {
+        guard !closed else { return }
+        popover = details
+    }
+
     func heard(waiting cards: [WaitingCardData]) {
         guard !closed else { return }
         waiting = cards
@@ -215,6 +224,24 @@ public final class CalendarModel {
 
     /// Shows `day` alone, as a click on its number does.
     public func openDay(_ day: String) { handle?.openDay(day: day) }
+
+    /// The rows of an event's popover, as Rust words them.
+    public func details(_ spot: EventSpotData) async -> EventDetailsData? {
+        guard let handle, let shown = try? await handle.details(spot: spot), !closed else { return nil }
+        return shown
+    }
+
+    /// The conversation an event's invitation arrived in, once Rust finds it.
+    public func invitationMail(_ spot: EventSpotData) async -> ThreadKey? {
+        guard let handle, let key = try? await handle.invitationMail(spot: spot), !closed else { return nil }
+        return key
+    }
+
+    /// The rows of the events a "N more" card hides.
+    public func rows(_ spots: [EventSpotData]) async -> [AgendaRowData] {
+        guard let handle, let rows = try? await handle.rows(spots: spots), !closed else { return [] }
+        return rows
+    }
     /// The agenda scrolled near its end.
     public func nearEnd() { handle?.nearEnd() }
     /// The agenda scrolled to its top.
@@ -290,6 +317,10 @@ final class CalendarBridge: CalendarSink, @unchecked Sendable {
 
     func sidebar(sidebar: CalendarSidebarData) {
         Task { @MainActor [weak self] in self?.model?.heard(sidebar: sidebar) }
+    }
+
+    func showDetails(details: EventDetailsData) {
+        Task { @MainActor [weak self] in self?.model?.heard(opened: details) }
     }
 
     func waiting(cards: [WaitingCardData]) {

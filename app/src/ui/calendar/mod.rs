@@ -2092,12 +2092,22 @@ impl CalendarView {
         });
         let running = self.core.account(o.account_id);
         let services = running.as_deref().map(|sync| sync.services());
-        // A proposal moves a meeting's time, so a whole-day event and one
-        // with nobody to ask get no door to it, and nor does an account
-        // with no mail to send it.
-        let proposable = !o.event.all_day
-            && (o.event.organizer.is_some() || o.event.guests.iter().any(|g| g.organizer && !g.me))
-            && mailrs_client::offered::can_propose(self.provider_of(o.account_id), services);
+        let facts = mailrs_client::calendar::details::facts(
+            o,
+            self.calendars
+                .borrow()
+                .get(&(o.account_id, o.event.calendar.clone()))
+                .map_or(Access::Reader, |c| c.access),
+            self.offers_of(o.account_id).calendar,
+            self.accounts
+                .borrow()
+                .iter()
+                .find(|(a, _, _)| a.id == o.account_id)
+                .is_none_or(|(_, _, withheld)| withheld.calendar),
+            self.provider_of(o.account_id),
+            services,
+        );
+        let proposable = facts.proposable;
         let propose_view = Rc::downgrade(self);
         let propose_o = o.clone();
         let on_propose = proposable.then(|| {
@@ -2111,7 +2121,7 @@ impl CalendarView {
             anchor,
             o,
             &calendar,
-            mailrs_client::offered::organizer_hears(self.provider_of(o.account_id), services),
+            facts.organizer_hears,
             move |answer, note| {
                 if let Some(view) = weak.upgrade() {
                     view.answer(occurrence.clone(), answer, note);

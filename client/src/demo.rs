@@ -2228,6 +2228,14 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
         status: CalendarStatus::Confirmed,
         organizer: Some("rita@fernwood.example".into()),
         conference: Some(QUARTERLY_REVIEW_LINK.into()),
+        // The pre-read the notes mention, as a file on Drive.
+        attachments: Some(vec![mailrs_domain::calendar::Attachment {
+            title: "Quarterly review deck".into(),
+            file_url: "https://drive.google.com/file/d/quarterly-deck/view".into(),
+            mime_type: "application/vnd.google-apps.presentation".into(),
+            file_id: "quarterly-deck".into(),
+            ..mailrs_domain::calendar::Attachment::default()
+        }]),
         guests: vec![
             CalendarGuest {
                 email: "rita@fernwood.example".into(),
