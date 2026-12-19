@@ -88,6 +88,9 @@ struct Resolved {
     /// The Trash and Spam keys a list leaves out: all of them, less the
     /// set's own, since listing the Trash keeps trashed mail.
     hidden: Vec<i64>,
+    /// The list is a Sent folder: its threads sort and show the newest
+    /// message sent. A custom folder with the Sent role counts too.
+    sent: bool,
 }
 
 /// How a query reaches its rows. Every walk finds the same rows; they
@@ -593,7 +596,21 @@ impl ThreadFilter {
         if let Some(Named::Mailboxes(own)) = &label {
             hidden.retain(|key| !own.contains(key));
         }
+        let sent = match &label {
+            Some(Named::Mailboxes(keys)) if self.set == Some(MailSet::Role(Role::Sent)) => {
+                !keys.is_empty()
+            }
+            Some(Named::Mailboxes(keys)) if !keys.is_empty() => {
+                let mut sql = Sql::default();
+                sql.push("SELECT count(*) FROM mailboxes WHERE role = 'sent' AND key IN (")
+                    .bind_keys(keys)
+                    .push(")");
+                count(conn, &sql)? == keys.len() as i64
+            }
+            _ => false,
+        };
         Ok(Resolved {
+            sent,
             label,
             any: self
                 .any_categories
@@ -653,7 +670,7 @@ impl ThreadFilter {
             (Walk::Scan, _) => {
                 sql.push(&format!("FROM {table} {row} WHERE 1"));
             }
-            (Walk::Date, Rows::Threads) if self.sent_view() => {
+            (Walk::Date, Rows::Threads) if resolved.sent => {
                 sql.push("FROM threads t INDEXED BY threads_by_sent_order WHERE t.sent_at > 0");
             }
             (Walk::Date, _) => {
@@ -843,12 +860,6 @@ impl ThreadFilter {
             .bind_list(&self.lowercase_senders())
             .push("))");
         }
-    }
-
-    /// Whether the list is the Sent folder, whose threads sort and show the
-    /// date of the newest message sent, not of the newest in the thread.
-    fn sent_view(&self) -> bool {
-        self.set == Some(MailSet::Role(Role::Sent))
     }
 
     fn lowercase_senders(&self) -> Vec<String> {
@@ -1275,9 +1286,28 @@ fn threads_walking(
     page: Page,
     walk: Walk,
 ) -> Result<Vec<ThreadSummary>> {
-    let sent = filter.sent_view();
+    let sent = resolved.sent;
     let columns = match sent {
-        true => COLUMNS.replace("t.last_message_at", "t.sent_at"),
+        true => {
+            // The row reads wholly as the newest message sent.
+            let sent = |col: &str| {
+                format!(
+                    "(SELECT {col} FROM messages sm WHERE sm.account_id = t.account_id \
+                     AND sm.thread_id = t.id AND sm.date = t.sent_at ORDER BY sm.id DESC LIMIT 1)"
+                )
+            };
+            COLUMNS
+                .replace("t.last_message_at", "t.sent_at")
+                .replace("t.snippet,", &format!("{},", sent("sm.snippet")))
+                .replace(
+                    "t.from_display,",
+                    &format!("{},", sent("COALESCE(sm.from_name, sm.from_addr, '')")),
+                )
+                .replace(
+                    "t.from_email,",
+                    &format!("{},", sent("COALESCE(sm.from_addr, '')")),
+                )
+        }
         false => COLUMNS.to_string(),
     };
     let mut sql =

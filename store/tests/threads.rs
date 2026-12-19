@@ -560,6 +560,14 @@ fn sent_sorts_and_dates_a_conversation_by_the_newest_message_sent() {
     );
     // The row stands for the sent message, and paging by it keeps the order.
     assert_eq!(rows[2].preview_message_id.as_deref(), Some("mine1"));
+    // The snippet and sender come from the sent message too, not the reply.
+    assert_eq!(rows[2].snippet, "snippet mine1");
+    assert_eq!(rows[2].from_email, "mine1@example.com");
+    // A Sent folder opened by its mailbox id reads the same way.
+    let by_id = ThreadFilter::account(a, mailrs_domain::MailSet::Mailbox("SENT".into()));
+    let again = threads::list_threads(&conn, &by_id, 0, 10).unwrap();
+    assert_eq!(ids(again.clone()), ["t2", "t3", "t1"]);
+    assert_eq!(again[2].last_message_at, 100);
     let first = threads::list_threads_after(&conn, &sent, None, 2).unwrap();
     let next = threads::list_threads_after(&conn, &sent, first.last(), 2).unwrap();
     assert_eq!(ids(next), ["t1"]);
