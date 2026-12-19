@@ -62,6 +62,8 @@ pub struct NewsData {
 pub struct GuestRowData {
     pub name: String,
     pub said: String,
+    /// The two as one sentence, in Rust's words: "Ann Lee: Yes".
+    pub line: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -218,6 +220,7 @@ impl From<InvitationCard> for InvitationCardData {
                     .map(|row| GuestRowData {
                         name: row.name,
                         said: row.said,
+                        line: row.line,
                     })
                     .collect(),
             }),
@@ -312,6 +315,12 @@ impl View {
         self.change_invitation(|held| held.set_on_calendar(uid, spot));
     }
 
+    /// The event the card showed left the calendar: the card offers Add
+    /// again.
+    pub(crate) fn invitation_left_calendar(&self, uid: &str) {
+        self.change_invitation(|held| held.set_off_calendar(uid));
+    }
+
     /// Tells Swift what the card says, when that changed since it last did.
     pub(super) fn draw_invitation(&self) {
         let card = self
@@ -404,6 +413,22 @@ impl ThreadHandle {
             Box::pin(async move { open.add_invitation(account, calendar, picked).await })
         })
         .await
+    }
+
+    /// Shows the calendar on the event the card holds, with its popover
+    /// open. False when the event has left the calendar, which the card
+    /// then says by offering Add to Calendar again, and when the
+    /// conversation left before the answer.
+    pub async fn show_in_calendar(&self) -> Result<bool, FfiError> {
+        self.on_conversation(move |open| Box::pin(async move { open.show_in_calendar().await }))
+            .await
+    }
+
+    /// What Grant Access asks for the account of this conversation: none
+    /// when the account has no calendar to read or has allowed it.
+    pub async fn calendar_access(&self) -> Result<Option<crate::PermissionAskData>, FfiError> {
+        self.on_conversation(move |open| Box::pin(async move { open.calendar_access().await }))
+            .await
     }
 
     /// Writes the invitation to a `.ics` file and answers its path, for a
@@ -525,6 +550,7 @@ impl OpenConversation {
             reason: answers::proposal_failed_line(&reason),
         })?;
         self.ports.acted("invitation").await;
+        self.ports.calendar_changed();
         if !self.view.is_showing(&target) {
             return Ok(String::new());
         }
@@ -588,6 +614,49 @@ impl OpenConversation {
                 Ok(toast.unwrap_or_default())
             }
         }
+    }
+
+    async fn show_in_calendar(&self) -> Result<bool, FfiError> {
+        let found = self
+            .view
+            .find(|open| Some((open.target(), open.account_id)));
+        let held = self.view.invitation.borrow().as_ref().map(|held| {
+            let showing = held.showing();
+            (showing.invitation.uid.clone(), showing.on_calendar.clone())
+        });
+        let (Some((target, account_id)), Some((uid, Some(spot)))) = (found, held) else {
+            return Ok(false);
+        };
+        let id = spot.id.clone();
+        let held = self
+            .ports
+            .core
+            .read(move |c| mailrs_store::calendar::find_event(c, account_id, &id))
+            .await;
+        // A test holds the answer here to close the conversation under it.
+        self.ports.acted("show_in_calendar").await;
+        // The conversation may have left while the copy was read.
+        if !self.view.is_showing(&target) {
+            return Ok(false);
+        }
+        if !matches!(held, Ok(Some(_))) {
+            self.view.invitation_left_calendar(&uid);
+            return Ok(false);
+        }
+        let spot = crate::calendar::EventSpotData {
+            account: spot.account_id,
+            calendar: spot.calendar,
+            id: spot.id,
+            start: spot.start,
+        };
+        Ok(self.ports.show_event(&spot).await)
+    }
+
+    async fn calendar_access(&self) -> Result<Option<crate::PermissionAskData>, FfiError> {
+        let Some(account_id) = self.view.find(|open| Some(open.account_id)) else {
+            return Ok(None);
+        };
+        Ok(self.ports.calendar_access(account_id).await)
     }
 
     fn invitation_file(&self) -> Result<Option<String>, FfiError> {

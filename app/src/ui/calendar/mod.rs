@@ -50,7 +50,7 @@ use gtk::{gdk, gio, glib};
 use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, with_reason};
+use mailrs_domain::translate::{date_locale, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Held;
@@ -2277,15 +2277,7 @@ impl CalendarView {
         if held.is_empty() {
             return false;
         }
-        let said = match held.len() {
-            1 => said,
-            n => fill_plural(
-                "Removed {count} events from your calendar",
-                "Removed {count} events from your calendar",
-                n,
-                &[("count", &n.to_string())],
-            ),
-        };
+        let said = mailrs_client::calendar::changes::removed_line(said, held.len());
         self.groups.borrow_mut().add(held.clone(), Rc::new(on_undo));
         self.offer_undo_for(said, held);
         true

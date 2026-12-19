@@ -414,9 +414,13 @@ fn a_reply_to_a_message_that_arrived_encrypted_starts_encrypted() {
             mail.respond(mailrs_ffi::ReplyKindData::Reply, key, None),
         )
         .expect("the reply opens");
-    assert!(reply.encrypt, "a reply to what arrived encrypted starts encrypted");
     assert!(
-        reply.html.contains("The shed code is 4417.") || reply.markdown.contains("The shed code is 4417."),
+        reply.encrypt,
+        "a reply to what arrived encrypted starts encrypted"
+    );
+    assert!(
+        reply.html.contains("The shed code is 4417.")
+            || reply.markdown.contains("The shed code is 4417."),
         "the quote is what was read, not the ciphertext: {reply:?}"
     );
 }
@@ -2909,4 +2913,417 @@ fn hiding_a_band_in_one_conversation_hides_it_in_another() {
     second.until(&mut running, "the other band to go", |o| {
         band(o) == Some(false)
     });
+}
+
+// ---- The cards reach the calendar (Phase F) --------------------------------
+
+/// Puts the stay's booking on the demo's first calendar and waits for the
+/// card to offer Show and Remove.
+fn file_the_stay(running: &mut Running, open: &mut Shown) {
+    open.until(running, "the booking card", |o| {
+        card_link(o, "calendar").is_some()
+    });
+    let link = card_link(open, "calendar").unwrap();
+    let thread = Arc::clone(&open.thread);
+    let mut answer = running
+        .wait(30, async move { thread.card(link).await })
+        .expect("the card answers");
+    if let mailrs_ffi::CardAnswer::ChooseCalendar { booking, targets } = &answer {
+        let first = targets.first().expect("a calendar").clone();
+        let (thread, booking) = (Arc::clone(&open.thread), *booking);
+        answer = running
+            .wait(30, async move {
+                thread
+                    .add_booking(booking, first.account, first.calendar)
+                    .await
+            })
+            .expect("the booking goes on the calendar");
+    }
+    assert!(
+        matches!(answer, mailrs_ffi::CardAnswer::Said { .. }),
+        "{answer:?}"
+    );
+    open.until(running, "the card to show the filed events", |o| {
+        card_link(o, "show").is_some()
+    });
+}
+
+fn card(running: &mut Running, open: &Shown, link: String) -> mailrs_ffi::CardAnswer {
+    let thread = Arc::clone(&open.thread);
+    running
+        .wait(30, async move { thread.card(link).await })
+        .expect("the card answers")
+}
+
+/// Phase D review M10: a guest's name and answer come as one sentence from
+/// Rust.
+#[test]
+fn a_guests_line_names_them_and_what_they_said() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some_and(|c| c.guests.is_some())
+        });
+        let rows = last_invitation(&open).unwrap().guests.unwrap().rows;
+        assert!(!rows.is_empty(), "{mode:?}");
+        for row in rows {
+            assert_eq!(row.line, format!("{}: {}", row.name, row.said), "{mode:?}");
+        }
+    }
+}
+
+#[test]
+fn show_in_calendar_shows_the_space_on_the_event() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the card to offer Show in Calendar", |o| {
+            last_invitation(o).is_some_and(|c| c.calendar == mailrs_ffi::CalendarButtonKind::Show)
+        });
+        let thread = Arc::clone(&open.thread);
+        let shown = running
+            .wait(30, async move { thread.show_in_calendar().await })
+            .expect("the call goes");
+        assert!(shown, "{mode:?}: the event is on the calendar");
+        let mail = Arc::clone(&running.mail);
+        let switch = running
+            .wait(30, async move { mail.spaces().await })
+            .unwrap();
+        assert_eq!(switch.shown, mailrs_ffi::SpaceKind::Calendar, "{mode:?}");
+        // Put the demo back on mail for the tests after this one.
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move {
+                mail.show_space(mailrs_ffi::SpaceKind::Mail).await
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn show_on_a_booking_whose_event_was_deleted_offers_add_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        file_the_stay(&mut running, &mut open);
+        // The person deletes the event from the calendar.
+        let account = stay.key.account;
+        let mail = Arc::clone(&running.mail);
+        let _ = running.wait(
+            30,
+            mail.on_owner(move |core| -> LocalBoxFuture<'static, ()> {
+                Box::pin(async move {
+                    core.write(move |c| {
+                        // Every event the stay filed carries its place's name.
+                        c.execute(
+                            "DELETE FROM events WHERE account_id = ?1 AND title LIKE '%Miradouro%'",
+                            [account],
+                        )?;
+                        Ok(())
+                    })
+                    .await
+                    .unwrap();
+                })
+            }),
+        );
+        let link = card_link(&open, "show").unwrap();
+        let answer = card(&mut running, &open, link);
+        assert_eq!(answer, mailrs_ffi::CardAnswer::Nothing, "{mode:?}");
+        open.until(&mut running, "the card to offer Add again", |o| {
+            page_has(o, "mailrs:card/calendar/") == Some(true)
+        });
+    }
+}
+
+#[test]
+fn show_on_a_booking_shows_the_calendar_on_its_event() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        file_the_stay(&mut running, &mut open);
+        let link = card_link(&open, "show").unwrap();
+        let answer = card(&mut running, &open, link);
+        assert_eq!(answer, mailrs_ffi::CardAnswer::Shown, "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let switch = running
+            .wait(30, async move { mail.spaces().await })
+            .unwrap();
+        assert_eq!(switch.shown, mailrs_ffi::SpaceKind::Calendar, "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move {
+                mail.show_space(mailrs_ffi::SpaceKind::Mail).await
+            })
+            .unwrap();
+    }
+}
+
+/// What the calendar's listener heard of Undo offers.
+fn offers(listening: &super::calendar_changes::Listening) -> usize {
+    listening.offers.lock().unwrap().len()
+}
+
+#[test]
+fn remove_from_calendar_takes_the_events_off_with_one_undo() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let listening = Arc::new(super::calendar_changes::Listening::default());
+        running
+            .mail
+            .on_calendar(Arc::clone(&listening) as Arc<dyn mailrs_ffi::CalendarListener>);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        file_the_stay(&mut running, &mut open);
+        let before = offers(&listening);
+        // The page offers Remove only for a cancelled booking; the link
+        // names the booking all the same.
+        let link = card_link(&open, "show")
+            .unwrap()
+            .replace("card/show/", "card/remove/");
+        let answer = card(&mut running, &open, link);
+        assert_eq!(answer, mailrs_ffi::CardAnswer::Nothing, "{mode:?}");
+        super::calendar_changes::heard("the Undo offer", &listening, |l| {
+            l.offers.lock().unwrap().len() > before
+        });
+        // One offer for every event the booking filed.
+        assert_eq!(offers(&listening), before + 1, "{mode:?}");
+        // The link is gone: the card offers Add again.
+        open.until(&mut running, "the card to offer Add again", |o| {
+            page_has(o, "mailrs:card/calendar/") == Some(true)
+        });
+    }
+}
+
+#[test]
+fn undoing_a_removal_files_the_booking_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let listening = Arc::new(super::calendar_changes::Listening::default());
+        running
+            .mail
+            .on_calendar(Arc::clone(&listening) as Arc<dyn mailrs_ffi::CalendarListener>);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        file_the_stay(&mut running, &mut open);
+        let link = card_link(&open, "show")
+            .unwrap()
+            .replace("card/show/", "card/remove/");
+        card(&mut running, &open, link);
+        open.until(&mut running, "the card to offer Add again", |o| {
+            page_has(o, "mailrs:card/calendar/") == Some(true)
+        });
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move { mail.undo_calendar(None).await })
+            .expect("the undo goes");
+        open.until(&mut running, "the card to offer Show again", |o| {
+            page_has(o, "mailrs:card/show/") == Some(true)
+        });
+    }
+}
+
+#[test]
+fn remind_on_a_card_snoozes_the_conversation_until_the_day_before() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bill = demo_thread(&mut running, "Your November invoice");
+        let mut open = Shown::open(&running);
+        open.thread.show(bill.key.clone());
+        open.until(&mut running, "the bill's card", |o| {
+            card_link(o, "remind").is_some()
+        });
+        let link = card_link(&open, "remind").unwrap();
+        match card(&mut running, &open, link) {
+            mailrs_ffi::CardAnswer::Acted { outcome } => {
+                assert!(outcome.toast.is_some(), "{mode:?}: it says what it did");
+                assert!(outcome.undo.is_some(), "{mode:?}: and offers Undo");
+                assert!(
+                    outcome.move_on,
+                    "{mode:?}: the conversation leaves the inbox"
+                );
+            }
+            other => panic!("{mode:?}: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn an_account_that_withheld_the_calendar_gets_the_grant_access_question() {
+    let _demo = demo_lock();
+    let _withheld = crate::common::DemoVar::set("MAILRS_DEMO_WITHHOLD_CALENDAR", "1");
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        // The third demo account never allowed the calendar.
+        let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
+        let open = Shown::open(&running);
+        open.thread.show(thesis.key.clone());
+        // The account says what it withheld once its calendar was read.
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.calendar_tick_for_tests());
+        let mut asked = None;
+        for _ in 0..100 {
+            let thread = Arc::clone(&open.thread);
+            asked = running
+                .wait(30, async move { thread.calendar_access().await })
+                .expect("the call goes");
+            if asked.is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let asked = asked.expect("the question");
+        assert_eq!(asked.account, thesis.key.account, "{mode:?}");
+        assert!(
+            !asked.heading.is_empty() && !asked.body.is_empty(),
+            "{mode:?}"
+        );
+        // An account that allowed it has nothing to ask.
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let other = Shown::open(&running);
+        other.thread.show(design.key.clone());
+        let thread = Arc::clone(&other.thread);
+        let none = running
+            .wait(30, async move { thread.calendar_access().await })
+            .expect("the call goes");
+        assert!(none.is_none(), "{mode:?}: {none:?}");
+    }
+}
+
+/// Holds the answer of the card's calendar read until the test lets it go.
+struct HoldRead {
+    held: async_channel::Sender<()>,
+    release: Mutex<Option<futures::channel::oneshot::Receiver<()>>>,
+}
+
+impl ThreadHold for HoldRead {
+    fn bodies(&self, _message_ids: Vec<String>) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn sleep(&self, _seconds: u32) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn acted(&self, call: &str) -> Option<BoxFuture<'static, ()>> {
+        if call != "calendar_read" {
+            return None;
+        }
+        let release = self.release.lock().unwrap().take()?;
+        let _ = self.held.try_send(());
+        Some(Box::pin(async move {
+            let _ = release.await;
+        }))
+    }
+}
+
+/// Phase D review M9: the card's read is held, the conversation leaves, the
+/// read is let go, and no card comes back for a conversation that left.
+#[test]
+fn closing_the_conversation_drops_the_card_read() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldRead {
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(design.key.clone());
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the card to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        open.settle(&mut running, 2);
+        // The last thing Swift heard of the card is that it went.
+        let last = open.log.iter().rev().find_map(|s| match s {
+            Seen::Invitation(card) => Some(card.is_none()),
+            _ => None,
+        });
+        assert_eq!(
+            last,
+            Some(true),
+            "{mode:?}: a card for a conversation that left"
+        );
+    }
+}
+
+#[test]
+fn show_in_calendar_from_a_conversation_that_closed_shows_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "show_in_calendar",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the card to offer Show in Calendar", |o| {
+            last_invitation(o).is_some_and(|c| c.calendar == mailrs_ffi::CalendarButtonKind::Show)
+        });
+        // The call reads the copy and waits; the conversation leaves; the
+        // answer is let go.
+        let thread = Arc::clone(&open.thread);
+        let answered = running.call(async move { thread.show_in_calendar().await });
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        let shown = running
+            .wait(30, answered.recv())
+            .unwrap()
+            .expect("the call answers");
+        assert!(
+            !shown,
+            "{mode:?}: nothing to show for a conversation that left"
+        );
+        let mail = Arc::clone(&running.mail);
+        let switch = running
+            .wait(30, async move { mail.spaces().await })
+            .unwrap();
+        assert_eq!(switch.shown, mailrs_ffi::SpaceKind::Mail, "{mode:?}");
+    }
 }

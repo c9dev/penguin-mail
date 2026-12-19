@@ -142,6 +142,9 @@ struct Pending {
 pub(crate) struct OwnedChanges {
     listener: RefCell<Option<Arc<dyn CalendarListener>>>,
     offers: RefCell<Offers<Held>>,
+    /// What an offer does besides taking its changes back, when Undo takes
+    /// them: a card files its booking again.
+    undone: RefCell<HashMap<u64, Box<dyn FnOnce()>>>,
     asked: RefCell<HashMap<u64, Pending>>,
     next: Cell<u64>,
     clock: Instant,
@@ -153,6 +156,7 @@ impl Default for OwnedChanges {
         OwnedChanges {
             listener: RefCell::default(),
             offers: RefCell::new(Offers::new()),
+            undone: RefCell::default(),
             asked: RefCell::default(),
             next: Cell::new(0),
             clock: Instant::now(),
@@ -321,6 +325,168 @@ pub(super) fn offer(owned: &Rc<Owned>, said: String, held: u64) {
     start_ticking(owned);
 }
 
+/// What taking events off the calendar for a card came to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Deleted {
+    /// The events went, under the Undo offer `token`.
+    Offered(u64),
+    /// The copy held none of them any longer.
+    Nothing,
+    /// The events stay: the person said no, or the account may not.
+    Declined,
+}
+
+/// The changes of a batch, with their Undo offers kept back so the batch
+/// makes one.
+struct Batch {
+    owned: Rc<Owned>,
+    held: RefCell<Vec<(String, u64)>>,
+}
+
+impl mailrs_client::calendar::run::Changes for Batch {
+    fn choose(
+        &self,
+        account_id: AccountId,
+        change: EventChange,
+        shown: Event,
+        when: Option<String>,
+    ) -> mailrs_client::calendar::run::Answer<'_, Result<Option<scope::Answer>, String>> {
+        Box::pin(async move { choose(&self.owned, 0, account_id, &change, shown, when).await })
+    }
+
+    fn write(
+        &self,
+        account_id: AccountId,
+        change: EventChange,
+        answer: scope::Answer,
+        undo: Undo,
+    ) -> mailrs_client::calendar::run::Answer<'_, Result<Permitted<Option<u64>>, String>> {
+        Box::pin(async move { write(&self.owned, account_id, change, answer, undo).await })
+    }
+
+    fn offer_undo(&self, said: String, held: u64) {
+        self.held.borrow_mut().push((said, held));
+    }
+
+    fn needs_permission(&self, account_id: AccountId) {
+        needs_permission(&self.owned, account_id);
+    }
+
+    fn toast(&self, text: String) {
+        toast(&self.owned, text);
+    }
+
+    fn push(&self, _account_id: AccountId) {
+        self.owned.calendars_now();
+    }
+}
+
+/// Deletes the events `ids` of `account_id` for a card that put them there,
+/// under one Undo offer that brings every one back and then calls
+/// `after_undo`. An event the copy no longer holds, or the account may not
+/// change, is skipped.
+pub(crate) async fn delete_events(
+    owned: &Rc<Owned>,
+    account_id: AccountId,
+    ids: &[String],
+    after_undo: impl FnOnce() + 'static,
+) -> Deleted {
+    let batch = Batch {
+        owned: Rc::clone(owned),
+        held: RefCell::default(),
+    };
+    let mut found_any = false;
+    for id in ids {
+        let wanted = id.clone();
+        let found = owned
+            .core
+            .read(move |c| mailrs_store::calendar::find_event(c, account_id, &wanted))
+            .await;
+        let Ok(Some(event)) = found else { continue };
+        found_any = true;
+        let (start, end) = (event.start, event.end);
+        let o = mailrs_domain::calendar::Occurrence {
+            account_id,
+            event: Arc::new(event),
+            start,
+            end,
+        };
+        match owned.editing_of(&o).await {
+            mailrs_client::calendar::draft::Editing::Whole
+            | mailrs_client::calendar::draft::Editing::Guest => {
+                mailrs_client::calendar::run::change_with(
+                    &batch,
+                    &|| owned.reload_calendars(),
+                    rules::removing(&o),
+                )
+                .await;
+            }
+            mailrs_client::calendar::draft::Editing::NeedsPermission => {
+                needs_permission(owned, account_id);
+            }
+            mailrs_client::calendar::draft::Editing::None => {}
+        }
+    }
+    let held = batch.held.take();
+    let Some((first, _)) = held.first().cloned() else {
+        return match found_any {
+            true => Deleted::Declined,
+            false => Deleted::Nothing,
+        };
+    };
+    let said = rules::removed_line(first, held.len());
+    let now = owned.calendar_changes.now();
+    let acts = owned.calendar_changes.offers.borrow_mut().offer(
+        said,
+        held.into_iter().map(|(_, id)| id).collect(),
+        now,
+    );
+    let token = acts.iter().find_map(|act| match act {
+        Act::Show(offered) => Some(offered.token),
+        _ => None,
+    });
+    if let Some(token) = token {
+        owned
+            .calendar_changes
+            .undone
+            .borrow_mut()
+            .insert(token, Box::new(after_undo));
+    }
+    apply(owned, acts);
+    start_ticking(owned);
+    token.map_or(Deleted::Declined, Deleted::Offered)
+}
+
+impl Owned {
+    /// What the view lets a person do to `o`, read from the copy and what the
+    /// account's provider offers, for a change no calendar page is open for.
+    pub(crate) async fn editing_of(
+        self: &Rc<Self>,
+        o: &mailrs_domain::calendar::Occurrence,
+    ) -> mailrs_client::calendar::draft::Editing {
+        let (account_id, calendar) = (o.account_id, o.event.calendar.clone());
+        let access = self
+            .core
+            .read(move |c| mailrs_store::calendar::calendars(c, account_id))
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .find(|c| c.id == calendar)
+            .map_or(mailrs_domain::calendar::Access::Reader, |c| c.access);
+        let running = self.core.account(account_id);
+        let offers =
+            mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()));
+        let withheld =
+            mailrs_client::offered::withheld_for(running.as_ref().map(|sync| sync.services()));
+        mailrs_client::calendar::draft::editing(
+            &o.event,
+            access,
+            offers.calendar,
+            withheld.calendar,
+        )
+    }
+}
+
 pub(super) fn toast(owned: &Rc<Owned>, line: String) {
     if let Some(listener) = owned.calendar_changes.listener() {
         listener.toast(line);
@@ -385,6 +551,8 @@ pub(super) fn needs_permission_for(
 /// Does what the offers decided: tells the window, sends or takes back.
 fn apply(owned: &Rc<Owned>, acts: Vec<Act<Held>>) {
     let listener = owned.calendar_changes.listener();
+    // Only Undo takes changes back, so a batch with a revert is Undo's.
+    let taken_back = acts.iter().any(|act| matches!(act, Act::Revert(_)));
     for act in acts {
         match act {
             Act::Show(offered) => {
@@ -399,6 +567,10 @@ fn apply(owned: &Rc<Owned>, acts: Vec<Act<Held>>) {
             Act::Ended(token) => {
                 if let Some(listener) = &listener {
                     listener.undo_ended(token);
+                }
+                let after = owned.calendar_changes.undone.borrow_mut().remove(&token);
+                if let (true, Some(after)) = (taken_back, after) {
+                    after();
                 }
             }
             Act::Commit(held) => {

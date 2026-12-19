@@ -430,7 +430,7 @@ impl PenguinMail {
     }
 }
 
-async fn act(
+pub(crate) async fn act(
     owned: Rc<Owned>,
     listener: Arc<dyn EngineListener>,
     command: MailCommand,

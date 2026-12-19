@@ -88,11 +88,46 @@ impl Ports {
         self.view.render();
     }
 
-    /// Tells Swift the calendar copy changed under whatever reads it.
+    /// Tells Swift the calendar copy changed under whatever reads it, and
+    /// sends the changes waiting to go, as the GTK window's reload and push
+    /// do.
     pub(crate) fn calendar_changed(&self) {
         if let Some(owned) = self.owned.upgrade() {
             owned.calendar_changed();
+            owned.calendars_now();
         }
+    }
+
+    /// Shows the calendar on the event `spot` names. False when the owner is
+    /// gone.
+    pub(crate) async fn show_event(&self, spot: &crate::calendar::EventSpotData) -> bool {
+        match self.owned.upgrade() {
+            Some(owned) => owned.show_calendar_on(spot).await,
+            None => false,
+        }
+    }
+
+    /// What Grant Access asks for the calendar of `account_id`: none when
+    /// the account has no calendar to read or has allowed it.
+    pub(crate) async fn calendar_access(
+        &self,
+        account_id: AccountId,
+    ) -> Option<crate::PermissionAskData> {
+        let owned = self.owned.upgrade()?;
+        let running = owned.core.account(account_id);
+        let offers =
+            mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()));
+        let withheld =
+            mailrs_client::offered::withheld_for(running.as_ref().map(|sync| sync.services()));
+        if !mailrs_client::permission::card_offers_calendar_access(offers, withheld) {
+            return None;
+        }
+        super::permission_ask_for(
+            &owned,
+            account_id,
+            mailrs_client::permission::Permission::Calendar,
+        )
+        .await
     }
 
     pub(super) fn new(owned: &Rc<Owned>, view: Rc<View>, hold: Option<Holding>) -> Ports {
@@ -450,7 +485,13 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Option<Spot>, String>> {
-        self.reads.on_calendar(account_id, invitation)
+        let read = self.reads.on_calendar(account_id, invitation);
+        Box::pin(async move {
+            let found = read.await;
+            // A test holds the answer here to close the conversation under it.
+            self.acted("calendar_read").await;
+            found
+        })
     }
 
     fn strip(

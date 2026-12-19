@@ -344,6 +344,29 @@ impl Owned {
         }
     }
 
+    /// Puts the Calendar on screen, unless the accounts leave it nothing to
+    /// show, and opens the event `spot` names on the open calendar. The
+    /// window reads the switch again to draw the move.
+    pub(crate) async fn show_calendar_on(
+        self: &Rc<Self>,
+        spot: &super::records::EventSpotData,
+    ) -> bool {
+        let now = self.space_switch().await;
+        let offered_calendar = now
+            .toggles
+            .iter()
+            .any(|t| t.kind == SpaceKind::Calendar && t.enabled);
+        let accounts = self.accounts_for_spaces().await;
+        if offered::may_show(Space::Calendar, offered_calendar, &accounts) {
+            self.put_on_screen(Space::Calendar);
+        }
+        let open = self.calendars_open.borrow().values().next().cloned();
+        if let Some(open) = open {
+            open.show_event(spot);
+        }
+        true
+    }
+
     /// The switch as the accounts leave it now: shown or hidden, with the
     /// Calendar toggle only where an account offers one, and the space on
     /// screen moved off one that went away.

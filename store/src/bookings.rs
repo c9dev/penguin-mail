@@ -511,13 +511,14 @@ pub fn link_events(
     synced_at: i64,
     filed: &[Filed],
 ) -> Result<()> {
-    let tx = conn.unchecked_transaction()?;
-    tx.execute(
+    // The writer already holds a transaction, which rolls the delete back
+    // with a failed insert, so none is started here.
+    conn.execute(
         "DELETE FROM booking_events WHERE booking_id = ?1",
         params![id],
     )?;
     for f in filed {
-        tx.execute(
+        conn.execute(
             "INSERT INTO booking_events \
              (booking_id, part, account_id, calendar, uid, synced_at, event_id, event_start) \
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
@@ -533,7 +534,7 @@ pub fn link_events(
             ],
         )?;
     }
-    Ok(tx.commit()?)
+    Ok(())
 }
 
 /// The events filed for booking `id`, in the order of their parts.

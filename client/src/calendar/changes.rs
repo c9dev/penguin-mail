@@ -7,7 +7,7 @@ use chrono_tz::Tz;
 use mailrs_domain::calendar::series;
 use mailrs_domain::calendar::{Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill_plural, gettext};
 use mailrs_sync::calendar_copy::event_change::{
     Action, Edit, EventChange, Facts, Question, Undo, question,
 };
@@ -106,6 +106,21 @@ pub fn answer_failed() -> String {
 /// What a failed proposal says, with `{reason}` for why.
 pub fn proposal_failed() -> String {
     gettext("Could not send your proposal: {reason}")
+}
+
+/// What a removal of several events at once says, `first` being what the
+/// first one's own removal said. The events a booking card put on the
+/// calendar go together under one Undo.
+pub fn removed_line(first: String, count: usize) -> String {
+    match count {
+        1 => first,
+        n => fill_plural(
+            "Removed {count} events from your calendar",
+            "Removed {count} events from your calendar",
+            n,
+            &[("count", &n.to_string())],
+        ),
+    }
 }
 
 /// An Undo offer the window shows.
@@ -283,6 +298,18 @@ pub type Given = (Answer, Option<String>);
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn several_removals_say_how_many_went_under_one_undo() {
+        assert_eq!(
+            super::removed_line("Deleted “Flight”".into(), 1),
+            "Deleted “Flight”"
+        );
+        assert_eq!(
+            super::removed_line("Deleted “Flight”".into(), 3),
+            "Removed 3 events from your calendar"
+        );
+    }
+
     use super::*;
 
     fn offers() -> Offers<&'static str> {

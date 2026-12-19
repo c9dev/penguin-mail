@@ -199,16 +199,25 @@ pub async fn unfile(core: &Core, account_id: AccountId, id: i64) {
     }
 }
 
-/// Files the events again, as a calendar's Undo brings them back.
-pub async fn refile(core: &Core, account_id: AccountId, id: i64, at: i64, back: Vec<Filed>) {
-    if let Some(sync) = core.account(account_id) {
-        let _ = core
-            .call_for(
-                account_id,
-                async move { sync.booking_filed(id, at, back).await },
-            )
-            .await;
-    }
+/// Files the events again, as a calendar's Undo brings them back. Answers
+/// whether it did: an account removed since leaves nothing to file, and the
+/// card must not say otherwise.
+pub async fn refile(
+    core: &Core,
+    account_id: AccountId,
+    id: i64,
+    at: i64,
+    back: Vec<Filed>,
+) -> bool {
+    let Some(sync) = core.account(account_id) else {
+        return false;
+    };
+    core.call_for(
+        account_id,
+        async move { sync.booking_filed(id, at, back).await },
+    )
+    .await
+    .is_ok()
 }
 
 /// The calendars a booking's events can go on, or that the account
@@ -403,6 +412,15 @@ mod tests {
         );
         // A flight has no place of its own to find.
         assert!(directions(&flight()).is_none());
+    }
+
+    /// Phase D review M8: an Undo that files the link again says whether it
+    /// did, so a card is not redrawn as filed when the account is gone.
+    #[test]
+    fn refile_with_the_account_gone_files_nothing_and_says_so() {
+        let core = Core::open(true).expect("the demo core opens");
+        let filed = futures::executor::block_on(refile(&core, 9_999, 1, 5, Vec::new()));
+        assert!(!filed, "no such account, nothing filed");
     }
 
     #[test]

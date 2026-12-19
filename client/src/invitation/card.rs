@@ -318,6 +318,8 @@ pub struct Guest {
     pub name: String,
     /// What they answered, in words.
     pub said: String,
+    /// The two as one sentence: "Ann Lee: Yes".
+    pub line: String,
 }
 
 /// The guest count that opens the guest list, with the list.
@@ -464,6 +466,16 @@ impl Held {
         shown
     }
 
+    /// The event the card showed left the calendar, since the person deleted
+    /// it there: the card offers Add to Calendar again.
+    pub fn set_off_calendar(&mut self, uid: &str) -> bool {
+        let shown = self.shows_target(uid);
+        if shown {
+            self.showing.on_calendar = None;
+        }
+        shown
+    }
+
     /// Says the events went on `calendar` and turns Add to Calendar into
     /// Show in Calendar, which opens the first of them. `calendar` is
     /// empty when the account never named it.
@@ -550,12 +562,19 @@ impl Held {
             summary: guest_summary(&attending),
             rows: attending
                 .iter()
-                .map(|guest| Guest {
-                    name: guest.name.clone(),
-                    said: match guest.answer {
+                .map(|guest| {
+                    let said = match guest.answer {
                         Some(answer) => answer.said(),
                         None => gettext("No reply yet"),
-                    },
+                    };
+                    Guest {
+                        line: fill(
+                            &gettext("{name}: {said}"),
+                            &[("name", &guest.name), ("said", &said)],
+                        ),
+                        name: guest.name.clone(),
+                        said,
+                    }
                 })
                 .collect(),
         });
@@ -821,6 +840,43 @@ mod tests {
             guest_summary(&attending(&showing)),
             "4 guests · 2 yes, 1 maybe, 1 awaiting"
         );
+    }
+
+    /// Phase D review M10: the name and the answer are one sentence from
+    /// Rust, so a frontend joins nothing.
+    #[test]
+    fn a_guests_line_names_them_and_what_they_said() {
+        let held = Held::new(showing(
+            "REQUEST",
+            &[
+                "ATTENDEE;PARTSTAT=ACCEPTED;CN=Ann Lee:mailto:ann@example.com",
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION;CN=Bo Chen:mailto:bo@example.com",
+            ],
+        ));
+        let card = held.card(Local::now());
+        let rows = card.guests.expect("guests").rows;
+        assert_eq!(rows[0].line, format!("Ann Lee: {}", rows[0].said));
+        assert_eq!(rows[1].line, "Bo Chen: No reply yet");
+    }
+
+    #[test]
+    fn a_card_whose_event_left_the_calendar_offers_add_again() {
+        let mut held = Held::new(showing("REQUEST", &[]));
+        let uid = held.showing().invitation.uid.clone();
+        assert!(held.set_on_calendar(
+            &uid,
+            Spot {
+                account_id: 1,
+                calendar: "primary".into(),
+                id: "e".into(),
+                start: 1,
+            }
+        ));
+        assert_eq!(held.card(Local::now()).calendar, CalendarButton::Show);
+        assert!(held.set_off_calendar(&uid));
+        assert_eq!(held.card(Local::now()).calendar, CalendarButton::Add);
+        // A card for another invitation is left alone.
+        assert!(!held.set_off_calendar("another"));
     }
 
     #[test]

@@ -19,7 +19,7 @@ mod spaces;
 pub use editor::EventEditorHold;
 #[cfg(feature = "fake")]
 pub use page::CalendarHold;
-pub(crate) use changes::{OwnedChanges, commit_all};
+pub(crate) use changes::{Deleted, OwnedChanges, commit_all, delete_events};
 pub use changes::{
     CalendarListener, CalendarUndoData, EventChangeOutcome, EventQuestionData, EventResponseData,
     EventResponseLook, EventScopeData,

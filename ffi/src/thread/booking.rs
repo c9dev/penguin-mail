@@ -11,6 +11,8 @@
 //! that asked.
 
 use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::Arc;
 
 use mailrs_client::cards::run;
 use mailrs_client::invitation::{AddTo, answers};
@@ -54,6 +56,13 @@ pub enum CardAnswer {
     },
     /// The account withholds the calendar permission.
     NeedsPermission,
+    /// The calendar shows the booking's event, with its popover open. The
+    /// window comes forward on it and reads the switch again.
+    Shown,
+    /// An action ran on the conversation, as a command does: say its words,
+    /// offer its Undo (`PenguinMail::undo`) and step past the conversation
+    /// when the mail left.
+    Acted { outcome: crate::ActOutcome },
     /// Nothing more to do.
     Nothing,
 }
@@ -201,22 +210,9 @@ impl OpenConversation {
                 id: format!("{message}/{index}"),
             },
             Act::Calendar(id) => self.calendar(account_id, id).await?,
-            Act::Show(id) => {
-                // The calendar's own window is Phase F; until then Show
-                // only keeps the card honest: an event the person deleted
-                // takes the link with it, and the card offers Add again.
-                let filed = run::filed_events(core, account_id, id).await;
-                let spots = run::spots_of(core, account_id, &filed).await;
-                if spots.is_empty() {
-                    run::unfile(core, account_id, id).await;
-                    if self.view.is_showing(&target) {
-                        self.view.card_synced(id, None);
-                    }
-                }
-                CardAnswer::Nothing
-            }
-            // Remind and Remove wait for the calendar's edit run (Phase F).
-            Act::Remind(_) | Act::Remove(_) => CardAnswer::Nothing,
+            Act::Show(id) => self.show_booking(&target, account_id, id).await,
+            Act::Remove(id) => self.remove_booking(&target, account_id, id).await,
+            Act::Remind(id) => self.remind_booking(&target, account_id, id).await,
         };
         self.ports.acted("card").await;
         // The act is done whoever is looking at what; the answer is only
@@ -224,6 +220,111 @@ impl OpenConversation {
         match self.view.is_showing(&target) {
             true => Ok(answer),
             false => Ok(CardAnswer::Nothing),
+        }
+    }
+
+    /// Opens the first filed event of the booking in the calendar. An event
+    /// the person deleted there takes the link with it, and the card offers
+    /// Add to Calendar again.
+    async fn show_booking(&self, target: &Target, account_id: i64, id: i64) -> CardAnswer {
+        let core = &self.ports.core;
+        let filed = run::filed_events(core, account_id, id).await;
+        let spots = run::spots_of(core, account_id, &filed).await;
+        // The conversation may have left while the copy was read.
+        if !self.view.is_showing(target) {
+            return CardAnswer::Nothing;
+        }
+        let Some(first) = spots.first() else {
+            run::unfile(core, account_id, id).await;
+            self.view.card_synced(id, None);
+            return CardAnswer::Nothing;
+        };
+        let spot = crate::calendar::EventSpotData {
+            account: first.account_id,
+            calendar: first.calendar.clone(),
+            id: first.id.clone(),
+            start: first.start,
+        };
+        match self.ports.show_event(&spot).await {
+            true => CardAnswer::Shown,
+            false => CardAnswer::Nothing,
+        }
+    }
+
+    /// Takes the filed events of a cancelled booking off the calendar under
+    /// one Undo, and forgets the link. Undo brings every event back and
+    /// files the link again.
+    async fn remove_booking(&self, target: &Target, account_id: i64, id: i64) -> CardAnswer {
+        let core = &self.ports.core;
+        let (Some(owned), Some(booking)) =
+            (self.ports.owner(), run::booking(core, account_id, id).await)
+        else {
+            return CardAnswer::Nothing;
+        };
+        let filed = run::filed_events(core, account_id, id).await;
+        let spots = run::spots_of(core, account_id, &filed).await;
+        let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
+        let at = booking.version_at;
+        let (core, view, target_back) = (Rc::clone(core), Rc::clone(&self.view), target.clone());
+        let work = Rc::clone(&owned);
+        let again = move || {
+            work.tasks.spawner().spawn(Box::pin(async move {
+                let filed_again = run::refile(&core, account_id, id, at, filed).await;
+                // The card changes only where the conversation still is.
+                if filed_again && view.is_showing(&target_back) {
+                    view.card_synced(id, Some(at));
+                }
+            }));
+        };
+        match crate::calendar::delete_events(&owned, account_id, &ids, again).await {
+            crate::calendar::Deleted::Offered(_) | crate::calendar::Deleted::Nothing => {
+                run::unfile(&self.ports.core, account_id, id).await;
+                if self.view.is_showing(target) {
+                    self.view.card_synced(id, None);
+                }
+            }
+            crate::calendar::Deleted::Declined => {}
+        }
+        CardAnswer::Nothing
+    }
+
+    /// Brings the conversation back to the inbox shortly before the booking
+    /// is due: the press Remind Me makes, at the time the booking names.
+    async fn remind_booking(&self, target: &Target, account_id: i64, id: i64) -> CardAnswer {
+        let core = &self.ports.core;
+        let Some(booking) = run::booking(core, account_id, id).await else {
+            return CardAnswer::Nothing;
+        };
+        let Some(at) =
+            mailrs_domain::booking::calendar::remind_at(&booking, mailrs_sync::now_millis())
+        else {
+            return CardAnswer::Nothing;
+        };
+        let Some(owned) = self.ports.owner() else {
+            return CardAnswer::Nothing;
+        };
+        let key = crate::ThreadKey {
+            account: account_id,
+            thread_id: target.thread_id.clone(),
+            message_id: None,
+        };
+        let listener = Arc::clone(&owned.listener);
+        let outcome = crate::actions::act(
+            owned,
+            listener,
+            crate::MailCommand::Remind { at },
+            vec![key],
+            crate::MailboxKey::Unified {
+                standard: crate::StandardBox::Inbox,
+            },
+        )
+        .await;
+        match outcome {
+            Ok(outcome) => CardAnswer::Acted { outcome },
+            Err(err) => CardAnswer::Said {
+                line: err.to_string(),
+                undo: None,
+            },
         }
     }
 

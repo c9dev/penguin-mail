@@ -136,6 +136,9 @@ extension Conversation {
             calendarChoice = CalendarChoice(booking: booking, targets: targets)
         case .needsPermission, .nothing:
             break
+        // The two the calendar adds are drawn in the next task.
+        case .shown, .acted:
+            break
         }
     }
 
