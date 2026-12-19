@@ -64,7 +64,13 @@ pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, 
 pub use auto_reply::AutoReplyHold;
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
+#[cfg(feature = "fake")]
+pub use calendar::EventEditorHold;
 pub use calendar::{
+    CustomRepeatData, EventEditorHandle, EventFormData, EventPartKind, FormCalendarData,
+    FormColorData, FormDayData, FormDeclinesData, FormGuestData, FormReminderData, FormTimeData,
+    FormVideoData, FormZoneData, GuestsAnswer, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
+    custom_repeat_words,
     DragEdgeKind, DragGrabData, DragHandleKind, EventSpanData, QuickCalendarData,
     QuickEventData, QuickWhenData, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot,
     drag_edge_at, drag_follow, drag_grab, drag_handle_at, drag_instant, drag_is_click,

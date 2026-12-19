@@ -183,6 +183,8 @@ pub(crate) struct Owned {
     pub(crate) space_restored: std::cell::Cell<bool>,
     /// The calendars Swift has open, by their handle's key.
     pub(crate) calendars_open: RefCell<HashMap<u64, Rc<crate::calendar::OpenCalendar>>>,
+    /// The event editors Swift has open, by their handle's key.
+    pub(crate) editors: RefCell<HashMap<u64, Rc<crate::calendar::OpenEditor>>>,
     /// The calendar's changes in flight: the questions asked, the Undo
     /// offer up and who hears of them.
     pub(crate) calendar_changes: crate::calendar::OwnedChanges,
@@ -275,6 +277,7 @@ impl Owned {
             )),
             keeper: RefCell::new(None),
             calendars_open: RefCell::default(),
+            editors: RefCell::default(),
             calendar_changes: crate::calendar::OwnedChanges::default(),
             space: std::cell::Cell::new(mailrs_client::settings::Space::Mail),
             space_restored: std::cell::Cell::new(false),

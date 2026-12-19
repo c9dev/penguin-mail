@@ -13,6 +13,7 @@ pub mod list;
 pub mod manage;
 pub mod details;
 pub mod draft;
+pub mod editor;
 pub mod drag;
 pub mod files;
 pub mod grid;

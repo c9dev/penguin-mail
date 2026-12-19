@@ -13,12 +13,12 @@ use crate::common::{BOTH, DemoVar, Running, demo_lock};
 
 /// What the window was told, in order.
 #[derive(Default)]
-struct Listening {
-    questions: Mutex<Vec<EventQuestionData>>,
-    offers: Mutex<Vec<CalendarUndoData>>,
-    ended: Mutex<Vec<u64>>,
-    toasts: Mutex<Vec<String>>,
-    asks: Mutex<Vec<PermissionAskData>>,
+pub(crate) struct Listening {
+    pub(crate) questions: Mutex<Vec<EventQuestionData>>,
+    pub(crate) offers: Mutex<Vec<CalendarUndoData>>,
+    pub(crate) ended: Mutex<Vec<u64>>,
+    pub(crate) toasts: Mutex<Vec<String>>,
+    pub(crate) asks: Mutex<Vec<PermissionAskData>>,
 }
 
 impl CalendarListener for Listening {
@@ -42,7 +42,7 @@ impl CalendarListener for Listening {
 }
 
 /// Waits, a little at a time, until `done` holds of what the window heard.
-fn heard(what: &str, listening: &Arc<Listening>, done: impl Fn(&Listening) -> bool) {
+pub(crate) fn heard(what: &str, listening: &Arc<Listening>, done: impl Fn(&Listening) -> bool) {
     for _ in 0..300 {
         if done(listening) {
             return;
@@ -52,7 +52,7 @@ fn heard(what: &str, listening: &Arc<Listening>, done: impl Fn(&Listening) -> bo
     panic!("timed out waiting for {what}");
 }
 
-fn on_week(h: &Heard, title: &str) -> bool {
+pub(crate) fn on_week(h: &Heard, title: &str) -> bool {
     spot_of(h, title).is_some()
 }
 
@@ -62,14 +62,14 @@ fn has(h: &Heard, spot: &EventSpotData) -> bool {
         .is_some_and(|p| p.timed.iter().any(|t| &t.block.spot == spot))
 }
 
-struct Window {
-    running: Running,
-    sink: Arc<Heard>,
-    window: Arc<Listening>,
-    calendar: Arc<mailrs_ffi::CalendarHandle>,
+pub(crate) struct Window {
+    pub(crate) running: Running,
+    pub(crate) sink: Arc<Heard>,
+    pub(crate) window: Arc<Listening>,
+    pub(crate) calendar: Arc<mailrs_ffi::CalendarHandle>,
 }
 
-fn window(mode: crate::common::Mode) -> Window {
+pub(crate) fn window(mode: crate::common::Mode) -> Window {
     let mut running = Running::open(mode);
     let window = Arc::new(Listening::default());
     running
@@ -447,9 +447,9 @@ fn quitting_with_an_undo_up_sends_the_change() {
 // ---- Dragging, nudging and quick create ------------------------------------
 
 const MINUTE: i64 = 60_000;
-const HOUR: i64 = 60 * MINUTE;
+pub(crate) const HOUR: i64 = 60 * MINUTE;
 
-fn span(start: i64, end: i64, all_day: bool) -> mailrs_ffi::EventSpanData {
+pub(crate) fn span(start: i64, end: i64, all_day: bool) -> mailrs_ffi::EventSpanData {
     mailrs_ffi::EventSpanData {
         start,
         end,
@@ -468,7 +468,7 @@ fn movable_dentist(h: &Heard) -> Option<mailrs_ffi::EventBlockData> {
     })
 }
 
-fn starts_at(h: &Heard, title: &str, start: i64) -> bool {
+pub(crate) fn starts_at(h: &Heard, title: &str, start: i64) -> bool {
     h.last_page().is_some_and(|p| {
         p.timed
             .iter()

@@ -1482,6 +1482,10 @@ impl Closable for () {
 }
 
 impl CalendarHandle {
+    pub(super) fn mail_weak(&self) -> Weak<PenguinMail> {
+        self.mail.clone()
+    }
+
     /// Runs `job` on the owner's thread with this calendar, unless it has
     /// closed: then nothing runs and the answer says so.
     pub(super) async fn on_open<T: Closable + Send + 'static>(
@@ -1819,6 +1823,7 @@ impl CalendarHandle {
                 open.closed.set(true);
                 open.nudging.take();
                 open.quicks.borrow_mut().clear();
+                super::editor::close_for(owned, key);
                 // A question this calendar asked counts as Cancel.
                 owned.calendar_changes.cancel_for(key);
                 // The run holds the ports, which hold the view weakly; the

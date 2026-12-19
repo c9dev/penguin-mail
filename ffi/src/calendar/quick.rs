@@ -29,7 +29,7 @@ impl From<EventTypeKind> for TypeChoice {
 
 /// One quick create popover, kept for the token its open gave Swift.
 pub(crate) struct Open {
-    quick: Quick,
+    pub(super) quick: Quick,
 }
 
 /// A calendar the popover offers.
