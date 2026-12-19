@@ -136,6 +136,9 @@ pub struct SealData {
     /// The line under the title, when there is more to say.
     pub detail: Option<String>,
     pub tone: SealTone,
+    /// What the icon stands for in words: "Checked", "Warning" or "Not
+    /// checked". The colour and the symbol say it to the eye only.
+    pub tone_name: String,
 }
 
 impl SealData {
@@ -149,6 +152,7 @@ impl SealData {
                 Tone::Bad => SealTone::Bad,
                 Tone::Unchecked => SealTone::Unchecked,
             },
+            tone_name: mark.tone.name(),
         }
     }
 }

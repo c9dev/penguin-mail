@@ -68,7 +68,6 @@ struct SealCard: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .foregroundStyle(color)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(seal.title).font(.headline)
                 if let detail = seal.detail {
@@ -79,7 +78,15 @@ struct SealCard: View {
         }
         .padding(10)
         .background(.bar)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(seal))
+    }
+
+    /// What a screen reader says: the tone first, since the colour and the
+    /// symbol are what tell a good signature from a failed one, then
+    /// Rust's two lines.
+    static func spoken(_ seal: SealData) -> String {
+        [seal.toneName, seal.title, seal.detail].compactMap { $0 }.joined(separator: ". ")
     }
 
     private var symbol: String {

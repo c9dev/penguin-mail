@@ -146,7 +146,7 @@ struct CardsTests {
         let conversation = model.conversation
         let seal = SealData(
             title: "Signed by Ada Lovelace <ada@example.test>",
-            detail: "This is one of your own keys.", tone: .good)
+            detail: "This is one of your own keys.", tone: .good, toneName: "Checked")
         conversation.apply(.seal(seal))
         #expect(conversation.seal == seal)
         let other = try #require(model.rows.first { $0.subject != "Photos from the lake" })

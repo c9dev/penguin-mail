@@ -368,6 +368,10 @@ fn a_signed_message_shows_its_seal() {
     // Ada's own key signed it, and it is one of the keys the person holds.
     assert_eq!(seal.title, "Signed by Ada Lovelace <ada@example.test>");
     assert_eq!(seal.tone, mailrs_ffi::SealTone::Good, "{seal:?}");
+    assert_eq!(
+        seal.tone_name, "Checked",
+        "the icon is named for a screen reader"
+    );
 }
 
 #[test]
