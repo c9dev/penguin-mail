@@ -11,7 +11,7 @@ import PenguinMailFFI
 public final class SettingsModel {
     /// The window's panes, in the toolbar's order.
     public enum Pane: String, CaseIterable, Identifiable, Sendable {
-        case accounts, reading, writing, notifications, calendar, appearance, keyboard, sync, rules
+        case accounts, reading, writing, notifications, calendar, appearance, keyboard, sync, rules, ai
         public var id: String { rawValue }
     }
 
@@ -283,6 +283,7 @@ public final class SettingsModel {
             case .keyboard: .keyboard
             case .sync: .sync
             case .rules: .rules
+            case .ai: .ai
             }
         selected = pane
         query = ""

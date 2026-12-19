@@ -112,6 +112,7 @@ extension PaneKind {
         case .keyboard: tr("Keyboard")
         case .sync: tr("Sync")
         case .rules: tr("Rules")
+        case .ai: tr("AI")
         }
     }
 }
