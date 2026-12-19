@@ -37,6 +37,7 @@ mod message_menus;
 mod organize;
 mod owner;
 mod protection;
+mod protection_settings;
 mod queued;
 mod recipients;
 mod rules;
@@ -123,6 +124,7 @@ pub use notify::{
 pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use protection::{ProtectionData, ProtectionShield};
+pub use protection_settings::ProtectionSettingsData;
 pub use templates::ComposerTemplate;
 #[cfg(feature = "fake")]
 pub use templates::TemplatesHold;

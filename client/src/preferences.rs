@@ -12,6 +12,7 @@ pub mod defaults;
 pub mod hours;
 pub mod keyboard;
 pub mod pane;
+pub mod protection;
 pub mod search;
 pub mod space;
 pub mod typed_servers;

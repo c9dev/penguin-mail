@@ -18,7 +18,7 @@ use crate::error::FfiError;
 use crate::owner::Owned;
 
 mod accounts;
-mod panes;
+pub(crate) mod panes;
 mod servers;
 
 pub use accounts::{
@@ -667,7 +667,8 @@ impl SettingsHandle {
         self.ask(move |owned, _| {
             Box::pin(async move {
                 use mailrs_client::preferences::search::{Place, find, index};
-                let all = index(&owned.settings.settings(), &owned.core.sync_config());
+                let engines = owned.core.has_gpg() || owned.core.has_gpgsm();
+                let all = index(&owned.settings.settings(), &owned.core.sync_config(), engines);
                 find(&all, &query)
                     .into_iter()
                     .map(|hit| SettingsHit {

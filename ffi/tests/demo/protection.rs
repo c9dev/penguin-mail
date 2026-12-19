@@ -37,7 +37,13 @@ impl KeysHold for Asked {
     }
 }
 
-fn watching(running: &mut Running) -> (Arc<Asked>, async_channel::Receiver<()>, async_channel::Sender<()>) {
+fn watching(
+    running: &mut Running,
+) -> (
+    Arc<Asked>,
+    async_channel::Receiver<()>,
+    async_channel::Sender<()>,
+) {
     let (reached, reaching) = async_channel::bounded(4);
     let (let_go, release) = async_channel::bounded(4);
     let asked = Arc::new(Asked {
@@ -129,7 +135,11 @@ fn a_recipient_without_one_says_why() {
         let (_, draft) = to(&mut running, &["ann@example.com", "bob@example.com"]);
         let got = options(&mut running, &draft);
         assert!(got.offered && !got.can_encrypt && !got.encrypt, "{mode:?}");
-        assert!(got.note.contains("bob@example.com"), "{mode:?}: {}", got.note);
+        assert!(
+            got.note.contains("bob@example.com"),
+            "{mode:?}: {}",
+            got.note
+        );
         // Choosing Encrypt anyway turns nothing on.
         assert!(!choose(&mut running, &draft, true).encrypt, "{mode:?}");
     }
@@ -140,7 +150,11 @@ fn the_same_addresses_in_another_order_ask_once() {
     for mode in BOTH {
         let _demo = demo_lock();
         let mut running = Running::open(mode);
-        engines(&mut running, Some(&["a@example.com", "b@example.com"]), None);
+        engines(
+            &mut running,
+            Some(&["a@example.com", "b@example.com"]),
+            None,
+        );
         let (asked, _, _) = watching(&mut running);
         let (_, one) = to(&mut running, &["a@example.com", "b@example.com"]);
         options(&mut running, &one);
@@ -198,7 +212,11 @@ fn encrypt_when_possible_turns_it_on_until_the_writer_chooses() {
         draft.cc = vec!["ann@example.com".into(), "ann2@example.com".into()];
         draft.to = vec!["ann@example.com".into()];
         draft.encrypt = false;
-        engines(&mut running, Some(&["ann@example.com", "ann2@example.com"]), None);
+        engines(
+            &mut running,
+            Some(&["ann@example.com", "ann2@example.com"]),
+            None,
+        );
         assert!(
             !options(&mut running, &draft).encrypt,
             "{mode:?}: their wish stands"
@@ -291,7 +309,9 @@ fn a_message_the_writer_chose_to_encrypt_is_never_saved_readable() {
             ..Default::default()
         };
         assert!(
-            !running.wait(30, mail.autosave_allowed(draft.clone(), state)).unwrap(),
+            !running
+                .wait(30, mail.autosave_allowed(draft.clone(), state))
+                .unwrap(),
             "{mode:?}: a secret message is never autosaved"
         );
         // Saved by hand it goes in sealed, which this computer cannot do
@@ -321,5 +341,122 @@ fn a_second_question_for_the_same_recipients_waits_for_the_first_answer() {
         let_go.send_blocking(()).unwrap();
         let first = running.wait(30, first.recv()).unwrap().expect("answers");
         assert!(first.can_encrypt, "{mode:?}: {first:?}");
+    }
+}
+
+/// The addresses the demo's accounts send from.
+fn emails(running: &mut Running) -> Vec<String> {
+    let mail = Arc::clone(&running.mail);
+    let data = running
+        .wait(30, mail.spelling())
+        .expect("the accounts read");
+    data.accounts.into_iter().map(|a| a.email).collect()
+}
+
+fn group(running: &mut Running) -> Option<mailrs_ffi::ProtectionSettingsData> {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.protection_settings())
+        .expect("the group answers")
+}
+
+#[test]
+fn no_engine_offers_no_group() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, None, None);
+        assert_eq!(group(&mut running), None, "{mode:?}");
+    }
+}
+
+#[test]
+fn an_engine_with_a_key_names_the_address_it_holds() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let mine = emails(&mut running);
+        engines(&mut running, Some(&[mine[0].as_str()]), None);
+        let shown = group(&mut running).expect("a group");
+        let keys = shown.keys.expect("a keys line");
+        assert!(
+            keys.starts_with(&format!("gpg holds a key for {}", mine[0])),
+            "{mode:?}: {keys}"
+        );
+        assert_eq!(shown.certificates, None, "{mode:?}");
+        assert_eq!(
+            shown.description,
+            "Penguin Mail signs and encrypts through gpg, which holds your keys and asks for \
+             your passphrase itself.",
+            "{mode:?}"
+        );
+        assert_eq!(shown.groups[0].rows.len(), 2, "{mode:?}");
+    }
+}
+
+#[test]
+fn a_second_call_after_a_change_to_the_keys_says_so() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let mine = emails(&mut running);
+        engines(&mut running, Some(&[]), Some(&[]));
+        let before = group(&mut running).expect("a group");
+        assert!(
+            before
+                .keys
+                .as_deref()
+                .unwrap()
+                .starts_with("gpg holds no key for any"),
+            "{mode:?}"
+        );
+        assert!(before.description.contains("gpg and gpgsm"), "{mode:?}");
+        engines(
+            &mut running,
+            Some(&[mine[0].as_str()]),
+            Some(&[mine[0].as_str()]),
+        );
+        let after = group(&mut running).expect("a group");
+        assert!(
+            after.keys.unwrap().starts_with("gpg holds a key for"),
+            "{mode:?}"
+        );
+        assert!(
+            after
+                .certificates
+                .unwrap()
+                .starts_with("gpgsm holds a certificate for"),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn the_two_switches_save_through_set() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&[]), None);
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let kept = Arc::clone(&settings);
+        assert!(
+            running
+                .wait(30, async move {
+                    kept.set_switch("sign-by-default".into(), true).await
+                })
+                .unwrap(),
+            "{mode:?}"
+        );
+        settings.close();
+        let shown = group(&mut running).expect("a group");
+        let on = |key: &str| {
+            shown.groups[0].rows.iter().find_map(|row| match row {
+                mailrs_ffi::PaneRow::Switch { key: k, on, .. } if k == key => Some(*on),
+                _ => None,
+            })
+        };
+        assert_eq!(on("sign-by-default"), Some(true), "{mode:?}");
+        assert_eq!(on("encrypt-when-possible"), Some(false), "{mode:?}");
     }
 }

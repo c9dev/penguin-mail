@@ -52,8 +52,9 @@ fn heading(place: Place, title: String, out: &mut Vec<Hit>) {
     });
 }
 
-/// Everything Settings lists, in the panes' order.
-pub fn index(settings: &Settings, sync: &SyncConfig) -> Vec<Hit> {
+/// Everything Settings lists, in the panes' order. `engines` is whether this
+/// computer has gpg or gpgsm, which is when Signing and Encryption shows.
+pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> {
     let mut out = Vec::new();
     for title in [
         gettext("Defaults"),
@@ -74,6 +75,12 @@ pub fn index(settings: &Settings, sync: &SyncConfig) -> Vec<Hit> {
         line: None,
     });
     rows(Place::Writing, pane::writing(settings), &mut out);
+    if engines {
+        heading(Place::Writing, gettext("Signing and Encryption"), &mut out);
+        heading(Place::Writing, gettext("Your OpenPGP Keys"), &mut out);
+        heading(Place::Writing, gettext("Your S/MIME Certificates"), &mut out);
+        rows(Place::Writing, pane::protection(settings), &mut out);
+    }
     heading(Place::Writing, gettext("Templates"), &mut out);
     rows(Place::Notifications, pane::notifications(settings), &mut out);
     rows(Place::Calendar, pane::calendar(settings), &mut out);
@@ -124,7 +131,19 @@ mod tests {
     use super::*;
 
     fn all() -> Vec<Hit> {
-        index(&Settings::default(), &SyncConfig::default())
+        index(&Settings::default(), &SyncConfig::default(), false)
+    }
+
+    #[test]
+    fn the_signing_group_is_found_only_where_an_engine_exists() {
+        let none = find(&all(), "encrypt when");
+        assert!(none.is_empty());
+        let with = index(&Settings::default(), &SyncConfig::default(), true);
+        let hits = find(&with, "encrypt when");
+        assert_eq!(hits[0].place, Place::Writing);
+        assert_eq!(hits[0].title, "Encrypt When I Can");
+        assert_eq!(find(&with, "openpgp keys")[0].title, "Your OpenPGP Keys");
+        assert_eq!(find(&with, "signing and")[0].title, "Signing and Encryption");
     }
 
     #[test]

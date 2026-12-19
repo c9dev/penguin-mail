@@ -474,6 +474,30 @@ pub fn calendar(settings: &Settings) -> Vec<Group> {
     )]
 }
 
+/// The two switches of Signing and Encryption, which the Writing pane shows
+/// only on a computer that has gpg or gpgsm.
+pub fn protection(settings: &Settings) -> Vec<Group> {
+    vec![group(
+        None,
+        vec![
+            switch(
+                "sign-by-default",
+                gettext("Sign My Messages by Default"),
+                Some(gettext("New messages open with Sign turned on")),
+                settings.sign_by_default,
+            ),
+            switch(
+                "encrypt-when-possible",
+                gettext("Encrypt When I Can"),
+                Some(gettext(
+                    "Turn Encrypt on as soon as every recipient has a key or a certificate",
+                )),
+                settings.encrypt_when_possible,
+            ),
+        ],
+    )]
+}
+
 pub fn writing(settings: &Settings) -> Vec<Group> {
     vec![group(
         Some(gettext("New Messages")),
@@ -629,6 +653,8 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         "show-declined-events" => Change::ShowDeclinedEvents(on),
         "check-attachments" => Change::CheckAttachments(on),
         "autosave-drafts" => Change::AutosaveDrafts(on),
+        "sign-by-default" => Change::SignByDefault(on),
+        "encrypt-when-possible" => Change::EncryptWhenPossible(on),
         _ => return None,
     })
 }

@@ -1108,12 +1108,8 @@ fn protection_group(
     ));
     // Every answer here means running a program, so the group goes up
     // saying so and fills itself in, and again after an import.
-    let mut addresses: Vec<String> = accounts.iter().map(|a| a.email.clone()).collect();
-    for alias in settings.send_as.values().flatten() {
-        addresses.push(alias.email.clone());
-    }
-    addresses.sort();
-    addresses.dedup();
+    let emails: Vec<String> = accounts.iter().map(|a| a.email.clone()).collect();
+    let addresses = mailrs_client::preferences::protection::addresses_of(&emails, settings);
     let rows = Rows {
         group: group.clone(),
         keys: keys.clone(),
@@ -1182,63 +1178,14 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
         certificates,
         addresses,
     } = rows;
-    let mut programs = Vec::new();
-    if app.core.has_gpg() {
-        let version = app
-            .core
-            .gpg(|pgp| Ok(mailrs_client::pgp::version(pgp)))
-            .await;
-        programs.push(named("gpg", version.ok().flatten()));
-        let wanted = addresses.as_ref().clone();
-        match app.core.gpg(move |pgp| pgp.keys_for(&wanted)).await {
-            Ok(held) => keys.set_subtitle(&mailrs_client::pgp::own_keys(&held)),
-            Err(err) => keys.set_subtitle(&fill(
-                &gettext("gpg could not be asked: {reason}"),
-                &[("reason", &err.to_string())],
-            )),
-        }
+    let said = mailrs_client::preferences::protection::lines(&app.core, &addresses).await;
+    if let Some(line) = &said.keys {
+        keys.set_subtitle(line);
     }
-    if app.core.has_gpgsm() {
-        let version = app
-            .core
-            .gpgsm(|smime| Ok(mailrs_client::smime::version(smime)))
-            .await;
-        programs.push(named("gpgsm", version.ok().flatten()));
-        let wanted = addresses.as_ref().clone();
-        match app
-            .core
-            .gpgsm(move |smime| smime.signing_certificates(&wanted))
-            .await
-        {
-            Ok(held) => certificates.set_subtitle(&mailrs_client::smime::own_certificates(&held)),
-            Err(err) => certificates.set_subtitle(&fill(
-                &gettext("gpgsm could not be asked: {reason}"),
-                &[("reason", &err.to_string())],
-            )),
-        }
+    if let Some(line) = &said.certificates {
+        certificates.set_subtitle(line);
     }
-    let named =
-        mailrs_client::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
-    // The verb agrees with the programs: "gpg, which holds" but "gpg and
-    // gpgsm, which hold".
-    filling.set_description(Some(&fill_plural(
-        "Penguin Mail signs and encrypts through {programs}, which holds your \
-         keys and asks for your passphrase itself.",
-        "Penguin Mail signs and encrypts through {programs}, which hold your \
-         keys and ask for your passphrase themselves.",
-        programs.len(),
-        &[("programs", &named)],
-    )));
-}
-
-/// One program with the version it reported, for the line naming what the
-/// signing runs through. A program that would not say leaves the number
-/// out rather than guessing at one.
-fn named(program: &str, version: Option<String>) -> String {
-    match version {
-        Some(version) => format!("{program} {version}"),
-        None => program.to_string(),
-    }
+    filling.set_description(Some(&said.description));
 }
 
 /// Tells the writer where to get a dictionary: a package on Linux and
