@@ -17,6 +17,7 @@ mod actions;
 mod auto_reply;
 mod body;
 mod calendar;
+mod calendar_changes;
 mod commands;
 mod compose;
 mod drafts;

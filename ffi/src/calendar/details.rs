@@ -254,7 +254,7 @@ impl OpenCalendar {
             .cloned()
     }
 
-    async fn occurrence_of(&self, spot: &EventSpotData) -> Option<Occurrence> {
+    pub(super) async fn occurrence_of(&self, spot: &EventSpotData) -> Option<Occurrence> {
         if let Some(found) = self.occurrence_found(spot) {
             return Some(found);
         }

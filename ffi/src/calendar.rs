@@ -2,6 +2,7 @@
 //! page the main window shows is read through the calendar run of
 //! `mailrs_client` (`page`), its answers drawn as the records in `records`.
 
+mod changes;
 mod details;
 mod keep;
 mod manage;
@@ -11,6 +12,11 @@ mod spaces;
 
 #[cfg(feature = "fake")]
 pub use page::CalendarHold;
+pub(crate) use changes::{OwnedChanges, commit_all};
+pub use changes::{
+    CalendarListener, CalendarUndoData, EventChangeOutcome, EventQuestionData, EventResponseData,
+    EventResponseLook, EventScopeData,
+};
 pub use details::{
     DetailsFocusKind, DetailsGuestData, DetailsLinkData, EventAnswerData, EventAnswersData,
     EventDetailsData, EventFileData, NoteRunData,

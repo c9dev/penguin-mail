@@ -346,7 +346,7 @@ pub struct ApiOffData {
     pub enable_url: String,
 }
 
-fn answer_of(kind: InvitationAnswerKind) -> Answer {
+pub(crate) fn answer_of(kind: InvitationAnswerKind) -> Answer {
     match kind {
         InvitationAnswerKind::Yes => Answer::Yes,
         InvitationAnswerKind::Maybe => Answer::Maybe,

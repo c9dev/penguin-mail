@@ -4,6 +4,7 @@
 
 pub mod agenda;
 pub mod bar;
+pub mod changes;
 pub mod block;
 pub mod core_calendar;
 pub mod holding;

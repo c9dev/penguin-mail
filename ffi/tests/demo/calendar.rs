@@ -39,15 +39,15 @@ use mailrs_ffi::{
 
 /// What the page said, in order.
 #[derive(Default)]
-struct Heard {
-    bars: Mutex<Vec<CalendarBarData>>,
-    pages: Mutex<Vec<CalendarPageData>>,
-    scrolls: Mutex<Vec<f64>>,
-    agendas: Mutex<Vec<AgendaChange>>,
-    results: Mutex<Vec<(Vec<AgendaDayData>, Option<String>)>>,
-    sidebars: Mutex<Vec<CalendarSidebarData>>,
-    waitings: Mutex<Vec<Vec<WaitingCardData>>>,
-    opened: Mutex<Vec<mailrs_ffi::EventDetailsData>>,
+pub(crate) struct Heard {
+    pub(crate) bars: Mutex<Vec<CalendarBarData>>,
+    pub(crate) pages: Mutex<Vec<CalendarPageData>>,
+    pub(crate) scrolls: Mutex<Vec<f64>>,
+    pub(crate) agendas: Mutex<Vec<AgendaChange>>,
+    pub(crate) results: Mutex<Vec<(Vec<AgendaDayData>, Option<String>)>>,
+    pub(crate) sidebars: Mutex<Vec<CalendarSidebarData>>,
+    pub(crate) waitings: Mutex<Vec<Vec<WaitingCardData>>>,
+    pub(crate) opened: Mutex<Vec<mailrs_ffi::EventDetailsData>>,
 }
 
 impl CalendarSink for Heard {
@@ -85,11 +85,11 @@ impl CalendarSink for Heard {
 }
 
 impl Heard {
-    fn last_page(&self) -> Option<CalendarPageData> {
+    pub(crate) fn last_page(&self) -> Option<CalendarPageData> {
         self.pages.lock().unwrap().last().cloned()
     }
 
-    fn last_sidebar(&self) -> Option<CalendarSidebarData> {
+    pub(crate) fn last_sidebar(&self) -> Option<CalendarSidebarData> {
         self.sidebars.lock().unwrap().last().cloned()
     }
 
@@ -99,7 +99,7 @@ impl Heard {
 }
 
 /// Waits, a little at a time, until `done` holds of what the page heard.
-fn until(what: &str, heard: &Arc<Heard>, done: impl Fn(&Heard) -> bool) {
+pub(crate) fn until(what: &str, heard: &Arc<Heard>, done: impl Fn(&Heard) -> bool) {
     for _ in 0..300 {
         if done(heard) {
             return;
@@ -109,7 +109,7 @@ fn until(what: &str, heard: &Arc<Heard>, done: impl Fn(&Heard) -> bool) {
     panic!("timed out waiting for {what}");
 }
 
-fn open(running: &mut Running, heard: &Arc<Heard>) -> Arc<CalendarHandle> {
+pub(crate) fn open(running: &mut Running, heard: &Arc<Heard>) -> Arc<CalendarHandle> {
     let mail = Arc::clone(&running.mail);
     running
         .wait(
@@ -120,7 +120,7 @@ fn open(running: &mut Running, heard: &Arc<Heard>) -> Arc<CalendarHandle> {
 }
 
 /// Holds every page read until the test lets them all go.
-struct Gate {
+pub(crate) struct Gate {
     only: &'static str,
     reached: async_channel::Sender<()>,
     release: async_channel::Receiver<()>,
@@ -149,7 +149,7 @@ fn gated() -> (
     gated_on("page")
 }
 
-fn gated_on(
+pub(crate) fn gated_on(
     only: &'static str,
 ) -> (
     Arc<Gate>,
@@ -169,7 +169,7 @@ fn gated_on(
     )
 }
 
-fn first_day(heard: &Heard) -> Option<String> {
+pub(crate) fn first_day(heard: &Heard) -> Option<String> {
     heard
         .last_page()
         .and_then(|p| p.days.first().map(|d| d.day.clone()))
@@ -1181,7 +1181,7 @@ fn with_a_network_the_bar_says_nothing_of_it() {
 
 // ---- The calendar list and the mini month --------------------------------
 
-fn with_sidebar(heard: &Heard) -> bool {
+pub(crate) fn with_sidebar(heard: &Heard) -> bool {
     heard
         .last_sidebar()
         .is_some_and(|s| s.accounts.iter().any(|a| !a.rows.is_empty()))
@@ -1650,7 +1650,7 @@ fn a_calendar_shown_after_close_stays_shown_and_draws_nothing() {
 // ---- Managing calendars ---------------------------------------------------
 
 /// The account of the first changeable calendar row, and the row.
-fn changeable_row(heard: &Heard) -> (i64, mailrs_ffi::CalendarListRowData) {
+pub(crate) fn changeable_row(heard: &Heard) -> (i64, mailrs_ffi::CalendarListRowData) {
     let side = heard.last_sidebar().unwrap();
     side.accounts
         .iter()
@@ -2010,7 +2010,7 @@ fn an_edit_answered_after_close_is_kept_and_says_closed() {
 // ---- An event's details ---------------------------------------------------
 
 /// The spot of the block titled `title` on the week the page shows.
-fn spot_of(heard: &Heard, title: &str) -> Option<mailrs_ffi::EventSpotData> {
+pub(crate) fn spot_of(heard: &Heard, title: &str) -> Option<mailrs_ffi::EventSpotData> {
     heard.last_page().and_then(|p| {
         p.timed
             .iter()

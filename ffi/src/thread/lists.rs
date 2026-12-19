@@ -429,10 +429,24 @@ impl OpenConversation {
 
 /// What Grant Access asks for `account_id`, when the account is known.
 async fn permission_ask(owned: &Rc<Owned>, account_id: AccountId) -> Option<PermissionAskData> {
+    permission_ask_for(
+        owned,
+        account_id,
+        mailrs_client::permission::Permission::Settings,
+    )
+    .await
+}
+
+/// What Grant Access asks for `account_id` to allow `permission`.
+pub(crate) async fn permission_ask_for(
+    owned: &Rc<Owned>,
+    account_id: AccountId,
+    permission: mailrs_client::permission::Permission,
+) -> Option<PermissionAskData> {
     use mailrs_client::add_account::post::Browser;
-    use mailrs_client::permission::{Occasion, Permission};
+    use mailrs_client::permission::Occasion;
     let account = crate::categories::permission_account(owned, account_id).await?;
-    let wording = Permission::Settings.wording(Occasion::Needed, &account.email, account.provider);
+    let wording = permission.wording(Occasion::Needed, &account.email, account.provider);
     Some(PermissionAskData {
         account: account.id,
         heading: wording.heading,

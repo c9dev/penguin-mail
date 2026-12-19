@@ -1729,6 +1729,8 @@ impl PenguinMail {
     pub async fn prepare_to_quit(&self) -> Result<QuitOutcome, FfiError> {
         self.run(move |owned| -> Answer<QuitOutcome> {
             Box::pin(async move {
+                // A delete or a move whose Undo is still up goes out first.
+                crate::calendar::commit_all(&owned).await;
                 let mut unkept = owned.sending.flush_for_quit().await.into_iter();
                 let Some(first) = unkept.next() else {
                     return Ok(QuitOutcome::Ready);

@@ -16,9 +16,11 @@
 #![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
 
 use crate::ui::safe_popover::safe_popup;
+pub use mailrs_client::calendar::{
+    bar, core_calendar, holding, holidays, kinds, next, range, run, shown,
+};
 use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
-pub use mailrs_client::calendar::{bar, core_calendar, holding, holidays, kinds, next, range, run, shown};
 pub mod agenda;
 pub mod attachments;
 pub mod block;
@@ -45,20 +47,21 @@ use std::rc::{Rc, Weak};
 use adw::prelude::*;
 use chrono::{Datelike, Days, NaiveDate};
 use gtk::{gdk, gio, glib};
-use mailrs_domain::calendar::series::{self, RepeatScope};
+use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Listed;
-use mailrs_sync::calendar_copy::event_change::{self, Action, Ask, Edit, EventChange, Facts, Undo};
+use mailrs_sync::calendar_copy::event_change::{Ask, Edit, EventChange, Undo};
 use mailrs_sync::calendar_copy::{Held, new_event_id};
 use mailrs_sync::{Offers, SyncError, Withheld};
 
 use crate::ui::autocomplete::Contacts;
 use agenda::Agenda;
 use block::{EventKey, key_of};
+use core_calendar::CoreCalendar;
 use draft::Draft;
 use header::{Extra, HeaderRoom};
 use holding::Holding;
@@ -69,7 +72,6 @@ use month::MonthGrid;
 use popover::EventPopover;
 use quick::Quick;
 use range::{Range, ViewKind};
-use core_calendar::CoreCalendar;
 use run::{CalendarRun, Changing, Outcome, PageId, date_of, day_span};
 use shown::{Refocus, Showing};
 use sidebar::{CalendarSidebar, ListChange};
@@ -2249,24 +2251,13 @@ impl CalendarView {
     }
 
     async fn remove(self: &Rc<Self>, o: &Occurrence) -> Outcome {
-        let said = match draft::limited(&o.event) {
-            true => gettext("Removed “{title}” from your calendar"),
-            false => gettext("Deleted “{title}”"),
-        };
         // The block leaves with the refill the change starts, so the
         // focus moves off it first.
         let key = key_of(o);
-        let changing = Changing {
-            account_id: o.account_id,
-            change: EventChange::Remove(o.clone()),
-            kept_time: None,
-            shown: Event::clone(&o.event),
-            when: None,
-            undo: Undo::Offer,
-            said,
-            failed: gettext("Could not delete the event: {reason}"),
-        };
-        let outcome = self.run.change(changing).await;
+        let outcome = self
+            .run
+            .change(mailrs_client::calendar::changes::removing(o))
+            .await;
         if outcome == Outcome::Done {
             self.focus_past(&key);
         }
@@ -2538,15 +2529,13 @@ impl CalendarView {
         let core = Rc::clone(&self.core);
         let page = self.page.clone();
         glib::spawn_future_local(async move {
-            let offered = series::answer_scopes(&o.event);
-            let scope =
-                match event_change::question(Action::Answer, &offered, &[], Facts::default()) {
-                    Some(question) => match scope::ask(&page, &question, &o.event, None).await {
-                        Some(picked) => picked.scope.unwrap_or(RepeatScope::All),
-                        None => return,
-                    },
-                    None => RepeatScope::All,
-                };
+            let scope = match mailrs_client::calendar::changes::answer_question(&o) {
+                Some(question) => match scope::ask(&page, &question, &o.event, None).await {
+                    Some(picked) => picked.scope.unwrap_or(RepeatScope::All),
+                    None => return,
+                },
+                None => RepeatScope::All,
+            };
             let sent = core
                 .call(async move {
                     invitations
@@ -2562,7 +2551,7 @@ impl CalendarView {
                 }
                 Ok(Permitted::NeedsPermission) => view.needs(Permission::Calendar, account_id),
                 Err(err) => view.say(&with_reason(
-                    &gettext("Could not send your answer: {reason}"),
+                    &mailrs_client::calendar::changes::answer_failed(),
                     &err,
                     &[],
                 )),
@@ -2589,7 +2578,11 @@ impl CalendarView {
     /// [`Self::writable`] without the calendars the person took off the
     /// list, for quick create and the calendar a new event starts on.
     fn offered(&self) -> Vec<(AccountId, String, Calendar)> {
-        bar::offered(&self.accounts.borrow(), &self.calendars.borrow(), &self.hidden.borrow())
+        bar::offered(
+            &self.accounts.borrow(),
+            &self.calendars.borrow(),
+            &self.hidden.borrow(),
+        )
     }
 
     /// Insensitive, with why, while no calendar takes new events: an

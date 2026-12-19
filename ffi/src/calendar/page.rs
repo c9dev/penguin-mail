@@ -82,6 +82,8 @@ static NEXT_CALENDAR: AtomicU64 = AtomicU64::new(0);
 /// A calendar Swift has open, on the owner.
 pub(crate) struct OpenCalendar {
     owned: RcWeak<Owned>,
+    /// The key the owner files this calendar under.
+    pub(super) key: u64,
     sink: Arc<dyn CalendarSink>,
     run: RefCell<Option<Rc<CalendarRun>>>,
     page: Cell<PageId>,
@@ -1173,33 +1175,53 @@ impl Effects for Ports {
     }
 }
 
-/// Changing events comes with the event's popover and editor.
 impl Changes for Ports {
     fn choose(
         &self,
-        _account_id: AccountId,
-        _change: EventChange,
-        _shown: Event,
-        _when: Option<String>,
+        account_id: AccountId,
+        change: EventChange,
+        shown: Event,
+        when: Option<String>,
     ) -> Answer<'_, Result<Option<mailrs_client::calendar::scope::Answer>, String>> {
-        Box::pin(async { Err("changing events is not offered here yet".to_string()) })
+        let Some((owned, key)) = self
+            .open()
+            .and_then(|open| open.owned.upgrade().map(|owned| (owned, open.key)))
+        else {
+            return Box::pin(async { closed() });
+        };
+        Box::pin(async move { super::changes::choose(&owned, key, account_id, &change, shown, when).await })
     }
 
     fn write(
         &self,
-        _account_id: AccountId,
-        _change: EventChange,
-        _answer: mailrs_client::calendar::scope::Answer,
-        _undo: Undo,
+        account_id: AccountId,
+        change: EventChange,
+        answer: mailrs_client::calendar::scope::Answer,
+        undo: Undo,
     ) -> Answer<'_, Result<Permitted<Option<u64>>, String>> {
-        Box::pin(async { Err("changing events is not offered here yet".to_string()) })
+        let Some(owned) = self.open().and_then(|open| open.owned.upgrade()) else {
+            return Box::pin(async { closed() });
+        };
+        Box::pin(async move { super::changes::write(&owned, account_id, change, answer, undo).await })
     }
 
-    fn offer_undo(&self, _said: String, _held: u64) {}
+    fn offer_undo(&self, said: String, held: u64) {
+        if let Some(owned) = self.open().and_then(|open| open.owned.upgrade()) {
+            super::changes::offer(&owned, said, held);
+        }
+    }
 
-    fn needs_permission(&self, _account_id: AccountId) {}
+    fn needs_permission(&self, account_id: AccountId) {
+        if let Some(owned) = self.open().and_then(|open| open.owned.upgrade()) {
+            super::changes::needs_permission(&owned, account_id);
+        }
+    }
 
-    fn toast(&self, _text: String) {}
+    fn toast(&self, text: String) {
+        if let Some(owned) = self.open().and_then(|open| open.owned.upgrade()) {
+            super::changes::toast(&owned, text);
+        }
+    }
 
     fn push(&self, account_id: AccountId) {
         let _ = account_id;
@@ -1345,6 +1367,7 @@ impl PenguinMail {
                 let settings = owned.settings.settings();
                 let open = Rc::new(OpenCalendar {
                     owned: Rc::downgrade(&owned),
+                    key,
                     sink,
                     run: RefCell::new(None),
                     page: Cell::new(PageId(0)),
@@ -1782,6 +1805,8 @@ impl CalendarHandle {
         mail.post(move |owned| {
             if let Some(open) = owned.calendars_open.borrow_mut().remove(&key) {
                 open.closed.set(true);
+                // A question this calendar asked counts as Cancel.
+                owned.calendar_changes.cancel_for(key);
                 // The run holds the ports, which hold the view weakly; the
                 // run goes with the view.
                 if let Some(run) = open.run() {
