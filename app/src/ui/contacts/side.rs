@@ -54,7 +54,7 @@ impl Contacts {
             let counts = [
                 grouped.len(),
                 vips,
-                super::from_mail(d).len(),
+                mailrs_client::contacts::book::from_mail(d).len(),
                 state.merges.len(),
                 state.pairs.len(),
             ];

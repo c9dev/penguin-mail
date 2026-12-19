@@ -9,12 +9,11 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId};
-use mailrs_store::address_book::{self, Contact, Link, MailWith};
-use mailrs_store::contacts::Correspondent;
-use mailrs_store::image_senders::ImageSender;
+use mailrs_store::address_book::{Contact, MailWith};
 
 use crate::app::App;
 use mailrs_client::format::account_label;
+use mailrs_client::contacts::book::{self, Data};
 use mailrs_client::settings::Change;
 
 mod editor;
@@ -79,28 +78,6 @@ pub(super) enum RowKind {
     Mail(usize),
 }
 
-/// Everything read from the store.
-#[derive(Default)]
-pub(super) struct Data {
-    /// Shared, so each pane draw takes the book without copying it.
-    pub contacts: Rc<[Contact]>,
-    /// The people, merges and links worked out once per load, not per
-    /// keystroke of a search.
-    pub grouped: Vec<Person>,
-    pub merges: Vec<Merge>,
-    pub pairs: Vec<Pair>,
-    pub links: Vec<Link>,
-    pub correspondents: Vec<Correspondent>,
-    pub seen: HashMap<String, i64>,
-    pub images: Vec<ImageSender>,
-    pub accounts: Vec<Account>,
-    /// The accounts that hold a contact, which the demo counts as on.
-    pub held: HashSet<AccountId>,
-    /// The accounts whose book is kept on this computer alone, also one
-    /// that is not running, such as an IMAP account waiting for its password.
-    pub local: HashSet<AccountId>,
-}
-
 /// What one Undo does.
 pub(super) type UndoRun = Box<dyn FnOnce(&Rc<Contacts>)>;
 
@@ -127,10 +104,8 @@ pub(super) struct State {
     pub keep: HashMap<String, usize>,
     /// Whose name a link shows.
     pub shown_a: HashMap<String, bool>,
-    /// Accounts the demo turned on this session.
-    pub turned_on: HashSet<AccountId>,
-    /// Accounts the demo turned off this session.
-    pub turned_off: HashSet<AccountId>,
+    /// Accounts the demo turned on or off this session.
+    pub switches: book::Switches,
     /// A digest of the shown birthdays, once the first load is in.
     pub birthdays: Option<u64>,
 }
@@ -698,69 +673,31 @@ impl Contacts {
         };
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let loaded = app
-                .core
-                .read(|c| {
-                    let contacts = address_book::list(c)?;
-                    let links = address_book::links(c)?;
-                    let correspondents = mailrs_store::contacts::list_correspondents(c)?;
-                    let images = mailrs_store::image_senders::list(c)?;
-                    let seen = mailrs_store::address_book::message_counts(
-                        c,
-                        &correspondents
-                            .iter()
-                            .map(|x| x.email.clone())
-                            .collect::<Vec<_>>(),
-                    )?;
-                    Ok((contacts, links, correspondents, images, seen))
-                })
-                .await;
+            let loaded = book::load(&app.core).await;
             let Some(this) = weak.upgrade() else { return };
             if this.state.borrow().generation != generation {
                 return;
             }
             match loaded {
-                Ok((mut contacts, links, correspondents, images, seen)) => {
-                    let held: HashSet<AccountId> = contacts.iter().map(|c| c.account_id).collect();
-                    let book = app.core.contacts();
-                    let local: HashSet<AccountId> = app
-                        .accounts()
-                        .iter()
-                        .map(|a| a.id)
-                        .filter(|&id| {
-                            book.is_local(id)
-                                || contacts
-                                    .iter()
-                                    .any(|c| c.account_id == id && c.resource.starts_with("local/"))
-                        })
-                        .collect();
-                    this.state.borrow_mut().data.held = held.clone();
-                    let accounts = this.accounts_with_contacts();
-                    contacts.retain(|c| accounts.iter().any(|a| a.id == c.account_id));
-                    let birthdays = birthdays_of(&contacts);
-                    let grouped = people::group(&contacts, &links);
-                    let merges = people::same_address(&contacts);
-                    let pairs = people::same_person(&contacts, &links);
+                Ok(stored) => {
+                    let books = app.core.contacts();
+                    let switches = this.state.borrow().switches.clone();
+                    let loaded = book::build(
+                        stored,
+                        &app.accounts(),
+                        app.core.demo,
+                        &app.settings(),
+                        &switches,
+                        |id| books.is_local(id),
+                    );
                     let mut state = this.state.borrow_mut();
-                    state.data = Data {
-                        contacts: contacts.into(),
-                        grouped,
-                        merges,
-                        pairs,
-                        links,
-                        correspondents,
-                        seen,
-                        images,
-                        accounts: app.accounts(),
-                        held,
-                        local,
-                    };
+                    state.data = loaded.data;
                     state.mail.clear();
                     state.keys.clear();
                     // The calendar redraws only when a birthday changed.
-                    let told = state.birthdays.replace(birthdays);
+                    let told = state.birthdays.replace(loaded.birthdays);
                     drop(state);
-                    if told.is_some_and(|t| t != birthdays) {
+                    if told.is_some_and(|t| t != loaded.birthdays) {
                         (this.hooks.birthdays_changed)();
                     }
                 }
@@ -783,15 +720,13 @@ impl Contacts {
     pub(super) fn reads(&self, account: &Account) -> bool {
         self.app.upgrade().is_some_and(|app| {
             let state = self.state.borrow();
-            match app.core.demo {
-                // The demo keeps its contacts in the store, so an
-                // account is on when it holds some, or once turned on.
-                true => {
-                    (state.data.held.contains(&account.id) || state.turned_on.contains(&account.id))
-                        && !state.turned_off.contains(&account.id)
-                }
-                false => app.settings().reads_contacts(&account.email),
-            }
+            book::reads(
+                app.core.demo,
+                &app.settings(),
+                &state.data.held,
+                &state.switches,
+                account,
+            )
         })
     }
 
@@ -799,12 +734,8 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return false;
         };
-        let settings = app.settings();
         let state = self.state.borrow();
-        person
-            .emails(&state.data.contacts)
-            .iter()
-            .any(|e| settings.is_vip(e))
+        book::is_vip(&app.settings(), person, &state.data.contacts)
     }
 
     pub(super) fn current_list(&self) -> List {
@@ -946,7 +877,7 @@ impl Contacts {
                     }
                 }
                 List::FromMail => {
-                    for (idx, c) in from_mail(&state.data).into_iter().enumerate() {
+                    for (idx, c) in book::from_mail(&state.data).into_iter().enumerate() {
                         let correspondent = &state.data.correspondents[c];
                         let name = correspondent
                             .name
@@ -1200,8 +1131,7 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        self.state.borrow_mut().turned_on.insert(account.id);
-        self.state.borrow_mut().turned_off.remove(&account.id);
+        self.state.borrow_mut().switches.turn_on(account.id);
         app.change_settings(Change::AccountContacts {
             email: account.email.clone(),
             on: true,
@@ -1215,7 +1145,7 @@ impl Contacts {
         self.tell(
             &fill(&words, &[("account", &name)]),
             Some(Box::new(move |this| {
-                this.state.borrow_mut().turned_on.remove(&account_id);
+                this.state.borrow_mut().switches.forget_on(account_id);
                 if let Some(app) = this.app.upgrade() {
                     app.change_settings(Change::AccountContacts { email, on: false });
                 }
@@ -1260,8 +1190,7 @@ impl Contacts {
             };
             {
                 let mut state = this.state.borrow_mut();
-                state.turned_off.insert(account.id);
-                state.turned_on.remove(&account.id);
+                state.switches.turn_off(account.id);
                 state.list = Some(List::Account(account.id));
             }
             app.change_settings(Change::AccountContacts {
@@ -1728,35 +1657,6 @@ impl Contacts {
         }
         dialog.present(Some(&self.page));
     }
-}
-
-/// A digest of who has which birthday, to tell when the calendar's
-/// birthdays change.
-fn birthdays_of(contacts: &[Contact]) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    for c in contacts.iter().filter(|c| !c.details.birthday.is_empty()) {
-        (c.account_id, &c.resource, &c.name, &c.details.birthday).hash(&mut hasher);
-    }
-    hasher.finish()
-}
-
-/// The correspondents that are not contacts, and not automated senders.
-pub(super) fn from_mail(data: &Data) -> Vec<usize> {
-    let known: HashSet<String> = data
-        .contacts
-        .iter()
-        .flat_map(|c| c.emails.iter().map(|e| e.to_lowercase()))
-        .collect();
-    data.correspondents
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| {
-            !known.contains(&c.email.to_lowercase())
-                && !mailrs_store::contacts::is_automated(&c.email)
-        })
-        .map(|(i, _)| i)
-        .collect()
 }
 
 /// "Deleted Harbor Lane Lettings from Work and Mara Okafor from Fernwood."

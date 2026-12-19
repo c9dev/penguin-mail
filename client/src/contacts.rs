@@ -2,6 +2,7 @@
 //! each one comes from, and the words of the offer to save new recipients
 //! after a message goes out.
 
+pub mod book;
 pub mod people;
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};
