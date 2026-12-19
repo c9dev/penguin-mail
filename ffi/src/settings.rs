@@ -29,8 +29,10 @@ pub use accounts::{
     SubscribedData,
 };
 pub use ai::{
-    AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData, AllowedToolData,
-    RoundsData,
+    AddressFieldData, AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData,
+    AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
+    KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
+    UsedForData,
 };
 pub use servers::{
     TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,
@@ -58,6 +60,9 @@ static NEXT_SETTINGS: AtomicU64 = AtomicU64::new(0);
 /// What the owner keeps for one open Settings window.
 pub(crate) struct OpenSettings {
     closed: Cell<bool>,
+    /// What the last look for servers and tools on this computer found,
+    /// which Use picks from by its place in the list.
+    found: RefCell<Vec<mailrs_client::preferences::ai::connections::Detected>>,
     /// The list that swaps two keys, while the person is asked.
     pending_swap: RefCell<Option<Vec<ShortcutOverride>>>,
     #[cfg(feature = "fake")]
@@ -190,6 +195,7 @@ impl PenguinMail {
                     key,
                     Rc::new(OpenSettings {
                         closed: Cell::new(false),
+                        found: RefCell::default(),
                         pending_swap: RefCell::default(),
                         #[cfg(feature = "fake")]
                         hold,

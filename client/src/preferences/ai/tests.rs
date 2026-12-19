@@ -212,3 +212,22 @@ fn an_unknown_key_or_the_wrong_kind_of_value_changes_nothing() {
     assert!(change(key::ROUNDS, Value::On(true)).is_err());
     assert!(change(key::ASK_BEFORE_ACTING, Value::Count(1)).is_err());
 }
+
+#[test]
+fn the_server_address_and_the_hosted_provider_change_the_connection() {
+    let mut settings = Settings::default();
+    let Ok(Some(address)) = change(
+        key::SERVER_ADDRESS,
+        Value::Text("  http://localhost:1234/v1/ ".into()),
+    ) else {
+        panic!("a change");
+    };
+    address.apply_to(&mut settings);
+    assert_eq!(settings.ai.base_url, "http://localhost:1234/v1");
+    let Ok(Some(provider)) = change(key::API_PROVIDER, Value::Index(1)) else {
+        panic!("a change");
+    };
+    provider.apply_to(&mut settings);
+    assert_eq!(settings.ai.api_provider, connections::ApiProvider::ALL[1]);
+    assert!(change(key::API_PROVIDER, Value::Index(999)).is_err());
+}

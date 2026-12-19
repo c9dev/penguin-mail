@@ -2,7 +2,9 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{AiPageData, AiValue, PaneRow, SettingsHandle};
+use mailrs_ffi::{AiPageData, AiValue, EnteredData, FfiError, PaneRow, SettingsHandle};
+
+use crate::assistant::Model;
 
 use crate::common::{BOTH, Running, change_settings, demo_lock};
 
@@ -182,6 +184,251 @@ fn settings_search_finds_the_ai_page_rows() {
         found
             .iter()
             .any(|hit| hit.pane == mailrs_ffi::PaneKind::Ai && hit.title == "Ask Before Acting")
+    );
+    settings.close();
+}
+
+/// Points the demo's local server at a dead address, with a model chosen.
+fn saved_local_server(running: &mut Running) {
+    change_settings(running, |settings| {
+        settings.ai.provider = mailrs_client::settings::AiProvider::Local;
+        settings.ai.base_url = "http://127.0.0.1:9/v1".into();
+        settings.ai.local_model = "a-model".into();
+    });
+    running.mail.accounts_changed();
+}
+
+fn test_of(
+    running: &mut Running,
+    settings: &Arc<SettingsHandle>,
+    entered: EnteredData,
+) -> Result<String, FfiError> {
+    let settings = Arc::clone(settings);
+    running.wait(60, async move {
+        settings.ai_test("local".into(), entered).await
+    })
+}
+
+#[test]
+fn testing_uses_what_the_sheet_shows_not_what_was_saved() {
+    let _demo = demo_lock();
+    let model = Model::serving(Vec::new());
+    let mut running = Running::open(BOTH[0]);
+    saved_local_server(&mut running);
+    let settings = open(&mut running);
+    let shown = EnteredData {
+        base_url: format!("{}/", model.base),
+        ..EnteredData::default()
+    };
+    assert_eq!(
+        test_of(&mut running, &settings, shown).unwrap(),
+        "Connected, 2 models available"
+    );
+    // The saved address is dead, so testing what was saved fails, and says why.
+    let said = test_of(&mut running, &settings, EnteredData::default()).unwrap();
+    assert!(said.starts_with("No answer: "), "{said}");
+    settings.close();
+}
+
+#[test]
+fn closing_before_a_test_answers_says_nothing() {
+    let _demo = demo_lock();
+    // A server that takes the connection and never answers.
+    let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/v1", silent.local_addr().unwrap());
+    let keep = std::thread::spawn(move || {
+        let held: Vec<_> = silent.incoming().take(1).flatten().collect();
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        drop(held);
+    });
+    let mut running = Running::open(BOTH[0]);
+    saved_local_server(&mut running);
+    let settings = open(&mut running);
+    let asking = Arc::clone(&settings);
+    let call = std::thread::spawn(move || {
+        futures::executor::block_on(asking.ai_test(
+            "local".into(),
+            EnteredData {
+                base_url: address,
+                ..EnteredData::default()
+            },
+        ))
+    });
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    settings.close();
+    let answer = call.join().unwrap();
+    assert!(matches!(answer, Err(FfiError::Closed)), "{answer:?}");
+    keep.join().unwrap();
+}
+
+#[test]
+fn a_key_is_never_in_a_record_and_a_connection_without_one_refuses() {
+    let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let save = |running: &mut Running, connection: &str, text: &str| {
+        let (settings, connection, text) = (
+            Arc::clone(&settings),
+            connection.to_string(),
+            text.to_string(),
+        );
+        running.wait(30, async move {
+            settings.ai_save_key(connection, None, text).await
+        })
+    };
+    let connections = |running: &mut Running| {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move { settings.ai_connections().await })
+            .unwrap()
+    };
+    let local = |data: &mailrs_ffi::ConnectionsData| {
+        data.rows
+            .iter()
+            .find(|row| row.key == "local")
+            .unwrap()
+            .clone()
+    };
+    assert!(!local(&connections(&mut running)).key_field.unwrap().saved);
+    assert_eq!(
+        save(&mut running, "local", "s3cret-key-text").unwrap(),
+        "Saved in the keyring"
+    );
+    let after = connections(&mut running);
+    assert!(local(&after).key_field.unwrap().saved);
+    assert!(!format!("{after:?}").contains("s3cret"));
+    assert_eq!(
+        save(&mut running, "local", "  ").unwrap(),
+        "Removed the key"
+    );
+    assert!(!local(&connections(&mut running)).key_field.unwrap().saved);
+    assert!(save(&mut running, "claude-code", "x").is_err());
+    assert!(save(&mut running, "nonsense", "x").is_err());
+    mailrs_client::assistant::forget_keys();
+    settings.close();
+}
+
+#[test]
+fn the_model_picker_lists_what_the_sheet_s_server_offers() {
+    let _demo = demo_lock();
+    let model = Model::serving(Vec::new());
+    let mut running = Running::open(BOTH[0]);
+    saved_local_server(&mut running);
+    let settings = open(&mut running);
+    let entered = EnteredData {
+        base_url: model.base.clone(),
+        ..EnteredData::default()
+    };
+    let asked = Arc::clone(&settings);
+    let picker = running
+        .wait(60, async move {
+            asked.ai_models("assistant".into(), entered).await
+        })
+        .unwrap();
+    let rows: Vec<_> = picker
+        .rows
+        .iter()
+        .map(|r| (r.id.as_str(), r.chosen))
+        .collect();
+    assert_eq!(rows, [("a-model", true), ("other-model", false)]);
+    assert!(picker.note.is_none());
+    settings.close();
+}
+
+#[test]
+fn choosing_a_connection_and_a_model_changes_the_feature_row() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    saved_local_server(&mut running);
+    let settings = open(&mut running);
+    let ask = |running: &mut Running, feature: &str, index: u32| {
+        let (settings, feature) = (Arc::clone(&settings), feature.to_string());
+        running
+            .wait(
+                30,
+                async move { settings.ai_choose_use(feature, index).await },
+            )
+            .unwrap()
+    };
+    let row = |data: &mailrs_ffi::UsedForData, key: &str| {
+        data.rows.iter().find(|r| r.key == key).unwrap().clone()
+    };
+    let used = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move { settings.ai_used_for().await })
+            .unwrap()
+    };
+    let translation = row(&used, "translation");
+    assert_eq!(translation.connections[0], "Same as the Assistant");
+    assert!(!translation.shows_model);
+    let off = translation
+        .connections
+        .iter()
+        .position(|c| c == "Off")
+        .unwrap() as u32;
+    let after = ask(&mut running, "translation", off);
+    let translation = row(&after, "translation");
+    assert_eq!(
+        translation.connections[translation.selected as usize],
+        "Off"
+    );
+    let local = translation
+        .connections
+        .iter()
+        .position(|c| c == "Local Server")
+        .unwrap() as u32;
+    let after = ask(&mut running, "translation", local);
+    assert!(row(&after, "translation").shows_model);
+    let typed = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                settings
+                    .ai_choose_model("translation".into(), "  small ".into())
+                    .await
+            })
+            .unwrap()
+    };
+    assert_eq!(row(&typed, "translation").model, "small");
+    settings.close();
+}
+
+#[test]
+fn use_on_a_found_server_sets_the_connection_and_the_assistant() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let fake = Arc::clone(&settings);
+    running.wait(30, async move {
+        fake.fake_found(
+            "A found server".into(),
+            "http://127.0.0.1:4321/v1".into(),
+            vec!["found-model".into()],
+        )
+        .await
+    });
+    let used = Arc::clone(&settings);
+    running
+        .wait(30, async move { used.ai_use_found(0).await })
+        .unwrap();
+    let used = Arc::clone(&settings);
+    let data = running
+        .wait(30, async move { used.ai_used_for().await })
+        .unwrap();
+    let assistant = &data.rows[0];
+    assert_eq!(
+        assistant.connections[assistant.selected as usize],
+        "Local Server"
+    );
+    assert_eq!(assistant.model, "found-model");
+    let again = Arc::clone(&settings);
+    assert!(
+        running
+            .wait(30, async move { again.ai_use_found(7).await })
+            .is_err()
     );
     settings.close();
 }

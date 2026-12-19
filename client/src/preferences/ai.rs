@@ -15,6 +15,8 @@ use crate::assistant::language;
 use crate::settings::{AiChange, Change, MAX_ROUNDS, MIN_ROUNDS, Settings};
 use crate::translation;
 
+pub mod connections;
+
 /// The keys of the rows [`page`] offers, which [`change`] takes back.
 pub mod key {
     pub const ASK_BEFORE_ACTING: &str = "ask-before-acting";
@@ -27,6 +29,8 @@ pub mod key {
     pub const LANGUAGE: &str = "language";
     pub const LANGUAGE_NAME: &str = "language-name";
     pub const ASK_AGAIN: &str = "ask-again";
+    pub const SERVER_ADDRESS: &str = "server-address";
+    pub const API_PROVIDER: &str = "api-provider";
 }
 
 /// What a row's control hands back.
@@ -334,6 +338,19 @@ pub fn change(key: &str, value: Value) -> Result<Option<Change>, String> {
             Value::Text(name) => match language::normalize(&name).filter(|name| !name.is_empty()) {
                 Some(name) => ai(AiChange::Language(name)),
                 None => Err(name_problem()),
+            },
+            _ => Err(wrong_value(key)),
+        },
+        key::SERVER_ADDRESS => match value {
+            Value::Text(address) => ai(AiChange::BaseUrl(
+                address.trim().trim_end_matches('/').to_string(),
+            )),
+            _ => Err(wrong_value(key)),
+        },
+        key::API_PROVIDER => match value {
+            Value::Index(at) => match connections::ApiProvider::ALL.get(at) {
+                Some(provider) => ai(AiChange::ApiProvider(*provider)),
+                None => Err(wrong_value(key)),
             },
             _ => Err(wrong_value(key)),
         },

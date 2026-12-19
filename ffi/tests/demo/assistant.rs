@@ -17,7 +17,7 @@ use mailrs_ffi::{
 use crate::common::{BOTH, Running, change_settings, demo_lock};
 
 /// What the model answers to one request.
-enum Reply {
+pub(crate) enum Reply {
     Text(&'static str),
     Tool {
         name: &'static str,
@@ -29,13 +29,13 @@ enum Reply {
     Late(Duration, &'static str),
 }
 
-struct Model {
-    base: String,
+pub(crate) struct Model {
+    pub(crate) base: String,
     bodies: Arc<Mutex<Vec<String>>>,
 }
 
 impl Model {
-    fn serving(script: Vec<Reply>) -> Model {
+    pub(crate) fn serving(script: Vec<Reply>) -> Model {
         let listener = TcpListener::bind("127.0.0.1:0").expect("a loopback port");
         let base = format!("http://{}/v1", listener.local_addr().unwrap());
         let script = Arc::new(Mutex::new(VecDeque::from(script)));

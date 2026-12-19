@@ -45,6 +45,25 @@ fn keys() -> KeyringTokenStore {
 /// Keys read from the keyring, so the GTK thread never waits on it.
 static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
+/// Set by a test that saves keys, so nothing reaches the person's own
+/// keyring: a save then changes the cache and no more.
+#[cfg(any(test, feature = "fake"))]
+static MEMORY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Keeps every key this process saves in memory from now on, for tests.
+#[cfg(any(test, feature = "fake"))]
+pub fn keep_keys_in_memory() {
+    MEMORY_ONLY.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Forgets every key the cache holds, for tests that save some.
+#[cfg(any(test, feature = "fake"))]
+pub fn forget_keys() {
+    *CACHE
+        .lock()
+        .expect("the key cache lock is never poisoned") = Some(HashMap::new());
+}
+
 /// Reads every key from the keyring on a background thread. Call once at
 /// startup; until it finishes, no key is known.
 pub fn preload_keys() {
@@ -105,6 +124,10 @@ pub fn save_key(name: &str, key: &str) {
         } else {
             keys.insert(name.clone(), key.clone());
         }
+    }
+    #[cfg(any(test, feature = "fake"))]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
     }
     std::thread::spawn(move || {
         let store = keys();
