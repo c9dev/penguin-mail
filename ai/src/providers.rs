@@ -44,6 +44,14 @@ pub(crate) enum State {
 }
 
 impl State {
+    pub(crate) fn supports_original_documents(&self) -> bool {
+        match self {
+            State::ClaudeCode(_) => false,
+            State::OpenAi(chat) => chat.profile.is_some(),
+            _ => true,
+        }
+    }
+
     pub(crate) fn new(config: ProviderConfig, system_prompt: String) -> State {
         match config {
             ProviderConfig::OpenAiCompatible {

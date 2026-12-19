@@ -233,9 +233,8 @@ impl Conversation {
         events: async_channel::Sender<AgentEvent>,
     ) -> Result<String, AiError> {
         host.prepare().await;
-        self.inner
-            .send(text, Arc::new(file::Limited::new(host)), events)
-            .await
+        let host = file::Limited::new(host, self.inner.supports_original_documents());
+        self.inner.send(text, Arc::new(host), events).await
     }
 }
 

@@ -123,18 +123,20 @@ Preferences > AI > Safety has two switches, both off by default:
   running a vision model with tool calling, such as Qwen-VL. A text-only model cannot read them.
 - **Allow Any Attachment** also allows other original files, including images.
   While it is on, Allow Image Attachments stays on and cannot be switched off.
-  Ask to read the original when a PDF has a scan or diagrams. The model can use
+  On connections that support original documents, ask to read the original when a PDF has a scan or diagrams. The model can use
   `original: true` on the attachment-reading tool.
 
 Original files are limited to 5 MB each and 20 MB per answer and go to the selected provider only
 when requested. They are never executed. OpenAI Responses accepts supported
-Office documents and spreadsheets as file inputs. Anthropic and Chat Completions
-accept native images and PDF files; other documents return an error. CLI
-connections receive MCP image or embedded-resource blocks, and the CLI decides
-which formats it can interpret. A server or model can still reject a file.
-Local servers can accept images but reject original PDF inputs. Claude Code
-2.1.336 saves PDF resources as files that this assistant cannot open because
-its file-system tools are disabled. Use text extraction for PDFs on those connections.
+Office documents and spreadsheets as file inputs. Claude Code and connections under **Local Server** (including Qwen) receive
+supported pictures as images when allowed. For other attachments they read
+extracted text from plain text, HTML and PDFs, even with Allow Any Attachment
+on. Scanned PDFs without a text layer need OCR before these connections can
+read them. Other file formats return an error if text extraction is unavailable.
+
+Anthropic API and hosted Chat Completions connections can receive images and
+original PDFs. Other coding-agent CLIs receive MCP image or embedded-resource
+blocks. The selected provider and model determine which formats they accept.
 
 The switches control new attachment reads in summaries, follow-up questions,
 ordinary assistant chats and reply suggestions. Changing provider replaces old

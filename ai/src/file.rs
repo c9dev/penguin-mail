@@ -11,13 +11,15 @@ const ANSWER_BYTES: usize = 4 * ENCODED_FILE_BYTES;
 /// One answer shares its allowance across parallel calls and provider rounds.
 pub(crate) struct Limited {
     host: std::sync::Arc<dyn crate::ToolHost>,
+    documents: bool,
     used: std::sync::Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Limited {
-    pub(crate) fn new(host: std::sync::Arc<dyn crate::ToolHost>) -> Self {
+    pub(crate) fn new(host: std::sync::Arc<dyn crate::ToolHost>, documents: bool) -> Self {
         Self {
             host,
+            documents,
             used: Default::default(),
         }
     }
@@ -25,14 +27,37 @@ impl Limited {
 
 impl crate::ToolHost for Limited {
     fn specs(&self) -> Vec<crate::ToolSpec> {
-        self.host.specs()
+        let mut specs = self.host.specs();
+        if !self.documents {
+            for spec in &mut specs {
+                if reads_attachment(&spec.name)
+                    && let Some(properties) = spec.input_schema["properties"].as_object_mut()
+                {
+                    properties.remove("original");
+                    spec.description = "Reads a page of extracted text from plain text, HTML or PDF. Supported images can be read with permission. Scans without a text layer cannot be read. Follow next_offset to continue.".into();
+                }
+            }
+        }
+        specs
     }
-    fn call(&self, name: String, input: Value) -> crate::BoxFuture<crate::ToolOutcome> {
+    fn call(&self, name: String, mut input: Value) -> crate::BoxFuture<crate::ToolOutcome> {
+        let documents = self.documents;
+        if !documents
+            && reads_attachment(&name)
+            && let Some(args) = input.as_object_mut()
+        {
+            args.insert("original".into(), Value::Bool(false));
+        }
         let answer = self.host.call(name, input);
         let used = std::sync::Arc::clone(&self.used);
         Box::pin(async move {
             let result = answer.await;
             if let crate::ToolOutcome::File(file) = &result {
+                if !documents && !file.is_image() {
+                    return crate::ToolOutcome::Err(
+                        "This connection reads documents as extracted text.".into(),
+                    );
+                }
                 let size = file.data.len();
                 if size > ENCODED_FILE_BYTES {
                     return crate::ToolOutcome::Err(
@@ -53,6 +78,10 @@ impl crate::ToolHost for Limited {
             result
         })
     }
+}
+
+fn reads_attachment(name: &str) -> bool {
+    matches!(name, "read_thread_attachment" | "read_attachment")
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -249,7 +278,7 @@ mod tests {
             }
         }
         let host: Arc<dyn ToolHost> = Arc::new(Files);
-        let limited = Limited::new(Arc::clone(&host));
+        let limited = Limited::new(Arc::clone(&host), true);
         limited.used.store(ANSWER_BYTES - 4, Ordering::Relaxed);
         let (one, two) = tokio::join!(
             limited.call("file".into(), Value::Null),
@@ -263,9 +292,42 @@ mod tests {
             1
         );
         assert!(matches!(
-            Limited::new(host).call("file".into(), Value::Null).await,
+            Limited::new(host, true)
+                .call("file".into(), Value::Null)
+                .await,
             ToolOutcome::File(_)
         ));
+    }
+
+    #[tokio::test]
+    async fn image_only_connections_request_extracted_text_even_for_an_explicit_original() {
+        use crate::{ToolHost, ToolOutcome, ToolSpec};
+        struct Attachments;
+        impl ToolHost for Attachments {
+            fn specs(&self) -> Vec<ToolSpec> {
+                ["read_attachment", "read_thread_attachment"]
+                    .map(|name| ToolSpec {
+                        name: name.into(),
+                        description: String::new(),
+                        input_schema: json!({"properties":{"original":{"type":"boolean"}}}),
+                    })
+                    .into()
+            }
+            fn call(&self, _: String, input: Value) -> crate::BoxFuture<ToolOutcome> {
+                Box::pin(async move { ToolOutcome::Ok(input) })
+            }
+        }
+        let host = Limited::new(std::sync::Arc::new(Attachments), false);
+        for spec in host.specs() {
+            assert!(spec.input_schema["properties"].get("original").is_none());
+            let result = host
+                .call(spec.name, json!({"offset": 4, "original": true}))
+                .await;
+            assert_eq!(
+                result,
+                ToolOutcome::Ok(json!({"offset": 4, "original": false}))
+            );
+        }
     }
 
     #[test]
