@@ -935,3 +935,119 @@ fn saving_renaming_switching_and_removing_a_server_follow_the_keyring_and_the_re
     mailrs_client::assistant::forget_keys();
     settings.close();
 }
+
+/// Points HOME at a folder for as long as this lives, and puts it back.
+/// The caller holds the demo lock, which is what makes this safe.
+struct HomeAt(Option<std::ffi::OsString>);
+
+impl HomeAt {
+    fn set(folder: &std::path::Path) -> HomeAt {
+        let was = std::env::var_os("HOME");
+        // SAFETY: every test in this binary takes the demo lock before it
+        // starts a core, the one reader, and the caller holds it.
+        unsafe { std::env::set_var("HOME", folder) };
+        HomeAt(was)
+    }
+}
+
+impl Drop for HomeAt {
+    fn drop(&mut self) {
+        // SAFETY: as in `set`.
+        unsafe {
+            match &self.0 {
+                Some(home) => std::env::set_var("HOME", home),
+                None => std::env::remove_var("HOME"),
+            }
+        }
+    }
+}
+
+fn skills(running: &mut Running, settings: &Arc<SettingsHandle>) -> mailrs_ffi::SkillsData {
+    let settings = Arc::clone(settings);
+    running
+        .wait(60, async move { settings.ai_skills().await })
+        .unwrap()
+}
+
+#[test]
+fn a_skill_is_off_until_turned_on_and_the_folder_is_made_on_request() {
+    let _demo = demo_lock();
+    let home = tempfile::tempdir().unwrap();
+    let _home = HomeAt::set(home.path());
+    let skill = home.path().join(".claude").join("skills").join("notes");
+    std::fs::create_dir_all(&skill).unwrap();
+    std::fs::write(
+        skill.join("SKILL.md"),
+        "---\nname: Notes\ndescription: Keeps notes\n---\nSteps.",
+    )
+    .unwrap();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let shown = skills(&mut running, &settings);
+    let row = shown
+        .rows
+        .iter()
+        .find(|r| r.id == "claude-code/notes")
+        .expect("the linked skill");
+    assert!(!row.enabled);
+    assert_eq!(row.line, "Claude Code: Keeps notes");
+    assert!(row.network.is_none(), "it has no scripts");
+    let turned = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(60, async move {
+                settings
+                    .ai_skill_enable("claude-code/notes".into(), true)
+                    .await
+            })
+            .unwrap()
+    };
+    assert!(
+        turned
+            .rows
+            .iter()
+            .find(|r| r.id == "claude-code/notes")
+            .unwrap()
+            .enabled
+    );
+    // The folder is made only when asked for, and named.
+    let path = {
+        let settings = Arc::clone(&settings);
+        running
+            .wait(30, async move { settings.ai_open_skills_folder().await })
+            .unwrap()
+    };
+    assert!(std::path::Path::new(&path).is_dir(), "{path}");
+    assert!(path.starts_with(home.path().to_str().unwrap()), "{path}");
+    settings.close();
+}
+
+#[test]
+fn a_skill_with_scripts_says_why_none_can_run_on_a_mac() {
+    let _demo = demo_lock();
+    let home = tempfile::tempdir().unwrap();
+    let _home = HomeAt::set(home.path());
+    let skill = home.path().join(".claude").join("skills").join("pdf");
+    std::fs::create_dir_all(&skill).unwrap();
+    std::fs::write(
+        skill.join("SKILL.md"),
+        "---\nname: PDF\ndescription: Reads PDFs\n---\nRun extract.py.",
+    )
+    .unwrap();
+    std::fs::write(skill.join("extract.py"), "print('x')").unwrap();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let shown = skills(&mut running, &settings);
+    let row = shown
+        .rows
+        .iter()
+        .find(|r| r.id == "claude-code/pdf")
+        .expect("the skill");
+    if cfg!(target_os = "macos") {
+        assert!(row.network.is_none(), "no sandbox, no Allow Network");
+        let warning = shown.warning.expect("the group says why");
+        assert_eq!(warning.title, "Scripts Cannot Run");
+        assert!(warning.line.contains("on a Mac"), "{}", warning.line);
+    }
+    settings.close();
+}

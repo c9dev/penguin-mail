@@ -17,6 +17,7 @@ use crate::translation;
 
 pub mod connections;
 pub mod mcp;
+pub mod skills;
 pub mod web;
 
 /// The keys of the rows [`page`] offers, which [`change`] takes back.

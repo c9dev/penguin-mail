@@ -33,7 +33,8 @@ pub use ai::{
     AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
     KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
     UsedForData, WebData, WebKeyData, WebShowsData, McpData, McpEditorData, McpInputData,
-    McpKindData, McpRowData, McpTokenData, McpValuesData,
+    McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, SkillNetworkData,
+    SkillRowData, SkillsData,
 };
 pub use servers::{
     TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,

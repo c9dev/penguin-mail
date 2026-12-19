@@ -3,6 +3,7 @@
 
 use mailrs_client::preferences::ai::connections::{self as conn, Entered};
 use mailrs_client::preferences::ai::mcp as servers;
+use mailrs_client::preferences::ai::skills as skill_group;
 use mailrs_client::preferences::ai::{self, Value, web as websearch};
 
 use super::SettingsHandle;
@@ -1101,5 +1102,150 @@ impl SettingsHandle {
             })
         })
         .await
+    }
+}
+
+/// A titled line.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AiNoteData {
+    pub title: String,
+    pub line: String,
+}
+
+impl From<skill_group::Note> for AiNoteData {
+    fn from(n: skill_group::Note) -> AiNoteData {
+        AiNoteData {
+            title: n.title,
+            line: n.line,
+        }
+    }
+}
+
+/// A skill's Allow Network switch.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SkillNetworkData {
+    pub title: String,
+    pub line: String,
+    pub allowed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SkillRowData {
+    pub id: String,
+    pub name: String,
+    pub line: String,
+    pub enabled: bool,
+    pub use_name: String,
+    /// Present only for a skill with scripts that can run here.
+    pub network: Option<SkillNetworkData>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SkillsData {
+    pub title: String,
+    pub count_line: String,
+    pub about_title: String,
+    pub about_line: String,
+    pub open_label: String,
+    pub open_tooltip: String,
+    pub off: Option<AiNoteData>,
+    pub warning: Option<AiNoteData>,
+    pub empty: Option<AiNoteData>,
+    pub rows: Vec<SkillRowData>,
+}
+
+impl From<skill_group::Skills> for SkillsData {
+    fn from(s: skill_group::Skills) -> SkillsData {
+        SkillsData {
+            title: s.title,
+            count_line: s.count_line,
+            about_title: s.about_title,
+            about_line: s.about_line,
+            open_label: s.open_label,
+            open_tooltip: s.open_tooltip,
+            off: s.off.map(Into::into),
+            warning: s.warning.map(Into::into),
+            empty: s.empty.map(Into::into),
+            rows: s
+                .rows
+                .into_iter()
+                .map(|r| SkillRowData {
+                    id: r.id,
+                    name: r.name,
+                    line: r.line,
+                    enabled: r.enabled,
+                    use_name: r.use_name,
+                    network: r.network.map(|n| SkillNetworkData {
+                        title: n.title,
+                        line: n.line,
+                        allowed: n.allowed,
+                    }),
+                })
+                .collect(),
+        }
+    }
+}
+
+async fn skills_page(owned: &crate::owner::Owned) -> SkillsData {
+    // Looking reads folders, and the sandbox check may start a program.
+    let look = keyring(owned, skill_group::Look::here).await;
+    match look {
+        Some(look) => skill_group::skills_group(&owned.settings.settings(), &look).into(),
+        None => skill_group::skills_group(
+            &owned.settings.settings(),
+            &skill_group::Look {
+                found: Vec::new(),
+                packaged_in: None,
+                scripts_blocked: None,
+            },
+        )
+        .into(),
+    }
+}
+
+#[uniffi::export]
+impl SettingsHandle {
+    /// The Skills group.
+    pub async fn ai_skills(&self) -> Result<SkillsData, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { skills_page(&owned).await }))
+            .await
+    }
+
+    /// Turns a skill on or off and answers the group.
+    pub async fn ai_skill_enable(&self, id: String, on: bool) -> Result<SkillsData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned.change_settings(skill_group::enable_change(&id, on));
+                skills_page(&owned).await
+            })
+        })
+        .await
+    }
+
+    /// Lets a skill's scripts reach the network, or not, and answers the
+    /// group.
+    pub async fn ai_skill_network(&self, id: String, on: bool) -> Result<SkillsData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned.change_settings(skill_group::network_change(&id, on));
+                skills_page(&owned).await
+            })
+        })
+        .await
+    }
+
+    /// Makes Penguin Mail's skills folder when it is missing and answers
+    /// its path, for the window to show in Finder.
+    pub async fn ai_open_skills_folder(&self) -> Result<String, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                keyring(&owned, skill_group::open_folder)
+                    .await
+                    .unwrap_or_else(|| Err("The skills folder could not be made.".into()))
+                    .map(|path| path.display().to_string())
+            })
+        })
+        .await?
+        .map_err(FfiError::failed)
     }
 }
