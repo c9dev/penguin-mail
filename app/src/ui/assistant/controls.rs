@@ -4,8 +4,9 @@ use super::AssistantPane;
 use adw::prelude::*;
 use futures::FutureExt;
 use gtk::glib;
-use mailrs_client::assistant::words::{self, model_label};
-use mailrs_client::settings::{AiChange, AiProvider, Change, Choice, Feature, Use};
+use mailrs_client::assistant::models;
+use mailrs_client::assistant::words;
+use mailrs_client::settings::{AiProvider, Change, Choice};
 use mailrs_domain::translate::gettext;
 use std::rc::Rc;
 use std::time::Instant;
@@ -137,9 +138,9 @@ fn models(
         .margin_end(8)
         .build();
     let search = gtk::SearchEntry::builder()
-        .placeholder_text(gettext("Search models"))
+        .placeholder_text(models::search_name())
         .build();
-    crate::ui::name(&search, &gettext("Search models"));
+    crate::ui::name(&search, &models::search_name());
     content.append(&search);
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
@@ -188,7 +189,7 @@ fn models(
                 .build(),
         );
         let waiting = gtk::Label::builder()
-            .label(gettext("Asking for the model list…"))
+            .label(models::waiting_note())
             .wrap(true)
             .max_width_chars(32)
             .xalign(0.0)
@@ -201,15 +202,7 @@ fn models(
             row.set_activatable(false);
             row.set_selectable(false);
         }
-        let mut configured = ai.clone();
-        configured.set_use(
-            Feature::Assistant,
-            Use::Model {
-                connection: provider,
-                model: "list".into(),
-            },
-        );
-        let config = mailrs_client::assistant::model_for(&configured, Feature::Assistant);
+        let config = models::list_config(&ai, provider);
         let core = Rc::clone(&pane.core);
         let found = match config {
             Ok(config) => {
@@ -237,130 +230,77 @@ fn models(
             if section.root().is_none() {
                 return;
             }
-            match found {
-                Err(problem) => waiting.set_label(&problem),
-                Ok(mut catalog) => {
-                    waiting.set_visible(false);
-                    // A custom or pinned model remains selectable even if
-                    // the provider no longer includes it in its catalog.
-                    let current = selected.model_on(provider);
-                    if !current.is_empty() && !catalog.models.iter().any(|m| m.id == current) {
-                        catalog.models.insert(0, mailrs_ai::Model::new(current));
-                    }
-                    if provider == AiProvider::ClaudeCode {
-                        catalog.models.insert(
-                            0,
-                            mailrs_ai::Model::named("", gettext("Claude Code's own default")),
-                        );
-                    } else if matches!(provider, AiProvider::Grok | AiProvider::Copilot) {
-                        catalog.models.insert(
-                            0,
-                            mailrs_ai::Model::named(
-                                "",
-                                mailrs_domain::translate::fill(
-                                    &gettext("{tool}'s own default"),
-                                    &[("tool", &provider.label())],
-                                ),
-                            ),
-                        );
-                    }
-                    for model in catalog.models {
-                        let label = if model.name.is_empty() {
-                            model_label(provider, &model.id)
-                        } else {
-                            model.name
-                        };
-                        let button = gtk::Button::builder()
-                            .css_classes(["flat", "model-choice"])
-                            .build();
-                        let line = gtk::Box::builder().spacing(6).build();
-                        let checked = gtk::Image::from_icon_name("object-select-symbolic");
-                        checked.set_accessible_role(gtk::AccessibleRole::Presentation);
-                        checked.set_opacity(
-                            if selected.provider == provider && current == model.id {
-                                1.0
-                            } else {
-                                0.0
-                            },
-                        );
-                        line.append(&checked);
-                        line.append(
-                            &gtk::Label::builder()
-                                .label(&label)
-                                .xalign(0.0)
-                                .wrap(true)
-                                .wrap_mode(gtk::pango::WrapMode::WordChar)
-                                .max_width_chars(30)
-                                .build(),
-                        );
-                        button.set_child(Some(&line));
-                        crate::ui::name(&button, &format!("{label}, {}", provider.label()));
-                        if selected.provider == provider && current == model.id {
-                            button.add_css_class("model-current");
-                            if let Some(pane) = weak.upgrade() {
-                                let ai = (pane.settings)().ai;
-                                if ai.provider == provider && ai.model_on(provider) == model.id {
-                                    *pane.known_model.borrow_mut() =
-                                        Some((provider, model.id.clone(), label.clone()));
-                                    pane.refresh();
-                                }
-                            }
-                            button.update_property(&[gtk::accessible::Property::Description(
-                                &gettext("Current model"),
-                            )]);
-                        }
-                        section.append(&button);
-                        if let Some(search) = search.upgrade() {
-                            let terms =
-                                format!("{label} {} {}", model.id, provider.label()).to_lowercase();
-                            button.set_visible(terms.contains(&search.text().to_lowercase()));
-                            let shown = button.downgrade();
-                            search.connect_search_changed(move |search| {
-                                if let Some(button) = shown.upgrade() {
-                                    button
-                                        .set_visible(terms.contains(&search.text().to_lowercase()));
-                                }
-                            });
-                        }
-                        let chosen_label = label.clone();
-                        let (weak, popup, change) =
-                            (weak.clone(), popup.clone(), Rc::clone(&change));
-                        button.connect_clicked(move |_| {
-                            let Some(pane) = weak.upgrade() else { return };
-                            if pane.running.get() {
-                                return;
-                            }
-                            let ai = (pane.settings)().ai;
-                            if ai.provider != provider {
-                                return;
-                            }
-                            if let Some(popup) = popup.upgrade() {
-                                popup.popdown();
-                            }
-                            if ai.model_on(provider) == model.id {
-                                return;
-                            }
-                            *pane.known_model.borrow_mut() =
-                                Some((provider, model.id.clone(), chosen_label.clone()));
-                            change(Change::Ai(AiChange::Use {
-                                feature: Feature::Assistant,
-                                choice: Use::Model {
-                                    connection: provider,
-                                    model: model.id.clone(),
-                                },
-                            }));
-                            pane.refresh();
-                        });
-                    }
-                    if let Some(note) = catalog.note {
-                        waiting.set_label(&note);
-                        waiting.set_visible(true);
-                    }
-                    if section.last_child().as_ref() == Some(waiting.upcast_ref()) {
-                        waiting.set_label(&gettext("No models found."));
-                        waiting.set_visible(true);
-                    }
+            let menu = models::menu(&selected, provider, found);
+            waiting.set_visible(false);
+            if let Some((id, caption)) = menu.current()
+                && let Some(pane) = weak.upgrade()
+            {
+                let now = (pane.settings)().ai;
+                if now.provider == provider && now.model_on(provider) == id {
+                    *pane.known_model.borrow_mut() = Some((provider, id, caption));
+                    pane.refresh();
                 }
+            }
+            for row in menu.rows {
+                let label = row.caption.clone();
+                let button = gtk::Button::builder()
+                    .css_classes(["flat", "model-choice"])
+                    .build();
+                let line = gtk::Box::builder().spacing(6).build();
+                let checked = gtk::Image::from_icon_name("object-select-symbolic");
+                checked.set_accessible_role(gtk::AccessibleRole::Presentation);
+                checked.set_opacity(if row.chosen { 1.0 } else { 0.0 });
+                line.append(&checked);
+                line.append(
+                    &gtk::Label::builder()
+                        .label(&label)
+                        .xalign(0.0)
+                        .wrap(true)
+                        .wrap_mode(gtk::pango::WrapMode::WordChar)
+                        .max_width_chars(30)
+                        .build(),
+                );
+                button.set_child(Some(&line));
+                crate::ui::name(&button, &format!("{label}, {}", provider.label()));
+                if row.chosen {
+                    button.add_css_class("model-current");
+                    button.update_property(&[gtk::accessible::Property::Description(
+                        &gettext("Current model"),
+                    )]);
+                }
+                section.append(&button);
+                if let Some(search) = search.upgrade() {
+                    let shown_row = row.clone();
+                    button.set_visible(models::matches(&row, &search.text()));
+                    let shown = button.downgrade();
+                    search.connect_search_changed(move |search| {
+                        if let Some(button) = shown.upgrade() {
+                            button.set_visible(models::matches(&shown_row, &search.text()));
+                        }
+                    });
+                }
+                let (weak, popup, change) = (weak.clone(), popup.clone(), Rc::clone(&change));
+                button.connect_clicked(move |_| {
+                    let Some(pane) = weak.upgrade() else { return };
+                    let ai = (pane.settings)().ai;
+                    if pane.running.get() || ai.provider != provider {
+                        return;
+                    }
+                    if let Some(popup) = popup.upgrade() {
+                        popup.popdown();
+                    }
+                    let Some(chosen) = models::choose(&ai, provider, &row.id, false) else {
+                        return;
+                    };
+                    *pane.known_model.borrow_mut() =
+                        Some((provider, row.id.clone(), row.caption.clone()));
+                    change(chosen);
+                    pane.refresh();
+                });
+            }
+            if let Some(note) = menu.note {
+                waiting.set_label(&note);
+                waiting.set_visible(true);
             }
         });
     }

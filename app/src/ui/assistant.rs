@@ -8,7 +8,6 @@
 mod controls;
 mod files;
 mod markup;
-mod model_catalog;
 
 use markup::to_pango;
 
@@ -51,7 +50,7 @@ pub struct AssistantPane {
     model: gtk::MenuButton,
     model_name: gtk::Label,
     known_model: RefCell<Option<(AiProvider, String, String)>>,
-    model_catalog: RefCell<model_catalog::ModelCache>,
+    model_catalog: RefCell<mailrs_client::assistant::models::ModelCache>,
     files: Rc<files::Files>,
     mcp: Cell<bool>,
     skills: Cell<bool>,
@@ -247,7 +246,7 @@ impl AssistantPane {
             model,
             model_name,
             known_model: RefCell::new(None),
-            model_catalog: RefCell::new(model_catalog::ModelCache::default()),
+            model_catalog: RefCell::new(mailrs_client::assistant::models::ModelCache::default()),
             files: Rc::clone(&files),
             mcp: Cell::new(true),
             skills: Cell::new(true),
