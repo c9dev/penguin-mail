@@ -24,6 +24,11 @@ public final class ContactsModel {
     public private(set) var changes = 0
     /// Counts the times the search field was asked for.
     public private(set) var searchRequested = 0
+    /// Counts the lists Rust drew, so a redraw it started shows.
+    public private(set) var listDraws = 0
+    /// Whether the banner's first button was pressed: the second asks
+    /// Google again.
+    public private(set) var bannerOpened = false
     /// The words in the search field.
     public private(set) var searchText = ""
 
@@ -215,6 +220,66 @@ public final class ContactsModel {
         searchRequested += 1
     }
 
+    /// The banner's words, which Rust words.
+    public var bannerWords: ContactsBannerData { mail.contactsBannerWords() }
+
+    /// The banner's button. The first press opens the page that turns the
+    /// API on, and the next asks Google again.
+    public func pressBanner() async {
+        guard let off = banner else { return }
+        if !bannerOpened {
+            bannerOpened = true
+            openURL(off.enableUrl)
+            return
+        }
+        bannerOpened = false
+        banner = nil
+        await mail.refreshContacts(ask: true)
+    }
+
+    /// Hands a key press to Rust, which says whether it is one of Contacts':
+    /// the slash and Command-F focus the search, C writes to the person on
+    /// the page, Escape lets go of the rows picked together. True when it
+    /// was, and the press is not to go on. A letter gives way while a field
+    /// has the focus, and Rust leaves C alone on a form.
+    public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
+        guard !closed, let key = mail.contactsKey(press: press, typing: typing, marked: UInt32(marked.count)) else {
+            return false
+        }
+        switch key {
+        case .focusSearch: requestSearch()
+        case .newMessage:
+            if case .person(let person) = page { newMessage(person) }
+        case .clearSelection: choose([])
+        }
+        return true
+    }
+
+    /// The Contacts items of the menus as Rust has them now: the page on
+    /// screen and the rows picked together decide which are on.
+    public func commands() -> [ContactsCommandData] {
+        // Read, so a menu built from it follows the page and the picks.
+        _ = (page, marked)
+        return mail.contactsCommands(marked: UInt32(marked.count))
+    }
+
+    /// Carries out a menu command.
+    public func run(_ kind: ContactsCommandKind) async {
+        guard commands().first(where: { $0.kind == kind })?.enabled == true else { return }
+        switch kind {
+        case .newContact: beginNew()
+        case .editCard: edit(nil)
+        case .toggleVip: await toggleVIP()
+        case .newMessage:
+            if case .person(let person) = page { newMessage(person) }
+        case .allMail:
+            if case .person(let person) = page { allTheirMail(person) }
+        case .delete:
+            if marked.count > 1 { deleteSelection() } else if let row = list?.selected { delete(row: row) }
+        case .find: requestSearch()
+        }
+    }
+
     /// The row the page column shows, which Rust keeps.
     private var shownRow: String? { list?.selected }
 
@@ -395,6 +460,7 @@ public final class ContactsModel {
         // A picked row that left the list is no longer picked.
         if !marked.isEmpty { marked.formIntersection(list.rows.map(\.id)) }
         self.list = list
+        listDraws += 1
     }
 
     func heard(page: ContactPageData) {
@@ -417,6 +483,7 @@ public final class ContactsModel {
     func heard(banner: ApiOffData?) {
         guard !closed else { return }
         self.banner = banner
+        if banner == nil { bannerOpened = false }
     }
 
     func heard(lane: ContactLaneData?) {

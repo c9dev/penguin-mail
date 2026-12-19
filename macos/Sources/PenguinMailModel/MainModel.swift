@@ -556,6 +556,10 @@ public final class MainModel {
             settingsChanged(effects)
         case .storageChanged:
             storageChanged()
+        case .contactsNeedPermission(let account):
+            // Google withheld the permission to read this account's
+            // contacts: Rust words the question, the window puts it.
+            Task { await askForContactsPermission(account) }
         case .nextEventChanged:
             Task { await next.refresh() }
         case .writeFailed(let message):
@@ -572,6 +576,13 @@ public final class MainModel {
         default:
             break
         }
+    }
+
+    /// Puts the question that grants an account the permission to read its
+    /// contacts. Rust words it.
+    func askForContactsPermission(_ account: Int64) async {
+        guard let ask = try? await mail.contactsPermissionAsk(account: account), !isClosed else { return }
+        permission = PermissionAsk(account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
     }
 
     /// A settings change brought in these effects, as the core carried

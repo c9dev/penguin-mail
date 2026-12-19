@@ -2019,3 +2019,34 @@ fn a_contacts_command_pressed_with_the_form_open_asks_first() {
         running.mail.close();
     }
 }
+
+// The banner and the permission question.
+
+#[test]
+fn the_api_off_banner_has_rusts_words_and_a_google_account_gets_the_permission_question() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let words = running.mail.contacts_banner_words();
+        assert_eq!(words.title, "Turn on Contacts for your Google project", "{mode:?}");
+        assert_eq!(words.open, "Open Google Cloud");
+        assert_eq!(words.again, "Try Again");
+        let mail = Arc::clone(&running.mail);
+        let gmail = running.wait(30, mail.accounts()).unwrap()[0].id;
+        let mail = Arc::clone(&running.mail);
+        let ask = running
+            .wait(30, async move { mail.contacts_permission_ask(gmail).await })
+            .unwrap()
+            .expect("the demo's Gmail account is known");
+        assert_eq!(ask.account, gmail);
+        assert!(ask.heading.to_lowercase().contains("contacts"), "{mode:?}: {}", ask.heading);
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            running
+                .wait(30, async move { mail.contacts_permission_ask(9999).await })
+                .unwrap()
+                .is_none()
+        );
+        running.mail.close();
+    }
+}

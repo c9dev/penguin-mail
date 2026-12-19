@@ -90,6 +90,7 @@ extension MainModel {
     public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
         // The calendar's own keys answer first while it shows.
         if spaces.shown == .calendar, calendar.letter(press, typing: typing) { return true }
+        if spaces.shown == .contacts, contacts.letter(press, typing: typing) { return true }
         guard let action = mail.letter(press: press, typing: typing, textSelected: false) else {
             return false
         }
@@ -136,6 +137,24 @@ extension MainModel {
 }
 
 extension MainModel {
+    /// The items of Contacts' menus: File gets New Contact, Card the
+    /// commands about the person on the page, Edit the rest. Rust words
+    /// them and says which are on.
+    public enum ContactsMenu: Sendable { case file, card, edit }
+
+    public func contactsCommands(in menu: ContactsMenu) -> [ContactsCommandData] {
+        contacts.commands().filter { command in
+            switch menu {
+            case .file: command.menu == .file
+            case .card: command.menu == .message || command.kind == .editCard
+            case .edit: command.menu == .edit && command.kind != .editCard
+            }
+        }
+    }
+
+    /// Whether Contacts is what the window shows.
+    public var showsContacts: Bool { spaces.shown == .contacts }
+
     /// Whether a calendar command can run now: the switch between Mail and
     /// the Calendar always can, the rest only while the calendar shows, and
     /// New Event and Delete only with somewhere to put an event or one to

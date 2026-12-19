@@ -78,6 +78,16 @@ pub struct ContactsCommandData {
     pub enabled: bool,
 }
 
+/// The People API banner's words and buttons.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactsBannerData {
+    pub title: String,
+    /// The first press opens the page that turns the API on.
+    pub open: String,
+    /// Once it was pressed, the button asks Google again.
+    pub again: String,
+}
+
 /// What a key press in the Contacts space asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum ContactsKeyKind {
@@ -88,6 +98,41 @@ pub enum ContactsKeyKind {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// The words of the banner that says the People API is off.
+    pub fn contacts_banner_words(&self) -> ContactsBannerData {
+        let words = mailrs_client::contacts::run::banner_words();
+        ContactsBannerData {
+            title: words.title,
+            open: words.open,
+            again: words.again,
+        }
+    }
+
+    /// The question to put when Google withheld the permission to read
+    /// `account`'s contacts, or none when there is no such account.
+    pub async fn contacts_permission_ask(
+        &self,
+        account: i64,
+    ) -> Result<Option<crate::PermissionAskData>, FfiError> {
+        self
+            .run(
+                move |owned| -> futures::future::LocalBoxFuture<
+                    'static,
+                    Option<crate::PermissionAskData>,
+                > {
+                    Box::pin(async move {
+                        crate::thread::permission_ask_for(
+                            &owned,
+                            account,
+                            mailrs_client::permission::Permission::Contacts,
+                        )
+                        .await
+                    })
+                },
+            )
+            .await
+    }
+
     /// The Contacts items of the menu bar, as the page on screen and
     /// `marked` rows picked together allow them.
     pub fn contacts_commands(&self, marked: u32) -> Vec<ContactsCommandData> {

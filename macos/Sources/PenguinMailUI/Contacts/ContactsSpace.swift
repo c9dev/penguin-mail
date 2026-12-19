@@ -21,6 +21,7 @@ struct ContactsSpace: View {
         } detail: {
             ContactDetail(model: contacts, palette: model.listLook?.palette ?? [])
         }
+        .safeAreaInset(edge: .top, spacing: 0) { ContactsBanner(model: contacts) }
         .modifier(
             ContactSearch(
                 visible: contacts.list?.searchVisible ?? true,

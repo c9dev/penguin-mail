@@ -54,9 +54,10 @@ struct MenuBar: Commands {
         }
         // Find in the conversation, beside the text editing commands.
         CommandGroup(after: .textEditing) {
+            // Command-F is Contacts' Find while Contacts shows.
             Button(tr("Find in the conversation")) { run(.open) }
                 .keyboardShortcut("f")
-                .disabled(target == nil)
+                .disabled(target == nil || core?.main.showsContacts == true)
             Button(tr("Next Match")) { run(.next) }
                 .keyboardShortcut("g")
                 .disabled(target == nil)
@@ -70,9 +71,18 @@ struct MenuBar: Commands {
         }
         CommandGroup(after: .newItem) {
             calendarItems(.file)
+            contactsItems(.file)
         }
         CommandGroup(after: .pasteboard) {
             calendarItems(.edit)
+            contactsItems(.edit)
+        }
+        // Contacts.app's Card menu: the commands about the person shown.
+        // It is there while Contacts shows.
+        if core?.main.showsContacts == true {
+            CommandMenu(tr("Card")) {
+                contactsItems(.card)
+            }
         }
         CommandMenu(tr("Format")) {
             FormatItems(model: composer)
@@ -122,6 +132,19 @@ struct MenuBar: Commands {
                 // Only with the main window in front: Option-2 typed in a
                 // composer is a character, not the switch.
                 .disabled(!(target is MainModel) || !main.calendarCommandIsOn(command.kind))
+            }
+        }
+    }
+
+    /// Contacts' commands of `menu`, with Rust's words, chords and which are
+    /// on. They act on the main window's Contacts, whichever window is in
+    /// front: with none in front they are off.
+    @ViewBuilder private func contactsItems(_ menu: MainModel.ContactsMenu) -> some View {
+        if let main = core?.main {
+            ForEach(main.contactsCommands(in: menu), id: \.kind) { command in
+                Button(command.title) { Task { await main.contacts.run(command.kind) } }
+                    .optionalShortcut(keyboardShortcut(command.key))
+                    .disabled(!(target is MainModel) || !command.enabled)
             }
         }
     }

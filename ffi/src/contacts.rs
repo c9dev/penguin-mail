@@ -12,5 +12,5 @@ mod writes;
 pub use handle::ContactsHold;
 pub use handle::{ContactsHandle, ContactsSink};
 pub(crate) use handle::OpenContacts;
-pub use commands::{ContactsCommandData, ContactsCommandKind, ContactsKeyKind};
+pub use commands::{ContactsBannerData, ContactsCommandData, ContactsCommandKind, ContactsKeyKind};
 pub use records::*;

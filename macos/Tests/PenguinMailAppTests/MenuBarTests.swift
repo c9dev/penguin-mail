@@ -56,6 +56,134 @@ struct MenuBarTests {
         #expect(model.menu.calendarCommands(in: .edit).contains { $0.kind == .delete })
     }
 
+    /// Puts Contacts on screen and opens its space, as the main window does.
+    func showingContacts(_ model: MainModel) async throws {
+        for _ in 0..<300 {
+            await model.spaces.refresh()
+            if model.spaces.toggles.count == 3 { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        await model.spaces.show(.contacts)
+        try #require(model.spaces.shown == .contacts)
+        await model.contacts.open()
+        try await until("the people") { model.contacts.list?.rows.isEmpty == false }
+    }
+
+    func leaveContacts(_ model: MainModel) async {
+        await model.spaces.show(.mail)
+    }
+
+    @Test func theCardMenuListsRustsContactsCommands() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await showingContacts(model)
+        let rows = try #require(model.contacts.list?.rows)
+        model.contacts.select(try #require(rows.first { $0.name.hasPrefix("Priya") }).id)
+        try await until("Priya's page") {
+            if case .person(let page) = model.contacts.page { page.name.hasPrefix("Priya") } else { false }
+        }
+        let card = model.contactsCommands(in: .card)
+        let rust = mail.contactsCommands(marked: 0).filter { $0.menu == .message || $0.kind == .editCard }
+        #expect(Set(card.map(\.title)) == Set(rust.map(\.title)), "Rust's words")
+        for title in ["Edit Card", "New Message", "All Their Mail"] {
+            #expect(card.contains { $0.title == tr(title) && $0.enabled }, "\(title) is on")
+        }
+        #expect(card.contains { ($0.title == "Add to VIPs" || $0.title == "Remove from VIPs") && $0.enabled })
+        let file = try #require(model.contactsCommands(in: .file).first)
+        #expect(file.title == "New Contact" && file.enabled)
+        #expect(file.key?.command == true && file.key?.key == "n")
+        let edit = model.contactsCommands(in: .edit)
+        #expect(edit.contains { $0.kind == .find && $0.key?.key == "f" })
+        #expect(edit.contains { $0.kind == .delete })
+        await leaveContacts(model)
+    }
+
+    @Test func contactsCommandsAreOffWhileMailShows() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        #expect(model.spaces.shown == .mail)
+        #expect(!model.showsContacts)
+        let all = [MainModel.ContactsMenu.file, .card, .edit].flatMap { model.contactsCommands(in: $0) }
+        #expect(all.count == 7)
+        #expect(all.allSatisfy { !$0.enabled }, "\(all)")
+        await model.contacts.run(.newContact)
+        #expect(model.contacts.form == nil, "a command that is off does nothing")
+    }
+
+    @Test func newContactOpensTheForm() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await showingContacts(model)
+        await model.contacts.run(.newContact)
+        try await until("the form") { model.contacts.form != nil }
+        #expect(model.contacts.form?.isNew == true)
+        // With the form up the person commands are off and New Contact stays.
+        let card = model.contactsCommands(in: .card)
+        #expect(card.allSatisfy { !$0.enabled })
+        #expect(model.contactsCommands(in: .file).first?.enabled == true)
+        await leaveContacts(model)
+    }
+
+    @Test func option3ShowsContacts() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let view = model.menu.calendarCommands(in: .view)
+        let contacts = try #require(view.first { $0.kind == .showContacts })
+        #expect(contacts.title == "Contacts")
+        let key = try #require(contacts.key)
+        #expect(key.option && key.key == "3", "Option-3 shows Contacts")
+        for _ in 0..<300 {
+            await model.spaces.refresh()
+            if model.spaces.toggles.count == 3 { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        await model.runCalendarCommand(.showContacts)
+        #expect(model.spaces.shown == .contacts)
+        await leaveContacts(model)
+    }
+
+    @Test func aPermissionEventAsksForTheAccount() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let gmail = try #require(try await mail.accounts().first).id
+        model.engineChanged(.contactsNeedPermission(account: gmail))
+        try await until("the question") { model.permission != nil }
+        let ask = try #require(model.permission)
+        #expect(ask.account == gmail)
+        #expect(ask.heading.lowercased().contains("contacts"), "\(ask.heading)")
+        model.dismissPermission()
+    }
+
+    @Test func cDoesNothingInAFormField() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await showingContacts(model)
+        let rows = try #require(model.contacts.list?.rows)
+        model.contacts.select(try #require(rows.first { $0.name.hasPrefix("Priya") }).id)
+        try await until("Priya's page") {
+            if case .person(let page) = model.contacts.page { page.name.hasPrefix("Priya") } else { false }
+        }
+        var wrote: [String] = []
+        model.contacts.write = { _, address in wrote.append(address) }
+        let c = press(8, "c")
+        #expect(!model.letter(c, typing: true), "typing in a field is text")
+        #expect(wrote.isEmpty)
+        #expect(model.letter(c, typing: false), "C writes to the person on the page")
+        #expect(wrote.count == 1)
+        // With the form up C is not Contacts' either.
+        await model.contacts.run(.editCard)
+        try await until("the form") { model.contacts.form != nil }
+        #expect(!model.contacts.letter(c, typing: false))
+        #expect(wrote.count == 1)
+        // The slash goes to the search, and a slash typed in a field stays text.
+        let slash = press(44, "/")
+        let asked = model.contacts.searchRequested
+        #expect(!model.letter(slash, typing: true))
+        #expect(model.letter(slash, typing: false))
+        #expect(model.contacts.searchRequested == asked + 1)
+        await leaveContacts(model)
+    }
+
     @Test func calendarCommandsAreOffWhileMailShows() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

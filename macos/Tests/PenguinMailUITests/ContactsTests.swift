@@ -178,4 +178,48 @@ struct ContactsTests {
             #expect(list > 500, "the list draws: \(list) inked pixels")
         }
     }
+
+    @Test func theApiOffBannerShowsRustsWords() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { model.close(); mail.close() }
+        #expect(model.bannerWords.title == "Turn on Contacts for your Google project")
+        #expect(model.bannerWords.open == "Open Google Cloud" && model.bannerWords.again == "Try Again")
+        var opened: [String] = []
+        model.openURL = { opened.append($0) }
+        // No banner, no button.
+        await model.pressBanner()
+        #expect(opened.isEmpty)
+        model.heard(banner: ApiOffData(service: "people.googleapis.com", enableUrl: "https://console.example/enable"))
+        #expect(model.banner != nil && !model.bannerOpened)
+        await model.pressBanner()
+        #expect(opened == ["https://console.example/enable"], "the first press opens the page")
+        #expect(model.bannerOpened, "the button now says Try Again")
+        let pictures = ThreadRowRenderTests()
+        for dark in [false, true] {
+            let drawn = try pictures.render(
+                ContactsBanner(model: model).background(Color(nsColor: .windowBackgroundColor)),
+                named: "contacts-banner-\(dark ? "dark" : "light")", dark: dark,
+                size: CGSize(width: 560, height: 44))
+            #expect(drawn > 100, "the banner draws: \(drawn) inked pixels")
+        }
+        await model.pressBanner()
+        #expect(model.banner == nil && !model.bannerOpened, "the second press asks Google again and hides it")
+        #expect(opened.count == 1)
+    }
+
+    @Test func aContactsSettingRedrawsTheList() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        let settings = try #require(await SettingsModel.open(mail: mail))
+        defer { settings.close(); model.close(); mail.close() }
+        let accounts = try await mail.accounts()
+        // Every account reads its contacts, then one stops: Rust draws the
+        // open Contacts again by itself.
+        for account in accounts { await settings.setContacts(account.id, true) }
+        try await Task.sleep(for: .seconds(1))
+        let before = model.listDraws
+        await settings.setContacts(try #require(accounts.first { $0.email == "dana@fastmail.example" }).id, false)
+        try await until("a new list") { model.listDraws > before }
+    }
 }

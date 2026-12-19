@@ -58,6 +58,23 @@ pub struct ApiOff {
     pub enable_url: String,
 }
 
+/// What the People API banner says and its two buttons: the first opens the
+/// page that turns the API on, the second, once it was pressed, asks again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BannerWords {
+    pub title: String,
+    pub open: String,
+    pub again: String,
+}
+
+pub fn banner_words() -> BannerWords {
+    BannerWords {
+        title: gettext("Turn on Contacts for your Google project"),
+        open: gettext("Open Google Cloud"),
+        again: gettext("Try Again"),
+    }
+}
+
 /// The copy on this computer, the mailbox and the key ring, and the
 /// writes of [`ops::Port`].
 pub trait Port: ops::Port {
