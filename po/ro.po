@@ -16306,23 +16306,23 @@ msgstr ""
 "O regulă de pe acest calculator a redirecționat mesajul atașat de la "
 "{address}."
 
-#: sync/src/services/caldav.rs:654
+#: sync/src/services/caldav.rs:669
 msgid "An event needs an ID to be imported."
 msgstr "Un eveniment are nevoie de un ID pentru a fi importat."
 
-#: sync/src/services/caldav.rs:713
+#: sync/src/services/caldav.rs:728
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Un calendar CalDAV nu poate stoca fișiere atașate."
 
-#: sync/src/services/caldav.rs:719
+#: sync/src/services/caldav.rs:734
 msgid "A CalDAV calendar has no files to share."
 msgstr "Un calendar CalDAV nu are fișiere de partajat."
 
-#: sync/src/services/caldav.rs:775
+#: sync/src/services/caldav.rs:790
 msgid "You are not a guest of this event."
 msgstr "Nu sunteți invitat la acest eveniment."
 
-#: sync/src/services/caldav.rs:784
+#: sync/src/services/caldav.rs:799
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Penguin Mail nu poate modifica lista de calendare a unui server CalDAV."
