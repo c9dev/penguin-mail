@@ -1780,3 +1780,242 @@ fn show_in_contacts_for_a_stranger_does_nothing() {
         running.mail.close();
     }
 }
+
+// The menu items and keys.
+
+fn commands(running: &mut Running, marked: u32) -> Vec<mailrs_ffi::ContactsCommandData> {
+    running.mail.contacts_commands(marked)
+}
+
+fn command_of(
+    all: &[mailrs_ffi::ContactsCommandData],
+    kind: mailrs_ffi::ContactsCommandKind,
+) -> mailrs_ffi::ContactsCommandData {
+    all.iter().find(|c| c.kind == kind).unwrap().clone()
+}
+
+fn press(characters: &str, command: bool) -> mailrs_ffi::KeyPressData {
+    mailrs_ffi::KeyPressData {
+        key_code: 0,
+        characters: characters.into(),
+        command,
+        shift: false,
+        option: false,
+        control: false,
+    }
+}
+
+/// Puts Contacts on screen and opens its space on the demo.
+fn contacts_showing(running: &mut Running) -> (Arc<Heard>, Arc<ContactsHandle>) {
+    started_switch(running);
+    assert_eq!(show(running, SpaceKind::Contacts).shown, SpaceKind::Contacts);
+    space(running)
+}
+
+fn back_to_mail(running: &mut Running) {
+    show(running, SpaceKind::Mail);
+}
+
+#[test]
+fn contacts_commands_are_off_while_mail_shows() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        started_switch(&mut running);
+        assert_eq!(show(&mut running, SpaceKind::Mail).shown, SpaceKind::Mail);
+        let all = commands(&mut running, 2);
+        assert_eq!(all.len(), 7, "{mode:?}");
+        assert!(all.iter().all(|c| !c.enabled), "{mode:?}: {all:?}");
+        assert!(
+            running.mail.contacts_key(press("/", false), false, 0).is_none(),
+            "{mode:?}: the slash is the mail's"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn new_contact_is_on_while_contacts_shows() {
+    use mailrs_ffi::ContactsCommandKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (_heard, space) = contacts_showing(&mut running);
+        let all = commands(&mut running, 0);
+        let new = command_of(&all, K::NewContact);
+        assert!(new.enabled, "{mode:?}");
+        assert_eq!(new.title, "New Contact");
+        let chord = new.key.expect("a chord");
+        assert!(chord.command && chord.key == "n");
+        assert!(command_of(&all, K::Find).enabled);
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn edit_card_is_off_with_no_selection_or_a_read_only_person() {
+    use mailrs_ffi::ContactsCommandKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = contacts_showing(&mut running);
+        // Nothing is selected yet, or a person is: wait for the first draw.
+        running.wait(30, space.select(None)).unwrap();
+        until("no page", &heard, |h| {
+            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+        });
+        let all = commands(&mut running, 0);
+        assert!(!command_of(&all, K::EditCard).enabled, "{mode:?}: nobody is selected");
+        assert!(!command_of(&all, K::Delete).enabled);
+        // A person whose card can be edited turns it on.
+        let page = show_person(&mut running, &heard, &space, "Priya");
+        assert!(page.actions.edit.is_some());
+        let all = commands(&mut running, 0);
+        assert!(command_of(&all, K::EditCard).enabled, "{mode:?}");
+        assert!(command_of(&all, K::NewMessage).enabled);
+        assert!(command_of(&all, K::Delete).enabled);
+        // Rows picked together can be deleted even with nobody on screen.
+        running.wait(30, space.select(None)).unwrap();
+        until("no page again", &heard, |h| {
+            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+        });
+        assert!(command_of(&commands(&mut running, 2), K::Delete).enabled);
+        // The form takes the person commands away.
+        let page = show_person(&mut running, &heard, &space, "Priya");
+        running.wait(30, space.edit(page.actions.edit)).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let all = commands(&mut running, 0);
+        assert!(!command_of(&all, K::EditCard).enabled, "{mode:?}");
+        assert!(command_of(&all, K::NewContact).enabled);
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_vip_command_reads_add_or_remove() {
+    use mailrs_ffi::ContactsCommandKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = contacts_showing(&mut running);
+        let page = show_person(&mut running, &heard, &space, "Priya");
+        let was = page.actions.vip.on;
+        let title = command_of(&commands(&mut running, 0), K::ToggleVip).title;
+        assert_eq!(title, if was { "Remove from VIPs" } else { "Add to VIPs" }, "{mode:?}");
+        // Rust carries the command out, and the title turns over.
+        assert!(running.wait(30, space.command(K::ToggleVip)).unwrap());
+        until("the page again", &heard, |h| {
+            person_now(h).is_some_and(|p| p.actions.vip.on != was)
+        });
+        let title = command_of(&commands(&mut running, 0), K::ToggleVip).title;
+        assert_eq!(title, if was { "Add to VIPs" } else { "Remove from VIPs" }, "{mode:?}");
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_setting_turned_in_preferences_redraws_an_open_contacts() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        contacts_on(&mut running);
+        let (heard, _space) = contacts_showing(&mut running);
+        let account = account_of(&heard, "dana@fastmail.example");
+        let before = (heard.sidebars.lock().unwrap().len(), heard.lists.lock().unwrap().len());
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.set_contacts(account, false).await })
+            .unwrap();
+        // The open Contacts read the book again and drew itself again.
+        until("the sidebar and the list again", &heard, |h| {
+            h.sidebars.lock().unwrap().len() > before.0 && h.lists.lock().unwrap().len() > before.1
+        });
+        settings.close();
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_slash_key_and_command_f_focus_the_search() {
+    use mailrs_ffi::ContactsKeyKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (_heard, space) = contacts_showing(&mut running);
+        let key = |chars: &str, command: bool, typing: bool| {
+            running.mail.contacts_key(press(chars, command), typing, 0)
+        };
+        assert_eq!(key("/", false, false), Some(K::FocusSearch), "{mode:?}");
+        assert_eq!(key("/", false, true), None, "a slash typed in a field is text");
+        assert_eq!(key("f", true, true), Some(K::FocusSearch), "Command-F works from the field");
+        assert_eq!(key("x", false, false), None);
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn c_asks_for_a_new_message_only_on_a_person() {
+    use mailrs_ffi::ContactsKeyKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = contacts_showing(&mut running);
+        running.wait(30, space.select(None)).unwrap();
+        until("no page", &heard, |h| {
+            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+        });
+        assert_eq!(running.mail.contacts_key(press("c", false), false, 0), None, "{mode:?}");
+        show_person(&mut running, &heard, &space, "Priya");
+        assert_eq!(
+            running.mail.contacts_key(press("c", false), false, 0),
+            Some(K::NewMessage),
+            "{mode:?}"
+        );
+        assert_eq!(running.mail.contacts_key(press("c", false), true, 0), None, "typing is typing");
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_contacts_command_pressed_with_the_form_open_asks_first() {
+    use mailrs_ffi::ContactsCommandKind as K;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = contacts_showing(&mut running);
+        open_form_of(&mut running, &heard, &space, "Priya");
+        // A form with nothing typed gives way at once.
+        assert!(running.wait(30, space.command(K::NewContact)).unwrap());
+        until("a blank form", &heard, |h| {
+            form_now(h).is_some_and(|f| f.new)
+        });
+        assert!(heard.questions.lock().unwrap().is_empty(), "{mode:?}");
+        // Typing in it makes the next command ask first, and nothing moves.
+        running.wait(30, space.form_changed(true)).unwrap();
+        assert!(running.wait(30, space.command(K::NewContact)).unwrap());
+        until("the question", &heard, |h| !h.questions.lock().unwrap().is_empty());
+        assert_eq!(
+            heard.questions.lock().unwrap()[0].heading,
+            "Discard Contact Changes?",
+            "{mode:?}"
+        );
+        // A command the page does not allow is not taken.
+        assert!(!running.wait(30, space.command(K::EditCard)).unwrap());
+        drop(space);
+        back_to_mail(&mut running);
+        running.mail.close();
+    }
+}

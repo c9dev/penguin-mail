@@ -283,6 +283,7 @@ impl Desk for SinkDesk {
     }
 
     fn page(&self, page: PageData) {
+        super::commands::note_page(&page);
         self.sink.page(page.into());
     }
 
@@ -417,6 +418,7 @@ impl PenguinMail {
                     run: RefCell::new(Some(Rc::clone(&run))),
                     closed: Cell::new(false),
                 });
+                super::commands::forget();
                 owned.contacts_open.borrow_mut().insert(key, open);
                 // The books are read again, asking for a permission that
                 // is missing; the page reads the copy meanwhile.
@@ -538,6 +540,7 @@ impl ContactsHandle {
         let key = self.key;
         mail.post(move |owned| {
             if let Some(open) = owned.contacts_open.borrow_mut().remove(&key) {
+                super::commands::forget();
                 open.closed.set(true);
                 if let Some(run) = open.run() {
                     run.close();

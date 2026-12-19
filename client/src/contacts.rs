@@ -4,6 +4,7 @@
 
 pub mod book;
 pub mod card;
+pub mod commands;
 pub mod form;
 pub mod keeper;
 pub mod lists;

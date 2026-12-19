@@ -401,6 +401,12 @@ impl Owned {
             self.reload_calendars();
             self.refresh_next_event();
         }
+        // An account's contacts turned on or off, or a birthday or photo
+        // setting moved: an open Contacts reads the book and draws its
+        // sidebar again.
+        if effects.has(Effect::Contacts) {
+            self.reload_contacts();
+        }
         if effects.has(Effect::Accounts) {
             self.accounts_changed();
             self.listener.changed(EngineEvent::AccountsChanged);
