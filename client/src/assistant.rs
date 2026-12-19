@@ -5,6 +5,7 @@ pub mod chat;
 pub mod external;
 mod host;
 pub mod language;
+pub mod markdown;
 mod prompt;
 pub mod reading;
 pub mod run;
