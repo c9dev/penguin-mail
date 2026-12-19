@@ -654,7 +654,7 @@ msgstr "Riprova"
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
+#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
 #: app/src/ui/composer/mod.rs:2248 app/src/ui/composer/mod.rs:2472
 #: app/src/ui/composer/mod.rs:2896 app/src/ui/composer/mod.rs:3354
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
@@ -1420,7 +1420,7 @@ msgstr "Prova"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3354
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:3354
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -3330,15 +3330,15 @@ msgstr "Accetta questo certificato"
 msgid "Could not paste the image"
 msgstr "Impossibile incollare l'immagine"
 
-#: app/src/ui/composer/editor.rs:301
+#: app/src/ui/composer/editor.rs:315
 msgid "Describe Picture…"
 msgstr "Descrivi immagine…"
 
-#: app/src/ui/composer/editor.rs:332
+#: app/src/ui/composer/editor.rs:346
 msgid "Describe Picture"
 msgstr "Descrivi immagine"
 
-#: app/src/ui/composer/editor.rs:334
+#: app/src/ui/composer/editor.rs:348
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -3346,7 +3346,7 @@ msgstr ""
 "I lettori di schermo leggono queste parole al posto dell'immagine. Appaiono "
 "anche quando l'immagine non viene caricata."
 
-#: app/src/ui/composer/editor.rs:338 app/src/ui/composer/editor.rs:342
+#: app/src/ui/composer/editor.rs:352 app/src/ui/composer/editor.rs:356
 msgid "Description"
 msgstr "Descrizione"
 
