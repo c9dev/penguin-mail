@@ -342,6 +342,33 @@ async fn deleting_says_what_went_and_undo_puts_it_back() {
 }
 
 #[tokio::test]
+async fn deleting_rows_by_id_takes_the_contact_each_row_shows() {
+    let (run, port, desk) = over(&PEOPLE);
+    run.reload().await;
+    let rows: Vec<String> = desk
+        .last_list()
+        .rows
+        .iter()
+        .filter(|r| r.name != "Priya Raman")
+        .map(|r| r.id.clone())
+        .collect();
+    assert_eq!(rows.len(), 2);
+    run.delete_rows(rows).await;
+    assert_eq!(stored_names(&port), ["Priya Raman"]);
+    let lane = desk.lane_now().expect("the lane says it");
+    assert!(
+        lane.words.starts_with("Deleted Ada Lovelace from Work"),
+        "{}",
+        lane.words
+    );
+    assert!(lane.undo);
+    // Select was never on: no row shows a check.
+    assert!(desk.last_list().rows.iter().all(|r| !r.checked));
+    run.undo().await;
+    assert_eq!(stored_names(&port).len(), 3);
+}
+
+#[tokio::test]
 async fn deleting_several_stops_at_a_failure_and_undo_restores_the_ones_done() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;

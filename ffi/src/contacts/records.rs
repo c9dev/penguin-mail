@@ -829,3 +829,23 @@ pub struct ContactsQuestionData {
     pub keep: String,
     pub discard: String,
 }
+
+/// A question with two answers: Turn Off Contacts asks one.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactAskData {
+    pub heading: String,
+    pub body: String,
+    pub cancel: String,
+    pub ok: String,
+}
+
+impl From<mailrs_client::contacts::lists::Asking> for ContactAskData {
+    fn from(a: mailrs_client::contacts::lists::Asking) -> Self {
+        ContactAskData {
+            heading: a.heading,
+            body: a.body,
+            cancel: a.cancel,
+            ok: a.ok,
+        }
+    }
+}

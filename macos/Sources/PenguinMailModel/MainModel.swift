@@ -1123,7 +1123,7 @@ public final class MainModel {
     /// A new message to `address`, from `account`.
     public func write(to address: String, from account: Int64) async {
         do {
-            compose(try await mail.mailto(account: account, uri: "mailto:\(address)"))
+            compose(try await mail.writeTo(account: account, address: address))
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }

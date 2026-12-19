@@ -774,6 +774,43 @@ fn a_mailto_link_fills_in_a_new_message() {
 }
 
 #[test]
+fn writing_to_an_address_fills_in_that_one_recipient_and_nothing_else() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(30, mail.write_to(None, "ann@example.org".into()))
+            .expect("the message opens");
+        assert_eq!(emails(&draft.to), ["ann@example.org"], "{mode:?}");
+        assert!(draft.cc.is_empty() && draft.bcc.is_empty(), "{mode:?}");
+        assert!(draft.subject.is_empty(), "{mode:?}");
+        // An address in a contact is data from a server: a link's
+        // parameters in it stay part of the address, and a list is no
+        // single address.
+        let mail = Arc::clone(&running.mail);
+        let crafted = running
+            .wait(
+                30,
+                mail.write_to(
+                    None,
+                    "ann@example.org?bcc=eve@example.net&subject=Hi".into(),
+                ),
+            )
+            .expect("the message opens");
+        assert!(crafted.bcc.is_empty(), "{mode:?}: no hidden Bcc");
+        assert!(crafted.subject.is_empty(), "{mode:?}: no subject");
+        assert_eq!(crafted.to.len(), 1, "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let list = running.wait(
+            30,
+            mail.write_to(None, "ann@example.org, eve@example.net".into()),
+        );
+        assert!(list.is_err(), "{mode:?}: two addresses are not one");
+    }
+}
+
+#[test]
 fn a_new_draft_opens_in_the_format_the_settings_name() {
     for mode in BOTH {
         let _demo = demo_lock();
@@ -794,7 +831,11 @@ fn a_new_draft_opens_in_the_format_the_settings_name() {
         });
         running.mail.accounts_changed();
         let markdown = blank(&mut running, account);
-        assert_eq!(markdown.format, mailrs_ffi::WritingFormat::Markdown, "{mode:?}");
+        assert_eq!(
+            markdown.format,
+            mailrs_ffi::WritingFormat::Markdown,
+            "{mode:?}"
+        );
         assert!(markdown.html.is_empty(), "{mode:?}: {:?}", markdown.html);
         assert!(markdown.markdown.contains("Penguin Office"), "{mode:?}");
     }
@@ -819,9 +860,16 @@ fn a_markdown_draft_keeps_its_source_through_a_save() {
             .wait(30, mail.save(draft.clone()))
             .expect("the draft saves");
         let back = reopen(&mut running, account, saved);
-        assert!(back.markdown.contains("**Hello**"), "{mode:?}: {:?}", back.markdown);
-        assert!(back.markdown.contains("- two"), "{mode:?}: {:?}", back.markdown);
-
+        assert!(
+            back.markdown.contains("**Hello**"),
+            "{mode:?}: {:?}",
+            back.markdown
+        );
+        assert!(
+            back.markdown.contains("- two"),
+            "{mode:?}: {:?}",
+            back.markdown
+        );
     }
 }
 
@@ -837,9 +885,7 @@ fn a_read_receipt_reaches_the_saved_draft() {
         assert!(!draft.receipt, "{mode:?}: off unless asked for");
         draft.receipt = true;
         let mail = Arc::clone(&running.mail);
-        let saved = running
-            .wait(30, mail.save(draft))
-            .expect("the draft saves");
+        let saved = running.wait(30, mail.save(draft)).expect("the draft saves");
         let back = reopen(&mut running, account, saved);
         assert!(back.receipt, "{mode:?}");
     }
@@ -855,16 +901,34 @@ fn writing_the_other_way_keeps_the_words() {
         draft.html = "<p>Hello <strong>Ann</strong></p>".into();
         let mail = Arc::clone(&running.mail);
         let as_markdown = running
-            .wait(30, mail.switch_format(draft, mailrs_ffi::WritingFormat::Markdown))
+            .wait(
+                30,
+                mail.switch_format(draft, mailrs_ffi::WritingFormat::Markdown),
+            )
             .expect("the format switches");
-        assert_eq!(as_markdown.format, mailrs_ffi::WritingFormat::Markdown, "{mode:?}");
-        assert!(as_markdown.markdown.contains("Hello **Ann**"), "{mode:?}: {:?}", as_markdown.markdown);
+        assert_eq!(
+            as_markdown.format,
+            mailrs_ffi::WritingFormat::Markdown,
+            "{mode:?}"
+        );
+        assert!(
+            as_markdown.markdown.contains("Hello **Ann**"),
+            "{mode:?}: {:?}",
+            as_markdown.markdown
+        );
         assert!(as_markdown.html.is_empty(), "{mode:?}");
         let mail = Arc::clone(&running.mail);
         let back = running
-            .wait(30, mail.switch_format(as_markdown, mailrs_ffi::WritingFormat::Rich))
+            .wait(
+                30,
+                mail.switch_format(as_markdown, mailrs_ffi::WritingFormat::Rich),
+            )
             .expect("and back");
-        assert!(back.html.contains("<strong>Ann</strong>"), "{mode:?}: {:?}", back.html);
+        assert!(
+            back.html.contains("<strong>Ann</strong>"),
+            "{mode:?}: {:?}",
+            back.html
+        );
         assert!(back.markdown.is_empty(), "{mode:?}");
     }
 }
@@ -903,14 +967,25 @@ fn a_message_that_promises_a_file_asks_and_send_anyway_hands_it_over() {
             panic!("{mode:?}: the promise is asked about");
         };
         assert_eq!(question.kind, SendQuestionKind::MissingFile, "{mode:?}");
-        assert!(question.detail.contains("see attached"), "{mode:?}: {question:?}");
+        assert!(
+            question.detail.contains("see attached"),
+            "{mode:?}: {question:?}"
+        );
         assert_eq!(question.safe, gettext("Add Attachment"), "{mode:?}");
         assert_eq!(question.go, gettext("Send Anyway"), "{mode:?}");
         // The composer is still open: Add Attachment is a click, not a call.
         let mail = Arc::clone(&running.mail);
-        assert!(running.wait(30, mail.check(draft.clone())).is_ok(), "{mode:?}");
+        assert!(
+            running.wait(30, mail.check(draft.clone())).is_ok(),
+            "{mode:?}"
+        );
         assert_eq!(
-            send_with(&mut running, draft, SendWhenData::Now, Some(SendAnswer::SendAnyway)),
+            send_with(
+                &mut running,
+                draft,
+                SendWhenData::Now,
+                Some(SendAnswer::SendAnyway)
+            ),
             SendOutcome::Handed,
             "{mode:?}"
         );
@@ -1001,10 +1076,19 @@ fn send_later_goes_at_the_time_and_not_before_now() {
         ) else {
             panic!("{mode:?}: a time that has passed is refused");
         };
-        assert_eq!(problems, [gettext("Choose a time in the future")], "{mode:?}");
+        assert_eq!(
+            problems,
+            [gettext("Choose a time in the future")],
+            "{mode:?}"
+        );
         let later = mailrs_sync::now_millis() + 3_600_000;
         assert_eq!(
-            send_with(&mut running, draft, SendWhenData::At { millis: later }, None),
+            send_with(
+                &mut running,
+                draft,
+                SendWhenData::At { millis: later },
+                None
+            ),
             SendOutcome::Handed,
             "{mode:?}"
         );
@@ -1014,7 +1098,6 @@ fn send_later_goes_at_the_time_and_not_before_now() {
         assert!(said.starts_with("Will send"), "{mode:?}: {said}");
         assert!(
             outbox_holds(&mut running).contains(&"Later".to_string()),
-
             "{mode:?}: the message waits for its time"
         );
     }
@@ -1029,7 +1112,10 @@ fn the_send_later_choices_are_the_presets_in_words() {
         let choices = running.mail.send_later_choices();
         assert!(choices.len() >= 2, "{mode:?}: {choices:?}");
         assert!(choices.iter().all(|c| c.at > now), "{mode:?}: {choices:?}");
-        assert!(choices.iter().all(|c| !c.label.is_empty()), "{mode:?}: {choices:?}");
+        assert!(
+            choices.iter().all(|c| !c.label.is_empty()),
+            "{mode:?}: {choices:?}"
+        );
     }
 }
 
@@ -1048,7 +1134,10 @@ fn a_sent_message_makes_the_suggestions_read_again() {
                 .wait(30, mail.suggest_recipients("zed".into(), Vec::new(), None))
                 .expect("the suggestions answer")
         };
-        assert!(ask(&mut running).is_empty(), "{mode:?}: nobody of that name yet");
+        assert!(
+            ask(&mut running).is_empty(),
+            "{mode:?}: nobody of that name yet"
+        );
         // A contact that arrives after the list was read is not offered
         // until something says the list is old.
         on_owner(&mut running, move |core| {
@@ -1073,7 +1162,10 @@ fn a_sent_message_makes_the_suggestions_read_again() {
                 .expect("the contact is saved");
             })
         });
-        assert!(ask(&mut running).is_empty(), "{mode:?}: the list is read once");
+        assert!(
+            ask(&mut running).is_empty(),
+            "{mode:?}: the list is read once"
+        );
         let mut draft = blank(&mut running, account);
         draft.to = vec!["ann@example.net".into()];
         draft.subject = "Hello".into();
@@ -1157,7 +1249,10 @@ fn a_new_message_opens_from_the_address_the_account_last_sent_from() {
         };
         running.mail.accounts_changed();
         let mut draft = blank(&mut running, account);
-        assert!(!draft.from.eq_ignore_ascii_case(&alias.email), "{mode:?}: starts from the default");
+        assert!(
+            !draft.from.eq_ignore_ascii_case(&alias.email),
+            "{mode:?}: starts from the default"
+        );
         let mail = Arc::clone(&running.mail);
         draft = running
             .wait(30, mail.change_from(draft, account, alias.email.clone()))
@@ -1227,11 +1322,16 @@ fn a_suffix_makes_the_address_and_a_wrong_one_is_refused() {
         assert_eq!(sender.base.to_lowercase(), email.to_lowercase(), "{mode:?}");
         // Back to the base, and a suffix the address does not allow.
         let mail = Arc::clone(&running.mail);
-        let base = running.wait(30, mail.use_suffix(with.clone(), String::new())).unwrap();
+        let base = running
+            .wait(30, mail.use_suffix(with.clone(), String::new()))
+            .unwrap();
         assert_eq!(base.from.to_lowercase(), email.to_lowercase(), "{mode:?}");
         let mail = Arc::clone(&running.mail);
         let refused = running.wait(30, mail.use_suffix(with, "-news".into()));
-        assert!(matches!(refused, Err(FfiError::Failed { .. })), "{mode:?}: {refused:?}");
+        assert!(
+            matches!(refused, Err(FfiError::Failed { .. })),
+            "{mode:?}: {refused:?}"
+        );
     }
 }
 
@@ -1247,7 +1347,10 @@ fn an_account_that_makes_no_masked_addresses_says_so() {
         else {
             panic!("{mode:?}: the demo's Gmail makes none");
         };
-        assert!(reason.starts_with("Could not make a masked address: "), "{mode:?}: {reason}");
+        assert!(
+            reason.starts_with("Could not make a masked address: "),
+            "{mode:?}: {reason}"
+        );
     }
 }
 
@@ -1300,8 +1403,16 @@ fn an_assistant_draft_that_was_saved_is_left_as_written() {
         let Heard::Composed(draft) = next(&mut running, &hearing) else {
             panic!("{mode:?}: a composer was asked for");
         };
-        assert!(!draft.html.contains("Penguin Office"), "{mode:?}: {}", draft.html);
-        assert_eq!(draft.draft_id.as_deref(), Some("assistant-draft"), "{mode:?}");
+        assert!(
+            !draft.html.contains("Penguin Office"),
+            "{mode:?}: {}",
+            draft.html
+        );
+        assert_eq!(
+            draft.draft_id.as_deref(),
+            Some("assistant-draft"),
+            "{mode:?}"
+        );
     }
 }
 
@@ -1321,7 +1432,10 @@ fn a_listener_that_went_away_drops_the_draft_with_a_log() {
         // And no composer was left open for it.
         let mail = Arc::clone(&running.mail);
         let draft = running.wait(30, mail.blank(Some(account))).unwrap();
-        assert_eq!(draft.composer, 0, "{mode:?}: the dropped draft took no composer");
+        assert_eq!(
+            draft.composer, 0,
+            "{mode:?}: the dropped draft took no composer"
+        );
     }
 }
 
@@ -1342,9 +1456,17 @@ fn the_close_question_names_where_the_draft_would_go() {
             "{mode:?}: {}",
             asked.detail
         );
-        assert!(asked.detail.contains("any device"), "{mode:?}: {}", asked.detail);
+        assert!(
+            asked.detail.contains("any device"),
+            "{mode:?}: {}",
+            asked.detail
+        );
         assert_eq!(
-            (asked.save.as_str(), asked.discard.as_str(), asked.cancel.as_str()),
+            (
+                asked.save.as_str(),
+                asked.discard.as_str(),
+                asked.cancel.as_str()
+            ),
             ("Save Draft", "Discard", "Cancel"),
             "{mode:?}"
         );
@@ -1374,12 +1496,22 @@ fn the_autosave_timing_and_state_are_rusts() {
             dirty: true,
             ..Default::default()
         };
-        assert!(running.wait(30, mail.autosave_allowed(draft.clone(), ready)).unwrap(), "{mode:?}");
+        assert!(
+            running
+                .wait(30, mail.autosave_allowed(draft.clone(), ready))
+                .unwrap(),
+            "{mode:?}"
+        );
         let encrypted = mailrs_ffi::AutosaveState {
             secret: true,
             ..ready
         };
-        assert!(!running.wait(30, mail.autosave_allowed(draft.clone(), encrypted)).unwrap(), "{mode:?}");
+        assert!(
+            !running
+                .wait(30, mail.autosave_allowed(draft.clone(), encrypted))
+                .unwrap(),
+            "{mode:?}"
+        );
     }
 }
 

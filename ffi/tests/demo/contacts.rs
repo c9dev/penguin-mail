@@ -117,9 +117,9 @@ fn the_old_single_switch_folds_into_each_account() {
 use std::sync::Mutex;
 
 use mailrs_ffi::{
-    ApiOffData, CalendarCommandKind, ContactLaneData, ContactListData, ContactPageData,
-    ContactsHandle, ContactsHold, ContactsQuestionData, ContactsSidebarData, ContactsSink,
-    SpaceKind, SpaceSwitchData,
+    ApiOffData, CalendarCommandKind, ContactAccountState, ContactLaneData, ContactListData,
+    ContactPageData, ContactRowData, ContactsHandle, ContactsHold, ContactsQuestionData,
+    ContactsSidebarData, ContactsSink, SpaceKind, SpaceSwitchData,
 };
 
 /// What the space said, in order.
@@ -489,15 +489,16 @@ fn opening_contacts_reads_the_books_with_ask() {
     }
 }
 
-/// Holds the mail read until the test lets it go.
+/// Holds the read or write named `only` until the test lets it go.
 struct Gate {
+    only: &'static str,
     reached: async_channel::Sender<()>,
     release: async_channel::Receiver<()>,
 }
 
 impl ContactsHold for Gate {
     fn answering(&self, what: &str) -> Option<futures::future::BoxFuture<'static, ()>> {
-        if what != "mail" {
+        if what != self.only {
             return None;
         }
         let (reached, release) = (self.reached.clone(), self.release.clone());
@@ -517,7 +518,11 @@ fn closing_the_contacts_drops_a_page_read() {
         let heard = Arc::new(Heard::default());
         let (reached, reaching) = async_channel::unbounded();
         let (let_go, release) = async_channel::bounded::<()>(1);
-        let gate = Arc::new(Gate { reached, release });
+        let gate = Arc::new(Gate {
+            only: "mail",
+            reached,
+            release,
+        });
         let mail = Arc::clone(&running.mail);
         let space = running
             .wait(
@@ -537,6 +542,543 @@ fn closing_the_contacts_drops_a_page_read() {
             before,
             "{mode:?}: nothing was drawn after the close"
         );
+        running.mail.close();
+    }
+}
+
+// The writes.
+
+fn row_named(heard: &Heard, name: &str) -> ContactRowData {
+    heard
+        .last_list()
+        .unwrap()
+        .rows
+        .iter()
+        .find(|r| r.name.starts_with(name))
+        .unwrap_or_else(|| panic!("{name} is not listed"))
+        .clone()
+}
+
+fn rows(heard: &Heard) -> usize {
+    heard.last_list().map_or(0, |l| l.rows.len())
+}
+
+fn lane_now(heard: &Heard) -> Option<ContactLaneData> {
+    heard.lanes.lock().unwrap().last().cloned().flatten()
+}
+
+fn account_of(heard: &Heard, email: &str) -> i64 {
+    heard
+        .last_sidebar()
+        .unwrap()
+        .accounts
+        .iter()
+        .find(|a| a.email == email)
+        .unwrap_or_else(|| panic!("{email} is not an account"))
+        .account
+}
+
+/// Opens the space on the demo and waits for the whole list.
+fn space(running: &mut Running) -> (Arc<Heard>, Arc<ContactsHandle>) {
+    let heard = Arc::new(Heard::default());
+    let space = open_contacts(running, &heard);
+    until("the list", &heard, |h| rows(h) == 12);
+    (heard, space)
+}
+
+#[test]
+fn deleting_a_contact_takes_it_off_the_list_and_undo_brings_it_back() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let rui = row_named(&heard, "Rui Pinto");
+        running
+            .wait(30, space.delete(vec![rui.id.clone()]))
+            .unwrap();
+        until("the list without Rui", &heard, |h| rows(h) == 11);
+        let lane = lane_now(&heard).expect("the lane says so");
+        assert!(lane.undo, "{mode:?}");
+        assert!(
+            lane.words.starts_with("Deleted Rui Pinto from "),
+            "{}",
+            lane.words
+        );
+        assert_eq!(lane.seconds, 10);
+        running.wait(30, space.undo()).unwrap();
+        until("Rui back", &heard, |h| rows(h) == 12);
+        until("the lane gone", &heard, |h| lane_now(h).is_none());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn deleting_two_says_both_and_undo_restores_both() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let ids = vec![
+            row_named(&heard, "Rui Pinto").id,
+            row_named(&heard, "Sam Iyer").id,
+        ];
+        running.wait(30, space.delete(ids)).unwrap();
+        until("the list without both", &heard, |h| rows(h) == 10);
+        let lane = lane_now(&heard).expect("the lane says so");
+        assert!(
+            lane.words.contains("Rui Pinto") && lane.words.contains("Sam Iyer"),
+            "{}",
+            lane.words
+        );
+        running.wait(30, space.undo()).unwrap();
+        until("both back", &heard, |h| rows(h) == 12);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_lane_goes_after_ten_seconds() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running
+            .wait(30, space.delete(vec![row_named(&heard, "Rui Pinto").id]))
+            .unwrap();
+        until("the first lane", &heard, |h| lane_now(h).is_some());
+        let first = lane_now(&heard).unwrap();
+        running
+            .wait(30, space.delete(vec![row_named(&heard, "Sam Iyer").id]))
+            .unwrap();
+        until("the second lane", &heard, |h| {
+            lane_now(h).is_some_and(|l| l.token != first.token)
+        });
+        let second = lane_now(&heard).unwrap();
+        // The older lane's timer leaves the newer lane alone.
+        running.wait(30, space.lane_ended(first.token)).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert_eq!(
+            lane_now(&heard).map(|l| l.token),
+            Some(second.token),
+            "{mode:?}"
+        );
+        running.wait(30, space.lane_ended(second.token)).unwrap();
+        until("the lane gone", &heard, |h| lane_now(h).is_none());
+        // With the lane gone Undo has nothing to take back.
+        running.wait(30, space.undo()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert_eq!(rows(&heard), 10, "{mode:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn turning_off_asks_then_forgets_the_copy_and_undo_turns_it_on() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let fastmail = account_of(&heard, "dana@fastmail.example");
+        let ask = running
+            .wait(30, space.turn_off_question(fastmail))
+            .unwrap()
+            .expect("Rust words the question");
+        assert_eq!(ask.heading, "Turn Off Contacts?");
+        assert!(!ask.ok.is_empty() && !ask.cancel.is_empty());
+        running.wait(30, space.turn_off(fastmail)).unwrap();
+        until("the account off", &heard, |h| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts
+                    .iter()
+                    .any(|a| a.account == fastmail && a.state == ContactAccountState::Off)
+            })
+        });
+        assert!(
+            lane_now(&heard).is_some_and(|l| l.undo && l.words.contains("off")),
+            "{mode:?}"
+        );
+        assert!(rows(&heard) < 12, "{mode:?}: its people left the list");
+        running.wait(30, space.undo()).unwrap();
+        until("the account on again", &heard, |h| {
+            h.last_sidebar().is_some_and(|s| {
+                s.accounts
+                    .iter()
+                    .any(|a| a.account == fastmail && a.state != ContactAccountState::Off)
+            })
+        });
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("its people back", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "all" && l.rows.len() == 12)
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn merging_same_address_keeps_one_row() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running
+            .wait(30, space.show_list("same-address".into()))
+            .unwrap();
+        until("the pair", &heard, |h| {
+            rows(h) == 1 && h.last_list().unwrap().list_id == "same-address"
+        });
+        let pair = heard.last_list().unwrap().rows[0].id.clone();
+        // The page offers both contacts; the second is the one kept.
+        running
+            .wait(30, space.keep_contact(pair.clone(), 1))
+            .unwrap();
+        until("the merge page", &heard, |h| {
+            matches!(
+                h.pages.lock().unwrap().last(),
+                Some(ContactPageData::Merge { .. })
+            )
+        });
+        running.wait(30, space.merge(pair)).unwrap();
+        until("the pair merged", &heard, |h| {
+            lane_now(h).is_some_and(|l| l.words.starts_with("Deleted"))
+        });
+        // The two contacts were one person already (they share an
+        // address): the person stays, and the pair is no longer offered.
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("the whole list", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "all" && l.rows.len() == 12)
+        });
+        let list = heard.last_list().unwrap();
+        let webers: Vec<_> = list
+            .rows
+            .iter()
+            .filter(|r| r.name.contains("Weber"))
+            .collect();
+        assert_eq!(webers.len(), 1, "{mode:?}");
+        assert_eq!(webers[0].accounts.len(), 1, "{mode:?}: one contact is left");
+        running
+            .wait(30, space.show_list("same-address".into()))
+            .unwrap();
+        until("no pair", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "same-address" && l.rows.is_empty())
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn linking_same_person_makes_one_row_with_two_chips() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running
+            .wait(30, space.show_list("same-person".into()))
+            .unwrap();
+        until("the pair", &heard, |h| {
+            rows(h) == 1 && h.last_list().unwrap().list_id == "same-person"
+        });
+        let pair = heard.last_list().unwrap().rows[0].id.clone();
+        running
+            .wait(30, space.show_name_of(pair.clone(), false))
+            .unwrap();
+        until("the link page", &heard, |h| {
+            matches!(
+                h.pages.lock().unwrap().last(),
+                Some(ContactPageData::Link { .. })
+            )
+        });
+        running.wait(30, space.link(pair)).unwrap();
+        until("linked", &heard, |h| lane_now(h).is_some_and(|l| l.undo));
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("one Owen", &heard, |h| rows(h) == 11);
+        let owen = row_named(&heard, "Owen");
+        assert_eq!(owen.accounts.len(), 2, "{mode:?}: one person, two chips");
+        // Undo takes the link away again.
+        running.wait(30, space.undo()).unwrap();
+        // Undo shows the pair again, as it stood before the link.
+        until("the pair again", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "same-person" && l.rows.len() == 1)
+        });
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("two Owens", &heard, |h| rows(h) == 12);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn saving_from_mail_makes_a_contact() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let work = account_of(&heard, "dana.reyes@example.com");
+        running.wait(30, space.show_list("mail".into())).unwrap();
+        until("the correspondents", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "mail" && !l.rows.is_empty())
+        });
+        let from = heard.last_list().unwrap().rows[0].clone();
+        running
+            .wait(30, space.save_from_mail(from.id.clone(), work))
+            .unwrap();
+        until("saved", &heard, |h| {
+            lane_now(h).is_some_and(|l| l.words.starts_with("Saved ") && l.undo)
+        });
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("one more person", &heard, |h| rows(h) == 13);
+        running.wait(30, space.undo()).unwrap();
+        until("the contact gone again", &heard, |h| rows(h) == 12);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_vip_toggle_changes_the_vips_list() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let count = |h: &Heard| {
+            h.last_sidebar()
+                .unwrap()
+                .lists
+                .iter()
+                .find(|l| l.id == "vips")
+                .map(|l| l.count)
+                .unwrap()
+        };
+        assert_eq!(count(&heard), 0);
+        let mara = row_named(&heard, "Mara");
+        running.wait(30, space.toggle_vip(mara.id.clone())).unwrap();
+        until("one VIP", &heard, |h| count(h) == 1);
+        running.wait(30, space.toggle_vip(mara.id)).unwrap();
+        until("no VIP", &heard, |h| count(h) == 0);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_images_switch_writes_the_sender() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let mara = row_named(&heard, "Mara");
+        running
+            .wait(30, space.select(Some(mara.id.clone())))
+            .unwrap();
+        let on = |h: &Heard| h.people_pages().last().map(|p| p.local.images.on);
+        until("her page", &heard, |h| on(h) == Some(false));
+        running
+            .wait(30, space.set_images(mara.id.clone(), true))
+            .unwrap();
+        until("images on", &heard, |h| on(h) == Some(true));
+        running.wait(30, space.set_images(mara.id, false)).unwrap();
+        until("images off", &heard, |h| on(h) == Some(false));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_delete_changes_the_composers_suggestions() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let ask = |running: &mut Running| {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, mail.suggest_recipients("mara".into(), Vec::new(), None))
+                .unwrap()
+        };
+        let before = ask(&mut running);
+        assert_eq!(before.len(), 1, "{mode:?}");
+        assert!(
+            !before[0].accounts.is_empty(),
+            "{mode:?}: a contact holds her"
+        );
+        let (heard, space) = space(&mut running);
+        running
+            .wait(30, space.delete(vec![row_named(&heard, "Mara").id]))
+            .unwrap();
+        until("the delete", &heard, |h| rows(h) == 11);
+        // She is still a correspondent, but no contact holds her: the
+        // composers read the book again instead of offering the old copy.
+        let after = ask(&mut running);
+        assert_eq!(after.len(), 1, "{mode:?}: {after:?}");
+        assert!(after[0].accounts.is_empty(), "{mode:?}: {after:?}");
+        assert_eq!(after[0].cue, "from mail", "{mode:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_birthday_change_reloads_the_calendar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let calendar = Arc::new(crate::calendar::Heard::default());
+        let mail = Arc::clone(&running.mail);
+        let _page = running
+            .wait(
+                30,
+                mail.open_calendar(Arc::clone(&calendar) as Arc<dyn mailrs_ffi::CalendarSink>),
+            )
+            .unwrap();
+        for _ in 0..300 {
+            if calendar.last_page().is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let before = calendar.pages.lock().unwrap().len();
+        let (heard, space) = space(&mut running);
+        // A contact one account holds and that has a birthday: deleting it
+        // changes what the calendar shows.
+        let mut found = None;
+        for row in heard.last_list().unwrap().rows {
+            if row.accounts.len() != 1 {
+                continue;
+            }
+            running
+                .wait(30, space.select(Some(row.id.clone())))
+                .unwrap();
+            let name = row.name.clone();
+            until("the page", &heard, |h| {
+                h.people_pages().last().is_some_and(|p| p.name == name)
+            });
+            let page = heard.people_pages().last().unwrap().clone();
+            let cake = page
+                .sections
+                .iter()
+                .flat_map(|s| s.lines.iter())
+                .any(|l| l.icon == mailrs_ffi::ContactIconKind::Cake);
+            if cake {
+                found = Some(row);
+                break;
+            }
+        }
+        let row = found.expect("the demo has a birthday held once");
+        running.wait(30, space.delete(vec![row.id])).unwrap();
+        until("the delete", &heard, |h| lane_now(h).is_some());
+        for _ in 0..100 {
+            if calendar.pages.lock().unwrap().len() > before {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(
+            calendar.pages.lock().unwrap().len() > before,
+            "{mode:?}: the calendar drew again"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_delete_answered_after_close_stays_deleted_and_says_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (reached, reaching) = async_channel::unbounded();
+        let (let_go, release) = async_channel::bounded::<()>(1);
+        let gate = Arc::new(Gate {
+            only: "write",
+            reached,
+            release,
+        });
+        let mail = Arc::clone(&running.mail);
+        let space = running
+            .wait(
+                30,
+                mail.open_contacts_holding(Arc::clone(&heard) as Arc<dyn ContactsSink>, gate),
+            )
+            .unwrap();
+        until("the list", &heard, |h| rows(h) == 12);
+        let rui = row_named(&heard, "Rui Pinto").id;
+        // The delete is on its way when the space closes.
+        let deleting = Arc::clone(&space);
+        std::thread::spawn(move || {
+            let _ = futures::executor::block_on(deleting.delete(vec![rui]));
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        space.close();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let (lists, lanes) = (
+            heard.lists.lock().unwrap().len(),
+            heard.lanes.lock().unwrap().len(),
+        );
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(1000));
+        assert_eq!(
+            heard.lists.lock().unwrap().len(),
+            lists,
+            "{mode:?}: no list after the close"
+        );
+        assert_eq!(
+            heard.lanes.lock().unwrap().len(),
+            lanes,
+            "{mode:?}: no lane after the close"
+        );
+        // The contact is gone all the same.
+        let again = Arc::new(Heard::default());
+        let _second = open_contacts(&mut running, &again);
+        until("the second space", &again, all_listed);
+        assert_eq!(rows(&again), 11, "{mode:?}: the delete stayed");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_delete_answered_after_close_still_tells_the_composers() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let ask = |running: &mut Running| {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, mail.suggest_recipients("mara".into(), Vec::new(), None))
+                .unwrap()
+        };
+        let before = ask(&mut running);
+        assert!(
+            !before[0].accounts.is_empty(),
+            "{mode:?}: a contact holds her"
+        );
+        let heard = Arc::new(Heard::default());
+        let (reached, reaching) = async_channel::unbounded();
+        let (let_go, release) = async_channel::bounded::<()>(1);
+        let gate = Arc::new(Gate {
+            only: "write",
+            reached,
+            release,
+        });
+        let mail = Arc::clone(&running.mail);
+        let space = running
+            .wait(
+                30,
+                mail.open_contacts_holding(Arc::clone(&heard) as Arc<dyn ContactsSink>, gate),
+            )
+            .unwrap();
+        until("the list", &heard, |h| rows(h) == 12);
+        let mara = row_named(&heard, "Mara").id;
+        let deleting = Arc::clone(&space);
+        std::thread::spawn(move || {
+            let _ = futures::executor::block_on(deleting.delete(vec![mara]));
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        space.close();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(1000));
+        // No window was there to say so, and the composers still read the
+        // book again: no contact offers her any more.
+        let after = ask(&mut running);
+        assert!(after[0].accounts.is_empty(), "{mode:?}: {after:?}");
         running.mail.close();
     }
 }

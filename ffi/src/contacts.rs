@@ -4,6 +4,7 @@
 mod handle;
 pub(crate) mod keep;
 mod records;
+mod writes;
 
 #[cfg(feature = "fake")]
 pub use handle::ContactsHold;

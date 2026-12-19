@@ -613,14 +613,23 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
 
     /// Sets the rows picked, or ends Select with none.
     pub fn pick(&self, ids: Option<Vec<String>>) {
-        {
-            let mut state = self.state.borrow_mut();
-            state.picked = ids.map(|ids| {
-                let all: HashSet<String> = ids.into_iter().collect();
-                lists::still_rows(&state.rows, &all)
-            });
-        }
+        self.set_picked(ids);
         self.draw_list();
+    }
+
+    fn set_picked(&self, ids: Option<Vec<String>>) {
+        let mut state = self.state.borrow_mut();
+        state.picked = ids.map(|ids| {
+            let all: HashSet<String> = ids.into_iter().collect();
+            lists::still_rows(&state.rows, &all)
+        });
+    }
+
+    /// Deletes the contact each of the rows `ids` shows, without turning
+    /// Select on: a window that holds its own selection asks this way.
+    pub async fn delete_rows(&self, ids: Vec<String>) {
+        self.set_picked(Some(ids));
+        self.delete_picked().await;
     }
 
     /// Records whether the form holds typing a move would lose.

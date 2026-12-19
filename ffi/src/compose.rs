@@ -1244,6 +1244,44 @@ impl PenguinMail {
         .await?
     }
 
+    /// A new message, signed, to the one address `address`: New Message
+    /// on a contact's page. The address is data from a server, so it is
+    /// never read as a link: nothing in it can add a Cc, a Bcc, a subject
+    /// or a body, and more than one address is refused. The account is
+    /// chosen as for [`PenguinMail::blank`].
+    pub async fn write_to(
+        &self,
+        account: Option<i64>,
+        address: String,
+    ) -> Result<DraftData, FfiError> {
+        let to = compose::parse_recipients(&address);
+        if to.len() != 1 {
+            return Err(FfiError::failed("that is not one address"));
+        }
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| {
+                        let account = outgoing.account_for(AccountUse::NewMessages, account)?;
+                        let mut draft = outgoing.blank(account);
+                        draft.to = to;
+                        open_from(outgoing, &settings.last_sender, &mut draft, true);
+                        Some(outgoing.signed(draft))
+                    },
+                )
+                .ok_or_else(|| FfiError::failed("no account sends mail"))?;
+                Ok(owned.composing.open(draft, None))
+            })
+        })
+        .await?
+    }
+
     /// A new message, signed, filled in from a `mailto:` link: its
     /// recipients, subject and body, as the GTK window reads one. `uri`
     /// is the link, with or without its `mailto:`. The account is chosen

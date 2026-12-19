@@ -87,6 +87,16 @@ pub(crate) struct OwnerPort {
 }
 
 impl OwnerPort {
+    /// A write changed the book: the composers' suggestions and the faces
+    /// read it again. A space that closed while the write ran still gets
+    /// here, so what the composers offer never keeps a deleted person.
+    fn composers_stale(&self) {
+        if let Some(owned) = self.owned.upgrade() {
+            owned.composing.people.stale();
+            owned.faces.stale();
+        }
+    }
+
     #[cfg(feature = "fake")]
     async fn held(&self, what: &str) {
         if let Some(hold) = self.hold.as_ref().and_then(|h| h.answering(what)) {
@@ -209,7 +219,12 @@ impl ops::Port for OwnerPort {
         F: FnOnce(&ops::Connection) -> mailrs_store::Result<T> + Send + 'static,
         T: Send + 'static,
     {
-        CoreWriter(&self.core).write(change).await
+        // The demo deletes through here, and a space that closed while a
+        // write ran still gets its answer: the write stays written.
+        self.held("write").await;
+        let done = CoreWriter(&self.core).write(change).await?;
+        self.composers_stale();
+        Ok(done)
     }
 
     async fn put_photo(&self, path: std::path::PathBuf, bytes: Vec<u8>) -> anyhow::Result<()> {
@@ -225,7 +240,9 @@ impl ops::Port for OwnerPort {
         account: AccountId,
         fields: ops::ContactFields,
     ) -> anyhow::Result<mailrs_sync::Permitted<Contact>> {
-        CoreWriter(&self.core).create(account, fields).await
+        let made = CoreWriter(&self.core).create(account, fields).await?;
+        self.composers_stale();
+        Ok(made)
     }
 
     async fn update(
@@ -234,13 +251,18 @@ impl ops::Port for OwnerPort {
         resource: String,
         fields: ops::ContactFields,
     ) -> anyhow::Result<mailrs_sync::Permitted<Contact>> {
-        CoreWriter(&self.core)
+        let made = CoreWriter(&self.core)
             .update(account, resource, fields)
-            .await
+            .await?;
+        self.composers_stale();
+        Ok(made)
     }
 
     async fn remove(&self, contact: Contact) -> anyhow::Result<()> {
-        CoreWriter(&self.core).remove(contact).await
+        self.held("remove").await;
+        CoreWriter(&self.core).remove(contact).await?;
+        self.composers_stale();
+        Ok(())
     }
 }
 
@@ -407,7 +429,7 @@ impl PenguinMail {
 impl ContactsHandle {
     /// Runs `job` on the owner's thread with this space's run, unless it
     /// has closed: then nothing runs and `closed` is answered.
-    async fn on_open<T: Send + 'static>(
+    pub(super) async fn on_open<T: Send + 'static>(
         &self,
         closed: T,
         job: impl FnOnce(Rc<Run>, Arc<dyn ContactsSink>) -> LocalBoxFuture<'static, T> + Send + 'static,
