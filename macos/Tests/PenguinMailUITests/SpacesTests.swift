@@ -48,7 +48,7 @@ struct SpacesTests {
     func started(_ spaces: Spaces) async throws {
         for _ in 0..<300 {
             await spaces.refresh()
-            if spaces.toggles.count == 2 { return }
+            if spaces.toggles.count == 3 { return }
             try await Task.sleep(for: .milliseconds(100))
         }
         Issue.record("the calendar toggle never came")
@@ -60,9 +60,9 @@ struct SpacesTests {
         let spaces = Spaces(mail: mail)
         try await started(spaces)
         #expect(spaces.visible)
-        #expect(spaces.toggles.map(\.title) == [tr("Mail"), tr("Calendar")])
+        #expect(spaces.toggles.map(\.title) == [tr("Mail"), tr("Calendar"), tr("Contacts")])
         #expect(spaces.shown == .mail)
-        let calendar = try #require(spaces.toggles.last)
+        let calendar = try #require(spaces.toggles.first { $0.kind == .calendar })
         #expect(SpaceSwitchView.title(calendar).hasPrefix(tr("Calendar")))
         #expect(calendar.spoken.hasSuffix("waiting for your answer"), "Rust's spoken name, with its count")
     }

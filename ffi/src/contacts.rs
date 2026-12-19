@@ -1,4 +1,12 @@
 //! Contacts for Swift: the address books kept read, and the space's own
 //! handle.
 
+mod handle;
 pub(crate) mod keep;
+mod records;
+
+#[cfg(feature = "fake")]
+pub use handle::ContactsHold;
+pub use handle::{ContactsHandle, ContactsSink};
+pub(crate) use handle::OpenContacts;
+pub use records::*;

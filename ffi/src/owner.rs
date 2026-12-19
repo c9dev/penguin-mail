@@ -181,6 +181,8 @@ pub(crate) struct Owned {
     pub(crate) calendar_last_synced: std::cell::Cell<Option<chrono::NaiveTime>>,
     /// The switch has gone back to the space shown last, once.
     pub(crate) space_restored: std::cell::Cell<bool>,
+    /// The Contacts spaces Swift has open, by their handle's key.
+    pub(crate) contacts_open: RefCell<HashMap<u64, Rc<crate::contacts::OpenContacts>>>,
     /// The calendars Swift has open, by their handle's key.
     pub(crate) calendars_open: RefCell<HashMap<u64, Rc<crate::calendar::OpenCalendar>>>,
     /// The event editors Swift has open, by their handle's key.
@@ -287,6 +289,7 @@ impl Owned {
             )),
             keeper: RefCell::new(None),
             contacts_keeper: RefCell::new(None),
+            contacts_open: RefCell::default(),
             calendars_open: RefCell::default(),
             next: RefCell::default(),
             reminders: RefCell::default(),
@@ -331,6 +334,7 @@ impl Owned {
         for list in self.open_lists() {
             list.accounts_changed();
         }
+        self.reload_contacts();
         for thread in self.open_threads() {
             thread.accounts_changed();
         }

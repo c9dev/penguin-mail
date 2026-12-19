@@ -142,7 +142,7 @@ extension MainModel {
     /// delete.
     public func calendarCommandIsOn(_ kind: CalendarCommandKind) -> Bool {
         switch kind {
-        case .showMail, .showCalendar: return spaces.visible
+        case .showMail, .showCalendar, .showContacts: return spaces.visible
         default: break
         }
         guard spaces.shown == .calendar else { return false }
@@ -159,6 +159,7 @@ extension MainModel {
         switch kind {
         case .showMail: spaces.shown == .mail
         case .showCalendar: spaces.shown == .calendar
+        case .showContacts: spaces.shown == .contacts
         case .showDeclinedEvents: calendar.bar?.showDeclined ?? false
         case .day: calendar.bar?.view == .day
         case .week: calendar.bar?.view == .week
@@ -174,6 +175,7 @@ extension MainModel {
         switch kind {
         case .showMail: await spaces.show(.mail)
         case .showCalendar: await spaces.show(.calendar)
+        case .showContacts: await spaces.show(.contacts)
         case .newEvent: await calendar.newEvent()
         case .delete:
             if let spot = calendar.focused { _ = await calendar.delete(spot) }

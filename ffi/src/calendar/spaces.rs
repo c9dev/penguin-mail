@@ -177,6 +177,7 @@ impl From<GridKey> for GridKeyKind {
 pub enum CalendarCommandKind {
     ShowMail,
     ShowCalendar,
+    ShowContacts,
     NewEvent,
     Delete,
     Day,
@@ -270,6 +271,12 @@ fn calendar_commands_in(map: &Keymap) -> Vec<CalendarCommandData> {
             MenuKind::View,
             gettext("Calendar"),
             action_chord(map, "win.show-calendar"),
+        ),
+        command(
+            CalendarCommandKind::ShowContacts,
+            MenuKind::View,
+            gettext("Contacts"),
+            action_chord(map, "win.show-contacts"),
         ),
         command(
             CalendarCommandKind::NewEvent,
@@ -416,6 +423,11 @@ impl Owned {
         let mut toggles = vec![toggle(Space::Mail, badges.mail, true)];
         if shown.calendar_offered {
             toggles.push(toggle(Space::Calendar, badges.calendar, true));
+        }
+        // Contacts is always one of the spaces once there is an account
+        // with mail to switch from.
+        if shown.switch_visible {
+            toggles.push(toggle(Space::Contacts, 0, true));
         }
         SpaceSwitchData {
             shown: on_screen.into(),

@@ -37,6 +37,9 @@ impl Ears for OwnerEars {
     }
 
     fn banner(&self) {
+        if let Some(owned) = self.owned.upgrade() {
+            owned.reload_contacts();
+        }
         self.listener.changed(EngineEvent::ContactsChanged);
     }
 
@@ -46,6 +49,8 @@ impl Ears for OwnerEars {
             // books again.
             owned.composing.people.stale();
             owned.faces.stale();
+            // An open Contacts shows what was read.
+            owned.reload_contacts();
         }
         self.listener.changed(EngineEvent::ContactsChanged);
     }

@@ -431,7 +431,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         (self.state.borrow().pane == Pane::View).then(|| self.draw_page())?
     }
 
-    fn sidebar(&self) -> Sidebar {
+    pub fn sidebar(&self) -> Sidebar {
         let state = self.state.borrow();
         let settings = state.context.settings.clone();
         lists::sidebar(&state.data, &|e| settings.is_vip(e), &|a| {

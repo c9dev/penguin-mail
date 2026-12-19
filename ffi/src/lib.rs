@@ -62,6 +62,18 @@ pub use accounts::{
 };
 pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData};
 #[cfg(feature = "fake")]
+pub use contacts::ContactsHold;
+pub use contacts::{
+    AccountChipData, ContactAccountLineData, ContactAccountState, ContactActionsData,
+    ContactCardData, ContactChoiceData, ContactFieldData, ContactFormData, ContactGroupLineData,
+    ContactIconKind, ContactKeyData, ContactLaneData, ContactLineData, ContactLinkData,
+    ContactListData, ContactListLineData, ContactLocalData, ContactPageData, ContactRowData,
+    ContactRowKind, ContactSectionData, ContactStatusData, ContactSwitchData, ContactValuesData,
+    ContactVipData, ContactsHandle, ContactsQuestionData, ContactsSidebarData, ContactsSink,
+    ContactFaceData, FormSectionData, FormSectionKind, FormShapeKind, FromPageData, LinkPageData,
+    MergePageData, PersonPageData, TextSpan,
+};
+#[cfg(feature = "fake")]
 pub use auto_reply::AutoReplyHold;
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;

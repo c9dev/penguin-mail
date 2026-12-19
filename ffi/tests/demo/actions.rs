@@ -753,7 +753,7 @@ fn mail_commands_are_off_while_the_calendar_shows() {
         for _ in 0..300 {
             let mail = Arc::clone(&running.mail);
             let now = running.wait(30, async move { mail.spaces().await }).unwrap();
-            if now.toggles.len() > 1 {
+            if now.toggles.iter().any(|t| t.kind == mailrs_ffi::SpaceKind::Calendar) {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(100));

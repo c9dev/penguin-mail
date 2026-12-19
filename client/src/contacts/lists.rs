@@ -70,6 +70,8 @@ pub struct Row {
     pub accounts: Vec<AccountId>,
     pub kind: RowKind,
     pub checked: bool,
+    /// The person's photo file, for the face a row draws.
+    pub photo: Option<String>,
 }
 
 /// What a row stands for, by index into the people, merges, pairs or
@@ -110,6 +112,7 @@ pub fn rows(data: &Data, list: &List, query: &str, vip: &dyn Fn(&str) -> bool) -
         },
         kind: RowKind::Person(idx),
         checked: false,
+        photo: contacts[p.shown].photo_file.clone(),
     };
     let asked = query.to_lowercase();
     match list {
@@ -161,6 +164,7 @@ pub fn rows(data: &Data, list: &List, query: &str, vip: &dyn Fn(&str) -> bool) -
                     accounts: Vec::new(),
                     kind: RowKind::Merge(idx),
                     checked: false,
+                    photo: None,
                 });
             }
         }
@@ -181,6 +185,7 @@ pub fn rows(data: &Data, list: &List, query: &str, vip: &dyn Fn(&str) -> bool) -
                     accounts: Vec::new(),
                     kind: RowKind::Pair(idx),
                     checked: false,
+                    photo: None,
                 });
             }
         }
@@ -216,6 +221,7 @@ pub fn rows(data: &Data, list: &List, query: &str, vip: &dyn Fn(&str) -> bool) -
                     accounts: Vec::new(),
                     kind: RowKind::Mail(c),
                     checked: false,
+                    photo: None,
                 });
             }
         }

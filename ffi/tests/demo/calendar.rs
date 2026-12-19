@@ -978,17 +978,22 @@ fn show(running: &mut Running, space: SpaceKind) -> SpaceSwitchData {
 }
 
 #[test]
-fn the_demo_offers_mail_and_calendar() {
+fn the_demo_offers_mail_calendar_and_contacts() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
         let now = started_switch(&mut running);
         assert!(now.visible, "{mode:?}");
         let kinds: Vec<SpaceKind> = now.toggles.iter().map(|t| t.kind).collect();
-        assert_eq!(kinds, [SpaceKind::Mail, SpaceKind::Calendar]);
+        assert_eq!(
+            kinds,
+            [SpaceKind::Mail, SpaceKind::Calendar, SpaceKind::Contacts]
+        );
         assert_eq!(now.shown, SpaceKind::Mail);
         assert_eq!(now.toggles[0].title, "Mail");
         assert_eq!(now.toggles[1].title, "Calendar");
+        assert_eq!(now.toggles[2].title, "Contacts");
+        assert_eq!(now.toggles[2].badge, 0);
         running.mail.close();
     }
 }

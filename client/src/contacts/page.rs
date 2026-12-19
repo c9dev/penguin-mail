@@ -23,6 +23,18 @@ pub struct Face {
     pub hue: usize,
 }
 
+impl Face {
+    /// The face of `name`: the photo file when there is one, else the
+    /// initials on a color the name picks.
+    pub fn of(name: &str, file: Option<String>) -> Face {
+        Face {
+            file,
+            initials: people::initials(name),
+            hue: people::hue(name),
+        }
+    }
+}
+
 /// The icon a line wears.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Icon {

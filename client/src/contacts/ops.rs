@@ -9,10 +9,11 @@ use anyhow::{Result, anyhow};
 use mailrs_domain::contact::Changes;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis};
-use mailrs_gmail::ContactFields;
+pub use mailrs_gmail::ContactFields;
 use mailrs_store::address_book::{self, Contact, Link};
 use mailrs_store::image_senders::{self, ImageSender};
 use mailrs_sync::Permitted;
+pub use rusqlite::Connection;
 
 use crate::core::Core;
 
