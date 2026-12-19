@@ -1051,3 +1051,147 @@ fn a_skill_with_scripts_says_why_none_can_run_on_a_mac() {
     }
     settings.close();
 }
+
+/// A folder short enough for a socket's path (macOS allows 104 bytes),
+/// made the runtime folder for as long as this lives.
+struct RuntimeFolder {
+    folder: std::path::PathBuf,
+    _var: crate::common::DemoVar,
+}
+
+impl RuntimeFolder {
+    fn make() -> RuntimeFolder {
+        let folder = std::path::PathBuf::from(format!("/tmp/pm-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        RuntimeFolder {
+            _var: crate::common::DemoVar::set("XDG_RUNTIME_DIR", &folder),
+            folder,
+        }
+    }
+
+    fn socket(&self) -> std::path::PathBuf {
+        self.folder.join("penguin-mail").join("mcp.sock")
+    }
+}
+
+impl Drop for RuntimeFolder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.folder);
+    }
+}
+
+fn outside(running: &mut Running, settings: &Arc<SettingsHandle>) -> mailrs_ffi::OutsideData {
+    let settings = Arc::clone(settings);
+    running
+        .wait(30, async move { settings.ai_outside().await })
+        .unwrap()
+}
+
+fn set_outside(
+    running: &mut Running,
+    settings: &Arc<SettingsHandle>,
+    on: bool,
+) -> mailrs_ffi::OutsideData {
+    let settings = Arc::clone(settings);
+    running
+        .wait(30, async move { settings.ai_outside_set(on).await })
+        .unwrap()
+}
+
+/// Calls a tool the way the relay does: one line out, one line back.
+fn call_over(socket: &std::path::Path, name: &str) -> Option<String> {
+    use std::io::{BufRead, Write};
+    let mut stream = std::os::unix::net::UnixStream::connect(socket).ok()?;
+    stream
+        .set_read_timeout(Some(std::time::Duration::from_secs(20)))
+        .unwrap();
+    let line = format!("{{\"id\":1,\"method\":\"call\",\"name\":\"{name}\",\"input\":{{}}}}\n");
+    stream.write_all(line.as_bytes()).ok()?;
+    let mut reply = String::new();
+    std::io::BufReader::new(stream).read_line(&mut reply).ok()?;
+    Some(reply)
+}
+
+fn until(what: &str, mut ready: impl FnMut() -> bool) {
+    for _ in 0..100 {
+        if ready() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    panic!("{what}: not within 10 s");
+}
+
+#[test]
+fn the_socket_opens_and_closes_with_the_switch_and_answers_a_call() {
+    let _demo = demo_lock();
+    let runtime = RuntimeFolder::make();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let shown = outside(&mut running, &settings);
+    assert!(shown.available && !shown.on, "{shown:?}");
+    assert!(
+        shown.settings_json.contains("--mcp"),
+        "{}",
+        shown.settings_json
+    );
+    assert!(!runtime.socket().exists(), "closed while the switch is off");
+    let on = set_outside(&mut running, &settings, true);
+    assert!(on.on);
+    until("the socket opens", || runtime.socket().exists());
+    let reply = call_over(&runtime.socket(), "list_accounts").expect("an answer");
+    assert!(reply.contains("\"result\""), "{reply}");
+    assert!(!reply.contains("\"error\""), "{reply}");
+    let off = set_outside(&mut running, &settings, false);
+    assert!(!off.on);
+    until("the socket closes and its file goes", || {
+        !runtime.socket().exists()
+    });
+    assert!(call_over(&runtime.socket(), "list_accounts").is_none());
+    settings.close();
+}
+
+#[test]
+fn the_socket_goes_when_the_app_quits() {
+    let _demo = demo_lock();
+    let runtime = RuntimeFolder::make();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    set_outside(&mut running, &settings, true);
+    until("the socket opens", || runtime.socket().exists());
+    settings.close();
+    running.mail.close();
+    until("the socket's file goes at quit", || {
+        !runtime.socket().exists()
+    });
+}
+
+#[test]
+fn a_call_over_the_socket_runs_only_tools_an_outside_app_may_use() {
+    let _demo = demo_lock();
+    let runtime = RuntimeFolder::make();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    set_outside(&mut running, &settings, true);
+    until("the socket opens", || runtime.socket().exists());
+    // The assistant's own tools for the settings stay out of reach.
+    let reply = call_over(&runtime.socket(), "change_setting").expect("an answer");
+    assert!(reply.contains("\"error\""), "{reply}");
+    settings.close();
+}
+
+#[test]
+fn the_relay_says_when_it_has_nothing_to_reach() {
+    assert!(mailrs_ffi::is_mcp_relay(vec![
+        "penguin-mail".into(),
+        "--mcp".into()
+    ]));
+    assert!(!mailrs_ffi::is_mcp_relay(vec![
+        "penguin-mail".into(),
+        "--demo".into()
+    ]));
+    assert_eq!(
+        mailrs_ffi::run_mcp_relay(vec!["penguin-mail".into(), "--mcp-bridge".into()]),
+        1
+    );
+}

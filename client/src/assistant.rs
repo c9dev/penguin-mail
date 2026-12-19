@@ -9,7 +9,7 @@ pub mod language;
 pub mod markdown;
 pub mod models;
 mod prompt;
-pub mod reading;
+pub mod relay;
 pub mod run;
 pub mod sources;
 pub mod turn;

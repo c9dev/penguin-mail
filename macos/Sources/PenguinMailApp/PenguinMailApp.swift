@@ -26,7 +26,22 @@ enum Start {
     }
 }
 
+/// The program's entry. Claude Code and other MCP apps start this
+/// executable with `--mcp-bridge <socket>` or `--mcp` to reach the running
+/// app's tools, which wants a relay on standard input and output and no
+/// window. It is answered here, before any SwiftUI type exists, as the
+/// GTK build answers it before GTK starts.
 @main
+enum Launcher {
+    static func main() {
+        let arguments = CommandLine.arguments
+        if isMcpRelay(args: arguments) {
+            exit(runMcpRelay(args: arguments))
+        }
+        PenguinMailApp.main()
+    }
+}
+
 struct PenguinMailApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var start = Start.open()

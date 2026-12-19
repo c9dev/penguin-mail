@@ -1249,3 +1249,63 @@ impl SettingsHandle {
         .map_err(FfiError::failed)
     }
 }
+
+/// The Other AI Apps group.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OutsideData {
+    pub title: String,
+    pub description: String,
+    pub switch_title: String,
+    pub switch_line: String,
+    /// Whether the switch can be turned on on this computer.
+    pub available: bool,
+    pub on: bool,
+    pub settings_title: String,
+    /// What the other app's configuration holds to start this one; empty
+    /// where the switch is not available.
+    pub settings_json: String,
+    pub copy_label: String,
+    pub copied_line: String,
+}
+
+impl From<mailrs_client::assistant::relay::Outside> for OutsideData {
+    fn from(o: mailrs_client::assistant::relay::Outside) -> OutsideData {
+        OutsideData {
+            title: o.title,
+            description: o.description,
+            switch_title: o.switch_title,
+            switch_line: o.switch_line,
+            available: o.available,
+            on: o.on,
+            settings_title: o.settings_title,
+            settings_json: o.settings_json,
+            copy_label: o.copy_label,
+            copied_line: o.copied_line,
+        }
+    }
+}
+
+#[uniffi::export]
+impl SettingsHandle {
+    /// The Other AI Apps group.
+    pub async fn ai_outside(&self) -> Result<OutsideData, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                mailrs_client::assistant::relay::outside_here(&owned.settings.settings()).into()
+            })
+        })
+        .await
+    }
+
+    /// Lets other AI apps use the mail tools or not, which opens or closes
+    /// the socket they reach them on, and answers the group.
+    pub async fn ai_outside_set(&self, on: bool) -> Result<OutsideData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned.change_settings(mailrs_client::settings::Change::McpServer(on));
+                mailrs_client::assistant::relay::outside_here(&owned.settings.settings()).into()
+            })
+        })
+        .await
+    }
+}

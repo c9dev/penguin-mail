@@ -209,7 +209,63 @@ pub(crate) struct OpenAssistant {
     closed: Cell<bool>,
 }
 
+/// Draws nothing: the assistant outside apps' calls run through.
+struct NullScreen;
+
+impl Screen for NullScreen {
+    fn changed(&self, _change: Change) {}
+    fn allow(&self, _key: String) {}
+}
+
+struct NullSink;
+
+impl AssistantSink for NullSink {
+    fn changed(&self, _change: AssistantChange) {}
+    fn permission(&self, _ask: PermissionAskData) {}
+    fn api_off(&self, _service: String, _enable_url: String) {}
+    fn open_url(&self, _url: String) {}
+    fn copy(&self, _text: String) {}
+    fn show_thread(&self, _key: ThreadKey) {}
+}
+
 impl OpenAssistant {
+    /// An assistant nobody sees, for the calls outside apps make. Its pane
+    /// is closed, so every question a tool puts to it is answered No.
+    pub(crate) fn headless(owned: &Rc<Owned>) -> Rc<OpenAssistant> {
+        let (requests, _) = async_channel::unbounded();
+        let (mut pane, _) = Pane::new(Rc::new(NullScreen), requests);
+        pane.close();
+        Rc::new(OpenAssistant {
+            pane: RefCell::new(pane),
+            sink: Arc::new(NullSink),
+            owned: Rc::downgrade(owned),
+            known: Rc::default(),
+            reported: RefCell::default(),
+            cache: RefCell::default(),
+            closed: Cell::new(true),
+        })
+    }
+
+    /// Runs one call an outside app made: the tools as they are for an
+    /// outside client, which is asked nothing.
+    pub(crate) async fn run_external(
+        self: &Rc<Self>,
+        owned: &Rc<Owned>,
+        name: &str,
+        input: mailrs_client::assistant::relay::Input,
+    ) -> assistant::ToolOutcome {
+        self.read_known(owned).await;
+        Tools::new(
+            owned.core.modules(),
+            Rc::clone(&owned.core) as Rc<dyn Background>,
+            self.desk() as Rc<dyn Desk>,
+            self.effects(),
+        )
+        .external()
+        .run(name, input)
+        .await
+    }
+
     fn effects(self: &Rc<Self>) -> Rc<dyn Effects> {
         Rc::new(AssistantEffects {
             owned: self.owned.clone(),

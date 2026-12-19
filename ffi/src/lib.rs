@@ -40,6 +40,7 @@ mod owner;
 mod protection;
 mod protection_settings;
 mod queued;
+mod relay;
 mod recipients;
 mod rules;
 mod settings;
@@ -76,6 +77,7 @@ pub use contacts::{
     ContactFaceData, FormSectionData, FormSectionKind, FormShapeKind, FromPageData, LinkPageData,
     MergePageData, PersonPageData, TextSpan,
 };
+pub use relay::{is_mcp_relay, run_mcp_relay};
 pub use assistant::{
     AnalysisKind, AssistantChange, AssistantHandle, AssistantSink, AssistantState, AssistantWords,
     AttachmentChipData, BlockData, CardData, ItemData, ModelMenuData, ModelRowData, OnScreenData,
@@ -197,7 +199,7 @@ pub use settings::{
     AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
     KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
     UsedForData, WebData, WebKeyData, WebShowsData, McpData, McpEditorData, McpInputData,
-    McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, SkillNetworkData,
+    McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, OutsideData, SkillNetworkData,
     SkillRowData, SkillsData,
     AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
     DayData, GmailLineData, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,

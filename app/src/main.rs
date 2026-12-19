@@ -255,27 +255,10 @@ fn main() -> glib::ExitCode {
     // relays tool calls to the running window, so it needs no GTK.
     // `--mcp` is the same relay for outside AI tools, which find the app's
     // standing socket themselves.
-    let flag = args.get(1).map(String::as_str);
-    if matches!(flag, Some("--mcp-bridge" | "--mcp")) {
-        let socket = match (flag, args.get(2)) {
-            (Some("--mcp"), _) => mailrs_ai::bridge::mcp_socket(),
-            (_, Some(socket)) => Some(std::path::PathBuf::from(socket)),
-            _ => None,
-        };
-        let Some(socket) = socket else {
-            eprintln!("--mcp-bridge needs a socket path, and --mcp a runtime folder of your own");
-            return glib::ExitCode::FAILURE;
-        };
-        let runtime = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .expect("a tokio runtime starts");
-        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(&socket)) {
-            Ok(()) => glib::ExitCode::SUCCESS,
-            Err(err) => {
-                eprintln!("mcp bridge: {err}");
-                glib::ExitCode::FAILURE
-            }
+    if mailrs_client::assistant::relay::is_relay(&args) {
+        return match mailrs_client::assistant::relay::run(&args) {
+            0 => glib::ExitCode::SUCCESS,
+            _ => glib::ExitCode::FAILURE,
         };
     }
     // The language is the one preference read before the window exists,
