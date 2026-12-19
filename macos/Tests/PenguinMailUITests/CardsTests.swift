@@ -242,6 +242,136 @@ struct CardsTests {
         #expect(said.isEmpty)
     }
 
+    @Test func showInCalendarAsksRustAndRaisesTheMainWindow() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the card to offer Show in Calendar") { conversation.invitation?.calendar == .show }
+        var raised = 0
+        conversation.calendarShown = { raised += 1 }
+        await conversation.showInCalendar()
+        #expect(raised == 1, "the window comes forward once Rust shows the event")
+        // Rust put the Calendar on screen; the switch reads it.
+        await model.spaces.refresh()
+        #expect(model.spaces.data?.shown == .calendar)
+        try await leaveOnMail(model.spaces)
+    }
+
+    @Test func aBookingCardsShowRaisesTheMainWindowToo() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var raised = 0
+        conversation.calendarShown = { raised += 1 }
+        conversation.carder = { _, _ in .shown }
+        await conversation.cardAction("mailrs:card/show/1")
+        #expect(raised == 1)
+    }
+
+    @Test func aClosedConversationShowsNothingInTheCalendar() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var raised = 0
+        conversation.calendarShown = { raised += 1 }
+        // Show in Calendar on the event card, answered after the person left.
+        var release: CheckedContinuation<Void, Never>?
+        conversation.shower = { _ in
+            await withCheckedContinuation { release = $0 }
+            return true
+        }
+        let asking = Task { await conversation.showInCalendar() }
+        try await until("the answer to wait") { release != nil }
+        conversation.leave()
+        release?.resume()
+        await asking.value
+        #expect(raised == 0, "the calendar is not shown for a conversation that left")
+    }
+
+    @Test func aClosedConversationShowsNothingForABookingCard() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var raised = 0
+        conversation.calendarShown = { raised += 1 }
+        var release: CheckedContinuation<Void, Never>?
+        conversation.carder = { _, _ in
+            await withCheckedContinuation { release = $0 }
+            return .shown
+        }
+        let asking = Task { await conversation.cardAction("mailrs:card/show/1") }
+        try await until("the card answer to wait") { release != nil }
+        conversation.leave()
+        release?.resume()
+        await asking.value
+        #expect(raised == 0)
+    }
+
+    @Test func grantAccessAsksWithRustsWords() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        let ask = PermissionAskData(
+            account: 3, heading: "Allow calendar access", body: "Rust's words", browser: .google)
+        conversation.accessor = { _ in ask }
+        var asked: [PermissionAskData] = []
+        conversation.permissionAsked = { asked.append($0) }
+        await conversation.grantCalendarAccess()
+        #expect(asked == [ask], "the sheet reads what Rust said, nothing of Swift's")
+        // An account with nothing to ask puts no sheet up.
+        conversation.accessor = { _ in nil }
+        await conversation.grantCalendarAccess()
+        #expect(asked.count == 1)
+    }
+
+    @Test func removeFromCalendarShowsRustsUndo() async throws {
+        let (model, mail) = try await shown("Your booking is confirmed")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        // The card comes with the page or as a patch to it.
+        func html() -> String {
+            (conversation.page?.html ?? "") + (conversation.patch?.articles.map(\.html).joined() ?? "")
+        }
+        try await until("the booking card") { html().contains("mailrs:card/calendar/") }
+        let page = html()
+        let marker = try #require(page.range(of: "mailrs:card/calendar/"))
+        let id = page[marker.upperBound...].prefix(while: \.isNumber)
+        // File the stay, then take it off again.
+        await conversation.cardAction("mailrs:card/calendar/\(id)")
+        if let choice = conversation.calendarChoice, let first = choice.targets.first {
+            await conversation.addBooking(choice.booking, to: first)
+        }
+        await conversation.cardAction("mailrs:card/remove/\(id)")
+        try await until("Rust's Undo offer in the toast bar") { model.toastButton?.title == "Undo" }
+        #expect(model.toast?.isEmpty == false)
+        try await leaveOnMail(model.spaces)
+    }
+
+    @Test func remindOnACardSaysRustsLine() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        let outcome = ActOutcome(
+            toast: "Reminder set for Wednesday 9:00", undo: 5, moveOn: true, next: nil,
+            question: nil, grant: nil)
+        conversation.carder = { _, _ in .acted(outcome: outcome) }
+        var acted: [ActOutcome] = []
+        conversation.acted = { acted.append($0) }
+        await conversation.cardAction("mailrs:card/remind/1")
+        #expect(acted == [outcome], "its words, its Undo and its step past the conversation")
+    }
+
+    @Test func aGuestsLineIsRusts() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the guests") { conversation.invitation?.guests != nil }
+        let rows = try #require(conversation.invitation?.guests?.rows)
+        #expect(!rows.isEmpty)
+        // The card draws `line`; Swift joins no name and answer of its own.
+        for row in rows { #expect(row.line == "\(row.name): \(row.said)") }
+    }
+
     @Test func theEventCardAndThePassRenderForALook() async throws {
         let (model, mail) = try await shown("Invitation: Offline editor design review")
         defer { model.stop(); mail.close() }
@@ -262,6 +392,14 @@ struct CardsTests {
             try png.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
         }
         try write(image, "event-card.png")
+        // Show in Calendar and the Grant Access line, as Rust's flags set them.
+        var on = card
+        on.calendar = .show
+        on.access = true
+        let shownView = EventCard(card: on, model: actions).frame(width: 640).environment(\.colorScheme, .light)
+        let shownRenderer = ImageRenderer(content: shownView)
+        shownRenderer.scale = 2
+        try write(try #require(shownRenderer.nsImage), "event-card-show.png")
         let leg = PassLegData(
             name: "BA 117, LHR → JFK", width: 5,
             modules: (0..<25).map { ($0 * 7) % 3 == 0 }, label: "code")

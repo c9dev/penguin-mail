@@ -69,6 +69,40 @@ extension Conversation {
         openFile(URL(fileURLWithPath: path))
     }
 
+    /// Show in Calendar on the event card: Rust puts the Calendar on the
+    /// event and the host raises the window, from a conversation window too.
+    /// An event that left the calendar shows nothing, and the card offers Add
+    /// to Calendar again.
+    public func showInCalendar() async {
+        guard let asked = session else { return }
+        let (id, handle) = (asked.id, asked.handle)
+        let shown: Bool
+        if let shower {
+            shown = (try? await shower(handle)) ?? false
+        } else {
+            shown = (try? await handle.showInCalendar()) ?? false
+        }
+        // Rust answers false for a conversation that left; this checks again,
+        // since the person may have moved on while the answer came.
+        guard session?.id == id, shown else { return }
+        calendarShown()
+    }
+
+    /// Grant Access on the event card: asks with Rust's words, then the
+    /// host signs the account in again.
+    public func grantCalendarAccess() async {
+        guard let asked = session else { return }
+        let (id, handle) = (asked.id, asked.handle)
+        let ask: PermissionAskData?
+        if let accessor {
+            ask = (try? await accessor(handle)) ?? nil
+        } else {
+            ask = (try? await handle.calendarAccess()) ?? nil
+        }
+        guard session?.id == id, let ask else { return }
+        permissionAsked(ask)
+    }
+
     /// A button of a booking or account card, as the page's link says.
     public func cardAction(_ link: String) async {
         guard let asked = session else { return }
@@ -136,9 +170,10 @@ extension Conversation {
             calendarChoice = CalendarChoice(booking: booking, targets: targets)
         case .needsPermission, .nothing:
             break
-        // The two the calendar adds are drawn in the next task.
-        case .shown, .acted:
-            break
+        case .shown:
+            calendarShown()
+        case .acted(let outcome):
+            acted(outcome)
         }
     }
 

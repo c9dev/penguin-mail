@@ -32,7 +32,7 @@ struct EventCard: View {
                     if let guests = card.guests {
                         Menu(guests.label) {
                             ForEach(Array(guests.rows.enumerated()), id: \.offset) { _, row in
-                                Text("\(row.name): \(row.said)")
+                                Text(row.line)
                             }
                         }
                         .menuStyle(.borderlessButton)
@@ -56,7 +56,9 @@ struct EventCard: View {
                 Text(went).font(.caption).foregroundStyle(.secondary)
             }
             if card.access {
-                Text(tr("Grant Access")).font(.caption).foregroundStyle(.secondary)
+                Button(tr("Grant Access")) { model.grantAccess() }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
             }
         }
         .padding(10)
@@ -142,6 +144,9 @@ struct EventCard: View {
     }
 
     @ViewBuilder private var actions: some View {
+        if card.calendar == .show {
+            Button(tr("Show in Calendar")) { model.showInCalendar() }
+        }
         if card.calendar == .add {
             HStack {
                 if card.targets.count > 1 {
@@ -180,6 +185,8 @@ struct EventCardActions {
     var add: (AddTargetData, [UInt32]) -> Void
     var openInCalendar: () -> Void
     var open: (String) -> Void
+    var showInCalendar: () -> Void = {}
+    var grantAccess: () -> Void = {}
 }
 
 /// The hours around the event, with the account's other events as blocks and

@@ -49,7 +49,9 @@ struct ConversationView: View {
                                 openInCalendar: { Task { await conversation.openInvitationInCalendar() } },
                                 open: { link in
                                     if let url = URL(string: link) { openURL(url) }
-                                }))
+                                },
+                                showInCalendar: { Task { await conversation.showInCalendar() } },
+                                grantAccess: { Task { await conversation.grantCalendarAccess() } }))
                     }
                     if let note = conversation.cardUndo {
                         CardUndoBar(

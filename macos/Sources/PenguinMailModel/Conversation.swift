@@ -118,6 +118,9 @@ public final class Conversation {
     public var acted: (ActOutcome) -> Void = { _ in }
     /// Gmail wants a permission before it goes on: the host asks.
     public var permissionAsked: (PermissionAskData) -> Void = { _ in }
+    /// Rust put the Calendar on the event a card named: the host raises the
+    /// main window and reads the switch again.
+    public var calendarShown: () -> Void = {}
 
     /// The Undo a report offers, until it goes unused for a while.
     public internal(set) var cardUndo: CardUndo?
@@ -132,6 +135,8 @@ public final class Conversation {
     @ObservationIgnored var leaver: (@MainActor (ThreadHandle, Bool) async throws -> UnsubscribeStep)?
     @ObservationIgnored var blocker: (@MainActor (ThreadHandle, MailboxKey) async throws -> BlockOutcome)?
     @ObservationIgnored var carder: (@MainActor (ThreadHandle, String) async throws -> CardAnswer)?
+    @ObservationIgnored var shower: (@MainActor (ThreadHandle) async throws -> Bool)?
+    @ObservationIgnored var accessor: (@MainActor (ThreadHandle) async throws -> PermissionAskData?)?
 
     /// Shows a message's source in a window of its own. The host sets it.
     public var showSource: (SourceData) -> Void = { _ in }

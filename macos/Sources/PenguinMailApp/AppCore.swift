@@ -437,6 +437,14 @@ final class AppCore {
         conversation.showSource = { [weak core] data in core?.openSource(data) }
         conversation.quickLook = { url, closed in QuickLook.shared.show(url, closed: closed) }
         conversation.openLink = { url in NSWorkspace.shared.open(url) }
+        // A card's Show in Calendar raises the main window, whichever window
+        // the conversation is in, and reads the switch again.
+        conversation.calendarShown = { [weak core] in
+            guard let core else { return }
+            core.showWindow("main")
+            NSApp.activate()
+            Task { await core.main.spaces.refresh() }
+        }
         conversation.openFile = { url in NSWorkspace.shared.open(url) }
         conversation.copyText = { text in
             NSPasteboard.general.clearContents()
