@@ -30,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- iCloud calendars that stayed empty now fill in. Penguin Mail reads every calendar once more after this update, and no longer marks an iCloud calendar as read when iCloud listed its events but sent none.
 - Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
 - Asking the assistant to read a PDF no longer crashes the app.
 - The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
