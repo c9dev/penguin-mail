@@ -466,7 +466,7 @@ impl ContactsHandle {
 }
 
 /// Says a move's question to the sink, when the form holds typing.
-fn asked(sink: &Arc<dyn ContactsSink>, leave: Leave) {
+pub(super) fn asked(sink: &Arc<dyn ContactsSink>, leave: Leave) {
     if let Leave::Ask(q) = leave {
         sink.question(ContactsQuestionData {
             heading: q.heading,

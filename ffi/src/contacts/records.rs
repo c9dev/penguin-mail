@@ -856,3 +856,77 @@ pub struct ContactManyData {
     pub title: String,
     pub delete: String,
 }
+
+/// What a save does to the photo.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum PhotoChangeData {
+    /// The photo stays as it is.
+    Keep,
+    /// The photo goes.
+    Remove,
+    /// The photo is this square picture, as PNG.
+    Replace { png: Vec<u8> },
+}
+
+impl From<PhotoChangeData> for form::PhotoChange {
+    fn from(change: PhotoChangeData) -> Self {
+        match change {
+            PhotoChangeData::Keep => form::PhotoChange::Keep,
+            PhotoChangeData::Remove => form::PhotoChange::Remove,
+            PhotoChangeData::Replace { png } => form::PhotoChange::Replace(png),
+        }
+    }
+}
+
+/// What a form's Save came to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum SaveOutcome {
+    /// Saved, or nothing to save: the form closed.
+    Saved,
+    /// Not saved: Rust's words say why, and the form stays.
+    Said { words: String },
+}
+
+/// The square a crop keeps, in pixels of the picture from its top left,
+/// and the side the kept square is scaled to.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SquareData {
+    pub left: f64,
+    pub top: f64,
+    pub side: f64,
+    pub face: u32,
+}
+
+impl From<ContactValuesData> for form::Values {
+    fn from(v: ContactValuesData) -> Self {
+        let field = |f: ContactFieldData| mailrs_domain::contact::Field {
+            label: f.label,
+            value: f.value,
+        };
+        form::Values {
+            name: v.name,
+            organization: v.organization,
+            emails: v.emails,
+            phones: v.phones,
+            birthday: v.birthday,
+            notes: v.notes,
+            // Seven parts to an address: a short row is padded, a long
+            // one cut.
+            addresses: v
+                .addresses
+                .into_iter()
+                .map(|a| {
+                    let mut parts: [String; 7] = Default::default();
+                    for (part, text) in parts.iter_mut().zip(a) {
+                        *part = text;
+                    }
+                    parts
+                })
+                .collect(),
+            urls: v.urls,
+            groups: v.groups,
+            dates: v.dates.into_iter().map(field).collect(),
+            custom: v.custom.into_iter().map(field).collect(),
+        }
+    }
+}

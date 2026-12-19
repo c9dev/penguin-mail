@@ -1,6 +1,7 @@
 //! Contacts for Swift: the address books kept read, and the space's own
 //! handle.
 
+mod form;
 mod handle;
 pub(crate) mod keep;
 mod records;

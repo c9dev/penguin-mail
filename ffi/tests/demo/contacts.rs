@@ -1082,3 +1082,510 @@ fn a_delete_answered_after_close_still_tells_the_composers() {
         running.mail.close();
     }
 }
+
+// The form and the photo.
+
+use mailrs_ffi::{ContactFormData, FormSectionKind, PersonPageData, PhotoChangeData, SaveOutcome};
+
+fn form_now(heard: &Heard) -> Option<ContactFormData> {
+    match heard.pages.lock().unwrap().last() {
+        Some(ContactPageData::Form { form }) => Some(form.clone()),
+        _ => None,
+    }
+}
+
+fn person_now(heard: &Heard) -> Option<PersonPageData> {
+    match heard.pages.lock().unwrap().last() {
+        Some(ContactPageData::Person { page }) => Some(page.clone()),
+        _ => None,
+    }
+}
+
+/// Selects the person named `name` and waits for their page.
+fn show_person(
+    running: &mut Running,
+    heard: &Arc<Heard>,
+    space: &Arc<ContactsHandle>,
+    name: &str,
+) -> PersonPageData {
+    let row = row_named(heard, name);
+    running.wait(30, space.select(Some(row.id))).unwrap();
+    let wanted = row.name.clone();
+    until("the page", heard, |h| {
+        person_now(h).is_some_and(|p| p.name == wanted && !p.mail_pending && !p.key_pending)
+    });
+    person_now(heard).unwrap()
+}
+
+fn open_form_of(
+    running: &mut Running,
+    heard: &Arc<Heard>,
+    space: &Arc<ContactsHandle>,
+    name: &str,
+) -> ContactFormData {
+    let page = show_person(running, heard, space, name);
+    running.wait(30, space.edit(page.actions.edit)).unwrap();
+    until("the form", heard, |h| form_now(h).is_some());
+    form_now(heard).unwrap()
+}
+
+/// The demo's smallest PNG: one pixel.
+const PIXEL: [u8; 67] = [
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xf0,
+    0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x89, 0x99, 0x3d, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+    0x4e, 0x44, 0xae,
+];
+
+#[test]
+fn a_new_contact_form_names_the_accounts_it_can_save_to() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let form = form_now(&heard).unwrap();
+        assert!(form.new, "{mode:?}");
+        assert!(form.editing.is_none());
+        assert_eq!(
+            form.targets.len(),
+            5,
+            "the five accounts that keep contacts"
+        );
+        assert!((form.chosen as usize) < form.targets.len());
+        assert!(!form.title.is_empty() && !form.hint.is_empty());
+        assert!(form.no_targets.is_none());
+        let kinds: Vec<FormSectionKind> = form.sections.iter().map(|s| s.kind).collect();
+        assert_eq!(kinds[0], FormSectionKind::Emails, "{kinds:?}");
+        assert!(kinds.contains(&FormSectionKind::Addresses));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn an_edit_form_lists_only_the_fields_the_contact_has_and_a_new_one_opens_blank() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        assert!(!form.new, "{mode:?}");
+        assert!(form.editing.is_some());
+        assert_eq!(form.values.name, "Priya Raman");
+        let emails = form
+            .sections
+            .iter()
+            .find(|s| s.kind == FormSectionKind::Emails)
+            .unwrap();
+        assert!(
+            emails
+                .rows
+                .iter()
+                .any(|r| r.iter().any(|c| c == "priya@fernwood.example")),
+            "{:?}",
+            emails.rows
+        );
+        // What the contact does not have is not a row: the Add line makes it.
+        for section in &form.sections {
+            assert!(
+                section.rows.iter().all(|r| r.iter().any(|c| !c.is_empty())),
+                "{:?}: {:?}",
+                section.kind,
+                section.rows
+            );
+        }
+        assert!(form.others.len() >= 2, "Priya is held by several accounts");
+        // A new contact has no rows; each section says how many blank ones
+        // the form opens with.
+        running.wait(30, space.begin_new()).unwrap();
+        until("the new form", &heard, |h| {
+            form_now(h).is_some_and(|f| f.new)
+        });
+        let fresh = form_now(&heard).unwrap();
+        for section in &fresh.sections {
+            assert!(section.rows.is_empty(), "{:?}", section.kind);
+        }
+        let emails = fresh
+            .sections
+            .iter()
+            .find(|s| s.kind == FormSectionKind::Emails)
+            .unwrap();
+        assert_eq!(emails.at_least, 1, "an address row is there to type in");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn save_with_nothing_changed_returns_to_the_page() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        let target = form.editing.as_ref().unwrap().account;
+        let outcome = running
+            .wait(
+                30,
+                space.save(form.values.clone(), target, PhotoChangeData::Keep),
+            )
+            .unwrap();
+        assert_eq!(outcome, SaveOutcome::Saved, "{mode:?}");
+        until("the page again", &heard, |h| person_now(h).is_some());
+        assert_eq!(person_now(&heard).unwrap().name, "Priya Raman");
+        assert!(lane_now(&heard).is_none(), "nothing was written");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn save_writes_only_what_changed_and_the_person_redraws() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        let target = form.editing.as_ref().unwrap().account;
+        let mut values = form.values.clone();
+        values.organization = "Penguin Mail".into();
+        let outcome = running
+            .wait(30, space.save(values, target, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(outcome, SaveOutcome::Saved, "{mode:?}");
+        until("the page with the change", &heard, |h| {
+            person_now(h).is_some_and(|p| {
+                p.sections
+                    .iter()
+                    .flat_map(|s| s.lines.iter())
+                    .any(|l| l.text == "Penguin Mail")
+            })
+        });
+        let page = person_now(&heard).unwrap();
+        assert_eq!(page.name, "Priya Raman", "the name was not touched");
+        assert_eq!(rows(&heard), 12);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_name_and_no_address_saves_and_neither_is_refused() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let form = form_now(&heard).unwrap();
+        let target = form.targets[form.chosen as usize].account;
+        let mut values = form.values.clone();
+        values.name = "Nina New".into();
+        let outcome = running
+            .wait(30, space.save(values, target, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(
+            outcome,
+            SaveOutcome::Saved,
+            "a name alone is enough: {mode:?}"
+        );
+        until("the new person", &heard, |h| rows(h) == 13);
+        // An address alone is enough too.
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form again", &heard, |h| form_now(h).is_some());
+        let mut values = form_now(&heard).unwrap().values;
+        values.emails = vec!["alone@example.org".into()];
+        let outcome = running
+            .wait(30, space.save(values, target, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(outcome, SaveOutcome::Saved, "{mode:?}");
+        until("both", &heard, |h| rows(h) == 14);
+        // Neither is refused: nothing to save says so.
+        running.wait(30, space.begin_new()).unwrap();
+        until("a third form", &heard, |h| form_now(h).is_some());
+        let blank = form_now(&heard).unwrap().values;
+        let outcome = running
+            .wait(30, space.save(blank, target, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(
+            outcome,
+            SaveOutcome::Said {
+                words: "Enter a name or an email address.".into()
+            },
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_bad_address_is_refused_in_gtks_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let form = form_now(&heard).unwrap();
+        let target = form.targets[0].account;
+        let mut values = form.values.clone();
+        values.name = "Bad Address".into();
+        values.emails = vec!["not an address".into()];
+        let outcome = running
+            .wait(30, space.save(values, target, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(
+            outcome,
+            SaveOutcome::Said {
+                words: "Enter a valid email address.".into()
+            },
+            "{mode:?}"
+        );
+        assert_eq!(rows(&heard), 12, "nothing was written");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn an_account_turned_off_refuses() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let mut values = form_now(&heard).unwrap().values;
+        values.name = "Nobody Home".into();
+        // No account of this number keeps contacts.
+        let outcome = running
+            .wait(30, space.save(values, 9999, PhotoChangeData::Keep))
+            .unwrap();
+        assert_eq!(
+            outcome,
+            SaveOutcome::Said {
+                words: "Turn contacts on for an account first.".into()
+            },
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_photo_replaces_and_removes() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        assert!(!form.has_photo);
+        let target = form.editing.as_ref().unwrap().account;
+        let outcome = running
+            .wait(
+                30,
+                space.save(
+                    form.values.clone(),
+                    target,
+                    PhotoChangeData::Replace {
+                        png: PIXEL.to_vec(),
+                    },
+                ),
+            )
+            .unwrap();
+        assert_eq!(outcome, SaveOutcome::Saved, "{mode:?}");
+        until("a face with a photo", &heard, |h| {
+            person_now(h).is_some_and(|p| p.face.file.is_some())
+        });
+        let file = person_now(&heard).unwrap().face.file.unwrap();
+        assert!(std::path::Path::new(&file).is_file(), "{file}");
+        // The form now says it has a photo, and Remove takes it away.
+        let page = person_now(&heard).unwrap();
+        running.wait(30, space.edit(page.actions.edit)).unwrap();
+        until("the form with a photo", &heard, |h| {
+            form_now(h).is_some_and(|f| f.has_photo)
+        });
+        let outcome = running
+            .wait(
+                30,
+                space.save(form.values.clone(), target, PhotoChangeData::Remove),
+            )
+            .unwrap();
+        assert_eq!(outcome, SaveOutcome::Saved, "{mode:?}");
+        until("the face without", &heard, |h| {
+            person_now(h).is_some_and(|p| p.face.file.is_none())
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_photo_over_the_limit_is_refused() {
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    let mail = &running.mail;
+    assert!(mail.photo_readable(1024, 768, 200_000));
+    assert!(!mail.photo_readable(0, 768, 100), "an empty picture");
+    assert!(!mail.photo_readable(8000, 8000, 100), "64 million pixels");
+    assert!(
+        !mail.photo_readable(100, 100, 17 * 1024 * 1024),
+        "17 MiB of file"
+    );
+    running.mail.close();
+}
+
+#[test]
+fn leaving_a_dirty_form_asks_and_discarding_leaves() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        open_form_of(&mut running, &heard, &space, "Priya");
+        // A clean form leaves without asking.
+        running.wait(30, space.show_list("vips".into())).unwrap();
+        until("the VIPs", &heard, |h| {
+            h.last_list().is_some_and(|l| l.list_id == "vips")
+        });
+        assert!(heard.questions.lock().unwrap().is_empty(), "{mode:?}");
+        // A form that holds typing asks first.
+        running.wait(30, space.show_list("all".into())).unwrap();
+        until("all", &heard, all_listed);
+        open_form_of(&mut running, &heard, &space, "Priya");
+        running.wait(30, space.form_changed(true)).unwrap();
+        running.wait(30, space.show_list("vips".into())).unwrap();
+        until("the question", &heard, |h| {
+            !h.questions.lock().unwrap().is_empty()
+        });
+        let question = heard.questions.lock().unwrap()[0].clone();
+        assert_eq!(question.heading, "Discard Contact Changes?");
+        assert_eq!(
+            heard.last_list().unwrap().list_id,
+            "all",
+            "it has not moved"
+        );
+        // Keep editing stays.
+        running.wait(30, space.left(false)).unwrap();
+        assert!(form_now(&heard).is_some(), "{mode:?}");
+        // Discard leaves.
+        running.wait(30, space.show_list("vips".into())).unwrap();
+        until("the question again", &heard, |h| {
+            h.questions.lock().unwrap().len() == 2
+        });
+        running.wait(30, space.left(true)).unwrap();
+        until("the VIPs list", &heard, |h| {
+            h.last_list().is_some_and(|l| l.list_id == "vips")
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn choosing_another_account_asks_when_dirty() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        let here = form.editing.clone().unwrap();
+        let other = form
+            .others
+            .iter()
+            .find(|k| **k != here)
+            .cloned()
+            .expect("another account holds Priya");
+        // Clean: the form moves at once.
+        running.wait(30, space.edit(Some(other.clone()))).unwrap();
+        until("the other form", &heard, |h| {
+            form_now(h).is_some_and(|f| f.editing.as_ref() == Some(&other))
+        });
+        assert!(heard.questions.lock().unwrap().is_empty());
+        // Dirty: it asks, and Discard moves.
+        running.wait(30, space.form_changed(true)).unwrap();
+        running.wait(30, space.edit(Some(here.clone()))).unwrap();
+        until("the question", &heard, |h| {
+            !h.questions.lock().unwrap().is_empty()
+        });
+        assert_eq!(form_now(&heard).unwrap().editing.as_ref(), Some(&other));
+        running.wait(30, space.left(true)).unwrap();
+        until("back to the first", &heard, |h| {
+            form_now(h).is_some_and(|f| f.editing.as_ref() == Some(&here))
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_square_is_rusts_not_swifts() {
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    // A 1000 by 500 picture at zoom 2 keeps a 250 pixel square, centered.
+    let square = running.mail.photo_square(1000, 500, 2.0, 0.5, 0.5);
+    assert_eq!(square.side, 250.0);
+    assert_eq!((square.left, square.top), (375.0, 125.0));
+    assert_eq!(square.face, 256);
+    let corner = running.mail.photo_square(1000, 500, 1.0, 0.0, 1.0);
+    assert_eq!((corner.left, corner.top, corner.side), (0.0, 0.0, 500.0));
+    running.mail.close();
+}
+
+#[test]
+fn closing_the_contacts_drops_a_save_answer_and_keeps_what_was_written() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (reached, reaching) = async_channel::unbounded();
+        let (let_go, release) = async_channel::bounded::<()>(1);
+        let gate = Arc::new(Gate {
+            only: "write",
+            reached,
+            release,
+        });
+        let mail = Arc::clone(&running.mail);
+        let space = running
+            .wait(
+                30,
+                mail.open_contacts_holding(Arc::clone(&heard) as Arc<dyn ContactsSink>, gate),
+            )
+            .unwrap();
+        until("the list", &heard, |h| rows(h) == 12);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the form", &heard, |h| form_now(h).is_some());
+        let form = form_now(&heard).unwrap();
+        let target = form.targets[0].account;
+        let mut values = form.values.clone();
+        values.name = "Late Save".into();
+        let saving = Arc::clone(&space);
+        std::thread::spawn(move || {
+            let _ = futures::executor::block_on(saving.save(values, target, PhotoChangeData::Keep));
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        space.close();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let (lists, pages, lanes) = (
+            heard.lists.lock().unwrap().len(),
+            heard.pages.lock().unwrap().len(),
+            heard.lanes.lock().unwrap().len(),
+        );
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(1000));
+        assert_eq!(
+            heard.lists.lock().unwrap().len(),
+            lists,
+            "{mode:?}: no list"
+        );
+        assert_eq!(
+            heard.pages.lock().unwrap().len(),
+            pages,
+            "{mode:?}: no page"
+        );
+        assert_eq!(
+            heard.lanes.lock().unwrap().len(),
+            lanes,
+            "{mode:?}: no lane"
+        );
+        let again = Arc::new(Heard::default());
+        let _second = open_contacts(&mut running, &again);
+        until("the second space", &again, all_listed);
+        assert_eq!(rows(&again), 13, "{mode:?}: the contact was written");
+        running.mail.close();
+    }
+}
