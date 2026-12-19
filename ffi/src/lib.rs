@@ -193,6 +193,7 @@ pub use rules::{
 #[cfg(feature = "fake")]
 pub use settings::SettingsHold;
 pub use settings::{
+    AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData, AllowedToolData, RoundsData,
     AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
     DayData, GmailLineData, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
     KeyPressData, KeyRowData, KeySectionData, KeyboardPane, MissingData, NeverRowData, PaneGroup,

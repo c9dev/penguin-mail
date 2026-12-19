@@ -14,6 +14,7 @@ mod common;
 
 mod account_menu;
 mod actions;
+mod ai_settings;
 mod assistant;
 mod auto_reply;
 mod body;

@@ -272,6 +272,7 @@ pub enum PaneKind {
     Keyboard,
     Sync,
     Rules,
+    Ai,
 }
 
 /// A thing Settings has that a search found, and the pane it is in.

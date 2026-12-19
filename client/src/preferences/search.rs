@@ -5,7 +5,7 @@
 use mailrs_domain::translate::gettext;
 use mailrs_sync::config::SyncConfig;
 
-use super::{keyboard, pane};
+use super::{ai, keyboard, pane};
 use crate::settings::Settings;
 
 /// The pane a hit is in.
@@ -20,6 +20,7 @@ pub enum Place {
     Keyboard,
     Sync,
     Rules,
+    Ai,
 }
 
 /// One thing Settings has, and where.
@@ -95,6 +96,17 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> 
         }
     }
     rows(Place::Sync, pane::sync(sync), &mut out);
+    let ai_page = ai::page(settings);
+    for group in [&ai_page.safety, &ai_page.reasoning] {
+        if let Some(title) = &group.title {
+            heading(Place::Ai, title.clone(), &mut out);
+        }
+    }
+    heading(Place::Ai, ai_page.conversation.title.clone(), &mut out);
+    rows(Place::Ai, ai::rows(settings), &mut out);
+    heading(Place::Ai, ai_page.language.title, &mut out);
+    heading(Place::Ai, ai_page.allowed.title, &mut out);
+    heading(Place::Ai, ai_page.conversation.rounds.title, &mut out);
     heading(Place::Rules, gettext("Rules"), &mut out);
     heading(Place::Rules, gettext("New Rule"), &mut out);
     out
@@ -178,6 +190,17 @@ mod tests {
         assert!(find(&all(), "zzzz nothing").is_empty());
         assert!(find(&all(), "   ").is_empty());
         assert!(find(&all(), "").is_empty());
+    }
+
+    #[test]
+    fn settings_search_finds_ask_before_acting() {
+        let hits = find(&all(), "ask before acting");
+        assert_eq!(hits[0].place, Place::Ai);
+        assert_eq!(hits[0].title, "Ask Before Acting");
+        assert_eq!(find(&all(), "reasoning")[0].place, Place::Ai);
+        assert_eq!(find(&all(), "ai language")[0].title, "AI Language");
+        assert_eq!(find(&all(), "always allowed")[0].title, "Always Allowed");
+        assert_eq!(find(&all(), "requests per answer")[0].place, Place::Ai);
     }
 
     #[test]

@@ -18,6 +18,7 @@ use crate::error::FfiError;
 use crate::owner::Owned;
 
 mod accounts;
+mod ai;
 pub(crate) mod panes;
 mod servers;
 
@@ -26,6 +27,10 @@ pub use accounts::{
     GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
     SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SharedData,
     SubscribedData,
+};
+pub use ai::{
+    AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData, AllowedToolData,
+    RoundsData,
 };
 pub use servers::{
     TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,
@@ -682,6 +687,7 @@ impl SettingsHandle {
                             Place::Keyboard => PaneKind::Keyboard,
                             Place::Sync => PaneKind::Sync,
                             Place::Rules => PaneKind::Rules,
+                            Place::Ai => PaneKind::Ai,
                         },
                         title: hit.title,
                         line: hit.line,
