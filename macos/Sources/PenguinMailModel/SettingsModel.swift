@@ -410,6 +410,8 @@ public final class SettingsModel {
 
     /// The Calendar and Contacts Servers sheet, while one is open.
     public var typedServers: TypedServersModel?
+    /// The key or certificate import, while one is open.
+    public var keyImport: KeyImportModel?
 
     /// Opens the sheet that types `id`'s calendar and contacts servers.
     public func editServers(_ id: Int64) async {
@@ -419,6 +421,25 @@ public final class SettingsModel {
         opened.kept = { [weak self] in await self?.loadAccount(id) }
         opened.dismiss = { [weak self] in self?.typedServers = nil }
         typedServers = opened
+    }
+
+    /// Opens the key or certificate import of `kind`: the view shows the
+    /// chooser, then the report. `imported` runs after anything came in, so
+    /// the rows that say what the keyring holds read it again.
+    public func importKeys(_ kind: KeyKind, imported: @escaping () async -> Void) async {
+        keyImport?.close()
+        keyImport = nil
+        guard let opened = await KeyImportModel.open(mail: mail, kind: kind), !closed else { return }
+        opened.onImported = imported
+        opened.dismiss = { [weak self, weak opened] in
+            if self?.keyImport === opened { self?.keyImport = nil }
+        }
+        keyImport = opened
+    }
+
+    public func closeKeyImport() {
+        keyImport?.close()
+        keyImport = nil
     }
 
     public func closeTypedServers() {
@@ -571,6 +592,7 @@ public final class SettingsModel {
         closed = true
         typedServers?.close()
         typedServers = nil
+        closeKeyImport()
         signatureTask?.cancel()
         rules?.close()
         rules = nil
