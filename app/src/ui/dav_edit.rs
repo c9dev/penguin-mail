@@ -7,52 +7,46 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::translate::{fill, gettext, with_reason};
-use mailrs_domain::{Account, Provider};
-use mailrs_store::services::ServiceKind;
+use mailrs_client::preferences::typed_servers::{self, Group, Typed};
+use mailrs_domain::Account;
+use mailrs_domain::translate::gettext;
+use mailrs_store::services::FoundService;
 
 use crate::app::App;
-use mailrs_client::preferences::account::{TypedServer, typed_changes};
-
-/// A server's address and the user name kept with it when the person
-/// typed one. The user name is empty for the account's own.
-pub type Typed<'a> = (&'a str, &'a str);
 
 pub fn present(
     app: &Rc<App>,
     account: &Account,
-    calendar: Typed,
-    contacts: Typed,
+    found: Vec<FoundService>,
     parent: &impl IsA<gtk::Widget>,
     done: impl Fn() + 'static,
 ) {
-    let rows =
-        |url: &str, user: &str, url_title: String, user_title: String, password_title: String| {
-            (
-                adw::EntryRow::builder().title(url_title).text(url).build(),
-                adw::EntryRow::builder()
-                    .title(user_title)
-                    .text(user)
-                    .build(),
-                adw::PasswordEntryRow::builder()
-                    .title(password_title)
-                    .build(),
-            )
-        };
-    let (caldav, caldav_user, caldav_password) = rows(
-        calendar.0,
-        calendar.1,
-        gettext("Calendar (CalDAV) URL"),
-        gettext("Calendar User Name"),
-        gettext("Calendar Password"),
-    );
-    let (carddav, carddav_user, carddav_password) = rows(
-        contacts.0,
-        contacts.1,
-        gettext("Contacts (CardDAV) URL"),
-        gettext("Contacts User Name"),
-        gettext("Contacts Password"),
-    );
+    let sheet = typed_servers::sheet(account, &found);
+    let rows = |group: &Group| {
+        (
+            adw::EntryRow::builder()
+                .title(&group.url_title)
+                .text(&group.url)
+                .build(),
+            adw::EntryRow::builder()
+                .title(&group.user_title)
+                .text(&group.user)
+                .build(),
+            adw::PasswordEntryRow::builder()
+                .title(&group.password_title)
+                .build(),
+        )
+    };
+    // A calendar account's own server is its sign-in: its rows stay out of
+    // the dialog, empty, and `wanted` ignores them.
+    let (caldav, caldav_user, caldav_password) = rows(&sheet.calendar.clone().unwrap_or(Group {
+        url_title: String::new(),
+        user_title: String::new(),
+        password_title: String::new(),
+        url: String::new(),
+        user: String::new(),
+    }));
+    let (carddav, carddav_user, carddav_password) = rows(&sheet.contacts);
     let problem = gtk::Label::builder()
         .wrap(true)
         .xalign(0.0)
@@ -60,16 +54,10 @@ pub fn present(
         .visible(false)
         .build();
     let group = adw::PreferencesGroup::builder()
-        .description(fill(
-            &gettext("Leave a user name and password empty to sign in with {account}'s login."),
-            &[("account", &account.email)],
-        ))
+        .description(&sheet.description)
         .build();
     let page = adw::PreferencesPage::new();
-    // A calendar account's own server is its sign-in, so only the address
-    // book beside it is typed here; its rows stay out of the dialog and,
-    // unchanged, out of the save.
-    if account.provider == Provider::CalDav {
+    if sheet.calendar.is_none() {
         group.add(&carddav);
         group.add(&carddav_user);
         group.add(&carddav_password);
@@ -98,38 +86,27 @@ pub fn present(
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&content));
     let dialog = adw::Dialog::builder()
-        .title(gettext("Calendar and Contacts Servers"))
+        .title(&sheet.title)
         .content_width(480)
         .child(&toolbar)
         .build();
     let (app, account, weak) = (Rc::clone(app), account.clone(), dialog.downgrade());
-    let (was_calendar, was_contacts) = (
-        (calendar.0.to_string(), calendar.1.to_string()),
-        (contacts.0.to_string(), contacts.1.to_string()),
-    );
+    let found = Rc::new(found);
     let done = Rc::new(done);
     save.connect_clicked(move |button| {
-        // A change to the user name or a password typed again counts as
-        // much as a new address: the server is checked with it.
-        let typed = |kind, (url, user, password): (
-            &adw::EntryRow,
-            &adw::EntryRow,
-            &adw::PasswordEntryRow,
-        )| TypedServer {
-            kind,
-            url: url.text().to_string(),
-            user: user.text().to_string(),
-            password: password.text().to_string(),
-        };
-        let wanted = typed_changes(
-            &[
-                (ServiceKind::CalDav, was_calendar.clone()),
-                (ServiceKind::CardDav, was_contacts.clone()),
-            ],
-            vec![
-                typed(ServiceKind::CalDav, (&caldav, &caldav_user, &caldav_password)),
-                typed(ServiceKind::CardDav, (&carddav, &carddav_user, &carddav_password)),
-            ],
+        let typed =
+            |(url, user, password): (&adw::EntryRow, &adw::EntryRow, &adw::PasswordEntryRow)| {
+                Typed {
+                    url: url.text().to_string(),
+                    user: user.text().to_string(),
+                    password: password.text().to_string(),
+                }
+            };
+        let wanted = typed_servers::wanted(
+            &account,
+            &found,
+            typed((&caldav, &caldav_user, &caldav_password)),
+            typed((&carddav, &carddav_user, &carddav_password)),
         );
         button.set_sensitive(false);
         let (app, account, weak, problem, button, done) = (
@@ -152,11 +129,7 @@ pub fn present(
                     )
                     .await
                 {
-                    problem.set_label(&with_reason(
-                        &gettext("Could not use that server: {reason}"),
-                        &err,
-                        &[],
-                    ));
+                    problem.set_label(&typed_servers::problem(&err));
                     problem.set_visible(true);
                     button.set_sensitive(true);
                     return;

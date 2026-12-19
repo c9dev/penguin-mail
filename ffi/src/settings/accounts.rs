@@ -138,6 +138,9 @@ pub struct ServersData {
     pub line: String,
     pub lines: Vec<ServerLineData>,
     pub use_it: String,
+    /// The Edit button: the account's calendar and contacts servers can be
+    /// typed. Every account that lists servers takes them.
+    pub can_edit: bool,
 }
 
 /// What the contacts control shows.
@@ -424,6 +427,7 @@ pub(crate) async fn read_account(owned: &Owned, id: AccountId) -> Option<Account
                 "Penguin Mail looks for these when you add an account, and signs in with the account's password, or the app password you gave for its calendar.",
             ),
             use_it: gettext("Use It"),
+            can_edit: true,
             lines: lines
                 .into_iter()
                 .map(|line| ServerLineData {

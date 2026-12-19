@@ -8,13 +8,13 @@ use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::translate::{fill, gettext, pgettext};
 use mailrs_domain::{Account, AccountId, Provider};
-use mailrs_store::services::{Miss, ServiceKind};
+use mailrs_store::services::Miss;
 use mailrs_sync::{Missing, Offers, Withheld};
 
 use crate::app::App;
 use crate::ui::preferences::google_route::Contacts;
 use mailrs_client::preferences::account::{
-    CalendarRow, ContactsControl, calendar as calendar_row, contacts, not_allowed_line, typed_server,
+    CalendarRow, ContactsControl, calendar as calendar_row, contacts, not_allowed_line,
 };
 use mailrs_client::settings::{Change, Settings};
 
@@ -207,10 +207,6 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 });
             });
         }
-        let (calendar, contacts) = (
-            typed_server(&found, ServiceKind::CalDav),
-            typed_server(&found, ServiceKind::CardDav),
-        );
         edit.connect_clicked(move |button| {
             let (again_app, again_row, again_account, again_shown) = (
                 Rc::clone(&app),
@@ -221,8 +217,7 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
             super::dav_edit::present(
                 &app,
                 &account,
-                (calendar.0.as_str(), calendar.1.as_str()),
-                (contacts.0.as_str(), contacts.1.as_str()),
+                found.clone(),
                 button,
                 move || {
                     if let Some(row) = again_row.upgrade() {

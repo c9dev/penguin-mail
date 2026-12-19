@@ -1852,8 +1852,34 @@ impl Core {
     ) -> Result<()> {
         let (db, secrets, engine) = (self.db.clone(), self.secrets.clone(), self.engine.current());
         let connector = self.connector();
+        let demo = self.demo;
         self.call(async move {
-            let Some((_, user, password)) = dav_login(&db, &secrets, &account).await? else {
+            // The demo's accounts keep no password a server could take, and
+            // its typed servers answer from a stand-in, never the network.
+            let own = match demo {
+                true => dav_login(&db, &secrets, &account).await.ok().flatten(),
+                false => dav_login(&db, &secrets, &account).await?,
+            };
+            if demo {
+                let (user, password) = own
+                    .map(|(_, user, password)| (user, password))
+                    .unwrap_or_else(|| ("demo".into(), "demo".into()));
+                finding::use_typed_login(
+                    &mailrs_sync::fake::probe::DemoProbe,
+                    &db,
+                    Arc::clone(&secrets.passwords),
+                    account.id,
+                    kind,
+                    &url,
+                    (user.as_str(), password.as_str()),
+                    (login.0.as_str(), login.1.as_str()),
+                )
+                .await?;
+                // The demo's sync runs on fakes that no typed address
+                // changes, so there is nothing to start again.
+                return Ok(());
+            }
+            let Some((_, user, password)) = own else {
                 bail!(gettext(
                     "This account keeps no password a calendar or contacts server takes."
                 ));

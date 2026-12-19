@@ -631,3 +631,200 @@ fn a_search_finds_a_row_and_says_its_pane() {
         running.mail.close();
     }
 }
+
+// The Calendar and Contacts Servers sheet.
+
+fn typed(url: &str, user: &str, password: &str) -> mailrs_ffi::TypedServerInput {
+    mailrs_ffi::TypedServerInput {
+        url: url.into(),
+        user: user.into(),
+        password: password.into(),
+    }
+}
+
+fn sheet_of(running: &mut Running, id: i64) -> mailrs_ffi::TypedServersData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, async move { mail.typed_servers(id).await })
+        .unwrap()
+        .expect("the account is there")
+}
+
+fn use_typed(
+    running: &mut Running,
+    id: i64,
+    calendar: mailrs_ffi::TypedServerInput,
+    contacts: mailrs_ffi::TypedServerInput,
+) -> mailrs_ffi::TypedServersOutcome {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(60, async move {
+            mail.use_typed_servers(id, calendar, contacts).await
+        })
+        .unwrap()
+}
+
+/// The demo's IMAP account at Fastmail, which lists servers.
+fn fastmail(running: &mut Running) -> i64 {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.accounts())
+        .unwrap()
+        .into_iter()
+        .find(|a| a.email == "dana@fastmail.example")
+        .expect("the demo's Fastmail account")
+        .id
+}
+
+/// A calendar account the store did not have, as a sign-in once added it.
+fn calendar_account(running: &mut Running) -> i64 {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(|core| -> futures::future::LocalBoxFuture<'static, i64> {
+                Box::pin(async move {
+                    core.db
+                        .write(move |c| {
+                            let id = mailrs_store::accounts::insert_caldav_account(c, "Work calendar", 1)?
+                                .expect("a new calendar account");
+                            mailrs_store::services::save(
+                                c,
+                                id,
+                                &mailrs_store::services::FoundService {
+                                    kind: mailrs_store::services::ServiceKind::CalDav,
+                                    url: "https://cal.contoso.example/dav/".into(),
+                                    user_name: "dana".into(),
+                                    confirmed: true,
+                                    source: "typed".into(),
+                                },
+                            )?;
+                            Ok(id)
+                        })
+                        .await
+                        .expect("the store takes it")
+                })
+            }),
+        )
+        .unwrap()
+}
+
+#[test]
+fn the_sheet_for_a_demo_caldav_account_lists_its_servers() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = calendar_account(&mut running);
+        let sheet = sheet_of(&mut running, id);
+        assert_eq!(sheet.title, "Calendar and Contacts Servers", "{mode:?}");
+        assert!(sheet.calendar.is_none(), "a calendar account's own server is its sign-in");
+        assert_eq!(sheet.contacts.url_title, "Contacts (CardDAV) URL");
+        // An IMAP account at Fastmail shows both, with what was found.
+        let fastmail = fastmail(&mut running);
+        let sheet = sheet_of(&mut running, fastmail);
+        let calendar = sheet.calendar.expect("the calendar group");
+        assert_eq!(calendar.url, "https://caldav.fastmail.example/");
+        assert_eq!(calendar.user, "", "a found server signs in as the account");
+        assert_eq!(sheet.contacts.url, "https://carddav.fastmail.example/");
+        assert!(sheet.description.contains("dana@fastmail.example"));
+        // The Edit button is there on the Accounts pane's servers row.
+        let settings = open_settings(&mut running);
+        let pane = pane_of(&mut running, &settings, fastmail);
+        assert!(pane.servers.expect("the servers row").can_edit);
+        let mail = Arc::clone(&running.mail);
+        assert!(running.wait(30, async move { mail.typed_servers(9999).await }).unwrap().is_none());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_bad_address_says_could_not_use_that_server() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = fastmail(&mut running);
+        let said = use_typed(&mut running, id, typed("", "", ""), typed("http://book.example/", "", ""));
+        let mailrs_ffi::TypedServersOutcome::Said { words } = said else {
+            panic!("{mode:?}: an address that is not HTTPS was taken: {said:?}");
+        };
+        assert!(words.starts_with("Could not use that server: "), "{mode:?}: {words}");
+        // An address no demo server answers on says so, too.
+        let said = use_typed(&mut running, id, typed("", "", ""), typed("https://nowhere.test/", "", ""));
+        assert!(
+            matches!(&said, mailrs_ffi::TypedServersOutcome::Said { words } if words.starts_with("Could not use that server: ")),
+            "{mode:?}: {said:?}"
+        );
+        assert_eq!(
+            sheet_of(&mut running, id).contacts.url,
+            "https://carddav.fastmail.example/",
+            "a refused address changes nothing"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_good_address_is_used_and_the_accounts_pane_redraws() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = fastmail(&mut running);
+        let settings = open_settings(&mut running);
+        // Nothing changed, nothing is checked.
+        let same = use_typed(
+            &mut running,
+            id,
+            typed("https://caldav.fastmail.example/", "", ""),
+            typed("", "", ""),
+        );
+        assert_eq!(same, mailrs_ffi::TypedServersOutcome::Done, "{mode:?}");
+        let used = use_typed(
+            &mut running,
+            id,
+            typed("", "", ""),
+            typed("https://book.work.example/dav/", "dana.work", "app-password"),
+        );
+        assert_eq!(used, mailrs_ffi::TypedServersOutcome::Done, "{mode:?}");
+        let sheet = sheet_of(&mut running, id);
+        assert_eq!(sheet.contacts.url, "https://book.work.example/dav/");
+        assert_eq!(sheet.contacts.user, "dana.work", "a typed user name shows");
+        let pane = pane_of(&mut running, &settings, id);
+        let lines = pane.servers.expect("the servers row").lines;
+        assert!(
+            lines.iter().any(|l| l.subtitle.contains("book.work.example")),
+            "{mode:?}: the pane says where contacts come from: {lines:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn closing_the_sheet_drops_a_late_answer_and_keeps_what_was_used() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = fastmail(&mut running);
+        // The sheet is closed the moment Save is pressed: nobody waits for
+        // the answer, and the server is kept all the same.
+        let mail = Arc::clone(&running.mail);
+        let late = running.call(async move {
+            mail.use_typed_servers(
+                id,
+                typed("https://cal.work.example/", "", ""),
+                typed("", "", ""),
+            )
+            .await
+        });
+        drop(late);
+        let mut kept = String::new();
+        for _ in 0..100 {
+            kept = sheet_of(&mut running, id).calendar.unwrap().url;
+            if kept == "https://cal.work.example/" {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert_eq!(kept, "https://cal.work.example/", "{mode:?}");
+        running.mail.close();
+    }
+}

@@ -13,7 +13,6 @@ use mailrs_domain::{
     Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, Provider,
     RemoveSetting, Role, Target, ThreadSummary,
 };
-use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
     Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope,
@@ -3044,16 +3043,7 @@ impl MainWindow {
                 .services_found(account.id)
                 .await
                 .unwrap_or_default();
-            let book = mailrs_client::preferences::account::typed_server(&found, ServiceKind::CardDav);
-            let calendar = mailrs_client::preferences::account::typed_server(&found, ServiceKind::CalDav);
-            crate::ui::dav_edit::present(
-                &app,
-                &account,
-                (calendar.0.as_str(), calendar.1.as_str()),
-                (book.0.as_str(), book.1.as_str()),
-                &window,
-                || {},
-            );
+            crate::ui::dav_edit::present(&app, &account, found, &window, || {});
         });
     }
 

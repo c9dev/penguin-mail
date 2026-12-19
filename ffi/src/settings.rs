@@ -19,12 +19,16 @@ use crate::owner::Owned;
 
 mod accounts;
 mod panes;
+mod servers;
 
 pub use accounts::{
     AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
     GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
     SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SharedData,
     SubscribedData,
+};
+pub use servers::{
+    TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,
 };
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
@@ -979,7 +983,7 @@ pub(crate) async fn grant_for(owned: &Owned, account: i64) -> Option<GrantData> 
     ))
 }
 
-async fn account_of(owned: &Owned, id: i64) -> Option<mailrs_domain::Account> {
+pub(crate) async fn account_of(owned: &Owned, id: i64) -> Option<mailrs_domain::Account> {
     owned
         .core
         .read(move |c| mailrs_store::accounts::account(c, id))

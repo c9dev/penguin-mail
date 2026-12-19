@@ -188,7 +188,8 @@ pub use settings::{
     PaneKind, PaneRow, PickerData, ReadMoreLink, SchemeKind, SenderData, SenderListRow,
     SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SettingsHandle,
     SettingsHit, SharedData, SpaceData, SubscribedData, TemplateData, TemplateRow, TemplateSaved,
-    TemplatesWords, WorkingHoursData,
+    TemplatesWords, TypedServerGroupData, TypedServerInput, TypedServersData,
+    TypedServersOutcome, WorkingHoursData,
 };
 #[cfg(feature = "fake")]
 pub use setup::SetupHold;
