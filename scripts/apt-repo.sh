@@ -14,36 +14,43 @@ out=$2
 here="$(cd "$(dirname "$0")/.." && pwd)"
 suite=stable
 component=main
-arch=amd64
+# amd64 is required; arm64 appears once a release has built it, so a
+# repository whose newest releases predate it still builds.
+arches=(amd64 arm64)
 
 rm -rf "$out"
-pool="$out/pool/$component/p/penguin-mail"
-binary="$out/dists/$suite/$component/binary-$arch"
-mkdir -p "$pool" "$binary"
-
 shopt -s nullglob
-packages=("$debs"/penguin-mail_*_"$arch".deb)
-if [ ${#packages[@]} -eq 0 ]; then
-    echo "apt-repo.sh: no penguin-mail_*_$arch.deb in $debs" >&2
-    exit 1
-fi
-
-# One stanza per package: its own control fields, then where it sits and
-# its hashes, as dpkg-scanpackages writes them.
-: > "$binary/Packages"
-for deb in "${packages[@]}"; do
-    name=$(basename "$deb")
-    cp "$deb" "$pool/$name"
-    {
-        dpkg-deb -f "$deb"
-        echo "Filename: pool/$component/p/penguin-mail/$name"
-        echo "Size: $(stat -c %s "$deb")"
-        echo "MD5sum: $(md5sum "$deb" | cut -d' ' -f1)"
-        echo "SHA256: $(sha256sum "$deb" | cut -d' ' -f1)"
-        echo
-    } >> "$binary/Packages"
+served=()
+for arch in "${arches[@]}"; do
+    packages=("$debs"/penguin-mail_*_"$arch".deb)
+    if [ ${#packages[@]} -eq 0 ]; then
+        if [ "$arch" = amd64 ]; then
+            echo "apt-repo.sh: no penguin-mail_*_$arch.deb in $debs" >&2
+            exit 1
+        fi
+        continue
+    fi
+    served+=("$arch")
+    pool="$out/pool/$component/p/penguin-mail"
+    binary="$out/dists/$suite/$component/binary-$arch"
+    mkdir -p "$pool" "$binary"
+    # One stanza per package: its own control fields, then where it sits
+    # and its hashes, as dpkg-scanpackages writes them.
+    : > "$binary/Packages"
+    for deb in "${packages[@]}"; do
+        name=$(basename "$deb")
+        cp "$deb" "$pool/$name"
+        {
+            dpkg-deb -f "$deb"
+            echo "Filename: pool/$component/p/penguin-mail/$name"
+            echo "Size: $(stat -c %s "$deb")"
+            echo "MD5sum: $(md5sum "$deb" | cut -d' ' -f1)"
+            echo "SHA256: $(sha256sum "$deb" | cut -d' ' -f1)"
+            echo
+        } >> "$binary/Packages"
+    done
+    gzip -9 -n -k "$binary/Packages"
 done
-gzip -9 -n -k "$binary/Packages"
 
 # The Release file lists every index with its size and hashes. apt checks
 # the signature on it, then each index against it.
@@ -53,20 +60,22 @@ release="$out/dists/$suite/Release"
     echo "Label: Penguin Mail"
     echo "Suite: $suite"
     echo "Codename: $suite"
-    echo "Architectures: $arch"
+    echo "Architectures: ${served[*]}"
     echo "Components: $component"
     echo "Description: Penguin Mail, mail and calendar for Linux"
     echo "Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')"
     for sum in MD5Sum SHA256; do
         echo "$sum:"
-        for index in Packages Packages.gz; do
-            file="$binary/$index"
-            case $sum in
-                MD5Sum) hash=$(md5sum "$file" | cut -d' ' -f1) ;;
-                SHA256) hash=$(sha256sum "$file" | cut -d' ' -f1) ;;
-            esac
-            printf ' %s %s %s\n' "$hash" "$(stat -c %s "$file")" \
-                "$component/binary-$arch/$index"
+        for arch in "${served[@]}"; do
+            for index in Packages Packages.gz; do
+                file="$out/dists/$suite/$component/binary-$arch/$index"
+                case $sum in
+                    MD5Sum) hash=$(md5sum "$file" | cut -d' ' -f1) ;;
+                    SHA256) hash=$(sha256sum "$file" | cut -d' ' -f1) ;;
+                esac
+                printf ' %s %s %s\n' "$hash" "$(stat -c %s "$file")" \
+                    "$component/binary-$arch/$index"
+            done
         done
     done
 } > "$release"

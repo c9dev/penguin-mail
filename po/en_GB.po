@@ -12008,31 +12008,31 @@ msgstr "Drive is turned off in your project."
 msgid "The Google Cloud project Penguin Mail signs in with has the {service} switched off, so Google refuses before it can ask for your permission. Turn it on, wait a minute, and try again."
 msgstr "The Google Cloud project Penguin Mail signs in with has the {service} switched off, so Google refuses before it can ask for your permission. Turn it on, wait a minute, and try again."
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "Download a new .deb to update"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "Updates come from dnf"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "Updates come from pacman"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "Updates come from Flathub"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "Updates come from the Snap Store"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "Updates come from Nix"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "Download a new AppImage to update"
 

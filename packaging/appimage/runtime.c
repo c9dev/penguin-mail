@@ -5,6 +5,14 @@
 #include <string.h>
 #include <unistd.h>
 
+#if defined(__aarch64__)
+#define MULTIARCH "aarch64-linux-gnu"
+#define LOADER "/lib/ld-linux-aarch64.so.1"
+#else
+#define MULTIARCH "x86_64-linux-gnu"
+#define LOADER "/lib64/ld-linux-x86-64.so.2"
+#endif
+
 /* Keep runtime settings out of environ so host programs inherit their own
  * paths. Only processes started with this adapter see these values. */
 static char *(*system_getenv)(const char *);
@@ -28,10 +36,10 @@ __attribute__((constructor)) static void configure(void) {
     const char *data = system_getenv("XDG_DATA_DIRS");
     settings[0].value = g_strdup_printf("%s/usr/share:%s", root, data ? data : "/usr/local/share:/usr/share");
     settings[1].value = g_strconcat(root, "/usr/share/glib-2.0/schemas", NULL);
-    settings[2].value = g_strconcat(root, "/usr/lib/x86_64-linux-gnu/gio/modules", NULL);
+    settings[2].value = g_strconcat(root, "/usr/lib/" MULTIARCH "/gio/modules", NULL);
     settings[3].value = g_strconcat(root, "/usr", NULL);
     settings[4].value = g_strconcat(root, "/usr", NULL);
-    settings[5].value = g_strconcat(root, "/usr/lib/x86_64-linux-gnu/dri", NULL);
+    settings[5].value = g_strconcat(root, "/usr/lib/" MULTIARCH "/dri", NULL);
     settings[6].value = g_strconcat(root, "/usr/share/glvnd/egl_vendor.d/50_mesa.json", NULL);
     settings[7].value = g_strconcat(root, "/etc/fonts/fonts.conf", NULL);
     settings[8].value = g_strconcat(root, "/etc/fonts", NULL);
@@ -54,7 +62,7 @@ GSubprocess *g_subprocess_launcher_spawnv(GSubprocessLauncher *launcher,
     size_t target = 0;
     if (!strcmp(argv[0], "/usr/bin/bwrap") && argv[1] && !strcmp(argv[1], "--args")
         && argv[2] && argv[3] && !strcmp(argv[3], "--")) target = 4;
-    const char *prefix = "/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/";
+    const char *prefix = "/usr/lib/" MULTIARCH "/webkitgtk-6.0/";
     const char *command = argv[target];
     if (!command || !g_str_has_prefix(command, prefix)) return spawn(launcher, argv, error);
     const char *name = command + strlen(prefix);
@@ -62,9 +70,9 @@ GSubprocess *g_subprocess_launcher_spawnv(GSubprocessLauncher *launcher,
         && strcmp(name, "WebKitGPUProcess")) return spawn(launcher, argv, error);
     GPtrArray *args = g_ptr_array_new_with_free_func(g_free);
     for (size_t i = 0; i < target; ++i) g_ptr_array_add(args, g_strdup(argv[i]));
-    g_ptr_array_add(args, g_strconcat(root, "/lib64/ld-linux-x86-64.so.2", NULL));
+    g_ptr_array_add(args, g_strconcat(root, LOADER, NULL));
     g_ptr_array_add(args, g_strdup("--library-path"));
-    g_ptr_array_add(args, g_strdup_printf("%s/usr/lib/x86_64-linux-gnu:%s/lib/x86_64-linux-gnu", root, root));
+    g_ptr_array_add(args, g_strdup_printf("%s/usr/lib/" MULTIARCH ":%s/lib/" MULTIARCH, root, root));
     g_ptr_array_add(args, g_strdup("--preload"));
     g_ptr_array_add(args, g_strdup("$ORIGIN/../../penguin-mail/appimage-runtime.so"));
     g_ptr_array_add(args, g_strconcat(root, command, NULL));
@@ -78,7 +86,7 @@ GSubprocess *g_subprocess_launcher_spawnv(GSubprocessLauncher *launcher,
 void *dlopen(const char *filename, int flags) {
     typedef void *(*Open)(const char *, int);
     Open open = dlsym(RTLD_NEXT, "dlopen");
-    if (root && filename && g_str_has_prefix(filename, "/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/")) {
+    if (root && filename && g_str_has_prefix(filename, "/usr/lib/" MULTIARCH "/webkitgtk-6.0/")) {
         char *path = g_strconcat(root, filename, NULL);
         void *result = open(path, flags);
         g_free(path);

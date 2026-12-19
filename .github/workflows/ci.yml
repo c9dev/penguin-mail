@@ -115,10 +115,6 @@ jobs:
     if: needs.changes.outputs.macos == 'true' || needs.changes.outputs.full == 'true'
     # Kept as ./ rather than zizmor's $/ form, as in release.yml.
     uses: ./.github/workflows/macos.yml # zizmor: ignore[self-repository]
-    with:
-      # Scheduled and manual runs build both. Everyday changes build the
-      # Apple silicon app only.
-      arches: ${{ needs.changes.outputs.full == 'true' && '["arm64","x86_64"]' || '["arm64"]' }}
     # Pull requests exercise packaging without the release credentials.
 
   nix:
