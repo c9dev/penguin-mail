@@ -388,8 +388,8 @@ remove the override once the account is added.
 
 ## Building your own copy
 
-A build signs in to Google or Microsoft only when it was compiled with the
-project's client, from these variables:
+A build signs in to Google only when it was compiled with the project's
+client, from these variables:
 
 - `PENGUIN_MAIL_GOOGLE_CLIENT_ID`
 - `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET`
@@ -401,7 +401,9 @@ The release workflow takes them from the secrets
 read them from `packaging/secrets.env` when that file exists. A copy built
 without them works in every other way and says so when you try to add a
 Google account.
-A copy built without the Microsoft one hides Microsoft in Add Account.
+Without `PENGUIN_MAIL_MICROSOFT_CLIENT_ID`, a build signs in to Microsoft
+with the project's client from `graph/microsoft-client-id`. It is a public
+client with no secret.
 
 To build with a client of your own instead, make one as
 [Your own Google client](#your-own-google-client) says, and put its ID and

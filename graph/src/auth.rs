@@ -395,10 +395,12 @@ pub fn client_from(id: Option<&str>) -> Option<MicrosoftClient> {
     Some(MicrosoftClient::new(id))
 }
 
-/// The project's client, compiled in from `PENGUIN_MAIL_MICROSOFT_CLIENT_ID`,
-/// which the release workflow fills from the `MICROSOFT_CLIENT_ID` secret.
+/// The client from `PENGUIN_MAIL_MICROSOFT_CLIENT_ID` at build time, or else
+/// the project's, kept in `graph/microsoft-client-id`. It is a public client
+/// with no secret, so every build, Nix and Flatpak included, can carry it.
 pub fn built_in_client() -> Option<MicrosoftClient> {
     client_from(option_env!("PENGUIN_MAIL_MICROSOFT_CLIENT_ID"))
+        .or_else(|| client_from(Some(include_str!("../microsoft-client-id"))))
 }
 
 /// Receives Microsoft's redirect on `localhost` during consent. It
