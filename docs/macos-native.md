@@ -172,6 +172,34 @@ for its hour opens read-only under a banner with Cancel Send. Edit > Undo in
 a composer or a message window leaves the main window's last mail action
 alone.
 
+The calendar sits beside Mail in the same window. A switch at the top of the
+sidebar (Option-1 for Mail, Option-2 for the Calendar, both in the View menu)
+remembers the space and counts the invitations that wait for an answer. The
+page shows a day, a week, a month or the agenda, with Today and the arrows
+(T, D, W, M, A and the arrow keys as in the GTK app), a red line at now,
+working hours left unshaded, overlapping events sharing a column and "N more"
+on a crowded day. The sidebar lists the calendars of every account: untick one
+and its events leave, change its color, rename it, delete it after a question,
+add a holiday calendar, show the hidden ones, mute its reminders. A mini month
+moves the page. Clicking an event opens its popover with the guests, the
+place in Maps, Join, a Yes, Maybe or No with a note, and Open the invitation in
+Mail. Dragging an event moves it, stretching its end changes its length, and
+dragging across empty time makes a new one (N does the same, with More Details
+to open the editor). The editor is a sheet with every row of the GTK editor:
+repeat and custom repeat, time zone, guests with suggestions, Google Meet,
+reminders and a file from this Mac on a Google account with Drive. A change
+shows a toast with Undo, which Command-Z also takes, a meeting asks whether
+the guests hear of it, a repeating event asks which events, and quitting with
+an Undo toast up writes the change first. The calendar has its own search.
+The View menu carries Day, Week, Month, Agenda, Today, Go to Date (G),
+Refresh (Command-R, which turns the toolbar button into a spinner) and Show
+Declined Events, File has New Event and Edit has Delete, all with Rust's
+words and keys. A card under the mailboxes names the next event and opens it.
+A reminder before an event arrives as a notification with Join and Snooze 5
+Minutes, and clicking it opens the event. An invitation in mail offers Show in
+Calendar, and a booking card offers Add to Calendar, then Show, Remove from
+Calendar with Undo, and Remind.
+
 Left to the GTK app for now: typing a calendar, contacts or rules server by
 hand, dragging accounts into order (they move up or down), and the
 start-at-login switch, which the Mac app hides.
@@ -191,11 +219,15 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: the calendar with Show in Calendar and event
-reminders (F), contacts with the contact card (G), encryption (H), the
+in `docs/superpowers/plans`: contacts with the contact card (G), encryption (H), the
 assistant with its pills (I), and the remaining app shell with loose
 messages, storage warnings and the restart offer (J). The main window's
 toolbar is the system's own, which the person customizes.
+
+The calendar differs from the GTK app in a few places the owner decides on:
+one page with no swipe between weeks and no narrow mode, the event editor as a
+sheet, the GTK app's keys, Contacts joining the switch in Phase G, and `.ics`
+files, which the app accepts and opens in Phase J.
 
 Not in the first release, because they do nothing on a Mac today or are new:
 the menu bar extra and background mode, start at login, and the update
