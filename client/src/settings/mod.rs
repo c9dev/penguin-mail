@@ -1270,7 +1270,7 @@ impl Settings {
     /// [`Settings::open`] instead, which keeps a broken file safe.
     pub fn load(path: &Path) -> Settings {
         match std::fs::read_to_string(path) {
-            Ok(text) => toml::from_str(&text).unwrap_or_else(|err| {
+            Ok(text) => file::parse(&text).unwrap_or_else(|err| {
                 tracing::warn!(path = %path.display(), error = %err, "ignoring unreadable settings");
                 Settings::default()
             }),

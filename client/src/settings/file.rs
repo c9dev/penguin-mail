@@ -33,7 +33,7 @@ pub fn open(path: &Path) -> Opened {
             };
         }
     };
-    match toml::from_str(&text) {
+    match parse(&text) {
         Ok(settings) => Opened {
             settings,
             broken: None,
@@ -58,6 +58,61 @@ pub fn open(path: &Path) -> Opened {
             }
         }
     }
+}
+
+/// Reads the settings, dropping each key that does not read, such as a
+/// value no choice of its has, so the rest of the file still counts. Fails
+/// only when the text is not TOML at all or a key cannot be dropped.
+pub(super) fn parse(text: &str) -> Result<Settings, toml::de::Error> {
+    let first = match toml::from_str(text) {
+        Ok(settings) => return Ok(settings),
+        Err(err) => err,
+    };
+    let Ok(mut table) = toml::from_str::<toml::Table>(text) else {
+        return Err(first);
+    };
+    // Each pass drops one key, so the loop ends; the bound is for a file
+    // with a great many bad keys.
+    for _ in 0..64 {
+        let Err(err) = serde_path_to_error::deserialize::<_, Settings>(table.clone()) else {
+            return serde_path_to_error::deserialize(table).map_err(|e| e.into_inner());
+        };
+        tracing::warn!(key = %err.path(), error = %err.inner(), "ignoring a setting that does not read");
+        if !drop_key(&mut table, err.path()) {
+            break;
+        }
+    }
+    Err(first)
+}
+
+/// Removes the value `path` names from `table`. False when nothing is there.
+fn drop_key(table: &mut toml::Table, path: &serde_path_to_error::Path) -> bool {
+    use serde_path_to_error::Segment;
+    let mut at = toml::Value::Table(std::mem::take(table));
+    let segments: Vec<&Segment> = path.iter().collect();
+    let dropped = (|| {
+        let (last, parents) = segments.split_last()?;
+        let mut here = &mut at;
+        for segment in parents {
+            here = match segment {
+                Segment::Map { key } => here.get_mut(key.as_str())?,
+                Segment::Seq { index } => here.get_mut(*index)?,
+                _ => return None,
+            };
+        }
+        match last {
+            Segment::Map { key } => here.as_table_mut()?.remove(key.as_str()).map(drop),
+            Segment::Seq { index } => {
+                let list = here.as_array_mut()?;
+                (*index < list.len()).then(|| drop(list.remove(*index)))
+            }
+            _ => None,
+        }
+    })();
+    if let toml::Value::Table(rest) = at {
+        *table = rest;
+    }
+    dropped.is_some()
 }
 
 fn aside_name(path: &Path, seconds: u64) -> PathBuf {
@@ -213,6 +268,25 @@ mod tests {
         assert_eq!(files_in(dir.path()).len(), 2);
         // The file is readable again, so the next start says nothing.
         assert!(open(&path).broken.is_none());
+    }
+
+    #[test]
+    fn a_value_no_choice_has_falls_back_and_the_rest_loads() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        std::fs::write(
+            &path,
+            "compose_format = \"plain\"\nthreading = false\ntext_size = \"larger\"\n",
+        )
+        .unwrap();
+        for settings in [open(&path).settings, Settings::load(&path)] {
+            assert_eq!(settings.compose_format, Settings::default().compose_format);
+            assert!(!settings.threading);
+            assert_eq!(settings.text_size, TextSize::Larger);
+        }
+        let opened = open(&path);
+        assert!(opened.broken.is_none());
+        assert_eq!(files_in(dir.path()), ["settings.toml"]);
     }
 
     #[test]
