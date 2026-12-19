@@ -34,6 +34,28 @@ struct AttachmentFilesTests {
         return (model, mail)
     }
 
+    @Test func anAttachedMessageOpensInAWindowOfItsOwn() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        defer { model.stop(); mail.close() }
+        await model.start()
+        try await until("rows") { model.sidebar != nil && model.rows.count >= 3 }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox") { model.listState == .loaded && !model.rows.isEmpty }
+        let row = try #require(model.rows.first { $0.subject == "Fwd: Cabin booking confirmed" })
+        model.select(thread: row.key)
+        try await until("the file") { !model.conversation.attachments.isEmpty }
+        let conversation = model.conversation
+        var opened: LooseFileData?
+        var quickLooked = false
+        conversation.openMessage = { opened = $0 }
+        conversation.quickLook = { _, _ in quickLooked = true }
+        await conversation.preview(conversation.attachments[0])
+        #expect(opened != nil, "the message gets a window")
+        #expect(!quickLooked, "and no Quick Look")
+        #expect(opened?.answerable == true)
+    }
+
     @Test func aPreviewLinkAsksRustForAFile() async throws {
         let (model, mail) = try await lake()
         defer { model.stop(); mail.close() }

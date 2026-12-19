@@ -52,7 +52,16 @@ impl ThreadHandle {
             .read_open(|open| {
                 open.is_loose().then(|| {
                     let (title, subtitle) = window_title(open);
-                    TitleData { title, subtitle }
+                    let target = open.target();
+                    TitleData {
+                        title,
+                        subtitle,
+                        key: crate::ThreadKey {
+                            account: target.account_id,
+                            thread_id: target.thread_id,
+                            message_id: target.message_id,
+                        },
+                    }
                 })
             })
             .await?

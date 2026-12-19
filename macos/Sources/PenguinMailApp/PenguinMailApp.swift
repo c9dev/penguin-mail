@@ -103,6 +103,22 @@ struct PenguinMailApp: App {
         .defaultSize(width: 820, height: 760)
         .restorationBehavior(.disabled)
 
+        WindowGroup(id: "loose", for: UInt64.self) { $id in
+            if case .running(let core) = start, let id {
+                LooseWindowScene(core: core, id: id)
+            }
+        }
+        .defaultSize(width: 820, height: 760)
+        .restorationBehavior(.disabled)
+
+        WindowGroup(id: "problem", for: UInt64.self) { $id in
+            if case .running(let core) = start, let id {
+                FileProblemScene(core: core, id: id)
+            }
+        }
+        .defaultSize(width: 520, height: 300)
+        .restorationBehavior(.disabled)
+
         Window(tr("Assistant"), id: "assistant") {
             if case .running(let core) = start {
                 AssistantWindow(core: core)

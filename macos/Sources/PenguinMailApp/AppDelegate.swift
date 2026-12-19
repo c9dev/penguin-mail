@@ -1,6 +1,7 @@
 import AppKit
 import PenguinMailFFI
 import PenguinMailModel
+import UniformTypeIdentifiers
 import UserNotifications
 
 /// What SwiftUI's lifecycle leaves to AppKit: files and links opened with
@@ -14,8 +15,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             clicks.ready { id, action, target in
                 await core.notices.picked(id: id, action: action, target: target)
             }
+            // Files and links the app was launched on arrived first.
+            let held = waiting
+            waiting = []
+            for url in held { open(url, in: core) }
         }
     }
+
+    /// Files and links handed to the app before its core was open.
+    private var waiting: [URL] = []
 
     /// Clicks that arrive before the core is open, such as the one that
     /// launched the app.
@@ -61,14 +69,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls {
-            if url.scheme == "mailto" {
-                openMailto(url.absoluteString)
-            } else {
-                // `.eml` and `.ics` files get their windows in Phase J.
-                openFile(url)
-            }
+        guard case .running(let core) = start else {
+            waiting += urls
+            return
         }
+        for url in urls { open(url, in: core) }
+    }
+
+    /// A `mailto:` link, a mail file or a calendar file.
+    private func open(_ url: URL, in core: AppCore) {
+        if url.scheme == "mailto" {
+            openMailto(url.absoluteString)
+        } else if Self.isCalendar(url) {
+            // Calendar files get their windows in their own task.
+        } else {
+            Task { await core.openMailFile(url) }
+        }
+    }
+
+    /// Whether `url` is a calendar file, by its name's type.
+    static func isCalendar(_ url: URL) -> Bool {
+        UTType(filenameExtension: url.pathExtension)?.conforms(to: .calendarEvent) == true
     }
 
     /// Cmd-Q, the Dock's Quit, logout and restart. Composers keep their
@@ -100,6 +121,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             }
         }
     }
-
-    private func openFile(_ url: URL) {}
 }

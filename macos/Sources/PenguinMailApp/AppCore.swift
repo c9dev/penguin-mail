@@ -76,6 +76,23 @@ final class AppCore {
     @ObservationIgnored var showComposer: (UInt64) -> Void = { _ in }
     @ObservationIgnored var showConversation: (ThreadKey) -> Void = { _ in }
     @ObservationIgnored var showSourceWindow: (UInt64) -> Void = { _ in }
+    @ObservationIgnored var showLooseWindow: (UInt64) -> Void = { _ in }
+    @ObservationIgnored var showProblemWindow: (UInt64) -> Void = { _ in }
+    /// Work that wants a window before any view could hand over the open
+    /// action, as a file the app was launched on. Run once one has.
+    @ObservationIgnored private var waitingForWindows: [@MainActor () -> Void] = []
+    @ObservationIgnored private var windowsAreReady = false
+    /// Mail files read and waiting for their window, by the id Rust gave.
+    @ObservationIgnored private(set) var looseFiles: [UInt64: LooseFileData] = [:]
+    /// Files that would not open, waiting for their window.
+    @ObservationIgnored private(set) var problems: [UInt64: FileProblem] = [:]
+    @ObservationIgnored private var nextProblem: UInt64 = 0
+
+    /// A file that would not open: its name and Rust's reason.
+    struct FileProblem {
+        var name: String
+        var reason: String
+    }
     /// Sources waiting for their window, by the id the window opens with.
     @ObservationIgnored private(set) var sources: [UInt64: SourceModel] = [:]
     @ObservationIgnored private var nextSource: UInt64 = 0
@@ -433,6 +450,58 @@ final class AppCore {
         showSourceWindow(nextSource)
     }
 
+    /// Runs `job` now, or once a view has handed over the way to open
+    /// windows.
+    func whenWindowsAreReady(_ job: @escaping @MainActor () -> Void) {
+        if windowsAreReady { job() } else { waitingForWindows.append(job) }
+    }
+
+    /// A view handed over the way to open windows: what waited can go.
+    func windowsReady() {
+        windowsAreReady = true
+        let waiting = waitingForWindows
+        waitingForWindows = []
+        for job in waiting { job() }
+    }
+
+    /// Opens the mail file at `url` in a window of its own, or a window
+    /// that says why it will not open.
+    func openMailFile(_ url: URL) async {
+        do {
+            let file = try await mail.readMailFile(path: url.path)
+            whenWindowsAreReady { [self] in openLoose(file) }
+        } catch {
+            let reason = (error as? FfiError)?.reason ?? error.localizedDescription
+            whenWindowsAreReady { [self] in
+                nextProblem += 1
+                problems[nextProblem] = FileProblem(name: url.lastPathComponent, reason: reason)
+                showProblemWindow(nextProblem)
+            }
+        }
+    }
+
+    /// Opens a window on a message Rust holds, a file's or an attachment's.
+    func openLoose(_ file: LooseFileData) {
+        looseFiles[file.id] = file
+        showLooseWindow(file.id)
+    }
+
+    /// Hands a message window its message, once, with the model that
+    /// shows it.
+    func take(loose id: UInt64) -> LooseModel? {
+        guard let file = looseFiles.removeValue(forKey: id) else { return nil }
+        let model = LooseModel(mail: mail, file: file)
+        model.compose = { [unowned self] draft in openComposer(draft) }
+        model.chooseFile = { await FilePanels.save(named: $0) }
+        Self.wireFiles(model.conversation, core: self)
+        return model
+    }
+
+    /// Hands a problem window what it says, once.
+    func take(problem id: UInt64) -> FileProblem? {
+        problems.removeValue(forKey: id)
+    }
+
     /// Hands a source window its model, once.
     func take(source id: UInt64) -> SourceModel? {
         sources.removeValue(forKey: id)
@@ -468,6 +537,7 @@ final class AppCore {
             Task { await core.main.spaces.refresh() }
         }
         conversation.openFile = { url in NSWorkspace.shared.open(url) }
+        conversation.openMessage = { [weak core] file in core?.openLoose(file) }
         conversation.copyText = { text in
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)

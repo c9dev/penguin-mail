@@ -92,6 +92,51 @@ fn a_mail_file_opens_as_a_loose_message_for_the_default_account() {
             .expect("a message is open");
         assert_eq!(title.title, "Kite plans", "{mode:?}");
         assert_eq!(title.subtitle, "kites.eml", "{mode:?}");
+        assert!(
+            title.key.thread_id.starts_with("loose:"),
+            "{mode:?}: the key names the loose thread, for Reply: {:?}",
+            title.key
+        );
+        assert_eq!(
+            title
+                .key
+                .message_id
+                .as_deref()
+                .map(|m| m.starts_with("loose-")),
+            Some(true)
+        );
+    }
+}
+
+#[test]
+fn a_theme_change_draws_a_loose_page_again_in_the_new_theme() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(&dir, "kites.eml", KITES);
+        let mail = Arc::clone(&running.mail);
+        let file = running
+            .wait(30, async move { mail.read_mail_file(path).await })
+            .unwrap();
+        let (thread, heard) = window(&running);
+        let shown = Arc::clone(&thread);
+        running
+            .wait(30, async move { shown.show_loose(file.id).await })
+            .unwrap();
+        until_page_has(&mut running, &heard, "ridge");
+        let before = heard.lock().unwrap().pages.clone();
+        thread.set_theme(ThemeKind::Dark);
+        for _ in 0..300 {
+            if heard.lock().unwrap().pages.len() > before.len() {
+                break;
+            }
+            running.wait(30, async {});
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let after = heard.lock().unwrap().pages.clone();
+        assert!(after.len() > before.len(), "{mode:?}: the page came again");
+        assert_ne!(after.last(), before.last(), "{mode:?}: in the dark palette");
     }
 }
 
@@ -250,6 +295,49 @@ fn an_attached_message_opens_as_loose_for_its_threads_account() {
         assert_eq!(
             title.subtitle, "Attached to Fwd: Cabin booking confirmed",
             "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn replying_to_a_loose_message_answers_its_sender_with_the_subject() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(&dir, "kites.eml", KITES);
+        let mail = Arc::clone(&running.mail);
+        let file = running
+            .wait(30, async move { mail.read_mail_file(path).await })
+            .unwrap();
+        let (thread, heard) = window(&running);
+        let shown = Arc::clone(&thread);
+        running
+            .wait(30, async move { shown.show_loose(file.id).await })
+            .unwrap();
+        until_page_has(&mut running, &heard, "ridge");
+        let titled = Arc::clone(&thread);
+        let title = running
+            .wait(30, async move { titled.title().await })
+            .unwrap()
+            .unwrap();
+        let mail = Arc::clone(&running.mail);
+        let (key, message) = (title.key.clone(), title.key.message_id.clone());
+        let draft = running
+            .wait(30, async move {
+                mail.respond(mailrs_ffi::ReplyKindData::Reply, key, message)
+                    .await
+            })
+            .expect("a reply is made");
+        assert_eq!(draft.subject, "Re: Kite plans", "{mode:?}");
+        assert_eq!(
+            draft.to,
+            vec!["Carl <carl@example.com>".to_string()],
+            "{mode:?}"
+        );
+        assert!(
+            draft.html.contains("ridge"),
+            "{mode:?}: the quote holds the message"
         );
     }
 }

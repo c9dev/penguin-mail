@@ -17,12 +17,15 @@ private struct WindowOpener: ViewModifier {
             core.showComposer = { openWindow(id: "composer", value: $0) }
             core.showConversation = { openWindow(id: "conversation", value: $0) }
             core.showSourceWindow = { openWindow(id: "source", value: $0) }
+            core.showLooseWindow = { openWindow(id: "loose", value: $0) }
+            core.showProblemWindow = { openWindow(id: "problem", value: $0) }
             core.showWindow = { openWindow(id: $0) }
             core.showSettings = { openSettings() }
             // The assistant's detached window: the one model shows in it
             // while it is open, and in the inspector otherwise.
             core.main.assistant.openDetached = { openWindow(id: "assistant") }
             core.main.assistant.closeDetached = { dismissWindow(id: "assistant") }
+            core.windowsReady()
         }
     }
 }
@@ -231,6 +234,56 @@ struct SourceWindowScene: View {
                 return
             }
             model = found
+        }
+    }
+}
+
+/// A message read from a file, or attached to another, in a window of
+/// its own.
+struct LooseWindowScene: View {
+    let core: AppCore
+    let id: UInt64
+    @State private var model: LooseModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let model { LooseView(model: model) }
+        }
+        .frame(minWidth: 480, minHeight: 360)
+        .modifier(WindowOpener(core: core))
+        .onAppear {
+            guard model == nil else { return }
+            // A window restored without its message has nothing to show.
+            guard let found = core.take(loose: id) else {
+                dismiss()
+                return
+            }
+            found.start()
+            model = found
+        }
+        .onDisappear { model?.stop() }
+    }
+}
+
+/// The window a file that would not open gets.
+struct FileProblemScene: View {
+    let core: AppCore
+    let id: UInt64
+    @State private var problem: AppCore.FileProblem?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let problem { FileProblemView(name: problem.name, reason: problem.reason) }
+        }
+        .onAppear {
+            guard problem == nil else { return }
+            guard let found = core.take(problem: id) else {
+                dismiss()
+                return
+            }
+            problem = found
         }
     }
 }

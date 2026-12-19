@@ -37,6 +37,8 @@ pub struct TitleData {
     pub title: String,
     /// The file's name, or the message it was attached to.
     pub subtitle: String,
+    /// The thread the message is shown as, which Reply and Forward name.
+    pub key: crate::ThreadKey,
 }
 
 /// The loose messages read and not yet shown, by id.

@@ -411,6 +411,15 @@ impl ThreadHandle {
         self.on_thread(move |open| open.view.toggle(&message_id));
     }
 
+    /// Draws what is on screen again in `theme`, as the window's
+    /// appearance changed. The thread stays as it is.
+    pub fn set_theme(&self, theme: ThemeKind) {
+        self.on_thread(move |open| {
+            open.view.theme.replace(theme.theme());
+            open.view.redraw();
+        });
+    }
+
     /// Sends the whole page again, for a page that could not take a
     /// patch.
     pub fn redraw(&self) {
@@ -711,7 +720,7 @@ impl OpenConversation {
 /// sends Swift whatever its change touched.
 pub(crate) struct View {
     sink: Arc<dyn ThreadSink>,
-    theme: Theme,
+    theme: RefCell<Theme>,
     open: RefCell<Option<OpenThread>>,
     /// The latest thread asked for; see `Desk::start_loading`.
     loading: Cell<u64>,
@@ -740,7 +749,7 @@ impl View {
     fn new(sink: Arc<dyn ThreadSink>, theme: Theme) -> View {
         View {
             sink,
-            theme,
+            theme: RefCell::new(theme),
             open: RefCell::default(),
             loading: Cell::new(0),
             offered: RefCell::default(),
@@ -968,7 +977,7 @@ impl View {
         let drawn = {
             let mut open = self.open.borrow_mut();
             let Some(open) = open.as_mut() else { return };
-            let page = open.page(&self.theme);
+            let page = open.page(&self.theme.borrow());
             let offer = (!open.images_allowed && open.has_remote_images())
                 .then(|| ImageOffer::from(open.images_asked()));
             let seal = open.card().map(SealData::of);

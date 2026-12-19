@@ -96,7 +96,14 @@ public final class Conversation {
 
     public var theme: ThemeKind = .light {
         didSet {
-            if theme != oldValue, let key { show(key) }
+            guard theme != oldValue else { return }
+            // A loose message is held by its handle alone, so the page is
+            // drawn again in place rather than opened again.
+            if isLoose {
+                session?.handle.setTheme(theme: theme)
+            } else if let key {
+                show(key)
+            }
         }
     }
 
@@ -191,9 +198,52 @@ public final class Conversation {
     var currentHandle: ThreadHandle? { session?.handle }
 
     func show(_ key: ThreadKey) {
+        let handle = begin(key)
+        handle.show(key: key)
+        Task { [weak self] in await self?.readTextSize() }
+    }
+
+    /// The thread a loose message stands in as until Rust says its own: it
+    /// names no stored thread, so nothing asks the store about it.
+    static let looseKey = ThreadKey(account: 0, threadId: "loose:", messageId: nil)
+
+    /// Whether what is shown is a loose message: a mail file or a message
+    /// attached to another.
+    public private(set) var isLoose = false
+    /// The loose message's title and the line under it, once it is on
+    /// screen.
+    public private(set) var looseTitle: TitleData?
+    private var awaitingLooseKey = false
+
+    /// Shows the loose message `file` names, in place of whatever was
+    /// there. Rust holds it under the id until this takes it; a second
+    /// show of the same file finds nothing.
+    func showLoose(_ file: LooseFileData) {
+        let handle = begin(Self.looseKey)
+        isLoose = true
+        awaitingLooseKey = true
+        let id = session?.id
+        Task { [weak self] in
+            do {
+                try await handle.showLoose(id: file.id)
+            } catch {
+                // The conversation left, or the message was taken already.
+                guard let self, self.session?.id == id else { return }
+                self.say((error as? FfiError)?.reason ?? error.localizedDescription)
+                return
+            }
+            await self?.readTextSize()
+        }
+    }
+
+    /// Resets what the last thread left and opens a handle for `key`.
+    private func begin(_ key: ThreadKey) -> ThreadHandle {
         closeCard()
         answerImages(false)
         self.key = key
+        isLoose = false
+        looseTitle = nil
+        awaitingLooseKey = false
         page = nil
         patch = nil
         attachments = []
@@ -225,8 +275,22 @@ public final class Conversation {
             }
         }
         session = opened
-        handle.show(key: key)
-        Task { [weak self] in await self?.readTextSize() }
+        return handle
+    }
+
+    /// Takes the loose message's own key and title once its page is up:
+    /// Reply and Forward name the thread by it.
+    private func readLooseTitle() {
+        guard awaitingLooseKey, let asked = session else { return }
+        awaitingLooseKey = false
+        let (id, handle) = (asked.id, asked.handle)
+        Task { [weak self] in
+            guard let titled = try? await handle.title(), let self, self.session?.id == id else {
+                return
+            }
+            self.key = titled.key
+            self.looseTitle = titled
+        }
     }
 
     /// Shows nothing, and lets go of the thread's handle.
@@ -234,6 +298,9 @@ public final class Conversation {
         closeCard()
         answerImages(false)
         key = nil
+        isLoose = false
+        looseTitle = nil
+        awaitingLooseKey = false
         page = nil
         patch = nil
         attachments = []
@@ -258,6 +325,7 @@ public final class Conversation {
             serial += 1
             page = PageState(id: serial, html: html, baseURL: base, blockRemote: !imagesAllowed)
             patch = nil
+            readLooseTitle()
         case .patch(let articles):
             serial += 1
             patch = PatchState(id: serial, articles: articles)
