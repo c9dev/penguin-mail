@@ -24,12 +24,16 @@ use mailrs_store::address_book::MailWith;
 use super::book::{self, Data, Stored, Switches};
 use super::form::{self, Open};
 use super::lists::{self, Heading, List, Row, RowKind, Sidebar, Status};
+use super::ops;
 use super::page::{self, ContactKey, PersonPage};
 use super::pairs::{self, FromPage, LinkPage, MergePage};
 use super::people::Person;
-use crate::settings::Settings;
+use crate::settings::{Change, Settings};
 pub use crate::wanted::Answer;
 use crate::wanted::{Screen, Wanted};
+pub use writes::{Saved, Undo};
+
+mod writes;
 
 #[cfg(test)]
 mod fake;
@@ -54,8 +58,9 @@ pub struct ApiOff {
     pub enable_url: String,
 }
 
-/// The copy on this computer, the mailbox and the key ring.
-pub trait Port {
+/// The copy on this computer, the mailbox and the key ring, and the
+/// writes of [`ops::Port`].
+pub trait Port: ops::Port {
     /// Reads every table Contacts draws from.
     fn load(&self) -> Answer<'_, Result<Stored, String>>;
     /// The accounts, the settings and where each book lives, as of now.
@@ -68,6 +73,11 @@ pub trait Port {
     fn today(&self) -> NaiveDate;
     /// The service the contacts read found off, while it is.
     fn api_off(&self) -> Option<ApiOff>;
+    /// Now, in milliseconds.
+    fn now(&self) -> mailrs_domain::EpochMillis;
+    /// Makes a change to the preferences: contacts on or off for an
+    /// account, a VIP.
+    fn change(&self, change: Change);
 }
 
 /// The lane under the window: words, and whether Undo is offered.
@@ -75,6 +85,10 @@ pub trait Port {
 pub struct Lane {
     pub words: String,
     pub undo: bool,
+    /// Which lane this is. The window calls [`ContactsRun::lane_ended`]
+    /// with it after `seconds`, and a newer lane outlives that call.
+    pub token: u64,
+    pub seconds: u64,
 }
 
 /// What the list column shows.
@@ -122,6 +136,11 @@ pub trait Desk {
     fn lane(&self, lane: Option<Lane>);
     /// A birthday changed since the last load: the calendar redraws.
     fn birthdays_changed(&self);
+    /// Contacts were added, changed or deleted: the composers refresh
+    /// their suggestions.
+    fn contacts_changed(&self);
+    /// Remote images were allowed or blocked for some senders.
+    fn images_changed(&self);
 }
 
 /// What is open in the page column.
@@ -204,6 +223,9 @@ pub struct State {
     /// Whether a link shows the first contact's name, by the row's id.
     pub shown_a: HashMap<String, bool>,
     pub form_dirty: bool,
+    /// What the lane on screen takes back, and which lane it is.
+    pub undo: Option<writes::Undo>,
+    pub lane_token: u64,
     /// Bumped by each load; an answer for an older one is dropped.
     pub generation: u64,
     pub birthdays: Option<u64>,
@@ -265,6 +287,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 keep: HashMap::new(),
                 shown_a: HashMap::new(),
                 form_dirty: false,
+                undo: None,
+                lane_token: 0,
                 generation: 0,
                 birthdays: None,
             }),
@@ -302,9 +326,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     }
 
     fn say(&self, words: String) {
-        if let Some(desk) = self.desk() {
-            desk.lane(Some(Lane { words, undo: false }));
-        }
+        self.tell(words, None);
     }
 
     /// Reads the book again and draws everything again.

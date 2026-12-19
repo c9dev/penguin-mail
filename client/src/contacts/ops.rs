@@ -394,133 +394,12 @@ pub async fn set_images(
 }
 
 #[cfg(test)]
+pub(crate) mod fake;
+
+#[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::sync::Mutex;
-
-    use rusqlite::Connection;
-
+    use super::fake::Fake;
     use super::*;
-
-    /// A port over an in-memory store, with the provider's calls recorded.
-    struct Fake {
-        conn: Mutex<Connection>,
-        demo: bool,
-        dir: PathBuf,
-        books: Vec<(String, String)>,
-        permitted: bool,
-        calls: RefCell<Vec<String>>,
-        created: RefCell<Vec<ContactFields>>,
-        keys: RefCell<u32>,
-    }
-
-    impl Fake {
-        fn new(demo: bool) -> Fake {
-            static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-            let dir = std::env::temp_dir().join(format!(
-                "contacts-ops-{}-{}",
-                std::process::id(),
-                NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
-            ));
-            std::fs::create_dir_all(&dir).unwrap();
-            let conn = mailrs_store::open_in_memory().unwrap();
-            // Contacts belong to accounts the store holds: ids 1 and 2.
-            for email in ["a@x.example", "b@x.example"] {
-                mailrs_store::accounts::insert_account(&conn, email, 0).unwrap();
-            }
-            Fake {
-                conn: Mutex::new(conn),
-                demo,
-                dir,
-                books: Vec::new(),
-                permitted: true,
-                calls: RefCell::default(),
-                created: RefCell::default(),
-                keys: RefCell::new(0),
-            }
-        }
-
-        fn stored(&self) -> Vec<Contact> {
-            address_book::list(&self.conn.lock().unwrap()).unwrap()
-        }
-    }
-
-    impl Port for Fake {
-        fn demo(&self) -> bool {
-            self.demo
-        }
-
-        fn photo_dir(&self) -> PathBuf {
-            self.dir.clone()
-        }
-
-        fn new_key(&self) -> String {
-            let mut n = self.keys.borrow_mut();
-            *n += 1;
-            format!("key-{n}")
-        }
-
-        async fn write<T, F>(&self, change: F) -> Result<T>
-        where
-            F: FnOnce(&rusqlite::Connection) -> mailrs_store::Result<T> + Send + 'static,
-            T: Send + 'static,
-        {
-            Ok(change(&self.conn.lock().unwrap())?)
-        }
-
-        async fn put_photo(&self, path: PathBuf, bytes: Vec<u8>) -> Result<()> {
-            Ok(std::fs::write(path, bytes)?)
-        }
-
-        async fn books(&self, _account: AccountId) -> Result<Vec<(String, String)>> {
-            Ok(self.books.clone())
-        }
-
-        async fn create(
-            &self,
-            account: AccountId,
-            fields: ContactFields,
-        ) -> Result<Permitted<Contact>> {
-            self.calls.borrow_mut().push("create".into());
-            if !self.permitted {
-                return Ok(Permitted::NeedsPermission);
-            }
-            let n = self.created.borrow().len() + 1;
-            let made = Contact {
-                account_id: account,
-                resource: format!("new/{n}"),
-                name: fields.name.clone(),
-                emails: fields.emails.clone().unwrap_or_default(),
-                ..Default::default()
-            };
-            self.created.borrow_mut().push(fields);
-            // The service stores what it creates.
-            address_book::save(&self.conn.lock().unwrap(), std::slice::from_ref(&made))?;
-            Ok(Permitted::Done(made))
-        }
-
-        async fn update(
-            &self,
-            account: AccountId,
-            resource: String,
-            fields: ContactFields,
-        ) -> Result<Permitted<Contact>> {
-            self.calls.borrow_mut().push(format!("update {resource}"));
-            Ok(Permitted::Done(Contact {
-                account_id: account,
-                resource,
-                name: fields.name,
-                ..Default::default()
-            }))
-        }
-
-        async fn remove(&self, contact: Contact) -> Result<()> {
-            self.calls
-                .borrow_mut()
-                .push(format!("remove {}", contact.resource));
-            Ok(())
-        }
-    }
 
     fn contact(account: AccountId, resource: &str, name: &str, email: &str) -> Contact {
         Contact {
@@ -610,8 +489,8 @@ mod tests {
 
     #[test]
     fn a_refused_permission_says_to_grant_it() {
-        let mut port = Fake::new(false);
-        port.permitted = false;
+        let port = Fake::new(false);
+        port.permitted.set(false);
         let err = block(save(
             &port,
             1,

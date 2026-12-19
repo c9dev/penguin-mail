@@ -328,6 +328,26 @@ pub fn saved_words(name: &str, account: AccountId) -> String {
     )
 }
 
+/// "Deleted Harbor Lane Lettings from Work and Mara Okafor from Fernwood."
+pub fn deleted_words(contacts: &[Contact]) -> String {
+    let parts: Vec<String> = contacts
+        .iter()
+        .map(|c| {
+            fill(
+                &gettext("{name} from {account}"),
+                &[("name", c.display()), ("account", &short(c.account_id))],
+            )
+        })
+        .collect();
+    fill(
+        &gettext("Deleted {list}."),
+        &[(
+            "list",
+            &crate::protection::joined(&parts.iter().map(String::as_str).collect::<Vec<_>>()),
+        )],
+    )
+}
+
 /// What deleting one contact says; `still` is another account that still
 /// has the person.
 pub fn deleted_one_words(contact: &Contact, still: Option<&str>) -> String {
@@ -569,6 +589,15 @@ mod tests {
         assert_eq!(
             deleted_one_words(&data.contacts[0], None),
             "Deleted Owen Mercer from Work."
+        );
+    }
+
+    #[test]
+    fn several_deleted_contacts_are_listed_with_their_accounts() {
+        let data = owen();
+        assert_eq!(
+            deleted_words(&data.contacts),
+            "Deleted Owen Mercer from Work and Owen M. from Fernwood."
         );
     }
 

@@ -7,10 +7,11 @@ use std::rc::Rc;
 
 use chrono::NaiveDate;
 use mailrs_domain::{Account, AccountState};
-use mailrs_store::address_book::{Contact, MailWith};
+use mailrs_store::address_book::{self, Contact, MailWith};
 use tokio::sync::Notify;
 
 use super::*;
+use crate::contacts::ops::fake::Fake;
 use crate::format::{AccountName, set_account_labels};
 
 /// A book of two accounts and some people.
@@ -71,6 +72,10 @@ pub fn context() -> Context {
 }
 
 pub struct FakePort {
+    /// The store the writes go to and a load falls back to.
+    pub(crate) store: Fake,
+    pub changes: RefCell<Vec<Change>>,
+    pub settings: RefCell<Settings>,
     loads: RefCell<VecDeque<Result<Stored, String>>>,
     load_gate: RefCell<Option<Rc<Notify>>>,
     mail_gate: RefCell<Option<Rc<Notify>>>,
@@ -83,6 +88,9 @@ pub struct FakePort {
 impl FakePort {
     pub fn new(loads: Vec<Result<Stored, String>>) -> Rc<FakePort> {
         Rc::new(FakePort {
+            store: Fake::new(false),
+            changes: RefCell::default(),
+            settings: RefCell::new(context().settings),
             loads: RefCell::new(loads.into()),
             load_gate: RefCell::default(),
             mail_gate: RefCell::default(),
@@ -91,6 +99,15 @@ impl FakePort {
             reads: RefCell::default(),
             off: RefCell::default(),
         })
+    }
+
+    /// Puts `people` in the store, which a load reads when no prepared one
+    /// is left.
+    pub fn over_store(people: &[(AccountId, &str, &str)]) -> Rc<FakePort> {
+        let port = FakePort::new(Vec::new());
+        let book = stored(people);
+        address_book::save(&port.store.conn.lock().unwrap(), &book.contacts).unwrap();
+        port
     }
 
     /// The next load waits for the test to let it go.
@@ -115,11 +132,9 @@ impl FakePort {
 impl Port for Rc<FakePort> {
     fn load(&self) -> Answer<'_, Result<Stored, String>> {
         self.reads.borrow_mut().push("load".into());
-        let next = self
-            .loads
-            .borrow_mut()
-            .pop_front()
-            .unwrap_or_else(|| Err("no more loads".into()));
+        let next = self.loads.borrow_mut().pop_front().unwrap_or_else(|| {
+            book::read_stored(&self.store.conn.lock().unwrap()).map_err(|e| e.to_string())
+        });
         let gate = self.load_gate.borrow_mut().take();
         Box::pin(async move {
             if let Some(gate) = gate {
@@ -130,7 +145,10 @@ impl Port for Rc<FakePort> {
     }
 
     fn context(&self) -> Context {
-        context()
+        Context {
+            settings: self.settings.borrow().clone(),
+            ..context()
+        }
     }
 
     fn mail(&self, emails: Vec<String>) -> Answer<'_, MailWith> {
@@ -163,6 +181,66 @@ impl Port for Rc<FakePort> {
     fn api_off(&self) -> Option<ApiOff> {
         self.off.borrow().clone()
     }
+
+    fn now(&self) -> mailrs_domain::EpochMillis {
+        1_000
+    }
+
+    fn change(&self, change: Change) {
+        self.changes.borrow_mut().push(change.clone());
+        change.apply_to(&mut self.settings.borrow_mut());
+    }
+}
+
+impl ops::Port for Rc<FakePort> {
+    fn demo(&self) -> bool {
+        self.store.demo()
+    }
+
+    fn photo_dir(&self) -> std::path::PathBuf {
+        self.store.photo_dir()
+    }
+
+    fn new_key(&self) -> String {
+        self.store.new_key()
+    }
+
+    async fn write<T, F>(&self, change: F) -> anyhow::Result<T>
+    where
+        F: FnOnce(&rusqlite::Connection) -> mailrs_store::Result<T> + Send + 'static,
+        T: Send + 'static,
+    {
+        self.store.write(change).await
+    }
+
+    async fn put_photo(&self, path: std::path::PathBuf, bytes: Vec<u8>) -> anyhow::Result<()> {
+        self.store.put_photo(path, bytes).await
+    }
+
+    async fn books(&self, account: AccountId) -> anyhow::Result<Vec<(String, String)>> {
+        self.store.books(account).await
+    }
+
+    async fn create(
+        &self,
+        account: AccountId,
+        fields: mailrs_gmail::ContactFields,
+    ) -> anyhow::Result<mailrs_sync::Permitted<Contact>> {
+        self.store.create(account, fields).await
+    }
+
+    async fn update(
+        &self,
+        account: AccountId,
+        resource: String,
+        fields: mailrs_gmail::ContactFields,
+    ) -> anyhow::Result<mailrs_sync::Permitted<Contact>> {
+        self.store.update(account, resource, fields).await
+    }
+
+    async fn remove(&self, contact: Contact) -> anyhow::Result<()> {
+        self.store.remove(contact).await
+    }
 }
 
 /// What the window was told to draw, in order.
@@ -174,6 +252,8 @@ pub enum Drawn {
     Banner(Option<ApiOff>),
     Lane(Option<Lane>),
     Birthdays,
+    ContactsChanged,
+    ImagesChanged,
 }
 
 #[derive(Default)]
@@ -208,6 +288,23 @@ impl FakeDesk {
             .collect()
     }
 
+    pub fn count(&self, what: fn(&Drawn) -> bool) -> usize {
+        self.drawn.borrow().iter().filter(|d| what(d)).count()
+    }
+
+    /// The lane as it stands: the last thing said about it.
+    pub fn lane_now(&self) -> Option<Lane> {
+        self.drawn
+            .borrow()
+            .iter()
+            .rev()
+            .find_map(|d| match d {
+                Drawn::Lane(l) => Some(l.clone()),
+                _ => None,
+            })
+            .flatten()
+    }
+
     pub fn last_list(&self) -> ListData {
         self.lists().pop().expect("a list was drawn")
     }
@@ -240,6 +337,14 @@ impl Desk for Rc<FakeDesk> {
 
     fn birthdays_changed(&self) {
         self.drawn.borrow_mut().push(Drawn::Birthdays);
+    }
+
+    fn contacts_changed(&self) {
+        self.drawn.borrow_mut().push(Drawn::ContactsChanged);
+    }
+
+    fn images_changed(&self) {
+        self.drawn.borrow_mut().push(Drawn::ImagesChanged);
     }
 }
 

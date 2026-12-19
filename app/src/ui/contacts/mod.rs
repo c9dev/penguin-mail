@@ -12,9 +12,9 @@ use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{Contact, MailWith};
 
 use crate::app::App;
-use mailrs_client::format::account_label;
 use mailrs_client::contacts::book::{self, Data};
 use mailrs_client::contacts::lists;
+use mailrs_client::format::account_label;
 use mailrs_client::settings::Change;
 
 mod editor;
@@ -889,7 +889,8 @@ impl Contacts {
         });
         let name = account_label(account.id).short;
         let (email, account_id) = (account.email.clone(), account.id);
-        let words = lists::turn_on_words(&name, self.state.borrow().data.local.contains(&account.id));
+        let words =
+            lists::turn_on_words(&name, self.state.borrow().data.local.contains(&account.id));
         self.tell(
             &words,
             Some(Box::new(move |this| {
@@ -1299,27 +1300,4 @@ impl Contacts {
     }
 }
 
-/// "Deleted Harbor Lane Lettings from Work and Mara Okafor from Fernwood."
-pub(super) fn deleted_words(contacts: &[Contact]) -> String {
-    let parts: Vec<String> = contacts
-        .iter()
-        .map(|c| {
-            fill(
-                &gettext("{name} from {account}"),
-                &[
-                    ("name", c.display()),
-                    ("account", &account_label(c.account_id).short),
-                ],
-            )
-        })
-        .collect();
-    fill(
-        &gettext("Deleted {list}."),
-        &[(
-            "list",
-            &mailrs_client::protection::joined(
-                &parts.iter().map(String::as_str).collect::<Vec<_>>(),
-            ),
-        )],
-    )
-}
+pub(super) use mailrs_client::contacts::pairs::deleted_words;
