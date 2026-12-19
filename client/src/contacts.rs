@@ -10,6 +10,7 @@ pub mod ops;
 pub mod page;
 pub mod pairs;
 pub mod people;
+pub mod run;
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, Address};
