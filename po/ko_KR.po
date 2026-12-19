@@ -12922,31 +12922,31 @@ msgstr ""
 "져 있어 Google이 권한을 요청하기도 전에 거부합니다. 서비스를 켜고 잠시 기다"
 "린 후 다시 시도하세요."
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "새 .deb 파일을 다운로드하여 업데이트"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "dnf에서 업데이트를 제공합니다"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "pacman에서 업데이트를 제공합니다"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "Flathub에서 업데이트를 제공합니다"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "Snap Store에서 업데이트를 제공합니다"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "Nix에서 업데이트를 제공합니다"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "업데이트하려면 새 AppImage를 다운로드하세요"
 

@@ -12675,31 +12675,31 @@ msgstr ""
 "Penguin Mail 登入所使用的 Google Cloud 專案尚未啟用 {service}，因此 Google 在"
 "詢問權限前就會拒絕。請啟用服務，稍候一分鐘再試。"
 
-#: client/src/packaging.rs:147
+#: client/src/packaging.rs:150
 msgid "Download a new .deb to update"
 msgstr "下載新的 .deb 檔案以更新"
 
-#: client/src/packaging.rs:148
+#: client/src/packaging.rs:151
 msgid "Updates come from dnf"
 msgstr "由 dnf 提供更新"
 
-#: client/src/packaging.rs:149
+#: client/src/packaging.rs:152
 msgid "Updates come from pacman"
 msgstr "由 pacman 提供更新"
 
-#: client/src/packaging.rs:150
+#: client/src/packaging.rs:153
 msgid "Updates come from Flathub"
 msgstr "由 Flathub 提供更新"
 
-#: client/src/packaging.rs:151
+#: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
 msgstr "由 Snap Store 提供更新"
 
-#: client/src/packaging.rs:152
+#: client/src/packaging.rs:155
 msgid "Updates come from Nix"
 msgstr "由 Nix 提供更新"
 
-#: client/src/packaging.rs:153
+#: client/src/packaging.rs:156
 msgid "Download a new AppImage to update"
 msgstr "下載新的 AppImage 即可更新"
 

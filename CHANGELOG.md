@@ -19,12 +19,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.
-- Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+- The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.
 
 ### Fixed
 
+- Installing the Fedora package on KDE Plasma or another desktop no longer pulls in GNOME. The tray icon helper it suggests now comes only where GNOME Shell is already installed.
 - With Gmail shortcuts, V now moves a message into the label you pick and takes it out of the Inbox. Before, it only added the label and the message stayed in the Inbox. L still adds labels without moving.
 - On a Mac, Command+W closes a message you are writing, and the other windows apart from the main one, as it does the main window.
 - On a Mac, the usual text-editing keys work in the message you are writing and in text fields: Command+Delete, Option+Delete forward, Option+Up and Down, and the Control keys for moving, deleting, cutting to the end of the line, swapping letters and opening a line.

@@ -316,7 +316,7 @@ method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
 downloaded copy, use a flag instead: `sh install.sh --flatpak`. Read a script
 before you pipe it into a shell: [install.sh](install.sh) is short.
 
-Penguin Mail runs on Linux x86_64, macOS Apple Silicon and Intel, and
+Penguin Mail runs on Linux x86_64, macOS on Apple Silicon, and
 Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
 also come for 64-bit ARM (arm64): the files end in `_arm64.deb`,
 `.aarch64.rpm` and `-aarch64.AppImage`, and the tarball and zip are named `-aarch64`, and the apt and dnf repositories
@@ -354,7 +354,8 @@ has the details.
 
 Download the macOS zip for your computer from the
 [latest release](https://github.com/c9dev/penguin-mail/releases/latest):
-`macos-arm64` for Apple Silicon or `macos-x86_64` for an Intel Mac. Unzip it,
+`macos-arm64`, for Apple Silicon. Intel Macs can stay on version 1.1.1 for
+now. Unzip it,
 move `Penguin Mail.app` to Applications, and open it from Finder. The bundle
 includes its GTK libraries, so you do not need Homebrew to run it. The app
 bundle records the minimum macOS version each build requires.

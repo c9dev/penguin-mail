@@ -93,7 +93,7 @@ jobs:
           required = {
               "Read the version", "CI passed on this commit", "Build the packages",
               "Build the rpm", "Build the Arch package", "Build the Flatpak",
-              "Build the macOS apps / macOS arm64", "Build the macOS apps / macOS x86_64",
+              "Build the macOS apps / macOS arm64",
               "Build and test the AppImage / Build the AppImage",
               "Build and test the AppImage / Test on Ubuntu 22.04",
               "Build and test the AppImage / Test on Ubuntu 24.04",
