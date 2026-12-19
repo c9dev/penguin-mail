@@ -28,10 +28,15 @@ use mailrs_domain::calendar::{self as model, Access, Notify, split_occurrence_id
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::gettext;
 
-use super::dav_read::{Reads, TOKEN_CTAG, TOKEN_SYNC, backend};
+use super::dav_read::{Reads, TOKEN_CTAG, backend};
 use super::{AnyMail, CalendarService};
 use crate::BackendError;
 use crate::invitations::mail;
+
+/// A calendar's sync token. It is not `sync:`, which older versions stored
+/// for iCloud calendars that had listed events and returned none: those
+/// tokens read as lost, and each calendar is read whole once.
+const TOKEN_SYNC: &str = "sync2:";
 
 /// Etags this adapter wrote, newest last, so a second change to one
 /// resource follows the first rather than reading as changed elsewhere.
@@ -286,6 +291,16 @@ impl<D: DavApi> CalDav<D> {
                 .await
                 .map_err(|e| self.err(e))?,
         };
+        // A server that lists members and hands over none has not answered
+        // the fetch (iCloud, when asked by an address it does not know).
+        // Failing here keeps the read's sync token from being stored over
+        // an empty calendar.
+        if !taken.hrefs.is_empty() && fetched.is_empty() {
+            return Err(BackendError::Refused(format!(
+                "the server listed {} events and returned none",
+                taken.hrefs.len()
+            )));
+        }
         let me = self.me().await?;
         let mut page = model::EventPage::default();
         let found: HashSet<String> = fetched.iter().map(|f| path_of(&f.href)).collect();
