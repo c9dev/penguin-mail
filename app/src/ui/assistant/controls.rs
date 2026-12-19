@@ -4,6 +4,7 @@ use super::AssistantPane;
 use adw::prelude::*;
 use futures::FutureExt;
 use gtk::glib;
+use mailrs_client::assistant::words::{self, model_label};
 use mailrs_client::settings::{AiChange, AiProvider, Change, Choice, Feature, Use};
 use mailrs_domain::translate::gettext;
 use std::rc::Rc;
@@ -17,42 +18,6 @@ pub(super) fn icon_button(icon: &str, label: &str) -> gtk::Button {
         .build();
     crate::ui::name(&button, label);
     button
-}
-
-pub(super) fn model_label(provider: AiProvider, model: &str) -> String {
-    if provider == AiProvider::ClaudeCode && model.is_empty() {
-        return "Claude".to_string();
-    }
-    if model.is_empty() && provider != AiProvider::Off {
-        return provider.label();
-    }
-    let slug = model
-        .strip_prefix("claude-")
-        .or_else(|| (provider == AiProvider::ClaudeCode).then_some(model));
-    let Some(slug) = slug else {
-        return model.to_string();
-    };
-    let parts: Vec<_> = slug.split('-').collect();
-    let mut label = String::from("Claude");
-    let mut previous_number = false;
-    for (index, part) in parts.iter().enumerate() {
-        if index == parts.len() - 1
-            && part.len() == 8
-            && part.starts_with("20")
-            && part.chars().all(|c| c.is_ascii_digit())
-        {
-            break;
-        }
-        let number = !part.is_empty() && part.chars().all(|c| c.is_ascii_digit());
-        label.push(if number && previous_number { '.' } else { ' ' });
-        let mut letters = part.chars();
-        if let Some(first) = letters.next() {
-            label.extend(first.to_uppercase());
-        }
-        label.extend(letters);
-        previous_number = number;
-    }
-    label
 }
 
 pub(super) fn install(
@@ -89,17 +54,10 @@ pub(super) fn install(
         .build();
     let popover = gtk::Popover::builder().child(&content).build();
     tools.set_popover(Some(&popover));
+    let [mcp, skills] = words::tool_switches();
     for (is_mcp, label, description) in [
-        (
-            true,
-            gettext("MCP Servers"),
-            gettext("Servers you added. The assistant asks before each call."),
-        ),
-        (
-            false,
-            gettext("Skills"),
-            gettext("Instruction folders. Each stays off until you turn it on."),
-        ),
+        (true, mcp.title, mcp.description),
+        (false, skills.title, skills.description),
     ] {
         let words = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -142,7 +100,7 @@ pub(super) fn install(
     }
     content.append(
         &gtk::Label::builder()
-            .label(gettext("Changes apply to your next question."))
+            .label(words::tools_footer())
             .xalign(0.0)
             .wrap(true)
             .max_width_chars(30)
@@ -405,29 +363,5 @@ fn models(
                 }
             }
         });
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn model_captions_show_names_and_versions_instead_of_api_slugs() {
-        assert_eq!(
-            model_label(AiProvider::Anthropic, "claude-haiku-5-5"),
-            "Claude Haiku 5.5"
-        );
-        assert_eq!(
-            model_label(AiProvider::Anthropic, "claude-sonnet-4-5-20250929"),
-            "Claude Sonnet 4.5"
-        );
-        assert_eq!(
-            model_label(AiProvider::ClaudeCode, "sonnet"),
-            "Claude Sonnet"
-        );
-        assert_eq!(
-            model_label(AiProvider::Local, "my-custom-model"),
-            "my-custom-model"
-        );
     }
 }

@@ -10,7 +10,7 @@ pub mod reading;
 pub mod run;
 pub mod sources;
 pub mod turn;
-pub mod writing;
+pub mod words;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
