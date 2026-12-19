@@ -10,29 +10,37 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Let AI read image and original file attachments when allowed in AI preferences, with images and extracted document text for Claude Code and local vision models.
 
 - Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
+- Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.
 - A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.
 - Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
 - Send as Plain Text, in the composer's More menu, sends a message as plain text only, with no HTML version. Line breaks, quote marks and attachments stay.
 - A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.
 - Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
+- A Top Bar Icon setting in Preferences, under Startup, shows the tray icon with the unread count, as an icon only, or hides it. Hidden keeps Penguin Mail syncing and notifying with no window open. Start Penguin Mail again to open the window. It applies at once.
 
 ### Improved
 
 - The assistant can read long conversations and text or PDF attachments in parts.
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.
-- Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+- A message you open in an unread list, such as a smart mailbox with Is unread or the Unread Only filter, stays in the list and selected after it is marked read. It leaves when you pick another message or change mailbox or filter, so Delete and Archive move on to the next message.
 
 ### Fixed
 
 - Oversized original attachments are refused before downloading, and allowing all attachments also shows images as allowed.
 
 - Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
-
 - Asking the assistant to read a PDF no longer crashes the app.
+- The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
+- A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
+- The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.
+
+### Fixed
+
+- Installing the Fedora package on KDE Plasma or another desktop no longer pulls in GNOME. The tray icon helper it suggests now comes only where GNOME Shell is already installed.
 - With Gmail shortcuts, V now moves a message into the label you pick and takes it out of the Inbox. Before, it only added the label and the message stayed in the Inbox. L still adds labels without moving.
 - On a Mac, Command+W closes a message you are writing, and the other windows apart from the main one, as it does the main window.
 - On a Mac, the usual text-editing keys work in the message you are writing and in text fields: Command+Delete, Option+Delete forward, Option+Up and Down, and the Control keys for moving, deleting, cutting to the end of the line, swapping letters and opening a line.

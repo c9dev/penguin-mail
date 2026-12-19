@@ -58,6 +58,7 @@ pub enum Change {
     NotificationMessagePreview(bool),
     NotificationBoldSubject(bool),
     NotificationPreviewLength(super::NotificationPreviewLength),
+    TopBarIcon(super::TopBarIcon),
     NotifyVipsOnly(bool),
     /// Puts one button on new-mail notifications, or takes it off.
     NotificationButton {
@@ -385,6 +386,7 @@ impl Change {
             Change::NotificationPreviewLength(length) => {
                 settings.notification_preview_length = length
             }
+            Change::TopBarIcon(icon) => settings.top_bar_icon = icon,
             Change::NotifyVipsOnly(on) => settings.notify_vips_only = on,
             Change::NotificationButton { button, show } => {
                 settings.show_notification_button(button, show)
@@ -874,6 +876,8 @@ settable! {
         notification_message_preview,
         notification_bold_subject,
         notification_preview_length,
+        // The tray icon is the app's own to show or hide, not the assistant's.
+        top_bar_icon,
         // A list too, of the languages the person reads as they are.
         never_translate,
         send_as,
@@ -1101,6 +1105,7 @@ impl Effects {
             notification_message_preview,
             notification_bold_subject,
             notification_preview_length,
+            top_bar_icon,
             event_reminders,
             never_translate,
             smart_mailboxes,
@@ -1176,6 +1181,8 @@ impl Effects {
             notification_message_preview,
             notification_bold_subject,
             notification_preview_length,
+            // The app reads this itself; no window part changes.
+            top_bar_icon,
             // The reminder scheduler reads this on each check, at most a
             // minute away.
             event_reminders,

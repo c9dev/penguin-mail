@@ -497,7 +497,7 @@ instead of Linux's WebKitGTK and tray.
   cannot see those programs. A local model, the Anthropic API and MCP
   servers you reach by address work in every package. On macOS, install
   command-line programs separately and make them available on the app's PATH.
-- **AppImage.** The x86_64 AppImage carries the current app and its runtime
+- **AppImage.** The AppImage, for x86_64 and arm64 (aarch64), carries the current app and its runtime
   for Ubuntu 22.04 and newer, and Debian 13. It keeps WebKit and image-loader
   sandboxes enabled and uses your desktop's services and GnuPG. On Ubuntu
   24.04 it shows a command to run once, which lets it start those sandboxes.
