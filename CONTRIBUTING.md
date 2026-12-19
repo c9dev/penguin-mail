@@ -236,6 +236,19 @@ another command builds, such as `cargo test -p mailrs-ffi --features fake`
 beside `cargo test --workspace`, may be rebuilt the next time you run
 that command.
 
+On macOS a debug build also grows between manifest changes. A binary
+reads its debug information from the object files rustc wrote for it,
+and every compile of a crate writes a new set without deleting the last.
+A day and a half of work on `client` and `ffi` left 58 GiB of objects
+no binary read. Once a day or so, and whenever `target/` looks large, run
+
+```sh
+scripts/prune-target.sh --objects
+```
+
+It deletes only the objects no binary in `target/` lists, runs no cargo,
+and rebuilds nothing. Backtraces and debuggers still find every line.
+
 ## Screenshots and the demo video
 
 `scripts/screenshots.sh` retakes every picture in `docs/screenshots` from

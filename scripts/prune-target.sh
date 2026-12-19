@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Deletes the old copies of build units that cargo leaves in target/ and
-# never reads again, and the incremental caches that went with them.
-#   scripts/prune-target.sh              delete them
+# Deletes what cargo and rustc leave in target/ and never read again: old
+# copies of build units, the incremental caches that went with them and,
+# on macOS, the object files of earlier compiles.
+#   scripts/prune-target.sh              delete all three
+#   scripts/prune-target.sh --objects    delete only the object files
 #   scripts/prune-target.sh --dry-run    say what it would delete
 #   scripts/prune-target.sh DIR          prune DIR rather than target/
 #
@@ -21,15 +23,24 @@
 # another command used is rebuilt the next time that command runs.
 # It reads cargo's build-dir layout (build/<package>/<hash>/); an older
 # cargo's target/ has no such folders and is left alone.
+#
+# A macOS debug build leaves its debug information in the object files
+# rustc wrote, and each linked binary lists the ones it reads. Every
+# compile of a crate writes a new set beside the old and nothing deletes
+# the old, so a day of edits leaves tens of GiB. The objects no binary
+# lists go, which rebuilds nothing and keeps every backtrace's lines.
+# --objects does only this and runs no cargo: run it every day or so.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 dry_run=0
+objects_only=0
 target=${CARGO_TARGET_DIR:-target}
 for arg in "$@"; do
     case $arg in
         --dry-run) dry_run=1 ;;
-        -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --objects) objects_only=1 ;;
+        -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "prune-target.sh: unknown option $arg" >&2; exit 2 ;;
         *) target=$arg ;;
     esac
@@ -44,24 +55,27 @@ if pgrep -x cargo >/dev/null; then
     exit 1
 fi
 
-# Neither the time a unit was built nor the time it was last read says
-# which copy the tree uses now: a checkout back to an older branch uses
-# copies built before the ones it left, and the file systems here update
-# access times at most once a day. Cargo knows, and reports every unit a
-# build uses, fresh ones included. The flags are the gate's own, since
-# clippy rebuilds a unit whose arguments changed.
 used=$(mktemp)
 trap 'rm -f "$used"' EXIT
 export CARGO_TARGET_DIR=$target
-cargo test --workspace --no-run --message-format=json >"$used" ||
-    echo "note: the tests did not build; units they would use may go" >&2
-cargo clippy --workspace --all-targets --message-format=json -- -D warnings >>"$used" ||
-    echo "note: clippy failed; units it would use may go" >&2
+if [[ $objects_only == 0 ]]; then
+    # Neither the time a unit was built nor the time it was last read says
+    # which copy the tree uses now: a checkout back to an older branch uses
+    # copies built before the ones it left, and the file systems here
+    # update access times at most once a day. Cargo knows, and reports
+    # every unit a build uses, fresh ones included. The flags are the
+    # gate's own, since clippy rebuilds a unit whose arguments changed.
+    cargo test --workspace --no-run --message-format=json >"$used" ||
+        echo "note: the tests did not build; units they would use may go" >&2
+    cargo clippy --workspace --all-targets --message-format=json -- -D warnings >>"$used" ||
+        echo "note: clippy failed; units it would use may go" >&2
+fi
 
-python3 - "$target" "$dry_run" "$used" <<'EOF'
-import collections, fcntl, json, os, shutil, sys
+python3 - "$target" "$dry_run" "$used" "$objects_only" <<'EOF'
+import collections, concurrent.futures, fcntl, json, os, shutil, subprocess, sys
 
 target, dry_run = sys.argv[1], sys.argv[2] == "1"
+objects_only = sys.argv[4] == "1"
 
 
 UPLIFTED = {"bin": "bin-", "example": "example-", "dylib": "lib-",
@@ -111,7 +125,8 @@ def size(paths):
     only when every link to it goes."""
     links = {}
     for path in paths:
-        for root, _, files in os.walk(path):
+        walked = os.walk(path) if os.path.isdir(path) else [("", [], [path])]
+        for root, _, files in walked:
             for name in files:
                 try:
                     st = os.lstat(os.path.join(root, name))
@@ -298,6 +313,80 @@ def plan(profile):
     return units, drop, sum(map(len, caches.values())), stale
 
 
+MACHO = (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
+NM = "/usr/bin/nm"
+
+
+def debug_map(binary):
+    """The object files `binary` reads its debug information from, or None
+    when nm cannot tell. A library's objects come from inside its .rlib,
+    as `lib.rlib(member.o)`, and are left out: only loose ones can go."""
+    try:
+        run = subprocess.run([NM, "-pa", binary], capture_output=True, text=True, errors="replace")
+    except OSError:
+        return None
+    if run.returncode != 0:
+        return None
+    return {os.path.realpath(line.split(" OSO ", 1)[1])
+            for line in run.stdout.splitlines()
+            if " OSO " in line and not line.endswith(")")}
+
+
+def old_objects(profile, dropped):
+    """The objects rustc wrote into a unit's out/ that no binary lists.
+    Only rustc's own .rcgu.o files count; a build script's objects in
+    its out/ stay, whatever links them. If nm cannot read one binary,
+    every object stays."""
+    if sys.platform != "darwin" or not os.path.exists(NM):
+        return 0, []
+    build = os.path.realpath(os.path.join(profile, "build"))
+    outs = {}
+    for package in os.listdir(build):
+        package_dir = os.path.join(build, package)
+        if not os.path.isdir(package_dir):
+            continue
+        for hash_ in os.listdir(package_dir):
+            unit = os.path.join(package_dir, hash_)
+            out = os.path.join(unit, "out")
+            if unit in dropped or not os.path.isdir(out):
+                continue
+            names = os.listdir(out)
+            objects = [n for n in names if n.endswith(".rcgu.o")]
+            binaries = []
+            for name in names:
+                if name.endswith((".o", ".rlib", ".rmeta", ".d", ".a")):
+                    continue
+                try:
+                    with open(os.path.join(out, name), "rb") as f:
+                        if f.read(4) in MACHO:
+                            binaries.append(os.path.join(out, name))
+                except OSError:
+                    continue
+            outs[out] = (objects, binaries)
+    binaries = [b for _, found in outs.values() for b in found]
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        maps = dict(zip(binaries, pool.map(debug_map, binaries)))
+    listed = set().union(*(m for m in maps.values() if m))
+    if any(m is None for m in maps.values()):
+        # A binary nm could not read may list objects anywhere.
+        return len(binaries), []
+    old = []
+    for out, (objects, found) in outs.items():
+        old += [p for p in (os.path.join(out, n) for n in objects)
+                if os.path.realpath(p) not in listed]
+    return len(binaries), old
+
+
+def remove(path):
+    if os.path.isdir(path):
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
 freed = 0
 for profile in sorted(profile_dirs(target)):
     held = lock(profile)
@@ -305,14 +394,22 @@ for profile in sorted(profile_dirs(target)):
         print(f"{profile}: cargo is building there; left alone")
         continue
     try:
-        units, drop, cache_count, stale = plan(profile)
-        size_here = size(drop + stale)
+        if objects_only:
+            drop, stale = [], []
+        else:
+            units, drop, cache_count, stale = plan(profile)
+        linked, objects = old_objects(profile, set(drop))
+        size_here = size(drop + stale + objects)
         freed += size_here
-        print(f"{profile}: {len(drop)} of {len(units)} units and {len(stale)} of "
-              f"{cache_count} incremental caches are old, {amount(size_here)}")
+        if objects_only:
+            print(f"{profile}: {len(objects)} objects no binary of {linked} lists, {amount(size_here)}")
+        else:
+            print(f"{profile}: {len(drop)} of {len(units)} units, {len(stale)} of "
+                  f"{cache_count} incremental caches and {len(objects)} objects "
+                  f"are old, {amount(size_here)}")
         if not dry_run:
-            for path in drop + stale:
-                shutil.rmtree(path, ignore_errors=True)
+            for path in drop + stale + objects:
+                remove(path)
     finally:
         for fd in held:
             os.close(fd)

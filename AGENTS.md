@@ -39,6 +39,10 @@ On macOS, `scripts/install-macos.sh` builds `/Applications/Penguin Mail.app` aga
 Homebrew's GTK; `scripts/drive-macos.sh` drives the demo there without
 touching the person's mouse or keyboard, and `scripts/clippy-linux.sh`
 lints the Linux build from macOS. Neither runs Linux's tests.
+Debug builds on macOS leave every earlier compile's object files in
+`target/`: run `scripts/prune-target.sh --objects` at the end of a task,
+and the script without `--objects` after changing a Cargo.toml or
+Cargo.lock (`CONTRIBUTING.md`, "Keeping target/ in bounds").
 
 ## Testing traps
 
