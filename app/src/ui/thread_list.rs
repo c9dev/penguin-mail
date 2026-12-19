@@ -52,6 +52,50 @@ fn key(row: &ThreadSummary) -> Key {
     (row.account_id, row.id.clone(), row.message_id.clone())
 }
 
+/// The row read while it was selected, in a list that shows unread mail
+/// only. It stays until the selection moves, so Delete and Archive still
+/// advance from it.
+#[derive(Default)]
+struct Kept {
+    key: Option<Key>,
+    /// The list no longer holds it, and the row on screen is the old copy.
+    restored: bool,
+}
+
+impl Kept {
+    /// A row taken out on purpose, by a delete or a move, is not kept.
+    fn forget_unless_in(&mut self, rows: &[Row]) {
+        if !rows.iter().any(|r| self.key.as_ref() == Some(&key(r))) {
+            *self = Kept::default();
+        }
+    }
+}
+
+/// `new` with the kept row back in place when a refresh left it out, and
+/// whether it was put back. Only a row that is still selected stays.
+fn with_kept(
+    mut new: Vec<Row>,
+    old: &[Row],
+    kept: Option<&Key>,
+    selected: &HashSet<Key>,
+    sort: mailrs_domain::ListSort,
+) -> (Vec<Row>, bool) {
+    let Some(kept) = kept.filter(|k| selected.contains(*k)) else {
+        return (new, false);
+    };
+    if new.iter().any(|row| key(row) == *kept) {
+        return (new, false);
+    }
+    let Some(row) = old.iter().find(|row| key(row) == *kept) else {
+        return (new, false);
+    };
+    let mut row = Rc::clone(row);
+    Rc::make_mut(&mut row).unread = false;
+    let at = new.partition_point(|held| sort.cmp(held, &row).is_lt());
+    new.insert(at, row);
+    (new, true)
+}
+
 fn reads_row(target: &Target, row: &ThreadSummary) -> bool {
     row.unread
         && target.account_id == row.account_id
@@ -107,6 +151,7 @@ pub struct ThreadList {
     more: gtk::Button,
     rows: Rc<RefCell<Vec<Row>>>,
     reading: Rc<RefCell<Vec<Rc<Reading>>>>,
+    kept: RefCell<Kept>,
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
@@ -488,6 +533,7 @@ impl ThreadList {
             more,
             rows,
             reading,
+            kept: RefCell::new(Kept::default()),
             dragged,
             show_accounts,
             appearance,
@@ -536,6 +582,7 @@ impl ThreadList {
                 list.navigation
                     .borrow_mut()
                     .selected(list.single_position());
+                list.drop_kept_if_left();
                 on_select(list.picked());
             }
         });
@@ -900,6 +947,22 @@ impl ThreadList {
     /// when they are still present.
     pub fn set_rows(&self, rows: Vec<Row>, empty_title: &str, empty_icon: &str) {
         let keys = self.selected_keys();
+        let rows = {
+            let mut kept = self.kept.borrow_mut();
+            let (rows, restored) = with_kept(
+                rows,
+                &self.rows.borrow(),
+                kept.key.as_ref(),
+                &keys,
+                self.sorting.get(),
+            );
+            kept.restored = restored;
+            rows
+        };
+        self.place_rows(rows, keys, empty_title, empty_icon);
+    }
+
+    fn place_rows(&self, rows: Vec<Row>, keys: HashSet<Key>, empty_title: &str, empty_icon: &str) {
         self.muted.set(true);
         let old = self.rows.replace(rows);
         let at_top = self.scroller.vadjustment().value() <= 0.5;
@@ -1154,6 +1217,8 @@ impl ThreadList {
             .filter(|r| keep(r))
             .map(Rc::clone)
             .collect();
+        // Mail that was deleted or moved goes even when it was kept.
+        self.kept.borrow_mut().forget_unless_in(&rows);
         let title = self.empty.title().to_string();
         let icon = self
             .empty
@@ -1161,6 +1226,41 @@ impl ThreadList {
             .map(|i| i.to_string())
             .unwrap_or_default();
         self.set_rows(rows, &title, &icon);
+    }
+
+    /// Keeps the selected row of `reading`, now read, in the list while an
+    /// unread-only list would drop it, until the selection moves.
+    pub fn keep_read(&self, reading: &Reading) {
+        let selected = self.selected_keys();
+        self.kept.borrow_mut().key = reading
+            .original
+            .iter()
+            .map(|row| key(row))
+            .find(|k| selected.contains(k));
+    }
+
+    /// The mailbox or its filter changed: nothing is kept any more.
+    pub fn release_kept(&self) {
+        *self.kept.borrow_mut() = Kept::default();
+    }
+
+    /// The selection moved off the kept row, so the list drops it if it
+    /// no longer belongs.
+    fn drop_kept_if_left(&self) {
+        let Some(gone) = ({
+            let kept = self.kept.borrow();
+            let selected = self.selected_keys();
+            kept.key
+                .clone()
+                .filter(|k| !selected.contains(k))
+                .map(|k| (k, kept.restored))
+        }) else {
+            return;
+        };
+        *self.kept.borrow_mut() = Kept::default();
+        if gone.1 {
+            self.retain(|row| key(row) != gone.0);
+        }
     }
 
     /// Runs `open` with a row that was double-clicked or activated with Enter.
@@ -1554,6 +1654,95 @@ mod tests {
             id: id.into(),
             ..ThreadSummary::default()
         })
+    }
+
+    fn unread_row(id: &str) -> Row {
+        Rc::new(ThreadSummary {
+            unread: true,
+            ..(*row(id)).clone()
+        })
+    }
+
+    fn keys(ids: &[&str]) -> HashSet<Key> {
+        ids.iter().map(|id| key(&row(id))).collect()
+    }
+
+    fn ids(rows: &[Row]) -> Vec<&str> {
+        rows.iter().map(|r| r.id.as_str()).collect()
+    }
+
+    #[test]
+    fn a_message_read_while_selected_stays_in_the_list() {
+        let old = vec![unread_row("a"), unread_row("b")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            vec![Rc::clone(&old[1])],
+            &old,
+            Some(&kept),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(restored);
+        assert_eq!(ids(&rows).len(), 2);
+        assert!(rows.iter().all(|r| r.id != "a" || !r.unread));
+    }
+
+    #[test]
+    fn a_message_read_goes_once_the_selection_moves() {
+        let old = vec![unread_row("a"), unread_row("b")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            vec![Rc::clone(&old[1])],
+            &old,
+            Some(&kept),
+            &keys(&["b"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["b"]);
+    }
+
+    #[test]
+    fn a_message_that_matches_still_is_not_added_twice() {
+        let old = vec![unread_row("a")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            old.clone(),
+            &old,
+            Some(&kept),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["a"]);
+    }
+
+    #[test]
+    fn a_kept_message_that_is_deleted_goes_at_once() {
+        let a = unread_row("a");
+        let mut kept = Kept {
+            key: Some(key(&a)),
+            restored: true,
+        };
+        kept.forget_unless_in(&[unread_row("b")]);
+        assert!(kept.key.is_none());
+        let (rows, restored) = with_kept(
+            vec![unread_row("b")],
+            &[a, unread_row("b")],
+            kept.key.as_ref(),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["b"]);
+    }
+
+    #[test]
+    fn nothing_is_kept_when_no_message_was_read() {
+        let old = vec![unread_row("a")];
+        let (rows, restored) = with_kept(Vec::new(), &old, None, &keys(&["a"]), Default::default());
+        assert!(!restored);
+        assert!(rows.is_empty());
     }
 
     #[test]

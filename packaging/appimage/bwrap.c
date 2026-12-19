@@ -5,6 +5,14 @@
 #include <string.h>
 #include <unistd.h>
 
+#if defined(__aarch64__)
+#define MULTIARCH "aarch64-linux-gnu"
+#define LOADER "/lib/ld-linux-aarch64.so.1"
+#else
+#define MULTIARCH "x86_64-linux-gnu"
+#define LOADER "/lib64/ld-linux-x86-64.so.2"
+#endif
+
 /* Glycin clears the helper's environment and mounts only host library
  * directories. Preserve its restrictions and add this bundle read-only. */
 int main(int argc, char **argv) {
@@ -23,8 +31,8 @@ int main(int argc, char **argv) {
     }
     if (!target) { execv("/usr/bin/bwrap", argv); perror("bwrap"); return 125; }
     char loader[PATH_MAX], libraries[PATH_MAX * 2], helper[PATH_MAX];
-    if (snprintf(loader, sizeof(loader), "%s/lib64/ld-linux-x86-64.so.2", root) >= (int)sizeof(loader)
-        || snprintf(libraries, sizeof(libraries), "%s/usr/lib/x86_64-linux-gnu:%s/lib/x86_64-linux-gnu", root, root) >= (int)sizeof(libraries)
+    if (snprintf(loader, sizeof(loader), "%s" LOADER, root) >= (int)sizeof(loader)
+        || snprintf(libraries, sizeof(libraries), "%s/usr/lib/" MULTIARCH ":%s/lib/" MULTIARCH, root, root) >= (int)sizeof(libraries)
         || snprintf(helper, sizeof(helper), "%s%s", root, argv[target]) >= (int)sizeof(helper)) return 125;
     char **args = calloc((size_t)argc + 14, sizeof(char *));
     if (!args) return 125;

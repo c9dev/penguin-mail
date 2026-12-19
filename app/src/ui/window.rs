@@ -1992,6 +1992,14 @@ impl MainWindow {
         self.listing.mailbox()
     }
 
+    /// Whether the list on screen holds only unread mail, so reading a
+    /// message would take it out.
+    fn lists_unread_only(&self) -> bool {
+        self.list.filters.get().unread
+            || matches!(self.shown(), Mailbox::Smart(smart)
+                if smart.match_all && smart.conditions.iter().any(|c| c.field == mailrs_domain::smart::Field::Unread))
+    }
+
     /// Puts one account's inbox on screen and selects its sidebar row.
     pub fn show_inbox_of(self: &Rc<Self>, account_id: AccountId) {
         let inbox = Mailbox::Standard {
@@ -2585,8 +2593,11 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let outcome = this.core.act(targets, action.clone(), history, from).await;
             for mark in reading {
-                this.list
-                    .end_read(&mark, outcome.done.contains(&mark.target));
+                let read = outcome.done.contains(&mark.target);
+                this.list.end_read(&mark, read);
+                if read && this.lists_unread_only() {
+                    this.list.keep_read(&mark);
+                }
             }
             if let Some(leaving) = leaving {
                 this.in_flight.arrived(leaving);

@@ -1,6 +1,6 @@
 # AppImage
 
-The x86_64 AppImage targets Ubuntu 22.04 and newer, and Debian 13. It
+The AppImage, built for x86_64 and for arm64 (aarch64), targets Ubuntu 22.04 and newer, and Debian 13. It
 carries the current app, GTK, libadwaita, WebKitGTK and their runtime
 libraries. The dependency requirements for the app and the other packages
 are unchanged. This addresses the older desktop libraries in
@@ -12,6 +12,9 @@ Download the `.AppImage` from a release, make it executable, and run it:
 chmod +x penguin-mail-*-x86_64.AppImage
 ./penguin-mail-1.0.9-x86_64.AppImage
 ```
+
+On an arm64 computer, download `penguin-mail-<version>-aarch64.AppImage`
+and use that name in the commands here.
 
 Keep the file where you want it before enabling Start at Login. The login
 item names that file, including when its name contains spaces. If you move
@@ -74,7 +77,7 @@ and run its `AppRun`. Keep the whole directory.
 
 ## Building
 
-Build on x86_64 Ubuntu 26.04 with the normal development dependencies,
+Build on x86_64 or arm64 Ubuntu 26.04 with the normal development dependencies,
 Python 3, curl, the GLib command-line tools, Mesa EGL/DRI, GLES, glycin
 loaders, glib-networking, Adwaita icons and DejaVu fonts. The AppImage
 workflow lists the exact package names and pins the build image and
