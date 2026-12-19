@@ -567,15 +567,8 @@ impl MainWindow {
                     super::contacts::Hooks {
                         search_mail: Box::new(move |addresses| {
                             if let Some(win) = search.upgrade() {
-                                let terms: Vec<String> = addresses
-                                    .iter()
-                                    .map(|a| {
-                                        let a = a.replace('\\', "\\\\").replace('"', "\\\"");
-                                        format!("from:\"{a}\" OR to:\"{a}\"")
-                                    })
-                                    .collect();
                                 win.show_space(mailrs_client::settings::Space::Mail);
-                                win.search(terms.join(" OR "));
+                                win.search(mailrs_client::contacts::page::mail_query(&addresses));
                             }
                         }),
                         open_thread: Box::new(move |account_id, thread_id| {

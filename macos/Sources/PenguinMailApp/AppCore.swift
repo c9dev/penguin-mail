@@ -119,6 +119,11 @@ final class AppCore {
         side.openMail = openMail
         main.calendar.openMail = openMail
         main.calendar.chooseAttachments = { await FilePanels.attach() }
+        // A contact's site may be a plain http one; nothing else opens.
+        main.contacts.openURL = { address in
+            guard let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased()) else { return }
+            NSWorkspace.shared.open(url)
+        }
         // An address in an event opens in the browser, when it is a web one.
         main.calendar.openURL = { address in
             guard let url = URL(string: address), url.scheme?.lowercased() == "https" else { return }

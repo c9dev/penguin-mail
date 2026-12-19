@@ -19,7 +19,7 @@ struct ContactsSpace: View {
             ContactList(model: contacts, palette: model.listLook?.palette ?? [])
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 460)
         } detail: {
-            ContactDetail(model: contacts)
+            ContactDetail(model: contacts, palette: model.listLook?.palette ?? [])
         }
         .modifier(
             ContactSearch(
@@ -51,14 +51,15 @@ private struct ContactSearch: ViewModifier {
     }
 }
 
-/// The right column. The person's page draws here.
+/// The right column: the person's page, or nothing while none is chosen.
 struct ContactDetail: View {
     let model: ContactsModel
+    let palette: [String]
 
     var body: some View {
         Group {
             if case .person(let page) = model.page {
-                Text(page.name).font(.title2)
+                PersonPage(page: page, model: model, palette: palette)
             } else {
                 Color.clear
             }

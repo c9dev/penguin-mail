@@ -27,6 +27,22 @@ public final class ContactsModel {
     /// The words in the search field.
     public private(set) var searchText = ""
 
+    /// The person's large photo, while View Photo shows it.
+    public var viewingPhoto: ContactFaceData?
+
+    /// Opens an address in the browser. The host sets it.
+    @ObservationIgnored public var openURL: (String) -> Void = { _ in }
+    /// Shows the conversation a Mail line names. The host sets it.
+    @ObservationIgnored public var openMail: (ThreadKey) -> Void = { _ in }
+    /// Searches mail for the words Rust built from a person's addresses.
+    /// The host sets it.
+    @ObservationIgnored public var searchMail: (String) -> Void = { _ in }
+    /// Starts a message to an address from an account. The host sets it.
+    @ObservationIgnored public var write: (Int64, String) -> Void = { _, _ in }
+    /// Turns the remote images switch of the page's person. G14 gives
+    /// Rust the call; a test names what the control asks.
+    @ObservationIgnored public var setImages: @MainActor (Bool) async -> Void = { _ in }
+
     let mail: PenguinMail
     @ObservationIgnored var handle: ContactsHandle?
     @ObservationIgnored private var bridge: ContactsBridge?
@@ -67,6 +83,7 @@ public final class ContactsModel {
         banner = nil
         lane = nil
         question = nil
+        viewingPhoto = nil
         searchText = ""
     }
 
@@ -93,6 +110,35 @@ public final class ContactsModel {
     /// Reads the book again.
     public func reload() async {
         _ = try? await handle?.reload()
+    }
+
+    /// What pressing a line of the page does: a site opens in the
+    /// browser, a conversation shows in Mail, "other conversations" searches
+    /// the person's addresses, and an address starts a message from the
+    /// account Rust named.
+    public func follow(_ link: ContactLinkData, writeFrom account: Int64) {
+        switch link {
+        case .web(let uri): openURL(uri)
+        case .write(let email): write(account, email)
+        case .thread(let account, let thread):
+            openMail(ThreadKey(account: account, threadId: thread, messageId: nil))
+        case .search(let emails): searchMail(mail.contactsMailQuery(emails: emails))
+        }
+    }
+
+    /// All Their Mail.
+    public func allTheirMail(_ person: PersonPageData) {
+        searchMail(mail.contactsMailQuery(emails: person.actions.allMail))
+    }
+
+    /// New Message to the person, from the account Rust chose.
+    public func newMessage(_ person: PersonPageData) {
+        write(person.actions.writeFrom, person.actions.writeTo)
+    }
+
+    /// Asks Rust to turn remote images on or off for the person.
+    public func images(_ on: Bool) async {
+        await setImages(on)
     }
 
     /// Asks for the search field, as Command-F does.

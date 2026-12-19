@@ -327,6 +327,14 @@ pub struct ContactsHandle {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// The mail search for every message to or from `emails`.
+    pub fn contacts_mail_query(&self, emails: Vec<String>) -> String {
+        mailrs_client::contacts::page::mail_query(&emails)
+    }
+}
+
+#[uniffi::export]
+impl PenguinMail {
     /// Opens the Contacts space: the sidebar, the list and the first
     /// person are sent to `sink` as they are read. The address books are
     /// read again, and a permission Google withheld is said.

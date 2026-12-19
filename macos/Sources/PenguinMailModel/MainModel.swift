@@ -364,6 +364,25 @@ public final class MainModel {
                 account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
         }
         calendar.say = { [weak self] text in self?.say(text) }
+        contacts.openMail = { [weak self] key in
+            guard let self else { return }
+            Task {
+                await self.spaces.show(.mail)
+                self.reveal(thread: key)
+            }
+        }
+        contacts.searchMail = { [weak self] query in
+            guard let self else { return }
+            Task {
+                await self.spaces.show(.mail)
+                self.searchText = query
+                self.submitSearch()
+            }
+        }
+        contacts.write = { [weak self] account, address in
+            guard let self else { return }
+            Task { await self.write(to: address, from: account) }
+        }
         // Command-Z on the calendar is the toast's Undo: Rust names the key,
         // the change it takes back is the one the offer holds.
         calendar.requested = { [weak self] key in
@@ -1096,6 +1115,15 @@ public final class MainModel {
     public func mailto(_ uri: String) async {
         do {
             compose(try await mail.mailto(account: selection?.account, uri: uri))
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// A new message to `address`, from `account`.
+    public func write(to address: String, from account: Int64) async {
+        do {
+            compose(try await mail.mailto(account: account, uri: "mailto:\(address)"))
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }

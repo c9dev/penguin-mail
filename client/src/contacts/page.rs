@@ -506,6 +506,20 @@ pub fn vip_toggles(
     }
 }
 
+/// The search that finds every message to or from `emails`, in the words
+/// the mail search takes: All Their Mail, and a Mail line's "other
+/// conversations", both run it.
+pub fn mail_query(emails: &[String]) -> String {
+    emails
+        .iter()
+        .map(|a| {
+            let a = a.replace('\\', "\\\\").replace('"', "\\\"");
+            format!("from:\"{a}\" OR to:\"{a}\"")
+        })
+        .collect::<Vec<_>>()
+        .join(" OR ")
+}
+
 /// The words above the page, naming the other accounts that hold the
 /// person.
 pub fn hint(person: &Person, contacts: &[Contact], list: &List, linked: bool) -> Option<String> {
@@ -597,6 +611,25 @@ mod tests {
 
     fn today() -> NaiveDate {
         NaiveDate::from_ymd_opt(2026, 12, 19).unwrap()
+    }
+
+    #[test]
+    fn all_their_mail_searches_every_address_both_ways() {
+        let query = mail_query(&["a@x.example".into(), "b@y.example".into()]);
+        assert_eq!(
+            query,
+            r#"from:"a@x.example" OR to:"a@x.example" OR from:"b@y.example" OR to:"b@y.example""#
+        );
+        assert_eq!(mail_query(&[]), "");
+    }
+
+    #[test]
+    fn a_quote_or_backslash_in_an_address_cannot_end_the_term() {
+        let query = mail_query(&[r#"a"b\c@x.example"#.into()]);
+        assert_eq!(
+            query,
+            r#"from:"a\"b\\c@x.example" OR to:"a\"b\\c@x.example""#
+        );
     }
 
     fn contact(account: AccountId, resource: &str, name: &str, emails: &[&str]) -> Contact {
