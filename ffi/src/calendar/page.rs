@@ -1708,9 +1708,13 @@ impl CalendarHandle {
                         if let Some(run) = open.run() {
                             run.reload();
                         }
+                        owned.refresh_next_event();
                         CalendarEditOutcome::Done { line: None }
                     }
-                    Ok(()) => CalendarEditOutcome::Closed,
+                    Ok(()) => {
+                        owned.refresh_next_event();
+                        CalendarEditOutcome::Closed
+                    }
                     Err(err) => CalendarEditOutcome::Failed {
                         line: with_reason(
                             &gettext("Could not change the calendar list: {reason}"),
@@ -1744,9 +1748,13 @@ impl CalendarHandle {
                         if let Some(run) = open.run() {
                             run.reload();
                         }
+                        owned.refresh_next_event();
                         CalendarEditOutcome::Done { line: None }
                     }
-                    Ok(Permitted::Done(())) => CalendarEditOutcome::Closed,
+                    Ok(Permitted::Done(())) => {
+                        owned.refresh_next_event();
+                        CalendarEditOutcome::Closed
+                    }
                     Ok(Permitted::NeedsPermission) => CalendarEditOutcome::NeedsPermission,
                     Err(err) => CalendarEditOutcome::Failed {
                         line: with_reason(

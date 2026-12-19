@@ -24,6 +24,15 @@ struct SidebarFoot: View {
     let model: MainModel
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let card = model.next.card {
+                NextEventCard(model: model.next, card: card)
+            }
+            buttons
+        }
+    }
+
+    private var buttons: some View {
         HStack {
             Button {
                 model.addAccount()

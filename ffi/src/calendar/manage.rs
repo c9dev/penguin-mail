@@ -86,6 +86,7 @@ async fn edit<T: Send + 'static>(
                 run.reload();
             }
             owned.calendars_now();
+            owned.refresh_next_event();
             CalendarEditOutcome::Done { line }
         }
         Afterwards::NeedsPermission => CalendarEditOutcome::NeedsPermission,

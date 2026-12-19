@@ -24,6 +24,9 @@ impl Hears for OwnerEars {
     fn refreshed(&self, changed: Changed) {
         if changed.reload || changed.next_event {
             self.listener.changed(EngineEvent::CalendarChanged);
+            if let Some(owned) = self.owned.upgrade() {
+                owned.refresh_next_event();
+            }
         }
         if changed.reload
             && let Some(owned) = self.owned.upgrade()
@@ -95,6 +98,7 @@ impl Owned {
             }),
         ));
         *self.keeper.borrow_mut() = Some(Rc::clone(&keeper));
+        self.start_next_event();
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),
@@ -127,6 +131,7 @@ impl Owned {
     /// answer, an Add to Calendar, a Remove.
     pub(crate) fn calendar_changed(&self) {
         self.listener.changed(EngineEvent::CalendarChanged);
+        self.refresh_next_event();
         self.reload_calendars();
         self.spaces_changed();
     }

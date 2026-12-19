@@ -68,6 +68,8 @@ pub enum EngineEvent {
     /// an answer or a change here wrote one. A calendar on screen, the
     /// next-event card and a card open in a conversation read again.
     CalendarChanged,
+    /// The next-event card changed: read it again.
+    NextEventChanged,
     /// The switch between spaces may read differently: an account came or
     /// went, a calendar became available, the counts on the toggles moved.
     SpacesChanged,

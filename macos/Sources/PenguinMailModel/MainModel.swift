@@ -149,6 +149,8 @@ public final class MainModel {
     public let spaces: Spaces
     /// The calendar page, opened with the window.
     public let calendar: CalendarModel
+    /// The next event, under the mailboxes.
+    public let next: NextEventModel
     /// What Rust tells the window of changes to events: the question, the
     /// Undo offer, a change the provider turned down.
     public let eventChanges: CalendarChanges
@@ -338,9 +340,11 @@ public final class MainModel {
         spaces = Spaces(mail: mail)
         calendar = CalendarModel(mail: mail)
         eventChanges = CalendarChanges(mail: mail)
+        next = NextEventModel(mail: mail)
         menus = SidebarMenus(mail: mail)
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
+        next.show = { [weak self] spot in await self?.showEvent(spot) }
         conversation.say = { [weak self] text in self?.toast = text }
         conversation.mailbox = { [weak self] in self?.mailbox ?? .unified(standard: .inbox) }
         conversation.acted = { [weak self] outcome in
@@ -414,6 +418,8 @@ public final class MainModel {
         // A window opened again after it closed hears Rust again.
         closed = false
         eventChanges.start()
+        next.start()
+        Task { await next.refresh() }
         menus.reopen()
         organize.reopen()
         if list == nil {
@@ -473,6 +479,7 @@ public final class MainModel {
         folders = nil
         menus.close()
         eventChanges.stop()
+        next.stop()
         calendar.close()
         listTask?.cancel()
         listTask = nil
@@ -505,6 +512,8 @@ public final class MainModel {
             settingsChanged(effects)
         case .storageChanged:
             storageChanged()
+        case .nextEventChanged:
+            Task { await next.refresh() }
         case .writeFailed(let message):
             // The action did not happen, so there is nothing to take back.
             undoToken = nil

@@ -8,6 +8,7 @@ mod drag;
 mod editor;
 mod keep;
 mod manage;
+mod next;
 mod page;
 mod quick;
 mod records;
@@ -35,6 +36,8 @@ pub use editor::{
     FormFileData, FormVideoData, FormZoneData, GuestsAnswer, UploadStateKind, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
     custom_repeat_words,
 };
+pub(crate) use next::OwnedNext;
+pub use next::NextEventData;
 pub use quick::{QuickCalendarData, QuickEventData, QuickWhenData};
 pub use details::{
     DetailsFocusKind, DetailsGuestData, DetailsLinkData, EventAnswerData, EventAnswersData,
