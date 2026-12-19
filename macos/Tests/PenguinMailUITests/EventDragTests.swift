@@ -48,6 +48,56 @@ struct EventDragTests {
         try await until("the offer") { main.eventChanges.offer != nil }
     }
 
+    @Test func aResizeThatKeepsTheStartIsNotLeftWhereItLanded() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let block = try await dentist(model)
+        // Stretching the bottom edge keeps the spot, so the page names the
+        // same one before and after; the card must still go home.
+        let to = EventSpanData(start: block.spot.start, end: block.end + hour(1), allDay: false)
+        let moving = Task { await model.move(block.spot, to: to) }
+        try await until("Rust's question") { main.eventChanges.question != nil }
+        let question = try #require(main.eventChanges.question)
+        await main.eventChanges.answer(question.defaultResponse)
+        #expect(await moving.value == .done)
+        try await until("the longer card") {
+            model.page?.timed.contains { $0.block.title == "Dentist" && $0.block.end == to.end } == true
+        }
+        try await until("the landing to be let go") { model.landed[block.spot] == nil }
+    }
+
+    @Test func anEdgeDragStaysInItsColumnAndNeverTurnsAllDay() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let block = try await dentist(model)
+        let days = try #require(model.page?.days.map(\.day))
+        let measure = GridMeasure(gutter: 50, width: 100, hour: 48, viewportTop: 40, scrollY: 0, days: days)
+        let home = try #require(days.firstIndex { dragInstant(day: $0, hours: 0) <= block.spot.start && block.spot.start < dragInstant(day: $0, hours: 24) })
+        let height: CGFloat = 60
+        // The press is on the bottom edge: it stretches the end.
+        let bottom = TimedDrag(
+            block: block, pressInCard: CGPoint(x: 10, y: height - 2), cardHeight: height,
+            pointer: block.end, column: home)
+        let sideways = CGPoint(x: measure.gutter + measure.width * CGFloat(min(home + 2, days.count - 1)) + 20, y: 300)
+        let landed = bottom.landing(at: sideways, in: measure)
+        let (from, to) = measure.bounds(ofColumn: home)
+        #expect(landed.start == block.spot.start, "the start stays")
+        #expect(landed.end > from && landed.end <= to, "the end settles in the column the drag began in")
+        #expect(!landed.allDay)
+        // The press is on the top edge and the pointer leaves the hours.
+        let top = TimedDrag(
+            block: block, pressInCard: CGPoint(x: 10, y: 1), cardHeight: height,
+            pointer: block.spot.start, column: home)
+        let above = top.landing(at: CGPoint(x: measure.gutter + measure.width * CGFloat(home) + 20, y: 10), in: measure)
+        #expect(!above.allDay, "only the body goes to the strip")
+        #expect(above.end == block.end)
+        // The body still can.
+        let body = TimedDrag(
+            block: block, pressInCard: CGPoint(x: 10, y: height / 2), cardHeight: height,
+            pointer: block.spot.start, column: home)
+        #expect(body.landing(at: CGPoint(x: measure.gutter + measure.width * CGFloat(home) + 20, y: 10), in: measure).allDay)
+    }
+
     @Test func aCanceledMoveSpringsBack() async throws {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }

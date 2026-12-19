@@ -20,8 +20,14 @@ public struct MainView: View {
                 mailSpace
             }
         }
+        .modifier(MainHosts(model: model))
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light
+        }
+        .overlay(alignment: .bottom) {
+            ToastBar(
+                text: model.toast, canUndo: model.undoToken != nil, button: model.toastButton,
+                undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
         .task { await model.start() }
     }
@@ -47,13 +53,41 @@ public struct MainView: View {
                     }
                 }
             }
-            .overlay(alignment: .bottom) {
-                ToastBar(
-                    text: model.toast, canUndo: model.undoToken != nil, button: model.toastButton,
-                    undo: { await model.undo() }, dismiss: { model.dismissToast() })
-            }
         }
         .toolbar { MainToolbar(model: model) }
+        // Mail's search field, at the trailing end of the toolbar. It
+        // searches the mailbox's account, or every account when the
+        // mailbox spans them.
+        .searchable(
+            text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
+            isPresented: Binding(get: { model.searching }, set: { model.searching = $0 }),
+            placement: .toolbar, prompt: Text(tr("Search mail"))
+        )
+        .searchSuggestions {
+            ForEach(model.suggestions, id: \.query) { suggestion in
+                Text(suggestion.label).searchCompletion(suggestion.query)
+            }
+        }
+        .onSubmit(of: .search) { model.submitSearch() }
+        // One at a time shows the conversation alone once one is open. A
+        // three column split has no list-only state, so before that the
+        // list shows beside the empty reader.
+        .onChange(of: model.columns, initial: true) {
+            visibility = model.columns == .reader ? .detailOnly : .all
+        }
+    }
+}
+
+/// What hangs off the whole window, whichever space shows: the permission
+/// alert, the question a change of an event asks, the sidebar's and
+/// folders' alerts, the sheets, Rust's question before Delete Forever, and
+/// the menu bar's target. These sat on the mail columns alone, so a
+/// question the calendar asked had nowhere to appear.
+private struct MainHosts: ViewModifier {
+    let model: MainModel
+
+    func body(content: Content) -> some View {
+        content
         .alert(
             model.permission?.heading ?? "",
             isPresented: Binding(get: { model.permission != nil }, set: { if !$0 { model.dismissPermission() } }),
@@ -84,26 +118,6 @@ public struct MainView: View {
         }
         .sheet(item: Bindable(model.accountSheets).naming) { sheet in AccountNamingSheet(sheets: model.accountSheets, sheet: sheet) }
         .sheet(item: Bindable(model.accountSheets).removing) { sheet in AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet) }
-        // Mail's search field, at the trailing end of the toolbar. It
-        // searches the mailbox's account, or every account when the
-        // mailbox spans them.
-        .searchable(
-            text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
-            isPresented: Binding(get: { model.searching }, set: { model.searching = $0 }),
-            placement: .toolbar, prompt: Text(tr("Search mail"))
-        )
-        .searchSuggestions {
-            ForEach(model.suggestions, id: \.query) { suggestion in
-                Text(suggestion.label).searchCompletion(suggestion.query)
-            }
-        }
-        .onSubmit(of: .search) { model.submitSearch() }
         .focusedSceneValue(\.menuTarget, model)
-        // One at a time shows the conversation alone once one is open. A
-        // three column split has no list-only state, so before that the
-        // list shows beside the empty reader.
-        .onChange(of: model.columns, initial: true) {
-            visibility = model.columns == .reader ? .detailOnly : .all
-        }
     }
 }

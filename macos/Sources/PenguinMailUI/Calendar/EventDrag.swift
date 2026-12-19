@@ -56,18 +56,29 @@ struct TimedDrag {
         startColumn = column
     }
 
+    /// The column a drag is over: the body follows the pointer, an edge stays
+    /// in the column the drag began in, as GTK's does.
+    private func columnOf(_ point: CGPoint, in measure: GridMeasure) -> Int {
+        guard grab.handle != .move else { return measure.column(atX: point.x) }
+        return min(max(startColumn, 0), max(measure.days.count - 1, 0))
+    }
+
     /// Where the card is drawn with the pointer at `point`: its span, and
     /// the column it is over.
     func following(_ point: CGPoint, in measure: GridMeasure) -> (column: Int, span: EventSpanData) {
-        let column = measure.column(atX: point.x)
+        let column = columnOf(point, in: measure)
         return (column, dragFollow(grab: grab, pointer: measure.instant(at: point)))
     }
 
     /// Where the card lands on release at `point`: on a quarter hour in the
     /// column's day, or all-day when the pointer left the hours upward.
     func landing(at point: CGPoint, in measure: GridMeasure) -> EventSpanData {
-        let column = measure.column(atX: point.x)
-        if !measure.inHours(point) { return dragAllDayOn(day: measure.days[column]) }
+        let column = columnOf(point, in: measure)
+        // Only the body goes to the strip; an edge that slips above the hours
+        // stays in them.
+        if grab.handle == .move && !measure.inHours(point) {
+            return dragAllDayOn(day: measure.days[column])
+        }
         let (from, to) = measure.bounds(ofColumn: column)
         return dragSettle(grab: grab, pointer: measure.instant(at: point), dayStart: from, dayEnd: to)
     }
@@ -144,7 +155,7 @@ struct TimedCardView: View {
                     model.focus(card.block.spot)
                 }
                 guard let drag else { return }
-                if measure.inHours(value.location) {
+                if measure.inHours(value.location) || drag.grab.handle != .move {
                     shown = drag.following(value.location, in: measure)
                     stripColumn = nil
                 } else {

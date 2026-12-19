@@ -156,6 +156,7 @@ extension CalendarModel {
     @discardableResult
     public func move(_ spot: EventSpotData, to span: EventSpanData) async -> EventChangeOutcome {
         let mine = generation
+        let pagesBefore = pagesHeard
         landed[spot] = span
         let outcome: EventChangeOutcome
         if let mover {
@@ -169,7 +170,17 @@ extension CalendarModel {
         }
         // A page closed since belongs to nobody; one opened since has its own cards.
         guard mine == generation, !closed else { return .closed }
-        if outcome != .done { landed[spot] = nil }
+        if outcome != .done {
+            landed[spot] = nil
+        } else if pagesHeard > pagesBefore {
+            // The page that shows the write was drawn while Rust answered.
+            landed[spot] = nil
+        } else {
+            // The page that shows it is on its way; it lets the card go. A
+            // change that keeps the start leaves the spot on the page, so
+            // the spot alone cannot say the write landed.
+            settled.insert(spot)
+        }
         return outcome
     }
 

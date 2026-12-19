@@ -361,6 +361,11 @@ public final class MainModel {
                 account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
         }
         calendar.say = { [weak self] text in self?.say(text) }
+        // Command-Z on the calendar is the toast's Undo: Rust names the key,
+        // the change it takes back is the one the offer holds.
+        calendar.requested = { [weak self] key in
+            if key == .undo { Task { await self?.eventChanges.undo() } }
+        }
         eventChanges.say = { [weak self] text in self?.say(text) }
         // An Undo offer is the toast with its button, for the seconds Rust
         // gave it; the toast goes when the offer does.

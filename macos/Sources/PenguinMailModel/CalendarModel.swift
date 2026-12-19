@@ -121,11 +121,34 @@ public final class CalendarModel {
         metrics = mail.calendarMetrics()
         self.bridge = bridge
         handle = opened
+        startClock()
+    }
+
+    /// How often the page is drawn again so the red line at now moves, as
+    /// GTK's grid does every minute. Tests shorten it.
+    @ObservationIgnored var clockInterval: Duration = .seconds(60)
+    @ObservationIgnored private var clock: Task<Void, Never>?
+    /// How many pages Rust has drawn, for tests.
+    public private(set) var pagesHeard = 0
+
+    private func startClock() {
+        clock?.cancel()
+        clock = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let interval = self?.clockInterval else { return }
+                try? await Task.sleep(for: interval)
+                guard !Task.isCancelled, let self, !self.closed else { return }
+                // Rust draws nothing while the calendar is off screen.
+                self.dayChanged()
+            }
+        }
     }
 
     /// Closes the page: no answer is wanted any more.
     public func close() {
         closed = true
+        clock?.cancel()
+        clock = nil
         agenda = []
         sidebar = nil
         waiting = []
@@ -149,6 +172,7 @@ public final class CalendarModel {
         quickDay = nil
         ghost = nil
         landed = [:]
+        settled = []
         focused = nil
         side.sheet = nil
         side.ask = nil
@@ -231,13 +255,30 @@ public final class CalendarModel {
         case .search:
             searchRequested += 1
         case .newEvent:
-            Task { await openQuick(focused: focused, day: monthSlotDay) }
+            // A quick popover hangs off the time grid or a month cell. Where
+            // there is none, in the agenda, among search results or in a
+            // month that does not hold today, N opens the editor.
+            if hostsQuickPopover {
+                Task { await openQuick(focused: focused, day: monthSlotDay) }
+            } else {
+                Task { await newEvent() }
+            }
         case .goToDate: askForDate()
         case .refresh: Task { await refresh() }
         case .delete:
             if let focused { Task { _ = await delete(focused) } }
         case .undo:
             requested(key)
+        }
+    }
+
+    /// Whether the page on screen has a place for the quick event's popover.
+    var hostsQuickPopover: Bool {
+        guard !searching, let view = page?.view else { return false }
+        switch view {
+        case .day, .week: return true
+        case .month: return monthSlotDay != nil
+        case .agenda: return false
         }
     }
 
@@ -264,18 +305,37 @@ public final class CalendarModel {
 
     func heard(page: CalendarPageData) {
         guard !closed else { return }
+        pagesHeard += 1
         self.page = page
+        // A focus on an event the page no longer draws is gone: Delete and
+        // the nudge keys would act on an event nobody sees.
+        if let held = focused,
+            !page.timed.contains(where: { $0.block.spot == held })
+                && !page.strip.contains(where: { $0.block.spot == held })
+        {
+            focused = nil
+        }
         // A card that was written to its new place is drawn there now; one
         // still on its way keeps where the person put it.
         landed = landed.filter { held in
-            page.timed.contains { $0.block.spot == held.key }
-                || page.strip.contains { $0.block.spot == held.key }
+            !settled.contains(held.key)
+                && (page.timed.contains { $0.block.spot == held.key }
+                    || page.strip.contains { $0.block.spot == held.key })
         }
+        settled = []
     }
 
+    /// The cards whose write finished and which wait for the next page to
+    /// go home.
+    @ObservationIgnored var settled: Set<EventSpotData> = []
+
     func heard(nudgeOver spot: EventSpotData, done: Bool) {
-        guard !closed, !done else { return }
-        landed[spot] = nil
+        guard !closed else { return }
+        if done {
+            if landed[spot] != nil { settled.insert(spot) }
+        } else {
+            landed[spot] = nil
+        }
     }
 
     func heard(scroll hour: Double) {

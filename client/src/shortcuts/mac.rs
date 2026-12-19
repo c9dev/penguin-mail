@@ -64,10 +64,31 @@ pub fn chord_of(press: &Press) -> Option<Chord> {
 /// letters give way while a field has the focus, as mail's do, and the
 /// chords answer anywhere on the calendar page.
 pub fn calendar_press(map: &Keymap, press: &Press, typing: bool) -> Option<CalendarKey> {
-    let chord = chord_of(press)?;
     if typing {
         return None;
     }
+    let found = calendar_key_of(map, press);
+    // The key a Mac calls Delete types BackSpace, which the table does not
+    // bind on the calendar: it binds Delete, the forward-delete key. A plain
+    // BackSpace stands for it here, unless the person bound BackSpace.
+    if found.is_none() && press.key_code == BACKSPACE && !press.command && !press.shift && !press.option
+    {
+        let forward = Press {
+            key_code: FORWARD_DELETE,
+            characters: String::new(),
+            ..press.clone()
+        };
+        return calendar_key_of(map, &forward).filter(|key| *key == CalendarKey::Delete);
+    }
+    found
+}
+
+/// The Mac key codes of the key above Return and of forward delete.
+const BACKSPACE: u16 = 51;
+const FORWARD_DELETE: u16 = 117;
+
+fn calendar_key_of(map: &Keymap, press: &Press) -> Option<CalendarKey> {
+    let chord = chord_of(press)?;
     let key = lines_for(map.preset())
         .flat_map(|line| line.keys)
         .find(|key| key.place == Place::Calendar && map.chord_of(key) == chord)?;
@@ -126,6 +147,26 @@ mod tests {
             Recording::Chord(chord) => Some(chord.trigger()),
             _ => None,
         }
+    }
+
+    #[test]
+    fn the_macs_delete_key_deletes_an_event() {
+        let map = Keymap::of(crate::settings::ShortcutPreset::PenguinMail, &[]);
+        // The key above Return types BackSpace; the forward-delete key, Delete.
+        assert_eq!(
+            calendar_press(&map, &press(51, "\u{7f}"), false),
+            Some(CalendarKey::Delete)
+        );
+        assert_eq!(
+            calendar_press(&map, &press(117, "\u{f728}"), false),
+            Some(CalendarKey::Delete)
+        );
+        assert_eq!(calendar_press(&map, &press(51, "\u{7f}"), true), None);
+        let shifted = Press {
+            shift: true,
+            ..press(51, "\u{7f}")
+        };
+        assert_eq!(calendar_press(&map, &shifted, false), None);
     }
 
     #[test]

@@ -51,6 +51,23 @@ struct CalendarChangesTests {
         try await until("the offer to end") { main.eventChanges.offer == nil }
     }
 
+    @Test func commandZInTheCalendarTakesTheChangeBack() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        await main.spaces.show(.calendar)
+        defer { Task { await main.spaces.show(.mail) } }
+        let spot = try #require(model.page?.timed.first { $0.block.title == "Dentist" }?.block.spot)
+        try await editable(model, spot)
+        #expect(await model.delete(spot) == .done)
+        try await until("Rust's offer") { main.eventChanges.offer != nil }
+        try await until("the week without it") { !has(model, spot) }
+        let press = KeyPressData(
+            keyCode: 6, characters: "z", command: true, shift: false, option: false, control: false)
+        #expect(main.letter(press, typing: false), "the calendar takes the key")
+        try await until("the week with it") { has(model, spot) }
+        await main.spaces.show(.mail)
+    }
+
     @Test func theQuestionShowsRustsButtonsAndEscapeGivesItsCloseResponse() async throws {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }

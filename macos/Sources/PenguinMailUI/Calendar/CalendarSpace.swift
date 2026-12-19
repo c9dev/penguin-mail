@@ -22,9 +22,6 @@ struct CalendarSpace: View {
         .sheet(isPresented: Bindable(model.calendar).dateAsked) {
             GoToDateSheet(model: model.calendar)
         }
-        .sheet(item: Bindable(model.accountSheets).removing) { sheet in
-            AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet)
-        }
         .searchable(
             text: Binding(
                 get: { model.calendar.searchText },

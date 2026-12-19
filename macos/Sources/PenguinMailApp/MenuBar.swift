@@ -116,7 +116,9 @@ struct MenuBar: Commands {
                         set: { _ in Task { await main.runCalendarCommand(command.kind) } })
                 )
                 .optionalShortcut(keyboardShortcut(command.key))
-                .disabled(!main.calendarCommandIsOn(command.kind))
+                // Only with the main window in front: Option-2 typed in a
+                // composer is a character, not the switch.
+                .disabled(!(target is MainModel) || !main.calendarCommandIsOn(command.kind))
             }
         }
     }

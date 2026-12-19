@@ -51,6 +51,61 @@ struct CalendarModelTests {
         try await leaveOnMail(spaces)
     }
 
+    @Test func aFocusDoesNotOutliveItsPage() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let spot = try #require(model.page?.timed.first?.block.spot)
+        model.focus(spot)
+        #expect(model.focused == spot)
+        let first = model.page?.days.first?.day
+        model.step(1)
+        try await until("the next week") { model.page?.days.first?.day != first }
+        #expect(model.focused == nil, "Delete would take an event off screen")
+        // A page that still holds the event keeps the focus.
+        model.step(-1)
+        try await until("the week back") { model.page?.days.first?.day == first }
+        model.focus(spot)
+        model.today()
+        try await until("settled") { model.page != nil }
+        #expect(model.focused == spot || model.page?.timed.contains { $0.block.spot == spot } != true)
+    }
+
+    @Test func nInTheAgendaOpensTheEditorNotAnInvisiblePopover() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.setView(.agenda)
+        try await until("the agenda") { model.bar?.view == .agenda }
+        model.run(.newEvent)
+        try await until("the editor") { model.editor != nil }
+        #expect(model.quick == nil, "no popover hangs off the agenda")
+        model.editor?.end()
+        model.editor = nil
+        // The week still takes N as a quick event.
+        model.setView(.week)
+        try await until("the week") { model.bar?.view == .week && model.page?.view == .week }
+        model.run(.newEvent)
+        try await until("the quick popover") { model.quick != nil }
+        #expect(model.editor == nil)
+    }
+
+    @Test func theClockDrawsThePageAgainSoTheNowLineMoves() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = CalendarModel(mail: mail)
+        model.clockInterval = .milliseconds(200)
+        await model.open()
+        defer { model.close() }
+        let spaces = Spaces(mail: mail)
+        await spaces.show(.calendar)
+        try await until("the week") { model.page?.timed.isEmpty == false }
+        // Let the first reads settle, then count what a quiet second draws.
+        try await Task.sleep(for: .seconds(1))
+        let drawn = model.pagesHeard
+        try await Task.sleep(for: .seconds(1))
+        #expect(model.pagesHeard >= drawn + 3, "the clock asks for a new drawing with nothing changed")
+        try await leaveOnMail(spaces)
+    }
+
     @Test func goToDateShowsThatDay() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
