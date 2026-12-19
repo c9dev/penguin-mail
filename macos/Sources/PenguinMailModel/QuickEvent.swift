@@ -70,6 +70,11 @@ public final class QuickEventModel: Identifiable {
         return await calendar.saveQuick(self)
     }
 
+    /// More Details: the full editor, with the title and picks so far.
+    public func moreDetails() async {
+        await calendar?.moreDetails(self)
+    }
+
     /// Escape or a click away: nothing is written.
     public func close() {
         calendar?.closeQuick(self)

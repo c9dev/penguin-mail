@@ -18,6 +18,7 @@ struct CalendarSpace: View {
         }
         .toolbar { CalendarToolbar(model: model.calendar) }
         .calendarSheets(model.calendar.side)
+        .eventEditor(model.calendar)
         .sheet(item: Bindable(model.accountSheets).removing) { sheet in
             AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet)
         }

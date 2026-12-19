@@ -22,6 +22,7 @@ struct BlockSpeech: Equatable {
 struct EventBlockView: View {
     let block: EventBlockData
     let open: (EventSpotData) -> Void
+    @Environment(CalendarModel.self) private var calendar: CalendarModel?
 
     private var tint: Color { block.color.isEmpty ? .accentColor : Color(hex: block.color) }
     private var struck: Bool { block.state == .declined || block.state == .canceled }
@@ -69,6 +70,16 @@ struct EventBlockView: View {
             .opacity(struck ? 0.7 : 1)
         }
         .buttonStyle(.plain)
+        // A double click or Return opens the editor where the person may
+        // edit it; a single click, or Space, shows the popover.
+        .simultaneousGesture(
+            TapGesture(count: 2).onEnded { calendar?.edit(block.spot) }
+        )
+        .onKeyPress(.return) {
+            guard let calendar else { return .ignored }
+            calendar.edit(block.spot)
+            return .handled
+        }
         .eventPopover(block.spot)
         .help(block.tooltip)
         .accessibilityElement(children: .ignore)

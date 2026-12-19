@@ -42,6 +42,8 @@ public final class CalendarModel {
     /// What a "N more" card hides, while its list shows.
     public internal(set) var more: MoreEvents?
     @ObservationIgnored var popoverTicket = 0
+    /// The event editor's sheet, while one is open.
+    public internal(set) var editor: EventEditorModel?
     /// The quick create popover, while one is open.
     public internal(set) var quick: QuickEventModel?
     /// The Month cell quick create hangs from, when a click or N on a day opened it.
@@ -70,8 +72,6 @@ public final class CalendarModel {
     @ObservationIgnored public var openURL: (String) -> Void = { _ in }
     /// Shows the conversation an invitation came in. The host sets it.
     @ObservationIgnored public var openMail: (ThreadKey) -> Void = { _ in }
-    /// Opens the editor on an event. The host sets it.
-    @ObservationIgnored public var edit: (EventSpotData) -> Void = { _ in }
     /// The words in the search field.
     public var searchText = ""
     /// A search is on: the page gives way to its results.
@@ -141,6 +141,8 @@ public final class CalendarModel {
         more = nil
         popoverTicket += 1
         generation += 1
+        editor?.end()
+        editor = nil
         quick = nil
         quickDay = nil
         ghost = nil

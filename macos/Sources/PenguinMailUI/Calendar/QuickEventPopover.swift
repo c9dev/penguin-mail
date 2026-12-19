@@ -32,6 +32,7 @@ struct QuickEventPopover: View {
             }
             calendarMenu
             HStack {
+                Button(tr("More Details")) { Task { await quick.moreDetails() } }
                 Spacer()
                 Button(tr("Save")) { Task { await quick.save() } }
                     .keyboardShortcut(.defaultAction)

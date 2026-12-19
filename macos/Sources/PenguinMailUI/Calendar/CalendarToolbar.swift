@@ -67,15 +67,32 @@ struct CalendarToolbar: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) {
             let look = NewEventLook(model.bar?.newEvent)
-            Button {
-                model.run(.newEvent)
-            } label: {
-                Label(tr("New Event"), systemImage: "plus")
+            let types = model.bar?.newEvent.types ?? []
+            if types.count > 1 {
+                // A menu of the types the calendars take, as the split button's.
+                Menu {
+                    ForEach(types, id: \.kind) { type in
+                        Button(type.title) { Task { await model.newEvent(type.kind) } }
+                    }
+                } label: {
+                    Label(tr("New Event"), systemImage: "plus")
+                } primaryAction: {
+                    Task { await model.newEvent() }
+                }
+                .disabled(!look.enabled)
+                .help(look.help)
+                .accessibilityLabel(tr("New Event"))
+            } else {
+                Button {
+                    Task { await model.newEvent() }
+                } label: {
+                    Label(tr("New Event"), systemImage: "plus")
+                }
+                .disabled(!look.enabled)
+                .help(look.help)
+                .accessibilityLabel(tr("New Event"))
+                .accessibilityHint(look.enabled ? "" : look.help)
             }
-            .disabled(!look.enabled)
-            .help(look.help)
-            .accessibilityLabel(tr("New Event"))
-            .accessibilityHint(look.enabled ? "" : look.help)
         }
     }
 }
