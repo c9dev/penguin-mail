@@ -216,10 +216,14 @@ pub struct FormCalendarData {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct FormGuestData {
     pub name: String,
+    pub email: String,
     pub detail: String,
     /// What a screen reader says of the row.
     pub spoken: String,
     pub removable: bool,
+    /// What a screen reader says of the Remove button, none for the
+    /// organizer.
+    pub remove_title: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -425,9 +429,11 @@ impl From<Form> for EventFormData {
                 .into_iter()
                 .map(|g| FormGuestData {
                     name: g.name,
+                    email: g.email,
                     detail: g.detail,
                     spoken: g.spoken,
                     removable: g.removable,
+                    remove_title: g.remove_title,
                 })
                 .collect(),
             video: form.video.map(|v| FormVideoData {

@@ -8,6 +8,8 @@ import SwiftUI
 /// hands every pick back.
 struct EventEditorSheet: View {
     @Bindable var editor: EventEditorModel
+    /// The sheet's height; a render of every row asks for more.
+    var height: CGFloat = 660
     @FocusState private var titleFocused: Bool
     @State private var zoneShown = false
 
@@ -33,7 +35,12 @@ struct EventEditorSheet: View {
                         TextField(tr("Place"), text: $editor.place)
                             .disabled(locked(.place))
                     }
+                    EditorGuestsSections(editor: editor)
                 }
+                EditorRemindersSection(editor: editor)
+                EditorNotesSection(editor: editor)
+                if !form.typed { EditorFilesSection(editor: editor) }
+                EditorMoreSection(editor: editor)
             }
             .formStyle(.grouped)
             Divider()
@@ -47,7 +54,7 @@ struct EventEditorSheet: View {
             }
             .padding(12)
         }
-        .frame(width: 520, height: 660)
+        .frame(width: 520, height: height)
         .onAppear { titleFocused = true }
         .sheet(
             isPresented: Binding(

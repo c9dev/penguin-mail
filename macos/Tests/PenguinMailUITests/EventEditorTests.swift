@@ -148,6 +148,138 @@ struct EventEditorTests {
         #expect(model.editor == nil)
     }
 
+    // MARK: Guests, reminders and files
+
+    @Test func typingAGuestOffersTheComposersSuggestions() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        editor.guests = "mara"
+        try await until("Rust's suggestions") { !editor.suggestions.isEmpty }
+        #expect(editor.suggestions.contains { $0.email == "mara.okafor@example.org" })
+        #expect(editor.chosen == 0, "Return would pick the first")
+        await editor.pick(0)
+        #expect(editor.suggestions.isEmpty && editor.guests.isEmpty)
+        await editor.settle()
+        #expect(editor.form.guests.count == 1, "the picked suggestion is a guest")
+        #expect(editor.form.guests[0].removeTitle?.hasPrefix("Remove ") == true)
+    }
+
+    @Test func aWrongAddressShowsRustsLineAndStaysInTheField() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        editor.guests = "nope"
+        await editor.addGuests()
+        #expect(editor.guests == "nope", "it stays where it was typed")
+        #expect(editor.guestsWrong == "Not an address: nope")
+        #expect(editor.form.guests.isEmpty)
+    }
+
+    @Test func aCommaEndsAGuest() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        editor.guests = "ana@example.com, jo"
+        try await until("the guest") { editor.form.guests.count == 1 }
+        #expect(editor.guests == "jo", "what follows the comma is the next word")
+    }
+
+    @Test func removingAReminderAsksRust() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        #expect(editor.form.reminders.count == 1)
+        #expect(editor.form.remindersNote != nil, "they are the calendar's own")
+        editor.removeReminder(0)
+        await editor.settle()
+        #expect(editor.form.reminders.isEmpty)
+        #expect(editor.form.remindersNote == nil, "now they are the person's")
+        editor.addReminder()
+        await editor.settle()
+        #expect(editor.form.reminders.count == 1)
+    }
+
+    func scratchFile(_ name: String) throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("editor-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(name)
+        try Data(repeating: 120, count: 4096).write(to: url)
+        return url
+    }
+
+    @Test func attachOpensThePanelAndListsTheFileWhileItGoesUp() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        #expect(editor.form.attach == "Attach File…")
+        let file = try scratchFile("Plan.odp")
+        model.chooseAttachments = { [file] }
+        await editor.attach()
+        try await until("the file in the list") { editor.form.files.contains { $0.title == "Plan.odp" } }
+        try await until("the file on Drive") {
+            editor.form.files.first?.state == .attached
+        }
+        #expect(editor.form.files[0].url?.hasPrefix("https://") == true)
+    }
+
+    @Test func cancelUploadTakesTheRowAway() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        // A row for a file going up, as Rust draws one while it does.
+        var going = editor.form
+        going.files = [
+            FormFileData(
+                title: "Big.odp", note: nil, mime: "application/vnd.oasis.opendocument.presentation",
+                state: .uploading, sent: 0.3, upload: 99, share: nil, shareTitle: nil, removeTitle: nil,
+                cancelTitle: "Cancel upload of Big.odp", grantTitle: nil, url: nil)
+        ]
+        editor.apply(going, edits: (0, 0))
+        #expect(editor.form.files.count == 1)
+        editor.cancelUpload(99)
+        await editor.settle()
+        #expect(editor.form.files.isEmpty, "Rust's form has no such row")
+    }
+
+    @Test func aClosedSheetDropsLateSuggestions() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        let held = AsyncStream<Void>.makeStream()
+        let late = RecipientSuggestion(
+            text: "Ana <ana@example.com>", name: "Ana", email: "ana@example.com", cue: "", spoken: "Ana",
+            accounts: [])
+        editor.suggester = { _, _ in
+            for await _ in held.stream { break }
+            return [late]
+        }
+        editor.guests = "an"
+        await Task.yield()
+        model.close()
+        held.continuation.yield()
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(editor.suggestions.isEmpty, "suggestions for a sheet that closed are not drawn")
+    }
+
+    @Test func anUploadEndingAfterTheSheetClosedChangesNothing() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        let file = try scratchFile("Late.odp")
+        // The file goes up behind the model's back, so its form knows nothing of it.
+        _ = try await editor.handle?.attach(path: file.path)
+        #expect(editor.form.files.isEmpty)
+        let held = AsyncStream<Void>.makeStream()
+        editor.answered = { for await _ in held.stream { break } }
+        editor.refreshUploads()
+        await Task.yield()
+        model.close()
+        held.continuation.yield()
+        await editor.settle()
+        #expect(editor.form.files.isEmpty, "the late form of a closed sheet draws nothing")
+    }
+
     // MARK: Renders
 
     @Test func theNewEventSheetRenders() async throws {
@@ -161,6 +293,30 @@ struct EventEditorTests {
                 EventEditorSheet(editor: editor).background(Color(nsColor: .windowBackgroundColor)),
                 named: "event-editor-\(dark ? "dark" : "light")", dark: dark, size: CGSize(width: 520, height: 660))
             #expect(drawn > 800, "the sheet draws its rows: \(drawn) inked pixels")
+        }
+    }
+
+    @Test func theWholeEditorRenders() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let editor = try await newEditor(model)
+        editor.title = "Offsite planning"
+        editor.place = "Rua Augusta 118"
+        editor.notes = "Bring the roadmap."
+        let file = try scratchFile("Roadmap.odp")
+        model.chooseAttachments = { [file] }
+        editor.guests = "ana@example.com, rita@example.com, "
+        try await until("the guests") { editor.form.guests.count == 2 }
+        await editor.attach()
+        try await until("the file") { editor.form.files.first?.state == .attached }
+        editor.addReminder()
+        await editor.settle()
+        for dark in [false, true] {
+            let drawn = try ThreadRowRenderTests().render(
+                EventEditorSheet(editor: editor, height: 1500).background(Color(nsColor: .windowBackgroundColor)),
+                named: "event-editor-whole-\(dark ? "dark" : "light")", dark: dark,
+                size: CGSize(width: 520, height: 1500))
+            #expect(drawn > 1500, "the sheet draws all its rows: \(drawn) inked pixels")
         }
     }
 

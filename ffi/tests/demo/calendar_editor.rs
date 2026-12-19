@@ -201,6 +201,10 @@ fn a_guest_typed_wrong_comes_back_with_rusts_words() {
         assert_eq!(answer.wrong.as_deref(), Some("Not an address: nope"));
         assert_eq!(answer.form.guests.len(), 1);
         assert!(answer.form.guests[0].removable);
+        assert_eq!(
+            answer.form.guests[0].remove_title.as_deref(),
+            Some("Remove ana@example.com")
+        );
         let form = w.running.wait(30, editor.remove_guest(0)).unwrap();
         assert!(form.guests.is_empty());
         w.running.mail.close();

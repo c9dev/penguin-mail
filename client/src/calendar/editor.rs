@@ -241,9 +241,13 @@ pub struct FormCalendar {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormGuest {
     pub name: String,
+    pub email: String,
     pub detail: String,
     pub spoken: String,
     pub removable: bool,
+    /// What a screen reader says of the Remove button, none for the
+    /// organizer, who stays.
+    pub remove_title: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -935,6 +939,9 @@ impl Editor {
                     );
                     FormGuest {
                         spoken: format!("{shown}, {detail}"),
+                        email: guest.email.clone(),
+                        remove_title: (!guest.organizer)
+                            .then(|| fill(&gettext("Remove {guest}"), &[("guest", &shown)])),
                         name: shown,
                         detail,
                         removable: !guest.organizer,

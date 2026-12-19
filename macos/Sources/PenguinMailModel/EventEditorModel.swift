@@ -19,6 +19,16 @@ public final class EventEditorModel: Identifiable {
     public var declineMessage: String {
         didSet { if !adopting, declineMessage != oldValue { declineEdited() } }
     }
+    public var notes: String { didSet { if notes != oldValue { notesEdited() } } }
+    /// What is typed in the Guests field. A comma or a semicolon ends a guest,
+    /// and Return adds what is there.
+    public var guests = "" { didSet { if guests != oldValue { guestsTyped() } } }
+    /// What Rust says is wrong with the text left in the Guests field.
+    public private(set) var guestsWrong: String?
+    /// The people Rust suggests for the word being typed.
+    public private(set) var suggestions: [RecipientSuggestion] = []
+    /// The suggestion Return would pick.
+    public var chosen: Int?
     /// Whether Save has an event to write, as Rust says.
     public private(set) var canSave: Bool
     /// Save was pressed and the draft is on its way.
@@ -33,6 +43,11 @@ public final class EventEditorModel: Identifiable {
     @ObservationIgnored private var titleEdits = 0
     @ObservationIgnored private var declineEdits = 0
     @ObservationIgnored private var adopting = false
+    @ObservationIgnored private var suggestTicket = 0
+    @ObservationIgnored private var guestEdits = 0
+    @ObservationIgnored private var watching: Task<Void, Never>?
+    /// How suggestions are asked for. A test holds an answer here.
+    @ObservationIgnored var suggester: (@MainActor (String, [String]) async throws -> [RecipientSuggestion])?
     @ObservationIgnored public private(set) var closed = false
     /// Awaited after each answer from Rust and before it is drawn. A test
     /// holds an answer here.
@@ -45,7 +60,9 @@ public final class EventEditorModel: Identifiable {
         title = form.title
         place = form.place
         declineMessage = form.declines?.message ?? ""
+        notes = form.notes
         canSave = form.canSave
+        watchUploads()
     }
 
     // MARK: Asking Rust
@@ -77,7 +94,7 @@ public final class EventEditorModel: Identifiable {
         }
     }
 
-    private func apply(_ answer: EventFormData, edits: (title: Int, decline: Int)) {
+    func apply(_ answer: EventFormData, edits: (title: Int, decline: Int)) {
         form = answer
         canSave = answer.canSave
         // Rust changed the title itself (a type fills in its name): take it
@@ -88,6 +105,7 @@ public final class EventEditorModel: Identifiable {
             declineMessage = declines.message
         }
         adopting = false
+        watchUploads()
     }
 
     /// Waits until every change sent so far has been answered.
@@ -149,6 +167,164 @@ public final class EventEditorModel: Identifiable {
         return found
     }
 
+    // MARK: Guests
+
+    private func notesEdited() {
+        let text = notes
+        tell { try await $0.setNotes(text: text) }
+    }
+
+    private func guestsTyped() {
+        guestEdits += 1
+        guestsWrong = nil
+        // A separator ends a guest, unless it sits inside quotes, as in
+        // "Lee, Ann" <ann@example.com>.
+        if let at = Self.lastSeparator(in: guests) {
+            let head = String(guests[..<at])
+            let tail = String(guests[guests.index(after: at)...]).trimmingCharacters(in: .whitespaces)
+            Task { await addGuests(head, keeping: tail) }
+            return
+        }
+        suggestTicket += 1
+        let mine = suggestTicket
+        let word = guests.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !word.isEmpty else {
+            suggestions = []
+            chosen = nil
+            return
+        }
+        Task { await suggest(word, ticket: mine) }
+    }
+
+    private static func lastSeparator(in text: String) -> String.Index? {
+        var quoted = false
+        var found: String.Index?
+        for index in text.indices {
+            switch text[index] {
+            case "\"": quoted.toggle()
+            case "," where !quoted, ";" where !quoted: found = index
+            default: break
+            }
+        }
+        return found
+    }
+
+    private func suggest(_ word: String, ticket mine: Int) async {
+        let entered = form.guests.map(\.email)
+        let found: [RecipientSuggestion]
+        do {
+            if let suggester {
+                found = try await suggester(word, entered)
+            } else {
+                guard let mail = calendar?.mail else { return }
+                found = try await mail.suggestRecipients(query: word, entered: entered, from: nil)
+            }
+        } catch {
+            return
+        }
+        // The person typed on, or the sheet closed, while Rust looked.
+        guard !closed, mine == suggestTicket else { return }
+        suggestions = found
+        chosen = found.isEmpty ? nil : 0
+    }
+
+    /// Adds the guests the field holds: what is no address stays in the
+    /// field, with Rust's line under it.
+    public func addGuests() async { await addGuests(guests, keeping: nil) }
+
+    private func addGuests(_ text: String, keeping rest: String?) async {
+        guard let handle, !closed, !text.trimmingCharacters(in: .whitespaces).isEmpty else {
+            if let rest { guests = rest }
+            return
+        }
+        suggestTicket += 1
+        suggestions = []
+        chosen = nil
+        let edits = guestEdits
+        ticket += 1
+        let mine = ticket
+        guard let answer = try? await handle.addGuests(text: text) else { return }
+        guard !closed, !answer.form.closed else { return }
+        if mine == ticket { apply(answer.form, edits: (titleEdits, declineEdits)) }
+        // Text typed since is the person's: only an untouched field takes the leftover.
+        guard edits == guestEdits else { return }
+        let left = answer.left
+        guests = rest.map { left.isEmpty ? $0 : "\(left), \($0)" } ?? left
+        guestsWrong = answer.wrong
+    }
+
+    /// Takes suggestion `index` as a guest.
+    public func pick(_ index: Int) async {
+        guard suggestions.indices.contains(index) else { return }
+        let text = suggestions[index].text
+        guests = ""
+        await addGuests(text, keeping: nil)
+    }
+
+    /// Moves the highlight by `delta` rows.
+    public func step(_ delta: Int) {
+        guard !suggestions.isEmpty else { return }
+        chosen = min(max((chosen ?? -1) + delta, 0), suggestions.count - 1)
+    }
+
+    public func closeSuggestions() {
+        suggestTicket += 1
+        suggestions = []
+        chosen = nil
+    }
+
+    public func removeGuest(_ index: Int) { ask { try await $0.removeGuest(index: UInt32(index)) } }
+    public func setVideoCall(_ on: Bool) { ask { try await $0.setVideoCall(on: on) } }
+
+    // MARK: Reminders and the rest
+
+    public func addReminder() { ask { try await $0.addReminder() } }
+
+    public func setReminder(_ index: Int, minutes: UInt32, byEmail: Bool) {
+        ask { try await $0.setReminder(index: UInt32(index), minutes: minutes, byEmail: byEmail) }
+    }
+
+    public func removeReminder(_ index: Int) { ask { try await $0.removeReminder(index: UInt32(index)) } }
+    /// Picks the colour at `index` of the form's list; the first is the calendar's own.
+    public func setColor(_ index: Int) {
+        ask { try await $0.setColor(index: index == 0 ? nil : UInt32(index)) }
+    }
+    public func setBusy(_ on: Bool) { ask { try await $0.setBusy(on: on) } }
+    public func setPrivate(_ on: Bool) { ask { try await $0.setPrivate(on: on) } }
+
+    // MARK: Files
+
+    /// Attach File…: the panel the host gives, then each file goes up.
+    public func attach() async {
+        guard let calendar else { return }
+        for file in await calendar.chooseAttachments() {
+            attach(path: file.path)
+        }
+    }
+
+    func attach(path: String) { ask { try await $0.attach(path: path) } }
+    public func cancelUpload(_ id: UInt64) { ask { try await $0.cancelUpload(id: id) } }
+    public func detach(_ index: Int) { ask { try await $0.detach(index: UInt32(index)) } }
+    public func setShare(_ index: Int, _ on: Bool) { ask { try await $0.setShare(index: UInt32(index), on: on) } }
+    public func grantAccess() { tell { try await $0.grantAccess() } }
+
+    /// Reads the form again, for the progress of a file going up.
+    public func refreshUploads() { ask { try await $0.uploads() } }
+
+    /// While a file goes up, asks Rust how far it got every fifth of a second.
+    private func watchUploads() {
+        guard watching == nil, form.files.contains(where: { $0.state == .uploading }) else { return }
+        watching = Task { @MainActor [weak self] in
+            while let self, !self.closed, self.form.files.contains(where: { $0.state == .uploading }) {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !self.closed else { break }
+                self.refreshUploads()
+                await self.settle()
+            }
+            self?.watching = nil
+        }
+    }
+
     // MARK: Custom repeat
 
     /// Shows the Custom page, seeded from the draft's own rule.
@@ -188,6 +364,7 @@ public final class EventEditorModel: Identifiable {
     /// Ends the editor: answers still on their way are dropped.
     func end() {
         closed = true
+        watching?.cancel()
         handle?.close()
         handle = nil
     }

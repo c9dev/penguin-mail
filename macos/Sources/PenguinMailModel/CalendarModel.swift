@@ -68,6 +68,8 @@ public final class CalendarModel {
         (@MainActor (UInt64, String, UInt32, EventTypeKind) async -> EventChangeOutcome)?
     /// Says a line at the foot of the window. The host sets it.
     @ObservationIgnored public var say: (String) -> Void = { _ in }
+    /// The files the person picks to attach to an event. The host sets it.
+    @ObservationIgnored public var chooseAttachments: @MainActor () async -> [URL] = { [] }
     /// Opens an address in the browser. The host sets it.
     @ObservationIgnored public var openURL: (String) -> Void = { _ in }
     /// Shows the conversation an invitation came in. The host sets it.

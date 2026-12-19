@@ -117,6 +117,7 @@ final class AppCore {
         }
         side.openMail = openMail
         main.calendar.openMail = openMail
+        main.calendar.chooseAttachments = { await FilePanels.attach() }
         // An address in an event opens in the browser, when it is a web one.
         main.calendar.openURL = { address in
             guard let url = URL(string: address), url.scheme?.lowercased() == "https" else { return }
