@@ -26,6 +26,7 @@ impl Hears for OwnerEars {
             self.listener.changed(EngineEvent::CalendarChanged);
             if let Some(owned) = self.owned.upgrade() {
                 owned.refresh_next_event();
+                owned.check_reminders();
             }
         }
         if changed.reload
@@ -99,6 +100,7 @@ impl Owned {
         ));
         *self.keeper.borrow_mut() = Some(Rc::clone(&keeper));
         self.start_next_event();
+        self.start_reminders();
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),

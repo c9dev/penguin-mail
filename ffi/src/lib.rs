@@ -67,7 +67,8 @@ pub use calendar::CalendarHold;
 #[cfg(feature = "fake")]
 pub use calendar::EventEditorHold;
 pub use calendar::{
-    NextEventData,
+    NextEventData, ReminderButtonData, ReminderButtonKind, ReminderNoticeData, ReminderOutcome,
+    ReminderPoster,
     CustomRepeatData, EventEditorHandle, EventFormData, EventPartKind, FormCalendarData,
     FormColorData, FormDayData, FormDeclinesData, FormGuestData, FormReminderData, FormTimeData,
     FormFileData, FormVideoData, FormZoneData, GuestsAnswer, UploadStateKind, RepeatEndKind, RepeatUnitKind, custom_repeat_units,

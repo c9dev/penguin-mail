@@ -183,8 +183,8 @@ pub struct App {
     /// The timer for the next event reminder check. Each check replaces
     /// it with one set for the next reminder due, at most a minute away.
     reminder_wake: RefCell<Option<glib::SourceId>>,
-    /// A reminder check is reading or posting; another waits for it.
-    reminders_running: Cell<bool>,
+    /// The event reminder checks: one runs at a time.
+    reminders: Rc<reminders::GtkReminders>,
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
@@ -279,7 +279,7 @@ impl App {
             installed_dictionaries: RefCell::new(None),
             storage,
             reminder_wake: RefCell::new(None),
-            reminders_running: Cell::new(false),
+            reminders: App::new_reminders(&desk_core, weak),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,

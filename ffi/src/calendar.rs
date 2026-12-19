@@ -12,6 +12,7 @@ mod next;
 mod page;
 mod quick;
 mod records;
+mod reminders;
 mod spaces;
 
 #[cfg(feature = "fake")]
@@ -37,6 +38,10 @@ pub use editor::{
     custom_repeat_words,
 };
 pub(crate) use next::OwnedNext;
+pub(crate) use reminders::{OwnedReminders, Ports};
+pub use reminders::{
+    ReminderButtonData, ReminderButtonKind, ReminderNoticeData, ReminderOutcome, ReminderPoster,
+};
 pub use next::NextEventData;
 pub use quick::{QuickCalendarData, QuickEventData, QuickWhenData};
 pub use details::{

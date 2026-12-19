@@ -186,6 +186,10 @@ pub(crate) struct Owned {
     /// The event editors Swift has open, by their handle's key.
     /// The next-event card at the foot of the mail sidebar.
     pub(crate) next: RefCell<Option<crate::calendar::OwnedNext>>,
+    /// The event reminder checks, once the calendars start.
+    pub(crate) reminders: RefCell<Option<Rc<crate::calendar::OwnedReminders>>>,
+    /// The host's reminder poster and what waits for its answers.
+    pub(crate) reminder_ports: RefCell<crate::calendar::Ports>,
     pub(crate) editors: RefCell<HashMap<u64, Rc<crate::calendar::OpenEditor>>>,
     /// The calendar's changes in flight: the questions asked, the Undo
     /// offer up and who hears of them.
@@ -280,6 +284,8 @@ impl Owned {
             keeper: RefCell::new(None),
             calendars_open: RefCell::default(),
             next: RefCell::default(),
+            reminders: RefCell::default(),
+            reminder_ports: RefCell::default(),
             editors: RefCell::default(),
             calendar_changes: crate::calendar::OwnedChanges::default(),
             space: std::cell::Cell::new(mailrs_client::settings::Space::Mail),

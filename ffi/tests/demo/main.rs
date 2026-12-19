@@ -35,6 +35,7 @@ mod owners;
 mod protection;
 mod queued;
 mod recipients;
+mod reminders;
 mod rules;
 mod settings;
 mod setup;
