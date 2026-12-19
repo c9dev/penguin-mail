@@ -108,7 +108,14 @@ struct QuitTests {
         await core.main.calendar.open()
         try await until("the week") { core.main.calendar.page?.timed.isEmpty == false }
         let block = try #require(core.main.calendar.page?.timed.first { $0.block.title == "Dentist" })
-        _ = await core.main.calendar.delete(block.block.spot)
+        // Until the calendar list arrives Rust takes every calendar for a
+        // read-only one, so the popover has no Delete and a delete is
+        // left unanswered. Wait for the Delete.
+        for _ in 0..<1200 {
+            if await core.main.calendar.details(block.block.spot)?.delete != nil { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(await core.main.calendar.delete(block.block.spot) == .done)
         try await until("the offer") { core.main.eventChanges.offer != nil }
         #expect(await core.prepareToQuit())
         try await until("the offer to end") { core.main.eventChanges.offer == nil }

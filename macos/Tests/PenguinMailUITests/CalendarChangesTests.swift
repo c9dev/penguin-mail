@@ -21,6 +21,16 @@ struct CalendarChangesTests {
         return (main, main.calendar, mail)
     }
 
+    /// Until the calendar list arrives Rust takes every calendar for a
+    /// read-only one, so an event has no Delete yet and a delete is left
+    /// unanswered. Waits for the Delete.
+    func editable(_ model: CalendarModel, _ spot: EventSpotData) async throws {
+        for _ in 0..<1200 {
+            if await model.details(spot)?.delete != nil { return }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
     func has(_ model: CalendarModel, _ spot: EventSpotData) -> Bool {
         model.page?.timed.contains { $0.block.spot == spot } == true
     }
@@ -29,6 +39,7 @@ struct CalendarChangesTests {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }
         let spot = try #require(model.page?.timed.first { $0.block.title == "Dentist" }?.block.spot)
+        try await editable(model, spot)
         let outcome = await model.delete(spot)
         #expect(outcome == .done)
         try await until("Rust's offer") { main.eventChanges.offer != nil }
@@ -44,6 +55,7 @@ struct CalendarChangesTests {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }
         let spot = try #require(model.page?.timed.first { $0.block.title == "Lunch with Ana" }?.block.spot)
+        try await editable(model, spot)
         let deleting = Task { await model.delete(spot) }
         try await until("the question") { main.eventChanges.question != nil }
         let question = try #require(main.eventChanges.question)
@@ -73,6 +85,7 @@ struct CalendarChangesTests {
         let (main, model, mail) = try await opened()
         defer { mail.close() }
         let spot = try #require(model.page?.timed.first { $0.block.title == "Lunch with Ana" }?.block.spot)
+        try await editable(model, spot)
         let deleting = Task { await model.delete(spot) }
         try await until("the question") { main.eventChanges.question != nil }
         main.stop()

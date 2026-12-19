@@ -20,6 +20,16 @@ struct EventDetailsTests {
         return (model, mail)
     }
 
+    /// Until the calendar list arrives Rust takes every calendar for a
+    /// read-only one, so an event has no Delete yet and a delete is left
+    /// unanswered. Waits for the Delete.
+    func editable(_ model: CalendarModel, _ spot: EventSpotData) async throws {
+        for _ in 0..<1200 {
+            if await model.details(spot)?.delete != nil { return }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
     func spot(_ model: CalendarModel, _ title: String) throws -> EventSpotData {
         try #require(model.page?.timed.first { $0.block.title == title }?.block.spot)
     }
@@ -125,7 +135,9 @@ struct EventDetailsTests {
     @Test func anOrganizersPopoverRenders() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
-        await model.show(try spot(model, "Lunch with Ana"))
+        let lunch = try spot(model, "Lunch with Ana")
+        try await editable(model, lunch)
+        await model.show(lunch)
         let popover = try #require(model.popover)
         #expect(popover.details.edit && popover.details.delete == "Delete")
         let pictures = ThreadRowRenderTests()
