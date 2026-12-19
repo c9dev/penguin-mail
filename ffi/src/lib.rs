@@ -64,7 +64,7 @@ pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, 
 #[cfg(feature = "fake")]
 pub use contacts::ContactsHold;
 pub use contacts::{
-    AccountChipData, ContactAccountLineData, ContactAskData, ContactManyData, PhotoChangeData, PhotoRefusalData, SaveOutcome, SquareData, ContactAccountState, ContactActionsData,
+    AccountChipData, ContactAccountLineData, ContactAskData, ContactManyData, SenderAddressData, SenderContactData, PhotoChangeData, PhotoRefusalData, SaveOutcome, SquareData, ContactAccountState, ContactActionsData,
     ContactCardData, ContactChoiceData, ContactFieldData, ContactFormData, ContactGroupLineData,
     ContactIconKind, ContactKeyData, ContactLaneData, ContactLineData, ContactLinkData,
     ContactListData, ContactListLineData, ContactLocalData, ContactPageData, ContactRowData,

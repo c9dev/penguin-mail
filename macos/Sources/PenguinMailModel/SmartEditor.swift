@@ -103,8 +103,8 @@ public final class SenderCard: Identifiable {
         self.data = data
     }
 
-    public static func open(mail: PenguinMail, address: String) async -> SenderCard? {
-        guard let data = try? await mail.senderCard(email: address) else { return nil }
+    public static func open(mail: PenguinMail, address: String, name: String? = nil) async -> SenderCard? {
+        guard let data = try? await mail.senderCard(email: address, name: name) else { return nil }
         return SenderCard(mail: mail, data: data)
     }
 
@@ -113,7 +113,7 @@ public final class SenderCard: Identifiable {
         guard let line = try? await mail.toggleVip(email: data.address, name: data.name, who: who) else { return }
         guard !closed else { return }
         say(line)
-        if let fresh = try? await mail.senderCard(email: data.address), !closed { data = fresh }
+        if let fresh = try? await mail.senderCard(email: data.address, name: data.contact.name), !closed { data = fresh }
     }
 
     public func stop() {

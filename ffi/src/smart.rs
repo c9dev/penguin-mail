@@ -143,6 +143,8 @@ pub struct SenderCardData {
     pub vip_title: String,
     pub copy_title: String,
     pub new_message_title: String,
+    /// What the address book knows of them, or the header alone.
+    pub contact: crate::contacts::SenderContactData,
 }
 
 /// A smart mailbox editor Swift has open. Dropping it closes it.
@@ -277,11 +279,36 @@ impl PenguinMail {
         });
     }
 
-    /// The sender's popover for `email`.
-    pub async fn sender_card(&self, email: String) -> Result<SenderCardData, FfiError> {
+    /// The sender's popover for `email`. `name` is what the message
+    /// header calls them, for a sender in no address book.
+    pub async fn sender_card(
+        &self,
+        email: String,
+        name: Option<String>,
+    ) -> Result<SenderCardData, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, SenderCardData> {
             Box::pin(async move {
+                let book = owned.core.contacts();
+                let found = {
+                    let (book, email) = (book.clone(), email.clone());
+                    owned
+                        .core
+                        .call(async move { book.card(&email).await })
+                        .await
+                        .unwrap_or_else(|err| {
+                            tracing::warn!(error = %err, "could not read the contact");
+                            None
+                        })
+                };
                 let settings = owned.settings.settings();
+                let contact = mailrs_client::contacts::card::card(
+                    found,
+                    &email,
+                    name.as_deref(),
+                    settings.is_vip(&email),
+                    None,
+                );
+                let contact = crate::contacts::SenderContactData::of(contact, book.photo_dir());
                 let is_vip = settings.is_vip(&email);
                 let name = settings
                     .vips
@@ -298,6 +325,7 @@ impl PenguinMail {
                     address: email,
                     name,
                     is_vip,
+                    contact,
                 }
             })
         })

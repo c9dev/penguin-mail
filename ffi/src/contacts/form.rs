@@ -53,6 +53,20 @@ impl ContactsHandle {
         .await
     }
 
+    /// Show in Contacts: opens the person who holds `email` in the whole
+    /// list. False when nobody does, and then nothing moves. A form that
+    /// holds typing asks first.
+    pub async fn show_contact(&self, email: String) -> Result<bool, FfiError> {
+        self.on_open(false, move |run, sink| {
+            Box::pin(async move {
+                let shown = run.show_contact(&email).await;
+                asked(&sink, shown.leave);
+                shown.found
+            })
+        })
+        .await
+    }
+
     /// Says whether the form holds typing a move would lose.
     pub async fn form_changed(&self, dirty: bool) -> Result<(), FfiError> {
         self.on_open((), move |run, _| {

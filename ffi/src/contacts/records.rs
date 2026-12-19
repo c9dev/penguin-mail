@@ -941,3 +941,65 @@ pub struct PhotoRefusalData {
     pub body: String,
     pub close: String,
 }
+
+/// One address on a sender's card.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SenderAddressData {
+    pub address: String,
+    /// "Email" for the one to write to, "Other email" for the rest.
+    pub sub: String,
+}
+
+/// Who a sender's card is about, from the address book or the header.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SenderContactData {
+    pub name: String,
+    /// The address to write to.
+    pub email: String,
+    pub addresses: Vec<SenderAddressData>,
+    pub organization: Option<String>,
+    pub phone: Option<String>,
+    pub face: ContactFaceData,
+    pub vip: ContactVipData,
+    /// The search for everything this person sent.
+    pub all_mail: String,
+    /// The contact in the address book, none for a stranger.
+    pub found: Option<ContactKeyData>,
+}
+
+impl SenderContactData {
+    /// The card as Swift draws it. A photo is a file name under `photos`.
+    pub(crate) fn of(card: mailrs_client::contacts::card::Card, photos: &std::path::Path) -> Self {
+        SenderContactData {
+            name: card.name,
+            email: card.email,
+            addresses: card
+                .addresses
+                .into_iter()
+                .map(|a| SenderAddressData {
+                    address: a.address,
+                    sub: a.sub,
+                })
+                .collect(),
+            organization: card.organization,
+            phone: card.phone,
+            face: ContactFaceData {
+                file: card
+                    .face
+                    .file
+                    .map(|f| photos.join(f).to_string_lossy().into_owned()),
+                initials: card.face.initials,
+                hue: card.face.hue as u32,
+            },
+            vip: ContactVipData {
+                on: card.vip.on,
+                title: card.vip.title,
+                tip: card.vip.tip,
+            },
+            all_mail: card.all_mail,
+            found: card
+                .found
+                .map(|(account, resource)| ContactKeyData { account, resource }),
+        }
+    }
+}

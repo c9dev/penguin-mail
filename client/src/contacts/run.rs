@@ -785,6 +785,37 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         self.leave(Then::Select(id)).await
     }
 
+    /// Opens the person who holds `email` in the whole list: the card on a
+    /// sender's name says "Show in Contacts". A stranger moves nothing.
+    pub async fn show_contact(&self, email: &str) -> Shown {
+        let id = {
+            let state = self.state.borrow();
+            let settings = state.context.settings.clone();
+            let built = lists::rows(&state.data, &List::All, "", &|e| settings.is_vip(e));
+            built.rows.iter().find_map(|row| match row.kind {
+                RowKind::Person(i) => built.people[i]
+                    .emails(&state.data.contacts)
+                    .iter()
+                    .any(|e| e.eq_ignore_ascii_case(email))
+                    .then(|| row.id.clone()),
+                _ => None,
+            })
+        };
+        let Some(id) = id else {
+            return Shown {
+                found: false,
+                leave: Leave::Now,
+            };
+        };
+        // A form that holds typing asks before the list moves.
+        let leave = self.show_list(List::All).await;
+        if matches!(leave, Leave::Ask(_)) {
+            return Shown { found: true, leave };
+        }
+        let leave = self.select(Some(id)).await;
+        Shown { found: true, leave }
+    }
+
     pub async fn begin_new(&self) -> Leave {
         self.leave(Then::New).await
     }
@@ -814,6 +845,15 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     pub async fn cancel_form(&self) -> Leave {
         self.leave(Then::View).await
     }
+}
+
+/// What [`ContactsRun::show_contact`] came to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Shown {
+    /// Someone holds the address.
+    pub found: bool,
+    /// Whether a form holding typing asks before the move.
+    pub leave: Leave,
 }
 
 /// A book with nothing in it, for before the first load.

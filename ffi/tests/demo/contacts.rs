@@ -1663,3 +1663,120 @@ fn saving_a_new_contact_needs_a_name_or_an_address_and_an_account() {
     assert!(mail.contact_can_save_new(values, true));
     running.mail.close();
 }
+
+// The card behind a sender's name.
+
+fn sender_card(
+    running: &mut Running,
+    email: &str,
+    name: Option<&str>,
+) -> mailrs_ffi::SenderCardData {
+    let mail = Arc::clone(&running.mail);
+    let (email, name) = (email.to_string(), name.map(str::to_string));
+    running
+        .wait(30, async move { mail.sender_card(email, name).await })
+        .unwrap()
+}
+
+#[test]
+fn the_card_of_a_demo_contact_has_organization_and_phone() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let card = sender_card(&mut running, "priya.shah@gmail.example", None).contact;
+        assert_eq!(card.name, "Priya Raman", "{mode:?}");
+        assert_eq!(
+            card.email, "priya@fernwood.example",
+            "the first address is the one to write to"
+        );
+        assert_eq!(card.organization.as_deref(), Some("Fernwood"));
+        assert_eq!(card.phone.as_deref(), Some("+351 910 000 000"));
+        let subs: Vec<(&str, &str)> = card
+            .addresses
+            .iter()
+            .map(|a| (a.address.as_str(), a.sub.as_str()))
+            .collect();
+        assert_eq!(
+            subs,
+            [
+                ("priya@fernwood.example", "Email"),
+                ("priya.shah@gmail.example", "Other email")
+            ]
+        );
+        assert!(card.found.is_some(), "{mode:?}: a contact holds her");
+        assert_eq!(card.vip.title, "Add to VIPs");
+        assert_eq!(card.all_mail, "from:priya.shah@gmail.example");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_card_of_a_stranger_has_only_the_address() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let card = sender_card(&mut running, "zoe@nowhere.example", Some("Zoe Lin")).contact;
+        assert_eq!(card.name, "Zoe Lin", "{mode:?}: the header's name");
+        assert_eq!(card.addresses.len(), 1);
+        assert_eq!(card.addresses[0].sub, "Email");
+        assert!(card.organization.is_none() && card.phone.is_none() && card.found.is_none());
+        assert_eq!(card.face.initials, "ZL");
+        // Without a name the address stands in.
+        let bare = sender_card(&mut running, "zoe@nowhere.example", None).contact;
+        assert_eq!(bare.name, "zoe@nowhere.example", "{mode:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn show_in_contacts_opens_the_person() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.show_list("vips".into())).unwrap();
+        until("the VIPs", &heard, |h| {
+            h.last_list().is_some_and(|l| l.list_id == "vips")
+        });
+        let shown = running
+            .wait(30, space.show_contact("PRIYA.SHAH@gmail.example".into()))
+            .unwrap();
+        assert!(shown, "{mode:?}: someone holds that address");
+        until("the whole list with Priya", &heard, |h| {
+            h.last_list()
+                .is_some_and(|l| l.list_id == "all" && l.selected.is_some())
+        });
+        let wanted = row_named(&heard, "Priya").id;
+        assert_eq!(heard.last_list().unwrap().selected, Some(wanted));
+        until("her page", &heard, |h| {
+            person_now(h).is_some_and(|p| p.name == "Priya Raman")
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn show_in_contacts_for_a_stranger_does_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.show_list("vips".into())).unwrap();
+        until("the VIPs", &heard, |h| {
+            h.last_list().is_some_and(|l| l.list_id == "vips")
+        });
+        let lists = heard.lists.lock().unwrap().len();
+        let shown = running
+            .wait(30, space.show_contact("zoe@nowhere.example".into()))
+            .unwrap();
+        assert!(!shown, "{mode:?}");
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert_eq!(
+            heard.lists.lock().unwrap().len(),
+            lists,
+            "nothing was drawn"
+        );
+        assert_eq!(heard.last_list().unwrap().list_id, "vips");
+        running.mail.close();
+    }
+}

@@ -242,7 +242,7 @@ fn a_sender_card_follows_the_vip_list() {
             let mail = Arc::clone(&running.mail);
             running
                 .wait(30, async move {
-                    mail.sender_card("Dana@Example.org".into()).await
+                    mail.sender_card("Dana@Example.org".into(), None).await
                 })
                 .unwrap()
         };

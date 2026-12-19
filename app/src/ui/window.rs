@@ -1930,27 +1930,28 @@ impl MainWindow {
                 return;
             };
             let vip = app.settings_with(|s| s.is_vip(&address));
-            let person = match card {
-                Some(card) => contact_card::Person {
-                    name: card.contact.display().to_string(),
-                    email: card.contact.email().unwrap_or(address.as_str()).to_string(),
-                    addresses: card.contact.emails.clone(),
-                    organization: card.contact.organization.clone(),
-                    phone: card.contact.phone.clone(),
-                    photo: card.photo,
-                    vip,
-                },
-                None => contact_card::Person {
-                    name: name.unwrap_or_else(|| address.clone()),
-                    email: address.clone(),
-                    addresses: vec![address.clone()],
-                    organization: None,
-                    phone: None,
-                    photo: app.photo(&address),
-                    vip,
-                },
+            let card = mailrs_client::contacts::card::card(
+                card,
+                &address,
+                name.as_deref(),
+                vip,
+                app.photo(&address),
+            );
+            let person = contact_card::Person {
+                name: card.name.clone(),
+                email: card.email.clone(),
+                addresses: card.addresses.iter().map(|a| a.address.clone()).collect(),
+                organization: card.organization.clone(),
+                phone: card.phone.clone(),
+                photo: card
+                    .face
+                    .file
+                    .as_ref()
+                    .map(|file| app.core.contacts().photo_dir().join(file)),
+                vip,
             };
             let display = person.name.clone();
+            let all_mail = card.all_mail.clone();
             let window = Rc::clone(&this);
             contact_card::present(&this.window, person, move |choice| match choice {
                 contact_card::Choice::Write(to) => {
@@ -1968,7 +1969,7 @@ impl MainWindow {
                     window.toast(&vip_message(added, &display));
                 }
                 contact_card::Choice::AllMail => {
-                    window.search(format!("from:{address}"));
+                    window.search(all_mail.clone());
                 }
             });
         });

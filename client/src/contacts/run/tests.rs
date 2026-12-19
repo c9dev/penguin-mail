@@ -342,6 +342,23 @@ async fn deleting_says_what_went_and_undo_puts_it_back() {
 }
 
 #[tokio::test]
+async fn showing_a_contact_opens_the_person_in_all_and_a_stranger_does_nothing() {
+    let (run, _port, desk) = over(&PEOPLE);
+    run.reload().await;
+    run.show_list(List::Vips).await;
+    assert_eq!(desk.last_list().list_id, "vips");
+    assert!(run.show_contact("PRIYA@x.example").await.found, "any case matches");
+    let list = desk.last_list();
+    assert_eq!(list.list_id, "all");
+    assert_eq!(name_of(&desk.last_page()), "Priya Raman");
+    let selected = list.selected.clone();
+    assert!(selected.is_some());
+    let none = run.show_contact("nobody@x.example").await;
+    assert!(!none.found);
+    assert_eq!(desk.last_list().selected, selected, "nothing moved");
+}
+
+#[tokio::test]
 async fn deleting_rows_by_id_takes_the_contact_each_row_shows() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;
