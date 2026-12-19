@@ -78,6 +78,7 @@ final class AppCore {
     @ObservationIgnored var showSourceWindow: (UInt64) -> Void = { _ in }
     @ObservationIgnored var showLooseWindow: (UInt64) -> Void = { _ in }
     @ObservationIgnored var showProblemWindow: (UInt64) -> Void = { _ in }
+    @ObservationIgnored var showCalendarFileWindow: (UInt64) -> Void = { _ in }
     /// Work that wants a window before any view could hand over the open
     /// action, as a file the app was launched on. Run once one has.
     @ObservationIgnored private var waitingForWindows: [@MainActor () -> Void] = []
@@ -87,6 +88,21 @@ final class AppCore {
     /// Files that would not open, waiting for their window.
     @ObservationIgnored private(set) var problems: [UInt64: FileProblem] = [:]
     @ObservationIgnored private var nextProblem: UInt64 = 0
+
+    /// A calendar file that has a window open, or one coming: what Rust
+    /// said the file looked like then, and the window's way to be raised.
+    struct CalendarFileEntry {
+        var stamp: FileStampData
+        var model: CalendarFileModel
+        var reveal: () -> Void = {}
+    }
+
+    /// The calendar files with a window, by the path Rust knows them by.
+    @ObservationIgnored private(set) var calendarFiles: [String: CalendarFileEntry] = [:]
+    /// Calendar files waiting for their window, by the id it opens with,
+    /// with the key they are kept under.
+    @ObservationIgnored private var waitingCalendarFiles: [UInt64: String] = [:]
+    @ObservationIgnored private var nextCalendarFile: UInt64 = 0
 
     /// A file that would not open: its name and Rust's reason.
     struct FileProblem {
@@ -478,6 +494,58 @@ final class AppCore {
                 showProblemWindow(nextProblem)
             }
         }
+    }
+
+    /// Opens the calendar file at `url` in a window of its own. A file
+    /// already open and unchanged is brought forward; a changed one gets a
+    /// fresh window in place of the old, since Add in the mail window
+    /// rewrites files by title.
+    func openCalendarFile(_ url: URL) {
+        whenWindowsAreReady { [self] in
+            let first = calendarFilePlan(path: url.path, held: nil)
+            let key = first.path
+            let held = calendarFiles[key]
+            let plan = held.map { calendarFilePlan(path: url.path, held: $0.stamp) } ?? first
+            switch plan.reopen {
+            case .raise:
+                held?.reveal()
+                return
+            case .replace:
+                held?.model.closeWindow()
+            case .fresh:
+                break
+            }
+            let model = CalendarFileModel(mail: mail, url: URL(fileURLWithPath: key))
+            model.showCalendar = { [unowned self] in
+                showWindow("main")
+                NSApp.activate()
+                Task { await main.spaces.refresh() }
+            }
+            calendarFiles[key] = CalendarFileEntry(stamp: plan.stamp, model: model)
+            nextCalendarFile += 1
+            waitingCalendarFiles[nextCalendarFile] = key
+            showCalendarFileWindow(nextCalendarFile)
+        }
+    }
+
+    /// Hands a calendar file's window its model, once.
+    func take(calendarFile id: UInt64) -> (key: String, model: CalendarFileModel)? {
+        guard let key = waitingCalendarFiles.removeValue(forKey: id),
+            let entry = calendarFiles[key]
+        else { return nil }
+        return (key, entry.model)
+    }
+
+    /// The window of a calendar file is up: this is how to bring it forward.
+    func calendarFile(_ key: String, model: CalendarFileModel, reveal: @escaping () -> Void) {
+        guard calendarFiles[key]?.model === model else { return }
+        calendarFiles[key]?.reveal = reveal
+    }
+
+    /// A calendar file's window closed. A newer window for the same file
+    /// is not forgotten with it.
+    func calendarFileClosed(_ key: String, model: CalendarFileModel) {
+        if calendarFiles[key]?.model === model { calendarFiles[key] = nil }
     }
 
     /// Opens a window on a message Rust holds, a file's or an attachment's.

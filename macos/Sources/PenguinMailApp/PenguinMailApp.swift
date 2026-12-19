@@ -111,6 +111,14 @@ struct PenguinMailApp: App {
         .defaultSize(width: 820, height: 760)
         .restorationBehavior(.disabled)
 
+        WindowGroup(id: "calendar-file", for: UInt64.self) { $id in
+            if case .running(let core) = start, let id {
+                CalendarFileScene(core: core, id: id)
+            }
+        }
+        .defaultSize(width: 520, height: 360)
+        .restorationBehavior(.disabled)
+
         WindowGroup(id: "problem", for: UInt64.self) { $id in
             if case .running(let core) = start, let id {
                 FileProblemScene(core: core, id: id)

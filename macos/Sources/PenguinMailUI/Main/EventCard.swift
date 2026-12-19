@@ -147,7 +147,7 @@ struct EventCard: View {
         if card.calendar == .show {
             Button(tr("Show in Calendar")) { model.showInCalendar() }
         }
-        if card.calendar == .add {
+        if card.calendar == .add && model.canAdd {
             HStack {
                 if card.targets.count > 1 {
                     Picker(tr("Calendar to add to"), selection: $chosen) {
@@ -187,6 +187,10 @@ struct EventCardActions {
     var open: (String) -> Void
     var showInCalendar: () -> Void = {}
     var grantAccess: () -> Void = {}
+    /// Whether Add to Calendar shows. A calendar file has nothing to hand
+    /// to the desktop, so it shows the button only once there is a
+    /// calendar to add to.
+    var canAdd = true
 }
 
 /// The hours around the event, with the account's other events as blocks and

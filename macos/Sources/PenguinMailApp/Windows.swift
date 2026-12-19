@@ -19,6 +19,7 @@ private struct WindowOpener: ViewModifier {
             core.showSourceWindow = { openWindow(id: "source", value: $0) }
             core.showLooseWindow = { openWindow(id: "loose", value: $0) }
             core.showProblemWindow = { openWindow(id: "problem", value: $0) }
+            core.showCalendarFileWindow = { openWindow(id: "calendar-file", value: $0) }
             core.showWindow = { openWindow(id: $0) }
             core.showSettings = { openSettings() }
             // The assistant's detached window: the one model shows in it
@@ -284,6 +285,45 @@ struct FileProblemScene: View {
                 return
             }
             problem = found
+        }
+    }
+}
+
+/// A calendar file in a window of its own.
+struct CalendarFileScene: View {
+    let core: AppCore
+    let id: UInt64
+    @State private var model: CalendarFileModel?
+    @State private var key: String?
+    @State private var window: NSWindow?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let model { CalendarFileView(model: model) }
+        }
+        .background(CloseGuard(allowed: { true }, ask: {}, found: { window = $0 }))
+        .modifier(WindowOpener(core: core))
+        .onAppear {
+            guard model == nil else { return }
+            // A window restored without its file has nothing to show.
+            guard let found = core.take(calendarFile: id) else {
+                dismiss()
+                return
+            }
+            found.model.closeWindow = { dismiss() }
+            core.calendarFile(found.key, model: found.model) {
+                NSApp.activate()
+                window?.makeKeyAndOrderFront(nil)
+            }
+            found.model.start()
+            model = found.model
+            key = found.key
+        }
+        .onDisappear {
+            guard let model, let key else { return }
+            model.stop()
+            core.calendarFileClosed(key, model: model)
         }
     }
 }

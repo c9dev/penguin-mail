@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         if url.scheme == "mailto" {
             openMailto(url.absoluteString)
         } else if Self.isCalendar(url) {
-            // Calendar files get their windows in their own task.
+            core.openCalendarFile(url)
         } else {
             Task { await core.openMailFile(url) }
         }
