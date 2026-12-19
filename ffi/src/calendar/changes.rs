@@ -358,15 +358,24 @@ pub(super) fn turned_down(owned: &Rc<Owned>, turned: mailrs_sync::calendar_copy:
 
 /// Asks the window to take the person to Grant Access for `account_id`.
 pub(super) fn needs_permission(owned: &Rc<Owned>, account_id: AccountId) {
+    needs_permission_for(
+        owned,
+        account_id,
+        mailrs_client::permission::Permission::Calendar,
+    );
+}
+
+/// Asks the window to take the person to Grant Access for `account_id`,
+/// for what `permission` names.
+pub(super) fn needs_permission_for(
+    owned: &Rc<Owned>,
+    account_id: AccountId,
+    permission: mailrs_client::permission::Permission,
+) {
     let owned = Rc::clone(owned);
     let work = Rc::clone(&owned);
     owned.tasks.spawner().spawn(Box::pin(async move {
-        let ask = crate::thread::permission_ask_for(
-            &work,
-            account_id,
-            mailrs_client::permission::Permission::Calendar,
-        )
-        .await;
+        let ask = crate::thread::permission_ask_for(&work, account_id, permission).await;
         if let (Some(ask), Some(listener)) = (ask, work.calendar_changes.listener()) {
             listener.needs_permission(ask);
         }

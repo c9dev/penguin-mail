@@ -6,9 +6,11 @@ use mailrs_ffi::{
     EventEditorHandle, EventEditorHold, EventFormData, EventPartKind, EventTypeKind, RepeatEndKind,
 };
 
+use mailrs_ffi::UploadStateKind;
+
 use super::calendar::{first_day, spot_of, until, with_sidebar};
 use super::calendar_changes::{HOUR, Window, heard, on_week, span, starts_at, window};
-use crate::common::{BOTH, demo_lock};
+use crate::common::{BOTH, DemoVar, demo_lock};
 
 /// Holds an editor's answers until the test lets them go.
 struct Gate {
@@ -416,6 +418,246 @@ fn closing_the_editor_drops_a_form_on_its_way() {
             form.closed,
             "{mode:?}: the form came to a sheet that is gone"
         );
+        w.running.mail.close();
+    }
+}
+
+// ---- Files ----------------------------------------------------------------
+
+/// A file to attach, written for the test and taken away with it.
+struct Scratch(std::path::PathBuf);
+
+impl Scratch {
+    fn file(name: &str, bytes: usize) -> Scratch {
+        let dir = std::env::temp_dir().join(format!("penguin-editor-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(name);
+        std::fs::write(&path, vec![b'x'; bytes]).unwrap();
+        Scratch(path)
+    }
+
+    fn path(&self) -> String {
+        self.0.display().to_string()
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// Reads the form again, a little at a time, until `done` holds of it.
+fn form_until(
+    w: &mut Window,
+    editor: &Arc<EventEditorHandle>,
+    what: &str,
+    done: impl Fn(&EventFormData) -> bool,
+) -> EventFormData {
+    for _ in 0..100 {
+        let form = w.running.wait(30, editor.uploads()).unwrap();
+        if done(&form) {
+            return form;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    panic!("timed out waiting for {what}");
+}
+
+#[test]
+fn attaching_a_file_lists_it_while_it_goes_up() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Plan.odp", 2048);
+        let (hold, reaching, let_go) = gate("upload");
+        let editor = w
+            .running
+            .wait(30, w.calendar.new_event_holding(None, hold))
+            .unwrap()
+            .expect("a calendar takes new events");
+        let form = form_of(&mut w, &editor);
+        assert_eq!(form.attach.as_deref(), Some("Attach File…"), "{mode:?}");
+        assert!(form.files.is_empty());
+        let form = w.running.wait(30, editor.attach(file.path())).unwrap();
+        assert_eq!(form.files.len(), 1);
+        let row = &form.files[0];
+        assert_eq!(row.title, "Plan.odp");
+        assert_eq!(row.state, UploadStateKind::Uploading);
+        assert!(row.upload.is_some());
+        assert_eq!(
+            row.cancel_title.as_deref(),
+            Some("Cancel upload of Plan.odp")
+        );
+        w.running.wait(30, async { reaching.recv().await }).unwrap();
+        let_go.close();
+        let form = form_until(&mut w, &editor, "the file on Drive", |f| {
+            f.files
+                .first()
+                .is_some_and(|r| r.state == UploadStateKind::Attached)
+        });
+        assert!(
+            form.files[0]
+                .url
+                .as_deref()
+                .is_some_and(|u| u.starts_with("https://"))
+        );
+        assert!(form.files[0].upload.is_none());
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn a_canceled_upload_leaves_the_list_and_stays_off_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Cancel.odp", 64);
+        let (hold, reaching, let_go) = gate("upload");
+        let editor = w
+            .running
+            .wait(30, w.calendar.new_event_holding(None, hold))
+            .unwrap()
+            .unwrap();
+        let form = w.running.wait(30, editor.attach(file.path())).unwrap();
+        let id = form.files[0].upload.expect("it is uploading");
+        let form = w.running.wait(30, editor.cancel_upload(id)).unwrap();
+        assert!(form.files.is_empty(), "{mode:?}");
+        let _ = reaching;
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert!(
+            form_of(&mut w, &editor).files.is_empty(),
+            "{mode:?}: it stays off"
+        );
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn an_account_without_drive_is_asked_for_access() {
+    let _demo = demo_lock();
+    let _withheld = DemoVar::set("MAILRS_DEMO_WITHHOLD_DRIVE", "1");
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Asked.odp", 64);
+        let editor = new_editor(&mut w);
+        w.running.wait(30, editor.attach(file.path())).unwrap();
+        heard("the ask", &w.window, |l| !l.asks.lock().unwrap().is_empty());
+        let form = form_until(&mut w, &editor, "no file listed", |f| f.files.is_empty());
+        assert!(form.files.is_empty(), "{mode:?}: no file joined the event");
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn a_guest_gets_no_attach_button() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        until("the review", &w.sink, |h| on_week(h, "Quarterly review"));
+        let spot = spot_of(&w.sink, "Quarterly review").unwrap();
+        let editor = w
+            .running
+            .wait(30, w.calendar.edit(spot))
+            .unwrap()
+            .expect("the event opens");
+        let form = form_of(&mut w, &editor);
+        assert!(form.attach.is_none(), "{mode:?}");
+        let deck = form
+            .files
+            .iter()
+            .find(|f| f.title == "Quarterly review deck")
+            .expect("the deck is listed");
+        assert!(deck.share.is_none() && deck.remove_title.is_none());
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn unticking_share_keeps_the_file_to_the_organizer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Shared.odp", 64);
+        let editor = new_editor(&mut w);
+        w.running
+            .wait(30, editor.add_guests("ana@example.com".into()))
+            .unwrap();
+        w.running.wait(30, editor.attach(file.path())).unwrap();
+        let form = form_until(&mut w, &editor, "the file on Drive", |f| {
+            f.files
+                .first()
+                .is_some_and(|r| r.state == UploadStateKind::Attached)
+        });
+        assert_eq!(form.files[0].share, Some(true), "{mode:?}");
+        assert_eq!(
+            form.files[0].note.as_deref(),
+            Some("Guests can open this file")
+        );
+        let form = w.running.wait(30, editor.set_share(0, false)).unwrap();
+        assert_eq!(form.files[0].share, Some(false));
+        assert_eq!(
+            form.files[0].note.as_deref(),
+            Some("Not shared with the guests")
+        );
+        let form = w.running.wait(30, editor.detach(0)).unwrap();
+        assert!(form.files.is_empty());
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn an_upload_that_ends_after_the_sheet_closed_attaches_nothing() {
+    let _demo = demo_lock();
+    let _withheld = DemoVar::set("MAILRS_DEMO_WITHHOLD_DRIVE", "1");
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Late.odp", 64);
+        let (hold, reaching, let_go) = gate("upload");
+        let editor = w
+            .running
+            .wait(30, w.calendar.new_event_holding(None, hold))
+            .unwrap()
+            .unwrap();
+        w.running.wait(30, editor.attach(file.path())).unwrap();
+        w.running.wait(30, async { reaching.recv().await }).unwrap();
+        editor.close();
+        // The owner has heard the close once it answers something else.
+        let mail = Arc::clone(&w.running.mail);
+        assert!(!w.running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        assert!(
+            w.window.asks.lock().unwrap().is_empty(),
+            "{mode:?}: the answer came to a sheet that is gone and asked for nothing"
+        );
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn an_upload_in_flight_does_not_hold_quit() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let file = Scratch::file("Slow.odp", 64);
+        let (hold, reaching, let_go) = gate("upload");
+        let editor = w
+            .running
+            .wait(30, w.calendar.new_event_holding(None, hold))
+            .unwrap()
+            .unwrap();
+        w.running.wait(30, editor.attach(file.path())).unwrap();
+        w.running.wait(30, async { reaching.recv().await }).unwrap();
+        let started = std::time::Instant::now();
+        let mail = Arc::clone(&w.running.mail);
+        w.running.wait(30, mail.prepare_to_quit()).unwrap();
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(10),
+            "{mode:?}: quit did not wait for the upload"
+        );
+        drop(let_go);
         w.running.mail.close();
     }
 }

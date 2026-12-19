@@ -20,6 +20,7 @@ use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::Offers;
 
 use super::draft::{self, Draft, Part, TypeChoice};
+use super::files::{self, FileRow, Finish, Uploaded, Uploads};
 use crate::calendar_layout as layout;
 use crate::calendar_words::{self as words, REMINDER_CHOICES};
 use crate::clock_format;
@@ -326,6 +327,12 @@ pub struct Form {
     pub private: bool,
     /// The parts the person may not change.
     pub locked: Vec<Part>,
+    /// The event's files, then the uploads still going.
+    pub files: Vec<FileRow>,
+    /// "Attach File…", absent where the event takes no files.
+    pub attach: Option<String>,
+    /// What went wrong with the last file, under the Attachments heading.
+    pub files_note: Option<String>,
 }
 
 /// The Custom repeat page as the sheet reads it.
@@ -411,6 +418,8 @@ pub struct Editor {
     /// change stops moving it for them.
     zone_touched: bool,
     teams_override: Option<bool>,
+    uploads: Uploads,
+    files_note: Option<String>,
 }
 
 impl Editor {
@@ -421,6 +430,8 @@ impl Editor {
             choices,
             zone_touched: false,
             teams_override: None,
+            uploads: Uploads::default(),
+            files_note: None,
         };
         editor.refresh_type();
         editor.refresh_repeat();
@@ -740,6 +751,61 @@ impl Editor {
         self.draft.private = on;
     }
 
+    // ---- Files ------------------------------------------------------------
+
+    /// Whether "Attach File…" may add to the list: the event takes files
+    /// at all, the account's provider keeps them, and the person
+    /// organizes it.
+    pub fn can_attach(&self) -> bool {
+        self.draft.can_attach() && self.account_offers().event_files
+    }
+
+    pub fn account(&self) -> AccountId {
+        self.draft.account_id
+    }
+
+    /// Lists `file` as uploading and answers its number and the counter the
+    /// upload adds to. A new file clears what the last one said.
+    pub fn begin_upload(
+        &mut self,
+        file: calendar::Attachment,
+        size: u64,
+    ) -> (u64, std::sync::Arc<std::sync::atomic::AtomicU64>) {
+        self.files_note = None;
+        self.uploads.start(file, size)
+    }
+
+    /// Puts what became of upload `id` in the draft.
+    pub fn upload_finished(&mut self, id: u64, answer: Uploaded) -> Finish {
+        let done = self.uploads.finish(id, answer, &mut self.draft);
+        if let Finish::Said(words) = &done {
+            self.files_note = Some(words.clone());
+        }
+        done
+    }
+
+    pub fn say_file_problem(&mut self, words: String) {
+        self.files_note = Some(words);
+    }
+
+    pub fn cancel_upload(&mut self, id: u64) -> bool {
+        self.uploads.cancel(id)
+    }
+
+    /// Lists every running upload's file in the draft as waiting, for the
+    /// queue to upload with the event, and answers the numbers to stop.
+    pub fn hand_uploads_to_queue(&mut self) -> Vec<u64> {
+        self.uploads.hand_to_queue(&mut self.draft)
+    }
+
+    pub fn detach(&mut self, index: usize) {
+        self.draft.detach(index);
+    }
+
+    pub fn set_share(&mut self, index: usize, share: bool) {
+        self.draft.set_share(index, share);
+    }
+
     // ---- What the window draws --------------------------------------------
 
     pub fn form(&self) -> Form {
@@ -933,6 +999,12 @@ impl Editor {
             .into_iter()
             .filter(|part| !self.may(*part))
             .collect(),
+            files: {
+                let can = self.can_attach();
+                files::rows(&d.attachments, &self.uploads, d.has_other_guests(), can)
+            },
+            attach: self.can_attach().then(|| gettext("Attach File…")),
+            files_note: self.files_note.clone(),
         }
     }
 

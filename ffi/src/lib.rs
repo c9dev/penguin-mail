@@ -69,7 +69,7 @@ pub use calendar::EventEditorHold;
 pub use calendar::{
     CustomRepeatData, EventEditorHandle, EventFormData, EventPartKind, FormCalendarData,
     FormColorData, FormDayData, FormDeclinesData, FormGuestData, FormReminderData, FormTimeData,
-    FormVideoData, FormZoneData, GuestsAnswer, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
+    FormFileData, FormVideoData, FormZoneData, GuestsAnswer, UploadStateKind, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
     custom_repeat_words,
     DragEdgeKind, DragGrabData, DragHandleKind, EventSpanData, QuickCalendarData,
     QuickEventData, QuickWhenData, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot,

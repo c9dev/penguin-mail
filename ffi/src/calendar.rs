@@ -32,7 +32,7 @@ pub(crate) use editor::OpenEditor;
 pub use editor::{
     CustomRepeatData, EventEditorHandle, EventFormData, EventPartKind, FormCalendarData,
     FormColorData, FormDayData, FormDeclinesData, FormGuestData, FormReminderData, FormTimeData,
-    FormVideoData, FormZoneData, GuestsAnswer, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
+    FormFileData, FormVideoData, FormZoneData, GuestsAnswer, UploadStateKind, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
     custom_repeat_words,
 };
 pub use quick::{QuickCalendarData, QuickEventData, QuickWhenData};

@@ -1310,6 +1310,11 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             // empties this account's week.
             fake.withhold(mailrs_gmail::calendar::CALENDAR_SCOPE);
         }
+        if std::env::var_os("MAILRS_DEMO_WITHHOLD_DRIVE").is_some() {
+            // The person left the Drive box unticked: attaching a file asks
+            // for access. Off by default, since it stops every upload.
+            fake.withhold(mailrs_gmail::DRIVE_FILE_SCOPE);
+        }
         let mine: Vec<&Sample> = samples.iter().filter(|s| s.account == index).collect();
         for sample in &mine {
             sample.put_in(&fake, account_id, now);

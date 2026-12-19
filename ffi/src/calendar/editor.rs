@@ -11,6 +11,7 @@ use std::sync::{Arc, Weak};
 use mailrs_client::calendar::changes as rules;
 use mailrs_client::calendar::draft::{Draft, Part};
 use mailrs_client::calendar::editor::{Choices, CustomForm, Editor, Form, FormZone, unit_titles};
+use mailrs_client::calendar::files::{self, FileRow, FileState, Finish};
 use mailrs_client::calendar::quick;
 use mailrs_client::settings::{AccountUse, Change};
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
@@ -38,6 +39,8 @@ type Holding = std::convert::Infallible;
 /// An editor Swift has open, on the owner.
 pub(crate) struct OpenEditor {
     key: u64,
+    /// What stops each upload still going, by its number.
+    aborts: RefCell<std::collections::HashMap<u64, tokio::task::AbortHandle>>,
     /// The key of the calendar it opened from, which takes it down when it
     /// closes.
     calendar: u64,
@@ -48,8 +51,79 @@ pub(crate) struct OpenEditor {
 }
 
 impl OpenEditor {
+    /// Starts uploading the file at `path`: the row joins the list now, and
+    /// what Drive answers joins the event, unless the sheet has closed or
+    /// the upload was stopped by then.
+    fn start_upload(self: &Rc<Self>, owned: &Rc<crate::owner::Owned>, path: &str) {
+        let file_path = std::path::Path::new(path);
+        let name = file_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let size = match std::fs::metadata(file_path) {
+            Ok(meta) if meta.is_file() => meta.len(),
+            Ok(_) => {
+                self.editor.borrow_mut().say_file_problem(gettext(
+                    "Penguin Mail can attach only a file saved on this computer.",
+                ));
+                return;
+            }
+            Err(err) => {
+                self.editor.borrow_mut().say_file_problem(fill(
+                    &gettext("Could not attach {file}: {reason}"),
+                    &[("file", &name), ("reason", &err.to_string())],
+                ));
+                return;
+            }
+        };
+        let file = mailrs_domain::calendar::Attachment {
+            title: name.clone(),
+            mime_type: crate::compose::guessed_mime(&name).to_string(),
+            waiting: Some(path.to_string()),
+            share: Some(true),
+            ..mailrs_domain::calendar::Attachment::default()
+        };
+        let account = self.editor.borrow().account();
+        let (id, sent) = self.editor.borrow_mut().begin_upload(file.clone(), size);
+        let copy = owned.core.calendar_copy();
+        let handle = owned
+            .core
+            .runtime()
+            .spawn(async move { files::uploaded(copy.upload(account, file, sent).await) });
+        self.aborts.borrow_mut().insert(id, handle.abort_handle());
+        let (open, work) = (Rc::clone(self), Rc::clone(owned));
+        owned.tasks.spawner().spawn(Box::pin(async move {
+            // An aborted upload answers an error here: Cancel, Save and
+            // the sheet closing each stopped it on purpose.
+            let Ok(answer) = handle.await else { return };
+            let answer = open.held("upload", answer).await;
+            // A sheet that closed while the upload ran has no list to put
+            // the answer in, and asks for nothing.
+            if !open.live() {
+                return;
+            }
+            open.aborts.borrow_mut().remove(&id);
+            let done = open.editor.borrow_mut().upload_finished(id, answer);
+            if done == Finish::Ask {
+                super::changes::needs_permission_for(
+                    &work,
+                    account,
+                    mailrs_client::permission::Permission::Drive,
+                );
+            }
+        }));
+    }
+
     fn live(&self) -> bool {
         !self.closed.get()
+    }
+
+    /// Stops the uploads still going: the sheet closed, or Save handed
+    /// them to the queue.
+    fn stop_uploads(&self) {
+        for (_, abort) in self.aborts.borrow_mut().drain() {
+            abort.abort();
+        }
     }
 
     /// Holds `answer` back for a test until the editor closed.
@@ -219,6 +293,73 @@ pub struct EventFormData {
     pub busy: bool,
     pub private: bool,
     pub locked: Vec<EventPartKind>,
+    /// The event's files, then the uploads still going.
+    pub files: Vec<FormFileData>,
+    /// "Attach File…", absent where the event takes no files.
+    pub attach: Option<String>,
+    /// What went wrong with the last file.
+    pub files_note: Option<String>,
+}
+
+/// Where a file in the list stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum UploadStateKind {
+    Attached,
+    Uploading,
+    Waiting,
+    Failed,
+}
+
+impl From<FileState> for UploadStateKind {
+    fn from(state: FileState) -> Self {
+        match state {
+            FileState::Attached => UploadStateKind::Attached,
+            FileState::Uploading => UploadStateKind::Uploading,
+            FileState::Waiting => UploadStateKind::Waiting,
+            FileState::Failed => UploadStateKind::Failed,
+        }
+    }
+}
+
+/// One row of the Attachments list.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct FormFileData {
+    pub title: String,
+    pub note: Option<String>,
+    pub mime: String,
+    pub state: UploadStateKind,
+    /// How far an upload got, from 0 to 1, or -1 while its size is not
+    /// known.
+    pub sent: f64,
+    /// The upload's number, for Cancel.
+    pub upload: Option<u64>,
+    /// Whether the guests may open it; none where the file has no switch.
+    pub share: Option<bool>,
+    pub share_title: Option<String>,
+    pub remove_title: Option<String>,
+    pub cancel_title: Option<String>,
+    /// What the button says for a file waiting on Drive access.
+    pub grant_title: Option<String>,
+    pub url: Option<String>,
+}
+
+impl From<FileRow> for FormFileData {
+    fn from(row: FileRow) -> Self {
+        FormFileData {
+            title: row.title,
+            note: row.note,
+            mime: row.mime,
+            state: row.state.into(),
+            sent: row.sent,
+            upload: row.upload,
+            share: row.share,
+            share_title: row.share_title,
+            remove_title: row.remove_title,
+            cancel_title: row.cancel_title,
+            grant_title: row.grant_title,
+            url: row.url,
+        }
+    }
 }
 
 impl From<Form> for EventFormData {
@@ -325,6 +466,9 @@ impl From<Form> for EventFormData {
             busy: form.busy,
             private: form.private,
             locked: form.locked.into_iter().map(Into::into).collect(),
+            files: form.files.into_iter().map(Into::into).collect(),
+            attach: form.attach,
+            files_note: form.files_note,
         }
     }
 }
@@ -372,6 +516,9 @@ impl EventFormData {
             busy: false,
             private: false,
             locked: Vec::new(),
+            files: Vec::new(),
+            attach: None,
+            files_note: None,
         }
     }
 }
@@ -600,6 +747,7 @@ impl OpenCalendar {
             key,
             Rc::new(OpenEditor {
                 key,
+                aborts: RefCell::default(),
                 calendar: self.key,
                 editor: RefCell::new(editor),
                 closed: Cell::new(false),
@@ -1043,6 +1191,77 @@ impl EventEditorHandle {
         self.changing(move |e| e.set_private(on)).await
     }
 
+    /// Attaches the file at `path`: it goes up to the account's Drive with a
+    /// row that shows how far it got (`uploads` reads it), and joins the
+    /// event once Drive answers. An account without Drive access gets the
+    /// listener's `needs_permission` and no file.
+    pub async fn attach(&self, path: String) -> Result<EventFormData, FfiError> {
+        self.on_editor(move |owned, open| {
+            Box::pin(async move {
+                if open.editor.borrow().can_attach() {
+                    open.start_upload(&owned, &path);
+                }
+                let form = EventFormData::from(open.editor.borrow().form());
+                let form = open.held("form", form).await;
+                if open.live() {
+                    form
+                } else {
+                    EventFormData::gone()
+                }
+            })
+        })
+        .await
+    }
+
+    /// Stops upload `id` and takes its row off the list.
+    pub async fn cancel_upload(&self, id: u64) -> Result<EventFormData, FfiError> {
+        self.on_editor(move |_, open| {
+            Box::pin(async move {
+                if open.editor.borrow_mut().cancel_upload(id)
+                    && let Some(abort) = open.aborts.borrow_mut().remove(&id)
+                {
+                    abort.abort();
+                }
+                EventFormData::from(open.editor.borrow().form())
+            })
+        })
+        .await
+    }
+
+    /// Takes the file at `index` off the event. The file itself stays where
+    /// it is, on Drive or on this computer.
+    pub async fn detach(&self, index: u32) -> Result<EventFormData, FfiError> {
+        self.changing(move |e| e.detach(index as usize)).await
+    }
+
+    /// Whether the guests may open the file at `index`.
+    pub async fn set_share(&self, index: u32, on: bool) -> Result<EventFormData, FfiError> {
+        self.changing(move |e| e.set_share(index as usize, on))
+            .await
+    }
+
+    /// The form as the uploads stand now, for Swift to read while a file
+    /// goes up.
+    pub async fn uploads(&self) -> Result<EventFormData, FfiError> {
+        self.form().await
+    }
+
+    /// Asks the listener to take the person to Grant Access for Drive, from
+    /// a waiting file's button.
+    pub async fn grant_access(&self) -> Result<(), FfiError> {
+        self.on_editor(move |owned, open| {
+            Box::pin(async move {
+                let account = open.editor.borrow().account();
+                super::changes::needs_permission_for(
+                    &owned,
+                    account,
+                    mailrs_client::permission::Permission::Drive,
+                );
+            })
+        })
+        .await
+    }
+
     /// Hands the draft over to be written and answers true. The copy's
     /// question and the outcome go to the calendar listener, as GTK's
     /// dialog closes before its question. False for an event with no
@@ -1053,6 +1272,11 @@ impl EventEditorHandle {
                 if !open.editor.borrow().draft().can_save() {
                     return false;
                 }
+                // A file still going up joins the event as waiting, for the
+                // queue to upload with it.
+                let stopped = open.editor.borrow_mut().hand_uploads_to_queue();
+                open.stop_uploads();
+                let _ = stopped;
                 let draft = open.editor.borrow().draft().clone();
                 let calendar = owned.calendars_open.borrow().get(&open.calendar).cloned();
                 let Some(calendar) = calendar.filter(|c| c.live()) else {
@@ -1089,6 +1313,7 @@ impl EventEditorHandle {
         mail.post(move |owned| {
             if let Some(open) = owned.editors.borrow_mut().remove(&key) {
                 open.closed.set(true);
+                open.stop_uploads();
             }
         });
     }
@@ -1105,6 +1330,7 @@ pub(super) fn close_for(owned: &crate::owner::Owned, calendar: u64) {
     owned.editors.borrow_mut().retain(|_, open| {
         if open.calendar == calendar {
             open.closed.set(true);
+            open.stop_uploads();
             false
         } else {
             true
