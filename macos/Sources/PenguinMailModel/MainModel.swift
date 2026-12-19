@@ -364,6 +364,22 @@ public final class MainModel {
                 account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
         }
         calendar.say = { [weak self] text in self?.say(text) }
+        conversation.writeTo = { [weak self] address in
+            guard let self else { return }
+            Task { await self.write(to: address, from: self.selection?.account) }
+        }
+        conversation.searchMail = { [weak self] query in
+            guard let self else { return }
+            Task {
+                await self.spaces.show(.mail)
+                self.searchText = query
+                self.submitSearch()
+            }
+        }
+        conversation.showContact = { [weak self] address in
+            guard let self else { return }
+            Task { await self.showContact(address) }
+        }
         contacts.openMail = { [weak self] key in
             guard let self else { return }
             Task {
@@ -1124,8 +1140,16 @@ public final class MainModel {
         }
     }
 
-    /// A new message to `address`, from `account`.
-    public func write(to address: String, from account: Int64) async {
+    /// Shows Contacts on the person who holds `address`.
+    public func showContact(_ address: String) async {
+        await spaces.show(.contacts)
+        await contacts.open()
+        _ = await contacts.showContact(address)
+    }
+
+    /// A new message to `address`, from `account`, or from the one Rust
+    /// chooses when none is given.
+    public func write(to address: String, from account: Int64?) async {
         do {
             compose(try await mail.writeTo(account: account, address: address))
         } catch {

@@ -97,6 +97,29 @@ public final class SenderCard: Identifiable {
     @ObservationIgnored private let mail: PenguinMail
     @ObservationIgnored private var closed = false
     @ObservationIgnored public var say: (String) -> Void = { _ in }
+    /// Starts a message to an address. The host sets it; a window that
+    /// cannot write leaves it nil and the buttons go.
+    @ObservationIgnored public var write: ((String) -> Void)?
+    /// Searches mail for the words Rust built. A host that can sets it.
+    @ObservationIgnored public var searchMail: ((String) -> Void)?
+    /// Opens the person in Contacts. A host that has Contacts sets it.
+    @ObservationIgnored public var showContact: ((String) -> Void)?
+
+    /// Whether Show in Contacts is offered: the host has Contacts, and the
+    /// address book holds the person.
+    public var canShowInContacts: Bool { showContact != nil && data.contact.found != nil }
+
+    /// An address row, or New Message: starts a message to `address`.
+    public func writeTo(_ address: String) { write?(address) }
+
+    /// All Their Mail.
+    public func allMail() { searchMail?(data.contact.allMail) }
+
+    /// Show in Contacts.
+    public func showInContacts() {
+        guard canShowInContacts else { return }
+        showContact?(data.contact.email)
+    }
 
     init(mail: PenguinMail, data: SenderCardData) {
         self.mail = mail

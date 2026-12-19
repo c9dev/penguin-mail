@@ -58,6 +58,12 @@ public final class MessageModel {
             undoToken = outcome.undo
         }
         conversation.permissionAsked = { [weak self] ask in self?.toast = ask.heading }
+        // A message window writes, but has no mail list or Contacts of its
+        // own to search or show, so the card leaves those two out.
+        conversation.writeTo = { [weak self] address in
+            guard let self else { return }
+            Task { await self.mailto(mailtoURI(for: address)) }
+        }
     }
 
     public var theme: ThemeKind {

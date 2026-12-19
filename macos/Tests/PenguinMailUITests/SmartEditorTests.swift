@@ -154,8 +154,8 @@ struct SmartSheetRenderTests {
                 dark: dark, size: CGSize(width: 560, height: 560))
             #expect(sheet > 500, "the sheet draws: \(sheet) inked pixels")
             let pop = try pictures.render(
-                SenderPopover(card: card, newMessage: { _ in }, unsubscribe: {}, block: {}), named: dark ? "sender-popover-dark" : "sender-popover-light",
-                dark: dark, size: CGSize(width: 260, height: 220))
+                SenderPopover(card: card, unsubscribe: {}, block: {}), named: dark ? "sender-popover-dark" : "sender-popover-light",
+                dark: dark, size: CGSize(width: 320, height: 420))
             #expect(pop > 100, "the popover draws: \(pop) inked pixels")
         }
     }

@@ -359,6 +359,14 @@ async fn showing_a_contact_opens_the_person_in_all_and_a_stranger_does_nothing()
 }
 
 #[tokio::test]
+async fn showing_a_contact_reads_the_book_when_the_space_has_just_opened() {
+    let (run, _port, desk) = over(&PEOPLE);
+    // No reload yet: the first read is still on its way.
+    assert!(run.show_contact("zed@x.example").await.found);
+    assert_eq!(name_of(&desk.last_page()), "Zed Zimmer");
+}
+
+#[tokio::test]
 async fn deleting_rows_by_id_takes_the_contact_each_row_shows() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;

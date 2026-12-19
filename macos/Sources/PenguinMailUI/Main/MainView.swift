@@ -49,7 +49,8 @@ public struct MainView: View {
                 } else {
                     ConversationView(
                         conversation: model.conversation, host: model,
-                        queuedPress: { model.pressQueued($0) }
+                        queuedPress: { model.pressQueued($0) },
+                        palette: model.listLook?.palette ?? []
                     ) { link in
                         Task { await model.mailto(link) }
                     }

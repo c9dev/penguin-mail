@@ -336,6 +336,15 @@ public final class ContactsModel {
         send { _ = try? await $0.deleteContact(key: key) }
     }
 
+    /// Show in Contacts: opens the person who holds `email`. False when
+    /// nobody does.
+    @discardableResult
+    public func showContact(_ email: String) async -> Bool {
+        let answer = Answer<Bool>()
+        await perform { answer.value = (try? await $0.showContact(email: email)) ?? false }
+        return answer.value ?? false
+    }
+
     /// Which of a merge row's two contacts is kept.
     public func keepContact(_ index: UInt32) async {
         guard let row = shownRow else { return }

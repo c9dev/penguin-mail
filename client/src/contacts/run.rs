@@ -788,6 +788,11 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     /// Opens the person who holds `email` in the whole list: the card on a
     /// sender's name says "Show in Contacts". A stranger moves nothing.
     pub async fn show_contact(&self, email: &str) -> Shown {
+        // The space may have opened a moment ago, with its first read still
+        // on the way: nobody can be found in a book that is not here yet.
+        if self.state.borrow().data.contacts.is_empty() {
+            self.reload().await;
+        }
         let id = {
             let state = self.state.borrow();
             let settings = state.context.settings.clone();

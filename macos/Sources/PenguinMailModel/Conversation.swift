@@ -67,6 +67,22 @@ public final class Conversation {
             return
         }
         opened.say = { [weak self] text in self?.say(text) }
+        opened.write = { [weak self] address in
+            self?.closeCard()
+            self?.writeTo?(address)
+        }
+        opened.searchMail = searchMail.map { search in
+            { [weak self] query in
+                self?.closeCard()
+                search(query)
+            }
+        }
+        opened.showContact = showContact.map { show in
+            { [weak self] address in
+                self?.closeCard()
+                show(address)
+            }
+        }
         card = opened
     }
 
@@ -105,6 +121,12 @@ public final class Conversation {
     public var openFile: (URL) -> Void = { _ in }
     /// Puts text on the clipboard. The host sets it.
     public var copyText: (String) -> Void = { _ in }
+
+    /// What the sender's card does for the window it is in. A window that
+    /// cannot do one leaves it nil and the card does not offer it.
+    public var writeTo: ((String) -> Void)?
+    public var searchMail: ((String) -> Void)?
+    public var showContact: ((String) -> Void)?
 
     /// The question Unsubscribe put, while its sheet is up.
     public var unsubscribing: UnsubscribeQuestion?

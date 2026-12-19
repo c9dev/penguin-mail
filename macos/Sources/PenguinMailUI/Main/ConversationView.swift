@@ -11,6 +11,8 @@ struct ConversationView: View {
     var host: MessageMenuHost?
     /// What a queued card's button does, or nil where none acts.
     var queuedPress: ((QueuedButtonKind) -> Void)?
+    /// The nine colors a face's initials sit on, when the window has them.
+    var palette: [String] = []
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
@@ -184,10 +186,7 @@ struct ConversationView: View {
         ) { card in
             SenderPopover(
                 card: card,
-                newMessage: { address in
-                    conversation.closeCard()
-                    mailto(mailtoURI(for: address))
-                },
+                palette: palette,
                 unsubscribe: conversation.listBand
                     ? {
                         conversation.closeCard()
