@@ -303,9 +303,7 @@ impl CalendarService for Feeds {
                     .map_err(stored)?;
                 Ok(None)
             }
-            ListEdit::Recolor { .. }
-            | ListEdit::Hide { .. }
-            | ListEdit::Unsubscribe => Ok(None),
+            ListEdit::Recolor { .. } | ListEdit::Hide { .. } | ListEdit::Unsubscribe => Ok(None),
             _ => Err(BackendError::Unsupported),
         }
     }

@@ -6,8 +6,8 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use mailrs_dav::feed::{Fetcher, Lookup};
-use mailrs_domain::calendar::{Access, Event, EventChange, Notify};
 use mailrs_domain::AccountId;
+use mailrs_domain::calendar::{Access, Event, Notify};
 use mailrs_store::calendar as store;
 use mailrs_store::{Db, feeds};
 use wiremock::matchers::{header, method};
@@ -15,6 +15,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use super::Connected;
 use crate::calendar_copy::CalendarCopy;
+use crate::calendar_copy::event_change::{Choice, EventChange, Undo};
 use crate::services::Feeds;
 use crate::{AccountServices, AccountSync, BackendError, SyncError};
 
@@ -37,11 +38,7 @@ async fn subscribed(typed_name: &str) -> Subscribed {
     let lookup: Lookup = Arc::new(|_| {
         Box::pin(async { Ok(vec![SocketAddr::new("127.0.0.1".parse().unwrap(), 0)]) })
     });
-    let holder = db
-        .write(|c| feeds::holder(c, NOW))
-        .await
-        .unwrap()
-        .id;
+    let holder = db.write(|c| feeds::holder(c, NOW)).await.unwrap().id;
     let services = AccountServices::feeds_with(Feeds::with_fetcher(
         db.clone(),
         holder,
@@ -107,7 +104,9 @@ async fn the_first_read_stores_the_events_and_names_the_calendar_after_the_feed(
     assert_eq!(event_count(&s).await, 3);
     let calendars = {
         let holder = s.holder;
-        s.db.read(move |c| store::calendars(c, holder)).await.unwrap()
+        s.db.read(move |c| store::calendars(c, holder))
+            .await
+            .unwrap()
     };
     assert_eq!(calendars[0].access, Access::Feed);
 }
@@ -170,14 +169,16 @@ async fn a_change_to_a_subscription_is_refused() {
         zone: "UTC".into(),
         ..Event::default()
     };
-    let _ = Notify::Nobody;
     let err = s
         .copy
         .change(
             s.holder,
             EventChange::New(event),
-            Default::default(),
-            crate::calendar_copy::Undo::Skip,
+            Choice {
+                scope: None,
+                notify: Notify::Nobody,
+            },
+            Undo::Skip,
         )
         .await;
     assert!(

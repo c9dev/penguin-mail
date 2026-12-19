@@ -10,8 +10,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{Datelike, Days, NaiveDate};
 use gtk::{gdk, gio, glib};
-use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_domain::calendar::list;
+use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId, AccountState, EpochMillis, Provider};
 use mailrs_store::services::Miss;
@@ -1596,8 +1596,12 @@ fn add_menu(accounts: &[(AccountId, String, bool)]) -> gtk::MenuButton {
     }
     // A link belongs to no account, and says so beside accounts' own.
     let link = gio::Menu::new();
-    link.append(Some(&gettext("Subscribe to Calendar Link…")), Some("calendars.link"));
-    let heading = (!accounts.is_empty() && accounts.len() > 1).then(|| gettext("Without an Account"));
+    link.append(
+        Some(&gettext("Subscribe to Calendar Link…")),
+        Some("calendars.link"),
+    );
+    let heading =
+        (!accounts.is_empty() && accounts.len() > 1).then(|| gettext("Without an Account"));
     menu.append_section(heading.as_deref(), &link);
     let content = gtk::Box::builder().spacing(6).build();
     content.append(
@@ -1855,6 +1859,7 @@ mod tests {
                 subscribes: true,
                 provider: Provider::Gmail,
                 state: AccountState::Ok,
+                problems: HashMap::new(),
             }]
         );
     }
@@ -2194,6 +2199,36 @@ mod tests {
                 RowItem::Delete
             ]
         );
+    }
+
+    #[test]
+    fn a_subscription_by_link_offers_refresh_rename_and_unsubscribe_but_never_delete() {
+        let mut feed = calendar("feed");
+        feed.access = Access::Feed;
+        let items = row_menu(&feed, true, true);
+        for item in [RowItem::Refresh, RowItem::Rename, RowItem::Unsubscribe] {
+            assert!(items.contains(&item), "{item:?}");
+        }
+        assert!(!items.contains(&RowItem::Delete));
+    }
+
+    #[test]
+    fn the_subscriptions_group_shows_only_while_it_holds_a_calendar() {
+        let group = |list: Vec<Calendar>| SidebarAccount {
+            id: 9,
+            address: "holder".into(),
+            reach: CalendarReach::Calendars(list),
+            hidden: Vec::new(),
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Feeds,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        assert!(!shows_heading(&group(Vec::new())));
+        assert!(shows_heading(&group(vec![calendar("feed")])));
+        assert_eq!(group(Vec::new()).title(), "Subscriptions");
+        assert!(adding_accounts(&[group(vec![calendar("feed")])]).is_empty());
     }
 
     #[test]

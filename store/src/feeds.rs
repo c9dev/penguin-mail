@@ -90,8 +90,7 @@ pub fn add(
 /// The colour a subscription shows in until the person picks one.
 pub const COLOR: &str = "#9e69af";
 
-const COLUMNS: &str =
-    "calendar, url, named, etag, last_modified, fetched_at, interval_secs, error";
+const COLUMNS: &str = "calendar, url, named, etag, last_modified, fetched_at, interval_secs, error";
 
 fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<Feed> {
     Ok(Feed {
@@ -203,8 +202,7 @@ pub fn errors(conn: &Connection, account_id: AccountId) -> Result<HashMap<String
 /// The ids of every event the copy holds on `calendar`, changed
 /// occurrences too.
 pub fn event_ids(conn: &Connection, account_id: AccountId, calendar: &str) -> Result<Vec<String>> {
-    let mut stmt =
-        conn.prepare("SELECT id FROM events WHERE account_id = ?1 AND calendar = ?2")?;
+    let mut stmt = conn.prepare("SELECT id FROM events WHERE account_id = ?1 AND calendar = ?2")?;
     let rows = stmt.query_map(params![account_id, calendar], |row| row.get(0))?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }

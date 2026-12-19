@@ -265,7 +265,8 @@ impl<A: Accounts> CalendarCopy<A> {
             .db
             .write(move |c| {
                 let holder = mailrs_store::feeds::holder(c, now)?;
-                let id = mailrs_store::feeds::add(c, holder.id, &id, &shown, !name.is_empty(), &url)?;
+                let id =
+                    mailrs_store::feeds::add(c, holder.id, &id, &shown, !name.is_empty(), &url)?;
                 Ok((holder, id))
             })
             .await?;
@@ -284,7 +285,9 @@ impl<A: Accounts> CalendarCopy<A> {
         self.db
             .write(move |c| mailrs_store::feeds::forget(c, account_id, &id))
             .await?;
-        self.refresh(account_id, crate::now_millis()).await.map(drop)
+        self.refresh(account_id, crate::now_millis())
+            .await
+            .map(drop)
     }
 
     /// Puts a calendar the provider publishes, such as a public holiday

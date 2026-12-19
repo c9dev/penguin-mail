@@ -415,7 +415,11 @@ fn a_team_feed_keeps_its_series_exception_exdate_zone_and_refresh() {
     let changed: Vec<_> = feed.events.iter().filter(|e| e.series.is_some()).collect();
     assert_eq!(changed.len(), 1);
     assert_eq!(changed[0].title, "Stand-up (late)");
-    assert!(feed.events.iter().any(|e| e.all_day && e.title == "Offsite"));
+    assert!(
+        feed.events
+            .iter()
+            .any(|e| e.all_day && e.title == "Offsite")
+    );
 }
 
 #[test]

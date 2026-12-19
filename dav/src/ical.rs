@@ -464,12 +464,19 @@ fn feed_header(text: &str) -> (Option<String>, Option<String>, Option<i64>) {
         let Some((head, value)) = line.split_once(':') else {
             continue;
         };
-        let property = head.split(';').next().unwrap_or_default().to_ascii_uppercase();
+        let property = head
+            .split(';')
+            .next()
+            .unwrap_or_default()
+            .to_ascii_uppercase();
         let value = value.trim();
         match property.as_str() {
             "X-WR-CALNAME" => name = Some(unescape(value)).filter(|n| !n.trim().is_empty()),
             "X-WR-TIMEZONE" => {
-                zone = value.parse::<chrono_tz::Tz>().ok().map(|z| z.name().to_string());
+                zone = value
+                    .parse::<chrono_tz::Tz>()
+                    .ok()
+                    .map(|z| z.name().to_string());
             }
             "REFRESH-INTERVAL" => refresh = duration_secs(value),
             "X-PUBLISHED-TTL" => ttl = duration_secs(value),

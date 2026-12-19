@@ -1548,7 +1548,15 @@ fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal()
     let holder = crate::feeds::holder(&conn, 5).unwrap();
     assert_eq!(holder.provider, mailrs_domain::Provider::Feeds);
     assert_eq!(crate::feeds::holder(&conn, 9).unwrap().id, holder.id);
-    crate::feeds::add(&conn, holder.id, "feed:a", "A", false, "https://x.test/a.ics").unwrap();
+    crate::feeds::add(
+        &conn,
+        holder.id,
+        "feed:a",
+        "A",
+        false,
+        "https://x.test/a.ics",
+    )
+    .unwrap();
     conn.execute(
         "INSERT INTO events (account_id, calendar, id, uid, etag, starts_at, ends_at, zone, all_day, title, place, description, busy, status, private)
          VALUES (?1, 'feed:a', 'e', 'e', '', 0, 1, 'UTC', 1, 'T', '', '', 0, 'confirmed', 0)",

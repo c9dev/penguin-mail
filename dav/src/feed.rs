@@ -121,7 +121,8 @@ impl Fetcher {
 /// The addresses to try for `typed`, in order, and the host the person
 /// typed. Credentials in the link are dropped.
 fn candidates(typed: &str) -> Result<(Vec<Url>, String), DavError> {
-    let refused = || DavError::Invalid("a calendar link starts with https://, http:// or webcal://".into());
+    let refused =
+        || DavError::Invalid("a calendar link starts with https://, http:// or webcal://".into());
     let url = Url::parse(typed.trim()).map_err(|_| refused())?;
     let schemes: &[&str] = match url.scheme() {
         "https" | "webcals" => &["https"],

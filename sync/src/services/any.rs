@@ -22,9 +22,9 @@ use super::clients::{AnyDav, AnyGmail, AnyGraph, AnyImap, AnyJmap, AnyPop3, AnyS
 use super::local::LocalRules;
 use super::local_contacts::LocalContacts;
 use super::{
-    AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed, Feeds,
-    ContactsService, Ews, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap, JmapSieve,
-    KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
+    AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed,
+    ContactsService, Ews, Feeds, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap,
+    JmapSieve, KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
     RawMessage, ReceiptOut, Refused, Relocated, RemoteRef, RulesPlace, RulesService, SearchQuery,
     SendAsAddress, Settled, SieveRules, Storage, SyncState, Unapplied, Unheld, Want, Withheld,
 };
