@@ -23,6 +23,9 @@ public final class KeyImportModel: Identifiable {
     public let kind: KeyKind
     public let picker: ImportPickerData
     public private(set) var phase = Phase.idle
+    /// The report on screen. It stays up while Try Again runs, so the sheet
+    /// does not leave and come back.
+    public private(set) var shown: ImportReportData?
     /// The chooser is up. The view presents it and calls `pick` or `cancel`.
     public var picking = true
     public private(set) var closed = false
@@ -66,6 +69,7 @@ public final class KeyImportModel: Identifiable {
             let reason = (error as NSError).localizedFailureReason ?? error.localizedDescription
             let said = try? await mail.unreadableFile(kind: kind, name: url.lastPathComponent, reason: reason)
             guard !closed, let said else { return }
+            shown = said
             phase = .reported(said)
             return
         }
@@ -93,10 +97,12 @@ public final class KeyImportModel: Identifiable {
         guard !closed else { return }
         guard let said else {
             file = nil
+            shown = nil
             phase = .idle
             return
         }
         if !said.retry { file = nil }
+        shown = said
         phase = .reported(said)
     }
 
@@ -104,6 +110,7 @@ public final class KeyImportModel: Identifiable {
     /// another try, which is `retry`.
     public func dismissReport() {
         file = nil
+        shown = nil
         phase = .idle
         dismiss()
     }
@@ -120,6 +127,7 @@ public final class KeyImportModel: Identifiable {
     public func close() {
         closed = true
         file = nil
+        shown = nil
         phase = .idle
     }
 }

@@ -94,35 +94,41 @@ struct KeyImportPresenter: ViewModifier {
         Binding(
             get: { model.keyImport?.picking == true },
             // The chooser sets this to false on a pick too; what it picked
-            // comes through the completion, and a cancel arrives there as a
-            // failure, so only the flag is put down here.
+            // comes through the completion and a cancel through
+            // `onCancellation`, so only the flag is put down here.
             set: { shown in if !shown { model.keyImport?.picking = false } })
     }
 
     private var reported: Binding<Bool> {
         Binding(
-            get: {
-                if case .reported = model.keyImport?.phase { true } else { false }
-            },
-            set: { shown in if !shown, model.keyImport?.phase.isRunning != true { model.keyImport?.dismissReport() } })
+            get: { model.keyImport?.shown != nil },
+            set: { shown in
+                if !shown, model.keyImport?.phase.isRunning != true { model.keyImport?.dismissReport() }
+            })
     }
 
     func body(content: Content) -> some View {
         content
             .fileImporter(
                 isPresented: picking,
-                allowedContentTypes: types(model.keyImport?.picker.suffixes ?? [])
-            ) { result in
-                guard let sheet = model.keyImport else { return }
-                switch result {
-                case .success(let url): Task { await sheet.pick(url) }
-                case .failure: sheet.cancel()
-                }
-            }
+                allowedContentTypes: types(model.keyImport?.picker.suffixes ?? []),
+                allowsMultipleSelection: false,
+                onCompletion: { result in
+                    // A canceled chooser does not come here; `onCancellation`
+                    // does. A failure to open the chosen file does.
+                    guard let sheet = model.keyImport else { return }
+                    switch result {
+                    case .success(let urls):
+                        if let url = urls.first { Task { await sheet.pick(url) } } else { sheet.cancel() }
+                    case .failure: sheet.cancel()
+                    }
+                },
+                onCancellation: { model.keyImport?.cancel() }
+            )
             .fileDialogMessage(model.keyImport?.picker.title ?? "")
             .sheet(isPresented: reported) {
-                if let sheet = model.keyImport, case .reported(let report) = sheet.phase {
-                    KeyImportSheet(model: sheet, report: report)
+                if let sheet = model.keyImport, let report = sheet.shown {
+                    KeyImportSheet(model: sheet, report: report, busy: sheet.phase.isRunning)
                 }
             }
     }

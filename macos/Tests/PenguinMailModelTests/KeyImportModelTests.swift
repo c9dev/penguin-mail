@@ -172,6 +172,44 @@ struct KeyImportModelTests {
         #expect(runs == 1)
     }
 
+    @Test func aRetryKeepsTheReportUpWhileItRuns() async throws {
+        let mail = try demo()
+        defer { mail.close() }
+        let model = try await opened(mail)
+        let gate = Gate()
+        var runs = 0
+        model.importer = { _, _ in
+            runs += 1
+            if runs == 1 { return self.report(retry: true, heading: "Certificate Not Imported") }
+            await gate.wait()
+            return self.report()
+        }
+        let url = try file("key")
+        defer { try? FileManager.default.removeItem(at: url) }
+        await model.pick(url)
+        #expect(model.shown?.heading == "Certificate Not Imported")
+        let again = Task { await model.retry() }
+        while !model.phase.isRunning { await Task.yield() }
+        #expect(model.shown?.heading == "Certificate Not Imported", "the sheet stays up while Try Again runs")
+        await gate.open()
+        await again.value
+        #expect(model.shown?.heading == "Key Imported")
+        model.dismissReport()
+        #expect(model.shown == nil)
+    }
+
+    @Test func aCanceledChooserClosesTheImport() async throws {
+        let mail = try demo()
+        let settings = try #require(await SettingsModel.open(mail: mail))
+        defer { mail.close() }
+        await settings.importKeys(.openPgp) {}
+        let model = try #require(settings.keyImport)
+        model.cancel()
+        #expect(model.closed && !model.picking)
+        #expect(settings.keyImport == nil, "a canceled chooser leaves nothing behind")
+        settings.close()
+    }
+
     @Test func settingsOpensAnImportAndClosesItWithTheWindow() async throws {
         let mail = try demo()
         let settings = try #require(await SettingsModel.open(mail: mail))

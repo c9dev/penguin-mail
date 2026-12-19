@@ -460,3 +460,33 @@ fn the_two_switches_save_through_set() {
         assert_eq!(on("encrypt-when-possible"), Some(false), "{mode:?}");
     }
 }
+
+#[test]
+fn the_switches_answer_without_asking_the_engines() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, None, None);
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let kept = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                kept.set_switch("encrypt-when-possible".into(), true).await
+            })
+            .unwrap();
+        settings.close();
+        let mail = Arc::clone(&running.mail);
+        let groups = running
+            .wait(30, mail.protection_switches())
+            .expect("the switches answer");
+        let on = |key: &str| {
+            groups[0].rows.iter().find_map(|row| match row {
+                mailrs_ffi::PaneRow::Switch { key: k, on, .. } if k == key => Some(*on),
+                _ => None,
+            })
+        };
+        assert_eq!(on("encrypt-when-possible"), Some(true), "{mode:?}");
+        assert_eq!(on("sign-by-default"), Some(false), "{mode:?}");
+    }
+}

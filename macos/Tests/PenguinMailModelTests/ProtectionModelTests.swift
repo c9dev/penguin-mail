@@ -110,7 +110,7 @@ struct ProtectionModelTests {
         #expect(asked == 2, "a report that changed something asks again")
     }
 
-    @Test func aSwitchSavesThroughSetAndAsksAgain() async throws {
+    @Test func aSwitchSavesAndShowsAtOnceWithoutRunningTheEngines() async throws {
         let mail = try demo()
         let settings = try #require(await SettingsModel.open(mail: mail))
         defer { settings.close(); mail.close() }
@@ -119,8 +119,18 @@ struct ProtectionModelTests {
             asked += 1
             return self.data()
         }
-        await settings.setProtection("sign-by-default", on: true)
+        await settings.protection.refill()
         #expect(asked == 1)
+        func on(_ groups: [PaneGroup]) -> Bool? {
+            groups.flatMap(\.rows).compactMap { row -> Bool? in
+                if case .switch(let key, _, _, let on, _) = row, key == "sign-by-default" { on } else { nil }
+            }.first
+        }
+        #expect(on(try #require(settings.protection.data).groups) == false)
+        await settings.setProtection("sign-by-default", on: true)
+        #expect(asked == 1, "the lines do not depend on the switches, so no program runs")
+        #expect(on(try #require(settings.protection.data).groups) == true, "the switch shows its new value")
+        #expect(on(try await mail.protectionSwitches()) == true, "and it was saved")
     }
 }
 

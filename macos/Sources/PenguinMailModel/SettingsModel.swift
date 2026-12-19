@@ -182,12 +182,14 @@ public final class SettingsModel {
         await load(pane)
     }
 
-    /// Changes a switch of the Signing and Encryption group, then asks for
-    /// the group again.
+    /// Changes a switch of the Signing and Encryption group, then shows it as
+    /// Rust has it. The lines under the group say what gpg holds, which no
+    /// switch changes, so no program runs for this.
     public func setProtection(_ key: String, on: Bool) async {
         guard let handle else { return }
         _ = try? await handle.setSwitch(key: key, on: on)
-        await protection.refill()
+        guard let groups = try? await mail.protectionSwitches(), !closed else { return }
+        protection.apply(switches: groups)
     }
 
     /// Changes a choice of `pane`, then reads the pane again.

@@ -8,6 +8,8 @@ import SwiftUI
 struct KeyImportSheet: View {
     let model: KeyImportModel
     let report: ImportReportData
+    /// Try Again is running.
+    var busy = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,10 +36,13 @@ struct KeyImportSheet: View {
             HStack {
                 Spacer()
                 if report.retry {
+                    if busy { ProgressView().controlSize(.small) }
                     Button(tr("Close")) { model.dismissReport() }
                         .keyboardShortcut(.cancelAction)
+                        .disabled(busy)
                     Button(tr("Try Again")) { Task { await model.retry() } }
                         .keyboardShortcut(.defaultAction)
+                        .disabled(busy)
                 } else {
                     Button(tr("Close")) { model.dismissReport() }
                         .keyboardShortcut(.defaultAction)
@@ -46,6 +51,9 @@ struct KeyImportSheet: View {
         }
         .padding(20)
         .frame(width: 440)
+        // Escape closes the report whichever buttons it has, as GTK's close
+        // response does; a Try Again that is running is not interrupted.
+        .onExitCommand { if !busy { model.dismissReport() } }
     }
 
     private func row(_ line: ImportLineData) -> some View {

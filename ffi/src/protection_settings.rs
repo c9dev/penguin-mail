@@ -28,6 +28,15 @@ pub struct ProtectionSettingsData {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// Only the two switches, as they stand. They do not depend on what the
+    /// programs hold, so a change to one need not run gpg to be shown.
+    pub async fn protection_switches(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.run(|owned| -> Answer<Vec<PaneGroup>> {
+            Box::pin(async move { Ok(panes::groups(pane::protection(&owned.settings.settings()))) })
+        })
+        .await?
+    }
+
     /// The group, or nothing on a computer with neither gpg nor gpgsm: a
     /// switch that could do nothing is worse than no switch.
     pub async fn protection_settings(&self) -> Result<Option<ProtectionSettingsData>, FfiError> {

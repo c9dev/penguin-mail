@@ -52,6 +52,17 @@ public final class ProtectionModel {
         state = answer.map(State.present) ?? .absent
     }
 
+    /// Puts the two switches as Rust answered them into the group drawn,
+    /// without asking the programs anything: what they hold does not depend
+    /// on a switch.
+    func apply(switches groups: [PaneGroup]) {
+        guard case .present(let data) = state else { return }
+        state = .present(
+            ProtectionSettingsData(
+                groups: groups, description: data.description, keys: data.keys,
+                certificates: data.certificates))
+    }
+
     public func close() {
         closed = true
     }
