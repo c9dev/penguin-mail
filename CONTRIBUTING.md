@@ -234,7 +234,9 @@ missing, keeps those and the newest copy of every other unit, and
 deletes the older copies and their incremental caches. A unit only
 another command builds, such as `cargo test -p mailrs-ffi --features fake`
 beside `cargo test --workspace`, may be rebuilt the next time you run
-that command.
+that command. Other folders, such as the ones `scripts/build-native-mac.sh`
+and `scripts/clippy-linux.sh` build into, keep their units; so does
+`target/debug` when either build fails.
 
 On macOS a debug build also grows between manifest changes. A binary
 reads its debug information from the object files rustc wrote for it,

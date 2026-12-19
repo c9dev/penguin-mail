@@ -21,8 +21,10 @@
 # target, features, profile, source path and whether clippy built them.
 # Older copies go, with every unit built against one that goes. A copy
 # another command used is rebuilt the next time that command runs.
-# It reads cargo's build-dir layout (build/<package>/<hash>/); an older
-# cargo's target/ has no such folders and is left alone.
+# Only the folder those builds use loses units, and none does when one
+# of them fails. It reads cargo's build-dir layout
+# (build/<package>/<hash>/); an older cargo's target/ has no such
+# folders and is left alone.
 #
 # A macOS debug build leaves its debug information in the object files
 # rustc wrote, and each linked binary lists the ones it reads. Every
@@ -40,7 +42,7 @@ for arg in "$@"; do
     case $arg in
         --dry-run) dry_run=1 ;;
         --objects) objects_only=1 ;;
-        -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "prune-target.sh: unknown option $arg" >&2; exit 2 ;;
         *) target=$arg ;;
     esac
@@ -65,10 +67,15 @@ if [[ $objects_only == 0 ]]; then
     # update access times at most once a day. Cargo knows, and reports
     # every unit a build uses, fresh ones included. The flags are the
     # gate's own, since clippy rebuilds a unit whose arguments changed.
-    cargo test --workspace --no-run --message-format=json >"$used" ||
-        echo "note: the tests did not build; units they would use may go" >&2
-    cargo clippy --workspace --all-targets --message-format=json -- -D warnings >>"$used" ||
-        echo "note: clippy failed; units it would use may go" >&2
+    # A build that stops early reports only part of what it uses, so a
+    # failed one leaves every unit and cache where it is.
+    if ! cargo test --workspace --no-run --message-format=json >"$used"; then
+        echo "note: the tests did not build; only objects go this time" >&2
+        objects_only=1
+    elif ! cargo clippy --workspace --all-targets --message-format=json -- -D warnings >>"$used"; then
+        echo "note: clippy failed; only objects go this time" >&2
+        objects_only=1
+    fi
 fi
 
 python3 - "$target" "$dry_run" "$used" "$objects_only" <<'EOF'
@@ -394,14 +401,19 @@ for profile in sorted(profile_dirs(target)):
         print(f"{profile}: cargo is building there; left alone")
         continue
     try:
-        if objects_only:
-            drop, stale = [], []
-        else:
+        units = []
+        if not objects_only:
             units, drop, cache_count, stale = plan(profile)
+        # The gate builds only into target/debug. Elsewhere, such as the
+        # folders scripts/build-native-mac.sh and scripts/clippy-linux.sh
+        # build into, cargo reported nothing in use and every copy would
+        # look old.
+        if not any(u.path in reported for u in units):
+            units, drop, stale = [], [], []
         linked, objects = old_objects(profile, set(drop))
         size_here = size(drop + stale + objects)
         freed += size_here
-        if objects_only:
+        if not units:
             print(f"{profile}: {len(objects)} objects no binary of {linked} lists, {amount(size_here)}")
         else:
             print(f"{profile}: {len(drop)} of {len(units)} units, {len(stale)} of "
