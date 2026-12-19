@@ -8,8 +8,9 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{self, Contact, Link};
 
-use super::people::{Person, editable_members, humane, person_link, phone_of, sub_of, website_uri};
+use super::people::{phone_of, sub_of};
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
+use mailrs_client::contacts::page;
 use mailrs_client::format::account_label;
 use mailrs_client::settings::Change;
 
@@ -244,63 +245,38 @@ impl Contacts {
     }
 
     fn person_pane(self: &Rc<Self>, index: usize, id: &str, list: &List) {
-        let (person, contacts, links, images) = {
+        let (person, data_contacts, page) = {
             let state = self.state.borrow();
-            (
-                state.people[index].clone(),
-                state.data.contacts.clone(),
-                state.data.links.clone(),
-                state.data.images.clone(),
-            )
+            let person = state.people[index].clone();
+            let vip = self.is_vip(&person);
+            let page = page::person_page(
+                &state.data,
+                &person,
+                list,
+                vip,
+                chrono::Local::now().date_naive(),
+                state.mail.get(id),
+                state.keys.get(id).copied(),
+            );
+            (person, state.data.contacts.clone(), page)
         };
-        let shown = &contacts[person.shown];
-        let emails = person.emails(&contacts);
-        let linked = person_link(&person, &contacts, &links);
-        let vip = self.is_vip(&person);
-        let read_only = person
-            .members
-            .iter()
-            .all(|&i| contacts[i].details.read_only);
+        let emails = page.actions.all_mail.clone();
+        let shown = &data_contacts[person.shown];
 
-        // Actions
         let actions = Self::actions_box();
         let weak = Rc::downgrade(self);
-        let vip_button = parts::button(
-            &if vip {
-                gettext("Remove from VIPs")
-            } else {
-                gettext("Add to VIPs")
-            },
-            &[],
-        );
-        vip_button.set_tooltip_text(Some(&fill(
-            &if vip {
-                gettext("{name} is in VIPs. Remove them from that list.")
-            } else {
-                gettext("Add {name} to VIPs")
-            },
-            &[("name", &person.name)],
-        )));
+        let vip_button = parts::button(&page.actions.vip.title, &[]);
+        vip_button.set_tooltip_text(Some(&page.actions.vip.tip));
         {
-            let (weak, email, name) = (weak.clone(), person.email.clone(), person.name.clone());
-            let all_emails = emails.clone();
+            let (weak, person, contacts) = (weak.clone(), person.clone(), data_contacts.clone());
             vip_button.connect_clicked(move |_| {
                 let Some(this) = weak.upgrade() else { return };
                 if let Some(app) = this.app.upgrade() {
                     let settings = app.settings();
-                    // Remove every address of the person; add the first.
-                    if all_emails.iter().any(|e| settings.is_vip(e)) {
-                        for e in all_emails.iter().filter(|e| settings.is_vip(e)) {
-                            app.change_settings(Change::ToggleVip {
-                                email: e.clone(),
-                                name: name.clone(),
-                            });
-                        }
-                    } else {
-                        app.change_settings(Change::ToggleVip {
-                            email: email.clone(),
-                            name: name.clone(),
-                        });
+                    for (email, name) in
+                        page::vip_toggles(&person, &contacts, &|e| settings.is_vip(e))
+                    {
+                        app.change_settings(Change::ToggleVip { email, name });
                     }
                 }
                 this.rebuild();
@@ -310,7 +286,7 @@ impl Contacts {
         let their = parts::button(&gettext("All Their Mail"), &[]);
         their.set_tooltip_text(Some(&gettext("Every conversation with this person")));
         {
-            let (weak, mails) = (weak.clone(), emails.clone());
+            let (weak, mails) = (weak.clone(), page.actions.all_mail.clone());
             their.connect_clicked(move |_| {
                 if let Some(this) = weak.upgrade() {
                     (this.hooks.search_mail)(mails.clone());
@@ -318,13 +294,12 @@ impl Contacts {
             });
         }
         actions.append(&their);
-        // The record Edit opens: the one whose name the row shows, or the
-        // first of an account the person picks in the editor.
-        let editable: Vec<Contact> = editable_members(&person, &contacts, &links)
-            .into_iter()
-            .map(|i| contacts[i].clone())
-            .collect();
-        if !read_only && let Some(first) = editable.first().cloned() {
+        if let Some((account, resource)) = page.actions.edit.clone()
+            && let Some(first) = data_contacts
+                .iter()
+                .find(|c| c.account_id == account && c.resource == resource)
+                .cloned()
+        {
             let edit = parts::button(&gettext("Edit"), &[]);
             let weak = weak.clone();
             edit.connect_clicked(move |_| {
@@ -345,7 +320,7 @@ impl Contacts {
         ));
         super::super::name(&write, &gettext("New Message"));
         {
-            let (weak, to, account) = (weak.clone(), person.email.clone(), shown.account_id);
+            let (weak, (account, to)) = (weak.clone(), page.actions.new_message.clone());
             write.connect_clicked(move |_| {
                 if let Some(this) = weak.upgrade()
                     && let Some(app) = this.app.upgrade()
@@ -357,225 +332,116 @@ impl Contacts {
         actions.append(&write);
         *self.new_message.borrow_mut() = Some(write);
 
-        let chips = (!person.accounts.is_empty()).then(|| parts::chips(&person.accounts, 6));
-        let who = self.photo_avatar(&person.name, 72, Some(shown));
-        let header = self.ident(&who, &person.name, &person.email, chips, &actions);
+        let chips = (!page.accounts.is_empty()).then(|| parts::chips(&page.accounts, 6));
+        let who = self.photo_avatar(&page.name, 72, Some(shown));
+        let header = self.ident(&who, &page.name, &page.email, chips, &actions);
         self.pane.append(&header);
 
-        // Body
         let body = body_box();
-        if let Some(words) = person_hint(&person, &contacts, list, linked.is_some()) {
-            body.append(&parts::hint(&words));
+        if let Some(words) = &page.hint {
+            body.append(&parts::hint(words));
         }
-        let by_account = linked.is_some();
-        body.append(&parts::sec(&gettext("Reach")));
-        let mut lines: Vec<gtk::Widget> = Vec::new();
-        let mut orgs: Vec<String> = Vec::new();
-        for &i in &person.members {
-            if let Some(o) = contacts[i]
-                .organization
-                .as_deref()
-                .filter(|o| !o.is_empty())
-                && !orgs.iter().any(|x| x == o)
-            {
-                orgs.push(o.to_string());
-            }
-        }
-        for org in orgs {
-            lines
-                .push(parts::line(Some("building"), &org, &gettext("Organization"), None).upcast());
-        }
-        let mut first_email = true;
-        for &i in &person.members {
-            for (n, email) in contacts[i].emails.iter().enumerate() {
-                if lines.iter().any(|_| false) {
-                    continue;
-                }
-                let sub = if by_account {
-                    short(contacts[i].account_id)
-                } else if first_email && n == 0 {
-                    gettext("Email")
-                } else {
-                    gettext("Other email")
-                };
-                // An address two accounts hold shows once.
-                if emails_seen(&lines, email) {
-                    continue;
-                }
-                lines.push(email_line(email, &sub));
-                first_email = false;
-            }
-        }
-        let mut phones: Vec<String> = Vec::new();
-        for &i in &person.members {
-            let c = &contacts[i];
-            let list = if c.details.phones.is_empty() {
-                c.phone.iter().cloned().collect()
-            } else {
-                c.details.phones.clone()
-            };
-            for p in list {
-                if !phones.contains(&p) {
-                    phones.push(p);
-                }
-            }
-        }
-        for phone in phones {
-            lines.push(parts::line(Some("phone"), &phone, &gettext("Phone"), None).upcast());
-        }
-        let mut sites: Vec<String> = Vec::new();
-        let mut places: Vec<String> = Vec::new();
-        for &i in &person.members {
-            for u in &contacts[i].details.urls {
-                if !sites.contains(u) {
-                    sites.push(u.clone());
-                }
-            }
-            for a in &contacts[i].details.addresses {
-                let text = a
-                    .iter()
-                    .filter(|p| !p.is_empty())
-                    .map(String::as_str)
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                if !text.is_empty() && !places.contains(&text) {
-                    places.push(text);
-                }
-            }
-        }
-        for site in sites {
-            lines.push(website_line(&site));
-        }
-        for place in places {
-            lines.push(parts::line(Some("pin"), &place, &gettext("Address"), None).upcast());
-        }
-        if !lines.is_empty() {
+        for section in &page.sections {
+            body.append(&parts::sec(&section.title));
+            let lines: Vec<gtk::Widget> = section
+                .lines
+                .iter()
+                .map(|line| self.page_line(line))
+                .collect();
             body.append(&parts::group(&lines));
         }
-        // What the card holds besides ways to reach them.
-        let mut details: Vec<gtk::Widget> = Vec::new();
-        for &i in &person.members {
-            let d = &contacts[i].details;
-            if !d.birthday.is_empty() {
-                let words = mailrs_domain::contact::birthday_label(
-                    &d.birthday,
-                    chrono::Local::now().date_naive(),
-                );
-                details
-                    .push(parts::line(Some("cake"), &words, &gettext("Birthday"), None).upcast());
-            }
-            for f in &d.dates {
-                let shown = mailrs_domain::contact::date_label(&f.value);
-                let line = parts::line(Some("star"), &shown, &humane(&f.label), None);
-                line.set_tooltip_text(Some(&f.label));
-                details.push(line.upcast());
-            }
-            for f in &d.custom {
-                let line = parts::line(Some("note"), &f.value, &humane(&f.label), None);
-                line.set_tooltip_text(Some(&f.label));
-                details.push(line.upcast());
-            }
+        if page.mail_pending {
+            self.load_mail(id.to_string(), emails.clone());
         }
-        let mut groups: Vec<String> = Vec::new();
-        for &i in &person.members {
-            for g in &contacts[i].details.groups {
-                if !groups.contains(g) {
-                    groups.push(g.clone());
+        body.append(&parts::sec(&page.local.title));
+        if page.key_pending {
+            self.load_key(id.to_string(), emails.clone());
+        }
+        let key = parts::line(Some("key"), &page.local.key.text, &page.local.key.sub, None);
+        let images = &page.local.images;
+        let images_line = parts::switch_line(
+            "image",
+            &images.title,
+            &images.sub,
+            &images.spoken,
+            images.on,
+            {
+                let (weak, emails) = (Rc::downgrade(self), emails.clone());
+                move |on| {
+                    if let Some(this) = weak.upgrade() {
+                        this.set_images(&emails, on);
+                    }
                 }
-            }
-        }
-        if !groups.is_empty() {
-            details.push(
-                parts::line(Some("tag"), &groups.join(", "), &gettext("Groups"), None).upcast(),
-            );
-        }
-        if !details.is_empty() {
-            body.append(&parts::sec(&gettext("Details")));
-            body.append(&parts::group(&details));
-        }
-        let notes: Vec<&str> = person
-            .members
-            .iter()
-            .map(|&i| contacts[i].details.notes.as_str())
-            .filter(|n| !n.is_empty())
-            .collect();
-        if !notes.is_empty() {
-            body.append(&parts::sec(&gettext("Notes")));
-            body.append(&parts::group(&[parts::line(
-                Some("note"),
-                &notes.join("\n\n"),
-                "",
-                None,
-            )
-            .upcast()]));
-        }
-
-        // Mail
-        let mail = self.state.borrow().mail.get(id).cloned();
-        match mail {
-            None => self.load_mail(id.to_string(), emails.clone()),
-            Some(found) => {
-                let mut rows: Vec<gtk::Widget> = Vec::new();
-                if let Some((account, thread, subject, date)) = found.last.clone() {
-                    let sub = if found.last_mine {
-                        fill(
-                            &gettext("You wrote {date}. Waiting on a reply."),
-                            &[("date", &date_of(date))],
-                        )
-                    } else {
-                        fill(
-                            &gettext("Last message, {date}"),
-                            &[("date", &date_of(date))],
-                        )
-                    };
-                    let weak = Rc::downgrade(self);
-                    rows.push(
-                        parts::go_line("mail", &subject, &sub, move || {
-                            if let Some(this) = weak.upgrade() {
-                                (this.hooks.open_thread)(account, thread.clone());
-                            }
-                        })
-                        .upcast(),
-                    );
-                }
-                if found.conversations > 1 {
-                    let weak = Rc::downgrade(self);
-                    let mails = emails.clone();
-                    let sub = match found.last_wrote {
-                        Some(at) => {
-                            fill(&gettext("You last wrote {date}"), &[("date", &date_of(at))])
-                        }
-                        None => gettext("You have not written to them."),
-                    };
-                    rows.push(
-                        parts::go_line(
-                            "chat",
-                            &fill_plural(
-                                "{count} conversation",
-                                "{count} conversations",
-                                found.conversations as usize,
-                                &[("count", &found.conversations.to_string())],
-                            ),
-                            &sub,
-                            move || {
-                                if let Some(this) = weak.upgrade() {
-                                    (this.hooks.search_mail)(mails.clone());
-                                }
-                            },
-                        )
-                        .upcast(),
-                    );
-                }
-                if !rows.is_empty() {
-                    body.append(&parts::sec(&gettext("Mail")));
-                    body.append(&parts::group(&rows));
-                }
-            }
-        }
-        // On this computer
-        body.append(&parts::sec(&gettext("On this computer")));
-        body.append(&self.local_group(id, &emails, &images));
+            },
+        );
+        body.append(&parts::group(&[key.upcast(), images_line.upcast()]));
         self.pane.append(&scrolled(&body));
+    }
+
+    /// One line of a page: a link opens what it names.
+    fn page_line(self: &Rc<Self>, line: &page::Line) -> gtk::Widget {
+        let icon = match line.icon {
+            page::Icon::Building => "building",
+            page::Icon::Mail => "mail",
+            page::Icon::Phone => "phone",
+            page::Icon::Globe => "globe",
+            page::Icon::Pin => "pin",
+            page::Icon::Cake => "cake",
+            page::Icon::Star => "star",
+            page::Icon::Note => "note",
+            page::Icon::Tag => "tag",
+            page::Icon::Chat => "chat",
+            page::Icon::Key => "key",
+            page::Icon::Image => "image",
+        };
+        let weak = Rc::downgrade(self);
+        match &line.link {
+            Some(page::Link::Web(uri)) => {
+                let plain = parts::line(Some(icon), &line.text, &line.sub, None);
+                // A button, so the keyboard and screen readers reach the site too.
+                let button = gtk::Button::builder()
+                    .child(&plain)
+                    .css_classes(["cts-go"])
+                    .build();
+                parts::mark_unselectable(plain.upcast_ref());
+                super::super::name(&button, &format!("{}, {}", line.text, line.sub));
+                let uri = uri.clone();
+                button.connect_clicked(move |b| {
+                    gtk::UriLauncher::new(&uri).launch(
+                        b.root().and_downcast_ref::<gtk::Window>(),
+                        gtk::gio::Cancellable::NONE,
+                        |_| {},
+                    );
+                });
+                button.set_cursor_from_name(Some("pointer"));
+                button.upcast()
+            }
+            Some(page::Link::Thread { account, thread }) => {
+                let (account, thread) = (*account, thread.clone());
+                parts::go_line(icon, &line.text, &line.sub, move || {
+                    if let Some(this) = weak.upgrade() {
+                        (this.hooks.open_thread)(account, thread.clone());
+                    }
+                })
+                .upcast()
+            }
+            Some(page::Link::Search(emails)) => {
+                let emails = emails.clone();
+                parts::go_line(icon, &line.text, &line.sub, move || {
+                    if let Some(this) = weak.upgrade() {
+                        (this.hooks.search_mail)(emails.clone());
+                    }
+                })
+                .upcast()
+            }
+            _ => {
+                let plain = parts::line(Some(icon), &line.text, &line.sub, None);
+                if let Some(tip) = &line.tip {
+                    plain.set_tooltip_text(Some(tip));
+                }
+                plain.upcast()
+            }
+        }
     }
 
     fn load_mail(self: &Rc<Self>, id: String, emails: Vec<String>) {
@@ -601,64 +467,6 @@ impl Contacts {
     }
 
     /// The OpenPGP key line and the remote images switch.
-    fn local_group(
-        self: &Rc<Self>,
-        id: &str,
-        emails: &[String],
-        images: &[mailrs_store::image_senders::ImageSender],
-    ) -> gtk::Box {
-        let known = self.state.borrow().keys.get(id).copied();
-        if known.is_none() {
-            self.load_key(id.to_string(), emails.to_vec());
-        }
-        let about = if emails.len() == 1 {
-            emails[0].clone()
-        } else {
-            String::new()
-        };
-        let sub = match (known.unwrap_or(false), emails.len() == 1) {
-            (true, true) => fill(
-                &gettext("A key for {email} is on this computer."),
-                &[("email", &about)],
-            ),
-            (true, false) => gettext("A key for these addresses is on this computer."),
-            (false, true) => fill(
-                &gettext("No key for {email} is on this computer."),
-                &[("email", &about)],
-            ),
-            (false, false) => gettext("No key for these addresses is on this computer."),
-        };
-        let key = parts::line(Some("key"), &gettext("OpenPGP key"), &sub, None);
-        let allowed = !emails.is_empty()
-            && emails
-                .iter()
-                .all(|e| mailrs_client::images::allowed(images, Some(e)));
-        let images_line = parts::switch_line(
-            "image",
-            &gettext("Remote images"),
-            &if allowed {
-                gettext("Allowed for this sender.")
-            } else {
-                gettext("Blocked until you allow them.")
-            },
-            &if allowed {
-                gettext("Remote images, allowed for this sender")
-            } else {
-                gettext("Remote images, blocked until you allow them")
-            },
-            allowed,
-            {
-                let (weak, emails) = (Rc::downgrade(self), emails.to_vec());
-                move |on| {
-                    if let Some(this) = weak.upgrade() {
-                        this.set_images(&emails, on);
-                    }
-                }
-            },
-        );
-        parts::group(&[key.upcast(), images_line.upcast()])
-    }
-
     fn load_key(self: &Rc<Self>, id: String, emails: Vec<String>) {
         let Some(app) = self.app.upgrade() else {
             return;
@@ -1276,113 +1084,5 @@ impl Contacts {
                 Err(err) => this.say_error(&err),
             }
         });
-    }
-}
-
-fn emails_seen(lines: &[gtk::Widget], email: &str) -> bool {
-    lines
-        .iter()
-        .any(|l| l.widget_name() == email.to_lowercase())
-}
-
-fn email_line(email: &str, sub: &str) -> gtk::Widget {
-    let line = parts::line(Some("mail"), email, sub, None);
-    line.set_widget_name(&email.to_lowercase());
-    line.upcast()
-}
-
-fn website_line(site: &str) -> gtk::Widget {
-    let line = parts::line(Some("globe"), site, &gettext("Website"), None);
-    let Some(uri) = website_uri(site) else {
-        return line.upcast();
-    };
-    // A button, so the keyboard and screen readers reach the site too.
-    let button = gtk::Button::builder()
-        .child(&line)
-        .css_classes(["cts-go"])
-        .build();
-    parts::mark_unselectable(line.upcast_ref());
-    super::super::name(&button, &format!("{site}, {}", gettext("Website")));
-    button.connect_clicked(move |b| {
-        gtk::UriLauncher::new(&uri).launch(
-            b.root().and_downcast_ref::<gtk::Window>(),
-            gtk::gio::Cancellable::NONE,
-            |_| {},
-        );
-    });
-    button.set_cursor_from_name(Some("pointer"));
-    button.upcast()
-}
-
-fn person_hint(person: &Person, contacts: &[Contact], list: &List, linked: bool) -> Option<String> {
-    let names = |ids: &[AccountId]| {
-        let words: Vec<String> = ids.iter().map(|a| short(*a)).collect();
-        let refs: Vec<&str> = words.iter().map(String::as_str).collect();
-        mailrs_client::protection::joined(&refs)
-    };
-    if linked {
-        // The shown contact keeps the name; the other one keeps its own.
-        let a = &contacts[person.shown];
-        let b = person
-            .members
-            .iter()
-            .find(|&&i| i != person.shown)
-            .map(|&i| &contacts[i])?;
-        return Some(fill(
-            &gettext(
-                "All contacts uses the name {name}. {account_a} still has its contact, and {account_b} still has {other}.",
-            ),
-            &[
-                ("name", &person.name),
-                ("account_a", &short(a.account_id)),
-                ("account_b", &short(b.account_id)),
-                ("other", b.display()),
-            ],
-        ));
-    }
-    let many = person.accounts.len() > 1;
-    match list {
-        List::Account(id) => {
-            let others: Vec<AccountId> = contacts
-                .iter()
-                .filter(|c| {
-                    c.account_id != *id
-                        && c.emails.iter().any(|e| {
-                            person
-                                .emails(contacts)
-                                .iter()
-                                .any(|p| p.eq_ignore_ascii_case(e))
-                        })
-                })
-                .map(|c| c.account_id)
-                .collect();
-            if others.is_empty() {
-                None
-            } else {
-                Some(fill(
-                    &gettext(
-                        "The chip is the account. {others} has its own contact for this person, and editing here changes {account}.",
-                    ),
-                    &[("others", &names(&others)), ("account", &short(*id))],
-                ))
-            }
-        }
-        List::Vips if many => Some(fill(
-            &gettext(
-                "VIPs are people you mark, so you can open them from this list. {name} is also stored in {accounts}.",
-            ),
-            &[
-                ("name", &person.name),
-                ("accounts", &names(&person.accounts)),
-            ],
-        )),
-        List::Vips => Some(gettext(
-            "VIPs are people you mark, so you can open them from this list.",
-        )),
-        _ if many => Some(fill(
-            &gettext("One person, stored in {accounts}. Each account keeps its own contact."),
-            &[("accounts", &names(&person.accounts))],
-        )),
-        _ => None,
     }
 }
