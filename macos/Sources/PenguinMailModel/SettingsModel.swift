@@ -67,6 +67,8 @@ public final class SettingsModel {
     public private(set) var spelling: SpellingData?
     /// Whether any account exists: the Writing pane says so when none does.
     public private(set) var hasAccounts = true
+    /// The Signing and Encryption group of the Writing pane.
+    public let protection: ProtectionModel
     /// The template editor's sheet, while one is open.
     public var editing: TemplateDraft?
     /// The template waiting on Delete's question.
@@ -80,6 +82,7 @@ public final class SettingsModel {
     private init(handle: SettingsHandle, mail: PenguinMail) {
         self.handle = handle
         self.mail = mail
+        protection = ProtectionModel(mail: mail)
         sheets = AccountSheets(mail: mail)
     }
 
@@ -144,6 +147,9 @@ public final class SettingsModel {
             if let list { templates = list }
             templatesWords = handle.templatesWords()
             if let accounts { hasAccounts = !accounts.isEmpty }
+            // Asking means running gpg, so it comes last, once, and again
+            // only after an import or one of its own switches.
+            if protection.state == .unknown { await protection.refill() }
         case .accounts:
             let list = try? await handle.accountsPane()
             guard !closed else { return }
@@ -174,6 +180,14 @@ public final class SettingsModel {
         guard let handle else { return }
         _ = try? await handle.setSwitch(key: key, on: on)
         await load(pane)
+    }
+
+    /// Changes a switch of the Signing and Encryption group, then asks for
+    /// the group again.
+    public func setProtection(_ key: String, on: Bool) async {
+        guard let handle else { return }
+        _ = try? await handle.setSwitch(key: key, on: on)
+        await protection.refill()
     }
 
     /// Changes a choice of `pane`, then reads the pane again.
@@ -590,6 +604,7 @@ public final class SettingsModel {
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
+        protection.close()
         typedServers?.close()
         typedServers = nil
         closeKeyImport()

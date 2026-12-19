@@ -19,6 +19,7 @@ struct WritingPane: View {
                 groups: model.writing,
                 setSwitch: { key, on in Task { await model.set(key, on: on, in: .writing) } },
                 choose: { key, index in Task { await model.choose(key, index, in: .writing) } })
+            ProtectionGroup(model: model)
             if let spelling = model.spelling, !spelling.accounts.isEmpty {
                 SpellingGroup(model: model, spelling: spelling)
             }
@@ -57,6 +58,7 @@ struct WritingPane: View {
             }
         }
         .formStyle(.grouped)
+        .modifier(KeyImportPresenter(model: model))
         .task { await model.load(.writing) }
         .sheet(item: $model.editing) { draft in
             TemplateSheet(model: model, draft: draft)

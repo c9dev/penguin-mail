@@ -46,7 +46,6 @@ struct KeyImportSheet: View {
         }
         .padding(20)
         .frame(width: 440)
-        .onDisappear { model.close() }
     }
 
     private func row(_ line: ImportLineData) -> some View {

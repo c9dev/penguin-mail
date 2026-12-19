@@ -125,7 +125,7 @@ public final class KeyImportModel: Identifiable {
 }
 
 extension KeyImportModel.Phase {
-    var isRunning: Bool {
+    public var isRunning: Bool {
         if case .running = self { true } else { false }
     }
 }
