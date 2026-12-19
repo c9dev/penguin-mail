@@ -200,9 +200,41 @@ Minutes, and clicking it opens the event. An invitation in mail offers Show in
 Calendar, and a booking card offers Add to Calendar, then Show, Remove from
 Calendar with Undo, and Remind.
 
-Left to the GTK app for now: typing a calendar, contacts or rules server by
-hand, dragging accounts into order (they move up or down), and the
-start-at-login switch, which the Mac app hides.
+Contacts is the third space of the switch (Option-3, in the View menu). Three
+columns: the lists, groups and accounts at the left, the people of the chosen
+list in the middle with a search field, and the person at the right. The five
+lists show their counts, an account row says On or Off, and Turn Off Contacts
+in its menu asks first and has an Undo. A person in two accounts is one row
+with a chip for each account, a search marks its words, and an account that is
+off says so and offers Turn On, which asks for a permission when Google withheld
+it. The page shows Reach, Details, Notes, the Mail from them (open the last
+message or search the conversations) and, On this computer, the key line and
+the Remote images switch. Add to VIPs, All Their Mail, New Message, Edit and
+View Photo sit on the page, and a website opens in the browser. The form
+edits every row: an address in seven parts, a group, a date, a custom field,
+Save to with several accounts, Which account, and a photo you add or replace
+and crop with zoom and drag. Delete takes the contact off the list with an
+Undo lane, and Command-click picks several rows to delete together. Same
+address and Same person offer Merge and Link, and From mail offers Save to
+Contacts with the account to save to; each has its Undo. Command-N makes a new
+contact, Command-L edits the card, Command-F searches, the slash does the same
+and C writes to the person on the page, except in a field. A banner with Rust's
+words appears while the People API is off in the person's Google project.
+Click a sender's face in a conversation and the contact card shows their photo,
+organization, addresses and phone: an address starts a message, All Their Mail
+searches, and Show in Contacts opens the person.
+The Servers sheet under Settings, Accounts, Edit holds an account's calendar
+and contacts servers: a bad address says why, and what was typed is kept.
+
+Differences from the GTK app the owner decides on: three fixed columns, the
+contact form in place of the page rather than a sheet, picking several rows
+with Command or Shift rather than a Select mode, the photo cropped in Swift
+from the square Rust chooses, Show in Contacts on the contact card, and no vCard
+import.
+
+Left to the GTK app for now: typing a rules server by hand, dragging accounts
+into order (they move up or down), and the start-at-login switch, which the
+Mac app hides.
 
 ## Signing in
 
@@ -219,15 +251,15 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: contacts with the contact card (G), encryption (H), the
+in `docs/superpowers/plans`: encryption (H), the
 assistant with its pills (I), and the remaining app shell with loose
 messages, storage warnings and the restart offer (J). The main window's
 toolbar is the system's own, which the person customizes.
 
 The calendar differs from the GTK app in a few places the owner decides on:
 one page with no swipe between weeks and no narrow mode, the event editor as a
-sheet, the GTK app's keys, Contacts joining the switch in Phase G, and `.ics`
-files, which the app accepts and opens in Phase J.
+sheet, the GTK app's keys, and `.ics` files, which the app accepts and opens
+in Phase J.
 
 Not in the first release, because they do nothing on a Mac today or are new:
 the menu bar extra and background mode, start at login, and the update

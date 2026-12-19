@@ -160,7 +160,8 @@ ai/       model providers, tool calls, the Claude Code bridge
 client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           history, inline picture addresses, rich text, late answers,
           dates and clocks, the calendar's words, keeper, page and
-          changes, the conversation page,
+          changes, contacts (the keeper, the lists, the page, the form,
+          the card and the commands), the conversation page,
           drafts and the messages built from them, what gpg and gpgsm
           said about a message, translating one, the thread on
           screen with the two runs that change it, the settings,
