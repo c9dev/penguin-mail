@@ -37,6 +37,57 @@ struct MenuBarTests {
             control: false)
     }
 
+    @Test func theViewMenuListsRustsCalendarCommands() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let view = model.menu.calendarCommands(in: .view)
+        let rust = mail.calendarCommands().filter { $0.menu == .view }
+        #expect(view.map(\.title) == rust.map(\.title), "Rust's words, in Rust's order")
+        for title in ["Mail", "Calendar", "Day", "Week", "Month", "Agenda", "Today", "Refresh"] {
+            #expect(view.contains { $0.title == tr(title) }, "\(title) is in the View menu")
+        }
+        #expect(view.contains { $0.kind == .goToDate }, "Go to Date is there")
+        #expect(view.contains { $0.kind == .showDeclinedEvents })
+        let calendar = try #require(view.first { $0.kind == .showCalendar }?.key)
+        #expect(calendar.option && calendar.key == "2", "Option-2 shows the calendar")
+        let refresh = try #require(view.first { $0.kind == .refresh }?.key)
+        #expect(refresh.command && refresh.key == "r", "Command-R refreshes")
+        #expect(model.menu.calendarCommands(in: .file).contains { $0.kind == .newEvent })
+        #expect(model.menu.calendarCommands(in: .edit).contains { $0.kind == .delete })
+    }
+
+    @Test func calendarCommandsAreOffWhileMailShows() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        #expect(model.spaces.shown == .mail)
+        #expect(model.calendarCommandIsOn(.showCalendar), "the switch is always there")
+        for kind: CalendarCommandKind in [.day, .week, .month, .agenda, .today, .goToDate, .refresh, .showDeclinedEvents] {
+            #expect(!model.calendarCommandIsOn(kind), "\(kind) does nothing in Mail")
+        }
+        await model.runCalendarCommand(.goToDate)
+        #expect(!model.calendar.dateAsked, "a command that is off runs nothing")
+        await model.spaces.show(.calendar)
+        defer { Task { await model.spaces.show(.mail) } }
+        #expect(model.calendarCommandIsOn(.day))
+        #expect(!model.calendarCommandIsOn(.delete), "no event has the focus")
+        #expect(model.calendarCommandIsChecked(.showCalendar))
+        await model.spaces.show(.mail)
+    }
+
+    @Test func showDeclinedEventsIsCheckedFromRust() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        await model.spaces.show(.calendar)
+        try await until("the bar") { model.calendar.bar != nil }
+        #expect(!model.calendarCommandIsChecked(.showDeclinedEvents))
+        await model.runCalendarCommand(.showDeclinedEvents)
+        try await until("the check") { model.calendarCommandIsChecked(.showDeclinedEvents) }
+        #expect(model.calendar.bar?.showDeclined == true, "the check is Rust's own answer")
+        await model.runCalendarCommand(.showDeclinedEvents)
+        try await until("the check to go") { !model.calendarCommandIsChecked(.showDeclinedEvents) }
+        await model.spaces.show(.mail)
+    }
+
     @Test func aRecordedKeyChangesTheMenuItem() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

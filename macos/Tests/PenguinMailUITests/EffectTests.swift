@@ -85,6 +85,16 @@ struct EffectTests {
         }
     }
 
+    @Test func theCalendarEffectIsRustsToRedraw() {
+        // The owner redraws the open calendar, its list and the next-event
+        // card on a calendar setting; the window has nothing to add.
+        guard case .elsewhere(let why) = MainModel.handling(.calendar) else {
+            Issue.record("the calendar effect has steps here")
+            return
+        }
+        #expect(why.contains("Rust redraws"))
+    }
+
     @Test func aLanguageChangeSaysItShowsAfterARestart() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

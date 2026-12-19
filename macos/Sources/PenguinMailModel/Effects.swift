@@ -65,7 +65,7 @@ extension MainModel {
         case .contacts: .steps([.faces])
         case .theme: .elsewhere("The app restyles itself.")
         case .language: .steps([.restart])
-        case .calendar: .elsewhere("The calendar comes in Phase F.")
+        case .calendar: .elsewhere("Rust redraws the open calendar, its list and the next event itself.")
         case .translation: .elsewhere("Rust offers each open message its card again.")
         case .toolbar: .elsewhere("The system's toolbar customization keeps its own.")
         case .listNotices: .elsewhere("Rust redraws each open conversation's band.")

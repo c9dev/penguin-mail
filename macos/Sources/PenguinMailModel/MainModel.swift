@@ -333,7 +333,7 @@ public final class MainModel {
 
     public init(mail: PenguinMail) {
         self.mail = mail
-        menu = MenuModel { mail.menuCommands() }
+        menu = MenuModel(source: { mail.menuCommands() }, calendar: { mail.calendarCommands() })
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)

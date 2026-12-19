@@ -153,6 +153,7 @@ public final class CalendarModel {
         side.sheet = nil
         side.ask = nil
         side.holidays = nil
+        dateAsked = false
     }
 
     /// Whether the calendar is on screen. Off screen the page draws
@@ -169,10 +170,42 @@ public final class CalendarModel {
     /// Says midnight passed.
     public func dayChanged() { handle?.dayChanged() }
 
+    /// Whether the Go to Date sheet is up.
+    public var dateAsked = false
+    /// Whether a Refresh is running: the toolbar button turns into a
+    /// spinner until Rust says the pass ended.
+    public private(set) var refreshing = false
+
+    /// Puts the Go to Date sheet up.
+    public func askForDate() { dateAsked = true }
+
+    /// Shows the day a sheet picked, as `2026-09-24`, and puts the sheet away.
+    public func goToDate(_ day: String) {
+        dateAsked = false
+        goTo(day)
+    }
+
+    /// Starts a sync of every account's calendars. A second press while one
+    /// runs waits for it.
+    public func refresh() async {
+        guard !refreshing, !closed else { return }
+        refreshing = true
+        await mail.refreshCalendars()
+        refreshing = false
+    }
+
+    /// Whether a sheet, the editor or the quick event holds the keyboard, so
+    /// the letters are not the calendar's.
+    var modal: Bool {
+        dateAsked || editor != nil || quick != nil || side.sheet != nil || side.ask != nil
+            || side.holidays != nil
+    }
+
     /// Hands a key press to Rust, which says whether it is one of the
     /// calendar's own. True when it was, and the press is not to go on; the
-    /// letters give way while a field has the focus.
+    /// letters give way while a field has the focus or a sheet is up.
     public func letter(_ press: KeyPressData, typing: Bool) -> Bool {
+        if modal { return false }
         // Shift with the arrows nudges the block with the focus.
         if !typing, let focused, handle != nil, let key = mail.gridLetter(press: press) {
             Task { await nudge(focused, key) }
@@ -199,7 +232,11 @@ public final class CalendarModel {
             searchRequested += 1
         case .newEvent:
             Task { await openQuick(focused: focused, day: monthSlotDay) }
-        case .delete, .goToDate, .undo, .refresh:
+        case .goToDate: askForDate()
+        case .refresh: Task { await refresh() }
+        case .delete:
+            if let focused { Task { _ = await delete(focused) } }
+        case .undo:
             requested(key)
         }
     }

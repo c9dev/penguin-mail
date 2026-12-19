@@ -383,6 +383,15 @@ impl Owned {
         if effects.has(Effect::Calendar) {
             mailrs_client::settings::carry::calendar_words(&settings);
         }
+        // Week start, clock, declined events and birthdays
+        // change what an open calendar and the next-event card show, as
+        // GTK's `preferences_changed` and `refresh_next_event` redraw.
+        if effects.has(Effect::Calendar)
+            || (effects.has(Effect::Contacts) && settings.show_contact_birthdays)
+        {
+            self.reload_calendars();
+            self.refresh_next_event();
+        }
         if effects.has(Effect::Accounts) {
             self.accounts_changed();
             self.listener.changed(EngineEvent::AccountsChanged);

@@ -30,6 +30,17 @@ fn card_until(
     panic!("timed out waiting for {what}");
 }
 
+/// Whether the card shows nothing, or an event of another calendar than
+/// the one named: what else is on at the hour the test runs is not the
+/// test's to know.
+fn off(account: i64, calendar: &str) -> impl Fn(&Option<NextEventData>) -> bool {
+    let calendar = calendar.to_string();
+    move |card| {
+        card.as_ref()
+            .is_none_or(|card| (card.spot.account, card.spot.calendar.as_str()) != (account, calendar.as_str()))
+    }
+}
+
 fn ready(mode: crate::common::Mode) -> Window {
     let w = window(mode);
     until("the week", &w.sink, |h| on_week(h, "Dentist"));
@@ -61,7 +72,7 @@ fn hiding_its_calendar_takes_the_card_down() {
         w.running
             .wait(30, w.calendar.set_shown(account, calendar.clone(), false))
             .unwrap();
-        card_until(&mut w, "no card", Option::is_none);
+        card_until(&mut w, "no card of that calendar", off(account, &calendar));
         w.running
             .wait(30, w.calendar.set_shown(account, calendar, true))
             .unwrap();
@@ -124,16 +135,48 @@ fn an_older_read_that_lands_late_is_dropped() {
         // The first read has the card; it waits to be drawn.
         w.running.wait(30, async { reaching.recv().await }).unwrap();
         let (account, calendar) = (card.spot.account, card.spot.calendar.clone());
+        let calendar_name = calendar.clone();
         w.running
             .wait(30, w.calendar.set_shown(account, calendar, false))
             .unwrap();
-        card_until(&mut w, "no card", Option::is_none);
+        card_until(&mut w, "no card of that calendar", off(account, &calendar_name));
         let_go.close();
         std::thread::sleep(std::time::Duration::from_millis(600));
         assert!(
-            next(&mut w).is_none(),
+            off(account, &calendar_name)(&next(&mut w)),
             "{mode:?}: the older read did not put the card back"
         );
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn a_calendar_setting_redraws_an_open_calendar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let before = w.sink.pages.lock().unwrap().len();
+        let mail = Arc::clone(&w.running.mail);
+        let settings = w
+            .running
+            .wait(30, async move { mail.open_settings().await })
+            .expect("settings open");
+        w.running
+            .wait(30, async move { settings.set_choice("week-start".into(), 1).await })
+            .expect("the week start changes");
+        until("the page drawn again", &w.sink, |h| h.pages.lock().unwrap().len() > before);
+        w.running.mail.close();
+    }
+}
+
+#[test]
+fn a_refresh_ends_when_its_pass_ended() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let mail = Arc::clone(&w.running.mail);
+        // The call comes back only once the pass has run.
+        w.running.wait(30, async move { mail.refresh_calendars().await });
         w.running.mail.close();
     }
 }

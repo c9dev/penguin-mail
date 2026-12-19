@@ -160,9 +160,19 @@ impl Owned {
 impl PenguinMail {
     /// Reads the calendars now rather than at the next tick, and sends the
     /// changes waiting to go. The copy reads an account only when its
-    /// minute is up, as a tick does.
-    pub fn refresh_calendars(&self) {
-        self.post(|owned| owned.calendars_now());
+    /// minute is up, as a tick does. The answer comes when the pass ended,
+    /// whatever it found, so a Refresh button can turn while it runs.
+    pub async fn refresh_calendars(&self) {
+        let _ = self
+            .run(|owned| {
+                let keeper = owned.calendar_keeper();
+                Box::pin(async move {
+                    if let Some(keeper) = keeper {
+                        keeper.tick().await;
+                    }
+                })
+            })
+            .await;
     }
 }
 

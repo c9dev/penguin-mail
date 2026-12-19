@@ -63,6 +63,13 @@ struct MenuBar: Commands {
         }
         CommandGroup(after: .toolbar) {
             items(.view)
+            calendarItems(.view)
+        }
+        CommandGroup(after: .newItem) {
+            calendarItems(.file)
+        }
+        CommandGroup(after: .pasteboard) {
+            calendarItems(.edit)
         }
         CommandMenu(tr("Format")) {
             FormatItems(model: composer)
@@ -93,6 +100,23 @@ struct MenuBar: Commands {
                 }
                 .optionalShortcut(keyboardShortcut(command.key))
                 .disabled(!(target?.menuIsOn(command.id) ?? false))
+            }
+        }
+    }
+
+    /// The calendar's commands of `menu`, with Rust's words and chords. Mail
+    /// has no way to run them, so the main window's model is the target.
+    @ViewBuilder private func calendarItems(_ menu: MenuKind) -> some View {
+        if let main = core?.main {
+            ForEach(main.menu.calendarCommands(in: menu), id: \.kind) { command in
+                Toggle(
+                    command.title,
+                    isOn: Binding(
+                        get: { main.calendarCommandIsChecked(command.kind) },
+                        set: { _ in Task { await main.runCalendarCommand(command.kind) } })
+                )
+                .optionalShortcut(keyboardShortcut(command.key))
+                .disabled(!main.calendarCommandIsOn(command.kind))
             }
         }
     }

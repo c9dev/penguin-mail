@@ -11,7 +11,10 @@ public final class MenuModel {
     public private(set) var commands: [MenuCommandData] = []
     /// How many times the commands were read, for tests.
     public private(set) var reads = 0
+    /// What Rust offers the calendar's menus now.
+    public private(set) var calendarCommands: [CalendarCommandData] = []
     @ObservationIgnored private let source: () -> [MenuCommandData]
+    @ObservationIgnored private let calendarSource: () -> [CalendarCommandData]
 
     /// The commands this app can run from a menu. Rust offers more, such as
     /// the labels picker and Always Load Images, that the app reaches from
@@ -22,15 +25,25 @@ public final class MenuModel {
         .print, .export, .viewSource,
     ]
 
-    public init(source: @escaping () -> [MenuCommandData]) {
+    public init(
+        source: @escaping () -> [MenuCommandData],
+        calendar: @escaping () -> [CalendarCommandData] = { [] }
+    ) {
         self.source = source
+        self.calendarSource = calendar
         reload()
     }
 
     /// Reads the commands again, after a change to the shortcuts.
     public func reload() {
         commands = source()
+        calendarCommands = calendarSource()
         reads += 1
+    }
+
+    /// The calendar's commands of `menu`, in the order Rust lists them.
+    public func calendarCommands(in menu: MenuKind) -> [CalendarCommandData] {
+        calendarCommands.filter { $0.menu == menu }
     }
 
     /// The commands of `menu`, in the order Rust lists them.
@@ -119,6 +132,61 @@ extension MainModel {
         let at = selection.flatMap { key in rows.firstIndex { $0.key == key } }
         let next = min(max((at ?? (delta > 0 ? -1 : rows.count)) + delta, 0), rows.count - 1)
         select(thread: rows[next].key)
+    }
+}
+
+extension MainModel {
+    /// Whether a calendar command can run now: the switch between Mail and
+    /// the Calendar always can, the rest only while the calendar shows, and
+    /// New Event and Delete only with somewhere to put an event or one to
+    /// delete.
+    public func calendarCommandIsOn(_ kind: CalendarCommandKind) -> Bool {
+        switch kind {
+        case .showMail, .showCalendar: return spaces.visible
+        default: break
+        }
+        guard spaces.shown == .calendar else { return false }
+        switch kind {
+        case .newEvent: return calendar.bar?.newEvent.enabled ?? false
+        case .delete: return calendar.focused != nil
+        default: return true
+        }
+    }
+
+    /// Whether the command carries a check: the toggle on screen, or
+    /// Show Declined Events while declined events show.
+    public func calendarCommandIsChecked(_ kind: CalendarCommandKind) -> Bool {
+        switch kind {
+        case .showMail: spaces.shown == .mail
+        case .showCalendar: spaces.shown == .calendar
+        case .showDeclinedEvents: calendar.bar?.showDeclined ?? false
+        case .day: calendar.bar?.view == .day
+        case .week: calendar.bar?.view == .week
+        case .month: calendar.bar?.view == .month
+        case .agenda: calendar.bar?.view == .agenda
+        default: false
+        }
+    }
+
+    /// Runs a calendar command from the menu bar.
+    public func runCalendarCommand(_ kind: CalendarCommandKind) async {
+        guard calendarCommandIsOn(kind) else { return }
+        switch kind {
+        case .showMail: await spaces.show(.mail)
+        case .showCalendar: await spaces.show(.calendar)
+        case .newEvent: await calendar.newEvent()
+        case .delete:
+            if let spot = calendar.focused { _ = await calendar.delete(spot) }
+        case .day: calendar.setView(.day)
+        case .week: calendar.setView(.week)
+        case .month: calendar.setView(.month)
+        case .agenda: calendar.setView(.agenda)
+        case .today: calendar.today()
+        case .goToDate: calendar.askForDate()
+        case .refresh: await calendar.refresh()
+        case .showDeclinedEvents:
+            try? await mail.setShowDeclined(on: !(calendar.bar?.showDeclined ?? false))
+        }
     }
 }
 

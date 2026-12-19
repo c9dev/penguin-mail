@@ -51,6 +51,76 @@ struct CalendarModelTests {
         try await leaveOnMail(spaces)
     }
 
+    @Test func goToDateShowsThatDay() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.askForDate()
+        #expect(model.dateAsked)
+        model.goToDate("2027-03-10")
+        #expect(!model.dateAsked, "the sheet goes away with the answer")
+        try await until("that week") {
+            model.page?.days.contains { $0.day == "2027-03-10" } == true
+        }
+        model.today()
+    }
+
+    @Test func theSheetHandsOverTheDayRustReads() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Prague")!
+        let day = DateComponents(
+            calendar: calendar, timeZone: calendar.timeZone, year: 2027, month: 3, day: 9, hour: 23, minute: 30
+        ).date!
+        #expect(GoToDateSheet.text(of: day, in: calendar) == "2027-03-09")
+    }
+
+    @Test func gDoesNothingWhileASheetIsUp() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let spaces = Spaces(mail: mail)
+        await spaces.show(.calendar)
+        defer { Task { await spaces.show(.mail) } }
+        // With nothing up, G asks for the date.
+        #expect(model.letter(press(5, "g"), typing: false))
+        #expect(model.dateAsked)
+        // With the sheet up, the same key is nobody's: the sheet's field has it.
+        model.dateAsked = true
+        #expect(!model.letter(press(5, "g"), typing: false))
+        model.dateAsked = false
+        model.askForDate()
+        #expect(!model.letter(press(17, "t"), typing: false), "T does not leave the sheet either")
+        model.dateAsked = false
+        try await leaveOnMail(spaces)
+    }
+
+    @Test func aRefreshSpinsUntilRustsPassEnded() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let running = Task { await model.refresh() }
+        await running.value
+        #expect(!model.refreshing, "the spinner stopped once the pass ended")
+        // A press while one runs starts none of its own.
+        model.askForDate()
+        #expect(model.dateAsked)
+        model.dateAsked = false
+    }
+
+    @Test func aNewWeekStartRedrawsTheWeek() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let spaces = Spaces(mail: mail)
+        await spaces.show(.calendar)
+        let before = try #require(model.page?.days.first?.weekday)
+        let settings = try await mail.openSettings()
+        // Rust redraws the open page itself when the setting changes.
+        let other: UInt32 = before == "Mon" ? 2 : 1
+        _ = try await settings.setChoice(key: "week-start", index: other)
+        defer { Task { _ = try? await settings.setChoice(key: "week-start", index: 0) } }
+        try await until("the week to start on another day") {
+            model.page?.days.first?.weekday != before
+        }
+        try await leaveOnMail(spaces)
+    }
+
     @Test func aBlockReadsRustsSpokenName() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

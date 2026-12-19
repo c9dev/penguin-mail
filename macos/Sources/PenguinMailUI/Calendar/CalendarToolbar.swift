@@ -52,6 +52,21 @@ struct CalendarToolbar: ToolbarContent {
             }
         }
         ToolbarItem(placement: .primaryAction) {
+            // Refresh turns into a spinner until Rust says the pass ended.
+            if model.refreshing {
+                ProgressView().controlSize(.small)
+                    .accessibilityLabel(tr("Refresh"))
+            } else {
+                Button {
+                    Task { await model.refresh() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help(tr("Refresh"))
+                .accessibilityLabel(tr("Refresh"))
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
             if let bar = model.bar {
                 Picker(
                     "",
