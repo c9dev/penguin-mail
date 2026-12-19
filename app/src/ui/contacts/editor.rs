@@ -7,14 +7,14 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::contact::{Changes, Details, Field};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_gmail::ContactFields;
+use mailrs_client::contacts::form;
+use mailrs_domain::contact::Field;
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::address_book::Contact;
 
 use super::people::editable_members;
 use super::person::body_box;
-use super::{Contacts, List, Pane, parts, people};
+use super::{Contacts, List, Pane, parts};
 use mailrs_client::format::account_label;
 
 /// A repeated field: one entry box per value, with Add and a remove cross.
@@ -208,66 +208,39 @@ struct Form {
 }
 
 impl Form {
-    fn values(&self) -> (String, String, Vec<String>, Details) {
-        (
-            self.name.text().trim().to_string(),
-            self.organization.text().trim().to_string(),
-            self.emails.strings(),
-            Details {
-                phones: self.phones.strings(),
-                birthday: self.birthday.text().trim().to_string(),
-                notes: self
-                    .notes
-                    .text(&self.notes.start_iter(), &self.notes.end_iter(), true)
-                    .to_string(),
-                addresses: self
-                    .addresses
-                    .values()
-                    .into_iter()
-                    .map(|r| std::array::from_fn(|i| r.get(i).cloned().unwrap_or_default()))
-                    .collect(),
-                urls: self.urls.strings(),
-                groups: self.groups.strings(),
-                dates: self.dates.fields(),
-                custom: self.custom.fields(),
-                ..Default::default()
-            },
-        )
+    /// What the form holds now, as a save reads it.
+    fn values(&self) -> form::Values {
+        form::Values {
+            name: self.name.text().to_string(),
+            organization: self.organization.text().to_string(),
+            emails: self.emails.strings(),
+            phones: self.phones.strings(),
+            birthday: self.birthday.text().to_string(),
+            notes: self
+                .notes
+                .text(&self.notes.start_iter(), &self.notes.end_iter(), true)
+                .to_string(),
+            addresses: self
+                .addresses
+                .values()
+                .into_iter()
+                .map(|r| std::array::from_fn(|i| r.get(i).cloned().unwrap_or_default()))
+                .collect(),
+            urls: self.urls.strings(),
+            groups: self.groups.strings(),
+            dates: self.dates.fields(),
+            custom: self.custom.fields(),
+        }
+        .cleaned()
     }
 
-    fn changes(&self, original: &Contact) -> ContactFields {
-        let (name, org, emails, d) = self.values();
-        let before = &original.details;
-        let phones = if before.phones.is_empty() {
-            original.phone.iter().cloned().collect()
-        } else {
-            before.phones.clone()
-        };
-        ContactFields {
-            name: changed(original.name.clone().unwrap_or_default(), name),
-            organization: changed(original.organization.clone().unwrap_or_default(), org),
-            emails: changed(original.emails.clone(), emails),
-            phones: changed(phones, d.phones),
-            photo: self.photo.borrow().clone(),
-            details: Changes {
-                birthday: changed(before.birthday.clone(), d.birthday),
-                notes: changed(before.notes.clone(), d.notes),
-                addresses: changed(before.addresses.clone(), d.addresses),
-                urls: changed(before.urls.clone(), d.urls),
-                groups: changed(before.groups.clone(), d.groups),
-                dates: changed(before.dates.clone(), d.dates),
-                custom: changed(before.custom.clone(), d.custom),
-            },
-            expected_revision: (!before.revision.is_empty()).then(|| before.revision.clone()),
-            expected_groups: None,
-            creation_key: None,
-            address_book: None,
+    fn photo_change(&self) -> form::PhotoChange {
+        match self.photo.borrow().clone() {
+            None => form::PhotoChange::Keep,
+            Some(bytes) if bytes.is_empty() => form::PhotoChange::Remove,
+            Some(bytes) => form::PhotoChange::Replace(bytes),
         }
     }
-}
-
-fn changed<T: PartialEq>(old: T, new: T) -> Option<T> {
-    (old != new).then_some(new)
 }
 
 /// The edit and new-contact forms share these widgets.
@@ -290,11 +263,6 @@ fn text_group(
 }
 
 fn build(this: &Rc<Contacts>, original: &Contact, dirty: Rc<dyn Fn()>, new: bool) -> Built {
-    let phones_before = if original.details.phones.is_empty() {
-        original.phone.iter().cloned().collect::<Vec<_>>()
-    } else {
-        original.details.phones.clone()
-    };
     let d = &original.details;
     let (name_cell, name) = parts::entry(
         &gettext("Name"),
@@ -315,81 +283,33 @@ fn build(this: &Rc<Contacts>, original: &Contact, dirty: Rc<dyn Fn()>, new: bool
         e.connect_changed(move |_| d());
     }
     org_cell.add_css_class("after");
-    let emails = Rows::new(
-        &gettext("Add email"),
-        Some(gettext("Email")),
-        vec![gettext("Other email")],
-        original.emails.iter().map(|e| vec![e.clone()]).collect(),
-        usize::from(new),
-        dirty.clone(),
-    );
+    let sections = form::sections(&form::Values::of(original), new);
+    let rows_of = |kind: form::SectionKind| {
+        let s = sections
+            .iter()
+            .find(|s| s.kind == kind)
+            .expect("every kind has a section");
+        Rows::new(
+            &s.add,
+            s.first.clone(),
+            s.labels.clone(),
+            s.rows.clone(),
+            s.at_least,
+            dirty.clone(),
+        )
+    };
+    let emails = rows_of(form::SectionKind::Emails);
     if new {
         for (_, entries) in emails.rows.borrow().iter() {
             entries[0].set_placeholder_text(Some(&gettext("name@example.com")));
         }
     }
-    let phones = Rows::new(
-        &gettext("Add phone"),
-        None,
-        vec![gettext("Phone")],
-        phones_before.iter().map(|p| vec![p.clone()]).collect(),
-        usize::from(new),
-        dirty.clone(),
-    );
-    let addresses = Rows::new(
-        &gettext("Add postal address"),
-        None,
-        vec![
-            gettext("PO box"),
-            gettext("Extended address"),
-            gettext("Street"),
-            gettext("City"),
-            gettext("Region"),
-            gettext("Postal code"),
-            gettext("Country"),
-        ],
-        d.addresses.iter().map(|a| a.to_vec()).collect(),
-        0,
-        dirty.clone(),
-    );
-    let urls = Rows::new(
-        &gettext("Add website"),
-        None,
-        vec![gettext("Website")],
-        d.urls.iter().map(|u| vec![u.clone()]).collect(),
-        0,
-        dirty.clone(),
-    );
-    let groups = Rows::new(
-        &gettext("Add group"),
-        None,
-        vec![gettext("Group")],
-        d.groups.iter().map(|g| vec![g.clone()]).collect(),
-        0,
-        dirty.clone(),
-    );
-    let dates = Rows::new(
-        &gettext("Add date"),
-        None,
-        vec![gettext("Label"), gettext("Date")],
-        d.dates
-            .iter()
-            .map(|f| vec![f.label.clone(), f.value.clone()])
-            .collect(),
-        0,
-        dirty.clone(),
-    );
-    let custom = Rows::new(
-        &gettext("Add custom field"),
-        None,
-        vec![gettext("Label"), gettext("Value")],
-        d.custom
-            .iter()
-            .map(|f| vec![f.label.clone(), f.value.clone()])
-            .collect(),
-        0,
-        dirty.clone(),
-    );
+    let phones = rows_of(form::SectionKind::Phones);
+    let addresses = rows_of(form::SectionKind::Addresses);
+    let urls = rows_of(form::SectionKind::Urls);
+    let groups = rows_of(form::SectionKind::Groups);
+    let dates = rows_of(form::SectionKind::Dates);
+    let custom = rows_of(form::SectionKind::Custom);
     let (birthday_group, birthday) = text_group(
         &gettext("Birthday"),
         &d.birthday,
@@ -434,13 +354,18 @@ fn build(this: &Rc<Contacts>, original: &Contact, dirty: Rc<dyn Fn()>, new: bool
     for rows in [&emails, &phones] {
         body.append(&rows.add);
     }
-    for (title, rows) in [
-        (gettext("Postal addresses"), &addresses),
-        (gettext("Websites"), &urls),
-        (gettext("Groups"), &groups),
-        (gettext("Other dates"), &dates),
-        (gettext("Custom fields"), &custom),
+    for (kind, rows) in [
+        (form::SectionKind::Addresses, &addresses),
+        (form::SectionKind::Urls, &urls),
+        (form::SectionKind::Groups, &groups),
+        (form::SectionKind::Dates, &dates),
+        (form::SectionKind::Custom, &custom),
     ] {
+        let title = sections
+            .iter()
+            .find(|s| s.kind == kind)
+            .and_then(|s| s.title.clone())
+            .unwrap_or_default();
         body.append(&parts::sec(&title));
         body.append(&rows.holder);
     }
@@ -502,13 +427,12 @@ impl Contacts {
                     .collect()
             })
             .unwrap_or_default();
-        let account = account_label(contact.account_id).short;
-        let hint = edit_hint(&contact, &contacts, &links, &person, &account, &list);
+        let hint = form::edit_hint(&contact, &contacts, &links, person.as_ref(), &list);
         self.form_pane(Some(contact), others, hint);
     }
 
     pub(super) fn new_pane(self: &Rc<Self>) {
-        self.form_pane(None, Vec::new(), gettext("A new contact is saved into one account. The other accounts do not get a copy. Add a name or an email. Save stays off until one of those is filled in."));
+        self.form_pane(None, Vec::new(), form::new_hint());
     }
 
     /// The editor, for `contact` or, with none, a new contact.
@@ -613,9 +537,7 @@ impl Contacts {
             let (save, f, can) = (save.downgrade(), form.clone(), !targets.is_empty());
             let update = move || {
                 if let Some(save) = save.upgrade() {
-                    save.set_sensitive(
-                        can && (!f.name.text().trim().is_empty() || !f.emails.strings().is_empty()),
-                    );
+                    save.set_sensitive(form::can_save_new(&f.values(), can));
                 }
             };
             let u = update.clone();
@@ -826,44 +748,27 @@ impl Contacts {
                 error_label.set_label(text);
                 error_label.set_visible(true);
             };
-            let (name, org, emails, details) = form.values();
-            if name.is_empty() && emails.is_empty() {
-                return fail(&gettext("Enter a name or an email address."));
+            let values = form.values();
+            if let Err(words) = form::check(
+                &values,
+                app.settings().reads_contacts(&owner.email),
+                app.core.demo,
+            ) {
+                return fail(&words);
             }
-            if emails
-                .iter()
-                .any(|e| !e.contains('@') || e.chars().any(char::is_whitespace))
-            {
-                return fail(&gettext("Enter a valid email address."));
-            }
-            if !app.core.demo && !app.settings().reads_contacts(&owner.email) {
-                return fail(&gettext("Contacts access for this account was turned off."));
-            }
-            let mut fields = form.changes(&original);
-            if new && fields.name.is_none() {
-                fields.name = Some(name.clone());
-            }
-            if fields.details.groups.is_some() {
-                fields.expected_groups = (!new).then(|| original.details.groups.clone());
-            }
-            if !new && fields.is_empty() {
-                this.state.borrow_mut().pane = Some(Pane::View);
-                this.show_pane();
-                return;
-            }
-            let demo = Contact {
-                account_id: owner.id,
-                resource: if new {
-                    format!("demo/{}", glib::uuid_string_random())
-                } else {
-                    original.resource.clone()
-                },
-                name: Some(name),
-                organization: Some(org),
-                emails,
-                phone: details.phones.first().cloned(),
-                details,
-                ..original.clone()
+            let (fields, demo) = match form::plan(
+                (!new).then_some(&original),
+                owner.id,
+                values,
+                &form.photo_change(),
+                &glib::uuid_string_random(),
+            ) {
+                form::Plan::Nothing => {
+                    this.state.borrow_mut().pane = Some(Pane::View);
+                    this.show_pane();
+                    return;
+                }
+                form::Plan::Write { fields, demo } => (*fields, *demo),
             };
             // Dropping the focus first stopped the critical in a headless
             // run; the cause is probably GTK moving the focus of a greyed
@@ -900,99 +805,12 @@ impl Contacts {
                     }
                     Err(err) => {
                         b.grab_focus();
-                        error_label.set_label(&fill(
-                            &gettext("Could not save the contact: {reason}"),
-                            &[("reason", &err.to_string())],
-                        ));
+                        error_label.set_label(&form::saved_error(&err.to_string()));
                         error_label.set_visible(true);
                     }
                 }
             });
         });
         let _ = app;
-    }
-}
-
-/// The words above the form, naming the account it will change.
-fn edit_hint(
-    contact: &Contact,
-    contacts: &[Contact],
-    links: &[mailrs_store::address_book::Link],
-    person: &Option<people::Person>,
-    account: &str,
-    list: &List,
-) -> String {
-    let linked = links.iter().find(|l| {
-        (l.a == (contact.account_id, contact.resource.clone()))
-            || (l.b == (contact.account_id, contact.resource.clone()))
-    });
-    let other_of = |l: &mailrs_store::address_book::Link| {
-        let key = if l.a == (contact.account_id, contact.resource.clone()) {
-            &l.b
-        } else {
-            &l.a
-        };
-        contacts
-            .iter()
-            .find(|c| (c.account_id, c.resource.clone()) == *key)
-            .cloned()
-    };
-    if let Some(link) = linked
-        && let Some(other) = other_of(link)
-    {
-        let shown_here = (link.shown_a && link.a == (contact.account_id, contact.resource.clone()))
-            || (!link.shown_a && link.b == (contact.account_id, contact.resource.clone()));
-        let other_account = account_label(other.account_id).short;
-        return if shown_here && !matches!(list, List::Account(_)) {
-            fill(
-                &gettext(
-                    "Editing the {account} contact. The All contacts row uses this name. {other_account} still has {other}, and linking does not change that record. Nothing is written until you press Save.",
-                ),
-                &[
-                    ("account", account),
-                    ("other_account", &other_account),
-                    ("other", other.display()),
-                ],
-            )
-        } else {
-            fill(
-                &gettext(
-                    "Editing the {account} contact for {name}. {other_account} keeps {other}. Nothing is written until you press Save.",
-                ),
-                &[
-                    ("account", account),
-                    ("name", contact.display()),
-                    ("other_account", &other_account),
-                    ("other", other.display()),
-                ],
-            )
-        };
-    }
-    let across: Vec<String> = person
-        .as_ref()
-        .map(|p| {
-            p.accounts
-                .iter()
-                .filter(|a| **a != contact.account_id)
-                .map(|a| account_label(*a).short)
-                .collect()
-        })
-        .unwrap_or_default();
-    if across.is_empty() {
-        fill(
-            &gettext("Editing the {account} contact. Nothing is written until you press Save."),
-            &[("account", account)],
-        )
-    } else {
-        let refs: Vec<&str> = across.iter().map(String::as_str).collect();
-        fill_plural(
-            "Editing the {account} contact. {others} keeps its own. Nothing is written until you press Save.",
-            "Editing the {account} contact. {others} keep their own. Nothing is written until you press Save.",
-            across.len(),
-            &[
-                ("account", account),
-                ("others", &mailrs_client::protection::joined(&refs)),
-            ],
-        )
     }
 }

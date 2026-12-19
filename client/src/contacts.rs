@@ -3,6 +3,7 @@
 //! after a message goes out.
 
 pub mod book;
+pub mod form;
 pub mod keeper;
 pub mod lists;
 pub mod ops;

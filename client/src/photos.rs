@@ -81,6 +81,69 @@ pub fn read(path: &Path) -> Option<Photo> {
     })
 }
 
+/// The most bytes of a photo file a person may pick: 16 MiB.
+pub const MOST_FILE_BYTES: u64 = 16 * 1024 * 1024;
+
+/// The most pixels a picked photo may have once decoded.
+pub const MOST_PICTURE_PIXELS: u64 = 32_000_000;
+
+/// Whether a picked photo of `bytes` that is `width` by `height` is small
+/// enough to open: not empty, and under both limits.
+pub fn readable(width: u32, height: u32, bytes: u64) -> bool {
+    bytes <= MOST_FILE_BYTES
+        && width > 0
+        && height > 0
+        && u64::from(width) * u64::from(height) <= MOST_PICTURE_PIXELS
+}
+
+/// The side of a face photo, in pixels.
+pub const FACE: usize = 256;
+
+/// The square of a picture a crop keeps, in pixels from its top left.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Square {
+    pub left: f64,
+    pub top: f64,
+    pub side: f64,
+}
+
+/// The square a crop keeps: the shorter side over the zoom, placed by `x`
+/// and `y`, each from 0 (left or top) to 1 (right or bottom). Zoom is 1 or
+/// more.
+pub fn square(width: usize, height: usize, zoom: f64, x: f64, y: f64) -> Square {
+    let side = (width.min(height) as f64 / zoom).max(1.0);
+    Square {
+        left: (width as f64 - side) * x,
+        top: (height as f64 - side) * y,
+        side,
+    }
+}
+
+/// Cuts the square out of RGBA pixels and scales it to [`FACE`] by
+/// [`FACE`], keeping alpha. `stride` is the bytes of one source row.
+pub fn crop_rgba(
+    bytes: &[u8],
+    stride: usize,
+    width: usize,
+    height: usize,
+    zoom: f64,
+    x: f64,
+    y: f64,
+) -> Vec<u8> {
+    let Square { left, top, side } = square(width, height, zoom, x, y);
+    let mut out = vec![0; FACE * FACE * 4];
+    for row in 0..FACE {
+        for col in 0..FACE {
+            let sx = ((left + (col as f64 + 0.5) * side / FACE as f64) as usize).min(width - 1);
+            let sy = ((top + (row as f64 + 0.5) * side / FACE as f64) as usize).min(height - 1);
+            let start = sy * stride + sx * 4;
+            let dest = (row * FACE + col) * 4;
+            out[dest..dest + 4].copy_from_slice(&bytes[start..start + 4]);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -132,5 +195,47 @@ mod tests {
         std::fs::write(&big, bytes).unwrap();
         assert_eq!(read(&big), None);
         assert_eq!(read(&dir.path().join("none.png")), None);
+    }
+
+    #[test]
+    fn a_crop_can_reach_both_edges_and_keeps_alpha() {
+        let bytes = [1, 2, 3, 255, 4, 5, 6, 128, 7, 8, 9, 64, 10, 11, 12, 0];
+        let left = crop_rgba(&bytes, 16, 4, 1, 1.0, 0.0, 0.5);
+        let right = crop_rgba(&bytes, 16, 4, 1, 1.0, 1.0, 0.5);
+        assert_eq!(&left[..4], &bytes[..4]);
+        assert_eq!(&right[..4], &bytes[12..]);
+    }
+
+    #[test]
+    fn the_square_is_the_shorter_side_over_the_zoom() {
+        let whole = square(400, 300, 1.0, 0.5, 0.5);
+        assert_eq!(
+            whole,
+            Square {
+                left: 50.0,
+                top: 0.0,
+                side: 300.0
+            }
+        );
+        let zoomed = square(400, 300, 2.0, 1.0, 0.0);
+        assert_eq!(
+            zoomed,
+            Square {
+                left: 250.0,
+                top: 0.0,
+                side: 150.0
+            }
+        );
+        // A picture of one pixel still has a side.
+        assert_eq!(square(1, 1, 4.0, 0.5, 0.5).side, 1.0);
+    }
+
+    #[test]
+    fn a_picture_over_32_million_pixels_is_not_readable() {
+        assert!(readable(8000, 4000, 1024));
+        assert!(!readable(8000, 4001, 1024));
+        assert!(!readable(0, 100, 1024));
+        assert!(readable(100, 100, MOST_FILE_BYTES));
+        assert!(!readable(100, 100, MOST_FILE_BYTES + 1));
     }
 }
