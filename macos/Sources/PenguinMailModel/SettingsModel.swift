@@ -69,6 +69,8 @@ public final class SettingsModel {
     public private(set) var hasAccounts = true
     /// The Signing and Encryption group of the Writing pane.
     public let protection: ProtectionModel
+    /// The AI pane.
+    public let ai = AIPageModel()
     /// The template editor's sheet, while one is open.
     public var editing: TemplateDraft?
     /// The template waiting on Delete's question.
@@ -84,6 +86,8 @@ public final class SettingsModel {
         self.mail = mail
         protection = ProtectionModel(mail: mail)
         sheets = AccountSheets(mail: mail)
+        ai.loader = { try await handle.aiPage() }
+        ai.changer = { key, value in try await handle.aiChange(key: key, value: value) }
     }
 
     /// Opens the window's side of the core, or nothing when the core is
@@ -161,6 +165,8 @@ public final class SettingsModel {
             rulesAccounts = accounts.filter(\.hasRules)
             let wanted = rulesAccounts.first { $0.id == selectedAccount }?.id ?? rulesAccounts.first?.id
             if rules?.account != wanted { await openRules(wanted) }
+        case .ai:
+            await ai.load()
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }
@@ -607,6 +613,7 @@ public final class SettingsModel {
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
+        ai.close()
         protection.close()
         typedServers?.close()
         typedServers = nil

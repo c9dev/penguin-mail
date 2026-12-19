@@ -48,6 +48,20 @@ struct SettingsRenderTests {
         try render(AppearancePane(model: model), named: "settings-appearance")
     }
 
+    @Test func theAIPaneDrawsWithItsGroups() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.ai)
+        let page = try #require(model.ai.page)
+        #expect(!page.safety.rows.isEmpty)
+        #expect(page.allowed.tools.isEmpty, "nothing was answered Always Allow, so the group hides")
+        try render(AIPane(model: model), named: "settings-ai", size: CGSize(width: 600, height: 900))
+        // Other shows the name field.
+        await model.ai.change("language", .index(index: page.language.other))
+        #expect(model.ai.page?.language.showsName == true)
+        try render(AIPane(model: model), named: "settings-ai-other", size: CGSize(width: 600, height: 900))
+    }
+
     @Test func theNotificationsCalendarAndSyncPanesDraw() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

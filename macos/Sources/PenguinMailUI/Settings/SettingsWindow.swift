@@ -36,6 +36,9 @@ public struct SettingsWindow: View {
                 Tab(tr("Writing"), systemImage: "square.and.pencil", value: SettingsModel.Pane.writing) {
                     WritingPane(model: model)
                 }
+                Tab(tr("AI"), systemImage: "sparkles", value: SettingsModel.Pane.ai) {
+                    AIPane(model: model)
+                }
                 Tab(tr("Notifications"), systemImage: "bell", value: SettingsModel.Pane.notifications) {
                     NotificationsPane(model: model)
                 }
