@@ -16042,23 +16042,23 @@ msgstr "Gantungan kunci menolak: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Aturan di komputer ini meneruskan pesan terlampir dari {address}."
 
-#: sync/src/services/caldav.rs:650
+#: sync/src/services/caldav.rs:654
 msgid "An event needs an ID to be imported."
 msgstr "Acara memerlukan ID agar dapat diimpor."
 
-#: sync/src/services/caldav.rs:709
+#: sync/src/services/caldav.rs:713
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Kalender CalDAV tidak dapat menyimpan berkas lampiran."
 
-#: sync/src/services/caldav.rs:715
+#: sync/src/services/caldav.rs:719
 msgid "A CalDAV calendar has no files to share."
 msgstr "Kalender CalDAV tidak memiliki berkas untuk dibagikan."
 
-#: sync/src/services/caldav.rs:771
+#: sync/src/services/caldav.rs:775
 msgid "You are not a guest of this event."
 msgstr "Anda bukan tamu acara ini."
 
-#: sync/src/services/caldav.rs:780
+#: sync/src/services/caldav.rs:784
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail tidak dapat mengubah daftar kalender server CalDAV."
 

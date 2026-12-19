@@ -180,7 +180,7 @@ impl<D: DavApi> CalDav<D> {
     fn wrote(&self, href: &str, etag: &str) -> bool {
         locked(&self.written)
             .iter()
-            .any(|(h, e)| path_of(h) == path_of(href) && e == etag)
+            .any(|(h, e)| path_of(h) == path_of(href) && mailrs_dav::same_etag(e, etag))
     }
 
     fn remember(&self, href: &str, etag: &str) {
@@ -195,7 +195,11 @@ impl<D: DavApi> CalDav<D> {
     /// adapter wrote since.
     fn current(&self, href: &str, held: Option<&str>, now: &str) -> Result<(), BackendError> {
         match held {
-            Some(held) if !held.is_empty() && held != now && !self.wrote(href, now) => {
+            Some(held)
+                if !held.is_empty()
+                    && !mailrs_dav::same_etag(held, now)
+                    && !self.wrote(href, now) =>
+            {
                 Err(BackendError::Changed)
             }
             _ => Ok(()),

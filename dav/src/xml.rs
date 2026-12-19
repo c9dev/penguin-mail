@@ -46,7 +46,7 @@ pub struct Props {
     pub can_write: bool,
     pub getctag: Option<String>,
     pub sync_token: Option<String>,
-    /// As the server wrote it, quotes and all, since If-Match sends it back.
+    /// Quoted, as `If-Match` sends it, even when the server lists it bare.
     pub etag: Option<String>,
     pub calendar_data: Option<String>,
     pub address_data: Option<String>,
@@ -179,7 +179,7 @@ fn read_props(prop: Node, props: &mut Props) {
             }
             (CS, "getctag") => props.getctag = text(p),
             (DAV, "sync-token") => props.sync_token = text(p),
-            (DAV, "getetag") => props.etag = text(p),
+            (DAV, "getetag") => props.etag = text(p).map(|e| crate::client::entity_tag(&e)),
             (CALDAV, "calendar-data") => props.calendar_data = text(p),
             (CARDDAV, "address-data") => props.address_data = text(p),
             (DAV, "current-user-principal") => props.principal = href_in(p),

@@ -35,12 +35,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
 - A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
 - The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.
-
-### Fixed
-
+- Editing a contact or an event on a mailbox.org account now works. Before, contact edits failed with "it changed elsewhere first" and event edits never reached mailbox.org.
 - Nix, Flatpak and self-built copies of Penguin Mail can add Microsoft and Outlook.com accounts. Before, only the release packages could.
-- The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
-- A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
 - Installing the Fedora package on KDE Plasma or another desktop no longer pulls in GNOME. The tray icon helper it suggests now comes only where GNOME Shell is already installed.
 - With Gmail shortcuts, V now moves a message into the label you pick and takes it out of the Inbox. Before, it only added the label and the message stayed in the Inbox. L still adds labels without moving.
 - On a Mac, Command+W closes a message you are writing, and the other windows apart from the main one, as it does the main window.
