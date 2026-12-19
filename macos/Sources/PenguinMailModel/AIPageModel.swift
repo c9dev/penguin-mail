@@ -12,6 +12,8 @@ public final class AIPageModel {
     public private(set) var page: AiPageData?
     /// The Connections, Found and Used For groups.
     public let connections = AIConnectionsModel()
+    /// Web Search and MCP Servers.
+    public let tools = AIToolsModel()
     /// What a language name that failed its check said, until the next
     /// change that works.
     public private(set) var languageError: String?
@@ -90,6 +92,7 @@ public final class AIPageModel {
     public func close() {
         closed = true
         connections.close()
+        tools.close()
         loader = nil
         changer = nil
     }

@@ -63,6 +63,20 @@ struct SettingsRenderTests {
         try render(AIPane(model: model), named: "settings-ai-other", size: CGSize(width: 600, height: 900))
     }
 
+    @Test func theMcpSheetAndWebSearchDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.ai)
+        let tools = model.ai.tools
+        await tools.chooseEngine(2)
+        try render(WebSearchGroup(model: tools).formStyleForTest, named: "settings-web", size: CGSize(width: 560, height: 360))
+        await tools.openSheet(editing: nil)
+        let sheet = try #require(tools.sheet)
+        sheet.name = "files"
+        sheet.url = "https://files.example/mcp"
+        try render(McpServerSheet(sheet: sheet, close: {}), named: "settings-mcp-sheet", size: CGSize(width: 500, height: 420))
+    }
+
     @Test func theNotificationsCalendarAndSyncPanesDraw() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
@@ -152,4 +166,9 @@ struct SettingsRenderTests {
         listener.listening = false
         #expect(!listener.takes(from: window), "asking: the buttons get the press")
     }
+}
+
+private extension View {
+    /// A group needs a form around it to draw as the pane does.
+    var formStyleForTest: some View { Form { self }.formStyle(.grouped) }
 }

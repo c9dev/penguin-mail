@@ -12,6 +12,8 @@ struct AIPane: View {
         Form {
             ConnectionsGroup(model: model.ai.connections)
             UsedForGroup(model: model.ai.connections)
+            WebSearchGroup(model: model.ai.tools)
+            McpGroup(model: model.ai.tools)
             if let page = model.ai.page {
                 PaneForm(
                     groups: [page.safety],
@@ -29,7 +31,13 @@ struct AIPane: View {
             }
         }
         .formStyle(.grouped)
-        .task { await model.load(.ai) }
+        .task {
+            await model.load(.ai)
+            // Status lines move while the page is open: a server starts or
+            // fails after the page was drawn.
+            model.ai.tools.startRefreshing()
+        }
+        .onDisappear { model.ai.tools.stopRefreshing() }
     }
 }
 

@@ -98,6 +98,18 @@ public final class SettingsModel {
             chooseUse: { try await handle.aiChooseUse(feature: $0, index: $1) },
             chooseModel: { try await handle.aiChooseModel(feature: $0, model: $1) },
             useFound: { try await handle.aiUseFound(index: $0) })
+        ai.tools.backend = AIToolsBackend(
+            web: { try await handle.aiWeb() },
+            chooseEngine: { try await handle.aiChooseEngine(index: $0) },
+            setSearxng: { try await handle.aiSetSearxng(address: $0) },
+            saveWebKey: { try await handle.aiSaveWebKey(key: $0, text: $1) },
+            testSearch: { try await handle.aiTestSearch(address: $0) },
+            mcp: { try await handle.aiMcp() },
+            editor: { try await handle.aiMcpEditor(name: $0) },
+            save: { try await handle.aiMcpSave(was: $0, input: $1) },
+            remove: { try await handle.aiMcpRemove(name: $0) },
+            enable: { try await handle.aiMcpEnable(name: $0, on: $1) },
+            test: { try await handle.aiMcpTest(was: $0, input: $1) })
     }
 
     /// Opens the window's side of the core, or nothing when the core is
@@ -178,6 +190,7 @@ public final class SettingsModel {
         case .ai:
             await ai.load()
             await ai.connections.load()
+            await ai.tools.load()
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }
