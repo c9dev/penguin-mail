@@ -239,6 +239,13 @@ pub struct EventBlockData {
     pub compact: bool,
     /// The person may drag it.
     pub movable: bool,
+    /// The occurrence's end, in milliseconds, which a drag keeps the
+    /// length of.
+    pub end: i64,
+    /// It covers whole days, as its dates are UTC dates.
+    pub all_day: bool,
+    /// The zone it is written in, which a move by days keeps the clock in.
+    pub zone: String,
     /// What a screen reader says.
     pub spoken: String,
     /// What a screen reader adds: the state, and how to move a movable
@@ -278,6 +285,9 @@ impl EventBlockData {
             pending: o.event.pending,
             compact,
             movable,
+            end: o.end,
+            all_day: o.event.all_day,
+            zone: o.event.zone.clone(),
             tooltip: spoken.clone(),
             spoken,
             hint,

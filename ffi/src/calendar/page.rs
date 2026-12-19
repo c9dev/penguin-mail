@@ -81,7 +81,7 @@ static NEXT_CALENDAR: AtomicU64 = AtomicU64::new(0);
 
 /// A calendar Swift has open, on the owner.
 pub(crate) struct OpenCalendar {
-    owned: RcWeak<Owned>,
+    pub(super) owned: RcWeak<Owned>,
     /// The key the owner files this calendar under.
     pub(super) key: u64,
     sink: Arc<dyn CalendarSink>,
@@ -90,11 +90,11 @@ pub(crate) struct OpenCalendar {
     closed: Cell<bool>,
     on_screen: Cell<bool>,
     kind: Cell<ViewKind>,
-    day: Cell<NaiveDate>,
+    pub(super) day: Cell<NaiveDate>,
     search: RefCell<String>,
     pub(super) accounts: RefCell<Vec<CalendarAccount>>,
     pub(super) calendars: RefCell<Calendars>,
-    hidden: RefCell<HashSet<(AccountId, String)>>,
+    pub(super) hidden: RefCell<HashSet<(AccountId, String)>>,
     /// What the page last read, for a redraw that reads nothing.
     pub(super) found: RefCell<Vec<Occurrence>>,
     /// The page last sent, so a size that changes nothing sends nothing.
@@ -114,6 +114,11 @@ pub(crate) struct OpenCalendar {
     sidebar_sent: RefCell<Option<CalendarSidebarData>>,
     /// The first day the agenda lists, which earlier days go above.
     agenda_first: RefCell<Option<String>>,
+    /// The run of keyboard nudges waiting for the keyboard to rest.
+    pub(super) nudging: RefCell<Option<super::drag::Nudging>>,
+    /// The quick create popovers Swift has open, by token.
+    pub(super) quicks: RefCell<std::collections::HashMap<u64, super::quick::Open>>,
+    pub(super) next_quick: Cell<u64>,
     #[cfg(feature = "fake")]
     hold: Option<Holding>,
 }
@@ -147,7 +152,7 @@ impl OpenCalendar {
     }
 
     /// The grid actually on screen: the agenda reads the month's range.
-    fn effective_kind(&self) -> ViewKind {
+    pub(super) fn effective_kind(&self) -> ViewKind {
         match self.kind.get() {
             ViewKind::Agenda => ViewKind::Month,
             other => other,
@@ -336,7 +341,7 @@ impl OpenCalendar {
     }
 
     /// Whether the person may drag `o`.
-    fn movable(&self, o: &Occurrence) -> bool {
+    pub(super) fn movable(&self, o: &Occurrence) -> bool {
         let access = self
             .calendars
             .borrow()
@@ -1388,6 +1393,9 @@ impl PenguinMail {
                     mini_stepped: Cell::new(None),
                     sidebar_sent: RefCell::default(),
                     agenda_first: RefCell::default(),
+                    nudging: RefCell::default(),
+                    quicks: RefCell::default(),
+                    next_quick: Cell::new(0),
                     #[cfg(feature = "fake")]
                     hold,
                 });
@@ -1495,7 +1503,7 @@ impl CalendarHandle {
         .await
     }
 
-    fn post(&self, job: impl FnOnce(Rc<OpenCalendar>) + Send + 'static) {
+    pub(super) fn post(&self, job: impl FnOnce(Rc<OpenCalendar>) + Send + 'static) {
         let Some(mail) = self.mail.upgrade() else {
             return;
         };
@@ -1805,6 +1813,8 @@ impl CalendarHandle {
         mail.post(move |owned| {
             if let Some(open) = owned.calendars_open.borrow_mut().remove(&key) {
                 open.closed.set(true);
+                open.nudging.take();
+                open.quicks.borrow_mut().clear();
                 // A question this calendar asked counts as Cancel.
                 owned.calendar_changes.cancel_for(key);
                 // The run holds the ports, which hold the view weakly; the

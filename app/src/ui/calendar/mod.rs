@@ -16,10 +16,10 @@
 #![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
 
 use crate::ui::safe_popover::safe_popup;
+use mailrs_client::calendar::quick as quick_rules;
 pub use mailrs_client::calendar::{
-    bar, core_calendar, holding, holidays, kinds, next, range, run, shown,
+    bar, changes, core_calendar, holding, holidays, kinds, next, range, run, shown,
 };
-use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
 pub mod agenda;
 pub mod attachments;
@@ -53,9 +53,9 @@ use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
+use mailrs_sync::calendar_copy::Held;
 use mailrs_sync::calendar_copy::Listed;
-use mailrs_sync::calendar_copy::event_change::{Ask, Edit, EventChange, Undo};
-use mailrs_sync::calendar_copy::{Held, new_event_id};
+use mailrs_sync::calendar_copy::event_change::{Ask, EventChange};
 use mailrs_sync::{Offers, SyncError, Withheld};
 
 use crate::ui::autocomplete::Contacts;
@@ -72,7 +72,7 @@ use month::MonthGrid;
 use popover::EventPopover;
 use quick::Quick;
 use range::{Range, ViewKind};
-use run::{CalendarRun, Changing, Outcome, PageId, date_of, day_span};
+use run::{CalendarRun, Outcome, PageId, date_of, day_span};
 use shown::{Refocus, Showing};
 use sidebar::{CalendarSidebar, ListChange};
 use time_grid::{AllDayStrip, GUTTER, TimeGrid};
@@ -1460,35 +1460,9 @@ impl CalendarView {
     ) {
         let this = Rc::clone(self);
         let o = o.clone();
-        let drag::Landing {
-            start,
-            end,
-            all_day,
-        } = landing;
         glib::spawn_future_local(async move {
             let rules = this.series_rules(&o).await;
-            let mut draft = Draft::open(&o, &rules, draft::local_zone());
-            draft.land(start, end, all_day);
-            let when = words::landing_words(start, end, all_day, &draft::local_zone());
-            let edited = draft.to_event(&new_event_id(), &new_event_id());
-            let how = Edit {
-                moves: true,
-                ..Edit::default()
-            };
-            let changing = Changing {
-                account_id: o.account_id,
-                change: EventChange::Edit {
-                    occurrence: o.clone(),
-                    edited,
-                    how,
-                },
-                kept_time: None,
-                shown: Event::clone(&o.event),
-                when: Some(when),
-                undo: Undo::Offer,
-                said: gettext("Moved “{title}”"),
-                failed: gettext("Could not move the event: {reason}"),
-            };
+            let changing = changes::moving(&o, &rules, landing, draft::local_zone());
             match this.run.change(changing).await {
                 // A drop from the all-day row marked its hour in the grid,
                 // which a refill keeps for quick create.
@@ -2639,20 +2613,17 @@ impl CalendarView {
     /// The draft for a new event from `start` to `end` on the default
     /// calendar, or `None` when no calendar takes new events.
     fn fresh_draft(&self, start: EpochMillis, end: EpochMillis) -> Option<Draft> {
-        let (account, calendar) = self.settings_with(|settings| {
-            draft::preferred_calendar(
-                &self.offered(),
+        let offered = self.offered();
+        self.settings_with(|settings| {
+            quick_rules::fresh_draft(
+                &offered,
                 settings.preferred_account(mailrs_client::settings::AccountUse::Calendar),
                 settings.last_calendar_account.as_deref(),
+                start,
+                end,
+                draft::local_zone(),
             )
-        })?;
-        Some(Draft::new(
-            account,
-            &calendar,
-            start,
-            end,
-            draft::local_zone(),
-        ))
+        })
     }
 
     /// The occurrence whose block has the keyboard focus, wherever it is
@@ -2679,9 +2650,6 @@ impl CalendarView {
     /// else at the time last clicked, else near now, else the range's
     /// first morning.
     fn slot(&self) -> (EpochMillis, EpochMillis) {
-        let range = Range::around(self.effective_kind(), self.day.get());
-        let span = range.span(&chrono::Local);
-        let morning = layout::instant_at(range.first, 9.0, &chrono::Local);
         let focused = self.focused().map(|o| (o.start, o.end));
         let cursor = self
             .pages
@@ -2691,7 +2659,14 @@ impl CalendarView {
                 PageView::Grid(grid) => grid.grid.cursor(),
                 PageView::Month(_) => None,
             });
-        drag::new_slot(focused, cursor, mailrs_sync::now_millis(), span, morning)
+        quick_rules::slot(
+            self.effective_kind(),
+            self.day.get(),
+            focused,
+            cursor,
+            mailrs_sync::now_millis(),
+            &chrono::Local,
+        )
     }
 
     /// The + button: the editor on a new event at the slot.
@@ -2708,26 +2683,21 @@ impl CalendarView {
     pub fn new_event_as(self: &Rc<Self>, choice: draft::TypeChoice) {
         let (start, end) = self.slot();
         let offered = self.offered();
-        let Some(default) = self.settings_with(|settings| {
-            draft::preferred_calendar(
+        let Some(draft) = self.settings_with(|settings| {
+            quick_rules::typed_draft(
+                choice,
                 &offered,
+                |id| self.offers_of(id),
                 settings.preferred_account(mailrs_client::settings::AccountUse::Calendar),
                 settings.last_calendar_account.as_deref(),
+                start,
+                end,
+                chrono::Local::now().date_naive(),
+                draft::local_zone(),
             )
         }) else {
             return;
         };
-        let Some((account, calendar)) =
-            draft::calendar_for(choice, &offered, |id| self.offers_of(id), &default)
-        else {
-            return;
-        };
-        let mut draft = Draft::new(account, &calendar, start, end, draft::local_zone());
-        draft.new_as(
-            choice,
-            chrono::Local::now().date_naive(),
-            self.offers_of(account).declines,
-        );
         self.edit(draft);
     }
 
@@ -2754,8 +2724,8 @@ impl CalendarView {
     /// focused day both land here, since a month cell has no time of day
     /// of its own to click.
     pub(super) fn quick_create_on_day(self: &Rc<Self>, day: NaiveDate) {
-        let nine = layout::instant_at(day, 9.0, &chrono::Local);
-        self.quick_create_at(nine, nine + 3_600_000);
+        let (start, end) = quick_rules::nine_on(day, &chrono::Local);
+        self.quick_create_at(start, end);
     }
 
     /// The widget to point quick create's popover at, and the slot's
@@ -2824,68 +2794,44 @@ impl CalendarView {
             self.clear_ghost();
             return self.edit(draft);
         };
-        let choices = self.offered();
-        let current = choices
-            .iter()
-            .position(|(a, _, c)| *a == draft.account_id && c.id == draft.calendar)
-            .unwrap_or(0);
+        let quick = Rc::new(quick_rules::Quick::new(draft, self.offered(), |id| {
+            self.offers_of(id)
+        }));
         let today = chrono::Local::now().date_naive();
-        let types: Vec<_> = choices
-            .iter()
-            .map(|(account, _, calendar)| draft::type_switch(&self.offers_of(*account), calendar))
-            .collect();
-        let declines: Vec<bool> = choices
-            .iter()
-            .map(|(account, _, _)| self.offers_of(*account).declines)
-            .collect();
         // The time line and the ghost card follow the type: focus time
         // runs two hours, out of office whole days, which the all-day row
         // shows rather than the grid.
-        let shaped = draft.clone();
         let marked = Rc::downgrade(self);
+        let timing = Rc::clone(&quick);
         let when = move |choice| {
-            let mut shaped = shaped.clone();
-            shaped.new_as(choice, today, true);
+            let (words, ghost) = timing.when(choice, today, draft::local_zone());
             if let Some(view) = marked.upgrade() {
-                view.show_ghost(
-                    (choice != draft::TypeChoice::OutOfOffice)
-                        .then_some((shaped.start, shaped.end)),
-                );
+                view.show_ghost(ghost);
             }
-            words::span_words(shaped.start, shaped.end, shaped.all_day, &chrono::Local)
+            words
         };
         let (save_view, more_view) = (Rc::clone(self), Rc::clone(self));
-        let picked = Rc::new(choices.clone());
-        let (save_picked, more_picked) = (Rc::clone(&picked), picked);
-        // A calendar picked in the popover starts the draft again on it,
-        // so its zone and reminders follow, as the editor's choice does.
-        let on = move |choices: &[(AccountId, String, Calendar)],
-                       index: usize,
-                       title: String,
-                       choice| {
-            let mut draft = match choices.get(index) {
-                Some((account, _, calendar)) if index != current => {
-                    Draft::new(*account, calendar, start, end, draft::local_zone())
-                }
-                _ => draft.clone(),
-            };
-            draft.new_as(choice, today, declines.get(index).copied().unwrap_or(false));
-            draft.title = title;
-            draft
-        };
-        let on_more = on.clone();
+        let (saving, more) = (Rc::clone(&quick), Rc::clone(&quick));
         self.quick.show(
             &anchor,
             &rect,
             side,
             when,
-            choices,
-            types,
-            current,
+            quick.choices.clone(),
+            quick.types.clone(),
+            quick.current,
             move |title, index, choice| {
-                save_view.save_draft(on(&save_picked, index, title, choice))
+                save_view.save_draft(saving.drafted(
+                    index,
+                    title,
+                    choice,
+                    today,
+                    draft::local_zone(),
+                ))
             },
-            move |title, index, choice| more_view.edit(on_more(&more_picked, index, title, choice)),
+            move |title, index, choice| {
+                more_view.edit(more.drafted(index, title, choice, today, draft::local_zone()))
+            },
         );
     }
 
@@ -2975,20 +2921,7 @@ impl CalendarView {
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let account_id = draft.account_id;
-            let changing = Changing {
-                account_id,
-                change: draft::change_of(&draft),
-                // Keep Old Time writes the other edits at the time the
-                // event had.
-                kept_time: Some(draft::change_of(&draft.without_move())),
-                shown: draft.base.clone().unwrap_or_default(),
-                when: draft.moved().then(|| {
-                    words::span_words(draft.start, draft.end, draft.all_day, &draft::local_zone())
-                }),
-                undo: Undo::Skip,
-                said: String::new(),
-                failed: gettext("Could not save the event: {reason}"),
-            };
+            let changing = changes::saving(&draft, draft::local_zone());
             if run.change(changing).await == Outcome::Done
                 && draft.is_new()
                 && let Some(view) = weak.upgrade()

@@ -3,17 +3,21 @@
 //! change waits under. The offer is a state machine on a clock the caller
 //! hands in, so a window's timer and a test's clock drive it the same way.
 
+use chrono_tz::Tz;
+use mailrs_domain::calendar::series;
 use mailrs_domain::calendar::{Event, Occurrence};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::gettext;
 use mailrs_sync::calendar_copy::event_change::{
-    Action, EventChange, Facts, Question, Undo, question,
+    Action, Edit, EventChange, Facts, Question, Undo, question,
 };
+use mailrs_sync::calendar_copy::new_event_id;
 
+use super::draft::{self, Draft};
+use super::drag::Landing;
 use super::holding::{Groups, Holding};
 use super::run::Changing;
-use crate::calendar::draft;
-use mailrs_domain::calendar::series;
+use crate::calendar_words as words;
 
 /// How long an Undo offer stays up before the change goes out.
 pub const UNDO_SECONDS: u64 = 10;
@@ -33,6 +37,57 @@ pub fn removing(o: &Occurrence) -> Changing {
         undo: Undo::Offer,
         said,
         failed: gettext("Could not delete the event: {reason}"),
+    }
+}
+
+/// The move of `o` to `landing`, written through the draft so a weekly
+/// series moved to another day moves its day in the rule. `rules` are the
+/// series' own, `zone` the one the person reads times in. The move always
+/// asks, and the card stays where it landed until the write is held.
+pub fn moving(o: &Occurrence, rules: &[String], landing: Landing, zone: Tz) -> Changing {
+    let Landing {
+        start,
+        end,
+        all_day,
+    } = landing;
+    let mut draft = Draft::open(o, rules, zone);
+    draft.land(start, end, all_day);
+    let when = words::landing_words(start, end, all_day, &zone);
+    let edited = draft.to_event(&new_event_id(), &new_event_id());
+    Changing {
+        account_id: o.account_id,
+        change: EventChange::Edit {
+            occurrence: o.clone(),
+            edited,
+            how: Edit {
+                moves: true,
+                ..Edit::default()
+            },
+        },
+        kept_time: None,
+        shown: Event::clone(&o.event),
+        when: Some(when),
+        undo: Undo::Offer,
+        said: gettext("Moved “{title}”"),
+        failed: gettext("Could not move the event: {reason}"),
+    }
+}
+
+/// The write of a new or changed event. A new time is confirmed first, and
+/// so is a change the guests of a meeting would see; Keep Old Time writes
+/// the other edits at the time the event had.
+pub fn saving(draft: &Draft, zone: Tz) -> Changing {
+    Changing {
+        account_id: draft.account_id,
+        change: draft::change_of(draft),
+        kept_time: Some(draft::change_of(&draft.without_move())),
+        shown: draft.base.clone().unwrap_or_default(),
+        when: draft
+            .moved()
+            .then(|| words::span_words(draft.start, draft.end, draft.all_day, &zone)),
+        undo: Undo::Skip,
+        said: String::new(),
+        failed: gettext("Could not save the event: {reason}"),
     }
 }
 
@@ -232,6 +287,58 @@ mod tests {
 
     fn offers() -> Offers<&'static str> {
         Offers::new()
+    }
+
+    const H: i64 = 3_600_000;
+
+    fn lunch() -> Occurrence {
+        Occurrence {
+            account_id: 1,
+            start: 12 * H,
+            end: 13 * H,
+            event: std::sync::Arc::new(Event {
+                id: "lunch".into(),
+                calendar: "me".into(),
+                title: "Lunch".into(),
+                start: 12 * H,
+                end: 13 * H,
+                zone: "UTC".into(),
+                ..Event::default()
+            }),
+        }
+    }
+
+    #[test]
+    fn a_move_always_asks_and_names_the_new_time() {
+        let changing = moving(
+            &lunch(),
+            &[],
+            Landing {
+                start: 14 * H,
+                end: 15 * H,
+                all_day: false,
+            },
+            Tz::UTC,
+        );
+        assert_eq!(changing.undo, Undo::Offer);
+        assert!(changing.when.is_some_and(|when| !when.is_empty()));
+        assert_eq!(changing.said, "Moved “{title}”");
+        let EventChange::Edit { how, edited, .. } = changing.change else {
+            panic!("a move is an edit");
+        };
+        assert!(how.moves);
+        assert_eq!((edited.start, edited.end), (14 * H, 15 * H));
+    }
+
+    #[test]
+    fn a_save_is_written_at_once_and_says_when_it_moves() {
+        let draft = Draft::open(&lunch(), &[], Tz::UTC);
+        let still = saving(&draft, Tz::UTC);
+        assert_eq!(still.undo, Undo::Skip);
+        assert_eq!(still.when, None, "nothing moved");
+        let mut later = draft.clone();
+        later.land(14 * H, 15 * H, false);
+        assert!(saving(&later, Tz::UTC).when.is_some());
     }
 
     #[test]

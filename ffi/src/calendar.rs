@@ -4,9 +4,11 @@
 
 mod changes;
 mod details;
+mod drag;
 mod keep;
 mod manage;
 mod page;
+mod quick;
 mod records;
 mod spaces;
 
@@ -17,6 +19,13 @@ pub use changes::{
     CalendarListener, CalendarUndoData, EventChangeOutcome, EventQuestionData, EventResponseData,
     EventResponseLook, EventScopeData,
 };
+pub use drag::{
+    DragEdgeKind, DragGrabData, DragHandleKind, EventSpanData, drag_all_day_on, drag_banded,
+    drag_by_days, drag_click_slot, drag_edge_at, drag_follow, drag_grab, drag_handle_at,
+    drag_instant, drag_is_click, drag_month_day_at, drag_resize_days, drag_selection,
+    drag_settle, drag_strip_landing, drag_timed_at,
+};
+pub use quick::{QuickCalendarData, QuickEventData, QuickWhenData};
 pub use details::{
     DetailsFocusKind, DetailsGuestData, DetailsLinkData, EventAnswerData, EventAnswersData,
     EventDetailsData, EventFileData, NoteRunData,

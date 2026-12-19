@@ -92,6 +92,12 @@ impl Closable for EventChangeOutcome {
     }
 }
 
+impl Closable for Option<super::drag::EventSpanData> {
+    fn closed() -> Self {
+        None
+    }
+}
+
 impl Closable for Vec<LaterChoice> {
     fn closed() -> Self {
         Vec::new()
@@ -160,7 +166,7 @@ impl OwnedChanges {
         self.listener.borrow().clone()
     }
 
-    fn now(&self) -> u64 {
+    pub(super) fn now(&self) -> u64 {
         u64::try_from(self.clock.elapsed().as_millis()).unwrap_or(u64::MAX)
     }
 
@@ -469,7 +475,7 @@ pub(crate) async fn commit_all(owned: &Rc<Owned>) {
     }
 }
 
-fn outcome(done: mailrs_client::calendar::run::Outcome) -> EventChangeOutcome {
+pub(super) fn outcome(done: mailrs_client::calendar::run::Outcome) -> EventChangeOutcome {
     use mailrs_client::calendar::run::Outcome;
     match done {
         Outcome::Done => EventChangeOutcome::Done,

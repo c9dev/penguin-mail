@@ -194,7 +194,7 @@ impl EventDetailsData {
 }
 
 /// The zone the Mac is set to, UTC when it names none the app knows.
-fn desktop_zone() -> Tz {
+pub(super) fn desktop_zone() -> Tz {
     iana_time_zone::get_timezone()
         .ok()
         .and_then(|name| name.parse().ok())

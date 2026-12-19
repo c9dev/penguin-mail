@@ -144,7 +144,8 @@ struct CalendarModelTests {
             let spot = EventSpotData(account: 1, calendar: "c", id: title, start: 0)
             let block = EventBlockData(
                 spot: spot, title: title, time: "", startTime: "", color: "", state: .answered,
-                look: .plain, pending: false, compact: false, movable: false, spoken: title, hint: "",
+                look: .plain, pending: false, compact: false, movable: false, end: 0, allDay: false, zone: "UTC",
+                spoken: title, hint: "",
                 tooltip: "")
             return AgendaRowData(block: block, when: "", subtitle: "")
         }

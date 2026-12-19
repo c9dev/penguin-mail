@@ -20,6 +20,7 @@ pub mod holidays;
 pub mod kinds;
 pub mod month;
 pub mod next;
+pub mod quick;
 pub mod range;
 pub mod run;
 pub mod scope;
