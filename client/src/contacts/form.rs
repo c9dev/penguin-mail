@@ -426,6 +426,20 @@ pub fn sections(values: &Values, new: bool) -> Vec<Section> {
     ]
 }
 
+/// The line that deletes the contact a form edits, none when the account
+/// keeps the contact read only.
+pub fn delete_line(contact: &Contact) -> Option<String> {
+    (!contact.details.read_only).then(|| {
+        fill(
+            &gettext("Delete {name} from {account}"),
+            &[
+                ("name", contact.display()),
+                ("account", &account_label(contact.account_id).short),
+            ],
+        )
+    })
+}
+
 /// The words above a new contact's form.
 pub fn new_hint() -> String {
     gettext(
@@ -640,6 +654,18 @@ mod tests {
         c.details.groups = vec!["Family".into()];
         c.details.revision = "r1".into();
         c
+    }
+
+    #[test]
+    fn the_delete_line_names_the_contact_and_its_account_and_a_read_only_one_has_none() {
+        data_of(vec![], vec![]);
+        let mut ours = contact(1, "r1", "Ada Lovelace", &["ada@x.example"]);
+        assert_eq!(
+            delete_line(&ours).as_deref(),
+            Some("Delete Ada Lovelace from Work")
+        );
+        ours.details.read_only = true;
+        assert_eq!(delete_line(&ours), None);
     }
 
     #[test]

@@ -1085,7 +1085,10 @@ fn a_delete_answered_after_close_still_tells_the_composers() {
 
 // The form and the photo.
 
-use mailrs_ffi::{ContactFormData, FormSectionKind, PersonPageData, PhotoChangeData, SaveOutcome};
+use mailrs_ffi::{
+    ContactFormData, ContactValuesData, FormSectionKind, PersonPageData, PhotoChangeData,
+    SaveOutcome,
+};
 
 fn form_now(heard: &Heard) -> Option<ContactFormData> {
     match heard.pages.lock().unwrap().last() {
@@ -1588,4 +1591,75 @@ fn closing_the_contacts_drops_a_save_answer_and_keeps_what_was_written() {
         assert_eq!(rows(&again), 13, "{mode:?}: the contact was written");
         running.mail.close();
     }
+}
+
+#[test]
+fn the_form_offers_to_delete_the_contact_it_edits_and_only_that_one() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (heard, space) = space(&mut running);
+        running.wait(30, space.begin_new()).unwrap();
+        until("the new form", &heard, |h| form_now(h).is_some());
+        assert_eq!(
+            form_now(&heard).unwrap().delete,
+            None,
+            "{mode:?}: nothing to delete"
+        );
+        let form = open_form_of(&mut running, &heard, &space, "Priya");
+        let line = form.delete.clone().expect("a saved contact can be deleted");
+        assert!(line.starts_with("Delete Priya Raman from "), "{line}");
+        // The form deletes the contact it edits, not the one the row shows.
+        let other = form
+            .others
+            .iter()
+            .find(|k| Some(*k) != form.editing.as_ref())
+            .cloned()
+            .expect("another account holds Priya");
+        running.wait(30, space.edit(Some(other.clone()))).unwrap();
+        until("the other form", &heard, |h| {
+            form_now(h).is_some_and(|f| f.editing.as_ref() == Some(&other))
+        });
+        running.wait(30, space.delete_contact(other)).unwrap();
+        until("the lane", &heard, |h| {
+            lane_now(h).is_some_and(|l| l.words.contains("still has this person"))
+        });
+        assert_eq!(
+            rows(&heard),
+            12,
+            "{mode:?}: the person stays in the other accounts"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn saving_a_new_contact_needs_a_name_or_an_address_and_an_account() {
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    let mail = &running.mail;
+    let mut values = ContactValuesData {
+        name: String::new(),
+        organization: String::new(),
+        emails: vec![String::new()],
+        phones: Vec::new(),
+        birthday: String::new(),
+        notes: String::new(),
+        addresses: Vec::new(),
+        urls: Vec::new(),
+        groups: Vec::new(),
+        dates: Vec::new(),
+        custom: Vec::new(),
+    };
+    assert!(!mail.contact_can_save_new(values.clone(), true));
+    values.name = "  Nina ".into();
+    assert!(mail.contact_can_save_new(values.clone(), true));
+    assert!(
+        !mail.contact_can_save_new(values.clone(), false),
+        "no account keeps contacts"
+    );
+    values.name.clear();
+    values.emails = vec!["nina@example.org".into()];
+    assert!(mail.contact_can_save_new(values, true));
+    running.mail.close();
 }

@@ -66,13 +66,12 @@ pub(super) fn choose(parent: &gtk::Widget, selected: impl Fn(Vec<u8>, gdk::Textu
             return;
         };
         let Some(texture) = texture else {
+            let words = mailrs_client::photos::refusal();
             let error = adw::AlertDialog::builder()
-                .heading(gettext("Could Not Open Photo"))
-                .body(gettext(
-                    "Choose an image smaller than 16 MB with no more than 32 million pixels.",
-                ))
+                .heading(words.heading)
+                .body(words.body)
                 .build();
-            error.add_response("close", &gettext("Close"));
+            error.add_response("close", &words.close);
             error.present(Some(&parent));
             return;
         };

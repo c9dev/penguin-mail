@@ -27,6 +27,25 @@ struct ContactsSpace: View {
                 text: Binding(get: { contacts.searchText }, set: { contacts.search($0) }),
                 shown: $searchShown,
                 prompt: contacts.list?.placeholder ?? tr("Search contacts")))
+        .toolbar {
+            ToolbarItem {
+                Button { contacts.beginNew() } label: {
+                    Label(tr("New Contact"), systemImage: "plus")
+                }
+                .help(tr("New Contact"))
+            }
+        }
+        // Rust's question before a move that would lose what the form holds.
+        .alert(
+            contacts.question?.heading ?? "",
+            isPresented: Binding(get: { contacts.question != nil }, set: { _ in }),
+            presenting: contacts.question
+        ) { asked in
+            Button(asked.keep, role: .cancel) { Task { await contacts.answer(discard: false) } }
+            Button(asked.discard, role: .destructive) { Task { await contacts.answer(discard: true) } }
+        } message: { asked in
+            Text(asked.body)
+        }
         // Command-F puts the cursor in the field.
         .onChange(of: contacts.searchRequested) { searchShown = true }
         .alert(
@@ -78,6 +97,8 @@ struct ContactDetail: View {
                 case .merge(let page): MergePage(page: page, model: model, palette: palette)
                 case .link(let page): LinkPage(page: page, model: model, palette: palette)
                 case .from(let page): FromMailPage(page: page, model: model, palette: palette)
+                case .form:
+                    if let form = model.form { ContactForm(form: form, model: model, palette: palette) }
                 default: Color.clear
                 }
             }

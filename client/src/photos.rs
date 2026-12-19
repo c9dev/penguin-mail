@@ -5,6 +5,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use mailrs_domain::translate::gettext;
+
 /// Contact photo files on disk, by lower-case address.
 pub type Files = HashMap<String, PathBuf>;
 
@@ -96,6 +98,23 @@ pub fn readable(width: u32, height: u32, bytes: u64) -> bool {
         && u64::from(width) * u64::from(height) <= MOST_PICTURE_PIXELS
 }
 
+/// What a photo that cannot be opened says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    pub heading: String,
+    pub body: String,
+    pub close: String,
+}
+
+/// The words for a photo that is too big, empty or not a picture.
+pub fn refusal() -> Refusal {
+    Refusal {
+        heading: gettext("Could Not Open Photo"),
+        body: gettext("Choose an image smaller than 16 MB with no more than 32 million pixels."),
+        close: gettext("Close"),
+    }
+}
+
 /// The side of a face photo, in pixels.
 pub const FACE: usize = 256;
 
@@ -146,6 +165,14 @@ pub fn crop_rgba(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_photo_that_cannot_be_opened_names_both_limits() {
+        let words = refusal();
+        assert_eq!(words.heading, "Could Not Open Photo");
+        assert!(words.body.contains("16 MB") && words.body.contains("32 million"));
+        assert_eq!(words.close, "Close");
+    }
+
     use super::*;
 
     #[test]

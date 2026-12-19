@@ -7,7 +7,9 @@ use mailrs_client::contacts::form::Values;
 use mailrs_client::photos;
 
 use super::handle::{ContactsHandle, asked};
-use super::records::{ContactKeyData, ContactValuesData, PhotoChangeData, SaveOutcome, SquareData};
+use super::records::{
+    ContactKeyData, ContactValuesData, PhotoChangeData, PhotoRefusalData, SaveOutcome, SquareData,
+};
 use crate::{FfiError, PenguinMail};
 
 #[uniffi::export]
@@ -37,6 +39,16 @@ impl ContactsHandle {
     pub async fn cancel_form(&self) -> Result<(), FfiError> {
         self.on_open((), |run, sink| {
             Box::pin(async move { asked(&sink, run.cancel_form().await) })
+        })
+        .await
+    }
+
+    /// Deletes the contact the form edits, which is not always the one its
+    /// row shows. Say so in the lane, with an Undo.
+    pub async fn delete_contact(&self, key: ContactKeyData) -> Result<(), FfiError> {
+        let key = (key.account, key.resource);
+        self.on_open((), move |run, _| {
+            Box::pin(async move { run.delete(vec![key]).await })
         })
         .await
     }
@@ -80,6 +92,22 @@ impl PenguinMail {
             top: square.top,
             side: square.side,
             face: photos::FACE as u32,
+        }
+    }
+
+    /// Whether a new contact can be saved: it has a name or an address,
+    /// and some account keeps contacts.
+    pub fn contact_can_save_new(&self, values: ContactValuesData, has_target: bool) -> bool {
+        mailrs_client::contacts::form::can_save_new(&values.into(), has_target)
+    }
+
+    /// What to say about a photo that cannot be opened.
+    pub fn photo_refusal(&self) -> PhotoRefusalData {
+        let words = photos::refusal();
+        PhotoRefusalData {
+            heading: words.heading,
+            body: words.body,
+            close: words.close,
         }
     }
 

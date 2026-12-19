@@ -716,6 +716,8 @@ pub struct ContactFormData {
     pub no_targets: Option<String>,
     /// The contact being edited.
     pub editing: Option<ContactKeyData>,
+    /// "Delete Ada from Work", none for a new contact or a read only one.
+    pub delete: Option<String>,
 }
 
 fn form_data(open: Open) -> ContactFormData {
@@ -762,6 +764,7 @@ fn form_data(open: Open) -> ContactFormData {
             .collect(),
         has_photo: open.has_photo,
         no_targets: open.no_targets,
+        delete: open.original.as_ref().and_then(form::delete_line),
         editing: open.original.map(|c| ContactKeyData {
             account: c.account_id,
             resource: c.resource,
@@ -929,4 +932,12 @@ impl From<ContactValuesData> for form::Values {
             custom: v.custom.into_iter().map(field).collect(),
         }
     }
+}
+
+/// What a photo that cannot be opened says.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PhotoRefusalData {
+    pub heading: String,
+    pub body: String,
+    pub close: String,
 }

@@ -32,6 +32,9 @@ public final class ContactsModel {
     /// The rows Command-click or Shift-click picked together, when there are
     /// several: the page column then offers to delete them all.
     public private(set) var marked: Set<String> = []
+    /// The form the page column shows, while Rust shows one. It keeps the
+    /// typing when Rust draws the same form again.
+    public private(set) var form: ContactFormModel?
     /// Rust's question before contacts are turned off for an account, while
     /// it is up.
     public private(set) var turnOffAsk: TurnOffAsk?
@@ -130,6 +133,7 @@ public final class ContactsModel {
         banner = nil
         lane = nil
         question = nil
+        form = nil
         viewingPhoto = nil
         searchText = ""
     }
@@ -279,6 +283,59 @@ public final class ContactsModel {
 
     public func cancelTurnOff() { turnOffAsk = nil }
 
+    /// The face of the person on the page, for the form's photo.
+    public var facePhoto: ContactFaceData? {
+        if case .person(let page) = page { return page.face }
+        return nil
+    }
+
+    /// An account's short name, as the chips draw it.
+    public func accountName(_ account: Int64) -> String {
+        sidebar?.accounts.first { $0.account == account }?.chip.full ?? "\(account)"
+    }
+
+    // The form
+
+    /// New Contact.
+    public func beginNew() {
+        send { _ = try? await $0.beginNew() }
+    }
+
+    /// Edit on a person's page, or choosing another of their contacts in
+    /// the form. A form that holds typing asks first.
+    public func edit(_ key: ContactKeyData?) {
+        send { _ = try? await $0.edit(key: key) }
+    }
+
+    /// Cancel on the form.
+    public func cancelForm() {
+        send { _ = try? await $0.cancelForm() }
+    }
+
+    /// The answer to Rust's "Discard Contact Changes?".
+    public func answer(discard: Bool) async {
+        question = nil
+        await perform { _ = try? await $0.left(discard: discard) }
+    }
+
+    /// Save. Rust writes what changed and draws the person; if it refuses,
+    /// its words stay in the form.
+    public func saveForm() async {
+        guard let form, let account = form.account else { return }
+        form.saveStarted()
+        let answer = Answer<SaveOutcome>()
+        let (values, photo) = (form.values, form.photoChange)
+        await perform { answer.value = try? await $0.save(values: values, target: account, photo: photo) }
+        guard !closed else { return }
+        if case .said(let words) = answer.value { form.saveEnded(words) } else { form.saveEnded(nil) }
+    }
+
+    /// The form's Delete line: deletes the contact it edits.
+    public func deleteFormContact() {
+        guard let key = form?.data.editing else { return }
+        send { _ = try? await $0.deleteContact(key: key) }
+    }
+
     /// Which of a merge row's two contacts is kept.
     public func keepContact(_ index: UInt32) async {
         guard let row = shownRow else { return }
@@ -333,6 +390,18 @@ public final class ContactsModel {
 
     func heard(page: ContactPageData) {
         guard !closed else { return }
+        if case .form(let data) = page {
+            // The same form drawn again (a reload under it) keeps the typing.
+            if form?.data.editing != data.editing || form?.data.new != data.new || form == nil {
+                let opened = ContactFormModel(data: data, mail: mail)
+                opened.dirtyChanged = { [weak self] dirty in
+                    self?.send { _ = try? await $0.formChanged(dirty: dirty) }
+                }
+                form = opened
+            }
+        } else {
+            form = nil
+        }
         self.page = page
     }
 
