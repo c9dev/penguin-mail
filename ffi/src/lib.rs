@@ -19,6 +19,7 @@ mod auto_reply;
 mod autosave;
 mod body;
 mod calendar;
+mod calendar_file;
 mod categories;
 mod commands;
 mod compose;
@@ -171,6 +172,10 @@ pub use hidden::{
 };
 #[cfg(feature = "fake")]
 pub use listing::Hold;
+pub use calendar_file::{
+    CalendarFileHandle, CalendarFilePlan, CalendarFileSink, FileStampData, ReopenKind,
+    calendar_file_plan,
+};
 pub use loose::{LooseFileData, TitleData};
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,

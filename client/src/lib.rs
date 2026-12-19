@@ -13,6 +13,7 @@ pub mod booking_reader;
 pub mod booking_words;
 pub mod calendar;
 pub mod calendar_layout;
+pub mod calendar_file;
 pub mod calendar_words;
 pub mod categories;
 pub mod certificate;

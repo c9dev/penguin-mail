@@ -21,6 +21,7 @@ mod body;
 mod calendar;
 mod calendar_changes;
 mod calendar_editor;
+mod calendar_file;
 mod calendar_next;
 mod commands;
 mod compose;

@@ -63,7 +63,7 @@ type AppAction = Box<dyn Fn(&Rc<App>)>;
 
 type CalendarFile = (
     PathBuf,
-    Option<(Option<std::time::SystemTime>, u64)>,
+    Option<mailrs_client::calendar_file::Stamp>,
     glib::WeakRef<adw::Window>,
 );
 
