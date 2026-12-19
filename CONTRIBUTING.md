@@ -163,7 +163,9 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           changes, contacts (the keeper, the lists, the page, the form,
           the card and the commands), the conversation page,
           drafts and the messages built from them, what gpg and gpgsm
-          said about a message, translating one, the thread on
+          said about a message, what they hold and the import of a key
+          or certificate file (key_import, preferences::protection),
+          translating one, the thread on
           screen with the two runs that change it, the settings,
           account setup and the certificate review, what an account
           offers, rules, contacts, the model that reads bookings,

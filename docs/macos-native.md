@@ -115,8 +115,8 @@ and Automatic Reply is a sheet from the account's menu; when a switch to JMAP
 turned rules off, its line has a Show Rules button. Keyboard shortcuts are
 recorded with a sheet that reads the key press and sends it to Rust, which
 decides what it means, swaps and refusals included. The assistant's settings
-come with the assistant, and the signing and encryption settings with
-encryption.
+come with the assistant. Settings > Writing holds Signing and Encryption
+where gpg or gpgsm is installed, described below.
 
 The main window is at parity with the GTK app. Several rows can be selected,
 across accounts, and an action acts on all of them with one toast and one
@@ -171,6 +171,19 @@ a double click or Edit, Bcc and files included; one the server still holds
 for its hour opens read-only under a banner with Cancel Send. Edit > Undo in
 a composer or a message window leaves the main window's last mail action
 alone.
+
+Signing and Encryption in Settings > Writing names the programs that hold your
+keys, says which of your addresses gpg holds a key for and gpgsm a certificate
+for, and has the two switches Sign My Messages by Default and Encrypt When I
+Can. Import chooses a key file or a certificate file; the app reads the file,
+hands its bytes to Rust and shows what Rust reports: what came in, with Try
+Again when a passphrase was wrong or never typed. gpg and gpgsm do the work
+and ask for the passphrase themselves, through your own pinentry; the app never
+sees it, and the demo refuses to touch your keyring. The group is absent with
+neither program installed. A Mac app started from the Finder has a short
+`PATH`, so the app also looks in Homebrew's, MacPorts' and GPG Suite's folders.
+A message's card above its page says what the engine made of it, and a screen
+reader reads its tone ("Checked", "Warning", "Not checked") before the words.
 
 The calendar sits beside Mail in the same window. A switch at the top of the
 sidebar (Option-1 for Mail, Option-2 for the Calendar, both in the View menu)
@@ -251,7 +264,7 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: encryption (H), the
+in `docs/superpowers/plans`: the
 assistant with its pills (I), and the remaining app shell with loose
 messages, storage warnings and the restart offer (J). The main window's
 toolbar is the system's own, which the person customizes.
