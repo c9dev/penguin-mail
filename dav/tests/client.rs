@@ -157,6 +157,50 @@ async fn a_put_sends_if_match_and_answers_the_new_etag() {
     assert_eq!(etag.as_deref(), Some("\"2\""));
 }
 
+/// Open-Xchange (mailbox.org) lists a bare `getetag` and quotes the PUT's.
+#[tokio::test]
+async fn a_bare_listed_etag_is_sent_back_quoted_and_a_quoted_or_weak_one_is_kept() {
+    let listing = r#"<?xml version="1.0"?><D:multistatus xmlns:D="DAV:"><D:response>
+<D:href>/me/work/a.ics</D:href><D:propstat><D:prop><D:getetag>5-7-1700</D:getetag></D:prop>
+<D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"#;
+    let server = MockServer::start().await;
+    Mock::given(method("REPORT"))
+        .respond_with(multistatus(listing.into()))
+        .mount(&server)
+        .await;
+    for (sent, wired) in [
+        ("5-7-1700", "\"5-7-1700\""),
+        ("\"5-7-1700\"", "\"5-7-1700\""),
+        ("W/\"x\"", "W/\"x\""),
+    ] {
+        Mock::given(method("PUT"))
+            .and(path("/me/work/a.ics"))
+            .and(header("If-Match", wired))
+            .respond_with(ResponseTemplate::new(204).insert_header("ETag", "9-8"))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let c = client(&server);
+        let listed = c.members("/me/work/", Kind::Calendar, None).await.unwrap();
+        assert_eq!(listed[0].etag, "\"5-7-1700\"");
+        let answered = c
+            .put(
+                "/me/work/a.ics",
+                "x",
+                Kind::Calendar,
+                Precondition::Match(sent.into()),
+            )
+            .await
+            .unwrap();
+        assert_eq!(answered.as_deref(), Some("\"9-8\""));
+        server.reset().await;
+        Mock::given(method("REPORT"))
+            .respond_with(multistatus(listing.into()))
+            .mount(&server)
+            .await;
+    }
+}
+
 #[tokio::test]
 async fn a_stale_etag_is_changed_and_a_bad_password_unauthorized() {
     let server = MockServer::start().await;

@@ -19,7 +19,7 @@ pub mod fake;
 
 pub use client::{
     Collection, CollectionState, DavApi, DavClient, Fetched, Homes, Kind, Login, Member,
-    Precondition, Synced, TokenSource, host_of, same_address, shares_site,
+    Precondition, Synced, TokenSource, entity_tag, host_of, same_address, same_etag, shares_site,
 };
 pub use error::DavError;
 
