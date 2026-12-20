@@ -65,7 +65,7 @@ impl Desk for Ports {
     }
 
     fn accounts(&self) -> Vec<Account> {
-        self.0.accounts()
+        mailrs_domain::signed_in_accounts(&self.0.accounts())
     }
 
     fn labels(&self) -> HashMap<AccountId, Vec<Label>> {

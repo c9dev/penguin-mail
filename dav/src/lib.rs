@@ -6,6 +6,7 @@
 
 pub mod client;
 mod error;
+pub mod feed;
 pub mod ical;
 pub mod ids;
 pub mod vcard;
@@ -29,6 +30,9 @@ pub const MOST_BYTES: usize = 4 << 20;
 
 /// The most bytes one calendar resource or vCard may hold.
 pub const MOST_RESOURCE_BYTES: usize = 1 << 20;
+
+/// The most bytes a published calendar may hold.
+pub const MOST_FEED_BYTES: usize = 20 << 20;
 
 /// How many resources one multiget asks for.
 pub const MULTIGET_BATCH: usize = 50;

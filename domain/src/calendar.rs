@@ -36,6 +36,9 @@ pub enum Access {
     Reader,
     /// Sees when the owner is busy, and nothing about what.
     FreeBusy,
+    /// A calendar subscribed to by link: read only, and renamed and
+    /// unsubscribed from on this computer.
+    Feed,
 }
 
 impl Access {
@@ -50,6 +53,7 @@ impl Access {
             Access::Writer => "writer",
             Access::Reader => "reader",
             Access::FreeBusy => "freeBusyReader",
+            Access::Feed => "feed",
         }
     }
 
@@ -58,6 +62,7 @@ impl Access {
             "owner" => Access::Owner,
             "writer" => Access::Writer,
             "freeBusyReader" => Access::FreeBusy,
+            "feed" => Access::Feed,
             _ => Access::Reader,
         }
     }
