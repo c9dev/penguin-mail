@@ -51,6 +51,9 @@ struct CalendarToolbar: ToolbarContent {
                         Text(bar.week).font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                // The bar draws its capsule tight around the text, and the
+                // last letter touched the edge.
+                .padding(.horizontal, 8)
                 .accessibilityElement(children: .combine)
             }
         }
