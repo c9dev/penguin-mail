@@ -4403,7 +4403,8 @@ impl MainWindow {
     /// `MAILRS_DEMO_ADD_ACCOUNT` opens Add Account on one of its stages
     /// (see `ui::add_account::preview`), `MAILRS_DEMO_FIRST_RUN` shows the
     /// first-run page over the sample accounts, and
-    /// `MAILRS_DEMO_ACTION` activates a window action such as
+    /// `MAILRS_DEMO_PREFERENCES` opens Preferences on a page by name,
+    /// and `MAILRS_DEMO_ACTION` activates a window action such as
     /// `shortcuts`, or one with a target such as `account-rules(int64
     /// 1)`. With a thread to open, the action waits for it, so
     /// `toggle-vip` has a sender to add.
@@ -4422,6 +4423,9 @@ impl MainWindow {
             if std::env::var_os("MAILRS_DEMO_OFFLINE").is_some() {
                 this.calendar.synced(true);
                 this.calendar.synced(false);
+            }
+            if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
+                this.show_preferences_page(&page);
             }
             if let Ok(query) = std::env::var("MAILRS_DEMO_SEARCH") {
                 this.list.open_search();
