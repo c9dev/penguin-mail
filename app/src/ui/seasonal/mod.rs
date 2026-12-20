@@ -167,9 +167,11 @@ impl Page {
     }
 }
 
-/// The dressed-up penguin in a column's bottom corner. It hops in from
-/// behind the foot of the column when the column comes into view or the
-/// season changes, then stays still: nothing ticks once it has landed.
+/// The dressed-up penguin that peeks over the top edge of the sidebar's
+/// Next event card. It is a row of its own above the card, so it never
+/// covers a mailbox, and it comes and goes with the card. It hops in from
+/// behind the card's edge when it appears or the season changes, then stays
+/// still: nothing ticks once it has landed.
 pub struct Corner {
     pub widget: gtk::Overlay,
     state: Rc<CornerState>,
@@ -177,19 +179,30 @@ pub struct Corner {
 
 struct CornerState {
     overlay: glib::WeakRef<gtk::Overlay>,
+    /// What gives the row its height.
+    spacer: gtk::Box,
     holiday: Cell<Option<Holiday>>,
     motion: Cell<bool>,
     allowed: Cell<bool>,
+    /// Whether the sidebar is tall enough to spare the row.
+    fits: Cell<bool>,
     /// How far below its place the penguin stands, in pixels.
     sunk: Cell<f64>,
     image: RefCell<Option<gtk::Image>>,
     animation: RefCell<Option<adw::TimedAnimation>>,
 }
 
-/// The mark's width in pixels, and the room between it and the column's
-/// end edge.
+/// The mark's width in pixels, the room between it and the row's end
+/// edge, and the row's height: the mark's, which is a little taller than
+/// wide.
 const PENGUIN: i32 = 54;
 const EDGE: i32 = 16;
+const ROW: i32 = PENGUIN * 326 / 316;
+/// The mark's own picture leaves a little clear room under its feet; this
+/// lowers it so they rest on the card's edge.
+const LOWER: i32 = 6;
+/// The shortest sidebar that has room for the row beside the card.
+const TALL_ENOUGH: i32 = 520;
 /// How far it starts below its place, how long it takes to land, and how
 /// long it waits first.
 const SINK: f64 = 26.0;
@@ -197,6 +210,20 @@ const HOP_MS: f64 = 1100.0;
 const WAIT_MS: f64 = 300.0;
 
 impl CornerState {
+    fn shown(&self) -> bool {
+        self.holiday.get().is_some() && self.allowed.get() && self.fits.get()
+    }
+
+    /// Shows the penguin and gives its row room, or takes both away.
+    fn apply(self: &Rc<Self>) {
+        let shown = self.shown();
+        self.spacer.set_height_request(if shown { ROW } else { 0 });
+        if let Some(image) = self.image.borrow().as_ref() {
+            image.set_visible(shown);
+        }
+        self.hop();
+    }
+
     /// Plays the hop from the start, or leaves the penguin in place when
     /// motion is off or nothing shows.
     fn hop(self: &Rc<Self>) {
@@ -206,7 +233,7 @@ impl CornerState {
         let Some(overlay) = self.overlay.upgrade() else {
             return;
         };
-        if !self.motion.get() || self.holiday.get().is_none() || !self.allowed.get() {
+        if !self.motion.get() || !self.shown() {
             self.sunk.set(0.0);
             overlay.queue_allocate();
             return;
@@ -238,28 +265,42 @@ impl CornerState {
 }
 
 impl Corner {
-    pub fn wrap(content: &impl IsA<gtk::Widget>) -> Corner {
+    pub fn row() -> Corner {
+        let spacer = gtk::Box::builder().can_target(false).build();
         let widget = gtk::Overlay::builder()
-            .child(content)
+            .child(&spacer)
             .overflow(gtk::Overflow::Hidden)
+            .can_target(false)
             .build();
         let state = Rc::new(CornerState {
             overlay: widget.downgrade(),
+            spacer,
             holiday: Cell::new(None),
             motion: Cell::new(true),
             allowed: Cell::new(true),
+            fits: Cell::new(true),
             sunk: Cell::new(0.0),
             image: RefCell::new(None),
             animation: RefCell::new(None),
         });
-        // Placed by hand, so it can start below the overlay's edge, where
-        // the overlay clips it, and land on the foot of the column.
-        let sunk = Rc::clone(&state);
+        // Placed by hand, so it can start below the row's edge, where the
+        // row clips it, and land on the card.
+        let placing = Rc::clone(&state);
         widget.connect_get_child_position(move |overlay, child| {
+            let fits = overlay
+                .ancestor(adw::ToolbarView::static_type())
+                .is_none_or(|page| page.height() >= TALL_ENOUGH);
+            if fits != placing.fits.get() {
+                placing.fits.set(fits);
+                // Not inside an allocation: showing or hiding the row
+                // resizes it.
+                let later = Rc::clone(&placing);
+                glib::idle_add_local_once(move || later.apply());
+            }
             let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, PENGUIN);
             Some(gdk::Rectangle::new(
                 overlay.width() - PENGUIN - EDGE,
-                overlay.height() - height + sunk.sunk.get().round() as i32,
+                overlay.height() - height + LOWER + placing.sunk.get().round() as i32,
                 PENGUIN,
                 height,
             ))
@@ -284,24 +325,18 @@ impl Corner {
             let image = icon_image(holiday, PENGUIN);
             image.set_can_target(false);
             image.set_focusable(false);
-            image.set_visible(state.allowed.get());
             self.widget.add_overlay(&image);
             state.image.replace(Some(image));
         }
-        state.hop();
+        state.apply();
     }
 
     /// Whether the column is one the penguin shows in right now: not in a
     /// narrow window, where the column is a sheet over the list.
     pub fn allow(&self, allowed: bool) {
-        let state = &self.state;
-        if state.allowed.replace(allowed) == allowed {
-            return;
+        if self.state.allowed.replace(allowed) != allowed {
+            self.state.apply();
         }
-        if let Some(image) = state.image.borrow().as_ref() {
-            image.set_visible(allowed);
-        }
-        state.hop();
     }
 }
 

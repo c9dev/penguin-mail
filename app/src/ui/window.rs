@@ -1307,11 +1307,15 @@ impl MainWindow {
             settings.show_protection,
         );
         window.dress_season();
-        window.sidebar.corner.allow(!window.split.is_collapsed());
+        window
+            .sidebar
+            .next
+            .corner
+            .allow(!window.split.is_collapsed());
         let weak = Rc::downgrade(&window);
         window.split.connect_collapsed_notify(move |split| {
             if let Some(win) = weak.upgrade() {
-                win.sidebar.corner.allow(!split.is_collapsed());
+                win.sidebar.next.corner.allow(!split.is_collapsed());
             }
         });
         window.greet_season();
@@ -4851,7 +4855,7 @@ impl MainWindow {
         let holiday = super::seasonal::current(&settings.seasonal);
         let motion = settings.seasonal.motion;
         super::seasonal::mark(&self.window, &settings.seasonal);
-        self.sidebar.corner.set(holiday, motion);
+        self.sidebar.next.corner.set(holiday, motion);
         self.list.set_season(holiday, motion);
         for view in self.views() {
             view.set_season(holiday, motion);
