@@ -2321,7 +2321,7 @@ impl App {
 
     /// Puts the holiday's hat on the tray icon, or takes it off. The hat is
     /// the app's hatted mark drawn at the sizes a host picks from.
-    fn dress_tray(self: &Rc<Self>) {
+    pub(crate) fn dress_tray(self: &Rc<Self>) {
         #[cfg(not(windows))]
         {
             let holiday = crate::ui::seasonal::current(&self.settings().seasonal);
