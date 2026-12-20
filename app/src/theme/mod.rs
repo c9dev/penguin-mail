@@ -220,7 +220,7 @@ pub fn css(r: &Resolved, dark: bool, use_accent: bool) -> String {
     let c = &r.colors;
     let popover = if dark { &c.card_bg } else { &c.view_bg };
     let mut css = format!(
-        "@define-color view_bg_color {view};\n@define-color window_fg_color {fg};\n\
+        "@define-color view_bg_color {view};\n@define-color window_fg_color {fg};\n@define-color penguin_theme_active {fg};\n\
          window.app-surfaces {{\n\
          --window-bg-color: {window}; --window-fg-color: {fg};\n\
          --view-bg-color: {view}; --view-fg-color: {fg};\n\
@@ -229,13 +229,18 @@ pub fn css(r: &Resolved, dark: bool, use_accent: bool) -> String {
          --card-bg-color: {card}; --card-fg-color: {fg};\n\
          --popover-bg-color: {popover}; --popover-fg-color: {fg};\n\
          --dialog-bg-color: {window}; --dialog-fg-color: {fg};\n\
-         --dim-opacity: {alpha:.0}%;\n",
+         --dim-opacity: {alpha:.0}%;\n\
+         --pill-bg: {pill}; --line-color: {line}; --line2-color: {line2};\n",
         window = c.window_bg,
         sidebar = c.sidebar_bg,
         view = c.view_bg,
         card = c.card_bg,
         fg = r.fg,
         alpha = r.dim_alpha * 100.0,
+        // The stylesheet's capsules and hairlines are this share of the text over the page.
+        pill = mix(&c.view_bg, &r.fg, if dark { 0.17 } else { 0.11 }),
+        line = mix(&c.view_bg, &r.fg, if dark { 0.08 } else { 0.07 }),
+        line2 = mix(&c.view_bg, &r.fg, if dark { 0.15 } else { 0.13 }),
     );
     if use_accent {
         css.push_str(&format!(
@@ -386,6 +391,21 @@ pub fn to_toml(theme: &Theme) -> String {
         style = if theme.dark { "dark" } else { "light" },
         tags = tags.join(", "),
     )
+}
+
+/// Deletes the user theme `id` from `dir` and returns its text, so a
+/// caller can put it back with [`restore`].
+pub fn remove(dir: &Path, id: &str) -> std::io::Result<String> {
+    let path = dir.join(format!("{id}.toml"));
+    let text = std::fs::read_to_string(&path)?;
+    std::fs::remove_file(&path)?;
+    Ok(text)
+}
+
+/// Writes back what [`remove`] returned.
+pub fn restore(dir: &Path, id: &str, text: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(dir.join(format!("{id}.toml")), text)
 }
 
 /// A file name for `name`: lower-case letters, digits and dashes.
@@ -573,6 +593,19 @@ mod tests {
         assert_eq!(back.colors, theme.colors);
         assert_eq!(back.dark, theme.dark);
         assert_eq!(back.name, theme.name);
+    }
+
+    #[test]
+    fn a_deleted_theme_comes_back_with_undo() {
+        let dir = temp_dir("undo");
+        let id = save(&dir, &builtin().remove(2)).expect("save");
+        let text = remove(&dir, &id).expect("remove");
+        assert!(!library(&dir).themes.iter().any(|t| t.id == id));
+        restore(&dir, &id, &text).expect("restore");
+        let back = library(&dir);
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(back.themes.iter().any(|t| t.id == id && t.user));
+        assert!(remove(&dir, "gone").is_err());
     }
 
     #[test]

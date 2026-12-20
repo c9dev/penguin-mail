@@ -415,7 +415,7 @@ msgid "Report a Problem"
 msgstr "Zgłoś problem"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
 msgid "This is not a theme file"
 msgstr "To nie jest plik motywu"
 
@@ -429,7 +429,7 @@ msgid "Imported Theme"
 msgstr "Zaimportowany motyw"
 
 #
-#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
+#: app/src/theme/mod.rs:330 app/src/ui/theme_gallery.rs:608
 msgid "The file is too large"
 msgstr "Plik jest zbyt duży"
 
@@ -1131,7 +1131,7 @@ msgstr "Odłącz"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5141 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5146 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Zamknij"
 
@@ -1416,7 +1416,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:737
+#: app/src/ui/theme_gallery.rs:861
 msgid "Name"
 msgstr "Nazwa"
 
@@ -2995,8 +2995,9 @@ msgstr[2] "Usunięto {count} wydarzeń z twojego kalendarza"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
-#: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
+#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
 msgstr "Cofnij"
 
@@ -3472,52 +3473,52 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Zaakceptuj ten certyfikat"
 
-#: app/src/ui/color_picker.rs:187
+#: app/src/ui/color_picker.rs:189
 msgid "Saturation {saturation} %, brightness {brightness} %"
 msgstr "Nasycenie {saturation} %, jasność {brightness} %"
 
-#: app/src/ui/color_picker.rs:196
+#: app/src/ui/color_picker.rs:199
 msgid "Hue {degrees}°"
 msgstr "Odcień {degrees}°"
 
-#: app/src/ui/color_picker.rs:200
 #
+#: app/src/ui/color_picker.rs:206
 msgid "Opacity {percent} %"
 msgstr "Krycie {percent} %"
 
-#: app/src/ui/color_picker.rs:294
+#: app/src/ui/color_picker.rs:313
 msgid "Saturation and brightness"
 msgstr "Nasycenie i jasność"
 
-#: app/src/ui/color_picker.rs:329
 #
+#: app/src/ui/color_picker.rs:348
 msgid "Hue"
 msgstr "Odcień"
 
-#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+#: app/src/ui/color_picker.rs:372 app/src/ui/color_picker.rs:411
 msgid "Opacity"
 msgstr "Krycie"
 
-#: app/src/ui/color_picker.rs:380
 #
+#: app/src/ui/color_picker.rs:399
 msgid "Hex color"
 msgstr "Kolor szesnastkowy"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
-#: app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "Niebieski"
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "Czerwony"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3661
 #: app/src/ui/composer/mod.rs:3676
 msgid "Green"
 msgstr "Zielony"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "Czerwony"
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "Niebieski"
 
-#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+#: app/src/ui/color_picker.rs:523 app/src/ui/color_picker.rs:527
 msgid "Pick a color from the screen"
 msgstr "Wybierz kolor z ekranu"
 
@@ -4049,7 +4050,7 @@ msgstr "Więcej formatowania"
 msgid "Add a Link"
 msgstr "Dodaj odnośnik"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
 msgid "Text"
 msgstr "Tekst"
 
@@ -8410,175 +8411,180 @@ msgstr "Linki i tekst akcentu"
 msgid "Text on buttons"
 msgstr "Tekst na przyciskach"
 
-#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Ciemny motyw"
 
 #
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Jasny motyw"
 
 #
-#: app/src/ui/theme_gallery.rs:237
+#: app/src/ui/theme_gallery.rs:244
 msgid "Import"
 msgstr "Importuj"
 
 #
-#: app/src/ui/theme_gallery.rs:238
+#: app/src/ui/theme_gallery.rs:245
 msgid "Import a theme from a file"
 msgstr "Zaimportuj motyw z pliku"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:251
 msgid "Customize"
 msgstr "Dostosuj"
 
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:252
 msgid "Change the colors of the chosen theme"
 msgstr "Zmień kolory wybranego motywu"
 
 #
-#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
+#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
 msgid "Search themes"
 msgstr "Szukaj motywów"
 
 #
-#: app/src/ui/theme_gallery.rs:340
+#: app/src/ui/theme_gallery.rs:347
 msgid "{shown} of {total}"
 msgstr "{shown} z {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:361
+#: app/src/ui/theme_gallery.rs:368
 msgid "Skipped theme files: {files}"
 msgstr "Pominięte pliki motywów: {files}"
 
-#: app/src/ui/theme_gallery.rs:435
+#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#
+msgid "Delete this theme"
+msgstr "Usuń ten motyw"
+
+#: app/src/ui/theme_gallery.rs:424
+#
+msgid "Could not delete the theme: {reason}"
+msgstr "Nie można usunąć motywu: {reason}"
+
+#: app/src/ui/theme_gallery.rs:440
+#
+msgid "Deleted {name}"
+msgstr "Usunięto {name}"
+
+#: app/src/ui/theme_gallery.rs:502
 msgid "Adjusted"
 msgstr "Dopasowano"
 
-#: app/src/ui/theme_gallery.rs:439
+#: app/src/ui/theme_gallery.rs:506
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail zmienił kolor, aby tekst był czytelny"
 
-#: app/src/ui/theme_gallery.rs:447
+#: app/src/ui/theme_gallery.rs:514
 msgid "Every text color reads clearly"
 msgstr "Każdy kolor tekstu jest czytelny"
 
-#: app/src/ui/theme_gallery.rs:530
+#: app/src/ui/theme_gallery.rs:597
 msgid "Import Theme"
 msgstr "Importuj motyw"
 
 #
-#: app/src/ui/theme_gallery.rs:556
+#: app/src/ui/theme_gallery.rs:623
 msgid "Imported {name}"
 msgstr "Zaimportowano {name}"
 
-#: app/src/ui/theme_gallery.rs:564
+#: app/src/ui/theme_gallery.rs:631
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Zaimportowano {name}. Znajdziesz go w sekcji „{slot}”."
 
 #
-#: app/src/ui/theme_gallery.rs:571
+#: app/src/ui/theme_gallery.rs:638
 msgid "Could not import {file}: {reason}"
 msgstr "Nie można zaimportować {file}: {reason}"
 
-#: app/src/ui/theme_gallery.rs:598
+#: app/src/ui/theme_gallery.rs:678
 msgid "Window"
 msgstr "Okno"
 
-#: app/src/ui/theme_gallery.rs:599
+#: app/src/ui/theme_gallery.rs:679
 msgid "Sidebar"
 msgstr "Panel boczny"
 
 #
-#: app/src/ui/theme_gallery.rs:600
+#: app/src/ui/theme_gallery.rs:680
 msgid "Page"
 msgstr "Strona"
 
 #
-#: app/src/ui/theme_gallery.rs:601
+#: app/src/ui/theme_gallery.rs:681
 msgid "Cards"
 msgstr "Karty"
 
 #
-#: app/src/ui/theme_gallery.rs:603
+#: app/src/ui/theme_gallery.rs:683
 msgid "Secondary Text"
 msgstr "Tekst dodatkowy"
 
-#: app/src/ui/theme_gallery.rs:604
+#: app/src/ui/theme_gallery.rs:684
 msgid "Accent"
 msgstr "Akcent"
 
-#
-#: app/src/ui/theme_gallery.rs:616
-msgid "Contrast"
-msgstr "Kontrast"
-
-#: app/src/ui/theme_gallery.rs:649
+#: app/src/ui/theme_gallery.rs:780
 msgid "Adjusted from {ratio}:1"
 msgstr "Dopasowano z {ratio}:1"
 
-#
-#: app/src/ui/theme_gallery.rs:653
-msgid "Passes"
-msgstr "Spełnia"
-
-#
-#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
-msgid "Colors"
-msgstr "Kolory"
-
-#: app/src/ui/theme_gallery.rs:738
+#: app/src/ui/theme_gallery.rs:862
 msgid "{name} Copy"
 msgstr "{name} – kopia"
 
 #
-#: app/src/ui/theme_gallery.rs:743
+#: app/src/ui/theme_gallery.rs:870
 msgid "Save as New Theme"
 msgstr "Zapisz jako nowy motyw"
 
 #
-#: app/src/ui/theme_gallery.rs:747
+#: app/src/ui/theme_gallery.rs:874
 msgid "Export"
 msgstr "Eksportuj"
 
 #
-#: app/src/ui/theme_gallery.rs:751
+#: app/src/ui/theme_gallery.rs:879
 msgid "Reset"
 msgstr "Przywróć"
 
 #
-#: app/src/ui/theme_gallery.rs:788
+#: app/src/ui/theme_gallery.rs:919
 msgid "Export Theme"
 msgstr "Eksportuj motyw"
 
 #
-#: app/src/ui/theme_gallery.rs:803
+#: app/src/ui/theme_gallery.rs:934
 msgid "Theme exported"
 msgstr "Motyw wyeksportowany"
 
 #
-#: app/src/ui/theme_gallery.rs:805
+#: app/src/ui/theme_gallery.rs:936
 msgid "Could not export the theme: {reason}"
 msgstr "Nie można wyeksportować motywu: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:826
+#: app/src/ui/theme_gallery.rs:957
 msgid "Theme saved"
 msgstr "Motyw zapisany"
 
 #
-#: app/src/ui/theme_gallery.rs:829
+#: app/src/ui/theme_gallery.rs:960
 msgid "Could not save the theme: {reason}"
 msgstr "Nie można zapisać motywu: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:852
+#: app/src/ui/theme_gallery.rs:1015
 msgid "Customize {name}"
 msgstr "Dostosuj motyw {name}"
+
+#
+#: app/src/ui/themes.rs:88
+msgid "Colors"
+msgstr "Kolory"
 
 #
 #: app/src/ui/themes.rs:115
@@ -9248,23 +9254,23 @@ msgstr "Kalendarz i kontakty konta {account} są połączone."
 msgid "Open a message from the person first"
 msgstr "Najpierw otwórz wiadomość od tej osoby"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5028
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail pokaże nowy język po ponownym uruchomieniu"
 
-#: app/src/ui/window.rs:5025 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5030 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Uruchom ponownie"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5095
 msgid "Show Rules"
 msgstr "Pokaż reguły"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5121
 msgid "Messages That Will Not Download"
 msgstr "Wiadomości, których nie można pobrać"
 
-#: app/src/ui/window.rs:5118
+#: app/src/ui/window.rs:5123
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -17439,6 +17445,14 @@ msgstr "Oznacz jako pożądaną pocztę"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Przenieś do {folder}"
+
+#
+#~ msgid "Contrast"
+#~ msgstr "Kontrast"
+
+#
+#~ msgid "Passes"
+#~ msgstr "Spełnia"
 
 #~ msgid "Bold, italic, link"
 #~ msgstr "Pogrubienie, kursywa, odnośnik"

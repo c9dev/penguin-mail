@@ -4991,8 +4991,13 @@ impl MainWindow {
                 self.list.photos_changed();
                 self.reopen_for_photos();
             }
-            // The app follows the light or dark choice; no window to redraw.
-            Effect::Theme => {}
+            // The windows restyle themselves; an open message is a web page,
+            // which takes its colours when it is drawn.
+            Effect::Theme => {
+                for view in self.views() {
+                    view.render(false);
+                }
+            }
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
                 // The View menu's check follows the Preferences switch.

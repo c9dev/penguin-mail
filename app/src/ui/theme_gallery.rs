@@ -150,6 +150,8 @@ fn live_mini(colors: &Rc<RefCell<Colors>>, width: i32) -> gtk::DrawingArea {
 }
 
 struct Gallery {
+    /// Below 600 px the editor's two columns stack.
+    narrow: adw::Breakpoint,
     app: Rc<App>,
     dark: bool,
     dialog: adw::Dialog,
@@ -199,7 +201,12 @@ pub fn open(app: &Rc<App>, dark: bool, row: &adw::ActionRow) {
         .margin_end(18)
         .margin_bottom(18)
         .build();
+    let narrow = adw::Breakpoint::new(
+        adw::BreakpointCondition::parse("max-width: 600sp").expect("valid breakpoint"),
+    );
+    dialog.add_breakpoint(narrow.clone());
     let gallery = Rc::new(Gallery {
+        narrow,
         app: Rc::clone(app),
         dark,
         dialog: dialog.clone(),
@@ -260,15 +267,7 @@ impl Gallery {
             this.flow.invalidate_filter();
             this.update_count();
         });
-        let chips = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .min_children_per_line(2)
-            .max_children_per_line(12)
-            .row_spacing(6)
-            .column_spacing(6)
-            .margin_start(18)
-            .margin_end(18)
-            .build();
+        let chips = gtk::Box::builder().spacing(6).build();
         let mut first: Option<gtk::ToggleButton> = None;
         for tag in TAGS {
             let chip = gtk::ToggleButton::builder()
@@ -298,9 +297,17 @@ impl Gallery {
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
             .build();
-        for part in [search.upcast_ref::<gtk::Widget>(), chips.upcast_ref()] {
-            body.append(part);
-        }
+        // One row of chips that scrolls sideways, so no tag is left alone on a second line.
+        let chip_row = gtk::ScrolledWindow::builder()
+            .child(&chips)
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .hscrollbar_policy(gtk::PolicyType::Automatic)
+            .propagate_natural_height(true)
+            .margin_start(18)
+            .margin_end(18)
+            .build();
+        body.append(&search);
+        body.append(&chip_row);
         for label in [&self.count, &self.skipped] {
             label.set_margin_start(18);
             label.set_margin_end(18);
@@ -366,8 +373,13 @@ impl Gallery {
         for theme in &themes {
             let card = self.card(theme);
             self.cards.borrow_mut().push(card.clone());
+            let wrapped = gtk::Overlay::new();
+            wrapped.set_child(Some(&card));
+            if theme.user {
+                wrapped.add_overlay(&self.delete_button(theme));
+            }
             let child = gtk::FlowBoxChild::builder()
-                .child(&card)
+                .child(&wrapped)
                 .focusable(false)
                 .build();
             self.flow.append(&child);
@@ -383,6 +395,61 @@ impl Gallery {
                 card.grab_focus();
             });
         }
+    }
+
+    /// The trash button on a card that is a file of the person's own.
+    fn delete_button(self: &Rc<Self>, theme: &Theme) -> gtk::Button {
+        let button = gtk::Button::builder()
+            .icon_name("user-trash-symbolic")
+            .tooltip_text(gettext("Delete this theme"))
+            .halign(gtk::Align::End)
+            .valign(gtk::Align::Start)
+            .margin_top(14)
+            .margin_end(14)
+            .css_classes(["circular", "osd"])
+            .build();
+        super::name(&button, &gettext("Delete this theme"));
+        let (this, theme) = (Rc::clone(self), theme.clone());
+        button.connect_clicked(move |_| this.delete(&theme));
+        button
+    }
+
+    /// Removes a theme file and offers to put it back for a while.
+    fn delete(self: &Rc<Self>, theme: &Theme) {
+        let dir = theme::user_dir();
+        let text = match theme::remove(&dir, &theme.id) {
+            Ok(text) => text,
+            Err(err) => {
+                self.toast(&fill(
+                    &gettext("Could not delete the theme: {reason}"),
+                    &[("reason", &err.to_string())],
+                ));
+                return;
+            }
+        };
+        let was_chosen = *self.selected.borrow() == theme.id;
+        if was_chosen {
+            self.choose(if self.dark {
+                theme::DEFAULT_DARK
+            } else {
+                theme::DEFAULT_LIGHT
+            });
+        }
+        self.fill();
+        let toast = adw::Toast::builder()
+            .title(fill(&gettext("Deleted {name}"), &[("name", &theme.name)]))
+            .button_label(gettext("Undo"))
+            .build();
+        let (this, id) = (Rc::clone(self), theme.id.clone());
+        toast.connect_button_clicked(move |_| {
+            if theme::restore(&dir, &id, &text).is_ok() {
+                this.fill();
+                if was_chosen {
+                    this.choose(&id);
+                }
+            }
+        });
+        self.toasts.add_toast(toast);
     }
 
     fn card(self: &Rc<Self>, theme: &Theme) -> gtk::Button {
@@ -576,10 +643,23 @@ impl Gallery {
     }
 
     fn customize(self: &Rc<Self>) {
-        let Some(base) = self.current() else {
-            return;
+        // A theme this gallery does not hold (a deleted file, or an id from
+        // the other mode) falls back to this mode's default.
+        let default = if self.dark {
+            theme::DEFAULT_DARK
+        } else {
+            theme::DEFAULT_LIGHT
         };
-        self.nav.push(&editor(self, base));
+        let base = self.current().or_else(|| {
+            self.themes
+                .borrow()
+                .iter()
+                .find(|t| t.id == default)
+                .cloned()
+        });
+        if let Some(base) = base {
+            self.nav.push(&editor(self, base));
+        }
     }
 }
 
@@ -605,36 +685,87 @@ fn role_label(role: &str) -> String {
     }
 }
 
-/// The Customize page: seven colour buttons, four contrast checks, and
-/// Save as New Theme, Export and Reset.
+/// A swatch for the role rows, on a checkerboard when translucent.
+fn role_swatch(colors: &Rc<RefCell<Colors>>, slot: usize) -> gtk::DrawingArea {
+    let swatch = gtk::DrawingArea::builder()
+        .content_width(24)
+        .content_height(24)
+        .valign(gtk::Align::Center)
+        .css_classes(["role-swatch"])
+        .build();
+    swatch.set_overflow(gtk::Overflow::Hidden);
+    let colors = Rc::clone(colors);
+    swatch.set_draw_func(move |_, cr, w, h| {
+        let hex = colors.borrow_mut().slots_mut()[slot].clone();
+        super::color_picker::swatch(cr, f64::from(w), f64::from(h), &hex);
+    });
+    swatch
+}
+
+/// One contrast check: the pair's name, a bar, the ratio, and under them
+/// what the fix changed when it changed something.
+struct CheckRow {
+    root: gtk::Box,
+    title: gtk::Label,
+    bar: gtk::LevelBar,
+    ratio: gtk::Label,
+    note: gtk::Label,
+}
+
+fn check_row() -> CheckRow {
+    let title = gtk::Label::builder().xalign(0.0).hexpand(true).build();
+    let bar = gtk::LevelBar::builder()
+        .min_value(0.0)
+        .max_value(10.0)
+        .valign(gtk::Align::Center)
+        .width_request(70)
+        .build();
+    let ratio = gtk::Label::builder()
+        .css_classes(["numeric"])
+        .width_chars(7)
+        .xalign(1.0)
+        .build();
+    let line = gtk::Box::builder().spacing(8).build();
+    for part in [
+        title.upcast_ref::<gtk::Widget>(),
+        bar.upcast_ref(),
+        ratio.upcast_ref(),
+    ] {
+        line.append(part);
+    }
+    let note = gtk::Label::builder()
+        .xalign(0.0)
+        .css_classes(["dim-label", "caption"])
+        .build();
+    let root = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    root.append(&line);
+    root.append(&note);
+    CheckRow {
+        root,
+        title,
+        bar,
+        ratio,
+        note,
+    }
+}
+
+/// The Customize page, in two columns: the colours to choose from and the
+/// buttons on the left; a preview, the picker and the contrast checks on
+/// the right. Below 600 px the columns stack.
 fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
     let colors = Rc::new(RefCell::new(base.colors.clone()));
-    let preview = live_mini(&colors, 300);
-    preview.set_margin_top(6);
+    let preview = live_mini(&colors, 200);
     let picked = Rc::new(RefCell::new(base.clone()));
-    let checks = adw::PreferencesGroup::builder()
-        .title(gettext("Contrast"))
+    let checks_box = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
         .build();
-    let check_rows: Vec<(adw::ActionRow, gtk::LevelBar, gtk::Label)> = (0..4)
-        .map(|_| {
-            let row = adw::ActionRow::new();
-            let bar = gtk::LevelBar::builder()
-                .min_value(0.0)
-                .max_value(10.0)
-                .valign(gtk::Align::Center)
-                .width_request(90)
-                .build();
-            let ratio = gtk::Label::builder()
-                .css_classes(["numeric"])
-                .width_chars(7)
-                .xalign(1.0)
-                .build();
-            row.add_suffix(&bar);
-            row.add_suffix(&ratio);
-            checks.add(&row);
-            (row, bar, ratio)
-        })
-        .collect();
+    let check_rows: Vec<CheckRow> = (0..4).map(|_| check_row()).collect();
+    for row in &check_rows {
+        checks_box.append(&row.root);
+    }
     let update = {
         let colors = Rc::clone(&colors);
         let picked = Rc::clone(&picked);
@@ -642,18 +773,15 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         Rc::new(move || {
             let current = colors.borrow().clone();
             let resolved = theme::resolve(&current);
-            for (check, (row, bar, label)) in resolved.checks.iter().zip(&check_rows) {
-                row.set_title(&pair_label(check.pair));
-                row.set_subtitle(&if check.fixed() {
-                    fill(
-                        &gettext("Adjusted from {ratio}:1"),
-                        &[("ratio", &format!("{:.1}", check.raw_ratio))],
-                    )
-                } else {
-                    gettext("Passes")
-                });
-                bar.set_value(check.ratio.min(10.0));
-                label.set_label(&format!("{:.1}:1", check.ratio));
+            for (check, row) in resolved.checks.iter().zip(&check_rows) {
+                row.title.set_label(&pair_label(check.pair));
+                row.note.set_visible(check.fixed());
+                row.note.set_label(&fill(
+                    &gettext("Adjusted from {ratio}:1"),
+                    &[("ratio", &format!("{:.1}", check.raw_ratio))],
+                ));
+                row.bar.set_value(check.ratio.min(10.0));
+                row.ratio.set_label(&format!("{:.1}:1", check.ratio));
             }
             let mut theme = picked.borrow().clone();
             theme.colors = current;
@@ -662,83 +790,82 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             themes::preview(&theme);
         })
     };
-    // Seven rows choose which colour the picker below edits.
-    let group = adw::PreferencesGroup::builder()
-        .title(gettext("Colors"))
+    // Seven compact rows choose which colour the picker edits.
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::Single)
+        .css_classes(["boxed-list"])
         .build();
-    let selected = Rc::new(Cell::new(0usize));
-    let rows: Rc<RefCell<Vec<(adw::ActionRow, gtk::DrawingArea)>>> = Rc::default();
+    let hexes: Rc<RefCell<Vec<(gtk::Label, gtk::DrawingArea)>>> = Rc::default();
     let hex_at = {
         let colors = Rc::clone(&colors);
         move |slot: usize| colors.borrow_mut().slots_mut()[slot].clone()
     };
+    let selected = Rc::new(Cell::new(0usize));
     let picker = {
-        let (colors, selected, rows, update) = (
+        let (colors, selected, hexes, update) = (
             Rc::clone(&colors),
             Rc::clone(&selected),
-            Rc::clone(&rows),
+            Rc::clone(&hexes),
             Rc::clone(&update),
         );
         ColorPicker::new(&hex_at(0), move |hex| {
             let slot = selected.get();
             *colors.borrow_mut().slots_mut()[slot] = hex.to_string();
-            if let Some((row, swatch)) = rows.borrow().get(slot) {
-                row.set_subtitle(hex);
+            if let Some((label, swatch)) = hexes.borrow().get(slot) {
+                label.set_label(hex);
                 swatch.queue_draw();
             }
             update();
         })
     };
     for (slot, role) in ROLES.iter().enumerate() {
-        let swatch = gtk::DrawingArea::builder()
-            .content_width(28)
-            .content_height(28)
-            .valign(gtk::Align::Center)
-            .css_classes(["role-swatch"])
+        let swatch = role_swatch(&colors, slot);
+        let hex = gtk::Label::builder()
+            .label(hex_at(slot))
+            .css_classes(["dim-label", "caption", "numeric"])
             .build();
-        swatch.set_overflow(gtk::Overflow::Hidden);
-        let colors_for_draw = Rc::clone(&colors);
-        swatch.set_draw_func(move |_, cr, w, h| {
-            let hex = colors_for_draw.borrow_mut().slots_mut()[slot].clone();
-            super::color_picker::swatch(cr, f64::from(w), f64::from(h), &hex);
-        });
-        let row = adw::ActionRow::builder()
-            .title(role_label(role))
-            .subtitle(hex_at(slot))
-            .activatable(true)
+        let line = gtk::Box::builder()
+            .spacing(10)
+            .margin_top(6)
+            .margin_bottom(6)
+            .margin_start(10)
+            .margin_end(10)
             .build();
-        row.add_prefix(&swatch);
-        if slot == 0 {
-            row.add_css_class("role-selected");
-        }
-        group.add(&row);
-        rows.borrow_mut().push((row.clone(), swatch));
-        let (selected, rows_for_click, picker, hex_at) = (
-            Rc::clone(&selected),
-            Rc::clone(&rows),
-            Rc::clone(&picker),
-            hex_at.clone(),
+        line.append(&swatch);
+        line.append(
+            &gtk::Label::builder()
+                .label(role_label(role))
+                .xalign(0.0)
+                .hexpand(true)
+                .build(),
         );
-        row.connect_activated(move |_| {
-            selected.set(slot);
-            for (i, (row, _)) in rows_for_click.borrow().iter().enumerate() {
-                if i == slot {
-                    row.add_css_class("role-selected");
-                } else {
-                    row.remove_css_class("role-selected");
-                }
+        line.append(&hex);
+        let row = gtk::ListBoxRow::builder().child(&line).build();
+        super::name(&row, &role_label(role));
+        list.append(&row);
+        hexes.borrow_mut().push((hex, swatch));
+    }
+    {
+        let (selected, picker, hex_at) = (Rc::clone(&selected), Rc::clone(&picker), hex_at.clone());
+        list.connect_row_selected(move |_, row| {
+            if let Some(row) = row {
+                let slot = row.index() as usize;
+                selected.set(slot);
+                picker.set_color(&hex_at(slot));
             }
-            picker.set_color(&hex_at(slot));
         });
     }
-    update();
+    list.select_row(list.row_at_index(0).as_ref());
 
     let name = adw::EntryRow::builder()
         .title(gettext("Name"))
         .text(fill(&gettext("{name} Copy"), &[("name", &base.name)]))
         .build();
-    let naming = adw::PreferencesGroup::new();
-    naming.add(&name);
+    let naming = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    naming.append(&name);
     let save = gtk::Button::builder()
         .label(gettext("Save as New Theme"))
         .css_classes(["suggested-action", "pill"])
@@ -746,31 +873,28 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
     let export = gtk::Button::builder()
         .label(gettext("Export"))
         .css_classes(["pill"])
+        .hexpand(true)
         .build();
     let reset = gtk::Button::builder()
         .label(gettext("Reset"))
         .css_classes(["pill"])
+        .hexpand(true)
         .build();
-    let actions = gtk::Box::builder()
-        .spacing(8)
-        .halign(gtk::Align::Center)
-        .margin_top(6)
-        .build();
-    for b in [&reset, &export, &save] {
-        actions.append(b);
-    }
+    let secondary = gtk::Box::builder().spacing(8).homogeneous(true).build();
+    secondary.append(&reset);
+    secondary.append(&export);
 
     let (
         base_colors,
         colors_for_reset,
-        rows_for_reset,
+        hexes_for_reset,
         picker_for_reset,
         selected_for_reset,
         update_for_reset,
     ) = (
         base.colors.clone(),
         Rc::clone(&colors),
-        Rc::clone(&rows),
+        Rc::clone(&hexes),
         Rc::clone(&picker),
         Rc::clone(&selected),
         Rc::clone(&update),
@@ -778,8 +902,8 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
     reset.connect_clicked(move |_| {
         *colors_for_reset.borrow_mut() = base_colors.clone();
         let mut shown = base_colors.clone();
-        for (slot, (row, swatch)) in rows_for_reset.borrow().iter().enumerate() {
-            row.set_subtitle(shown.slots_mut()[slot].as_str());
+        for (slot, (label, swatch)) in hexes_for_reset.borrow().iter().enumerate() {
+            label.set_label(shown.slots_mut()[slot].as_str());
             swatch.queue_draw();
         }
         picker_for_reset.set_color(shown.slots_mut()[selected_for_reset.get()].as_str());
@@ -839,28 +963,59 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         }
     });
 
-    let page = adw::PreferencesPage::new();
-    let head = adw::PreferencesGroup::new();
-    head.add(&preview);
-    page.add(&head);
-    page.add(&group);
-    let picking = adw::PreferencesGroup::new();
-    picking.add(&picker.widget);
-    page.add(&picking);
-    page.add(&checks);
-    page.add(&naming);
-    let foot = adw::PreferencesGroup::new();
-    foot.add(&actions);
-    page.add(&foot);
+    let left = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .width_request(260)
+        .build();
+    for part in [
+        list.upcast_ref::<gtk::Widget>(),
+        naming.upcast_ref(),
+        save.upcast_ref(),
+        secondary.upcast_ref(),
+    ] {
+        left.append(part);
+    }
+    let right = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(10)
+        .hexpand(true)
+        .build();
+    preview.set_halign(gtk::Align::Start);
+    for part in [
+        preview.upcast_ref::<gtk::Widget>(),
+        picker.widget.upcast_ref(),
+        checks_box.upcast_ref(),
+    ] {
+        right.append(part);
+    }
+    let layout = gtk::Box::builder()
+        .spacing(24)
+        .margin_top(12)
+        .margin_bottom(18)
+        .margin_start(18)
+        .margin_end(18)
+        .build();
+    layout.append(&left);
+    layout.append(&right);
+    gallery.narrow.add_setter(
+        &layout,
+        "orientation",
+        Some(&gtk::Orientation::Vertical.to_value()),
+    );
+    let scroll = gtk::ScrolledWindow::builder()
+        .child(&layout)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .vexpand(true)
+        .build();
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&page));
+    toolbar.set_content(Some(&scroll));
     let editor = adw::NavigationPage::builder()
         .title(fill(&gettext("Customize {name}"), &[("name", &base.name)]))
         .child(&toolbar)
         .tag("editor")
         .build();
-    // Leaving the page without saving puts the chosen theme back.
     editor.connect_hidden(|_| themes::restore());
     editor
 }

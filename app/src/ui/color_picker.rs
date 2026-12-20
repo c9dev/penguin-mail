@@ -311,7 +311,7 @@ impl ColorPicker {
         let square = control(
             &inner,
             &gettext("Saturation and brightness"),
-            (240, 150),
+            (240, 180),
             |cr, w, h, [hue, s, v, _]| {
                 rounded_clip(cr, w, h, 8.0);
                 let [r, g, b] = to_rgb([hue, 1.0, 1.0, 1.0]);
@@ -413,23 +413,27 @@ impl ColorPicker {
             );
             spin
         });
-        let fields = gtk::Box::builder().spacing(6).build();
+        let fields = adw::WrapBox::builder()
+            .child_spacing(6)
+            .line_spacing(6)
+            .build();
         fields.append(&entry);
         for (spin, letter) in spins.iter().zip(["R", "G", "B", "A"]) {
-            fields.append(
+            let pair = gtk::Box::builder().spacing(4).build();
+            pair.append(
                 &gtk::Label::builder()
                     .label(letter)
                     .css_classes(["dim-label", "caption"])
                     .build(),
             );
-            fields.append(spin);
+            pair.append(spin);
+            fields.append(&pair);
         }
         #[cfg(target_os = "linux")]
         fields.append(&eyedropper(&inner));
         let widget = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
-            .halign(gtk::Align::Center)
+            .spacing(10)
             .build();
         for part in [
             square.upcast_ref::<gtk::Widget>(),

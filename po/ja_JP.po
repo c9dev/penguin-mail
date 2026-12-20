@@ -404,7 +404,7 @@ msgid "Report a Problem"
 msgstr "問題を報告"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
 msgid "This is not a theme file"
 msgstr "これはテーマファイルではありません"
 
@@ -418,7 +418,7 @@ msgid "Imported Theme"
 msgstr "インポートしたテーマ"
 
 #
-#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
+#: app/src/theme/mod.rs:330 app/src/ui/theme_gallery.rs:608
 msgid "The file is too large"
 msgstr "ファイルが大きすぎます"
 
@@ -1115,7 +1115,7 @@ msgstr "切り離す"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5141 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5146 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "閉じる"
 
@@ -1393,7 +1393,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:737
+#: app/src/ui/theme_gallery.rs:861
 msgid "Name"
 msgstr "名前"
 
@@ -2940,8 +2940,9 @@ msgstr[0] "カレンダーから{count}件の予定を削除しました"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
-#: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
+#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -3410,52 +3411,52 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "この証明書を承認"
 
-#: app/src/ui/color_picker.rs:187
+#: app/src/ui/color_picker.rs:189
 msgid "Saturation {saturation} %, brightness {brightness} %"
 msgstr "彩度 {saturation} %、明るさ {brightness} %"
 
-#: app/src/ui/color_picker.rs:196
+#: app/src/ui/color_picker.rs:199
 msgid "Hue {degrees}°"
 msgstr "色相 {degrees}°"
 
-#: app/src/ui/color_picker.rs:200
 #
+#: app/src/ui/color_picker.rs:206
 msgid "Opacity {percent} %"
 msgstr "不透明度 {percent} %"
 
-#: app/src/ui/color_picker.rs:294
+#: app/src/ui/color_picker.rs:313
 msgid "Saturation and brightness"
 msgstr "彩度と明るさ"
 
-#: app/src/ui/color_picker.rs:329
 #
+#: app/src/ui/color_picker.rs:348
 msgid "Hue"
 msgstr "色相"
 
-#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+#: app/src/ui/color_picker.rs:372 app/src/ui/color_picker.rs:411
 msgid "Opacity"
 msgstr "不透明度"
 
-#: app/src/ui/color_picker.rs:380
 #
+#: app/src/ui/color_picker.rs:399
 msgid "Hex color"
 msgstr "16進数の色"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
-#: app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "青"
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "赤"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3661
 #: app/src/ui/composer/mod.rs:3676
 msgid "Green"
 msgstr "緑"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "赤"
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "青"
 
-#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+#: app/src/ui/color_picker.rs:523 app/src/ui/color_picker.rs:527
 msgid "Pick a color from the screen"
 msgstr "画面から色を選択"
 
@@ -3984,7 +3985,7 @@ msgstr "その他の書式"
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
 msgid "Text"
 msgstr "テキスト"
 
@@ -8244,175 +8245,180 @@ msgstr "リンクと強調テキスト"
 msgid "Text on buttons"
 msgstr "ボタン上の文字"
 
-#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "ダークテーマ"
 
 #
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "ライトテーマ"
 
 #
-#: app/src/ui/theme_gallery.rs:237
+#: app/src/ui/theme_gallery.rs:244
 msgid "Import"
 msgstr "インポート"
 
 #
-#: app/src/ui/theme_gallery.rs:238
+#: app/src/ui/theme_gallery.rs:245
 msgid "Import a theme from a file"
 msgstr "ファイルからテーマをインポートします"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:251
 msgid "Customize"
 msgstr "カスタマイズ"
 
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:252
 msgid "Change the colors of the chosen theme"
 msgstr "選んだテーマの色を変更します"
 
 #
-#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
+#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
 msgid "Search themes"
 msgstr "テーマを検索"
 
 #
-#: app/src/ui/theme_gallery.rs:340
+#: app/src/ui/theme_gallery.rs:347
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:361
+#: app/src/ui/theme_gallery.rs:368
 msgid "Skipped theme files: {files}"
 msgstr "スキップしたテーマファイル: {files}"
 
-#: app/src/ui/theme_gallery.rs:435
+#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#
+msgid "Delete this theme"
+msgstr "このテーマを削除"
+
+#: app/src/ui/theme_gallery.rs:424
+#
+msgid "Could not delete the theme: {reason}"
+msgstr "テーマを削除できませんでした: {reason}"
+
+#: app/src/ui/theme_gallery.rs:440
+#
+msgid "Deleted {name}"
+msgstr "{name} を削除しました"
+
+#: app/src/ui/theme_gallery.rs:502
 msgid "Adjusted"
 msgstr "調整済み"
 
-#: app/src/ui/theme_gallery.rs:439
+#: app/src/ui/theme_gallery.rs:506
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "文字が読みやすいように、Penguin Mail が色を変更しました"
 
-#: app/src/ui/theme_gallery.rs:447
+#: app/src/ui/theme_gallery.rs:514
 msgid "Every text color reads clearly"
 msgstr "すべての文字色がはっきり読めます"
 
-#: app/src/ui/theme_gallery.rs:530
+#: app/src/ui/theme_gallery.rs:597
 msgid "Import Theme"
 msgstr "テーマをインポート"
 
 #
-#: app/src/ui/theme_gallery.rs:556
+#: app/src/ui/theme_gallery.rs:623
 msgid "Imported {name}"
 msgstr "{name} をインポートしました"
 
-#: app/src/ui/theme_gallery.rs:564
+#: app/src/ui/theme_gallery.rs:631
 msgid "Imported {name}. Find it under {slot}."
 msgstr "{name} をインポートしました。「{slot}」にあります。"
 
 #
-#: app/src/ui/theme_gallery.rs:571
+#: app/src/ui/theme_gallery.rs:638
 msgid "Could not import {file}: {reason}"
 msgstr "{file} をインポートできませんでした: {reason}"
 
-#: app/src/ui/theme_gallery.rs:598
+#: app/src/ui/theme_gallery.rs:678
 msgid "Window"
 msgstr "ウィンドウ"
 
-#: app/src/ui/theme_gallery.rs:599
+#: app/src/ui/theme_gallery.rs:679
 msgid "Sidebar"
 msgstr "サイドバー"
 
 #
-#: app/src/ui/theme_gallery.rs:600
+#: app/src/ui/theme_gallery.rs:680
 msgid "Page"
 msgstr "ページ"
 
 #
-#: app/src/ui/theme_gallery.rs:601
+#: app/src/ui/theme_gallery.rs:681
 msgid "Cards"
 msgstr "カード"
 
 #
-#: app/src/ui/theme_gallery.rs:603
+#: app/src/ui/theme_gallery.rs:683
 msgid "Secondary Text"
 msgstr "補助テキスト"
 
-#: app/src/ui/theme_gallery.rs:604
+#: app/src/ui/theme_gallery.rs:684
 msgid "Accent"
 msgstr "アクセント"
 
-#
-#: app/src/ui/theme_gallery.rs:616
-msgid "Contrast"
-msgstr "コントラスト"
-
-#: app/src/ui/theme_gallery.rs:649
+#: app/src/ui/theme_gallery.rs:780
 msgid "Adjusted from {ratio}:1"
 msgstr "{ratio}:1 から調整"
 
-#
-#: app/src/ui/theme_gallery.rs:653
-msgid "Passes"
-msgstr "合格"
-
-#
-#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
-msgid "Colors"
-msgstr "色"
-
-#: app/src/ui/theme_gallery.rs:738
+#: app/src/ui/theme_gallery.rs:862
 msgid "{name} Copy"
 msgstr "{name} のコピー"
 
 #
-#: app/src/ui/theme_gallery.rs:743
+#: app/src/ui/theme_gallery.rs:870
 msgid "Save as New Theme"
 msgstr "新しいテーマとして保存"
 
 #
-#: app/src/ui/theme_gallery.rs:747
+#: app/src/ui/theme_gallery.rs:874
 msgid "Export"
 msgstr "エクスポート"
 
 #
-#: app/src/ui/theme_gallery.rs:751
+#: app/src/ui/theme_gallery.rs:879
 msgid "Reset"
 msgstr "リセット"
 
 #
-#: app/src/ui/theme_gallery.rs:788
+#: app/src/ui/theme_gallery.rs:919
 msgid "Export Theme"
 msgstr "テーマをエクスポート"
 
 #
-#: app/src/ui/theme_gallery.rs:803
+#: app/src/ui/theme_gallery.rs:934
 msgid "Theme exported"
 msgstr "テーマをエクスポートしました"
 
 #
-#: app/src/ui/theme_gallery.rs:805
+#: app/src/ui/theme_gallery.rs:936
 msgid "Could not export the theme: {reason}"
 msgstr "テーマをエクスポートできませんでした: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:826
+#: app/src/ui/theme_gallery.rs:957
 msgid "Theme saved"
 msgstr "テーマを保存しました"
 
 #
-#: app/src/ui/theme_gallery.rs:829
+#: app/src/ui/theme_gallery.rs:960
 msgid "Could not save the theme: {reason}"
 msgstr "テーマを保存できませんでした: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:852
+#: app/src/ui/theme_gallery.rs:1015
 msgid "Customize {name}"
 msgstr "{name} をカスタマイズ"
+
+#
+#: app/src/ui/themes.rs:88
+msgid "Colors"
+msgstr "色"
 
 #
 #: app/src/ui/themes.rs:115
@@ -9050,23 +9056,23 @@ msgstr "{account} のカレンダーと連絡先を接続しました。"
 msgid "Open a message from the person first"
 msgstr "先にその人からのメッセージを開いてください"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5028
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:5025 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5030 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "再起動"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5095
 msgid "Show Rules"
 msgstr "ルールを表示"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5121
 msgid "Messages That Will Not Download"
 msgstr "ダウンロードできないメッセージ"
 
-#: app/src/ui/window.rs:5118
+#: app/src/ui/window.rs:5123
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -16993,6 +16999,14 @@ msgstr "迷惑メールではないとする"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
+
+#
+#~ msgid "Contrast"
+#~ msgstr "コントラスト"
+
+#
+#~ msgid "Passes"
+#~ msgstr "合格"
 
 #~ msgid "Bold, italic, link"
 #~ msgstr "太字、斜体、リンク"

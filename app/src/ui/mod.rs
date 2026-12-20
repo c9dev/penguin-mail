@@ -133,10 +133,14 @@ pub fn theme_page_colors(
     let context = widget.style_context();
     let bg = context.lookup_color("view_bg_color")?;
     let fg = context.lookup_color("window_fg_color")?;
-    if OWN_VIEW_COLORS
-        .iter()
-        .filter_map(|own| gdk::RGBA::parse(*own).ok())
-        .any(|own| own == bg)
+    // A theme from Preferences names itself, so a page that happens to be
+    // as white as the app's own still takes the theme's text colour.
+    let themed = context.lookup_color("penguin_theme_active").is_some();
+    if !themed
+        && OWN_VIEW_COLORS
+            .iter()
+            .filter_map(|own| gdk::RGBA::parse(*own).ok())
+            .any(|own| own == bg)
     {
         return None;
     }

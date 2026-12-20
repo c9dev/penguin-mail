@@ -390,7 +390,7 @@ msgid "Report a Problem"
 msgstr "报告问题"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
 msgid "This is not a theme file"
 msgstr "这不是主题文件"
 
@@ -404,7 +404,7 @@ msgid "Imported Theme"
 msgstr "已导入的主题"
 
 #
-#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
+#: app/src/theme/mod.rs:330 app/src/ui/theme_gallery.rs:608
 msgid "The file is too large"
 msgstr "文件太大"
 
@@ -1091,7 +1091,7 @@ msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5141 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5146 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "关闭"
 
@@ -1365,7 +1365,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:737
+#: app/src/ui/theme_gallery.rs:861
 msgid "Name"
 msgstr "名称"
 
@@ -2876,8 +2876,9 @@ msgstr[0] "已从日历中移除 {count} 个活动"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
-#: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
+#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
 msgstr "撤销"
 
@@ -3345,52 +3346,52 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "接受此证书"
 
-#: app/src/ui/color_picker.rs:187
+#: app/src/ui/color_picker.rs:189
 msgid "Saturation {saturation} %, brightness {brightness} %"
 msgstr "饱和度 {saturation}%，亮度 {brightness}%"
 
-#: app/src/ui/color_picker.rs:196
+#: app/src/ui/color_picker.rs:199
 msgid "Hue {degrees}°"
 msgstr "色相 {degrees}°"
 
-#: app/src/ui/color_picker.rs:200
 #
+#: app/src/ui/color_picker.rs:206
 msgid "Opacity {percent} %"
 msgstr "不透明度 {percent}%"
 
-#: app/src/ui/color_picker.rs:294
+#: app/src/ui/color_picker.rs:313
 msgid "Saturation and brightness"
 msgstr "饱和度和亮度"
 
-#: app/src/ui/color_picker.rs:329
 #
+#: app/src/ui/color_picker.rs:348
 msgid "Hue"
 msgstr "色相"
 
-#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+#: app/src/ui/color_picker.rs:372 app/src/ui/color_picker.rs:411
 msgid "Opacity"
 msgstr "不透明度"
 
-#: app/src/ui/color_picker.rs:380
 #
+#: app/src/ui/color_picker.rs:399
 msgid "Hex color"
 msgstr "十六进制颜色"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
-#: app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "蓝色"
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "红色"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3661
 #: app/src/ui/composer/mod.rs:3676
 msgid "Green"
 msgstr "绿色"
 
-#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "红色"
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "蓝色"
 
-#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+#: app/src/ui/color_picker.rs:523 app/src/ui/color_picker.rs:527
 msgid "Pick a color from the screen"
 msgstr "从屏幕取色"
 
@@ -3912,7 +3913,7 @@ msgstr "更多格式"
 msgid "Add a Link"
 msgstr "添加链接"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
 msgid "Text"
 msgstr "文本"
 
@@ -8060,175 +8061,180 @@ msgstr "链接和强调文字"
 msgid "Text on buttons"
 msgstr "按钮上的文字"
 
-#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "深色主题"
 
 #
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "浅色主题"
 
 #
-#: app/src/ui/theme_gallery.rs:237
+#: app/src/ui/theme_gallery.rs:244
 msgid "Import"
 msgstr "导入"
 
 #
-#: app/src/ui/theme_gallery.rs:238
+#: app/src/ui/theme_gallery.rs:245
 msgid "Import a theme from a file"
 msgstr "从文件导入主题"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:251
 msgid "Customize"
 msgstr "自定义"
 
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:252
 msgid "Change the colors of the chosen theme"
 msgstr "更改所选主题的颜色"
 
 #
-#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
+#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
 msgid "Search themes"
 msgstr "搜索主题"
 
 #
-#: app/src/ui/theme_gallery.rs:340
+#: app/src/ui/theme_gallery.rs:347
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:361
+#: app/src/ui/theme_gallery.rs:368
 msgid "Skipped theme files: {files}"
 msgstr "已跳过的主题文件：{files}"
 
-#: app/src/ui/theme_gallery.rs:435
+#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#
+msgid "Delete this theme"
+msgstr "删除此主题"
+
+#: app/src/ui/theme_gallery.rs:424
+#
+msgid "Could not delete the theme: {reason}"
+msgstr "无法删除主题：{reason}"
+
+#: app/src/ui/theme_gallery.rs:440
+#
+msgid "Deleted {name}"
+msgstr "已删除 {name}"
+
+#: app/src/ui/theme_gallery.rs:502
 msgid "Adjusted"
 msgstr "已调整"
 
-#: app/src/ui/theme_gallery.rs:439
+#: app/src/ui/theme_gallery.rs:506
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail 更改了一种颜色，让文字保持易读"
 
-#: app/src/ui/theme_gallery.rs:447
+#: app/src/ui/theme_gallery.rs:514
 msgid "Every text color reads clearly"
 msgstr "所有文字颜色都清晰易读"
 
-#: app/src/ui/theme_gallery.rs:530
+#: app/src/ui/theme_gallery.rs:597
 msgid "Import Theme"
 msgstr "导入主题"
 
 #
-#: app/src/ui/theme_gallery.rs:556
+#: app/src/ui/theme_gallery.rs:623
 msgid "Imported {name}"
 msgstr "已导入 {name}"
 
-#: app/src/ui/theme_gallery.rs:564
+#: app/src/ui/theme_gallery.rs:631
 msgid "Imported {name}. Find it under {slot}."
 msgstr "已导入 {name}。可在“{slot}”中找到。"
 
 #
-#: app/src/ui/theme_gallery.rs:571
+#: app/src/ui/theme_gallery.rs:638
 msgid "Could not import {file}: {reason}"
 msgstr "无法导入 {file}：{reason}"
 
-#: app/src/ui/theme_gallery.rs:598
+#: app/src/ui/theme_gallery.rs:678
 msgid "Window"
 msgstr "窗口"
 
-#: app/src/ui/theme_gallery.rs:599
+#: app/src/ui/theme_gallery.rs:679
 msgid "Sidebar"
 msgstr "侧边栏"
 
 #
-#: app/src/ui/theme_gallery.rs:600
+#: app/src/ui/theme_gallery.rs:680
 msgid "Page"
 msgstr "页面"
 
 #
-#: app/src/ui/theme_gallery.rs:601
+#: app/src/ui/theme_gallery.rs:681
 msgid "Cards"
 msgstr "卡片"
 
 #
-#: app/src/ui/theme_gallery.rs:603
+#: app/src/ui/theme_gallery.rs:683
 msgid "Secondary Text"
 msgstr "次要文字"
 
-#: app/src/ui/theme_gallery.rs:604
+#: app/src/ui/theme_gallery.rs:684
 msgid "Accent"
 msgstr "强调色"
 
-#
-#: app/src/ui/theme_gallery.rs:616
-msgid "Contrast"
-msgstr "对比度"
-
-#: app/src/ui/theme_gallery.rs:649
+#: app/src/ui/theme_gallery.rs:780
 msgid "Adjusted from {ratio}:1"
 msgstr "已从 {ratio}:1 调整"
 
-#
-#: app/src/ui/theme_gallery.rs:653
-msgid "Passes"
-msgstr "达标"
-
-#
-#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
-msgid "Colors"
-msgstr "颜色"
-
-#: app/src/ui/theme_gallery.rs:738
+#: app/src/ui/theme_gallery.rs:862
 msgid "{name} Copy"
 msgstr "{name} 副本"
 
 #
-#: app/src/ui/theme_gallery.rs:743
+#: app/src/ui/theme_gallery.rs:870
 msgid "Save as New Theme"
 msgstr "另存为新主题"
 
 #
-#: app/src/ui/theme_gallery.rs:747
+#: app/src/ui/theme_gallery.rs:874
 msgid "Export"
 msgstr "导出"
 
 #
-#: app/src/ui/theme_gallery.rs:751
+#: app/src/ui/theme_gallery.rs:879
 msgid "Reset"
 msgstr "重置"
 
 #
-#: app/src/ui/theme_gallery.rs:788
+#: app/src/ui/theme_gallery.rs:919
 msgid "Export Theme"
 msgstr "导出主题"
 
 #
-#: app/src/ui/theme_gallery.rs:803
+#: app/src/ui/theme_gallery.rs:934
 msgid "Theme exported"
 msgstr "主题已导出"
 
 #
-#: app/src/ui/theme_gallery.rs:805
+#: app/src/ui/theme_gallery.rs:936
 msgid "Could not export the theme: {reason}"
 msgstr "无法导出主题：{reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:826
+#: app/src/ui/theme_gallery.rs:957
 msgid "Theme saved"
 msgstr "主题已保存"
 
 #
-#: app/src/ui/theme_gallery.rs:829
+#: app/src/ui/theme_gallery.rs:960
 msgid "Could not save the theme: {reason}"
 msgstr "无法保存主题：{reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:852
+#: app/src/ui/theme_gallery.rs:1015
 msgid "Customize {name}"
 msgstr "自定义 {name}"
+
+#
+#: app/src/ui/themes.rs:88
+msgid "Colors"
+msgstr "颜色"
 
 #
 #: app/src/ui/themes.rs:115
@@ -8858,23 +8864,23 @@ msgstr "{account} 的日历和联系人已连接。"
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5028
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:5025 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5030 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5095
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5121
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5118
+#: app/src/ui/window.rs:5123
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -16527,6 +16533,14 @@ msgstr "标记为非垃圾邮件"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
+
+#
+#~ msgid "Contrast"
+#~ msgstr "对比度"
+
+#
+#~ msgid "Passes"
+#~ msgstr "达标"
 
 #~ msgid "Bold, italic, link"
 #~ msgstr "粗体、斜体、链接"
