@@ -959,6 +959,11 @@ button.link.gmail-link image { -gtk-icon-size: 12px; }
   border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 
+/* The page over the grid while no account reaches a calendar. */
+.calendar-empty {
+  background: var(--view-bg-color);
+}
+
 /* The note over the bottom of the grid while older events load or cannot:
    a small pill, quiet, that never takes a click. */
 .older-note {

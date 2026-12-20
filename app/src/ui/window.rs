@@ -720,6 +720,14 @@ impl MainWindow {
                             win.grant_access(account_id);
                         }
                     }),
+                    add_calendar: Box::new({
+                        let win = weak.clone();
+                        move || {
+                            if let Some(win) = win.upgrade() {
+                                win.present_add_account(Opening::Calendar);
+                            }
+                        }
+                    }),
                     ask_permission: Box::new(move |account_id, permission| {
                         if let Some(win) = n.upgrade() {
                             win.ask_permission(account_id, permission, Occasion::Needed);
