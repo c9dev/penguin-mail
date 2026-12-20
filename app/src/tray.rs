@@ -179,6 +179,36 @@ pub fn pixmap(texture: &gdk::Texture) -> ksni::Icon {
     }
 }
 
+/// The hatted mark with the unread dot on it. The hat sits top right, so
+/// the dot goes bottom right, the orange of the plain unread icon.
+fn with_dot(icon: &ksni::Icon) -> ksni::Icon {
+    let (w, h) = (icon.width as f32, icon.height as f32);
+    let (cx, cy, r) = (w * 0.8, h * 0.8, w * 0.17);
+    let mut data = icon.data.clone();
+    for (i, px) in data.chunks_exact_mut(4).enumerate() {
+        let (x, y) = (
+            (i as i32 % icon.width) as f32 + 0.5,
+            (i as i32 / icon.width) as f32 + 0.5,
+        );
+        // Edge pixels take a share of the dot by how far inside they are.
+        let cover = (r - (x - cx).hypot(y - cy) + 0.5).clamp(0.0, 1.0);
+        if cover == 0.0 {
+            continue;
+        }
+        let under = f32::from(px[0]) / 255.0;
+        let out = cover + under * (1.0 - cover);
+        for (c, dot) in px[1..].iter_mut().zip([235.0, 118.0, 37.0]) {
+            *c = ((dot * cover + f32::from(*c) * under * (1.0 - cover)) / out).round() as u8;
+        }
+        px[0] = (out * 255.0).round() as u8;
+    }
+    ksni::Icon {
+        width: icon.width,
+        height: icon.height,
+        data,
+    }
+}
+
 /// Straight RGBA rows (`stride` bytes apart) as the `[a, r, g, b]`
 /// bytes a StatusNotifierItem pixmap carries.
 fn argb(rgba: &[u8], width: usize, height: usize, stride: usize) -> Vec<u8> {
@@ -315,7 +345,11 @@ impl ksni::Tray for MailTray {
     /// name, and the read state's themed glyph must follow the panel colour.
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
         if !self.season.is_empty() {
-            return self.season.clone();
+            return if self.unread > 0 {
+                self.season.iter().map(with_dot).collect()
+            } else {
+                self.season.clone()
+            };
         }
         match (self.unread > 0, PIXMAPS.get()) {
             (true, Some(icons)) => icons.clone(),
@@ -420,6 +454,32 @@ mod tests {
             icon_theme_path: String::new(),
             season: Vec::new(),
         }
+    }
+
+    use ksni::Tray as _;
+
+    fn hatted(unread: i64) -> super::MailTray {
+        let mut tray = tray(unread);
+        tray.season = vec![ksni::Icon {
+            width: 16,
+            height: 16,
+            data: vec![255; 16 * 16 * 4],
+        }];
+        tray
+    }
+
+    /// Holiday hat and unread mail: the dot shows, in orange, away from the hat.
+    #[test]
+    fn a_hatted_icon_with_unread_mail_carries_the_dot() {
+        let icon = &hatted(2).icon_pixmap()[0];
+        let at = |x: usize, y: usize| &icon.data[(y * 16 + x) * 4..][..4];
+        assert_eq!(at(13, 13), [255, 235, 118, 37]);
+        assert_eq!(at(2, 2), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn a_hatted_icon_with_nothing_unread_has_no_dot() {
+        assert_eq!(hatted(0).icon_pixmap()[0].data, vec![255; 16 * 16 * 4]);
     }
 
     /// The padding at the end of each row is left out, and each pixel
