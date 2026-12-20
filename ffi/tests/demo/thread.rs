@@ -3581,3 +3581,109 @@ fn show_in_calendar_from_a_conversation_that_closed_shows_nothing() {
         assert_eq!(switch.shown, mailrs_ffi::SpaceKind::Mail, "{mode:?}");
     }
 }
+
+#[test]
+fn one_run_does_not_spoil_the_page_another_run_holds() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut first = Shown::open(&running);
+        let mut second = Shown::open(&running);
+        first.thread.show(sale.key.clone());
+        second.thread.show(sale.key.clone());
+        first.until(&mut running, "the first band", |o| band(o) == Some(true));
+        second.until(&mut running, "the second band", |o| band(o) == Some(true));
+        // The first run reads its page and waits for the second yes.
+        for shown in [&first, &second] {
+            let thread = Arc::clone(&shown.thread);
+            let asked = running
+                .wait(30, async move { thread.unsubscribe().await })
+                .expect("the first question");
+            assert!(
+                matches!(asked, mailrs_ffi::UnsubscribeStep::LoadPage { .. }),
+                "{mode:?}: {asked:?}"
+            );
+        }
+        let thread = Arc::clone(&first.thread);
+        let read = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the first run's second question");
+        assert!(
+            matches!(read, mailrs_ffi::UnsubscribeStep::Confirm { .. }),
+            "{mode:?}: {read:?}"
+        );
+        // The second run takes the view for its own page.
+        let thread = Arc::clone(&second.thread);
+        let read = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second run's second question");
+        assert!(
+            matches!(read, mailrs_ffi::UnsubscribeStep::Confirm { .. }),
+            "{mode:?}: {read:?}"
+        );
+        let resets = host.calls.lock().unwrap().iter().filter(|c| **c == "reset").count();
+        // The first run says no: that must not throw the second's page away.
+        let thread = Arc::clone(&first.thread);
+        running
+            .wait(30, async move { thread.confirm_unsubscribe(false).await })
+            .expect("the first run's no");
+        let after = host.calls.lock().unwrap().iter().filter(|c| **c == "reset").count();
+        assert_eq!(after, resets, "{mode:?}: the first run reset the second's page");
+        // The second run's yes presses its own page.
+        let thread = Arc::clone(&second.thread);
+        let said = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second run's answer");
+        assert_eq!(
+            said,
+            mailrs_ffi::UnsubscribeStep::Said {
+                line: "Unsubscribed from Linden Books".into()
+            },
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn a_run_whose_page_was_taken_opens_the_browser_instead_of_pressing_the_other_page() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut first = Shown::open(&running);
+        let mut second = Shown::open(&running);
+        first.thread.show(sale.key.clone());
+        second.thread.show(sale.key.clone());
+        first.until(&mut running, "the first band", |o| band(o) == Some(true));
+        second.until(&mut running, "the second band", |o| band(o) == Some(true));
+        for shown in [&first, &second] {
+            let thread = Arc::clone(&shown.thread);
+            running
+                .wait(30, async move { thread.unsubscribe().await })
+                .expect("the first question");
+            let thread = Arc::clone(&shown.thread);
+            running
+                .wait(60, async move { thread.confirm_unsubscribe(true).await })
+                .expect("the second question");
+        }
+        // The first run's yes finds the view on the second's page.
+        let thread = Arc::clone(&first.thread);
+        let said = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the first run's answer");
+        assert!(
+            matches!(said, mailrs_ffi::UnsubscribeStep::OpenPage { .. })
+                || matches!(&said, mailrs_ffi::UnsubscribeStep::Said { line } if line.is_empty()),
+            "{mode:?}: {said:?}"
+        );
+        assert!(
+            !*host.ever_pressed.lock().unwrap(),
+            "{mode:?}: a button was pressed on a page another run read"
+        );
+    }
+}

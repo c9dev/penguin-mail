@@ -141,6 +141,8 @@ public final class Conversation {
 
     /// The question Unsubscribe put, while its sheet is up.
     public var unsubscribing: UnsubscribeQuestion?
+    /// True from a yes to the sheet until Rust has answered it.
+    public internal(set) var unsubscribeWorking = false
     /// The question about blocking the sender, while it is up.
     public var blocking: QuestionData?
     /// The mailbox the conversation was picked from, which blocking moves
@@ -252,6 +254,7 @@ public final class Conversation {
         translation = nil
         cardUndo = nil
         unsubscribing = nil
+        unsubscribeWorking = false
         blocking = nil
         pass = nil
         calendarChoice = nil
@@ -308,6 +311,8 @@ public final class Conversation {
         remember = nil
         translation = nil
         cardUndo = nil
+        unsubscribing = nil
+        unsubscribeWorking = false
         pass = nil
         calendarChoice = nil
         seal = nil

@@ -8,6 +8,8 @@ public struct UnsubscribeQuestion: Identifiable, Equatable, Sendable {
     public var body: String?
     public var lines: [UnsubscribeLineData]
     public var verb: String
+    /// True when a yes loads a page, which takes a while and says so.
+    public var reads = false
 }
 
 /// Leaving a mailing list and blocking a sender. Rust asks the question
@@ -26,9 +28,11 @@ extension Conversation {
     /// Answers the question above. The list is left whatever became of the
     /// conversation; its words and its page go only to one still on screen.
     public func answerUnsubscribe(_ yes: Bool) async {
-        guard let asked = session else { return }
+        guard let asked = session, !unsubscribeWorking else { return }
         let (id, handle) = (asked.id, asked.handle)
-        unsubscribing = nil
+        // A yes keeps the sheet up, with its buttons off, while Rust reads
+        // the page or sends the request: the answer can take seconds.
+        if yes { unsubscribeWorking = true } else { unsubscribing = nil }
         let step: UnsubscribeStep
         do {
             if let leaver {
@@ -38,10 +42,14 @@ extension Conversation {
             }
         } catch {
             guard session?.id == id else { return }
+            unsubscribing = nil
+            unsubscribeWorking = false
             say(Self.reason(error))
             return
         }
         guard session?.id == id else { return }
+        unsubscribing = nil
+        unsubscribeWorking = false
         take(step)
     }
 
@@ -103,7 +111,8 @@ extension Conversation {
             // The address goes where a list's name would, as plain text.
             unsubscribing = UnsubscribeQuestion(
                 heading: heading, body: body,
-                lines: [UnsubscribeLineData(name: url, text: "", request: nil)], verb: verb)
+                lines: [UnsubscribeLineData(name: url, text: "", request: nil)], verb: verb,
+                reads: true)
         case .openPage(let url):
             if let page = URL(string: url) { openLink(page) }
         case .said(let line):

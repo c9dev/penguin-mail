@@ -473,6 +473,49 @@ struct CardsTests {
         #expect(said == ["Unsubscribed from Linden Books"])
     }
 
+    @Test func theSheetStaysUpWithItsButtonsOffWhileRustReadsThePage() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var release: CheckedContinuation<Void, Never>?
+        var asked = 0
+        conversation.leaver = { _, _ in
+            asked += 1
+            await withCheckedContinuation { release = $0 }
+            return .said(line: "")
+        }
+        conversation.unsubscribing = UnsubscribeQuestion(
+            heading: "Load Unsubscribe Pages?", body: nil, lines: [], verb: "Load Pages", reads: true)
+        let answering = Task { await conversation.answerUnsubscribe(true) }
+        try await until("the answer to wait") { release != nil }
+        #expect(conversation.unsubscribing != nil, "the sheet stays while Rust works")
+        #expect(conversation.unsubscribeWorking)
+        await conversation.answerUnsubscribe(true)
+        #expect(asked == 1, "a second yes while Rust works asks nothing")
+        release?.resume()
+        await answering.value
+        #expect(conversation.unsubscribing == nil)
+        #expect(!conversation.unsubscribeWorking)
+    }
+
+    @Test func leavingTheConversationEndsTheSheetsWork() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var release: CheckedContinuation<Void, Never>?
+        conversation.leaver = { _, _ in
+            await withCheckedContinuation { release = $0 }
+            return .said(line: "")
+        }
+        conversation.unsubscribing = UnsubscribeQuestion(heading: "", body: nil, lines: [], verb: "")
+        let answering = Task { await conversation.answerUnsubscribe(true) }
+        try await until("the answer to wait") { release != nil }
+        conversation.leave()
+        #expect(conversation.unsubscribing == nil && !conversation.unsubscribeWorking)
+        release?.resume()
+        await answering.value
+    }
+
     @Test func blockSenderAsksFirst() async throws {
         let (model, mail) = try await shown("20% off travel guides this weekend")
         defer { model.stop(); mail.close() }

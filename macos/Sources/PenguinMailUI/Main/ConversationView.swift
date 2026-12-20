@@ -166,7 +166,7 @@ struct ConversationView: View {
         .sheet(
             item: Binding(get: { conversation.unsubscribing }, set: { _ in })
         ) { question in
-            UnsubscribeSheet(question: question) { yes in
+            UnsubscribeSheet(question: question, working: conversation.unsubscribeWorking) { yes in
                 Task { await conversation.answerUnsubscribe(yes) }
             }
         }

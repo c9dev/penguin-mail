@@ -115,7 +115,7 @@ enum Stage {
     /// The person has not yet agreed to load the page at this address.
     Consent(String),
     /// The page was read and decided on, and the person was asked.
-    Ready(Prepared),
+    Ready(Prepared, u64),
 }
 
 /// The sender a question about blocking named, held with the thread it
@@ -332,10 +332,10 @@ impl OpenConversation {
         if !yes {
             // A page that was read and is not going to be pressed goes
             // with the run.
-            if matches!(leaving.stage, Stage::Ready(_))
+            if let Stage::Ready(_, lease) = leaving.stage
                 && let Some(owned) = self.ports.owner()
             {
-                owned.reset_page();
+                owned.release_page(lease);
             }
             return UnsubscribeStep::Said {
                 line: String::new(),
@@ -363,10 +363,18 @@ impl OpenConversation {
                     .map(|o| o.settings.settings().ai)
                     .unwrap_or_default();
                 let adviser = model_adviser(&ai, self.ports.core.runtime());
+                let Some(owned) = self.ports.owner() else {
+                    return UnsubscribeStep::Said {
+                        line: String::new(),
+                    };
+                };
                 // Every run starts on a view that kept nothing of the last.
-                if let Some(owned) = self.ports.owner() {
-                    owned.reset_page();
-                }
+                // While another run is awaiting it, this one leaves the page
+                // to the browser rather than spoil that run's.
+                let Some(lease) = owned.claim_page() else {
+                    return self.open_page(&offer.target, url);
+                };
+                owned.set_page_busy(true);
                 let prepared = read_page(
                     &*hidden,
                     adviser.as_ref().map(|a| a as &dyn Adviser),
@@ -374,10 +382,9 @@ impl OpenConversation {
                     &address,
                 )
                 .await;
+                owned.set_page_busy(false);
                 if !self.view.is_showing(&offer.target) {
-                    if let Some(owned) = self.ports.owner() {
-                        owned.reset_page();
-                    }
+                    owned.release_page(lease);
                     return UnsubscribeStep::Said {
                         line: String::new(),
                     };
@@ -390,22 +397,33 @@ impl OpenConversation {
                     offer,
                     how,
                     address,
-                    stage: Stage::Ready(prepared),
+                    stage: Stage::Ready(prepared, lease),
                 }));
                 return step;
             }
-            (_, Stage::Ready(prepared)) => {
+            (_, Stage::Ready(prepared, lease)) => {
                 let Some(hidden) = self.ports.owner().and_then(|o| o.hidden_page()) else {
                     return UnsubscribeStep::Said {
                         line: String::new(),
                     };
                 };
-                let outcome = finish(&*hidden, &prepared).await;
-                // Whatever the page set goes with the run.
-                if let Some(owned) = self.ports.owner() {
-                    owned.reset_page();
+                let Some(owned) = self.ports.owner() else {
+                    return UnsubscribeStep::Said {
+                        line: String::new(),
+                    };
+                };
+                // Another run has the view now: its page is not the one
+                // this run read, so this one's is the person's to finish.
+                if owned.holds_page(lease) {
+                    owned.set_page_busy(true);
+                    let outcome = finish(&*hidden, &prepared).await;
+                    owned.set_page_busy(false);
+                    // Whatever the page set goes with the run.
+                    owned.release_page(lease);
+                    outcome
+                } else {
+                    Outcome::OpenInBrowser(prepared.url)
                 }
-                outcome
             }
             (Unsubscribe::Page(url) | Unsubscribe::BodyLink(url), Stage::Plain) => {
                 Outcome::OpenInBrowser(url.clone())
@@ -454,6 +472,17 @@ impl OpenConversation {
             self.view.left_list();
         }
         self.words(&offer.target, closing.said)
+    }
+
+    /// The page for the person's own browser, if the conversation that
+    /// asked is still there.
+    fn open_page(&self, target: &Target, url: String) -> UnsubscribeStep {
+        match self.view.is_showing(target) {
+            true => UnsubscribeStep::OpenPage { url },
+            false => UnsubscribeStep::Said {
+                line: String::new(),
+            },
+        }
     }
 
     /// `line`, for the conversation that asked, and nothing for one that

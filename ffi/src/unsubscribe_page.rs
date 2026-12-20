@@ -53,6 +53,11 @@ pub(crate) struct Page {
     host: Arc<dyn UnsubscribeHost>,
     state: Rc<State>,
     answers: Rc<Answers>,
+    /// Who holds the view: each run that takes it gets the next number,
+    /// and a run that finds its number gone has lost the page it read.
+    lease: Cell<u64>,
+    /// True while a run is awaiting the view, reading or pressing.
+    busy: Cell<bool>,
 }
 
 #[derive(Default)]
@@ -120,6 +125,8 @@ impl Page {
             host: kept,
             state,
             answers,
+            lease: Cell::new(0),
+            busy: Cell::new(false),
         }
     }
 }
@@ -238,11 +245,43 @@ impl PenguinMail {
 }
 
 impl Owned {
-    /// A new view for the next run, or for none: what the last page set is
-    /// gone. Does nothing without a host.
-    pub(crate) fn reset_page(&self) {
+    /// Takes the view for a run: a new view that kept nothing of the last,
+    /// and the number that names the run's hold on it. `None` while another
+    /// run is awaiting the view, or when there is no host.
+    pub(crate) fn claim_page(&self) -> Option<u64> {
+        let page = self.unsubscribe_page.borrow().clone()?;
+        if page.busy.get() {
+            return None;
+        }
+        let lease = page.lease.get() + 1;
+        page.lease.set(lease);
+        page.host.reset();
+        page.answers.waiting.borrow_mut().clear();
+        Some(lease)
+    }
+
+    /// Whether the run holding `lease` still has the page it read.
+    pub(crate) fn holds_page(&self, lease: u64) -> bool {
+        self.unsubscribe_page
+            .borrow()
+            .as_ref()
+            .is_some_and(|page| page.lease.get() == lease)
+    }
+
+    /// Marks the view as awaited by a run, or free again.
+    pub(crate) fn set_page_busy(&self, busy: bool) {
+        if let Some(page) = self.unsubscribe_page.borrow().as_ref() {
+            page.busy.set(busy);
+        }
+    }
+
+    /// Throws away what the run holding `lease` read, unless another run
+    /// has taken the view since.
+    pub(crate) fn release_page(&self, lease: u64) {
         let page = self.unsubscribe_page.borrow().clone();
-        if let Some(page) = page {
+        if let Some(page) = page
+            && page.lease.get() == lease
+        {
             page.host.reset();
             page.answers.waiting.borrow_mut().clear();
         }

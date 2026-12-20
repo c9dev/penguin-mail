@@ -32,6 +32,7 @@ struct ListBand: View {
 /// request goes to is shown whole, since it is the one thing to check.
 struct UnsubscribeSheet: View {
     let question: UnsubscribeQuestion
+    var working = false
     let answer: (Bool) -> Void
 
     var body: some View {
@@ -58,9 +59,15 @@ struct UnsubscribeSheet: View {
                 }
             }
             HStack {
+                if working {
+                    ProgressView().controlSize(.small)
+                    if question.reads { Text(tr("Reading the page…")).foregroundStyle(.secondary) }
+                }
                 Spacer()
                 Button(tr("Cancel")) { answer(false) }.keyboardShortcut(.cancelAction)
+                    .disabled(working)
                 Button(question.verb) { answer(true) }.keyboardShortcut(.defaultAction)
+                    .disabled(working)
             }
         }
         .padding(20)
