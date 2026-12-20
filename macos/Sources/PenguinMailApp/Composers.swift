@@ -36,6 +36,8 @@ final class Composers {
     private func saveEach() async -> Bool {
         var unkept: [Open] = []
         for entry in Array(open.values) {
+            // The quit stopped waiting: leave the rest as they are.
+            if Task.isCancelled { return false }
             if await entry.model.flush() {
                 entry.model.closeWindow()
             } else {
@@ -47,22 +49,35 @@ final class Composers {
         return false
     }
 
-    /// The answer of `work`, or nil when `patience` runs out first.
+    /// The answer of `work`, or nil when `patience` runs out first. The
+    /// wait on `work` ends with the patience even when `work` cannot be
+    /// canceled, as a call into Rust cannot: a task group would wait for it.
     static func race(
         patience: Duration, _ work: @escaping @MainActor @Sendable () async -> Bool
     ) async -> Bool? {
-        await withTaskGroup(of: Bool?.self) { group in
-            group.addTask { await work() }
-            group.addTask {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Bool?, Never>) in
+            let first = First(continuation)
+            let worker = Task { @MainActor in first.answer(await work()) }
+            Task { @MainActor in
                 try? await Task.sleep(for: patience)
-                return nil
+                first.answer(nil)
+                worker.cancel()
             }
-            var answer: Bool?
-            if let first = await group.next() {
-                answer = first
-            }
-            group.cancelAll()
-            return answer
+        }
+    }
+
+    /// Hands the first answer to the continuation and drops the second.
+    @MainActor
+    private final class First {
+        private var continuation: CheckedContinuation<Bool?, Never>?
+
+        init(_ continuation: CheckedContinuation<Bool?, Never>) {
+            self.continuation = continuation
+        }
+
+        func answer(_ value: Bool?) {
+            continuation?.resume(returning: value)
+            continuation = nil
         }
     }
 }

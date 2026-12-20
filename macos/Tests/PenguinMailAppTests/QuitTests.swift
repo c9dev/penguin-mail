@@ -82,6 +82,40 @@ struct QuitTests {
         #expect(quick == false)
     }
 
+    @Test func theQuitLetsGoOfWorkThatCannotBeCanceled() async {
+        // A call into Rust cannot be canceled: the patience has to end the
+        // wait on it, not wait for it too.
+        let started = ContinuousClock.now
+        let slow = await Composers.race(patience: .milliseconds(50)) {
+            await withCheckedContinuation { done in
+                DispatchQueue.global().asyncAfter(deadline: .now() + 3) { done.resume(returning: true) }
+            }
+        }
+        #expect(slow == nil)
+        #expect(ContinuousClock.now - started < .seconds(1))
+    }
+
+    @Test func aComposerStillSendingGivesUpWhenTheQuitStopsWaiting() async {
+        let task = Task { @MainActor in
+            await ComposeModel.wait(while: { true })
+        }
+        try? await Task.sleep(for: .milliseconds(50))
+        task.cancel()
+        let finished = await Self.within(.seconds(2)) { await task.value }
+        #expect(finished == false, "a canceled wait ended, and said it did not finish")
+    }
+
+    /// `work`'s answer, or nil when it takes longer than `limit`.
+    static func within<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async -> T) async -> T? {
+        await withTaskGroup(of: T?.self) { group in
+            group.addTask { await work() }
+            group.addTask { try? await Task.sleep(for: limit); return nil }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
     @Test func quittingWithNothingOpenIsReady() async throws {
         let core = try AppCore.open(demo: true)
         defer { core.close() }

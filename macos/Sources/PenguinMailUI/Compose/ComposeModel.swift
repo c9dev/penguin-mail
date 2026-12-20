@@ -1186,8 +1186,8 @@ public final class ComposeModel {
     /// saves nothing, and a save that fails answers false.
     public func flush() async -> Bool {
         autosave?.cancel()
-        while phase == .sending || phase == .closing {
-            try? await Task.sleep(for: .milliseconds(10))
+        guard await Self.wait(while: { [self] in phase == .sending || phase == .closing }) else {
+            return false
         }
         guard phase == .editing else { return true }
         if holdsNothing {
@@ -1199,6 +1199,20 @@ public final class ComposeModel {
             try? await mail.closeComposer(draft: draftData())
         }
         phase = .closed
+        return true
+    }
+
+    /// Waits while `busy` holds. False when the waiting itself was canceled:
+    /// a canceled sleep returns at once, so a loop that ignored it would
+    /// spin the main actor, and the phase it waits on can change only there.
+    static func wait(while busy: @MainActor () -> Bool) async -> Bool {
+        while busy() {
+            do {
+                try await Task.sleep(for: .milliseconds(10))
+            } catch {
+                return false
+            }
+        }
         return true
     }
 
