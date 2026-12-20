@@ -148,11 +148,13 @@ impl Page {
         match self.words {
             Words::Reading => {
                 self.heading.set_label(&holiday.greeting());
-                self.line.set_label(&gettext("Pick a conversation to read it."));
+                self.line
+                    .set_label(&gettext("Pick a conversation to read it."));
             }
             Words::Zero => {
                 self.heading.set_label(&holiday.all_caught_up());
-                self.line.set_label(&gettext("Nothing new in your inboxes."));
+                self.line
+                    .set_label(&gettext("Nothing new in your inboxes."));
             }
         }
     }
@@ -233,7 +235,9 @@ pub async fn icon_texture(holiday: Holiday, size: i32) -> Option<gdk::Texture> {
         );
         let pixbuf =
             gtk::gdk_pixbuf::Pixbuf::from_resource_at_scale(&path, size, size * 326 / 316, true)
-                .map_err(|err| tracing::warn!(%path, error = %err, "could not draw the hatted icon"))
+                .map_err(
+                    |err| tracing::warn!(%path, error = %err, "could not draw the hatted icon"),
+                )
                 .ok()?;
         Some(art::texture_of(&pixbuf))
     })

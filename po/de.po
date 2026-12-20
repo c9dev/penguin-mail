@@ -2326,7 +2326,7 @@ msgstr "Zeitzone"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1532
+#: app/src/ui/thread_list.rs:1534
 msgid "More"
 msgstr "Mehr"
 
@@ -2739,7 +2739,7 @@ msgstr ""
 "Er verschwindet auf allen Geräten aus Ihrer Kalenderliste in Google "
 "Kalender. Sie können ihn später wieder abonnieren."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2422
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Abbestellen"
@@ -3540,7 +3540,7 @@ msgstr "Verschlüsseln"
 msgid "Request Read Receipt"
 msgstr "Lesebestätigung anfordern"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2087
+#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "Zeit wählen …"
 
@@ -4477,7 +4477,7 @@ msgstr ""
 "Kontakte für {account} ausschalten? Die Kontakte werden von diesem Computer "
 "entfernt; der Server behält sie."
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:275
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
 msgid "Turn Off"
 msgstr "Ausschalten"
 
@@ -5102,7 +5102,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Als ungelesen markieren (Strg+Umschalt+U)"
 
 #: app/src/ui/conversation.rs:733 app/src/ui/conversation.rs:737
-#: app/src/ui/conversation.rs:2133
+#: app/src/ui/conversation.rs:2137
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Markieren (Strg+Umschalt+L)"
 
@@ -5228,35 +5228,35 @@ msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} Nachricht ausgewählt"
 msgstr[1] "{count} Nachrichten ausgewählt"
 
-#: app/src/ui/conversation.rs:2132
+#: app/src/ui/conversation.rs:2136
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Markierung entfernen (Strg+Umschalt+L)"
 
-#: app/src/ui/conversation.rs:2145
+#: app/src/ui/conversation.rs:2149
 msgid "Mark as Read (U)"
 msgstr "Als gelesen markieren (U)"
 
-#: app/src/ui/conversation.rs:2146
+#: app/src/ui/conversation.rs:2150
 msgid "Mark as Unread (U)"
 msgstr "Als ungelesen markieren (U)"
 
-#: app/src/ui/conversation.rs:2417
+#: app/src/ui/conversation.rs:2421
 msgid "This message is from a mailing list"
 msgstr "Diese Nachricht stammt von einer Mailingliste"
 
-#: app/src/ui/conversation.rs:2427
+#: app/src/ui/conversation.rs:2431
 msgid "Hide for This Sender"
 msgstr "Für diesen Absender ausblenden"
 
-#: app/src/ui/conversation.rs:2433
+#: app/src/ui/conversation.rs:2437
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Mailinglisten-Hinweis für diesen Absender ausblenden"
 
-#: app/src/ui/conversation.rs:2495
+#: app/src/ui/conversation.rs:2499
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Strg+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2512 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2516 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Markierung entfernen"
 
@@ -7595,11 +7595,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "Die Sandbox kann noch immer nicht starten"
 
-#: app/src/ui/seasonal/mod.rs:151
+#: app/src/ui/seasonal/mod.rs:152
 msgid "Pick a conversation to read it."
 msgstr "Wählen Sie eine Unterhaltung zum Lesen aus."
 
-#: app/src/ui/seasonal/mod.rs:155
+#: app/src/ui/seasonal/mod.rs:157
 msgid "Nothing new in your inboxes."
 msgstr "Nichts Neues in Ihren Posteingängen."
 
@@ -7631,7 +7631,7 @@ msgstr "Aus behält das ganze Jahr Ihre eigene Akzentfarbe"
 msgid "Moving Decorations"
 msgstr "Bewegte Dekoration"
 
-#: app/src/ui/seasonal/prefs.rs:56
+#: app/src/ui/seasonal/prefs.rs:55
 msgid ""
 "Snow, confetti and lanterns. Always still when the system asks for less "
 "motion"
@@ -7639,18 +7639,18 @@ msgstr ""
 "Schnee, Konfetti und Laternen. Stehen still, wenn das System weniger "
 "Bewegung wünscht"
 
-#: app/src/ui/seasonal/prefs.rs:66
+#: app/src/ui/seasonal/prefs.rs:64
 msgid "Holidays"
 msgstr "Feiertage"
 
-#: app/src/ui/seasonal/prefs.rs:68
+#: app/src/ui/seasonal/prefs.rs:66
 msgid ""
 "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 msgstr ""
 "Die Daten folgen dem Kalender des jeweiligen Jahres. Schalten Sie Feiertage "
 "aus, die Sie nicht feiern."
 
-#: app/src/ui/seasonal/prefs.rs:182
+#: app/src/ui/seasonal/prefs.rs:196
 msgid "{dates} {year}"
 msgstr "{dates} {year}"
 

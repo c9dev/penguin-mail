@@ -2275,7 +2275,7 @@ msgstr "Múi giờ"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1532
+#: app/src/ui/thread_list.rs:1534
 msgid "More"
 msgstr "Thêm"
 
@@ -2675,7 +2675,7 @@ msgstr ""
 "Lịch sẽ rời khỏi danh sách lịch trong Google Calendar trên mọi thiết bị. Bạn "
 "có thể đăng ký lại sau."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2422
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
@@ -3463,7 +3463,7 @@ msgstr "Mã hóa"
 msgid "Request Read Receipt"
 msgstr "Yêu cầu xác nhận đã đọc"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2087
+#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
@@ -4379,7 +4379,7 @@ msgstr ""
 "Tắt danh bạ của {account}? Danh bạ sẽ bị xóa khỏi máy tính này; máy chủ vẫn "
 "giữ chúng."
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:275
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
 msgid "Turn Off"
 msgstr "Tắt"
 
@@ -4984,7 +4984,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Đánh dấu chưa đọc (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:733 app/src/ui/conversation.rs:737
-#: app/src/ui/conversation.rs:2133
+#: app/src/ui/conversation.rs:2137
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Gắn cờ (Ctrl+Shift+L)"
 
@@ -5108,35 +5108,35 @@ msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "Đã chọn {count} thư"
 
-#: app/src/ui/conversation.rs:2132
+#: app/src/ui/conversation.rs:2136
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bỏ cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2145
+#: app/src/ui/conversation.rs:2149
 msgid "Mark as Read (U)"
 msgstr "Đánh dấu đã đọc (U)"
 
-#: app/src/ui/conversation.rs:2146
+#: app/src/ui/conversation.rs:2150
 msgid "Mark as Unread (U)"
 msgstr "Đánh dấu chưa đọc (U)"
 
-#: app/src/ui/conversation.rs:2417
+#: app/src/ui/conversation.rs:2421
 msgid "This message is from a mailing list"
 msgstr "Thư này từ danh sách gửi thư"
 
-#: app/src/ui/conversation.rs:2427
+#: app/src/ui/conversation.rs:2431
 msgid "Hide for This Sender"
 msgstr "Ẩn với người gửi này"
 
-#: app/src/ui/conversation.rs:2433
+#: app/src/ui/conversation.rs:2437
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ẩn thông báo danh sách gửi thư với người gửi này"
 
-#: app/src/ui/conversation.rs:2495
+#: app/src/ui/conversation.rs:2499
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2512 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2516 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Bỏ cờ"
 
@@ -7391,11 +7391,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "Môi trường cách ly vẫn chưa khởi động được"
 
-#: app/src/ui/seasonal/mod.rs:151
+#: app/src/ui/seasonal/mod.rs:152
 msgid "Pick a conversation to read it."
 msgstr "Chọn một cuộc trò chuyện để đọc."
 
-#: app/src/ui/seasonal/mod.rs:155
+#: app/src/ui/seasonal/mod.rs:157
 msgid "Nothing new in your inboxes."
 msgstr "Hộp thư đến của bạn không có gì mới."
 
@@ -7427,23 +7427,23 @@ msgstr "Khi tắt, giữ màu nhấn riêng của bạn quanh năm"
 msgid "Moving Decorations"
 msgstr "Trang trí chuyển động"
 
-#: app/src/ui/seasonal/prefs.rs:56
+#: app/src/ui/seasonal/prefs.rs:55
 msgid ""
 "Snow, confetti and lanterns. Always still when the system asks for less "
 "motion"
 msgstr ""
 "Tuyết, hoa giấy và đèn lồng. Đứng yên khi hệ thống yêu cầu ít chuyển động hơn"
 
-#: app/src/ui/seasonal/prefs.rs:66
+#: app/src/ui/seasonal/prefs.rs:64
 msgid "Holidays"
 msgstr "Các dịp lễ"
 
-#: app/src/ui/seasonal/prefs.rs:68
+#: app/src/ui/seasonal/prefs.rs:66
 msgid ""
 "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 msgstr "Ngày tháng theo lịch của từng năm. Hãy tắt những dịp lễ bạn không đón."
 
-#: app/src/ui/seasonal/prefs.rs:182
+#: app/src/ui/seasonal/prefs.rs:196
 msgid "{dates} {year}"
 msgstr "{dates} {year}"
 

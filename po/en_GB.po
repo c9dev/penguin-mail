@@ -2050,7 +2050,7 @@ msgstr "Time zone"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1532
+#: app/src/ui/thread_list.rs:1534
 msgid "More"
 msgstr "More"
 
@@ -2442,7 +2442,7 @@ msgstr "Unsubscribe from “{calendar}”?"
 msgid "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 msgstr "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2422
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Unsubscribe"
@@ -3206,7 +3206,7 @@ msgstr "Encrypt"
 msgid "Request Read Receipt"
 msgstr "Request Read Receipt"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2087
+#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "Choose a Time…"
 
@@ -4069,7 +4069,7 @@ msgstr "Turn off contacts for {account}? Its contacts stay saved on this compute
 msgid "Turn off contacts for {account}? Its contacts are removed from this computer; the server keeps them."
 msgstr "Turn off contacts for {account}? Its contacts are removed from this computer; the server keeps them."
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:275
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
 msgid "Turn Off"
 msgstr "Turn Off"
 
@@ -4630,7 +4630,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Mark as Unread (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:733 app/src/ui/conversation.rs:737
-#: app/src/ui/conversation.rs:2133
+#: app/src/ui/conversation.rs:2137
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Flag (Ctrl+Shift+L)"
 
@@ -4756,35 +4756,35 @@ msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} Message Selected"
 msgstr[1] "{count} Messages Selected"
 
-#: app/src/ui/conversation.rs:2132
+#: app/src/ui/conversation.rs:2136
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Unflag (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2145
+#: app/src/ui/conversation.rs:2149
 msgid "Mark as Read (U)"
 msgstr "Mark as Read (U)"
 
-#: app/src/ui/conversation.rs:2146
+#: app/src/ui/conversation.rs:2150
 msgid "Mark as Unread (U)"
 msgstr "Mark as Unread (U)"
 
-#: app/src/ui/conversation.rs:2417
+#: app/src/ui/conversation.rs:2421
 msgid "This message is from a mailing list"
 msgstr "This message is from a mailing list"
 
-#: app/src/ui/conversation.rs:2427
+#: app/src/ui/conversation.rs:2431
 msgid "Hide for This Sender"
 msgstr "Hide for This Sender"
 
-#: app/src/ui/conversation.rs:2433
+#: app/src/ui/conversation.rs:2437
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Hide the Mailing List Notice for This Sender"
 
-#: app/src/ui/conversation.rs:2495
+#: app/src/ui/conversation.rs:2499
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2512 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2516 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Clear Flag"
 
@@ -6850,11 +6850,11 @@ msgstr "Or install Penguin Mail from <a href=\"https://flathub.org/apps/io.githu
 msgid "The sandbox still cannot start"
 msgstr "The sandbox still cannot start"
 
-#: app/src/ui/seasonal/mod.rs:151
+#: app/src/ui/seasonal/mod.rs:152
 msgid "Pick a conversation to read it."
 msgstr "Pick a conversation to read it."
 
-#: app/src/ui/seasonal/mod.rs:155
+#: app/src/ui/seasonal/mod.rs:157
 msgid "Nothing new in your inboxes."
 msgstr "Nothing new in your inboxes."
 
@@ -6882,19 +6882,19 @@ msgstr "Off keeps your own accent colour all year"
 msgid "Moving Decorations"
 msgstr "Moving Decorations"
 
-#: app/src/ui/seasonal/prefs.rs:56
+#: app/src/ui/seasonal/prefs.rs:55
 msgid "Snow, confetti and lanterns. Always still when the system asks for less motion"
 msgstr "Snow, confetti and lanterns. Always still when the system asks for less motion"
 
-#: app/src/ui/seasonal/prefs.rs:66
+#: app/src/ui/seasonal/prefs.rs:64
 msgid "Holidays"
 msgstr "Holidays"
 
-#: app/src/ui/seasonal/prefs.rs:68
+#: app/src/ui/seasonal/prefs.rs:66
 msgid "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 msgstr "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 
-#: app/src/ui/seasonal/prefs.rs:182
+#: app/src/ui/seasonal/prefs.rs:196
 msgid "{dates} {year}"
 msgstr "{dates} {year}"
 

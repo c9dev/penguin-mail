@@ -1456,7 +1456,11 @@ impl ConversationView {
     /// The page for a pane with nothing open: the scene in season, the
     /// plain status page otherwise.
     fn empty_page(&self) -> &'static str {
-        if self.seasoned.get() { "season" } else { "empty" }
+        if self.seasoned.get() {
+            "season"
+        } else {
+            "empty"
+        }
     }
 
     /// Dresses the empty pane for `holiday`, or strips it.

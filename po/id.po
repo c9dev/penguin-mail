@@ -2295,7 +2295,7 @@ msgstr "Zona waktu"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1532
+#: app/src/ui/thread_list.rs:1534
 msgid "More"
 msgstr "Lainnya"
 
@@ -2708,7 +2708,7 @@ msgstr ""
 "Kalender ini dihapus dari daftar kalender Google Calendar di semua "
 "perangkat. Anda dapat berlangganan lagi nanti."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2422
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Berhenti Berlangganan"
@@ -3502,7 +3502,7 @@ msgstr "Enkripsi"
 msgid "Request Read Receipt"
 msgstr "Minta Konfirmasi Baca"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2087
+#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "Pilih Waktu…"
 
@@ -4428,7 +4428,7 @@ msgstr ""
 "Matikan kontak untuk {account}? Kontaknya dihapus dari komputer ini; server "
 "tetap menyimpannya."
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:275
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
 msgid "Turn Off"
 msgstr "Matikan"
 
@@ -5046,7 +5046,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Tandai Belum Dibaca (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:733 app/src/ui/conversation.rs:737
-#: app/src/ui/conversation.rs:2133
+#: app/src/ui/conversation.rs:2137
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Beri Bendera (Ctrl+Shift+L)"
 
@@ -5172,35 +5172,35 @@ msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} Pesan Dipilih"
 msgstr[1] "{count} Pesan Dipilih"
 
-#: app/src/ui/conversation.rs:2132
+#: app/src/ui/conversation.rs:2136
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Hapus Bendera (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2145
+#: app/src/ui/conversation.rs:2149
 msgid "Mark as Read (U)"
 msgstr "Tandai Sudah Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2146
+#: app/src/ui/conversation.rs:2150
 msgid "Mark as Unread (U)"
 msgstr "Tandai Belum Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2417
+#: app/src/ui/conversation.rs:2421
 msgid "This message is from a mailing list"
 msgstr "Pesan ini berasal dari milis"
 
-#: app/src/ui/conversation.rs:2427
+#: app/src/ui/conversation.rs:2431
 msgid "Hide for This Sender"
 msgstr "Sembunyikan untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2433
+#: app/src/ui/conversation.rs:2437
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Sembunyikan Pemberitahuan Milis untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2495
+#: app/src/ui/conversation.rs:2499
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2512 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2516 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Hapus Bendera"
 
@@ -7503,11 +7503,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "Kotak pasir masih tidak dapat dimulai"
 
-#: app/src/ui/seasonal/mod.rs:151
+#: app/src/ui/seasonal/mod.rs:152
 msgid "Pick a conversation to read it."
 msgstr "Pilih percakapan untuk membacanya."
 
-#: app/src/ui/seasonal/mod.rs:155
+#: app/src/ui/seasonal/mod.rs:157
 msgid "Nothing new in your inboxes."
 msgstr "Tidak ada yang baru di kotak masuk Anda."
 
@@ -7539,25 +7539,25 @@ msgstr "Jika nonaktif, warna aksen Anda sendiri dipakai sepanjang tahun"
 msgid "Moving Decorations"
 msgstr "Dekorasi Bergerak"
 
-#: app/src/ui/seasonal/prefs.rs:56
+#: app/src/ui/seasonal/prefs.rs:55
 msgid ""
 "Snow, confetti and lanterns. Always still when the system asks for less "
 "motion"
 msgstr ""
 "Salju, konfeti, dan lampion. Diam saat sistem meminta gerakan lebih sedikit"
 
-#: app/src/ui/seasonal/prefs.rs:66
+#: app/src/ui/seasonal/prefs.rs:64
 msgid "Holidays"
 msgstr "Hari Raya"
 
-#: app/src/ui/seasonal/prefs.rs:68
+#: app/src/ui/seasonal/prefs.rs:66
 msgid ""
 "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 msgstr ""
 "Tanggal mengikuti kalender setiap tahun. Matikan hari raya yang tidak Anda "
 "rayakan."
 
-#: app/src/ui/seasonal/prefs.rs:182
+#: app/src/ui/seasonal/prefs.rs:196
 msgid "{dates} {year}"
 msgstr "{dates} {year}"
 

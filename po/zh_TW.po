@@ -2226,7 +2226,7 @@ msgstr "時區"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1532
+#: app/src/ui/thread_list.rs:1534
 msgid "More"
 msgstr "更多"
 
@@ -2622,7 +2622,7 @@ msgid ""
 "subscribe to it again later."
 msgstr "所有裝置的 Google 日曆清單都會移除此行事曆。之後仍可重新訂閱。"
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2422
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消訂閱"
@@ -3402,7 +3402,7 @@ msgstr "加密"
 msgid "Request Read Receipt"
 msgstr "要求讀取回條"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2087
+#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "選擇時間…"
 
@@ -4299,7 +4299,7 @@ msgid ""
 "computer; the server keeps them."
 msgstr "關閉 {account} 的聯絡人？聯絡人將從這部電腦移除；伺服器會保留它們。"
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:275
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
 msgid "Turn Off"
 msgstr "關閉"
 
@@ -4891,7 +4891,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "標示為未讀（Ctrl+Shift+U）"
 
 #: app/src/ui/conversation.rs:733 app/src/ui/conversation.rs:737
-#: app/src/ui/conversation.rs:2133
+#: app/src/ui/conversation.rs:2137
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "旗標（Ctrl+Shift+L）"
 
@@ -5015,35 +5015,35 @@ msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "已選取 {count} 封郵件"
 
-#: app/src/ui/conversation.rs:2132
+#: app/src/ui/conversation.rs:2136
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "移除旗標（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:2145
+#: app/src/ui/conversation.rs:2149
 msgid "Mark as Read (U)"
 msgstr "標示為已讀（U）"
 
-#: app/src/ui/conversation.rs:2146
+#: app/src/ui/conversation.rs:2150
 msgid "Mark as Unread (U)"
 msgstr "標示為未讀（U）"
 
-#: app/src/ui/conversation.rs:2417
+#: app/src/ui/conversation.rs:2421
 msgid "This message is from a mailing list"
 msgstr "此郵件來自郵件群組"
 
-#: app/src/ui/conversation.rs:2427
+#: app/src/ui/conversation.rs:2431
 msgid "Hide for This Sender"
 msgstr "對此寄件者隱藏"
 
-#: app/src/ui/conversation.rs:2433
+#: app/src/ui/conversation.rs:2437
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "對此寄件者隱藏郵件群組提示"
 
-#: app/src/ui/conversation.rs:2495
+#: app/src/ui/conversation.rs:2499
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2512 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2516 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "清除旗標"
 
@@ -7245,11 +7245,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "沙箱仍然無法啟動"
 
-#: app/src/ui/seasonal/mod.rs:151
+#: app/src/ui/seasonal/mod.rs:152
 msgid "Pick a conversation to read it."
 msgstr "選擇一個對話來閱讀。"
 
-#: app/src/ui/seasonal/mod.rs:155
+#: app/src/ui/seasonal/mod.rs:157
 msgid "Nothing new in your inboxes."
 msgstr "收件匣裡沒有新郵件。"
 
@@ -7281,22 +7281,22 @@ msgstr "關閉後，全年維持你自己的強調色"
 msgid "Moving Decorations"
 msgstr "動態裝飾"
 
-#: app/src/ui/seasonal/prefs.rs:56
+#: app/src/ui/seasonal/prefs.rs:55
 msgid ""
 "Snow, confetti and lanterns. Always still when the system asks for less "
 "motion"
 msgstr "雪花、彩紙和燈籠。系統要求減少動態效果時會靜止"
 
-#: app/src/ui/seasonal/prefs.rs:66
+#: app/src/ui/seasonal/prefs.rs:64
 msgid "Holidays"
 msgstr "節日"
 
-#: app/src/ui/seasonal/prefs.rs:68
+#: app/src/ui/seasonal/prefs.rs:66
 msgid ""
 "Dates follow each year's calendar. Turn off the ones you don't celebrate."
 msgstr "日期依照每年的日曆。關閉你不過的節日。"
 
-#: app/src/ui/seasonal/prefs.rs:182
+#: app/src/ui/seasonal/prefs.rs:196
 msgid "{dates} {year}"
 msgstr "{dates} {year}"
 

@@ -2331,7 +2331,8 @@ impl App {
                 let mut icons = Vec::new();
                 if let Some(holiday) = holiday {
                     for size in [16, 22, 24, 32, 48] {
-                        if let Some(texture) = crate::ui::seasonal::icon_texture(holiday, size).await
+                        if let Some(texture) =
+                            crate::ui::seasonal::icon_texture(holiday, size).await
                         {
                             icons.push(crate::tray::pixmap(&texture));
                         }

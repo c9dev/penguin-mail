@@ -159,7 +159,11 @@ fn between<T: Copy>(keys: &[Key<T>], at: f64, ease: Ease, mix: impl Fn(T, T, f64
         let ((from_at, from, own), (to_at, to, _)) = (pair[0], pair[1]);
         if at <= to_at {
             let span = to_at - from_at;
-            let x = if span > 0.0 { (at - from_at) / span } else { 1.0 };
+            let x = if span > 0.0 {
+                (at - from_at) / span
+            } else {
+                1.0
+            };
             return mix(from, to, own.unwrap_or(ease).at(x));
         }
     }
@@ -168,7 +172,13 @@ fn between<T: Copy>(keys: &[Key<T>], at: f64, ease: Ease, mix: impl Fn(T, T, f64
 
 fn mix_move(a: Move, b: Move, x: f64) -> Move {
     let m = |p: f64, q: f64| p + (q - p) * x;
-    (m(a.0, b.0), m(a.1, b.1), m(a.2, b.2), m(a.3, b.3), m(a.4, b.4))
+    (
+        m(a.0, b.0),
+        m(a.1, b.1),
+        m(a.2, b.2),
+        m(a.3, b.3),
+        m(a.4, b.4),
+    )
 }
 
 fn mix_one(a: f64, b: f64, x: f64) -> f64 {
@@ -238,7 +248,10 @@ impl Anim {
             ..Pose::REST
         };
         match self.kind {
-            Kind::Fall => moved(go(&[(0.0, ID, None), (1.0, (0.0, 330.0, 0.0, 1.0, 1.0), None)])),
+            Kind::Fall => moved(go(&[
+                (0.0, ID, None),
+                (1.0, (0.0, 330.0, 0.0, 1.0, 1.0), None),
+            ])),
             Kind::Wob => moved(go(&[
                 (0.0, (-16.0, 0.0, 0.0, 1.0, 1.0), None),
                 (1.0, (16.0, 0.0, 0.0, 1.0, 1.0), None),
@@ -394,7 +407,13 @@ mod tests {
 
     #[test]
     fn easings_start_at_zero_and_end_at_one() {
-        for ease in [Ease::Linear, Ease::EASE, Ease::IN_OUT, Ease::IN, Ease::Steps(4)] {
+        for ease in [
+            Ease::Linear,
+            Ease::EASE,
+            Ease::IN_OUT,
+            Ease::IN,
+            Ease::Steps(4),
+        ] {
             assert!(ease.at(0.0).abs() < 1e-6, "{ease:?}");
         }
         for ease in [Ease::Linear, Ease::EASE, Ease::IN_OUT, Ease::IN] {
@@ -446,7 +465,10 @@ mod tests {
     fn alternate_runs_forward_then_back() {
         let mut rock = anim(Kind::Rock, 2.0, Ease::Linear);
         rock.alternate = true;
-        assert!((rock.pose(2.0).rot - 9.0).abs() < 1e-6, "end of the first leg");
+        assert!(
+            (rock.pose(2.0).rot - 9.0).abs() < 1e-6,
+            "end of the first leg"
+        );
         assert!((rock.pose(3.0).rot).abs() < 1e-6, "half way back");
         assert!((rock.pose(4.0).rot + 9.0).abs() < 1e-6, "home again");
     }

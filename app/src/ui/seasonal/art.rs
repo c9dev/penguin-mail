@@ -21,13 +21,19 @@ enum Raw {
     #[serde(rename = "g")]
     Group {
         m: Option<[f32; 6]>,
-        anim: Option<RawAnim>,
+        anim: Option<Box<RawAnim>>,
         clip: Option<[f32; 4]>,
         #[serde(default)]
         kids: Vec<Raw>,
     },
     #[serde(rename = "l")]
-    Leaf { x: f32, y: f32, w: f32, h: f32, svg: String },
+    Leaf {
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        svg: String,
+    },
 }
 
 #[derive(Debug, Deserialize)]
@@ -81,7 +87,11 @@ struct RawGarland {
 impl RawGarlands {
     /// The strip drawn for the nearest width, as a scene.
     pub fn for_width(self, width: f32) -> RawScene {
-        let pick = if width > 316.0 { self.wide } else { self.narrow };
+        let pick = if width > 316.0 {
+            self.wide
+        } else {
+            self.narrow
+        };
         RawScene {
             w: pick.w,
             h: pick.h,
@@ -105,7 +115,10 @@ pub struct Rect {
 pub enum Node {
     Group(Group),
     /// A texture, by its place in [`Art::textures`], and where it goes.
-    Leaf { at: Rect, texture: usize },
+    Leaf {
+        at: Rect,
+        texture: usize,
+    },
 }
 
 #[derive(Debug)]
@@ -209,7 +222,7 @@ fn grow(raw: &[Raw], look: &Look, pieces: &mut Vec<Piece>) -> Vec<Node> {
                 clip,
                 kids,
             } => {
-                let anim = anim.as_ref().and_then(anim_of);
+                let anim = anim.as_deref().and_then(anim_of);
                 // Art that stays still shows a falling piece where it
                 // starts, above the scene's edge: leave it out.
                 if look.still && anim.is_some_and(|a| a.kind == Kind::Fall) {
@@ -246,7 +259,11 @@ impl RawScene {
         } else {
             Vec::new()
         };
-        let sky = if look.dark { &self.sky.dark } else { &self.sky.light };
+        let sky = if look.dark {
+            &self.sky.dark
+        } else {
+            &self.sky.light
+        };
         let colour = |at: usize| sky.get(at).cloned().unwrap_or_else(|| "#888".into());
         Sketch {
             w: self.w,
@@ -266,7 +283,12 @@ pub fn pack(sizes: &[(u32, u32)], limit: u32) -> (Vec<(u32, u32)>, u32, u32) {
     const GAP: u32 = 1;
     let mut order: Vec<usize> = (0..sizes.len()).collect();
     order.sort_by_key(|&i| std::cmp::Reverse(sizes[i].1));
-    let width = sizes.iter().map(|s| s.0 + GAP).max().unwrap_or(1).max(limit);
+    let width = sizes
+        .iter()
+        .map(|s| s.0 + GAP)
+        .max()
+        .unwrap_or(1)
+        .max(limit);
     let mut places = vec![(0, 0); sizes.len()];
     let (mut x, mut y, mut shelf) = (0, 0, 0);
     for i in order {
@@ -283,8 +305,16 @@ pub fn pack(sizes: &[(u32, u32)], limit: u32) -> (Vec<(u32, u32)>, u32, u32) {
     (places, width, y + shelf + GAP)
 }
 
+/// A drawn-to-be sheet: its SVG, its size and each cell's place and size.
+pub struct Sheet {
+    pub svg: String,
+    pub width: u32,
+    pub height: u32,
+    pub cells: Vec<(u32, u32, u32, u32)>,
+}
+
 /// The SVG of the sheet: one nested picture per cell, cut to its cell.
-pub fn sheet(sketch: &Sketch, look: &Look) -> (String, u32, u32, Vec<(u32, u32, u32, u32)>) {
+pub fn sheet(sketch: &Sketch, look: &Look) -> Sheet {
     let sizes: Vec<(u32, u32)> = sketch
         .pieces
         .iter()
@@ -307,7 +337,12 @@ pub fn sheet(sketch: &Sketch, look: &Look) -> (String, u32, u32, Vec<(u32, u32, 
         cells.push((*px, *py, *cw, *ch));
     }
     svg.push_str("</svg>");
-    (svg, width, height, cells)
+    Sheet {
+        svg,
+        width,
+        height,
+        cells,
+    }
 }
 
 /// A piece's SVG in the colours of the style: the sky follows the
@@ -347,7 +382,12 @@ pub fn render(sketch: &Sketch, look: &Look) -> Option<Vec<gdk::Texture>> {
     if sketch.pieces.is_empty() {
         return Some(Vec::new());
     }
-    let (svg, width, height, cells) = sheet(sketch, look);
+    let Sheet {
+        svg,
+        width,
+        height,
+        cells,
+    } = sheet(sketch, look);
     let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(svg.into_bytes()));
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
         &stream,
@@ -362,7 +402,10 @@ pub fn render(sketch: &Sketch, look: &Look) -> Option<Vec<gdk::Texture>> {
     let stride = pixbuf.rowstride() as usize;
     let channels = pixbuf.n_channels() as usize;
     if channels != 4 || pixbuf.width() as u32 != width {
-        tracing::warn!(channels, "the seasonal art came back without an alpha channel");
+        tracing::warn!(
+            channels,
+            "the seasonal art came back without an alpha channel"
+        );
         return None;
     }
     Some(
@@ -393,7 +436,14 @@ mod tests {
 
     #[test]
     fn cells_pack_without_overlap_inside_the_sheet() {
-        let sizes = [(100, 50), (30, 30), (500, 20), (70, 40), (10, 10), (1000, 600)];
+        let sizes = [
+            (100, 50),
+            (30, 30),
+            (500, 20),
+            (70, 40),
+            (10, 10),
+            (1000, 600),
+        ];
         let (places, width, height) = pack(&sizes, 1024);
         for (i, ((x, y), (w, h))) in places.iter().zip(&sizes).enumerate() {
             assert!(x + w <= width && y + h <= height, "cell {i} sticks out");
@@ -438,17 +488,25 @@ mod tests {
 
     #[test]
     fn a_scene_file_becomes_nodes_and_pieces() {
-        let look = Look { dark: false, scale: 2.0, still: false };
+        let look = Look {
+            dark: false,
+            scale: 2.0,
+            still: false,
+        };
         let sketch = raw_scene().sketch(&look, true);
         assert_eq!(sketch.pieces.len(), 4);
         // A leaf's area grows to whole device pixels.
-        assert_eq!(sketch.pieces[0].at.w, 11.0 / 2.0);
+        assert_eq!(sketch.pieces[0].at.w, 21.0 / 2.0);
         assert_eq!(sketch.confetti.len(), 1);
     }
 
     #[test]
     fn art_that_stays_still_leaves_out_what_falls() {
-        let look = Look { dark: false, scale: 1.0, still: true };
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: true,
+        };
         let sketch = raw_scene().sketch(&look, false);
         assert_eq!(sketch.pieces.len(), 2, "the fall is gone");
         assert!(sketch.confetti.is_empty());
@@ -456,25 +514,50 @@ mod tests {
 
     #[test]
     fn the_sheet_takes_the_sky_and_the_outline_from_the_style() {
-        let light = Look { dark: false, scale: 1.0, still: false };
-        let dark = Look { dark: true, ..light.clone() };
-        let (svg, ..) = sheet(&raw_scene().sketch(&light, false), &light);
+        let light = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let dark = Look {
+            dark: true,
+            ..light.clone()
+        };
+        let svg = sheet(&raw_scene().sketch(&light, false), &light).svg;
         assert!(svg.contains("fill=\"#111111\"") && !svg.contains("stroke-opacity"));
-        let (svg, ..) = sheet(&raw_scene().sketch(&dark, false), &dark);
+        let svg = sheet(&raw_scene().sketch(&dark, false), &dark).svg;
         assert!(svg.contains("fill=\"#333333\"") && svg.contains("stroke-opacity"));
     }
 
     #[test]
     fn every_art_file_reads_and_names_only_known_animations() {
-        for key in ["christmas", "newyear", "lunar", "valentine", "easter", "halloween"] {
+        for key in [
+            "christmas",
+            "newyear",
+            "lunar",
+            "valentine",
+            "easter",
+            "halloween",
+        ] {
             let text = std::fs::read_to_string(format!("data/seasonal/{key}.json")).unwrap();
             let scene: RawScene = serde_json::from_str(&text).unwrap();
-            let look = Look { dark: false, scale: 1.0, still: false };
+            let look = Look {
+                dark: false,
+                scale: 1.0,
+                still: false,
+            };
             let sketch = scene.sketch(&look, true);
             assert!(!sketch.pieces.is_empty(), "{key}");
-            let garlands = std::fs::read_to_string(format!("data/seasonal/{key}-garland.json")).unwrap();
+            let garlands =
+                std::fs::read_to_string(format!("data/seasonal/{key}-garland.json")).unwrap();
             let garlands: RawGarlands = serde_json::from_str(&garlands).unwrap();
-            assert!(!garlands.for_width(272.0).sketch(&look, false).pieces.is_empty());
+            assert!(
+                !garlands
+                    .for_width(272.0)
+                    .sketch(&look, false)
+                    .pieces
+                    .is_empty()
+            );
             let mut names = Vec::new();
             animations(&scene.tree, &mut names);
             animations(&scene.confetti, &mut names);

@@ -435,7 +435,10 @@ mod tests {
     #[test]
     fn the_greeting_marker_records_the_windows_year() {
         let change = Seasonal::greeted(Holiday::NewYear, d(2027, 1, 2));
-        assert_eq!(change, Some(SeasonalChange::Greeted(Holiday::NewYear, 2026)));
+        assert_eq!(
+            change,
+            Some(SeasonalChange::Greeted(Holiday::NewYear, 2026))
+        );
         assert_eq!(Seasonal::greeted(Holiday::Easter, d(2027, 7, 1)), None);
     }
 

@@ -52,9 +52,7 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
     );
     let motion = row(
         gettext("Moving Decorations"),
-        gettext(
-            "Snow, confetti and lanterns. Always still when the system asks for less motion",
-        ),
+        gettext("Snow, confetti and lanterns. Always still when the system asks for less motion"),
         seasonal.motion,
         SeasonalChange::Motion,
     );
@@ -81,7 +79,11 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
     }
     holidays.add(&tiles);
     // Nothing below the master switch matters while it is off.
-    for part in [colour.upcast_ref::<gtk::Widget>(), motion.upcast_ref(), holidays.upcast_ref()] {
+    for part in [
+        colour.upcast_ref::<gtk::Widget>(),
+        motion.upcast_ref(),
+        holidays.upcast_ref(),
+    ] {
         touches
             .bind_property("active", part, "sensitive")
             .sync_create()
@@ -118,7 +120,13 @@ fn tile(app: &Rc<App>, holiday: Holiday, on: bool) -> gtk::FlowBoxChild {
         .valign(gtk::Align::Center)
         .build();
     switch.update_property(&[gtk::accessible::Property::Label(&holiday.name())]);
-    let caption = gtk::Box::builder().spacing(8).margin_start(10).margin_end(8).margin_top(8).margin_bottom(10).build();
+    let caption = gtk::Box::builder()
+        .spacing(8)
+        .margin_start(10)
+        .margin_end(8)
+        .margin_top(8)
+        .margin_bottom(10)
+        .build();
     caption.append(&words);
     caption.append(&switch);
     let card = gtk::Box::builder()
@@ -142,8 +150,10 @@ fn tile(app: &Rc<App>, holiday: Holiday, on: bool) -> gtk::FlowBoxChild {
             )));
         }
     });
-    let child = gtk::FlowBoxChild::builder().child(&card).focusable(false).build();
-    child
+    gtk::FlowBoxChild::builder()
+        .child(&card)
+        .focusable(false)
+        .build()
 }
 
 /// Greys a tile while its holiday is off.
@@ -160,7 +170,11 @@ pub fn dates_text(holiday: Holiday, today: NaiveDate) -> String {
     dates_with(holiday, today, shown)
 }
 
-fn dates_with(holiday: Holiday, today: NaiveDate, shown: impl Fn(NaiveDate, &str) -> String) -> String {
+fn dates_with(
+    holiday: Holiday,
+    today: NaiveDate,
+    shown: impl Fn(NaiveDate, &str) -> String,
+) -> String {
     let Some((from, to)) = holiday.next_window(today) else {
         return String::new();
     };
@@ -189,10 +203,17 @@ fn dates_with(holiday: Holiday, today: NaiveDate, shown: impl Fn(NaiveDate, &str
 
 /// A date's part in the desktop's language, by a `strftime` pattern.
 fn shown(date: NaiveDate, pattern: &str) -> String {
-    glib::DateTime::from_local(date.year(), date.month() as i32, date.day() as i32, 0, 0, 0.0)
-        .ok()
-        .and_then(|d| d.format(pattern).ok())
-        .map_or_else(String::new, |s| s.to_string())
+    glib::DateTime::from_local(
+        date.year(),
+        date.month() as i32,
+        date.day() as i32,
+        0,
+        0,
+        0.0,
+    )
+    .ok()
+    .and_then(|d| d.format(pattern).ok())
+    .map_or_else(String::new, |s| s.to_string())
 }
 
 #[cfg(test)]

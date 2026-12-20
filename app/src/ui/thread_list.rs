@@ -1015,7 +1015,9 @@ impl ThreadList {
         };
         // The burst marks the moment the inbox empties, not each refresh
         // of one that already is.
-        if page == "zero" && !was_empty && self.stack.visible_child_name().as_deref() == Some("list")
+        if page == "zero"
+            && !was_empty
+            && self.stack.visible_child_name().as_deref() == Some("list")
         {
             self.zero.burst();
         }

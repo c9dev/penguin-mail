@@ -2236,6 +2236,7 @@ mod tests {
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
         after.hidden_list_notices.insert("news@list.example".into());
+        after.seasonal.colour = !before.seasonal.colour;
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2442,6 +2443,7 @@ mod tests {
             Change::HideListNotice {
                 email: "news@list.example".into(),
             },
+            Change::Seasonal(crate::seasonal::SeasonalChange::Colour(false)),
         ];
         let mut seen: Vec<Effect> = Vec::new();
         for change in changes {

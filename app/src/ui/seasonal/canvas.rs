@@ -418,8 +418,17 @@ mod imp {
                 }
                 imp.loading.take();
                 if let Some(art) = art {
+                    // A new size or a new style keeps the motion going; a
+                    // new holiday starts it afresh, with the penguin's entrance.
+                    let same_holiday = imp
+                        .art
+                        .borrow()
+                        .as_ref()
+                        .is_some_and(|(have, _)| have.holiday == want.holiday);
                     imp.art.replace(Some((want, art)));
-                    imp.began.set(None);
+                    if !same_holiday {
+                        imp.began.set(None);
+                    }
                     imp.retick();
                     canvas.queue_draw();
                 }
@@ -528,7 +537,12 @@ fn draw(snapshot: &gtk::Snapshot, nodes: &[Node], textures: &[gdk::Texture], sec
     }
 }
 
-fn draw_group(snapshot: &gtk::Snapshot, group: &Group, textures: &[gdk::Texture], seconds: Option<f64>) {
+fn draw_group(
+    snapshot: &gtk::Snapshot,
+    group: &Group,
+    textures: &[gdk::Texture],
+    seconds: Option<f64>,
+) {
     let pose = match (&group.anim, seconds) {
         (Some(anim), Some(s)) => anim.pose(s),
         _ => Pose::REST,
