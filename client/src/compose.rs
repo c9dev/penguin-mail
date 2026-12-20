@@ -1840,6 +1840,15 @@ pub fn html_to_send(
     }
 }
 
+/// The signature `template` makes for `email` as HTML, alone, the way
+/// [`html_to_send`] puts it under a message: Markdown rendered, an HTML
+/// signature as written, its pictures carried as data.
+pub fn signature_html(template: &str, email: &str) -> String {
+    let markdown = with_signature("", &expand_signature(template, email), false);
+    let html = expand_html_signature(template, email);
+    html_to_send(&markdown, None, None, html.as_ref(), false)
+}
+
 /// `html` with every `cid:` address of `parts` swapped for the part's data
 /// as a `data:` URI, for a page that shows the message without its parts.
 pub fn with_parts_as_data(mut html: String, parts: &[OutgoingAttachment]) -> String {
@@ -3775,6 +3784,27 @@ mod tests {
         let rich = draft.rich.expect("the HTML part opens as rich text");
         assert_eq!(rich.to_plain(), "Hi Ann,\nBringing soup.");
         assert!(rich.blocks[1].spans[1].style.bold);
+    }
+
+    #[test]
+    fn a_signature_previews_as_it_is_sent() {
+        let email = "jane@example.com";
+        let markdown = signature_html("**Jane Doe**\n*Example Role*\n<email>", email);
+        assert!(markdown.contains("<strong>Jane Doe</strong>"), "{markdown}");
+        assert!(markdown.contains("<em>Example Role</em>"), "{markdown}");
+        assert!(markdown.contains("jane@example.com"), "{markdown}");
+        assert!(!markdown.contains("-- "), "no separator: {markdown}");
+        let html = signature_html(
+            "<table><tr><td><b>Jane Doe</b></td><td style=\"color:#336699\"><domain></td></tr></table>",
+            email,
+        );
+        assert!(html.contains("<table"), "{html}");
+        assert!(html.contains("color:#336699"), "{html}");
+        assert!(html.contains("example.com"), "{html}");
+        assert!(
+            !signature_html("", email).contains("<p"),
+            "an empty signature shows nothing"
+        );
     }
 
     #[test]

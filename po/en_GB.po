@@ -365,7 +365,7 @@ msgstr "What's New in {version}"
 
 #: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
-#: app/src/ui/preferences.rs:1398 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1400 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Check for Updates"
 
@@ -577,7 +577,7 @@ msgstr "Try Again"
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:85
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:86
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
@@ -737,7 +737,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail keeps every message it downloads on this computer."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1768
+#: app/src/ui/preferences.rs:1770
 msgid "Days"
 msgstr "Days"
 
@@ -1201,7 +1201,7 @@ msgid "Removed {server}"
 msgstr "Removed {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1326
+#: app/src/ui/preferences.rs:1328
 msgid "Off"
 msgstr "Off"
 
@@ -1267,7 +1267,7 @@ msgstr "Test"
 #: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:3360
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:85
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:86
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
 #: app/src/ui/window/save_contacts.rs:125
@@ -1770,7 +1770,7 @@ msgstr "Cancelled"
 msgid "Tentative"
 msgstr "Tentative"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1565
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1567
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -1880,11 +1880,11 @@ msgstr "End date"
 msgid "End time"
 msgstr "End time"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1720
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1722
 msgid "Starts"
 msgstr "Starts"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1722
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1724
 msgid "Ends"
 msgstr "Ends"
 
@@ -2591,8 +2591,8 @@ msgid "All-day"
 msgstr "All-day"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1585
-#: app/src/ui/preferences.rs:1776
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1587
+#: app/src/ui/preferences.rs:1778
 msgid "%a"
 msgstr "%a"
 
@@ -3233,6 +3233,7 @@ msgid "Templates"
 msgstr "Templates"
 
 #: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1187
+#: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Preview"
 
@@ -5598,7 +5599,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, always shown"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:824
+#: app/src/ui/preferences.rs:826
 msgid "This account is not syncing yet"
 msgstr "This account is not syncing yet"
 
@@ -5980,11 +5981,11 @@ msgstr "Events you declined or that were cancelled stay on the calendar, faded a
 msgid "Signature, addresses you send from, servers, contacts, and the space the server reports."
 msgstr "Signature, addresses you send from, servers, contacts, and the space the server reports."
 
-#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:887
+#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:889
 msgid "No Accounts Yet"
 msgstr "No Accounts Yet"
 
-#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:889
+#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:891
 msgid "Add an account to choose a sender and write signatures."
 msgstr "Add an account to choose a sender and write signatures."
 
@@ -6025,356 +6026,356 @@ msgstr "Used by this account and addresses without their own signature. Markdown
 msgid "Signature for {account}"
 msgstr "Signature for {account}"
 
-#: app/src/ui/preferences.rs:804
+#: app/src/ui/preferences.rs:806
 msgid "Import from Gmail"
 msgstr "Import from Gmail"
 
-#: app/src/ui/preferences.rs:840
+#: app/src/ui/preferences.rs:842
 msgid "Imported the signature from Gmail"
 msgstr "Imported the signature from Gmail"
 
-#: app/src/ui/preferences.rs:844
+#: app/src/ui/preferences.rs:846
 msgid "Gmail has no signature for this account"
 msgstr "Gmail has no signature for this account"
 
-#: app/src/ui/preferences.rs:847
+#: app/src/ui/preferences.rs:849
 msgid "Could not import: {reason}"
 msgstr "Could not import: {reason}"
 
-#: app/src/ui/preferences.rs:882 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:884 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "Writing"
 
-#: app/src/ui/preferences.rs:898 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:900 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "New Messages"
 
-#: app/src/ui/preferences.rs:902
+#: app/src/ui/preferences.rs:904
 msgid "New Messages Start As"
 msgstr "New Messages Start As"
 
-#: app/src/ui/preferences.rs:904
+#: app/src/ui/preferences.rs:906
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr "Rich text styles the words themselves; Markdown shows its marks"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:911 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:913 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "Undo Send"
 
-#: app/src/ui/preferences.rs:913
+#: app/src/ui/preferences.rs:915
 msgid "How long you can take a message back after sending it"
 msgstr "How long you can take a message back after sending it"
 
-#: app/src/ui/preferences.rs:920
+#: app/src/ui/preferences.rs:922
 msgid "Check for Missing Attachments"
 msgstr "Check for Missing Attachments"
 
-#: app/src/ui/preferences.rs:922
+#: app/src/ui/preferences.rs:924
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr "Ask before sending a message that promises a file and carries none"
 
-#: app/src/ui/preferences.rs:929
+#: app/src/ui/preferences.rs:931
 msgid "Save Drafts While Writing"
 msgstr "Save Drafts While Writing"
 
-#: app/src/ui/preferences.rs:931
+#: app/src/ui/preferences.rs:933
 msgid "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr "Keep an open message in Drafts as you write, so closing early loses nothing"
 
-#: app/src/ui/preferences.rs:938
+#: app/src/ui/preferences.rs:940
 msgid "Signature Separator"
 msgstr "Signature Separator"
 
-#: app/src/ui/preferences.rs:940
+#: app/src/ui/preferences.rs:942
 msgid "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "Put a \"-- \" line above your signature, as mail programs have long done"
 
-#: app/src/ui/preferences.rs:974
+#: app/src/ui/preferences.rs:976
 msgid "Signing and Encryption"
 msgstr "Signing and Encryption"
 
-#: app/src/ui/preferences.rs:976
+#: app/src/ui/preferences.rs:978
 msgid "Penguin Mail signs and encrypts through GnuPG, which holds your keys and asks for your passphrase itself."
 msgstr "Penguin Mail signs and encrypts through GnuPG, which holds your keys and asks for your passphrase itself."
 
-#: app/src/ui/preferences.rs:981
+#: app/src/ui/preferences.rs:983
 msgid "Your OpenPGP Keys"
 msgstr "Your OpenPGP Keys"
 
-#: app/src/ui/preferences.rs:982
+#: app/src/ui/preferences.rs:984
 msgid "Asking gpg…"
 msgstr "Asking gpg…"
 
-#: app/src/ui/preferences.rs:986
+#: app/src/ui/preferences.rs:988
 msgid "Your S/MIME Certificates"
 msgstr "Your S/MIME Certificates"
 
-#: app/src/ui/preferences.rs:987
+#: app/src/ui/preferences.rs:989
 msgid "Asking gpgsm…"
 msgstr "Asking gpgsm…"
 
-#: app/src/ui/preferences.rs:994
+#: app/src/ui/preferences.rs:996
 msgid "Sign My Messages by Default"
 msgstr "Sign My Messages by Default"
 
-#: app/src/ui/preferences.rs:995
+#: app/src/ui/preferences.rs:997
 msgid "New messages open with Sign turned on"
 msgstr "New messages open with Sign turned on"
 
-#: app/src/ui/preferences.rs:1001
+#: app/src/ui/preferences.rs:1003
 msgid "Encrypt When I Can"
 msgstr "Encrypt When I Can"
 
-#: app/src/ui/preferences.rs:1003
+#: app/src/ui/preferences.rs:1005
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Turn Encrypt on as soon as every recipient has a key or a certificate"
 
-#: app/src/ui/preferences.rs:1095
+#: app/src/ui/preferences.rs:1097
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg could not be asked: {reason}"
 
-#: app/src/ui/preferences.rs:1114
+#: app/src/ui/preferences.rs:1116
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm could not be asked: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg an"
 #. gpgsm, which hold""
-#: app/src/ui/preferences.rs:1124
+#: app/src/ui/preferences.rs:1126
 msgid "Penguin Mail signs and encrypts through {programs}, which holds your keys and asks for your passphrase itself."
 msgid_plural "Penguin Mail signs and encrypts through {programs}, which hold your keys and ask for your passphrase themselves."
 msgstr[0] "Penguin Mail signs and encrypts through {programs}, which holds your keys and asks for your passphrase itself."
 msgstr[1] "Penguin Mail signs and encrypts through {programs}, which hold your keys and ask for your passphrase themselves."
 
-#: app/src/ui/preferences.rs:1148
+#: app/src/ui/preferences.rs:1150
 msgid "No dictionaries are installed, so Penguin Mail is not checking spelling. Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and reopen the composer."
 msgstr "No dictionaries are installed, so Penguin Mail is not checking spelling. Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and reopen the composer."
 
-#: app/src/ui/preferences.rs:1161
+#: app/src/ui/preferences.rs:1163
 msgid "No dictionaries are installed, so Penguin Mail is not checking spelling. Put a dictionary's .aff and .dic files in {folder} and reopen the composer."
 msgstr "No dictionaries are installed, so Penguin Mail is not checking spelling. Put a dictionary's .aff and .dic files in {folder} and reopen the composer."
 
-#: app/src/ui/preferences.rs:1182 app/src/ui/preferences.rs:1191
+#: app/src/ui/preferences.rs:1184 app/src/ui/preferences.rs:1193
 msgid "Spelling"
 msgstr "Spelling"
 
-#: app/src/ui/preferences.rs:1193
+#: app/src/ui/preferences.rs:1195
 msgid "The language each account checks spelling in. Dictionaries installed: {languages}."
 msgstr "The language each account checks spelling in. Dictionaries installed: {languages}."
 
-#: app/src/ui/preferences.rs:1205
+#: app/src/ui/preferences.rs:1207
 msgid "System: {language}"
 msgstr "System: {language}"
 
-#: app/src/ui/preferences.rs:1220
+#: app/src/ui/preferences.rs:1222
 msgid "All Installed Languages"
 msgstr "All Installed Languages"
 
-#: app/src/ui/preferences.rs:1263
+#: app/src/ui/preferences.rs:1265
 msgid "Sync"
 msgstr "Sync"
 
-#: app/src/ui/preferences.rs:1271
+#: app/src/ui/preferences.rs:1273
 msgid "Checking"
 msgstr "Checking"
 
-#: app/src/ui/preferences.rs:1277
+#: app/src/ui/preferences.rs:1279
 msgid "Check for New Mail"
 msgstr "Check for New Mail"
 
-#: app/src/ui/preferences.rs:1286
+#: app/src/ui/preferences.rs:1288
 msgid "Storage"
 msgstr "Storage"
 
-#: app/src/ui/preferences.rs:1294
+#: app/src/ui/preferences.rs:1296
 msgid "Keep Mail on This Computer For"
 msgstr "Keep Mail on This Computer For"
 
-#: app/src/ui/preferences.rs:1315
+#: app/src/ui/preferences.rs:1317
 msgid "Message text kept for opening offline"
 msgstr "Message text kept for opening offline"
 
-#: app/src/ui/preferences.rs:1318
+#: app/src/ui/preferences.rs:1320
 msgid "Message Cache"
 msgstr "Message Cache"
 
-#: app/src/ui/preferences.rs:1327
+#: app/src/ui/preferences.rs:1329
 msgid "100 messages"
 msgstr "100 messages"
 
-#: app/src/ui/preferences.rs:1328
+#: app/src/ui/preferences.rs:1330
 msgid "300 messages"
 msgstr "300 messages"
 
-#: app/src/ui/preferences.rs:1329
+#: app/src/ui/preferences.rs:1331
 msgid "1,000 messages"
 msgstr "1,000 messages"
 
-#: app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1335
 msgid "Download Recent Inbox Messages"
 msgstr "Download Recent Inbox Messages"
 
-#: app/src/ui/preferences.rs:1334
+#: app/src/ui/preferences.rs:1336
 msgid "Download message text in each account for faster opening and offline reading. Attachments and remote images aren't downloaded."
 msgstr "Download message text in each account for faster opening and offline reading. Attachments and remote images aren't downloaded."
 
-#: app/src/ui/preferences.rs:1361
+#: app/src/ui/preferences.rs:1363
 msgid "Startup"
 msgstr "Startup"
 
-#: app/src/ui/preferences.rs:1364
+#: app/src/ui/preferences.rs:1366
 msgid "Start in the Tray at Login"
 msgstr "Start in the Tray at Login"
 
-#: app/src/ui/preferences.rs:1379
+#: app/src/ui/preferences.rs:1381
 msgid "Not available in demo mode"
 msgstr "Not available in demo mode"
 
-#: app/src/ui/preferences.rs:1387
+#: app/src/ui/preferences.rs:1389
 msgid "Top Bar Icon"
 msgstr "Top Bar Icon"
 
-#: app/src/ui/preferences.rs:1389
+#: app/src/ui/preferences.rs:1391
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "Hidden removes the icon; Penguin Mail keeps syncing"
 
-#: app/src/ui/preferences.rs:1399
+#: app/src/ui/preferences.rs:1401
 msgid "Look for a new release once a day"
 msgstr "Look for a new release once a day"
 
-#: app/src/ui/preferences.rs:1406
+#: app/src/ui/preferences.rs:1408
 msgid "Updates"
 msgstr "Updates"
 
-#: app/src/ui/preferences.rs:1440
+#: app/src/ui/preferences.rs:1442
 msgid "{used} of {limit}"
 msgstr "{used} of {limit}"
 
-#: app/src/ui/preferences.rs:1452
+#: app/src/ui/preferences.rs:1454
 msgid "{amount} · Full"
 msgstr "{amount} · Full"
 
-#: app/src/ui/preferences.rs:1454
+#: app/src/ui/preferences.rs:1456
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Nearly full"
 
-#: app/src/ui/preferences.rs:1466
+#: app/src/ui/preferences.rs:1468
 msgid "Senders Who May Load Images"
 msgstr "Senders Who May Load Images"
 
-#: app/src/ui/preferences.rs:1467 app/src/ui/preferences.rs:1476
+#: app/src/ui/preferences.rs:1469 app/src/ui/preferences.rs:1478
 msgid "Nobody yet"
 msgstr "Nobody yet"
 
-#: app/src/ui/preferences.rs:1478
+#: app/src/ui/preferences.rs:1480
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} sender"
 msgstr[1] "{count} senders"
 
-#: app/src/ui/preferences.rs:1488
+#: app/src/ui/preferences.rs:1490
 msgid "Anyone at this domain"
 msgstr "Anyone at this domain"
 
-#: app/src/ui/preferences.rs:1490
+#: app/src/ui/preferences.rs:1492
 msgid "This address"
 msgstr "This address"
 
-#: app/src/ui/preferences.rs:1495
+#: app/src/ui/preferences.rs:1497
 msgid "Stop Loading Images from This Sender"
 msgstr "Stop Loading Images from This Sender"
 
-#: app/src/ui/preferences.rs:1502
+#: app/src/ui/preferences.rs:1504
 msgid "Stop loading images from {sender}"
 msgstr "Stop loading images from {sender}"
 
-#: app/src/ui/preferences.rs:1578
+#: app/src/ui/preferences.rs:1580
 msgid "Monday to Friday"
 msgstr "Monday to Friday"
 
-#: app/src/ui/preferences.rs:1579
+#: app/src/ui/preferences.rs:1581
 msgid "Every day of the week"
 msgstr "Every day of the week"
 
-#: app/src/ui/preferences.rs:1580
+#: app/src/ui/preferences.rs:1582
 msgid "No days"
 msgstr "No days"
 
-#: app/src/ui/preferences.rs:1587
+#: app/src/ui/preferences.rs:1589
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1590
+#: app/src/ui/preferences.rs:1592
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1656
+#: app/src/ui/preferences.rs:1658
 msgid "Time Format"
 msgstr "Time Format"
 
-#: app/src/ui/preferences.rs:1660
+#: app/src/ui/preferences.rs:1662
 msgid "Automatic follows the system clock format"
 msgstr "Automatic follows the system clock format"
 
-#: app/src/ui/preferences.rs:1674
+#: app/src/ui/preferences.rs:1676
 msgid "Week Starts On"
 msgstr "Week Starts On"
 
-#: app/src/ui/preferences.rs:1679
+#: app/src/ui/preferences.rs:1681
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Automatic follows the locale's own first day of the week"
 
-#: app/src/ui/preferences.rs:1693
+#: app/src/ui/preferences.rs:1695
 msgid "Working Hours"
 msgstr "Working Hours"
 
-#: app/src/ui/preferences.rs:1712
+#: app/src/ui/preferences.rs:1714
 msgid "Hours"
 msgstr "Hours"
 
-#: app/src/ui/preferences.rs:1763
+#: app/src/ui/preferences.rs:1765
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1786
+#: app/src/ui/preferences.rs:1788
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1821
+#: app/src/ui/preferences.rs:1823
 msgid "Show Only Subscribed Folders"
 msgstr "Show Only Subscribed Folders"
 
-#: app/src/ui/preferences.rs:1823
+#: app/src/ui/preferences.rs:1825
 msgid "Folders you do not subscribe to stay out of the sidebar. Choose them in Manage Folders, in the account's menu."
 msgstr "Folders you do not subscribe to stay out of the sidebar. Choose them in Manage Folders, in the account's menu."
 
-#: app/src/ui/preferences.rs:1867
+#: app/src/ui/preferences.rs:1869
 msgid "Could not change the folders: {reason}"
 msgstr "Could not change the folders: {reason}"
 
-#: app/src/ui/preferences.rs:1911
+#: app/src/ui/preferences.rs:1913
 msgid "Never Translate"
 msgstr "Never Translate"
 
-#: app/src/ui/preferences.rs:1913
+#: app/src/ui/preferences.rs:1915
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Messages in these languages get no offer to translate them"
 
-#: app/src/ui/preferences.rs:1942
+#: app/src/ui/preferences.rs:1944
 msgid "Follow System"
 msgstr "Follow System"
 
-#: app/src/ui/preferences.rs:1946
+#: app/src/ui/preferences.rs:1948
 msgid "Language"
 msgstr "Language"
 
-#: app/src/ui/preferences.rs:1947
+#: app/src/ui/preferences.rs:1949
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail shows a new language after a restart"
 
-#: app/src/ui/preferences.rs:2028 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2030 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "No signature"
 
@@ -11152,7 +11153,7 @@ msgstr "No answer yet"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3878
+#: client/src/compose.rs:707 client/src/compose.rs:3908
 msgid "Add at least one recipient."
 msgstr "Add at least one recipient."
 
@@ -11160,7 +11161,7 @@ msgstr "Add at least one recipient."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” is not an email address."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3884
+#: client/src/compose.rs:942 client/src/compose.rs:3914
 msgid "Choose a time in the future"
 msgstr "Choose a time in the future"
 
