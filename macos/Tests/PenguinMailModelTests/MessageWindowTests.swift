@@ -174,4 +174,72 @@ struct MessageWindowTests {
         let window = main.messageModel(for: key(999))
         #expect(window.title == tr("Conversation"))
     }
+
+    @Test func theMessageWindowOffersSummarize() async throws {
+        let (main, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        await main.assistant.start()
+        let window = main.messageModel(for: key(1))
+        defer { window.stop() }
+        #expect(window.analysisTitle(.summarize) == main.assistant.title(of: .summarize))
+        #expect(window.analysisTitle(.summarize)?.isEmpty == false)
+        #expect(window.analysisTitle(.explain) != nil)
+        #expect(window.canAnalyze, "the window can ask the assistant")
+    }
+
+    @Test func summarizeInAMessageWindowAsksAboutThatThread() async throws {
+        let (main, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let shown = main.rows[0].key
+        let other = main.rows[1].key
+        // The main window has another conversation open.
+        main.select(thread: other)
+        try await until("the main window's page") { main.conversation.currentHandle != nil }
+        let window = main.messageModel(for: shown)
+        window.start()
+        defer { window.stop() }
+        try await until("the message window's page") { window.conversation.currentHandle != nil }
+        var asked: [(AnalysisKind, ThreadHandle)] = []
+        main.assistant.analyzer = { kind, handle in
+            asked.append((kind, handle))
+            return true
+        }
+        var raised = 0
+        main.assistantWanted = { raised += 1 }
+        window.analyze?(.summarize)
+        try await until("the question") { !asked.isEmpty }
+        #expect(asked.count == 1)
+        #expect(asked[0].0 == .summarize)
+        #expect(
+            asked[0].1 === window.conversation.currentHandle,
+            "the window's own conversation, not the one the main window shows")
+        #expect(asked[0].1 !== main.conversation.currentHandle)
+        #expect(raised == 1, "the chat is brought into view")
+    }
+
+    @Test func apiOffShowsInTheDetachedWindowWhenThatIsWhereTheChatIs() async throws {
+        let (main, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        main.assistant.detach()
+        main.assistant.sink.apiOff(service: "Gmail API", enableUrl: "https://console.example/enable")
+        try await until("the notice") { main.assistant.toast != nil }
+        #expect(main.toast == nil, "the main window is not where the person is looking")
+        #expect(
+            main.assistant.toast == mail.apiOffLine(service: "Gmail API"),
+            "Rust's words: \(main.assistant.toast ?? "")")
+        #expect(main.assistant.toastButton?.title == "Open Google Cloud")
+        main.assistant.dismissToast()
+        #expect(main.assistant.toast == nil && main.assistant.toastButton == nil)
+    }
+
+    @Test func apiOffShowsInTheMainWindowWhenTheChatIsDocked() async throws {
+        let (main, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        main.assistant.toggle()
+        main.assistant.sink.apiOff(service: "Gmail API", enableUrl: "https://console.example/enable")
+        try await until("the toast") { main.toast != nil }
+        #expect(main.toast == mail.apiOffLine(service: "Gmail API"))
+        #expect(main.toastButton?.title == "Open Google Cloud")
+        #expect(main.assistant.toast == nil)
+    }
 }

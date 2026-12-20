@@ -372,11 +372,16 @@ public final class MainModel {
         }
         assistant.apiWasOff = { [weak self] service, url in
             guard let self else { return }
-            say(
-                mail.apiOffLine(service: service),
-                button: ToastButton(title: tr("Open Google Cloud")) { [weak self] in
-                    self?.calendar.openURL(url)
-                })
+            let button = ToastButton(title: tr("Open Google Cloud")) { [weak self] in
+                self?.calendar.openURL(url)
+            }
+            // Where the person is looking: the chat's own window when it is
+            // detached, else the main window.
+            if assistant.place == .detached {
+                assistant.say(mail.apiOffLine(service: service), button: button)
+            } else {
+                say(mail.apiOffLine(service: service), button: button)
+            }
         }
         assistant.showThread = { [weak self] key in
             guard let self else { return }
@@ -975,6 +980,16 @@ public final class MainModel {
         // the main window, and its replies still need somewhere to go.
         window.compose = compose
         window.current = { [weak self] in self?.rows.first { $0.key == key } }
+        // Summarize and Explain ask about this window's conversation, in
+        // the chat the person has, which comes forward.
+        window.analysisTitle = { [weak self] in self?.assistant.title(of: $0) }
+        window.analyze = { [weak self, weak window] kind in
+            guard let self, let window else { return }
+            Task {
+                await self.assistant.analyze(kind, of: window.conversation.currentHandle)
+                self.assistantWanted()
+            }
+        }
         window.handOff = { [weak self] toast, undo in
             guard let self, let toast else { return }
             self.toast = toast
@@ -982,6 +997,10 @@ public final class MainModel {
         }
         return window
     }
+
+    /// Brings the chat into view after a message window asked it something:
+    /// the app raises its own window, or the main one.
+    @ObservationIgnored public var assistantWanted: () -> Void = {}
 
     public func dismissToast() {
         toast = nil

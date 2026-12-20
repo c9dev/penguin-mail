@@ -35,6 +35,14 @@ public struct AssistantPane: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        // What the chat says when its window is where the person is, as
+        // when a Google service is switched off. Docked, the main window
+        // says it instead.
+        .overlay(alignment: .bottom) {
+            ToastBar(
+                text: model.toast, canUndo: false, button: model.toastButton, undo: {},
+                dismiss: { model.dismissToast() })
+        }
         .environment(
             \.openURL,
             OpenURLAction { url in

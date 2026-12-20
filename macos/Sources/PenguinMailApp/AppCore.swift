@@ -123,6 +123,9 @@ final class AppCore {
         about = AboutModel(mail: mail)
         sending = SendingModel(mail: mail)
         sendingPanel = SendingPanel(model: sending)
+        main.assistantWanted = { [unowned self] in
+            showWindow(main.assistant.place == .detached ? "assistant" : "main")
+        }
         main.compose = { [unowned self] draft in openComposer(draft) }
         main.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
         main.openWindow = { [unowned self] key in showConversation(key) }

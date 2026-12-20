@@ -23,6 +23,12 @@ public final class MessageModel {
 
     /// Where a draft goes once Rust has made one.
     public var compose: (DraftData) -> Void = { _ in }
+    /// The words of Summarize and Explain, which the assistant knows, and
+    /// the way to ask it about this window's conversation.
+    @ObservationIgnored public var analysisTitle: (AnalysisKind) -> String? = { _ in nil }
+    @ObservationIgnored public var analyze: ((AnalysisKind) -> Void)?
+    /// Whether there is an assistant to ask.
+    public var canAnalyze: Bool { analyze != nil }
     /// Closes the window. The host sets it.
     public var closeWindow: () -> Void = {}
     /// The main window's row for the conversation now, while its list

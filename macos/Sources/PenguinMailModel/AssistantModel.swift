@@ -85,6 +85,21 @@ public final class AssistantModel {
     @ObservationIgnored public var askedPermission: (@MainActor (PermissionAskData) -> Void)?
     /// The Google Cloud project has a service switched off.
     @ObservationIgnored public var apiWasOff: (@MainActor (_ service: String, _ enableUrl: String) -> Void)?
+    /// What to say in the chat's own window when it is detached, since the
+    /// main window is not where the person is looking then.
+    public private(set) var toast: String?
+    public private(set) var toastButton: MainModel.ToastButton?
+
+    public func say(_ text: String, button: MainModel.ToastButton? = nil) {
+        toast = text
+        toastButton = button
+    }
+
+    public func dismissToast() {
+        toast = nil
+        toastButton = nil
+    }
+
     /// Puts text on the pasteboard.
     @ObservationIgnored public var copied: (@MainActor (String) -> Void)?
     /// Selects a conversation in the main window.
@@ -336,7 +351,13 @@ public final class AssistantModel {
     /// first, so what Rust says (a note when the conversation is still
     /// loading, when text was left out, or when no model is set up) is seen.
     public func analyze(_ kind: AnalysisKind) async {
-        guard !closed, let found = thread?() else { return }
+        await analyze(kind, of: thread?())
+    }
+
+    /// The same for the conversation `found` shows, as a message window's
+    /// buttons ask: that window's conversation, not the main window's.
+    public func analyze(_ kind: AnalysisKind, of found: ThreadHandle?) async {
+        guard !closed, let found else { return }
         if place == .hidden { place = .docked }
         if let analyzer {
             _ = await analyzer(kind, found)
