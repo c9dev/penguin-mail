@@ -60,6 +60,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
 - On a Mac, files dragged from Finder onto a message attach to it.

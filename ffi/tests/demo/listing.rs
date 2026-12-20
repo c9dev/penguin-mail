@@ -166,6 +166,62 @@ fn archiving_a_listed_thread_drops_its_row() {
     }
 }
 
+/// Marks the thread with `key` read through the core, as a window does once
+/// the reader has had it open for a while.
+fn mark_read(key: ThreadKey) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, ()> + Send {
+    move |core| {
+        Box::pin(async move {
+            let outcome = core
+                .act(
+                    vec![Target::thread(key.account, key.thread_id)],
+                    MailAction::Triage(TriageAction::MarkRead),
+                    History::Record,
+                    MovedFrom::nowhere(),
+                )
+                .await;
+            assert!(outcome.failed.is_empty(), "{:?}", outcome.failed);
+        })
+    }
+}
+
+/// The number in a subtitle such as "22 unread".
+fn unread_in(header: &mailrs_ffi::ListHeader) -> Option<u32> {
+    header
+        .subtitle
+        .as_deref()?
+        .split_whitespace()
+        .next()?
+        .parse()
+        .ok()
+}
+
+#[test]
+fn reading_a_listed_thread_counts_down_the_unread_line() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page and its header", |s| {
+            s.set_rows() > 0 && last_header(s).is_some()
+        });
+        let before = unread_in(&last_header(&shown).unwrap()).expect("an unread count");
+        let unread = shown
+            .rows
+            .iter()
+            .find(|row| row.unread)
+            .map(key)
+            .expect("an unread row");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.on_owner(mark_read(unread.clone())))
+            .unwrap();
+        shown.until(&mut running, "the unread line to count down", |s| {
+            last_header(s).and_then(|h| unread_in(&h)) == Some(before - 1)
+        });
+    }
+}
+
 /// Removes the account with `id` the way Preferences does, through the
 /// core.
 fn remove(id: i64) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, ()> + Send {

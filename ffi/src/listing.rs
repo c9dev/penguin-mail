@@ -801,6 +801,9 @@ struct Shared {
     accounts: RefCell<Vec<(Account, Vec<Label>)>>,
     /// The rows Swift holds, in the list's order.
     rows: RefCell<Vec<ThreadSummary>>,
+    /// What stands over those rows, as Swift last heard it, so a change of
+    /// the unread count can send the header again.
+    header: RefCell<Option<ListHeader>>,
     /// The quick conditions the reader chose, kept across mailboxes.
     filter: Cell<ListFilter>,
     /// The row the reader has open, as Swift last said.
@@ -970,6 +973,7 @@ impl OpenList {
             tasks: owned.tasks.spawner(),
             accounts: RefCell::default(),
             rows: RefCell::default(),
+            header: RefCell::default(),
             filter: Cell::default(),
             selection: RefCell::default(),
             navigation: RefCell::default(),
@@ -1270,6 +1274,7 @@ impl Pane for ListPane {
         self.0
             .sink
             .set_rows(self.0.shown(listing.rows), listing.title, more);
+        *self.0.header.borrow_mut() = Some(header.clone());
         self.0.sink.header(header);
     }
 
@@ -1282,7 +1287,7 @@ impl Pane for ListPane {
         self.0.sink.append(self.0.shown(listing.rows), more);
     }
 
-    fn replace(&self, changed: &[Named], fresh: Vec<ThreadSummary>, _title: &str, _subtitle: &str) {
+    fn replace(&self, changed: &[Named], fresh: Vec<ThreadSummary>, _title: &str, subtitle: &str) {
         // As the GTK list does: the changed threads' rows go, and their
         // fresh rows go in where the list's order puts them.
         let sort = self.0.settings.settings().list_sort;
@@ -1301,6 +1306,18 @@ impl Pane for ListPane {
         };
         self.0.reposition();
         self.0.sink.replace(self.0.shown(held));
+        // The unread count under the title moves with the rows: a thread
+        // read, or one that arrived, changes it without a new first page.
+        let subtitle = (!subtitle.is_empty()).then(|| subtitle.to_owned());
+        let moved = self.0.header.borrow_mut().as_mut().and_then(|header| {
+            (header.subtitle != subtitle).then(|| {
+                header.subtitle = subtitle;
+                header.clone()
+            })
+        });
+        if let Some(header) = moved {
+            self.0.sink.header(header);
+        }
     }
 
     fn drop_rows(&self, gone: &[Target]) {
