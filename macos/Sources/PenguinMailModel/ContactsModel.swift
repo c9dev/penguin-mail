@@ -26,6 +26,8 @@ public final class ContactsModel {
     public private(set) var searchRequested = 0
     /// Counts the lists Rust drew, so a redraw it started shows.
     public private(set) var listDraws = 0
+    /// Times a switch to this space. The host sets it.
+    @ObservationIgnored public var trace: SwitchTrace?
     /// Whether the banner's first button was pressed: the second asks
     /// Google again.
     public private(set) var bannerOpened = false
@@ -459,6 +461,7 @@ public final class ContactsModel {
         if list.query != searchText { searchText = list.query }
         // A picked row that left the list is no longer picked.
         if !marked.isEmpty { marked.formIntersection(list.rows.map(\.id)) }
+        trace?.note("contacts list arrived (\(list.rows.count) rows)")
         self.list = list
         listDraws += 1
     }

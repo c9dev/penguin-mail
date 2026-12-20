@@ -66,6 +66,8 @@ public final class CalendarModel {
     /// How a quick create saves. A test holds an answer here.
     @ObservationIgnored var quickSaver:
         (@MainActor (UInt64, String, UInt32, EventTypeKind) async -> EventChangeOutcome)?
+    /// Times a switch to this space. The host sets it.
+    @ObservationIgnored public var trace: SwitchTrace?
     /// Says a line at the foot of the window. The host sets it.
     @ObservationIgnored public var say: (String) -> Void = { _ in }
     /// The files the person picks to attach to an event. The host sets it.
@@ -306,6 +308,7 @@ public final class CalendarModel {
     func heard(page: CalendarPageData) {
         guard !closed else { return }
         pagesHeard += 1
+        trace?.note("calendar page arrived (\(page.timed.count) timed, \(page.strip.count) all-day)")
         self.page = page
         // A focus on an event the page no longer draws is gone: Delete and
         // the nudge keys would act on an event nobody sees.

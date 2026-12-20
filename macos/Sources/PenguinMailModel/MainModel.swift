@@ -423,6 +423,13 @@ public final class MainModel {
             guard let self else { return }
             Task { await self.showContact(address) }
         }
+        calendar.trace = spaces.trace
+        contacts.trace = spaces.trace
+        spaces.trace.context = { [weak self] in
+            guard let self else { return "" }
+            let blocks = calendar.page.map { $0.timed.count + $0.strip.count } ?? 0
+            return "mail rows \(rows.count), calendar blocks \(blocks), contacts rows \(contacts.list?.rows.count ?? 0)"
+        }
         contacts.openMail = { [weak self] key in
             guard let self else { return }
             Task {

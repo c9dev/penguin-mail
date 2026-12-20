@@ -21,6 +21,8 @@ public final class Spaces {
 
     private let mail: PenguinMail
     @ObservationIgnored private var ticket = 0
+    /// Times a switch, when the person turned that on.
+    @ObservationIgnored public let trace = SwitchTrace()
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -39,9 +41,11 @@ public final class Spaces {
     /// Shows `kind`, and remembers it. Rust refuses a space the accounts
     /// leave nothing to show in; the switch then stays as it was.
     public func show(_ kind: SpaceKind) async {
+        if kind != shown { trace.begin(from: "\(shown)", to: "\(kind)") }
         ticket += 1
         let mine = ticket
         guard let answer = try? await mail.showSpace(space: kind), mine == ticket else { return }
+        trace.note("Rust answered")
         data = answer
     }
 }
