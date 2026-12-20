@@ -21,6 +21,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.
 - The assistant can read long conversations and text or PDF attachments in parts.
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.

@@ -151,8 +151,31 @@ pub fn body(parts: &Parts) -> MessageBody {
         Some(Protection::Signed | Protection::SmimeSigned) => parts.root.children.first(),
         _ => Some(&parts.root),
     };
+    let mut markdown = None;
     if let Some(start) = start {
-        walk(start, &mut body, false);
+        walk(start, &mut body, false, &mut markdown);
+    }
+    if let Some(source) = markdown {
+        // An HTML part the sender chose wins; otherwise the Markdown is the
+        // body, drawn through the same sanitiser as any HTML mail. Its
+        // source stays the text, which is what search, snippets and
+        // quotes read. The `variant` parameter is not read: every flavour
+        // goes through one renderer.
+        if body.html.is_none() {
+            let mut html = String::new();
+            pulldown_cmark::html::push_html(
+                &mut html,
+                pulldown_cmark::Parser::new_ext(
+                    &source,
+                    pulldown_cmark::Options::ENABLE_TABLES
+                        | pulldown_cmark::Options::ENABLE_STRIKETHROUGH,
+                ),
+            );
+            body.html = Some(html);
+            body.text = Some(source);
+        } else if body.text.is_none() {
+            body.text = Some(source);
+        }
     }
     drop_calendar_twin(&mut body);
     body
@@ -162,10 +185,10 @@ pub fn body(parts: &Parts) -> MessageBody {
 /// files are collected: its text and HTML are not this message's body,
 /// and an invitation it carries was sent to somebody else, so it draws
 /// no card to answer.
-fn walk(part: &Part, body: &mut MessageBody, nested: bool) {
+fn walk(part: &Part, body: &mut MessageBody, nested: bool, markdown: &mut Option<String>) {
     if part.mime_type.starts_with("multipart/") {
         for child in &part.children {
-            walk(child, body, nested);
+            walk(child, body, nested, markdown);
         }
         return;
     }
@@ -181,7 +204,7 @@ fn walk(part: &Part, body: &mut MessageBody, nested: bool) {
             content_id: part.content_id.clone(),
         });
         for child in &part.children {
-            walk(child, body, true);
+            walk(child, body, true, markdown);
         }
         return;
     }
@@ -204,6 +227,7 @@ fn walk(part: &Part, body: &mut MessageBody, nested: bool) {
         _ if nested => {}
         "text/html" if body.html.is_none() => body.html = text(part),
         "text/plain" if body.text.is_none() => body.text = text(part),
+        "text/markdown" if markdown.is_none() => *markdown = text(part),
         _ => {}
     }
 }
@@ -243,8 +267,8 @@ fn text(part: &Part) -> Option<String> {
         .map(|bytes| decode_charset(bytes, part.charset.as_deref()))
 }
 
-pub(crate) fn is_readable(mime: &str) -> bool {
-    mime == "text/plain" || mime == "text/html"
+pub fn is_readable(mime: &str) -> bool {
+    matches!(mime, "text/plain" | "text/html" | "text/markdown")
 }
 
 /// A part that carries a protocol's own plumbing, not something anybody
