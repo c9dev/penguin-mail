@@ -2916,7 +2916,9 @@ msgstr "Календарей пока нет"
 
 #: app/src/ui/calendar/mod.rs:1148
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr "Подпишитесь на общедоступный календарь по ссылке или добавьте учётную запись календаря."
+msgstr ""
+"Подпишитесь на общедоступный календарь по ссылке или добавьте учётную запись "
+"календаря."
 
 #: app/src/ui/calendar/mod.rs:1151
 msgid "Connect your Google calendar"
@@ -13238,7 +13240,7 @@ msgstr "Открыть фильтры Gmail"
 msgid "Open Gmail Settings"
 msgstr "Открыть настройки Gmail"
 
-#: client/src/offered.rs:710
+#: client/src/offered.rs:713
 msgid ""
 "{provider} does not let an API token change the automatic reply. Sign in "
 "again through the browser to change it here."
@@ -13246,43 +13248,43 @@ msgstr ""
 "{provider} не позволяет менять автоответ с помощью токена API. Войдите снова "
 "через браузер, чтобы изменить его здесь."
 
-#: client/src/offered.rs:720
+#: client/src/offered.rs:723
 msgid "{address}: {reason}"
 msgstr "{address}: {reason}"
 
-#: client/src/offered.rs:735
+#: client/src/offered.rs:738
 msgid "The server would not hand it over."
 msgstr "Сервер отказался его передать."
 
-#: client/src/offered.rs:737
+#: client/src/offered.rs:740
 msgid "The message is larger than Penguin Mail downloads."
 msgstr "Сообщение больше, чем загружает Penguin Mail."
 
-#: client/src/offered.rs:740
+#: client/src/offered.rs:743
 msgid "Penguin Mail could not read the server's answer."
 msgstr "Penguin Mail не удалось прочитать ответ сервера."
 
-#: client/src/offered.rs:743
+#: client/src/offered.rs:746
 msgid "The connection closed while the message downloaded."
 msgstr "Соединение закрылось во время загрузки сообщения."
 
-#: client/src/offered.rs:749
+#: client/src/offered.rs:752
 msgid "“{subject}” from {sender}: {words}"
 msgstr "«{subject}» от {sender}: {words}"
 
-#: client/src/offered.rs:753
+#: client/src/offered.rs:756
 msgid "“{subject}”: {words}"
 msgstr "«{subject}»: {words}"
 
-#: client/src/offered.rs:757
+#: client/src/offered.rs:760
 msgid "A message from {sender}: {words}"
 msgstr "Сообщение от {sender}: {words}"
 
-#: client/src/offered.rs:761
+#: client/src/offered.rs:764
 msgid "Message {number}: {words}"
 msgstr "Сообщение {number}: {words}"
 
-#: client/src/offered.rs:777
+#: client/src/offered.rs:780
 msgid ""
 "Removing the account deletes this computer's copy of its mail and the saved "
 "sign-in. Mail still on the server stays there."
@@ -13290,7 +13292,7 @@ msgstr ""
 "Удаление учётной записи удалит копию её почты на этом компьютере и "
 "сохранённые данные для входа. Почта на сервере останется там."
 
-#: client/src/offered.rs:781
+#: client/src/offered.rs:784
 msgid ""
 "Mail already removed from the server exists only on this computer, and "
 "removing the account deletes it with the saved sign-in. Mail still on the "
@@ -13300,7 +13302,7 @@ msgstr ""
 "учётной записи удалит её вместе с сохранёнными данными для входа. Почта на "
 "сервере останется там."
 
-#: client/src/offered.rs:786
+#: client/src/offered.rs:789
 msgid ""
 "Its calendars and saved sign-in are deleted from this computer. Nothing "
 "changes on the server."
@@ -13308,7 +13310,7 @@ msgstr ""
 "Её календари и сохранённые данные для входа будут удалены с этого "
 "компьютера. На сервере ничего не изменится."
 
-#: client/src/offered.rs:791
+#: client/src/offered.rs:794
 msgid ""
 "Its downloaded mail and saved sign-in are deleted from this computer. "
 "Nothing changes in {provider}."
@@ -13316,7 +13318,7 @@ msgstr ""
 "Её загруженная почта и сохранённые данные для входа будут удалены с этого "
 "компьютера. В {provider} ничего не изменится."
 
-#: client/src/offered.rs:805
+#: client/src/offered.rs:808
 msgid ""
 "{count} message waiting in Send Later on the server goes back to Drafts "
 "first."
@@ -13332,7 +13334,7 @@ msgstr[2] ""
 "Сначала {count} сообщений, ожидающих в «Отправить позже» на сервере, "
 "вернутся в «Черновики»."
 
-#: client/src/offered.rs:817
+#: client/src/offered.rs:820
 msgid ""
 "Penguin Mail could not call back {count} message waiting on the server. The "
 "server may still send it at its hour."
@@ -13349,7 +13351,7 @@ msgstr[2] ""
 "Penguin Mail не удалось отозвать {count} сообщений, ожидающих на сервере. "
 "Сервер всё ещё может отправить их в назначенное время."
 
-#: client/src/offered.rs:832
+#: client/src/offered.rs:835
 msgid ""
 "Mail from {address} is kept only on this computer. To keep a copy, quit "
 "Penguin Mail, then back up this file."
@@ -13357,21 +13359,21 @@ msgstr ""
 "Почта {address} хранится только на этом компьютере. Чтобы сохранить копию, "
 "закройте Penguin Mail и сделайте резервную копию этого файла."
 
-#: client/src/offered.rs:883
+#: client/src/offered.rs:886
 msgid "New mail arrives as it is sent"
 msgstr "Новая почта приходит сразу после отправки"
 
-#: client/src/offered.rs:885
+#: client/src/offered.rs:888
 msgid "{provider} pushes it over JMAP, and you can send from your aliases."
 msgstr ""
 "{provider} доставляет её через JMAP, и вы можете отправлять письма от своих "
 "псевдонимов."
 
-#: client/src/offered.rs:891
+#: client/src/offered.rs:894
 msgid "Mail is matched over JMAP"
 msgstr "Почта сопоставляется через JMAP"
 
-#: client/src/offered.rs:893
+#: client/src/offered.rs:896
 msgid ""
 "Penguin Mail keeps the mail on this computer and downloads again only the "
 "messages it cannot match."
@@ -13379,110 +13381,110 @@ msgstr ""
 "Penguin Mail сохраняет почту на этом компьютере и заново загружает только те "
 "сообщения, которые не удалось сопоставить."
 
-#: client/src/offered.rs:900
+#: client/src/offered.rs:903
 msgid "Name, color and place"
 msgstr "Имя, цвет и место"
 
-#: client/src/offered.rs:902
+#: client/src/offered.rs:905
 msgid "{address} keeps its spot in the sidebar."
 msgstr "{address} остаётся на своём месте в боковой панели."
 
-#: client/src/offered.rs:908
+#: client/src/offered.rs:911
 msgid "Your own data"
 msgstr "Ваши собственные данные"
 
-#: client/src/offered.rs:909
+#: client/src/offered.rs:912
 msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
 msgstr ""
 "Напоминания, напоминания об ответе, флажки, правила, VIP-контакты, подписи и "
 "черновики."
 
-#: client/src/offered.rs:915
+#: client/src/offered.rs:918
 msgid "Calendars are read again where JMAP serves them"
 msgstr "Календари читаются заново, если их предоставляет JMAP"
 
-#: client/src/offered.rs:918
+#: client/src/offered.rs:921
 msgid ""
 "If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
 msgstr ""
 "Если {provider} предоставляет календари через JMAP, Penguin Mail будет "
 "читать их оттуда."
 
-#: client/src/offered.rs:927
+#: client/src/offered.rs:930
 msgid "Calendar sign-in"
 msgstr "Вход в календарь"
 
-#: client/src/offered.rs:928
+#: client/src/offered.rs:931
 msgid "The app password you use for calendars stays as it is."
 msgstr "Пароль приложения для календарей останется прежним."
 
-#: client/src/offered.rs:959
+#: client/src/offered.rs:962
 msgid "Could not switch to JMAP: {reason}"
 msgstr "Не удалось перейти на JMAP: {reason}"
 
-#: client/src/offered.rs:960
+#: client/src/offered.rs:963
 msgid "Your IMAP account is unchanged."
 msgstr "Ваша учётная запись IMAP не изменилась."
 
-#: client/src/offered.rs:972
+#: client/src/offered.rs:975
 msgid "Something unexpected stopped it."
 msgstr "Помешала непредвиденная ошибка."
 
-#: client/src/offered.rs:977
+#: client/src/offered.rs:980
 msgid "{provider} does not answer."
 msgstr "{provider} не отвечает."
 
-#: client/src/offered.rs:999
+#: client/src/offered.rs:1002
 msgid "This account uses JMAP already."
 msgstr "Эта учётная запись уже использует JMAP."
 
-#: client/src/offered.rs:1005
+#: client/src/offered.rs:1008
 msgid "{provider} did not accept the token."
 msgstr "{provider} не принял токен."
 
-#: client/src/offered.rs:1006
+#: client/src/offered.rs:1009
 msgid "{provider} did not accept the password."
 msgstr "{provider} не принял пароль."
 
-#: client/src/offered.rs:1011
+#: client/src/offered.rs:1014
 msgid "You can choose Sign In With Browser instead."
 msgstr "Вместо этого можно выбрать «Войти через браузер»."
 
-#: client/src/offered.rs:1017
+#: client/src/offered.rs:1020
 msgid "{provider} signed in to another account, not {address}."
 msgstr "{provider} выполнил вход в другую учётную запись, а не в {address}."
 
-#: client/src/offered.rs:1021
+#: client/src/offered.rs:1024
 msgid "The token holds a character that cannot be sent."
 msgstr "Токен содержит символ, который нельзя отправить."
 
-#: client/src/offered.rs:1022
+#: client/src/offered.rs:1025
 msgid "The password holds a character that cannot be sent."
 msgstr "Пароль содержит символ, который нельзя отправить."
 
-#: client/src/offered.rs:1027
+#: client/src/offered.rs:1030
 msgid "{provider} did not give the draft of a message waiting in Send Later."
 msgstr ""
 "{provider} не выдал черновик сообщения, ожидающего в «Отправить позже»."
 
-#: client/src/offered.rs:1033
+#: client/src/offered.rs:1036
 msgid "The mail on {provider} kept changing while Penguin Mail matched it."
 msgstr ""
 "Почта в {provider} продолжала меняться, пока Penguin Mail её сопоставлял."
 
-#: client/src/offered.rs:1059
+#: client/src/offered.rs:1062
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} отклонил вход в браузере."
 
-#: client/src/offered.rs:1063
+#: client/src/offered.rs:1066
 msgid "You did not allow Penguin Mail on {provider}'s page."
 msgstr "Вы не разрешили доступ Penguin Mail на странице {provider}."
 
-#: client/src/offered.rs:1081
+#: client/src/offered.rs:1084
 msgid "{address} now uses JMAP"
 msgstr "{address} теперь использует JMAP"
 
-#: client/src/offered.rs:1085
+#: client/src/offered.rs:1088
 msgid ""
 "{address} now uses JMAP. {count} rule is off because its folder is not on "
 "the server."

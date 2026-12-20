@@ -1455,7 +1455,7 @@ mod tests {
         let none = (gmail(), NO_CALENDAR, Withheld::NONE);
         assert_eq!(no_calendar(&[]), Some(vec![]));
         assert_eq!(
-            no_calendar(&[none.clone()]),
+            no_calendar(std::slice::from_ref(&none)),
             Some(vec![(1, "me@gmail.com".into())])
         );
         let plain = (fastmail(), NO_CALENDAR, Withheld::NONE);

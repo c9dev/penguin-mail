@@ -2932,7 +2932,9 @@ msgstr "Δεν υπάρχουν ακόμη ημερολόγια"
 
 #: app/src/ui/calendar/mod.rs:1148
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr "Εγγραφείτε σε ένα δημόσιο ημερολόγιο μέσω του συνδέσμου του ή προσθέστε έναν λογαριασμό ημερολογίου."
+msgstr ""
+"Εγγραφείτε σε ένα δημόσιο ημερολόγιο μέσω του συνδέσμου του ή προσθέστε έναν "
+"λογαριασμό ημερολογίου."
 
 #: app/src/ui/calendar/mod.rs:1151
 msgid "Connect your Google calendar"
@@ -2940,7 +2942,8 @@ msgstr "Συνδέστε το ημερολόγιό σας Google"
 
 #: app/src/ui/calendar/mod.rs:1152
 msgid "Your browser opens once so you can allow it."
-msgstr "Το πρόγραμμα περιήγησης ανοίγει μία φορά για να επιτρέψετε την πρόσβαση."
+msgstr ""
+"Το πρόγραμμα περιήγησης ανοίγει μία φορά για να επιτρέψετε την πρόσβαση."
 
 #: app/src/ui/calendar/mod.rs:1175
 msgid "Connect {account}"
@@ -13322,7 +13325,7 @@ msgstr "Άνοιγμα των Φίλτρων του Gmail"
 msgid "Open Gmail Settings"
 msgstr "Άνοιγμα των Ρυθμίσεων του Gmail"
 
-#: client/src/offered.rs:710
+#: client/src/offered.rs:713
 msgid ""
 "{provider} does not let an API token change the automatic reply. Sign in "
 "again through the browser to change it here."
@@ -13331,43 +13334,43 @@ msgstr ""
 "αυτόματη απάντηση. Συνδεθείτε ξανά μέσω του προγράμματος περιήγησης για να "
 "την αλλάξετε εδώ."
 
-#: client/src/offered.rs:720
+#: client/src/offered.rs:723
 msgid "{address}: {reason}"
 msgstr "{address}: {reason}"
 
-#: client/src/offered.rs:735
+#: client/src/offered.rs:738
 msgid "The server would not hand it over."
 msgstr "Ο διακομιστής αρνήθηκε να το παραδώσει."
 
-#: client/src/offered.rs:737
+#: client/src/offered.rs:740
 msgid "The message is larger than Penguin Mail downloads."
 msgstr "Το μήνυμα είναι μεγαλύτερο από όσο κατεβάζει το Penguin Mail."
 
-#: client/src/offered.rs:740
+#: client/src/offered.rs:743
 msgid "Penguin Mail could not read the server's answer."
 msgstr "Το Penguin Mail δεν μπόρεσε να διαβάσει την απάντηση του διακομιστή."
 
-#: client/src/offered.rs:743
+#: client/src/offered.rs:746
 msgid "The connection closed while the message downloaded."
 msgstr "Η σύνδεση έκλεισε ενώ γινόταν λήψη του μηνύματος."
 
-#: client/src/offered.rs:749
+#: client/src/offered.rs:752
 msgid "“{subject}” from {sender}: {words}"
 msgstr "«{subject}» από {sender}: {words}"
 
-#: client/src/offered.rs:753
+#: client/src/offered.rs:756
 msgid "“{subject}”: {words}"
 msgstr "«{subject}»: {words}"
 
-#: client/src/offered.rs:757
+#: client/src/offered.rs:760
 msgid "A message from {sender}: {words}"
 msgstr "Ένα μήνυμα από {sender}: {words}"
 
-#: client/src/offered.rs:761
+#: client/src/offered.rs:764
 msgid "Message {number}: {words}"
 msgstr "Μήνυμα {number}: {words}"
 
-#: client/src/offered.rs:777
+#: client/src/offered.rs:780
 msgid ""
 "Removing the account deletes this computer's copy of its mail and the saved "
 "sign-in. Mail still on the server stays there."
@@ -13376,7 +13379,7 @@ msgstr ""
 "αυτόν τον υπολογιστή και τα αποθηκευμένα στοιχεία σύνδεσης. Η αλληλογραφία "
 "που βρίσκεται ακόμη στον διακομιστή παραμένει εκεί."
 
-#: client/src/offered.rs:781
+#: client/src/offered.rs:784
 msgid ""
 "Mail already removed from the server exists only on this computer, and "
 "removing the account deletes it with the saved sign-in. Mail still on the "
@@ -13387,7 +13390,7 @@ msgstr ""
 "αποθηκευμένα στοιχεία σύνδεσης. Η αλληλογραφία που βρίσκεται ακόμη στον "
 "διακομιστή παραμένει εκεί."
 
-#: client/src/offered.rs:786
+#: client/src/offered.rs:789
 msgid ""
 "Its calendars and saved sign-in are deleted from this computer. Nothing "
 "changes on the server."
@@ -13395,7 +13398,7 @@ msgstr ""
 "Τα ημερολόγιά του και τα αποθηκευμένα στοιχεία σύνδεσης διαγράφονται από "
 "αυτόν τον υπολογιστή. Τίποτα δεν αλλάζει στον διακομιστή."
 
-#: client/src/offered.rs:791
+#: client/src/offered.rs:794
 msgid ""
 "Its downloaded mail and saved sign-in are deleted from this computer. "
 "Nothing changes in {provider}."
@@ -13403,7 +13406,7 @@ msgstr ""
 "Η ληφθείσα αλληλογραφία του και τα αποθηκευμένα στοιχεία σύνδεσης "
 "διαγράφονται από αυτόν τον υπολογιστή. Τίποτα δεν αλλάζει στο {provider}."
 
-#: client/src/offered.rs:805
+#: client/src/offered.rs:808
 msgid ""
 "{count} message waiting in Send Later on the server goes back to Drafts "
 "first."
@@ -13416,7 +13419,7 @@ msgstr[1] ""
 "{count} μηνύματα που περιμένουν στην «Αποστολή αργότερα» στον διακομιστή "
 "επιστρέφουν πρώτα στα Πρόχειρα."
 
-#: client/src/offered.rs:817
+#: client/src/offered.rs:820
 msgid ""
 "Penguin Mail could not call back {count} message waiting on the server. The "
 "server may still send it at its hour."
@@ -13432,7 +13435,7 @@ msgstr[1] ""
 "στον διακομιστή. Ο διακομιστής μπορεί να τα στείλει ακόμη την "
 "προγραμματισμένη ώρα."
 
-#: client/src/offered.rs:832
+#: client/src/offered.rs:835
 msgid ""
 "Mail from {address} is kept only on this computer. To keep a copy, quit "
 "Penguin Mail, then back up this file."
@@ -13441,21 +13444,21 @@ msgstr ""
 "κρατήσετε αντίγραφο, κλείστε το Penguin Mail και μετά δημιουργήστε αντίγραφο "
 "ασφαλείας αυτού του αρχείου."
 
-#: client/src/offered.rs:883
+#: client/src/offered.rs:886
 msgid "New mail arrives as it is sent"
 msgstr "Η νέα αλληλογραφία φτάνει μόλις σταλεί"
 
-#: client/src/offered.rs:885
+#: client/src/offered.rs:888
 msgid "{provider} pushes it over JMAP, and you can send from your aliases."
 msgstr ""
 "Το {provider} την προωθεί μέσω JMAP και μπορείτε να στέλνετε από τα "
 "ψευδώνυμά σας."
 
-#: client/src/offered.rs:891
+#: client/src/offered.rs:894
 msgid "Mail is matched over JMAP"
 msgstr "Η αλληλογραφία αντιστοιχίζεται μέσω JMAP"
 
-#: client/src/offered.rs:893
+#: client/src/offered.rs:896
 msgid ""
 "Penguin Mail keeps the mail on this computer and downloads again only the "
 "messages it cannot match."
@@ -13463,115 +13466,115 @@ msgstr ""
 "Το Penguin Mail κρατά την αλληλογραφία σε αυτόν τον υπολογιστή και κατεβάζει "
 "ξανά μόνο τα μηνύματα που δεν μπορεί να αντιστοιχίσει."
 
-#: client/src/offered.rs:900
+#: client/src/offered.rs:903
 msgid "Name, color and place"
 msgstr "Όνομα, χρώμα και θέση"
 
-#: client/src/offered.rs:902
+#: client/src/offered.rs:905
 msgid "{address} keeps its spot in the sidebar."
 msgstr "Το {address} διατηρεί τη θέση του στην πλευρική στήλη."
 
-#: client/src/offered.rs:908
+#: client/src/offered.rs:911
 msgid "Your own data"
 msgstr "Τα δικά σας δεδομένα"
 
-#: client/src/offered.rs:909
+#: client/src/offered.rs:912
 msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
 msgstr ""
 "Υπενθυμίσεις, παρακολουθήσεις, σημαίες, κανόνες, επαφές VIP, υπογραφές και "
 "πρόχειρα."
 
-#: client/src/offered.rs:915
+#: client/src/offered.rs:918
 msgid "Calendars are read again where JMAP serves them"
 msgstr "Τα ημερολόγια διαβάζονται ξανά όπου τα παρέχει το JMAP"
 
-#: client/src/offered.rs:918
+#: client/src/offered.rs:921
 msgid ""
 "If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
 msgstr ""
 "Αν το {provider} προσφέρει ημερολόγια μέσω JMAP, το Penguin Mail τα διαβάζει "
 "από εκεί."
 
-#: client/src/offered.rs:927
+#: client/src/offered.rs:930
 msgid "Calendar sign-in"
 msgstr "Σύνδεση ημερολογίου"
 
-#: client/src/offered.rs:928
+#: client/src/offered.rs:931
 msgid "The app password you use for calendars stays as it is."
 msgstr ""
 "Ο κωδικός πρόσβασης εφαρμογής που χρησιμοποιείτε για τα ημερολόγια μένει ως "
 "έχει."
 
-#: client/src/offered.rs:959
+#: client/src/offered.rs:962
 msgid "Could not switch to JMAP: {reason}"
 msgstr "Δεν ήταν δυνατή η μετάβαση σε JMAP: {reason}"
 
-#: client/src/offered.rs:960
+#: client/src/offered.rs:963
 msgid "Your IMAP account is unchanged."
 msgstr "Ο λογαριασμός σας IMAP δεν άλλαξε."
 
-#: client/src/offered.rs:972
+#: client/src/offered.rs:975
 msgid "Something unexpected stopped it."
 msgstr "Κάτι απρόβλεπτο τη διέκοψε."
 
-#: client/src/offered.rs:977
+#: client/src/offered.rs:980
 msgid "{provider} does not answer."
 msgstr "Το {provider} δεν απαντά."
 
-#: client/src/offered.rs:999
+#: client/src/offered.rs:1002
 msgid "This account uses JMAP already."
 msgstr "Αυτός ο λογαριασμός χρησιμοποιεί ήδη JMAP."
 
-#: client/src/offered.rs:1005
+#: client/src/offered.rs:1008
 msgid "{provider} did not accept the token."
 msgstr "Το {provider} δεν δέχτηκε το διακριτικό."
 
-#: client/src/offered.rs:1006
+#: client/src/offered.rs:1009
 msgid "{provider} did not accept the password."
 msgstr "Το {provider} δεν δέχτηκε τον κωδικό πρόσβασης."
 
-#: client/src/offered.rs:1011
+#: client/src/offered.rs:1014
 msgid "You can choose Sign In With Browser instead."
 msgstr ""
 "Μπορείτε να επιλέξετε «Σύνδεση μέσω προγράμματος περιήγησης» εναλλακτικά."
 
-#: client/src/offered.rs:1017
+#: client/src/offered.rs:1020
 msgid "{provider} signed in to another account, not {address}."
 msgstr "Το {provider} συνδέθηκε σε άλλον λογαριασμό, όχι στο {address}."
 
-#: client/src/offered.rs:1021
+#: client/src/offered.rs:1024
 msgid "The token holds a character that cannot be sent."
 msgstr "Το διακριτικό περιέχει χαρακτήρα που δεν μπορεί να σταλεί."
 
-#: client/src/offered.rs:1022
+#: client/src/offered.rs:1025
 msgid "The password holds a character that cannot be sent."
 msgstr "Ο κωδικός πρόσβασης περιέχει χαρακτήρα που δεν μπορεί να σταλεί."
 
-#: client/src/offered.rs:1027
+#: client/src/offered.rs:1030
 msgid "{provider} did not give the draft of a message waiting in Send Later."
 msgstr ""
 "Το {provider} δεν έδωσε το πρόχειρο ενός μηνύματος που περιμένει στην "
 "«Αποστολή αργότερα»."
 
-#: client/src/offered.rs:1033
+#: client/src/offered.rs:1036
 msgid "The mail on {provider} kept changing while Penguin Mail matched it."
 msgstr ""
 "Η αλληλογραφία στο {provider} άλλαζε συνεχώς ενώ το Penguin Mail την "
 "αντιστοίχιζε."
 
-#: client/src/offered.rs:1059
+#: client/src/offered.rs:1062
 msgid "{provider} refused the sign-in in the browser."
 msgstr "Το {provider} απέρριψε τη σύνδεση στο πρόγραμμα περιήγησης."
 
-#: client/src/offered.rs:1063
+#: client/src/offered.rs:1066
 msgid "You did not allow Penguin Mail on {provider}'s page."
 msgstr "Δεν επιτρέψατε το Penguin Mail στη σελίδα του {provider}."
 
-#: client/src/offered.rs:1081
+#: client/src/offered.rs:1084
 msgid "{address} now uses JMAP"
 msgstr "Το {address} χρησιμοποιεί πλέον JMAP"
 
-#: client/src/offered.rs:1085
+#: client/src/offered.rs:1088
 msgid ""
 "{address} now uses JMAP. {count} rule is off because its folder is not on "
 "the server."
