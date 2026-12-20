@@ -13,6 +13,12 @@ struct MiniMonthView: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
 
+    /// The weekday names with ids that cannot meet the days' (numbered from
+    /// 0 in the same grid): two cells with one id are one cell to SwiftUI.
+    private var headings: [(id: String, name: String)] {
+        mini.weekdays.enumerated().map { (id: "weekday-\($0.offset)", name: $0.element) }
+    }
+
     var body: some View {
         VStack(spacing: 4) {
             HStack {
@@ -27,8 +33,8 @@ struct MiniMonthView: View {
             }
             .buttonStyle(.borderless)
             LazyVGrid(columns: columns, spacing: 2) {
-                ForEach(Array(mini.weekdays.enumerated()), id: \.offset) { _, name in
-                    Text(name).font(.caption2).foregroundStyle(.secondary)
+                ForEach(headings, id: \.id) { heading in
+                    Text(heading.name).font(.caption2).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
                 ForEach(Array(mini.days.enumerated()), id: \.offset) { index, day in
