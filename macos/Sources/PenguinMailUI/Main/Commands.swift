@@ -214,49 +214,63 @@ struct FlagColorItems: View {
     }
 }
 
-/// The main window's toolbar, in Mail's order: New Message, then what
-/// files the conversation away, then the answers, then the flag. Mark as
-/// Read or Unread, which Mail keeps out of its standard set, comes last
-/// so its button and shortcut stay. Every button is an icon, so each
-/// carries the words VoiceOver reads and the tooltip.
+/// The main window's toolbar, laid out as Mail lays its own: New Message,
+/// the answers, what files the conversation away, then the flag. The
+/// assistant and the less used buttons (Mark as Read or Unread, Label,
+/// Categorize Sender) come last, so a window too narrow for all of them
+/// pushes those behind the double arrow first. It is not customizable: a
+/// customizable toolbar in the mail space and plain ones in the calendar
+/// and contacts spaces of the same window crash AppKit's toolbar layout
+/// when the window changes space. Every button is an icon, so each carries
+/// the words VoiceOver reads and the tooltip.
 struct MainToolbar: ToolbarContent {
     let model: MainModel
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) { button(.newMessage) }
         ToolbarItem(placement: .primaryAction) {
-            if model.showsDrafts {
-                Button {
-                    Task { await model.editDraft() }
-                } label: {
-                    Label(tr("Edit"), systemImage: "square.and.pencil")
+            ControlGroup {
+                button(.newMessage)
+                if model.showsDrafts {
+                    Button {
+                        Task { await model.editDraft() }
+                    } label: {
+                        Label(tr("Edit"), systemImage: "square.and.pencil")
+                    }
+                    .disabled(model.selection == nil)
+                    .help(tr("Edit"))
+                    .accessibilityLabel(tr("Edit"))
                 }
-                .disabled(model.selection == nil)
-                .help(tr("Edit"))
-                .accessibilityLabel(tr("Edit"))
             }
         }
-        ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.archive, .trash, .junk]) { button($0) }
-        }
-        ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
-        }
-        ToolbarItemGroup(placement: .primaryAction) {
-            button(.flag)
-            Menu {
-                FlagColorItems(model: model)
-            } label: {
-                Label(tr("Flag Color"), systemImage: "flag.badge.ellipsis")
+        ToolbarItem(placement: .primaryAction) {
+            ControlGroup {
+                ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
             }
-            .disabled(!model.commands.isOn(.flagColor))
-            .help(tr("Flag Color"))
-            .accessibilityLabel(tr("Flag Color"))
-            button(.readState)
         }
+        ToolbarItem(placement: .primaryAction) {
+            ControlGroup {
+                ForEach([MainAction.archive, .trash, .junk]) { button($0) }
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            ControlGroup {
+                button(.flag)
+                Menu {
+                    FlagColorItems(model: model)
+                } label: {
+                    Label(tr("Flag Color"), systemImage: "flag.badge.ellipsis")
+                }
+                .disabled(!model.commands.isOn(.flagColor))
+                .help(tr("Flag Color"))
+                .accessibilityLabel(tr("Flag Color"))
+            }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            AssistantToggle(model: model.assistant)
+        }
+        ToolbarItem(placement: .primaryAction) { button(.readState) }
         ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
         ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
-        ToolbarItem(placement: .primaryAction) { AssistantToggle(model: model.assistant) }
     }
 
     private func button(_ action: MainAction) -> some View {

@@ -74,8 +74,11 @@ public struct MainView: View {
                     }
                 }
             }
+            // On the detail column, where the room is: on the split view the
+            // system sets the items in the strip above the sidebar and puts
+            // all but four behind the double arrow.
+            .toolbar { MainToolbar(model: model) }
         }
-        .toolbar { MainToolbar(model: model) }
         // Mail's search field, at the trailing end of the toolbar. It
         // searches the mailbox's account, or every account when the
         // mailbox spans them.
