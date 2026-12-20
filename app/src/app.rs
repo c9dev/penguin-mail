@@ -538,6 +538,7 @@ impl App {
             ColorScheme::Light => adw::ColorScheme::ForceLight,
             ColorScheme::Dark => adw::ColorScheme::ForceDark,
         });
+        crate::ui::themes::apply(&self.settings.borrow().themes);
     }
 
     /// Marks the unread mail in every account's inbox read, the tray's

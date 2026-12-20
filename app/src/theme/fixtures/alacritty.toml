@@ -1,0 +1,9 @@
+[colors.primary]
+background = "#282c34"
+foreground = "#abb2bf"
+
+[colors.normal]
+blue = "#61afef"
+
+[colors.bright]
+black = "#5c6370"

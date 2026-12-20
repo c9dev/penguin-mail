@@ -28,6 +28,7 @@ mod photos;
 mod recent;
 #[cfg(test)]
 mod text_contrast;
+mod theme;
 mod tray;
 mod ui;
 mod unsubscribe_page;

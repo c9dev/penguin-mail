@@ -65,6 +65,8 @@ pub mod signature_preview;
 pub mod smart_editor;
 pub mod switch_jmap;
 pub mod templates;
+pub mod theme_gallery;
+pub mod themes;
 pub mod texture;
 pub mod thread_list;
 pub mod thread_row;

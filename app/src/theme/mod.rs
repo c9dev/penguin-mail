@@ -1,0 +1,515 @@
+//! Colour themes. A theme is seven colours; Penguin Mail works out the
+//! accent fill, the text on it, the link colour and the rest, and pulls
+//! any pair that falls under 4.5:1 up to it, marking the theme
+//! "Adjusted". Built-in themes ship in `data/themes.toml`; a person's own
+//! sit in `~/.config/penguin-mail/themes/*.toml` and win on a clash.
+
+pub(crate) mod color;
+pub mod import;
+
+use std::path::{Path, PathBuf};
+
+use color::{AA, BLACK, WHITE, contrast, extreme_for, fix, mix};
+use mailrs_domain::translate::gettext;
+use serde::{Deserialize, Serialize};
+
+pub const DEFAULT_LIGHT: &str = "adwaita";
+pub const DEFAULT_DARK: &str = "adwaita-dark";
+
+const BUILTIN: &str = include_str!("../../data/themes.toml");
+
+/// The seven colours a theme file holds, each `#rrggbb`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Colors {
+    pub window_bg: String,
+    pub sidebar_bg: String,
+    pub view_bg: String,
+    pub card_bg: String,
+    pub window_fg: String,
+    pub dim_fg: String,
+    pub accent_color: String,
+}
+
+impl Colors {
+    /// The colours by role, for the editor.
+    pub fn slots_mut(&mut self) -> [&mut String; 7] {
+        [
+            &mut self.window_bg,
+            &mut self.sidebar_bg,
+            &mut self.view_bg,
+            &mut self.card_bg,
+            &mut self.window_fg,
+            &mut self.dim_fg,
+            &mut self.accent_color,
+        ]
+    }
+
+    #[cfg(test)]
+    fn valid(&self) -> bool {
+        [
+            &self.window_bg,
+            &self.sidebar_bg,
+            &self.view_bg,
+            &self.card_bg,
+            &self.window_fg,
+            &self.dim_fg,
+            &self.accent_color,
+        ]
+        .iter()
+        .all(|c| color::normalize(c).as_deref() == Some(c.as_str()))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Theme {
+    pub id: String,
+    pub name: String,
+    pub dark: bool,
+    pub tags: Vec<String>,
+    pub colors: Colors,
+    /// Set for a theme read from the themes folder.
+    pub user: bool,
+}
+
+/// How the four pairs the app promises read, before and after the fix.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pair {
+    Page,
+    Secondary,
+    Links,
+    Buttons,
+}
+
+#[derive(Debug, Clone)]
+pub struct Check {
+    pub pair: Pair,
+    pub ratio: f64,
+    /// What the colour as the theme gave it reads at.
+    pub raw_ratio: f64,
+}
+
+impl Check {
+    pub fn fixed(&self) -> bool {
+        self.raw_ratio < AA
+    }
+}
+
+/// A theme with everything the app works out from it.
+#[derive(Debug, Clone)]
+pub struct Resolved {
+    pub colors: Colors,
+    pub fg: String,
+    pub dim: String,
+    pub link: String,
+    pub fill: String,
+    pub on: String,
+    pub checks: [Check; 4],
+    pub adjusted: bool,
+    /// The share of the text colour that makes the secondary text over the page.
+    pub dim_alpha: f64,
+}
+
+pub fn resolve(colors: &Colors) -> Resolved {
+    let c = colors;
+    let extreme = extreme_for(&c.view_bg);
+    let fg = fix(&c.window_fg, &c.view_bg, extreme);
+    let dim = fix(&c.dim_fg, &c.view_bg, &fg);
+    let link = fix(&c.accent_color, &c.view_bg, extreme);
+    let mut on = if contrast(WHITE, &c.accent_color) >= contrast(&c.view_bg, &c.accent_color) {
+        WHITE.to_string()
+    } else {
+        c.view_bg.clone()
+    };
+    let raw_buttons = contrast(&on, &c.accent_color);
+    let toward = if contrast(&on, BLACK) > contrast(&on, WHITE) {
+        BLACK
+    } else {
+        WHITE
+    };
+    let mut fill = c.accent_color.clone();
+    for step in 1..=20 {
+        if contrast(&on, &fill) >= AA {
+            break;
+        }
+        fill = mix(&c.accent_color, toward, f64::from(step) * 0.05);
+    }
+    if contrast(&on, &fill) < AA {
+        on = extreme_for(&fill).to_string();
+    }
+    let checks = [
+        Check {
+            pair: Pair::Page,
+            ratio: contrast(&fg, &c.view_bg),
+            raw_ratio: contrast(&c.window_fg, &c.view_bg),
+        },
+        Check {
+            pair: Pair::Secondary,
+            ratio: contrast(&dim, &c.view_bg),
+            raw_ratio: contrast(&c.dim_fg, &c.view_bg),
+        },
+        Check {
+            pair: Pair::Links,
+            ratio: contrast(&link, &c.view_bg),
+            raw_ratio: contrast(&c.accent_color, &c.view_bg),
+        },
+        Check {
+            pair: Pair::Buttons,
+            ratio: contrast(&on, &fill),
+            raw_ratio: raw_buttons,
+        },
+    ];
+    let adjusted = checks.iter().any(Check::fixed);
+    let dim_alpha = dim_alpha(&fg, &dim, &c.view_bg);
+    Resolved {
+        colors: colors.clone(),
+        fg,
+        dim,
+        link,
+        fill,
+        on,
+        checks,
+        adjusted,
+        dim_alpha,
+    }
+}
+
+/// The opacity at which `fg` over `bg` draws `dim`, averaged over the
+/// channels that differ, kept in a range that still reads as dimmed.
+fn dim_alpha(fg: &str, dim: &str, bg: &str) -> f64 {
+    let (f, d, b) = (color::channels(fg), color::channels(dim), color::channels(bg));
+    let shares: Vec<f64> = (0..3)
+        .filter(|&i| (f[i] - b[i]).abs() > 20.0)
+        .map(|i| (d[i] - b[i]) / (f[i] - b[i]))
+        .collect();
+    if shares.is_empty() {
+        return 0.7;
+    }
+    (shares.iter().sum::<f64>() / shares.len() as f64).clamp(0.5, 0.95)
+}
+
+/// The stylesheet for `colors`: libadwaita's variables, the app's own
+/// `--accent-fill`, and the two named colours the conversation page reads
+/// to draw plain mail the way dark mode does. Empty for a built-in
+/// default, which is what style.css already draws.
+pub fn css(r: &Resolved, dark: bool, use_accent: bool) -> String {
+    let c = &r.colors;
+    let popover = if dark { &c.card_bg } else { &c.view_bg };
+    let mut css = format!(
+        "@define-color view_bg_color {view};\n@define-color window_fg_color {fg};\n\
+         window.app-surfaces {{\n\
+         --window-bg-color: {window}; --window-fg-color: {fg};\n\
+         --view-bg-color: {view}; --view-fg-color: {fg};\n\
+         --headerbar-bg-color: {window}; --headerbar-fg-color: {fg}; --headerbar-backdrop-color: {window};\n\
+         --sidebar-bg-color: {sidebar}; --sidebar-fg-color: {fg}; --sidebar-backdrop-color: {sidebar};\n\
+         --card-bg-color: {card}; --card-fg-color: {fg};\n\
+         --popover-bg-color: {popover}; --popover-fg-color: {fg};\n\
+         --dialog-bg-color: {window}; --dialog-fg-color: {fg};\n\
+         --dim-opacity: {alpha:.0}%;\n",
+        window = c.window_bg,
+        sidebar = c.sidebar_bg,
+        view = c.view_bg,
+        card = c.card_bg,
+        fg = r.fg,
+        alpha = r.dim_alpha * 100.0,
+    );
+    if use_accent {
+        css.push_str(&format!(
+            "--accent-bg-color: {fill}; --accent-fg-color: {on}; --accent-color: {link}; --accent-fill: {fill};\n",
+            fill = r.fill,
+            on = r.on,
+            link = r.link,
+        ));
+    }
+    css.push_str("}\n");
+    css
+}
+
+#[derive(Deserialize)]
+struct Entry {
+    id: String,
+    name: String,
+    style: String,
+    #[serde(default)]
+    tags: Vec<String>,
+    #[serde(flatten)]
+    colors: Colors,
+}
+
+#[derive(Deserialize)]
+struct BuiltinFile {
+    theme: Vec<Entry>,
+}
+
+/// Every built-in theme. Parsed on demand and dropped by the caller, so
+/// only the chosen two stay in memory.
+pub fn builtin() -> Vec<Theme> {
+    let file: BuiltinFile = toml::from_str(BUILTIN).expect("data/themes.toml parses");
+    file.theme
+        .into_iter()
+        .map(|e| Theme {
+            id: e.id,
+            name: e.name,
+            dark: e.style == "dark",
+            tags: e.tags,
+            colors: e.colors,
+            user: false,
+        })
+        .collect()
+}
+
+/// Where a person's own theme files live.
+pub fn user_dir() -> PathBuf {
+    mailrs_client::folders::config()
+        .join("penguin-mail")
+        .join("themes")
+}
+
+/// Largest theme file read; a bigger one is not a theme.
+const MAX_FILE: u64 = 1 << 20;
+
+/// What the gallery lists, and the files that could not be read.
+pub struct Library {
+    pub themes: Vec<Theme>,
+    /// One plain sentence per skipped file.
+    pub notes: Vec<String>,
+}
+
+/// The built-in themes and the ones in `dir`. A file whose name or id
+/// matches a built-in theme replaces it; a file that does not parse is
+/// skipped and named in `notes`.
+pub fn library(dir: &Path) -> Library {
+    let mut themes = builtin();
+    let mut notes = Vec::new();
+    let mut users = Vec::new();
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|e| e == "toml"))
+        .collect();
+    files.sort();
+    for path in files {
+        let file = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        let read = std::fs::metadata(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|m| {
+                if m.len() > MAX_FILE {
+                    Err(gettext("The file is too large"))
+                } else {
+                    std::fs::read_to_string(&path).map_err(|e| e.to_string())
+                }
+            })
+            .and_then(|text| import::penguin(&text));
+        match read {
+            Ok(mut theme) => {
+                theme.id = path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                theme.user = true;
+                users.push(theme);
+            }
+            Err(reason) => {
+                tracing::warn!(file, reason, "skipping a theme file");
+                notes.push(format!("{file}: {reason}"));
+            }
+        }
+    }
+    for user in &users {
+        themes.retain(|t| t.id != user.id && !t.name.eq_ignore_ascii_case(&user.name));
+    }
+    themes.extend(users);
+    Library { themes, notes }
+}
+
+/// The theme `id` names for light or dark mode, or the default for that
+/// mode when no such theme exists or it is for the other mode.
+pub fn pick(dir: &Path, id: &str, dark: bool) -> Theme {
+    let default = if dark { DEFAULT_DARK } else { DEFAULT_LIGHT };
+    let mut themes = library(dir).themes;
+    let at = themes
+        .iter()
+        .position(|t| t.id == id && t.dark == dark)
+        .or_else(|| themes.iter().position(|t| t.id == default))
+        .expect("the defaults are built in");
+    themes.swap_remove(at)
+}
+
+/// Whether the theme is the stylesheet's own colours.
+pub fn is_default(id: &str) -> bool {
+    id == DEFAULT_LIGHT || id == DEFAULT_DARK
+}
+
+/// The text of a theme file.
+pub fn to_toml(theme: &Theme) -> String {
+    let c = &theme.colors;
+    let tags: Vec<String> = theme.tags.iter().map(|t| format!("{t:?}")).collect();
+    format!(
+        "name = {name:?}\nstyle = \"{style}\"\ntags = [{tags}]\n\n[colors]\n\
+         window_bg = \"{}\"\nsidebar_bg = \"{}\"\nview_bg = \"{}\"\ncard_bg = \"{}\"\n\
+         window_fg = \"{}\"\ndim_fg = \"{}\"\naccent_color = \"{}\"\n",
+        c.window_bg,
+        c.sidebar_bg,
+        c.view_bg,
+        c.card_bg,
+        c.window_fg,
+        c.dim_fg,
+        c.accent_color,
+        name = theme.name,
+        style = if theme.dark { "dark" } else { "light" },
+        tags = tags.join(", "),
+    )
+}
+
+/// A file name for `name`: lower-case letters, digits and dashes.
+pub fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    let out = out.trim_end_matches('-').to_string();
+    if out.is_empty() { "theme".into() } else { out }
+}
+
+/// Writes `theme` into `dir` under a name no file has, through a temporary
+/// file so a crash leaves no half-written theme. Returns the id it got.
+pub fn save(dir: &Path, theme: &Theme) -> std::io::Result<String> {
+    std::fs::create_dir_all(dir)?;
+    let base = slug(&theme.name);
+    let mut id = base.clone();
+    let mut n = 2;
+    let taken: Vec<String> = builtin().into_iter().map(|t| t.id).collect();
+    while dir.join(format!("{id}.toml")).exists() || taken.contains(&id) {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    let path = dir.join(format!("{id}.toml"));
+    let temp = dir.join(format!(".{id}.toml.tmp"));
+    std::fs::write(&temp, to_toml(theme))?;
+    std::fs::rename(&temp, &path)?;
+    Ok(id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn there_are_at_least_a_hundred_built_in_themes_with_unique_ids() {
+        let themes = builtin();
+        assert!(themes.len() >= 100, "{}", themes.len());
+        let mut ids: Vec<_> = themes.iter().map(|t| &t.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), themes.len());
+        assert!(themes.iter().any(|t| t.id == DEFAULT_LIGHT && !t.dark));
+        assert!(themes.iter().any(|t| t.id == DEFAULT_DARK && t.dark));
+    }
+
+    #[test]
+    fn every_built_in_theme_passes_aa_on_all_four_pairs_after_the_fix() {
+        for theme in builtin() {
+            assert!(theme.colors.valid(), "{} has a bad colour", theme.id);
+            let r = resolve(&theme.colors);
+            for check in &r.checks {
+                assert!(
+                    check.ratio >= AA,
+                    "{}: {:?} reads {:.2}:1",
+                    theme.id,
+                    check.pair,
+                    check.ratio
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_light_theme_has_a_light_page_and_a_dark_theme_a_dark_one() {
+        for theme in builtin() {
+            let light_page = contrast(&theme.colors.view_bg, WHITE) < contrast(&theme.colors.view_bg, BLACK);
+            assert_eq!(light_page, !theme.dark, "{}", theme.id);
+        }
+    }
+
+    #[test]
+    fn the_default_themes_match_the_stylesheets_windows() {
+        let themes = builtin();
+        let light = themes.iter().find(|t| t.id == DEFAULT_LIGHT).expect("light");
+        assert_eq!(light.colors.window_bg, "#f6f6f7");
+        let dark = themes.iter().find(|t| t.id == DEFAULT_DARK).expect("dark");
+        assert_eq!(dark.colors.view_bg, "#1e1e21");
+    }
+
+    #[test]
+    fn a_failing_theme_is_fixed_and_marked_adjusted() {
+        let mut c = builtin().remove(0).colors;
+        c.accent_color = "#ffee88".into();
+        c.dim_fg = "#cccccc".into();
+        let r = resolve(&c);
+        assert!(r.adjusted);
+        assert!(contrast(&r.link, &c.view_bg) >= AA);
+        assert!(contrast(&r.dim, &c.view_bg) >= AA);
+        assert!(contrast(&r.on, &r.fill) >= AA);
+    }
+
+    #[test]
+    fn the_css_sets_the_accent_only_when_asked() {
+        let r = resolve(&builtin().remove(1).colors);
+        assert!(css(&r, false, true).contains("--accent-fill"));
+        assert!(!css(&r, false, false).contains("--accent"));
+        assert!(css(&r, false, false).contains("@define-color view_bg_color"));
+    }
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("pm-theme-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        dir
+    }
+
+    #[test]
+    fn a_broken_theme_file_is_skipped_and_named() {
+        let dir = temp_dir("broken");
+        std::fs::write(dir.join("bad.toml"), "name = \"Bad\"\nstyle = \"dark\"\n[colors]\nwindow_bg = \"nope\"\n").expect("write");
+        let theme = pick(&dir, "bad", true);
+        let lib = library(&dir);
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(lib.notes.len(), 1);
+        assert!(lib.notes[0].starts_with("bad.toml"));
+        assert_eq!(theme.id, DEFAULT_DARK, "the default comes back");
+        assert!(!lib.themes.iter().any(|t| t.id == "bad"));
+    }
+
+    #[test]
+    fn a_saved_theme_loads_and_beats_a_built_in_of_the_same_name() {
+        let dir = temp_dir("save");
+        let mut theme = builtin().into_iter().find(|t| t.id == "nord").expect("nord");
+        theme.colors.accent_color = "#112233".into();
+        let id = save(&dir, &theme).expect("save");
+        assert_eq!(id, "nord-2", "a built-in id is taken");
+        let lib = library(&dir);
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(lib.notes.is_empty());
+        let nords: Vec<_> = lib.themes.iter().filter(|t| t.name == "Nord").collect();
+        assert_eq!(nords.len(), 1);
+        assert!(nords[0].user);
+        assert_eq!(nords[0].colors.accent_color, "#112233");
+    }
+
+    #[test]
+    fn a_theme_file_round_trips() {
+        let theme = builtin().remove(3);
+        let back = import::penguin(&to_toml(&theme)).expect("parses");
+        assert_eq!(back.colors, theme.colors);
+        assert_eq!(back.dark, theme.dark);
+        assert_eq!(back.name, theme.name);
+    }
+
+    #[test]
+    fn slugs_are_file_safe() {
+        assert_eq!(slug("Rosé Pine / Moon!"), "ros-pine-moon");
+        assert_eq!(slug("///"), "theme");
+    }
+}

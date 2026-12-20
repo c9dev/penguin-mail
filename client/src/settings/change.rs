@@ -51,6 +51,12 @@ pub enum Change {
     /// Moves one step up or down the text sizes; `0` goes back to the default.
     StepTextSize(i32),
     ColorScheme(ColorScheme),
+    /// The theme for light mode, by id.
+    LightTheme(String),
+    /// The theme for dark mode, by id.
+    DarkTheme(String),
+    /// Whether the theme's accent replaces the desktop's.
+    ThemeAccent(bool),
     /// The locale the interface speaks; empty follows the desktop.
     Language(String),
     Notifications(bool),
@@ -381,6 +387,9 @@ impl Change {
                 };
             }
             Change::ColorScheme(scheme) => settings.color_scheme = scheme,
+            Change::LightTheme(id) => settings.themes.light = id,
+            Change::DarkTheme(id) => settings.themes.dark = id,
+            Change::ThemeAccent(on) => settings.themes.accent = on,
             Change::Language(code) => settings.language = code,
             Change::Notifications(on) => settings.notifications = on,
             Change::NotificationPreviews(on) => settings.notification_previews = on,
@@ -886,6 +895,8 @@ settable! {
         top_bar_icon,
         // Dressing the window up is the person's choice, not the assistant's.
         seasonal,
+        // Colour themes name files on disk, so only Preferences picks one.
+        themes,
         // A list too, of the languages the person reads as they are.
         never_translate,
         send_as,
@@ -1100,6 +1111,7 @@ impl Effects {
             sidebar,
             software_rendering,
             color_scheme,
+            themes,
             language,
             notifications,
             notification_previews,
@@ -1324,7 +1336,7 @@ impl Effects {
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
                 }
-                Effect::Theme => *color_scheme != before.color_scheme,
+                Effect::Theme => *color_scheme != before.color_scheme || *themes != before.themes,
                 Effect::Language => *language != before.language,
                 Effect::Calendar => {
                     *week_start != before.week_start

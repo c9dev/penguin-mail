@@ -2501,3 +2501,19 @@ window.season-colour { --accent-fg-color: #ffffff; }
 
 /* A holiday's tile in Preferences: its scene, and greyed while it is off. */
 .holiday-tile.off .holiday-preview { filter: grayscale(1) opacity(0.4); }
+
+/* The theme gallery: a card per theme, drawn from its own colours. */
+button.theme-card {
+  padding: 8px; border-radius: 14px; border: 2px solid transparent;
+  background-color: alpha(var(--window-fg-color), 0.06);
+}
+button.theme-card:hover { background-color: alpha(var(--window-fg-color), 0.1); }
+button.theme-card.selected { border-color: var(--accent-color); }
+.theme-mini { border-radius: 8px; }
+.theme-name { font-weight: 600; }
+.theme-mark {
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+  background-color: alpha(var(--window-fg-color), 0.1);
+}
+togglebutton.theme-chip { padding: 2px 12px; min-height: 28px; border-radius: 99px; }
+togglebutton.theme-chip:checked { background: var(--accent-fill); color: var(--accent-fg-color); }

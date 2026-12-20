@@ -24,6 +24,27 @@ pub use sidebar::reorder_siblings;
 pub use sidebar::{FavoriteMailbox, SidebarLayout};
 pub use signatures::SignatureMode;
 
+/// Which colour theme Penguin Mail wears in light and in dark, by id. An id
+/// that no theme answers to (a deleted file) shows the default.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Themes {
+    pub light: String,
+    pub dark: String,
+    /// The theme's accent in place of the desktop's and the season's.
+    pub accent: bool,
+}
+
+impl Default for Themes {
+    fn default() -> Self {
+        Themes {
+            light: "adwaita".into(),
+            dark: "adwaita-dark".into(),
+            accent: true,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -72,6 +93,8 @@ pub struct Settings {
     /// startup, before the web engine starts.
     pub software_rendering: bool,
     pub color_scheme: ColorScheme,
+    /// The colour themes for light and dark, and whether they set the accent.
+    pub themes: Themes,
     /// The locale the interface speaks, such as `pt_PT`. Empty follows the
     /// desktop. Read once at startup, since GTK reads its own locale then
     /// and never again.
@@ -669,6 +692,7 @@ impl Default for Settings {
             sidebar: SidebarLayout::default(),
             software_rendering: false,
             color_scheme: ColorScheme::System,
+            themes: Themes::default(),
             language: String::new(),
             notifications: true,
             notification_previews: true,

@@ -394,6 +394,7 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     ));
     appearance.add(&language_row(app, settings));
     page.add(&appearance);
+    page.add(&crate::ui::themes::group(app, settings));
     for group in crate::ui::seasonal::prefs::groups(app, &settings.seasonal) {
         page.add(&group);
     }

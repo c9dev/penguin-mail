@@ -1,0 +1,2217 @@
+# Built-in themes. Each one is a palette from the project named in the
+# comment above it, cut to the seven colours Penguin Mail reads. The app
+# works out the rest and fixes any pair that falls under 4.5:1 (src/theme).
+# The first fifty-two were drawn in the approved mockup; the others were read
+# from the upstream files on 2026-12-20.
+
+# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html
+[[theme]]
+id = "adwaita"
+name = "Adwaita"
+style = "light"
+tags = ["Cool"]
+window_bg = "#f6f6f7"
+sidebar_bg = "#ebebed"
+view_bg = "#ffffff"
+card_bg = "#ffffff"
+window_fg = "#1f1f23"
+dim_fg = "#5e5e66"
+accent_color = "#3584e4"
+
+# https://github.com/catppuccin/palette
+[[theme]]
+id = "latte"
+name = "Catppuccin Latte"
+style = "light"
+tags = ["Popular", "Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#8839ef"
+
+# https://draculatheme.com/spec
+[[theme]]
+id = "alucard"
+name = "Alucard"
+style = "light"
+tags = ["Pastel", "Warm"]
+window_bg = "#fffbeb"
+sidebar_bg = "#f2edd6"
+view_bg = "#fffbeb"
+card_bg = "#f5efd7"
+window_fg = "#1f1f1f"
+dim_fg = "#635d97"
+accent_color = "#644ac9"
+
+# https://github.com/rose-pine/rose-pine-theme
+[[theme]]
+id = "dawn"
+name = "Rosé Pine Dawn"
+style = "light"
+tags = ["Pastel", "Warm"]
+window_bg = "#faf4ed"
+sidebar_bg = "#f2e9e1"
+view_bg = "#fffaf3"
+card_bg = "#faf4ed"
+window_fg = "#575279"
+dim_fg = "#6e6a86"
+accent_color = "#907aa9"
+
+# https://ethanschoonover.com/solarized/
+[[theme]]
+id = "sollight"
+name = "Solarized Light"
+style = "light"
+tags = ["Popular", "Warm", "Retro"]
+window_bg = "#fdf6e3"
+sidebar_bg = "#eee8d5"
+view_bg = "#fdf6e3"
+card_bg = "#eee8d5"
+window_fg = "#073642"
+dim_fg = "#586e75"
+accent_color = "#268bd2"
+
+# https://github.com/morhetz/gruvbox
+[[theme]]
+id = "gruvlight"
+name = "Gruvbox Light"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#fbf1c7"
+sidebar_bg = "#ebdbb2"
+view_bg = "#f9f5d7"
+card_bg = "#fbf1c7"
+window_fg = "#3c3836"
+dim_fg = "#665c54"
+accent_color = "#af3a03"
+
+# https://www.nordtheme.com/docs/colors-and-palettes
+[[theme]]
+id = "nordlight"
+name = "Nord Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#eceff4"
+sidebar_bg = "#e5e9f0"
+view_bg = "#eceff4"
+card_bg = "#e5e9f0"
+window_fg = "#2e3440"
+dim_fg = "#4c566a"
+accent_color = "#5e81ac"
+
+# https://github.com/primer/github-vscode-theme
+[[theme]]
+id = "ghlight"
+name = "GitHub Light"
+style = "light"
+tags = ["Popular", "Cool", "Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#f6f8fa"
+view_bg = "#ffffff"
+card_bg = "#f6f8fa"
+window_fg = "#1f2328"
+dim_fg = "#59636e"
+accent_color = "#0969da"
+
+# https://github.com/atom/atom/tree/master/packages/one-light-ui
+[[theme]]
+id = "onelight"
+name = "One Light"
+style = "light"
+tags = ["Popular", "Cool"]
+window_bg = "#fafafa"
+sidebar_bg = "#f0f0f1"
+view_bg = "#fafafa"
+card_bg = "#f0f0f1"
+window_fg = "#383a42"
+dim_fg = "#696c77"
+accent_color = "#4078f2"
+
+# https://github.com/sainnhe/everforest
+[[theme]]
+id = "everlight"
+name = "Everforest Light"
+style = "light"
+tags = ["Warm", "Nature"]
+window_bg = "#fdf6e3"
+sidebar_bg = "#f4f0d9"
+view_bg = "#fffbef"
+card_bg = "#f4f0d9"
+window_fg = "#5c6a72"
+dim_fg = "#708089"
+accent_color = "#8da101"
+
+# https://github.com/rebelot/kanagawa.nvim
+[[theme]]
+id = "lotus"
+name = "Kanagawa Lotus"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#f2ecbc"
+sidebar_bg = "#e5ddb0"
+view_bg = "#f2ecbc"
+card_bg = "#e7dba0"
+window_fg = "#545464"
+dim_fg = "#716e61"
+accent_color = "#4d699b"
+
+# https://github.com/folke/tokyonight.nvim
+[[theme]]
+id = "tokyoday"
+name = "Tokyo Night Day"
+style = "light"
+tags = ["Cool"]
+window_bg = "#e1e2e7"
+sidebar_bg = "#d0d5e3"
+view_bg = "#e1e2e7"
+card_bg = "#d0d5e3"
+window_fg = "#3760bf"
+dim_fg = "#6172b0"
+accent_color = "#2e7de9"
+
+# https://github.com/ayu-theme/ayu-colors
+[[theme]]
+id = "ayulight"
+name = "Ayu Light"
+style = "light"
+tags = ["Warm", "Vivid"]
+window_bg = "#fcfcfc"
+sidebar_bg = "#f3f4f5"
+view_bg = "#fcfcfc"
+card_bg = "#f3f4f5"
+window_fg = "#5c6166"
+dim_fg = "#787b80"
+accent_color = "#fa8d3e"
+
+# https://stephango.com/flexoki
+[[theme]]
+id = "flexlight"
+name = "Flexoki Light"
+style = "light"
+tags = ["Warm", "Minimal"]
+window_bg = "#fffcf0"
+sidebar_bg = "#f2f0e5"
+view_bg = "#fffcf0"
+card_bg = "#f2f0e5"
+window_fg = "#100f0f"
+dim_fg = "#6f6e69"
+accent_color = "#205ea6"
+
+# https://github.com/NLKNguyen/papercolor-theme
+[[theme]]
+id = "paper"
+name = "Paper"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#eeeeee"
+sidebar_bg = "#e4e4e4"
+view_bg = "#f5f5f5"
+card_bg = "#e4e4e4"
+window_fg = "#444444"
+dim_fg = "#5f5f5f"
+accent_color = "#005f87"
+
+# https://github.com/sdras/night-owl-vscode-theme
+[[theme]]
+id = "owl"
+name = "Light Owl"
+style = "light"
+tags = ["Cool"]
+window_bg = "#fbfbfb"
+sidebar_bg = "#f0f0f0"
+view_bg = "#fbfbfb"
+card_bg = "#f0f0f0"
+window_fg = "#403f53"
+dim_fg = "#5f5e72"
+accent_color = "#4876d6"
+
+# https://github.com/jan-warchol/selenized
+[[theme]]
+id = "selenl"
+name = "Selenized Light"
+style = "light"
+tags = ["Warm"]
+window_bg = "#fbf3db"
+sidebar_bg = "#ece3cc"
+view_bg = "#fbf3db"
+card_bg = "#ece3cc"
+window_fg = "#53676d"
+dim_fg = "#66787d"
+accent_color = "#0072d4"
+
+# https://code.visualstudio.com/docs/getstarted/themes
+[[theme]]
+id = "hclight"
+name = "High Contrast Light"
+style = "light"
+tags = ["HighContrast", "Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#f0f0f0"
+view_bg = "#ffffff"
+card_bg = "#ffffff"
+window_fg = "#000000"
+dim_fg = "#303030"
+accent_color = "#0040b0"
+
+# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html
+[[theme]]
+id = "adwaita-dark"
+name = "Adwaita Dark"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#242428"
+sidebar_bg = "#2e2e33"
+view_bg = "#1e1e21"
+card_bg = "#2e2e33"
+window_fg = "#f2f2f4"
+dim_fg = "#b3b3bb"
+accent_color = "#3584e4"
+
+# https://draculatheme.com/contribute
+[[theme]]
+id = "dracula"
+name = "Dracula"
+style = "dark"
+tags = ["Popular", "Vivid"]
+window_bg = "#282a36"
+sidebar_bg = "#21222c"
+view_bg = "#282a36"
+card_bg = "#343746"
+window_fg = "#f8f8f2"
+dim_fg = "#a2a8c8"
+accent_color = "#bd93f9"
+
+# https://github.com/catppuccin/palette
+[[theme]]
+id = "mocha"
+name = "Catppuccin Mocha"
+style = "dark"
+tags = ["Popular", "Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#cba6f7"
+
+# https://github.com/catppuccin/palette
+[[theme]]
+id = "macchiato"
+name = "Catppuccin Macchiato"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#24273a"
+sidebar_bg = "#1e2030"
+view_bg = "#24273a"
+card_bg = "#363a4f"
+window_fg = "#cad3f5"
+dim_fg = "#a5adcb"
+accent_color = "#c6a0f6"
+
+# https://github.com/catppuccin/palette
+[[theme]]
+id = "frappe"
+name = "Catppuccin Frappé"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#303446"
+sidebar_bg = "#292c3c"
+view_bg = "#303446"
+card_bg = "#414559"
+window_fg = "#c6d0f5"
+dim_fg = "#a5adce"
+accent_color = "#ca9ee6"
+
+# https://www.nordtheme.com/docs/colors-and-palettes
+[[theme]]
+id = "nord"
+name = "Nord"
+style = "dark"
+tags = ["Popular", "Cool", "Minimal"]
+window_bg = "#2e3440"
+sidebar_bg = "#3b4252"
+view_bg = "#2e3440"
+card_bg = "#3b4252"
+window_fg = "#eceff4"
+dim_fg = "#d8dee9"
+accent_color = "#88c0d0"
+
+# https://github.com/morhetz/gruvbox
+[[theme]]
+id = "gruvdark"
+name = "Gruvbox Dark"
+style = "dark"
+tags = ["Popular", "Warm", "Retro"]
+window_bg = "#282828"
+sidebar_bg = "#1d2021"
+view_bg = "#282828"
+card_bg = "#3c3836"
+window_fg = "#ebdbb2"
+dim_fg = "#bdae93"
+accent_color = "#fe8019"
+
+# https://github.com/sainnhe/gruvbox-material
+[[theme]]
+id = "gruvmat"
+name = "Gruvbox Material"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#282828"
+sidebar_bg = "#1d2021"
+view_bg = "#282828"
+card_bg = "#32302f"
+window_fg = "#d4be98"
+dim_fg = "#a89984"
+accent_color = "#e78a4e"
+
+# https://github.com/folke/tokyonight.nvim
+[[theme]]
+id = "tokyo"
+name = "Tokyo Night"
+style = "dark"
+tags = ["Popular", "Cool"]
+window_bg = "#1a1b26"
+sidebar_bg = "#16161e"
+view_bg = "#1a1b26"
+card_bg = "#24283b"
+window_fg = "#c0caf5"
+dim_fg = "#a9b1d6"
+accent_color = "#7aa2f7"
+
+# https://github.com/folke/tokyonight.nvim
+[[theme]]
+id = "storm"
+name = "Tokyo Night Storm"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#24283b"
+sidebar_bg = "#1f2335"
+view_bg = "#24283b"
+card_bg = "#292e42"
+window_fg = "#c0caf5"
+dim_fg = "#a9b1d6"
+accent_color = "#7aa2f7"
+
+# https://github.com/rose-pine/rose-pine-theme
+[[theme]]
+id = "rosepine"
+name = "Rosé Pine"
+style = "dark"
+tags = ["Popular", "Pastel"]
+window_bg = "#191724"
+sidebar_bg = "#1f1d2e"
+view_bg = "#191724"
+card_bg = "#26233a"
+window_fg = "#e0def4"
+dim_fg = "#908caa"
+accent_color = "#c4a7e7"
+
+# https://github.com/rose-pine/rose-pine-theme
+[[theme]]
+id = "moon"
+name = "Rosé Pine Moon"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#232136"
+sidebar_bg = "#2a273f"
+view_bg = "#232136"
+card_bg = "#393552"
+window_fg = "#e0def4"
+dim_fg = "#908caa"
+accent_color = "#c4a7e7"
+
+# https://github.com/atom/atom/tree/master/packages/one-dark-ui
+[[theme]]
+id = "onedark"
+name = "One Dark"
+style = "dark"
+tags = ["Popular", "Cool"]
+window_bg = "#282c34"
+sidebar_bg = "#21252b"
+view_bg = "#282c34"
+card_bg = "#2c313a"
+window_fg = "#abb2bf"
+dim_fg = "#9aa2ad"
+accent_color = "#61afef"
+
+# https://monokai.pro/
+[[theme]]
+id = "monokai"
+name = "Monokai Pro"
+style = "dark"
+tags = ["Popular", "Vivid", "Warm"]
+window_bg = "#2d2a2e"
+sidebar_bg = "#221f22"
+view_bg = "#2d2a2e"
+card_bg = "#403e41"
+window_fg = "#fcfcfa"
+dim_fg = "#c1c0c0"
+accent_color = "#ffd866"
+
+# https://ethanschoonover.com/solarized/
+[[theme]]
+id = "soldark"
+name = "Solarized Dark"
+style = "dark"
+tags = ["Popular", "Cool", "Retro"]
+window_bg = "#002b36"
+sidebar_bg = "#073642"
+view_bg = "#002b36"
+card_bg = "#073642"
+window_fg = "#93a1a1"
+dim_fg = "#839496"
+accent_color = "#268bd2"
+
+# https://github.com/sainnhe/everforest
+[[theme]]
+id = "everdark"
+name = "Everforest Dark"
+style = "dark"
+tags = ["Warm", "Nature"]
+window_bg = "#2d353b"
+sidebar_bg = "#232a2e"
+view_bg = "#2d353b"
+card_bg = "#343f44"
+window_fg = "#d3c6aa"
+dim_fg = "#9da9a0"
+accent_color = "#a7c080"
+
+# https://github.com/rebelot/kanagawa.nvim
+[[theme]]
+id = "wave"
+name = "Kanagawa Wave"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#1f1f28"
+sidebar_bg = "#16161d"
+view_bg = "#1f1f28"
+card_bg = "#2a2a37"
+window_fg = "#dcd7ba"
+dim_fg = "#c8c093"
+accent_color = "#7e9cd8"
+
+# https://github.com/primer/github-vscode-theme
+[[theme]]
+id = "ghdark"
+name = "GitHub Dark"
+style = "dark"
+tags = ["Popular", "Cool", "Minimal"]
+window_bg = "#0d1117"
+sidebar_bg = "#010409"
+view_bg = "#0d1117"
+card_bg = "#161b22"
+window_fg = "#e6edf3"
+dim_fg = "#9198a1"
+accent_color = "#2f81f7"
+
+# https://github.com/primer/github-vscode-theme
+[[theme]]
+id = "dimmed"
+name = "GitHub Dark Dimmed"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#22272e"
+sidebar_bg = "#1c2128"
+view_bg = "#22272e"
+card_bg = "#2d333b"
+window_fg = "#adbac7"
+dim_fg = "#909dab"
+accent_color = "#539bf5"
+
+# https://github.com/ayu-theme/ayu-colors
+[[theme]]
+id = "mirage"
+name = "Ayu Mirage"
+style = "dark"
+tags = ["Warm"]
+window_bg = "#1f2430"
+sidebar_bg = "#1c212b"
+view_bg = "#1f2430"
+card_bg = "#242936"
+window_fg = "#cccac2"
+dim_fg = "#9ba1ab"
+accent_color = "#ffcc66"
+
+# https://github.com/ayu-theme/ayu-colors
+[[theme]]
+id = "ayudark"
+name = "Ayu Dark"
+style = "dark"
+tags = ["Warm", "Minimal"]
+window_bg = "#0b0e14"
+sidebar_bg = "#0d1017"
+view_bg = "#0b0e14"
+card_bg = "#131721"
+window_fg = "#bfbdb6"
+dim_fg = "#8f8c85"
+accent_color = "#e6b450"
+
+# https://github.com/material-theme/vsc-material-theme
+[[theme]]
+id = "palenight"
+name = "Material Palenight"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#292d3e"
+sidebar_bg = "#242837"
+view_bg = "#292d3e"
+card_bg = "#34324a"
+window_fg = "#a6accd"
+dim_fg = "#8e94b5"
+accent_color = "#c792ea"
+
+# https://github.com/sdras/night-owl-vscode-theme
+[[theme]]
+id = "nightowl"
+name = "Night Owl"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#011627"
+sidebar_bg = "#01111d"
+view_bg = "#011627"
+card_bg = "#0b2942"
+window_fg = "#d6deeb"
+dim_fg = "#a2aabc"
+accent_color = "#82aaff"
+
+# https://github.com/robb0wen/synthwave-vscode
+[[theme]]
+id = "synthwave"
+name = "Synthwave '84"
+style = "dark"
+tags = ["Vivid", "Retro"]
+window_bg = "#262335"
+sidebar_bg = "#1e1a2e"
+view_bg = "#262335"
+card_bg = "#34294f"
+window_fg = "#ffffff"
+dim_fg = "#b6b1c7"
+accent_color = "#ff7edb"
+
+# https://github.com/jolaleye/horizon-theme-vscode
+[[theme]]
+id = "horizon"
+name = "Horizon"
+style = "dark"
+tags = ["Vivid", "Warm"]
+window_bg = "#1c1e26"
+sidebar_bg = "#16161c"
+view_bg = "#1c1e26"
+card_bg = "#232530"
+window_fg = "#d5d8da"
+dim_fg = "#a5a7ab"
+accent_color = "#e95678"
+
+# https://github.com/drcmda/poimandres-theme
+[[theme]]
+id = "poimandres"
+name = "Poimandres"
+style = "dark"
+tags = ["Cool", "Pastel"]
+window_bg = "#1b1e28"
+sidebar_bg = "#171922"
+view_bg = "#1b1e28"
+card_bg = "#252b37"
+window_fg = "#e4f0fb"
+dim_fg = "#a6accd"
+accent_color = "#5de4c7"
+
+# https://github.com/atomiks/moonlight-vscode-theme
+[[theme]]
+id = "moonlight"
+name = "Moonlight"
+style = "dark"
+tags = ["Cool", "Pastel"]
+window_bg = "#222436"
+sidebar_bg = "#1e2030"
+view_bg = "#222436"
+card_bg = "#2f334d"
+window_fg = "#c8d3f5"
+dim_fg = "#a9b8e8"
+accent_color = "#82aaff"
+
+# https://github.com/ahmadawais/shades-of-purple-vscode
+[[theme]]
+id = "shades"
+name = "Shades of Purple"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#2d2b55"
+sidebar_bg = "#1e1e3f"
+view_bg = "#2d2b55"
+card_bg = "#3b3972"
+window_fg = "#ffffff"
+dim_fg = "#c3c0e6"
+accent_color = "#fad000"
+
+# https://github.com/wesbos/cobalt2
+[[theme]]
+id = "cobalt"
+name = "Cobalt2"
+style = "dark"
+tags = ["Vivid", "Cool"]
+window_bg = "#193549"
+sidebar_bg = "#15232d"
+view_bg = "#193549"
+card_bg = "#1f4662"
+window_fg = "#ffffff"
+dim_fg = "#a6c1d6"
+accent_color = "#ffc600"
+
+# https://github.com/raunofreiberg/vesper
+[[theme]]
+id = "vesper"
+name = "Vesper"
+style = "dark"
+tags = ["Minimal", "Warm"]
+window_bg = "#101010"
+sidebar_bg = "#161616"
+view_bg = "#101010"
+card_bg = "#1c1c1c"
+window_fg = "#ffffff"
+dim_fg = "#a0a0a0"
+accent_color = "#ffc799"
+
+# https://stephango.com/flexoki
+[[theme]]
+id = "flexdark"
+name = "Flexoki Dark"
+style = "dark"
+tags = ["Minimal", "Warm"]
+window_bg = "#100f0f"
+sidebar_bg = "#1c1b1a"
+view_bg = "#100f0f"
+card_bg = "#282726"
+window_fg = "#cecdc3"
+dim_fg = "#878580"
+accent_color = "#4385be"
+
+# https://github.com/voronianski/oceanic-next-color-scheme
+[[theme]]
+id = "oceanic"
+name = "Oceanic Next"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#1b2b34"
+sidebar_bg = "#17242b"
+view_bg = "#1b2b34"
+card_bg = "#343d46"
+window_fg = "#d8dee9"
+dim_fg = "#a7adba"
+accent_color = "#6699cc"
+
+# https://github.com/jnurmine/Zenburn
+[[theme]]
+id = "zenburn"
+name = "Zenburn"
+style = "dark"
+tags = ["Retro", "Warm"]
+window_bg = "#3f3f3f"
+sidebar_bg = "#383838"
+view_bg = "#3f3f3f"
+card_bg = "#4f4f4f"
+window_fg = "#dcdccc"
+dim_fg = "#b6b6a6"
+accent_color = "#8cd0d3"
+
+# https://code.visualstudio.com/docs/getstarted/themes
+[[theme]]
+id = "hcdark"
+name = "High Contrast Dark"
+style = "dark"
+tags = ["HighContrast", "Minimal"]
+window_bg = "#000000"
+sidebar_bg = "#121212"
+view_bg = "#000000"
+card_bg = "#1a1a1a"
+window_fg = "#ffffff"
+dim_fg = "#d0d0d0"
+accent_color = "#79b8ff"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nightfox.lua
+[[theme]]
+id = "nightfox"
+name = "Nightfox"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#192330"
+sidebar_bg = "#131a24"
+view_bg = "#192330"
+card_bg = "#212e3f"
+window_fg = "#cdcecf"
+dim_fg = "#71839b"
+accent_color = "#719cd6"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dayfox.lua
+[[theme]]
+id = "dayfox"
+name = "Dayfox"
+style = "light"
+tags = ["Warm"]
+window_bg = "#f6f2ee"
+sidebar_bg = "#e4dcd4"
+view_bg = "#f6f2ee"
+card_bg = "#dbd1dd"
+window_fg = "#3d2b5a"
+dim_fg = "#837a72"
+accent_color = "#2848a9"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dawnfox.lua
+[[theme]]
+id = "dawnfox"
+name = "Dawnfox"
+style = "light"
+tags = ["Pastel", "Warm"]
+window_bg = "#faf4ed"
+sidebar_bg = "#ebe5df"
+view_bg = "#faf4ed"
+card_bg = "#ebe0df"
+window_fg = "#575279"
+dim_fg = "#9893a5"
+accent_color = "#286983"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/duskfox.lua
+[[theme]]
+id = "duskfox"
+name = "Duskfox"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#232136"
+sidebar_bg = "#191726"
+view_bg = "#232136"
+card_bg = "#2d2a45"
+window_fg = "#e0def4"
+dim_fg = "#6e6a86"
+accent_color = "#569fba"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nordfox.lua
+[[theme]]
+id = "nordfox"
+name = "Nordfox"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#2e3440"
+sidebar_bg = "#232831"
+view_bg = "#2e3440"
+card_bg = "#39404f"
+window_fg = "#cdcecf"
+dim_fg = "#7e8188"
+accent_color = "#81a1c1"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/terafox.lua
+[[theme]]
+id = "terafox"
+name = "Terafox"
+style = "dark"
+tags = ["Nature", "Cool"]
+window_bg = "#152528"
+sidebar_bg = "#0f1c1e"
+view_bg = "#152528"
+card_bg = "#1d3337"
+window_fg = "#e6eaea"
+dim_fg = "#587b7b"
+accent_color = "#5a93aa"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-rosewater"
+name = "Catppuccin Latte Rosewater"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#dc8a78"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-flamingo"
+name = "Catppuccin Latte Flamingo"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#dd7878"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-pink"
+name = "Catppuccin Latte Pink"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#ea76cb"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-red"
+name = "Catppuccin Latte Red"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#d20f39"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-maroon"
+name = "Catppuccin Latte Maroon"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#e64553"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-peach"
+name = "Catppuccin Latte Peach"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#fe640b"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-yellow"
+name = "Catppuccin Latte Yellow"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#df8e1d"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-green"
+name = "Catppuccin Latte Green"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#40a02b"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-teal"
+name = "Catppuccin Latte Teal"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#179299"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-sky"
+name = "Catppuccin Latte Sky"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#04a5e5"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-sapphire"
+name = "Catppuccin Latte Sapphire"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#209fb5"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-blue"
+name = "Catppuccin Latte Blue"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#1e66f5"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "latte-lavender"
+name = "Catppuccin Latte Lavender"
+style = "light"
+tags = ["Pastel"]
+window_bg = "#eff1f5"
+sidebar_bg = "#e6e9ef"
+view_bg = "#eff1f5"
+card_bg = "#e6e9ef"
+window_fg = "#4c4f69"
+dim_fg = "#5c5f77"
+accent_color = "#7287fd"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-rosewater"
+name = "Catppuccin Mocha Rosewater"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#f5e0dc"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-flamingo"
+name = "Catppuccin Mocha Flamingo"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#f2cdcd"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-pink"
+name = "Catppuccin Mocha Pink"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#f5c2e7"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-red"
+name = "Catppuccin Mocha Red"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#f38ba8"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-maroon"
+name = "Catppuccin Mocha Maroon"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#eba0ac"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-peach"
+name = "Catppuccin Mocha Peach"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#fab387"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-yellow"
+name = "Catppuccin Mocha Yellow"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#f9e2af"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-green"
+name = "Catppuccin Mocha Green"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#a6e3a1"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-teal"
+name = "Catppuccin Mocha Teal"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#94e2d5"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-sky"
+name = "Catppuccin Mocha Sky"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#89dceb"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-sapphire"
+name = "Catppuccin Mocha Sapphire"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#74c7ec"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-blue"
+name = "Catppuccin Mocha Blue"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#89b4fa"
+
+# https://github.com/catppuccin/palette/blob/main/palette.json
+[[theme]]
+id = "mocha-lavender"
+name = "Catppuccin Mocha Lavender"
+style = "dark"
+tags = ["Pastel"]
+window_bg = "#1e1e2e"
+sidebar_bg = "#181825"
+view_bg = "#1e1e2e"
+card_bg = "#313244"
+window_fg = "#cdd6f4"
+dim_fg = "#a6adc8"
+accent_color = "#b4befe"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-operandi"
+name = "Modus Operandi"
+style = "light"
+tags = ["HighContrast"]
+window_bg = "#ffffff"
+sidebar_bg = "#f2f2f2"
+view_bg = "#ffffff"
+card_bg = "#f2f2f2"
+window_fg = "#000000"
+dim_fg = "#595959"
+accent_color = "#0031a9"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-operandi-tinted"
+name = "Modus Operandi Tinted"
+style = "light"
+tags = ["HighContrast"]
+window_bg = "#fbf7f0"
+sidebar_bg = "#efe9dd"
+view_bg = "#fbf7f0"
+card_bg = "#efe9dd"
+window_fg = "#000000"
+dim_fg = "#595959"
+accent_color = "#0031a9"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-operandi-deuteranopia"
+name = "Modus Operandi Deuteranopia"
+style = "light"
+tags = ["HighContrast"]
+window_bg = "#ffffff"
+sidebar_bg = "#f2f2f2"
+view_bg = "#ffffff"
+card_bg = "#f2f2f2"
+window_fg = "#000000"
+dim_fg = "#595959"
+accent_color = "#0031a9"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-vivendi"
+name = "Modus Vivendi"
+style = "dark"
+tags = ["HighContrast"]
+window_bg = "#000000"
+sidebar_bg = "#1e1e1e"
+view_bg = "#000000"
+card_bg = "#1e1e1e"
+window_fg = "#ffffff"
+dim_fg = "#989898"
+accent_color = "#2fafff"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-vivendi-tinted"
+name = "Modus Vivendi Tinted"
+style = "dark"
+tags = ["HighContrast"]
+window_bg = "#0d0e1c"
+sidebar_bg = "#1d2235"
+view_bg = "#0d0e1c"
+card_bg = "#1d2235"
+window_fg = "#ffffff"
+dim_fg = "#989898"
+accent_color = "#2fafff"
+
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+[[theme]]
+id = "modus-vivendi-deuteranopia"
+name = "Modus Vivendi Deuteranopia"
+style = "dark"
+tags = ["HighContrast"]
+window_bg = "#000000"
+sidebar_bg = "#1e1e1e"
+view_bg = "#000000"
+card_bg = "#1e1e1e"
+window_fg = "#ffffff"
+dim_fg = "#989898"
+accent_color = "#2fafff"
+
+# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua
+[[theme]]
+id = "oxocarbon-dark"
+name = "Oxocarbon Dark"
+style = "dark"
+tags = ["Minimal", "Cool"]
+window_bg = "#161616"
+sidebar_bg = "#161616"
+view_bg = "#161616"
+card_bg = "#2a2a2a"
+window_fg = "#f3f3f3"
+dim_fg = "#d5d5d5"
+accent_color = "#78a9ff"
+
+# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua
+[[theme]]
+id = "oxocarbon-light"
+name = "Oxocarbon Light"
+style = "light"
+tags = ["Minimal", "Cool"]
+window_bg = "#ffffff"
+sidebar_bg = "#f3f3f3"
+view_bg = "#ffffff"
+card_bg = "#f3f3f3"
+window_fg = "#37474f"
+dim_fg = "#525252"
+accent_color = "#0f62fe"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-default"
+name = "Sonokai Default"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#2c2e34"
+sidebar_bg = "#222327"
+view_bg = "#2c2e34"
+card_bg = "#33353f"
+window_fg = "#e2e2e3"
+dim_fg = "#7f8490"
+accent_color = "#76cce0"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-shusia"
+name = "Sonokai Shusia"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#2d2a2e"
+sidebar_bg = "#211f21"
+view_bg = "#2d2a2e"
+card_bg = "#37343a"
+window_fg = "#e3e1e4"
+dim_fg = "#848089"
+accent_color = "#7accd7"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-andromeda"
+name = "Sonokai Andromeda"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#2b2d3a"
+sidebar_bg = "#252630"
+view_bg = "#2b2d3a"
+card_bg = "#333648"
+window_fg = "#e1e3e4"
+dim_fg = "#7e8294"
+accent_color = "#6dcae8"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-atlantis"
+name = "Sonokai Atlantis"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#2a2f38"
+sidebar_bg = "#24272e"
+view_bg = "#2a2f38"
+card_bg = "#333846"
+window_fg = "#e1e3e4"
+dim_fg = "#828a9a"
+accent_color = "#72cce8"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-maia"
+name = "Sonokai Maia"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#273136"
+sidebar_bg = "#21282c"
+view_bg = "#273136"
+card_bg = "#313b42"
+window_fg = "#e1e2e3"
+dim_fg = "#82878b"
+accent_color = "#78cee9"
+
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+[[theme]]
+id = "sonokai-espresso"
+name = "Sonokai Espresso"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#312c2b"
+sidebar_bg = "#242120"
+view_bg = "#312c2b"
+card_bg = "#393230"
+window_fg = "#e4e3e1"
+dim_fg = "#90817b"
+accent_color = "#81d0c9"
+
+# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim
+[[theme]]
+id = "edge-dark"
+name = "Edge Dark"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#2c2e34"
+sidebar_bg = "#24262a"
+view_bg = "#2c2e34"
+card_bg = "#33353f"
+window_fg = "#c5cdd9"
+dim_fg = "#758094"
+accent_color = "#6cb6eb"
+
+# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim
+[[theme]]
+id = "edge-light"
+name = "Edge Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#fafafa"
+sidebar_bg = "#e8ebf0"
+view_bg = "#fafafa"
+card_bg = "#eef1f4"
+window_fg = "#4b505b"
+dim_fg = "#8790a0"
+accent_color = "#5079be"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-dark-hard"
+name = "Everforest Dark Hard"
+style = "dark"
+tags = ["Nature", "Warm"]
+window_bg = "#272e33"
+sidebar_bg = "#1e2326"
+view_bg = "#272e33"
+card_bg = "#2e383c"
+window_fg = "#d3c6aa"
+dim_fg = "#9da9a0"
+accent_color = "#a7c080"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-light-hard"
+name = "Everforest Light Hard"
+style = "light"
+tags = ["Nature", "Warm"]
+window_bg = "#fffbef"
+sidebar_bg = "#f8f5e4"
+view_bg = "#fffbef"
+card_bg = "#f8f5e4"
+window_fg = "#5c6a72"
+dim_fg = "#829181"
+accent_color = "#8da101"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-dark-medium"
+name = "Everforest Dark Medium"
+style = "dark"
+tags = ["Nature", "Warm"]
+window_bg = "#2d353b"
+sidebar_bg = "#232a2e"
+view_bg = "#2d353b"
+card_bg = "#343f44"
+window_fg = "#d3c6aa"
+dim_fg = "#9da9a0"
+accent_color = "#a7c080"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-light-medium"
+name = "Everforest Light Medium"
+style = "light"
+tags = ["Nature", "Warm"]
+window_bg = "#fdf6e3"
+sidebar_bg = "#f4f0d9"
+view_bg = "#fdf6e3"
+card_bg = "#f4f0d9"
+window_fg = "#5c6a72"
+dim_fg = "#829181"
+accent_color = "#8da101"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-dark-soft"
+name = "Everforest Dark Soft"
+style = "dark"
+tags = ["Nature", "Warm"]
+window_bg = "#333c43"
+sidebar_bg = "#293136"
+view_bg = "#333c43"
+card_bg = "#3a464c"
+window_fg = "#d3c6aa"
+dim_fg = "#9da9a0"
+accent_color = "#a7c080"
+
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+[[theme]]
+id = "everforest-light-soft"
+name = "Everforest Light Soft"
+style = "light"
+tags = ["Nature", "Warm"]
+window_bg = "#f3ead3"
+sidebar_bg = "#eae4ca"
+view_bg = "#f3ead3"
+card_bg = "#eae4ca"
+window_fg = "#5c6a72"
+dim_fg = "#829181"
+accent_color = "#8da101"
+
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+[[theme]]
+id = "gruvbox-material-dark-hard"
+name = "Gruvbox Material Dark Hard"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#1d2021"
+sidebar_bg = "#141617"
+view_bg = "#1d2021"
+card_bg = "#282828"
+window_fg = "#d4be98"
+dim_fg = "#a89984"
+accent_color = "#e78a4e"
+
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+[[theme]]
+id = "gruvbox-material-light-hard"
+name = "Gruvbox Material Light Hard"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#f9f5d7"
+sidebar_bg = "#f5edca"
+view_bg = "#f9f5d7"
+card_bg = "#f5edca"
+window_fg = "#654735"
+dim_fg = "#7c6f64"
+accent_color = "#c35e0a"
+
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+[[theme]]
+id = "gruvbox-material-light-medium"
+name = "Gruvbox Material Light Medium"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#fbf1c7"
+sidebar_bg = "#f4e8be"
+view_bg = "#fbf1c7"
+card_bg = "#f4e8be"
+window_fg = "#654735"
+dim_fg = "#7c6f64"
+accent_color = "#c35e0a"
+
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+[[theme]]
+id = "gruvbox-material-dark-soft"
+name = "Gruvbox Material Dark Soft"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#32302f"
+sidebar_bg = "#252423"
+view_bg = "#32302f"
+card_bg = "#3c3836"
+window_fg = "#d4be98"
+dim_fg = "#a89984"
+accent_color = "#e78a4e"
+
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+[[theme]]
+id = "gruvbox-material-light-soft"
+name = "Gruvbox Material Light Soft"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#f2e5bc"
+sidebar_bg = "#eddeb5"
+view_bg = "#f2e5bc"
+card_bg = "#eddeb5"
+window_fg = "#654735"
+dim_fg = "#7c6f64"
+accent_color = "#c35e0a"
+
+# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes
+[[theme]]
+id = "melange-dark"
+name = "Melange Dark"
+style = "dark"
+tags = ["Warm", "Minimal"]
+window_bg = "#292522"
+sidebar_bg = "#34302c"
+view_bg = "#292522"
+card_bg = "#403a36"
+window_fg = "#ece1d7"
+dim_fg = "#c1a78e"
+accent_color = "#a3a9ce"
+
+# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes
+[[theme]]
+id = "melange-light"
+name = "Melange Light"
+style = "light"
+tags = ["Warm", "Minimal"]
+window_bg = "#f1f1f1"
+sidebar_bg = "#e9e1db"
+view_bg = "#f1f1f1"
+card_bg = "#d9d3ce"
+window_fg = "#54433a"
+dim_fg = "#7d6658"
+accent_color = "#465aa4"
+
+# https://github.com/KDE/breeze/tree/master/colors
+[[theme]]
+id = "breeze-light"
+name = "Breeze Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#eff0f1"
+sidebar_bg = "#e3e5e7"
+view_bg = "#ffffff"
+card_bg = "#fcfcfc"
+window_fg = "#232629"
+dim_fg = "#707d8a"
+accent_color = "#3daee9"
+
+# https://github.com/KDE/breeze/tree/master/colors
+[[theme]]
+id = "breeze-dark"
+name = "Breeze Dark"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#202326"
+sidebar_bg = "#292c30"
+view_bg = "#141618"
+card_bg = "#292c30"
+window_fg = "#fcfcfc"
+dim_fg = "#a1a9b1"
+accent_color = "#3daee9"
+
+# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua
+[[theme]]
+id = "cyberdream"
+name = "Cyberdream"
+style = "dark"
+tags = ["Vivid", "Retro"]
+window_bg = "#16181a"
+sidebar_bg = "#1e2124"
+view_bg = "#16181a"
+card_bg = "#3c4048"
+window_fg = "#ffffff"
+dim_fg = "#7b8496"
+accent_color = "#5ea1ff"
+
+# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua
+[[theme]]
+id = "cyberdream-light"
+name = "Cyberdream Light"
+style = "light"
+tags = ["Vivid", "Retro"]
+window_bg = "#ffffff"
+sidebar_bg = "#eaeaea"
+view_bg = "#ffffff"
+card_bg = "#acacac"
+window_fg = "#16181a"
+dim_fg = "#7b8496"
+accent_color = "#0057d1"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ocean.yaml
+[[theme]]
+id = "base16-ocean"
+name = "Base16 Ocean"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#2b303b"
+sidebar_bg = "#343d46"
+view_bg = "#2b303b"
+card_bg = "#343d46"
+window_fg = "#c0c5ce"
+dim_fg = "#a7adba"
+accent_color = "#8fa1b3"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-darker.yaml
+[[theme]]
+id = "material-darker"
+name = "Material Darker"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#212121"
+sidebar_bg = "#303030"
+view_bg = "#212121"
+card_bg = "#303030"
+window_fg = "#eeffff"
+dim_fg = "#b2ccd6"
+accent_color = "#82aaff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material.yaml
+[[theme]]
+id = "material"
+name = "Material"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#263238"
+sidebar_bg = "#2e3c43"
+view_bg = "#263238"
+card_bg = "#2e3c43"
+window_fg = "#eeffff"
+dim_fg = "#b2ccd6"
+accent_color = "#82aaff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-lighter.yaml
+[[theme]]
+id = "material-lighter"
+name = "Material Lighter"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#fafafa"
+sidebar_bg = "#e7eaec"
+view_bg = "#fafafa"
+card_bg = "#e7eaec"
+window_fg = "#80cbc4"
+dim_fg = "#8796b0"
+accent_color = "#6182b8"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-dark.yaml
+[[theme]]
+id = "base16-default-dark"
+name = "Base16 Default Dark"
+style = "dark"
+tags = ["Minimal", "Retro"]
+window_bg = "#181818"
+sidebar_bg = "#282828"
+view_bg = "#181818"
+card_bg = "#282828"
+window_fg = "#d8d8d8"
+dim_fg = "#b8b8b8"
+accent_color = "#7cafc2"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-light.yaml
+[[theme]]
+id = "base16-default-light"
+name = "Base16 Default Light"
+style = "light"
+tags = ["Minimal", "Retro"]
+window_bg = "#f8f8f8"
+sidebar_bg = "#e8e8e8"
+view_bg = "#f8f8f8"
+card_bg = "#e8e8e8"
+window_fg = "#383838"
+dim_fg = "#585858"
+accent_color = "#7cafc2"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow.yaml
+[[theme]]
+id = "tomorrow"
+name = "Tomorrow"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#e0e0e0"
+view_bg = "#ffffff"
+card_bg = "#e0e0e0"
+window_fg = "#373b41"
+dim_fg = "#969896"
+accent_color = "#4271ae"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night.yaml
+[[theme]]
+id = "tomorrow-night"
+name = "Tomorrow Night"
+style = "dark"
+tags = ["Minimal", "Popular"]
+window_bg = "#1d1f21"
+sidebar_bg = "#282a2e"
+view_bg = "#1d1f21"
+card_bg = "#282a2e"
+window_fg = "#c5c8c6"
+dim_fg = "#b4b7b4"
+accent_color = "#81a2be"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night-eighties.yaml
+[[theme]]
+id = "tomorrow-night-eighties"
+name = "Tomorrow Night Eighties"
+style = "dark"
+tags = ["Retro"]
+window_bg = "#2d2d2d"
+sidebar_bg = "#393939"
+view_bg = "#2d2d2d"
+card_bg = "#393939"
+window_fg = "#cccccc"
+dim_fg = "#b4b7b4"
+accent_color = "#6699cc"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/eighties.yaml
+[[theme]]
+id = "eighties"
+name = "Eighties"
+style = "dark"
+tags = ["Retro"]
+window_bg = "#2d2d2d"
+sidebar_bg = "#393939"
+view_bg = "#2d2d2d"
+card_bg = "#393939"
+window_fg = "#d3d0c8"
+dim_fg = "#a09f93"
+accent_color = "#6699cc"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spacemacs.yaml
+[[theme]]
+id = "spacemacs"
+name = "Spacemacs"
+style = "dark"
+tags = ["Retro"]
+window_bg = "#1f2022"
+sidebar_bg = "#282828"
+view_bg = "#1f2022"
+card_bg = "#282828"
+window_fg = "#a3a3a3"
+dim_fg = "#b8b8b8"
+accent_color = "#4f97d7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tender.yaml
+[[theme]]
+id = "tender"
+name = "Tender"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#282828"
+sidebar_bg = "#383838"
+view_bg = "#282828"
+card_bg = "#383838"
+window_fg = "#eeeeee"
+dim_fg = "#b8b8b8"
+accent_color = "#b3deef"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/woodland.yaml
+[[theme]]
+id = "woodland"
+name = "Woodland"
+style = "dark"
+tags = ["Nature", "Warm"]
+window_bg = "#231e18"
+sidebar_bg = "#302b25"
+view_bg = "#231e18"
+card_bg = "#302b25"
+window_fg = "#cabcb1"
+dim_fg = "#b4a490"
+accent_color = "#88a4d3"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ashes.yaml
+[[theme]]
+id = "ashes"
+name = "Ashes"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#1c2023"
+sidebar_bg = "#393f45"
+view_bg = "#1c2023"
+card_bg = "#393f45"
+window_fg = "#c7ccd1"
+dim_fg = "#adb3ba"
+accent_color = "#ae95c7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/mocha.yaml
+[[theme]]
+id = "base16-mocha"
+name = "Base16 Mocha"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#3b3228"
+sidebar_bg = "#534636"
+view_bg = "#3b3228"
+card_bg = "#534636"
+window_fg = "#d0c8c6"
+dim_fg = "#b8afad"
+accent_color = "#8ab3b5"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-dark.yaml
+[[theme]]
+id = "harmonic-dark"
+name = "Harmonic Dark"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#0b1c2c"
+sidebar_bg = "#223b54"
+view_bg = "#0b1c2c"
+card_bg = "#223b54"
+window_fg = "#cbd6e2"
+dim_fg = "#aabcce"
+accent_color = "#8b56bf"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-light.yaml
+[[theme]]
+id = "harmonic-light"
+name = "Harmonic Light"
+style = "light"
+tags = ["Cool"]
+window_bg = "#f7f9fb"
+sidebar_bg = "#e5ebf1"
+view_bg = "#f7f9fb"
+card_bg = "#e5ebf1"
+window_fg = "#405c79"
+dim_fg = "#627e99"
+accent_color = "#8b56bf"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/icy.yaml
+[[theme]]
+id = "icy"
+name = "Icy"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#021012"
+sidebar_bg = "#031619"
+view_bg = "#021012"
+card_bg = "#031619"
+window_fg = "#095b67"
+dim_fg = "#064048"
+accent_color = "#00bcd4"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-dark.yaml
+[[theme]]
+id = "google-dark"
+name = "Google Dark"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#1d1f21"
+sidebar_bg = "#282a2e"
+view_bg = "#1d1f21"
+card_bg = "#282a2e"
+window_fg = "#c5c8c6"
+dim_fg = "#b4b7b4"
+accent_color = "#3971ed"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-light.yaml
+[[theme]]
+id = "google-light"
+name = "Google Light"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#e0e0e0"
+view_bg = "#ffffff"
+card_bg = "#e0e0e0"
+window_fg = "#373b41"
+dim_fg = "#969896"
+accent_color = "#3971ed"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/atlas.yaml
+[[theme]]
+id = "atlas"
+name = "Atlas"
+style = "dark"
+tags = ["Warm"]
+window_bg = "#002635"
+sidebar_bg = "#00384d"
+view_bg = "#002635"
+card_bg = "#00384d"
+window_fg = "#a1a19a"
+dim_fg = "#869696"
+accent_color = "#14747e"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/nova.yaml
+[[theme]]
+id = "nova"
+name = "Nova"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#3c4c55"
+sidebar_bg = "#556873"
+view_bg = "#3c4c55"
+card_bg = "#556873"
+window_fg = "#c5d4dd"
+dim_fg = "#899ba6"
+accent_color = "#83afe5"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/seti.yaml
+[[theme]]
+id = "seti"
+name = "Seti"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#151718"
+sidebar_bg = "#282a2b"
+view_bg = "#151718"
+card_bg = "#282a2b"
+window_fg = "#d6d6d6"
+dim_fg = "#43a5d5"
+accent_color = "#55b5db"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/twilight.yaml
+[[theme]]
+id = "twilight"
+name = "Twilight"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#1e1e1e"
+sidebar_bg = "#323537"
+view_bg = "#1e1e1e"
+card_bg = "#323537"
+window_fg = "#a7a7a7"
+dim_fg = "#838184"
+accent_color = "#7587a6"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-dark.yaml
+[[theme]]
+id = "papercolor-dark"
+name = "PaperColor Dark"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#1c1c1c"
+sidebar_bg = "#363636"
+view_bg = "#1c1c1c"
+card_bg = "#363636"
+window_fg = "#9e9e9e"
+dim_fg = "#808080"
+accent_color = "#5fafd7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-light.yaml
+[[theme]]
+id = "papercolor-light"
+name = "PaperColor Light"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#eeeeee"
+sidebar_bg = "#c4c4c4"
+view_bg = "#eeeeee"
+card_bg = "#c4c4c4"
+window_fg = "#5e5e5e"
+dim_fg = "#6b6b6b"
+accent_color = "#005f87"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-hard.yaml
+[[theme]]
+id = "gruvbox-dark-hard"
+name = "Gruvbox Dark Hard"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#1d2021"
+sidebar_bg = "#3c3836"
+view_bg = "#1d2021"
+card_bg = "#3c3836"
+window_fg = "#d5c4a1"
+dim_fg = "#bdae93"
+accent_color = "#83a598"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-soft.yaml
+[[theme]]
+id = "gruvbox-dark-soft"
+name = "Gruvbox Dark Soft"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#32302f"
+sidebar_bg = "#3c3836"
+view_bg = "#32302f"
+card_bg = "#3c3836"
+window_fg = "#d5c4a1"
+dim_fg = "#bdae93"
+accent_color = "#83a598"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-hard.yaml
+[[theme]]
+id = "gruvbox-light-hard"
+name = "Gruvbox Light Hard"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#f9f5d7"
+sidebar_bg = "#ebdbb2"
+view_bg = "#f9f5d7"
+card_bg = "#ebdbb2"
+window_fg = "#504945"
+dim_fg = "#665c54"
+accent_color = "#076678"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-soft.yaml
+[[theme]]
+id = "gruvbox-light-soft"
+name = "Gruvbox Light Soft"
+style = "light"
+tags = ["Warm", "Retro"]
+window_bg = "#f2e5bc"
+sidebar_bg = "#ebdbb2"
+view_bg = "#f2e5bc"
+card_bg = "#ebdbb2"
+window_fg = "#504945"
+dim_fg = "#665c54"
+accent_color = "#076678"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/brogrammer.yaml
+[[theme]]
+id = "brogrammer"
+name = "Brogrammer"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#1f1f1f"
+sidebar_bg = "#f81118"
+view_bg = "#1f1f1f"
+card_bg = "#f81118"
+window_fg = "#4e5ab7"
+dim_fg = "#2a84d2"
+accent_color = "#5350b9"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/chalk.yaml
+[[theme]]
+id = "chalk"
+name = "Chalk"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#151515"
+sidebar_bg = "#202020"
+view_bg = "#151515"
+card_bg = "#202020"
+window_fg = "#d0d0d0"
+dim_fg = "#b0b0b0"
+accent_color = "#6fc2ef"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml
+[[theme]]
+id = "snazzy"
+name = "Snazzy"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#282a36"
+sidebar_bg = "#34353e"
+view_bg = "#282a36"
+card_bg = "#34353e"
+window_fg = "#e2e4e5"
+dim_fg = "#a5a5a9"
+accent_color = "#57c7ff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/monokai.yaml
+[[theme]]
+id = "monokai-classic"
+name = "Monokai Classic"
+style = "dark"
+tags = ["Vivid", "Retro"]
+window_bg = "#272822"
+sidebar_bg = "#383830"
+view_bg = "#272822"
+card_bg = "#383830"
+window_fg = "#f8f8f2"
+dim_fg = "#a59f85"
+accent_color = "#66d9ef"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spaceduck.yaml
+[[theme]]
+id = "spaceduck"
+name = "Spaceduck"
+style = "dark"
+tags = ["Cool", "Vivid"]
+window_bg = "#16172d"
+sidebar_bg = "#1b1c36"
+view_bg = "#16172d"
+card_bg = "#1b1c36"
+window_fg = "#ecf0c1"
+dim_fg = "#818596"
+accent_color = "#7a5ccc"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/vice.yaml
+[[theme]]
+id = "vice"
+name = "Vice"
+style = "dark"
+tags = ["Vivid", "Retro"]
+window_bg = "#17191e"
+sidebar_bg = "#22262d"
+view_bg = "#17191e"
+card_bg = "#22262d"
+window_fg = "#8b9cbe"
+dim_fg = "#555e70"
+accent_color = "#00eaff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-dark.yaml
+[[theme]]
+id = "selenized-dark"
+name = "Selenized Dark"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#103c48"
+sidebar_bg = "#184956"
+view_bg = "#103c48"
+card_bg = "#184956"
+window_fg = "#adbcbc"
+dim_fg = "#72898f"
+accent_color = "#4695f7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-black.yaml
+[[theme]]
+id = "selenized-black"
+name = "Selenized Black"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#181818"
+sidebar_bg = "#252525"
+view_bg = "#181818"
+card_bg = "#252525"
+window_fg = "#b9b9b9"
+dim_fg = "#777777"
+accent_color = "#368aeb"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-dark.yaml
+[[theme]]
+id = "tokyo-city-dark"
+name = "Tokyo City Dark"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#171d23"
+sidebar_bg = "#1d252c"
+view_bg = "#171d23"
+card_bg = "#1d252c"
+window_fg = "#d8e2ec"
+dim_fg = "#b7c5d3"
+accent_color = "#7aa2f7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-light.yaml
+[[theme]]
+id = "tokyo-city-light"
+name = "Tokyo City Light"
+style = "light"
+tags = ["Cool"]
+window_bg = "#fbfbfd"
+sidebar_bg = "#f6f6f8"
+view_bg = "#fbfbfd"
+card_bg = "#f6f6f8"
+window_fg = "#343b59"
+dim_fg = "#4c505e"
+accent_color = "#34548a"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/rebecca.yaml
+[[theme]]
+id = "rebecca"
+name = "Rebecca"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#292a44"
+sidebar_bg = "#663399"
+view_bg = "#292a44"
+card_bg = "#663399"
+window_fg = "#f1eff8"
+dim_fg = "#a0a0c5"
+accent_color = "#2de0a7"
