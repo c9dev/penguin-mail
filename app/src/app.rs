@@ -206,6 +206,13 @@ impl App {
         compose: Option<String>,
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
+        // GDK knows every key name, and the recorder lets a person record any
+        // of them, so a saved shortcut on a key the table does not list
+        // (KP_Add, a letter with an accent) keeps working.
+        mailrs_client::shortcuts::names::use_toolkit(mailrs_client::shortcuts::names::Toolkit {
+            known: |name| gtk::gdk::Key::from_name(name).is_some(),
+            char_of: |name| gtk::gdk::Key::from_name(name).and_then(|key| key.to_unicode()),
+        });
         let (chosen, picked) = async_channel::unbounded();
         let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;

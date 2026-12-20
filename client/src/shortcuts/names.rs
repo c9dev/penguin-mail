@@ -72,21 +72,49 @@ pub fn all() -> impl Iterator<Item = String> {
         .chain(SYMBOLS.iter().map(|(name, _)| (*name).to_string()))
 }
 
+/// What a toolkit knows about keys the table does not list: GDK knows every
+/// keysym, such as `KP_Add` or `ecaron`, and the GTK recorder lets a person
+/// record any of them. The GTK app installs GDK's answers once at start, on
+/// its main thread, so a saved shortcut on such a key keeps working. The Mac
+/// app installs nothing and answers with the table alone.
+#[derive(Clone, Copy)]
+pub struct Toolkit {
+    /// Whether the toolkit has a key by this name.
+    pub known: fn(&str) -> bool,
+    /// The character the key types, for a key that types one.
+    pub char_of: fn(&str) -> Option<char>,
+}
+
+thread_local! {
+    static TOOLKIT: std::cell::Cell<Option<Toolkit>> = const { std::cell::Cell::new(None) };
+}
+
+/// Installs the toolkit's answers for this thread, which is the one that
+/// reads shortcuts.
+pub fn use_toolkit(toolkit: Toolkit) {
+    TOOLKIT.with(|t| t.set(Some(toolkit)));
+}
+
 /// Whether `name` is a key the app knows.
 pub fn known(name: &str) -> bool {
     let mut chars = name.chars();
-    match (chars.next(), chars.next()) {
+    let listed = match (chars.next(), chars.next()) {
         (Some(c), None) => c.is_ascii_lowercase() || c.is_ascii_digit(),
         _ => {
             SPECIAL.contains(&name)
                 || SYMBOLS.iter().any(|(n, _)| *n == name)
                 || function_number(name).is_some_and(|n| (1..=35).contains(&n))
         }
-    }
+    };
+    listed || TOOLKIT.with(|t| t.get()).is_some_and(|t| (t.known)(name))
 }
 
 /// The character the key types, for a key that types one.
 pub fn char_of(name: &str) -> Option<char> {
+    listed_char_of(name).or_else(|| TOOLKIT.with(|t| t.get()).and_then(|t| (t.char_of)(name)))
+}
+
+fn listed_char_of(name: &str) -> Option<char> {
     let mut chars = name.chars();
     if let (Some(c), None) = (chars.next(), chars.next()) {
         return (c.is_ascii_lowercase() || c.is_ascii_digit()).then_some(c);
@@ -167,6 +195,29 @@ mod tests {
         assert_eq!(char_of("numbersign"), Some('#'));
         assert_eq!(char_of("Escape"), None);
         assert_eq!(char_of("F5"), None);
+    }
+
+    const KEYPAD_PLUS: Toolkit = Toolkit {
+        known: |name| name == "KP_Add",
+        char_of: |name| (name == "KP_Add").then_some('+'),
+    };
+
+    #[test]
+    fn a_key_the_table_lacks_is_known_once_the_toolkit_knows_it() {
+        assert!(!known("KP_Add"));
+        assert_eq!(char_of("KP_Add"), None);
+        use_toolkit(KEYPAD_PLUS);
+        assert!(known("KP_Add"));
+        assert_eq!(char_of("KP_Add"), Some('+'));
+        assert!(!known("Hyper_L"));
+        // The table's own keys keep their meaning.
+        assert_eq!(char_of("numbersign"), Some('#'));
+    }
+
+    #[test]
+    fn the_toolkit_is_the_installing_threads_alone() {
+        use_toolkit(KEYPAD_PLUS);
+        assert!(!std::thread::spawn(|| known("KP_Add")).join().unwrap());
     }
 
     #[test]

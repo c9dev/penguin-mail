@@ -584,6 +584,27 @@ mod tests {
     }
 
     #[test]
+    fn a_key_only_the_toolkit_knows_works_as_a_shortcut_once_it_is_installed() {
+        use super::super::names::{Toolkit, use_toolkit};
+        let saved = [own("win.archive", "e", "KP_Add")];
+        assert_eq!(
+            trigger_of(&Keymap::of(ShortcutPreset::PenguinMail, &saved), "win.archive", "e"),
+            "e"
+        );
+        use_toolkit(Toolkit {
+            known: |name| name == "KP_Add",
+            char_of: |name| (name == "KP_Add").then_some('+'),
+        });
+        assert_eq!(
+            trigger_of(&Keymap::of(ShortcutPreset::PenguinMail, &saved), "win.archive", "e"),
+            "KP_Add"
+        );
+        // Shift does not stay on a key that types a symbol, as in GDK.
+        let chord = Chord::from_key("KP_Add", false, true, false).unwrap();
+        assert_eq!(chord.trigger(), "KP_Add");
+    }
+
+    #[test]
     fn an_entry_for_a_key_the_table_lacks_changes_nothing() {
         let map = Keymap::of(
             ShortcutPreset::PenguinMail,
