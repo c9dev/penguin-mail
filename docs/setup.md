@@ -565,7 +565,7 @@ them in these folders, in this order:
 
 1. the folders in `$DICPATH`
 2. `~/.local/share/hunspell`
-3. `share/hunspell` beside the app, for the AppImage, tarball and Windows builds
+3. on Windows, `share\hunspell` in the folder Penguin Mail is installed in
 4. `/usr/share/hunspell`
 5. `/usr/share/myspell/dicts`
 
