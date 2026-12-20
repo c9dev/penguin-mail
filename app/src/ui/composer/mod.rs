@@ -673,6 +673,7 @@ impl Composer {
         body.set_vexpand(true);
         name(&body, &gettext("Message"));
         let editor = Editor::new(&body, format);
+        editor.set_defaults(compose_defaults.clone());
         let preview = WebView::sealed();
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -2682,12 +2683,17 @@ impl Composer {
             items.push((font.name().to_string(), Some(font), Some(font.name())));
         }
         let weak = Rc::downgrade(self);
-        let picker = choice_picker(&gettext("Font"), &gettext("Font"), items, move |font| {
-            if let Some(c) = weak.upgrade() {
-                c.editor.set_font(font);
-                c.body.grab_focus();
-            }
-        });
+        let picker = choice_picker(
+            "penguin-mail-font-symbolic",
+            &gettext("Font"),
+            items,
+            move |font| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_font(font);
+                    c.body.grab_focus();
+                }
+            },
+        );
         faces.append(&picker);
         members.borrow_mut().push(picker.clone().upcast());
         self.color_pickers.borrow_mut().push(picker);
@@ -2700,12 +2706,17 @@ impl Composer {
             ));
         }
         let weak = Rc::downgrade(self);
-        let picker = choice_picker(&gettext("Size"), &gettext("Size"), items, move |points| {
-            if let Some(c) = weak.upgrade() {
-                c.editor.set_size(points);
-                c.body.grab_focus();
-            }
-        });
+        let picker = choice_picker(
+            "penguin-mail-text-size-symbolic",
+            &gettext("Size"),
+            items,
+            move |points| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_size(points);
+                    c.body.grab_focus();
+                }
+            },
+        );
         faces.append(&picker);
         members.borrow_mut().push(picker.clone().upcast());
         self.color_pickers.borrow_mut().push(picker);
@@ -3772,17 +3783,17 @@ fn color_picker(
     button
 }
 
-/// A menu button with a label, opening a short list: picking an item calls
+/// A menu button with an icon, opening a short list: picking an item calls
 /// `pick` with its value, and the first item, which has none, puts the
 /// mail's own look back. `family` shows an item in its own font.
 fn choice_picker<T: Copy + 'static>(
-    label: &str,
+    icon: &str,
     tip: &str,
     items: Vec<(String, Option<T>, Option<&'static str>)>,
     pick: impl Fn(Option<T>) + 'static,
 ) -> gtk::MenuButton {
     let button = gtk::MenuButton::builder()
-        .label(label)
+        .icon_name(icon)
         .tooltip_text(tip)
         .css_classes(["flat"])
         .build();

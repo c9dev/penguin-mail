@@ -22,7 +22,7 @@ use super::richbuffer::{self, Anchors};
 use mailrs_client::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
-use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style, TypeDefaults};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 
@@ -71,6 +71,9 @@ pub struct Editor {
     format: Cell<ComposeFormat>,
     /// The style the next typed character takes, and where it applies.
     typing: RefCell<Option<(i32, Style, Option<String>)>>,
+    /// The writer's default font, size and color, asked as text is typed so
+    /// the editor shows what the recipient will get.
+    defaults: RefCell<Option<Rc<dyn Fn() -> TypeDefaults>>>,
     /// Text just inserted, waiting for its style: offset and length.
     inserted: RefCell<Vec<(i32, i32)>>,
     /// True while the editor changes the buffer itself, so its own edits
@@ -123,6 +126,7 @@ impl Editor {
             anchors: RefCell::new(Anchors::new()),
             format: Cell::new(format),
             typing: RefCell::new(None),
+            defaults: RefCell::new(None),
             inserted: RefCell::new(Vec::new()),
             busy: Cell::new(false),
             removals: RefCell::new(Removals::default()),
@@ -1697,7 +1701,28 @@ impl Editor {
                 buffer.iter_at_offset(offset),
                 buffer.iter_at_offset(offset + length),
             );
-            let (style, link) = self.next_style(&from);
+            let (mut style, link) = self.next_style(&from);
+            // The line keeps its kind, so typing at its end stays in it.
+            // Text at the start of a line has no tags yet, so the line's own
+            // first character, now behind it, says what the line is.
+            let probe = if from.starts_line() && !to.ends_line() {
+                to
+            } else {
+                from
+            };
+            let kind = richbuffer::kind_of(&probe);
+            // The new characters carry no tags yet, so the quote depth comes
+            // from the character before them.
+            let mut before = from;
+            if !before.starts_line() {
+                before.backward_char();
+            }
+            let depth = richbuffer::quote_of(if probe == to { &to } else { &before });
+            // New unquoted words take the writer's defaults where they chose
+            // nothing, so the editor shows what goes out.
+            if depth == 0 && kind != BlockKind::Code && !style.code {
+                self.fill_defaults(&mut style, kind);
+            }
             for tag in richbuffer::STYLES {
                 if richbuffer::has(style, tag) {
                     buffer.apply_tag_by_name(tag, &from, &to);
@@ -1712,17 +1737,8 @@ impl Editor {
             richbuffer::paint_highlight(buffer, &from, &to, style.highlight);
             richbuffer::set_font(buffer, &from, &to, style.font);
             richbuffer::set_size(buffer, &from, &to, style.size);
-            // The line keeps its kind, so typing at its end stays in it.
-            // Text at the start of a line has no tags yet, so the line's own
-            // first character, now behind it, says what the line is.
-            let probe = if from.starts_line() && !to.ends_line() {
-                to
-            } else {
-                from
-            };
-            let kind = richbuffer::kind_of(&probe);
             buffer.apply_tag_by_name(richbuffer::block_tag(kind), &from, &to);
-            if let Some(quote) = richbuffer::quote_tag(buffer, richbuffer::quote_of(&probe)) {
+            if let Some(quote) = richbuffer::quote_tag(buffer, depth) {
                 buffer.apply_tag(&quote, &from, &to);
             }
             *self.typing.borrow_mut() = Some((to.offset(), style, link));
@@ -1735,6 +1751,25 @@ impl Editor {
             self.renumber.set(Some((from.min(first), to.max(last))));
         }
         self.busy.set(false);
+    }
+
+    /// Where the editor asks for the writer's default text style.
+    pub fn set_defaults(&self, source: Rc<dyn Fn() -> TypeDefaults>) {
+        *self.defaults.borrow_mut() = Some(source);
+    }
+
+    /// Fills the font, size and color `style` leaves unset with the
+    /// defaults. A heading keeps its own size.
+    fn fill_defaults(&self, style: &mut Style, kind: BlockKind) {
+        let Some(source) = self.defaults.borrow().clone() else {
+            return;
+        };
+        let defaults = source();
+        style.font = style.font.or(defaults.font);
+        style.color = style.color.or(defaults.color);
+        if !matches!(kind, BlockKind::Heading(_)) {
+            style.size = style.size.or(defaults.size);
+        }
     }
 
     /// Keeps list numbers in order once the edit's own signal is over.
@@ -1992,6 +2027,36 @@ pub(super) mod checks {
         alignment_follows_the_lines_the_cursor_touches();
         paint_colors_the_selection_and_what_is_typed();
         font_and_size_style_the_selection_and_what_is_typed();
+        typed_text_takes_the_defaults_but_a_quote_does_not();
+    }
+
+    fn typed_text_takes_the_defaults_but_a_quote_does_not() {
+        let defaults = TypeDefaults {
+            font: Some(Font::Georgia),
+            size: Some(12),
+            color: Some([0x00, 0x00, 0xff]),
+        };
+        let (_view, editor) = opened("");
+        editor.set_defaults(Rc::new(move || defaults));
+        editor.buffer.insert_at_cursor("hello");
+        let style = editor.rich().blocks[0].spans[0].style;
+        assert_eq!(style.font, Some(Font::Georgia));
+        assert_eq!(style.size, Some(12));
+        assert_eq!(style.color, Some([0x00, 0x00, 0xff]));
+        // Typing on the next line takes them too, and the sent HTML has them.
+        editor.buffer.insert_at_cursor("\nworld");
+        let html = editor.rich().with_defaults(&defaults).to_html();
+        assert_eq!(html.matches("font-size:12pt").count(), 2, "{html}");
+        assert!(html.contains("font-family:Georgia"), "{html}");
+        // A chosen font beats the default, and a quote keeps its look.
+        let (_view, editor) = opened("> old");
+        editor.set_defaults(Rc::new(move || defaults));
+        let end = editor.buffer.end_iter().offset();
+        cursor_at(&editor, end);
+        editor.buffer.insert_at_cursor(" more");
+        let quote = &editor.rich().blocks[0];
+        assert!(quote.quote > 0);
+        assert!(quote.spans.iter().all(|s| s.style.font.is_none()));
     }
 
     fn font_and_size_style_the_selection_and_what_is_typed() {
