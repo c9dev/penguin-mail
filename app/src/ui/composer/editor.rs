@@ -549,7 +549,9 @@ impl Editor {
                         for _ in 0..room {
                             body.blocks.insert(0, Block::default());
                         }
-                        parsed = body;
+                        // The signature comes in with the rest, so it takes
+                        // the writer's defaults like typed text does.
+                        parsed = self.with_defaults(body);
                         &parsed
                     }
                 };
@@ -856,7 +858,8 @@ impl Editor {
                 let line = if self.format.get() == ComposeFormat::Rich {
                     let anchors = self.anchors.borrow();
                     let blocks = (0..buffer.line_count())
-                        .filter_map(|line| richbuffer::read_line(buffer, &anchors, line));
+                        .filter_map(|line| richbuffer::read_line(buffer, &anchors, line))
+                        .map(|block| self.without_defaults(block));
                     mailrs_client::compose::rich_signature_change(blocks, signature, "", separator)
                         .map(|(first, _, _)| first)
                 } else {
@@ -1452,12 +1455,14 @@ impl Editor {
         if self.format.get() == ComposeFormat::Rich {
             let anchors = self.anchors.borrow();
             let blocks = (0..self.buffer.line_count())
-                .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line));
-            let Some((first, removed, mut replacement)) =
+                .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line))
+                .map(|block| self.without_defaults(block));
+            let Some((first, removed, replacement)) =
                 mailrs_client::compose::rich_signature_change(blocks, old, new, separator)
             else {
                 return false;
             };
+            let mut replacement = self.with_defaults(replacement);
             let start = self
                 .buffer
                 .iter_at_line(first as i32)
@@ -1758,6 +1763,32 @@ impl Editor {
         *self.defaults.borrow_mut() = Some(source);
     }
 
+    /// `body` with the writer's defaults in its unstyled, unquoted text.
+    fn with_defaults(&self, body: RichBody) -> RichBody {
+        let source = self.defaults.borrow().clone();
+        source.map_or(body.clone(), |source| body.with_defaults(&source()))
+    }
+
+    /// `block` with the writer's defaults taken back out, so a signature
+    /// the editor styled with them still matches the one generated.
+    fn without_defaults(&self, mut block: Block) -> Block {
+        let Some(source) = self.defaults.borrow().clone() else {
+            return block;
+        };
+        let defaults = source();
+        let heading = matches!(block.kind, BlockKind::Heading(_));
+        let spans = block.spans.iter_mut();
+        for span in spans.filter(|s| block.quote == 0 && s.image.is_none() && !s.style.code) {
+            let style = &mut span.style;
+            style.font = style.font.filter(|f| Some(*f) != defaults.font);
+            style.color = style.color.filter(|c| Some(*c) != defaults.color);
+            if !heading {
+                style.size = style.size.filter(|s| Some(*s) != defaults.size);
+            }
+        }
+        block
+    }
+
     /// Fills the font, size and color `style` leaves unset with the
     /// defaults. A heading keeps its own size.
     fn fill_defaults(&self, style: &mut Style, kind: BlockKind) {
@@ -2028,6 +2059,40 @@ pub(super) mod checks {
         paint_colors_the_selection_and_what_is_typed();
         font_and_size_style_the_selection_and_what_is_typed();
         typed_text_takes_the_defaults_but_a_quote_does_not();
+        a_plain_signature_takes_the_defaults_and_a_swap_keeps_them();
+    }
+
+    fn a_plain_signature_takes_the_defaults_and_a_swap_keeps_them() {
+        let defaults = TypeDefaults {
+            font: Some(Font::Georgia),
+            size: Some(12),
+            color: Some([0x00, 0x00, 0xff]),
+        };
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Rich);
+        editor.set_defaults(Rc::new(move || defaults));
+        editor.fill("\n\n-- \nDana", None, &[]);
+        let styled = |editor: &Editor, text: &str| {
+            let body = editor.rich();
+            let span = body
+                .blocks
+                .iter()
+                .flat_map(|b| &b.spans)
+                .find(|s| s.text == text)
+                .unwrap_or_else(|| panic!("no span {text}"))
+                .style;
+            (span.font, span.size, span.color)
+        };
+        let want = (Some(Font::Georgia), Some(12), Some([0x00, 0x00, 0xff]));
+        assert_eq!(styled(&editor, "Dana"), want);
+        // The editor already shows what the sent HTML holds.
+        let shown = editor.rich().to_html();
+        assert_eq!(shown, editor.rich().with_defaults(&defaults).to_html());
+        assert!(shown.contains("font-family:Georgia"), "{shown}");
+        // A new From address swaps the signature, which is styled too.
+        assert!(editor.swap_signature("Dana", "Dana Reyes", true));
+        assert_eq!(styled(&editor, "Dana Reyes"), want);
+        assert_eq!(editor.rich().to_html(), shown.replace("Dana", "Dana Reyes"));
     }
 
     fn typed_text_takes_the_defaults_but_a_quote_does_not() {

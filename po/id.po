@@ -3529,12 +3529,12 @@ msgstr ""
 msgid "Description"
 msgstr "Deskripsi"
 
-#: app/src/ui/composer/editor.rs:874
+#: app/src/ui/composer/editor.rs:877
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr ""
 "Tanda tangan telah berubah. Pilih teks yang ingin Anda sunting dengan AI."
 
-#: app/src/ui/composer/editor.rs:885
+#: app/src/ui/composer/editor.rs:888
 msgid "Select text without inline images to edit with AI."
 msgstr "Pilih teks tanpa gambar sebaris untuk disunting dengan AI."
 

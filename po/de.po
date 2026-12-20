@@ -3568,12 +3568,12 @@ msgstr ""
 msgid "Description"
 msgstr "Beschreibung"
 
-#: app/src/ui/composer/editor.rs:874
+#: app/src/ui/composer/editor.rs:877
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr ""
 "Die Signatur wurde geändert. Wähle den Text aus, den die KI bearbeiten soll."
 
-#: app/src/ui/composer/editor.rs:885
+#: app/src/ui/composer/editor.rs:888
 msgid "Select text without inline images to edit with AI."
 msgstr "Wähle zum Bearbeiten mit KI Text ohne eingebettete Bilder aus."
 
