@@ -414,7 +414,7 @@ async fn a_delete_rule_on_pop3_moves_mail_to_trash_and_keeps_the_only_copy() {
     assert_eq!(done.changed, 1, "{done:?}");
     assert_eq!(
         h.ids_in(MailSet::Role(Role::Trash)).await,
-        [id.clone()],
+        std::slice::from_ref(&id),
         "the message sits in the Trash, still stored"
     );
     assert!(h.ids_in(inbox).await.is_empty());
