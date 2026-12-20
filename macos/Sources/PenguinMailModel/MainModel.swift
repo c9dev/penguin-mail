@@ -593,9 +593,16 @@ public final class MainModel {
             Task { await spaces.refresh() }
         case .spacesChanged:
             Task { await spaces.refresh() }
-        case .countsStale, .labelsChanged, .accountState:
+        case .countsStale, .labelsChanged:
             Task { await refreshSidebar() }
             Task { await refreshCategoryBar() }
+        case .accountState:
+            Task { await refreshSidebar() }
+            Task { await refreshCategoryBar() }
+            // The Calendar toggle waits for an account that has started and
+            // offers a calendar. At first launch none has when the switch is
+            // first read, so it is read again as each one comes up.
+            Task { await spaces.refresh() }
         case .unreadChanged(let allInboxes):
             badge(allInboxes)
             Task { await spaces.refresh() }

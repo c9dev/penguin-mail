@@ -15,6 +15,9 @@ public final class Spaces {
     /// Whether the switch is there at all.
     public var visible: Bool { data?.visible ?? false }
     public var toggles: [SpaceToggleData] { data?.toggles ?? [] }
+    /// How many times the switch was asked for, which a test reads to know
+    /// an event made the window look again.
+    public private(set) var reads = 0
 
     private let mail: PenguinMail
     @ObservationIgnored private var ticket = 0
@@ -26,6 +29,7 @@ public final class Spaces {
     /// Asks Rust how the switch reads now. Only the newest answer counts: a
     /// slow read that comes back after a newer one does not undo it.
     public func refresh() async {
+        reads += 1
         ticket += 1
         let mine = ticket
         guard let answer = try? await mail.spaces(), mine == ticket else { return }
