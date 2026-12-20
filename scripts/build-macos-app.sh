@@ -2,8 +2,8 @@
 # Builds the SwiftUI Penguin Mail for macOS 26 and later into
 # target/macos-app/Penguin Mail.app: the Rust core as a static library, the
 # Swift package's PenguinMailApp, and the bundle around them. Nothing from
-# Homebrew goes in. It signs ad hoc; scripts/sign-macos.sh does the release
-# signing.
+# Homebrew goes in. It signs with the identity scripts/sign-local-macos.sh
+# finds, or ad hoc; scripts/sign-macos.sh does the release signing.
 #
 #   scripts/build-macos-app.sh [--release] [--arch arm64|x86_64] [--demo-check]
 #
@@ -102,9 +102,11 @@ for po in po/*.po; do
     msgfmt "$po" -o "$bundle/Contents/share/locale/$lang/LC_MESSAGES/penguin-mail.mo"
 done
 
-# An ad hoc signature gives the app one identity for the Keychain and for
-# notification permission, rather than none.
-codesign --force --sign - "$bundle"
+# A signing identity that stays the same gives the app one identity for the
+# Keychain and for notification permission, so a rebuild does not ask for the
+# keychain password again. Without one the signature is ad hoc, which is the
+# hash of this build and asks again.
+scripts/sign-local-macos.sh "$bundle"
 echo "Built $bundle"
 
 if [ -n "$demo_check" ]; then
