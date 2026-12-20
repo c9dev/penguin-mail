@@ -415,15 +415,15 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} pesan belum dibaca"
 msgstr[1] "{account}, {count} pesan belum dibaca"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2621
+#: app/src/tray.rs:296 app/src/ui/sidebar.rs:2621
 msgid "Mark All as Read"
 msgstr "Tandai Semua Sudah Dibaca"
 
-#: app/src/tray.rs:270
+#: app/src/tray.rs:300
 msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
-#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:443
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:443
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
@@ -431,30 +431,30 @@ msgstr "Buka Penguin Mail"
 msgid "New Message"
 msgstr "Pesan Baru"
 
-#: app/src/tray.rs:272 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4133
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4152
 msgid "Check for Mail"
 msgstr "Periksa Email"
 
-#: app/src/tray.rs:277 app/src/update/mod.rs:98
+#: app/src/tray.rs:307 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Pasang Pembaruan {version}"
 
-#: app/src/tray.rs:283
+#: app/src/tray.rs:313
 msgid "What's New in {version}"
 msgstr "Yang Baru di {version}"
 
-#: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
+#: app/src/tray.rs:318 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
 #: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
-#: app/src/tray.rs:293 app/src/ui/window.rs:4155
+#: app/src/tray.rs:323 app/src/ui/window.rs:4174
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Keluar"
 
-#: app/src/tray.rs:305 app/src/tray.rs:360 app/src/tray/windows.rs:179
+#: app/src/tray.rs:335 app/src/tray.rs:394 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -476,7 +476,7 @@ msgstr "Yang Baru"
 msgid "Website"
 msgstr "Situs Web"
 
-#: app/src/ui/about.rs:197 app/src/ui/window.rs:4154
+#: app/src/ui/about.rs:197 app/src/ui/window.rs:4173
 msgid "Donate"
 msgstr "Donasi"
 
@@ -484,7 +484,7 @@ msgstr "Donasi"
 msgid "License"
 msgstr "Lisensi"
 
-#: app/src/ui/about.rs:221 app/src/ui/window.rs:4153
+#: app/src/ui/about.rs:221 app/src/ui/window.rs:4172
 msgid "About Penguin Mail"
 msgstr "Tentang Penguin Mail"
 
@@ -533,12 +533,12 @@ msgid "The update to {version} failed"
 msgstr "Pembaruan ke {version} gagal"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1743
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1762
 msgid "Copy Command"
 msgstr "Salin Perintah"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1750
+#: app/src/ui/window.rs:1769
 msgid "Command copied"
 msgstr "Perintah disalin"
 
@@ -647,9 +647,9 @@ msgstr "Coba Lagi"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
-#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
-#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
+#: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
+#: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2276
 #: app/src/ui/composer/mod.rs:2500 app/src/ui/composer/mod.rs:2970
 #: app/src/ui/composer/mod.rs:3428 app/src/ui/confirm.rs:29
@@ -674,7 +674,7 @@ msgstr "Batal"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1686
+#: app/src/ui/window.rs:1705
 msgid "Sign In"
 msgstr "Masuk"
 
@@ -807,7 +807,7 @@ msgstr "Nanti Saja"
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1823
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1842
 msgid "Grant Access"
 msgstr "Berikan Akses"
 
@@ -993,7 +993,7 @@ msgstr "Pakai lagi proyek Google Anda"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2529
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2548
 msgid "Open Google Cloud"
 msgstr "Buka Google Cloud"
 
@@ -1091,14 +1091,14 @@ msgstr "Jelaskan percakapan ini"
 msgid "Choose a Model"
 msgstr "Pilih Model"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4272
-#: app/src/ui/window.rs:4273
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4291
+#: app/src/ui/window.rs:4292
 msgid "Detach"
 msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5110 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5129 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Tutup"
 
@@ -1335,7 +1335,7 @@ msgstr "Edit {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3863
+#: app/src/ui/window.rs:3882
 msgid "Remove"
 msgstr "Hapus"
 
@@ -1381,7 +1381,7 @@ msgstr ""
 "Documents. Letakkan NAME=value di depannya untuk variabel lingkungan. URL "
 "mengakses server melalui HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1428,7 +1428,7 @@ msgstr "Uji"
 msgid "Save"
 msgstr "Simpan"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Tambahkan"
@@ -2339,7 +2339,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr ""
 "Hanya orang yang dapat mengubah kalender ini yang dapat melihat detailnya"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:438
 #: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2564
 #: app/src/ui/sidebar.rs:2940
 msgid "Color"
@@ -2686,28 +2686,32 @@ msgstr "Tidak dapat mengubah daftar kalender: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "Tidak dapat mengubah warna: {reason}"
 
-#: app/src/ui/calendar/manage.rs:295
+#: app/src/ui/calendar/manage.rs:188
+msgid "Could not refresh the calendar: {reason}"
+msgstr "Tidak dapat menyegarkan kalender: {reason}"
+
+#: app/src/ui/calendar/manage.rs:301
 msgid "Rename Calendar"
 msgstr "Ganti Nama Kalender"
 
-#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:306 app/src/ui/calendar/manage.rs:433
+#: app/src/ui/calendar/manage.rs:568
 msgid "Calendar name"
 msgstr "Nama kalender"
 
-#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:310 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Ganti Nama"
 
-#: app/src/ui/calendar/manage.rs:325
+#: app/src/ui/calendar/manage.rs:331
 msgid "Could not rename the calendar: {reason}"
 msgstr "Tidak dapat mengganti nama kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:349
+#: app/src/ui/calendar/manage.rs:355
 msgid "Delete “{calendar}”?"
 msgstr "Hapus “{calendar}”?"
 
-#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:784
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2716,19 +2720,19 @@ msgstr "Hapus “{calendar}”?"
 msgid "Delete"
 msgstr "Hapus"
 
-#: app/src/ui/calendar/manage.rs:361
+#: app/src/ui/calendar/manage.rs:367
 msgid "Deleted “{calendar}”"
 msgstr "“{calendar}” dihapus"
 
-#: app/src/ui/calendar/manage.rs:368
+#: app/src/ui/calendar/manage.rs:374
 msgid "Could not delete the calendar: {reason}"
 msgstr "Tidak dapat menghapus kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:386
+#: app/src/ui/calendar/manage.rs:392
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Berhenti berlangganan “{calendar}”?"
 
-#: app/src/ui/calendar/manage.rs:390
+#: app/src/ui/calendar/manage.rs:396
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2736,35 +2740,35 @@ msgstr ""
 "Kalender ini dihapus dari daftar kalender Google Calendar di semua "
 "perangkat. Anda dapat berlangganan lagi nanti."
 
-#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2426
+#: app/src/ui/calendar/manage.rs:399 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Berhenti Berlangganan"
 
-#: app/src/ui/calendar/manage.rs:403
+#: app/src/ui/calendar/manage.rs:409
 msgid "Could not unsubscribe: {reason}"
 msgstr "Tidak dapat berhenti berlangganan: {reason}"
 
-#: app/src/ui/calendar/manage.rs:420
+#: app/src/ui/calendar/manage.rs:426
 msgid "New Calendar"
 msgstr "Kalender Baru"
 
-#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "Buat"
 
-#: app/src/ui/calendar/manage.rs:485
+#: app/src/ui/calendar/manage.rs:491
 msgid "Could not make the calendar: {reason}"
 msgstr "Tidak dapat membuat kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:502
 msgid "Subscribe to Calendar"
 msgstr "Berlangganan Kalender"
 
-#: app/src/ui/calendar/manage.rs:498
+#: app/src/ui/calendar/manage.rs:504
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2774,29 +2778,29 @@ msgstr ""
 "Google Calendar akan mengambilnya dan menampilkannya di semua perangkat. "
 "Anda dapat membacanya tetapi tidak dapat mengubahnya."
 
-#: app/src/ui/calendar/manage.rs:508
+#: app/src/ui/calendar/manage.rs:514
 msgid "Calendar address"
 msgstr "Alamat kalender"
 
-#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
+#: app/src/ui/calendar/manage.rs:518 app/src/ui/calendar/manage.rs:578
 msgid "Subscribe"
 msgstr "Berlangganan"
 
-#: app/src/ui/calendar/manage.rs:535
+#: app/src/ui/calendar/manage.rs:541
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Berhasil berlangganan. Acara akan muncul setelah Google Calendar membaca "
 "alamatnya."
 
-#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
+#: app/src/ui/calendar/manage.rs:543 app/src/ui/calendar/manage.rs:604
 msgid "Could not subscribe: {reason}"
 msgstr "Tidak dapat berlangganan: {reason}"
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:553
 msgid "Subscribe to Calendar Link"
 msgstr "Berlangganan Tautan Kalender"
 
-#: app/src/ui/calendar/manage.rs:549
+#: app/src/ui/calendar/manage.rs:555
 msgid ""
 "Paste the link of a public calendar, starting with https or webcal. No sign-"
 "in is needed. You can read it but not change it."
@@ -2804,35 +2808,35 @@ msgstr ""
 "Tempel tautan kalender publik yang diawali https atau webcal. Tidak perlu "
 "masuk. Anda bisa membacanya, tetapi tidak mengubahnya."
 
-#: app/src/ui/calendar/manage.rs:557
+#: app/src/ui/calendar/manage.rs:563
 msgid "Calendar link"
 msgstr "Tautan kalender"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:565
 msgid "Name (optional)"
 msgstr "Nama (opsional)"
 
-#: app/src/ui/calendar/manage.rs:594
+#: app/src/ui/calendar/manage.rs:600
 msgid "Subscribed. The events arrive in a moment."
 msgstr "Berlangganan berhasil. Acara akan muncul sebentar lagi."
 
-#: app/src/ui/calendar/manage.rs:611
+#: app/src/ui/calendar/manage.rs:619
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Hari libur nasional dari Google Calendar, ditambahkan ke {account}."
 
-#: app/src/ui/calendar/manage.rs:624
+#: app/src/ui/calendar/manage.rs:632
 msgid "Holiday Calendars"
 msgstr "Kalender Hari Libur"
 
-#: app/src/ui/calendar/manage.rs:639
+#: app/src/ui/calendar/manage.rs:647
 msgid "Added"
 msgstr "Ditambahkan"
 
-#: app/src/ui/calendar/manage.rs:662
+#: app/src/ui/calendar/manage.rs:670
 msgid "Add holidays in {region}"
 msgstr "Tambahkan hari libur di {region}"
 
-#: app/src/ui/calendar/manage.rs:680
+#: app/src/ui/calendar/manage.rs:688
 msgid "Could not add the holidays: {reason}"
 msgstr "Tidak dapat menambahkan hari libur: {reason}"
 
@@ -3344,7 +3348,7 @@ msgstr "Bisukan Pengingat"
 msgid "Original Color"
 msgstr "Warna Asli"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4114
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4133
 msgid "Refresh"
 msgstr "Segarkan"
 
@@ -4377,7 +4381,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:529
 #: app/src/ui/sidebar.rs:591 app/src/ui/sidebar.rs:953
-#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4134
+#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4153
 msgid "Contacts"
 msgstr "Kontak"
 
@@ -5063,7 +5067,7 @@ msgid "Export…"
 msgstr "Ekspor…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4163
 msgid "Customize Toolbar…"
 msgstr "Sesuaikan Bilah Alat…"
 
@@ -5699,7 +5703,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Izinkan Sembunyikan Email Saya"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4371
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4390
 msgid "Add an account first"
 msgstr "Tambahkan akun terlebih dahulu"
 
@@ -6557,7 +6561,7 @@ msgstr ""
 "Notifikasi sebelum setiap acara, pada waktu yang ditentukan acara atau "
 "kalendernya"
 
-#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4118
+#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4137
 msgid "Show Declined Events"
 msgstr "Tampilkan Acara yang Ditolak"
 
@@ -7164,7 +7168,7 @@ msgstr "Akun Ini"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4151 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4170 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Preferensi"
 
@@ -7933,7 +7937,7 @@ msgstr "Balasan Otomatis…"
 msgid "Rules…"
 msgstr "Aturan…"
 
-#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4137
+#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4156
 msgid "Hide My Email…"
 msgstr "Sembunyikan Email Saya…"
 
@@ -8559,7 +8563,7 @@ msgstr "Tidak dapat memuat email: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ditambahkan. Mengunduh email…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3431
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3450
 msgid "{account} is signed in again."
 msgstr "{account} sudah masuk kembali."
 
@@ -8702,84 +8706,84 @@ msgstr[1] "{count} pesan dipindahkan ke Kotak Masuk"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Demo)"
 
-#: app/src/ui/window.rs:1567
+#: app/src/ui/window.rs:1586
 msgid "Could not read accounts: {reason}"
 msgstr "Tidak dapat membaca akun: {reason}"
 
-#: app/src/ui/window.rs:1863
+#: app/src/ui/window.rs:1882
 msgid "Review Certificate"
 msgstr "Periksa Sertifikat"
 
-#: app/src/ui/window.rs:1900
+#: app/src/ui/window.rs:1919
 msgid "Could not keep the certificate"
 msgstr "Sertifikat tidak dapat disimpan"
 
-#: app/src/ui/window.rs:2414
+#: app/src/ui/window.rs:2433
 msgid "Could not delete the mail: {reason}"
 msgstr "Tidak dapat menghapus email: {reason}"
 
-#: app/src/ui/window.rs:2527
+#: app/src/ui/window.rs:2546
 msgid "Turn On the {service}"
 msgstr "Aktifkan {service}"
 
-#: app/src/ui/window.rs:2732 app/src/ui/window.rs:2735
+#: app/src/ui/window.rs:2751 app/src/ui/window.rs:2754
 msgid "Move to Inbox"
 msgstr "Pindahkan ke Kotak Masuk"
 
-#: app/src/ui/window.rs:2912
+#: app/src/ui/window.rs:2931
 msgid "Search all folders"
 msgstr "Cari di semua folder"
 
-#: app/src/ui/window.rs:2976
+#: app/src/ui/window.rs:2995
 msgid "Select mail from one account to tag it."
 msgstr "Pilih email dari satu akun untuk memberinya tag."
 
-#: app/src/ui/window.rs:2988
+#: app/src/ui/window.rs:3007
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Akun ini belum memiliki tag. Buat tag di Outlook."
 
-#: app/src/ui/window.rs:3109
+#: app/src/ui/window.rs:3128
 msgid "Add an account to reply or forward"
 msgstr "Tambahkan akun untuk membalas atau meneruskan"
 
-#: app/src/ui/window.rs:3214
+#: app/src/ui/window.rs:3233
 msgid "Could not include {file}: {reason}"
 msgstr "Tidak dapat menyertakan {file}: {reason}"
 
-#: app/src/ui/window.rs:3295
+#: app/src/ui/window.rs:3314
 msgid "The server had already sent this message."
 msgstr "Server sudah mengirim pesan ini."
 
-#: app/src/ui/window.rs:3300
+#: app/src/ui/window.rs:3319
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "Pesan ini dibatalkan di aplikasi lain dan tidak lagi berada di Draf."
 
-#: app/src/ui/window.rs:3316 app/src/ui/window.rs:3339
+#: app/src/ui/window.rs:3335 app/src/ui/window.rs:3358
 msgid "Could not open the draft: {reason}"
 msgstr "Tidak dapat membuka draf: {reason}"
 
-#: app/src/ui/window.rs:3639
+#: app/src/ui/window.rs:3658
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Salinan Penguin Mail ini dibuat tanpa dukungan masuk Microsoft."
 
-#: app/src/ui/window.rs:3653
+#: app/src/ui/window.rs:3672
 msgid "Continue in your browser"
 msgstr "Lanjutkan di peramban Anda"
 
-#: app/src/ui/window.rs:3703
+#: app/src/ui/window.rs:3722
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Salinan Penguin Mail ini dibuat tanpa dukungan masuk Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3706
+#: app/src/ui/window.rs:3725
 msgid "Set up your own Google project"
 msgstr "Siapkan proyek Google Anda sendiri"
 
-#: app/src/ui/window.rs:3725
+#: app/src/ui/window.rs:3744
 msgid "Get a Release"
 msgstr "Dapatkan Rilis"
 
-#: app/src/ui/window.rs:3849
+#: app/src/ui/window.rs:3868
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8787,84 +8791,84 @@ msgstr ""
 "Tidak dapat memeriksa pesan yang ditahan server untuk dikirim nanti, "
 "sehingga {account} tetap ada: {reason}"
 
-#: app/src/ui/window.rs:3860
+#: app/src/ui/window.rs:3879
 msgid "Remove {account}?"
 msgstr "Hapus {account}?"
 
-#: app/src/ui/window.rs:3879
+#: app/src/ui/window.rs:3898
 msgid "Remove Anyway"
 msgstr "Tetap Hapus"
 
-#: app/src/ui/window.rs:3892
+#: app/src/ui/window.rs:3911
 msgid "Removed {account}"
 msgstr "{account} dihapus"
 
-#: app/src/ui/window.rs:3894
+#: app/src/ui/window.rs:3913
 msgid "Could not remove {account}: {reason}"
 msgstr "Tidak dapat menghapus {account}: {reason}"
 
-#: app/src/ui/window.rs:4127 app/src/ui/window.rs:4225
+#: app/src/ui/window.rs:4146 app/src/ui/window.rs:4244
 msgid "Assistant"
 msgstr "Asisten"
 
-#: app/src/ui/window.rs:4135
+#: app/src/ui/window.rs:4154
 msgid "Add Account…"
 msgstr "Tambahkan Akun…"
 
-#: app/src/ui/window.rs:4136
+#: app/src/ui/window.rs:4155
 msgid "New Smart Mailbox…"
 msgstr "Kotak Surat Cerdas Baru…"
 
-#: app/src/ui/window.rs:4148
+#: app/src/ui/window.rs:4167
 msgid "Customize Mailboxes…"
 msgstr "Sesuaikan Kotak Surat…"
 
-#: app/src/ui/window.rs:4152 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4171 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Pintasan Papan Ketik"
 
-#: app/src/ui/window.rs:4161 app/src/ui/window.rs:4163
+#: app/src/ui/window.rs:4180 app/src/ui/window.rs:4182
 msgid "Main Menu"
 msgstr "Menu Utama"
 
-#: app/src/ui/window.rs:4237 app/src/ui/window.rs:4238
+#: app/src/ui/window.rs:4256 app/src/ui/window.rs:4257
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4318
+#: app/src/ui/window.rs:4337
 msgid "Open a conversation first."
 msgstr "Buka percakapan terlebih dahulu."
 
-#: app/src/ui/window.rs:4372
+#: app/src/ui/window.rs:4391
 msgid "Add a mail account first"
 msgstr "Tambahkan akun email terlebih dahulu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4693
+#: app/src/ui/window.rs:4712
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender dan kontak {account} telah terhubung."
 
-#: app/src/ui/window.rs:4809
+#: app/src/ui/window.rs:4828
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:4992
+#: app/src/ui/window.rs:5011
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:4994 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5013 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:5059
+#: app/src/ui/window.rs:5078
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:5085
+#: app/src/ui/window.rs:5104
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:5087
+#: app/src/ui/window.rs:5106
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -16324,34 +16328,34 @@ msgstr "Gantungan kunci menolak: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Aturan di komputer ini meneruskan pesan terlampir dari {address}."
 
-#: sync/src/services/caldav.rs:669
+#: sync/src/services/caldav.rs:678
 msgid "An event needs an ID to be imported."
 msgstr "Acara memerlukan ID agar dapat diimpor."
 
-#: sync/src/services/caldav.rs:728
+#: sync/src/services/caldav.rs:737
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Kalender CalDAV tidak dapat menyimpan berkas lampiran."
 
-#: sync/src/services/caldav.rs:734
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar has no files to share."
 msgstr "Kalender CalDAV tidak memiliki berkas untuk dibagikan."
 
-#: sync/src/services/caldav.rs:790
+#: sync/src/services/caldav.rs:799
 msgid "You are not a guest of this event."
 msgstr "Anda bukan tamu acara ini."
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:808
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail tidak dapat mengubah daftar kalender server CalDAV."
 
-#: sync/src/services/carddav.rs:373
+#: sync/src/services/carddav.rs:374
 msgid ""
 "Contact groups changed on another device. Refresh contacts and reopen the "
 "editor."
 msgstr ""
 "Grup kontak berubah di perangkat lain. Segarkan kontak dan buka editor lagi."
 
-#: sync/src/services/carddav.rs:380
+#: sync/src/services/carddav.rs:381
 msgid ""
 "Several groups have the same name. Rename them in the account before adding "
 "this contact."
@@ -16359,7 +16363,7 @@ msgstr ""
 "Beberapa grup memiliki nama yang sama. Ganti namanya di akun sebelum "
 "menambahkan kontak ini."
 
-#: sync/src/services/carddav.rs:625
+#: sync/src/services/carddav.rs:628
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -16367,7 +16371,7 @@ msgstr ""
 "Kontak sudah dibuat, tetapi beberapa grup tidak dapat disimpan. Coba lagi di "
 "editor ini agar selesai tanpa membuat kontak lain: {reason}"
 
-#: sync/src/services/carddav.rs:684
+#: sync/src/services/carddav.rs:687
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

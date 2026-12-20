@@ -39,6 +39,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A window left open through the night now changes its holiday look when the day changes, and takes it off again when the season ends. Before, it kept the old look until you changed a setting.
+- On a holiday, the tray icon keeps its unread dot under the hat.
+- A calendar subscription that cannot refresh now says why. Before, the Refresh button failed without a word.
+- When a link in Subscribe to Calendar Link does not work, the dialog stays open with the reason, and the link and name you typed stay in it.
+- A calendar whose changes were all very large events no longer stops syncing.
+- The installer stops when it cannot download the release signature on a system that can check it, and says when a system cannot check it.
+- A calendar subscription that fails to load waits ten minutes before it tries again, and a failed load no longer risks emptying the calendar.
+- A subscription link now refuses a website name that points to this computer or your local network. Links written as an address, and localhost, still work.
 - Oversized original attachments are refused before downloading, and allowing all attachments also shows images as allowed.
 - In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.
 - iCloud calendars that stayed empty now fill in. Penguin Mail reads every calendar once more after this update, and no longer marks an iCloud calendar as read when iCloud listed its events but sent none.
