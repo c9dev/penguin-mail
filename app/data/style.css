@@ -121,12 +121,18 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 .thread-row.compact .unread-dot { margin: 13px 0 0 2px; }
 .thread-list > row:selected .thread-text,
 .thread-list > row:hover .thread-text { border-bottom-color: transparent; }
-.thread-row .from { font-weight: 600; }
+.thread-row .from { font-weight: 500; }
 .thread-row.bold-senders .from,
 .thread-row.unread:not(.normal-unread) .from { font-weight: 800; }
+/* A read row steps back: regular weight and softer ink, so the unread
+   rows stand out at a glance (#414). At 85 % the sender and subject keep
+   about 7:1 on the list in light and 9:1 in dark, above the snippet's
+   75 %, so the order of the lines still reads. */
+.thread-row:not(.unread) .from,
+.thread-row:not(.unread) .subject { opacity: 0.85; }
 /* The sender's address beside the name, styled as the mockup's secondary
    text (R4): it lets a person spot a look-alike name. */
-.thread-row .subject { font-weight: 500; }
+.thread-row .subject { font-weight: 400; }
 .thread-row.unread:not(.normal-unread) .subject { font-weight: 700; }
 /* At 60 % the preview and a read date measured 3.6:1 on the list in
    light and 3.4:1 on a selected card. At 75 % they read 5.6:1 on the
