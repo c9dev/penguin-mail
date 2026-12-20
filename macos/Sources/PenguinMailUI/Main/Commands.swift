@@ -224,21 +224,20 @@ struct ListToolbar: ToolbarContent {
     let model: MainModel
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            ControlGroup {
-                mainButton(.newMessage, model)
-                if model.showsDrafts {
-                    Button {
-                        Task { await model.editDraft() }
-                    } label: {
-                        Label(tr("Edit"), systemImage: "square.and.pencil")
-                    }
-                    .disabled(model.selection == nil)
-                    .help(tr("Edit"))
-                    .accessibilityLabel(tr("Edit"))
+        ToolbarItemGroup(placement: .primaryAction) {
+            mainButton(.newMessage, model)
+            if model.showsDrafts {
+                Button {
+                    Task { await model.editDraft() }
+                } label: {
+                    Label(tr("Edit"), systemImage: "square.and.pencil")
                 }
+                .disabled(model.selection == nil)
+                .help(tr("Edit"))
+                .accessibilityLabel(tr("Edit"))
             }
         }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) { mainButton(.readState, model) }
         ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
         ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
@@ -256,29 +255,26 @@ struct MainToolbar: ToolbarContent {
     let model: MainModel
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            ControlGroup {
-                ForEach([MainAction.reply, .replyAll, .forward]) { mainButton($0, model) }
-            }
+        ToolbarItemGroup(placement: .primaryAction) {
+            ForEach([MainAction.reply, .replyAll, .forward]) { mainButton($0, model) }
         }
-        ToolbarItem(placement: .primaryAction) {
-            ControlGroup {
-                ForEach([MainAction.archive, .trash, .junk]) { mainButton($0, model) }
-            }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        ToolbarItemGroup(placement: .primaryAction) {
+            ForEach([MainAction.archive, .trash, .junk]) { mainButton($0, model) }
         }
-        ToolbarItem(placement: .primaryAction) {
-            ControlGroup {
-                mainButton(.flag, model)
-                Menu {
-                    FlagColorItems(model: model)
-                } label: {
-                    Label(tr("Flag Color"), systemImage: "flag.badge.ellipsis")
-                }
-                .disabled(!model.commands.isOn(.flagColor))
-                .help(tr("Flag Color"))
-                .accessibilityLabel(tr("Flag Color"))
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        ToolbarItemGroup(placement: .primaryAction) {
+            mainButton(.flag, model)
+            Menu {
+                FlagColorItems(model: model)
+            } label: {
+                Label(tr("Flag Color"), systemImage: "flag.badge.ellipsis")
             }
+            .disabled(!model.commands.isOn(.flagColor))
+            .help(tr("Flag Color"))
+            .accessibilityLabel(tr("Flag Color"))
         }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
             AssistantToggle(model: model.assistant)
         }
