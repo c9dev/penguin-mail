@@ -7,7 +7,7 @@
 
 use gtk::{gdk, glib, prelude::*};
 use mailrs_client::compose::is_html_signature;
-use mailrs_client::richtext::RichBody;
+use mailrs_client::richtext::{BlockKind, RichBody};
 
 /// The most of a copied HTML fragment read. A signature is a few lines,
 /// and a copy larger than this pastes as plain text.
@@ -97,7 +97,19 @@ fn decode(bytes: &[u8]) -> String {
 /// The Markdown a copied HTML fragment reads as, without the blank lines
 /// around it.
 fn markdown_of(html: &str) -> String {
-    RichBody::from_html(html).to_markdown().trim().to_string()
+    let mut body = RichBody::from_html(html);
+    // Copied words are text, so a `<`, `*` or `_` in them must not read as
+    // markup when the signature is rendered. Code keeps its characters.
+    for block in body.blocks.iter_mut().filter(|b| b.kind != BlockKind::Code) {
+        for span in block.spans.iter_mut().filter(|s| !s.style.code) {
+            span.text = span
+                .text
+                .replace('<', "\\<")
+                .replace('*', "\\*")
+                .replace('_', "\\_");
+        }
+    }
+    body.to_markdown().trim().to_string()
 }
 
 #[cfg(test)]
@@ -113,6 +125,14 @@ mod tests {
             "**Jane Doe**\n*Example Role*\n[example.com](https://example.com)"
         );
         assert_eq!(markdown_of("<p><br></p>"), "", "nothing to keep");
+    }
+
+    #[test]
+    fn copied_text_that_looks_like_markup_stays_text() {
+        assert_eq!(
+            markdown_of("<p>&lt;ok&gt; *word* snake_case</p>"),
+            "\\<ok> \\*word\\* snake\\_case"
+        );
     }
 
     #[test]

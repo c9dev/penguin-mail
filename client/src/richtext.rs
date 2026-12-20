@@ -1067,17 +1067,19 @@ fn style_faces(tag: &HtmlTag<'_>) -> (Option<bool>, Option<bool>) {
         let (Some(prop), Some(value)) = (parts.next(), parts.next()) else {
             continue;
         };
+        // `font-weight:700 !important` is still 700.
         let value = value.trim().to_ascii_lowercase();
+        let value = value.strip_suffix("!important").unwrap_or(&value).trim();
         match prop.trim().to_ascii_lowercase().as_str() {
             "font-weight" => {
-                faces.0 = match value.as_str() {
+                faces.0 = match value {
                     "bold" | "bolder" => Some(true),
                     "normal" | "lighter" => Some(false),
                     number => number.parse::<u16>().ok().map(|weight| weight >= 600),
                 }
             }
             "font-style" => {
-                faces.1 = match value.as_str() {
+                faces.1 = match value {
                     "italic" | "oblique" => Some(true),
                     "normal" => Some(false),
                     _ => None,
@@ -1666,6 +1668,8 @@ mod tests {
             "<meta charset=\"utf-8\"><b style=\"font-weight:normal;\" id=\"docs-internal-guid-1\"><p dir=\"ltr\"><span style=\"font-weight:700;font-style:normal\">Jane Doe</span><span style=\"font-weight:400\">, </span><span style=\"font-weight:400;font-style:italic\">Example Role</span></p></b>",
             // Plain tags still work, and a span inside them can turn them off.
             "<p><b>Jane Doe<span style=\"font-weight:normal\">, </span></b><em>Example Role</em></p>",
+            // A sheet's `!important` does not change the weight.
+            "<p><span style=\"font-weight:700 !important\">Jane Doe</span>, <span style=\"font-style: italic!important\">Example Role</span></p>",
         ] {
             assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
         }
