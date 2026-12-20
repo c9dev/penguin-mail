@@ -73,7 +73,7 @@ struct ContactsSidebar: View {
                 }
             }
         }
-        .safeAreaBar(edge: .top) { SpaceSwitchView(spaces: model.spaces) }
+        .spaceSwitch(model.spaces)
         .safeAreaBar(edge: .bottom) { SidebarFoot(model: model) }
     }
 }

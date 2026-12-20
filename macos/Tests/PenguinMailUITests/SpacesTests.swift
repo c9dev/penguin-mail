@@ -67,6 +67,11 @@ struct SpacesTests {
         #expect(calendar.spoken.hasSuffix("waiting for your answer"), "Rust's spoken name, with its count")
     }
 
+    @Test func eachSpaceHasItsOwnIcon() {
+        let icons = [SpaceKind.mail, .calendar, .contacts].map(SpaceSwitchView.symbol)
+        #expect(icons == ["envelope", "calendar", "person"])
+    }
+
     @Test func pickingCalendarShowsTheWeekAndIsRemembered() async throws {
         let mail = try demo()
         defer { mail.close() }

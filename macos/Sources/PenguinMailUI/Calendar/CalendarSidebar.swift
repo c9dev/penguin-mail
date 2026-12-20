@@ -30,7 +30,7 @@ struct CalendarSidebar: View {
                 }
             }
         }
-        .safeAreaBar(edge: .top) { SpaceSwitchView(spaces: model.spaces) }
+        .spaceSwitch(model.spaces)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: 0) {
                 if let bar = calendar.sidebar {

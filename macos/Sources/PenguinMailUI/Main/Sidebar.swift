@@ -11,9 +11,7 @@ struct Sidebar: View {
 
     var body: some View {
         SidebarList(model: model)
-        // A bar, so the list scrolls under it behind the edge effect rather
-        // than through the buttons.
-        .safeAreaBar(edge: .top) { SpaceSwitchView(spaces: model.spaces) }
+        .spaceSwitch(model.spaces)
         .safeAreaBar(edge: .bottom) { SidebarFoot(model: model) }
         .navigationTitle(tr("Mail"))
     }
