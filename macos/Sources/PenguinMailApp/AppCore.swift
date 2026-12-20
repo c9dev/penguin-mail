@@ -562,6 +562,8 @@ final class AppCore {
             await main.spaces.show(.contacts)
             await step(9, "contacts")
             await main.spaces.show(.mail)
+            await main.respond(.reply)
+            await step(10, "reply")
             FileHandle.standardError.write(Data("penguin-mail: tour done\n".utf8))
         }
     }

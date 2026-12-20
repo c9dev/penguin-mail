@@ -33,6 +33,15 @@ enum WindowDump {
     private static func describe(_ window: NSWindow) -> String {
         var text = "window \"\(window.title)\" \(Int(window.frame.width))x\(Int(window.frame.height))"
         text += window.isKeyWindow ? " key\n" : "\n"
+        // Where typing would go, and in a text view, where its cursor is.
+        if let responder = window.firstResponder {
+            text += "first responder \(type(of: responder))"
+            if let field = responder as? NSTextView {
+                text += " cursor \(field.selectedRange().location) of \(field.string.count)"
+                text += " line \"\(field.string.prefix(40).replacingOccurrences(of: "\n", with: "|"))\""
+            }
+            text += "\n"
+        }
         if let toolbar = window.toolbar {
             let shown = Set((toolbar.visibleItems ?? []).map { ObjectIdentifier($0) })
             text += "toolbar \"\(toolbar.identifier)\": \(toolbar.visibleItems?.count ?? 0) of \(toolbar.items.count) items fit\n"
