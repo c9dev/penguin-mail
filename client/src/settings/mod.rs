@@ -677,7 +677,7 @@ impl Default for Settings {
             show_booking_cards: true,
             read_bookings_with_assistant: true,
             file_away_alerts: false,
-            mark_read: MarkRead::Immediately,
+            mark_read: MarkRead::AfterDelay,
             follow_selection_direction: true,
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
