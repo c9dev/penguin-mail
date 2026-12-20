@@ -99,6 +99,11 @@ extension Conversation {
         switch step {
         case .confirm(let heading, let body, let lines, let verb):
             unsubscribing = UnsubscribeQuestion(heading: heading, body: body, lines: lines, verb: verb)
+        case .loadPage(let heading, let body, let url, let verb):
+            // The address goes where a list's name would, as plain text.
+            unsubscribing = UnsubscribeQuestion(
+                heading: heading, body: body,
+                lines: [UnsubscribeLineData(name: url, text: "", request: nil)], verb: verb)
         case .openPage(let url):
             if let page = URL(string: url) { openLink(page) }
         case .said(let line):

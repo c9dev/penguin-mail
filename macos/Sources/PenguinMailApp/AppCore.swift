@@ -36,6 +36,8 @@ final class AppCore {
     private(set) var settings: SettingsModel?
     /// What the About window says.
     let about: AboutModel
+    /// The hidden web view Rust reads unsubscribe pages with.
+    @ObservationIgnored private var unsubscribeHost: UnsubscribeWebHost?
     /// The Automatic Reply sheet, while one is open.
     private(set) var autoReplying: AutoReplyModel?
     /// Opens the Settings window. The window's view hands it over as it
@@ -208,7 +210,21 @@ final class AppCore {
         core.wireNotices(center: SystemCenter.available ? SystemCenter() : nil)
         core.letters = LetterKeys(main: core.main)
         core.letters?.start()
+        core.startUnsubscribeHost()
         return core
+    }
+
+    /// Gives Rust the hidden web view it reads unsubscribe pages with.
+    /// Until Rust answers, a list whose way out is a page goes to the
+    /// person's own browser.
+    private func startUnsubscribeHost() {
+        let host = UnsubscribeWebHost()
+        unsubscribeHost = host
+        let mail = mail
+        Task { [weak host] in
+            guard let page = try? await mail.setUnsubscribeHost(host: host ?? UnsubscribeWebHost()) else { return }
+            host?.events = page
+        }
     }
 
     /// Lets the core go. A message inside its Undo delay is sent first, or
@@ -224,6 +240,8 @@ final class AppCore {
         autoReplyClosed()
         networkWatch?.stop()
         networkWatch = nil
+        unsubscribeHost?.stop()
+        unsubscribeHost = nil
         main.stop()
         // The chat ends with the app: Rust denies what waits on a yes and
         // drops the turn without waiting on a model, and nothing it says

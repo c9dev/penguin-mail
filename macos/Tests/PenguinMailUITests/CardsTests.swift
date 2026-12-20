@@ -440,6 +440,39 @@ struct CardsTests {
         #expect(opened.count == 1 && opened[0].path.hasSuffix("/linden-books"), "\(opened)")
     }
 
+    @Test func aPageThatWillBeLoadedAsksBeforeAnythingIsContacted() async throws {
+        let (model, mail) = try await shown("20% off travel guides this weekend")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var steps: [UnsubscribeStep] = [
+            .loadPage(
+                heading: "Load Unsubscribe Pages?", body: "Loading these pages contacts their servers.",
+                url: "https://lists.example/leave", verb: "Load Pages"),
+            .confirm(
+                heading: "Unsubscribe from Linden Books?", body: nil,
+                lines: [UnsubscribeLineData(name: "Linden Books", text: "press “Unsubscribe” on lists.example", request: nil)],
+                verb: "Unsubscribe"),
+            .said(line: "Unsubscribed from Linden Books"),
+        ]
+        conversation.leaver = { _, _ in steps.removeFirst() }
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        conversation.unsubscribing = UnsubscribeQuestion(heading: "", body: nil, lines: [], verb: "")
+        await conversation.answerUnsubscribe(true)
+        let consent = try #require(conversation.unsubscribing)
+        #expect(consent.heading == "Load Unsubscribe Pages?")
+        #expect(consent.verb == "Load Pages")
+        #expect(consent.lines.first?.name == "https://lists.example/leave", "the address is shown as text")
+        await conversation.answerUnsubscribe(true)
+        let press = try #require(conversation.unsubscribing)
+        #expect(press.verb == "Unsubscribe")
+        #expect(press.lines.first?.text.hasPrefix("press “Unsubscribe”") == true)
+        #expect(said.isEmpty, "nothing is pressed before the second yes")
+        await conversation.answerUnsubscribe(true)
+        #expect(conversation.unsubscribing == nil)
+        #expect(said == ["Unsubscribed from Linden Books"])
+    }
+
     @Test func blockSenderAsksFirst() async throws {
         let (model, mail) = try await shown("20% off travel guides this weekend")
         defer { model.stop(); mail.close() }
