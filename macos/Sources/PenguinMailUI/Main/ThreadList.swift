@@ -65,6 +65,11 @@ struct ThreadList: View {
             // them all.
             VStack(spacing: 0) {
                 ListHeaderView(model: model)
+                ForEach(model.storageBands, id: \.account) { band in
+                    StorageBandView(
+                        band: band, review: { model.reviewStorage(band) },
+                        hide: { model.hideStorageBand(band) })
+                }
                 if !model.banners.isEmpty {
                     ForEach(model.banners, id: \.account) { banner in
                         HStack {

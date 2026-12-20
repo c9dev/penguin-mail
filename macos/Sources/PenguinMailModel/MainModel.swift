@@ -332,6 +332,13 @@ public final class MainModel {
     @ObservationIgnored var barReader: (@MainActor () async -> CategoryBarData?)?
     /// The tabs over the inbox, or none where Rust shows no bar.
     public internal(set) var categoryBar: CategoryBarData?
+    /// The warnings for accounts whose server is nearly full that show over
+    /// the open mailbox. Rust chooses them, words them and remembers which
+    /// the person closed.
+    public internal(set) var storageBands: [StorageBandData] = []
+    @ObservationIgnored var bandTicket = 0
+    /// How the bands are read; tests put their own here to hold an answer.
+    @ObservationIgnored var bandReader: (@MainActor (MailboxKey) async -> [StorageBandData])?
     /// Gmail's wish for the settings permission, while the question shows.
     public internal(set) var permission: PermissionAsk?
     private var listTask: Task<Void, Never>?
@@ -587,6 +594,7 @@ public final class MainModel {
             settingsChanged(effects)
         case .storageChanged:
             storageChanged()
+            Task { await refreshStorageBands() }
         case .contactsNeedPermission(let account):
             // Google withheld the permission to read this account's
             // contacts: Rust words the question, the window puts it.
@@ -761,12 +769,14 @@ public final class MainModel {
         hasMore = false
         deselect()
         categoryBar = nil
+        storageBands = []
         // A mailbox chosen in the sidebar replaces the search: Rust ends
         // it before it shows the mailbox, and the field empties without
         // telling Rust again, which would put the old mailbox back.
         if mailbox?.isSearch == true || !searchText.isEmpty { list?.endSearch() }
         list?.show(mailbox: key)
         Task { await refreshCategoryBar() }
+        Task { await refreshStorageBands() }
         endingSearch = true
         searchText = ""
         endingSearch = false
