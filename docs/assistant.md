@@ -129,7 +129,9 @@ Preferences > AI > Safety has two switches, both off by default:
 Original files are limited to 5 MB each and 20 MB per answer and go to the selected provider only
 when requested. They are never executed. OpenAI Responses accepts supported
 Office documents and spreadsheets as file inputs. Claude Code and connections under **Local Server** (including Qwen) receive
-supported pictures as images when allowed. For other attachments they read
+supported pictures as images when allowed. Claude Code does not pass other
+files from a tool to the model: it saves them to disk and hands over a path the
+model cannot open, so Penguin Mail offers it no original files. For other attachments they read
 extracted text from plain text, HTML and PDFs, even with Allow Any Attachment
 on. Scanned PDFs without a text layer need OCR before these connections can
 read them. Other file formats return an error if text extraction is unavailable.

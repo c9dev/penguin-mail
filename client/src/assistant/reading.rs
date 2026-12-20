@@ -125,7 +125,6 @@ impl Reader {
             .as_str()
             .ok_or("Give an attachment name or number.")?;
         let file = named_attachment(&body.attachments, wanted)?;
-        check_size(&file.mime_type, &file.filename, input, file.size)?;
         check_file(
             &file.mime_type,
             &file.filename,
@@ -133,6 +132,7 @@ impl Reader {
             self.images,
             self.files,
         )?;
+        check_size(&file.mime_type, &file.filename, input, file.size)?;
         let sync = self
             .sync
             .as_ref()
@@ -459,6 +459,30 @@ mod tests {
                 .await
                 .is_err()
         );
+    }
+
+    #[tokio::test]
+    async fn an_oversized_image_with_images_off_gets_the_permission_message() {
+        let meta = serde_json::from_value::<MessageMeta>(json!({
+            "account_id": 1, "id": "1", "thread_id": "t", "rfc822_msgid": null,
+            "from": null, "to": [], "cc": [], "subject": "S", "date": 0,
+            "snippet": "", "size": 0, "has_attachments": true,
+        }))
+        .unwrap();
+        let body = serde_json::from_value::<MessageBody>(json!({"text": "", "attachments": [{
+            "part_id": "1", "filename": "big.png", "mime_type": "image/png",
+            "size": 6 * 1024 * 1024, "attachment_id": null, "content_id": null,
+        }]}))
+        .unwrap();
+        let reader = Reader::new(vec![(meta, Arc::new(body))], None);
+        let error = reader
+            .read(
+                "read_thread_attachment",
+                &json!({"message_id": "1", "attachment": "1"}),
+            )
+            .await
+            .unwrap_err();
+        assert!(error.contains("disabled in AI preferences"), "{error}");
     }
 
     #[test]
