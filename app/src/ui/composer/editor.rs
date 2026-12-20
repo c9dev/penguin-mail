@@ -22,7 +22,7 @@ use super::richbuffer::{self, Anchors};
 use mailrs_client::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
-use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 
@@ -630,6 +630,48 @@ impl Editor {
                 true => style.highlight = color,
                 false => style.color = color,
             }
+            *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
+        }
+        self.busy.set(false);
+    }
+
+    /// Sets the font of the selection, or of what typing takes next, to
+    /// `font`; `None` is the mail's own font. Markdown has no font mark, so
+    /// there the bar hides the picker and this says nothing.
+    pub fn set_font(&self, font: Option<Font>) {
+        self.restyle(
+            |style| style.font = font,
+            |buffer, from, to| richbuffer::set_font(buffer, from, to, font),
+        );
+    }
+
+    /// Sets the size, in points, of the selection or of what typing takes
+    /// next; `None` is the mail's own size.
+    pub fn set_size(&self, points: Option<u8>) {
+        self.restyle(
+            |style| style.size = points,
+            |buffer, from, to| richbuffer::set_size(buffer, from, to, points),
+        );
+    }
+
+    /// Applies one character style to the selection, or to what typing
+    /// takes next when nothing is selected.
+    fn restyle(
+        &self,
+        pending: impl FnOnce(&mut Style),
+        selected: impl FnOnce(&gtk::TextBuffer, &gtk::TextIter, &gtk::TextIter),
+    ) {
+        let buffer = &self.buffer;
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        self.busy.set(true);
+        if let Some((start, end)) = buffer.selection_bounds() {
+            selected(buffer, &start, &end);
+        } else {
+            let cursor = buffer.iter_at_mark(&buffer.get_insert());
+            let (mut style, link) = self.next_style(&cursor);
+            pending(&mut style);
             *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
         }
         self.busy.set(false);
@@ -1668,6 +1710,8 @@ impl Editor {
             }
             richbuffer::paint_color(buffer, &from, &to, style.color);
             richbuffer::paint_highlight(buffer, &from, &to, style.highlight);
+            richbuffer::set_font(buffer, &from, &to, style.font);
+            richbuffer::set_size(buffer, &from, &to, style.size);
             // The line keeps its kind, so typing at its end stays in it.
             // Text at the start of a line has no tags yet, so the line's own
             // first character, now behind it, says what the line is.
@@ -1947,6 +1991,38 @@ pub(super) mod checks {
         the_quote_button_goes_one_level_at_a_time();
         alignment_follows_the_lines_the_cursor_touches();
         paint_colors_the_selection_and_what_is_typed();
+        font_and_size_style_the_selection_and_what_is_typed();
+    }
+
+    fn font_and_size_style_the_selection_and_what_is_typed() {
+        let (_view, editor) = opened("plain words");
+        select(&editor, 6, 11);
+        editor.set_font(Some(Font::Georgia));
+        editor.set_size(Some(14));
+        let style = editor.rich().blocks[0].spans[1].style;
+        assert_eq!((style.font, style.size), (Some(Font::Georgia), Some(14)));
+        // One font replaces another, and None takes it off.
+        editor.set_font(Some(Font::Verdana));
+        assert_eq!(
+            editor.rich().blocks[0].spans[1].style.font,
+            Some(Font::Verdana)
+        );
+        editor.set_font(None);
+        editor.set_size(None);
+        assert_eq!(editor.rich().blocks[0].spans.len(), 1);
+        // With no selection they are what typing takes.
+        let (_view, editor) = opened("plain");
+        cursor_at(&editor, 5);
+        editor.set_size(Some(18));
+        editor.buffer.insert_at_cursor(" big");
+        let spans = editor.rich().blocks[0].spans.clone();
+        assert_eq!(spans.last().unwrap().style.size, Some(18));
+        // Markdown has no mark for either, so the body stays as written.
+        let (_view, editor) = opened("plain words");
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        select(&editor, 6, 11);
+        editor.set_font(Some(Font::Georgia));
+        assert_eq!(editor.source(), "plain words");
     }
 
     fn paint_colors_the_selection_and_what_is_typed() {

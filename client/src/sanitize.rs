@@ -980,6 +980,22 @@ mod body_tests {
     }
 
     #[test]
+    fn a_composer_font_and_size_reach_the_reader() {
+        let sent = crate::richtext::RichBody::from_markdown("x")
+            .with_defaults(&crate::richtext::TypeDefaults {
+                font: Some(crate::richtext::Font::Georgia),
+                size: Some(12),
+                color: None,
+            })
+            .to_html();
+        let out = clean(&sent);
+        assert!(
+            out.contains("font-family:Georgia,'Times New Roman',serif;font-size:12pt"),
+            "{out}"
+        );
+    }
+
+    #[test]
     fn quoted_values_in_the_body_style_stay_quoted() {
         let out = clean("<body style=\"font-family:&quot;Segoe UI&quot;,Arial\"><p>x</p></body>");
         assert_eq!(

@@ -14,7 +14,7 @@ use mailrs_domain::translate::gettext;
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
 use mailrs_client::richtext::{
-    Align, Block, BlockKind, RichBody, Span, Style, hex_color, parse_color,
+    Align, Block, BlockKind, Font, RichBody, Span, Style, hex_color, parse_color,
 };
 
 /// A picture shown in the text: the anchor it sits in, where the picture
@@ -56,6 +56,8 @@ pub const MARKER: &str = "marker";
 const LINK: &str = "link:";
 const COLOR: &str = "color:";
 const HIGHLIGHT: &str = "highlight:";
+const FONT: &str = "font:";
+const SIZE: &str = "size:";
 /// The style tags, in the order the formatting bar shows them.
 pub const STYLES: [&str; 5] = ["bold", "italic", "strike", "underline", "code"];
 /// The line kinds, as tag names.
@@ -299,6 +301,55 @@ pub fn highlight_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
     tag
 }
 
+/// The tag setting text in `font`, made the first time it is used.
+pub fn font_tag(buffer: &gtk::TextBuffer, font: Font) -> gtk::TextTag {
+    let name = format!("{FONT}{}", font.name());
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    // Pango takes the same fallback list the mail carries, minus the quotes.
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .family(font.css().replace('\'', ""))
+        .build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// The tag setting text `points` high, made the first time it is used.
+pub fn size_tag(buffer: &gtk::TextBuffer, points: u8) -> gtk::TextTag {
+    let name = format!("{SIZE}{points}");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .size_points(f64::from(points))
+        .build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// Sets the font on the range to `font`, or takes it off when `None`.
+pub fn set_font(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    font: Option<Font>,
+) {
+    replace(buffer, from, to, FONT, font.map(|f| font_tag(buffer, f)));
+}
+
+/// Sets the size on the range to `points`, or takes it off when `None`.
+pub fn set_size(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    points: Option<u8>,
+) {
+    replace(buffer, from, to, SIZE, points.map(|p| size_tag(buffer, p)));
+}
+
 /// Sets the color tags named by `prefix` on the range to exactly `color`:
 /// the others come off, since one color replaces another rather than
 /// mixing with it.
@@ -309,6 +360,21 @@ fn paint(
     prefix: &str,
     color: Option<[u8; 3]>,
 ) {
+    let tag = color.map(|color| match prefix {
+        COLOR => color_tag(buffer, color),
+        _ => highlight_tag(buffer, color),
+    });
+    replace(buffer, from, to, prefix, tag);
+}
+
+/// Puts `tag` on the range in place of every other tag named by `prefix`.
+fn replace(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    prefix: &str,
+    tag: Option<gtk::TextTag>,
+) {
     let mut stale = Vec::new();
     buffer.tag_table().foreach(|tag| {
         if tag.name().is_some_and(|name| name.starts_with(prefix)) {
@@ -318,11 +384,7 @@ fn paint(
     for tag in stale {
         buffer.remove_tag(&tag, from, to);
     }
-    if let Some(color) = color {
-        let tag = match prefix {
-            COLOR => color_tag(buffer, color),
-            _ => highlight_tag(buffer, color),
-        };
+    if let Some(tag) = tag {
         buffer.apply_tag(&tag, from, to);
     }
 }
@@ -347,6 +409,23 @@ pub fn paint_highlight(
     paint(buffer, from, to, HIGHLIGHT, color);
 }
 
+/// The names of the tags a span owns beyond the fixed ones: its link, color,
+/// highlight, font and size. They are made on first use.
+fn dynamic_tags(buffer: &gtk::TextBuffer, span: &Span) -> Vec<String> {
+    let style = span.style;
+    [
+        span.link.as_ref().map(|url| link_tag(buffer, url)),
+        style.color.map(|c| color_tag(buffer, c)),
+        style.highlight.map(|c| highlight_tag(buffer, c)),
+        style.font.map(|f| font_tag(buffer, f)),
+        style.size.map(|pt| size_tag(buffer, pt)),
+    ]
+    .into_iter()
+    .flatten()
+    .filter_map(|tag| tag.name().map(|n| n.to_string()))
+    .collect()
+}
+
 /// Whether `tag` belongs to the rich body: a style, a link, a line kind or
 /// a list marker. The spelling checker's tags do not.
 fn is_body_tag(tag: &gtk::TextTag) -> bool {
@@ -359,6 +438,8 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
             || name.starts_with(LINK)
             || name.starts_with(COLOR)
             || name.starts_with(HIGHLIGHT)
+            || name.starts_with(FONT)
+            || name.starts_with(SIZE)
     })
 }
 
@@ -413,6 +494,10 @@ pub fn style_at(iter: &gtk::TextIter) -> (Style, Option<String>) {
                     style.color = parse_color(hex);
                 } else if let Some(hex) = other.strip_prefix(HIGHLIGHT) {
                     style.highlight = parse_color(hex);
+                } else if let Some(family) = other.strip_prefix(FONT) {
+                    style.font = Font::ALL.into_iter().find(|f| f.name() == family);
+                } else if let Some(points) = other.strip_prefix(SIZE) {
+                    style.size = points.parse().ok();
                 }
             }
         }
@@ -838,24 +923,7 @@ pub fn write(
                     names.push(name);
                 }
             }
-            let mut owned: Vec<String> = Vec::new();
-            if let Some(name) = span
-                .link
-                .as_ref()
-                .and_then(|url| link_tag(buffer, url).name())
-            {
-                owned.push(name.to_string());
-            }
-            if let Some(color) = span.style.color
-                && let Some(name) = color_tag(buffer, color).name()
-            {
-                owned.push(name.to_string());
-            }
-            if let Some(highlight) = span.style.highlight
-                && let Some(name) = highlight_tag(buffer, highlight).name()
-            {
-                owned.push(name.to_string());
-            }
+            let owned = dynamic_tags(buffer, span);
             for name in &owned {
                 names.push(name);
             }
@@ -1037,24 +1105,7 @@ pub fn insert_spans(
         }
         // Dynamic tags (the link, the colors) own their names here so the
         // references in `names` stay valid through the insertion.
-        let mut owned: Vec<String> = Vec::new();
-        if let Some(name) = span
-            .link
-            .as_ref()
-            .and_then(|url| link_tag(buffer, url).name())
-        {
-            owned.push(name.to_string());
-        }
-        if let Some(color) = span.style.color
-            && let Some(name) = color_tag(buffer, color).name()
-        {
-            owned.push(name.to_string());
-        }
-        if let Some(highlight) = span.style.highlight
-            && let Some(name) = highlight_tag(buffer, highlight).name()
-        {
-            owned.push(name.to_string());
-        }
+        let owned = dynamic_tags(buffer, span);
         for name in &owned {
             names.push(name);
         }

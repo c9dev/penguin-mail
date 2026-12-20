@@ -239,6 +239,24 @@ mod tests {
     }
 
     #[test]
+    fn the_writing_defaults_survive_a_save() {
+        use crate::richtext::{Font, TypeDefaults};
+        use crate::settings::Change;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        let mut settings = Settings::default();
+        assert_eq!(settings.compose_defaults, TypeDefaults::default());
+        Change::ComposeDefaults(TypeDefaults {
+            font: Some(Font::Georgia),
+            size: Some(12),
+            color: Some([0x00, 0x00, 0xff]),
+        })
+        .apply(&mut settings);
+        settings.save(&path).unwrap();
+        assert_eq!(Settings::load(&path), settings);
+    }
+
+    #[test]
     fn a_broken_file_is_kept_aside_and_not_saved_over() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.toml");
