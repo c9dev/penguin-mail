@@ -294,23 +294,53 @@ What differs on a Mac:
 - **Reading an unsubscribe page out of sight** needs a hidden web view,
   which the Mac app does not have yet.
 
-## Linux only
+## What is Linux only
 
-GNOME Online Accounts and the snap keyring plug notice appear only in the
-Linux app. A Mac has neither.
+These parts of the GTK app have no Mac counterpart on purpose. A Mac has
+the system's own way of doing each.
 
-## Still to come
+- **GNOME Online Accounts** (`ui/goa_page.rs`, `window/goa_banner.rs`, the
+  "Add to Online Accounts" rows in Settings). A Mac signs in to Google in the
+  browser and keeps every secret in the keychain.
+- **The Secret portal and the snap keyring notice.** The keychain replaces
+  them.
+- **Flatpak and sandbox setup** (`ui/sandbox_setup.rs`). It helps a Linux user
+  allow `bwrap`. The Mac cannot run skill scripts, so the Skills group says
+  so.
+- **The AppImage updater and the in-app update banner**
+  (`client/src/appimage.rs`, `app/src/app/updates.rs`, `update/`,
+  `app.check-for-updates` and its three companions). The Mac app is updated
+  where it came from.
+- **The tray icon** (`app/src/tray*`). The Dock icon, its badge and its menu
+  do the same work.
+- **Start in the Tray at Login** (`autostart.rs`). See the follow-ups.
+- **Pull to check for mail** (`ui/thread_list/pull.rs`). A Mac has Check for
+  Mail, Command-Shift-N.
 
-Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: the remaining app shell with loose messages,
-storage warnings and the restart offer (J). The main window's
-toolbar is the system's own, which the person customizes.
+## Follow-ups
 
-The calendar differs from the GTK app in a few places the owner decides on:
-one page with no swipe between weeks and no narrow mode, the event editor as a
-sheet, the GTK app's keys, and `.ics` files, which the app accepts and opens
-in Phase J.
+Parity means what works in the GTK app on macOS today. What is missing,
+with what it costs, so the owner can order it. Each has a task in
+`docs/superpowers/plans/2026-12-15-macos-full-swiftui.md` (J19 onward).
 
-Not in the first release, because they do nothing on a Mac today or are new:
-the menu bar extra and background mode, start at login, and the update
-check.
+- **Go to Mailbox 1 to 9 and the Flag Color keys.** The GTK app binds
+  Alt+1..9 and Control+Alt+1..7. The Mac has Flag Color in the row menu and
+  no numbered mailboxes. (J19)
+- **The Sent question when trashing from a smart mailbox.** "Also Move Sent
+  Messages to Trash?" is not asked on the Mac, so the Sent copies stay and the
+  conversation can stay in the smart mailbox. (J20)
+- **Import a signature from Gmail.** The Mac has the signature editor and no
+  import button. (J21)
+- **Alt text for an inline picture, and the folded reply quote.** The Mac
+  editor shows the quote in the body. (J22)
+- **Every conversation with this person, and picking several contacts
+  with a Select mode.** (J23)
+- **New Focus Time or Out of Office from a menu.** The calendar draws these
+  events and the editor can make them. (J24)
+- **A menu bar extra, start at login, and an update check.** New on a
+  Mac rather than a gap: they need decisions about a Login Item and where the
+  app is updated from.
+
+macOS conventions held as differences unless the owner asks otherwise:
+no search field in Settings, and toolbars that customize through the system
+rather than a Customize Toolbar dialog.
