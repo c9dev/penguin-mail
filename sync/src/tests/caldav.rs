@@ -132,13 +132,40 @@ async fn a_whole_read_pages_by_fifty_and_ends_with_a_sync_token() {
                 assert!(
                     got.next_sync
                         .as_deref()
-                        .is_some_and(|t| t.starts_with("sync:"))
+                        .is_some_and(|t| t.starts_with("sync2:"))
                 );
                 break;
             }
         }
     }
     assert_eq!(pages, 3);
+}
+
+#[tokio::test]
+async fn a_server_that_lists_events_and_returns_none_gives_no_sync_token() {
+    let (dav, _, caldav) = adapter().await;
+    dav.put_resource(&format!("{WORK}a.ics"), &one_off_ics("a", "Lunch"));
+    dav.with(|s| s.fetch_nothing = true);
+    assert!(matches!(
+        read_all(&caldav, None).await,
+        Err(BackendError::Refused(_))
+    ));
+    dav.with(|s| s.fetch_nothing = false);
+    let (events, _, _, token) = read_all(&caldav, None).await.unwrap();
+    assert_eq!(events.len(), 1);
+    assert!(token.is_some());
+}
+
+#[tokio::test]
+async fn a_sync_token_from_an_older_version_reads_the_calendar_whole() {
+    let (dav, _, caldav) = adapter().await;
+    dav.put_resource(&format!("{WORK}a.ics"), &one_off_ics("a", "Lunch"));
+    let (_, _, _, token) = read_all(&caldav, None).await.unwrap();
+    let older = token.unwrap().replacen("sync2:", "sync:", 1);
+    assert!(matches!(
+        read_all(&caldav, Some(&older)).await,
+        Err(BackendError::StateLost)
+    ));
 }
 
 #[tokio::test]

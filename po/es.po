@@ -16160,23 +16160,23 @@ msgstr "El depósito de claves se ha negado: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Una regla de este equipo ha reenviado el mensaje adjunto de {address}."
 
-#: sync/src/services/caldav.rs:654
+#: sync/src/services/caldav.rs:669
 msgid "An event needs an ID to be imported."
 msgstr "Un evento necesita un identificador para importarse."
 
-#: sync/src/services/caldav.rs:713
+#: sync/src/services/caldav.rs:728
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Un calendario CalDAV no puede guardar archivos adjuntos."
 
-#: sync/src/services/caldav.rs:719
+#: sync/src/services/caldav.rs:734
 msgid "A CalDAV calendar has no files to share."
 msgstr "Un calendario CalDAV no tiene archivos que compartir."
 
-#: sync/src/services/caldav.rs:775
+#: sync/src/services/caldav.rs:790
 msgid "You are not a guest of this event."
 msgstr "No eres invitado de este evento."
 
-#: sync/src/services/caldav.rs:784
+#: sync/src/services/caldav.rs:799
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Penguin Mail no puede cambiar la lista de calendarios de un servidor CalDAV."

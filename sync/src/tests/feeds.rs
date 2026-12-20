@@ -125,9 +125,11 @@ async fn a_name_the_person_typed_survives_the_feeds_own() {
 #[tokio::test]
 async fn a_304_keeps_the_events_and_a_failure_keeps_them_and_marks_the_calendar() {
     let s = subscribed("").await;
+    // The conditional request must carry the stored ETag, and goes once.
     Mock::given(method("GET"))
         .and(header("if-none-match", "\"a\""))
         .respond_with(ResponseTemplate::new(304))
+        .expect(1)
         .mount(&s.server)
         .await;
     Mock::given(method("GET"))
@@ -136,12 +138,26 @@ async fn a_304_keeps_the_events_and_a_failure_keeps_them_and_marks_the_calendar(
                 .insert_header("etag", "\"a\"")
                 .set_body_string(FEED),
         )
+        .expect(1)
         .mount(&s.server)
         .await;
     s.copy.refresh(s.holder, NOW).await.unwrap();
-    // Due again: the second request carries the etag and gets a 304.
-    s.copy.refresh_feed(s.holder, &s.calendar).await.unwrap();
     assert_eq!(event_count(&s).await, 3);
+    // Due again, with the validators kept: the second request is conditional.
+    let holder = s.holder;
+    s.db.write(move |c| {
+        c.execute(
+            "UPDATE feeds SET fetched_at = 0 WHERE account_id = ?1",
+            [holder],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    s.copy.refresh(s.holder, NOW + 1).await.unwrap();
+    assert_eq!(event_count(&s).await, 3);
+    s.server.verify().await;
+    // A read that fails keeps the events and marks the calendar.
     s.server.reset().await;
     Mock::given(method("GET"))
         .respond_with(ResponseTemplate::new(500))
@@ -149,7 +165,6 @@ async fn a_304_keeps_the_events_and_a_failure_keeps_them_and_marks_the_calendar(
         .await;
     s.copy.refresh_feed(s.holder, &s.calendar).await.unwrap();
     assert_eq!(event_count(&s).await, 3, "a failed read keeps the events");
-    let holder = s.holder;
     let problems = s.db.read(move |c| feeds::errors(c, holder)).await.unwrap();
     assert_eq!(problems.len(), 1);
 }

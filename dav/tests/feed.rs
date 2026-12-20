@@ -23,6 +23,8 @@ async fn a_304_answers_unchanged_and_the_validators_go_out() {
         .and(header("if-none-match", "\"v1\""))
         .and(wiremock::matchers::header_exists("if-modified-since"))
         .respond_with(ResponseTemplate::new(304))
+        // Matches only when both stored validators go out, and exactly once.
+        .expect(1)
         .mount(&server)
         .await;
     let seen = Validators {
