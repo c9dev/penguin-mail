@@ -117,9 +117,14 @@ impl CalendarService for Feeds {
         };
         let due = feed.fetched_at.is_none_or(|at| now - at >= wait * 1000);
         // A read of the whole calendar has no validators to send: the
-        // answer must hold every event, not say nothing changed.
-        if token.is_some() && !due {
-            return Ok(unchanged());
+        // answer must hold every event, not say nothing changed. One that
+        // failed still waits out its retry, but a calendar read fine and
+        // without a token (its copy was emptied) is read again at once.
+        if !due && (token.is_some() || feed.error.is_some()) {
+            return match token {
+                Some(_) => Ok(unchanged()),
+                None => Err(BackendError::Offline(feed.error.unwrap_or_default())),
+            };
         }
         let seen = match token {
             Some(_) => Validators {
@@ -162,14 +167,17 @@ impl CalendarService for Feeds {
             Err((err, id)) => {
                 tracing::info!(account = account_id, calendar = id, %err, "could not read a calendar link");
                 let why = reason(&err);
+                let failure = err.to_string();
                 self.db
                     .write(move |c| feeds::failed(c, account_id, &id, now, &why))
                     .await
                     .map_err(stored)?;
-                return Ok(model::EventPage {
-                    next_sync: token.map(str::to_string),
-                    ..model::EventPage::default()
-                });
+                // A whole read that failed is no empty calendar: an empty
+                // page would let the copy sweep every event.
+                return match token {
+                    Some(_) => Ok(unchanged()),
+                    None => Err(BackendError::Offline(failure)),
+                };
             }
         };
         let interval = read
