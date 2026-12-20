@@ -889,8 +889,8 @@ msgstr ""
 "CalDAV 伺服器，例如 Nextcloud。若伺服器使用兩步驟登入，請為 Penguin Mail 建立"
 "應用程式密碼。"
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1615
-#: app/src/ui/calendar/sidebar.rs:1626
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1614
+#: app/src/ui/calendar/sidebar.rs:1625
 msgid "Add Calendar"
 msgstr "新增行事曆"
 
@@ -2244,7 +2244,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr "僅有可變更此行事曆的人能檢視詳細資料"
 
 #: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/calendar/sidebar.rs:1679 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/sidebar.rs:1678 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "顏色"
@@ -3205,53 +3205,53 @@ msgstr "假日行事曆…"
 msgid "Subscribe to Calendar Link…"
 msgstr "訂閱日曆連結…"
 
-#: app/src/ui/calendar/sidebar.rs:1604
+#: app/src/ui/calendar/sidebar.rs:1603
 msgid "Without an Account"
 msgstr "無帳號"
 
-#: app/src/ui/calendar/sidebar.rs:1646
+#: app/src/ui/calendar/sidebar.rs:1645
 msgid "Hide from the List"
 msgstr "從清單隱藏"
 
-#: app/src/ui/calendar/sidebar.rs:1651
+#: app/src/ui/calendar/sidebar.rs:1650
 msgid "Unmute Reminders"
 msgstr "取消提醒靜音"
 
-#: app/src/ui/calendar/sidebar.rs:1652
+#: app/src/ui/calendar/sidebar.rs:1651
 msgid "Mute Reminders"
 msgstr "將提醒靜音"
 
-#: app/src/ui/calendar/sidebar.rs:1671
+#: app/src/ui/calendar/sidebar.rs:1670
 msgid "Original Color"
 msgstr "原始顏色"
 
-#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/window.rs:4095
+#: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/window.rs:4095
 msgid "Refresh"
 msgstr "重新整理"
 
-#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "重新命名…"
 
-#: app/src/ui/calendar/sidebar.rs:1685 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "刪除…"
 
-#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1687 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "取消訂閱…"
 
-#: app/src/ui/calendar/sidebar.rs:1715
+#: app/src/ui/calendar/sidebar.rs:1714
 msgid "Show {calendar}"
 msgstr "顯示 {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1734
+#: app/src/ui/calendar/sidebar.rs:1733
 msgid "Hidden Calendars"
 msgstr "隱藏的行事曆"
 
-#: app/src/ui/calendar/sidebar.rs:1754
+#: app/src/ui/calendar/sidebar.rs:1753
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} 個隱藏的行事曆"

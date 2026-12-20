@@ -899,8 +899,8 @@ msgstr ""
 "Nextcloud 등의 CalDAV 서버입니다. 2단계 로그인을 사용한다면 Penguin Mail용 "
 "앱 비밀번호를 만드세요."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1615
-#: app/src/ui/calendar/sidebar.rs:1626
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1614
+#: app/src/ui/calendar/sidebar.rs:1625
 msgid "Add Calendar"
 msgstr "캘린더 추가"
 
@@ -2281,7 +2281,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr "이 캘린더를 변경할 수 있는 사람만 세부 정보를 봅니다"
 
 #: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/calendar/sidebar.rs:1679 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/sidebar.rs:1678 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "색"
@@ -3250,53 +3250,53 @@ msgstr "공휴일 캘린더…"
 msgid "Subscribe to Calendar Link…"
 msgstr "캘린더 링크 구독…"
 
-#: app/src/ui/calendar/sidebar.rs:1604
+#: app/src/ui/calendar/sidebar.rs:1603
 msgid "Without an Account"
 msgstr "계정 없음"
 
-#: app/src/ui/calendar/sidebar.rs:1646
+#: app/src/ui/calendar/sidebar.rs:1645
 msgid "Hide from the List"
 msgstr "목록에서 숨기기"
 
-#: app/src/ui/calendar/sidebar.rs:1651
+#: app/src/ui/calendar/sidebar.rs:1650
 msgid "Unmute Reminders"
 msgstr "일정 알림 켜기"
 
-#: app/src/ui/calendar/sidebar.rs:1652
+#: app/src/ui/calendar/sidebar.rs:1651
 msgid "Mute Reminders"
 msgstr "일정 알림 끄기"
 
-#: app/src/ui/calendar/sidebar.rs:1671
+#: app/src/ui/calendar/sidebar.rs:1670
 msgid "Original Color"
 msgstr "원래 색"
 
-#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/window.rs:4095
+#: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/window.rs:4095
 msgid "Refresh"
 msgstr "새로 고침"
 
-#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "이름 변경…"
 
-#: app/src/ui/calendar/sidebar.rs:1685 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "삭제…"
 
-#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1687 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "구독 해지…"
 
-#: app/src/ui/calendar/sidebar.rs:1715
+#: app/src/ui/calendar/sidebar.rs:1714
 msgid "Show {calendar}"
 msgstr "{calendar} 표시"
 
-#: app/src/ui/calendar/sidebar.rs:1734
+#: app/src/ui/calendar/sidebar.rs:1733
 msgid "Hidden Calendars"
 msgstr "숨긴 캘린더"
 
-#: app/src/ui/calendar/sidebar.rs:1754
+#: app/src/ui/calendar/sidebar.rs:1753
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "숨긴 캘린더 {count}개"

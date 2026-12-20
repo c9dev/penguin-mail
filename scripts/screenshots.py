@@ -748,20 +748,41 @@ def calendar_agenda():
     return run
 
 
-def subscription_shot(name, steps=None):
+def subscription_shot(name, steps=None, keep_sidebar=False):
     """The calendar with a subscription by link: the sidebar, or what
     `steps` opens. SHOT_SIZE=WxH sets the window."""
+    size = os.environ.get("SHOT_SIZE")
+    narrow = bool(size) and int(size.split("x")[0]) < 600
     run = launch(env={"MAILRS_DEMO_SUBSCRIPTION": "1"})
     window = main_window()
-    size = os.environ.get("SHOT_SIZE")
     if size:
         resize(window, *map(int, size.split("x")))
         settle(2)
-    to_calendar("Week")
+    if narrow:
+        # The space switch lives in the sidebar, which a narrow window hides.
+        click(30, 27)
+        settle(1)
+        act("radio button", contains="Calendar, ")
+        settle(2)
+    else:
+        to_calendar("Week")
     if steps:
+        if narrow and not keep_sidebar:
+            # Closes the sidebar over the list by tapping what is behind it.
+            click(330, 300)
+            settle(1)
         steps()
     settle(2)
-    capture(window, name, whole_screen=True)
+    if narrow and name == "subscriptions-event":
+        # A narrow window's popover opens beside it, outside the window.
+        path = os.path.join(OUT, name + ".png")
+        subprocess.run(
+            ["import", "-window", "root", "-crop", "760x800+0+0", "+repage", "-strip", path],
+            check=True,
+        )
+        print("saved", path)
+    else:
+        capture(window, name, whole_screen=True)
     return run
 
 
@@ -772,12 +793,15 @@ def scroll_sidebar():
 
 
 def subscriptions_sidebar():
-    return subscription_shot("subscriptions-sidebar", scroll_sidebar)
+    return subscription_shot("subscriptions-sidebar", scroll_sidebar, True)
 
 
 def subscriptions_event():
     def open_event():
-        act("button", contains="Freedom Day")
+        if os.environ.get("SHOT_SIZE", "1x").startswith(("360", "400")):
+            click(150, 725)
+        else:
+            act("button", contains="Freedom Day")
         settle(2)
 
     return subscription_shot("subscriptions-event", open_event)
@@ -787,7 +811,8 @@ def subscriptions_menu():
     def open_menu():
         scroll_sidebar()
         # The row's menu button shows only on hover; a right click opens it.
-        xtest.fake_input(xdisplay, X.MotionNotify, x=120, y=641)
+        row_y = 541 if os.environ.get("SHOT_SIZE", "1x").startswith(("360", "400")) else 641
+        xtest.fake_input(xdisplay, X.MotionNotify, x=120, y=row_y)
         xdisplay.sync()
         time.sleep(0.3)
         xtest.fake_input(xdisplay, X.ButtonPress, 3)
@@ -795,20 +820,30 @@ def subscriptions_menu():
         xdisplay.sync()
         settle(1)
 
-    return subscription_shot("subscriptions-menu", open_menu)
+    return subscription_shot("subscriptions-menu", open_menu, True)
+
+
+def open_dialog_menu():
+    scroll_sidebar()
+    if os.environ.get("SHOT_SIZE", "1x").startswith(("360", "400")):
+        click(80, 599)
+    else:
+        click(90, 699)
+    settle(1)
 
 
 def subscribe_dialog():
     def open_dialog():
-        scroll_sidebar()
-        click(90, 699)
-        settle(1)
-        click(100, 653)
+        open_dialog_menu()
+        if os.environ.get("SHOT_SIZE", "1x").startswith(("360", "400")):
+            click(100, 553)
+        else:
+            click(100, 653)
         settle(2)
         fill("text", "Calendar link", "webcal://calendar.example/holidays-pt.ics")
         settle(1)
 
-    return subscription_shot("subscribe-dialog", open_dialog)
+    return subscription_shot("subscribe-dialog", open_dialog, True)
 
 
 def event_popover():

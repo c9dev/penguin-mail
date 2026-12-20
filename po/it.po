@@ -916,8 +916,8 @@ msgstr ""
 "Un server CalDAV, come Nextcloud. Se usa la verifica in due passaggi, crea "
 "una password per l'app per Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1615
-#: app/src/ui/calendar/sidebar.rs:1626
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1614
+#: app/src/ui/calendar/sidebar.rs:1625
 msgid "Add Calendar"
 msgstr "Aggiungi calendario"
 
@@ -2318,7 +2318,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr "Solo chi può modificare questo calendario vede i dettagli"
 
 #: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/calendar/sidebar.rs:1679 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/sidebar.rs:1678 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "Colore"
@@ -3303,53 +3303,53 @@ msgstr "Calendari delle festività…"
 msgid "Subscribe to Calendar Link…"
 msgstr "Iscriviti a un link di calendario…"
 
-#: app/src/ui/calendar/sidebar.rs:1604
+#: app/src/ui/calendar/sidebar.rs:1603
 msgid "Without an Account"
 msgstr "Senza account"
 
-#: app/src/ui/calendar/sidebar.rs:1646
+#: app/src/ui/calendar/sidebar.rs:1645
 msgid "Hide from the List"
 msgstr "Nascondi dall'elenco"
 
-#: app/src/ui/calendar/sidebar.rs:1651
+#: app/src/ui/calendar/sidebar.rs:1650
 msgid "Unmute Reminders"
 msgstr "Riattiva i promemoria"
 
-#: app/src/ui/calendar/sidebar.rs:1652
+#: app/src/ui/calendar/sidebar.rs:1651
 msgid "Mute Reminders"
 msgstr "Silenzia i promemoria"
 
-#: app/src/ui/calendar/sidebar.rs:1671
+#: app/src/ui/calendar/sidebar.rs:1670
 msgid "Original Color"
 msgstr "Colore originale"
 
-#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/window.rs:4095
+#: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/window.rs:4095
 msgid "Refresh"
 msgstr "Aggiorna"
 
-#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1683 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "Rinomina…"
 
-#: app/src/ui/calendar/sidebar.rs:1685 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1684 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "Elimina…"
 
-#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1687 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "Annulla iscrizione…"
 
-#: app/src/ui/calendar/sidebar.rs:1715
+#: app/src/ui/calendar/sidebar.rs:1714
 msgid "Show {calendar}"
 msgstr "Mostra {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1734
+#: app/src/ui/calendar/sidebar.rs:1733
 msgid "Hidden Calendars"
 msgstr "Calendari nascosti"
 
-#: app/src/ui/calendar/sidebar.rs:1754
+#: app/src/ui/calendar/sidebar.rs:1753
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} calendario nascosto"
