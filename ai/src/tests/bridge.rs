@@ -227,3 +227,26 @@ mod standing {
         assert!(line.contains("search_mail"));
     }
 }
+
+#[tokio::test]
+async fn mcp_relays_images_as_image_blocks() {
+    let dir = tempfile::tempdir().unwrap();
+    let bridge = serve(dir.path(), Arc::new(super::FileHost)).await.unwrap();
+    let (mut client, server_side) = tokio::io::duplex(64 * 1024);
+    let (read, write) = tokio::io::split(server_side);
+    let socket = bridge.socket.clone();
+    let server = tokio::spawn(async move { serve_mcp(&socket, read, write).await });
+    let request = json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_mail","arguments":{"query":"photo"}}});
+    client
+        .write_all(format!("{request}\n").as_bytes())
+        .await
+        .unwrap();
+    let mut client = BufReader::new(client);
+    let mut line = String::new();
+    client.read_line(&mut line).await.unwrap();
+    let reply: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(reply["result"]["content"][1]["type"], "image");
+    assert_eq!(reply["result"]["content"][1]["mimeType"], "image/png");
+    drop(client);
+    server.await.unwrap().unwrap();
+}

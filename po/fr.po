@@ -457,7 +457,7 @@ msgstr "Nouveautés de la version {version}"
 
 #: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
-#: app/src/ui/preferences.rs:1492 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
@@ -670,7 +670,7 @@ msgstr "Réessayer"
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
@@ -842,7 +842,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail garde sur cet ordinateur chaque message qu’il télécharge."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1862
+#: app/src/ui/preferences.rs:1868
 msgid "Days"
 msgstr "Jours"
 
@@ -910,7 +910,7 @@ msgid "Use These Settings"
 msgstr "Utiliser ces paramètres"
 
 #: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
-#: app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "Adresse du serveur"
 
@@ -1282,19 +1282,19 @@ msgid "Manage in Preferences"
 msgstr "Gérer dans les Préférences"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "Rechercher des modèles"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "Demande de la liste des modèles…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Valeur par défaut de Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "Valeur par défaut de {tool}"
 
@@ -1368,7 +1368,7 @@ msgid "Removed {server}"
 msgstr "{server} supprimé"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1420
+#: app/src/ui/preferences.rs:1426
 msgid "Off"
 msgstr "Désactivé"
 
@@ -1431,7 +1431,7 @@ msgstr "Jeton porteur (facultatif)"
 msgid "Test the Server"
 msgstr "Tester le serveur"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Tester"
@@ -1441,7 +1441,7 @@ msgstr "Tester"
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3428
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
 #: app/src/ui/window/save_contacts.rs:125
@@ -1552,11 +1552,38 @@ msgstr ""
 "Autoriser ces discussions à lire d'autres courriels, effectuer des actions "
 "et contacter des services externes. Désactivé par défaut."
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:67
+msgid "Allow Image Attachments"
+msgstr "Autoriser les images jointes"
+
+#: app/src/ui/assistant_prefs.rs:69
+msgid ""
+"Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
+"selected provider when requested. Off by default."
+msgstr ""
+"Autoriser l’IA à lire les images PNG, JPEG, GIF et WebP jointes. Les "
+"fichiers sont envoyés au fournisseur sélectionné sur demande. Désactivé par "
+"défaut."
+
+#: app/src/ui/assistant_prefs.rs:75
+msgid "Allow Any Attachment"
+msgstr "Autoriser toute pièce jointe"
+
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"Also allow original documents and other files, including images. Up to 5 MB "
+"per file; supported formats depend on the provider. Files are never "
+"executed. Off by default."
+msgstr ""
+"Autoriser aussi les documents originaux et autres fichiers, y compris les "
+"images. Jusqu’à 5 Mo par fichier ; les formats pris en charge dépendent du "
+"fournisseur. Les fichiers ne sont jamais exécutés. Désactivé par défaut."
+
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "Connexions"
 
-#: app/src/ui/assistant_prefs.rs:72
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -1567,7 +1594,7 @@ msgstr ""
 "Anthropic ou un abonnement Claude, ce que lit une fonctionnalité est envoyé "
 "à Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:77
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -1575,62 +1602,62 @@ msgstr ""
 "Avec Grok, Copilot, OpenCode ou une clé d’API, ce qu’une fonction lit est "
 "envoyé au fournisseur que vous choisissez."
 
-#: app/src/ui/assistant_prefs.rs:90
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "Clé d’API (facultative)"
 
-#: app/src/ui/assistant_prefs.rs:95
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Clé d’API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "Fournisseur"
 
-#: app/src/ui/assistant_prefs.rs:135
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "Utilise votre abonnement Claude via {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Introuvable. Installez Claude Code et connectez-vous en exécutant claude une "
 "fois."
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "Clé supprimée"
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "Enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "Clé enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "Aucune clé enregistrée"
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Clé d’API Anthropic (enregistrée)"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "Utilisé pour"
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr ""
 "Chaque fonctionnalité envoie ce qu’elle lit au modèle choisi pour elle."
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "Raisonnement"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1641,38 +1668,38 @@ msgstr ""
 "selon ses propres réglages. Les autres outils de programmation suivent "
 "toujours leurs propres réglages."
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "Conversations avec l’assistant"
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "Traductions des messages"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "Lecture des réservations"
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:902
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:902
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Conversation"
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "Afficher les détails dépliés"
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Déplier la réflexion du modèle et chaque outil qu’il exécute dès leur "
 "apparition"
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "Requêtes au modèle par réponse"
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1680,11 +1707,11 @@ msgstr ""
 "Nombre de fois qu'un tour peut interroger le modèle avant que l'assistant "
 "abandonne. Chaque outil exécuté compte pour une requête."
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "Langue de l’IA"
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1694,19 +1721,19 @@ msgstr ""
 "réponses et brouillons de courriels suivent la langue de la correspondance, "
 "sauf demande contraire."
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "Comme l’interface"
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "Autre…"
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "Nom de la langue"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -1714,11 +1741,11 @@ msgstr ""
 "Saisissez un nom de langue de 80 caractères au plus, avec des lettres, des "
 "espaces, des traits d’union, des apostrophes ou des parenthèses."
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "Toujours autorisés"
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1726,77 +1753,77 @@ msgstr ""
 "Outils de sources externes qui s’exécutent sans demander. Supprimez-en un "
 "pour que la question soit reposée la prochaine fois."
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "Redemander"
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "Redemander avant {tool}"
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Introuvable. Installez {tool} et connectez-vous en exécutant {command}."
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "Utilise votre connexion à {tool} via {path}"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "Utilisation de la clé de {variable}"
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "Clé d’API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "Clé d’API {provider} (enregistrée)"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "Tester la connexion"
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Aucune réponse : {reason}"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "Connexion"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "Modèle"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "Modèles disponibles"
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Ce fournisseur ne liste aucun modèle. Saisissez plutôt un nom dans le champ."
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "Trouvés sur cet ordinateur"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Recherche de serveurs locaux, d’outils de codage et de clés d’API…"
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "Rien trouvé"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1806,24 +1833,24 @@ msgstr ""
 "Copilot ou OpenCode, ou définissez une variable de clé d’API comme "
 "OPENAI_API_KEY, puis rouvrez les Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Non connecté. Exécutez {command} dans un terminal, puis rouvrez les "
 "Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} et {count} autre"
 msgstr[1] "{model} et {count} autres"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "Utiliser"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "Utiliser {provider}"
 
@@ -2039,7 +2066,7 @@ msgstr "Annulé"
 msgid "Tentative"
 msgstr "Provisoire"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1659
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1665
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2154,11 +2181,11 @@ msgstr "Date de fin"
 msgid "End time"
 msgstr "Heure de fin"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1814
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1820
 msgid "Starts"
 msgstr "Début"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1816
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1822
 msgid "Ends"
 msgstr "Fin"
 
@@ -2898,8 +2925,8 @@ msgid "All-day"
 msgstr "Journée"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1679
-#: app/src/ui/preferences.rs:1870
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1685
+#: app/src/ui/preferences.rs:1876
 msgid "%a"
 msgstr "%a"
 
@@ -3480,7 +3507,7 @@ msgstr "Appliquer au brouillon"
 msgid "Suggested Text"
 msgstr "Texte suggéré"
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:345
+#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Le brouillon a changé. Fermez cette boîte de dialogue et réessayez."
 
@@ -3496,16 +3523,16 @@ msgstr "Vérifiez et modifiez la suggestion, puis appliquez-la au brouillon."
 msgid "Could not generate a suggestion: {reason}"
 msgstr "Impossible de générer une suggestion : {reason}"
 
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:342
+#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
 msgid "No suggestion was applied."
 msgstr "Aucune suggestion n’a été appliquée."
 
-#: app/src/ui/composer/ai.rs:311 app/src/ui/composer/mod.rs:2483
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2483
 #: app/src/ui/composer/mod.rs:2486
 msgid "That account is not connected."
 msgstr "Ce compte n’est pas connecté."
 
-#: app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:326
 msgid "The original conversation is no longer available."
 msgstr "La conversation d’origine n’est plus disponible."
 
@@ -3567,6 +3594,7 @@ msgid "Templates"
 msgstr "Modèles"
 
 #: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1196
+#: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -3807,7 +3835,7 @@ msgstr "Ouvrir {file}"
 msgid "Default Font"
 msgstr "Police par défaut"
 
-#: app/src/ui/composer/mod.rs:2688 app/src/ui/preferences.rs:997
+#: app/src/ui/composer/mod.rs:2688 app/src/ui/preferences.rs:1003
 msgid "Font"
 msgstr "Police"
 
@@ -3815,19 +3843,19 @@ msgstr "Police"
 msgid "Default Size"
 msgstr "Taille par défaut"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/preferences.rs:974
+#: app/src/ui/composer/mod.rs:2703 app/src/ui/preferences.rs:980
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2711 app/src/ui/preferences.rs:1014
+#: app/src/ui/composer/mod.rs:2711 app/src/ui/preferences.rs:1020
 msgid "Size"
 msgstr "Taille"
 
-#: app/src/ui/composer/mod.rs:2727
+#: app/src/ui/composer/mod.rs:2727 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Gras (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2728
+#: app/src/ui/composer/mod.rs:2728 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Italique (Ctrl+I)"
 
@@ -3843,7 +3871,7 @@ msgstr "Barré (Ctrl+Maj+X)"
 msgid "Code (Ctrl+E)"
 msgstr "Code (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2756 app/src/ui/preferences.rs:1031
+#: app/src/ui/composer/mod.rs:2756 app/src/ui/preferences.rs:1037
 msgid "Text Color"
 msgstr "Couleur du texte"
 
@@ -3851,7 +3879,7 @@ msgstr "Couleur du texte"
 msgid "Highlight Color"
 msgstr "Couleur de surlignage"
 
-#: app/src/ui/composer/mod.rs:2781
+#: app/src/ui/composer/mod.rs:2781 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Lien (Ctrl+K)"
 
@@ -6184,7 +6212,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, toujours affiché"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:821
+#: app/src/ui/preferences.rs:827
 msgid "This account is not syncing yet"
 msgstr "Ce compte n’est pas encore synchronisé"
 
@@ -6619,11 +6647,11 @@ msgstr ""
 "Signature, adresses d’envoi, serveurs, contacts et espace indiqué par le "
 "serveur."
 
-#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:884
+#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:890
 msgid "No Accounts Yet"
 msgstr "Aucun compte pour l’instant"
 
-#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:886
+#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:892
 msgid "Add an account to choose a sender and write signatures."
 msgstr ""
 "Ajoutez un compte pour choisir un expéditeur et rédiger des signatures."
@@ -6667,40 +6695,40 @@ msgstr ""
 "et HTML sont pris en charge. <email> devient l’adresse d’envoi, suffixe "
 "compris ; <domain> devient son domaine."
 
-#: app/src/ui/preferences.rs:787 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:788 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "Signature pour {account}"
 
-#: app/src/ui/preferences.rs:801
+#: app/src/ui/preferences.rs:807
 msgid "Import from Gmail"
 msgstr "Importer depuis Gmail"
 
-#: app/src/ui/preferences.rs:837
+#: app/src/ui/preferences.rs:843
 msgid "Imported the signature from Gmail"
 msgstr "Signature importée depuis Gmail"
 
-#: app/src/ui/preferences.rs:841
+#: app/src/ui/preferences.rs:847
 msgid "Gmail has no signature for this account"
 msgstr "Gmail n’a pas de signature pour ce compte"
 
-#: app/src/ui/preferences.rs:844
+#: app/src/ui/preferences.rs:850
 msgid "Could not import: {reason}"
 msgstr "Importation impossible : {reason}"
 
-#: app/src/ui/preferences.rs:879 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:885 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "Rédaction"
 
-#: app/src/ui/preferences.rs:895 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:901 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "Nouveaux messages"
 
-#: app/src/ui/preferences.rs:899
+#: app/src/ui/preferences.rs:905
 msgid "New Messages Start As"
 msgstr "Format des nouveaux messages"
 
-#: app/src/ui/preferences.rs:901
+#: app/src/ui/preferences.rs:907
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "Le texte enrichi met en forme les mots eux-mêmes ; Markdown affiche ses "
@@ -6708,52 +6736,52 @@ msgstr ""
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:908 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:914 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "Annuler l’envoi"
 
-#: app/src/ui/preferences.rs:910
+#: app/src/ui/preferences.rs:916
 msgid "How long you can take a message back after sending it"
 msgstr ""
 "Le délai pendant lequel vous pouvez reprendre un message après l’avoir envoyé"
 
-#: app/src/ui/preferences.rs:917
+#: app/src/ui/preferences.rs:923
 msgid "Check for Missing Attachments"
 msgstr "Vérifier les pièces jointes manquantes"
 
-#: app/src/ui/preferences.rs:919
+#: app/src/ui/preferences.rs:925
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Demander avant d’envoyer un message qui annonce un fichier sans en contenir"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:932
 msgid "Save Drafts While Writing"
 msgstr "Enregistrer les brouillons pendant la rédaction"
 
-#: app/src/ui/preferences.rs:928
+#: app/src/ui/preferences.rs:934
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Garder un message ouvert dans Brouillons pendant que vous écrivez, pour ne "
 "rien perdre si vous le fermez trop tôt"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:941
 msgid "Signature Separator"
 msgstr "Séparateur de signature"
 
-#: app/src/ui/preferences.rs:937
+#: app/src/ui/preferences.rs:943
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr ""
 "Ajouter une ligne « -- » au-dessus de votre signature, comme les logiciels "
 "de messagerie le font depuis longtemps"
 
-#: app/src/ui/preferences.rs:959
+#: app/src/ui/preferences.rs:965
 msgid "Default Text Style"
 msgstr "Style de texte par défaut"
 
-#: app/src/ui/preferences.rs:961
+#: app/src/ui/preferences.rs:967
 msgid ""
 "Used for what you type in new messages, replies and forwards. Rich text "
 "only; quoted text keeps its own look."
@@ -6762,16 +6790,16 @@ msgstr ""
 "les transferts. Texte enrichi uniquement ; le texte cité garde son propre "
 "aspect."
 
-#: app/src/ui/preferences.rs:966 app/src/ui/preferences/destinations.rs:95
+#: app/src/ui/preferences.rs:972 app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Par défaut"
 
-#: app/src/ui/preferences.rs:1068
+#: app/src/ui/preferences.rs:1074
 msgid "Signing and Encryption"
 msgstr "Signature et chiffrement"
 
-#: app/src/ui/preferences.rs:1070
+#: app/src/ui/preferences.rs:1076
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -6779,50 +6807,50 @@ msgstr ""
 "Penguin Mail signe et chiffre via GnuPG, qui détient vos clés et demande lui-"
 "même votre phrase secrète."
 
-#: app/src/ui/preferences.rs:1075
+#: app/src/ui/preferences.rs:1081
 msgid "Your OpenPGP Keys"
 msgstr "Vos clés OpenPGP"
 
-#: app/src/ui/preferences.rs:1076
+#: app/src/ui/preferences.rs:1082
 msgid "Asking gpg…"
 msgstr "Interrogation de gpg…"
 
-#: app/src/ui/preferences.rs:1080
+#: app/src/ui/preferences.rs:1086
 msgid "Your S/MIME Certificates"
 msgstr "Vos certificats S/MIME"
 
-#: app/src/ui/preferences.rs:1081
+#: app/src/ui/preferences.rs:1087
 msgid "Asking gpgsm…"
 msgstr "Interrogation de gpgsm…"
 
-#: app/src/ui/preferences.rs:1088
+#: app/src/ui/preferences.rs:1094
 msgid "Sign My Messages by Default"
 msgstr "Signer mes messages par défaut"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1095
 msgid "New messages open with Sign turned on"
 msgstr "Les nouveaux messages s’ouvrent avec Signer activé"
 
-#: app/src/ui/preferences.rs:1095
+#: app/src/ui/preferences.rs:1101
 msgid "Encrypt When I Can"
 msgstr "Chiffrer quand c’est possible"
 
-#: app/src/ui/preferences.rs:1097
+#: app/src/ui/preferences.rs:1103
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr ""
 "Activer Chiffrer dès que chaque destinataire a une clé ou un certificat"
 
-#: app/src/ui/preferences.rs:1189
+#: app/src/ui/preferences.rs:1195
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg n’a pas pu être interrogé : {reason}"
 
-#: app/src/ui/preferences.rs:1208
+#: app/src/ui/preferences.rs:1214
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm n’a pas pu être interrogé : {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1218
+#: app/src/ui/preferences.rs:1224
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -6836,7 +6864,7 @@ msgstr[1] ""
 "Penguin Mail signe et chiffre via {programs}, qui détiennent vos clés et "
 "demandent eux-mêmes votre phrase secrète."
 
-#: app/src/ui/preferences.rs:1242
+#: app/src/ui/preferences.rs:1248
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -6846,7 +6874,7 @@ msgstr ""
 "l’orthographe. Installez un dictionnaire Hunspell, comme hunspell-fr ou "
 "hunspell-en-us, et rouvrez la fenêtre de rédaction."
 
-#: app/src/ui/preferences.rs:1255
+#: app/src/ui/preferences.rs:1261
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -6855,11 +6883,11 @@ msgstr ""
 "l’orthographe. Placez les fichiers .aff et .dic d’un dictionnaire dans "
 "{folder} et rouvrez la fenêtre de rédaction."
 
-#: app/src/ui/preferences.rs:1276 app/src/ui/preferences.rs:1285
+#: app/src/ui/preferences.rs:1282 app/src/ui/preferences.rs:1291
 msgid "Spelling"
 msgstr "Orthographe"
 
-#: app/src/ui/preferences.rs:1287
+#: app/src/ui/preferences.rs:1293
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -6867,59 +6895,59 @@ msgstr ""
 "La langue dans laquelle chaque compte vérifie l’orthographe. Dictionnaires "
 "installés : {languages}."
 
-#: app/src/ui/preferences.rs:1299
+#: app/src/ui/preferences.rs:1305
 msgid "System: {language}"
 msgstr "Système : {language}"
 
-#: app/src/ui/preferences.rs:1314
+#: app/src/ui/preferences.rs:1320
 msgid "All Installed Languages"
 msgstr "Toutes les langues installées"
 
-#: app/src/ui/preferences.rs:1357
+#: app/src/ui/preferences.rs:1363
 msgid "Sync"
 msgstr "Synchronisation"
 
-#: app/src/ui/preferences.rs:1365
+#: app/src/ui/preferences.rs:1371
 msgid "Checking"
 msgstr "Vérification"
 
-#: app/src/ui/preferences.rs:1371
+#: app/src/ui/preferences.rs:1377
 msgid "Check for New Mail"
 msgstr "Vérifier le nouveau courrier"
 
-#: app/src/ui/preferences.rs:1380
+#: app/src/ui/preferences.rs:1386
 msgid "Storage"
 msgstr "Stockage"
 
-#: app/src/ui/preferences.rs:1388
+#: app/src/ui/preferences.rs:1394
 msgid "Keep Mail on This Computer For"
 msgstr "Garder le courrier sur cet ordinateur pendant"
 
-#: app/src/ui/preferences.rs:1409
+#: app/src/ui/preferences.rs:1415
 msgid "Message text kept for opening offline"
 msgstr "Texte des messages conservé pour les ouvrir hors connexion"
 
-#: app/src/ui/preferences.rs:1412
+#: app/src/ui/preferences.rs:1418
 msgid "Message Cache"
 msgstr "Cache des messages"
 
-#: app/src/ui/preferences.rs:1421
+#: app/src/ui/preferences.rs:1427
 msgid "100 messages"
 msgstr "100 messages"
 
-#: app/src/ui/preferences.rs:1422
+#: app/src/ui/preferences.rs:1428
 msgid "300 messages"
 msgstr "300 messages"
 
-#: app/src/ui/preferences.rs:1423
+#: app/src/ui/preferences.rs:1429
 msgid "1,000 messages"
 msgstr "1 000 messages"
 
-#: app/src/ui/preferences.rs:1427
+#: app/src/ui/preferences.rs:1433
 msgid "Download Recent Inbox Messages"
 msgstr "Télécharger les messages récents de la boîte de réception"
 
-#: app/src/ui/preferences.rs:1428
+#: app/src/ui/preferences.rs:1434
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -6928,133 +6956,133 @@ msgstr ""
 "et les lire hors connexion. Les pièces jointes et les images distantes ne "
 "sont pas téléchargées."
 
-#: app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1461
 msgid "Startup"
 msgstr "Démarrage"
 
-#: app/src/ui/preferences.rs:1458
+#: app/src/ui/preferences.rs:1464
 msgid "Start in the Tray at Login"
 msgstr "Démarrer dans la zone de notification à la connexion"
 
-#: app/src/ui/preferences.rs:1473
+#: app/src/ui/preferences.rs:1479
 msgid "Not available in demo mode"
 msgstr "Non disponible en mode démo"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1487
 msgid "Top Bar Icon"
 msgstr "Icône de la barre supérieure"
 
-#: app/src/ui/preferences.rs:1483
+#: app/src/ui/preferences.rs:1489
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "« Masquée » retire l’icône ; Penguin Mail continue de se synchroniser"
 
-#: app/src/ui/preferences.rs:1493
+#: app/src/ui/preferences.rs:1499
 msgid "Look for a new release once a day"
 msgstr "Rechercher une nouvelle version une fois par jour"
 
-#: app/src/ui/preferences.rs:1500
+#: app/src/ui/preferences.rs:1506
 msgid "Updates"
 msgstr "Mises à jour"
 
-#: app/src/ui/preferences.rs:1534
+#: app/src/ui/preferences.rs:1540
 msgid "{used} of {limit}"
 msgstr "{used} sur {limit}"
 
-#: app/src/ui/preferences.rs:1546
+#: app/src/ui/preferences.rs:1552
 msgid "{amount} · Full"
 msgstr "{amount} · Plein"
 
-#: app/src/ui/preferences.rs:1548
+#: app/src/ui/preferences.rs:1554
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Presque plein"
 
-#: app/src/ui/preferences.rs:1560
+#: app/src/ui/preferences.rs:1566
 msgid "Senders Who May Load Images"
 msgstr "Expéditeurs autorisés à charger des images"
 
-#: app/src/ui/preferences.rs:1561 app/src/ui/preferences.rs:1570
+#: app/src/ui/preferences.rs:1567 app/src/ui/preferences.rs:1576
 msgid "Nobody yet"
 msgstr "Personne pour l’instant"
 
-#: app/src/ui/preferences.rs:1572
+#: app/src/ui/preferences.rs:1578
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} expéditeur"
 msgstr[1] "{count} expéditeurs"
 
-#: app/src/ui/preferences.rs:1582
+#: app/src/ui/preferences.rs:1588
 msgid "Anyone at this domain"
 msgstr "Tout expéditeur de ce domaine"
 
-#: app/src/ui/preferences.rs:1584
+#: app/src/ui/preferences.rs:1590
 msgid "This address"
 msgstr "Cette adresse"
 
-#: app/src/ui/preferences.rs:1589
+#: app/src/ui/preferences.rs:1595
 msgid "Stop Loading Images from This Sender"
 msgstr "Ne plus charger les images de cet expéditeur"
 
-#: app/src/ui/preferences.rs:1596
+#: app/src/ui/preferences.rs:1602
 msgid "Stop loading images from {sender}"
 msgstr "Ne plus charger les images de {sender}"
 
-#: app/src/ui/preferences.rs:1672
+#: app/src/ui/preferences.rs:1678
 msgid "Monday to Friday"
 msgstr "Du lundi au vendredi"
 
-#: app/src/ui/preferences.rs:1673
+#: app/src/ui/preferences.rs:1679
 msgid "Every day of the week"
 msgstr "Tous les jours de la semaine"
 
-#: app/src/ui/preferences.rs:1674
+#: app/src/ui/preferences.rs:1680
 msgid "No days"
 msgstr "Aucun jour"
 
-#: app/src/ui/preferences.rs:1681
+#: app/src/ui/preferences.rs:1687
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1684
+#: app/src/ui/preferences.rs:1690
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1750
+#: app/src/ui/preferences.rs:1756
 msgid "Time Format"
 msgstr "Format de l'heure"
 
-#: app/src/ui/preferences.rs:1754
+#: app/src/ui/preferences.rs:1760
 msgid "Automatic follows the system clock format"
 msgstr "Automatique suit le format horaire du système"
 
-#: app/src/ui/preferences.rs:1768
+#: app/src/ui/preferences.rs:1774
 msgid "Week Starts On"
 msgstr "La semaine commence le"
 
-#: app/src/ui/preferences.rs:1773
+#: app/src/ui/preferences.rs:1779
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Automatique suit le premier jour de la semaine de la langue régionale"
 
-#: app/src/ui/preferences.rs:1787
+#: app/src/ui/preferences.rs:1793
 msgid "Working Hours"
 msgstr "Heures de travail"
 
-#: app/src/ui/preferences.rs:1806
+#: app/src/ui/preferences.rs:1812
 msgid "Hours"
 msgstr "Heures"
 
-#: app/src/ui/preferences.rs:1857
+#: app/src/ui/preferences.rs:1863
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1880
+#: app/src/ui/preferences.rs:1886
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1915
+#: app/src/ui/preferences.rs:1921
 msgid "Show Only Subscribed Folders"
 msgstr "Afficher uniquement les dossiers abonnés"
 
-#: app/src/ui/preferences.rs:1917
+#: app/src/ui/preferences.rs:1923
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -7063,31 +7091,31 @@ msgstr ""
 "barre latérale. Choisissez-les dans Gérer les dossiers, dans le menu du "
 "compte."
 
-#: app/src/ui/preferences.rs:1961
+#: app/src/ui/preferences.rs:1967
 msgid "Could not change the folders: {reason}"
 msgstr "Impossible de modifier les dossiers : {reason}"
 
-#: app/src/ui/preferences.rs:2005
+#: app/src/ui/preferences.rs:2011
 msgid "Never Translate"
 msgstr "Ne jamais traduire"
 
-#: app/src/ui/preferences.rs:2007
+#: app/src/ui/preferences.rs:2013
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Aucune traduction n’est proposée pour les messages dans ces langues"
 
-#: app/src/ui/preferences.rs:2036
+#: app/src/ui/preferences.rs:2042
 msgid "Follow System"
 msgstr "Suivre le système"
 
-#: app/src/ui/preferences.rs:2040
+#: app/src/ui/preferences.rs:2046
 msgid "Language"
 msgstr "Langue"
 
-#: app/src/ui/preferences.rs:2041
+#: app/src/ui/preferences.rs:2047
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail affiche une nouvelle langue après un redémarrage"
 
-#: app/src/ui/preferences.rs:2122 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2128 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Aucune signature"
 
@@ -7869,7 +7897,7 @@ msgstr "Utiliser la signature du compte"
 msgid "Custom Signature"
 msgstr "Signature personnalisée"
 
-#: app/src/ui/sender_prefs/signature.rs:50
+#: app/src/ui/sender_prefs/signature.rs:51
 msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
@@ -11333,291 +11361,291 @@ msgstr "Ses invités sont prévenus."
 msgid "Answer {answer} to “{title}”?"
 msgstr "Répondre {answer} à « {title} » ?"
 
-#: client/src/assistant/run/catalog.rs:258
+#: client/src/assistant/run/catalog.rs:263
 msgid "Looking at the screen"
 msgstr "Examen de l’écran"
 
-#: client/src/assistant/run/catalog.rs:266
+#: client/src/assistant/run/catalog.rs:271
 msgid "Listing the accounts"
 msgstr "Liste des comptes"
 
-#: client/src/assistant/run/catalog.rs:274
+#: client/src/assistant/run/catalog.rs:279
 msgid "Reading a mailbox"
 msgstr "Lecture d’une boîte aux lettres"
 
-#: client/src/assistant/run/catalog.rs:292
+#: client/src/assistant/run/catalog.rs:297
 msgid "Searching mail"
 msgstr "Recherche dans le courrier"
 
-#: client/src/assistant/run/catalog.rs:306
+#: client/src/assistant/run/catalog.rs:311
 msgid "Reading a conversation"
 msgstr "Lecture d’une conversation"
 
-#: client/src/assistant/run/catalog.rs:323
+#: client/src/assistant/run/catalog.rs:328
 msgid "Organizing mail"
 msgstr "Rangement du courrier"
 
-#: client/src/assistant/run/catalog.rs:338
+#: client/src/assistant/run/catalog.rs:343
 msgid "Changing labels"
 msgstr "Modification des étiquettes"
 
-#: client/src/assistant/run/catalog.rs:353
+#: client/src/assistant/run/catalog.rs:358
 msgid "Setting reminders"
 msgstr "Programmation de rappels"
 
-#: client/src/assistant/run/catalog.rs:367
+#: client/src/assistant/run/catalog.rs:372
 msgid "Writing a draft"
 msgstr "Rédaction d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:375
+#: client/src/assistant/run/catalog.rs:380
 msgid "Sending mail"
 msgstr "Envoi de courrier"
 
-#: client/src/assistant/run/catalog.rs:383
+#: client/src/assistant/run/catalog.rs:388
 msgid "Reading drafts"
 msgstr "Lecture des brouillons"
 
-#: client/src/assistant/run/catalog.rs:391
+#: client/src/assistant/run/catalog.rs:396
 msgid "Changing a draft"
 msgstr "Modification d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:413
+#: client/src/assistant/run/catalog.rs:418
 msgid "Deleting a draft"
 msgstr "Suppression d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:426
+#: client/src/assistant/run/catalog.rs:431
 msgid "Blocking a sender"
 msgstr "Blocage d’un expéditeur"
 
-#: client/src/assistant/run/catalog.rs:439
+#: client/src/assistant/run/catalog.rs:444
 msgid "Checking the automatic reply"
 msgstr "Vérification de la réponse automatique"
 
-#: client/src/assistant/run/catalog.rs:447
+#: client/src/assistant/run/catalog.rs:452
 msgid "Setting the automatic reply"
 msgstr "Réglage de la réponse automatique"
 
-#: client/src/assistant/run/catalog.rs:465
+#: client/src/assistant/run/catalog.rs:470
 msgid "Reading rules"
 msgstr "Lecture des règles"
 
-#: client/src/assistant/run/catalog.rs:473
+#: client/src/assistant/run/catalog.rs:478
 msgid "Creating a rule"
 msgstr "Création d’une règle"
 
-#: client/src/assistant/run/catalog.rs:497
+#: client/src/assistant/run/catalog.rs:502
 msgid "Deleting a rule"
 msgstr "Suppression d’une règle"
 
-#: client/src/assistant/run/catalog.rs:505
+#: client/src/assistant/run/catalog.rs:510
 msgid "Creating a label"
 msgstr "Création d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:513
+#: client/src/assistant/run/catalog.rs:518
 msgid "Renaming a label"
 msgstr "Renommage d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:527
+#: client/src/assistant/run/catalog.rs:532
 msgid "Coloring a label"
 msgstr "Coloration d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:546
 msgid "Deleting a label"
 msgstr "Suppression d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:549
+#: client/src/assistant/run/catalog.rs:554
 msgid "Reading smart mailboxes"
 msgstr "Lecture des boîtes intelligentes"
 
-#: client/src/assistant/run/catalog.rs:557
+#: client/src/assistant/run/catalog.rs:562
 msgid "Changing a smart mailbox"
 msgstr "Modification d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:585
+#: client/src/assistant/run/catalog.rs:590
 msgid "Deleting a smart mailbox"
 msgstr "Suppression d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:593
+#: client/src/assistant/run/catalog.rs:598
 msgid "Saving a template"
 msgstr "Enregistrement d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:607
+#: client/src/assistant/run/catalog.rs:612
 msgid "Deleting a template"
 msgstr "Suppression d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:615
+#: client/src/assistant/run/catalog.rs:620
 msgid "Adding a contact"
 msgstr "Ajout d’un contact"
 
-#: client/src/assistant/run/catalog.rs:631
+#: client/src/assistant/run/catalog.rs:636
 msgid "Changing a contact"
 msgstr "Modification d’un contact"
 
-#: client/src/assistant/run/catalog.rs:648
+#: client/src/assistant/run/catalog.rs:653
 msgid "Deleting a contact"
 msgstr "Suppression d’un contact"
 
-#: client/src/assistant/run/catalog.rs:661
+#: client/src/assistant/run/catalog.rs:666
 msgid "Reading who may load images"
 msgstr "Lecture des autorisations d’images"
 
-#: client/src/assistant/run/catalog.rs:669
+#: client/src/assistant/run/catalog.rs:674
 msgid "Allowing remote images"
 msgstr "Autorisation des images distantes"
 
-#: client/src/assistant/run/catalog.rs:682
+#: client/src/assistant/run/catalog.rs:687
 msgid "Blocking remote images"
 msgstr "Blocage des images distantes"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:695
 msgid "Exporting mail"
 msgstr "Exportation du courrier"
 
-#: client/src/assistant/run/catalog.rs:704
+#: client/src/assistant/run/catalog.rs:709
 msgid "Reading settings"
 msgstr "Lecture des paramètres"
 
-#: client/src/assistant/run/catalog.rs:712
+#: client/src/assistant/run/catalog.rs:717
 msgid "Changing a setting"
 msgstr "Modification d’un paramètre"
 
-#: client/src/assistant/run/catalog.rs:725
+#: client/src/assistant/run/catalog.rs:730
 msgid "Setting a signature"
 msgstr "Réglage d’une signature"
 
-#: client/src/assistant/run/catalog.rs:733
+#: client/src/assistant/run/catalog.rs:738
 msgid "Updating VIPs"
 msgstr "Mise à jour des VIP"
 
-#: client/src/assistant/run/catalog.rs:747
+#: client/src/assistant/run/catalog.rs:752
 msgid "Creating a smart mailbox"
 msgstr "Création d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:773
+#: client/src/assistant/run/catalog.rs:778
 msgid "Sorting a sender"
 msgstr "Classement d’un expéditeur"
 
-#: client/src/assistant/run/catalog.rs:788
+#: client/src/assistant/run/catalog.rs:793
 msgid "Dismissing a follow-up"
 msgstr "Abandon d’une relance"
 
-#: client/src/assistant/run/catalog.rs:796
+#: client/src/assistant/run/catalog.rs:801
 msgid "Reading hidden addresses"
 msgstr "Lecture des adresses masquées"
 
-#: client/src/assistant/run/catalog.rs:804
+#: client/src/assistant/run/catalog.rs:809
 msgid "Making a hidden address"
 msgstr "Création d’une adresse masquée"
 
-#: client/src/assistant/run/catalog.rs:818
+#: client/src/assistant/run/catalog.rs:823
 msgid "Changing a hidden address"
 msgstr "Modification d’une adresse masquée"
 
-#: client/src/assistant/run/catalog.rs:826
+#: client/src/assistant/run/catalog.rs:831
 msgid "Opening a conversation"
 msgstr "Ouverture d’une conversation"
 
-#: client/src/assistant/run/catalog.rs:834
+#: client/src/assistant/run/catalog.rs:839
 msgid "Muting conversations"
 msgstr "Mise en sourdine de conversations"
 
-#: client/src/assistant/run/catalog.rs:848
+#: client/src/assistant/run/catalog.rs:853
 msgid "Deleting mail forever"
 msgstr "Suppression définitive de courrier"
 
-#: client/src/assistant/run/catalog.rs:856
+#: client/src/assistant/run/catalog.rs:861
 msgid "Scheduling a message"
 msgstr "Programmation d’un message"
 
-#: client/src/assistant/run/catalog.rs:878
+#: client/src/assistant/run/catalog.rs:883
 msgid "Sending a waiting message"
 msgstr "Envoi d’un message en attente"
 
-#: client/src/assistant/run/catalog.rs:886
+#: client/src/assistant/run/catalog.rs:891
 msgid "Canceling a scheduled message"
 msgstr "Annulation d’un message programmé"
 
-#: client/src/assistant/run/catalog.rs:894
+#: client/src/assistant/run/catalog.rs:899
 msgid "Deleting from the Outbox"
 msgstr "Suppression depuis la Boîte d’envoi"
 
-#: client/src/assistant/run/catalog.rs:902
+#: client/src/assistant/run/catalog.rs:907
 msgid "Changing when a message goes"
 msgstr "Changement de l’heure d’envoi d’un message"
 
-#: client/src/assistant/run/catalog.rs:915
+#: client/src/assistant/run/catalog.rs:920
 msgid "Reading reminders"
 msgstr "Lecture des rappels"
 
-#: client/src/assistant/run/catalog.rs:923
+#: client/src/assistant/run/catalog.rs:928
 msgid "Canceling a reminder"
 msgstr "Annulation d’un rappel"
 
-#: client/src/assistant/run/catalog.rs:931
+#: client/src/assistant/run/catalog.rs:936
 msgid "Changing a reminder"
 msgstr "Modification d’un rappel"
 
-#: client/src/assistant/run/catalog.rs:944
+#: client/src/assistant/run/catalog.rs:949
 msgid "Unmuting conversations"
 msgstr "Fin de la sourdine de conversations"
 
-#: client/src/assistant/run/catalog.rs:952
+#: client/src/assistant/run/catalog.rs:957
 msgid "Undoing the last change"
 msgstr "Annulation de la dernière modification"
 
-#: client/src/assistant/run/catalog.rs:960
+#: client/src/assistant/run/catalog.rs:965
 msgid "Reading templates"
 msgstr "Lecture des modèles"
 
-#: client/src/assistant/run/catalog.rs:968
+#: client/src/assistant/run/catalog.rs:973
 msgid "Writing from a template"
 msgstr "Rédaction à partir d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:983
+#: client/src/assistant/run/catalog.rs:988
 msgid "Finding your newsletters"
 msgstr "Recherche de vos lettres d’information"
 
-#: client/src/assistant/run/catalog.rs:996
+#: client/src/assistant/run/catalog.rs:1001
 msgid "Unsubscribing"
 msgstr "Désabonnement"
 
-#: client/src/assistant/run/catalog.rs:1027 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1032 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Lecture d’une pièce jointe"
 
-#: client/src/assistant/run/catalog.rs:1042
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Looking up a contact"
 msgstr "Recherche d’un contact"
 
-#: client/src/assistant/run/catalog.rs:1050
+#: client/src/assistant/run/catalog.rs:1056
 msgid "Reading the calendar"
 msgstr "Lecture de l’agenda"
 
-#: client/src/assistant/run/catalog.rs:1064
+#: client/src/assistant/run/catalog.rs:1070
 msgid "Finding free time"
 msgstr "Recherche de créneaux libres"
 
-#: client/src/assistant/run/catalog.rs:1082
+#: client/src/assistant/run/catalog.rs:1088
 msgid "Listing the calendars"
 msgstr "Liste des agendas"
 
-#: client/src/assistant/run/catalog.rs:1090
+#: client/src/assistant/run/catalog.rs:1096
 msgid "Adding an event"
 msgstr "Ajout d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1109
+#: client/src/assistant/run/catalog.rs:1115
 msgid "Changing an event"
 msgstr "Modification d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1129
+#: client/src/assistant/run/catalog.rs:1135
 msgid "Deleting an event"
 msgstr "Suppression d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1143
+#: client/src/assistant/run/catalog.rs:1149
 msgid "Answering an invitation"
 msgstr "Réponse à une invitation"
 
-#: client/src/assistant/run/catalog.rs:1189 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1195 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Travail en cours"
 
@@ -11625,11 +11653,11 @@ msgstr "Travail en cours"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Envoyer « {subject} » à {recipients} {when} ?"
 
-#: client/src/assistant/run/mail.rs:406
+#: client/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "Le serveur de chaque compte"
 
-#: client/src/assistant/run/mail.rs:409
+#: client/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -12408,7 +12436,7 @@ msgstr "Pas encore de réponse"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3878
+#: client/src/compose.rs:707 client/src/compose.rs:3908
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
@@ -12416,7 +12444,7 @@ msgstr "Ajoutez au moins un destinataire."
 msgid "“{address}” is not an email address."
 msgstr "« {address} » n’est pas une adresse électronique."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3884
+#: client/src/compose.rs:942 client/src/compose.rs:3914
 msgid "Choose a time in the future"
 msgstr "Choisissez une heure dans le futur"
 
@@ -15319,191 +15347,191 @@ msgstr ""
 msgid "Same as the Assistant"
 msgstr "Comme l’assistant"
 
-#: client/src/settings/mod.rs:558
+#: client/src/settings/mod.rs:562
 msgid "Claude's own only"
 msgstr "Celle de Claude uniquement"
 
-#: client/src/settings/mod.rs:559
+#: client/src/settings/mod.rs:563
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:560
+#: client/src/settings/mod.rs:564
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:561
+#: client/src/settings/mod.rs:565
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:801
+#: client/src/settings/mod.rs:805
 msgid "Rich text"
 msgstr "Texte enrichi"
 
-#: client/src/settings/mod.rs:802
+#: client/src/settings/mod.rs:806
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:844
+#: client/src/settings/mod.rs:848
 msgid "12-hour (AM/PM)"
 msgstr "12 heures (AM/PM)"
 
-#: client/src/settings/mod.rs:845
+#: client/src/settings/mod.rs:849
 msgid "24-hour"
 msgstr "24 heures"
 
-#: client/src/settings/mod.rs:883
+#: client/src/settings/mod.rs:887
 msgid "When opened"
 msgstr "À l’ouverture"
 
-#: client/src/settings/mod.rs:884
+#: client/src/settings/mod.rs:888
 msgid "After 2 seconds"
 msgstr "Après 2 secondes"
 
-#: client/src/settings/mod.rs:885
+#: client/src/settings/mod.rs:889
 msgid "Only when I choose"
 msgstr "Seulement quand je le choisis"
 
-#: client/src/settings/mod.rs:901 client/src/settings/mod.rs:919
+#: client/src/settings/mod.rs:905 client/src/settings/mod.rs:923
 msgid "Ask each time"
 msgstr "Demander à chaque fois"
 
-#: client/src/settings/mod.rs:902
+#: client/src/settings/mod.rs:906
 msgid "Always load"
 msgstr "Toujours charger"
 
-#: client/src/settings/mod.rs:920
+#: client/src/settings/mod.rs:924
 msgid "Never ask"
 msgstr "Ne jamais demander"
 
-#: client/src/settings/mod.rs:947
+#: client/src/settings/mod.rs:951
 msgid "No Preview"
 msgstr "Pas d’aperçu"
 
-#: client/src/settings/mod.rs:948
+#: client/src/settings/mod.rs:952
 msgid "1 Line"
 msgstr "1 ligne"
 
-#: client/src/settings/mod.rs:949
+#: client/src/settings/mod.rs:953
 msgid "2 Lines"
 msgstr "2 lignes"
 
-#: client/src/settings/mod.rs:982
+#: client/src/settings/mod.rs:986
 msgid "Comfortable"
 msgstr "Confortable"
 
-#: client/src/settings/mod.rs:983
+#: client/src/settings/mod.rs:987
 msgid "Compact"
 msgstr "Compacte"
 
-#: client/src/settings/mod.rs:1008
+#: client/src/settings/mod.rs:1012
 msgid "Beside the Message"
 msgstr "À côté du message"
 
-#: client/src/settings/mod.rs:1009
+#: client/src/settings/mod.rs:1013
 msgid "Full Window Width"
 msgstr "Pleine largeur de la fenêtre"
 
-#: client/src/settings/mod.rs:1036
+#: client/src/settings/mod.rs:1040
 msgid "Short (80 Characters)"
 msgstr "Court (80 caractères)"
 
-#: client/src/settings/mod.rs:1037
+#: client/src/settings/mod.rs:1041
 msgid "Medium (140 Characters)"
 msgstr "Moyen (140 caractères)"
 
-#: client/src/settings/mod.rs:1038
+#: client/src/settings/mod.rs:1042
 msgid "Long (280 Characters)"
 msgstr "Long (280 caractères)"
 
-#: client/src/settings/mod.rs:1056
+#: client/src/settings/mod.rs:1060
 msgid "With Unread Count"
 msgstr "Avec le nombre de non lus"
 
-#: client/src/settings/mod.rs:1057
+#: client/src/settings/mod.rs:1061
 msgid "Icon Only"
 msgstr "Icône seule"
 
-#: client/src/settings/mod.rs:1058
+#: client/src/settings/mod.rs:1062
 msgid "Hidden"
 msgstr "Masquée"
 
-#: client/src/settings/mod.rs:1092
+#: client/src/settings/mod.rs:1096
 msgid "Small"
 msgstr "Petite"
 
-#: client/src/settings/mod.rs:1094
+#: client/src/settings/mod.rs:1098
 msgid "Large"
 msgstr "Grande"
 
-#: client/src/settings/mod.rs:1095
+#: client/src/settings/mod.rs:1099
 msgid "Larger"
 msgstr "Plus grande"
 
-#: client/src/settings/mod.rs:1133
+#: client/src/settings/mod.rs:1137
 msgid "5 seconds"
 msgstr "5 secondes"
 
-#: client/src/settings/mod.rs:1134
+#: client/src/settings/mod.rs:1138
 msgid "10 seconds"
 msgstr "10 secondes"
 
-#: client/src/settings/mod.rs:1135
+#: client/src/settings/mod.rs:1139
 msgid "20 seconds"
 msgstr "20 secondes"
 
-#: client/src/settings/mod.rs:1136
+#: client/src/settings/mod.rs:1140
 msgid "30 seconds"
 msgstr "30 secondes"
 
-#: client/src/settings/mod.rs:1153
+#: client/src/settings/mod.rs:1157
 msgid "Follow system"
 msgstr "Suivre le système"
 
-#: client/src/settings/mod.rs:1154
+#: client/src/settings/mod.rs:1158
 msgid "Light"
 msgstr "Clair"
 
-#: client/src/settings/mod.rs:1155
+#: client/src/settings/mod.rs:1159
 msgid "Dark"
 msgstr "Sombre"
 
-#: client/src/settings/mod.rs:1191
+#: client/src/settings/mod.rs:1195
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Chaque seconde"
 msgstr[1] "Toutes les {count} secondes"
 
-#: client/src/settings/mod.rs:1199
+#: client/src/settings/mod.rs:1203
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Chaque minute"
 msgstr[1] "Toutes les {count} minutes"
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1220
 msgid "2 weeks"
 msgstr "2 semaines"
 
-#: client/src/settings/mod.rs:1217
+#: client/src/settings/mod.rs:1221
 msgid "30 days"
 msgstr "30 jours"
 
-#: client/src/settings/mod.rs:1218
+#: client/src/settings/mod.rs:1222
 msgid "90 days"
 msgstr "90 jours"
 
-#: client/src/settings/mod.rs:1219
+#: client/src/settings/mod.rs:1223
 msgid "1 year"
 msgstr "1 an"
 
-#: client/src/settings/mod.rs:1220
+#: client/src/settings/mod.rs:1224
 msgid "2 years"
 msgstr "2 ans"
 
-#: client/src/settings/mod.rs:1221
+#: client/src/settings/mod.rs:1225
 msgid "5 years"
 msgstr "5 ans"
 
-#: client/src/settings/mod.rs:1243
+#: client/src/settings/mod.rs:1247
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15512,21 +15540,21 @@ msgstr ""
 "d’espace disque et de mémoire, et son courrier plus ancien se télécharge en "
 "arrière-plan."
 
-#: client/src/settings/mod.rs:1245
+#: client/src/settings/mod.rs:1249
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Tout ce qui est dans votre boîte de réception reste aussi, et le courrier "
 "plus ancien reste consultable par la recherche"
 
-#: client/src/settings/mod.rs:1252
+#: client/src/settings/mod.rs:1256
 msgid "256 MB"
 msgstr "256 Mo"
 
-#: client/src/settings/mod.rs:1253
+#: client/src/settings/mod.rs:1257
 msgid "1 GB"
 msgstr "1 Go"
 
-#: client/src/settings/mod.rs:1254
+#: client/src/settings/mod.rs:1258
 msgid "4 GB"
 msgstr "4 Go"
 

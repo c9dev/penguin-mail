@@ -18,6 +18,7 @@ async fn call(web: &Web, name: &str, input: Value) -> Result<String, String> {
         ToolOutcome::Ok(Value::String(text)) => Ok(text),
         ToolOutcome::Ok(other) => Ok(other.to_string()),
         ToolOutcome::Err(problem) => Err(problem),
+        ToolOutcome::File(_) => panic!("a web result must be text"),
     }
 }
 

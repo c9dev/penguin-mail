@@ -676,6 +676,7 @@ impl Turn {
         output: String,
         events: &async_channel::Sender<AgentEvent>,
     ) {
+        let output = crate::file::file_descriptions(output);
         let name = self
             .names
             .get(id)

@@ -1076,6 +1076,9 @@ type ColorFrame = (String, Inline);
 /// The alignment an open block element sets, and whether it is a spaced div.
 type AlignFrame = (String, Align, bool);
 
+/// An open inline element's bold and italic, where it sets them.
+type FaceFrame = (String, Option<bool>, Option<bool>);
+
 /// A CSS color as red, green and blue: a hex `#rgb` or `#rrggbb`, an
 /// `rgb()` or `rgba()`, or one of the sixteen names HTML has always
 /// known. Anything else reads as no color, since a sender's sheet can
@@ -1175,6 +1178,43 @@ fn css_inline(style: &str) -> Inline {
 /// The look a `style` attribute gives the text, when it names any.
 fn style_inline(tag: &HtmlTag<'_>) -> Inline {
     attribute(tag, "style").map_or_else(Inline::default, |style| css_inline(&style))
+}
+
+/// Whether a `style` attribute makes text bold and italic, when it says.
+/// Browsers and office suites copy bold as `font-weight: 700` on a span,
+/// and Google Docs wraps a whole copy in `<b style="font-weight:normal">`.
+fn style_faces(tag: &HtmlTag<'_>) -> (Option<bool>, Option<bool>) {
+    let mut faces = (None, None);
+    let Some(style) = attribute(tag, "style") else {
+        return faces;
+    };
+    for rule in style.split(';') {
+        let mut parts = rule.splitn(2, ':');
+        let (Some(prop), Some(value)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        // `font-weight:700 !important` is still 700.
+        let value = value.trim().to_ascii_lowercase();
+        let value = value.strip_suffix("!important").unwrap_or(&value).trim();
+        match prop.trim().to_ascii_lowercase().as_str() {
+            "font-weight" => {
+                faces.0 = match value {
+                    "bold" | "bolder" => Some(true),
+                    "normal" | "lighter" => Some(false),
+                    number => number.parse::<u16>().ok().map(|weight| weight >= 600),
+                }
+            }
+            "font-style" => {
+                faces.1 = match value {
+                    "italic" | "oblique" => Some(true),
+                    "normal" => Some(false),
+                    _ => None,
+                }
+            }
+            _ => {}
+        }
+    }
+    faces
 }
 
 /// The alignment a block tag asks for, from `text-align` in its inline
@@ -1290,6 +1330,11 @@ struct HtmlBuilder {
     /// last, keyed by its tag's name so a close pops its own open even
     /// when the markup nests badly.
     colors: Vec<ColorFrame>,
+    /// Bold and italic as each open inline element sets them, innermost
+    /// last, keyed by its tag's name like `colors`. `<b>` and `<em>` say
+    /// yes, and a `style` with `font-weight` or `font-style` says yes or
+    /// no, as text copied from a browser or an office suite spells it.
+    faces: Vec<FaceFrame>,
     /// A tag whose content the reader never sees, such as `<style>`.
     hidden: Option<String>,
 }
@@ -1307,9 +1352,11 @@ impl HtmlBuilder {
     }
 
     fn style(&self) -> Style {
+        let bold = self.faces.iter().rev().find_map(|(_, bold, _)| *bold);
+        let italic = self.faces.iter().rev().find_map(|(_, _, italic)| *italic);
         Style {
-            bold: self.bold > 0,
-            italic: self.italic > 0,
+            bold: bold.unwrap_or(self.bold > 0),
+            italic: italic.unwrap_or(self.italic > 0),
             strike: self.strike > 0,
             underline: self.underline > 0,
             code: self.code > 0 && self.pre == 0,
@@ -1476,8 +1523,18 @@ impl HtmlBuilder {
                     if let Some(at) = self.colors.iter().rposition(|(open, _)| open == name) {
                         self.colors.remove(at);
                     }
+                    if let Some(at) = self.faces.iter().rposition(|(open, ..)| open == name) {
+                        self.faces.remove(at);
+                    }
                 }
                 false => {
+                    let (mut bold, mut italic) = style_faces(tag);
+                    match name {
+                        "b" | "strong" => bold = bold.or(Some(true)),
+                        "i" | "em" => italic = italic.or(Some(true)),
+                        _ => {}
+                    }
+                    self.faces.push((name.to_string(), bold, italic));
                     let mut inline = style_inline(tag);
                     if inline.color.is_none()
                         && name == "font"
@@ -1708,6 +1765,39 @@ mod tests {
         ] {
             assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
         }
+    }
+
+    #[test]
+    fn bold_and_italic_spelled_as_css_read_back() {
+        let styled = |text: &str, bold: bool, italic: bool| Span {
+            style: Style {
+                bold,
+                italic,
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![
+                styled("Jane Doe", true, false),
+                Span::plain(", "),
+                styled("Example Role", false, true),
+            ],
+        )]);
+        for incoming in [
+            // A browser's copy.
+            "<p><span style=\"font-weight: 700\">Jane Doe</span>, <span style=\"font-style:italic\">Example Role</span></p>",
+            // Google Docs wraps the whole copy in a bold tag it turns off.
+            "<meta charset=\"utf-8\"><b style=\"font-weight:normal;\" id=\"docs-internal-guid-1\"><p dir=\"ltr\"><span style=\"font-weight:700;font-style:normal\">Jane Doe</span><span style=\"font-weight:400\">, </span><span style=\"font-weight:400;font-style:italic\">Example Role</span></p></b>",
+            // Plain tags still work, and a span inside them can turn them off.
+            "<p><b>Jane Doe<span style=\"font-weight:normal\">, </span></b><em>Example Role</em></p>",
+            // A sheet's `!important` does not change the weight.
+            "<p><span style=\"font-weight:700 !important\">Jane Doe</span>, <span style=\"font-style: italic!important\">Example Role</span></p>",
+        ] {
+            assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
+        }
+        assert_eq!(doc.to_markdown(), "**Jane Doe**, *Example Role*");
     }
 
     #[test]

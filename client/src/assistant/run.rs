@@ -544,7 +544,7 @@ impl<A: Accounts> Tools<A> {
             None => Err(format!("There is no tool called {name}.")),
         };
         match result {
-            Ok(value) => ToolOutcome::Ok(value),
+            Ok(value) => value,
             Err(message) => ToolOutcome::Err(message),
         }
     }

@@ -11,7 +11,7 @@ use std::collections::VecDeque;
 
 use serde_json::Value;
 
-/// How much of the chat each round may carry, in bytes of serialized JSON.
+/// How much text and file descriptions the chat may carry as serialized JSON.
 /// This is a history budget, not the provider's token limit; the current
 /// turn stays whole even when it exceeds this budget.
 pub(crate) const BUDGET: usize = 240_000;
@@ -24,7 +24,8 @@ struct Entry {
 
 impl Entry {
     fn new(message: Value) -> Entry {
-        let size = message.to_string().len();
+        let measured = crate::file::text_only(&message);
+        let size = measured.to_string().len();
         Entry { message, size }
     }
 }
@@ -79,7 +80,10 @@ impl History {
 
     /// Keeps the open turn, which the model has answered in full.
     pub(crate) fn commit(&mut self) {
-        if let Some(open) = self.open.take() {
+        if let Some(mut open) = self.open.take() {
+            for entry in &mut open {
+                crate::file::omit_files(&mut entry.message);
+            }
             self.turns.push_back(open);
         }
     }
@@ -190,6 +194,41 @@ mod tests {
 
     fn size(messages: &[Value]) -> usize {
         messages.iter().map(|m| m.to_string().len()).sum()
+    }
+
+    #[test]
+    fn file_bytes_do_not_evict_text_and_leave_history_after_the_answer() {
+        let mut history = chat(1, "Important earlier mail");
+        let first = history.messages()[0].clone();
+        history.begin(question(2));
+        history.push(json!({"role":"user", "content":[{"type":"image_url", "image_url":{"url":format!("data:image/png;base64,{}", "a".repeat(BUDGET*2))}}]}));
+        assert_eq!(history.messages()[0], first);
+        assert!(
+            history
+                .messages()
+                .last()
+                .unwrap()
+                .to_string()
+                .contains("data:image/png")
+        );
+        history.commit();
+        assert_eq!(history.messages()[0], first);
+        assert!(
+            !history
+                .messages()
+                .last()
+                .unwrap()
+                .to_string()
+                .contains("data:image/png")
+        );
+        assert!(
+            history
+                .messages()
+                .last()
+                .unwrap()
+                .to_string()
+                .contains("read it again")
+        );
     }
 
     #[test]
