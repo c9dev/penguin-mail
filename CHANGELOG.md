@@ -5,6 +5,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+## 1.1.2 (2026-12-20)
+
 ### New
 
 - A Preview toggle at the end of the signature box's bar in Preferences shows the signature the way messages carry it.

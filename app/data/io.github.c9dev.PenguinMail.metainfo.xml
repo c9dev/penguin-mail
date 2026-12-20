@@ -110,6 +110,92 @@
 
   <!-- scripts/metainfo.sh writes this list from CHANGELOG.md. -->
   <releases>
+    <release version="1.1.2" date="2026-12-20">
+      <url type="details">https://github.com/c9dev/penguin-mail/releases/tag/v1.1.2</url>
+      <description translate="no">
+        <p>New</p>
+        <ul>
+          <li>A Preview toggle at the end of the signature box's bar in Preferences shows the signature the way messages carry it.</li>
+          <li>Bold, Italic and Link buttons above the signature box in Preferences, with Ctrl+B, Ctrl+I and Ctrl+K, write the Markdown for you, or the tags in a signature written in HTML.</li>
+          <li>Let AI read image and original file attachments when allowed in AI preferences, with images and extracted document text for Claude Code and local vision models.</li>
+          <li>Seasonal Touches: for a few days around Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, a small dressed-up penguin hops into the sidebar's corner, the penguin also dresses up in the empty reading pane and in an empty inbox, the accent takes the season's colour, and a greeting appears on the holiday's first day. Your mail and what you send never change. Preferences, under Appearance, turn it off, keep your own accent colour, stop the movement, or switch off single holidays.</li>
+          <li>Mail from one provider and a calendar from another can share an address. Add the Google account through Online Accounts with Mail turned off, and it joins your IMAP account for its calendar and contacts. A Calendar for Invitations choice in each account's preferences saves the events you accept to any calendar you can write to, while your reply still goes out through that account. A Save New Contacts To choice does the same for the people you write to.</li>
+          <li>Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.</li>
+          <li>Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.</li>
+          <li>A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.</li>
+          <li>Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.</li>
+          <li>Choose a font, a size and a text color while you write, from the formatting bar. Preferences, under Writing, set the defaults for what you type in new messages, replies and forwards. Quoted text keeps its own look, and Markdown and plain text ignore the choices.</li>
+          <li>Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.</li>
+          <li>Send as Plain Text, in the composer's More menu, sends a message as plain text only, with no HTML version. Line breaks, quote marks and attachments stay.</li>
+          <li>A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.</li>
+          <li>Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.</li>
+          <li>A Top Bar Icon setting in Preferences, under Startup, shows the tray icon with the unread count, as an icon only, or hides it. Hidden keeps Penguin Mail syncing and notifying with no window open. Start Penguin Mail again to open the window. It applies at once.</li>
+          <li>Subscribe to a public calendar by its link, such as a holiday calendar, from Add Calendar in the calendar sidebar. It needs no sign-in, shows under Subscriptions, can only be read, and updates itself every few hours.</li>
+          <li>The event editor shows Google Meet below the guests on calendars that can create a Meet link.</li>
+          <li>New invitations on Microsoft 365 calendars that support Teams include a Teams meeting by default. You can turn it off for one invitation or in account preferences. If your organization turns Teams meetings off, the invitation still goes out, without one.</li>
+        </ul>
+        <p>Improved</p>
+        <ul>
+          <li>Read messages in the list now use regular text in a slightly softer colour, so unread ones stand out at a glance. Unread messages keep their dot, bold text and coloured time.</li>
+          <li>Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.</li>
+          <li>The assistant can read long conversations and text or PDF attachments in parts.</li>
+          <li>Formatted text pasted into a signature in Preferences keeps its bold, italics and links, written as Markdown. Before, only the words arrived.</li>
+          <li>A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.</li>
+          <li>Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.</li>
+          <li>Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.</li>
+          <li>Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.</li>
+          <li>A message you open in an unread list, such as a smart mailbox with Is unread or the Unread Only filter, stays in the list and selected after it is marked read. It leaves when you pick another message or change mailbox or filter, so Delete and Archive move on to the next message.</li>
+        </ul>
+        <p>Fixed</p>
+        <ul>
+          <li>Holiday decorations move for a few seconds when the window opens or you come back to it, then hold still. Before, they kept the processor busy all day.</li>
+          <li>The Calendar button works when no account has a calendar, so you can subscribe to a public calendar by its link without signing in. The page says what is missing and offers to add a calendar or subscribe to a link.</li>
+          <li>A Gmail account added through Online Accounts now tells you its calendar is not connected, with a button that connects it, instead of leaving the Calendar button dead.</li>
+          <li>Mail written in Markdown shows its words in the message list instead of the Markdown marks, and its tables show a grid.</li>
+          <li>A window left open through the night now changes its holiday look when the day changes, and takes it off again when the season ends. Before, it kept the old look until you changed a setting.</li>
+          <li>On a holiday, the tray icon keeps its unread dot under the hat.</li>
+          <li>A calendar subscription that cannot refresh now says why. Before, the Refresh button failed without a word.</li>
+          <li>When a link in Subscribe to Calendar Link does not work, the dialog stays open with the reason, and the link and name you typed stay in it.</li>
+          <li>A calendar whose changes were all very large events no longer stops syncing.</li>
+          <li>The installer stops when it cannot download the release signature on a system that can check it, and says when a system cannot check it.</li>
+          <li>A calendar subscription that fails to load waits ten minutes before it tries again, and a failed load no longer risks emptying the calendar.</li>
+          <li>A subscription link now refuses a website name that points to this computer or your local network. Links written as an address, and localhost, still work.</li>
+          <li>A signature in plain text or Markdown now shows your default font, size and color while you write, the way it goes out, and keeps them when you change the From address.</li>
+          <li>Oversized original attachments are refused before downloading, and allowing all attachments also shows images as allowed.</li>
+          <li>In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.</li>
+          <li>iCloud calendars that stayed empty now fill in. Penguin Mail reads every calendar once more after this update, and no longer marks an iCloud calendar as read when iCloud listed its events but sent none.</li>
+          <li>Translating a draft uses the Translation model, and reply suggestions load messages only when needed.</li>
+          <li>Asking the assistant to read a PDF no longer crashes the app.</li>
+          <li>The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.</li>
+          <li>A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.</li>
+          <li>The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.</li>
+          <li>Editing a contact or an event on a mailbox.org account now works. Before, contact edits failed with "it changed elsewhere first" and event edits never reached mailbox.org.</li>
+          <li>Nix, Flatpak and self-built copies of Penguin Mail can add Microsoft and Outlook.com accounts. Before, only the release packages could.</li>
+          <li>Installing the Fedora package on KDE Plasma or another desktop no longer pulls in GNOME. The tray icon helper it suggests now comes only where GNOME Shell is already installed.</li>
+          <li>With Gmail shortcuts, V now moves a message into the label you pick and takes it out of the Inbox. Before, it only added the label and the message stayed in the Inbox. L still adds labels without moving.</li>
+          <li>On a Mac, Command+W closes a message you are writing, and the other windows apart from the main one, as it does the main window.</li>
+          <li>On a Mac, the usual text-editing keys work in the message you are writing and in text fields: Command+Delete, Option+Delete forward, Option+Up and Down, and the Control keys for moving, deleting, cutting to the end of the line, swapping letters and opening a line.</li>
+          <li>Signing in to an Exchange server that answers "411 Length Required" to the first request now works.</li>
+          <li>The interface keeps its language when the app starts through a launcher outside its own folder, such as a wrapper that runs it through another loader. Before, every word came out English and Preferences offered no other language.</li>
+          <li>Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.</li>
+          <li>On a Mac, files dragged from Finder onto a message attach to it.</li>
+          <li>Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.</li>
+          <li>Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.</li>
+          <li>Mail deleted on another device now leaves the list on servers such as Purelymail that don't always report a deletion. Before, the message stayed until you opened it or restarted the app.</li>
+          <li>Editing a new event before it syncs keeps the Google Meet link it asked for.</li>
+          <li>A folder that lists its mail from the server, such as Sent or a folder on an IMAP account, shows the mail already on this computer at once, instead of an empty list while the server answers.</li>
+          <li>Opening a conversation whose messages are not downloaded yet no longer jumps as each message replaces its Loading… line. The conversation appears once the messages are in, or after a short wait on a slow server.</li>
+          <li>Mail on servers that number messages by timestamp, such as NetEase 163, no longer makes the sync crawl through tens of thousands of requests per folder.</li>
+          <li>An empty folder on Proton Mail Bridge, such as Drafts, no longer stops the whole account from syncing.</li>
+          <li>The Snap opens natively on Wayland desktops and includes the keyboard layouts it needs to start there.</li>
+          <li>An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".</li>
+          <li>Mail accounts reconnect at once after the computer wakes from sleep or the network changes, instead of staying offline for about ten minutes. Check for Mail and pull to refresh also reconnect an account that shows as offline.</li>
+          <li>Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.</li>
+          <li>A meeting invitation you sent yourself no longer asks you to answer it in the conversation.</li>
+          <li>Accepting an Outlook invitation that sits on a calendar the organizer shares with you no longer fails with "HTTP 400 ErrorInvalidRequest". The invitation card answers the organizer by mail, and the calendar no longer offers Accept on the organizer's own copy of their meeting.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.1" date="2026-12-04">
       <url type="details">https://github.com/c9dev/penguin-mail/releases/tag/v1.1.1</url>
       <description translate="no">
