@@ -410,7 +410,7 @@ msgstr "開啟 Penguin Mail"
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:660
+#: app/src/ui/thread_list.rs:655
 msgid "New Message"
 msgstr "新增郵件"
 
@@ -2251,8 +2251,8 @@ msgid "Time zone"
 msgstr "時區"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1534
+#: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:496
+#: app/src/ui/thread_list.rs:1528
 msgid "More"
 msgstr "更多"
 
@@ -4419,7 +4419,7 @@ msgid ""
 "computer; the server keeps them."
 msgstr "關閉 {account} 的聯絡人？聯絡人將從這部電腦移除；伺服器會保留它們。"
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:359
 msgid "Turn Off"
 msgstr "關閉"
 
@@ -4537,7 +4537,7 @@ msgstr "將 {name} 加入 VIP"
 msgid "Every conversation with this person"
 msgstr "與此人的所有對話"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:439
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:437
 msgid "New Message (C)"
 msgstr "新增郵件（C）"
 
@@ -4572,7 +4572,7 @@ msgstr[0] "{count} 個對話"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:519
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:2217
-#: app/src/ui/thread_list.rs:515
+#: app/src/ui/thread_list.rs:511
 msgid "Mail"
 msgstr "郵件"
 
@@ -6894,7 +6894,7 @@ msgstr "上次使用的行事曆帳號"
 msgid "Same as New Messages"
 msgstr "與新郵件相同"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:414
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:412
 msgid "All Inboxes"
 msgstr "所有收件匣"
 
@@ -7407,11 +7407,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "沙箱仍然無法啟動"
 
-#: app/src/ui/seasonal/mod.rs:152
+#: app/src/ui/seasonal/mod.rs:154
 msgid "Pick a conversation to read it."
 msgstr "選擇一個對話來閱讀。"
 
-#: app/src/ui/seasonal/mod.rs:157
+#: app/src/ui/seasonal/mod.rs:159
 msgid "Nothing new in your inboxes."
 msgstr "收件匣裡沒有新郵件。"
 
@@ -7428,8 +7428,8 @@ msgstr ""
 "化。"
 
 #: app/src/ui/seasonal/prefs.rs:43
-msgid "Garland, the dressed-up penguin and a greeting"
-msgstr "花環、盛裝的企鵝和一句問候"
+msgid "The dressed-up penguin, the season's color and a greeting"
+msgstr "盛裝的企鵝、節日主題色和問候"
 
 #: app/src/ui/seasonal/prefs.rs:48
 msgid "Use the Season's Color"
@@ -7942,30 +7942,30 @@ msgstr "內文"
 msgid "New Template"
 msgstr "新增範本"
 
-#: app/src/ui/thread_list.rs:375
+#: app/src/ui/thread_list.rs:373
 msgid "No Mail"
 msgstr "沒有郵件"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:393
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "搜尋郵件，例如 from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:434 app/src/ui/thread_list.rs:454
+#: app/src/ui/thread_list.rs:432 app/src/ui/thread_list.rs:452
 msgid "Show Mailboxes"
 msgstr "顯示信箱"
 
-#: app/src/ui/thread_list.rs:444
+#: app/src/ui/thread_list.rs:442
 msgid "Search (/)"
 msgstr "搜尋（/）"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:453
+#: app/src/ui/thread_list.rs:451
 msgid "Search mail"
 msgstr "搜尋郵件"
 
-#: app/src/ui/thread_list.rs:1008 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:1003 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "收件匣已清空"
 

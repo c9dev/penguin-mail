@@ -302,8 +302,8 @@ mod foot_tests {
 pub struct Sidebar {
     pub page: adw::ToolbarView,
     pub header: adw::HeaderBar,
-    /// Hangs over the top of the column in season.
-    pub garland: super::seasonal::Garland,
+    /// The dressed-up penguin in the bottom corner, in season.
+    pub corner: super::seasonal::Corner,
     /// The next event, above Undo Send at the foot of the card. Belongs
     /// to the Mail space only; hidden while the calendar shows.
     pub next: NextEvent,
@@ -653,9 +653,9 @@ impl Sidebar {
             .margin_start(8)
             .margin_end(8)
             .build();
-        let garland = super::seasonal::Garland::wrap(&header);
-        page.add_top_bar(&garland.widget);
-        page.set_content(Some(&content));
+        page.add_top_bar(&header);
+        let corner = super::seasonal::Corner::wrap(&content);
+        page.set_content(Some(&corner.widget));
         let next = NextEvent::new();
         let undo = UndoPill::new();
         let foot = gtk::Box::builder()
@@ -670,7 +670,7 @@ impl Sidebar {
         let sidebar = Rc::new(Sidebar {
             page,
             header,
-            garland,
+            corner,
             next,
             undo,
             foot,

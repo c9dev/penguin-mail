@@ -416,7 +416,7 @@ msgstr "Penguin Mail 열기"
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:660
+#: app/src/ui/thread_list.rs:655
 msgid "New Message"
 msgstr "새 메시지"
 
@@ -2289,8 +2289,8 @@ msgid "Time zone"
 msgstr "시간대"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
-#: app/src/ui/thread_list.rs:1534
+#: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:496
+#: app/src/ui/thread_list.rs:1528
 msgid "More"
 msgstr "더 보기"
 
@@ -4486,7 +4486,7 @@ msgstr ""
 "{account}의 연락처를 끌까요? 연락처는 이 컴퓨터에서 삭제되며 서버에는 그대로 "
 "남습니다."
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:279
+#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:359
 msgid "Turn Off"
 msgstr "끄기"
 
@@ -4604,7 +4604,7 @@ msgstr "{name}을(를) VIP에 추가"
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:439
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:437
 msgid "New Message (C)"
 msgstr "새 메시지 (C)"
 
@@ -4639,7 +4639,7 @@ msgstr[0] "대화 {count}개"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:519
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:2217
-#: app/src/ui/thread_list.rs:515
+#: app/src/ui/thread_list.rs:511
 msgid "Mail"
 msgstr "메일"
 
@@ -7011,7 +7011,7 @@ msgstr "마지막으로 사용한 캘린더 계정"
 msgid "Same as New Messages"
 msgstr "새 메시지와 동일"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:414
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:412
 msgid "All Inboxes"
 msgstr "모든 받은편지함"
 
@@ -7535,11 +7535,11 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "여전히 샌드박스를 시작할 수 없습니다"
 
-#: app/src/ui/seasonal/mod.rs:152
+#: app/src/ui/seasonal/mod.rs:154
 msgid "Pick a conversation to read it."
 msgstr "읽을 대화를 선택하세요."
 
-#: app/src/ui/seasonal/mod.rs:157
+#: app/src/ui/seasonal/mod.rs:159
 msgid "Nothing new in your inboxes."
 msgstr "받은편지함에 새 메일이 없습니다."
 
@@ -7556,8 +7556,8 @@ msgstr ""
 "않습니다."
 
 #: app/src/ui/seasonal/prefs.rs:43
-msgid "Garland, the dressed-up penguin and a greeting"
-msgstr "가랜드, 옷을 입은 펭귄, 그리고 인사말"
+msgid "The dressed-up penguin, the season's color and a greeting"
+msgstr "분장한 펭귄, 계절의 색, 인사말"
 
 #: app/src/ui/seasonal/prefs.rs:48
 msgid "Use the Season's Color"
@@ -8082,30 +8082,30 @@ msgstr "본문"
 msgid "New Template"
 msgstr "새 템플릿"
 
-#: app/src/ui/thread_list.rs:375
+#: app/src/ui/thread_list.rs:373
 msgid "No Mail"
 msgstr "메일 없음"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:393
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "메일 검색, 예: from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:434 app/src/ui/thread_list.rs:454
+#: app/src/ui/thread_list.rs:432 app/src/ui/thread_list.rs:452
 msgid "Show Mailboxes"
 msgstr "메일함 표시"
 
-#: app/src/ui/thread_list.rs:444
+#: app/src/ui/thread_list.rs:442
 msgid "Search (/)"
 msgstr "검색 (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:453
+#: app/src/ui/thread_list.rs:451
 msgid "Search mail"
 msgstr "메일 검색"
 
-#: app/src/ui/thread_list.rs:1008 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:1003 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "받은편지함을 모두 정리함"
 

@@ -3,12 +3,11 @@
 //
 //   scripts/seasonal-art.mjs <mockup.html> [out-dir]
 //
-// The mockup draws every scene, garland and hat in SVG with CSS
+// The mockup draws every scene and hat in SVG with CSS
 // animations. This loads it in headless Chrome, lets its own generators
 // build each scene, then walks the SVG and writes, per holiday:
 //
 //   <key>.json          the scene tree and its confetti burst
-//   <key>-garland.json  the garland at 272 and at 360 units wide
 //   icon-<key>.svg      the hatted mark, for the tray and About
 //
 // A tree node is a group with a static matrix `m`, an animation `anim`
@@ -152,11 +151,8 @@ for (const key of A.order) {
   }
   const scene = mount('<g class="scene-wrap">' + A.scenes[key](A.uid("sky")) + "</g>", 520, 300);
   const burst = mount(A.confetti(key), 520, 300);
-  const g272 = mount(A.garland(key, 272), 272, 64);
-  const g360 = mount(A.garland(key, 360), 360, 64);
   result[key] = {
     scene: { w: 520, h: 300, sky, tree: kidsOf(scene), confetti: kidsOf(burst) },
-    garland: { "272": { w: 272, h: 64, tree: kidsOf(g272) }, "360": { w: 360, h: 64, tree: kidsOf(g360) } },
     icon: A.icon(key).replace(/ class="(blink|pbody)"/g, ""),
     name: A.S[key],
   };
@@ -191,7 +187,6 @@ mkdirSync(out, { recursive: true });
 const write = (name, data) => writeFileSync(join(out, name), typeof data === "string" ? data : JSON.stringify(data));
 for (const [key, a] of Object.entries(art)) {
   write(`${key}.json`, a.scene);
-  write(`${key}-garland.json`, a.garland);
   write(
     `icon-${key}.svg`,
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -70 316 326" width="256" height="256">${a.icon}</svg>\n`,

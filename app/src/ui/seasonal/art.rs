@@ -68,40 +68,6 @@ struct Sky {
     dark: Vec<String>,
 }
 
-/// A garland file: the strip drawn for a width of 272 and one of 360.
-#[derive(Debug, Deserialize)]
-pub struct RawGarlands {
-    #[serde(rename = "272")]
-    narrow: RawGarland,
-    #[serde(rename = "360")]
-    wide: RawGarland,
-}
-
-#[derive(Debug, Deserialize)]
-struct RawGarland {
-    w: f32,
-    h: f32,
-    tree: Vec<Raw>,
-}
-
-impl RawGarlands {
-    /// The strip drawn for the nearest width, as a scene.
-    pub fn for_width(self, width: f32) -> RawScene {
-        let pick = if width > 316.0 {
-            self.wide
-        } else {
-            self.narrow
-        };
-        RawScene {
-            w: pick.w,
-            h: pick.h,
-            sky: Sky::default(),
-            tree: pick.tree,
-            confetti: Vec::new(),
-        }
-    }
-}
-
 /// A rectangle in the art's own units.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Rect {
@@ -548,16 +514,6 @@ mod tests {
             };
             let sketch = scene.sketch(&look, true);
             assert!(!sketch.pieces.is_empty(), "{key}");
-            let garlands =
-                std::fs::read_to_string(format!("data/seasonal/{key}-garland.json")).unwrap();
-            let garlands: RawGarlands = serde_json::from_str(&garlands).unwrap();
-            assert!(
-                !garlands
-                    .for_width(272.0)
-                    .sketch(&look, false)
-                    .pieces
-                    .is_empty()
-            );
             let mut names = Vec::new();
             animations(&scene.tree, &mut names);
             animations(&scene.confetti, &mut names);

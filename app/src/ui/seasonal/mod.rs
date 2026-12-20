@@ -1,4 +1,4 @@
-//! Seasonal touches: the garland along the top of a column, the scene in
+//! Seasonal touches: the penguin in the sidebar's corner, the scene in
 //! the empty reading pane and in an empty inbox, the greeting toast, and
 //! the hatted icon. `mailrs_client::seasonal` decides which holiday it
 //! is; this draws it.
@@ -13,6 +13,8 @@ pub mod art;
 pub mod canvas;
 pub mod prefs;
 
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use std::sync::OnceLock;
 
 use adw::prelude::*;
@@ -165,63 +167,141 @@ impl Page {
     }
 }
 
-/// A garland hung over the top of a column, and the room it takes: it
-/// wraps the column's header, adding space above it while a holiday is on.
-pub struct Garland {
+/// The dressed-up penguin in a column's bottom corner. It hops in from
+/// behind the foot of the column when the column comes into view or the
+/// season changes, then stays still: nothing ticks once it has landed.
+pub struct Corner {
     pub widget: gtk::Overlay,
-    room: gtk::Revealer,
-    canvas: Canvas,
-    holiday: std::cell::Cell<Option<Holiday>>,
-    allowed: std::cell::Cell<bool>,
+    state: Rc<CornerState>,
 }
 
-/// The height the garland needs above a header, in pixels.
-const ROOM: i32 = 34;
+struct CornerState {
+    overlay: glib::WeakRef<gtk::Overlay>,
+    holiday: Cell<Option<Holiday>>,
+    motion: Cell<bool>,
+    allowed: Cell<bool>,
+    /// How far below its place the penguin stands, in pixels.
+    sunk: Cell<f64>,
+    image: RefCell<Option<gtk::Image>>,
+    animation: RefCell<Option<adw::TimedAnimation>>,
+}
 
-impl Garland {
-    pub fn wrap(header: &impl IsA<gtk::Widget>) -> Garland {
-        let room = gtk::Revealer::builder()
-            .transition_type(gtk::RevealerTransitionType::SlideDown)
-            .transition_duration(250)
-            .child(&gtk::Box::builder().height_request(ROOM).build())
-            .build();
-        let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        column.append(&room);
-        column.append(header);
-        let canvas = Canvas::new(Part::Garland, false);
-        canvas.set_valign(gtk::Align::Start);
-        canvas.set_halign(gtk::Align::Fill);
-        canvas.set_visible(false);
-        let widget = gtk::Overlay::builder().child(&column).build();
-        widget.add_overlay(&canvas);
-        Garland {
-            widget,
-            room,
-            canvas,
-            holiday: std::cell::Cell::new(None),
-            allowed: std::cell::Cell::new(true),
+/// The mark's width in pixels, and the room between it and the column's
+/// end edge.
+const PENGUIN: i32 = 54;
+const EDGE: i32 = 16;
+/// How far it starts below its place, how long it takes to land, and how
+/// long it waits first.
+const SINK: f64 = 26.0;
+const HOP_MS: f64 = 1100.0;
+const WAIT_MS: f64 = 300.0;
+
+impl CornerState {
+    /// Plays the hop from the start, or leaves the penguin in place when
+    /// motion is off or nothing shows.
+    fn hop(self: &Rc<Self>) {
+        if let Some(old) = self.animation.take() {
+            old.skip();
         }
+        let Some(overlay) = self.overlay.upgrade() else {
+            return;
+        };
+        if !self.motion.get() || self.holiday.get().is_none() || !self.allowed.get() {
+            self.sunk.set(0.0);
+            overlay.queue_allocate();
+            return;
+        }
+        self.sunk.set(SINK);
+        overlay.queue_allocate();
+        let state = Rc::downgrade(self);
+        let target = adw::CallbackAnimationTarget::new(move |progress| {
+            let Some(state) = state.upgrade() else { return };
+            let t = ((progress * (WAIT_MS + HOP_MS) - WAIT_MS) / HOP_MS).clamp(0.0, 1.0);
+            state
+                .sunk
+                .set(SINK * (1.0 - anim::Ease::Bezier(0.34, 1.56, 0.64, 1.0).at(t)));
+            if let Some(overlay) = state.overlay.upgrade() {
+                overlay.queue_allocate();
+            }
+        });
+        let animation = adw::TimedAnimation::builder()
+            .widget(&overlay)
+            .value_from(0.0)
+            .value_to(1.0)
+            .duration((WAIT_MS + HOP_MS) as u32)
+            .easing(adw::Easing::Linear)
+            .target(&target)
+            .build();
+        animation.play();
+        self.animation.replace(Some(animation));
+    }
+}
+
+impl Corner {
+    pub fn wrap(content: &impl IsA<gtk::Widget>) -> Corner {
+        let widget = gtk::Overlay::builder()
+            .child(content)
+            .overflow(gtk::Overflow::Hidden)
+            .build();
+        let state = Rc::new(CornerState {
+            overlay: widget.downgrade(),
+            holiday: Cell::new(None),
+            motion: Cell::new(true),
+            allowed: Cell::new(true),
+            sunk: Cell::new(0.0),
+            image: RefCell::new(None),
+            animation: RefCell::new(None),
+        });
+        // Placed by hand, so it can start below the overlay's edge, where
+        // the overlay clips it, and land on the foot of the column.
+        let sunk = Rc::clone(&state);
+        widget.connect_get_child_position(move |overlay, child| {
+            let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, PENGUIN);
+            Some(gdk::Rectangle::new(
+                overlay.width() - PENGUIN - EDGE,
+                overlay.height() - height + sunk.sunk.get().round() as i32,
+                PENGUIN,
+                height,
+            ))
+        });
+        let mapped = Rc::clone(&state);
+        widget.connect_map(move |_| mapped.hop());
+        Corner { widget, state }
     }
 
-    /// Dresses the column for `holiday`, or strips it.
+    /// Dresses the corner for `holiday`, or strips it.
     pub fn set(&self, holiday: Option<Holiday>, motion: bool) {
-        self.holiday.set(holiday);
-        self.canvas.set_motion(motion);
-        self.show();
+        let state = &self.state;
+        let changed = state.holiday.replace(holiday) != holiday;
+        state.motion.set(motion);
+        if !changed {
+            return;
+        }
+        if let Some(old) = state.image.take() {
+            self.widget.remove_overlay(&old);
+        }
+        if let Some(holiday) = holiday {
+            let image = icon_image(holiday, PENGUIN);
+            image.set_can_target(false);
+            image.set_focusable(false);
+            image.set_visible(state.allowed.get());
+            self.widget.add_overlay(&image);
+            state.image.replace(Some(image));
+        }
+        state.hop();
     }
 
-    /// Whether the column is one the garland shows on right now: the
-    /// list's only while the window is narrow.
+    /// Whether the column is one the penguin shows in right now: not in a
+    /// narrow window, where the column is a sheet over the list.
     pub fn allow(&self, allowed: bool) {
-        self.allowed.set(allowed);
-        self.show();
-    }
-
-    fn show(&self) {
-        let holiday = self.holiday.get().filter(|_| self.allowed.get());
-        self.canvas.set_holiday(holiday);
-        self.canvas.set_visible(holiday.is_some());
-        self.room.set_reveal_child(holiday.is_some());
+        let state = &self.state;
+        if state.allowed.replace(allowed) == allowed {
+            return;
+        }
+        if let Some(image) = state.image.borrow().as_ref() {
+            image.set_visible(allowed);
+        }
+        state.hop();
     }
 }
 

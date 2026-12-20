@@ -17,7 +17,7 @@ use gtk::{gdk, gio, glib, graphene, gsk};
 use mailrs_client::seasonal::Holiday;
 
 use super::anim::Pose;
-use super::art::{Art, Group, Look, Node, RawGarlands, RawScene, Rect};
+use super::art::{Art, Group, Look, Node, RawScene, Rect};
 
 /// How long art stays drawn after its widget leaves the screen.
 const KEEP: u32 = 30;
@@ -40,8 +40,6 @@ fn settled(elapsed: f64, burst_on: bool) -> bool {
 pub enum Part {
     /// A scene, wanting `width` units of room at most.
     Scene { width: f32 },
-    /// The strip along the top of a column.
-    Garland,
 }
 
 /// What the loaded art was drawn for.
@@ -51,8 +49,6 @@ pub struct Want {
     dark: bool,
     /// Device pixels to a unit of art, in eighths.
     eighths: u32,
-    /// For a garland, whether the wide strip is the one wanted.
-    wide: bool,
     still: bool,
 }
 
@@ -132,11 +128,6 @@ fn make(want: Want, part: Part) -> Option<Art> {
     };
     let raw: RawScene = match part {
         Part::Scene { .. } => serde_json::from_slice(&read(format!("{name}.json"))?).ok()?,
-        Part::Garland => {
-            let garlands: RawGarlands =
-                serde_json::from_slice(&read(format!("{name}-garland.json"))?).ok()?;
-            garlands.for_width(if want.wide { 360.0 } else { 272.0 })
-        }
     };
     let sketch = raw.sketch(&look, matches!(part, Part::Scene { .. }) && !want.still);
     let textures = super::art::render(&sketch, &look)?;
@@ -177,7 +168,7 @@ mod imp {
     impl Default for Canvas {
         fn default() -> Self {
             Canvas {
-                part: Cell::new(Part::Garland),
+                part: Cell::new(Part::Scene { width: 300.0 }),
                 still: Cell::new(false),
                 holiday: Cell::new(None),
                 motion: Cell::new(true),
@@ -228,7 +219,6 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
             let (nominal_w, nominal_h) = match self.part.get() {
                 Part::Scene { width } => (width, width * 300.0 / 520.0),
-                Part::Garland => (272.0, 64.0),
             };
             match orientation {
                 gtk::Orientation::Horizontal => (0, nominal_w as i32, -1, -1),
@@ -294,11 +284,9 @@ mod imp {
             let (width, height) = (obj.width() as f32, obj.height() as f32);
             let fit = match self.part.get() {
                 Part::Scene { .. } => (width / art.w).min(height / art.h),
-                Part::Garland => width / art.w,
             };
             let (left, top) = match self.part.get() {
                 Part::Scene { .. } => ((width - art.w * fit) / 2.0, (height - art.h * fit) / 2.0),
-                Part::Garland => (0.0, 0.0),
             };
             let seconds = self.seconds();
             let fade = match (self.moving(), seconds) {
@@ -356,18 +344,13 @@ mod imp {
                 return None;
             }
             let factor = obj.scale_factor() as f32;
-            let (units, wide) = match self.part.get() {
-                Part::Scene { .. } => (width.min(height * 520.0 / 300.0) / 520.0, false),
-                Part::Garland => {
-                    let wide = width > 316.0;
-                    (width / if wide { 360.0 } else { 272.0 }, wide)
-                }
+            let units = match self.part.get() {
+                Part::Scene { .. } => width.min(height * 520.0 / 300.0) / 520.0,
             };
             Some(Want {
                 holiday,
                 dark: adw::StyleManager::default().is_dark(),
                 eighths: (units * factor * 8.0).ceil().max(1.0) as u32,
-                wide,
                 still: self.still.get(),
             })
         }
@@ -386,8 +369,8 @@ mod imp {
                 return;
             }
             if let Some((have, _)) = self.art.borrow().as_ref() {
-                let same = (have.holiday, have.dark, have.wide, have.still)
-                    == (want.holiday, want.dark, want.wide, want.still);
+                let same =
+                    (have.holiday, have.dark, have.still) == (want.holiday, want.dark, want.still);
                 // Art drawn a little too small or a lot too big keeps
                 // serving until a resize settles.
                 let close = want.eighths <= have.eighths + have.eighths / 32
