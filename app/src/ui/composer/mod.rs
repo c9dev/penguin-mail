@@ -2393,7 +2393,6 @@ impl Composer {
     /// alone, and an encrypted draft is not saved quietly at all: a
     /// passphrase asked every few seconds is worse than no autosave.
     fn autosave_tick(self: &Rc<Self>) {
-        let Some(draft) = self.collect() else { return };
         let state = autosave::State {
             enabled: (self.autosave_drafts)(),
             locked: self.locked.get(),
@@ -2406,7 +2405,7 @@ impl Composer {
             dirty: self.dirty.get(),
             blank: self.is_blank(),
             // A save that seals asks for a passphrase, so it stays manual.
-            secret: self.secret.get() || draft.encrypt,
+            secret: self.secret.get(),
         };
         if !state.should_save() {
             return;
@@ -2417,6 +2416,13 @@ impl Composer {
             now.duration_since(self.last_edit.get()) >= autosave::QUIET,
             now.duration_since(self.last_try.get()),
         ) {
+            return;
+        }
+        // Collecting copies the draft and serializes its rich text, so it
+        // waits until a save is due; this runs every few seconds in every
+        // open composer.
+        let Some(draft) = self.collect() else { return };
+        if draft.encrypt {
             return;
         }
         self.save_collected(draft, Save::Quiet);
