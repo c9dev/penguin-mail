@@ -9,7 +9,6 @@ use super::MainWindow;
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::conversation::ConversationView;
 use crate::ui::unsubscribe;
-use crate::unsubscribe_page::PageBrowser;
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::unsubscribe::run::{self, Blocked, Left, Mailer};
 use mailrs_client::unsubscribe::{RequestSent, Way};
@@ -79,7 +78,7 @@ impl MainWindow {
             }
             // One hidden view for the run, held by both halves: the read that
             // fills the dialog in, and the submission after the yes.
-            let browser = page.as_ref().map(|_| Rc::new(PageBrowser::new()));
+            let browser = page.as_ref().map(|_| Rc::new(crate::unsubscribe_page::page_browser()));
             let (tell, hear) = async_channel::bounded(1);
             match (page, browser.clone()) {
                 (Some(url), Some(browser)) => {

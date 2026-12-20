@@ -210,6 +210,8 @@ pub(crate) struct Owned {
     >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
+    /// The web view Swift gave to read unsubscribe pages with.
+    pub(crate) unsubscribe_page: RefCell<Option<Rc<crate::unsubscribe_page::Page>>>,
     /// The storage bands the person closed since the app started.
     pub(crate) bands: crate::storage_bands::Closed,
     /// What the system last said about the network, so only a change
@@ -334,6 +336,7 @@ impl Owned {
             calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
             bands: Default::default(),
+            unsubscribe_page: RefCell::new(None),
             network_heard: std::cell::Cell::new(None),
             wake: Rc::default(),
             settle: std::cell::Cell::new(mailrs_client::wake::SETTLE),

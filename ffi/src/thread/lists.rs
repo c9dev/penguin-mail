@@ -4,9 +4,11 @@
 //! the two calls Swift makes and holds each answer to the conversation
 //! that asked.
 //!
-//! A list whose way out is a page goes to the person's own browser. The
-//! GTK window can read such a page out of sight and press its button;
-//! the Mac app leaves that to the person, who sees the page.
+//! A list whose way out is a page is read out of sight when Swift gave a
+//! web view for it (`unsubscribe_page`): the person agrees to load the
+//! page, the page is read and decided on, and a second question names the
+//! button that will be pressed. With no view, the page goes to the
+//! person's own browser.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -16,7 +18,8 @@ use mailrs_client::unsubscribe::run::{self, Blocked, Left, Mailer, Offer};
 use mailrs_client::unsubscribe::{
     RequestSent, Way, anyone_reading, body, heading, line_text, request_text,
 };
-use mailrs_client::unsubscribe_page::{Outcome, Prepared, Step};
+use mailrs_client::unsubscribe_page::{Adviser, Outcome, Prepared, Step, finish, model_adviser};
+use mailrs_client::unsubscribe_page::prepare as read_page;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Target};
 use mailrs_store::unsubscribes::How;
@@ -56,6 +59,16 @@ pub enum UnsubscribeStep {
         /// The button that says yes.
         verb: String,
     },
+    /// Ask before any page is contacted: `confirm_unsubscribe` takes the
+    /// answer, reads the page and asks again, naming what it would press.
+    LoadPage {
+        heading: String,
+        body: String,
+        /// The address, as plain text.
+        url: String,
+        /// The button that says yes.
+        verb: String,
+    },
     /// The list's page is for the person's own browser.
     OpenPage { url: String },
     /// Say `line`: the list was left, could not be, or needs a word more.
@@ -90,6 +103,19 @@ pub(super) struct Leaving {
     offer: Offer,
     how: How,
     address: String,
+    /// Where a page stands, for a list whose way out is one that is read
+    /// out of sight.
+    stage: Stage,
+}
+
+/// How far a page has come.
+enum Stage {
+    /// Nothing but a request or a page for the browser: one question.
+    Plain,
+    /// The person has not yet agreed to load the page at this address.
+    Consent(String),
+    /// The page was read and decided on, and the person was asked.
+    Ready(Prepared),
 }
 
 /// The sender a question about blocking named, held with the thread it
@@ -139,6 +165,30 @@ impl View {
             self.render();
         }
     }
+}
+
+/// The question about leaving one list by `way`, and the way back.
+fn question(offer: &Offer, way: Way) -> (UnsubscribeStep, Way) {
+    let mut lines = vec![run::line(&offer.sender, way)];
+    let step = UnsubscribeStep::Confirm {
+        heading: heading(&lines),
+        body: body(&lines),
+        lines: lines
+            .iter()
+            .map(|line| UnsubscribeLineData {
+                name: line.name.clone(),
+                text: line_text(&line.way),
+                request: request_text(&line.way).map(|r| RequestData {
+                    to: r.to,
+                    subject: r.subject,
+                    body: r.body,
+                }),
+            })
+            .collect(),
+        verb: gettext("Unsubscribe"),
+    };
+    let way = lines.pop().expect("the one line").way;
+    (step, way)
 }
 
 struct OwnMailer {
@@ -227,7 +277,32 @@ impl OpenConversation {
         };
         let (account, senders) = self.ports.sender_addresses(offer.target.account_id);
         let route = run::route(&offer, &senders, &account);
-        // A page is the person's to read and finish: the line says so.
+        // With a web view to read it, a page waits for the person's word
+        // before it is loaded.
+        let page = match &offer.method {
+            Unsubscribe::Page(url) | Unsubscribe::BodyLink(url) => Some(url.clone()),
+            _ => None,
+        };
+        if let Some(url) = page
+            && self.ports.owner().is_some_and(|o| o.hidden_page().is_some())
+        {
+            let (heading, body) = run::pages_question();
+            let step = UnsubscribeStep::LoadPage {
+                heading,
+                body,
+                url: url.clone(),
+                verb: gettext("Load Pages"),
+            };
+            self.leaving.replace(Some(Leaving {
+                offer,
+                how: route.how,
+                address: route.address,
+                stage: Stage::Consent(url.clone()),
+            }));
+            return step;
+        }
+        // Otherwise a page is the person's to read and finish: the line
+        // says so.
         let way = match &offer.method {
             Unsubscribe::Page(url) | Unsubscribe::BodyLink(url) => Way::Page(Prepared {
                 url: url.clone(),
@@ -238,28 +313,12 @@ impl OpenConversation {
             _ => route.way,
         };
         debug_assert!(!anyone_reading(std::slice::from_ref(&way)));
-        let lines = vec![run::line(&offer.sender, way)];
-        let step = UnsubscribeStep::Confirm {
-            heading: heading(&lines),
-            body: body(&lines),
-            lines: lines
-                .iter()
-                .map(|line| UnsubscribeLineData {
-                    name: line.name.clone(),
-                    text: line_text(&line.way),
-                    request: request_text(&line.way).map(|r| RequestData {
-                        to: r.to,
-                        subject: r.subject,
-                        body: r.body,
-                    }),
-                })
-                .collect(),
-            verb: gettext("Unsubscribe"),
-        };
+        let (step, _) = question(&offer, way);
         self.leaving.replace(Some(Leaving {
             offer,
             how: route.how,
             address: route.address,
+            stage: Stage::Plain,
         }));
         step
     }
@@ -279,13 +338,60 @@ impl OpenConversation {
             offer,
             how,
             address,
+            stage,
         } = leaving;
         let account_id = offer.target.account_id;
-        let outcome = match &offer.method {
-            Unsubscribe::Page(url) | Unsubscribe::BodyLink(url) => {
+        let outcome = match (&offer.method, stage) {
+            // The person agreed to load the page: read it, and ask again
+            // with what would be pressed.
+            (_, Stage::Consent(url)) => {
+                let Some(hidden) = self.ports.owner().and_then(|o| o.hidden_page()) else {
+                    return UnsubscribeStep::Said {
+                        line: String::new(),
+                    };
+                };
+                let ai = self
+                    .ports
+                    .owner()
+                    .map(|o| o.settings.settings().ai)
+                    .unwrap_or_default();
+                let adviser = model_adviser(&ai, self.ports.core.runtime());
+                let prepared = read_page(
+                    &*hidden,
+                    adviser.as_ref().map(|a| a as &dyn Adviser),
+                    &url,
+                    &address,
+                )
+                .await;
+                if !self.view.is_showing(&offer.target) {
+                    return UnsubscribeStep::Said {
+                        line: String::new(),
+                    };
+                }
+                let (step, way) = question(&offer, Way::Page(prepared));
+                let Way::Page(prepared) = way else {
+                    unreachable!("the way was made a page")
+                };
+                self.leaving.replace(Some(Leaving {
+                    offer,
+                    how,
+                    address,
+                    stage: Stage::Ready(prepared),
+                }));
+                return step;
+            }
+            (_, Stage::Ready(prepared)) => {
+                let Some(hidden) = self.ports.owner().and_then(|o| o.hidden_page()) else {
+                    return UnsubscribeStep::Said {
+                        line: String::new(),
+                    };
+                };
+                finish(&*hidden, &prepared).await
+            }
+            (Unsubscribe::Page(url) | Unsubscribe::BodyLink(url), Stage::Plain) => {
                 Outcome::OpenInBrowser(url.clone())
             }
-            method => {
+            (method, Stage::Plain) => {
                 let Some(owned) = self.ports.owner() else {
                     return UnsubscribeStep::Said {
                         line: String::new(),

@@ -15,7 +15,6 @@ use serde_json::Value;
 use super::MainWindow;
 use crate::app::Signature;
 use crate::ui::unsubscribe;
-use crate::unsubscribe_page::PageBrowser;
 use mailrs_client::assistant::run::{
     Answer, Background, Desk, Effects, OnScreen, OpenConversation, Permission, Tools,
 };
@@ -169,7 +168,7 @@ impl Effects for Ports {
     }
 
     fn page_browser(&self) -> Rc<dyn Browser> {
-        Rc::new(PageBrowser::new())
+        Rc::new(crate::unsubscribe_page::page_browser())
     }
 
     fn page_adviser(&self) -> Option<Box<dyn Adviser>> {

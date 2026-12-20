@@ -859,6 +859,199 @@ fn a_list_with_only_a_page_goes_to_the_browser() {
     }
 }
 
+/// A web view that is only a script: it loads a page of the demo's list,
+/// finds one email field and a button, and says the list is left once the
+/// button is pressed.
+struct FakeHost {
+    page: Mutex<Option<Arc<mailrs_ffi::UnsubscribePage>>>,
+    at: Mutex<String>,
+    pressed: Mutex<bool>,
+    loads: Mutex<Vec<String>>,
+    /// Whether the press worked: false leaves the page as it was.
+    works: bool,
+}
+
+impl FakeHost {
+    fn new(works: bool) -> Arc<FakeHost> {
+        Arc::new(FakeHost {
+            page: Mutex::new(None),
+            at: Mutex::new(String::new()),
+            pressed: Mutex::new(false),
+            loads: Mutex::new(Vec::new()),
+            works,
+        })
+    }
+
+    fn page(&self) -> Arc<mailrs_ffi::UnsubscribePage> {
+        self.page.lock().unwrap().clone().expect("the page was given")
+    }
+}
+
+impl mailrs_ffi::UnsubscribeHost for FakeHost {
+    fn load(&self, url: String) {
+        self.loads.lock().unwrap().push(url.clone());
+        *self.at.lock().unwrap() = url;
+        let page = self.page();
+        page.load_started();
+        page.load_finished();
+    }
+
+    fn at(&self) -> String {
+        self.at.lock().unwrap().clone()
+    }
+
+    fn run(&self, token: u64, script: String) {
+        let page = self.page();
+        if script.contains("innerText.length") {
+            return page.script_answered(token, "100".into());
+        }
+        if script.starts_with('(') {
+            if self.works {
+                *self.pressed.lock().unwrap() = true;
+            }
+            return page.script_answered(token, r#"{"missing":[]}"#.into());
+        }
+        let text = match *self.pressed.lock().unwrap() {
+            true => "You have been unsubscribed.",
+            false => "Leave the Linden Books list?",
+        };
+        let forms = match *self.pressed.lock().unwrap() {
+            true => String::new(),
+            false => r#"{"id":0,"fields":[{"id":0,"kind":"email","label":"Email","value":"","checked":false,"required":true}],"buttons":[{"id":0,"label":"Unsubscribe"}]}"#.to_string(),
+        };
+        let json = format!(
+            r#"{{"url":"{}","title":"Unsubscribe","text":"{text}","forms":[{forms}]}}"#,
+            self.at()
+        );
+        page.script_answered(token, json);
+    }
+}
+
+fn give_the_host(running: &mut Running, host: &Arc<FakeHost>) {
+    let mail = Arc::clone(&running.mail);
+    let given: Arc<dyn mailrs_ffi::UnsubscribeHost> = host.clone();
+    let page = running
+        .wait(30, async move { mail.set_unsubscribe_host(given).await })
+        .expect("the host is taken");
+    *host.page.lock().unwrap() = Some(page);
+}
+
+#[test]
+fn a_page_is_read_out_of_sight_and_its_button_pressed_after_two_yeses() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        let asked = running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the first question");
+        let mailrs_ffi::UnsubscribeStep::LoadPage { heading, url, .. } = asked else {
+            panic!("{mode:?}: {asked:?}");
+        };
+        assert_eq!(heading, "Load Unsubscribe Pages?", "{mode:?}");
+        assert!(url.ends_with("/linden-books"), "{mode:?}: {url}");
+        assert!(
+            host.loads.lock().unwrap().is_empty(),
+            "{mode:?}: nothing is contacted before the person agrees"
+        );
+        let thread = Arc::clone(&open.thread);
+        let read = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second question");
+        let mailrs_ffi::UnsubscribeStep::Confirm { lines, verb, .. } = read else {
+            panic!("{mode:?}: {read:?}");
+        };
+        assert_eq!(verb, "Unsubscribe", "{mode:?}");
+        assert!(
+            lines[0].text.starts_with("press “Unsubscribe” on"),
+            "{mode:?}: {}",
+            lines[0].text
+        );
+        assert_eq!(host.loads.lock().unwrap().len(), 1, "{mode:?}");
+        assert!(!*host.pressed.lock().unwrap(), "{mode:?}: nothing pressed yet");
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the answer");
+        assert_eq!(
+            said,
+            mailrs_ffi::UnsubscribeStep::Said {
+                line: "Unsubscribed from Linden Books".into()
+            },
+            "{mode:?}"
+        );
+        assert!(*host.pressed.lock().unwrap(), "{mode:?}");
+        open.until(&mut running, "the band to go", |o| band(o) == Some(false));
+    }
+}
+
+#[test]
+fn saying_no_to_loading_the_page_contacts_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the question");
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move { thread.confirm_unsubscribe(false).await })
+            .expect("the answer");
+        assert_eq!(
+            said,
+            mailrs_ffi::UnsubscribeStep::Said { line: String::new() },
+            "{mode:?}"
+        );
+        assert!(host.loads.lock().unwrap().is_empty(), "{mode:?}");
+        assert_eq!(band(&open), Some(true), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_press_the_page_ignores_leaves_the_list_and_says_so() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(false);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the first question");
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second question");
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the answer");
+        let mailrs_ffi::UnsubscribeStep::Said { line } = said else {
+            panic!("{mode:?}: {said:?}");
+        };
+        assert!(!line.is_empty(), "{mode:?}");
+        assert!(!line.starts_with("Unsubscribed from"), "{mode:?}: {line}");
+        assert_eq!(band(&open), Some(true), "{mode:?}: the list is not left");
+    }
+}
+
 #[test]
 fn blocking_a_sender_trashes_their_mail() {
     let _demo = demo_lock();

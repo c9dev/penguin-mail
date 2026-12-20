@@ -52,6 +52,7 @@ mod shared;
 mod smart;
 mod spelling;
 mod storage_bands;
+mod unsubscribe_page;
 mod switch;
 mod templates;
 mod notify;
@@ -181,6 +182,7 @@ pub use calendar_file::{
 pub use about::{AboutData, AboutLinkData};
 pub use loose::{LooseFileData, TitleData};
 pub use storage_bands::StorageBandData;
+pub use unsubscribe_page::{UnsubscribeHost, UnsubscribePage};
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
     ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
