@@ -88,6 +88,9 @@ struct Resolved {
     /// The Trash and Spam keys a list leaves out: all of them, less the
     /// set's own, since listing the Trash keeps trashed mail.
     hidden: Vec<i64>,
+    /// The list is a Sent folder: its threads sort and show the newest
+    /// message sent. A custom folder with the Sent role counts too.
+    sent: bool,
 }
 
 /// How a query reaches its rows. Every walk finds the same rows; they
@@ -429,8 +432,15 @@ impl Rows {
     /// current as messages arrive, if sorted inboxes of many thousands
     /// feel slow.
     fn order(self, sql: &mut Sql, page: Page, sort: ListSort) {
+        self.order_in(sql, page, sort, false);
+    }
+
+    /// [`Rows::order`], dating thread rows by their newest sent message
+    /// when `sent`: the Sent list.
+    fn order_in(self, sql: &mut Sql, page: Page, sort: ListSort, sent: bool) {
         let row = self.alias();
         let key = match (sort.by, self) {
+            (SortBy::Date, Rows::Threads) if sent => "t.sent_at".to_string(),
             (SortBy::Date, Rows::Threads) => "t.last_message_at".to_string(),
             (SortBy::Date, Rows::Messages) => "m.date".to_string(),
             (SortBy::From, Rows::Threads) => format!("{FOLD}(t.from_display)"),
@@ -586,7 +596,21 @@ impl ThreadFilter {
         if let Some(Named::Mailboxes(own)) = &label {
             hidden.retain(|key| !own.contains(key));
         }
+        let sent = match &label {
+            Some(Named::Mailboxes(keys)) if self.set == Some(MailSet::Role(Role::Sent)) => {
+                !keys.is_empty()
+            }
+            Some(Named::Mailboxes(keys)) if !keys.is_empty() => {
+                let mut sql = Sql::default();
+                sql.push("SELECT count(*) FROM mailboxes WHERE role = 'sent' AND key IN (")
+                    .bind_keys(keys)
+                    .push(")");
+                count(conn, &sql)? == keys.len() as i64
+            }
+            _ => false,
+        };
         Ok(Resolved {
+            sent,
             label,
             any: self
                 .any_categories
@@ -645,6 +669,9 @@ impl ThreadFilter {
         match (walk, rows) {
             (Walk::Scan, _) => {
                 sql.push(&format!("FROM {table} {row} WHERE 1"));
+            }
+            (Walk::Date, Rows::Threads) if resolved.sent => {
+                sql.push("FROM threads t INDEXED BY threads_by_sent_order WHERE t.sent_at > 0");
             }
             (Walk::Date, _) => {
                 sql.push(&format!(
@@ -1259,9 +1286,33 @@ fn threads_walking(
     page: Page,
     walk: Walk,
 ) -> Result<Vec<ThreadSummary>> {
+    let sent = resolved.sent;
+    let columns = match sent {
+        true => {
+            // The row reads wholly as the newest message sent.
+            let sent = |col: &str| {
+                format!(
+                    "(SELECT {col} FROM messages sm WHERE sm.account_id = t.account_id \
+                     AND sm.thread_id = t.id AND sm.date = t.sent_at ORDER BY sm.id DESC LIMIT 1)"
+                )
+            };
+            COLUMNS
+                .replace("t.last_message_at", "t.sent_at")
+                .replace("t.snippet,", &format!("{},", sent("sm.snippet")))
+                .replace(
+                    "t.from_display,",
+                    &format!("{},", sent("COALESCE(sm.from_name, sm.from_addr, '')")),
+                )
+                .replace(
+                    "t.from_email,",
+                    &format!("{},", sent("COALESCE(sm.from_addr, '')")),
+                )
+        }
+        false => COLUMNS.to_string(),
+    };
     let mut sql =
-        filter.query_walking(resolved, Rows::Threads, &format!("SELECT {COLUMNS}"), &walk);
-    Rows::Threads.order(&mut sql, page, filter.sort);
+        filter.query_walking(resolved, Rows::Threads, &format!("SELECT {columns}"), &walk);
+    Rows::Threads.order_in(&mut sql, page, filter.sort, sent);
     let mut stmt = conn.prepare_cached(&sql.text)?;
     let rows = stmt.query_map(params_from_iter(&sql.params), to_summary)?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
@@ -2145,6 +2196,32 @@ mod walk_tests {
             assert!(plan.iter().any(|p| p.contains("_by_order")), "{plan:?}");
             assert!(!plan.iter().any(|p| p.contains("TEMP B-TREE")), "{plan:?}");
         }
+    }
+
+    /// The Sent list's date walk reads its own index and sorts nothing.
+    #[test]
+    fn the_sent_date_walk_reads_the_sent_order_index_and_sorts_nothing() {
+        let (conn, _, _) = mailbox();
+        let filter = ThreadFilter::unified(MailSet::Role(Role::Sent));
+        let mut sql = filter.query_walking(
+            &filter.resolve(&conn).unwrap(),
+            Rows::Threads,
+            "SELECT t.id",
+            &Walk::Date,
+        );
+        Rows::Threads.order_in(&mut sql, Page::Offset(0, 10), ListSort::default(), true);
+        let plan: Vec<String> = conn
+            .prepare(&format!("EXPLAIN QUERY PLAN {}", sql.text))
+            .unwrap()
+            .query_map(params_from_iter(&sql.params), |r| r.get::<_, String>(3))
+            .unwrap()
+            .map(|r| r.unwrap())
+            .collect();
+        assert!(
+            plan.iter().any(|p| p.contains("threads_by_sent_order")),
+            "{plan:?}"
+        );
+        assert!(!plan.iter().any(|p| p.contains("TEMP B-TREE")), "{plan:?}");
     }
 
     /// Oldest first reads the same index backwards, whether it starts at

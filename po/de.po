@@ -12321,7 +12321,7 @@ msgstr "Noch keine Antwort"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3871
+#: client/src/compose.rs:707 client/src/compose.rs:3878
 msgid "Add at least one recipient."
 msgstr "Fügen Sie mindestens einen Empfänger hinzu."
 
@@ -12329,7 +12329,7 @@ msgstr "Fügen Sie mindestens einen Empfänger hinzu."
 msgid "“{address}” is not an email address."
 msgstr "„{address}“ ist keine E-Mail-Adresse."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3877
+#: client/src/compose.rs:942 client/src/compose.rs:3884
 msgid "Choose a time in the future"
 msgstr "Wählen Sie eine Zeit in der Zukunft"
 

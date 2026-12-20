@@ -22,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.
 - The assistant can read long conversations and text or PDF attachments in parts.
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.
@@ -31,6 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.
 - iCloud calendars that stayed empty now fill in. Penguin Mail reads every calendar once more after this update, and no longer marks an iCloud calendar as read when iCloud listed its events but sent none.
 - Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
 - Asking the assistant to read a PDF no longer crashes the app.

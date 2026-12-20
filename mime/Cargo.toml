@@ -15,4 +15,5 @@ encoding_rs.workspace = true
 flate2.workspace = true
 html5ever.workspace = true
 mail-parser.workspace = true
+pulldown-cmark.workspace = true
 serde_json.workspace = true
