@@ -457,7 +457,7 @@ msgstr "Noutăți în {version}"
 
 #: app/src/tray.rs:282 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1393 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1392 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Caută actualizări"
 
@@ -844,7 +844,7 @@ msgstr ""
 "Penguin Mail păstrează pe acest calculator fiecare mesaj pe care îl descarcă."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1763
+#: app/src/ui/preferences.rs:1762
 msgid "Days"
 msgstr "Zile"
 
@@ -1367,7 +1367,7 @@ msgid "Removed {server}"
 msgstr "{server} a fost eliminat"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1321
+#: app/src/ui/preferences.rs:1320
 msgid "Off"
 msgstr "Dezactivat"
 
@@ -1839,7 +1839,7 @@ msgstr ""
 "cheile sau dosarul personal, iar asistentul întreabă înainte de fiecare "
 "comandă."
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:705
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:704
 msgid "Not Available"
 msgstr "Indisponibil"
 
@@ -2034,7 +2034,7 @@ msgstr "Anulat"
 msgid "Tentative"
 msgstr "Provizoriu"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1560
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1559
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2150,11 +2150,11 @@ msgstr "Data de sfârșit"
 msgid "End time"
 msgstr "Ora de sfârșit"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1715
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1714
 msgid "Starts"
 msgstr "Începe"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1717
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1716
 msgid "Ends"
 msgstr "Se termină"
 
@@ -2875,8 +2875,8 @@ msgid "All-day"
 msgstr "Toată ziua"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:361 app/src/ui/preferences.rs:1580
-#: app/src/ui/preferences.rs:1771
+#: app/src/ui/calendar/sidebar.rs:361 app/src/ui/preferences.rs:1579
+#: app/src/ui/preferences.rs:1770
 msgid "%a"
 msgstr "%a"
 
@@ -4893,8 +4893,8 @@ msgstr "Două contacte dintr-un cont au aceeași adresă. Îmbinarea șterge unu
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "Un nume apropiat în două conturi. Legarea nu șterge nimic."
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:583
-#: app/src/ui/preferences.rs:590 app/src/ui/sidebar/sections.rs:28
+#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:582
+#: app/src/ui/preferences.rs:589 app/src/ui/sidebar/sections.rs:28
 #: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "Conturi"
@@ -4928,7 +4928,7 @@ msgstr "Caută din nou"
 msgid "Edit…"
 msgstr "Editează…"
 
-#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:675
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:674
 msgid "Shared mailboxes support mail only."
 msgstr "Cutiile poștale partajate acceptă doar poștă."
 
@@ -5049,7 +5049,7 @@ msgid "Archive"
 msgstr "Arhivează"
 
 #: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1370
-#: app/src/ui/preferences.rs:198 app/src/ui/rules.rs:572
+#: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:572
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Marchează ca citit"
@@ -6138,7 +6138,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, afișat mereu"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:819
+#: app/src/ui/preferences.rs:818
 msgid "This account is not syncing yet"
 msgstr "Acest cont nu se sincronizează încă"
 
@@ -6245,64 +6245,64 @@ msgstr "Avertisment"
 msgid "Not checked"
 msgstr "Neverificat"
 
-#: app/src/ui/preferences.rs:146 app/src/ui/window/shortcuts.rs:266
+#: app/src/ui/preferences.rs:137 app/src/ui/window/shortcuts.rs:266
 msgid "Reading"
 msgstr "Citire"
 
-#: app/src/ui/preferences.rs:151 app/src/ui/smart_editor.rs:119
+#: app/src/ui/preferences.rs:142 app/src/ui/smart_editor.rs:119
 msgid "Inbox"
 msgstr "Mesaje primite"
 
-#: app/src/ui/preferences.rs:155
+#: app/src/ui/preferences.rs:146
 msgid "Group Messages into Conversations"
 msgstr "Grupează mesajele în conversații"
 
-#: app/src/ui/preferences.rs:157
+#: app/src/ui/preferences.rs:148
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Arată împreună răspunsurile unei conversații în loc de un rând pentru "
 "fiecare mesaj"
 
-#: app/src/ui/preferences.rs:164
+#: app/src/ui/preferences.rs:155
 msgid "Group Inbox into Categories"
 msgstr "Grupează Mesaje primite pe categorii"
 
-#: app/src/ui/preferences.rs:166
+#: app/src/ui/preferences.rs:157
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Împarte Mesaje primite în Principal, Actualizări, Promoții și Social, ca "
 "Gmail"
 
-#: app/src/ui/preferences.rs:173
+#: app/src/ui/preferences.rs:164
 msgid "Pull to Check for Mail"
 msgstr "Trageți pentru a verifica poșta"
 
-#: app/src/ui/preferences.rs:175
+#: app/src/ui/preferences.rs:166
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "Trageți încet peste începutul listei de mesaje, cu touchpadul"
 
-#: app/src/ui/preferences.rs:182
+#: app/src/ui/preferences.rs:173
 msgid "Open the Inbox On"
 msgstr "Deschide Mesaje primite la"
 
-#: app/src/ui/preferences.rs:183
+#: app/src/ui/preferences.rs:174
 msgid "Which category the window starts on"
 msgstr "Categoria cu care pornește fereastra"
 
-#: app/src/ui/preferences.rs:189
+#: app/src/ui/preferences.rs:180
 msgid "Suggest Follow-Ups"
 msgstr "Sugerează urmăriri"
 
-#: app/src/ui/preferences.rs:191
+#: app/src/ui/preferences.rs:182
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Listează mesajele trimise care nu au primit răspuns de trei zile"
 
-#: app/src/ui/preferences.rs:205
+#: app/src/ui/preferences.rs:196
 msgid "Follow Navigation After Removing Mail"
 msgstr "Urmează direcția de navigare după eliminarea mesajelor"
 
-#: app/src/ui/preferences.rs:207
+#: app/src/ui/preferences.rs:198
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -6310,15 +6310,15 @@ msgstr ""
 "După ștergerea, arhivarea sau mutarea mesajelor, selectează vecinul în "
 "ultima direcție de navigare"
 
-#: app/src/ui/preferences.rs:214
+#: app/src/ui/preferences.rs:205
 msgid "Bookings and Orders"
 msgstr "Rezervări și comenzi"
 
-#: app/src/ui/preferences.rs:218
+#: app/src/ui/preferences.rs:209
 msgid "Show Booking Cards"
 msgstr "Arată cardurile de rezervare"
 
-#: app/src/ui/preferences.rs:220
+#: app/src/ui/preferences.rs:211
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -6326,11 +6326,11 @@ msgstr ""
 "Arată un card pentru o ședere, un zbor, o comandă, o factură sau un cod și "
 "marchează mesajul în listă"
 
-#: app/src/ui/preferences.rs:230
+#: app/src/ui/preferences.rs:221
 msgid "Read Bookings With the Assistant"
 msgstr "Citește rezervările cu asistentul"
 
-#: app/src/ui/preferences.rs:234
+#: app/src/ui/preferences.rs:225
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -6338,15 +6338,15 @@ msgstr ""
 "Trimite către {connection} mesajele care arată ca o rezervare și nu au "
 "detalii de rezervare încorporate, pentru a completa un card."
 
-#: app/src/ui/preferences.rs:245
+#: app/src/ui/preferences.rs:236
 msgid "Choose a model on the AI page first"
 msgstr "Alegeți mai întâi un model pe pagina IA"
 
-#: app/src/ui/preferences.rs:254
+#: app/src/ui/preferences.rs:245
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Arhivează alertele de autentificare și codurile vechi"
 
-#: app/src/ui/preferences.rs:256
+#: app/src/ui/preferences.rs:247
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
@@ -6354,23 +6354,23 @@ msgstr ""
 "Arhivează la citire o alertă nouă de autentificare și un cod care nu mai "
 "funcționează"
 
-#: app/src/ui/preferences.rs:263
+#: app/src/ui/preferences.rs:254
 msgid "Images and Receipts"
 msgstr "Imagini și confirmări"
 
-#: app/src/ui/preferences.rs:267
+#: app/src/ui/preferences.rs:258
 msgid "Remote Images"
 msgstr "Imagini la distanță"
 
-#: app/src/ui/preferences.rs:269
+#: app/src/ui/preferences.rs:260
 msgid "Loading them can tell senders when you read their mail"
 msgstr "Încărcarea lor le poate spune expeditorilor când le citiți mesajele"
 
-#: app/src/ui/preferences.rs:277
+#: app/src/ui/preferences.rs:268
 msgid "Show Sender Logos"
 msgstr "Afișează siglele expeditorilor"
 
-#: app/src/ui/preferences.rs:279
+#: app/src/ui/preferences.rs:270
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -6378,92 +6378,92 @@ msgstr ""
 "Afișează sigla unui expeditor, căutată o singură dată pentru fiecare domeniu "
 "de expeditor, pentru mesajele care au trecut verificările expeditorului"
 
-#: app/src/ui/preferences.rs:286
+#: app/src/ui/preferences.rs:277
 msgid "Remove Trackers From Links"
 msgstr "Elimină urmăritoarele din linkuri"
 
-#: app/src/ui/preferences.rs:288
+#: app/src/ui/preferences.rs:279
 msgid "Open links without the tracking codes senders add to them"
 msgstr "Deschide linkurile fără codurile de urmărire adăugate de expeditori"
 
-#: app/src/ui/preferences.rs:295
+#: app/src/ui/preferences.rs:286
 msgid "Read Receipts"
 msgstr "Confirmări de citire"
 
-#: app/src/ui/preferences.rs:297
+#: app/src/ui/preferences.rs:288
 msgid "When a sender asks to know you read their message"
 msgstr "Când un expeditor cere să știe că i-ați citit mesajul"
 
-#: app/src/ui/preferences.rs:304
+#: app/src/ui/preferences.rs:295
 msgid "Translation"
 msgstr "Traducere"
 
-#: app/src/ui/preferences.rs:313
+#: app/src/ui/preferences.rs:304
 msgid "Appearance"
 msgstr "Aspect"
 
-#: app/src/ui/preferences.rs:320
+#: app/src/ui/preferences.rs:311
 msgid "Style"
 msgstr "Stil"
 
-#: app/src/ui/preferences.rs:327
+#: app/src/ui/preferences.rs:318
 msgid "Text Size"
 msgstr "Dimensiunea textului"
 
-#: app/src/ui/preferences.rs:334
+#: app/src/ui/preferences.rs:325
 msgid "Message Preview"
 msgstr "Previzualizarea mesajelor"
 
-#: app/src/ui/preferences.rs:335
+#: app/src/ui/preferences.rs:326
 msgid "Lines of message text below the subject"
 msgstr "Rânduri din textul mesajului sub subiect"
 
-#: app/src/ui/preferences.rs:341
+#: app/src/ui/preferences.rs:332
 msgid "List Density"
 msgstr "Densitatea listei"
 
-#: app/src/ui/preferences.rs:342
+#: app/src/ui/preferences.rs:333
 msgid "Compact shows a message on one line"
 msgstr "Compactă afișează un mesaj pe un singur rând"
 
-#: app/src/ui/preferences.rs:348
+#: app/src/ui/preferences.rs:339
 msgid "List Layout"
 msgstr "Aspectul listei"
 
-#: app/src/ui/preferences.rs:350
+#: app/src/ui/preferences.rs:341
 msgid "Full window width shows the list alone until you open a message"
 msgstr ""
 "Lățimea întregii ferestre afișează doar lista până când deschideți un mesaj"
 
-#: app/src/ui/preferences.rs:357
+#: app/src/ui/preferences.rs:348
 msgid "Bold Unread Messages"
 msgstr "Mesaje necitite îngroșate"
 
-#: app/src/ui/preferences.rs:359
+#: app/src/ui/preferences.rs:350
 msgid "Use heavier text for unread senders, subjects, and dates"
 msgstr "Text mai gros pentru expeditorii, subiectele și datele necitite"
 
-#: app/src/ui/preferences.rs:366
+#: app/src/ui/preferences.rs:357
 msgid "Always Bold Senders"
 msgstr "Expeditori mereu îngroșați"
 
-#: app/src/ui/preferences.rs:368
+#: app/src/ui/preferences.rs:359
 msgid "Use heavier sender text for both read and unread messages"
 msgstr "Text mai gros pentru expeditor la mesajele citite și necitite"
 
-#: app/src/ui/preferences.rs:375
+#: app/src/ui/preferences.rs:366
 msgid "Show Avatars"
 msgstr "Afișează avatare"
 
-#: app/src/ui/preferences.rs:377
+#: app/src/ui/preferences.rs:368
 msgid "Show contact pictures or initials in the message list"
 msgstr "Afișează pozele sau inițialele contactelor în lista de mesaje"
 
-#: app/src/ui/preferences.rs:384
+#: app/src/ui/preferences.rs:375
 msgid "Show Security Marks"
 msgstr "Afișează marcajele de securitate"
 
-#: app/src/ui/preferences.rs:386
+#: app/src/ui/preferences.rs:377
 msgid ""
 "Mark messages that arrived encrypted or signed, and show whether the sender "
 "passed the checks the mail server ran. A message shows its marks once it has "
@@ -6473,92 +6473,92 @@ msgstr ""
 "trecut verificările serverului de poștă. Un mesaj își arată marcajele după "
 "ce a fost deschis sau descărcat"
 
-#: app/src/ui/preferences.rs:397
+#: app/src/ui/preferences.rs:388
 msgid "Draw Messages Without the GPU"
 msgstr "Desenează mesajele fără GPU"
 
-#: app/src/ui/preferences.rs:399
+#: app/src/ui/preferences.rs:390
 msgid ""
 "Turn on when messages show blank or garbled. Takes effect after a restart"
 msgstr ""
 "Activează când mesajele apar goale sau deformate. Are efect după repornire"
 
-#: app/src/ui/preferences.rs:411 app/src/ui/preferences.rs:416
+#: app/src/ui/preferences.rs:402 app/src/ui/preferences.rs:407
 msgid "Notifications"
 msgstr "Notificări"
 
-#: app/src/ui/preferences.rs:420
+#: app/src/ui/preferences.rs:411
 msgid "Notify About New Mail"
 msgstr "Notifică despre mesaje noi"
 
-#: app/src/ui/preferences.rs:427
+#: app/src/ui/preferences.rs:418
 msgid "Show Sender and Subject"
 msgstr "Arată expeditorul și subiectul"
 
-#: app/src/ui/preferences.rs:428
+#: app/src/ui/preferences.rs:419
 msgid "Turn off to see only how much mail arrived"
 msgstr "Dezactivați pentru a vedea doar câte mesaje au sosit"
 
-#: app/src/ui/preferences.rs:438
+#: app/src/ui/preferences.rs:429
 msgid "Show Message Preview"
 msgstr "Arată previzualizarea mesajului"
 
-#: app/src/ui/preferences.rs:440
+#: app/src/ui/preferences.rs:431
 msgid "Include a short extract of the message below the subject"
 msgstr "Include un scurt fragment din mesaj sub subiect"
 
-#: app/src/ui/preferences.rs:461
+#: app/src/ui/preferences.rs:452
 msgid "Bold Subject"
 msgstr "Subiect îngroșat"
 
-#: app/src/ui/preferences.rs:478
+#: app/src/ui/preferences.rs:469
 msgid "Message Preview Length"
 msgstr "Lungimea previzualizării mesajului"
 
-#: app/src/ui/preferences.rs:480
+#: app/src/ui/preferences.rs:471
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
 "Desktopul poate afișa mai puține caractere pentru a se potrivi în notificare"
 
-#: app/src/ui/preferences.rs:498
+#: app/src/ui/preferences.rs:489
 msgid "Only for VIPs"
 msgstr "Doar pentru contacte VIP"
 
-#: app/src/ui/preferences.rs:499
+#: app/src/ui/preferences.rs:490
 msgid "Stay quiet about mail from everyone else"
 msgstr "Fără notificări pentru mesajele de la ceilalți"
 
-#: app/src/ui/preferences.rs:509
+#: app/src/ui/preferences.rs:500
 msgid "Buttons"
 msgstr "Butoane"
 
-#: app/src/ui/preferences.rs:511
+#: app/src/ui/preferences.rs:502
 msgid "What a notification offers besides opening the conversation"
 msgstr "Ce oferă o notificare în afară de deschiderea conversației"
 
-#: app/src/ui/preferences.rs:547
+#: app/src/ui/preferences.rs:538
 msgid "Event Reminders"
 msgstr "Mementouri pentru evenimente"
 
-#: app/src/ui/preferences.rs:549
+#: app/src/ui/preferences.rs:540
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr ""
 "O notificare înaintea fiecărui eveniment, la orele stabilite de eveniment "
 "sau de calendarul său"
 
-#: app/src/ui/preferences.rs:557 app/src/ui/window.rs:4101
+#: app/src/ui/preferences.rs:548 app/src/ui/window.rs:4101
 msgid "Show Declined Events"
 msgstr "Arată evenimentele refuzate"
 
-#: app/src/ui/preferences.rs:559
+#: app/src/ui/preferences.rs:550
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
 "Evenimentele refuzate sau anulate rămân în calendar, estompate și tăiate"
 
-#: app/src/ui/preferences.rs:591
+#: app/src/ui/preferences.rs:590
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
@@ -6566,45 +6566,45 @@ msgstr ""
 "Semnătura, adresele de pe care trimiteți, serverele, contactele și spațiul "
 "raportat de server."
 
-#: app/src/ui/preferences.rs:596 app/src/ui/preferences.rs:882
+#: app/src/ui/preferences.rs:595 app/src/ui/preferences.rs:881
 msgid "No Accounts Yet"
 msgstr "Niciun cont încă"
 
-#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:884
+#: app/src/ui/preferences.rs:597 app/src/ui/preferences.rs:883
 msgid "Add an account to choose a sender and write signatures."
 msgstr "Adăugați un cont pentru a alege un expeditor și a scrie semnături."
 
-#: app/src/ui/preferences.rs:648
+#: app/src/ui/preferences.rs:647
 msgid "Mailbox storage is not available through this connection."
 msgstr ""
 "Spațiul de stocare al căsuței poștale nu este disponibil prin această "
 "conexiune."
 
-#: app/src/ui/preferences.rs:650
+#: app/src/ui/preferences.rs:649
 msgid "The server has not reported its storage usage."
 msgstr "Serverul nu a raportat spațiul de stocare folosit."
 
-#: app/src/ui/preferences.rs:653
+#: app/src/ui/preferences.rs:652
 msgid "Space on the Server"
 msgstr "Spațiu pe server"
 
-#: app/src/ui/preferences.rs:668
+#: app/src/ui/preferences.rs:667
 msgid "Shared Mailbox"
 msgstr "Cutie poștală partajată"
 
-#: app/src/ui/preferences.rs:672
+#: app/src/ui/preferences.rs:671
 msgid "Signed in through {account}"
 msgstr "Autentificat prin {account}"
 
-#: app/src/ui/preferences.rs:685
+#: app/src/ui/preferences.rs:684
 msgid "Add Microsoft Teams to New Calendar Invitations"
 msgstr "Adaugă Microsoft Teams la invitațiile noi din calendar"
 
-#: app/src/ui/preferences.rs:763 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:762 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "Semnătură"
 
-#: app/src/ui/preferences.rs:777
+#: app/src/ui/preferences.rs:776
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -6614,92 +6614,92 @@ msgstr ""
 "Markdown și HTML. <email> devine adresa de trimitere, cu tot cu sufix; "
 "<domain> devine domeniul ei."
 
-#: app/src/ui/preferences.rs:785 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:784 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "Semnătura pentru {account}"
 
-#: app/src/ui/preferences.rs:799
+#: app/src/ui/preferences.rs:798
 msgid "Import from Gmail"
 msgstr "Importă din Gmail"
 
-#: app/src/ui/preferences.rs:835
+#: app/src/ui/preferences.rs:834
 msgid "Imported the signature from Gmail"
 msgstr "Semnătura a fost importată din Gmail"
 
-#: app/src/ui/preferences.rs:839
+#: app/src/ui/preferences.rs:838
 msgid "Gmail has no signature for this account"
 msgstr "Gmail nu are nicio semnătură pentru acest cont"
 
-#: app/src/ui/preferences.rs:842
+#: app/src/ui/preferences.rs:841
 msgid "Could not import: {reason}"
 msgstr "Nu s-a putut importa: {reason}"
 
-#: app/src/ui/preferences.rs:877 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:876 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "Scriere"
 
-#: app/src/ui/preferences.rs:893 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:892 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "Mesaje noi"
 
-#: app/src/ui/preferences.rs:897
+#: app/src/ui/preferences.rs:896
 msgid "New Messages Start As"
 msgstr "Mesajele noi pornesc ca"
 
-#: app/src/ui/preferences.rs:899
+#: app/src/ui/preferences.rs:898
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "Textul formatat stilizează cuvintele direct; Markdown își arată marcajele"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:906 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:905 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "Anulează trimiterea"
 
-#: app/src/ui/preferences.rs:908
+#: app/src/ui/preferences.rs:907
 msgid "How long you can take a message back after sending it"
 msgstr "Cât timp puteți retrage un mesaj după ce l-ați trimis"
 
-#: app/src/ui/preferences.rs:915
+#: app/src/ui/preferences.rs:914
 msgid "Check for Missing Attachments"
 msgstr "Verifică atașamentele lipsă"
 
-#: app/src/ui/preferences.rs:917
+#: app/src/ui/preferences.rs:916
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Întreabă înainte de a trimite un mesaj care promite un fișier, dar nu are "
 "niciunul"
 
-#: app/src/ui/preferences.rs:924
+#: app/src/ui/preferences.rs:923
 msgid "Save Drafts While Writing"
 msgstr "Salvează ciornele în timpul scrierii"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:925
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Păstrează un mesaj deschis în Ciorne cât timp scrii, ca să nu pierzi nimic "
 "dacă îl închizi mai devreme"
 
-#: app/src/ui/preferences.rs:933
+#: app/src/ui/preferences.rs:932
 msgid "Signature Separator"
 msgstr "Separator de semnătură"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:934
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr ""
 "Adaugă o linie „-- ” deasupra semnăturii, așa cum fac de mult programele de "
 "e-mail"
 
-#: app/src/ui/preferences.rs:969
+#: app/src/ui/preferences.rs:968
 msgid "Signing and Encryption"
 msgstr "Semnare și criptare"
 
-#: app/src/ui/preferences.rs:971
+#: app/src/ui/preferences.rs:970
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -6707,51 +6707,51 @@ msgstr ""
 "Penguin Mail semnează și criptează prin GnuPG, care vă păstrează cheile și "
 "vă cere singur fraza de acces."
 
-#: app/src/ui/preferences.rs:976
+#: app/src/ui/preferences.rs:975
 msgid "Your OpenPGP Keys"
 msgstr "Cheile dumneavoastră OpenPGP"
 
-#: app/src/ui/preferences.rs:977
+#: app/src/ui/preferences.rs:976
 msgid "Asking gpg…"
 msgstr "Se interoghează gpg…"
 
-#: app/src/ui/preferences.rs:981
+#: app/src/ui/preferences.rs:980
 msgid "Your S/MIME Certificates"
 msgstr "Certificatele dumneavoastră S/MIME"
 
-#: app/src/ui/preferences.rs:982
+#: app/src/ui/preferences.rs:981
 msgid "Asking gpgsm…"
 msgstr "Se interoghează gpgsm…"
 
-#: app/src/ui/preferences.rs:989
+#: app/src/ui/preferences.rs:988
 msgid "Sign My Messages by Default"
 msgstr "Semnează implicit mesajele mele"
 
-#: app/src/ui/preferences.rs:990
+#: app/src/ui/preferences.rs:989
 msgid "New messages open with Sign turned on"
 msgstr "Mesajele noi se deschid cu „Semnează” activat"
 
-#: app/src/ui/preferences.rs:996
+#: app/src/ui/preferences.rs:995
 msgid "Encrypt When I Can"
 msgstr "Criptează când este posibil"
 
-#: app/src/ui/preferences.rs:998
+#: app/src/ui/preferences.rs:997
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr ""
 "Activează „Criptează” imediat ce fiecare destinatar are o cheie sau un "
 "certificat"
 
-#: app/src/ui/preferences.rs:1090
+#: app/src/ui/preferences.rs:1089
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg nu a putut fi interogat: {reason}"
 
-#: app/src/ui/preferences.rs:1109
+#: app/src/ui/preferences.rs:1108
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm nu a putut fi interogat: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1119
+#: app/src/ui/preferences.rs:1118
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -6768,7 +6768,7 @@ msgstr[2] ""
 "Penguin Mail semnează și criptează prin {programs}, care vă păstrează cheile "
 "și vă cer singure fraza de acces."
 
-#: app/src/ui/preferences.rs:1143
+#: app/src/ui/preferences.rs:1142
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -6778,7 +6778,7 @@ msgstr ""
 "ortografia. Instalați un dicționar Hunspell, de exemplu hunspell-en-us sau "
 "hunspell-pt-pt, și redeschideți fereastra de scriere."
 
-#: app/src/ui/preferences.rs:1156
+#: app/src/ui/preferences.rs:1155
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -6787,11 +6787,11 @@ msgstr ""
 "ortografia. Puneți fișierele .aff și .dic ale unui dicționar în {folder} și "
 "redeschideți fereastra de scriere."
 
-#: app/src/ui/preferences.rs:1177 app/src/ui/preferences.rs:1186
+#: app/src/ui/preferences.rs:1176 app/src/ui/preferences.rs:1185
 msgid "Spelling"
 msgstr "Ortografie"
 
-#: app/src/ui/preferences.rs:1188
+#: app/src/ui/preferences.rs:1187
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -6799,59 +6799,59 @@ msgstr ""
 "Limba în care fiecare cont verifică ortografia. Dicționare instalate: "
 "{languages}."
 
-#: app/src/ui/preferences.rs:1200
+#: app/src/ui/preferences.rs:1199
 msgid "System: {language}"
 msgstr "Sistem: {language}"
 
-#: app/src/ui/preferences.rs:1215
+#: app/src/ui/preferences.rs:1214
 msgid "All Installed Languages"
 msgstr "Toate limbile instalate"
 
-#: app/src/ui/preferences.rs:1258
+#: app/src/ui/preferences.rs:1257
 msgid "Sync"
 msgstr "Sincronizare"
 
-#: app/src/ui/preferences.rs:1266
+#: app/src/ui/preferences.rs:1265
 msgid "Checking"
 msgstr "Verificare"
 
-#: app/src/ui/preferences.rs:1272
+#: app/src/ui/preferences.rs:1271
 msgid "Check for New Mail"
 msgstr "Verifică mesajele noi"
 
-#: app/src/ui/preferences.rs:1281
+#: app/src/ui/preferences.rs:1280
 msgid "Storage"
 msgstr "Stocare"
 
-#: app/src/ui/preferences.rs:1289
+#: app/src/ui/preferences.rs:1288
 msgid "Keep Mail on This Computer For"
 msgstr "Păstrează mesajele pe acest calculator timp de"
 
-#: app/src/ui/preferences.rs:1310
+#: app/src/ui/preferences.rs:1309
 msgid "Message text kept for opening offline"
 msgstr "Textul mesajelor păstrat pentru deschidere fără conexiune"
 
-#: app/src/ui/preferences.rs:1313
+#: app/src/ui/preferences.rs:1312
 msgid "Message Cache"
 msgstr "Cache de mesaje"
 
-#: app/src/ui/preferences.rs:1322
+#: app/src/ui/preferences.rs:1321
 msgid "100 messages"
 msgstr "100 de mesaje"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1322
 msgid "300 messages"
 msgstr "300 de mesaje"
 
-#: app/src/ui/preferences.rs:1324
+#: app/src/ui/preferences.rs:1323
 msgid "1,000 messages"
 msgstr "1.000 de mesaje"
 
-#: app/src/ui/preferences.rs:1328
+#: app/src/ui/preferences.rs:1327
 msgid "Download Recent Inbox Messages"
 msgstr "Descarcă mesajele recente din Inbox"
 
-#: app/src/ui/preferences.rs:1329
+#: app/src/ui/preferences.rs:1328
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -6859,134 +6859,134 @@ msgstr ""
 "Descarcă textul mesajelor din fiecare cont, pentru deschidere mai rapidă și "
 "citire fără conexiune. Atașamentele și imaginile la distanță nu se descarcă."
 
-#: app/src/ui/preferences.rs:1356
+#: app/src/ui/preferences.rs:1355
 msgid "Startup"
 msgstr "Pornire"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1358
 msgid "Start in the Tray at Login"
 msgstr "Pornește în bara de sistem la autentificare"
 
-#: app/src/ui/preferences.rs:1374
+#: app/src/ui/preferences.rs:1373
 msgid "Not available in demo mode"
 msgstr "Indisponibil în modul demonstrativ"
 
-#: app/src/ui/preferences.rs:1382
+#: app/src/ui/preferences.rs:1381
 msgid "Top Bar Icon"
 msgstr "Pictograma din bara de sus"
 
-#: app/src/ui/preferences.rs:1384
+#: app/src/ui/preferences.rs:1383
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "„Ascunsă” elimină pictograma; Penguin Mail continuă să sincronizeze"
 
-#: app/src/ui/preferences.rs:1394
+#: app/src/ui/preferences.rs:1393
 msgid "Look for a new release once a day"
 msgstr "Caută o versiune nouă o dată pe zi"
 
-#: app/src/ui/preferences.rs:1401
+#: app/src/ui/preferences.rs:1400
 msgid "Updates"
 msgstr "Actualizări"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1434
 msgid "{used} of {limit}"
 msgstr "{used} din {limit}"
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1446
 msgid "{amount} · Full"
 msgstr "{amount} · Plin"
 
-#: app/src/ui/preferences.rs:1449
+#: app/src/ui/preferences.rs:1448
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Aproape plin"
 
-#: app/src/ui/preferences.rs:1461
+#: app/src/ui/preferences.rs:1460
 msgid "Senders Who May Load Images"
 msgstr "Expeditori care pot încărca imagini"
 
-#: app/src/ui/preferences.rs:1462 app/src/ui/preferences.rs:1471
+#: app/src/ui/preferences.rs:1461 app/src/ui/preferences.rs:1470
 msgid "Nobody yet"
 msgstr "Nimeni încă"
 
-#: app/src/ui/preferences.rs:1473
+#: app/src/ui/preferences.rs:1472
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} expeditor"
 msgstr[1] "{count} expeditori"
 msgstr[2] "{count} de expeditori"
 
-#: app/src/ui/preferences.rs:1483
+#: app/src/ui/preferences.rs:1482
 msgid "Anyone at this domain"
 msgstr "Oricine din acest domeniu"
 
-#: app/src/ui/preferences.rs:1485
+#: app/src/ui/preferences.rs:1484
 msgid "This address"
 msgstr "Această adresă"
 
-#: app/src/ui/preferences.rs:1490
+#: app/src/ui/preferences.rs:1489
 msgid "Stop Loading Images from This Sender"
 msgstr "Nu mai încărca imagini de la acest expeditor"
 
-#: app/src/ui/preferences.rs:1497
+#: app/src/ui/preferences.rs:1496
 msgid "Stop loading images from {sender}"
 msgstr "Nu mai încărca imagini de la {sender}"
 
-#: app/src/ui/preferences.rs:1573
+#: app/src/ui/preferences.rs:1572
 msgid "Monday to Friday"
 msgstr "De luni până vineri"
 
-#: app/src/ui/preferences.rs:1574
+#: app/src/ui/preferences.rs:1573
 msgid "Every day of the week"
 msgstr "În fiecare zi a săptămânii"
 
-#: app/src/ui/preferences.rs:1575
+#: app/src/ui/preferences.rs:1574
 msgid "No days"
 msgstr "Nicio zi"
 
-#: app/src/ui/preferences.rs:1582
+#: app/src/ui/preferences.rs:1581
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1585
+#: app/src/ui/preferences.rs:1584
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1651
+#: app/src/ui/preferences.rs:1650
 msgid "Time Format"
 msgstr "Formatul orei"
 
-#: app/src/ui/preferences.rs:1655
+#: app/src/ui/preferences.rs:1654
 msgid "Automatic follows the system clock format"
 msgstr "Automat urmează formatul orei din sistem"
 
-#: app/src/ui/preferences.rs:1669
+#: app/src/ui/preferences.rs:1668
 msgid "Week Starts On"
 msgstr "Săptămâna începe"
 
-#: app/src/ui/preferences.rs:1674
+#: app/src/ui/preferences.rs:1673
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "„Automat” folosește prima zi a săptămânii din setările regionale"
 
-#: app/src/ui/preferences.rs:1688
+#: app/src/ui/preferences.rs:1687
 msgid "Working Hours"
 msgstr "Program de lucru"
 
-#: app/src/ui/preferences.rs:1707
+#: app/src/ui/preferences.rs:1706
 msgid "Hours"
 msgstr "Ore"
 
-#: app/src/ui/preferences.rs:1758
+#: app/src/ui/preferences.rs:1757
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1781
+#: app/src/ui/preferences.rs:1780
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1816
+#: app/src/ui/preferences.rs:1815
 msgid "Show Only Subscribed Folders"
 msgstr "Arată doar dosarele abonate"
 
-#: app/src/ui/preferences.rs:1818
+#: app/src/ui/preferences.rs:1817
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -6994,31 +6994,31 @@ msgstr ""
 "Dosarele la care nu sunteți abonat nu apar în bara laterală. Alegeți-le din "
 "Gestionează dosarele, în meniul contului."
 
-#: app/src/ui/preferences.rs:1862
+#: app/src/ui/preferences.rs:1861
 msgid "Could not change the folders: {reason}"
 msgstr "Dosarele nu au putut fi schimbate: {reason}"
 
-#: app/src/ui/preferences.rs:1906
+#: app/src/ui/preferences.rs:1905
 msgid "Never Translate"
 msgstr "Nu traduce niciodată"
 
-#: app/src/ui/preferences.rs:1908
+#: app/src/ui/preferences.rs:1907
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Pentru mesajele în aceste limbi nu se oferă traducerea"
 
-#: app/src/ui/preferences.rs:1937
+#: app/src/ui/preferences.rs:1936
 msgid "Follow System"
 msgstr "Ca sistemul"
 
-#: app/src/ui/preferences.rs:1941
+#: app/src/ui/preferences.rs:1940
 msgid "Language"
 msgstr "Limbă"
 
-#: app/src/ui/preferences.rs:1942
+#: app/src/ui/preferences.rs:1941
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după repornire"
 
-#: app/src/ui/preferences.rs:2023 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2022 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Fără semnătură"
 

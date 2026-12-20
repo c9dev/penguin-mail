@@ -184,6 +184,33 @@ mod tests {
         );
     }
 
+    fn calendar_twin() -> Vec<(Account, Option<String>)> {
+        let twin = Account {
+            mail_off: true,
+            ..account(2, AccountState::Ok)
+        };
+        vec![(twin, Some("account_1_0".into()))]
+    }
+
+    #[test]
+    fn a_calendar_account_with_mail_off_in_online_accounts_has_nothing_to_say() {
+        let list = Ok(vec![goa("account_1_0", false, true)]);
+        assert_eq!(notices(&calendar_twin(), &list, 0), []);
+    }
+
+    #[test]
+    fn mail_turned_on_for_a_calendar_account_says_it_stays_off_here() {
+        let list = Ok(vec![goa("account_1_0", false, false)]);
+        let found = notices(&calendar_twin(), &list, 0);
+        assert_eq!(
+            found,
+            [Notice::MailStaysOff {
+                address: "dana@example.com".into()
+            }]
+        );
+        assert!(shown(&found[0]).title.contains("Turn Mail off"));
+    }
+
     #[test]
     fn a_removed_account_says_its_mail_is_kept() {
         let found = notices(&linked(), &Ok(Vec::new()), 0);

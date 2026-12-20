@@ -35,7 +35,7 @@ fn account_name(account: &Account, all: &[Account], named: &HashMap<String, Stri
         .unwrap_or_else(|| account.email.clone());
     match all.iter().filter(|a| a.email == account.email).count() {
         1 => base,
-        _ => format!("{base} ({})", account.provider_name()),
+        _ => format!("{base}, {}", account.provider_name()),
     }
 }
 
@@ -56,7 +56,7 @@ pub fn calendar_choices(
                     account: account.id,
                     calendar: calendar.id.clone(),
                     label: fill(
-                        // Translators: {calendar} is a calendar's name and {account} the account that holds it, as in "Team, in dana@example.com".
+                        // Translators: {calendar} is a calendar's name and {account} the account that holds it.
                         &gettext("{calendar} ({account})"),
                         &[("calendar", &calendar.name), ("account", &name)],
                     ),
@@ -292,8 +292,8 @@ mod tests {
     fn two_accounts_at_one_address_are_told_apart_by_provider() {
         let (accounts, calendars) = world();
         let choices = calendar_choices(&accounts, &calendars, &HashMap::new());
-        assert_eq!(choices[1].label, "Team in me@work.example (Gmail)");
-        assert_eq!(choices[2].label, "Home in me@home.example");
+        assert_eq!(choices[1].label, "Team (me@work.example, Gmail)");
+        assert_eq!(choices[2].label, "Home (me@home.example)");
     }
 
     #[test]
@@ -301,7 +301,7 @@ mod tests {
         let (accounts, calendars) = world();
         let named = HashMap::from([("me@home.example".to_string(), "Home".to_string())]);
         let choices = calendar_choices(&accounts, &calendars, &named);
-        assert_eq!(choices[2].label, "Home in Home");
+        assert_eq!(choices[2].label, "Home (Home)");
     }
 
     #[test]

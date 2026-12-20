@@ -123,6 +123,43 @@ async fn get_context_says_which_account_holds_calendars_alone() {
     );
 }
 
+/// A Google account added for its calendar at the address of the mail
+/// account, listed after it.
+async fn with_calendar_twin() -> Harness {
+    let h = harness().await;
+    h.desk.0.borrow_mut().accounts.push(mailrs_domain::Account {
+        mail_off: true,
+        id: 9,
+        email: ME.into(),
+        state: mailrs_domain::AccountState::Ok,
+        provider: mailrs_domain::Provider::Gmail,
+        provider_name: None,
+    });
+    h
+}
+
+#[tokio::test]
+async fn an_address_two_accounts_share_means_the_mailbox_to_a_mail_tool() {
+    let h = with_calendar_twin().await;
+    let account = h.tools.account_named(ME).expect("the mail account");
+    assert!(account.serves_mail());
+    assert_ne!(account.id, 9);
+}
+
+#[tokio::test]
+async fn an_address_two_accounts_share_means_the_calendar_account_to_a_calendar_tool() {
+    let h = with_calendar_twin().await;
+    assert_eq!(h.tools.any_account_named(ME).expect("an account").id, 9);
+}
+
+#[tokio::test]
+async fn get_context_marks_the_calendar_account_beside_its_mail_account() {
+    let h = with_calendar_twin().await;
+    let context = h.ok("get_context", json!({})).await;
+    assert_eq!(context["accounts"][1]["calendar_only"], json!(true));
+    assert_eq!(context["accounts"][0].get("calendar_only"), None);
+}
+
 #[tokio::test]
 async fn a_listing_reaches_for_the_accounts_with_mail_alone() {
     let h = with_calendar_account().await;

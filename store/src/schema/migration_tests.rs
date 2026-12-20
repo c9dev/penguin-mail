@@ -357,7 +357,13 @@ fn an_account_from_before_the_migration_keeps_its_own_client() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_with(&path, &MIGRATIONS[..24]).unwrap();
-    let id = crate::accounts::insert_account(&conn, "me@example.com", 0).unwrap();
+    // By hand: `insert_account` reads a column a store this old lacks.
+    conn.execute(
+        "INSERT INTO accounts (email, added_at) VALUES ('me@example.com', 0)",
+        [],
+    )
+    .unwrap();
+    let id = conn.last_insert_rowid();
     drop(conn);
 
     let conn = open_with(&path, MIGRATIONS).unwrap();
@@ -1605,10 +1611,10 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 }
 
 #[test]
-fn migration_81_lets_two_accounts_share_an_address_and_keeps_everything_else() {
+fn migration_82_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..80]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
