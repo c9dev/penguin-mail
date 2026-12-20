@@ -112,6 +112,7 @@ app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs
 app/src/ui/hide_my_email.rs
+app/src/ui/icon_style_prefs.rs
 app/src/ui/ics_file.rs
 app/src/ui/invitation.rs
 client/src/invitation/strip.rs

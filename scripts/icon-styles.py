@@ -43,6 +43,10 @@ OUT = ROOT / "app/data/icon-styles"
 GRESOURCE = ROOT / "app/data/penguin-mail.gresource.xml"
 MIN_COVERAGE = 0.9
 
+# Fluent's tarball has no LICENSE file, nor does Eva's at the package root, so
+# the licence comes from the upstream repository at the matching tag.
+FLUENT_LICENCE = "https://raw.githubusercontent.com/microsoft/fluentui-system-icons/1.1.348/LICENSE"
+
 MIT = "Permission is hereby granted, free of charge"
 ISC = "Permission to use, copy, modify, and/or distribute"
 APACHE = "Apache License"
@@ -50,7 +54,14 @@ APACHE = "Apache License"
 # id, label, package, pinned version, licence name, text the LICENSE file must
 # hold, kind (fill or stroke), path pattern with the glyph name as group "k".
 # The first style of a package carries the package's LICENSE credit.
-S = lambda *a: dict(zip("id label pkg ver lic marker kind pat".split(), a))
+def S(*a, **extra):
+    """One style. Extras: floor (own coverage minimum), licurl (licence from
+    upstream GitHub), tarball + sha256 (not an npm package), js (icons are
+    JavaScript data, read as text and never run)."""
+    return dict(zip("id label pkg ver lic marker kind pat".split(), a), **extra)
+
+
+
 STYLES = [
     S("lucide", "Lucide", "lucide-static", "1.94.0", "ISC", ISC, "stroke", r"icons/(?P<k>[^/]+)\.svg"),
     S("tabler", "Tabler", "@tabler/icons", "3.60.0", "MIT", MIT, "stroke", r"icons/outline/(?P<k>[^/]+)\.svg"),
@@ -59,33 +70,38 @@ STYLES = [
     S("phosphor-bold", "Phosphor Bold", "@phosphor-icons/core", "2.1.1", "MIT", MIT, "fill", r"assets/bold/(?P<k>[^/]+)-bold\.svg"),
     S("phosphor-duotone", "Phosphor Duotone", "@phosphor-icons/core", "2.1.1", "MIT", MIT, "fill", r"assets/duotone/(?P<k>[^/]+)-duotone\.svg"),
     S("phosphor-fill", "Phosphor Fill", "@phosphor-icons/core", "2.1.1", "MIT", MIT, "fill", r"assets/fill/(?P<k>[^/]+)-fill\.svg"),
-    S("remix-line", "Remix Line", "remixicon", "4.9.1", "Remix Icon License", APACHE, "fill", r"icons/[^/]+/(?P<k>[^/]+)-line\.svg"),
-    S("remix-fill", "Remix Fill", "remixicon", "4.9.1", "Remix Icon License", APACHE, "fill", r"icons/[^/]+/(?P<k>[^/]+)-fill\.svg"),
+    S("remix-line", "Remix Line", "remixicon", "4.9.1", "Remix Icon License v1.0", "Remix Icon License", "fill", r"icons/[^/]+/(?P<k>[^/]+)-line\.svg"),
+    S("remix-fill", "Remix Fill", "remixicon", "4.9.1", "Remix Icon License v1.0", "Remix Icon License", "fill", r"icons/[^/]+/(?P<k>[^/]+)-fill\.svg"),
     S("material-rounded", "Material Symbols Rounded", "@material-symbols/svg-400", "0.51.0", "Apache-2.0", APACHE, "fill", r"rounded/(?P<k>[^/-]+(?:_[^/-]+)*)\.svg"),
     S("material-outlined", "Material Symbols Outlined", "@material-symbols/svg-400", "0.51.0", "Apache-2.0", APACHE, "fill", r"outlined/(?P<k>[^/-]+(?:_[^/-]+)*)\.svg"),
     S("material-sharp", "Material Symbols Sharp", "@material-symbols/svg-400", "0.51.0", "Apache-2.0", APACHE, "fill", r"sharp/(?P<k>[^/-]+(?:_[^/-]+)*)\.svg"),
     S("mdi", "Material Design Icons", "@mdi/svg", "7.4.47", "Apache-2.0", "Apache 2.0", "fill", r"svg/(?P<k>[^/]+)\.svg"),
     S("bootstrap", "Bootstrap Icons", "bootstrap-icons", "1.13.2", "MIT", MIT, "fill", r"icons/(?P<k>[^/]+?)(?<!-fill)\.svg"),
-    S("bootstrap-fill", "Bootstrap Icons Fill", "bootstrap-icons", "1.13.2", "MIT", MIT, "fill", r"icons/(?P<k>[^/]+)-fill\.svg"),
+    S("bootstrap-fill", "Bootstrap Icons Fill", "bootstrap-icons", "1.13.2", "MIT", MIT, "fill", r"icons/(?P<k>[^/]+)-fill\.svg", floor=0.8),
     S("font-awesome", "Font Awesome", "@fortawesome/fontawesome-free", "7.3.1", "CC BY 4.0", "CC BY 4.0", "fill", r"svgs/solid/(?P<k>[^/]+)\.svg"),
     S("heroicons", "Heroicons Outline", "heroicons", "2.2.0", "MIT", MIT, "stroke", r"24/outline/(?P<k>[^/]+)\.svg"),
     S("heroicons-solid", "Heroicons Solid", "heroicons", "2.2.0", "MIT", MIT, "fill", r"24/solid/(?P<k>[^/]+)\.svg"),
     S("feather", "Feather", "feather-icons", "4.29.2", "MIT", MIT, "stroke", r"dist/icons/(?P<k>[^/]+)\.svg"),
     S("iconoir", "Iconoir", "iconoir", "7.12.2", "MIT", MIT, "stroke", r"icons/regular/(?P<k>[^/]+)\.svg"),
-    S("fluent", "Fluent Regular", "@fluentui/svg-icons", "1.1.348", "MIT", MIT, "fill", r"icons/(?P<k>[a-z0-9_]+)_16_regular\.svg"),
+    S("fluent", "Fluent Regular", "@fluentui/svg-icons", "1.1.348", "MIT", MIT, "fill", r"icons/(?P<k>[a-z0-9_]+)_16_regular\.svg", licurl=FLUENT_LICENCE),
+    S("fluent-filled", "Fluent Filled", "@fluentui/svg-icons", "1.1.348", "MIT", MIT, "fill", r"icons/(?P<k>[a-z0-9_]+)_16_filled\.svg", licurl=FLUENT_LICENCE),
     S("carbon", "Carbon", "@carbon/icons", "11.94.0", "Apache-2.0", APACHE, "fill", r"svg/32/(?P<k>[^/]+)\.svg"),
     S("octicons", "Octicons", "@primer/octicons", "19.44.0", "MIT", MIT, "fill", r"build/svg/(?P<k>[^/]+)-16\.svg"),
     S("ionicons", "Ionicons", "ionicons", "8.1.1", "MIT", MIT, "stroke", r"dist/svg/(?P<k>[^/]+)-outline\.svg"),
-    S("eva", "Eva", "eva-icons", "1.1.3", "MIT", MIT, "fill", r"outline/svg/(?P<k>[^/]+)-outline\.svg"),
+    S("eva", "Eva", "eva-icons", "1.1.3", "MIT", MIT, "fill", r"outline/svg/(?P<k>[^/]+)-outline\.svg",
+      licurl="https://raw.githubusercontent.com/akveo/eva-icons/v1.1.3/LICENSE.txt"),
+    # npm's akar-icons holds no SVG files; the upstream repo's tag v1.9.14
+    # (the newest it has) does. GitHub builds the tarball, so its hash is pinned here.
+    S("akar", "Akar", "akar-icons", "1.9.14", "MIT", MIT, "stroke", r"src/svg/(?P<k>[^/]+)\.svg",
+      tarball="https://codeload.github.com/artcoholic/akar-icons/tar.gz/refs/tags/v1.9.14",
+      sha256="aea1ac82267c1b9d1c83fb328c4f01747cc85c0156b70c9c2df01050f3746e2d"),
+    S("hugeicons", "Hugeicons", "@hugeicons/core-free-icons", "4.5.0", "MIT", MIT, "stroke", r"dist/cjs/(?P<k>[A-Za-z0-9]+)Icon\.js", js=True),
     S("mingcute", "MingCute", "mingcute_icon", "2.9.72", "Apache-2.0", APACHE, "fill", r"svg/[^/]+/(?P<k>[^/]+)_line\.svg"),
     S("line-awesome", "Line Awesome", "line-awesome", "2.1.0", "MIT", "MIT License", "fill", r"svg/(?P<k>[^/]+?)(?:-solid)?\.svg"),
     S("boxicons", "Boxicons", "boxicons", "2.1.4", "MIT", MIT, "fill", r"svg/regular/bx-(?P<k>[^/]+)\.svg"),
     S("pixelarticons", "Pixelarticons", "pixelarticons", "2.4.2", "MIT", MIT, "fill", r"svg/(?P<k>[^/]+)\.svg"),
 ]
 
-# Packages without a LICENSE file in their tarball (Eva, Fluent) cannot be
-# checked, so they are dropped. Akar's tarball holds no SVG files.
-NO_LICENCE_FILE = {"eva", "fluent"}
 
 # The app's icon names (without "-symbolic") to the glyph names the sets use,
 # best match first. A name that is a tuple of one concept shares its list.
@@ -102,9 +118,9 @@ ICON_CONCEPTS = {
     "audio": L("music music-2 music-note music-note-beamed musical-note musical-notes file-audio headphones audio volume speaker note headset play volume-high volume-up volume-2 audio-lines"),
     "person": L("user person user-circle person-circle account-circle avatar user-round contact user-1 account people-alt person-simple users"),
     "phone": L("phone phone-call call telephone phone-outgoing smartphone device-mobile mobile phone-fill phone-handset phone-simple phone-portrait"),
-    "lock": L("lock lock-closed lock-simple padlock lock-key lock-keyhole lock-filled lock-2 lock-alt locked lock-line"),
+    "lock": L("lock lock-on lock-closed lock-simple padlock lock-key lock-keyhole lock-filled lock-2 lock-alt locked lock-line"),
     "unlock": L("lock-open lock-open-2 unlock lock-unlocked lock-simple-open lock-open-alt lock-keyhole-open lock-open-variant padlock-unlocked lock-off shield-off shield-x shield-alert alert-triangle lock-open-outline lock-alt-open lock-open-right"),
-    "monitor": L("monitor computer desktop desktop-tower laptop screen display pc device-desktop tv device-laptop monitor-outline tv-2 television device-tv display-large"),
+    "monitor": L("monitor desktop-device computer desktop desktop-tower laptop screen display pc device-desktop tv device-laptop monitor-outline tv-2 television device-tv display-large"),
     "loading": L("loader loader-circle loader-2 loader-quarter spinner hourglass progress-activity clock-loader-40 hourglass-split timer loading refresh time clock hourglass-empty arrow-repeat sync rotate-cw circle-notch loader-alt"),
     "info": L("info information info-circle circle-info information-circle information-variant-circle info-circle-fill information-circle-outline help-circle question"),
     "key": L("key key-round password lock-password key-alt key-skeleton key-variant vpn-key key-fill key-2 key-outline"),
@@ -123,7 +139,7 @@ ICON_CONCEPTS = {
     "folder": L("folder folder-closed folder-simple folder-fill directory folder-outline folder-2 folder-o"),
     "indent": L("indent indent-increase list-indent-increase text-indent arrow-bar-right format-indent-increase indent-more align-right menu text-align-right text arrow-right-to-line arrow-right-from-line chevrons-right arrow-right text-indent-left indent-decrease"),
     "align-center": L("align-center text-align-center justify-center text-center align-text-center format-align-center justify text-align list menu"),
-    "align-justify": L("align-justify text-align-justify justify text-justified format-align-justify align-text-justify text-justify menu list align-center text-align list-ul"),
+    "align-justify": L("align-justify text-align-justified text-align-justify justify text-justified format-align-justify align-text-justify text-justify menu list align-center text-align list-ul"),
     "align-left": L("align-left text-align-left justify-left text-left format-align-left align-text-left text-align list menu-2 text menu"),
     "align-right": L("align-right text-align-right justify-right text-right format-align-right align-text-right text-align list menu text"),
     "rich-text": L("type text text-t typography text-a-underline format-text text-aa font bold text-size a-large-small case-sensitive letter-case type-outline textformat type-bold title format-bold format-letter-case text-bolder"),
@@ -356,17 +372,24 @@ def key_of(raw):
 # --- download -------------------------------------------------------------
 
 
-def fetch(pkg, version, wanted, folder):
-    """Unpacks the SVG files `wanted` matches, the LICENSE and package.json."""
-    meta_url = f"https://registry.npmjs.org/{pkg.replace('/', '%2F')}/{version}"
-    with urllib.request.urlopen(meta_url, timeout=60) as r:
-        dist = json.load(r)["dist"]
-    with urllib.request.urlopen(dist["tarball"], timeout=300) as r:
-        data = r.read()
-    algo, _, want = dist["integrity"].partition("-")
-    got = base64.b64encode(hashlib.new(algo, data).digest()).decode()
-    if got != want:
-        raise SystemExit(f"{pkg}: integrity hash does not match")
+def fetch(st, wanted, folder):
+    """Unpacks the files `wanted` matches, and any LICENSE, under folder/package."""
+    pkg = st["pkg"]
+    if "tarball" in st:
+        with urllib.request.urlopen(st["tarball"], timeout=300) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != st["sha256"]:
+            raise SystemExit(f"{pkg}: tarball hash does not match the pinned one")
+    else:
+        meta_url = f"https://registry.npmjs.org/{pkg.replace('/', '%2F')}/{st['ver']}"
+        with urllib.request.urlopen(meta_url, timeout=60) as r:
+            dist = json.load(r)["dist"]
+        with urllib.request.urlopen(dist["tarball"], timeout=300) as r:
+            data = r.read()
+        algo, _, want = dist["integrity"].partition("-")
+        got = base64.b64encode(hashlib.new(algo, data).digest()).decode()
+        if got != want:
+            raise SystemExit(f"{pkg}: integrity hash does not match")
     folder.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         for m in tar:
@@ -374,7 +397,29 @@ def fetch(pkg, version, wanted, folder):
             if not m.isfile() or m.size > 2_000_000:
                 continue
             if wanted(rel) or re.fullmatch(r"(?i)licen[cs]e(\.\w+)?", rel):
+                m.name = "package/" + rel
                 tar.extract(m, folder, filter="data")
+
+
+def licence_file(pkgdir):
+    return next((f for f in pkgdir.iterdir() if re.fullmatch(r"(?i)licen[cs]e(\.\w+)?", f.name)), None)
+
+
+def js_svg(text):
+    """An SVG from a Hugeicons data file. The file is read as text with
+    regular expressions: nothing in it runs."""
+    parts = []
+    for tag, attrs in re.findall(r'\[\s*"(\w+)"\s*,\s*\{(.*?)\}\s*\]', text, re.S):
+        if tag not in ("path", "circle", "rect", "line", "polyline", "polygon", "ellipse"):
+            raise Unsupported(tag)
+        out = []
+        for k, v in re.findall(r'(\w+)\s*:\s*"([^"]*)"', attrs):
+            if k != "key":
+                out.append(f'{re.sub("([A-Z])", lambda m: "-" + m.group(1).lower(), k)}="{v}"')
+        parts.append(f"<{tag} " + " ".join(out) + "/>")
+    if not parts:
+        raise Unsupported("no shapes")
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">' + "".join(parts) + "</svg>").encode()
 
 
 # --- conversion -----------------------------------------------------------
@@ -585,20 +630,28 @@ def main():
             pats = [re.compile(s["pat"]) for s in STYLES if s["pkg"] == pk]
             print("using", pk, st["ver"], file=sys.stderr)
             if not folder.exists():
-                fetch(pk, st["ver"], lambda rel, pats=pats: any(p.fullmatch(rel) for p in pats), folder)
+                fetch(st, lambda rel, pats=pats: any(p.fullmatch(rel) for p in pats), folder)
+            if st.get("licurl") and licence_file(folder / "package") is None:
+                with urllib.request.urlopen(st["licurl"], timeout=60) as r:
+                    (folder / "package/LICENSE").write_bytes(r.read())
             fetched[pk] = folder / "package"
         pkgdir = fetched[pk]
-        lic = next((f for f in pkgdir.iterdir() if re.fullmatch(r"(?i)licen[cs]e(\.\w+)?", f.name)), None)
+        lic = licence_file(pkgdir)
         if lic is None or st["marker"] not in lic.read_text(errors="replace"):
             print(f"DROP {st['id']}: {pk} LICENSE file {'missing' if lic is None else 'is not ' + st['lic']}")
             continue
         lic_text = lic.read_text(errors="replace")
         pat = re.compile(st["pat"])
         index = {}
-        for f in sorted(pkgdir.rglob("*.svg"), key=lambda f: (len(f.name), f.name)):
+        js = st.get("js")
+        for f in sorted(pkgdir.rglob("*.js" if js else "*.svg"), key=lambda f: (len(f.name), f.name)):
             m = pat.fullmatch(f.relative_to(pkgdir).as_posix())
             if m:
-                index.setdefault(key_of(m.group("k")), f)
+                k = m.group("k")
+                if js:  # Mail01 -> mail-01, also found as mail
+                    k = re.sub(r"(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z])", "-", k)
+                    index.setdefault(re.sub(r"-\d+$", "", key_of(k)), f)
+                index.setdefault(key_of(k), f)
         glyphs, missing = {}, []
         for name, concept in ICONS.items():
             for cand in ICON_CONCEPTS[concept]:
@@ -606,7 +659,7 @@ def main():
                 if f is None:
                     continue
                 try:
-                    glyphs[name] = convert(f.read_bytes(), st["kind"])
+                    glyphs[name] = convert(js_svg(f.read_text()) if js else f.read_bytes(), st["kind"])
                     break
                 except Exception as e:  # unusable glyph: try the next candidate
                     print(f"  {st['id']}: {f.name} skipped ({e})", file=sys.stderr)
@@ -614,10 +667,11 @@ def main():
                 missing.append(name)
         cover = len(glyphs) / len(ICONS)
         print(f"{st['id']}: {len(glyphs)}/{len(ICONS)} ({cover:.0%}), {len(index)} glyphs" + (f", missing {' '.join(missing)}" if missing and args.report else ""))
-        if cover < MIN_COVERAGE:
-            print(f"DROP {st['id']}: under {MIN_COVERAGE:.0%} coverage")
+        floor = st.get("floor", MIN_COVERAGE)
+        if cover < floor:
+            print(f"DROP {st['id']}: under {floor:.0%} coverage")
             continue
-        kept.append((st, glyphs, credit_of(st, lic_text)))
+        kept.append((st, glyphs, credit_of(st, lic_text), lic_text))
     if args.report:
         return
 
@@ -625,13 +679,20 @@ def main():
         shutil.rmtree(OUT)
     tsv = []
     files = []
-    for st, glyphs, credit in kept:
+    licences = {}
+    for st, glyphs, credit, lic_text in kept:
         folder = OUT / st["id"]
         folder.mkdir(parents=True)
         for name, text in glyphs.items():
             (folder / f"{name}-symbolic.svg").write_text(text)
             files.append(f"icon-styles/{st['id']}/{name}-symbolic.svg")
-        tsv.append("\t".join([st["id"], st["label"], st["lic"], f"{st['pkg']} {st['ver']}", credit]))
+        slug = re.sub(r"\W+", "_", st["pkg"]).strip("_")
+        licences[slug] = lic_text
+        tsv.append("\t".join([st["id"], st["label"], st["lic"], f"{st['pkg']} {st['ver']}", credit, slug]))
+    (OUT / "licenses").mkdir()
+    for slug, text in licences.items():
+        (OUT / "licenses" / f"{slug}.txt").write_text(text)
+        files.append(f"icon-styles/licenses/{slug}.txt")
     (OUT / "styles.tsv").write_text("\n".join(tsv) + "\n")
     block = "".join(f'    <file compressed="true">{f}</file>\n' for f in files)
     xml = GRESOURCE.read_text()

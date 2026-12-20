@@ -1,24 +1,32 @@
-lucide	Lucide	ISC	lucide-static 1.94.0	Copyright (c) 2026 Lucide Icons and Contributors
-tabler	Tabler	MIT	@tabler/icons 3.60.0	Copyright (c) 2020-2026 Paweł Kuna
-tabler-filled	Tabler Filled	MIT	@tabler/icons 3.60.0	Copyright (c) 2020-2026 Paweł Kuna
-phosphor	Phosphor	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons
-phosphor-bold	Phosphor Bold	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons
-phosphor-duotone	Phosphor Duotone	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons
-phosphor-fill	Phosphor Fill	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons
-material-rounded	Material Symbols Rounded	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google
-material-outlined	Material Symbols Outlined	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google
-material-sharp	Material Symbols Sharp	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google
-mdi	Material Design Icons	Apache-2.0	@mdi/svg 7.4.47	Material Design Icons by Pictogrammers
-bootstrap	Bootstrap Icons	MIT	bootstrap-icons 1.13.2	Copyright (c) 2019-2024 The Bootstrap Authors
-font-awesome	Font Awesome	CC BY 4.0	@fortawesome/fontawesome-free 7.3.1	Font Awesome Free 7.3.1 by @fontawesome, https://fontawesome.com. Icons are licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-heroicons	Heroicons Outline	MIT	heroicons 2.2.0	Copyright (c) Tailwind Labs, Inc.
-heroicons-solid	Heroicons Solid	MIT	heroicons 2.2.0	Copyright (c) Tailwind Labs, Inc.
-feather	Feather	MIT	feather-icons 4.29.2	Copyright (c) 2013-2023 Cole Bemis
-iconoir	Iconoir	MIT	iconoir 7.12.2	Copyright (c) 2021 Luca Burgio
-carbon	Carbon	Apache-2.0	@carbon/icons 11.94.0	Carbon icons by IBM
-octicons	Octicons	MIT	@primer/octicons 19.44.0	Copyright (c) 2026 GitHub Inc.
-ionicons	Ionicons	MIT	ionicons 8.1.1	Copyright (c) 2015-present Ionic (http://ionic.io/)
-mingcute	MingCute	Apache-2.0	mingcute_icon 2.9.72	MingCute icons by MingCute Design
-line-awesome	Line Awesome	MIT	line-awesome 2.1.0	Copyright (c) Icons8
-boxicons	Boxicons	MIT	boxicons 2.1.4	Copyright (c) 2015-2021 Aniket Suvarna
-pixelarticons	Pixelarticons	MIT	pixelarticons 2.4.2	Copyright (c) 2019 Gerrit Halfmann
+lucide	Lucide	ISC	lucide-static 1.94.0	Copyright (c) 2026 Lucide Icons and Contributors	lucide_static
+tabler	Tabler	MIT	@tabler/icons 3.60.0	Copyright (c) 2020-2026 Paweł Kuna	tabler_icons
+tabler-filled	Tabler Filled	MIT	@tabler/icons 3.60.0	Copyright (c) 2020-2026 Paweł Kuna	tabler_icons
+phosphor	Phosphor	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons	phosphor_icons_core
+phosphor-bold	Phosphor Bold	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons	phosphor_icons_core
+phosphor-duotone	Phosphor Duotone	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons	phosphor_icons_core
+phosphor-fill	Phosphor Fill	MIT	@phosphor-icons/core 2.1.1	Copyright (c) 2023 Phosphor Icons	phosphor_icons_core
+remix-line	Remix Line	Remix Icon License v1.0	remixicon 4.9.1	Copyright (c) 2017–2026 Remix Design	remixicon
+remix-fill	Remix Fill	Remix Icon License v1.0	remixicon 4.9.1	Copyright (c) 2017–2026 Remix Design	remixicon
+material-rounded	Material Symbols Rounded	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google	material_symbols_svg_400
+material-outlined	Material Symbols Outlined	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google	material_symbols_svg_400
+material-sharp	Material Symbols Sharp	Apache-2.0	@material-symbols/svg-400 0.51.0	Material Symbols by Google	material_symbols_svg_400
+mdi	Material Design Icons	Apache-2.0	@mdi/svg 7.4.47	Material Design Icons by Pictogrammers	mdi_svg
+bootstrap	Bootstrap Icons	MIT	bootstrap-icons 1.13.2	Copyright (c) 2019-2024 The Bootstrap Authors	bootstrap_icons
+bootstrap-fill	Bootstrap Icons Fill	MIT	bootstrap-icons 1.13.2	Copyright (c) 2019-2024 The Bootstrap Authors	bootstrap_icons
+font-awesome	Font Awesome	CC BY 4.0	@fortawesome/fontawesome-free 7.3.1	Font Awesome Free 7.3.1 by @fontawesome, https://fontawesome.com. Icons are licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/	fortawesome_fontawesome_free
+heroicons	Heroicons Outline	MIT	heroicons 2.2.0	Copyright (c) Tailwind Labs, Inc.	heroicons
+heroicons-solid	Heroicons Solid	MIT	heroicons 2.2.0	Copyright (c) Tailwind Labs, Inc.	heroicons
+feather	Feather	MIT	feather-icons 4.29.2	Copyright (c) 2013-2023 Cole Bemis	feather_icons
+iconoir	Iconoir	MIT	iconoir 7.12.2	Copyright (c) 2021 Luca Burgio	iconoir
+fluent	Fluent Regular	MIT	@fluentui/svg-icons 1.1.348	Copyright (c) 2020 Microsoft Corporation	fluentui_svg_icons
+fluent-filled	Fluent Filled	MIT	@fluentui/svg-icons 1.1.348	Copyright (c) 2020 Microsoft Corporation	fluentui_svg_icons
+carbon	Carbon	Apache-2.0	@carbon/icons 11.94.0	Carbon icons by IBM	carbon_icons
+octicons	Octicons	MIT	@primer/octicons 19.44.0	Copyright (c) 2026 GitHub Inc.	primer_octicons
+ionicons	Ionicons	MIT	ionicons 8.1.1	Copyright (c) 2015-present Ionic (http://ionic.io/)	ionicons
+eva	Eva	MIT	eva-icons 1.1.3	Copyright (c) 2018 Akveo.	eva_icons
+akar	Akar	MIT	akar-icons 1.9.14	Copyright (c) 2020 Arturo Wibawa	akar_icons
+hugeicons	Hugeicons	MIT	@hugeicons/core-free-icons 4.5.0	Copyright (c) 2025 Hugeicons	hugeicons_core_free_icons
+mingcute	MingCute	Apache-2.0	mingcute_icon 2.9.72	MingCute icons by MingCute Design	mingcute_icon
+line-awesome	Line Awesome	MIT	line-awesome 2.1.0	Copyright (c) Icons8	line_awesome
+boxicons	Boxicons	MIT	boxicons 2.1.4	Copyright (c) 2015-2021 Aniket Suvarna	boxicons
+pixelarticons	Pixelarticons	MIT	pixelarticons 2.4.2	Copyright (c) 2019 Gerrit Halfmann	pixelarticons

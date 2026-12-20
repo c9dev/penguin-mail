@@ -24,20 +24,40 @@ fn credits_dialog() -> adw::Dialog {
             "Penguin Mail can draw its icons in these sets, each used under its own license.",
         ))
         .build();
-    let row = |title: &str, subtitle: String| {
-        let row = adw::ActionRow::builder()
+    // Each set is a row that opens to its full licence text.
+    let row = |title: &str, subtitle: String, text: String| {
+        let expander = adw::ExpanderRow::builder()
             .title(title)
             .subtitle(glib::markup_escape_text(&subtitle))
-            .subtitle_selectable(true)
             .build();
-        group.add(&row);
+        if !text.is_empty() {
+            let label = gtk::Label::builder()
+                .label(text)
+                .wrap(true)
+                .selectable(true)
+                .xalign(0.0)
+                .margin_top(8)
+                .margin_bottom(8)
+                .margin_start(12)
+                .margin_end(12)
+                .build();
+            label.add_css_class("caption");
+            label.add_css_class("monospace");
+            expander.add_row(&gtk::ListBoxRow::builder().activatable(false).child(&label).build());
+        }
+        group.add(&expander);
     };
     row(
         "Adwaita",
         "GNOME Project, LGPL-3.0-or-later or CC BY-SA 3.0".into(),
+        String::new(),
     );
     for style in crate::icon_theme::bundled() {
-        row(style.label, format!("{}. {}", style.licence, style.credit));
+        row(
+            style.label,
+            format!("{}. {}", style.licence, style.credit),
+            crate::icon_theme::licence_text(style),
+        );
     }
     let page = adw::PreferencesPage::new();
     page.add(&group);
