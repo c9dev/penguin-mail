@@ -908,7 +908,7 @@ msgid "Use These Settings"
 msgstr "Użyj tych ustawień"
 
 #: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
-#: app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "Adres serwera"
 
@@ -1274,19 +1274,19 @@ msgid "Manage in Preferences"
 msgstr "Zarządzaj w Preferencjach"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "Szukaj modeli"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "Pobieranie listy modeli…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Domyślny model Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "Domyślny model {tool}"
 
@@ -1424,7 +1424,7 @@ msgstr "Token Bearer (opcjonalny)"
 msgid "Test the Server"
 msgstr "Sprawdź serwer"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Sprawdź"
@@ -1544,11 +1544,37 @@ msgstr ""
 "Zezwalaj tym czatom na czytanie innej poczty, wykonywanie działań i kontakt "
 "z usługami zewnętrznymi. Domyślnie wyłączone."
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:67
+msgid "Allow Image Attachments"
+msgstr "Zezwalaj na obrazy w załącznikach"
+
+#: app/src/ui/assistant_prefs.rs:69
+msgid ""
+"Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
+"selected provider when requested. Off by default."
+msgstr ""
+"Zezwalaj AI na odczyt załączonych obrazów PNG, JPEG, GIF i WebP. Pliki są "
+"wysyłane do wybranego dostawcy na żądanie. Domyślnie wyłączone."
+
+#: app/src/ui/assistant_prefs.rs:75
+msgid "Allow Any Attachment"
+msgstr "Zezwalaj na dowolne załączniki"
+
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"Also allow original documents and other files, including images. Up to 5 MB "
+"per file; supported formats depend on the provider. Files are never "
+"executed. Off by default."
+msgstr ""
+"Zezwalaj także na oryginalne dokumenty i inne pliki, w tym obrazy. Do 5 MB "
+"na plik; obsługiwane formaty zależą od dostawcy. Pliki nigdy nie są "
+"uruchamiane. Domyślnie wyłączone."
+
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "Połączenia"
 
-#: app/src/ui/assistant_prefs.rs:72
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -1558,7 +1584,7 @@ msgstr ""
 "lokalne zachowują pocztę na tym komputerze. W przypadku Anthropic lub "
 "subskrypcji Claude odczytywane dane trafiają do Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:77
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -1566,61 +1592,61 @@ msgstr ""
 "W przypadku Grok, Copilot, OpenCode lub klucza API to, co odczytuje funkcja, "
 "trafia do wybranego przez Ciebie dostawcy."
 
-#: app/src/ui/assistant_prefs.rs:90
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "Klucz API (opcjonalny)"
 
-#: app/src/ui/assistant_prefs.rs:95
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Klucz API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "Dostawca"
 
-#: app/src/ui/assistant_prefs.rs:135
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "Korzysta z subskrypcji Claude przez {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Nie znaleziono. Zainstaluj Claude Code i zaloguj się, uruchamiając raz "
 "polecenie claude."
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "Usunięto klucz"
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "Zapisano w pęku kluczy"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "Klucz zapisany w pęku kluczy"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "Brak zapisanego klucza"
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Klucz API Anthropic (zapisany)"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "Zastosowanie"
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Każda funkcja wysyła odczytywane dane do wybranego dla niej modelu."
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "Rozumowanie"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1631,38 +1657,38 @@ msgstr ""
 "własnymi ustawieniami. Pozostałe narzędzia programistyczne zawsze korzystają "
 "z własnych ustawień."
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "Rozmowy z asystentem"
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "Tłumaczenie wiadomości"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "Czytanie rezerwacji"
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:902
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:902
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Rozmowa"
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "Pokazuj rozwinięte szczegóły"
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Rozwijaj tok rozumowania modelu i wywołania narzędzi w miarę ich pojawiania "
 "się"
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "Żądania do modelu na odpowiedź"
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1670,11 +1696,11 @@ msgstr ""
 "Ile razy w jednej turze można zapytać model, zanim asystent zrezygnuje. "
 "Każde uruchomienie narzędzia liczy się jako jedno żądanie."
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "Język AI"
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1683,19 +1709,19 @@ msgstr ""
 "Język odpowiedzi asystenta, podsumowań i tłumaczeń. Odpowiedzi i szkice "
 "wiadomości używają języka korespondencji, chyba że poprosisz o inny."
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "Taki jak interfejsu"
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "Inny…"
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "Nazwa języka"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -1703,11 +1729,11 @@ msgstr ""
 "Wpisz nazwę języka do 80 znaków, używając liter, spacji, łączników, "
 "apostrofów lub nawiasów."
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "Zawsze dozwolone"
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1715,77 +1741,77 @@ msgstr ""
 "Narzędzia ze źródeł zewnętrznych, które działają bez pytania. Usuń "
 "narzędzie, aby następnym razem znów zapytać o zgodę."
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "Pytaj ponownie"
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "Pytaj ponownie przed użyciem {tool}"
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Nie znaleziono. Zainstaluj {tool} i zaloguj się, uruchamiając {command}."
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "Korzysta z Twojego logowania do {tool} przez {path}"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "Używany jest klucz z {variable}"
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "Klucz API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "Klucz API {provider} (zapisany)"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "Sprawdź połączenie"
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Brak odpowiedzi: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "Połączenie"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "Model"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "Dostępne modele"
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Ten dostawca nie podaje listy modeli. Wpisz nazwę w polu."
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "Znalezione na tym komputerze"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 "Szukanie serwerów lokalnych, narzędzi agentów programistycznych i kluczy API…"
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "Niczego nie znaleziono"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1795,25 +1821,25 @@ msgstr ""
 "lub OpenCode albo ustaw zmienną klucza API, taką jak OPENAI_API_KEY, a potem "
 "otwórz Preferencje ponownie."
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Nie zalogowano. Uruchom {command} w terminalu, a potem otwórz Preferencje "
 "ponownie."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} i jeszcze {count}"
 msgstr[1] "{model} i jeszcze {count}"
 msgstr[2] "{model} i jeszcze {count}"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "Użyj"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "Użyj {provider}"
 
@@ -3475,7 +3501,7 @@ msgstr "Zastosuj do szkicu"
 msgid "Suggested Text"
 msgstr "Proponowany tekst"
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:345
+#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Szkic się zmienił. Zamknij to okno i spróbuj ponownie."
 
@@ -3491,16 +3517,16 @@ msgstr "Sprawdź i popraw propozycję, a następnie zastosuj ją do szkicu."
 msgid "Could not generate a suggestion: {reason}"
 msgstr "Nie udało się wygenerować propozycji: {reason}"
 
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:342
+#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
 msgid "No suggestion was applied."
 msgstr "Nie zastosowano żadnej propozycji."
 
-#: app/src/ui/composer/ai.rs:311 app/src/ui/composer/mod.rs:2461
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2461
 #: app/src/ui/composer/mod.rs:2464
 msgid "That account is not connected."
 msgstr "To konto nie jest połączone."
 
-#: app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:326
 msgid "The original conversation is no longer available."
 msgstr "Oryginalna rozmowa nie jest już dostępna."
 
@@ -11286,291 +11312,291 @@ msgstr "Goście zostaną powiadomieni."
 msgid "Answer {answer} to “{title}”?"
 msgstr "Odpowiedzieć {answer} na „{title}”?"
 
-#: client/src/assistant/run/catalog.rs:258
+#: client/src/assistant/run/catalog.rs:263
 msgid "Looking at the screen"
 msgstr "Sprawdzanie ekranu"
 
-#: client/src/assistant/run/catalog.rs:266
+#: client/src/assistant/run/catalog.rs:271
 msgid "Listing the accounts"
 msgstr "Wyświetlanie kont"
 
-#: client/src/assistant/run/catalog.rs:274
+#: client/src/assistant/run/catalog.rs:279
 msgid "Reading a mailbox"
 msgstr "Odczytywanie skrzynki"
 
-#: client/src/assistant/run/catalog.rs:292
+#: client/src/assistant/run/catalog.rs:297
 msgid "Searching mail"
 msgstr "Wyszukiwanie poczty"
 
-#: client/src/assistant/run/catalog.rs:306
+#: client/src/assistant/run/catalog.rs:311
 msgid "Reading a conversation"
 msgstr "Odczytywanie rozmowy"
 
-#: client/src/assistant/run/catalog.rs:323
+#: client/src/assistant/run/catalog.rs:328
 msgid "Organizing mail"
 msgstr "Porządkowanie poczty"
 
-#: client/src/assistant/run/catalog.rs:338
+#: client/src/assistant/run/catalog.rs:343
 msgid "Changing labels"
 msgstr "Zmienianie etykiet"
 
-#: client/src/assistant/run/catalog.rs:353
+#: client/src/assistant/run/catalog.rs:358
 msgid "Setting reminders"
 msgstr "Ustawianie przypomnień"
 
-#: client/src/assistant/run/catalog.rs:367
+#: client/src/assistant/run/catalog.rs:372
 msgid "Writing a draft"
 msgstr "Pisanie szkicu"
 
-#: client/src/assistant/run/catalog.rs:375
+#: client/src/assistant/run/catalog.rs:380
 msgid "Sending mail"
 msgstr "Wysyłanie poczty"
 
-#: client/src/assistant/run/catalog.rs:383
+#: client/src/assistant/run/catalog.rs:388
 msgid "Reading drafts"
 msgstr "Odczytywanie szkiców"
 
-#: client/src/assistant/run/catalog.rs:391
+#: client/src/assistant/run/catalog.rs:396
 msgid "Changing a draft"
 msgstr "Zmienianie szkicu"
 
-#: client/src/assistant/run/catalog.rs:413
+#: client/src/assistant/run/catalog.rs:418
 msgid "Deleting a draft"
 msgstr "Usuwanie szkicu"
 
-#: client/src/assistant/run/catalog.rs:426
+#: client/src/assistant/run/catalog.rs:431
 msgid "Blocking a sender"
 msgstr "Blokowanie nadawcy"
 
-#: client/src/assistant/run/catalog.rs:439
+#: client/src/assistant/run/catalog.rs:444
 msgid "Checking the automatic reply"
 msgstr "Sprawdzanie odpowiedzi automatycznej"
 
-#: client/src/assistant/run/catalog.rs:447
+#: client/src/assistant/run/catalog.rs:452
 msgid "Setting the automatic reply"
 msgstr "Ustawianie odpowiedzi automatycznej"
 
-#: client/src/assistant/run/catalog.rs:465
+#: client/src/assistant/run/catalog.rs:470
 msgid "Reading rules"
 msgstr "Odczytywanie reguł"
 
-#: client/src/assistant/run/catalog.rs:473
+#: client/src/assistant/run/catalog.rs:478
 msgid "Creating a rule"
 msgstr "Tworzenie reguły"
 
-#: client/src/assistant/run/catalog.rs:497
+#: client/src/assistant/run/catalog.rs:502
 msgid "Deleting a rule"
 msgstr "Usuwanie reguły"
 
-#: client/src/assistant/run/catalog.rs:505
+#: client/src/assistant/run/catalog.rs:510
 msgid "Creating a label"
 msgstr "Tworzenie etykiety"
 
-#: client/src/assistant/run/catalog.rs:513
+#: client/src/assistant/run/catalog.rs:518
 msgid "Renaming a label"
 msgstr "Zmienianie nazwy etykiety"
 
-#: client/src/assistant/run/catalog.rs:527
+#: client/src/assistant/run/catalog.rs:532
 msgid "Coloring a label"
 msgstr "Zmienianie koloru etykiety"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:546
 msgid "Deleting a label"
 msgstr "Usuwanie etykiety"
 
-#: client/src/assistant/run/catalog.rs:549
+#: client/src/assistant/run/catalog.rs:554
 msgid "Reading smart mailboxes"
 msgstr "Odczytywanie inteligentnych skrzynek"
 
-#: client/src/assistant/run/catalog.rs:557
+#: client/src/assistant/run/catalog.rs:562
 msgid "Changing a smart mailbox"
 msgstr "Zmienianie inteligentnej skrzynki"
 
-#: client/src/assistant/run/catalog.rs:585
+#: client/src/assistant/run/catalog.rs:590
 msgid "Deleting a smart mailbox"
 msgstr "Usuwanie inteligentnej skrzynki"
 
-#: client/src/assistant/run/catalog.rs:593
+#: client/src/assistant/run/catalog.rs:598
 msgid "Saving a template"
 msgstr "Zapisywanie szablonu"
 
-#: client/src/assistant/run/catalog.rs:607
+#: client/src/assistant/run/catalog.rs:612
 msgid "Deleting a template"
 msgstr "Usuwanie szablonu"
 
-#: client/src/assistant/run/catalog.rs:615
+#: client/src/assistant/run/catalog.rs:620
 msgid "Adding a contact"
 msgstr "Dodawanie kontaktu"
 
-#: client/src/assistant/run/catalog.rs:631
+#: client/src/assistant/run/catalog.rs:636
 msgid "Changing a contact"
 msgstr "Zmienianie kontaktu"
 
-#: client/src/assistant/run/catalog.rs:648
+#: client/src/assistant/run/catalog.rs:653
 msgid "Deleting a contact"
 msgstr "Usuwanie kontaktu"
 
-#: client/src/assistant/run/catalog.rs:661
+#: client/src/assistant/run/catalog.rs:666
 msgid "Reading who may load images"
 msgstr "Sprawdzanie zezwoleń na obrazy"
 
-#: client/src/assistant/run/catalog.rs:669
+#: client/src/assistant/run/catalog.rs:674
 msgid "Allowing remote images"
 msgstr "Zezwalanie na obrazy zdalne"
 
-#: client/src/assistant/run/catalog.rs:682
+#: client/src/assistant/run/catalog.rs:687
 msgid "Blocking remote images"
 msgstr "Blokowanie obrazów zdalnych"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:695
 msgid "Exporting mail"
 msgstr "Eksportowanie poczty"
 
-#: client/src/assistant/run/catalog.rs:704
+#: client/src/assistant/run/catalog.rs:709
 msgid "Reading settings"
 msgstr "Odczytywanie ustawień"
 
-#: client/src/assistant/run/catalog.rs:712
+#: client/src/assistant/run/catalog.rs:717
 msgid "Changing a setting"
 msgstr "Zmienianie ustawienia"
 
-#: client/src/assistant/run/catalog.rs:725
+#: client/src/assistant/run/catalog.rs:730
 msgid "Setting a signature"
 msgstr "Ustawianie podpisu"
 
-#: client/src/assistant/run/catalog.rs:733
+#: client/src/assistant/run/catalog.rs:738
 msgid "Updating VIPs"
 msgstr "Aktualizowanie VIP-ów"
 
-#: client/src/assistant/run/catalog.rs:747
+#: client/src/assistant/run/catalog.rs:752
 msgid "Creating a smart mailbox"
 msgstr "Tworzenie inteligentnej skrzynki"
 
-#: client/src/assistant/run/catalog.rs:773
+#: client/src/assistant/run/catalog.rs:778
 msgid "Sorting a sender"
 msgstr "Sortowanie poczty nadawcy"
 
-#: client/src/assistant/run/catalog.rs:788
+#: client/src/assistant/run/catalog.rs:793
 msgid "Dismissing a follow-up"
 msgstr "Odrzucanie propozycji ponowienia kontaktu"
 
-#: client/src/assistant/run/catalog.rs:796
+#: client/src/assistant/run/catalog.rs:801
 msgid "Reading hidden addresses"
 msgstr "Odczytywanie ukrytych adresów"
 
-#: client/src/assistant/run/catalog.rs:804
+#: client/src/assistant/run/catalog.rs:809
 msgid "Making a hidden address"
 msgstr "Tworzenie ukrytego adresu"
 
-#: client/src/assistant/run/catalog.rs:818
+#: client/src/assistant/run/catalog.rs:823
 msgid "Changing a hidden address"
 msgstr "Zmienianie ukrytego adresu"
 
-#: client/src/assistant/run/catalog.rs:826
+#: client/src/assistant/run/catalog.rs:831
 msgid "Opening a conversation"
 msgstr "Otwieranie rozmowy"
 
-#: client/src/assistant/run/catalog.rs:834
+#: client/src/assistant/run/catalog.rs:839
 msgid "Muting conversations"
 msgstr "Wyciszanie rozmów"
 
-#: client/src/assistant/run/catalog.rs:848
+#: client/src/assistant/run/catalog.rs:853
 msgid "Deleting mail forever"
 msgstr "Trwałe usuwanie poczty"
 
-#: client/src/assistant/run/catalog.rs:856
+#: client/src/assistant/run/catalog.rs:861
 msgid "Scheduling a message"
 msgstr "Planowanie wiadomości"
 
-#: client/src/assistant/run/catalog.rs:878
+#: client/src/assistant/run/catalog.rs:883
 msgid "Sending a waiting message"
 msgstr "Wysyłanie oczekującej wiadomości"
 
-#: client/src/assistant/run/catalog.rs:886
+#: client/src/assistant/run/catalog.rs:891
 msgid "Canceling a scheduled message"
 msgstr "Anulowanie zaplanowanej wiadomości"
 
-#: client/src/assistant/run/catalog.rs:894
+#: client/src/assistant/run/catalog.rs:899
 msgid "Deleting from the Outbox"
 msgstr "Usuwanie ze skrzynki Do wysłania"
 
-#: client/src/assistant/run/catalog.rs:902
+#: client/src/assistant/run/catalog.rs:907
 msgid "Changing when a message goes"
 msgstr "Zmienianie terminu wysyłki"
 
-#: client/src/assistant/run/catalog.rs:915
+#: client/src/assistant/run/catalog.rs:920
 msgid "Reading reminders"
 msgstr "Odczytywanie przypomnień"
 
-#: client/src/assistant/run/catalog.rs:923
+#: client/src/assistant/run/catalog.rs:928
 msgid "Canceling a reminder"
 msgstr "Anulowanie przypomnienia"
 
-#: client/src/assistant/run/catalog.rs:931
+#: client/src/assistant/run/catalog.rs:936
 msgid "Changing a reminder"
 msgstr "Zmienianie przypomnienia"
 
-#: client/src/assistant/run/catalog.rs:944
+#: client/src/assistant/run/catalog.rs:949
 msgid "Unmuting conversations"
 msgstr "Wyłączanie wyciszenia rozmów"
 
-#: client/src/assistant/run/catalog.rs:952
+#: client/src/assistant/run/catalog.rs:957
 msgid "Undoing the last change"
 msgstr "Cofanie ostatniej zmiany"
 
-#: client/src/assistant/run/catalog.rs:960
+#: client/src/assistant/run/catalog.rs:965
 msgid "Reading templates"
 msgstr "Odczytywanie szablonów"
 
-#: client/src/assistant/run/catalog.rs:968
+#: client/src/assistant/run/catalog.rs:973
 msgid "Writing from a template"
 msgstr "Pisanie z szablonu"
 
-#: client/src/assistant/run/catalog.rs:983
+#: client/src/assistant/run/catalog.rs:988
 msgid "Finding your newsletters"
 msgstr "Wyszukiwanie biuletynów"
 
-#: client/src/assistant/run/catalog.rs:996
+#: client/src/assistant/run/catalog.rs:1001
 msgid "Unsubscribing"
 msgstr "Rezygnowanie z subskrypcji"
 
-#: client/src/assistant/run/catalog.rs:1027 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1032 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Odczytywanie załącznika"
 
-#: client/src/assistant/run/catalog.rs:1042
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Looking up a contact"
 msgstr "Wyszukiwanie kontaktu"
 
-#: client/src/assistant/run/catalog.rs:1050
+#: client/src/assistant/run/catalog.rs:1056
 msgid "Reading the calendar"
 msgstr "Odczytywanie kalendarza"
 
-#: client/src/assistant/run/catalog.rs:1064
+#: client/src/assistant/run/catalog.rs:1070
 msgid "Finding free time"
 msgstr "Wyszukiwanie wolnego czasu"
 
-#: client/src/assistant/run/catalog.rs:1082
+#: client/src/assistant/run/catalog.rs:1088
 msgid "Listing the calendars"
 msgstr "Wyświetlanie kalendarzy"
 
-#: client/src/assistant/run/catalog.rs:1090
+#: client/src/assistant/run/catalog.rs:1096
 msgid "Adding an event"
 msgstr "Dodawanie wydarzenia"
 
-#: client/src/assistant/run/catalog.rs:1109
+#: client/src/assistant/run/catalog.rs:1115
 msgid "Changing an event"
 msgstr "Zmienianie wydarzenia"
 
-#: client/src/assistant/run/catalog.rs:1129
+#: client/src/assistant/run/catalog.rs:1135
 msgid "Deleting an event"
 msgstr "Usuwanie wydarzenia"
 
-#: client/src/assistant/run/catalog.rs:1143
+#: client/src/assistant/run/catalog.rs:1149
 msgid "Answering an invitation"
 msgstr "Odpowiadanie na zaproszenie"
 
-#: client/src/assistant/run/catalog.rs:1189 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1195 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Praca w toku"
 
@@ -11578,11 +11604,11 @@ msgstr "Praca w toku"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Wysłać „{subject}” do {recipients} {when}?"
 
-#: client/src/assistant/run/mail.rs:406
+#: client/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "Serwer każdego konta"
 
-#: client/src/assistant/run/mail.rs:409
+#: client/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -15276,193 +15302,193 @@ msgstr ""
 msgid "Same as the Assistant"
 msgstr "Tak samo jak asystent"
 
-#: client/src/settings/mod.rs:556
+#: client/src/settings/mod.rs:560
 msgid "Claude's own only"
 msgstr "Tylko własne wyszukiwanie Claude"
 
-#: client/src/settings/mod.rs:557
+#: client/src/settings/mod.rs:561
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:558
+#: client/src/settings/mod.rs:562
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:559
+#: client/src/settings/mod.rs:563
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:798
+#: client/src/settings/mod.rs:802
 msgid "Rich text"
 msgstr "Tekst sformatowany"
 
-#: client/src/settings/mod.rs:799
+#: client/src/settings/mod.rs:803
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:841
+#: client/src/settings/mod.rs:845
 msgid "12-hour (AM/PM)"
 msgstr "12-godzinny (AM/PM)"
 
-#: client/src/settings/mod.rs:842
+#: client/src/settings/mod.rs:846
 msgid "24-hour"
 msgstr "24-godzinny"
 
-#: client/src/settings/mod.rs:880
+#: client/src/settings/mod.rs:884
 msgid "When opened"
 msgstr "Po otwarciu"
 
-#: client/src/settings/mod.rs:881
+#: client/src/settings/mod.rs:885
 msgid "After 2 seconds"
 msgstr "Po 2 sekundach"
 
-#: client/src/settings/mod.rs:882
+#: client/src/settings/mod.rs:886
 msgid "Only when I choose"
 msgstr "Tylko na moje polecenie"
 
-#: client/src/settings/mod.rs:898 client/src/settings/mod.rs:916
+#: client/src/settings/mod.rs:902 client/src/settings/mod.rs:920
 msgid "Ask each time"
 msgstr "Pytaj za każdym razem"
 
-#: client/src/settings/mod.rs:899
+#: client/src/settings/mod.rs:903
 msgid "Always load"
 msgstr "Zawsze wczytuj"
 
-#: client/src/settings/mod.rs:917
+#: client/src/settings/mod.rs:921
 msgid "Never ask"
 msgstr "Nigdy nie pytaj"
 
-#: client/src/settings/mod.rs:944
+#: client/src/settings/mod.rs:948
 msgid "No Preview"
 msgstr "Bez podglądu"
 
-#: client/src/settings/mod.rs:945
+#: client/src/settings/mod.rs:949
 msgid "1 Line"
 msgstr "1 wiersz"
 
-#: client/src/settings/mod.rs:946
+#: client/src/settings/mod.rs:950
 msgid "2 Lines"
 msgstr "2 wiersze"
 
-#: client/src/settings/mod.rs:979
+#: client/src/settings/mod.rs:983
 msgid "Comfortable"
 msgstr "Wygodna"
 
-#: client/src/settings/mod.rs:980
+#: client/src/settings/mod.rs:984
 msgid "Compact"
 msgstr "Zwarta"
 
-#: client/src/settings/mod.rs:1005
+#: client/src/settings/mod.rs:1009
 msgid "Beside the Message"
 msgstr "Obok wiadomości"
 
-#: client/src/settings/mod.rs:1006
+#: client/src/settings/mod.rs:1010
 msgid "Full Window Width"
 msgstr "Pełna szerokość okna"
 
-#: client/src/settings/mod.rs:1033
+#: client/src/settings/mod.rs:1037
 msgid "Short (80 Characters)"
 msgstr "Krótki (80 znaków)"
 
-#: client/src/settings/mod.rs:1034
+#: client/src/settings/mod.rs:1038
 msgid "Medium (140 Characters)"
 msgstr "Średni (140 znaków)"
 
-#: client/src/settings/mod.rs:1035
+#: client/src/settings/mod.rs:1039
 msgid "Long (280 Characters)"
 msgstr "Długi (280 znaków)"
 
-#: client/src/settings/mod.rs:1053
+#: client/src/settings/mod.rs:1057
 msgid "With Unread Count"
 msgstr "Z liczbą nieprzeczytanych"
 
-#: client/src/settings/mod.rs:1054
+#: client/src/settings/mod.rs:1058
 msgid "Icon Only"
 msgstr "Tylko ikona"
 
-#: client/src/settings/mod.rs:1055
+#: client/src/settings/mod.rs:1059
 msgid "Hidden"
 msgstr "Ukryta"
 
-#: client/src/settings/mod.rs:1089
+#: client/src/settings/mod.rs:1093
 msgid "Small"
 msgstr "Mały"
 
-#: client/src/settings/mod.rs:1091
+#: client/src/settings/mod.rs:1095
 msgid "Large"
 msgstr "Duży"
 
-#: client/src/settings/mod.rs:1092
+#: client/src/settings/mod.rs:1096
 msgid "Larger"
 msgstr "Większy"
 
-#: client/src/settings/mod.rs:1130
+#: client/src/settings/mod.rs:1134
 msgid "5 seconds"
 msgstr "5 sekund"
 
-#: client/src/settings/mod.rs:1131
+#: client/src/settings/mod.rs:1135
 msgid "10 seconds"
 msgstr "10 sekund"
 
-#: client/src/settings/mod.rs:1132
+#: client/src/settings/mod.rs:1136
 msgid "20 seconds"
 msgstr "20 sekund"
 
-#: client/src/settings/mod.rs:1133
+#: client/src/settings/mod.rs:1137
 msgid "30 seconds"
 msgstr "30 sekund"
 
-#: client/src/settings/mod.rs:1150
+#: client/src/settings/mod.rs:1154
 msgid "Follow system"
 msgstr "Zgodnie z systemem"
 
-#: client/src/settings/mod.rs:1151
+#: client/src/settings/mod.rs:1155
 msgid "Light"
 msgstr "Jasny"
 
-#: client/src/settings/mod.rs:1152
+#: client/src/settings/mod.rs:1156
 msgid "Dark"
 msgstr "Ciemny"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1192
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Co sekundę"
 msgstr[1] "Co {count} sekundy"
 msgstr[2] "Co {count} sekund"
 
-#: client/src/settings/mod.rs:1196
+#: client/src/settings/mod.rs:1200
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Co minutę"
 msgstr[1] "Co {count} minuty"
 msgstr[2] "Co {count} minut"
 
-#: client/src/settings/mod.rs:1213
+#: client/src/settings/mod.rs:1217
 msgid "2 weeks"
 msgstr "2 tygodnie"
 
-#: client/src/settings/mod.rs:1214
+#: client/src/settings/mod.rs:1218
 msgid "30 days"
 msgstr "30 dni"
 
-#: client/src/settings/mod.rs:1215
+#: client/src/settings/mod.rs:1219
 msgid "90 days"
 msgstr "90 dni"
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1220
 msgid "1 year"
 msgstr "1 rok"
 
-#: client/src/settings/mod.rs:1217
+#: client/src/settings/mod.rs:1221
 msgid "2 years"
 msgstr "2 lata"
 
-#: client/src/settings/mod.rs:1218
+#: client/src/settings/mod.rs:1222
 msgid "5 years"
 msgstr "5 lat"
 
-#: client/src/settings/mod.rs:1240
+#: client/src/settings/mod.rs:1244
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15470,21 +15496,21 @@ msgstr ""
 "Wszystkie wiadomości pozostają na tym komputerze. Duże konto zajmuje dużo "
 "miejsca na dysku i pamięci, a jego starsza poczta pobiera się w tle."
 
-#: client/src/settings/mod.rs:1242
+#: client/src/settings/mod.rs:1246
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Cała poczta ze skrzynki odbiorczej także pozostaje, a starszą pocztę nadal "
 "można wyszukiwać"
 
-#: client/src/settings/mod.rs:1249
+#: client/src/settings/mod.rs:1253
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1250
+#: client/src/settings/mod.rs:1254
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1251
+#: client/src/settings/mod.rs:1255
 msgid "4 GB"
 msgstr "4 GB"
 

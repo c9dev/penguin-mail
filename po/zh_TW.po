@@ -873,7 +873,7 @@ msgid "Use These Settings"
 msgstr "使用這些設定"
 
 #: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
-#: app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "伺服器位址"
 
@@ -1228,19 +1228,19 @@ msgid "Manage in Preferences"
 msgstr "在偏好設定中管理"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "搜尋模型"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "正在查詢模型清單…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Claude Code 內建預設模型"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "{tool} 自身的預設值"
 
@@ -1373,7 +1373,7 @@ msgstr "持有者權杖（選填）"
 msgid "Test the Server"
 msgstr "測試伺服器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "測試"
@@ -1487,11 +1487,36 @@ msgid ""
 "services. Off by default."
 msgstr "允許這些聊天讀取其他郵件、執行動作及聯絡外部服務。預設關閉。"
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:67
+msgid "Allow Image Attachments"
+msgstr "允許圖片附件"
+
+#: app/src/ui/assistant_prefs.rs:69
+msgid ""
+"Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
+"selected provider when requested. Off by default."
+msgstr ""
+"允許 AI 讀取附加的 PNG、JPEG、GIF 和 WebP 圖片。檔案將在要求時傳送給所選供應"
+"商。預設關閉。"
+
+#: app/src/ui/assistant_prefs.rs:75
+msgid "Allow Any Attachment"
+msgstr "允許任何附件"
+
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"Also allow original documents and other files, including images. Up to 5 MB "
+"per file; supported formats depend on the provider. Files are never "
+"executed. Off by default."
+msgstr ""
+"也允許原始文件和其他檔案，包括圖片。每個檔案最大 5 MB；支援的格式取決於供應"
+"商。檔案絕不會被執行。預設關閉。"
+
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "連線"
 
-#: app/src/ui/assistant_prefs.rs:72
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -1501,7 +1526,7 @@ msgstr ""
 "讓郵件留在此電腦上。使用 Anthropic 或 Claude 訂閱時，功能讀取的內容會傳送至 "
 "Anthropic。"
 
-#: app/src/ui/assistant_prefs.rs:77
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -1509,59 +1534,59 @@ msgstr ""
 "使用 Grok、Copilot、OpenCode 或 API 金鑰時，功能讀取的內容會傳送給你選擇的供"
 "應商。"
 
-#: app/src/ui/assistant_prefs.rs:90
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "API 金鑰（選填）"
 
-#: app/src/ui/assistant_prefs.rs:95
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Anthropic API 金鑰"
 
-#: app/src/ui/assistant_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "供應商"
 
-#: app/src/ui/assistant_prefs.rs:135
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "透過 {path} 使用 Claude 訂閱"
 
-#: app/src/ui/assistant_prefs.rs:138
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr "找不到。請安裝 Claude Code，並執行一次 claude 以登入。"
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "已移除金鑰"
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "已儲存至鑰匙圈"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "已將金鑰儲存至鑰匙圈"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "尚未儲存金鑰"
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API 金鑰（已儲存）"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "每項功能會將讀取的內容傳送至為該功能選擇的模型。"
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "推理"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1570,46 +1595,46 @@ msgstr ""
 "請支援的模型在回答前先思考。關閉後回覆可能更快。開啟時，Claude Code 會依自身"
 "設定思考。其他程式設計工具一律使用各自的設定。"
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "助理對話"
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "郵件翻譯"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "讀取訂位"
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:902
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:902
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "對話"
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "展開詳細資料"
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "顯示模型的思考過程及執行的每個工具時，自動展開內容"
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "每次回答的模型請求數"
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
 msgstr "助理放棄前，每回合可請求模型的次數。每次執行工具計為一次請求。"
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "AI 語言"
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1618,103 +1643,103 @@ msgstr ""
 "助理回答、摘要及翻譯使用的語言。除非另有要求，郵件回覆與草稿會沿用往來郵件的"
 "語言。"
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "與介面相同"
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "其他…"
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "語言名稱"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
 msgstr "請輸入最多 80 個字元的語言名稱，可使用字母、空格、連字號、撇號或括號。"
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "一律允許"
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "無須詢問即可執行的外部工具。移除工具後，下次執行前會再次詢問。"
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "再次詢問"
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "執行 {tool} 前再次詢問"
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr "找不到。請安裝 {tool}，並執行 {command} 登入。"
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "透過 {path} 使用你的 {tool} 登入"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "正在使用 {variable} 中的金鑰"
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "{provider} API 金鑰"
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API 金鑰（已儲存）"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "測試連線"
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "未回應：{reason}"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "連線"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "模型"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "可用的模型"
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "此服務提供者未列出模型。請改在欄位中輸入名稱。"
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "別名"
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "在此電腦上找到"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "正在尋找本機伺服器、程式設計代理工具和 API 金鑰…"
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "未找到"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1723,21 +1748,21 @@ msgstr ""
 "請啟動 LM Studio 伺服器或 Ollama，安裝 Claude Code、Grok、Copilot 或 "
 "OpenCode，或設定 OPENAI_API_KEY 之類的 API 金鑰變數，然後重新開啟偏好設定。"
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr "尚未登入。請在終端機中執行 {command}，然後重新開啟偏好設定。"
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 與其他 {count} 個模型"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "使用"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "使用 {provider}"
 
@@ -3349,7 +3374,7 @@ msgstr "套用至草稿"
 msgid "Suggested Text"
 msgstr "建議的文字"
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:345
+#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
 msgid "The draft changed. Close this dialog and try again."
 msgstr "草稿已變更。請關閉此對話框後再試一次。"
 
@@ -3365,16 +3390,16 @@ msgstr "檢查並編輯建議，然後套用至草稿。"
 msgid "Could not generate a suggestion: {reason}"
 msgstr "無法產生建議：{reason}"
 
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:342
+#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
 msgid "No suggestion was applied."
 msgstr "未套用任何建議。"
 
-#: app/src/ui/composer/ai.rs:311 app/src/ui/composer/mod.rs:2461
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2461
 #: app/src/ui/composer/mod.rs:2464
 msgid "That account is not connected."
 msgstr "此帳號尚未連線。"
 
-#: app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:326
 msgid "The original conversation is no longer available."
 msgstr "原始對話已無法使用。"
 
@@ -10719,291 +10744,291 @@ msgstr "將通知參與者。"
 msgid "Answer {answer} to “{title}”?"
 msgstr "是否以 {answer} 回覆「{title}」？"
 
-#: client/src/assistant/run/catalog.rs:258
+#: client/src/assistant/run/catalog.rs:263
 msgid "Looking at the screen"
 msgstr "正在檢視畫面"
 
-#: client/src/assistant/run/catalog.rs:266
+#: client/src/assistant/run/catalog.rs:271
 msgid "Listing the accounts"
 msgstr "正在列出帳號"
 
-#: client/src/assistant/run/catalog.rs:274
+#: client/src/assistant/run/catalog.rs:279
 msgid "Reading a mailbox"
 msgstr "正在讀取信箱"
 
-#: client/src/assistant/run/catalog.rs:292
+#: client/src/assistant/run/catalog.rs:297
 msgid "Searching mail"
 msgstr "正在搜尋郵件"
 
-#: client/src/assistant/run/catalog.rs:306
+#: client/src/assistant/run/catalog.rs:311
 msgid "Reading a conversation"
 msgstr "正在讀取對話"
 
-#: client/src/assistant/run/catalog.rs:323
+#: client/src/assistant/run/catalog.rs:328
 msgid "Organizing mail"
 msgstr "正在整理郵件"
 
-#: client/src/assistant/run/catalog.rs:338
+#: client/src/assistant/run/catalog.rs:343
 msgid "Changing labels"
 msgstr "正在變更標籤"
 
-#: client/src/assistant/run/catalog.rs:353
+#: client/src/assistant/run/catalog.rs:358
 msgid "Setting reminders"
 msgstr "正在設定提醒"
 
-#: client/src/assistant/run/catalog.rs:367
+#: client/src/assistant/run/catalog.rs:372
 msgid "Writing a draft"
 msgstr "正在撰寫草稿"
 
-#: client/src/assistant/run/catalog.rs:375
+#: client/src/assistant/run/catalog.rs:380
 msgid "Sending mail"
 msgstr "正在傳送郵件"
 
-#: client/src/assistant/run/catalog.rs:383
+#: client/src/assistant/run/catalog.rs:388
 msgid "Reading drafts"
 msgstr "正在讀取草稿"
 
-#: client/src/assistant/run/catalog.rs:391
+#: client/src/assistant/run/catalog.rs:396
 msgid "Changing a draft"
 msgstr "正在變更草稿"
 
-#: client/src/assistant/run/catalog.rs:413
+#: client/src/assistant/run/catalog.rs:418
 msgid "Deleting a draft"
 msgstr "正在刪除草稿"
 
-#: client/src/assistant/run/catalog.rs:426
+#: client/src/assistant/run/catalog.rs:431
 msgid "Blocking a sender"
 msgstr "正在封鎖寄件者"
 
-#: client/src/assistant/run/catalog.rs:439
+#: client/src/assistant/run/catalog.rs:444
 msgid "Checking the automatic reply"
 msgstr "正在檢查自動回覆"
 
-#: client/src/assistant/run/catalog.rs:447
+#: client/src/assistant/run/catalog.rs:452
 msgid "Setting the automatic reply"
 msgstr "正在設定自動回覆"
 
-#: client/src/assistant/run/catalog.rs:465
+#: client/src/assistant/run/catalog.rs:470
 msgid "Reading rules"
 msgstr "正在讀取規則"
 
-#: client/src/assistant/run/catalog.rs:473
+#: client/src/assistant/run/catalog.rs:478
 msgid "Creating a rule"
 msgstr "正在建立規則"
 
-#: client/src/assistant/run/catalog.rs:497
+#: client/src/assistant/run/catalog.rs:502
 msgid "Deleting a rule"
 msgstr "正在刪除規則"
 
-#: client/src/assistant/run/catalog.rs:505
+#: client/src/assistant/run/catalog.rs:510
 msgid "Creating a label"
 msgstr "正在建立標籤"
 
-#: client/src/assistant/run/catalog.rs:513
+#: client/src/assistant/run/catalog.rs:518
 msgid "Renaming a label"
 msgstr "正在重新命名標籤"
 
-#: client/src/assistant/run/catalog.rs:527
+#: client/src/assistant/run/catalog.rs:532
 msgid "Coloring a label"
 msgstr "正在設定標籤顏色"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:546
 msgid "Deleting a label"
 msgstr "正在刪除標籤"
 
-#: client/src/assistant/run/catalog.rs:549
+#: client/src/assistant/run/catalog.rs:554
 msgid "Reading smart mailboxes"
 msgstr "正在讀取智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:557
+#: client/src/assistant/run/catalog.rs:562
 msgid "Changing a smart mailbox"
 msgstr "正在變更智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:585
+#: client/src/assistant/run/catalog.rs:590
 msgid "Deleting a smart mailbox"
 msgstr "正在刪除智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:593
+#: client/src/assistant/run/catalog.rs:598
 msgid "Saving a template"
 msgstr "正在儲存範本"
 
-#: client/src/assistant/run/catalog.rs:607
+#: client/src/assistant/run/catalog.rs:612
 msgid "Deleting a template"
 msgstr "正在刪除範本"
 
-#: client/src/assistant/run/catalog.rs:615
+#: client/src/assistant/run/catalog.rs:620
 msgid "Adding a contact"
 msgstr "正在新增聯絡人"
 
-#: client/src/assistant/run/catalog.rs:631
+#: client/src/assistant/run/catalog.rs:636
 msgid "Changing a contact"
 msgstr "正在變更聯絡人"
 
-#: client/src/assistant/run/catalog.rs:648
+#: client/src/assistant/run/catalog.rs:653
 msgid "Deleting a contact"
 msgstr "正在刪除聯絡人"
 
-#: client/src/assistant/run/catalog.rs:661
+#: client/src/assistant/run/catalog.rs:666
 msgid "Reading who may load images"
 msgstr "正在讀取允許載入圖片的寄件者"
 
-#: client/src/assistant/run/catalog.rs:669
+#: client/src/assistant/run/catalog.rs:674
 msgid "Allowing remote images"
 msgstr "正在允許遠端圖片"
 
-#: client/src/assistant/run/catalog.rs:682
+#: client/src/assistant/run/catalog.rs:687
 msgid "Blocking remote images"
 msgstr "正在封鎖遠端圖片"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:695
 msgid "Exporting mail"
 msgstr "正在匯出郵件"
 
-#: client/src/assistant/run/catalog.rs:704
+#: client/src/assistant/run/catalog.rs:709
 msgid "Reading settings"
 msgstr "正在讀取設定"
 
-#: client/src/assistant/run/catalog.rs:712
+#: client/src/assistant/run/catalog.rs:717
 msgid "Changing a setting"
 msgstr "正在變更設定"
 
-#: client/src/assistant/run/catalog.rs:725
+#: client/src/assistant/run/catalog.rs:730
 msgid "Setting a signature"
 msgstr "正在設定簽名"
 
-#: client/src/assistant/run/catalog.rs:733
+#: client/src/assistant/run/catalog.rs:738
 msgid "Updating VIPs"
 msgstr "正在更新 VIP"
 
-#: client/src/assistant/run/catalog.rs:747
+#: client/src/assistant/run/catalog.rs:752
 msgid "Creating a smart mailbox"
 msgstr "正在建立智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:773
+#: client/src/assistant/run/catalog.rs:778
 msgid "Sorting a sender"
 msgstr "正在設定寄件者分類"
 
-#: client/src/assistant/run/catalog.rs:788
+#: client/src/assistant/run/catalog.rs:793
 msgid "Dismissing a follow-up"
 msgstr "正在解除追蹤"
 
-#: client/src/assistant/run/catalog.rs:796
+#: client/src/assistant/run/catalog.rs:801
 msgid "Reading hidden addresses"
 msgstr "正在讀取隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:804
+#: client/src/assistant/run/catalog.rs:809
 msgid "Making a hidden address"
 msgstr "正在建立隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:818
+#: client/src/assistant/run/catalog.rs:823
 msgid "Changing a hidden address"
 msgstr "正在變更隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:826
+#: client/src/assistant/run/catalog.rs:831
 msgid "Opening a conversation"
 msgstr "正在開啟對話"
 
-#: client/src/assistant/run/catalog.rs:834
+#: client/src/assistant/run/catalog.rs:839
 msgid "Muting conversations"
 msgstr "正在靜音對話"
 
-#: client/src/assistant/run/catalog.rs:848
+#: client/src/assistant/run/catalog.rs:853
 msgid "Deleting mail forever"
 msgstr "正在永久刪除郵件"
 
-#: client/src/assistant/run/catalog.rs:856
+#: client/src/assistant/run/catalog.rs:861
 msgid "Scheduling a message"
 msgstr "正在排程郵件"
 
-#: client/src/assistant/run/catalog.rs:878
+#: client/src/assistant/run/catalog.rs:883
 msgid "Sending a waiting message"
 msgstr "正在傳送等候中的郵件"
 
-#: client/src/assistant/run/catalog.rs:886
+#: client/src/assistant/run/catalog.rs:891
 msgid "Canceling a scheduled message"
 msgstr "正在取消排程郵件"
 
-#: client/src/assistant/run/catalog.rs:894
+#: client/src/assistant/run/catalog.rs:899
 msgid "Deleting from the Outbox"
 msgstr "正在從寄件匣刪除郵件"
 
-#: client/src/assistant/run/catalog.rs:902
+#: client/src/assistant/run/catalog.rs:907
 msgid "Changing when a message goes"
 msgstr "正在變更郵件傳送時間"
 
-#: client/src/assistant/run/catalog.rs:915
+#: client/src/assistant/run/catalog.rs:920
 msgid "Reading reminders"
 msgstr "正在讀取提醒"
 
-#: client/src/assistant/run/catalog.rs:923
+#: client/src/assistant/run/catalog.rs:928
 msgid "Canceling a reminder"
 msgstr "正在取消提醒"
 
-#: client/src/assistant/run/catalog.rs:931
+#: client/src/assistant/run/catalog.rs:936
 msgid "Changing a reminder"
 msgstr "正在變更提醒"
 
-#: client/src/assistant/run/catalog.rs:944
+#: client/src/assistant/run/catalog.rs:949
 msgid "Unmuting conversations"
 msgstr "正在取消對話靜音"
 
-#: client/src/assistant/run/catalog.rs:952
+#: client/src/assistant/run/catalog.rs:957
 msgid "Undoing the last change"
 msgstr "正在復原上次變更"
 
-#: client/src/assistant/run/catalog.rs:960
+#: client/src/assistant/run/catalog.rs:965
 msgid "Reading templates"
 msgstr "正在讀取範本"
 
-#: client/src/assistant/run/catalog.rs:968
+#: client/src/assistant/run/catalog.rs:973
 msgid "Writing from a template"
 msgstr "正在使用範本撰寫"
 
-#: client/src/assistant/run/catalog.rs:983
+#: client/src/assistant/run/catalog.rs:988
 msgid "Finding your newsletters"
 msgstr "正在尋找電子報"
 
-#: client/src/assistant/run/catalog.rs:996
+#: client/src/assistant/run/catalog.rs:1001
 msgid "Unsubscribing"
 msgstr "正在取消訂閱"
 
-#: client/src/assistant/run/catalog.rs:1027 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1032 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "正在讀取附件"
 
-#: client/src/assistant/run/catalog.rs:1042
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Looking up a contact"
 msgstr "正在查詢聯絡人"
 
-#: client/src/assistant/run/catalog.rs:1050
+#: client/src/assistant/run/catalog.rs:1056
 msgid "Reading the calendar"
 msgstr "正在讀取行事曆"
 
-#: client/src/assistant/run/catalog.rs:1064
+#: client/src/assistant/run/catalog.rs:1070
 msgid "Finding free time"
 msgstr "正在尋找空閒時間"
 
-#: client/src/assistant/run/catalog.rs:1082
+#: client/src/assistant/run/catalog.rs:1088
 msgid "Listing the calendars"
 msgstr "正在列出行事曆"
 
-#: client/src/assistant/run/catalog.rs:1090
+#: client/src/assistant/run/catalog.rs:1096
 msgid "Adding an event"
 msgstr "正在新增活動"
 
-#: client/src/assistant/run/catalog.rs:1109
+#: client/src/assistant/run/catalog.rs:1115
 msgid "Changing an event"
 msgstr "正在變更活動"
 
-#: client/src/assistant/run/catalog.rs:1129
+#: client/src/assistant/run/catalog.rs:1135
 msgid "Deleting an event"
 msgstr "正在刪除活動"
 
-#: client/src/assistant/run/catalog.rs:1143
+#: client/src/assistant/run/catalog.rs:1149
 msgid "Answering an invitation"
 msgstr "正在回覆邀請"
 
-#: client/src/assistant/run/catalog.rs:1189 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1195 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "處理中"
 
@@ -11011,11 +11036,11 @@ msgstr "處理中"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "是否傳送「{subject}」給 {recipients}，時間為 {when}？"
 
-#: client/src/assistant/run/mail.rs:406
+#: client/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "各帳號的伺服器"
 
-#: client/src/assistant/run/mail.rs:409
+#: client/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -14491,189 +14516,189 @@ msgstr "為沒有內建詳細資料的訂位郵件填寫卡片"
 msgid "Same as the Assistant"
 msgstr "與助理相同"
 
-#: client/src/settings/mod.rs:556
+#: client/src/settings/mod.rs:560
 msgid "Claude's own only"
 msgstr "僅限 Claude 內建搜尋"
 
-#: client/src/settings/mod.rs:557
+#: client/src/settings/mod.rs:561
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:558
+#: client/src/settings/mod.rs:562
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:559
+#: client/src/settings/mod.rs:563
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:798
+#: client/src/settings/mod.rs:802
 msgid "Rich text"
 msgstr "富文字"
 
-#: client/src/settings/mod.rs:799
+#: client/src/settings/mod.rs:803
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:841
+#: client/src/settings/mod.rs:845
 msgid "12-hour (AM/PM)"
 msgstr "12 小時制（AM/PM）"
 
-#: client/src/settings/mod.rs:842
+#: client/src/settings/mod.rs:846
 msgid "24-hour"
 msgstr "24 小時制"
 
-#: client/src/settings/mod.rs:880
+#: client/src/settings/mod.rs:884
 msgid "When opened"
 msgstr "開啟時"
 
-#: client/src/settings/mod.rs:881
+#: client/src/settings/mod.rs:885
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: client/src/settings/mod.rs:882
+#: client/src/settings/mod.rs:886
 msgid "Only when I choose"
 msgstr "僅在手動選擇時"
 
-#: client/src/settings/mod.rs:898 client/src/settings/mod.rs:916
+#: client/src/settings/mod.rs:902 client/src/settings/mod.rs:920
 msgid "Ask each time"
 msgstr "每次詢問"
 
-#: client/src/settings/mod.rs:899
+#: client/src/settings/mod.rs:903
 msgid "Always load"
 msgstr "一律載入"
 
-#: client/src/settings/mod.rs:917
+#: client/src/settings/mod.rs:921
 msgid "Never ask"
 msgstr "永不詢問"
 
-#: client/src/settings/mod.rs:944
+#: client/src/settings/mod.rs:948
 msgid "No Preview"
 msgstr "不顯示預覽"
 
-#: client/src/settings/mod.rs:945
+#: client/src/settings/mod.rs:949
 msgid "1 Line"
 msgstr "1 行"
 
-#: client/src/settings/mod.rs:946
+#: client/src/settings/mod.rs:950
 msgid "2 Lines"
 msgstr "2 行"
 
-#: client/src/settings/mod.rs:979
+#: client/src/settings/mod.rs:983
 msgid "Comfortable"
 msgstr "舒適"
 
-#: client/src/settings/mod.rs:980
+#: client/src/settings/mod.rs:984
 msgid "Compact"
 msgstr "緊湊"
 
-#: client/src/settings/mod.rs:1005
+#: client/src/settings/mod.rs:1009
 msgid "Beside the Message"
 msgstr "在郵件旁邊"
 
-#: client/src/settings/mod.rs:1006
+#: client/src/settings/mod.rs:1010
 msgid "Full Window Width"
 msgstr "整個視窗寬度"
 
-#: client/src/settings/mod.rs:1033
+#: client/src/settings/mod.rs:1037
 msgid "Short (80 Characters)"
 msgstr "簡短（80 個字元）"
 
-#: client/src/settings/mod.rs:1034
+#: client/src/settings/mod.rs:1038
 msgid "Medium (140 Characters)"
 msgstr "中等（140 個字元）"
 
-#: client/src/settings/mod.rs:1035
+#: client/src/settings/mod.rs:1039
 msgid "Long (280 Characters)"
 msgstr "較長（280 個字元）"
 
-#: client/src/settings/mod.rs:1053
+#: client/src/settings/mod.rs:1057
 msgid "With Unread Count"
 msgstr "顯示未讀數"
 
-#: client/src/settings/mod.rs:1054
+#: client/src/settings/mod.rs:1058
 msgid "Icon Only"
 msgstr "僅圖示"
 
-#: client/src/settings/mod.rs:1055
+#: client/src/settings/mod.rs:1059
 msgid "Hidden"
 msgstr "隱藏"
 
-#: client/src/settings/mod.rs:1089
+#: client/src/settings/mod.rs:1093
 msgid "Small"
 msgstr "小"
 
-#: client/src/settings/mod.rs:1091
+#: client/src/settings/mod.rs:1095
 msgid "Large"
 msgstr "大"
 
-#: client/src/settings/mod.rs:1092
+#: client/src/settings/mod.rs:1096
 msgid "Larger"
 msgstr "更大"
 
-#: client/src/settings/mod.rs:1130
+#: client/src/settings/mod.rs:1134
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: client/src/settings/mod.rs:1131
+#: client/src/settings/mod.rs:1135
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: client/src/settings/mod.rs:1132
+#: client/src/settings/mod.rs:1136
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: client/src/settings/mod.rs:1133
+#: client/src/settings/mod.rs:1137
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: client/src/settings/mod.rs:1150
+#: client/src/settings/mod.rs:1154
 msgid "Follow system"
 msgstr "跟隨系統"
 
-#: client/src/settings/mod.rs:1151
+#: client/src/settings/mod.rs:1155
 msgid "Light"
 msgstr "淺色"
 
-#: client/src/settings/mod.rs:1152
+#: client/src/settings/mod.rs:1156
 msgid "Dark"
 msgstr "深色"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1192
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: client/src/settings/mod.rs:1196
+#: client/src/settings/mod.rs:1200
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "每 {count} 分鐘"
 
-#: client/src/settings/mod.rs:1213
+#: client/src/settings/mod.rs:1217
 msgid "2 weeks"
 msgstr "2 週"
 
-#: client/src/settings/mod.rs:1214
+#: client/src/settings/mod.rs:1218
 msgid "30 days"
 msgstr "30 天"
 
-#: client/src/settings/mod.rs:1215
+#: client/src/settings/mod.rs:1219
 msgid "90 days"
 msgstr "90 天"
 
-#: client/src/settings/mod.rs:1216
+#: client/src/settings/mod.rs:1220
 msgid "1 year"
 msgstr "1 年"
 
-#: client/src/settings/mod.rs:1217
+#: client/src/settings/mod.rs:1221
 msgid "2 years"
 msgstr "2 年"
 
-#: client/src/settings/mod.rs:1218
+#: client/src/settings/mod.rs:1222
 msgid "5 years"
 msgstr "5 年"
 
-#: client/src/settings/mod.rs:1240
+#: client/src/settings/mod.rs:1244
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -14681,19 +14706,19 @@ msgstr ""
 "每封郵件都會保留在此電腦上。大型帳號會占用大量磁碟空間和記憶體，較舊的郵件會"
 "在背景下載。"
 
-#: client/src/settings/mod.rs:1242
+#: client/src/settings/mod.rs:1246
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "收件匣中的所有郵件也會保留，較舊的郵件仍可搜尋"
 
-#: client/src/settings/mod.rs:1249
+#: client/src/settings/mod.rs:1253
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1250
+#: client/src/settings/mod.rs:1254
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1251
+#: client/src/settings/mod.rs:1255
 msgid "4 GB"
 msgstr "4 GB"
 

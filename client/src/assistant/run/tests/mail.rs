@@ -732,14 +732,17 @@ async fn an_attachment_reads_as_text_where_it_can() {
     assert!(text.contains("Total: 12 EUR"), "{text}");
     assert!(!text.contains('<'), "{text}");
 
-    let photo = h.ok("read_attachment", read("photo.jpg")).await;
-    assert!(photo.get("text").is_none());
     assert!(
-        photo["note"]
-            .as_str()
-            .is_some_and(|n| n.contains("cannot read image/jpeg")),
-        "{photo}"
+        h.run("read_attachment", read("photo.jpg"))
+            .await
+            .unwrap_err()
+            .contains("disabled")
     );
+    h.desk.0.borrow_mut().settings.ai.image_attachments = true;
+    assert!(matches!(
+        h.tools.run("read_attachment", read("photo.jpg")).await,
+        mailrs_ai::ToolOutcome::File(_)
+    ));
 
     assert_eq!(
         h.run("read_attachment", read("map.pdf")).await,
@@ -886,16 +889,15 @@ fn a_pdf_tool_runs_without_a_runtime_on_the_calling_thread() {
         "application/pdf",
         PDF.as_bytes(),
     )]));
-    let result = futures::executor::block_on(h.ok(
+    let result = futures::executor::block_on(h.run(
         "read_attachment",
         json!({
             "account": ME, "message_id": "m1", "attachment": "invoice.pdf"
         }),
     ));
-    if let Some(text) = result["text"].as_str() {
-        assert!(text.contains("Kite invoice"));
-    } else {
-        assert!(result["note"].as_str().unwrap().contains("pdftotext"));
+    match result {
+        Ok(result) => assert!(result["text"].as_str().unwrap().contains("Kite invoice")),
+        Err(note) => assert!(note.contains("pdftotext"), "{note}"),
     }
 }
 
@@ -921,4 +923,33 @@ async fn oversized_attachment_metadata_is_refused_before_download() {
         .await
         .unwrap_err();
     assert_eq!(error, "This attachment is larger than 25 MB.");
+}
+
+#[tokio::test]
+async fn original_pdf_limits_apply_before_both_readers_download() {
+    let h = with_files(&[("scan.pdf", "application/pdf", PDF.as_bytes())]).await;
+    h.desk.0.borrow_mut().settings.ai.file_attachments = true;
+    let body = h.gmail.with(|i| {
+        let mut body = i.bodies["m1"].clone();
+        body.attachments[0].size = 6 * 1024 * 1024;
+        i.attachments.clear();
+        body
+    });
+    h.db.write(move |c| mailrs_store::bodies::put_body(c, 1, "m1", &body, NOW))
+        .await
+        .unwrap();
+    let input =
+        json!({"account": ME, "message_id": "m1", "attachment": "scan.pdf", "original": true});
+    let error = h.run("read_attachment", input.clone()).await.unwrap_err();
+    assert_eq!(
+        error,
+        "Original files sent to AI must be no larger than 5 MB."
+    );
+    let reader =
+        crate::assistant::reading::Reader::lazy(vec![meta("m1", "t1", ME, "Scan", NOW)], h.sync())
+            .with_files(false, true);
+    assert_eq!(
+        mailrs_ai::ToolHost::call(&reader, "read_thread_attachment".into(), input).await,
+        mailrs_ai::ToolOutcome::Err(error)
+    );
 }

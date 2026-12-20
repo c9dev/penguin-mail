@@ -397,6 +397,7 @@ async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
                 input => input.clone(),
             };
             match tokio::time::timeout(CALL, host.call(name.to_string(), input)).await {
+                Ok(ToolOutcome::File(file)) => json!({"id": id, "file": file}),
                 Ok(ToolOutcome::Ok(result)) => json!({"id": id, "result": result}),
                 Ok(ToolOutcome::Err(error)) => json!({"id": id, "error": error}),
                 Err(_) => json!({"id": id, "error": "the tool took too long"}),
@@ -428,7 +429,7 @@ async fn request(socket: &Path, body: Value) -> Result<Value, String> {
     match reply.get("error") {
         Some(Value::String(error)) => Err(error.clone()),
         Some(error) if !error.is_null() => Err(error.to_string()),
-        _ => Ok(reply["result"].clone()),
+        _ => Ok(reply),
     }
 }
 
@@ -501,7 +502,7 @@ fn mcp_reply(socket: PathBuf, line: String) -> Option<Reply> {
             "initialize" => rpc_result(id, initialize(&params)),
             "ping" => rpc_result(id, json!({})),
             "tools/list" => match request(&socket, json!({"id": 1, "method": "specs"})).await {
-                Ok(specs) => rpc_result(id, json!({"tools": mcp_tools(specs)})),
+                Ok(specs) => rpc_result(id, json!({"tools": mcp_tools(specs["result"].clone())})),
                 Err(e) => rpc_error(id, -32603, &e),
             },
             "tools/call" => rpc_result(id, call_tool(&socket, &params).await),
@@ -544,8 +545,18 @@ async fn call_tool(socket: &Path, params: &Value) -> Value {
     };
     let call = json!({"id": 1, "method": "call", "name": name, "input": input});
     let (text, is_error) = match request(socket, call).await {
-        Ok(Value::String(text)) => (text, false),
-        Ok(result) => (result.to_string(), false),
+        Ok(reply) if reply.get("file").is_some() => {
+            return match serde_json::from_value::<crate::ToolFile>(reply["file"].clone()) {
+                Ok(file) => file.mcp(),
+                Err(_) => {
+                    json!({"content":[{"type":"text", "text":"The attachment result was invalid."}], "isError":true})
+                }
+            };
+        }
+        Ok(reply) => match &reply["result"] {
+            Value::String(text) => (text.clone(), false),
+            result => (result.to_string(), false),
+        },
         Err(error) => (error, true),
     };
     json!({

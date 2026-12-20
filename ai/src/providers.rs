@@ -44,6 +44,14 @@ pub(crate) enum State {
 }
 
 impl State {
+    pub(crate) fn supports_original_documents(&self) -> bool {
+        match self {
+            State::ClaudeCode(_) => false,
+            State::OpenAi(chat) => chat.profile.is_some(),
+            _ => true,
+        }
+    }
+
     pub(crate) fn new(config: ProviderConfig, system_prompt: String) -> State {
         match config {
             ProviderConfig::OpenAiCompatible {
@@ -385,7 +393,7 @@ pub(crate) async fn finish_tool(
     name: &str,
     outcome: &ToolOutcome,
 ) {
-    let ok = matches!(outcome, ToolOutcome::Ok(_));
+    let ok = !matches!(outcome, ToolOutcome::Err(_));
     let output = outcome_text(outcome);
     emit(
         events,
@@ -403,6 +411,7 @@ pub(crate) async fn finish_tool(
 /// What the model reads as the tool's result.
 pub(crate) fn outcome_text(outcome: &ToolOutcome) -> String {
     match outcome {
+        ToolOutcome::File(file) => file.summary(),
         ToolOutcome::Ok(Value::String(text)) => text.clone(),
         ToolOutcome::Ok(value) => value.to_string(),
         ToolOutcome::Err(message) => message.clone(),

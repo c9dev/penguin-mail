@@ -284,3 +284,39 @@ fn openai_lists_only_chat_models() {
     assert!(!ApiProvider::OpenAi.lists("gpt-realtime-2"));
     assert!(ApiProvider::Mistral.lists("mistral-embed"));
 }
+
+#[tokio::test]
+async fn responses_receive_native_file_tool_output() {
+    let server = MockServer::start().await;
+    let first = events(&[
+        json!({"type":"response.output_item.done","item":{"type":"function_call","call_id":"a","name":"search_mail","arguments":"{\"query\":\"photo\"}"}}),
+        json!({"type":"response.completed","response":{}}),
+    ]);
+    let last = events(&[
+        json!({"type":"response.output_text.delta","delta":"A picture."}),
+        json!({"type":"response.completed","response":{}}),
+    ]);
+    Mock::given(method("POST"))
+        .and(path("/v1/responses"))
+        .respond_with(Sequence::new(vec![first, last]))
+        .expect(2)
+        .mount(&server)
+        .await;
+    let (tx, _) = async_channel::unbounded();
+    responses_chat(&server)
+        .send("Read the photo".into(), Arc::new(super::FileHost), &tx)
+        .await
+        .unwrap();
+    let sent: Value = server.received_requests().await.unwrap()[1]
+        .body_json()
+        .unwrap();
+    let result = sent["input"].as_array().unwrap().last().unwrap();
+    assert_eq!(result["type"], "function_call_output");
+    assert_eq!(result["output"][1]["type"], "input_image");
+    assert!(
+        result["output"][1]["image_url"]
+            .as_str()
+            .unwrap()
+            .starts_with("data:image/png;base64,")
+    );
+}
