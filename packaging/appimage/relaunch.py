@@ -25,7 +25,7 @@ from pathlib import Path
 import gi
 
 gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi  # noqa: E402
+from gi.repository import Atspi, GLib  # noqa: E402
 
 IMAGE = sys.argv[1]
 MODE = sys.argv[2]
@@ -126,17 +126,25 @@ def application():
     desktop = Atspi.get_desktop(0)
     for index in range(desktop.get_child_count()):
         app = desktop.get_child_at_index(index)
-        if app and "PenguinMail" in (app.get_name() or ""):
-            return app
+        # An app that quits between the listing and this call raises, as
+        # Penguin Mail does when it restarts; it counts as gone.
+        try:
+            if app and "PenguinMail" in (app.get_name() or ""):
+                return app
+        except GLib.Error:
+            continue
     return None
 
 
 def frame():
     app = application()
-    for child in range(app.get_child_count() if app else 0):
-        node = app.get_child_at_index(child)
-        if node and node.get_role_name() == "frame":
-            return node
+    try:
+        for child in range(app.get_child_count() if app else 0):
+            node = app.get_child_at_index(child)
+            if node and node.get_role_name() == "frame":
+                return node
+    except GLib.Error:
+        return None
     return None
 
 
