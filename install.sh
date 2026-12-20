@@ -166,7 +166,8 @@ fetch_release_file() {
         gpgv --keyring "$2/keyring.gpg" "$2/SHA256SUMS.asc" "$2/SHA256SUMS" 2>/dev/null ||
             die "The signature on SHA256SUMS is not valid"
     else
-        step Warning "gpgv is not installed, so the signature was not checked"
+        # stderr: callers capture this function's stdout as the file name.
+        step Warning "gpgv is not installed, so the signature was not checked" >&2
     fi
     (cd "$2" && grep -F -- " $_name" SHA256SUMS | sha256sum -c - >/dev/null) ||
         die "$_name does not match its checksum in SHA256SUMS"
