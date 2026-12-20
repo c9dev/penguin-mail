@@ -430,3 +430,11 @@ fn a_published_ttl_counts_when_no_refresh_interval_is_given() {
         Some(86_400)
     );
 }
+
+#[test]
+fn a_google_feed_in_portuguese_keeps_its_name_and_accents() {
+    let feed = feed("google-pt-holidays.ics");
+    assert_eq!(feed.name.as_deref(), Some("Feriados em Portugal"));
+    assert_eq!(feed.events.len(), 12);
+    assert!(feed.events.iter().all(|e| e.all_day && !e.id.contains('_')));
+}

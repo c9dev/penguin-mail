@@ -200,3 +200,45 @@ async fn unsubscribing_removes_the_calendar_and_its_events() {
     assert_eq!(event_count(&s).await, 0);
     assert!(names(&s).await.is_empty());
 }
+
+/// Reads a real public feed, from `FEED_LIVE_URL`, into a store under
+/// `FEED_LIVE_DIR`. Run by hand: `cargo test -p mailrs-sync --lib live_feed -- --ignored --nocapture`.
+#[tokio::test]
+#[ignore = "talks to the network"]
+async fn live_feed() {
+    let (Ok(url), Ok(dir)) = (
+        std::env::var("FEED_LIVE_URL"),
+        std::env::var("FEED_LIVE_DIR"),
+    ) else {
+        return;
+    };
+    let db = Db::open(&std::path::Path::new(&dir).join("mail.db")).unwrap();
+    let holder = db.write(|c| feeds::holder(c, NOW)).await.unwrap().id;
+    let services = AccountServices::feeds(db.clone(), holder);
+    let (sender, _events) = async_channel::unbounded();
+    let sync = Arc::new(AccountSync::new(holder, services, db.clone(), sender));
+    let copy = CalendarCopy::new(
+        Arc::new(Connected(HashMap::from([(holder, sync)]))),
+        db.clone(),
+    );
+    let now = crate::now_millis();
+    let (_, calendar) = copy.subscribe_feed(&url, "", now).await.unwrap();
+    copy.refresh(holder, now).await.unwrap();
+    let c2 = calendar.clone();
+    let (name, events, error): (String, i64, Option<String>) = db
+        .read(move |c| {
+            let name = store::calendars(c, holder)?.remove(0).name;
+            let n = c.query_row(
+                "SELECT COUNT(*) FROM events WHERE account_id = ?1 AND calendar = ?2",
+                rusqlite::params![holder, c2],
+                |r| r.get(0),
+            )?;
+            Ok((name, n, feeds::errors(c, holder)?.remove(&c2)))
+        })
+        .await
+        .unwrap();
+    println!("LIVE name={name:?} events={events} error={error:?}");
+    // A second read right away fetches nothing: it is not due.
+    copy.refresh_feed(holder, &calendar).await.unwrap();
+    assert!(events > 0 && error.is_none());
+}

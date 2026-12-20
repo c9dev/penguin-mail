@@ -748,6 +748,69 @@ def calendar_agenda():
     return run
 
 
+def subscription_shot(name, steps=None):
+    """The calendar with a subscription by link: the sidebar, or what
+    `steps` opens. SHOT_SIZE=WxH sets the window."""
+    run = launch(env={"MAILRS_DEMO_SUBSCRIPTION": "1"})
+    window = main_window()
+    size = os.environ.get("SHOT_SIZE")
+    if size:
+        resize(window, *map(int, size.split("x")))
+        settle(2)
+    to_calendar("Week")
+    if steps:
+        steps()
+    settle(2)
+    capture(window, name, whole_screen=True)
+    return run
+
+
+def scroll_sidebar():
+    """The demo has many accounts, and the subscriptions close the list."""
+    scroll_down(130, 600, 20)
+    settle(1)
+
+
+def subscriptions_sidebar():
+    return subscription_shot("subscriptions-sidebar", scroll_sidebar)
+
+
+def subscriptions_event():
+    def open_event():
+        act("button", contains="Freedom Day")
+        settle(2)
+
+    return subscription_shot("subscriptions-event", open_event)
+
+
+def subscriptions_menu():
+    def open_menu():
+        scroll_sidebar()
+        # The row's menu button shows only on hover; a right click opens it.
+        xtest.fake_input(xdisplay, X.MotionNotify, x=120, y=641)
+        xdisplay.sync()
+        time.sleep(0.3)
+        xtest.fake_input(xdisplay, X.ButtonPress, 3)
+        xtest.fake_input(xdisplay, X.ButtonRelease, 3)
+        xdisplay.sync()
+        settle(1)
+
+    return subscription_shot("subscriptions-menu", open_menu)
+
+
+def subscribe_dialog():
+    def open_dialog():
+        scroll_sidebar()
+        click(90, 699)
+        settle(1)
+        click(100, 653)
+        settle(2)
+        fill("text", "Calendar link", "webcal://calendar.example/holidays-pt.ics")
+        settle(1)
+
+    return subscription_shot("subscribe-dialog", open_dialog)
+
+
 def event_popover():
     run = launch()
     window = main_window()
@@ -802,6 +865,10 @@ SHOTS = {
     "vips": vips,
     "categories": categories,
     "outlook": outlook,
+    "subscriptions-sidebar": subscriptions_sidebar,
+    "subscriptions-event": subscriptions_event,
+    "subscriptions-menu": subscriptions_menu,
+    "subscribe-dialog": subscribe_dialog,
     "pop3-sidebar": pop3_sidebar,
     "pop3-menu": pop3_menu,
     "pop3-failures": pop3_failures,

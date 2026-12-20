@@ -1600,8 +1600,7 @@ fn add_menu(accounts: &[(AccountId, String, bool)]) -> gtk::MenuButton {
         Some(&gettext("Subscribe to Calendar Link…")),
         Some("calendars.link"),
     );
-    let heading =
-        (!accounts.is_empty() && accounts.len() > 1).then(|| gettext("Without an Account"));
+    let heading = (!accounts.is_empty()).then(|| gettext("Without an Account"));
     menu.append_section(heading.as_deref(), &link);
     let content = gtk::Box::builder().spacing(6).build();
     content.append(

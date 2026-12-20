@@ -100,6 +100,69 @@ pub async fn seed(
     Ok((account_id, dav, sync))
 }
 
+/// The variable that asks for a calendar subscribed to by link.
+const SUBSCRIPTION: &str = "MAILRS_DEMO_SUBSCRIPTION";
+
+/// Adds a subscription to a holiday calendar, already read, when the
+/// demo is asked for one. Nothing goes to the network: the link is a
+/// stand-in and the feed counts as just fetched.
+pub async fn seed_subscription(db: &Db, now: EpochMillis) -> std::result::Result<(), SyncError> {
+    use mailrs_domain::calendar::Event;
+    if std::env::var_os(SUBSCRIPTION).is_none() {
+        return Ok(());
+    }
+    let monday = week_monday(now);
+    let day = move |offset: i64| {
+        let date = monday.date_naive() + chrono::Duration::days(offset);
+        date.and_hms_opt(0, 0, 0)
+            .map_or(0, |at| at.and_utc().timestamp_millis())
+    };
+    db.write(move |c| {
+        let holder = mailrs_store::feeds::holder(c, now)?;
+        let id = mailrs_store::feeds::add(
+            c,
+            holder.id,
+            "feed:holidays",
+            "Feriados em Portugal",
+            false,
+            "webcal://calendar.example/holidays-pt.ics",
+        )?;
+        let events: Vec<Event> = [("liberty", "Freedom Day", 2), ("labour", "Labour Day", 5)]
+            .into_iter()
+            .map(|(uid, title, offset)| Event {
+                calendar: id.clone(),
+                id: uid.into(),
+                uid: uid.into(),
+                start: day(offset),
+                end: day(offset + 1),
+                zone: "UTC".into(),
+                all_day: true,
+                title: title.into(),
+                busy: false,
+                reminders: Some(Vec::new()),
+                ..Event::default()
+            })
+            .collect();
+        mailrs_store::calendar::save_events(c, holder.id, &events, now)?;
+        mailrs_store::calendar::set_token(c, holder.id, &id, Some("feed"), now)?;
+        mailrs_store::feeds::fetched(
+            c,
+            holder.id,
+            &id,
+            now,
+            &mailrs_store::feeds::Fetched {
+                etag: None,
+                last_modified: None,
+                interval: 6 * 3600,
+                name: None,
+                zone: None,
+            },
+        )
+    })
+    .await?;
+    Ok(())
+}
+
 /// The household's week: a piano lesson every Tuesday, the recycling on
 /// Thursday morning, and dinner on Friday, as a CalDAV server holds them.
 fn household(now: EpochMillis) -> Vec<(String, String)> {

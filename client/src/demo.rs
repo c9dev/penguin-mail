@@ -1352,6 +1352,8 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
         to_refuse = (wanted == calendar_account::Wanted::Refused).then_some(dav);
     }
 
+    calendar_account::seed_subscription(db, now).await?;
+
     // Reads each account's calendars into the store now, so the demo
     // opens already synced: the assistant and the invitation card's clash
     // line read the copy from the first screen.
