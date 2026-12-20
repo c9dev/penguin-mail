@@ -12,12 +12,12 @@ struct CategoryBar: View {
 
     var body: some View {
         // One row with every icon if it fits; else one row with the icon on
-        // the chosen chip only; else the chips wrap onto more lines rather
-        // than lose their names, as in the GTK app.
+        // the chosen chip only; else that row shrunk to the width there is,
+        // so every name stays and the bar stays on one line.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 3) { chips(icons: .all) }
             HStack(spacing: 3) { chips(icons: .chosen) }
-            ChipFlow(spacing: 3) { chips(icons: .all) }
+            ShrinkToFit(floor: 0.6) { HStack(spacing: 3) { chips(icons: .chosen) } }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 6)
@@ -103,69 +103,29 @@ struct CategorizeSenderMenu: View {
     }
 }
 
-/// Lays its children out in rows, left to right, and starts a new row when
-/// the next one does not fit; each row is centered.
-private struct ChipFlow: Layout {
-    let spacing: CGFloat
+/// Shows its content in one line at its own size, or shrunk to the width it
+/// is given when it would not fit, down to `floor` of its size.
+private struct ShrinkToFit<Content: View>: View {
+    let floor: CGFloat
+    @ViewBuilder let content: Content
+    @State private var natural = CGSize(width: 0, height: 26)
+    @State private var available: CGFloat = 0
 
-    private func rows(_ subviews: Subviews, width: CGFloat) -> [[Int]] {
-        var rows: [[Int]] = [[]]
-        var used: CGFloat = 0
-        for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
-            let next = rows[rows.count - 1].isEmpty ? size.width : used + spacing + size.width
-            if next > width, !rows[rows.count - 1].isEmpty {
-                rows.append([index])
-                used = size.width
-            } else {
-                rows[rows.count - 1].append(index)
-                used = next
-            }
-        }
-        return rows
+    private var scale: CGFloat {
+        guard natural.width > 0, available > 0 else { return 1 }
+        return max(floor, min(1, available / natural.width))
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? .infinity
-        var height: CGFloat = 0
-        var widest: CGFloat = 0
-        let lines = rows(subviews, width: width)
-        for line in lines {
-            var lineWidth: CGFloat = 0
-            var lineHeight: CGFloat = 0
-            for index in line {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                lineWidth += size.width
-                lineHeight = max(lineHeight, size.height)
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: natural.height * scale)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
+            .overlay {
+                content
+                    .fixedSize()
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { natural = $0 }
+                    .scaleEffect(scale)
             }
-            lineWidth += spacing * CGFloat(max(line.count - 1, 0))
-            widest = max(widest, lineWidth)
-            height += lineHeight
-        }
-        height += spacing * CGFloat(max(lines.count - 1, 0))
-        return CGSize(width: proposal.width ?? widest, height: height)
-    }
-
-    func placeSubviews(
-        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-    ) {
-        var y = bounds.minY
-        for line in rows(subviews, width: bounds.width) {
-            var total: CGFloat = 0
-            var lineHeight: CGFloat = 0
-            for index in line {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                total += size.width
-                lineHeight = max(lineHeight, size.height)
-            }
-            total += spacing * CGFloat(max(line.count - 1, 0))
-            var x = bounds.minX + (bounds.width - total) / 2
-            for index in line {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: .unspecified)
-                x += size.width + spacing
-            }
-            y += lineHeight + spacing
-        }
     }
 }
