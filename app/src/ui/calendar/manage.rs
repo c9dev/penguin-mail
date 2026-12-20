@@ -181,9 +181,15 @@ impl CalendarView {
             },
             ListChange::Link => self.ask_link(),
             ListChange::Refresh { account, calendar } => {
-                let core = Rc::clone(&self.core);
+                let this = Rc::clone(self);
                 glib::spawn_future_local(async move {
-                    let _ = core.refresh_link(account, calendar).await;
+                    if let Err(err) = this.core.refresh_link(account, calendar).await {
+                        this.say(&with_reason(
+                            &gettext("Could not refresh the calendar: {reason}"),
+                            &err,
+                            &[],
+                        ));
+                    }
                 });
             }
             ListChange::Birthdays(_)
@@ -584,20 +590,22 @@ impl CalendarView {
         });
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            if ask_in(&dialog, &this.page, &link).await != "subscribe" {
-                return;
-            }
-            let (typed, named) = (link.text().to_string(), name.text().to_string());
-            match this.core.subscribe_to_link(typed, named).await {
-                Ok(_) => {
-                    this.reload();
-                    this.say(&gettext("Subscribed. The events arrive in a moment."));
+            // A failure shows the dialog again with the error in it, and the
+            // link and name still typed.
+            while ask_in(&dialog, &this.page, &link).await == "subscribe" {
+                let (typed, named) = (link.text().to_string(), name.text().to_string());
+                match this.core.subscribe_to_link(typed, named).await {
+                    Ok(_) => {
+                        this.reload();
+                        this.say(&gettext("Subscribed. The events arrive in a moment."));
+                        return;
+                    }
+                    Err(err) => dialog.set_body(&with_reason(
+                        &gettext("Could not subscribe: {reason}"),
+                        &err,
+                        &[],
+                    )),
                 }
-                Err(err) => this.say(&with_reason(
-                    &gettext("Could not subscribe: {reason}"),
-                    &err,
-                    &[],
-                )),
             }
         });
     }
