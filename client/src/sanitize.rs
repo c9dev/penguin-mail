@@ -859,6 +859,15 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_table_keeps_its_table_and_its_wrapper() {
+        let raw = b"Content-Type: text/markdown\r\n\r\n| a | b |\r\n|---|---|\r\n| 1 | 2 |\r\n";
+        let out = clean(&mailrs_mime::read(raw).html.unwrap());
+        for kept in ["class=\"markdown\"", "<table>", "<th>a</th>", "<td>2</td>"] {
+            assert!(out.contains(kept), "{kept}: {out}");
+        }
+    }
+
+    #[test]
     fn data_uris_only_work_as_images() {
         let out = clean(
             r#"<a href="data:text/html,<script>x</script>">a</a><img src="data:text/html,x"><img src="data:image/gif;base64,R0lG">"#,

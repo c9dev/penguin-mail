@@ -22,4 +22,6 @@ pub use read::{
     Span, Spans, Transfer, decode_span, files, opened, outline, outline_from, part, parts, read,
     undo_transfer_encoding,
 };
-pub use summary::{Summary, first_recipient, headers, preview, preview_up_to, summary};
+pub use summary::{
+    Summary, first_recipient, headers, preview, preview_text, preview_up_to, summary,
+};

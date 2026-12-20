@@ -88,7 +88,22 @@ fn raw_html_in_markdown_is_left_for_the_sanitiser_and_not_run_here() {
 }
 
 #[test]
-fn the_snippet_is_the_markdown_source() {
-    let raw = alternative(&[("text/markdown", "Hello **bold** world")]);
-    assert!(summary(&raw).snippet.contains("**bold**"));
+fn the_snippet_is_the_drawn_text_and_search_keeps_the_source() {
+    let raw = alternative(&[("text/markdown", "# Heading\n\nSome **bold** words")]);
+    assert_eq!(summary(&raw).snippet, "Heading Some bold words");
+    assert!(read(&raw).text.unwrap().contains("**bold**"));
+}
+
+#[test]
+fn a_markdown_table_arrives_as_a_table_inside_the_markdown_wrapper() {
+    let body = read(b"Content-Type: text/markdown\r\n\r\n| a | b |\n|---|---|\n| 1 | 2 |\n");
+    let html = body.html.unwrap();
+    assert!(html.starts_with("<div class=\"markdown\">"), "{html}");
+    assert!(html.contains("<table>") && html.contains("<td>1</td>"), "{html}");
+}
+
+#[test]
+fn a_senders_html_gets_no_markdown_wrapper() {
+    let body = read(b"Content-Type: text/html\r\n\r\n<table><tr><td>1</td></tr></table>");
+    assert!(!body.html.unwrap().contains("markdown"));
 }

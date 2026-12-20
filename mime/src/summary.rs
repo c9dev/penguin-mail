@@ -69,7 +69,7 @@ pub fn summary(raw: &[u8]) -> Summary {
         .unwrap_or_default();
     envelope(
         &message,
-        preview(body.text.as_deref()),
+        preview(preview_text(&body).as_deref()),
         !body.attachments.is_empty(),
     )
 }
@@ -120,6 +120,18 @@ fn envelope(message: &mail_parser::Message<'_>, snippet: String, has_files: bool
         list_unsubscribe_post: header("List-Unsubscribe-Post"),
         has_files,
         snippet,
+    }
+}
+
+/// The text a preview of `body` reads: the words as drawn for a Markdown
+/// message, whose source is `text`, and `text` for any other. Search keeps
+/// reading the source.
+pub fn preview_text(body: &mailrs_domain::MessageBody) -> Option<String> {
+    match &body.html {
+        Some(html) if html.starts_with(crate::parts::MARKDOWN_OPEN) => {
+            Some(crate::html::html_to_text(html))
+        }
+        _ => body.text.clone(),
     }
 }
 
@@ -299,7 +311,10 @@ a,b=3Dc\r\n1,2=\r\n3\r\n--q--\r\n",
     /// full read, which decodes every part.
     fn by_full_read(raw: &[u8]) -> (String, bool) {
         let body = crate::read(raw);
-        (preview(body.text.as_deref()), !body.attachments.is_empty())
+        (
+            preview(preview_text(&body).as_deref()),
+            !body.attachments.is_empty(),
+        )
     }
 
     #[test]
