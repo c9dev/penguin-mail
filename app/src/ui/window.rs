@@ -4637,14 +4637,12 @@ impl MainWindow {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let kept_here = mailrs_client::offered::kept_here_lines(&self.accounts());
-        let season = super::seasonal::current(&self.settings().seasonal);
-        let about = crate::ui::about::About::new(
-            app.can_update(),
+        let page = mailrs_client::about::page(
+            crate::ui::about::OS_NAME,
             &self.core.store_path,
-            &kept_here,
-            season,
+            &self.accounts(),
         );
+        let about = crate::ui::about::About::new(app.can_update(), &page);
         if let Some(state) = app.update_state() {
             about.show_update(&state);
         }

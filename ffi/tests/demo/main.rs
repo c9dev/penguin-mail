@@ -10,6 +10,7 @@
 //! did in binaries of their own. `words.rs` stays apart: it binds a
 //! language for the whole process and holds no lock.
 
+mod about;
 mod common;
 
 mod account_menu;

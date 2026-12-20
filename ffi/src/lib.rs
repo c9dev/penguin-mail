@@ -11,6 +11,7 @@ use futures::future::{Either, LocalBoxFuture, select};
 #[cfg(feature = "fake")]
 use mailrs_client::core::Core;
 
+mod about;
 mod account_menu;
 mod accounts;
 mod actions;
@@ -177,6 +178,7 @@ pub use calendar_file::{
     CalendarFileHandle, CalendarFilePlan, CalendarFileSink, FileStampData, ReopenKind,
     calendar_file_plan,
 };
+pub use about::{AboutData, AboutLinkData};
 pub use loose::{LooseFileData, TitleData};
 pub use storage_bands::StorageBandData;
 pub use listing::{
