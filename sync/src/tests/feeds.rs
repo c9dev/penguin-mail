@@ -50,7 +50,7 @@ async fn subscribed(typed_name: &str) -> Subscribed {
         Arc::new(Connected(HashMap::from([(holder, sync)]))),
         db.clone(),
     );
-    let link = format!("http://feed.invalid:{}/team.ics", server.address().port());
+    let link = format!("http://localhost:{}/team.ics", server.address().port());
     let (_, calendar) = copy.subscribe_feed(&link, typed_name, NOW).await.unwrap();
     Subscribed {
         server,
@@ -167,6 +167,46 @@ async fn a_304_keeps_the_events_and_a_failure_keeps_them_and_marks_the_calendar(
     assert_eq!(event_count(&s).await, 3, "a failed read keeps the events");
     let problems = s.db.read(move |c| feeds::errors(c, holder)).await.unwrap();
     assert_eq!(problems.len(), 1);
+}
+
+#[tokio::test]
+async fn a_feed_never_read_waits_out_its_retry_after_a_failure() {
+    let s = subscribed("").await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(500))
+        .expect(1)
+        .mount(&s.server)
+        .await;
+    let _ = s.copy.refresh(s.holder, NOW).await;
+    let _ = s.copy.refresh(s.holder, NOW + 1).await;
+    s.server.verify().await;
+}
+
+#[tokio::test]
+async fn a_whole_read_that_fails_does_not_sweep_the_events() {
+    let s = subscribed("").await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(FEED))
+        .up_to_n_times(1)
+        .mount(&s.server)
+        .await;
+    s.copy.refresh(s.holder, NOW).await.unwrap();
+    assert_eq!(event_count(&s).await, 3);
+    // The copy lost its token, and the link is due and answers an error.
+    s.db.write(move |c| {
+        c.execute("UPDATE calendars SET sync_token = NULL", [])?;
+        c.execute("UPDATE feeds SET fetched_at = NULL", [])?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    s.server.reset().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&s.server)
+        .await;
+    let _ = s.copy.refresh(s.holder, NOW + 1).await;
+    assert_eq!(event_count(&s).await, 3, "a failed read keeps the events");
 }
 
 #[tokio::test]

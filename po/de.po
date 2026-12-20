@@ -425,15 +425,15 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} ungelesene Nachricht"
 msgstr[1] "{account}, {count} ungelesene Nachrichten"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2621
+#: app/src/tray.rs:296 app/src/ui/sidebar.rs:2621
 msgid "Mark All as Read"
 msgstr "Alle als gelesen markieren"
 
-#: app/src/tray.rs:270
+#: app/src/tray.rs:300
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail öffnen"
 
-#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:443
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:443
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
@@ -441,30 +441,30 @@ msgstr "Penguin Mail öffnen"
 msgid "New Message"
 msgstr "Neue Nachricht"
 
-#: app/src/tray.rs:272 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4141
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4160
 msgid "Check for Mail"
 msgstr "Nach E-Mails sehen"
 
-#: app/src/tray.rs:277 app/src/update/mod.rs:98
+#: app/src/tray.rs:307 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Aktualisierung {version} installieren"
 
-#: app/src/tray.rs:283
+#: app/src/tray.rs:313
 msgid "What's New in {version}"
 msgstr "Neuigkeiten in {version}"
 
-#: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
+#: app/src/tray.rs:318 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
 #: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Nach Aktualisierungen suchen"
 
-#: app/src/tray.rs:293 app/src/ui/window.rs:4163
+#: app/src/tray.rs:323 app/src/ui/window.rs:4182
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Beenden"
 
-#: app/src/tray.rs:305 app/src/tray.rs:360 app/src/tray/windows.rs:179
+#: app/src/tray.rs:335 app/src/tray.rs:394 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -486,7 +486,7 @@ msgstr "Neuigkeiten"
 msgid "Website"
 msgstr "Webseite"
 
-#: app/src/ui/about.rs:197 app/src/ui/window.rs:4162
+#: app/src/ui/about.rs:197 app/src/ui/window.rs:4181
 msgid "Donate"
 msgstr "Spenden"
 
@@ -494,7 +494,7 @@ msgstr "Spenden"
 msgid "License"
 msgstr "Lizenz"
 
-#: app/src/ui/about.rs:221 app/src/ui/window.rs:4161
+#: app/src/ui/about.rs:221 app/src/ui/window.rs:4180
 msgid "About Penguin Mail"
 msgstr "Info zu Penguin Mail"
 
@@ -545,12 +545,12 @@ msgid "The update to {version} failed"
 msgstr "Die Aktualisierung auf {version} ist fehlgeschlagen"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1751
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1770
 msgid "Copy Command"
 msgstr "Befehl kopieren"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1758
+#: app/src/ui/window.rs:1777
 msgid "Command copied"
 msgstr "Befehl kopiert"
 
@@ -659,9 +659,9 @@ msgstr "Erneut versuchen"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
-#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
-#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
+#: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
+#: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2276
 #: app/src/ui/composer/mod.rs:2500 app/src/ui/composer/mod.rs:2970
 #: app/src/ui/composer/mod.rs:3428 app/src/ui/confirm.rs:29
@@ -686,7 +686,7 @@ msgstr "Abbrechen"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1694
+#: app/src/ui/window.rs:1713
 msgid "Sign In"
 msgstr "Anmelden"
 
@@ -820,7 +820,7 @@ msgstr "Nicht jetzt"
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1831
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1850
 msgid "Grant Access"
 msgstr "Zugriff gewähren"
 
@@ -1010,7 +1010,7 @@ msgstr "Ihr Google-Projekt wieder verwenden"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2537
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2556
 msgid "Open Google Cloud"
 msgstr "Google Cloud öffnen"
 
@@ -1112,14 +1112,14 @@ msgstr "Diese Unterhaltung erklären"
 msgid "Choose a Model"
 msgstr "Modell wählen"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4280
-#: app/src/ui/window.rs:4281
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4299
+#: app/src/ui/window.rs:4300
 msgid "Detach"
 msgstr "Abtrennen"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5118 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5137 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Schließen"
 
@@ -1356,7 +1356,7 @@ msgstr "{server} bearbeiten"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3890
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -1402,7 +1402,7 @@ msgstr ""
 "Stellen Sie NAME=Wert für die Umgebung voran. Eine URL erreicht einen Server "
 "über HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1449,7 +1449,7 @@ msgstr "Testen"
 msgid "Save"
 msgstr "Speichern"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Hinzufügen"
@@ -2369,7 +2369,7 @@ msgstr "Privat"
 msgid "Only people who can change this calendar see the details"
 msgstr "Nur Personen, die diesen Kalender ändern können, sehen die Details"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:438
 #: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2564
 #: app/src/ui/sidebar.rs:2940
 msgid "Color"
@@ -2717,28 +2717,32 @@ msgstr "Die Kalenderliste konnte nicht geändert werden: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "Die Farbe konnte nicht geändert werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:295
+#: app/src/ui/calendar/manage.rs:188
+msgid "Could not refresh the calendar: {reason}"
+msgstr "Der Kalender konnte nicht aktualisiert werden: {reason}"
+
+#: app/src/ui/calendar/manage.rs:301
 msgid "Rename Calendar"
 msgstr "Kalender umbenennen"
 
-#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:306 app/src/ui/calendar/manage.rs:433
+#: app/src/ui/calendar/manage.rs:568
 msgid "Calendar name"
 msgstr "Kalendername"
 
-#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:310 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Umbenennen"
 
-#: app/src/ui/calendar/manage.rs:325
+#: app/src/ui/calendar/manage.rs:331
 msgid "Could not rename the calendar: {reason}"
 msgstr "Der Kalender konnte nicht umbenannt werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:349
+#: app/src/ui/calendar/manage.rs:355
 msgid "Delete “{calendar}”?"
 msgstr "„{calendar}“ löschen?"
 
-#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:784
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2747,19 +2751,19 @@ msgstr "„{calendar}“ löschen?"
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/src/ui/calendar/manage.rs:361
+#: app/src/ui/calendar/manage.rs:367
 msgid "Deleted “{calendar}”"
 msgstr "„{calendar}“ gelöscht"
 
-#: app/src/ui/calendar/manage.rs:368
+#: app/src/ui/calendar/manage.rs:374
 msgid "Could not delete the calendar: {reason}"
 msgstr "Der Kalender konnte nicht gelöscht werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:386
+#: app/src/ui/calendar/manage.rs:392
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "„{calendar}“ abbestellen?"
 
-#: app/src/ui/calendar/manage.rs:390
+#: app/src/ui/calendar/manage.rs:396
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2767,35 +2771,35 @@ msgstr ""
 "Er verschwindet auf allen Geräten aus Ihrer Kalenderliste in Google "
 "Kalender. Sie können ihn später wieder abonnieren."
 
-#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2426
+#: app/src/ui/calendar/manage.rs:399 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Abbestellen"
 
-#: app/src/ui/calendar/manage.rs:403
+#: app/src/ui/calendar/manage.rs:409
 msgid "Could not unsubscribe: {reason}"
 msgstr "Abbestellen fehlgeschlagen: {reason}"
 
-#: app/src/ui/calendar/manage.rs:420
+#: app/src/ui/calendar/manage.rs:426
 msgid "New Calendar"
 msgstr "Neuer Kalender"
 
-#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "Erstellen"
 
-#: app/src/ui/calendar/manage.rs:485
+#: app/src/ui/calendar/manage.rs:491
 msgid "Could not make the calendar: {reason}"
 msgstr "Der Kalender konnte nicht erstellt werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:502
 msgid "Subscribe to Calendar"
 msgstr "Kalender abonnieren"
 
-#: app/src/ui/calendar/manage.rs:498
+#: app/src/ui/calendar/manage.rs:504
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2805,29 +2809,29 @@ msgstr ""
 "https oder webcal. Google Kalender ruft ihn ab dann ab und zeigt ihn auf "
 "allen Geräten an. Sie können ihn lesen, aber nicht ändern."
 
-#: app/src/ui/calendar/manage.rs:508
+#: app/src/ui/calendar/manage.rs:514
 msgid "Calendar address"
 msgstr "Kalenderadresse"
 
-#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
+#: app/src/ui/calendar/manage.rs:518 app/src/ui/calendar/manage.rs:578
 msgid "Subscribe"
 msgstr "Abonnieren"
 
-#: app/src/ui/calendar/manage.rs:535
+#: app/src/ui/calendar/manage.rs:541
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Abonniert. Die Termine erscheinen, sobald Google Kalender die Adresse "
 "gelesen hat."
 
-#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
+#: app/src/ui/calendar/manage.rs:543 app/src/ui/calendar/manage.rs:604
 msgid "Could not subscribe: {reason}"
 msgstr "Abonnieren fehlgeschlagen: {reason}"
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:553
 msgid "Subscribe to Calendar Link"
 msgstr "Kalender-Link abonnieren"
 
-#: app/src/ui/calendar/manage.rs:549
+#: app/src/ui/calendar/manage.rs:555
 msgid ""
 "Paste the link of a public calendar, starting with https or webcal. No sign-"
 "in is needed. You can read it but not change it."
@@ -2836,35 +2840,35 @@ msgstr ""
 "beginnt. Eine Anmeldung ist nicht nötig. Du kannst ihn lesen, aber nicht "
 "ändern."
 
-#: app/src/ui/calendar/manage.rs:557
+#: app/src/ui/calendar/manage.rs:563
 msgid "Calendar link"
 msgstr "Kalender-Link"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:565
 msgid "Name (optional)"
 msgstr "Name (optional)"
 
-#: app/src/ui/calendar/manage.rs:594
+#: app/src/ui/calendar/manage.rs:600
 msgid "Subscribed. The events arrive in a moment."
 msgstr "Abonniert. Die Termine erscheinen gleich."
 
-#: app/src/ui/calendar/manage.rs:611
+#: app/src/ui/calendar/manage.rs:619
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Gesetzliche Feiertage aus Google Kalender, hinzugefügt zu {account}."
 
-#: app/src/ui/calendar/manage.rs:624
+#: app/src/ui/calendar/manage.rs:632
 msgid "Holiday Calendars"
 msgstr "Feiertagskalender"
 
-#: app/src/ui/calendar/manage.rs:639
+#: app/src/ui/calendar/manage.rs:647
 msgid "Added"
 msgstr "Hinzugefügt"
 
-#: app/src/ui/calendar/manage.rs:662
+#: app/src/ui/calendar/manage.rs:670
 msgid "Add holidays in {region}"
 msgstr "Feiertage in {region} hinzufügen"
 
-#: app/src/ui/calendar/manage.rs:680
+#: app/src/ui/calendar/manage.rs:688
 msgid "Could not add the holidays: {reason}"
 msgstr "Die Feiertage konnten nicht hinzugefügt werden: {reason}"
 
@@ -3399,7 +3403,7 @@ msgstr "Erinnerungen stummschalten"
 msgid "Original Color"
 msgstr "Ursprüngliche Farbe"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4122
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4141
 msgid "Refresh"
 msgstr "Aktualisieren"
 
@@ -4439,7 +4443,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:529
 #: app/src/ui/sidebar.rs:591 app/src/ui/sidebar.rs:953
-#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4142
+#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4161
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -5140,7 +5144,7 @@ msgid "Export…"
 msgstr "Exportieren …"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4152
+#: app/src/ui/window.rs:4171
 msgid "Customize Toolbar…"
 msgstr "Werkzeugleiste anpassen…"
 
@@ -5782,7 +5786,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Hide My Email erlauben"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4379
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4398
 msgid "Add an account first"
 msgstr "Fügen Sie zuerst ein Konto hinzu"
 
@@ -6658,7 +6662,7 @@ msgstr ""
 "Eine Benachrichtigung vor jedem Termin, zu den Zeiten, die der Termin oder "
 "sein Kalender festlegt"
 
-#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4126
+#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4145
 msgid "Show Declined Events"
 msgstr "Abgelehnte Termine anzeigen"
 
@@ -7273,7 +7277,7 @@ msgstr "Dieses Konto"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4159 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4178 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -8048,7 +8052,7 @@ msgstr "Automatische Antwort …"
 msgid "Rules…"
 msgstr "Regeln …"
 
-#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4145
+#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4164
 msgid "Hide My Email…"
 msgstr "Hide My Email …"
 
@@ -8679,7 +8683,7 @@ msgstr "E-Mails konnten nicht geladen werden: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} hinzugefügt. E-Mails werden heruntergeladen …"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3439
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3458
 msgid "{account} is signed in again."
 msgstr "{account} ist wieder angemeldet."
 
@@ -8821,88 +8825,88 @@ msgstr[1] "{count} Nachrichten in den Posteingang verschoben"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Demo)"
 
-#: app/src/ui/window.rs:1575
+#: app/src/ui/window.rs:1594
 msgid "Could not read accounts: {reason}"
 msgstr "Konten konnten nicht gelesen werden: {reason}"
 
-#: app/src/ui/window.rs:1871
+#: app/src/ui/window.rs:1890
 msgid "Review Certificate"
 msgstr "Zertifikat prüfen"
 
-#: app/src/ui/window.rs:1908
+#: app/src/ui/window.rs:1927
 msgid "Could not keep the certificate"
 msgstr "Das Zertifikat konnte nicht gespeichert werden"
 
-#: app/src/ui/window.rs:2422
+#: app/src/ui/window.rs:2441
 msgid "Could not delete the mail: {reason}"
 msgstr "Die E-Mails konnten nicht gelöscht werden: {reason}"
 
-#: app/src/ui/window.rs:2535
+#: app/src/ui/window.rs:2554
 msgid "Turn On the {service}"
 msgstr "{service} einschalten"
 
-#: app/src/ui/window.rs:2740 app/src/ui/window.rs:2743
+#: app/src/ui/window.rs:2759 app/src/ui/window.rs:2762
 msgid "Move to Inbox"
 msgstr "In den Posteingang verschieben"
 
-#: app/src/ui/window.rs:2920
+#: app/src/ui/window.rs:2939
 msgid "Search all folders"
 msgstr "In allen Ordnern suchen"
 
-#: app/src/ui/window.rs:2984
+#: app/src/ui/window.rs:3003
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Wählen Sie E-Mails aus einem einzigen Konto aus, um sie zu verschlagworten."
 
-#: app/src/ui/window.rs:2996
+#: app/src/ui/window.rs:3015
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Dieses Konto hat noch keine Schlagwörter. Erstellen Sie eines in Outlook."
 
-#: app/src/ui/window.rs:3117
+#: app/src/ui/window.rs:3136
 msgid "Add an account to reply or forward"
 msgstr "Fügen Sie ein Konto hinzu, um zu antworten oder weiterzuleiten"
 
-#: app/src/ui/window.rs:3222
+#: app/src/ui/window.rs:3241
 msgid "Could not include {file}: {reason}"
 msgstr "{file} konnte nicht eingefügt werden: {reason}"
 
-#: app/src/ui/window.rs:3303
+#: app/src/ui/window.rs:3322
 msgid "The server had already sent this message."
 msgstr "Der Server hatte diese Nachricht bereits gesendet."
 
-#: app/src/ui/window.rs:3308
+#: app/src/ui/window.rs:3327
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Diese Nachricht wurde in einer anderen App abgebrochen und ist nicht mehr in "
 "den Entwürfen."
 
-#: app/src/ui/window.rs:3324 app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3343 app/src/ui/window.rs:3366
 msgid "Could not open the draft: {reason}"
 msgstr "Der Entwurf konnte nicht geöffnet werden: {reason}"
 
-#: app/src/ui/window.rs:3647
+#: app/src/ui/window.rs:3666
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Diese Ausgabe von Penguin Mail wurde ohne Microsoft-Anmeldung gebaut."
 
-#: app/src/ui/window.rs:3661
+#: app/src/ui/window.rs:3680
 msgid "Continue in your browser"
 msgstr "Im Browser fortfahren"
 
-#: app/src/ui/window.rs:3711
+#: app/src/ui/window.rs:3730
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Diese Ausgabe von Penguin Mail wurde ohne Google-Anmeldung gebaut."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3714
+#: app/src/ui/window.rs:3733
 msgid "Set up your own Google project"
 msgstr "Eigenes Google-Projekt einrichten"
 
-#: app/src/ui/window.rs:3733
+#: app/src/ui/window.rs:3752
 msgid "Get a Release"
 msgstr "Veröffentlichung herunterladen"
 
-#: app/src/ui/window.rs:3857
+#: app/src/ui/window.rs:3876
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8910,84 +8914,84 @@ msgstr ""
 "Die Nachrichten, die der Server zum späteren Senden bereithält, konnten "
 "nicht geprüft werden, daher bleibt {account}: {reason}"
 
-#: app/src/ui/window.rs:3868
+#: app/src/ui/window.rs:3887
 msgid "Remove {account}?"
 msgstr "{account} entfernen?"
 
-#: app/src/ui/window.rs:3887
+#: app/src/ui/window.rs:3906
 msgid "Remove Anyway"
 msgstr "Trotzdem entfernen"
 
-#: app/src/ui/window.rs:3900
+#: app/src/ui/window.rs:3919
 msgid "Removed {account}"
 msgstr "{account} entfernt"
 
-#: app/src/ui/window.rs:3902
+#: app/src/ui/window.rs:3921
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} konnte nicht entfernt werden: {reason}"
 
-#: app/src/ui/window.rs:4135 app/src/ui/window.rs:4233
+#: app/src/ui/window.rs:4154 app/src/ui/window.rs:4252
 msgid "Assistant"
 msgstr "Assistent"
 
-#: app/src/ui/window.rs:4143
+#: app/src/ui/window.rs:4162
 msgid "Add Account…"
 msgstr "Konto hinzufügen …"
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4163
 msgid "New Smart Mailbox…"
 msgstr "Neues intelligentes Postfach …"
 
-#: app/src/ui/window.rs:4156
+#: app/src/ui/window.rs:4175
 msgid "Customize Mailboxes…"
 msgstr "Postfächer anpassen …"
 
-#: app/src/ui/window.rs:4160 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4179 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: app/src/ui/window.rs:4169 app/src/ui/window.rs:4171
+#: app/src/ui/window.rs:4188 app/src/ui/window.rs:4190
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: app/src/ui/window.rs:4245 app/src/ui/window.rs:4246
+#: app/src/ui/window.rs:4264 app/src/ui/window.rs:4265
 msgid "Dock"
 msgstr "Andocken"
 
-#: app/src/ui/window.rs:4326
+#: app/src/ui/window.rs:4345
 msgid "Open a conversation first."
 msgstr "Öffnen Sie zuerst eine Unterhaltung."
 
-#: app/src/ui/window.rs:4380
+#: app/src/ui/window.rs:4399
 msgid "Add a mail account first"
 msgstr "Fügen Sie zuerst ein E-Mail-Konto hinzu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4701
+#: app/src/ui/window.rs:4720
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender und Kontakte von {account} sind verbunden."
 
-#: app/src/ui/window.rs:4817
+#: app/src/ui/window.rs:4836
 msgid "Open a message from the person first"
 msgstr "Öffnen Sie zuerst eine Nachricht dieser Person"
 
-#: app/src/ui/window.rs:5000
+#: app/src/ui/window.rs:5019
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail zeigt die neue Sprache nach einem Neustart an"
 
-#: app/src/ui/window.rs:5002 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5021 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Neu starten"
 
-#: app/src/ui/window.rs:5067
+#: app/src/ui/window.rs:5086
 msgid "Show Rules"
 msgstr "Regeln anzeigen"
 
-#: app/src/ui/window.rs:5093
+#: app/src/ui/window.rs:5112
 msgid "Messages That Will Not Download"
 msgstr "Nachrichten, die sich nicht herunterladen lassen"
 
-#: app/src/ui/window.rs:5095
+#: app/src/ui/window.rs:5114
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -16577,27 +16581,27 @@ msgstr ""
 "Eine Regel auf diesem Rechner hat die angehängte Nachricht von {address} "
 "weitergeleitet."
 
-#: sync/src/services/caldav.rs:669
+#: sync/src/services/caldav.rs:678
 msgid "An event needs an ID to be imported."
 msgstr "Ein Termin benötigt eine ID, um importiert zu werden."
 
-#: sync/src/services/caldav.rs:728
+#: sync/src/services/caldav.rs:737
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Ein CalDAV-Kalender kann keine angehängten Dateien speichern."
 
-#: sync/src/services/caldav.rs:734
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar has no files to share."
 msgstr "Ein CalDAV-Kalender hat keine Dateien zum Teilen."
 
-#: sync/src/services/caldav.rs:790
+#: sync/src/services/caldav.rs:799
 msgid "You are not a guest of this event."
 msgstr "Sie sind kein Gast dieses Termins."
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:808
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail kann die Kalenderliste eines CalDAV-Servers nicht ändern."
 
-#: sync/src/services/carddav.rs:373
+#: sync/src/services/carddav.rs:374
 msgid ""
 "Contact groups changed on another device. Refresh contacts and reopen the "
 "editor."
@@ -16605,7 +16609,7 @@ msgstr ""
 "Die Gruppen des Kontakts wurden auf einem anderen Gerät geändert. "
 "Aktualisieren Sie die Kontakte und öffnen Sie den Editor erneut."
 
-#: sync/src/services/carddav.rs:380
+#: sync/src/services/carddav.rs:381
 msgid ""
 "Several groups have the same name. Rename them in the account before adding "
 "this contact."
@@ -16613,7 +16617,7 @@ msgstr ""
 "Mehrere Gruppen haben denselben Namen. Benennen Sie sie im Konto um, bevor "
 "Sie diesen Kontakt hinzufügen."
 
-#: sync/src/services/carddav.rs:625
+#: sync/src/services/carddav.rs:628
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -16622,7 +16626,7 @@ msgstr ""
 "werden. Versuchen Sie es in diesem Editor erneut, dann entsteht kein zweiter "
 "Kontakt: {reason}"
 
-#: sync/src/services/carddav.rs:684
+#: sync/src/services/carddav.rs:687
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

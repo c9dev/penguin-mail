@@ -19,7 +19,7 @@ mod zones;
 pub mod fake;
 
 pub use client::{
-    Collection, CollectionState, DavApi, DavClient, Fetched, Homes, Kind, Login, Member,
+    Collection, CollectionState, DavApi, DavClient, Fetch, Fetched, Homes, Kind, Login, Member,
     Precondition, Synced, TokenSource, entity_tag, host_of, same_address, same_etag, shares_site,
 };
 pub use error::DavError;

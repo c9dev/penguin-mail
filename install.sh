@@ -156,12 +156,18 @@ fetch_release_file() {
         die "The latest release has more than one file for $cpu. See $RELEASES/latest"
     curl -fsSL --retry 3 -o "$2/$_name" "$RELEASES/latest/download/$_name" ||
         die "Could not download $_name"
-    # The signature check needs gpgv, which not every system has.
-    if command -v gpgv >/dev/null 2>&1 &&
-        curl -fsSL --retry 3 -o "$2/SHA256SUMS.asc" "$RELEASES/latest/download/SHA256SUMS.asc" &&
-        curl -fsSL --retry 3 -o "$2/keyring.gpg" "$SITE/penguin-mail-archive-keyring.gpg"; then
+    # The signature check needs gpgv, which not every system has. With gpgv
+    # present, a missing signature or key stops the install.
+    if command -v gpgv >/dev/null 2>&1; then
+        curl -fsSL --retry 3 -o "$2/SHA256SUMS.asc" "$RELEASES/latest/download/SHA256SUMS.asc" ||
+            die "Could not download the signature SHA256SUMS.asc"
+        curl -fsSL --retry 3 -o "$2/keyring.gpg" "$SITE/penguin-mail-archive-keyring.gpg" ||
+            die "Could not download the signing key from $SITE"
         gpgv --keyring "$2/keyring.gpg" "$2/SHA256SUMS.asc" "$2/SHA256SUMS" 2>/dev/null ||
             die "The signature on SHA256SUMS is not valid"
+    else
+        # stderr: callers capture this function's stdout as the file name.
+        step Warning "gpgv is not installed, so the signature was not checked" >&2
     fi
     (cd "$2" && grep -F -- " $_name" SHA256SUMS | sha256sum -c - >/dev/null) ||
         die "$_name does not match its checksum in SHA256SUMS"

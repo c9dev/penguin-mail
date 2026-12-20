@@ -404,15 +404,15 @@ msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, 읽지 않은 메시지 {count}개"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2621
+#: app/src/tray.rs:296 app/src/ui/sidebar.rs:2621
 msgid "Mark All as Read"
 msgstr "모두 읽음으로 표시"
 
-#: app/src/tray.rs:270
+#: app/src/tray.rs:300
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail 열기"
 
-#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:443
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:443
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
@@ -420,30 +420,30 @@ msgstr "Penguin Mail 열기"
 msgid "New Message"
 msgstr "새 메시지"
 
-#: app/src/tray.rs:272 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4141
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4160
 msgid "Check for Mail"
 msgstr "메일 확인"
 
-#: app/src/tray.rs:277 app/src/update/mod.rs:98
+#: app/src/tray.rs:307 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "업데이트 {version} 설치"
 
-#: app/src/tray.rs:283
+#: app/src/tray.rs:313
 msgid "What's New in {version}"
 msgstr "{version}의 새로운 기능"
 
-#: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
+#: app/src/tray.rs:318 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
 #: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
-#: app/src/tray.rs:293 app/src/ui/window.rs:4163
+#: app/src/tray.rs:323 app/src/ui/window.rs:4182
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "종료"
 
-#: app/src/tray.rs:305 app/src/tray.rs:360 app/src/tray/windows.rs:179
+#: app/src/tray.rs:335 app/src/tray.rs:394 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -465,7 +465,7 @@ msgstr "새로운 기능"
 msgid "Website"
 msgstr "웹사이트"
 
-#: app/src/ui/about.rs:197 app/src/ui/window.rs:4162
+#: app/src/ui/about.rs:197 app/src/ui/window.rs:4181
 msgid "Donate"
 msgstr "기부"
 
@@ -473,7 +473,7 @@ msgstr "기부"
 msgid "License"
 msgstr "라이선스"
 
-#: app/src/ui/about.rs:221 app/src/ui/window.rs:4161
+#: app/src/ui/about.rs:221 app/src/ui/window.rs:4180
 msgid "About Penguin Mail"
 msgstr "Penguin Mail 정보"
 
@@ -522,12 +522,12 @@ msgid "The update to {version} failed"
 msgstr "{version} 업데이트 실패"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1751
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1770
 msgid "Copy Command"
 msgstr "명령 복사"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1758
+#: app/src/ui/window.rs:1777
 msgid "Command copied"
 msgstr "명령을 복사했습니다"
 
@@ -636,9 +636,9 @@ msgstr "다시 시도"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
-#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
-#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
+#: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
+#: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2276
 #: app/src/ui/composer/mod.rs:2500 app/src/ui/composer/mod.rs:2970
 #: app/src/ui/composer/mod.rs:3428 app/src/ui/confirm.rs:29
@@ -663,7 +663,7 @@ msgstr "취소"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1694
+#: app/src/ui/window.rs:1713
 msgid "Sign In"
 msgstr "로그인"
 
@@ -796,7 +796,7 @@ msgstr "나중에"
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1831
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1850
 msgid "Grant Access"
 msgstr "접근 권한 부여"
 
@@ -981,7 +981,7 @@ msgstr "Google 프로젝트 다시 사용"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2537
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2556
 msgid "Open Google Cloud"
 msgstr "Google Cloud 열기"
 
@@ -1077,14 +1077,14 @@ msgstr "이 대화 설명"
 msgid "Choose a Model"
 msgstr "모델 선택"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4280
-#: app/src/ui/window.rs:4281
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4299
+#: app/src/ui/window.rs:4300
 msgid "Detach"
 msgstr "분리"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5118 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5137 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "닫기"
 
@@ -1315,7 +1315,7 @@ msgstr "{server} 편집"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3890
 msgid "Remove"
 msgstr "제거"
 
@@ -1359,7 +1359,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents. 환경 변수는 앞에 "
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1406,7 +1406,7 @@ msgstr "테스트"
 msgid "Save"
 msgstr "저장"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "추가"
@@ -2306,7 +2306,7 @@ msgstr "비공개"
 msgid "Only people who can change this calendar see the details"
 msgstr "이 캘린더를 변경할 수 있는 사람만 세부 정보를 봅니다"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:438
 #: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2564
 #: app/src/ui/sidebar.rs:2940
 msgid "Color"
@@ -2644,28 +2644,32 @@ msgstr "캘린더 목록을 변경할 수 없습니다: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "색을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:295
+#: app/src/ui/calendar/manage.rs:188
+msgid "Could not refresh the calendar: {reason}"
+msgstr "캘린더를 새로 고칠 수 없습니다: {reason}"
+
+#: app/src/ui/calendar/manage.rs:301
 msgid "Rename Calendar"
 msgstr "캘린더 이름 변경"
 
-#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:306 app/src/ui/calendar/manage.rs:433
+#: app/src/ui/calendar/manage.rs:568
 msgid "Calendar name"
 msgstr "캘린더 이름"
 
-#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:310 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "이름 변경"
 
-#: app/src/ui/calendar/manage.rs:325
+#: app/src/ui/calendar/manage.rs:331
 msgid "Could not rename the calendar: {reason}"
 msgstr "캘린더 이름을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:349
+#: app/src/ui/calendar/manage.rs:355
 msgid "Delete “{calendar}”?"
 msgstr "\"{calendar}\"을(를) 삭제할까요?"
 
-#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:784
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2674,19 +2678,19 @@ msgstr "\"{calendar}\"을(를) 삭제할까요?"
 msgid "Delete"
 msgstr "삭제"
 
-#: app/src/ui/calendar/manage.rs:361
+#: app/src/ui/calendar/manage.rs:367
 msgid "Deleted “{calendar}”"
 msgstr "\"{calendar}\" 삭제됨"
 
-#: app/src/ui/calendar/manage.rs:368
+#: app/src/ui/calendar/manage.rs:374
 msgid "Could not delete the calendar: {reason}"
 msgstr "캘린더를 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:386
+#: app/src/ui/calendar/manage.rs:392
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "\"{calendar}\" 구독을 해지할까요?"
 
-#: app/src/ui/calendar/manage.rs:390
+#: app/src/ui/calendar/manage.rs:396
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2694,35 +2698,35 @@ msgstr ""
 "모든 기기의 Google Calendar 목록에서 제거합니다. 나중에 다시 구독할 수 있습니"
 "다."
 
-#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2426
+#: app/src/ui/calendar/manage.rs:399 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "구독 해지"
 
-#: app/src/ui/calendar/manage.rs:403
+#: app/src/ui/calendar/manage.rs:409
 msgid "Could not unsubscribe: {reason}"
 msgstr "구독을 해지할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:420
+#: app/src/ui/calendar/manage.rs:426
 msgid "New Calendar"
 msgstr "새 캘린더"
 
-#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "만들기"
 
-#: app/src/ui/calendar/manage.rs:485
+#: app/src/ui/calendar/manage.rs:491
 msgid "Could not make the calendar: {reason}"
 msgstr "캘린더를 만들 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:502
 msgid "Subscribe to Calendar"
 msgstr "캘린더 구독"
 
-#: app/src/ui/calendar/manage.rs:498
+#: app/src/ui/calendar/manage.rs:504
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2731,27 +2735,27 @@ msgstr ""
 "https 또는 webcal로 시작하는 공개 캘린더 주소를 입력하세요. Google Calendar에"
 "서 내용을 가져와 모든 기기에 표시합니다. 읽을 수 있지만 변경할 수는 없습니다."
 
-#: app/src/ui/calendar/manage.rs:508
+#: app/src/ui/calendar/manage.rs:514
 msgid "Calendar address"
 msgstr "캘린더 주소"
 
-#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
+#: app/src/ui/calendar/manage.rs:518 app/src/ui/calendar/manage.rs:578
 msgid "Subscribe"
 msgstr "구독"
 
-#: app/src/ui/calendar/manage.rs:535
+#: app/src/ui/calendar/manage.rs:541
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "구독했습니다. Google Calendar에서 주소를 읽으면 일정이 표시됩니다."
 
-#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
+#: app/src/ui/calendar/manage.rs:543 app/src/ui/calendar/manage.rs:604
 msgid "Could not subscribe: {reason}"
 msgstr "구독할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:553
 msgid "Subscribe to Calendar Link"
 msgstr "캘린더 링크 구독"
 
-#: app/src/ui/calendar/manage.rs:549
+#: app/src/ui/calendar/manage.rs:555
 msgid ""
 "Paste the link of a public calendar, starting with https or webcal. No sign-"
 "in is needed. You can read it but not change it."
@@ -2759,35 +2763,35 @@ msgstr ""
 "https 또는 webcal로 시작하는 공개 캘린더의 링크를 붙여 넣으세요. 로그인은 필"
 "요 없습니다. 읽을 수만 있고 변경할 수는 없습니다."
 
-#: app/src/ui/calendar/manage.rs:557
+#: app/src/ui/calendar/manage.rs:563
 msgid "Calendar link"
 msgstr "캘린더 링크"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:565
 msgid "Name (optional)"
 msgstr "이름(선택 사항)"
 
-#: app/src/ui/calendar/manage.rs:594
+#: app/src/ui/calendar/manage.rs:600
 msgid "Subscribed. The events arrive in a moment."
 msgstr "구독했습니다. 일정이 곧 나타납니다."
 
-#: app/src/ui/calendar/manage.rs:611
+#: app/src/ui/calendar/manage.rs:619
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "{account}에 추가하는 Google Calendar 공휴일입니다."
 
-#: app/src/ui/calendar/manage.rs:624
+#: app/src/ui/calendar/manage.rs:632
 msgid "Holiday Calendars"
 msgstr "공휴일 캘린더"
 
-#: app/src/ui/calendar/manage.rs:639
+#: app/src/ui/calendar/manage.rs:647
 msgid "Added"
 msgstr "추가됨"
 
-#: app/src/ui/calendar/manage.rs:662
+#: app/src/ui/calendar/manage.rs:670
 msgid "Add holidays in {region}"
 msgstr "{region} 공휴일 추가"
 
-#: app/src/ui/calendar/manage.rs:680
+#: app/src/ui/calendar/manage.rs:688
 msgid "Could not add the holidays: {reason}"
 msgstr "공휴일을 추가할 수 없습니다: {reason}"
 
@@ -3316,7 +3320,7 @@ msgstr "일정 알림 끄기"
 msgid "Original Color"
 msgstr "원래 색"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4122
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4141
 msgid "Refresh"
 msgstr "새로 고침"
 
@@ -4336,7 +4340,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:529
 #: app/src/ui/sidebar.rs:591 app/src/ui/sidebar.rs:953
-#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4142
+#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4161
 msgid "Contacts"
 msgstr "연락처"
 
@@ -5008,7 +5012,7 @@ msgid "Export…"
 msgstr "내보내기…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4152
+#: app/src/ui/window.rs:4171
 msgid "Customize Toolbar…"
 msgstr "도구 모음 사용자 지정…"
 
@@ -5638,7 +5642,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "이메일 가리기 허용"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4379
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4398
 msgid "Add an account first"
 msgstr "먼저 계정을 추가하세요"
 
@@ -6461,7 +6465,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "일정 또는 캘린더에 설정된 시간에 일정 시작을 알립니다"
 
-#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4126
+#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4145
 msgid "Show Declined Events"
 msgstr "거절한 일정 표시"
 
@@ -7052,7 +7056,7 @@ msgstr "이 계정"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4159 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4178 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "환경설정"
 
@@ -7809,7 +7813,7 @@ msgstr "자동 회신…"
 msgid "Rules…"
 msgstr "규칙…"
 
-#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4145
+#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4164
 msgid "Hide My Email…"
 msgstr "이메일 가리기…"
 
@@ -8426,7 +8430,7 @@ msgstr "메일을 불러올 수 없습니다: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account}을(를) 추가했습니다. 메일 다운로드 중…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3439
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3458
 msgid "{account} is signed in again."
 msgstr "{account}에 다시 로그인했습니다."
 
@@ -8555,84 +8559,84 @@ msgstr[0] "메시지 {count}개를 받은편지함으로 이동했습니다"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (데모)"
 
-#: app/src/ui/window.rs:1575
+#: app/src/ui/window.rs:1594
 msgid "Could not read accounts: {reason}"
 msgstr "계정을 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:1871
+#: app/src/ui/window.rs:1890
 msgid "Review Certificate"
 msgstr "인증서 검토"
 
-#: app/src/ui/window.rs:1908
+#: app/src/ui/window.rs:1927
 msgid "Could not keep the certificate"
 msgstr "인증서를 저장하지 못했습니다"
 
-#: app/src/ui/window.rs:2422
+#: app/src/ui/window.rs:2441
 msgid "Could not delete the mail: {reason}"
 msgstr "메일을 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:2535
+#: app/src/ui/window.rs:2554
 msgid "Turn On the {service}"
 msgstr "{service} 켜기"
 
-#: app/src/ui/window.rs:2740 app/src/ui/window.rs:2743
+#: app/src/ui/window.rs:2759 app/src/ui/window.rs:2762
 msgid "Move to Inbox"
 msgstr "받은편지함으로 이동"
 
-#: app/src/ui/window.rs:2920
+#: app/src/ui/window.rs:2939
 msgid "Search all folders"
 msgstr "모든 폴더 검색"
 
-#: app/src/ui/window.rs:2984
+#: app/src/ui/window.rs:3003
 msgid "Select mail from one account to tag it."
 msgstr "태그를 지정하려면 한 계정의 메일을 선택하세요."
 
-#: app/src/ui/window.rs:2996
+#: app/src/ui/window.rs:3015
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "이 계정에는 아직 태그가 없습니다. Outlook에서 만드세요."
 
-#: app/src/ui/window.rs:3117
+#: app/src/ui/window.rs:3136
 msgid "Add an account to reply or forward"
 msgstr "답장하거나 전달하려면 계정을 추가하세요"
 
-#: app/src/ui/window.rs:3222
+#: app/src/ui/window.rs:3241
 msgid "Could not include {file}: {reason}"
 msgstr "{file}을(를) 포함할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:3303
+#: app/src/ui/window.rs:3322
 msgid "The server had already sent this message."
 msgstr "서버가 이미 이 메시지를 보냈습니다."
 
-#: app/src/ui/window.rs:3308
+#: app/src/ui/window.rs:3327
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "다른 앱에서 이 메시지를 취소하여 더 이상 임시보관함에 없습니다."
 
-#: app/src/ui/window.rs:3324 app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3343 app/src/ui/window.rs:3366
 msgid "Could not open the draft: {reason}"
 msgstr "임시보관 메일을 열 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:3647
+#: app/src/ui/window.rs:3666
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "이 Penguin Mail은 Microsoft 로그인 기능 없이 빌드되었습니다."
 
-#: app/src/ui/window.rs:3661
+#: app/src/ui/window.rs:3680
 msgid "Continue in your browser"
 msgstr "브라우저에서 계속"
 
-#: app/src/ui/window.rs:3711
+#: app/src/ui/window.rs:3730
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "이 Penguin Mail 빌드에는 Google 로그인 기능이 없습니다."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3714
+#: app/src/ui/window.rs:3733
 msgid "Set up your own Google project"
 msgstr "나만의 Google 프로젝트 설정"
 
-#: app/src/ui/window.rs:3733
+#: app/src/ui/window.rs:3752
 msgid "Get a Release"
 msgstr "출시 버전 받기"
 
-#: app/src/ui/window.rs:3857
+#: app/src/ui/window.rs:3876
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8640,84 +8644,84 @@ msgstr ""
 "서버가 나중에 보내려고 보관 중인 메시지를 확인할 수 없어 {account} 계정을 유"
 "지합니다: {reason}"
 
-#: app/src/ui/window.rs:3868
+#: app/src/ui/window.rs:3887
 msgid "Remove {account}?"
 msgstr "{account}을(를) 제거할까요?"
 
-#: app/src/ui/window.rs:3887
+#: app/src/ui/window.rs:3906
 msgid "Remove Anyway"
 msgstr "제거 진행"
 
-#: app/src/ui/window.rs:3900
+#: app/src/ui/window.rs:3919
 msgid "Removed {account}"
 msgstr "{account}을(를) 제거했습니다"
 
-#: app/src/ui/window.rs:3902
+#: app/src/ui/window.rs:3921
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}을(를) 제거할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:4135 app/src/ui/window.rs:4233
+#: app/src/ui/window.rs:4154 app/src/ui/window.rs:4252
 msgid "Assistant"
 msgstr "도우미"
 
-#: app/src/ui/window.rs:4143
+#: app/src/ui/window.rs:4162
 msgid "Add Account…"
 msgstr "계정 추가…"
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4163
 msgid "New Smart Mailbox…"
 msgstr "새 스마트 메일함…"
 
-#: app/src/ui/window.rs:4156
+#: app/src/ui/window.rs:4175
 msgid "Customize Mailboxes…"
 msgstr "메일함 사용자 지정…"
 
-#: app/src/ui/window.rs:4160 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4179 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
-#: app/src/ui/window.rs:4169 app/src/ui/window.rs:4171
+#: app/src/ui/window.rs:4188 app/src/ui/window.rs:4190
 msgid "Main Menu"
 msgstr "기본 메뉴"
 
-#: app/src/ui/window.rs:4245 app/src/ui/window.rs:4246
+#: app/src/ui/window.rs:4264 app/src/ui/window.rs:4265
 msgid "Dock"
 msgstr "독"
 
-#: app/src/ui/window.rs:4326
+#: app/src/ui/window.rs:4345
 msgid "Open a conversation first."
 msgstr "먼저 대화를 여세요."
 
-#: app/src/ui/window.rs:4380
+#: app/src/ui/window.rs:4399
 msgid "Add a mail account first"
 msgstr "먼저 메일 계정을 추가하세요"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4701
+#: app/src/ui/window.rs:4720
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account}의 캘린더와 연락처가 연결되었습니다."
 
-#: app/src/ui/window.rs:4817
+#: app/src/ui/window.rs:4836
 msgid "Open a message from the person first"
 msgstr "먼저 해당 사람의 메시지를 여세요"
 
-#: app/src/ui/window.rs:5000
+#: app/src/ui/window.rs:5019
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:5002 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5021 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "다시 시작"
 
-#: app/src/ui/window.rs:5067
+#: app/src/ui/window.rs:5086
 msgid "Show Rules"
 msgstr "규칙 표시"
 
-#: app/src/ui/window.rs:5093
+#: app/src/ui/window.rs:5112
 msgid "Messages That Will Not Download"
 msgstr "다운로드할 수 없는 메시지"
 
-#: app/src/ui/window.rs:5095
+#: app/src/ui/window.rs:5114
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -15943,27 +15947,27 @@ msgstr "키 모음이 거부했습니다: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "이 컴퓨터의 규칙이 {address}의 메시지를 첨부하여 전달했습니다."
 
-#: sync/src/services/caldav.rs:669
+#: sync/src/services/caldav.rs:678
 msgid "An event needs an ID to be imported."
 msgstr "일정을 가져오려면 ID가 필요합니다."
 
-#: sync/src/services/caldav.rs:728
+#: sync/src/services/caldav.rs:737
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "CalDAV 캘린더는 첨부 파일을 저장할 수 없습니다."
 
-#: sync/src/services/caldav.rs:734
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV 캘린더에 공유할 파일이 없습니다."
 
-#: sync/src/services/caldav.rs:790
+#: sync/src/services/caldav.rs:799
 msgid "You are not a guest of this event."
 msgstr "이 일정의 참석자가 아닙니다."
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:808
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail은 CalDAV 서버의 캘린더 목록을 변경할 수 없습니다."
 
-#: sync/src/services/carddav.rs:373
+#: sync/src/services/carddav.rs:374
 msgid ""
 "Contact groups changed on another device. Refresh contacts and reopen the "
 "editor."
@@ -15971,7 +15975,7 @@ msgstr ""
 "다른 기기에서 연락처 그룹이 바뀌었습니다. 연락처를 새로 고치고 편집기를 다시 "
 "여세요."
 
-#: sync/src/services/carddav.rs:380
+#: sync/src/services/carddav.rs:381
 msgid ""
 "Several groups have the same name. Rename them in the account before adding "
 "this contact."
@@ -15979,7 +15983,7 @@ msgstr ""
 "같은 이름의 그룹이 여러 개 있습니다. 이 연락처를 추가하기 전에 계정에서 이름"
 "을 바꾸세요."
 
-#: sync/src/services/carddav.rs:625
+#: sync/src/services/carddav.rs:628
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -15987,7 +15991,7 @@ msgstr ""
 "연락처는 만들었지만 일부 그룹을 저장할 수 없습니다. 이 편집기에서 다시 시도하"
 "면 연락처를 하나 더 만들지 않고 마칠 수 있습니다: {reason}"
 
-#: sync/src/services/carddav.rs:684
+#: sync/src/services/carddav.rs:687
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

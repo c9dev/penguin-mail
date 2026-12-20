@@ -398,15 +398,15 @@ msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}，{count} 封未讀郵件"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2621
+#: app/src/tray.rs:296 app/src/ui/sidebar.rs:2621
 msgid "Mark All as Read"
 msgstr "全部標示為已讀"
 
-#: app/src/tray.rs:270
+#: app/src/tray.rs:300
 msgid "Open Penguin Mail"
 msgstr "開啟 Penguin Mail"
 
-#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:443
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:443
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
@@ -414,30 +414,30 @@ msgstr "開啟 Penguin Mail"
 msgid "New Message"
 msgstr "新增郵件"
 
-#: app/src/tray.rs:272 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4141
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2922 app/src/ui/window.rs:4160
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
-#: app/src/tray.rs:277 app/src/update/mod.rs:98
+#: app/src/tray.rs:307 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "安裝 {version} 更新"
 
-#: app/src/tray.rs:283
+#: app/src/tray.rs:313
 msgid "What's New in {version}"
 msgstr "{version} 的新功能"
 
-#: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
+#: app/src/tray.rs:318 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
 #: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "檢查更新"
 
-#: app/src/tray.rs:293 app/src/ui/window.rs:4163
+#: app/src/tray.rs:323 app/src/ui/window.rs:4182
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "結束"
 
-#: app/src/tray.rs:305 app/src/tray.rs:360 app/src/tray/windows.rs:179
+#: app/src/tray.rs:335 app/src/tray.rs:394 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail：{summary}"
 
@@ -459,7 +459,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "網站"
 
-#: app/src/ui/about.rs:197 app/src/ui/window.rs:4162
+#: app/src/ui/about.rs:197 app/src/ui/window.rs:4181
 msgid "Donate"
 msgstr "捐款"
 
@@ -467,7 +467,7 @@ msgstr "捐款"
 msgid "License"
 msgstr "授權條款"
 
-#: app/src/ui/about.rs:221 app/src/ui/window.rs:4161
+#: app/src/ui/about.rs:221 app/src/ui/window.rs:4180
 msgid "About Penguin Mail"
 msgstr "關於 Penguin Mail"
 
@@ -516,12 +516,12 @@ msgid "The update to {version} failed"
 msgstr "更新至 {version} 失敗"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1751
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1770
 msgid "Copy Command"
 msgstr "複製指令"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1758
+#: app/src/ui/window.rs:1777
 msgid "Command copied"
 msgstr "已複製指令"
 
@@ -630,9 +630,9 @@ msgstr "重試"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
-#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
-#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
+#: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
+#: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2276
 #: app/src/ui/composer/mod.rs:2500 app/src/ui/composer/mod.rs:2970
 #: app/src/ui/composer/mod.rs:3428 app/src/ui/confirm.rs:29
@@ -657,7 +657,7 @@ msgstr "取消"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1694
+#: app/src/ui/window.rs:1713
 msgid "Sign In"
 msgstr "登入"
 
@@ -786,7 +786,7 @@ msgstr "暫時不要"
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1831
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1850
 msgid "Grant Access"
 msgstr "授予存取權"
 
@@ -971,7 +971,7 @@ msgstr "再次使用你的 Google 專案"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2537
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2556
 msgid "Open Google Cloud"
 msgstr "開啟 Google Cloud"
 
@@ -1065,14 +1065,14 @@ msgstr "解釋此對話"
 msgid "Choose a Model"
 msgstr "選擇模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4280
-#: app/src/ui/window.rs:4281
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4299
+#: app/src/ui/window.rs:4300
 msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5118 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5137 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "關閉"
 
@@ -1299,7 +1299,7 @@ msgstr "編輯 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3890
 msgid "Remove"
 msgstr "移除"
 
@@ -1343,7 +1343,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents。可在前方加上 NAME=value "
 "設定環境變數。URL 則透過 HTTP 連線至伺服器。"
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1390,7 +1390,7 @@ msgstr "測試"
 msgid "Save"
 msgstr "儲存"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "新增"
@@ -2268,7 +2268,7 @@ msgstr "私人"
 msgid "Only people who can change this calendar see the details"
 msgstr "僅有可變更此行事曆的人能檢視詳細資料"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:438
 #: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2564
 #: app/src/ui/sidebar.rs:2940
 msgid "Color"
@@ -2601,28 +2601,32 @@ msgstr "無法變更行事曆清單：{reason}"
 msgid "Could not change the color: {reason}"
 msgstr "無法變更顏色：{reason}"
 
-#: app/src/ui/calendar/manage.rs:295
+#: app/src/ui/calendar/manage.rs:188
+msgid "Could not refresh the calendar: {reason}"
+msgstr "無法重新整理行事曆：{reason}"
+
+#: app/src/ui/calendar/manage.rs:301
 msgid "Rename Calendar"
 msgstr "重新命名行事曆"
 
-#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:306 app/src/ui/calendar/manage.rs:433
+#: app/src/ui/calendar/manage.rs:568
 msgid "Calendar name"
 msgstr "行事曆名稱"
 
-#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:310 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "重新命名"
 
-#: app/src/ui/calendar/manage.rs:325
+#: app/src/ui/calendar/manage.rs:331
 msgid "Could not rename the calendar: {reason}"
 msgstr "無法重新命名行事曆：{reason}"
 
-#: app/src/ui/calendar/manage.rs:349
+#: app/src/ui/calendar/manage.rs:355
 msgid "Delete “{calendar}”?"
 msgstr "是否刪除「{calendar}」？"
 
-#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:784
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2631,53 +2635,53 @@ msgstr "是否刪除「{calendar}」？"
 msgid "Delete"
 msgstr "刪除"
 
-#: app/src/ui/calendar/manage.rs:361
+#: app/src/ui/calendar/manage.rs:367
 msgid "Deleted “{calendar}”"
 msgstr "已刪除「{calendar}」"
 
-#: app/src/ui/calendar/manage.rs:368
+#: app/src/ui/calendar/manage.rs:374
 msgid "Could not delete the calendar: {reason}"
 msgstr "無法刪除行事曆：{reason}"
 
-#: app/src/ui/calendar/manage.rs:386
+#: app/src/ui/calendar/manage.rs:392
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "是否取消訂閱「{calendar}」？"
 
-#: app/src/ui/calendar/manage.rs:390
+#: app/src/ui/calendar/manage.rs:396
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
 msgstr "所有裝置的 Google 日曆清單都會移除此行事曆。之後仍可重新訂閱。"
 
-#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2426
+#: app/src/ui/calendar/manage.rs:399 app/src/ui/conversation.rs:2426
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消訂閱"
 
-#: app/src/ui/calendar/manage.rs:403
+#: app/src/ui/calendar/manage.rs:409
 msgid "Could not unsubscribe: {reason}"
 msgstr "無法取消訂閱：{reason}"
 
-#: app/src/ui/calendar/manage.rs:420
+#: app/src/ui/calendar/manage.rs:426
 msgid "New Calendar"
 msgstr "新增行事曆"
 
-#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "建立"
 
-#: app/src/ui/calendar/manage.rs:485
+#: app/src/ui/calendar/manage.rs:491
 msgid "Could not make the calendar: {reason}"
 msgstr "無法建立行事曆：{reason}"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:502
 msgid "Subscribe to Calendar"
 msgstr "訂閱行事曆"
 
-#: app/src/ui/calendar/manage.rs:498
+#: app/src/ui/calendar/manage.rs:504
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2686,27 +2690,27 @@ msgstr ""
 "請輸入已發佈行事曆的網址，網址須以 https 或 webcal 開頭。Google 日曆會持續擷"
 "取內容，並在所有裝置上顯示。可檢視此行事曆，但無法變更內容。"
 
-#: app/src/ui/calendar/manage.rs:508
+#: app/src/ui/calendar/manage.rs:514
 msgid "Calendar address"
 msgstr "行事曆網址"
 
-#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
+#: app/src/ui/calendar/manage.rs:518 app/src/ui/calendar/manage.rs:578
 msgid "Subscribe"
 msgstr "訂閱"
 
-#: app/src/ui/calendar/manage.rs:535
+#: app/src/ui/calendar/manage.rs:541
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "已訂閱。Google 日曆擷取行事曆內容後，活動就會顯示。"
 
-#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
+#: app/src/ui/calendar/manage.rs:543 app/src/ui/calendar/manage.rs:604
 msgid "Could not subscribe: {reason}"
 msgstr "無法訂閱：{reason}"
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:553
 msgid "Subscribe to Calendar Link"
 msgstr "訂閱日曆連結"
 
-#: app/src/ui/calendar/manage.rs:549
+#: app/src/ui/calendar/manage.rs:555
 msgid ""
 "Paste the link of a public calendar, starting with https or webcal. No sign-"
 "in is needed. You can read it but not change it."
@@ -2714,35 +2718,35 @@ msgstr ""
 "貼上以 https 或 webcal 開頭的公開日曆連結。不需要登入。你可以閱讀，但不能修"
 "改。"
 
-#: app/src/ui/calendar/manage.rs:557
+#: app/src/ui/calendar/manage.rs:563
 msgid "Calendar link"
 msgstr "日曆連結"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:565
 msgid "Name (optional)"
 msgstr "名稱（選填）"
 
-#: app/src/ui/calendar/manage.rs:594
+#: app/src/ui/calendar/manage.rs:600
 msgid "Subscribed. The events arrive in a moment."
 msgstr "已訂閱。行程稍後出現。"
 
-#: app/src/ui/calendar/manage.rs:611
+#: app/src/ui/calendar/manage.rs:619
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "將 Google 日曆的國定假日加入 {account}。"
 
-#: app/src/ui/calendar/manage.rs:624
+#: app/src/ui/calendar/manage.rs:632
 msgid "Holiday Calendars"
 msgstr "假日行事曆"
 
-#: app/src/ui/calendar/manage.rs:639
+#: app/src/ui/calendar/manage.rs:647
 msgid "Added"
 msgstr "已新增"
 
-#: app/src/ui/calendar/manage.rs:662
+#: app/src/ui/calendar/manage.rs:670
 msgid "Add holidays in {region}"
 msgstr "新增 {region} 的假日"
 
-#: app/src/ui/calendar/manage.rs:680
+#: app/src/ui/calendar/manage.rs:688
 msgid "Could not add the holidays: {reason}"
 msgstr "無法新增假日：{reason}"
 
@@ -3270,7 +3274,7 @@ msgstr "將提醒靜音"
 msgid "Original Color"
 msgstr "原始顏色"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4122
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4141
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -4279,7 +4283,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:529
 #: app/src/ui/sidebar.rs:591 app/src/ui/sidebar.rs:953
-#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4142
+#: app/src/ui/sidebar.rs:2219 app/src/ui/window.rs:4161
 msgid "Contacts"
 msgstr "聯絡人"
 
@@ -4927,7 +4931,7 @@ msgid "Export…"
 msgstr "匯出…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4152
+#: app/src/ui/window.rs:4171
 msgid "Customize Toolbar…"
 msgstr "自訂工具列…"
 
@@ -5545,7 +5549,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允許隱藏電子郵件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4379
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4398
 msgid "Add an account first"
 msgstr "請先新增帳號"
 
@@ -6355,7 +6359,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活動或行事曆設定的時間，在每個活動開始前通知"
 
-#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4126
+#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4145
 msgid "Show Declined Events"
 msgstr "顯示已婉拒的活動"
 
@@ -6934,7 +6938,7 @@ msgstr "這個帳號"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4159 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4178 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "偏好設定"
 
@@ -7677,7 +7681,7 @@ msgstr "自動回覆…"
 msgid "Rules…"
 msgstr "規則…"
 
-#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4145
+#: app/src/ui/sidebar.rs:2833 app/src/ui/window.rs:4164
 msgid "Hide My Email…"
 msgstr "隱藏電子郵件地址…"
 
@@ -8283,7 +8287,7 @@ msgstr "無法載入郵件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已新增 {account}。正在下載郵件…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3439
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3458
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登入。"
 
@@ -8412,167 +8416,167 @@ msgstr[0] "已將 {count} 封郵件移至收件匣"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（示範）"
 
-#: app/src/ui/window.rs:1575
+#: app/src/ui/window.rs:1594
 msgid "Could not read accounts: {reason}"
 msgstr "無法讀取帳號：{reason}"
 
-#: app/src/ui/window.rs:1871
+#: app/src/ui/window.rs:1890
 msgid "Review Certificate"
 msgstr "檢查憑證"
 
-#: app/src/ui/window.rs:1908
+#: app/src/ui/window.rs:1927
 msgid "Could not keep the certificate"
 msgstr "無法儲存憑證"
 
-#: app/src/ui/window.rs:2422
+#: app/src/ui/window.rs:2441
 msgid "Could not delete the mail: {reason}"
 msgstr "無法刪除郵件：{reason}"
 
-#: app/src/ui/window.rs:2535
+#: app/src/ui/window.rs:2554
 msgid "Turn On the {service}"
 msgstr "啟用 {service}"
 
-#: app/src/ui/window.rs:2740 app/src/ui/window.rs:2743
+#: app/src/ui/window.rs:2759 app/src/ui/window.rs:2762
 msgid "Move to Inbox"
 msgstr "移至收件匣"
 
-#: app/src/ui/window.rs:2920
+#: app/src/ui/window.rs:2939
 msgid "Search all folders"
 msgstr "搜尋所有資料夾"
 
-#: app/src/ui/window.rs:2984
+#: app/src/ui/window.rs:3003
 msgid "Select mail from one account to tag it."
 msgstr "請選取同一帳號中的郵件以加上標記。"
 
-#: app/src/ui/window.rs:2996
+#: app/src/ui/window.rs:3015
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此帳號尚無標記。請在 Outlook 中建立。"
 
-#: app/src/ui/window.rs:3117
+#: app/src/ui/window.rs:3136
 msgid "Add an account to reply or forward"
 msgstr "新增帳號後即可回覆或轉寄"
 
-#: app/src/ui/window.rs:3222
+#: app/src/ui/window.rs:3241
 msgid "Could not include {file}: {reason}"
 msgstr "無法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3303
+#: app/src/ui/window.rs:3322
 msgid "The server had already sent this message."
 msgstr "伺服器已經寄出這封郵件。"
 
-#: app/src/ui/window.rs:3308
+#: app/src/ui/window.rs:3327
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "這封郵件已在其他應用程式中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3324 app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3343 app/src/ui/window.rs:3366
 msgid "Could not open the draft: {reason}"
 msgstr "無法開啟草稿：{reason}"
 
-#: app/src/ui/window.rs:3647
+#: app/src/ui/window.rs:3666
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登入功能。"
 
-#: app/src/ui/window.rs:3661
+#: app/src/ui/window.rs:3680
 msgid "Continue in your browser"
 msgstr "請在瀏覽器中繼續"
 
-#: app/src/ui/window.rs:3711
+#: app/src/ui/window.rs:3730
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登入功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3714
+#: app/src/ui/window.rs:3733
 msgid "Set up your own Google project"
 msgstr "設定您自己的 Google 專案"
 
-#: app/src/ui/window.rs:3733
+#: app/src/ui/window.rs:3752
 msgid "Get a Release"
 msgstr "取得發行版本"
 
-#: app/src/ui/window.rs:3857
+#: app/src/ui/window.rs:3876
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "無法檢查伺服器保留待稍後寄出的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3868
+#: app/src/ui/window.rs:3887
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3887
+#: app/src/ui/window.rs:3906
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3900
+#: app/src/ui/window.rs:3919
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3902
+#: app/src/ui/window.rs:3921
 msgid "Could not remove {account}: {reason}"
 msgstr "無法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4135 app/src/ui/window.rs:4233
+#: app/src/ui/window.rs:4154 app/src/ui/window.rs:4252
 msgid "Assistant"
 msgstr "助理"
 
-#: app/src/ui/window.rs:4143
+#: app/src/ui/window.rs:4162
 msgid "Add Account…"
 msgstr "新增帳號…"
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4163
 msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
-#: app/src/ui/window.rs:4156
+#: app/src/ui/window.rs:4175
 msgid "Customize Mailboxes…"
 msgstr "自訂信箱…"
 
-#: app/src/ui/window.rs:4160 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4179 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
-#: app/src/ui/window.rs:4169 app/src/ui/window.rs:4171
+#: app/src/ui/window.rs:4188 app/src/ui/window.rs:4190
 msgid "Main Menu"
 msgstr "主選單"
 
-#: app/src/ui/window.rs:4245 app/src/ui/window.rs:4246
+#: app/src/ui/window.rs:4264 app/src/ui/window.rs:4265
 msgid "Dock"
 msgstr "停駐"
 
-#: app/src/ui/window.rs:4326
+#: app/src/ui/window.rs:4345
 msgid "Open a conversation first."
 msgstr "請先開啟一段對話。"
 
-#: app/src/ui/window.rs:4380
+#: app/src/ui/window.rs:4399
 msgid "Add a mail account first"
 msgstr "請先新增郵件帳號"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4701
+#: app/src/ui/window.rs:4720
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的行事曆和聯絡人已連接。"
 
-#: app/src/ui/window.rs:4817
+#: app/src/ui/window.rs:4836
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:5000
+#: app/src/ui/window.rs:5019
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:5002 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5021 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:5067
+#: app/src/ui/window.rs:5086
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:5093
+#: app/src/ui/window.rs:5112
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:5095
+#: app/src/ui/window.rs:5114
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -15646,39 +15650,39 @@ msgstr "鑰匙圈拒絕操作：{reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "此電腦上的規則轉寄了 {address} 的郵件，內容如附件。"
 
-#: sync/src/services/caldav.rs:669
+#: sync/src/services/caldav.rs:678
 msgid "An event needs an ID to be imported."
 msgstr "活動需要識別碼才能匯入。"
 
-#: sync/src/services/caldav.rs:728
+#: sync/src/services/caldav.rs:737
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "CalDAV 行事曆無法儲存附加檔案。"
 
-#: sync/src/services/caldav.rs:734
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV 行事曆沒有可共用的檔案。"
 
-#: sync/src/services/caldav.rs:790
+#: sync/src/services/caldav.rs:799
 msgid "You are not a guest of this event."
 msgstr "並非此活動的參與者。"
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:808
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail 無法變更 CalDAV 伺服器的行事曆清單。"
 
-#: sync/src/services/carddav.rs:373
+#: sync/src/services/carddav.rs:374
 msgid ""
 "Contact groups changed on another device. Refresh contacts and reopen the "
 "editor."
 msgstr "聯絡人的群組已在其他裝置上變更。請重新整理聯絡人並重新開啟編輯器。"
 
-#: sync/src/services/carddav.rs:380
+#: sync/src/services/carddav.rs:381
 msgid ""
 "Several groups have the same name. Rename them in the account before adding "
 "this contact."
 msgstr "有多個群組同名。新增此聯絡人前，請先在帳號中為它們重新命名。"
 
-#: sync/src/services/carddav.rs:625
+#: sync/src/services/carddav.rs:628
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -15686,7 +15690,7 @@ msgstr ""
 "聯絡人已建立，但部分群組無法儲存。請在此編輯器中再試一次，就不會再建立一位聯"
 "絡人：{reason}"
 
-#: sync/src/services/carddav.rs:684
+#: sync/src/services/carddav.rs:687
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

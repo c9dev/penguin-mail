@@ -28,6 +28,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Read messages in the list now use regular text in a slightly softer colour, so unread ones stand out at a glance. Unread messages keep their dot, bold text and coloured time.
 - Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.
 - The assistant can read long conversations and text or PDF attachments in parts.
 - Formatted text pasted into a signature in Preferences keeps its bold, italics and links, written as Markdown. Before, only the words arrived.
@@ -42,6 +43,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Calendar button works when no account has a calendar, so you can subscribe to a public calendar by its link without signing in. The page says what is missing and offers to add a calendar or subscribe to a link.
 - A Gmail account added through Online Accounts now tells you its calendar is not connected, with a button that connects it, instead of leaving the Calendar button dead.
 - Mail written in Markdown shows its words in the message list instead of the Markdown marks, and its tables show a grid.
+- A window left open through the night now changes its holiday look when the day changes, and takes it off again when the season ends. Before, it kept the old look until you changed a setting.
+- On a holiday, the tray icon keeps its unread dot under the hat.
+- A calendar subscription that cannot refresh now says why. Before, the Refresh button failed without a word.
+- When a link in Subscribe to Calendar Link does not work, the dialog stays open with the reason, and the link and name you typed stay in it.
+- A calendar whose changes were all very large events no longer stops syncing.
+- The installer stops when it cannot download the release signature on a system that can check it, and says when a system cannot check it.
+- A calendar subscription that fails to load waits ten minutes before it tries again, and a failed load no longer risks emptying the calendar.
+- A subscription link now refuses a website name that points to this computer or your local network. Links written as an address, and localhost, still work.
 - A signature in plain text or Markdown now shows your default font, size and color while you write, the way it goes out, and keeps them when you change the From address.
 - Oversized original attachments are refused before downloading, and allowing all attachments also shows images as allowed.
 - In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.

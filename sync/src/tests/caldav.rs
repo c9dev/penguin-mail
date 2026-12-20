@@ -157,6 +157,21 @@ async fn a_server_that_lists_events_and_returns_none_gives_no_sync_token() {
 }
 
 #[tokio::test]
+async fn a_page_of_only_oversized_events_syncs_and_keeps_its_token() {
+    let (dav, _, caldav) = adapter().await;
+    let big = format!(
+        "{}{}",
+        one_off_ics("big", "Huge"),
+        "X".repeat(mailrs_dav::MOST_RESOURCE_BYTES)
+    );
+    dav.put_resource(&format!("{WORK}big.ics"), &big);
+    let (events, _, removed, token) = read_all(&caldav, None).await.unwrap();
+    assert!(events.is_empty());
+    assert!(removed.is_empty());
+    assert!(token.is_some());
+}
+
+#[tokio::test]
 async fn a_sync_token_from_an_older_version_reads_the_calendar_whole() {
     let (dav, _, caldav) = adapter().await;
     dav.put_resource(&format!("{WORK}a.ics"), &one_off_ics("a", "Lunch"));

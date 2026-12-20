@@ -1315,6 +1315,25 @@ impl MainWindow {
             }
         });
         window.greet_season();
+        // A session left open across a holiday's edge changes dress when the
+        // local day does. The minute poll also catches a wake from suspend,
+        // which a timer to midnight would sleep through.
+        let weak = Rc::downgrade(&window);
+        let day = Cell::new(super::seasonal::today());
+        glib::timeout_add_seconds_local(60, move || {
+            let Some(win) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            let today = super::seasonal::today();
+            if day.replace(today) != today {
+                win.dress_season();
+                win.greet_season();
+                if let Some(app) = win.app.upgrade() {
+                    app.dress_tray();
+                }
+            }
+            glib::ControlFlow::Continue
+        });
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
             if let Some(window) = weak.upgrade() {

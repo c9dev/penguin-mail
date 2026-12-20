@@ -23,16 +23,11 @@ pub fn toggle(
     email: &str,
 ) -> gtk::Stack {
     let title = gettext("Preview");
-    let page = WebView::sealed();
-    let shown = page.widget();
-    shown.set_size_request(-1, 120);
-    crate::ui::name(&shown, &title);
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
         .vhomogeneous(false)
         .build();
     stack.add_named(editor, Some("edit"));
-    stack.add_named(&shown, Some("preview"));
 
     let button = gtk::ToggleButton::builder()
         .label(&title)
@@ -59,6 +54,8 @@ pub fn toggle(
 
     let (view, email) = (view.clone(), email.to_string());
     let weak = stack.downgrade();
+    // A web view is heavy, so the first time the toggle goes on builds it.
+    let page = std::cell::OnceCell::new();
     button.connect_toggled(move |button| {
         let Some(stack) = weak.upgrade() else { return };
         let on = button.is_active();
@@ -70,6 +67,14 @@ pub fn toggle(
             view.grab_focus();
             return;
         }
+        let page = page.get_or_init(|| {
+            let page = WebView::sealed();
+            let shown = page.widget();
+            shown.set_size_request(-1, 120);
+            crate::ui::name(&shown, &title);
+            stack.add_named(&shown, Some("preview"));
+            page
+        });
         let buffer = view.buffer();
         let template = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
         let body = mailrs_client::compose::signature_html(&template, &email);
