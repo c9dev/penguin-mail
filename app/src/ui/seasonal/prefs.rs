@@ -45,8 +45,8 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
         SeasonalChange::Touches,
     );
     let colour = row(
-        gettext("Use the Season's Colour"),
-        gettext("Off keeps your own accent colour all year"),
+        gettext("Use the Season's Color"),
+        gettext("Off keeps your own accent color all year"),
         seasonal.colour,
         SeasonalChange::Colour,
     );
