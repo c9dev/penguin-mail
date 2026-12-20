@@ -48,6 +48,15 @@ pub fn toggle(
     }
     bar.append(&button);
 
+    // An import from Gmail sets the text while the preview shows. Switching
+    // the preview off then shows the new text instead of a stale page.
+    let weak = button.downgrade();
+    view.buffer().connect_changed(move |_| {
+        if let Some(button) = weak.upgrade() {
+            button.set_active(false);
+        }
+    });
+
     let (view, email) = (view.clone(), email.to_string());
     let weak = stack.downgrade();
     button.connect_toggled(move |button| {
