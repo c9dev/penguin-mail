@@ -160,6 +160,26 @@ struct MainModelTests {
         #expect(drafts.first?.replyTo?.messageId != nil)
     }
 
+    @Test func aReplyOpensOnBlankLinesAboveTheQuote() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var drafts: [DraftData] = []
+        model.compose = { drafts.append($0) }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.select(thread: model.rows[0].key)
+        await model.respond(.reply)
+        let lines = ComposeModel.startingLines(of: try #require(drafts.first))
+        func text(_ line: BodyLine) -> String { line.spans.map(\.text).joined() }
+        #expect(lines.count > 2)
+        #expect(text(lines[0]).isEmpty && text(lines[1]).isEmpty, "two lines to write on")
+        #expect(!text(lines[2]).isEmpty, "the attribution comes after them")
+        var saved = drafts[0]
+        saved.draftId = "saved"
+        let again = ComposeModel.startingLines(of: saved)
+        #expect(again.count == lines.count - 2, "a saved draft opens as it was left")
+    }
+
     @Test func aMailtoLinkOpensAFilledInDraft() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

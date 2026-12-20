@@ -53,12 +53,34 @@ final class BodyTextView: NSTextView {
     }
 }
 
+/// The scroll view that hands the cursor to the text when its window
+/// shows it, once, at the start of the body. The window's own first
+/// responder is chosen after the view is in place, so the hand-over waits
+/// a turn of the run loop.
+final class BodyScrollView: NSScrollView {
+    var takesFocus = false
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard takesFocus, window != nil, let text = documentView as? NSTextView else { return }
+        takesFocus = false
+        DispatchQueue.main.async { [weak text] in
+            guard let text, let window = text.window else { return }
+            window.makeFirstResponder(text)
+            text.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+    }
+}
+
 /// The body of the message, in a text view over the model's storage. The
 /// text view gives the writer what every Mac text field has: Undo and Redo
 /// of typing and formatting, the spelling and substitutions the person has
 /// chosen, drag and drop and the services menu.
 struct BodyEditor: NSViewRepresentable {
     let body: BodyText
+    /// Whether the text takes the cursor when its window opens: a reply
+    /// already knows who it goes to, so the writer starts on the words.
+    var takesFocus = false
 
     func makeCoordinator() -> Coordinator {
         Coordinator(body: body)
@@ -67,7 +89,8 @@ struct BodyEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let textView = Self.makeTextView(body: body)
         textView.delegate = context.coordinator
-        let scroll = NSScrollView()
+        let scroll = BodyScrollView()
+        scroll.takesFocus = takesFocus
         scroll.hasVerticalScroller = true
         scroll.drawsBackground = false
         scroll.documentView = textView

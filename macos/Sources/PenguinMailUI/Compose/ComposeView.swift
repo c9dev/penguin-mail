@@ -31,7 +31,7 @@ public struct ComposeView: View {
                 Divider()
             }
             ZStack {
-                BodyEditor(body: model.body)
+                BodyEditor(body: model.body, takesFocus: !model.to.chips.isEmpty)
                     .opacity(model.previewing ? 0 : 1)
                     .allowsHitTesting(!model.previewing)
                     .accessibilityHidden(model.previewing)

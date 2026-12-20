@@ -213,7 +213,7 @@ public final class ComposeModel {
         format = draft.format
         body =
             draft.format == .markdown
-            ? BodyText(markdown: draft.markdown) : BodyText(lines: bodyLines(html: draft.html))
+            ? BodyText(markdown: draft.markdown) : BodyText(lines: Self.startingLines(of: draft))
         attachments = draft.attachments
         showsBcc = !draft.bcc.isEmpty
         locked = draft.locked
@@ -1064,6 +1064,21 @@ public final class ComposeModel {
             bcc: bcc.texts.joined(separator: ", "), subject: subject,
             html: body.snapshot(), attachments: attachments)
         return now == opening
+    }
+
+    /// The lines a message opens with. A reply or forward that has just been
+    /// made starts on two empty lines, the first for the cursor: the HTML
+    /// Rust writes keeps no blank line at the top, so the quote, or the
+    /// signature above it, would be the first thing in the window.
+    static func startingLines(of draft: DraftData) -> [BodyLine] {
+        let lines = bodyLines(html: draft.html)
+        guard draft.replyTo != nil, draft.draftId == nil, let first = lines.first,
+            first.spans.contains(where: {
+                $0.image != nil || !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            })
+        else { return lines }
+        let blank = BodyLine(kind: .paragraph, quote: 0, spans: [])
+        return [blank, blank] + lines
     }
 
     /// The window is closing. Words nothing has saved ask first, in Rust's
