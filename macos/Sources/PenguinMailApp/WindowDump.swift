@@ -38,7 +38,9 @@ enum WindowDump {
             text += "toolbar \"\(toolbar.identifier)\": \(toolbar.visibleItems?.count ?? 0) of \(toolbar.items.count) items fit\n"
             for item in toolbar.items {
                 let fits = shown.contains(ObjectIdentifier(item)) ? "shown " : "hidden"
-                let width = item.view.map { "\(Int($0.frame.width))pt" } ?? "-"
+                let width =
+                    (item as? NSSearchToolbarItem).map { "\(Int($0.searchField.frame.width))pt search field" }
+                    ?? item.view.map { "\(Int($0.frame.width))pt" } ?? "-"
                 text += "  \(fits) \(item.itemIdentifier.rawValue) \"\(item.label)\" \(width)\n"
             }
         } else {

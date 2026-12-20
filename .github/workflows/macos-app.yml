@@ -117,6 +117,20 @@ jobs:
           mkdir unpacked
           ditto -x -k dist/*.zip unpacked
           scripts/check-macos-app.sh --start "unpacked/Penguin Mail.app"
+      - name: Tour the archived app's windows
+        # The app draws each of its windows into a picture and writes the
+        # toolbar and view tree beside it, on the demo. The tour fails when
+        # the app crashes or does not finish, and the files are there to look
+        # at: a window that opens empty or a toolbar that does not fit.
+        if: matrix.arch == 'arm64'
+        run: scripts/tour-macos-app.sh target/macos-tour "unpacked/Penguin Mail.app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && matrix.arch == 'arm64'
+        with:
+          name: penguin-mail-window-tour
+          path: target/macos-tour
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Read the version
         id: version
         run: |
