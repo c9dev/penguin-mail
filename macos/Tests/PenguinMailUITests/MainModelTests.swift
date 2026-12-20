@@ -310,6 +310,25 @@ struct MainModelTests {
         try await until("the patch") { (model.patch?.id ?? 0) > first && model.patch?.articles.first?.messageId == id }
     }
 
+    @Test func aMainWindowOpenedAgainShowsTheMessageItKeptSelected() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        let key = model.rows[0].key
+        model.select(thread: key)
+        try await until("the conversation") { model.page != nil }
+        // Closing the window lets go of the conversation, and the Dock
+        // icon opens the window again.
+        model.stop()
+        #expect(model.page == nil)
+        await model.start()
+        #expect(model.selection == key)
+        try await until("the conversation again") { model.page != nil }
+        // Clicking the row that is still selected opens nothing new, so the
+        // pane has to be showing it already.
+    }
+
     @Test func aNotificationOpensItsThreadInAWindowThatHasNotStarted() async throws {
         let (first, mail) = try await opened()
         first.select(mailbox: .unified(standard: .inbox))

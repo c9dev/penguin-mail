@@ -521,7 +521,12 @@ public final class MainModel {
             // conversation; the new list hears both.
             if let mailbox {
                 list?.show(mailbox: mailbox)
-                if let selection { list?.selected(key: selection, byReader: false) }
+                if let selection {
+                    list?.selected(key: selection, byReader: false)
+                    // A window opened again keeps its selection, and clicking
+                    // the selected row opens nothing, so the pane shows it.
+                    conversation.show(selection)
+                }
             }
         }
         await readLook()
