@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use mailrs_domain::translate::gettext;
-use mailrs_domain::{Account, EpochMillis, GmailSignIn};
+use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::{Account, EpochMillis, GmailSignIn, Provider};
 use mailrs_store::{StoreError, accounts};
 
 use super::change::{Change, ChangeError, Whose, change_sign_in};
@@ -24,6 +24,11 @@ pub enum LinkError {
     /// The address belongs to an account another provider serves.
     #[error("{}", super::taken(.address, .provider))]
     Taken { address: String, provider: String },
+    /// A mail account of another provider holds the address, and Mail is
+    /// on for this one in Online Accounts too. Turning it off adds the
+    /// account for its calendar and contacts.
+    #[error("{}", mail_taken(.address, .provider))]
+    MailTaken { address: String, provider: String },
     #[error(transparent)]
     Goa(GoaError),
     #[error(transparent)]
@@ -40,6 +45,16 @@ fn sign_in_again() -> String {
 fn mail_off() -> String {
     // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
     gettext("Mail is turned off for this account in Online Accounts.")
+}
+
+fn mail_taken(address: &str, provider: &str) -> String {
+    fill(
+        // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address and {provider} the name of a mail provider.
+        &gettext(
+            "{address} is already in Penguin Mail as a {provider} account. To use only its calendar and contacts, turn Mail off for it in Online Accounts and add it again.",
+        ),
+        &[("address", address), ("provider", provider)],
+    )
 }
 
 fn unreachable() -> String {
@@ -63,22 +78,22 @@ pub async fn check_token(
     }
 }
 
-/// Refuses an Online Accounts account whose Mail switch is off, or that
-/// Online Accounts wants signed in again.
+/// Refuses an Online Accounts account that Online Accounts wants signed in
+/// again. A Mail switch that is off is judged against the address in `link`.
 pub fn usable(goa_account: &GoaAccount) -> Result<(), LinkError> {
-    if goa_account.mail_disabled {
-        return Err(LinkError::MailOff);
-    }
     if goa_account.attention_needed {
         return Err(LinkError::SignInAgain);
     }
     Ok(())
 }
 
-/// Links `goa_account` to Penguin Mail. An account Online Accounts has
-/// switched off or wants signed in again is refused. A new address becomes
-/// an account on `Goa` and the IMAP route; an address the store already
-/// holds is taken.
+/// Links `goa_account` to Penguin Mail. An account Online Accounts wants
+/// signed in again is refused. A new address becomes an account on `Goa`
+/// and the IMAP route, and is refused when Mail is off in Online Accounts.
+/// An address a mail account of another provider holds is taken, unless
+/// Mail is off for the Online Accounts account: then it joins as a Google
+/// account for its calendar and contacts, and never reads mail. Any other
+/// address the store holds is refused.
 pub async fn link(
     connector: &Connector,
     goa_account: &GoaAccount,
@@ -94,18 +109,35 @@ pub async fn link(
         .db
         .read(move |c| accounts::account_by_email(c, &email))
         .await?;
-    if let Some(held) = held {
-        return Err(LinkError::Taken {
-            address: goa_account.identity.trim().to_string(),
-            provider: held.provider_name().to_string(),
-        });
-    }
+    let shown = goa_account.identity.trim().to_string();
+    let whose = match held {
+        None if goa_account.mail_disabled => return Err(LinkError::MailOff),
+        None => Whose::New {
+            email: address,
+            now,
+        },
+        Some(held) if held.provider != Provider::Gmail && held.serves_mail() => {
+            if goa_account.mail_disabled {
+                Whose::NewMailOff {
+                    email: address,
+                    now,
+                }
+            } else {
+                return Err(LinkError::MailTaken {
+                    address: shown,
+                    provider: held.provider_name().to_string(),
+                });
+            }
+        }
+        Some(held) => {
+            return Err(LinkError::Taken {
+                address: shown,
+                provider: held.provider_name().to_string(),
+            });
+        }
+    };
     let to = GmailSignIn::OnlineAccounts {
         goa_id: goa_account.id.clone(),
-    };
-    let whose = Whose::New {
-        email: address,
-        now,
     };
     let id = change_sign_in(&connector.db, &connector.secrets, whose, Change::to(to)).await?;
     connector

@@ -98,6 +98,7 @@ const CALENDARS: &str = "robin@cloud.example.org";
 async fn with_calendar_account() -> Harness {
     let h = harness().await;
     h.desk.0.borrow_mut().accounts.push(mailrs_domain::Account {
+        mail_off: false,
         id: 9,
         email: CALENDARS.into(),
         state: mailrs_domain::AccountState::Ok,
@@ -120,6 +121,43 @@ async fn get_context_says_which_account_holds_calendars_alone() {
         None,
         "a mail account reads as it did"
     );
+}
+
+/// A Google account added for its calendar at the address of the mail
+/// account, listed after it.
+async fn with_calendar_twin() -> Harness {
+    let h = harness().await;
+    h.desk.0.borrow_mut().accounts.push(mailrs_domain::Account {
+        mail_off: true,
+        id: 9,
+        email: ME.into(),
+        state: mailrs_domain::AccountState::Ok,
+        provider: mailrs_domain::Provider::Gmail,
+        provider_name: None,
+    });
+    h
+}
+
+#[tokio::test]
+async fn an_address_two_accounts_share_means_the_mailbox_to_a_mail_tool() {
+    let h = with_calendar_twin().await;
+    let account = h.tools.account_named(ME).expect("the mail account");
+    assert!(account.serves_mail());
+    assert_ne!(account.id, 9);
+}
+
+#[tokio::test]
+async fn an_address_two_accounts_share_means_the_calendar_account_to_a_calendar_tool() {
+    let h = with_calendar_twin().await;
+    assert_eq!(h.tools.any_account_named(ME).expect("an account").id, 9);
+}
+
+#[tokio::test]
+async fn get_context_marks_the_calendar_account_beside_its_mail_account() {
+    let h = with_calendar_twin().await;
+    let context = h.ok("get_context", json!({})).await;
+    assert_eq!(context["accounts"][1]["calendar_only"], json!(true));
+    assert_eq!(context["accounts"][0].get("calendar_only"), None);
 }
 
 #[tokio::test]
@@ -185,6 +223,7 @@ async fn with_calendar_accounts_alone_a_calendar_tool_needs_no_account_named() {
     {
         let mut desk = h.desk.0.borrow_mut();
         desk.accounts = vec![mailrs_domain::Account {
+            mail_off: false,
             id: h.account_id,
             email: CALENDARS.into(),
             state: mailrs_domain::AccountState::Ok,
@@ -395,6 +434,7 @@ async fn list_mail_says_why_a_system_label_is_empty_on_an_unsynced_account() {
     {
         let mut screen = h.desk.0.borrow_mut();
         screen.accounts.push(mailrs_domain::Account {
+            mail_off: false,
             id: cold_id,
             email: "cold@example.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -1107,6 +1147,7 @@ async fn categorize_sender_asks_then_moves_their_mail_and_sorts_the_rest() {
 #[test]
 fn the_categorize_question_names_the_accounts_provider() {
     let account = mailrs_domain::Account {
+        mail_off: false,
         id: 1,
         email: ME.into(),
         state: mailrs_domain::AccountState::Ok,
@@ -1124,6 +1165,7 @@ fn the_categorize_question_names_the_accounts_provider() {
 #[test]
 fn the_categorize_question_for_a_microsoft_account_makes_no_mention_of_a_rule() {
     let account = mailrs_domain::Account {
+        mail_off: false,
         id: 1,
         email: "dana@outlook.com".into(),
         state: mailrs_domain::AccountState::Ok,

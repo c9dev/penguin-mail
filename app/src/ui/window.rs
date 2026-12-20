@@ -1599,9 +1599,8 @@ impl MainWindow {
         // everything worded by what the accounts offer for mail is built
         // from the accounts that have mail. The calendar lists every
         // account, so the others are kept aside for it.
-        let (data, calendar_accounts): (Vec<_>, Vec<_>) = data
-            .into_iter()
-            .partition(|(a, _)| a.provider.serves_mail());
+        let (data, calendar_accounts): (Vec<_>, Vec<_>) =
+            data.into_iter().partition(|(a, _)| a.serves_mail());
         self.listing.accounts_live(&live);
         let mailboxes = data
             .iter()
@@ -2477,10 +2476,13 @@ impl MainWindow {
     /// Mail uses, so this is the one path a permission or the banner
     /// needs. An IMAP or POP3 account has no consent to run.
     fn grant(self: &Rc<Self>, email: String) {
+        // The consent belongs to the Google account when a mail account of
+        // another provider holds the same address.
         let account = self
             .accounts()
             .into_iter()
-            .find(|account| account.email.eq_ignore_ascii_case(&email));
+            .filter(|account| account.email.eq_ignore_ascii_case(&email))
+            .max_by_key(|account| account.provider == mailrs_domain::Provider::Gmail);
         match account {
             Some(account) => {
                 if let Some(browser) = Browser::of(account.provider) {
@@ -3431,7 +3433,7 @@ impl MainWindow {
                     ));
                     // A calendar account has no mail for the list to read
                     // again.
-                    win.refresh_accounts(if account.provider.serves_mail() {
+                    win.refresh_accounts(if account.serves_mail() {
                         Reload::Yes
                     } else {
                         Reload::No
@@ -3495,6 +3497,13 @@ impl MainWindow {
     }
 
     fn sign_in_again(self: &Rc<Self>, account: Account) {
+        // A Google account added for its calendar has only the built-in
+        // client's token to renew: no app password, and Online Accounts
+        // holds nothing of it.
+        if account.mail_off {
+            self.sign_in_in_browser(Browser::Google, Some(account.email));
+            return;
+        }
         // A Gmail account that reads its mail over IMAP signs in again
         // with a new app password, and one on Online Accounts signs in
         // again there.
@@ -3598,7 +3607,8 @@ impl MainWindow {
                 let account = app
                     .accounts()
                     .into_iter()
-                    .find(|account| account.email.eq_ignore_ascii_case(address))?;
+                    .filter(|account| account.email.eq_ignore_ascii_case(address))
+                    .max_by_key(|account| account.provider == mailrs_domain::Provider::Gmail)?;
                 app.google_sign_in(account.id)
             });
         let own_account = held
@@ -5551,6 +5561,7 @@ mod tests {
     #[test]
     fn a_mailbox_of_a_removed_account_is_gone() {
         let account = |id| Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.com"),
             state: AccountState::Ok,

@@ -26,6 +26,7 @@ fn lists(h: &Harness) -> Mailboxes<Connected> {
 
 fn scope(h: &Harness) -> Scope {
     Scope::of_mail_accounts(&[Account {
+        mail_off: false,
         id: h.account_id,
         email: "me@example.com".into(),
         state: AccountState::Ok,
@@ -801,6 +802,7 @@ async fn smart_folders_keep_each_accounts_selected_mailbox() {
         (second_id, "second@example.com"),
     ]
     .map(|(id, email)| Account {
+        mail_off: false,
         id,
         email: email.into(),
         state: AccountState::Ok,

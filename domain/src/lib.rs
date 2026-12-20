@@ -128,9 +128,20 @@ pub struct Account {
     /// comes from its provider.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_name: Option<String>,
+    /// A Google account added for its calendar and contacts beside a mail
+    /// account at the same address. It never reads or sends mail, so every
+    /// mail path leaves it out and a lookup by address finds the other one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mail_off: bool,
 }
 
 impl Account {
+    /// Whether the account reads and sends mail: its provider carries mail
+    /// and the person did not add it for its calendar alone.
+    pub fn serves_mail(&self) -> bool {
+        self.provider.serves_mail() && !self.mail_off
+    }
+
     /// Who serves the account's mail, in the words the window and the
     /// assistant use: "Gmail", or the provider an IMAP account was added
     /// under. A brand, so it is not translated.
@@ -148,7 +159,7 @@ impl Account {
 pub fn mail_accounts(accounts: &[Account]) -> Vec<Account> {
     accounts
         .iter()
-        .filter(|account| account.provider.serves_mail())
+        .filter(|account| account.serves_mail())
         .cloned()
         .collect()
 }
@@ -1161,6 +1172,7 @@ pub(crate) mod tests {
     #[test]
     fn an_account_names_who_serves_it() {
         let gmail = crate::Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: crate::AccountState::Ok,
@@ -1184,6 +1196,7 @@ pub(crate) mod tests {
     #[test]
     fn mail_accounts_leave_out_a_calendar_account_and_keep_the_order() {
         let account = |id, provider| crate::Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.org"),
             state: crate::AccountState::Ok,

@@ -3300,6 +3300,7 @@ mod tests {
     #[test]
     fn a_pop3_account_row_says_its_mail_is_on_this_computer() {
         let pop3 = Account {
+            mail_off: false,
             id: 3,
             email: "dana@example.org".into(),
             state: AccountState::Ok,
@@ -3347,6 +3348,7 @@ mod tests {
     #[test]
     fn an_account_that_backs_off_names_who_is_not_answering() {
         let gmail = Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: AccountState::BackingOff,
@@ -3381,6 +3383,7 @@ mod tests {
     #[test]
     fn an_account_waiting_for_the_keyring_names_the_keyring() {
         let waiting = Account {
+            mail_off: false,
             id: 1,
             email: "dana@reyes-home.example".into(),
             state: AccountState::WaitingForKeyring,
@@ -3399,6 +3402,7 @@ mod tests {
     #[test]
     fn an_account_that_syncs_shows_no_state() {
         let fine = Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: AccountState::Ok,
@@ -3631,6 +3635,7 @@ pub(crate) mod checks {
 
     fn account(id: AccountId) -> Account {
         Account {
+            mail_off: false,
             id,
             email: format!("person{id}@example.com"),
             state: AccountState::Ok,
@@ -3717,6 +3722,7 @@ pub(crate) mod checks {
         // the drop target that starts the beat, and the beat's opener
         // reaches the rows the opening reveals.
         let account = Account {
+            mail_off: false,
             id: 7,
             email: "held@example.com".into(),
             state: AccountState::Ok,

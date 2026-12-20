@@ -126,6 +126,7 @@ app/src/ui/preferences/shared_mailbox.rs
 app/src/ui/preferences/dialog.rs
 app/src/ui/preferences/accounts.rs
 app/src/ui/preferences/google_route.rs
+app/src/ui/preferences/destinations.rs
 app/src/ui/preferences/keyboard.rs
 app/src/ui/sender_prefs.rs
 app/src/ui/sender_prefs/signature.rs

@@ -147,6 +147,7 @@ async fn connecting_needs_a_stored_refresh_token() {
         .unwrap();
     let tokens: Arc<dyn TokenStore> = Arc::new(MemoryTokenStore::default());
     let account = Account {
+        mail_off: false,
         id,
         email: "me@example.com".into(),
         state: AccountState::Ok,
@@ -393,6 +394,7 @@ async fn a_gmail_connect_gives_up_on_a_keyring_that_never_answers() {
         .await
         .unwrap();
     let account = Account {
+        mail_off: false,
         id,
         email: "me@example.com".into(),
         state: AccountState::Ok,
@@ -1887,4 +1889,38 @@ async fn a_calendar_account_also_reads_the_address_book_typed_for_it() {
     assert!(services.calendar.is_some(), "the calendar stays");
     // The book's own password never replaces the account's.
     assert_eq!(passwords.load(id).unwrap().as_deref(), Some("app-password"));
+}
+
+#[tokio::test]
+async fn an_address_only_a_calendar_account_holds_takes_a_mail_account() {
+    let (db, _dir) = store().await;
+    let passwords = Arc::new(MemoryPasswords::default());
+    let first = imap_signed_in(&db, Arc::clone(&passwords), new_fastmail("pw"), 7)
+        .await
+        .unwrap();
+    let twin = db
+        .write(|c| accounts::insert_mail_off_account(c, "dana@fastmail.com", 8))
+        .await
+        .unwrap()
+        .expect("a mail account holds the address");
+    // The mail account goes; the calendar account stays and holds the address alone.
+    let gone = first.id;
+    db.write(move |c| accounts::delete_account(c, gone))
+        .await
+        .unwrap();
+
+    let again = imap_signed_in(&db, Arc::clone(&passwords), new_fastmail("pw"), 9)
+        .await
+        .unwrap();
+
+    assert_eq!(again.provider, mailrs_domain::Provider::Imap);
+    assert_ne!(again.id, twin);
+    let found = db
+        .read(|c| accounts::accounts_at(c, "dana@fastmail.com"))
+        .await
+        .unwrap();
+    assert_eq!(
+        found.iter().map(|a| a.id).collect::<Vec<_>>(),
+        [again.id, twin]
+    );
 }

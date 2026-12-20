@@ -86,6 +86,7 @@ async fn cached_and_older_search_results_open_without_duplicate_rows() {
         h.db.clone(),
     );
     let scope = Scope::of_mail_accounts(&[Account {
+        mail_off: false,
         id: h.account_id,
         email: "me@outlook.com".into(),
         state: AccountState::Ok,
@@ -151,6 +152,7 @@ async fn search_pages_show_each_match_once_in_both_views() {
     h.bootstrap_all().await;
     h.fake.with(|s| s.search_rest_ids = true);
     let scope = Scope::of_mail_accounts(&[Account {
+        mail_off: false,
         id: h.account_id,
         email: "me@outlook.com".into(),
         state: AccountState::Ok,

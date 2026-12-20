@@ -616,20 +616,36 @@ impl<A: Accounts> Tools<A> {
     /// a mail tool naming one is told so before it reaches the account,
     /// and a tool added later gets the same answer without asking.
     fn account_named(&self, email: &str) -> Result<Account, String> {
-        let account = self.any_account_named(email)?;
-        if !account.provider.serves_mail() {
-            return Err(format!("{} holds calendars and no mail.", account.email));
+        // Two accounts may share an address when one of them is added for
+        // its calendar alone: a mail tool means the one with mail.
+        let wanted = email.trim();
+        let accounts = self.desk.accounts();
+        let named = |a: &&Account| a.email.eq_ignore_ascii_case(wanted);
+        match accounts.iter().filter(named).find(|a| a.serves_mail()) {
+            Some(account) => Ok(account.clone()),
+            None => Err(match accounts.iter().find(named) {
+                Some(account) => format!("{} holds calendars and no mail.", account.email),
+                None => format!("There is no account {email}."),
+            }),
         }
-        Ok(account)
     }
 
     /// The account a calendar or contacts tool names, a calendar account
-    /// among them.
+    /// among them. Where an address belongs to a mail account and an
+    /// account added for its calendar, the calendar tools take the second:
+    /// it exists to hold them.
     fn any_account_named(&self, email: &str) -> Result<Account, String> {
-        self.desk
+        let named: Vec<Account> = self
+            .desk
             .accounts()
             .into_iter()
-            .find(|a| a.email.eq_ignore_ascii_case(email.trim()))
+            .filter(|a| a.email.eq_ignore_ascii_case(email.trim()))
+            .collect();
+        named
+            .iter()
+            .find(|a| !a.serves_mail())
+            .or(named.first())
+            .cloned()
             .ok_or_else(|| format!("There is no account {email}."))
     }
 
@@ -832,7 +848,7 @@ impl<A: Accounts> Tools<A> {
                 });
                 // Said only of an account without mail, so the model does
                 // not hand it to a mail tool.
-                if !a.provider.serves_mail() {
+                if !a.serves_mail() {
                     account["calendar_only"] = json!(true);
                 }
                 account

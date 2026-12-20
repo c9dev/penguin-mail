@@ -37,6 +37,7 @@ mod local_rules;
 mod log_lines;
 mod mailbox;
 mod microsoft;
+mod mixed_providers;
 mod muted_replies;
 mod newsletters;
 mod outbox;

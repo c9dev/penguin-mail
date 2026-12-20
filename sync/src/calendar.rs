@@ -198,9 +198,10 @@ impl<A: Accounts> Calendar<A> {
     pub async fn add_new(
         &self,
         account_id: AccountId,
+        calendar: Option<&str>,
         events: &[Invitation],
     ) -> Result<Permitted<Added>, SyncError> {
-        self.import_where(account_id, None, events, true).await
+        self.import_where(account_id, calendar, events, true).await
     }
 
     async fn import_where(

@@ -357,7 +357,13 @@ fn an_account_from_before_the_migration_keeps_its_own_client() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_with(&path, &MIGRATIONS[..24]).unwrap();
-    let id = crate::accounts::insert_account(&conn, "me@example.com", 0).unwrap();
+    // By hand: `insert_account` reads a column a store this old lacks.
+    conn.execute(
+        "INSERT INTO accounts (email, added_at) VALUES ('me@example.com', 0)",
+        [],
+    )
+    .unwrap();
+    let id = conn.last_insert_rowid();
     drop(conn);
 
     let conn = open_with(&path, MIGRATIONS).unwrap();
@@ -1475,7 +1481,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1508,7 +1514,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1531,7 +1537,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 2]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 3]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1565,7 +1571,7 @@ fn threads_get_the_date_of_their_newest_sent_message() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 2]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1603,4 +1609,171 @@ fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal()
             .unwrap();
         assert_eq!(left, 0, "{table}");
     }
+}
+
+/// Every column of `accounts` as a person's store holds it at version 80,
+/// set away from its default, plus a mail row each in two accounts, a
+/// shared mailbox that points at its owner, and a message the first
+/// account's cascade would take with it.
+const BEFORE_MAIL_OFF: &str = "
+INSERT INTO accounts (id, email, state, backfill_cursor, backfill_done, sync_gen, added_at,
+    checked_at, oauth_client, provider, sync_state, provider_name, granted_scopes, asked_scopes,
+    rules_ran_until, pop3_remove, pop3_remove_days, pop3_first_check_done, window_days,
+    backfill_extends, mail_route, goa_id, microsoft_session, all_folders)
+VALUES
+    (1, 'me@example.com', 'ok', 'cur', 1, 7, 11, 12, 'own', 'gmail', 'st', NULL, 'g', 'a', 13,
+     'never', NULL, 0, 30, 1, 'imap', 'account_1_0', NULL, 0),
+    (2, 'pop@example.com', 'ok', NULL, 0, 2, 21, NULL, 'built_in', 'pop3', NULL, 'Posteo', NULL,
+     NULL, NULL, 'days', 9, 1, NULL, 0, 'gmail_api', NULL, NULL, 1),
+    (3, 'owner@corp.example', 'ok', NULL, 0, 1, 31, NULL, 'built_in', 'microsoft', NULL,
+     'Microsoft 365', NULL, NULL, NULL, 'never', NULL, 0, NULL, 0, 'gmail_api', NULL, 'sess', 0),
+    (4, 'shared@corp.example', 'ok', NULL, 0, 1, 41, NULL, 'built_in', 'microsoft', NULL,
+     'Microsoft 365', NULL, NULL, NULL, 'never', NULL, 0, NULL, 0, 'gmail_api', NULL, NULL, 0);
+INSERT INTO microsoft_shared (account_id, owner_id) VALUES (4, 3);
+INSERT INTO messages (account_id, id, thread_id, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+VALUES (1, 'm1', 't1', '[]', '[]', 'One', 100, '', 1, 0, 1),
+       (2, 'p1', 'q1', '[]', '[]', 'Only copy', 200, '', 1, 0, 1);
+";
+
+fn accounts_dump(conn: &Connection) -> Vec<String> {
+    let mut stmt = conn.prepare("SELECT * FROM accounts ORDER BY id").unwrap();
+    let columns = stmt.column_count();
+    stmt.query_map([], |row| {
+        (0..columns)
+            .map(|i| {
+                row.get::<_, rusqlite::types::Value>(i)
+                    .map(|v| format!("{v:?}"))
+            })
+            .collect::<Result<Vec<_>, _>>()
+            .map(|cells| cells.join("|"))
+    })
+    .unwrap()
+    .map(Result::unwrap)
+    .collect()
+}
+
+fn rows(conn: &Connection, table: &str) -> i64 {
+    conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
+        .unwrap()
+}
+
+#[test]
+fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    configure(&conn).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
+    let before = accounts_dump(&conn);
+    let columns_before: Vec<String> = conn
+        .prepare("SELECT name FROM pragma_table_info('accounts')")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+
+    migrate(&mut conn, MIGRATIONS).unwrap();
+
+    assert_eq!(schema_version(&conn).unwrap(), MIGRATIONS.len() as i64);
+    // Foreign keys are back on, and nothing the rebuild touched was cascaded away.
+    let on: i64 = conn
+        .pragma_query_value(None, "foreign_keys", |r| r.get(0))
+        .unwrap();
+    assert_eq!(on, 1);
+    assert_eq!(rows(&conn, "messages"), 2);
+    assert_eq!(rows(&conn, "microsoft_shared"), 1);
+    // Each old row reads the same, with the new columns at their defaults after it.
+    let after = accounts_dump(&conn);
+    assert_eq!(after.len(), before.len());
+    for (old, new) in before.iter().zip(&after) {
+        assert!(new.starts_with(old.as_str()), "{old} became {new}");
+    }
+    let columns_after: Vec<String> = conn
+        .prepare("SELECT name FROM pragma_table_info('accounts')")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(
+        &columns_after[..columns_before.len()],
+        columns_before.as_slice()
+    );
+    let new_columns: Vec<_> = columns_after[columns_before.len()..].to_vec();
+    assert_eq!(
+        new_columns,
+        [
+            "mail_off",
+            "invitation_calendar_account",
+            "invitation_calendar",
+            "contacts_account"
+        ]
+    );
+    // Children still follow their account: the cascade works on the new table.
+    let check: Vec<String> = conn
+        .prepare("PRAGMA foreign_key_check")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert!(check.is_empty(), "{check:?}");
+    conn.execute("DELETE FROM accounts WHERE id = 2", [])
+        .unwrap();
+    assert_eq!(rows(&conn, "messages"), 1);
+    // The owner of a shared mailbox still cannot go first.
+    assert!(
+        conn.execute("DELETE FROM accounts WHERE id = 3", [])
+            .is_err()
+    );
+}
+
+#[test]
+fn an_address_may_repeat_only_while_one_of_its_accounts_has_no_mail() {
+    let conn = crate::open_in_memory().unwrap();
+    conn.execute(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'imap')",
+        [],
+    )
+    .unwrap();
+    // A second account with mail on is refused by the index itself.
+    assert!(
+        conn.execute(
+            "INSERT INTO accounts (id, email, added_at) VALUES (2, 'me@example.com', 0)",
+            []
+        )
+        .is_err()
+    );
+    conn.execute(
+        "INSERT INTO accounts (id, email, added_at, mail_off) VALUES (2, 'me@example.com', 0, 1)",
+        [],
+    )
+    .unwrap();
+    // Turning mail on for it would make two mail accounts of one address.
+    assert!(
+        conn.execute("UPDATE accounts SET mail_off = 0 WHERE id = 2", [])
+            .is_err()
+    );
+}
+
+#[test]
+fn deleting_the_account_a_choice_names_clears_the_choice() {
+    let conn = crate::open_in_memory().unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at) VALUES (1, 'a@example.com', 0), (2, 'b@example.com', 0);
+         UPDATE accounts SET invitation_calendar_account = 2, invitation_calendar = 'work', contacts_account = 2 WHERE id = 1;
+         DELETE FROM accounts WHERE id = 2;",
+    )
+    .unwrap();
+    let (account, calendar, contacts): (Option<i64>, Option<String>, Option<i64>) = conn
+        .query_row(
+            "SELECT invitation_calendar_account, invitation_calendar, contacts_account FROM accounts WHERE id = 1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        (account, calendar, contacts),
+        (None, Some("work".into()), None)
+    );
 }

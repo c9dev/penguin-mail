@@ -2,6 +2,7 @@
 //! when the dialog closes, so the engine restarts once.
 
 mod accounts;
+mod destinations;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
 mod keyboard;
@@ -63,14 +64,6 @@ pub fn present(
         .iter()
         .map(|account| (account.clone(), offers(account.id)))
         .collect();
-    // A calendar account belongs on the Calendar page alone: the other
-    // pages that list accounts are about mail and contacts, which it has
-    // neither of.
-    let with_mail: Vec<(Account, Offers)> = offered
-        .iter()
-        .filter(|(account, _)| account.provider.serves_mail())
-        .cloned()
-        .collect();
     let mail_accounts = mailrs_domain::mail_accounts(accounts);
     let dialog = dialog::Dialog::new();
     // The phone layout. A dialog applies one breakpoint at a time, so
@@ -80,7 +73,7 @@ pub fn present(
     );
     let accounts_page = accounts_page(
         app,
-        &with_mail,
+        &offered,
         &withheld,
         grant.clone(),
         focus,
@@ -571,13 +564,22 @@ fn calendar_rows(app: &Rc<App>, settings: &Settings) -> Vec<gtk::Widget> {
 
 fn accounts_page(
     app: &Rc<App>,
-    accounts: &[(Account, Offers)],
+    everyone: &[(Account, Offers)],
     withheld: &impl Fn(AccountId) -> Withheld,
     grant: impl Fn(AccountId) + Clone + 'static,
     focus: Option<Focus<'_>>,
     dialog: &adw::ToastOverlay,
     narrow: &adw::Breakpoint,
 ) -> adw::PreferencesPage {
+    // A calendar account belongs on the Calendar page alone: the other
+    // pages that list accounts are about mail and contacts, which it has
+    // neither of.
+    let with_mail: Vec<(Account, Offers)> = everyone
+        .iter()
+        .filter(|(account, _)| account.serves_mail())
+        .cloned()
+        .collect();
+    let accounts = with_mail.as_slice();
     let settings = app.settings();
     let page = adw::PreferencesPage::builder()
         .title(gettext("Accounts"))
@@ -661,6 +663,7 @@ fn accounts_page(
             row.add_row(&subscribed_row(app, account, dialog));
         }
         google_route::rows(app, account, *offers, &row, &connect, contacts);
+        destinations::add_rows(app, account, everyone, &row);
         if let Some(owner) = app.microsoft_owner(account.id) {
             row.add_row(
                 &adw::ActionRow::builder()

@@ -23,7 +23,7 @@ pub(crate) mod mail;
 use std::sync::Arc;
 
 use mailrs_domain::calendar::series::{self, Picked, RepeatScope};
-use mailrs_domain::calendar::{Event, Occurrence, Series};
+use mailrs_domain::calendar::{self as model, Event, Occurrence, Series};
 use mailrs_domain::invitation::{self, Answer, Invitation, Method, Scope, When};
 use mailrs_domain::{AccountId, Address, EpochMillis, Provider};
 use mailrs_store::calendar as calendar_store;
@@ -107,6 +107,13 @@ pub struct Sent {
 pub struct ApiOff {
     pub service: String,
     pub enable_url: String,
+}
+
+/// A calendar of one account: where an accepted invitation is saved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Target {
+    pub account_id: AccountId,
+    pub calendar: String,
 }
 
 /// What the calendar's copy says about the event an invitation names,
@@ -539,6 +546,33 @@ impl<A: Accounts> Invitations<A> {
             needs_permission: false,
             api_off: None,
         };
+        // The person keeps their calendar in another account: the reply
+        // still goes out through this account's own mail, and the event
+        // goes to that calendar. Google or Outlook there would answer the
+        // organizer a second time if the answer went through its queue.
+        let target = self.target(account_id).await?;
+        if let Some(target) = target.as_ref().filter(|t| t.account_id != account_id) {
+            sent.told = self
+                .mail_reply(&sync, invitation, me, answer, scope, note.as_deref(), now)
+                .await?;
+            if matches!(answer, Answer::Yes | Answer::Maybe) && invitation.occurrence.is_none() {
+                self.add_to_calendar(
+                    target.account_id,
+                    Some(&target.calendar),
+                    false,
+                    invitation,
+                    now,
+                )
+                .await;
+            }
+            if sent.told != Told::Nobody {
+                let uid = invitation.uid.clone();
+                self.db
+                    .write(move |c| store::answer(c, account_id, &uid, answer))
+                    .await?;
+            }
+            return Ok(sent);
+        }
         // An occurrence whose instant this app could not work out cannot
         // be matched to one in the copy; only the emailed reply, which
         // copies the organizer's own `RECURRENCE-ID` back, can name it.
@@ -580,8 +614,13 @@ impl<A: Accounts> Invitations<A> {
         // CalDAV or JMAP server does not, so a Yes puts a whole event there.
         // One occurrence has no series to join, and the file has no guests
         // or repeat to carry.
-        if answer == Answer::Yes && missing && invitation.occurrence.is_none() {
-            self.add_to_calendar(account_id, invitation).await;
+        if matches!(answer, Answer::Yes | Answer::Maybe)
+            && missing
+            && invitation.occurrence.is_none()
+        {
+            let calendar = target.as_ref().map(|t| t.calendar.as_str());
+            self.add_to_calendar(account_id, calendar, true, invitation, now)
+                .await;
         }
         // A mailed reply leaves the copy alone: the provider's calendar
         // has not changed.
@@ -594,11 +633,18 @@ impl<A: Accounts> Invitations<A> {
         Ok(sent)
     }
 
-    /// Puts the event on the account's own calendar, when the account has
-    /// one that its mail server does not fill from invitations and the
-    /// copy lacks the event. The answer has gone out already, so a failure
+    /// Puts the event on `calendar` of the account, or its primary one, when
+    /// the account has one that its server does not fill from invitations
+    /// and the copy lacks the event. The answer has gone out already, so a failure
     /// is logged and the card keeps what it says.
-    async fn add_to_calendar(&self, account_id: AccountId, invitation: &Invitation) {
+    async fn add_to_calendar(
+        &self,
+        account_id: AccountId,
+        calendar: Option<&str>,
+        own: bool,
+        invitation: &Invitation,
+        now: EpochMillis,
+    ) {
         let Some(services) = self.accounts.services(account_id) else {
             return;
         };
@@ -609,20 +655,35 @@ impl<A: Accounts> Invitations<A> {
             .ok()
             .flatten()
             .map(|account| account.provider);
-        if !services.offers().calendar
-            || matches!(provider, None | Some(Provider::Gmail | Provider::Microsoft))
-        {
+        // Gmail and Outlook fill their own calendar from the mail they
+        // receive; another account's calendar does not.
+        let fills_itself = matches!(provider, None | Some(Provider::Gmail | Provider::Microsoft));
+        if !services.offers().calendar || (own && fills_itself) {
             return;
         }
-        let calendar = Calendar::new(
+        let books = Calendar::new(
             Arc::clone(&self.accounts),
             self.db.clone(),
             Arc::clone(&self.copy),
         );
-        if let Err(err) = calendar
-            .add_new(account_id, std::slice::from_ref(invitation))
-            .await
-        {
+        let events = std::slice::from_ref(invitation);
+        let added = if own {
+            books.add_new(account_id, calendar, events).await
+        } else {
+            // A Google or Outlook calendar cannot say whether it holds a
+            // UID, so the copy decides: an event already there, such as an
+            // invitation the organizer sent to this address as well, stays
+            // as it is.
+            match self
+                .found_on_copy(account_id, invitation, now, Near::Nearest)
+                .await
+            {
+                Ok(Some(_)) => return,
+                Ok(None) => books.import(account_id, calendar, events).await,
+                Err(err) => Err(err),
+            }
+        };
+        if let Err(err) = added {
             tracing::warn!(error = %err, "could not put the accepted invitation on the calendar");
         }
     }
@@ -912,6 +973,67 @@ impl<A: Accounts> Invitations<A> {
         .map_err(SyncError::Mime)?;
         sync.send(raw, None, None).await?;
         Ok(Told::Organizer)
+    }
+
+    /// The calendar an invitation accepted in `account_id`'s mail is saved
+    /// to, or `None` when it has nowhere to go. The one the person chose in
+    /// the account's preferences, while that account still has it and can
+    /// write to it. Else the account's own primary calendar, which the
+    /// account itself puts the event on. Else the app's default: the
+    /// primary calendar, or any calendar, the first account that has one
+    /// can write to.
+    pub async fn target(&self, account_id: AccountId) -> Result<Option<Target>, SyncError> {
+        let accounts = Arc::clone(&self.accounts);
+        let found = self
+            .db
+            .read(move |c| {
+                let writable = |account: AccountId| -> mailrs_store::Result<Vec<model::Calendar>> {
+                    if accounts
+                        .services(account)
+                        .is_none_or(|s| s.calendar.is_none())
+                    {
+                        return Ok(Vec::new());
+                    }
+                    Ok(calendar_store::calendars(c, account)?
+                        .into_iter()
+                        .filter(|cal| cal.access.can_write())
+                        .collect())
+                };
+                let first = |account: AccountId| -> mailrs_store::Result<Option<Target>> {
+                    let cals = writable(account)?;
+                    Ok(cals
+                        .iter()
+                        .find(|cal| cal.primary)
+                        .or(cals.first())
+                        .map(|cal| Target {
+                            account_id: account,
+                            calendar: cal.id.clone(),
+                        }))
+                };
+                if let Some((account, id)) =
+                    mailrs_store::accounts::invitation_calendar(c, account_id)?
+                    && writable(account)?.iter().any(|cal| cal.id == id)
+                {
+                    return Ok(Some(Target {
+                        account_id: account,
+                        calendar: id,
+                    }));
+                }
+                if let Some(own) = first(account_id)? {
+                    return Ok(Some(own));
+                }
+                // shortcut: the first account with a calendar stands in for the default
+                // account in Preferences, which this crate cannot read; read it here
+                // when a person needs the two to differ.
+                for account in mailrs_store::accounts::list_accounts(c)? {
+                    if let Some(found) = first(account.id)? {
+                        return Ok(Some(found));
+                    }
+                }
+                Ok(None)
+            })
+            .await?;
+        Ok(found)
     }
 
     fn sync(&self, account_id: AccountId) -> Result<Arc<AccountSync>, SyncError> {
