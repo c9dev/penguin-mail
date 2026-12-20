@@ -534,6 +534,13 @@ final class AppCore {
         guard CommandLine.arguments.contains("--demo-tour") else { return }
         Task { [self] in
             let folder = ProcessInfo.processInfo.environment["PENGUIN_TOUR_OUT"].map { URL(fileURLWithPath: $0) }
+            // The pictures follow the system style unless asked: this is the
+            // style Settings sets, so the system's own setting stays as it is.
+            switch ProcessInfo.processInfo.environment["PENGUIN_TOUR_APPEARANCE"] {
+            case "light": NSApp.appearance = NSAppearance(named: .aqua)
+            case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+            default: break
+            }
             @MainActor func step(_ number: Int, _ name: String) async {
                 FileHandle.standardError.write(Data("penguin-mail: tour \(number) \(name)\n".utf8))
                 // Let the window draw before it is recorded.

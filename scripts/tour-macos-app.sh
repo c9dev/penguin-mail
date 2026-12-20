@@ -9,6 +9,8 @@
 #
 #   scripts/tour-macos-app.sh [OUT-DIR] [PATH-TO-APP]
 #
+# PENGUIN_TOUR_APPEARANCE=light (or dark) draws the tour in that style, as
+# Settings > Appearance > Style does, without touching the system's setting.
 # It needs this Mac's architecture and a window server. Files go to OUT-DIR
 # (target/macos-tour by default), a PNG and a TXT per window per step.
 set -eu
