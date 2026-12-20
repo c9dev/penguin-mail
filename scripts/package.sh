@@ -25,6 +25,8 @@ debian) deb_version="$version~deb13" ;;
     exit 1
     ;;
 esac
+# The .deb's architecture follows the build computer: amd64 or arm64.
+arch=$(dpkg --print-architecture)
 tree=$(realpath "$tree")
 mkdir -p "$out"
 out=$(realpath "$out")
@@ -77,7 +79,7 @@ License: GPL-3.0+
  3 can be found in /usr/share/common-licenses/GPL-3.
 COPYRIGHT
 mkdir -p "$work/shlibs/debian"
-printf 'Source: penguin-mail\n\nPackage: penguin-mail\nArchitecture: amd64\n' \
+printf 'Source: penguin-mail\n\nPackage: penguin-mail\nArchitecture: %s\n' "$arch" \
     > "$work/shlibs/debian/control"
 depends=$(cd "$work/shlibs" && dpkg-shlibdeps -O \
     "$root/usr/bin/penguin-mail" "$root/usr/bin/penguin-mail-cli" \
@@ -86,7 +88,7 @@ size=$(du -sk --exclude=DEBIAN "$root" | cut -f1)
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: penguin-mail
 Version: $deb_version
-Architecture: amd64
+Architecture: $arch
 Maintainer: Pivotd <support@penguin-mail.com>
 Installed-Size: $size
 Depends: $depends, gpgv, gnome-online-accounts, gnome-online-accounts-gtk
@@ -123,7 +125,7 @@ if [ "$1" = remove ]; then
 fi
 POSTRM
 chmod 755 "$root/DEBIAN/postinst" "$root/DEBIAN/postrm"
-deb="penguin-mail_${deb_version}_amd64.deb"
+deb="penguin-mail_${deb_version}_$arch.deb"
 dpkg-deb --root-owner-group -Zxz --build "$root" "$out/$deb" >/dev/null
 
 # The Debian build is a .deb alone: a tarball linked against Debian's
@@ -137,7 +139,15 @@ fi
 
 # The tarball and the zip hold the same folder: the tree, the script that
 # installs it, and the licence.
-name="penguin-mail-$version-x86_64"
+case $arch in
+amd64) cpu=x86_64 ;;
+arm64) cpu=aarch64 ;;
+*)
+    echo "package.sh has no tarball name for $arch" >&2
+    exit 1
+    ;;
+esac
+name="penguin-mail-$version-$cpu"
 mkdir -p "$work/$name"
 cp -r "$tree/." "$work/$name/"
 cp scripts/install-files.sh LICENSE "$work/$name/"

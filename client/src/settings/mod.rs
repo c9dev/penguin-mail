@@ -83,6 +83,10 @@ pub struct Settings {
     pub notification_message_preview: bool,
     pub notification_bold_subject: bool,
     pub notification_preview_length: NotificationPreviewLength,
+    /// What the top bar's tray icon shows, if the desktop has one.
+    pub top_bar_icon: TopBarIcon,
+    /// Holiday dress for the garland, the empty panes and the icon.
+    pub seasonal: crate::seasonal::Seasonal,
     /// The general default account; each task can follow it or keep its context.
     pub default_account: Option<String>,
     /// Per-task choices, preserving context unless the person overrides it.
@@ -665,6 +669,8 @@ impl Default for Settings {
             notification_message_preview: false,
             notification_bold_subject: false,
             notification_preview_length: NotificationPreviewLength::Medium,
+            top_bar_icon: TopBarIcon::default(),
+            seasonal: crate::seasonal::Seasonal::default(),
             never_translate: Vec::new(),
             default_account: None,
             account_defaults: AccountDefaults::default(),
@@ -1031,6 +1037,26 @@ impl Choice for NotificationPreviewLength {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TopBarIcon {
+    #[default]
+    WithCount,
+    IconOnly,
+    Hidden,
+}
+
+impl Choice for TopBarIcon {
+    const ALL: &'static [Self] = &[Self::WithCount, Self::IconOnly, Self::Hidden];
+    fn label(self) -> String {
+        match self {
+            Self::WithCount => gettext("With Unread Count"),
+            Self::IconOnly => gettext("Icon Only"),
+            Self::Hidden => gettext("Hidden"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum TextSize {
@@ -1270,7 +1296,7 @@ impl Settings {
     /// [`Settings::open`] instead, which keeps a broken file safe.
     pub fn load(path: &Path) -> Settings {
         match std::fs::read_to_string(path) {
-            Ok(text) => toml::from_str(&text).unwrap_or_else(|err| {
+            Ok(text) => file::parse(&text).unwrap_or_else(|err| {
                 tracing::warn!(path = %path.display(), error = %err, "ignoring unreadable settings");
                 Settings::default()
             }),
@@ -1706,6 +1732,16 @@ mod tests {
             restored.notification_preview_length,
             NotificationPreviewLength::Long
         );
+    }
+
+    #[test]
+    fn the_top_bar_icon_shows_the_count_until_changed_and_survives_restart() {
+        let mut settings: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(settings.top_bar_icon, TopBarIcon::WithCount);
+        Change::TopBarIcon(TopBarIcon::Hidden).apply(&mut settings);
+        let restored: Settings =
+            serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(restored.top_bar_icon, TopBarIcon::Hidden);
     }
 
     #[test]

@@ -336,6 +336,7 @@ mod tests {
 
     fn dana() -> (Account, Option<String>) {
         let account = Account {
+            mail_off: false,
             id: 4,
             email: "dana@example.com".into(),
             state: AccountState::Ok,

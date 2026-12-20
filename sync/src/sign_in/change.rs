@@ -21,6 +21,9 @@ use crate::passwords::{PasswordError, PasswordStore, Secrets};
 pub(crate) enum Whose {
     /// An address the store does not hold yet.
     New { email: String, now: EpochMillis },
+    /// An address a mail account already holds, taken by a Google account
+    /// that never carries mail.
+    NewMailOff { email: String, now: EpochMillis },
     /// The account `id`.
     Held(AccountId),
 }
@@ -91,7 +94,9 @@ static LOCKS: LazyLock<Mutex<HashMap<String, Weak<AsyncMutex<()>>>>> =
 
 fn lock_for(whose: &Whose) -> Arc<AsyncMutex<()>> {
     let key = match whose {
-        Whose::New { email, .. } => format!("new:{}", email.to_lowercase()),
+        Whose::New { email, .. } | Whose::NewMailOff { email, .. } => {
+            format!("new:{}", email.to_lowercase())
+        }
         Whose::Held(id) => format!("held:{id}"),
     };
     let mut locks = LOCKS.lock().unwrap_or_else(|e| e.into_inner());
@@ -129,8 +134,9 @@ pub(crate) async fn change_sign_in(
     } = change;
     let lock = lock_for(&whose);
     let _one_at_a_time = lock.lock().await;
+    let mail_off = matches!(whose, Whose::NewMailOff { .. });
     match whose {
-        Whose::New { email, now } => {
+        Whose::New { email, now } | Whose::NewMailOff { email, now } => {
             let stored = Stored::of(to, token.as_ref(), password.as_ref(), false);
             // The row exists before its secrets do. A crash between the two
             // would leave an account that looks signed in and holds nothing,
@@ -143,10 +149,22 @@ pub(crate) async fn change_sign_in(
             let address = email.clone();
             let id = db
                 .write(move |c| {
-                    if let Some(held) = accounts::account_by_email(c, &email)? {
-                        return Ok(Err(held.provider_name().to_string()));
-                    }
-                    let id = accounts::insert_account(c, &email, now)?;
+                    let id = if mail_off {
+                        match accounts::insert_mail_off_account(c, &email, now)? {
+                            Some(id) => id,
+                            None => {
+                                let held = accounts::account_by_email(c, &email)?;
+                                return Ok(Err(held
+                                    .map(|a| a.provider_name().to_string())
+                                    .unwrap_or_default()));
+                            }
+                        }
+                    } else {
+                        if let Some(held) = accounts::mail_account_by_email(c, &email)? {
+                            return Ok(Err(held.provider_name().to_string()));
+                        }
+                        accounts::insert_account(c, &email, now)?
+                    };
                     stored.write(c, id)?;
                     if has_secrets {
                         accounts::set_state(c, id, AccountState::NeedsReauth)?;

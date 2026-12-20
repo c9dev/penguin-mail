@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -70 316 326" width="256" height="256">
+  <path d="M30.72 35.84H225.28A30.72 30.72 0 0 1 256 66.56V189.44A30.72 30.72 0 0 1 225.28 220.16H30.72A30.72 30.72 0 0 1 0 189.44V66.56A30.72 30.72 0 0 1 30.72 35.84Z" fill="#2a2623"/>
+  <path d="M18.94 55.73L128 139.06L237.06 55.73V185.65A15.56 15.56 0 0 1 221.49 201.22H34.51A15.56 15.56 0 0 1 18.94 185.65Z" fill="#fbf7f0" stroke="#fbf7f0" stroke-width="5.12" stroke-linejoin="round"/>
+  <g><circle cx="76.8" cy="157.49" r="10.24" fill="#2a2623"/><circle cx="80" cy="154" r="3.2" fill="#fff"/></g><g><circle cx="179.2" cy="157.49" r="10.24" fill="#2a2623"/><circle cx="182.4" cy="154" r="3.2" fill="#fff"/></g>
+  <path d="M114.36 148.28H141.64Q144.64 148.28 141.31 151.47L130.66 172.77Q128 175.43 125.34 172.77L114.69 151.47Q111.36 148.28 114.36 148.28Z" fill="#e8660c"/>
+    <g transform="translate(206 4) rotate(14)">
+      <path d="M0 18 C -36 -6, -30 -46, 0 -28 C 30 -46, 36 -6, 0 18 Z" fill="#e01b24"/>
+      <path d="M-14 -24 C -24 -22, -26 -10, -20 -4" stroke="#ff7b8a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="52" cy="182" rx="16" ry="9" fill="#f66151" opacity=".5"/>
+    <ellipse cx="204" cy="182" rx="16" ry="9" fill="#f66151" opacity=".5"/></svg>

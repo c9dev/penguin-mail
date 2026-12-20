@@ -478,11 +478,11 @@ impl Effects for FakeEffects {
 }
 
 /// Runs the modules' futures on the test's own tokio runtime.
-struct Runtime;
+struct Runtime(tokio::runtime::Handle);
 
 impl Background for Runtime {
     fn start(&self, task: Pin<Box<dyn Future<Output = ()> + Send>>) {
-        tokio::spawn(task);
+        self.0.spawn(task);
     }
 }
 
@@ -665,6 +665,7 @@ impl Harness {
         fill_store(&sync).await.expect("the first sync runs");
         let mut syncing = HashMap::from([(account_id, sync)]);
         let mut listed = vec![Account {
+            mail_off: false,
             id: account_id,
             email: ME.into(),
             state: AccountState::Ok,
@@ -696,6 +697,7 @@ impl Harness {
             fill_store(&sync).await.expect("the second sync runs");
             syncing.insert(id, sync);
             listed.push(Account {
+                mail_off: false,
                 id,
                 email: YOU.into(),
                 state: AccountState::Ok,
@@ -768,7 +770,7 @@ impl Harness {
         });
         let tools = Tools::new(
             modules,
-            Rc::new(Runtime),
+            Rc::new(Runtime(tokio::runtime::Handle::current())),
             Rc::clone(&desk) as Rc<dyn Desk>,
             Rc::clone(&effects) as Rc<dyn Effects>,
         );

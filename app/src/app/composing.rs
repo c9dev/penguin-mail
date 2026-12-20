@@ -111,6 +111,14 @@ impl App {
         let writing = {
             let settings = self.settings.borrow();
             Writing {
+                ai: {
+                    let app = Rc::downgrade(self);
+                    Rc::new(move || {
+                        app.upgrade()
+                            .map(|app| app.settings.borrow().ai.clone())
+                            .unwrap_or_default()
+                    })
+                },
                 identities,
                 signature: mailrs_client::compose::expand_signature(
                     settings
@@ -237,6 +245,7 @@ mod tests {
             .iter()
             .zip(1..)
             .map(|(email, id)| Account {
+                mail_off: false,
                 id,
                 email: email.to_string(),
                 state: AccountState::Ok,
@@ -272,6 +281,7 @@ mod tests {
         all.insert(
             0,
             Account {
+                mail_off: false,
                 id: 9,
                 email: "robin@cloud.example.org".into(),
                 state: AccountState::Ok,

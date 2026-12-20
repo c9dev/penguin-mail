@@ -6,9 +6,11 @@ pub mod external;
 mod host;
 pub mod language;
 mod prompt;
+pub mod reading;
 pub mod run;
 pub mod sources;
 pub mod turn;
+pub mod writing;
 
 use std::collections::HashMap;
 use std::path::PathBuf;

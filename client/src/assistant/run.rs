@@ -47,7 +47,7 @@ mod calendar;
 mod catalog;
 #[cfg(test)]
 pub mod fake;
-mod mail;
+pub(super) mod mail;
 mod manage;
 mod queue;
 #[cfg(test)]
@@ -616,20 +616,36 @@ impl<A: Accounts> Tools<A> {
     /// a mail tool naming one is told so before it reaches the account,
     /// and a tool added later gets the same answer without asking.
     fn account_named(&self, email: &str) -> Result<Account, String> {
-        let account = self.any_account_named(email)?;
-        if !account.provider.serves_mail() {
-            return Err(format!("{} holds calendars and no mail.", account.email));
+        // Two accounts may share an address when one of them is added for
+        // its calendar alone: a mail tool means the one with mail.
+        let wanted = email.trim();
+        let accounts = self.desk.accounts();
+        let named = |a: &&Account| a.email.eq_ignore_ascii_case(wanted);
+        match accounts.iter().filter(named).find(|a| a.serves_mail()) {
+            Some(account) => Ok(account.clone()),
+            None => Err(match accounts.iter().find(named) {
+                Some(account) => format!("{} holds calendars and no mail.", account.email),
+                None => format!("There is no account {email}."),
+            }),
         }
-        Ok(account)
     }
 
     /// The account a calendar or contacts tool names, a calendar account
-    /// among them.
+    /// among them. Where an address belongs to a mail account and an
+    /// account added for its calendar, the calendar tools take the second:
+    /// it exists to hold them.
     fn any_account_named(&self, email: &str) -> Result<Account, String> {
-        self.desk
+        let named: Vec<Account> = self
+            .desk
             .accounts()
             .into_iter()
-            .find(|a| a.email.eq_ignore_ascii_case(email.trim()))
+            .filter(|a| a.email.eq_ignore_ascii_case(email.trim()))
+            .collect();
+        named
+            .iter()
+            .find(|a| !a.serves_mail())
+            .or(named.first())
+            .cloned()
             .ok_or_else(|| format!("There is no account {email}."))
     }
 
@@ -832,7 +848,7 @@ impl<A: Accounts> Tools<A> {
                 });
                 // Said only of an account without mail, so the model does
                 // not hand it to a mail tool.
-                if !a.provider.serves_mail() {
+                if !a.serves_mail() {
                     account["calendar_only"] = json!(true);
                 }
                 account
@@ -1042,7 +1058,16 @@ impl<A: Accounts> Tools<A> {
     }
 
     async fn read_thread(&self, input: &Value) -> ToolResult {
-        const MAX_CHARS: usize = 8000;
+        let offset = super::reading::offset(input)?;
+        let message_offset = input
+            .get("message_offset")
+            .and_then(Value::as_u64)
+            .unwrap_or(0) as usize;
+        let wanted = text(input, "message_id");
+        let headers_only = input
+            .get("headers_only")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         let (account, sync) = self.sync_for(&required(input, "account")?)?;
         let thread_id = required(input, "thread_id")?;
         let (s, t) = (Arc::clone(&sync), thread_id.clone());
@@ -1056,17 +1081,27 @@ impl<A: Accounts> Tools<A> {
         if found.is_empty() {
             return Err("That conversation was not found.".into());
         }
+        let found: Vec<_> = found
+            .into_iter()
+            .filter(|m| wanted.as_ref().is_none_or(|id| id == &m.id))
+            .collect();
+        if found.is_empty() {
+            return Err("That message is not in this conversation.".into());
+        }
+        let total = found.len();
         let mut out = Vec::new();
-        for meta in found {
+        for meta in found.into_iter().skip(message_offset).take(20) {
             let (s, id) = (Arc::clone(&sync), meta.id.clone());
-            let body = self.call(async move { s.body(&id).await }).await.ok();
-            let mut body_text = body
+            let body = if headers_only {
+                None
+            } else {
+                self.call(async move { s.body(&id).await }).await.ok()
+            };
+            let body_text = body
                 .as_ref()
                 .map(compose::body_text)
                 .unwrap_or_else(|| meta.snippet.clone());
-            if body_text.chars().count() > MAX_CHARS {
-                body_text = body_text.chars().take(MAX_CHARS).collect::<String>() + "\n[cut short]";
-            }
+            let page = super::reading::page(if headers_only { "" } else { &body_text }, offset);
             let people = |list: &[mailrs_domain::Address]| {
                 list.iter()
                     .map(|a| a.display().to_string() + " <" + &a.email + ">")
@@ -1078,7 +1113,8 @@ impl<A: Accounts> Tools<A> {
                 .filter(|l| l.kind == LabelKind::User && meta.in_mailbox(&l.id))
                 .map(|l| l.name.as_str())
                 .collect();
-            out.push(json!({
+            let body_available = body.is_some();
+            let mut entry = json!({
                 "message_id": meta.id,
                 "from": meta.from.as_ref().map(|a| format!("{} <{}>", a.display(), a.email)),
                 "to": people(&meta.to),
@@ -1091,7 +1127,8 @@ impl<A: Accounts> Tools<A> {
                 "muted": meta.is_muted(),
                 "in": roles_of(&meta),
                 "category": meta.category().map(category_name),
-                "text": body_text,
+                "text": page["text"],
+                "next_offset": page["next_offset"],
                 "invitation": body.as_ref().is_some_and(|b| b.calendar.is_some()),
                 "unsubscribe": body.as_ref().is_some_and(|b| {
                     mailrs_sync::unsubscribe::choose_with_body(
@@ -1104,9 +1141,17 @@ impl<A: Accounts> Tools<A> {
                 "attachments": body
                     .map(|b| b.attachments.iter().map(|a| a.filename.clone()).collect::<Vec<_>>())
                     .unwrap_or_default(),
-            }));
+            });
+            if !headers_only {
+                entry["body_available"] = json!(body_available);
+            }
+            out.push(entry);
         }
-        Ok(json!({"account": account.email, "thread_id": thread_id, "messages": out}))
+        let next = message_offset.saturating_add(out.len());
+        Ok(
+            json!({"account": account.email, "thread_id": thread_id, "messages": out,
+            "total_messages": total, "next_message_offset": (next < total).then_some(next)}),
+        )
     }
 
     // ---- Organizing ------------------------------------------------------

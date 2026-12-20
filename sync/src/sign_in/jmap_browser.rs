@@ -362,7 +362,7 @@ pub(crate) async fn signing_in<S: SignInServer>(
 async fn held_by(db: &Db, secrets: &Secrets, address: &str, refresh_token: &str) -> bool {
     let email = address.to_string();
     let Ok(Some(account)) = db
-        .read(move |c| accounts::account_by_email(c, &email))
+        .read(move |c| accounts::mail_account_by_email(c, &email))
         .await
     else {
         return false;

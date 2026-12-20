@@ -9,9 +9,12 @@ use mailrs_domain::translate::gettext;
 
 #[cfg(all(
     feature = "packaging-appimage",
-    not(all(target_os = "linux", target_arch = "x86_64"))
+    not(all(
+        target_os = "linux",
+        any(target_arch = "x86_64", target_arch = "aarch64")
+    ))
 ))]
-compile_error!("the AppImage package currently requires x86_64 Linux");
+compile_error!("the AppImage package requires x86_64 or aarch64 Linux");
 
 #[cfg(any(
     all(

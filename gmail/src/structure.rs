@@ -82,7 +82,7 @@ pub fn text_by_reference(payload: &MessagePart) -> Vec<(String, String)> {
             });
         let wanted = mime == "text/calendar"
             || (!has_text_calendar && mailrs_mime::is_calendar(&mime, &part.filename))
-            || ((mime == "text/plain" || mime == "text/html") && !is_file);
+            || (mailrs_mime::is_readable(&mime) && !is_file);
         if let (true, None, Some(handle)) = (wanted, &part.body.data, &part.body.attachment_id) {
             found.push((path_of(&part.part_id, multipart), handle.clone()));
         }

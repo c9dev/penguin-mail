@@ -27,7 +27,7 @@ use mailrs_client::compose::Identity;
 use mailrs_client::core::Core;
 use mailrs_client::notify;
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings};
+use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings, TopBarIcon};
 use mailrs_client::unread::{Ask, Counted, Counter, Unread};
 use mailrs_sync::mailbox::Counts;
 
@@ -131,6 +131,9 @@ pub struct App {
     /// Windows starts the icon unconditionally instead.
     #[cfg(not(windows))]
     tray_started: Cell<bool>,
+    /// A tray host is on the session bus.
+    #[cfg(not(windows))]
+    tray_host: Cell<bool>,
     /// The unread counts the sidebar, the tray and the Dock badge share.
     unread: Rc<Unread<CoreCounts>>,
     dock_badge: dock_badge::Badge,
@@ -253,6 +256,8 @@ impl App {
             calendar_files: RefCell::new(Vec::new()),
             #[cfg(not(windows))]
             tray_started: Cell::new(false),
+            #[cfg(not(windows))]
+            tray_host: Cell::new(false),
             unread: Unread::new(CoreCounts(counted_by)),
             dock_badge: dock_badge::Badge::new(&app_id),
             asked_to_replace: RefCell::default(),
@@ -487,6 +492,11 @@ impl App {
         if mcp_changed {
             self.sync_mcp_socket();
         }
+        #[cfg(not(windows))]
+        if self.settings.borrow().top_bar_icon != before.top_bar_icon {
+            self.sync_tray();
+            self.show_tray_count(self.settings.borrow().top_bar_icon == TopBarIcon::WithCount);
+        }
         self.apply_effects(&effects);
         effects
     }
@@ -496,6 +506,9 @@ impl App {
     fn apply_effects(self: &Rc<Self>, effects: &Effects) {
         if effects.has(Effect::Theme) {
             self.apply_style();
+        }
+        if effects.has(Effect::Seasonal) {
+            self.dress_tray();
         }
         if effects.has(Effect::Calendar) {
             mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
@@ -2207,14 +2220,52 @@ impl App {
             "org.kde.StatusNotifierWatcher",
             gio::BusNameWatcherFlags::NONE,
             move |_, _, _| {
-                if let Some(app) = weak.upgrade()
-                    && !app.tray_started.replace(true)
-                {
-                    app.start_tray();
+                if let Some(app) = weak.upgrade() {
+                    app.tray_host.set(true);
+                    app.sync_tray();
                 }
             },
-            |_, _| tracing::info!("the tray host went away; the icon returns when it does"),
+            {
+                let weak = Rc::downgrade(self);
+                move |_, _| {
+                    if let Some(app) = weak.upgrade() {
+                        app.tray_host.set(false);
+                    }
+                    tracing::info!("the tray host went away; the icon returns when it does");
+                }
+            },
         );
+    }
+
+    /// Brings the icon in line with Top Bar Icon: up when a host is there
+    /// and the setting is not Hidden, gone when it is Hidden. A host that
+    /// leaves does not stop it, since the icon returns by itself with the host.
+    #[cfg(not(windows))]
+    fn sync_tray(self: &Rc<Self>) {
+        if self.settings().top_bar_icon == TopBarIcon::Hidden {
+            if self.tray_started.replace(false)
+                && let Some(handle) = self.tray.lock().expect("tray slot poisoned").take()
+            {
+                self.core.spawn(async move {
+                    handle.shutdown().await;
+                });
+            }
+        } else if self.tray_host.get() && !self.tray_started.replace(true) {
+            self.start_tray();
+        }
+    }
+
+    /// Draws the count beside the icon, or leaves it off.
+    #[cfg(not(windows))]
+    fn show_tray_count(&self, show: bool) {
+        let handle = self.tray.lock().expect("tray slot poisoned").clone();
+        if let Some(handle) = handle {
+            self.core.spawn(async move {
+                handle
+                    .update(move |tray: &mut MailTray| tray.show_count = show)
+                    .await;
+            });
+        }
     }
 
     fn start_tray(self: &Rc<Self>) {
@@ -2228,17 +2279,20 @@ impl App {
         let (commands, received) = async_channel::unbounded();
         let tray = MailTray {
             unread: 0,
+            show_count: self.settings().top_bar_icon == TopBarIcon::WithCount,
             accounts: Vec::new(),
             commands,
             can_update: self.updater.is_some(),
             update: None,
             icon_theme_path: crate::tray::installed_icons(),
+            season: Vec::new(),
         };
         let slot = Arc::clone(&self.tray);
         // The icon comes up on the runtime, then takes the newest count and
         // each one after it, in order.
         let counts = self.tray_unread.subscribe();
         self.start_tray_icon(tray, slot, counts);
+        self.dress_tray();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             while let Ok(command) = received.recv().await {
@@ -2265,6 +2319,46 @@ impl App {
         });
     }
 
+    /// Puts the holiday's hat on the tray icon, or takes it off. The hat is
+    /// the app's hatted mark drawn at the sizes a host picks from.
+    fn dress_tray(self: &Rc<Self>) {
+        #[cfg(not(windows))]
+        {
+            let holiday = crate::ui::seasonal::current(&self.settings().seasonal);
+            let slot = Arc::clone(&self.tray);
+            let core = Rc::clone(&self.core);
+            glib::spawn_future_local(async move {
+                let mut icons = Vec::new();
+                if let Some(holiday) = holiday {
+                    for size in [16, 22, 24, 32, 48] {
+                        if let Some(texture) =
+                            crate::ui::seasonal::icon_texture(holiday, size).await
+                        {
+                            icons.push(crate::tray::pixmap(&texture));
+                        }
+                    }
+                }
+                // The icon registers on the runtime a moment after the app
+                // starts, so wait for it a few seconds.
+                let mut handle = None;
+                for _ in 0..20 {
+                    handle = slot.lock().expect("tray slot poisoned").clone();
+                    if handle.is_some() {
+                        break;
+                    }
+                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                }
+                if let Some(handle) = handle {
+                    core.spawn(async move {
+                        handle
+                            .update(move |tray: &mut MailTray| tray.season = icons)
+                            .await;
+                    });
+                }
+            });
+        }
+    }
+
     /// Registers the StatusNotifierItem on the runtime, then feeds it the
     /// unread counts in order. The restart that returns memory execs in
     /// place and keeps the pid, so the default name,
@@ -2287,12 +2381,14 @@ impl App {
                     tray_feed::follow(counts, move |(total, accounts)| {
                         let handle = handle.clone();
                         async move {
+                            // None once Top Bar Icon Hidden has shut the icon down.
                             handle
                                 .update(move |tray: &mut MailTray| {
                                     tray.unread = total;
                                     tray.accounts = accounts;
                                 })
-                                .await;
+                                .await
+                                .is_some()
                         }
                     })
                     .await;
@@ -2325,6 +2421,7 @@ impl App {
                             tray.accounts = accounts;
                         })
                         .await;
+                    true
                 }
             }));
     }

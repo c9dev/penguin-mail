@@ -32,10 +32,34 @@ pub fn insert_account(conn: &Connection, email: &str, now: EpochMillis) -> Resul
         params![email, now],
     )?;
     Ok(conn.query_row(
-        "SELECT id FROM accounts WHERE email = ?1",
+        "SELECT id FROM accounts WHERE email = ?1 AND mail_off = 0",
         params![email],
         |row| row.get(0),
     )?)
+}
+
+/// Adds a Google account at `email` that never carries mail, for its
+/// calendar and contacts beside the account that already has the address.
+/// `None` when the address is not held by a mail account (such an account
+/// is added the ordinary way), or when a Google account holds it already:
+/// the two would share one Google token in the keyring.
+pub fn insert_mail_off_account(
+    conn: &Connection,
+    email: &str,
+    now: EpochMillis,
+) -> Result<Option<AccountId>> {
+    let held = accounts_at(conn, email)?;
+    let other_mail = held
+        .iter()
+        .any(|a| !a.mail_off && a.provider != Provider::Gmail);
+    if !other_mail || held.iter().any(|a| a.provider == Provider::Gmail) {
+        return Ok(None);
+    }
+    conn.execute(
+        "INSERT INTO accounts (email, added_at, mail_off) VALUES (?1, ?2, 1)",
+        params![email, now],
+    )?;
+    Ok(Some(conn.last_insert_rowid()))
 }
 
 /// Every account the store holds, oldest first. A row this build cannot
@@ -43,8 +67,9 @@ pub fn insert_account(conn: &Connection, email: &str, now: EpochMillis) -> Resul
 /// or a state this one does not know. Going back to an older build then
 /// costs that account alone, and the others keep syncing.
 pub fn list_accounts(conn: &Connection) -> Result<Vec<Account>> {
-    let mut stmt =
-        conn.prepare("SELECT id, email, state, provider, provider_name FROM accounts ORDER BY id")?;
+    let mut stmt = conn.prepare(
+        "SELECT id, email, state, provider, provider_name, mail_off FROM accounts ORDER BY id",
+    )?;
     let rows = stmt.query_map([], |row| {
         Ok((
             row.get(0)?,
@@ -52,12 +77,13 @@ pub fn list_accounts(conn: &Connection) -> Result<Vec<Account>> {
             row.get(2)?,
             row.get(3)?,
             row.get(4)?,
+            row.get(5)?,
         ))
     })?;
     let mut accounts = Vec::new();
     for row in rows {
-        let (id, email, state, provider, provider_name) = row?;
-        match to_account(id, email, state, provider, provider_name) {
+        let (id, email, state, provider, provider_name, mail_off) = row?;
+        match to_account(id, email, state, provider, provider_name, mail_off) {
             Ok(account) => accounts.push(account),
             Err(StoreError::Corrupt { column, value }) => {
                 tracing::warn!(
@@ -77,32 +103,53 @@ pub fn list_accounts(conn: &Connection) -> Result<Vec<Account>> {
 /// account's primary calendar by its own address when the calendar list
 /// is out of reach.
 pub fn account(conn: &Connection, id: AccountId) -> Result<Option<Account>> {
-    let row: Option<(AccountId, String, String, String, Option<String>)> = conn
-        .query_row(
-            "SELECT id, email, state, provider, provider_name FROM accounts WHERE id = ?1",
-            params![id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                ))
-            },
-        )
-        .optional()?;
-    row.map(|(id, email, state, provider, provider_name)| {
-        to_account(id, email, state, provider, provider_name)
-    })
-    .transpose()
+    one_account(conn, "WHERE id = ?1", params![id])
 }
 
+/// The account at `email`. When a Google account added for its calendar
+/// shares the address with a mail account, the mail account: every caller
+/// that goes by an address means the mailbox. Use [`accounts_at`] to see
+/// both.
 pub fn account_by_email(conn: &Connection, email: &str) -> Result<Option<Account>> {
-    let row: Option<(AccountId, String, String, String, Option<String>)> = conn
+    one_account(
+        conn,
+        "WHERE email = ?1 ORDER BY mail_off, id",
+        params![email],
+    )
+}
+
+/// The account at `email` that has mail, or `None` when none does, though
+/// a calendar-only account may hold the address. The duplicate rule reads
+/// this: an address is taken only by an account that has mail.
+pub fn mail_account_by_email(conn: &Connection, email: &str) -> Result<Option<Account>> {
+    one_account(conn, "WHERE email = ?1 AND mail_off = 0", params![email])
+}
+
+/// Every account at `email`, the mail account first.
+pub fn accounts_at(conn: &Connection, email: &str) -> Result<Vec<Account>> {
+    Ok(list_accounts(conn)?
+        .into_iter()
+        .filter(|a| a.email == email)
+        .fold(Vec::new(), |mut found, a| {
+            match a.mail_off {
+                true => found.push(a),
+                false => found.insert(0, a),
+            }
+            found
+        }))
+}
+
+fn one_account(
+    conn: &Connection,
+    filter: &str,
+    args: impl rusqlite::Params,
+) -> Result<Option<Account>> {
+    let row: Option<(AccountId, String, String, String, Option<String>, bool)> = conn
         .query_row(
-            "SELECT id, email, state, provider, provider_name FROM accounts WHERE email = ?1",
-            params![email],
+            &format!(
+                "SELECT id, email, state, provider, provider_name, mail_off FROM accounts {filter} LIMIT 1"
+            ),
+            args,
             |row| {
                 Ok((
                     row.get(0)?,
@@ -110,12 +157,13 @@ pub fn account_by_email(conn: &Connection, email: &str) -> Result<Option<Account
                     row.get(2)?,
                     row.get(3)?,
                     row.get(4)?,
+                    row.get(5)?,
                 ))
             },
         )
         .optional()?;
-    row.map(|(id, email, state, provider, provider_name)| {
-        to_account(id, email, state, provider, provider_name)
+    row.map(|(id, email, state, provider, provider_name, mail_off)| {
+        to_account(id, email, state, provider, provider_name, mail_off)
     })
     .transpose()
 }
@@ -131,7 +179,7 @@ pub fn insert_imap_account(
     provider_name: &str,
     now: EpochMillis,
 ) -> Result<Option<AccountId>> {
-    if let Some(existing) = account_by_email(conn, email)? {
+    if let Some(existing) = mail_account_by_email(conn, email)? {
         if existing.provider != Provider::Imap {
             return Ok(None);
         }
@@ -158,7 +206,7 @@ pub fn insert_caldav_account(
     name: &str,
     now: EpochMillis,
 ) -> Result<Option<AccountId>> {
-    if account_by_email(conn, name)?.is_some() {
+    if mail_account_by_email(conn, name)?.is_some() {
         return Ok(None);
     }
     conn.execute(
@@ -180,7 +228,7 @@ pub fn insert_pop3_account(
     remove: RemoveSetting,
     now: EpochMillis,
 ) -> Result<Option<AccountId>> {
-    if let Some(existing) = account_by_email(conn, email)? {
+    if let Some(existing) = mail_account_by_email(conn, email)? {
         if existing.provider != Provider::Pop3 {
             return Ok(None);
         }
@@ -208,7 +256,7 @@ pub fn insert_jmap_account(
     provider_name: &str,
     now: EpochMillis,
 ) -> Result<Option<AccountId>> {
-    if let Some(existing) = account_by_email(conn, email)? {
+    if let Some(existing) = mail_account_by_email(conn, email)? {
         if existing.provider != Provider::Jmap {
             return Ok(None);
         }
@@ -232,7 +280,7 @@ pub fn insert_ews_account(
     email: &str,
     now: EpochMillis,
 ) -> Result<Option<AccountId>> {
-    if let Some(existing) = account_by_email(conn, email)? {
+    if let Some(existing) = mail_account_by_email(conn, email)? {
         return Ok((existing.provider == Provider::Ews).then_some(existing.id));
     }
     conn.execute(
@@ -298,7 +346,7 @@ pub fn insert_microsoft_account(
 pub fn account_by_microsoft_address(conn: &Connection, email: &str) -> Result<Option<Account>> {
     let id = conn
         .query_row(
-            "SELECT id FROM accounts WHERE email = ?1 COLLATE NOCASE",
+            "SELECT id FROM accounts WHERE email = ?1 COLLATE NOCASE AND mail_off = 0",
             [email],
             |r| r.get(0),
         )
@@ -705,12 +753,71 @@ pub fn set_asked(conn: &Connection, id: AccountId, scope: &str) -> Result<()> {
     Ok(())
 }
 
+/// The calendar the person chose for an invitation they accept in
+/// `id`'s mail: its account and its id there. `None` when they chose
+/// none, or the account they chose is gone.
+pub fn invitation_calendar(
+    conn: &Connection,
+    id: AccountId,
+) -> Result<Option<(AccountId, String)>> {
+    let row: Option<(Option<AccountId>, Option<String>)> = conn
+        .query_row(
+            "SELECT invitation_calendar_account, invitation_calendar FROM accounts WHERE id = ?1",
+            params![id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    Ok(match row {
+        Some((Some(account), Some(calendar))) => Some((account, calendar)),
+        _ => None,
+    })
+}
+
+pub fn set_invitation_calendar(
+    conn: &Connection,
+    id: AccountId,
+    choice: Option<(AccountId, &str)>,
+) -> Result<()> {
+    let (account, calendar) = choice.unzip();
+    conn.execute(
+        "UPDATE accounts SET invitation_calendar_account = ?2, invitation_calendar = ?3 WHERE id = ?1",
+        params![id, account, calendar],
+    )?;
+    Ok(())
+}
+
+/// The account whose contacts get the new recipients of mail sent from
+/// `id`, when the person chose another than `id` itself.
+pub fn contacts_account(conn: &Connection, id: AccountId) -> Result<Option<AccountId>> {
+    Ok(conn
+        .query_row(
+            "SELECT contacts_account FROM accounts WHERE id = ?1",
+            params![id],
+            |row| row.get(0),
+        )
+        .optional()?
+        .flatten())
+}
+
+pub fn set_contacts_account(
+    conn: &Connection,
+    id: AccountId,
+    target: Option<AccountId>,
+) -> Result<()> {
+    conn.execute(
+        "UPDATE accounts SET contacts_account = ?2 WHERE id = ?1",
+        params![id, target],
+    )?;
+    Ok(())
+}
+
 fn to_account(
     id: AccountId,
     email: String,
     state: String,
     provider: String,
     provider_name: Option<String>,
+    mail_off: bool,
 ) -> Result<Account> {
     let state = state
         .parse::<AccountState>()
@@ -730,6 +837,7 @@ fn to_account(
         state,
         provider,
         provider_name,
+        mail_off,
     })
 }
 
@@ -738,6 +846,119 @@ mod tests {
     use crate::open_in_memory;
 
     use super::*;
+
+    const NOW: EpochMillis = 0;
+
+    #[test]
+    fn a_calendar_only_google_account_may_share_the_address_of_a_mail_account() {
+        let conn = open_in_memory().unwrap();
+        let mail = insert_imap_account(&conn, "me@work.example", "Work", NOW)
+            .unwrap()
+            .unwrap();
+        let calendar = insert_mail_off_account(&conn, "me@work.example", NOW)
+            .unwrap()
+            .unwrap();
+        assert_ne!(mail, calendar);
+        // Every lookup by address finds the mailbox, whichever row came last.
+        assert_eq!(
+            account_by_email(&conn, "me@work.example")
+                .unwrap()
+                .unwrap()
+                .id,
+            mail
+        );
+        assert_eq!(
+            mail_account_by_email(&conn, "me@work.example")
+                .unwrap()
+                .unwrap()
+                .id,
+            mail
+        );
+        let ids: Vec<_> = accounts_at(&conn, "me@work.example")
+            .unwrap()
+            .iter()
+            .map(|a| (a.id, a.mail_off, a.serves_mail()))
+            .collect();
+        assert_eq!(ids, [(mail, false, true), (calendar, true, false)]);
+        // Adding the mail account again finds it, and does not take the twin.
+        assert_eq!(
+            insert_imap_account(&conn, "me@work.example", "Work", NOW)
+                .unwrap()
+                .unwrap(),
+            mail
+        );
+    }
+
+    #[test]
+    fn two_accounts_with_mail_cannot_share_an_address() {
+        let conn = open_in_memory().unwrap();
+        insert_imap_account(&conn, "me@work.example", "Work", NOW).unwrap();
+        // Another provider's account is told the address is taken.
+        assert_eq!(
+            insert_jmap_account(&conn, "me@work.example", "Work", NOW).unwrap(),
+            None
+        );
+        assert_eq!(
+            insert_pop3_account(&conn, "me@work.example", "Work", RemoveSetting::Never, NOW)
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn a_calendar_only_account_needs_a_mail_account_of_another_provider() {
+        let conn = open_in_memory().unwrap();
+        // Nothing holds the address: the ordinary add flow takes it.
+        assert_eq!(
+            insert_mail_off_account(&conn, "me@work.example", NOW).unwrap(),
+            None
+        );
+        // A Google account's token is keyed by its address, so two would share one.
+        insert_account(&conn, "me@gmail.example", NOW).unwrap();
+        assert_eq!(
+            insert_mail_off_account(&conn, "me@gmail.example", NOW).unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn the_mail_account_can_be_added_after_the_calendar_only_one_is_gone_or_first() {
+        let conn = open_in_memory().unwrap();
+        let mail = insert_imap_account(&conn, "me@work.example", "Work", NOW)
+            .unwrap()
+            .unwrap();
+        let calendar = insert_mail_off_account(&conn, "me@work.example", NOW)
+            .unwrap()
+            .unwrap();
+        delete_account(&conn, mail).unwrap();
+        // The twin alone no longer blocks an IMAP account at the address.
+        let again = insert_imap_account(&conn, "me@work.example", "Work", NOW)
+            .unwrap()
+            .unwrap();
+        assert_ne!(again, calendar);
+    }
+
+    #[test]
+    fn the_choices_come_back_and_clear_with_the_account_they_name() {
+        let conn = open_in_memory().unwrap();
+        let mail = insert_imap_account(&conn, "me@work.example", "Work", NOW)
+            .unwrap()
+            .unwrap();
+        let calendar = insert_mail_off_account(&conn, "me@work.example", NOW)
+            .unwrap()
+            .unwrap();
+        assert_eq!(invitation_calendar(&conn, mail).unwrap(), None);
+        set_invitation_calendar(&conn, mail, Some((calendar, "primary"))).unwrap();
+        set_contacts_account(&conn, mail, Some(calendar)).unwrap();
+        assert_eq!(
+            invitation_calendar(&conn, mail).unwrap(),
+            Some((calendar, "primary".to_string()))
+        );
+        assert_eq!(contacts_account(&conn, mail).unwrap(), Some(calendar));
+        delete_account(&conn, calendar).unwrap();
+        assert_eq!(invitation_calendar(&conn, mail).unwrap(), None);
+        assert_eq!(contacts_account(&conn, mail).unwrap(), None);
+    }
 
     #[test]
     fn an_account_this_build_cannot_read_leaves_the_others_listed() {

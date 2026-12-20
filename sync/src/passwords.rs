@@ -545,6 +545,8 @@ impl Secrets {
                     ])
                 })
             }
+            // The holder of subscriptions signs in nowhere and keeps no secret.
+            Provider::Feeds => Box::new(|| Ok(())),
             Provider::Microsoft => {
                 let tokens = Arc::clone(&self.microsoft);
                 Box::new(move || tokens.delete(id))
@@ -629,6 +631,7 @@ mod tests {
     async fn forgetting_an_imap_account_deletes_both_its_passwords() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 3,
             email: "dana@fastmail.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -654,6 +657,7 @@ mod tests {
     async fn forgetting_a_google_account_keeps_the_project() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 5,
             email: "dana@gmail.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -685,6 +689,7 @@ mod tests {
     async fn forgetting_a_jmap_account_deletes_its_secret_and_its_password() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 4,
             email: "me@fastmail.com".into(),
             state: mailrs_domain::AccountState::Ok,

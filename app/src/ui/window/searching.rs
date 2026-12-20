@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
@@ -30,6 +31,7 @@ impl MainWindow {
         let weak = Rc::downgrade(self);
         self.list.filters.connect_changed(move || {
             if let Some(win) = weak.upgrade() {
+                win.list.release_kept();
                 win.listing.reload();
             }
         });
@@ -104,6 +106,12 @@ impl Pane for ListPane {
         }
     }
 
+    fn release_kept(&self) {
+        if let Some(win) = self.window() {
+            win.list.release_kept();
+        }
+    }
+
     fn refreshing(&self, refresh: &Refresh) {
         let Some(win) = self.window() else { return };
         win.refresh_counts();
@@ -113,6 +121,36 @@ impl Pane for ListPane {
 
     fn set_rows(&self, listing: Listing) {
         let Some(win) = self.window() else { return };
+        // A screenshot hook, demo only: the inbox with nothing in it.
+        let mut listing = listing;
+        if win.core.demo
+            && let Ok(hook) = std::env::var("MAILRS_DEMO_EMPTY_INBOX")
+            && listing.empty.title == gettext("Inbox Zero")
+        {
+            // "later" shows the mail first and empties the list five
+            // seconds on, as archiving the last of it would; the lists
+            // that follow stay empty.
+            thread_local! {
+                static LATER: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+            }
+            if hook != "later" || LATER.get() == 2 {
+                listing.rows.clear();
+            } else if LATER.get() == 0 && !listing.rows.is_empty() {
+                LATER.set(1);
+                let (weak, title, icon) = (
+                    win.window.downgrade(),
+                    listing.empty.title.clone(),
+                    listing.empty.icon,
+                );
+                let list = Rc::clone(&win.list);
+                glib::timeout_add_local_once(Duration::from_secs(5), move || {
+                    LATER.set(2);
+                    if weak.upgrade().is_some() {
+                        list.set_rows(Vec::new(), &title, icon);
+                    }
+                });
+            }
+        }
         for notice in &listing.notices {
             win.toast(notice);
         }

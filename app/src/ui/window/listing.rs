@@ -62,6 +62,9 @@ pub(super) trait Pane {
     /// Redraws what a change to the mailbox on screen left stale, apart
     /// from the list, which the run lists itself.
     fn redraw(&self, redraw: &Redraw);
+    /// Another mailbox, filter or sort is about to be listed: a row kept
+    /// in the old list is let go.
+    fn release_kept(&self) {}
     /// A refresh is about to run: the counts and the open conversations
     /// it names catch up too.
     fn refreshing(&self, refresh: &Refresh);
@@ -288,6 +291,7 @@ impl ListingRun {
     pub(super) fn carry(self: &Rc<Self>, redraw: Redraw) {
         self.pane.redraw(&redraw);
         if let Some(ticket) = redraw.list {
+            self.pane.release_kept();
             self.first_page(ticket, Waiting::Spinner);
         }
     }

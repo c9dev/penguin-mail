@@ -99,6 +99,11 @@ pub struct Editor {
     /// The first and last line an edit touched since the buffer last
     /// settled, so the upkeep after it looks at those and no others.
     touched: Cell<Option<(i32, i32)>>,
+    /// The lines whose list numbers wait for the edit's signal to end.
+    /// Renumbering changes the text, and a change made while `changed`
+    /// is still going leaves GTK's own handlers after it holding stale
+    /// iterators.
+    renumber: Cell<Option<(i32, i32)>>,
     /// Lines the per-keystroke upkeep looked at, for the checks.
     #[cfg(test)]
     looked_at: Cell<usize>,
@@ -128,6 +133,7 @@ impl Editor {
             replaying: Cell::new(false),
             history_start: RefCell::new(None),
             touched: Cell::new(None),
+            renumber: Cell::new(None),
             #[cfg(test)]
             looked_at: Cell::new(0),
             #[cfg(test)]
@@ -156,6 +162,14 @@ impl Editor {
         self.buffer.connect_local("insert-text", true, move |_| {
             if let Some(editor) = weak.upgrade() {
                 editor.swap_pictures();
+                editor.renumber_lists();
+            }
+            None
+        });
+        let weak = Rc::downgrade(self);
+        self.buffer.connect_local("delete-range", true, move |_| {
+            if let Some(editor) = weak.upgrade() {
+                editor.renumber_lists();
             }
             None
         });
@@ -780,6 +794,93 @@ impl Editor {
         }
     }
 
+    /// Holds the selection, or the writer's words above the signature and history.
+    pub fn hold_writing(&self, signature: &str, separator: bool) -> Result<Held, String> {
+        let buffer = &self.buffer;
+        let (start, end) = if let Some(bounds) = buffer.selection_bounds() {
+            bounds
+        } else {
+            let mut end = self
+                .history_start
+                .borrow()
+                .as_ref()
+                .map(|(mark, _)| buffer.iter_at_mark(mark))
+                .unwrap_or_else(|| buffer.end_iter());
+            if !signature.is_empty() {
+                let line = if self.format.get() == ComposeFormat::Rich {
+                    let anchors = self.anchors.borrow();
+                    let blocks = (0..buffer.line_count())
+                        .filter_map(|line| richbuffer::read_line(buffer, &anchors, line));
+                    mailrs_client::compose::rich_signature_change(blocks, signature, "", separator)
+                        .map(|(first, _, _)| first)
+                } else {
+                    signature_change(
+                        &self.lines_to_quote(signature, separator),
+                        signature,
+                        "",
+                        separator,
+                    )
+                    .map(|change| change.first)
+                };
+                let at = line
+                    .and_then(|line| buffer.iter_at_line(line as i32))
+                    .ok_or_else(|| {
+                        gettext("The signature has changed. Select the text you want AI to edit.")
+                    })?;
+                if at.offset() < end.offset() {
+                    end = at;
+                }
+            }
+            (buffer.start_iter(), end)
+        };
+        let text = buffer.slice(&start, &end, true).to_string();
+        if text.contains('\u{fffc}') {
+            return Err(gettext(
+                "Select text without inline images to edit with AI.",
+            ));
+        }
+        Ok(Held {
+            text,
+            start: buffer.create_mark(None, &start, true),
+            end: buffer.create_mark(None, &end, false),
+        })
+    }
+
+    pub fn writing_unchanged(&self, held: &Held) -> bool {
+        self.buffer
+            .slice(
+                &self.buffer.iter_at_mark(&held.start),
+                &self.buffer.iter_at_mark(&held.end),
+                true,
+            )
+            .as_str()
+            == held.text
+    }
+
+    /// Applies reviewed plain text in one undo step, only while the held text agrees.
+    pub fn apply_writing(&self, held: &Held, text: &str) -> bool {
+        let buffer = &self.buffer;
+        let mut start = buffer.iter_at_mark(&held.start);
+        let mut end = buffer.iter_at_mark(&held.end);
+        if !self.writing_unchanged(held) {
+            return false;
+        }
+        self.busy.set(true);
+        buffer.begin_user_action();
+        let empty_before_signature = start.offset() == 0 && end.offset() == 0 && !end.is_end();
+        let mut suffix: String = held.text.chars().rev().take_while(|c| *c == '\n').collect();
+        if empty_before_signature {
+            suffix = "\n\n".into();
+        }
+        buffer.delete(&mut start, &mut end);
+        let from = start.offset();
+        buffer.insert(&mut start, &format!("{}{suffix}", text.trim_end()));
+        buffer.remove_all_tags(&buffer.iter_at_offset(from), &start);
+        buffer.end_user_action();
+        self.busy.set(false);
+        true
+    }
+
     /// Starts a link on the selected words. In Markdown the marks go in
     /// around them at once and there is nothing to ask; in rich text the
     /// words are held for [`Editor::link`] while the writer gives the
@@ -803,6 +904,10 @@ impl Editor {
 
     /// Lets go of held words without linking them.
     pub fn drop_link(&self, held: Held) {
+        self.drop_link_owned(&held);
+    }
+
+    pub fn drop_link_owned(&self, held: &Held) {
         self.buffer.delete_mark(&held.start);
         self.buffer.delete_mark(&held.end);
     }
@@ -1582,10 +1687,21 @@ impl Editor {
         // a change of ours in between would leave GTK's history out of
         // step with the buffer.
         if !replaying {
-            let _looked = richbuffer::renumber(buffer, first, last);
-            #[cfg(test)]
-            self.looked_at.set(self.looked_at.get() + _looked);
+            let (from, to) = self.renumber.get().unwrap_or((first, last));
+            self.renumber.set(Some((from.min(first), to.max(last))));
         }
+        self.busy.set(false);
+    }
+
+    /// Keeps list numbers in order once the edit's own signal is over.
+    fn renumber_lists(&self) {
+        let Some((first, last)) = self.renumber.take() else {
+            return;
+        };
+        self.busy.set(true);
+        let _looked = richbuffer::renumber(&self.buffer, first, last);
+        #[cfg(test)]
+        self.looked_at.set(self.looked_at.get() + _looked);
         self.busy.set(false);
     }
 
@@ -1732,7 +1848,72 @@ pub(super) mod checks {
     use mailrs_client::compose::restyle_signature;
     use mailrs_client::richtext::Span;
 
+    fn a_reviewed_suggestion_preserves_the_signature_and_can_be_undone() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            for separator in [false, true] {
+                let view = gtk::TextView::new();
+                let editor = Editor::new(&view, format);
+                editor.fill(
+                    &mailrs_client::compose::with_signature(
+                        "**Hello** [there](https://example.com)\n\n- First\n- Second",
+                        "Dana",
+                        separator,
+                    ),
+                    None,
+                    &[],
+                );
+                let original = editor.source();
+                let original_rich = editor.rich();
+                let held = editor.hold_writing("Dana", separator).unwrap();
+                assert!(!held.text.contains("Dana"));
+                assert!(editor.apply_writing(&held, "Good morning"));
+                assert!(editor.source().contains("Dana"));
+                editor.buffer.undo();
+                assert_eq!(editor.source(), original);
+                if format == ComposeFormat::Rich {
+                    assert_eq!(editor.rich(), original_rich);
+                }
+                editor.buffer.redo();
+                assert!(editor.source().contains("Good morning"));
+                editor.buffer.undo();
+                assert_eq!(editor.source(), original);
+                editor.drop_link(held);
+                let held = editor.hold_writing("Dana", separator).unwrap();
+                editor.buffer.insert_at_cursor("Changed");
+                assert!(!editor.apply_writing(&held, "Too late"));
+                editor.drop_link(held);
+            }
+        }
+    }
+
+    fn a_changed_signature_requires_an_explicit_selection() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            for text in [
+                mailrs_client::compose::with_signature("Hello", "Dana, Support", true),
+                "Hello".into(),
+            ] {
+                editor.fill(&text, None, &[]);
+                assert!(editor.hold_writing("Dana", true).is_err());
+                let buffer = view.buffer();
+                let original = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                buffer.select_range(&buffer.start_iter(), &buffer.iter_at_offset(5));
+                let held = editor.hold_writing("Dana", true).unwrap();
+                assert!(editor.apply_writing(&held, "Hi"));
+                assert_eq!(
+                    buffer.text(&buffer.start_iter(), &buffer.end_iter(), false),
+                    original.replacen("Hello", "Hi", 1)
+                );
+                editor.drop_link(held);
+            }
+        }
+    }
+
     pub fn run() {
+        a_changed_signature_requires_an_explicit_selection();
+        a_reviewed_suggestion_preserves_the_signature_and_can_be_undone();
+        a_large_signature_survives_paste_and_delete();
         a_style_goes_on_the_selection_and_comes_off_again();
         a_style_chosen_at_the_cursor_goes_on_what_is_typed();
         lines_become_lists_and_headings();
@@ -2739,6 +2920,72 @@ three",
             assert!(editor.swap_signature(old, "Dana Reyes", true));
             assert_eq!(editor.rich().blocks.last(), Some(&quote));
         }
+    }
+
+    /// GTK warns about a stale iterator when a handler changes the text
+    /// inside an edit's signal, and a loop on such an iterator froze the
+    /// composer. Counts those warnings; a watchdog ends a hang.
+    fn a_large_signature_survives_paste_and_delete() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        static STALE: AtomicUsize = AtomicUsize::new(0);
+        glib::log_set_writer_func(|level, fields| {
+            let stale = fields.iter().any(|f| {
+                f.key() == "MESSAGE"
+                    && f.value_str()
+                        .is_some_and(|m| m.contains("Invalid text buffer iterator"))
+            });
+            if stale {
+                STALE.fetch_add(1, Ordering::SeqCst);
+            }
+            glib::log_writer_default(level, fields)
+        });
+        let finished = std::sync::Arc::new(AtomicBool::new(false));
+        let watching = finished.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(120));
+            if !watching.load(Ordering::SeqCst) {
+                eprintln!("the composer hung on a large signature");
+                std::process::abort();
+            }
+        });
+        let mut sig = String::from("-- \n**Dana Reyes**  \nSales\n\n");
+        for n in 0..20 {
+            sig.push_str(&format!("| Name {n} | [site](https://example.com/{n}) |\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("- item {n} with *style* and **bold**\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("{}. numbered **{n}**\n", n + 1));
+        }
+        let body = format!("Hi Ann,\n\nSome words.\n\n{sig}\nOn Monday, Ann wrote:\n> hi\n");
+        let (_view, editor) = opened(&body);
+        let end = editor.buffer.end_iter().offset();
+        for at in [0, 5, end / 2, end - 3] {
+            cursor_at(&editor, at);
+            editor.buffer.begin_user_action();
+            editor.buffer.insert_at_cursor("pasted\nlines\n1. a\n2. b");
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            select(&editor, at, at + 40);
+            editor.buffer.begin_user_action();
+            editor.buffer.delete_selection(true, true);
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            editor.paste_markdown("# head\n\n- one\n- two\n\n**bold** text");
+            for _ in 0..3 {
+                editor.view.emit_by_name::<()>("backspace", &[]);
+            }
+            editor.buffer.undo();
+            editor.buffer.undo();
+            editor.buffer.redo();
+        }
+        finished.store(true, Ordering::SeqCst);
+        assert_eq!(
+            STALE.load(Ordering::SeqCst),
+            0,
+            "an edit left GTK a stale iterator"
+        );
     }
 
     fn a_new_signature_leaves_the_cursor_and_undo_alone() {
