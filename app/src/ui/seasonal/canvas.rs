@@ -86,8 +86,11 @@ impl Canvas {
 
     /// One burst of confetti over the scene.
     pub fn burst(&self) {
-        if self.imp().moving() {
-            self.imp().burst_due.set(true);
+        // The scene may not be drawn yet: the inbox empties as its page
+        // appears, so the burst waits for the first frame that moves.
+        let imp = self.imp();
+        if !imp.still.get() && imp.motion.get() && animations_on() {
+            imp.burst_due.set(true);
             self.queue_draw();
         }
     }
@@ -222,7 +225,9 @@ mod imp {
                     } else {
                         nominal_h as i32
                     };
-                    (h, h, -1, -1)
+                    // It draws to fit whatever it is given, so it asks for no
+                    // minimum and only hopes for its natural height.
+                    (0, h, -1, -1)
                 }
             }
         }
@@ -243,6 +248,7 @@ mod imp {
         }
 
         fn unmap(&self) {
+            self.burst_due.set(false);
             self.unwatch();
             self.stop();
             if let Some(resize) = self.resize.take() {
