@@ -6,12 +6,51 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use gtk::glib;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::update::State;
 
 pub(crate) const REPOSITORY: &str = "https://github.com/c9dev/penguin-mail";
 pub(crate) const DONATE_URL: &str = "https://github.com/sponsors/g0shed";
+
+/// The icon sets the app draws with, each under its licence. Font Awesome's
+/// licence asks for its credit text to appear, so every row shows its set's
+/// credit line.
+fn credits_dialog() -> adw::Dialog {
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Icon Sets"))
+        .description(gettext(
+            "Penguin Mail can draw its icons in these sets, each used under its own license.",
+        ))
+        .build();
+    let row = |title: &str, subtitle: String| {
+        let row = adw::ActionRow::builder()
+            .title(title)
+            .subtitle(glib::markup_escape_text(&subtitle))
+            .subtitle_selectable(true)
+            .build();
+        group.add(&row);
+    };
+    row(
+        "Adwaita",
+        "GNOME Project, LGPL-3.0-or-later or CC BY-SA 3.0".into(),
+    );
+    for style in crate::icon_theme::bundled() {
+        row(style.label, format!("{}. {}", style.licence, style.credit));
+    }
+    let page = adw::PreferencesPage::new();
+    page.add(&group);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_content(Some(&page));
+    adw::Dialog::builder()
+        .title(gettext("Credits"))
+        .content_width(460)
+        .content_height(560)
+        .child(&view)
+        .build()
+}
 
 /// The OS this build runs on, named in the About window's one-line
 /// description. A proper noun: translators keep it as it is.
@@ -164,6 +203,8 @@ impl About {
         updates.append(&status);
         content.append(&updates);
 
+        // The dialog does not exist yet; the Credits row opens over it.
+        let dialog_slot: Rc<glib::WeakRef<adw::Dialog>> = Rc::default();
         let links = gtk::ListBox::builder()
             .selection_mode(gtk::SelectionMode::None)
             .margin_top(24)
@@ -200,6 +241,19 @@ impl About {
             None,
             format!("{REPOSITORY}/issues/new/choose"),
         );
+        let credits = adw::ActionRow::builder()
+            .title(gettext("Credits"))
+            .subtitle(gettext("Icon sets and their licenses"))
+            .activatable(true)
+            .build();
+        credits.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        let about = dialog_slot.clone();
+        credits.connect_activated(move |_| {
+            if let Some(parent) = about.upgrade() {
+                credits_dialog().present(Some(&parent));
+            }
+        });
+        links.append(&credits);
         link(
             gettext("License"),
             Some("GPL-3.0-or-later"),
@@ -223,6 +277,7 @@ impl About {
             .child(&view)
             .build();
 
+        dialog_slot.set(Some(&dialog));
         Rc::new(About {
             dialog,
             updates,

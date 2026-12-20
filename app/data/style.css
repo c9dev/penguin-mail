@@ -2501,3 +2501,13 @@ window.season-colour { --accent-fg-color: #ffffff; }
 
 /* A holiday's tile in Preferences: its scene, and greyed while it is off. */
 .holiday-tile.off .holiday-preview { filter: grayscale(1) opacity(0.4); }
+
+/* Icon Style page (Preferences > Appearance): a card for each style, the
+   chosen one outlined in the accent. */
+.icon-style-card {
+  padding: 14px;
+}
+.icon-style-card:checked {
+  background-color: alpha(var(--accent-bg-color), 0.12);
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}

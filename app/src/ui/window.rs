@@ -4993,6 +4993,8 @@ impl MainWindow {
             }
             // The app follows the light or dark choice; no window to redraw.
             Effect::Theme => {}
+            // The app swaps the icon theme; every icon redraws itself.
+            Effect::IconStyle => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
                 // The View menu's check follows the Preferences switch.

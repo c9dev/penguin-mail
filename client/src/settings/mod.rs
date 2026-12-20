@@ -72,6 +72,9 @@ pub struct Settings {
     /// startup, before the web engine starts.
     pub software_rendering: bool,
     pub color_scheme: ColorScheme,
+    /// The icon style's id: `adwaita`, `system` or a bundled set's, such as
+    /// `lucide`. An id the app does not know draws as Adwaita.
+    pub icon_style: String,
     /// The locale the interface speaks, such as `pt_PT`. Empty follows the
     /// desktop. Read once at startup, since GTK reads its own locale then
     /// and never again.
@@ -669,6 +672,7 @@ impl Default for Settings {
             sidebar: SidebarLayout::default(),
             software_rendering: false,
             color_scheme: ColorScheme::System,
+            icon_style: "adwaita".to_owned(),
             language: String::new(),
             notifications: true,
             notification_previews: true,
