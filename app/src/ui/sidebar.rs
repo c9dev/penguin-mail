@@ -302,6 +302,8 @@ mod foot_tests {
 pub struct Sidebar {
     pub page: adw::ToolbarView,
     pub header: adw::HeaderBar,
+    /// Hangs over the top of the column in season.
+    pub garland: super::seasonal::Garland,
     /// The next event, above Undo Send at the foot of the card. Belongs
     /// to the Mail space only; hidden while the calendar shows.
     pub next: NextEvent,
@@ -651,7 +653,8 @@ impl Sidebar {
             .margin_start(8)
             .margin_end(8)
             .build();
-        page.add_top_bar(&header);
+        let garland = super::seasonal::Garland::wrap(&header);
+        page.add_top_bar(&garland.widget);
         page.set_content(Some(&content));
         let next = NextEvent::new();
         let undo = UndoPill::new();
@@ -667,6 +670,7 @@ impl Sidebar {
         let sidebar = Rc::new(Sidebar {
             page,
             header,
+            garland,
             next,
             undo,
             foot,

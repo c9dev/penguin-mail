@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
@@ -120,6 +121,14 @@ impl Pane for ListPane {
 
     fn set_rows(&self, listing: Listing) {
         let Some(win) = self.window() else { return };
+        // A screenshot hook, demo only: the inbox with nothing in it.
+        let mut listing = listing;
+        if win.core.demo
+            && std::env::var_os("MAILRS_DEMO_EMPTY_INBOX").is_some()
+            && listing.empty.title == gettext("Inbox Zero")
+        {
+            listing.rows.clear();
+        }
         for notice in &listing.notices {
             win.toast(notice);
         }

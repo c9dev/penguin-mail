@@ -1298,6 +1298,15 @@ impl MainWindow {
             settings.show_avatars,
             settings.show_protection,
         );
+        window.dress_season();
+        window.list.garland.allow(window.split.is_collapsed());
+        let weak = Rc::downgrade(&window);
+        window.split.connect_collapsed_notify(move |split| {
+            if let Some(win) = weak.upgrade() {
+                win.list.garland.allow(split.is_collapsed());
+            }
+        });
+        window.greet_season();
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
             if let Some(window) = weak.upgrade() {
@@ -4793,6 +4802,48 @@ impl MainWindow {
         self.toast(&vip_message(added, sender.display()));
     }
 
+    /// Dresses the window for today's holiday, or strips it: the style
+    /// classes that carry the accent, the garlands and the empty panes.
+    fn dress_season(&self) {
+        let settings = self.settings();
+        let holiday = super::seasonal::current(&settings.seasonal);
+        let motion = settings.seasonal.motion;
+        super::seasonal::mark(&self.window, &settings.seasonal);
+        self.sidebar.garland.set(holiday, motion);
+        self.list.set_season(holiday, motion);
+        for view in self.views() {
+            view.set_season(holiday, motion);
+        }
+    }
+
+    /// The greeting toast on a holiday's first day, once per holiday and
+    /// year. Turn Off switches Seasonal Touches off.
+    fn greet_season(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        // After the window has settled, as the mockup's toast rises late.
+        glib::timeout_add_local_once(std::time::Duration::from_millis(900), move || {
+            let Some(win) = weak.upgrade() else { return };
+            let seasonal = win.settings().seasonal;
+            let today = super::seasonal::today();
+            let Some(holiday) = super::seasonal::current(&seasonal) else {
+                return;
+            };
+            if !seasonal.greeting_due(holiday, today) || !win.window.is_visible() {
+                return;
+            }
+            let Some(app) = win.app.upgrade() else { return };
+            if let Some(change) = mailrs_client::seasonal::Seasonal::greeted(holiday, today) {
+                app.change_settings(Change::Seasonal(change));
+            }
+            let toast = super::seasonal::greeting(holiday, move || {
+                app.change_settings(Change::Seasonal(
+                    mailrs_client::seasonal::SeasonalChange::Touches(false),
+                ));
+            });
+            win.toasts.add_toast(toast);
+        });
+    }
+
     /// Brings what is on screen back in line after a settings change.
     /// `Effects` comes in the order the window wants: the accounts first,
     /// because the rows and the smart mailbox on screen read what it sets.
@@ -4874,6 +4925,7 @@ impl MainWindow {
                     view.set_toolbar(settings.toolbar.as_deref());
                 }
             }
+            Effect::Seasonal => self.dress_season(),
             Effect::ListNotices => {
                 for view in self.views() {
                     view.set_hidden_lists(settings.hidden_list_notices.clone());

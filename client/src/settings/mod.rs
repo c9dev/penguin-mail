@@ -85,6 +85,8 @@ pub struct Settings {
     pub notification_preview_length: NotificationPreviewLength,
     /// What the top bar's tray icon shows, if the desktop has one.
     pub top_bar_icon: TopBarIcon,
+    /// Holiday dress for the garland, the empty panes and the icon.
+    pub seasonal: crate::seasonal::Seasonal,
     /// The general default account; each task can follow it or keep its context.
     pub default_account: Option<String>,
     /// Per-task choices, preserving context unless the person overrides it.
@@ -668,6 +670,7 @@ impl Default for Settings {
             notification_bold_subject: false,
             notification_preview_length: NotificationPreviewLength::Medium,
             top_bar_icon: TopBarIcon::default(),
+            seasonal: crate::seasonal::Seasonal::default(),
             never_translate: Vec::new(),
             default_account: None,
             account_defaults: AccountDefaults::default(),
