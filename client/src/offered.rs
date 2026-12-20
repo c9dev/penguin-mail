@@ -838,7 +838,7 @@ pub fn kept_here_lines(accounts: &[Account]) -> Vec<String> {
 /// identities. An IMAP server keeps neither, and asking it would replace
 /// the name the person typed when adding the account with none.
 pub fn reads_send_as(account: &Account) -> bool {
-    matches!(account.provider, Provider::Gmail | Provider::Jmap)
+    account.serves_mail() && matches!(account.provider, Provider::Gmail | Provider::Jmap)
 }
 
 /// One row of the Switch to JMAP dialog: an icon, what it is, and a line
@@ -2268,6 +2268,15 @@ mod tests {
             ..fastmail()
         };
         assert!(reads_send_as(&jmap));
+    }
+
+    #[test]
+    fn a_google_account_added_for_its_calendar_is_never_asked_for_send_as() {
+        let twin = Account {
+            mail_off: true,
+            ..gmail()
+        };
+        assert!(!reads_send_as(&twin));
     }
 
     #[test]

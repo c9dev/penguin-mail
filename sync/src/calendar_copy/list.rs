@@ -239,6 +239,57 @@ impl<A: Accounts> CalendarCopy<A> {
         Ok(Permitted::Done(id))
     }
 
+    /// Subscribes to the calendar published at `typed`, a link the person
+    /// pasted, and reads it at the next tick. The calendar belongs to the
+    /// holder of subscriptions, which is added with the first one, and
+    /// is read only. `name` is empty to take the feed's own, or the host
+    /// until the first read brings it. Answers the holder and the
+    /// calendar's id, which the same link already subscribed to keeps.
+    pub async fn subscribe_feed(
+        &self,
+        typed: &str,
+        name: &str,
+        now: mailrs_domain::EpochMillis,
+    ) -> Result<(mailrs_domain::Account, String), SyncError> {
+        let url = typed.trim().to_string();
+        if list::subscription_address(&url).is_none() {
+            return Err(SyncError::Backend(BackendError::Refused(url)));
+        }
+        let name = name.trim().to_string();
+        let shown = match name.is_empty() {
+            true => list::subscription_name(&url),
+            false => name.clone(),
+        };
+        let id = format!("feed:{}", super::new_event_id());
+        let (holder, id) = self
+            .db
+            .write(move |c| {
+                let holder = mailrs_store::feeds::holder(c, now)?;
+                let id =
+                    mailrs_store::feeds::add(c, holder.id, &id, &shown, !name.is_empty(), &url)?;
+                Ok((holder, id))
+            })
+            .await?;
+        self.permission_changed(holder.id);
+        Ok((holder, id))
+    }
+
+    /// Reads a subscription now, whatever its interval says, and keeps
+    /// what it brings.
+    pub async fn refresh_feed(
+        &self,
+        account_id: AccountId,
+        calendar: &str,
+    ) -> Result<(), SyncError> {
+        let id = calendar.to_string();
+        self.db
+            .write(move |c| mailrs_store::feeds::forget(c, account_id, &id))
+            .await?;
+        self.refresh(account_id, crate::now_millis())
+            .await
+            .map(drop)
+    }
+
     /// Puts a calendar the provider publishes, such as a public holiday
     /// calendar, on the account's list by its id. `name` shows until the
     /// provider's own name arrives.

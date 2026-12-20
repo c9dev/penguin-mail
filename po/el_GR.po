@@ -445,7 +445,7 @@ msgstr "Άνοιγμα του Penguin Mail"
 msgid "New Message"
 msgstr "Νέο μήνυμα"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4116
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4124
 msgid "Check for Mail"
 msgstr "Έλεγχος για αλληλογραφία"
 
@@ -463,7 +463,7 @@ msgstr "Τι νέο υπάρχει στην έκδοση {version}"
 msgid "Check for Updates"
 msgstr "Έλεγχος για ενημερώσεις"
 
-#: app/src/tray.rs:287 app/src/ui/window.rs:4138
+#: app/src/tray.rs:287 app/src/ui/window.rs:4146
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Έξοδος"
@@ -492,7 +492,7 @@ msgstr "Τι νέο υπάρχει"
 msgid "Website"
 msgstr "Ιστότοπος"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4137
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4145
 msgid "Donate"
 msgstr "Δωρεά"
 
@@ -500,7 +500,7 @@ msgstr "Δωρεά"
 msgid "License"
 msgstr "Άδεια χρήσης"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4136
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4144
 msgid "About Penguin Mail"
 msgstr "Σχετικά με το Penguin Mail"
 
@@ -551,12 +551,12 @@ msgid "The update to {version} failed"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1733
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1734
 msgid "Copy Command"
 msgstr "Αντιγραφή εντολής"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1740
+#: app/src/ui/window.rs:1741
 msgid "Command copied"
 msgstr "Η εντολή αντιγράφηκε"
 
@@ -666,24 +666,25 @@ msgstr "Δοκιμή ξανά"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
-#: app/src/ui/composer/mod.rs:2254 app/src/ui/composer/mod.rs:2478
-#: app/src/ui/composer/mod.rs:2902 app/src/ui/composer/mod.rs:3360
-#: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
-#: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
-#: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:672
-#: app/src/ui/rules.rs:880 app/src/ui/sender_prefs.rs:210
-#: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
-#: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
-#: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:50
-#: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
-#: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:344 app/src/ui/window/images.rs:87
-#: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:79
-#: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
+#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
+#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:2254
+#: app/src/ui/composer/mod.rs:2478 app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:3360 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
+#: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
+#: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
+#: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
+#: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
+#: app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
 msgstr "Ακύρωση"
 
@@ -692,7 +693,7 @@ msgstr "Ακύρωση"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1676
+#: app/src/ui/window.rs:1677
 msgid "Sign In"
 msgstr "Σύνδεση"
 
@@ -826,9 +827,9 @@ msgid "Not Now"
 msgstr "Όχι τώρα"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
-#: app/src/ui/calendar/sidebar.rs:1054 app/src/ui/contacts_prefs.rs:517
+#: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1813
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1814
 msgid "Grant Access"
 msgstr "Παραχώρηση πρόσβασης"
 
@@ -932,8 +933,8 @@ msgstr ""
 "Ένας διακομιστής CalDAV, όπως το Nextcloud. Αν χρησιμοποιεί σύνδεση δύο "
 "βημάτων, δημιουργήστε έναν κωδικό εφαρμογής για το Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1540
-#: app/src/ui/calendar/sidebar.rs:1551
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1618
+#: app/src/ui/calendar/sidebar.rs:1629
 msgid "Add Calendar"
 msgstr "Προσθήκη ημερολογίου"
 
@@ -1004,7 +1005,7 @@ msgid "Could not sign in"
 msgstr "Αδύνατη η σύνδεση"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1341
+#: app/src/ui/calendar/sidebar.rs:1406
 msgid "Sign In Again"
 msgstr "Νέα σύνδεση"
 
@@ -1015,7 +1016,7 @@ msgstr "Χρήση ξανά του έργου σας στη Google"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2519
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2520
 msgid "Open Google Cloud"
 msgstr "Άνοιγμα του Google Cloud"
 
@@ -1116,14 +1117,14 @@ msgstr "Εξήγηση αυτής της συνομιλίας"
 msgid "Choose a Model"
 msgstr "Επιλογή μοντέλου"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4255
-#: app/src/ui/window.rs:4256
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4263
+#: app/src/ui/window.rs:4264
 msgid "Detach"
 msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5046 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5054 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Κλείσιμο"
 
@@ -1358,7 +1359,7 @@ msgstr "Επεξεργασία του {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2618 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3846
+#: app/src/ui/window.rs:3854
 msgid "Remove"
 msgstr "Αφαίρεση"
 
@@ -1404,7 +1405,7 @@ msgstr ""
 "filesystem ~/Documents. Βάλτε NAME=value μπροστά για το περιβάλλον. Ένα URL "
 "συνδέεται σε διακομιστή μέσω HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
 #: app/src/ui/composer/mod.rs:3355 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1451,7 +1452,7 @@ msgstr "Δοκιμή"
 msgid "Save"
 msgstr "Αποθήκευση"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:586
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Προσθήκη"
@@ -2352,8 +2353,8 @@ msgid "Only people who can change this calendar see the details"
 msgstr ""
 "Τις λεπτομέρειες βλέπουν μόνο όσοι μπορούν να αλλάξουν αυτό το ημερολόγιο"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:423
-#: app/src/ui/calendar/sidebar.rs:1604 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "Χρώμα"
@@ -2691,35 +2692,36 @@ msgstr[1] ""
 msgid "A calendar of your own on {account}, on every device."
 msgstr "Ένα δικό σας ημερολόγιο στον λογαριασμό {account}, σε κάθε συσκευή."
 
-#: app/src/ui/calendar/manage.rs:157
+#: app/src/ui/calendar/manage.rs:159
 msgid "Could not change the calendar list: {reason}"
 msgstr "Αδυναμία αλλαγής της λίστας ημερολογίων: {reason}"
 
-#: app/src/ui/calendar/manage.rs:167 app/src/ui/window/organize.rs:271
+#: app/src/ui/calendar/manage.rs:169 app/src/ui/window/organize.rs:271
 msgid "Could not change the color: {reason}"
 msgstr "Αδυναμία αλλαγής του χρώματος: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:295
 msgid "Rename Calendar"
 msgstr "Μετονομασία ημερολογίου"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
+#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
+#: app/src/ui/calendar/manage.rs:562
 msgid "Calendar name"
 msgstr "Όνομα ημερολογίου"
 
-#: app/src/ui/calendar/manage.rs:295 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Μετονομασία"
 
-#: app/src/ui/calendar/manage.rs:316
+#: app/src/ui/calendar/manage.rs:325
 msgid "Could not rename the calendar: {reason}"
 msgstr "Αδυναμία μετονομασίας του ημερολογίου: {reason}"
 
-#: app/src/ui/calendar/manage.rs:340
+#: app/src/ui/calendar/manage.rs:349
 msgid "Delete “{calendar}”?"
 msgstr "Διαγραφή του «{calendar}»;"
 
-#: app/src/ui/calendar/manage.rs:344 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:779
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2728,19 +2730,19 @@ msgstr "Διαγραφή του «{calendar}»;"
 msgid "Delete"
 msgstr "Διαγραφή"
 
-#: app/src/ui/calendar/manage.rs:352
+#: app/src/ui/calendar/manage.rs:361
 msgid "Deleted “{calendar}”"
 msgstr "Το «{calendar}» διαγράφηκε"
 
-#: app/src/ui/calendar/manage.rs:359
+#: app/src/ui/calendar/manage.rs:368
 msgid "Could not delete the calendar: {reason}"
 msgstr "Αδυναμία διαγραφής του ημερολογίου: {reason}"
 
-#: app/src/ui/calendar/manage.rs:377
+#: app/src/ui/calendar/manage.rs:386
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Κατάργηση εγγραφής από το «{calendar}»;"
 
-#: app/src/ui/calendar/manage.rs:381
+#: app/src/ui/calendar/manage.rs:390
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2748,35 +2750,35 @@ msgstr ""
 "Αφαιρείται από τη λίστα ημερολογίων σας στο Google Calendar σε κάθε συσκευή. "
 "Μπορείτε να εγγραφείτε ξανά αργότερα."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2399
+#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2399
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Κατάργηση εγγραφής"
 
-#: app/src/ui/calendar/manage.rs:394
+#: app/src/ui/calendar/manage.rs:403
 msgid "Could not unsubscribe: {reason}"
 msgstr "Αδυναμία κατάργησης εγγραφής: {reason}"
 
-#: app/src/ui/calendar/manage.rs:411
+#: app/src/ui/calendar/manage.rs:420
 msgid "New Calendar"
 msgstr "Νέο ημερολόγιο"
 
-#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "Δημιουργία"
 
-#: app/src/ui/calendar/manage.rs:476
+#: app/src/ui/calendar/manage.rs:485
 msgid "Could not make the calendar: {reason}"
 msgstr "Αδυναμία δημιουργίας του ημερολογίου: {reason}"
 
-#: app/src/ui/calendar/manage.rs:487
+#: app/src/ui/calendar/manage.rs:496
 msgid "Subscribe to Calendar"
 msgstr "Εγγραφή σε ημερολόγιο"
 
-#: app/src/ui/calendar/manage.rs:489
+#: app/src/ui/calendar/manage.rs:498
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2786,43 +2788,68 @@ msgstr ""
 "ή webcal. Από εκεί και πέρα το Google Calendar το λαμβάνει και το εμφανίζει "
 "σε κάθε συσκευή. Μπορείτε να το διαβάζετε αλλά όχι να το αλλάζετε."
 
-#: app/src/ui/calendar/manage.rs:499
+#: app/src/ui/calendar/manage.rs:508
 msgid "Calendar address"
 msgstr "Διεύθυνση ημερολογίου"
 
-#: app/src/ui/calendar/manage.rs:503
+#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
 msgid "Subscribe"
 msgstr "Εγγραφή"
 
-#: app/src/ui/calendar/manage.rs:526
+#: app/src/ui/calendar/manage.rs:535
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Η εγγραφή ολοκληρώθηκε. Τα συμβάντα θα εμφανιστούν μόλις το Google Calendar "
 "διαβάσει τη διεύθυνση."
 
-#: app/src/ui/calendar/manage.rs:528
+#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
 msgid "Could not subscribe: {reason}"
 msgstr "Αδυναμία εγγραφής: {reason}"
 
-#: app/src/ui/calendar/manage.rs:541
+#: app/src/ui/calendar/manage.rs:547
+msgid "Subscribe to Calendar Link"
+msgstr "Συνδρομή σε σύνδεσμο ημερολογίου"
+
+#: app/src/ui/calendar/manage.rs:549
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"Επικολλήστε τον σύνδεσμο ενός δημόσιου ημερολογίου που ξεκινά με https ή "
+"webcal. Δεν χρειάζεται σύνδεση. Μπορείτε να το διαβάσετε αλλά όχι να το "
+"αλλάξετε."
+
+#: app/src/ui/calendar/manage.rs:557
+msgid "Calendar link"
+msgstr "Σύνδεσμος ημερολογίου"
+
+#: app/src/ui/calendar/manage.rs:559
+msgid "Name (optional)"
+msgstr "Όνομα (προαιρετικό)"
+
+#: app/src/ui/calendar/manage.rs:594
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Η συνδρομή έγινε. Τα συμβάντα εμφανίζονται σε λίγο."
+
+#: app/src/ui/calendar/manage.rs:611
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr ""
 "Επίσημες αργίες από το Google Calendar, που προστίθενται στον λογαριασμό "
 "{account}."
 
-#: app/src/ui/calendar/manage.rs:554
+#: app/src/ui/calendar/manage.rs:624
 msgid "Holiday Calendars"
 msgstr "Ημερολόγια αργιών"
 
-#: app/src/ui/calendar/manage.rs:569
+#: app/src/ui/calendar/manage.rs:639
 msgid "Added"
 msgstr "Προστέθηκε"
 
-#: app/src/ui/calendar/manage.rs:592
+#: app/src/ui/calendar/manage.rs:662
 msgid "Add holidays in {region}"
 msgstr "Προσθήκη αργιών: {region}"
 
-#: app/src/ui/calendar/manage.rs:610
+#: app/src/ui/calendar/manage.rs:680
 msgid "Could not add the holidays: {reason}"
 msgstr "Αδυναμία προσθήκης των αργιών: {reason}"
 
@@ -2884,8 +2911,8 @@ msgstr "Ολοήμερα συμβάντα"
 msgid "All-day"
 msgstr "Ολοήμερα"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:361 app/src/ui/preferences.rs:1579
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1579
 #: app/src/ui/preferences.rs:1770
 msgid "%a"
 msgstr "%a"
@@ -3059,7 +3086,7 @@ msgstr "Ημερολόγιο: {name}"
 msgid "%A %-d"
 msgstr "%A %-d"
 
-#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1000
+#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1041
 msgid "%B %Y"
 msgstr "%b %Y"
 
@@ -3199,148 +3226,172 @@ msgstr "Επόμενη εβδομάδα"
 msgid "Previous Week"
 msgstr "Προηγούμενη εβδομάδα"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:622
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:663
 msgid "Next Month"
 msgstr "Επόμενος μήνας"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:621
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:662
 msgid "Previous Month"
 msgstr "Προηγούμενος μήνας"
 
-#: app/src/ui/calendar/sidebar.rs:704 app/src/ui/calendar/sidebar.rs:708
+#: app/src/ui/calendar/sidebar.rs:82
+msgid "Subscriptions"
+msgstr "Συνδρομές"
+
+#: app/src/ui/calendar/sidebar.rs:745 app/src/ui/calendar/sidebar.rs:749
 msgid "Birthdays"
 msgstr "Γενέθλια"
 
-#: app/src/ui/calendar/sidebar.rs:726
+#: app/src/ui/calendar/sidebar.rs:767
 msgid "Waiting for your answer"
 msgstr "Αναμονή για την απάντησή σας"
 
-#: app/src/ui/calendar/sidebar.rs:889
+#: app/src/ui/calendar/sidebar.rs:930
 msgid "Open mail"
 msgstr "Άνοιγμα μηνύματος"
 
-#: app/src/ui/calendar/sidebar.rs:1044
+#: app/src/ui/calendar/sidebar.rs:1090
 msgid "Grant Access to show shared calendars"
 msgstr "Παραχώρηση πρόσβασης για εμφάνιση των κοινόχρηστων ημερολογίων"
 
-#: app/src/ui/calendar/sidebar.rs:1050
+#: app/src/ui/calendar/sidebar.rs:1096
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Το Penguin Mail δεν έχει πρόσβαση στα ημερολόγια αυτού του λογαριασμού"
 
-#: app/src/ui/calendar/sidebar.rs:1062 app/src/ui/contacts_prefs.rs:405
+#: app/src/ui/calendar/sidebar.rs:1108 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "Δεν είναι συνδεδεμένο"
 
-#: app/src/ui/calendar/sidebar.rs:1067
+#: app/src/ui/calendar/sidebar.rs:1113
 msgid "The server refused the password"
 msgstr "Ο διακομιστής απέρριψε τον κωδικό"
 
-#: app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/sidebar.rs:1208
 msgid "Show or hide this account's calendars"
 msgstr "Εμφάνιση ή απόκρυψη των ημερολογίων αυτού του λογαριασμού"
 
-#: app/src/ui/calendar/sidebar.rs:1242
+#: app/src/ui/calendar/sidebar.rs:1260
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Συνδρομή. Μπορείτε μόνο να διαβάσετε αυτό το ημερολόγιο. {reason}"
+
+#: app/src/ui/calendar/sidebar.rs:1263
+msgid "Subscription. You can only read this calendar"
+msgstr "Συνδρομή. Μπορείτε μόνο να διαβάσετε αυτό το ημερολόγιο"
+
+#: app/src/ui/calendar/sidebar.rs:1307
 msgid "Calendar options"
 msgstr "Επιλογές ημερολογίου"
 
-#: app/src/ui/calendar/sidebar.rs:1247
+#: app/src/ui/calendar/sidebar.rs:1312
 msgid "Options for {calendar}"
 msgstr "Επιλογές για το {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:408
+#: app/src/ui/calendar/sidebar.rs:1355 app/src/ui/contacts_prefs.rs:408
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Σύνδεση"
 
-#: app/src/ui/calendar/sidebar.rs:1297 app/src/ui/contacts_prefs.rs:414
+#: app/src/ui/calendar/sidebar.rs:1362 app/src/ui/contacts_prefs.rs:414
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Σύνδεση του ημερολογίου για το {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1319 app/src/ui/contacts_prefs.rs:524
+#: app/src/ui/calendar/sidebar.rs:1384 app/src/ui/contacts_prefs.rs:524
 msgid "Grant Access for {account}"
 msgstr "Παραχώρηση πρόσβασης για {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1350
+#: app/src/ui/calendar/sidebar.rs:1415
 msgid "Sign in again to {account}"
 msgstr "Συνδεθείτε ξανά στο {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1363 app/src/ui/sidebar.rs:2941
+#: app/src/ui/calendar/sidebar.rs:1428 app/src/ui/sidebar.rs:2941
 msgid "Sign In Again…"
 msgstr "Νέα σύνδεση…"
 
-#: app/src/ui/calendar/sidebar.rs:1364
+#: app/src/ui/calendar/sidebar.rs:1429
 msgid "Contacts Server…"
 msgstr "Διακομιστής επαφών…"
 
-#: app/src/ui/calendar/sidebar.rs:1365 app/src/ui/sidebar.rs:2949
+#: app/src/ui/calendar/sidebar.rs:1430 app/src/ui/sidebar.rs:2949
 msgid "Remove Account…"
 msgstr "Αφαίρεση λογαριασμού…"
 
-#: app/src/ui/calendar/sidebar.rs:1379 app/src/ui/sidebar.rs:2956
+#: app/src/ui/calendar/sidebar.rs:1444 app/src/ui/sidebar.rs:2956
 msgid "Account options"
 msgstr "Επιλογές λογαριασμού"
 
-#: app/src/ui/calendar/sidebar.rs:1384 app/src/ui/sidebar.rs:2961
+#: app/src/ui/calendar/sidebar.rs:1449 app/src/ui/sidebar.rs:2961
 msgid "Options for {account}"
 msgstr "Επιλογές για {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1496
+#: app/src/ui/calendar/sidebar.rs:1566
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Μπορείτε μόνο να διαβάσετε αυτό το ημερολόγιο"
 
-#: app/src/ui/calendar/sidebar.rs:1520
+#: app/src/ui/calendar/sidebar.rs:1590
 msgid "New Calendar…"
 msgstr "Νέο ημερολόγιο…"
 
-#: app/src/ui/calendar/sidebar.rs:1521
+#: app/src/ui/calendar/sidebar.rs:1591
 msgid "Subscribe to Calendar…"
 msgstr "Εγγραφή σε ημερολόγιο…"
 
-#: app/src/ui/calendar/sidebar.rs:1522
+#: app/src/ui/calendar/sidebar.rs:1592
 msgid "Holiday Calendars…"
 msgstr "Ημερολόγια αργιών…"
 
-#: app/src/ui/calendar/sidebar.rs:1571
+#: app/src/ui/calendar/sidebar.rs:1604
+msgid "Subscribe to Calendar Link…"
+msgstr "Συνδρομή σε σύνδεσμο ημερολογίου…"
+
+#: app/src/ui/calendar/sidebar.rs:1607
+msgid "Without an Account"
+msgstr "Χωρίς λογαριασμό"
+
+#: app/src/ui/calendar/sidebar.rs:1649
 msgid "Hide from the List"
 msgstr "Απόκρυψη από τη λίστα"
 
-#: app/src/ui/calendar/sidebar.rs:1576
+#: app/src/ui/calendar/sidebar.rs:1654
 msgid "Unmute Reminders"
 msgstr "Κατάργηση σίγασης υπενθυμίσεων"
 
-#: app/src/ui/calendar/sidebar.rs:1577
+#: app/src/ui/calendar/sidebar.rs:1655
 msgid "Mute Reminders"
 msgstr "Σίγαση υπενθυμίσεων"
 
-#: app/src/ui/calendar/sidebar.rs:1596
+#: app/src/ui/calendar/sidebar.rs:1674
 msgid "Original Color"
 msgstr "Αρχικό χρώμα"
 
-#: app/src/ui/calendar/sidebar.rs:1608 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4105
+msgid "Refresh"
+msgstr "Ανανέωση"
+
+#: app/src/ui/calendar/sidebar.rs:1687 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "Μετονομασία…"
 
-#: app/src/ui/calendar/sidebar.rs:1609 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "Διαγραφή…"
 
-#: app/src/ui/calendar/sidebar.rs:1612 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1691 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "Κατάργηση εγγραφής…"
 
-#: app/src/ui/calendar/sidebar.rs:1639
+#: app/src/ui/calendar/sidebar.rs:1718
 msgid "Show {calendar}"
 msgstr "Εμφάνιση {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1657
+#: app/src/ui/calendar/sidebar.rs:1737
 msgid "Hidden Calendars"
 msgstr "Κρυφά ημερολόγια"
 
-#: app/src/ui/calendar/sidebar.rs:1677
+#: app/src/ui/calendar/sidebar.rs:1757
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} κρυφό ημερολόγιο"
@@ -4334,7 +4385,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4117
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4125
 msgid "Contacts"
 msgstr "Επαφές"
 
@@ -5033,7 +5084,7 @@ msgid "Export…"
 msgstr "Εξαγωγή…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4127
+#: app/src/ui/window.rs:4135
 msgid "Customize Toolbar…"
 msgstr "Προσαρμογή γραμμής εργαλείων…"
 
@@ -5684,7 +5735,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Να επιτραπεί το Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4354
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4362
 msgid "Add an account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό"
 
@@ -6566,7 +6617,7 @@ msgstr ""
 "Ειδοποίηση πριν από κάθε συμβάν, τις ώρες που ορίζει το συμβάν ή το "
 "ημερολόγιό του"
 
-#: app/src/ui/preferences.rs:548 app/src/ui/window.rs:4101
+#: app/src/ui/preferences.rs:548 app/src/ui/window.rs:4109
 msgid "Show Declined Events"
 msgstr "Εμφάνιση απορριφθέντων συμβάντων"
 
@@ -7174,7 +7225,7 @@ msgstr "Αυτός ο λογαριασμός"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4134 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4142 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
@@ -7894,7 +7945,7 @@ msgstr "Αυτόματη απάντηση…"
 msgid "Rules…"
 msgstr "Κανόνες…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4120
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4128
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -8522,7 +8573,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση της αλληλογρα
 msgid "Added {account}. Downloading mail…"
 msgstr "Προστέθηκε ο λογαριασμός {account}. Λήψη αλληλογραφίας…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3421
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3422
 msgid "{account} is signed in again."
 msgstr "Ο λογαριασμός {account} συνδέθηκε ξανά."
 
@@ -8670,84 +8721,84 @@ msgstr "Penguin Mail (Επίδειξη)"
 msgid "Could not read accounts: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των λογαριασμών: {reason}"
 
-#: app/src/ui/window.rs:1853
+#: app/src/ui/window.rs:1854
 msgid "Review Certificate"
 msgstr "Έλεγχος πιστοποιητικού"
 
-#: app/src/ui/window.rs:1890
+#: app/src/ui/window.rs:1891
 msgid "Could not keep the certificate"
 msgstr "Δεν ήταν δυνατή η αποθήκευση του πιστοποιητικού"
 
-#: app/src/ui/window.rs:2404
+#: app/src/ui/window.rs:2405
 msgid "Could not delete the mail: {reason}"
 msgstr "Δεν ήταν δυνατή η διαγραφή της αλληλογραφίας: {reason}"
 
-#: app/src/ui/window.rs:2517
+#: app/src/ui/window.rs:2518
 msgid "Turn On the {service}"
 msgstr "Ενεργοποίηση του {service}"
 
-#: app/src/ui/window.rs:2722 app/src/ui/window.rs:2725
+#: app/src/ui/window.rs:2723 app/src/ui/window.rs:2726
 msgid "Move to Inbox"
 msgstr "Μετακίνηση στα Εισερχόμενα"
 
-#: app/src/ui/window.rs:2902
+#: app/src/ui/window.rs:2903
 msgid "Search all folders"
 msgstr "Αναζήτηση σε όλους τους φακέλους"
 
-#: app/src/ui/window.rs:2966
+#: app/src/ui/window.rs:2967
 msgid "Select mail from one account to tag it."
 msgstr "Επιλέξτε αλληλογραφία από έναν λογαριασμό για να της βάλετε ετικέτα."
 
-#: app/src/ui/window.rs:2978
+#: app/src/ui/window.rs:2979
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Αυτός ο λογαριασμός δεν έχει ακόμη ετικέτες. Δημιουργήστε μία στο Outlook."
 
-#: app/src/ui/window.rs:3099
+#: app/src/ui/window.rs:3100
 msgid "Add an account to reply or forward"
 msgstr "Προσθέστε έναν λογαριασμό για απάντηση ή προώθηση"
 
-#: app/src/ui/window.rs:3204
+#: app/src/ui/window.rs:3205
 msgid "Could not include {file}: {reason}"
 msgstr "Δεν ήταν δυνατή η συμπερίληψη του {file}: {reason}"
 
-#: app/src/ui/window.rs:3285
+#: app/src/ui/window.rs:3286
 msgid "The server had already sent this message."
 msgstr "Ο διακομιστής είχε ήδη στείλει αυτό το μήνυμα."
 
-#: app/src/ui/window.rs:3290
+#: app/src/ui/window.rs:3291
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Η αποστολή αυτού του μηνύματος ακυρώθηκε σε άλλη εφαρμογή και δεν βρίσκεται "
 "πια στα Πρόχειρα."
 
-#: app/src/ui/window.rs:3306 app/src/ui/window.rs:3329
+#: app/src/ui/window.rs:3307 app/src/ui/window.rs:3330
 msgid "Could not open the draft: {reason}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα του πρόχειρου: {reason}"
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3630
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Microsoft."
 
-#: app/src/ui/window.rs:3636
+#: app/src/ui/window.rs:3644
 msgid "Continue in your browser"
 msgstr "Συνεχίστε στο πρόγραμμα περιήγησης"
 
-#: app/src/ui/window.rs:3686
+#: app/src/ui/window.rs:3694
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3689
+#: app/src/ui/window.rs:3697
 msgid "Set up your own Google project"
 msgstr "Ρύθμιση δικού σας έργου Google"
 
-#: app/src/ui/window.rs:3708
+#: app/src/ui/window.rs:3716
 msgid "Get a Release"
 msgstr "Λήψη έκδοσης"
 
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3840
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8755,88 +8806,84 @@ msgstr ""
 "Δεν ήταν δυνατός ο έλεγχος για μηνύματα που κρατά ο διακομιστής για αποστολή "
 "αργότερα, οπότε ο λογαριασμός {account} παραμένει: {reason}"
 
-#: app/src/ui/window.rs:3843
+#: app/src/ui/window.rs:3851
 msgid "Remove {account}?"
 msgstr "Αφαίρεση του {account};"
 
-#: app/src/ui/window.rs:3862
+#: app/src/ui/window.rs:3870
 msgid "Remove Anyway"
 msgstr "Αφαίρεση παρ' όλα αυτά"
 
-#: app/src/ui/window.rs:3875
+#: app/src/ui/window.rs:3883
 msgid "Removed {account}"
 msgstr "Αφαιρέθηκε ο λογαριασμός {account}"
 
-#: app/src/ui/window.rs:3877
+#: app/src/ui/window.rs:3885
 msgid "Could not remove {account}: {reason}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {account}: {reason}"
 
-#: app/src/ui/window.rs:4097
-msgid "Refresh"
-msgstr "Ανανέωση"
-
-#: app/src/ui/window.rs:4110 app/src/ui/window.rs:4208
+#: app/src/ui/window.rs:4118 app/src/ui/window.rs:4216
 msgid "Assistant"
 msgstr "Βοηθός"
 
-#: app/src/ui/window.rs:4118
+#: app/src/ui/window.rs:4126
 msgid "Add Account…"
 msgstr "Προσθήκη λογαριασμού…"
 
-#: app/src/ui/window.rs:4119
+#: app/src/ui/window.rs:4127
 msgid "New Smart Mailbox…"
 msgstr "Νέο έξυπνο γραμματοκιβώτιο…"
 
-#: app/src/ui/window.rs:4131
+#: app/src/ui/window.rs:4139
 msgid "Customize Mailboxes…"
 msgstr "Προσαρμογή γραμματοκιβωτίων…"
 
-#: app/src/ui/window.rs:4135 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4143 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
 
-#: app/src/ui/window.rs:4144 app/src/ui/window.rs:4146
+#: app/src/ui/window.rs:4152 app/src/ui/window.rs:4154
 msgid "Main Menu"
 msgstr "Κύριο μενού"
 
-#: app/src/ui/window.rs:4220 app/src/ui/window.rs:4221
+#: app/src/ui/window.rs:4228 app/src/ui/window.rs:4229
 msgid "Dock"
 msgstr "Προσάρτηση"
 
-#: app/src/ui/window.rs:4301
+#: app/src/ui/window.rs:4309
 msgid "Open a conversation first."
 msgstr "Ανοίξτε πρώτα μια συνομιλία."
 
-#: app/src/ui/window.rs:4355
+#: app/src/ui/window.rs:4363
 msgid "Add a mail account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό αλληλογραφίας"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4672
+#: app/src/ui/window.rs:4680
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Το ημερολόγιο και οι επαφές του {account} είναι συνδεδεμένα."
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4796
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:4928
+#: app/src/ui/window.rs:4936
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:4930 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4938 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:4995
+#: app/src/ui/window.rs:5003
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:5021
+#: app/src/ui/window.rs:5029
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5031
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11936,21 +11983,21 @@ msgstr ""
 "προσωπικό σας φάκελο. {network} Η επιλογή Να επιτρέπεται πάντα καλύπτει μόνο "
 "αυτήν ακριβώς την εντολή και την τυπική είσοδο."
 
-#: client/src/assistant/sources/web.rs:78
+#: client/src/assistant/sources/web.rs:79
 msgid "Add a Brave Search API key."
 msgstr "Προσθέστε ένα κλειδί API του Brave Search."
 
-#: client/src/assistant/sources/web.rs:80
+#: client/src/assistant/sources/web.rs:81
 msgid "Enter the address of a SearXNG server."
 msgstr "Εισαγάγετε τη διεύθυνση ενός διακομιστή SearXNG."
 
-#: client/src/assistant/sources/web.rs:90
+#: client/src/assistant/sources/web.rs:91
 msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr ""
 "Επιλέξτε Brave Search ή SearXNG, ώστε ένα τοπικό μοντέλο να μπορεί να κάνει "
 "αναζητήσεις."
 
-#: client/src/assistant/sources/web.rs:356
+#: client/src/assistant/sources/web.rs:357
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -11967,7 +12014,7 @@ msgstr ""
 "ερωτηματικό. Η επιλογή «Να επιτρέπεται πάντα» καλύπτει μόνο αυτήν ακριβώς τη "
 "διεύθυνση."
 
-#: client/src/assistant/sources/web.rs:470
+#: client/src/assistant/sources/web.rs:471
 msgid "Keenable refused the API key."
 msgstr "Το Keenable απέρριψε το κλειδί API."
 
@@ -12337,7 +12384,7 @@ msgstr "Καμία απάντηση ακόμη"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3871
+#: client/src/compose.rs:707 client/src/compose.rs:3878
 msgid "Add at least one recipient."
 msgstr "Προσθέστε τουλάχιστον έναν παραλήπτη."
 
@@ -12345,7 +12392,7 @@ msgstr "Προσθέστε τουλάχιστον έναν παραλήπτη."
 msgid "“{address}” is not an email address."
 msgstr "Το «{address}» δεν είναι διεύθυνση ηλεκτρονικού ταχυδρομείου."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3877
+#: client/src/compose.rs:942 client/src/compose.rs:3884
 msgid "Choose a time in the future"
 msgstr "Επιλέξτε μια μελλοντική ώρα"
 
@@ -12433,34 +12480,34 @@ msgstr ""
 "και κράτησε τον παλιό."
 
 #: client/src/core.rs:1069 client/src/core.rs:1142 client/src/core.rs:1218
-#: client/src/core.rs:1347 client/src/core.rs:1361 client/src/core.rs:1414
-#: client/src/core.rs:1469 client/src/core.rs:1568 client/src/core.rs:1824
+#: client/src/core.rs:1377 client/src/core.rs:1391 client/src/core.rs:1444
+#: client/src/core.rs:1499 client/src/core.rs:1598 client/src/core.rs:1854
 msgid "Demo mode cannot add real accounts."
 msgstr ""
 "Η λειτουργία επίδειξης δεν μπορεί να προσθέσει πραγματικούς λογαριασμούς."
 
-#: client/src/core.rs:1743 client/src/core.rs:1769
+#: client/src/core.rs:1773 client/src/core.rs:1799
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Αυτός ο λογαριασμός δεν διατηρεί κωδικό πρόσβασης που να δέχεται ένας "
 "διακομιστής ημερολογίου ή επαφών."
 
-#: client/src/core.rs:1893
+#: client/src/core.rs:1923
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Αφαιρέστε τα κοινόχρηστα γραμματοκιβώτια αυτού του λογαριασμού πριν "
 "αφαιρέσετε τον λογαριασμό σύνδεσής του."
 
-#: client/src/core.rs:2090 client/src/core.rs:2190
+#: client/src/core.rs:2120 client/src/core.rs:2220
 msgid "The demo cannot switch accounts."
 msgstr "Η επίδειξη δεν μπορεί να αλλάξει λογαριασμούς."
 
-#: client/src/core.rs:2144
+#: client/src/core.rs:2174
 msgid "The demo cannot connect a calendar."
 msgstr "Η επίδειξη δεν μπορεί να συνδέσει ημερολόγιο."
 
-#: client/src/core.rs:2210
+#: client/src/core.rs:2240
 msgid "Gave up waiting for the browser after five minutes."
 msgstr ""
 "Η αναμονή για το πρόγραμμα περιήγησης εγκαταλείφθηκε μετά από πέντε λεπτά."
@@ -13709,16 +13756,16 @@ msgstr "Οι ενημερώσεις έρχονται από το Nix"
 msgid "Download a new AppImage to update"
 msgstr "Κατεβάστε ένα νέο AppImage για ενημέρωση"
 
-#: client/src/permission.rs:92
+#: client/src/permission.rs:94
 msgid "Penguin Mail needs permission to change {service} settings"
 msgstr ""
 "Το Penguin Mail χρειάζεται άδεια για να αλλάξει τις ρυθμίσεις του {service}"
 
-#: client/src/permission.rs:131
+#: client/src/permission.rs:133
 msgid "Allow Changes to {service} Settings"
 msgstr "Άδεια αλλαγών στις ρυθμίσεις του {service}"
 
-#: client/src/permission.rs:135
+#: client/src/permission.rs:137
 msgid ""
 "Penguin Mail needs permission to change {service} settings for {account}. "
 "{company} asks you to confirm in your browser."
@@ -13727,11 +13774,11 @@ msgstr ""
 "για τον λογαριασμό {account}. Η {company} σας ζητά να επιβεβαιώσετε στο "
 "πρόγραμμα περιήγησης."
 
-#: client/src/permission.rs:140
+#: client/src/permission.rs:142
 msgid "Allow Penguin Mail to Delete Mail"
 msgstr "Άδεια διαγραφής αλληλογραφίας στο Penguin Mail"
 
-#: client/src/permission.rs:142
+#: client/src/permission.rs:144
 msgid ""
 "Deleting mail for good needs one more permission for {account}. {company} "
 "asks you to confirm in your browser."
@@ -13740,11 +13787,11 @@ msgstr ""
 "λογαριασμό {account}. Η {company} σας ζητά να επιβεβαιώσετε στο πρόγραμμα "
 "περιήγησης."
 
-#: client/src/permission.rs:147
+#: client/src/permission.rs:149
 msgid "Allow Penguin Mail to Read Your Contacts"
 msgstr "Άδεια ανάγνωσης των επαφών σας στο Penguin Mail"
 
-#: client/src/permission.rs:149
+#: client/src/permission.rs:151
 msgid ""
 "Reading the contacts of {account} needs one more permission. {company} asks "
 "you to confirm in your browser. Names and photos stay on this computer."
@@ -13753,11 +13800,11 @@ msgstr ""
 "Η {company} σας ζητά να επιβεβαιώσετε στο πρόγραμμα περιήγησης. Τα ονόματα "
 "και οι φωτογραφίες μένουν σε αυτόν τον υπολογιστή."
 
-#: client/src/permission.rs:155
+#: client/src/permission.rs:157
 msgid "Allow Penguin Mail to Change Your Contacts"
 msgstr "Άδεια αλλαγής των επαφών σας στο Penguin Mail"
 
-#: client/src/permission.rs:157
+#: client/src/permission.rs:159
 msgid ""
 "The assistant needs permission to add and change the contacts of {account}. "
 "{company} asks you to confirm in your browser."
@@ -13766,11 +13813,11 @@ msgstr ""
 "λογαριασμού {account}. Η {company} σας ζητά να επιβεβαιώσετε στο πρόγραμμα "
 "περιήγησης."
 
-#: client/src/permission.rs:162 client/src/permission.rs:169
+#: client/src/permission.rs:164 client/src/permission.rs:171
 msgid "Allow Penguin Mail to Use Your Calendar"
 msgstr "Άδεια χρήσης του ημερολογίου σας στο Penguin Mail"
 
-#: client/src/permission.rs:164
+#: client/src/permission.rs:166
 msgid ""
 "The assistant needs permission to read and change events on the calendar for "
 "{account}. {company} asks you to confirm in your browser."
@@ -13779,7 +13826,7 @@ msgstr ""
 "ημερολόγιο του λογαριασμού {account}. Η {company} σας ζητά να επιβεβαιώσετε "
 "στο πρόγραμμα περιήγησης."
 
-#: client/src/permission.rs:171
+#: client/src/permission.rs:173
 msgid ""
 "Your reply went to the organizer as mail. With permission to change events "
 "on the calendar for {account}, the meeting is marked on your own calendar "
@@ -13790,11 +13837,11 @@ msgstr ""
 "και στο δικό σας ημερολόγιο. Η {company} σας ζητά να επιβεβαιώσετε στο "
 "πρόγραμμα περιήγησης."
 
-#: client/src/permission.rs:177
+#: client/src/permission.rs:179
 msgid "Allow Penguin Mail to Manage Your Calendars"
 msgstr "Άδεια διαχείρισης των ημερολογίων σας στο Penguin Mail"
 
-#: client/src/permission.rs:179
+#: client/src/permission.rs:181
 msgid ""
 "Making, renaming and deleting calendars, and subscribing to one, needs one "
 "more permission for {account}. {company} asks you to confirm in your browser."
@@ -13803,11 +13850,11 @@ msgstr ""
 "ένα, χρειάζεται μία ακόμη άδεια για τον λογαριασμό {account}. Η {company} "
 "σας ζητά να επιβεβαιώσετε στο πρόγραμμα περιήγησης."
 
-#: client/src/permission.rs:185
+#: client/src/permission.rs:187
 msgid "Allow Penguin Mail to Add Files to Google Drive"
 msgstr "Άδεια προσθήκης αρχείων στο Google Drive στο Penguin Mail"
 
-#: client/src/permission.rs:187
+#: client/src/permission.rs:189
 msgid ""
 "Attaching a file from this computer to an event puts it in Google Drive for "
 "{account}. Penguin Mail can reach only the files it adds there. Google asks "
@@ -13818,99 +13865,99 @@ msgstr ""
 "στα αρχεία που προσθέτει εκεί. Η Google σας ζητά να επιβεβαιώσετε στο "
 "πρόγραμμα περιήγησης."
 
-#: client/src/permission.rs:262
+#: client/src/permission.rs:264
 msgid "change {service} settings"
 msgstr "αλλάζει τις ρυθμίσεις του {service}"
 
-#: client/src/permission.rs:265
+#: client/src/permission.rs:267
 msgid "delete mail for good"
 msgstr "διαγράφει οριστικά αλληλογραφία"
 
-#: client/src/permission.rs:266
+#: client/src/permission.rs:268
 msgid "read contacts"
 msgstr "διαβάζει επαφές"
 
-#: client/src/permission.rs:267
+#: client/src/permission.rs:269
 msgid "add and change contacts"
 msgstr "προσθέτει και αλλάζει επαφές"
 
-#: client/src/permission.rs:268
+#: client/src/permission.rs:270
 msgid "use the calendar"
 msgstr "χρησιμοποιεί το ημερολόγιο"
 
-#: client/src/permission.rs:269
+#: client/src/permission.rs:271
 msgid "manage calendars"
 msgstr "διαχειρίζεται ημερολόγια"
 
-#: client/src/permission.rs:270
+#: client/src/permission.rs:272
 msgid "add files to Google Drive"
 msgstr "προσθέτει αρχεία στο Google Drive"
 
-#: client/src/permission.rs:282
+#: client/src/permission.rs:284
 msgid "Change {service} settings"
 msgstr "Αλλαγή ρυθμίσεων του {service}"
 
-#: client/src/permission.rs:285
+#: client/src/permission.rs:287
 msgid "Rules and automatic reply"
 msgstr "Κανόνες και αυτόματη απάντηση"
 
-#: client/src/permission.rs:288
+#: client/src/permission.rs:290
 msgid "Change Gmail settings"
 msgstr "Αλλαγή ρυθμίσεων του Gmail"
 
-#: client/src/permission.rs:289
+#: client/src/permission.rs:291
 msgid "Rules, automatic reply, send-as addresses"
 msgstr "Κανόνες, αυτόματη απάντηση, διευθύνσεις αποστολής ως"
 
-#: client/src/permission.rs:292
+#: client/src/permission.rs:294
 msgid "Delete mail for good"
 msgstr "Οριστική διαγραφή αλληλογραφίας"
 
-#: client/src/permission.rs:293
+#: client/src/permission.rs:295
 msgid "Emptying the trash and spam"
 msgstr "Άδειασμα του κάδου και των ανεπιθύμητων"
 
-#: client/src/permission.rs:296
+#: client/src/permission.rs:298
 msgid "Read contacts"
 msgstr "Ανάγνωση επαφών"
 
-#: client/src/permission.rs:297
+#: client/src/permission.rs:299
 msgid "Names and photos as you write"
 msgstr "Ονόματα και φωτογραφίες καθώς γράφετε"
 
-#: client/src/permission.rs:300
+#: client/src/permission.rs:302
 msgid "Add and change contacts"
 msgstr "Προσθήκη και αλλαγή επαφών"
 
-#: client/src/permission.rs:301
+#: client/src/permission.rs:303
 msgid "Saving a sender as a contact"
 msgstr "Αποθήκευση αποστολέα ως επαφής"
 
-#: client/src/permission.rs:304
+#: client/src/permission.rs:306
 msgid "Use the calendar"
 msgstr "Χρήση του ημερολογίου"
 
-#: client/src/permission.rs:305
+#: client/src/permission.rs:307
 msgid "Events, invitations, reminders"
 msgstr "Συμβάντα, προσκλήσεις, υπενθυμίσεις"
 
-#: client/src/permission.rs:308
+#: client/src/permission.rs:310
 msgid "Manage calendars"
 msgstr "Διαχείριση ημερολογίων"
 
-#: client/src/permission.rs:309
+#: client/src/permission.rs:311
 msgid "New calendars, colors, subscriptions"
 msgstr "Νέα ημερολόγια, χρώματα, εγγραφές"
 
-#: client/src/permission.rs:312
+#: client/src/permission.rs:314
 msgid "Add files to Google Drive"
 msgstr "Προσθήκη αρχείων στο Google Drive"
 
-#: client/src/permission.rs:313
+#: client/src/permission.rs:315
 msgid "Files attached to events"
 msgstr "Αρχεία συνημμένα σε συμβάντα"
 
-#: client/src/permission.rs:337
+#: client/src/permission.rs:339
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr ""
 "Ο λογαριασμός {account} δεν έχει επιτρέψει στο Penguin Mail να {missing}"
@@ -16145,6 +16192,10 @@ msgstr "Γενέθλια του {name} ({age})"
 msgid "{name}'s birthday"
 msgstr "Γενέθλια του {name}"
 
+#: sync/src/calendar_copy/event_change.rs:450
+msgid "This calendar can only be read."
+msgstr "Αυτό το ημερολόγιο μπορεί μόνο να διαβαστεί."
+
 #. A structure read left out required text. Background prefetch retries
 #. with backoff rather than keeping or abandoning the incomplete body.
 #: sync/src/error.rs:17
@@ -16446,6 +16497,40 @@ msgstr ""
 #: sync/src/services/ews/outgoing.rs:17
 msgid "The message has no Message-ID."
 msgstr "Το μήνυμα δεν έχει Message-ID."
+
+#: sync/src/services/feeds.rs:63
+msgid "A calendar you subscribe to can only be read."
+msgstr "Ένα ημερολόγιο στο οποίο έχετε εγγραφεί μπορεί μόνο να διαβαστεί."
+
+#: sync/src/services/feeds.rs:69
+msgid "This link leads to this computer or the local network."
+msgstr "Αυτός ο σύνδεσμος οδηγεί σε αυτόν τον υπολογιστή ή στο τοπικό δίκτυο."
+
+#: sync/src/services/feeds.rs:71
+msgid "The server answered with the error {status}."
+msgstr "Ο διακομιστής απάντησε με το σφάλμα {status}."
+
+#: sync/src/services/feeds.rs:74
+msgid "The server is busy. Penguin Mail will try again later."
+msgstr ""
+"Ο διακομιστής είναι απασχολημένος. Το Penguin Mail θα δοκιμάσει ξανά "
+"αργότερα."
+
+#: sync/src/services/feeds.rs:75
+msgid "The calendar is too large to read."
+msgstr "Το ημερολόγιο είναι πολύ μεγάλο για ανάγνωση."
+
+#: sync/src/services/feeds.rs:76
+msgid "The link does not hold a calendar."
+msgstr "Ο σύνδεσμος δεν περιέχει ημερολόγιο."
+
+#: sync/src/services/feeds.rs:77
+msgid "This is not a calendar link."
+msgstr "Αυτός δεν είναι σύνδεσμος ημερολογίου."
+
+#: sync/src/services/feeds.rs:78
+msgid "Penguin Mail could not reach the server."
+msgstr "Το Penguin Mail δεν μπόρεσε να φτάσει στον διακομιστή."
 
 #: sync/src/services/finding.rs:410
 msgid "Enter the password for that user name."
@@ -16822,19 +16907,19 @@ msgstr ""
 "Αυτό το γραμματοκιβώτιο έχει ήδη προστεθεί ή ο λογαριασμός σύνδεσής του έχει "
 "αφαιρεθεί."
 
-#: sync/src/sign_in.rs:373
+#: sync/src/sign_in.rs:396
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr ""
 "Συνδεθήκατε σε λογαριασμό διαφορετικό από {address}, οπότε δεν άλλαξε τίποτα."
 
-#: sync/src/sign_in.rs:388
+#: sync/src/sign_in.rs:411
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr ""
 "Ο λογαριασμός {address} υπάρχει ήδη στο Penguin Mail ως λογαριασμός "
 "{provider}."
 
-#: sync/src/sign_in.rs:556
+#: sync/src/sign_in.rs:579
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -16843,7 +16928,7 @@ msgstr ""
 "διεύθυνση {address}. Αφαιρέστε τον για να προσθέσετε αυτόν τον διακομιστή με "
 "αυτό το όνομα."
 
-#: sync/src/sign_in.rs:565
+#: sync/src/sign_in.rs:588
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -16853,7 +16938,7 @@ msgstr ""
 "τον διακομιστή ως {user}. Πληκτρολογήστε {user} για να τον συνδέσετε ξανά ή "
 "αφαιρέστε τον για να συνδεθείτε ως κάποιος άλλος."
 
-#: sync/src/sign_in.rs:574
+#: sync/src/sign_in.rs:597
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -16862,17 +16947,17 @@ msgstr ""
 "{address}. Για να χρησιμοποιήσετε άλλο διακομιστή ή όνομα χρήστη, προσθέστε "
 "τον ως ξεχωριστό λογαριασμό ημερολογίου."
 
-#: sync/src/sign_in/browser.rs:98
+#: sync/src/sign_in/browser.rs:101
 msgid "This address is already in Penguin Mail."
 msgstr "Αυτή η διεύθυνση υπάρχει ήδη στο Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:124
+#: sync/src/sign_in/browser.rs:127
 msgid "This server does not offer a sign-in in the browser."
 msgstr ""
 "Αυτός ο διακομιστής δεν προσφέρει σύνδεση μέσω του προγράμματος περιήγησης."
 
-#: sync/src/sign_in/browser.rs:131
+#: sync/src/sign_in/browser.rs:134
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -16881,12 +16966,12 @@ msgstr ""
 "Συνδεθείτε με κωδικό πρόσβασης ή με διακριτικό."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:146
+#: sync/src/sign_in/browser.rs:149
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr ""
 "Η αναμονή για το πρόγραμμα περιήγησης εγκαταλείφθηκε μετά από δέκα λεπτά."
 
-#: sync/src/sign_in/browser.rs:159
+#: sync/src/sign_in/browser.rs:162
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -16894,7 +16979,7 @@ msgstr ""
 "Το Penguin Mail δεν βρίσκει το έργο σας Google σε αυτόν τον υπολογιστή. "
 "Δώστε ξανά το κλειδί για να συνδεθείτε."
 
-#: sync/src/sign_in/browser.rs:171
+#: sync/src/sign_in/browser.rs:174
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -16902,13 +16987,13 @@ msgstr ""
 "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Google. "
 "Κατεβάστε μια έκδοση από το github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:184
+#: sync/src/sign_in/browser.rs:187
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Συνδεθήκατε ως {account}. Επιλέξτε {wanted} για να επανασυνδέσετε εκείνον "
 "τον λογαριασμό."
 
-#: sync/src/sign_in/browser.rs:194
+#: sync/src/sign_in/browser.rs:197
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -16916,11 +17001,11 @@ msgstr ""
 "Το Penguin Mail δεν μπορεί να λειτουργήσει χωρίς πρόσβαση στην αλληλογραφία "
 "σας. Συνδεθείτε ξανά και αφήστε επιλεγμένη την άδεια του Gmail."
 
-#: sync/src/sign_in/browser.rs:204
+#: sync/src/sign_in/browser.rs:207
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Ο διαχειριστής του οργανισμού σας πρέπει να εγκρίνει το Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:210
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

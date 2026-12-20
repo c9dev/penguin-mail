@@ -74,7 +74,7 @@ pub struct Allows {
 pub fn allows(calendar: &Calendar) -> Allows {
     let owned = calendar.access == Access::Owner;
     Allows {
-        rename: owned,
+        rename: owned || calendar.access == Access::Feed,
         delete: owned && !calendar.primary,
         unsubscribe: !owned && !calendar.primary,
     }
@@ -192,6 +192,21 @@ mod tests {
                 unsubscribe: true
             }
         );
+    }
+
+    #[test]
+    fn a_calendar_subscribed_to_by_link_is_renamed_and_unsubscribed_from() {
+        let feed = calendar(Access::Feed, false);
+        assert!(!feed.access.can_write());
+        assert_eq!(
+            allows(&feed),
+            Allows {
+                rename: true,
+                delete: false,
+                unsubscribe: true
+            }
+        );
+        assert_eq!(Access::parse(Access::Feed.as_str()), Access::Feed);
     }
 
     #[test]

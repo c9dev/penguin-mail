@@ -245,30 +245,53 @@ pub async fn google_signed_in_as(
         asked,
     } = token;
     let address = email.to_string();
+    // What holds the address: a Google account to sign in again, a mail
+    // account of another provider (and its name), or nothing.
+    enum Held {
+        Google(AccountId, GmailSignIn),
+        Mail(String),
+        Free,
+    }
     let held = db
         .read(move |c| {
             // A Google account added for its calendar beside a mail
             // account of the address takes the sign-in; the mail account
             // is not a Google account to sign in again.
             let held = accounts::accounts_at(c, &address)?;
-            match held.iter().find(|a| a.provider == Provider::Gmail) {
-                Some(held) => Ok(Ok(Some((held.id, accounts::gmail_sign_in(c, held.id)?)))),
+            Ok(match held.iter().find(|a| a.provider == Provider::Gmail) {
+                Some(held) => Held::Google(held.id, accounts::gmail_sign_in(c, held.id)?),
                 None => match held.first() {
-                    Some(other) => Ok(Err(other.provider_name().to_string())),
-                    None => Ok(Ok(None)),
+                    Some(other) => Held::Mail(other.provider_name().to_string()),
+                    None => Held::Free,
                 },
-            }
+            })
         })
-        .await?
-        .map_err(|provider| SignInError::Taken {
-            address: email.to_string(),
-            provider,
-        })?;
+        .await?;
     let (whose, to) = match held {
-        Some((id, from)) => (Whose::Held(id), to(&from)),
-        None => {
+        Held::Google(id, from) => (Whose::Held(id), to(&from)),
+        Held::Free => {
             let email = email.to_string();
             (Whose::New { email, now }, to(&GmailSignIn::BuiltInApi))
+        }
+        // The built-in client asks for the calendar, contacts and Drive and
+        // never for mail, so beside a mail account it is a calendar account.
+        // An own project asks for mail too, and two mailboxes cannot share
+        // an address. Its mail route is IMAP in name only: `mail_off` keeps
+        // any mail code away, and Grant Access can still find the account.
+        Held::Mail(_) if own.is_none() => {
+            let email = email.to_string();
+            (
+                Whose::NewMailOff { email, now },
+                GmailSignIn::AppPassword {
+                    google: SignInClient::BuiltIn,
+                },
+            )
+        }
+        Held::Mail(provider) => {
+            return Err(SignInError::Taken {
+                address: email.to_string(),
+                provider,
+            });
         }
     };
     let change = Change {
@@ -1644,7 +1667,59 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_google_sign_in_for_an_address_an_imap_account_holds_is_refused() {
+    async fn a_built_in_google_sign_in_beside_an_imap_account_joins_as_a_calendar_account() {
+        let (_dir, db) = store();
+        db.write(|c| accounts::insert_imap_account(c, "dana@fastmail.com", "Fastmail", 0))
+            .await
+            .unwrap();
+        let secrets = Secrets::memory();
+        let twin = google_signed_in(
+            &db,
+            &secrets,
+            "dana@fastmail.com",
+            "refresh",
+            0,
+            None,
+            "",
+            None,
+        )
+        .await
+        .expect("the built-in client asks for no mail");
+        assert!(twin.mail_off && !twin.serves_mail());
+        assert_eq!(twin.provider, mailrs_domain::Provider::Gmail);
+        assert_eq!(
+            secrets.google.load("dana@fastmail.com").unwrap().as_deref(),
+            Some("refresh")
+        );
+        let kept = db
+            .read(|c| accounts::account_by_email(c, "dana@fastmail.com"))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            kept.provider,
+            mailrs_domain::Provider::Imap,
+            "still the mailbox"
+        );
+        // Signing in again is the same account, not a third.
+        let again = google_signed_in(
+            &db,
+            &secrets,
+            "dana@fastmail.com",
+            "refresh-2",
+            1,
+            None,
+            "",
+            None,
+        )
+        .await
+        .unwrap();
+        assert_eq!(again.id, twin.id);
+    }
+
+    #[tokio::test]
+    async fn a_google_sign_in_with_an_own_project_for_an_address_an_imap_account_holds_is_refused()
+    {
         let (_dir, db) = store();
         db.write(|c| accounts::insert_imap_account(c, "dana@fastmail.com", "Fastmail", 0))
             .await
@@ -1658,20 +1733,17 @@ mod tests {
             0,
             None,
             "",
-            None,
+            Some(&own_client()),
         )
         .await
-        .expect_err("an IMAP account holds the address");
+        .expect_err("an IMAP account holds the address and an own project asks for mail");
         assert_eq!(
             refused.to_string(),
             "dana@fastmail.com is already in Penguin Mail as a Fastmail account. To sign in another way, remove this account and add it again."
         );
-        let kept = db
-            .read(|c| accounts::account_by_email(c, "dana@fastmail.com"))
-            .await
-            .unwrap()
-            .unwrap();
-        assert_eq!(kept.provider, mailrs_domain::Provider::Imap);
+        let all = db.read(accounts::list_accounts).await.unwrap();
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].provider, mailrs_domain::Provider::Imap);
     }
 
     /// The bug this pins: a refused Google sign-in had already put its

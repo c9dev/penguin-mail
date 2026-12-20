@@ -1560,7 +1560,8 @@ impl MainWindow {
         };
         // The demo shows the first-run page on request, for screenshots.
         let first_run = self.core.demo && std::env::var_os("MAILRS_DEMO_FIRST_RUN").is_some();
-        let page = if data.is_empty() || first_run {
+        let signed_in = data.iter().any(|(a, _)| a.provider.is_account());
+        let page = if !signed_in || first_run {
             "first-account"
         } else {
             "mail"
@@ -3487,6 +3488,13 @@ impl MainWindow {
     }
 
     fn sign_in_again(self: &Rc<Self>, account: Account) {
+        // A Google account added for its calendar has only the built-in
+        // client's token to renew: no app password, and Online Accounts
+        // holds nothing of it.
+        if account.mail_off {
+            self.sign_in_in_browser(Browser::Google, Some(account.email));
+            return;
+        }
         // A Gmail account that reads its mail over IMAP signs in again
         // with a new app password, and one on Online Accounts signs in
         // again there.

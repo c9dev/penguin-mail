@@ -23,6 +23,7 @@ mod event_change;
 mod event_types;
 mod ews;
 mod export;
+mod feeds;
 mod finding;
 mod goa_connect;
 pub(crate) mod heap;

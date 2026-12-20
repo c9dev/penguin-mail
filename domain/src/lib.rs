@@ -16,6 +16,7 @@ mod folder;
 pub mod invitation;
 mod location;
 pub mod mailbox;
+pub mod net;
 pub mod query;
 pub mod security;
 pub mod sign_in_page;
@@ -159,6 +160,17 @@ pub fn mail_accounts(accounts: &[Account]) -> Vec<Account> {
     accounts
         .iter()
         .filter(|account| account.serves_mail())
+        .cloned()
+        .collect()
+}
+
+/// The accounts the person signed in to: every one but the holder of the
+/// calendars subscribed to by link ([`Provider::Feeds`]). Preferences, the
+/// account pickers and the assistant list these.
+pub fn signed_in_accounts(accounts: &[Account]) -> Vec<Account> {
+    accounts
+        .iter()
+        .filter(|account| account.provider.is_account())
         .cloned()
         .collect()
 }

@@ -3107,16 +3107,21 @@ impl CalendarView {
             .collect();
         let busy_days = shown::busy_days(&kept, mini.first, mini.days, &chrono::Local);
         let today = chrono::Local::now().date_naive();
+        let problems: HashMap<AccountId, HashMap<String, String>> = listed
+            .iter()
+            .map(|one| (one.account_id, one.problems.clone()))
+            .collect();
         let unlisted = listed
             .into_iter()
             .map(|one| (one.account_id, one.unlisted.into_iter().collect()))
             .collect();
-        let accounts = sidebar::take_off_the_list(
-            sidebar::sidebar_accounts(&rows, |id| {
-                self.core.missed(id, mailrs_sync::Missing::Calendar)
-            }),
-            &unlisted,
-        );
+        let mut accounts = sidebar::sidebar_accounts(&rows, |id| {
+            self.core.missed(id, mailrs_sync::Missing::Calendar)
+        });
+        for account in &mut accounts {
+            account.problems = problems.get(&account.id).cloned().unwrap_or_default();
+        }
+        let accounts = sidebar::take_off_the_list(accounts, &unlisted);
         self.hidden.replace(
             accounts
                 .iter()

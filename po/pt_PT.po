@@ -434,7 +434,7 @@ msgstr "Abrir o Penguin Mail"
 msgid "New Message"
 msgstr "Nova mensagem"
 
-#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4116
+#: app/src/tray.rs:266 app/src/ui/sidebar.rs:2918 app/src/ui/window.rs:4124
 msgid "Check for Mail"
 msgstr "Procurar correio"
 
@@ -452,7 +452,7 @@ msgstr "Novidades da versão {version}"
 msgid "Check for Updates"
 msgstr "Procurar atualizações"
 
-#: app/src/tray.rs:287 app/src/ui/window.rs:4138
+#: app/src/tray.rs:287 app/src/ui/window.rs:4146
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Sair"
@@ -479,7 +479,7 @@ msgstr "Novidades"
 msgid "Website"
 msgstr "Página web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4137
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4145
 msgid "Donate"
 msgstr "Doar"
 
@@ -487,7 +487,7 @@ msgstr "Doar"
 msgid "License"
 msgstr "Licença"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4136
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4144
 msgid "About Penguin Mail"
 msgstr "Acerca do Penguin Mail"
 
@@ -537,12 +537,12 @@ msgid "The update to {version} failed"
 msgstr "A atualização para a versão {version} falhou"
 
 #: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1733
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1734
 msgid "Copy Command"
 msgstr "Copiar comando"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1740
+#: app/src/ui/window.rs:1741
 msgid "Command copied"
 msgstr "Comando copiado"
 
@@ -651,24 +651,25 @@ msgstr "Tentar de novo"
 
 #: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
 #: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:358
-#: app/src/ui/composer/mod.rs:2254 app/src/ui/composer/mod.rs:2478
-#: app/src/ui/composer/mod.rs:2902 app/src/ui/composer/mod.rs:3360
-#: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
-#: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
-#: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:672
-#: app/src/ui/rules.rs:880 app/src/ui/sender_prefs.rs:210
-#: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
-#: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
-#: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:50
-#: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
-#: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:344 app/src/ui/window/images.rs:87
-#: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:79
-#: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
+#: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
+#: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
+#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:2254
+#: app/src/ui/composer/mod.rs:2478 app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:3360 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
+#: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
+#: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
+#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
+#: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
+#: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
+#: app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -677,7 +678,7 @@ msgstr "Cancelar"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1676
+#: app/src/ui/window.rs:1677
 msgid "Sign In"
 msgstr "Iniciar sessão"
 
@@ -809,9 +810,9 @@ msgid "Not Now"
 msgstr "Agora não"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
-#: app/src/ui/calendar/sidebar.rs:1054 app/src/ui/contacts_prefs.rs:517
+#: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1813
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1814
 msgid "Grant Access"
 msgstr "Conceder acesso"
 
@@ -917,8 +918,8 @@ msgstr ""
 "Um servidor CalDAV, como o Nextcloud. Quando usa a verificação em dois "
 "passos, crie uma palavra-passe de aplicação para o Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1540
-#: app/src/ui/calendar/sidebar.rs:1551
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1618
+#: app/src/ui/calendar/sidebar.rs:1629
 msgid "Add Calendar"
 msgstr "Adicionar calendário"
 
@@ -989,7 +990,7 @@ msgid "Could not sign in"
 msgstr "Não foi possível iniciar sessão"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1341
+#: app/src/ui/calendar/sidebar.rs:1406
 msgid "Sign In Again"
 msgstr "Iniciar sessão de novo"
 
@@ -1000,7 +1001,7 @@ msgstr "Usar outra vez o seu projeto Google"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2519
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2520
 msgid "Open Google Cloud"
 msgstr "Abrir o Google Cloud"
 
@@ -1101,14 +1102,14 @@ msgstr "Explicar esta conversa"
 msgid "Choose a Model"
 msgstr "Escolher um modelo"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4255
-#: app/src/ui/window.rs:4256
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4263
+#: app/src/ui/window.rs:4264
 msgid "Detach"
 msgstr "Destacar"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5046 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5054 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Fechar"
 
@@ -1344,7 +1345,7 @@ msgstr "Editar {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2618 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3846
+#: app/src/ui/window.rs:3854
 msgid "Remove"
 msgstr "Remover"
 
@@ -1389,7 +1390,7 @@ msgstr ""
 "em npx -y @modelcontextprotocol/server-filesystem ~/Documents. Ponha "
 "NOME=valor à frente para o ambiente. Um URL chega a um servidor por HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
 #: app/src/ui/composer/mod.rs:3355 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -1436,7 +1437,7 @@ msgstr "Testar"
 msgid "Save"
 msgstr "Guardar"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:586
+#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:656
 #: app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Adicionar"
@@ -2327,8 +2328,8 @@ msgstr "Privado"
 msgid "Only people who can change this calendar see the details"
 msgstr "Só quem pode alterar este calendário vê os detalhes"
 
-#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:423
-#: app/src/ui/calendar/sidebar.rs:1604 app/src/ui/sidebar.rs:2560
+#: app/src/ui/calendar/editor.rs:2161 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/calendar/sidebar.rs:1682 app/src/ui/sidebar.rs:2560
 #: app/src/ui/sidebar.rs:2936
 msgid "Color"
 msgstr "Cor"
@@ -2665,35 +2666,36 @@ msgstr[1] ""
 msgid "A calendar of your own on {account}, on every device."
 msgstr "Um calendário seu em {account}, em todos os dispositivos."
 
-#: app/src/ui/calendar/manage.rs:157
+#: app/src/ui/calendar/manage.rs:159
 msgid "Could not change the calendar list: {reason}"
 msgstr "Não foi possível alterar a lista de calendários: {reason}"
 
-#: app/src/ui/calendar/manage.rs:167 app/src/ui/window/organize.rs:271
+#: app/src/ui/calendar/manage.rs:169 app/src/ui/window/organize.rs:271
 msgid "Could not change the color: {reason}"
 msgstr "Não foi possível alterar a cor: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:295
 msgid "Rename Calendar"
 msgstr "Mudar o nome do calendário"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
+#: app/src/ui/calendar/manage.rs:300 app/src/ui/calendar/manage.rs:427
+#: app/src/ui/calendar/manage.rs:562
 msgid "Calendar name"
 msgstr "Nome do calendário"
 
-#: app/src/ui/calendar/manage.rs:295 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:304 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Mudar o nome"
 
-#: app/src/ui/calendar/manage.rs:316
+#: app/src/ui/calendar/manage.rs:325
 msgid "Could not rename the calendar: {reason}"
 msgstr "Não foi possível mudar o nome do calendário: {reason}"
 
-#: app/src/ui/calendar/manage.rs:340
+#: app/src/ui/calendar/manage.rs:349
 msgid "Delete “{calendar}”?"
 msgstr "Eliminar “{calendar}”?"
 
-#: app/src/ui/calendar/manage.rs:344 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/manage.rs:353 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:779
 #: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
@@ -2702,19 +2704,19 @@ msgstr "Eliminar “{calendar}”?"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: app/src/ui/calendar/manage.rs:352
+#: app/src/ui/calendar/manage.rs:361
 msgid "Deleted “{calendar}”"
 msgstr "“{calendar}” eliminado"
 
-#: app/src/ui/calendar/manage.rs:359
+#: app/src/ui/calendar/manage.rs:368
 msgid "Could not delete the calendar: {reason}"
 msgstr "Não foi possível eliminar o calendário: {reason}"
 
-#: app/src/ui/calendar/manage.rs:377
+#: app/src/ui/calendar/manage.rs:386
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Cancelar a subscrição de “{calendar}”?"
 
-#: app/src/ui/calendar/manage.rs:381
+#: app/src/ui/calendar/manage.rs:390
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -2722,35 +2724,35 @@ msgstr ""
 "Sai da sua lista de calendários no Google Calendar em todos os dispositivos. "
 "Pode subscrevê-lo outra vez mais tarde."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2399
+#: app/src/ui/calendar/manage.rs:393 app/src/ui/conversation.rs:2399
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Cancelar subscrição"
 
-#: app/src/ui/calendar/manage.rs:394
+#: app/src/ui/calendar/manage.rs:403
 msgid "Could not unsubscribe: {reason}"
 msgstr "Não foi possível cancelar a subscrição: {reason}"
 
-#: app/src/ui/calendar/manage.rs:411
+#: app/src/ui/calendar/manage.rs:420
 msgid "New Calendar"
 msgstr "Novo calendário"
 
-#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:458 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
 msgstr "Criar"
 
-#: app/src/ui/calendar/manage.rs:476
+#: app/src/ui/calendar/manage.rs:485
 msgid "Could not make the calendar: {reason}"
 msgstr "Não foi possível criar o calendário: {reason}"
 
-#: app/src/ui/calendar/manage.rs:487
+#: app/src/ui/calendar/manage.rs:496
 msgid "Subscribe to Calendar"
 msgstr "Subscrever um calendário"
 
-#: app/src/ui/calendar/manage.rs:489
+#: app/src/ui/calendar/manage.rs:498
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -2760,39 +2762,63 @@ msgstr ""
 "webcal. O Google Calendar passa a obtê-lo e mostra-o em todos os "
 "dispositivos. Pode lê-lo, mas não alterá-lo."
 
-#: app/src/ui/calendar/manage.rs:499
+#: app/src/ui/calendar/manage.rs:508
 msgid "Calendar address"
 msgstr "Endereço do calendário"
 
-#: app/src/ui/calendar/manage.rs:503
+#: app/src/ui/calendar/manage.rs:512 app/src/ui/calendar/manage.rs:572
 msgid "Subscribe"
 msgstr "Subscrever"
 
-#: app/src/ui/calendar/manage.rs:526
+#: app/src/ui/calendar/manage.rs:535
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "Subscrito. Os eventos chegam quando o Google Calendar ler o endereço."
 
-#: app/src/ui/calendar/manage.rs:528
+#: app/src/ui/calendar/manage.rs:537 app/src/ui/calendar/manage.rs:597
 msgid "Could not subscribe: {reason}"
 msgstr "Não foi possível subscrever: {reason}"
 
-#: app/src/ui/calendar/manage.rs:541
+#: app/src/ui/calendar/manage.rs:547
+msgid "Subscribe to Calendar Link"
+msgstr "Subscrever uma ligação de calendário"
+
+#: app/src/ui/calendar/manage.rs:549
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"Cole a ligação de um calendário público que comece por https ou webcal. Não "
+"é preciso iniciar sessão. Pode lê-lo, mas não alterá-lo."
+
+#: app/src/ui/calendar/manage.rs:557
+msgid "Calendar link"
+msgstr "Ligação do calendário"
+
+#: app/src/ui/calendar/manage.rs:559
+msgid "Name (optional)"
+msgstr "Nome (opcional)"
+
+#: app/src/ui/calendar/manage.rs:594
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Subscrito. Os eventos chegam daqui a pouco."
+
+#: app/src/ui/calendar/manage.rs:611
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Feriados públicos do Google Calendar, adicionados a {account}."
 
-#: app/src/ui/calendar/manage.rs:554
+#: app/src/ui/calendar/manage.rs:624
 msgid "Holiday Calendars"
 msgstr "Calendários de feriados"
 
-#: app/src/ui/calendar/manage.rs:569
+#: app/src/ui/calendar/manage.rs:639
 msgid "Added"
 msgstr "Adicionado"
 
-#: app/src/ui/calendar/manage.rs:592
+#: app/src/ui/calendar/manage.rs:662
 msgid "Add holidays in {region}"
 msgstr "Adicionar os feriados de {region}"
 
-#: app/src/ui/calendar/manage.rs:610
+#: app/src/ui/calendar/manage.rs:680
 msgid "Could not add the holidays: {reason}"
 msgstr "Não foi possível adicionar os feriados: {reason}"
 
@@ -2854,8 +2880,8 @@ msgstr "Eventos de dia inteiro"
 msgid "All-day"
 msgstr "Dia inteiro"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
-#: app/src/ui/calendar/sidebar.rs:361 app/src/ui/preferences.rs:1579
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1579
 #: app/src/ui/preferences.rs:1770
 msgid "%a"
 msgstr "%a"
@@ -3028,7 +3054,7 @@ msgstr "Calendário: {name}"
 msgid "%A %-d"
 msgstr "%A %-d"
 
-#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1000
+#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:1041
 msgid "%B %Y"
 msgstr "%B %Y"
 
@@ -3165,148 +3191,172 @@ msgstr "Semana seguinte"
 msgid "Previous Week"
 msgstr "Semana anterior"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:622
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:663
 msgid "Next Month"
 msgstr "Mês seguinte"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:621
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:662
 msgid "Previous Month"
 msgstr "Mês anterior"
 
-#: app/src/ui/calendar/sidebar.rs:704 app/src/ui/calendar/sidebar.rs:708
+#: app/src/ui/calendar/sidebar.rs:82
+msgid "Subscriptions"
+msgstr "Subscrições"
+
+#: app/src/ui/calendar/sidebar.rs:745 app/src/ui/calendar/sidebar.rs:749
 msgid "Birthdays"
 msgstr "Aniversários"
 
-#: app/src/ui/calendar/sidebar.rs:726
+#: app/src/ui/calendar/sidebar.rs:767
 msgid "Waiting for your answer"
 msgstr "À espera da sua resposta"
 
-#: app/src/ui/calendar/sidebar.rs:889
+#: app/src/ui/calendar/sidebar.rs:930
 msgid "Open mail"
 msgstr "Abrir correio"
 
-#: app/src/ui/calendar/sidebar.rs:1044
+#: app/src/ui/calendar/sidebar.rs:1090
 msgid "Grant Access to show shared calendars"
 msgstr "Conceder acesso para mostrar os calendários partilhados"
 
-#: app/src/ui/calendar/sidebar.rs:1050
+#: app/src/ui/calendar/sidebar.rs:1096
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "O Penguin Mail não consegue ver os calendários desta conta"
 
-#: app/src/ui/calendar/sidebar.rs:1062 app/src/ui/contacts_prefs.rs:405
+#: app/src/ui/calendar/sidebar.rs:1108 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "Não ligado"
 
-#: app/src/ui/calendar/sidebar.rs:1067
+#: app/src/ui/calendar/sidebar.rs:1113
 msgid "The server refused the password"
 msgstr "O servidor recusou a palavra-passe"
 
-#: app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/sidebar.rs:1208
 msgid "Show or hide this account's calendars"
 msgstr "Mostrar ou esconder os calendários desta conta"
 
-#: app/src/ui/calendar/sidebar.rs:1242
+#: app/src/ui/calendar/sidebar.rs:1260
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Subscrição. Só pode ler este calendário. {reason}"
+
+#: app/src/ui/calendar/sidebar.rs:1263
+msgid "Subscription. You can only read this calendar"
+msgstr "Subscrição. Só pode ler este calendário"
+
+#: app/src/ui/calendar/sidebar.rs:1307
 msgid "Calendar options"
 msgstr "Opções do calendário"
 
-#: app/src/ui/calendar/sidebar.rs:1247
+#: app/src/ui/calendar/sidebar.rs:1312
 msgid "Options for {calendar}"
 msgstr "Opções de {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:408
+#: app/src/ui/calendar/sidebar.rs:1355 app/src/ui/contacts_prefs.rs:408
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Ligar"
 
-#: app/src/ui/calendar/sidebar.rs:1297 app/src/ui/contacts_prefs.rs:414
+#: app/src/ui/calendar/sidebar.rs:1362 app/src/ui/contacts_prefs.rs:414
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Ligar o calendário de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1319 app/src/ui/contacts_prefs.rs:524
+#: app/src/ui/calendar/sidebar.rs:1384 app/src/ui/contacts_prefs.rs:524
 msgid "Grant Access for {account}"
 msgstr "Conceder acesso a {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1350
+#: app/src/ui/calendar/sidebar.rs:1415
 msgid "Sign in again to {account}"
 msgstr "Iniciar sessão de novo em {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1363 app/src/ui/sidebar.rs:2941
+#: app/src/ui/calendar/sidebar.rs:1428 app/src/ui/sidebar.rs:2941
 msgid "Sign In Again…"
 msgstr "Iniciar sessão de novo…"
 
-#: app/src/ui/calendar/sidebar.rs:1364
+#: app/src/ui/calendar/sidebar.rs:1429
 msgid "Contacts Server…"
 msgstr "Servidor de contactos…"
 
-#: app/src/ui/calendar/sidebar.rs:1365 app/src/ui/sidebar.rs:2949
+#: app/src/ui/calendar/sidebar.rs:1430 app/src/ui/sidebar.rs:2949
 msgid "Remove Account…"
 msgstr "Remover conta…"
 
-#: app/src/ui/calendar/sidebar.rs:1379 app/src/ui/sidebar.rs:2956
+#: app/src/ui/calendar/sidebar.rs:1444 app/src/ui/sidebar.rs:2956
 msgid "Account options"
 msgstr "Opções da conta"
 
-#: app/src/ui/calendar/sidebar.rs:1384 app/src/ui/sidebar.rs:2961
+#: app/src/ui/calendar/sidebar.rs:1449 app/src/ui/sidebar.rs:2961
 msgid "Options for {account}"
 msgstr "Opções de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1496
+#: app/src/ui/calendar/sidebar.rs:1566
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Só pode ler este calendário"
 
-#: app/src/ui/calendar/sidebar.rs:1520
+#: app/src/ui/calendar/sidebar.rs:1590
 msgid "New Calendar…"
 msgstr "Novo calendário…"
 
-#: app/src/ui/calendar/sidebar.rs:1521
+#: app/src/ui/calendar/sidebar.rs:1591
 msgid "Subscribe to Calendar…"
 msgstr "Subscrever um calendário…"
 
-#: app/src/ui/calendar/sidebar.rs:1522
+#: app/src/ui/calendar/sidebar.rs:1592
 msgid "Holiday Calendars…"
 msgstr "Calendários de feriados…"
 
-#: app/src/ui/calendar/sidebar.rs:1571
+#: app/src/ui/calendar/sidebar.rs:1604
+msgid "Subscribe to Calendar Link…"
+msgstr "Subscrever uma ligação de calendário…"
+
+#: app/src/ui/calendar/sidebar.rs:1607
+msgid "Without an Account"
+msgstr "Sem conta"
+
+#: app/src/ui/calendar/sidebar.rs:1649
 msgid "Hide from the List"
 msgstr "Esconder da lista"
 
-#: app/src/ui/calendar/sidebar.rs:1576
+#: app/src/ui/calendar/sidebar.rs:1654
 msgid "Unmute Reminders"
 msgstr "Reativar lembretes"
 
-#: app/src/ui/calendar/sidebar.rs:1577
+#: app/src/ui/calendar/sidebar.rs:1655
 msgid "Mute Reminders"
 msgstr "Silenciar lembretes"
 
-#: app/src/ui/calendar/sidebar.rs:1596
+#: app/src/ui/calendar/sidebar.rs:1674
 msgid "Original Color"
 msgstr "Cor original"
 
-#: app/src/ui/calendar/sidebar.rs:1608 app/src/ui/sidebar.rs:2548
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4105
+msgid "Refresh"
+msgstr "Atualizar"
+
+#: app/src/ui/calendar/sidebar.rs:1687 app/src/ui/sidebar.rs:2548
 #: app/src/ui/sidebar.rs:2926
 msgid "Rename…"
 msgstr "Mudar o nome…"
 
-#: app/src/ui/calendar/sidebar.rs:1609 app/src/ui/sidebar.rs:2440
+#: app/src/ui/calendar/sidebar.rs:1688 app/src/ui/sidebar.rs:2440
 #: app/src/ui/sidebar.rs:2576
 msgid "Delete…"
 msgstr "Eliminar…"
 
-#: app/src/ui/calendar/sidebar.rs:1612 app/src/ui/conversation.rs:833
+#: app/src/ui/calendar/sidebar.rs:1691 app/src/ui/conversation.rs:833
 msgid "Unsubscribe…"
 msgstr "Cancelar subscrição…"
 
-#: app/src/ui/calendar/sidebar.rs:1639
+#: app/src/ui/calendar/sidebar.rs:1718
 msgid "Show {calendar}"
 msgstr "Mostrar {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1657
+#: app/src/ui/calendar/sidebar.rs:1737
 msgid "Hidden Calendars"
 msgstr "Calendários escondidos"
 
-#: app/src/ui/calendar/sidebar.rs:1677
+#: app/src/ui/calendar/sidebar.rs:1757
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} calendário escondido"
@@ -4289,7 +4339,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:527
 #: app/src/ui/sidebar.rs:589 app/src/ui/sidebar.rs:949
-#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4117
+#: app/src/ui/sidebar.rs:2215 app/src/ui/window.rs:4125
 msgid "Contacts"
 msgstr "Contactos"
 
@@ -4978,7 +5028,7 @@ msgid "Export…"
 msgstr "Exportar…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:828
-#: app/src/ui/window.rs:4127
+#: app/src/ui/window.rs:4135
 msgid "Customize Toolbar…"
 msgstr "Personalizar barra de ferramentas…"
 
@@ -5619,7 +5669,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Permitir Ocultar o meu e-mail"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4354
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4362
 msgid "Add an account first"
 msgstr "Adicione primeiro uma conta"
 
@@ -6484,7 +6534,7 @@ msgstr ""
 "Uma notificação antes de cada evento, às horas definidas no evento ou no seu "
 "calendário"
 
-#: app/src/ui/preferences.rs:548 app/src/ui/window.rs:4101
+#: app/src/ui/preferences.rs:548 app/src/ui/window.rs:4109
 msgid "Show Declined Events"
 msgstr "Mostrar eventos recusados"
 
@@ -7083,7 +7133,7 @@ msgstr "Esta conta"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4134 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4142 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Preferências"
 
@@ -7796,7 +7846,7 @@ msgstr "Resposta automática…"
 msgid "Rules…"
 msgstr "Regras…"
 
-#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4120
+#: app/src/ui/sidebar.rs:2829 app/src/ui/window.rs:4128
 msgid "Hide My Email…"
 msgstr "Ocultar o meu e-mail…"
 
@@ -8419,7 +8469,7 @@ msgstr "Não foi possível carregar o correio: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} adicionada. A transferir correio…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3421
+#: app/src/ui/window.rs:404 app/src/ui/window.rs:3422
 msgid "{account} is signed in again."
 msgstr "Sessão iniciada novamente em {account}."
 
@@ -8565,82 +8615,82 @@ msgstr "Penguin Mail (demonstração)"
 msgid "Could not read accounts: {reason}"
 msgstr "Não foi possível ler as contas: {reason}"
 
-#: app/src/ui/window.rs:1853
+#: app/src/ui/window.rs:1854
 msgid "Review Certificate"
 msgstr "Rever certificado"
 
-#: app/src/ui/window.rs:1890
+#: app/src/ui/window.rs:1891
 msgid "Could not keep the certificate"
 msgstr "Não foi possível guardar o certificado"
 
-#: app/src/ui/window.rs:2404
+#: app/src/ui/window.rs:2405
 msgid "Could not delete the mail: {reason}"
 msgstr "Não foi possível eliminar o correio: {reason}"
 
-#: app/src/ui/window.rs:2517
+#: app/src/ui/window.rs:2518
 msgid "Turn On the {service}"
 msgstr "Ligar a {service}"
 
-#: app/src/ui/window.rs:2722 app/src/ui/window.rs:2725
+#: app/src/ui/window.rs:2723 app/src/ui/window.rs:2726
 msgid "Move to Inbox"
 msgstr "Mover para a caixa de entrada"
 
-#: app/src/ui/window.rs:2902
+#: app/src/ui/window.rs:2903
 msgid "Search all folders"
 msgstr "Procurar em todas as pastas"
 
-#: app/src/ui/window.rs:2966
+#: app/src/ui/window.rs:2967
 msgid "Select mail from one account to tag it."
 msgstr "Selecione mensagens de uma só conta para as marcar."
 
-#: app/src/ui/window.rs:2978
+#: app/src/ui/window.rs:2979
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Esta conta ainda não tem marcadores. Crie um no Outlook."
 
-#: app/src/ui/window.rs:3099
+#: app/src/ui/window.rs:3100
 msgid "Add an account to reply or forward"
 msgstr "Adicione uma conta para responder ou reencaminhar"
 
-#: app/src/ui/window.rs:3204
+#: app/src/ui/window.rs:3205
 msgid "Could not include {file}: {reason}"
 msgstr "Não foi possível incluir {file}: {reason}"
 
-#: app/src/ui/window.rs:3285
+#: app/src/ui/window.rs:3286
 msgid "The server had already sent this message."
 msgstr "O servidor já tinha enviado esta mensagem."
 
-#: app/src/ui/window.rs:3290
+#: app/src/ui/window.rs:3291
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Esta mensagem foi cancelada noutra aplicação e já não está nos Rascunhos."
 
-#: app/src/ui/window.rs:3306 app/src/ui/window.rs:3329
+#: app/src/ui/window.rs:3307 app/src/ui/window.rs:3330
 msgid "Could not open the draft: {reason}"
 msgstr "Não foi possível abrir o rascunho: {reason}"
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3630
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Esta cópia do Penguin Mail foi compilada sem início de sessão da Microsoft."
 
-#: app/src/ui/window.rs:3636
+#: app/src/ui/window.rs:3644
 msgid "Continue in your browser"
 msgstr "Continue no seu navegador"
 
-#: app/src/ui/window.rs:3686
+#: app/src/ui/window.rs:3694
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Esta cópia do Penguin Mail foi compilada sem início de sessão Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3689
+#: app/src/ui/window.rs:3697
 msgid "Set up your own Google project"
 msgstr "Configurar o seu próprio projeto Google"
 
-#: app/src/ui/window.rs:3708
+#: app/src/ui/window.rs:3716
 msgid "Get a Release"
 msgstr "Obter uma versão"
 
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3840
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -8648,88 +8698,84 @@ msgstr ""
 "Não foi possível verificar as mensagens que o servidor guarda para enviar "
 "mais tarde, por isso {account} fica: {reason}"
 
-#: app/src/ui/window.rs:3843
+#: app/src/ui/window.rs:3851
 msgid "Remove {account}?"
 msgstr "Remover {account}?"
 
-#: app/src/ui/window.rs:3862
+#: app/src/ui/window.rs:3870
 msgid "Remove Anyway"
 msgstr "Remover mesmo assim"
 
-#: app/src/ui/window.rs:3875
+#: app/src/ui/window.rs:3883
 msgid "Removed {account}"
 msgstr "{account} removida"
 
-#: app/src/ui/window.rs:3877
+#: app/src/ui/window.rs:3885
 msgid "Could not remove {account}: {reason}"
 msgstr "Não foi possível remover {account}: {reason}"
 
-#: app/src/ui/window.rs:4097
-msgid "Refresh"
-msgstr "Atualizar"
-
-#: app/src/ui/window.rs:4110 app/src/ui/window.rs:4208
+#: app/src/ui/window.rs:4118 app/src/ui/window.rs:4216
 msgid "Assistant"
 msgstr "Assistente"
 
-#: app/src/ui/window.rs:4118
+#: app/src/ui/window.rs:4126
 msgid "Add Account…"
 msgstr "Adicionar conta…"
 
-#: app/src/ui/window.rs:4119
+#: app/src/ui/window.rs:4127
 msgid "New Smart Mailbox…"
 msgstr "Nova caixa inteligente…"
 
-#: app/src/ui/window.rs:4131
+#: app/src/ui/window.rs:4139
 msgid "Customize Mailboxes…"
 msgstr "Personalizar caixas de correio…"
 
-#: app/src/ui/window.rs:4135 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4143 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
 
-#: app/src/ui/window.rs:4144 app/src/ui/window.rs:4146
+#: app/src/ui/window.rs:4152 app/src/ui/window.rs:4154
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:4220 app/src/ui/window.rs:4221
+#: app/src/ui/window.rs:4228 app/src/ui/window.rs:4229
 msgid "Dock"
 msgstr "Reintegrar"
 
-#: app/src/ui/window.rs:4301
+#: app/src/ui/window.rs:4309
 msgid "Open a conversation first."
 msgstr "Abra primeiro uma conversa."
 
-#: app/src/ui/window.rs:4355
+#: app/src/ui/window.rs:4363
 msgid "Add a mail account first"
 msgstr "Adicione primeiro uma conta de correio"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4672
+#: app/src/ui/window.rs:4680
 msgid "The calendar and contacts of {account} are connected."
 msgstr "O calendário e os contactos de {account} estão ligados."
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4796
 msgid "Open a message from the person first"
 msgstr "Abra primeiro uma mensagem dessa pessoa"
 
-#: app/src/ui/window.rs:4928
+#: app/src/ui/window.rs:4936
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "O Penguin Mail mostra o novo idioma depois de reiniciar"
 
-#: app/src/ui/window.rs:4930 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4938 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Reiniciar"
 
-#: app/src/ui/window.rs:4995
+#: app/src/ui/window.rs:5003
 msgid "Show Rules"
 msgstr "Mostrar regras"
 
-#: app/src/ui/window.rs:5021
+#: app/src/ui/window.rs:5029
 msgid "Messages That Will Not Download"
 msgstr "Mensagens que não se transferem"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5031
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11767,19 +11813,19 @@ msgstr ""
 "pessoal. {network} Permitir Sempre abrange apenas este comando exato e esta "
 "entrada padrão."
 
-#: client/src/assistant/sources/web.rs:78
+#: client/src/assistant/sources/web.rs:79
 msgid "Add a Brave Search API key."
 msgstr "Adicione uma chave de API do Brave Search."
 
-#: client/src/assistant/sources/web.rs:80
+#: client/src/assistant/sources/web.rs:81
 msgid "Enter the address of a SearXNG server."
 msgstr "Introduza o endereço de um servidor SearXNG."
 
-#: client/src/assistant/sources/web.rs:90
+#: client/src/assistant/sources/web.rs:91
 msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr "Escolha o Brave Search ou o SearXNG para um modelo local pesquisar."
 
-#: client/src/assistant/sources/web.rs:356
+#: client/src/assistant/sources/web.rs:357
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -11795,7 +11841,7 @@ msgstr ""
 "O site recebe o endereço completo, incluindo tudo o que vem depois de um "
 "ponto de interrogação. Permitir sempre cobre apenas este endereço exato."
 
-#: client/src/assistant/sources/web.rs:470
+#: client/src/assistant/sources/web.rs:471
 msgid "Keenable refused the API key."
 msgstr "O Keenable recusou a chave de API."
 
@@ -12165,7 +12211,7 @@ msgstr "Ainda sem resposta"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3871
+#: client/src/compose.rs:707 client/src/compose.rs:3878
 msgid "Add at least one recipient."
 msgstr "Adicione pelo menos um destinatário."
 
@@ -12173,7 +12219,7 @@ msgstr "Adicione pelo menos um destinatário."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” não é um endereço de e-mail."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3877
+#: client/src/compose.rs:942 client/src/compose.rs:3884
 msgid "Choose a time in the future"
 msgstr "Escolha uma hora no futuro"
 
@@ -12256,33 +12302,33 @@ msgstr ""
 "anterior."
 
 #: client/src/core.rs:1069 client/src/core.rs:1142 client/src/core.rs:1218
-#: client/src/core.rs:1347 client/src/core.rs:1361 client/src/core.rs:1414
-#: client/src/core.rs:1469 client/src/core.rs:1568 client/src/core.rs:1824
+#: client/src/core.rs:1377 client/src/core.rs:1391 client/src/core.rs:1444
+#: client/src/core.rs:1499 client/src/core.rs:1598 client/src/core.rs:1854
 msgid "Demo mode cannot add real accounts."
 msgstr "O modo de demonstração não adiciona contas reais."
 
-#: client/src/core.rs:1743 client/src/core.rs:1769
+#: client/src/core.rs:1773 client/src/core.rs:1799
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Esta conta não guarda nenhuma palavra-passe que um servidor de calendário ou "
 "de contactos aceite."
 
-#: client/src/core.rs:1893
+#: client/src/core.rs:1923
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Remova as caixas de correio partilhadas desta conta antes de remover a conta "
 "usada para iniciar sessão."
 
-#: client/src/core.rs:2090 client/src/core.rs:2190
+#: client/src/core.rs:2120 client/src/core.rs:2220
 msgid "The demo cannot switch accounts."
 msgstr "O modo de demonstração não muda contas."
 
-#: client/src/core.rs:2144
+#: client/src/core.rs:2174
 msgid "The demo cannot connect a calendar."
 msgstr "A demonstração não pode ligar um calendário."
 
-#: client/src/core.rs:2210
+#: client/src/core.rs:2240
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Desistiu de esperar pelo navegador ao fim de cinco minutos."
 
@@ -13488,16 +13534,16 @@ msgstr "As atualizações chegam pelo Nix"
 msgid "Download a new AppImage to update"
 msgstr "Transfira uma nova AppImage para atualizar"
 
-#: client/src/permission.rs:92
+#: client/src/permission.rs:94
 msgid "Penguin Mail needs permission to change {service} settings"
 msgstr ""
 "O Penguin Mail precisa de permissão para alterar as definições do {service}"
 
-#: client/src/permission.rs:131
+#: client/src/permission.rs:133
 msgid "Allow Changes to {service} Settings"
 msgstr "Permitir alterações às definições do {service}"
 
-#: client/src/permission.rs:135
+#: client/src/permission.rs:137
 msgid ""
 "Penguin Mail needs permission to change {service} settings for {account}. "
 "{company} asks you to confirm in your browser."
@@ -13505,11 +13551,11 @@ msgstr ""
 "O Penguin Mail precisa de permissão para alterar as definições do {service} "
 "de {account}. A {company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:140
+#: client/src/permission.rs:142
 msgid "Allow Penguin Mail to Delete Mail"
 msgstr "Permitir que o Penguin Mail elimine correio"
 
-#: client/src/permission.rs:142
+#: client/src/permission.rs:144
 msgid ""
 "Deleting mail for good needs one more permission for {account}. {company} "
 "asks you to confirm in your browser."
@@ -13517,11 +13563,11 @@ msgstr ""
 "Eliminar correio de vez precisa de mais uma permissão para {account}. A "
 "{company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:147
+#: client/src/permission.rs:149
 msgid "Allow Penguin Mail to Read Your Contacts"
 msgstr "Permitir que o Penguin Mail leia os seus contactos"
 
-#: client/src/permission.rs:149
+#: client/src/permission.rs:151
 msgid ""
 "Reading the contacts of {account} needs one more permission. {company} asks "
 "you to confirm in your browser. Names and photos stay on this computer."
@@ -13530,11 +13576,11 @@ msgstr ""
 "pede-lhe confirmação no navegador. Os nomes e as fotografias ficam neste "
 "computador."
 
-#: client/src/permission.rs:155
+#: client/src/permission.rs:157
 msgid "Allow Penguin Mail to Change Your Contacts"
 msgstr "Permitir que o Penguin Mail altere os seus contactos"
 
-#: client/src/permission.rs:157
+#: client/src/permission.rs:159
 msgid ""
 "The assistant needs permission to add and change the contacts of {account}. "
 "{company} asks you to confirm in your browser."
@@ -13542,11 +13588,11 @@ msgstr ""
 "O assistente precisa de permissão para adicionar e alterar os contactos de "
 "{account}. A {company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:162 client/src/permission.rs:169
+#: client/src/permission.rs:164 client/src/permission.rs:171
 msgid "Allow Penguin Mail to Use Your Calendar"
 msgstr "Permitir que o Penguin Mail use o seu calendário"
 
-#: client/src/permission.rs:164
+#: client/src/permission.rs:166
 msgid ""
 "The assistant needs permission to read and change events on the calendar for "
 "{account}. {company} asks you to confirm in your browser."
@@ -13554,7 +13600,7 @@ msgstr ""
 "O assistente precisa de permissão para ler e alterar eventos no calendário "
 "de {account}. A {company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:171
+#: client/src/permission.rs:173
 msgid ""
 "Your reply went to the organizer as mail. With permission to change events "
 "on the calendar for {account}, the meeting is marked on your own calendar "
@@ -13564,11 +13610,11 @@ msgstr ""
 "alterar eventos no calendário de {account}, a reunião fica também marcada no "
 "seu calendário. A {company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:177
+#: client/src/permission.rs:179
 msgid "Allow Penguin Mail to Manage Your Calendars"
 msgstr "Permitir que o Penguin Mail faça a gestão dos seus calendários"
 
-#: client/src/permission.rs:179
+#: client/src/permission.rs:181
 msgid ""
 "Making, renaming and deleting calendars, and subscribing to one, needs one "
 "more permission for {account}. {company} asks you to confirm in your browser."
@@ -13576,11 +13622,11 @@ msgstr ""
 "Criar, mudar o nome e eliminar calendários, e subscrever um, precisa de mais "
 "uma permissão para {account}. A {company} pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:185
+#: client/src/permission.rs:187
 msgid "Allow Penguin Mail to Add Files to Google Drive"
 msgstr "Permitir que o Penguin Mail adicione ficheiros ao Google Drive"
 
-#: client/src/permission.rs:187
+#: client/src/permission.rs:189
 msgid ""
 "Attaching a file from this computer to an event puts it in Google Drive for "
 "{account}. Penguin Mail can reach only the files it adds there. Google asks "
@@ -13590,99 +13636,99 @@ msgstr ""
 "{account}. O Penguin Mail só tem acesso aos ficheiros que lá coloca. A "
 "Google pede-lhe confirmação no navegador."
 
-#: client/src/permission.rs:262
+#: client/src/permission.rs:264
 msgid "change {service} settings"
 msgstr "alterar as definições do {service}"
 
-#: client/src/permission.rs:265
+#: client/src/permission.rs:267
 msgid "delete mail for good"
 msgstr "eliminar correio definitivamente"
 
-#: client/src/permission.rs:266
+#: client/src/permission.rs:268
 msgid "read contacts"
 msgstr "ler os contactos"
 
-#: client/src/permission.rs:267
+#: client/src/permission.rs:269
 msgid "add and change contacts"
 msgstr "adicionar e alterar contactos"
 
-#: client/src/permission.rs:268
+#: client/src/permission.rs:270
 msgid "use the calendar"
 msgstr "usar o calendário"
 
-#: client/src/permission.rs:269
+#: client/src/permission.rs:271
 msgid "manage calendars"
 msgstr "gerir calendários"
 
-#: client/src/permission.rs:270
+#: client/src/permission.rs:272
 msgid "add files to Google Drive"
 msgstr "adicionar ficheiros ao Google Drive"
 
-#: client/src/permission.rs:282
+#: client/src/permission.rs:284
 msgid "Change {service} settings"
 msgstr "Alterar definições do {service}"
 
-#: client/src/permission.rs:285
+#: client/src/permission.rs:287
 msgid "Rules and automatic reply"
 msgstr "Regras e resposta automática"
 
-#: client/src/permission.rs:288
+#: client/src/permission.rs:290
 msgid "Change Gmail settings"
 msgstr "Alterar definições do Gmail"
 
-#: client/src/permission.rs:289
+#: client/src/permission.rs:291
 msgid "Rules, automatic reply, send-as addresses"
 msgstr "Regras, resposta automática, endereços de envio"
 
-#: client/src/permission.rs:292
+#: client/src/permission.rs:294
 msgid "Delete mail for good"
 msgstr "Eliminar correio de vez"
 
-#: client/src/permission.rs:293
+#: client/src/permission.rs:295
 msgid "Emptying the trash and spam"
 msgstr "Esvaziar o lixo e o spam"
 
-#: client/src/permission.rs:296
+#: client/src/permission.rs:298
 msgid "Read contacts"
 msgstr "Ler contactos"
 
-#: client/src/permission.rs:297
+#: client/src/permission.rs:299
 msgid "Names and photos as you write"
 msgstr "Nomes e fotografias enquanto escreve"
 
-#: client/src/permission.rs:300
+#: client/src/permission.rs:302
 msgid "Add and change contacts"
 msgstr "Adicionar e alterar contactos"
 
-#: client/src/permission.rs:301
+#: client/src/permission.rs:303
 msgid "Saving a sender as a contact"
 msgstr "Guardar um remetente como contacto"
 
-#: client/src/permission.rs:304
+#: client/src/permission.rs:306
 msgid "Use the calendar"
 msgstr "Usar o calendário"
 
-#: client/src/permission.rs:305
+#: client/src/permission.rs:307
 msgid "Events, invitations, reminders"
 msgstr "Eventos, convites, lembretes"
 
-#: client/src/permission.rs:308
+#: client/src/permission.rs:310
 msgid "Manage calendars"
 msgstr "Gerir calendários"
 
-#: client/src/permission.rs:309
+#: client/src/permission.rs:311
 msgid "New calendars, colors, subscriptions"
 msgstr "Novos calendários, cores, subscrições"
 
-#: client/src/permission.rs:312
+#: client/src/permission.rs:314
 msgid "Add files to Google Drive"
 msgstr "Adicionar ficheiros ao Google Drive"
 
-#: client/src/permission.rs:313
+#: client/src/permission.rs:315
 msgid "Files attached to events"
 msgstr "Ficheiros anexados a eventos"
 
-#: client/src/permission.rs:337
+#: client/src/permission.rs:339
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} não autorizou o Penguin Mail a {missing}"
 
@@ -15889,6 +15935,10 @@ msgstr "Aniversário de {name} ({age})"
 msgid "{name}'s birthday"
 msgstr "Aniversário de {name}"
 
+#: sync/src/calendar_copy/event_change.rs:450
+msgid "This calendar can only be read."
+msgstr "Este calendário só pode ser lido."
+
 #. A structure read left out required text. Background prefetch retries
 #. with backoff rather than keeping or abandoning the incomplete body.
 #: sync/src/error.rs:17
@@ -16181,6 +16231,38 @@ msgstr ""
 #: sync/src/services/ews/outgoing.rs:17
 msgid "The message has no Message-ID."
 msgstr "A mensagem não tem Message-ID."
+
+#: sync/src/services/feeds.rs:63
+msgid "A calendar you subscribe to can only be read."
+msgstr "Um calendário que subscreveu só pode ser lido."
+
+#: sync/src/services/feeds.rs:69
+msgid "This link leads to this computer or the local network."
+msgstr "Esta ligação leva a este computador ou à rede local."
+
+#: sync/src/services/feeds.rs:71
+msgid "The server answered with the error {status}."
+msgstr "O servidor respondeu com o erro {status}."
+
+#: sync/src/services/feeds.rs:74
+msgid "The server is busy. Penguin Mail will try again later."
+msgstr "O servidor está ocupado. O Penguin Mail tentará de novo mais tarde."
+
+#: sync/src/services/feeds.rs:75
+msgid "The calendar is too large to read."
+msgstr "O calendário é demasiado grande para ser lido."
+
+#: sync/src/services/feeds.rs:76
+msgid "The link does not hold a calendar."
+msgstr "A ligação não contém um calendário."
+
+#: sync/src/services/feeds.rs:77
+msgid "This is not a calendar link."
+msgstr "Isto não é uma ligação de calendário."
+
+#: sync/src/services/feeds.rs:78
+msgid "Penguin Mail could not reach the server."
+msgstr "O Penguin Mail não conseguiu contactar o servidor."
 
 #: sync/src/services/finding.rs:410
 msgid "Enter the password for that user name."
@@ -16538,17 +16620,17 @@ msgstr ""
 "Esta caixa de correio já foi adicionada ou a conta usada para iniciar sessão "
 "foi removida."
 
-#: sync/src/sign_in.rs:373
+#: sync/src/sign_in.rs:396
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr ""
 "Iniciou sessão numa conta diferente de {address}, por isso nada foi alterado."
 
-#: sync/src/sign_in.rs:388
+#: sync/src/sign_in.rs:411
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr "{address} já está no Penguin Mail como conta {provider}."
 
-#: sync/src/sign_in.rs:556
+#: sync/src/sign_in.rs:579
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -16556,7 +16638,7 @@ msgstr ""
 "Já existe uma conta de calendário chamada {name}, para o servidor em "
 "{address}. Remova-a para adicionar este servidor com esse nome."
 
-#: sync/src/sign_in.rs:565
+#: sync/src/sign_in.rs:588
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -16566,7 +16648,7 @@ msgstr ""
 "servidor como {user}. Escreva {user} para iniciar sessão de novo nela, ou "
 "remova-a para iniciar sessão como outra pessoa."
 
-#: sync/src/sign_in.rs:574
+#: sync/src/sign_in.rs:597
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -16575,16 +16657,16 @@ msgstr ""
 "outro servidor ou outro nome de utilizador, adicione-o como uma conta de "
 "calendário própria."
 
-#: sync/src/sign_in/browser.rs:98
+#: sync/src/sign_in/browser.rs:101
 msgid "This address is already in Penguin Mail."
 msgstr "Este endereço já está no Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:124
+#: sync/src/sign_in/browser.rs:127
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Este servidor não permite iniciar sessão no navegador."
 
-#: sync/src/sign_in/browser.rs:131
+#: sync/src/sign_in/browser.rs:134
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -16593,11 +16675,11 @@ msgstr ""
 "com uma palavra-passe ou um token."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:146
+#: sync/src/sign_in/browser.rs:149
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Desistiu de esperar pelo navegador ao fim de dez minutos."
 
-#: sync/src/sign_in/browser.rs:159
+#: sync/src/sign_in/browser.rs:162
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -16605,7 +16687,7 @@ msgstr ""
 "O Penguin Mail não encontra o seu projeto Google neste computador. Indique a "
 "chave outra vez para iniciar sessão."
 
-#: sync/src/sign_in/browser.rs:171
+#: sync/src/sign_in/browser.rs:174
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -16613,13 +16695,13 @@ msgstr ""
 "Esta cópia do Penguin Mail foi compilada sem início de sessão Google. "
 "Obtenha uma versão em github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:184
+#: sync/src/sign_in/browser.rs:187
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Iniciou sessão como {account}. Escolha {wanted} para voltar a ligar essa "
 "conta."
 
-#: sync/src/sign_in/browser.rs:194
+#: sync/src/sign_in/browser.rs:197
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -16627,11 +16709,11 @@ msgstr ""
 "O Penguin Mail não funciona sem acesso ao seu correio. Inicie sessão de novo "
 "e deixe a permissão do Gmail assinalada."
 
-#: sync/src/sign_in/browser.rs:204
+#: sync/src/sign_in/browser.rs:207
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "O administrador da sua organização tem de aprovar o Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:210
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

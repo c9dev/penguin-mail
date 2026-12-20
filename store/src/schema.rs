@@ -1273,6 +1273,24 @@ UPDATE threads SET sent_at = COALESCE((
     WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0);
 CREATE INDEX threads_by_sent_order ON threads(sent_at DESC, account_id, id) WHERE sent_at > 0;
 "#,
+    // Calendars subscribed to by link: the link, what the last fetch left
+    // for the next one to send, and why it failed. The calendar and its
+    // events are stored as any calendar's.
+    r#"
+CREATE TABLE feeds (
+    account_id    INTEGER NOT NULL,
+    calendar      TEXT NOT NULL,
+    url           TEXT NOT NULL,
+    named         INTEGER NOT NULL DEFAULT 0,
+    etag          TEXT,
+    last_modified TEXT,
+    fetched_at    INTEGER,
+    interval_secs INTEGER,
+    error         TEXT,
+    PRIMARY KEY (account_id, calendar),
+    FOREIGN KEY (account_id, calendar) REFERENCES calendars(account_id, id) ON DELETE CASCADE
+);
+"#,
     // Two accounts may share an address when at most one of them has mail:
     // a Google account added for its calendar and contacts beside an IMAP
     // account at the same address. `email` stops being UNIQUE for that, which

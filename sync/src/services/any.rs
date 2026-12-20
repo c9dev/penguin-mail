@@ -23,8 +23,8 @@ use super::local::LocalRules;
 use super::local_contacts::LocalContacts;
 use super::{
     AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed,
-    ContactsService, Ews, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap, JmapSieve,
-    KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
+    ContactsService, Ews, Feeds, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap,
+    JmapSieve, KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
     RawMessage, ReceiptOut, Refused, Relocated, RemoteRef, RulesPlace, RulesService, SearchQuery,
     SendAsAddress, Settled, SieveRules, Storage, SyncState, Unapplied, Unheld, Want, Withheld,
 };
@@ -40,6 +40,7 @@ macro_rules! forward_dav {
             $enum::Microsoft(adapter) => adapter.$method($($arg),*).await,
             $enum::Dav(adapter) => adapter.$method($($arg),*).await,
             $enum::Jmap(adapter) => adapter.$method($($arg),*).await,
+            $enum::Feeds(adapter) => adapter.$method($($arg),*).await,
         }
     };
 }
@@ -139,6 +140,8 @@ pub enum AnyCalendar {
     Dav(CalDav<AnyDav>),
     /// A JMAP server's own calendars.
     Jmap(JmapAdapter),
+    /// The calendars subscribed to by link.
+    Feeds(Feeds),
 }
 
 /// An account's address book.
@@ -843,6 +846,8 @@ impl AnyCalendar {
         match self {
             AnyCalendar::Google(_) | AnyCalendar::Microsoft(_) | AnyCalendar::Jmap(_) => true,
             AnyCalendar::Dav(adapter) => adapter.tells_organizer(),
+            // Nobody organizes a published calendar, and nothing is answered.
+            AnyCalendar::Feeds(_) => false,
         }
     }
 }

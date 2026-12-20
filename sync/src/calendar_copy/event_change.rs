@@ -8,10 +8,11 @@
 use mailrs_domain::AccountId;
 use mailrs_domain::calendar::series::{self, RepeatScope, Step};
 use mailrs_domain::calendar::{Event, Guest, Notify, Occurrence};
+use mailrs_domain::translate::gettext;
 
 use super::{CalendarCopy, Held};
 use crate::settings::Permitted;
-use crate::{Accounts, SyncError};
+use crate::{Accounts, BackendError, SyncError};
 
 /// What changes.
 #[derive(Debug, Clone, PartialEq)]
@@ -370,6 +371,13 @@ impl<A: Accounts> CalendarCopy<A> {
         choice: Choice,
         undo: Undo,
     ) -> Result<Permitted<Changed>, SyncError> {
+        let on = match &change {
+            EventChange::New(event) => event.calendar.clone(),
+            EventChange::Edit { occurrence, .. } | EventChange::Remove(occurrence) => {
+                occurrence.event.calendar.clone()
+            }
+        };
+        self.must_be_writable(account_id, on).await?;
         let quiet = self.quiet_changes(account_id)?;
         let (steps, notify) = match change {
             EventChange::New(event) => {
@@ -418,6 +426,31 @@ impl<A: Accounts> CalendarCopy<A> {
             }
         };
         Ok(written.map_or(Permitted::NeedsPermission, Permitted::Done))
+    }
+
+    /// Refuses a change to a calendar the account only reads, such as a
+    /// subscription: nothing could send it, and the queue would hold it
+    /// forever.
+    async fn must_be_writable(
+        &self,
+        account_id: AccountId,
+        calendar: String,
+    ) -> Result<(), SyncError> {
+        let read_only = self
+            .db
+            .read(move |c| {
+                Ok(mailrs_store::calendar::calendars(c, account_id)?
+                    .into_iter()
+                    .find(|held| held.id == calendar)
+                    .is_some_and(|held| !held.access.can_write()))
+            })
+            .await?;
+        match read_only {
+            true => Err(SyncError::Backend(BackendError::Refused(gettext(
+                "This calendar can only be read.",
+            )))),
+            false => Ok(()),
+        }
     }
 
     fn quiet_changes(&self, account_id: AccountId) -> Result<bool, SyncError> {

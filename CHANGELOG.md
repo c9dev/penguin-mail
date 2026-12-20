@@ -17,11 +17,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.
 - Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
 - A Top Bar Icon setting in Preferences, under Startup, shows the tray icon with the unread count, as an icon only, or hides it. Hidden keeps Penguin Mail syncing and notifying with no window open. Start Penguin Mail again to open the window. It applies at once.
+- Subscribe to a public calendar by its link, such as a holiday calendar, from Add Calendar in the calendar sidebar. It needs no sign-in, shows under Subscriptions, can only be read, and updates itself every few hours.
 - The event editor shows Google Meet below the guests on calendars that can create a Meet link.
 - New invitations on Microsoft 365 calendars that support Teams include a Teams meeting by default. You can turn it off for one invitation or in account preferences. If your organization turns Teams meetings off, the invitation still goes out, without one.
 
 ### Improved
 
+- Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.
 - The assistant can read long conversations and text or PDF attachments in parts.
 - A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
 - Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.

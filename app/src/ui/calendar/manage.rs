@@ -86,6 +86,8 @@ fn list_edit_of(change: &ListChange) -> Option<AccountId> {
         | ListChange::Unsubscribe { account, .. }
         | ListChange::Add { account, .. } => Some(*account),
         ListChange::Birthdays(_)
+        | ListChange::Link
+        | ListChange::Refresh { .. }
         | ListChange::Listed { .. }
         | ListChange::Shown { .. }
         | ListChange::Muted { .. }
@@ -177,6 +179,13 @@ impl CalendarView {
                 AddKind::Subscribe => self.ask_subscribe(account),
                 AddKind::Holidays => self.show_holidays(account),
             },
+            ListChange::Link => self.ask_link(),
+            ListChange::Refresh { account, calendar } => {
+                let core = Rc::clone(&self.core);
+                glib::spawn_future_local(async move {
+                    let _ = core.refresh_link(account, calendar).await;
+                });
+            }
             ListChange::Birthdays(_)
             | ListChange::Shown { .. }
             | ListChange::Muted { .. }
@@ -529,6 +538,67 @@ impl CalendarView {
                 async move { copy.subscribe(account, &typed).await },
                 |_| {},
             );
+        });
+    }
+
+    /// Subscribe to Calendar Link: a link and a name, no account.
+    fn ask_link(self: &Rc<Self>) {
+        let dialog = adw::AlertDialog::new(
+            Some(&gettext("Subscribe to Calendar Link")),
+            Some(&gettext(
+                "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it.",
+            )),
+        );
+        let link = gtk::Entry::builder()
+            .placeholder_text("https://example.com/calendar.ics")
+            .input_purpose(gtk::InputPurpose::Url)
+            .activates_default(true)
+            .build();
+        crate::ui::name(&link, &gettext("Calendar link"));
+        let name = gtk::Entry::builder()
+            .placeholder_text(gettext("Name (optional)"))
+            .activates_default(true)
+            .build();
+        crate::ui::name(&name, &gettext("Calendar name"));
+        let fields = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .build();
+        fields.append(&link);
+        fields.append(&name);
+        dialog.set_extra_child(Some(&fields));
+        dialog.add_responses(&[
+            ("cancel", &gettext("Cancel")),
+            ("subscribe", &gettext("Subscribe")),
+        ]);
+        dialog.set_response_appearance("subscribe", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("subscribe"));
+        dialog.set_close_response("cancel");
+        dialog.set_response_enabled("subscribe", false);
+        let answer = dialog.clone();
+        link.connect_changed(move |link| {
+            answer.set_response_enabled(
+                "subscribe",
+                list::subscription_address(&link.text()).is_some(),
+            );
+        });
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            if ask_in(&dialog, &this.page, &link).await != "subscribe" {
+                return;
+            }
+            let (typed, named) = (link.text().to_string(), name.text().to_string());
+            match this.core.subscribe_to_link(typed, named).await {
+                Ok(_) => {
+                    this.reload();
+                    this.say(&gettext("Subscribed. The events arrive in a moment."));
+                }
+                Err(err) => this.say(&with_reason(
+                    &gettext("Could not subscribe: {reason}"),
+                    &err,
+                    &[],
+                )),
+            }
         });
     }
 

@@ -15,6 +15,7 @@ mod caldav;
 mod carddav;
 mod clients;
 mod dav_read;
+mod feeds;
 pub mod finding;
 mod google;
 
@@ -37,6 +38,7 @@ pub use caldav::CalDav;
 pub use carddav::CardDav;
 pub use clients::{AnyDav, AnyGmail, AnyGraph, AnyImap, AnyJmap, AnyPop3, AnySieve, AnySmtp};
 pub use ews::{Ews, EwsSettings};
+pub use feeds::Feeds;
 pub use google::{Google, ID_PAGE_SIZE, LIST_PAGE_SIZE, is_workspace};
 pub use imap::{GmailImap, Imap, ImapApi, ImapSettings, Submit};
 pub use jmap::{Jmap, JmapApi, JmapSettings, JmapSieve, SERVER_REPLY_SCRIPT};
@@ -550,6 +552,24 @@ impl AccountServices {
         }
     }
 
+    /// The holder of the calendars subscribed to by link: calendars read
+    /// from their links, and no mail.
+    pub fn feeds(db: mailrs_store::Db, account_id: mailrs_domain::AccountId) -> Self {
+        Self::feeds_with(Feeds::new(db, account_id))
+    }
+
+    /// [`Self::feeds`] over a `Feeds` a test built with its own lookup.
+    pub fn feeds_with(feeds: Feeds) -> Self {
+        AccountServices {
+            mail: AnyMail::NoMail(NoMail),
+            calendar: Some(AnyCalendar::Feeds(feeds)),
+            contacts: None,
+            rules: None,
+            auto_reply: None,
+            identities: AnyIdentities::NoMail(NoMail),
+        }
+    }
+
     /// Whether the account has mail at all. A calendar account has
     /// none, and the engine runs no mail loop for it.
     pub fn serves_mail(&self) -> bool {
@@ -892,6 +912,14 @@ impl CalendarFeatures {
         declines: false,
     };
 
+    /// Calendars read from links: they take a new name, a colour and an
+    /// unsubscribe, which stay on this computer, and nothing else.
+    const FEEDS: CalendarFeatures = CalendarFeatures {
+        calendar_list: true,
+        subscriptions: true,
+        ..CalendarFeatures::NONE
+    };
+
     /// Google's calendar: a Workspace account keeps out of office and
     /// focus time with their declines, a personal one keeps neither.
     fn google(workspace: bool) -> CalendarFeatures {
@@ -914,6 +942,7 @@ impl CalendarFeatures {
             Some(AnyCalendar::Microsoft(_)) => CalendarFeatures::MICROSOFT,
             Some(AnyCalendar::Dav(_)) => CalendarFeatures::CALDAV,
             Some(AnyCalendar::Jmap(_)) => CalendarFeatures::JMAP,
+            Some(AnyCalendar::Feeds(_)) => CalendarFeatures::FEEDS,
         }
     }
 }

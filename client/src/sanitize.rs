@@ -847,6 +847,18 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_body_cannot_smuggle_a_script_or_a_handler() {
+        let raw = b"Content-Type: text/markdown\r\n\r\n# Hi\r\n\r\n<script>alert(1)</script>\r\n\r\n<img src=\"https://x.test/a.png\" onerror=\"alert(1)\">\r\n\r\n[go](javascript:alert(1))\r\n";
+        let html = mailrs_mime::read(raw).html.unwrap();
+        let out = clean(&html);
+        assert!(out.contains("<h1>hi</h1>"), "{out}");
+        assert!(
+            !out.contains("script") && !out.contains("onerror") && !out.contains("javascript"),
+            "{out}"
+        );
+    }
+
+    #[test]
     fn data_uris_only_work_as_images() {
         let out = clean(
             r#"<a href="data:text/html,<script>x</script>">a</a><img src="data:text/html,x"><img src="data:image/gif;base64,R0lG">"#,

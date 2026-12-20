@@ -1302,6 +1302,36 @@ impl Core {
         .await
     }
 
+    /// Subscribes to the calendar published at `link`, with no sign-in,
+    /// and starts reading it. `name` is empty to take the calendar's own.
+    /// Answers the holder of subscriptions and the new calendar's id.
+    pub async fn subscribe_to_link(
+        &self,
+        link: String,
+        name: String,
+    ) -> Result<(AccountId, String)> {
+        let engine = self.calendar_engine()?;
+        let (db, copy) = (self.db.clone(), self.calendar_copy());
+        self.call(async move {
+            let (holder, id) = copy.subscribe_feed(&link, &name, now_millis()).await?;
+            engine.start_account(holder.id, AccountServices::feeds(db, holder.id));
+            // The first read fills the calendar; the person sees it fill.
+            copy.refresh_feed(holder.id, &id).await?;
+            Ok::<_, anyhow::Error>((holder.id, id))
+        })
+        .await
+    }
+
+    /// Reads the subscription `calendar` again now.
+    pub async fn refresh_link(&self, account_id: AccountId, calendar: String) -> Result<()> {
+        let copy = self.calendar_copy();
+        self.call(async move {
+            copy.refresh_feed(account_id, &calendar).await?;
+            Ok::<_, anyhow::Error>(())
+        })
+        .await
+    }
+
     /// Signs calendar account `account_id` in again, as its Sign In Again
     /// asks, and starts it over with the new password. It keeps its
     /// calendars; another server or user is refused.
