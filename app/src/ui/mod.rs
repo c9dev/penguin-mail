@@ -60,6 +60,7 @@ pub mod security_marks;
 pub mod sender_prefs;
 pub mod sidebar;
 pub mod signature_format;
+pub mod signature_paste;
 pub mod signature_preview;
 pub mod smart_editor;
 pub mod switch_jmap;

@@ -781,6 +781,7 @@ fn signature_row(
     dialog::explain(&row, &help);
     dialog::explain(&view, &help);
     view.buffer().set_text(&text);
+    super::signature_paste::keep_formatting(&view);
     super::name(
         &view,
         &fill(
