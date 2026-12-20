@@ -106,7 +106,8 @@ fn the_client_speaks_caldav_and_carddav_to_radicale() {
         let fetched = client
             .fetch(&calendar, Kind::Calendar, &[next.changed[0].href.clone()])
             .await
-            .expect("a fetch");
+            .expect("a fetch")
+            .found;
         assert!(fetched[0].body.contains("Lunch moved"));
 
         let card = format!("{book}a.vcf");

@@ -240,9 +240,33 @@ async fn a_multiget_skips_what_went() {
     let fetched = client(&server)
         .fetch("/cal/work/", Kind::Calendar, &hrefs)
         .await
-        .unwrap();
+        .unwrap()
+        .found;
     assert_eq!(fetched.len(), 2);
     assert!(fetched[0].body.contains("BEGIN:VEVENT"));
+}
+
+#[tokio::test]
+async fn a_multiget_reports_the_resource_it_left_out_for_size() {
+    let server = MockServer::start().await;
+    let big = "x".repeat(mailrs_dav::MOST_RESOURCE_BYTES + 1);
+    let xml = format!(
+        "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">\
+         <d:response><d:href>/cal/work/big.ics</d:href><d:propstat><d:prop>\
+         <d:getetag>\"1\"</d:getetag><c:calendar-data>{big}</c:calendar-data>\
+         </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>\
+         </d:multistatus>"
+    );
+    Mock::given(method("REPORT"))
+        .respond_with(multistatus(xml))
+        .mount(&server)
+        .await;
+    let got = client(&server)
+        .fetch("/cal/work/", Kind::Calendar, &["/cal/work/big.ics".into()])
+        .await
+        .unwrap();
+    assert!(got.found.is_empty());
+    assert!(got.too_large[0].ends_with("/cal/work/big.ics"));
 }
 
 #[tokio::test]
@@ -406,6 +430,7 @@ async fn a_multiget_asks_for_fifty_at_a_time() {
             .fetch("/cal/work/", Kind::Calendar, &hrefs)
             .await
             .unwrap()
+            .found
             .is_empty()
     );
 }

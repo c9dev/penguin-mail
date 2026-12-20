@@ -283,8 +283,8 @@ impl<D: DavApi> CalDav<D> {
         let taken = locked(&self.reads)
             .take(key, serial, MULTIGET_BATCH)
             .ok_or(BackendError::StateLost)?;
-        let fetched = match taken.hrefs.is_empty() {
-            true => Vec::new(),
+        let fetch = match taken.hrefs.is_empty() {
+            true => Default::default(),
             false => self
                 .api
                 .fetch(calendar, Kind::Calendar, &taken.hrefs)
@@ -295,7 +295,9 @@ impl<D: DavApi> CalDav<D> {
         // the fetch (iCloud, when asked by an address it does not know).
         // Failing here keeps the read's sync token from being stored over
         // an empty calendar.
-        if !taken.hrefs.is_empty() && fetched.is_empty() {
+        // Events the client left out for size are an answer too.
+        let (fetched, too_large) = (fetch.found, fetch.too_large);
+        if !taken.hrefs.is_empty() && fetched.is_empty() && too_large.is_empty() {
             return Err(BackendError::Refused(format!(
                 "the server listed {} events and returned none",
                 taken.hrefs.len()
@@ -303,7 +305,14 @@ impl<D: DavApi> CalDav<D> {
         }
         let me = self.me().await?;
         let mut page = model::EventPage::default();
-        let found: HashSet<String> = fetched.iter().map(|f| path_of(&f.href)).collect();
+        for href in &too_large {
+            tracing::warn!(%href, "skipped a calendar resource past the size limit");
+        }
+        let found: HashSet<String> = fetched
+            .iter()
+            .map(|f| path_of(&f.href))
+            .chain(too_large.iter().map(|h| path_of(h)))
+            .collect();
         for resource in fetched {
             match ical::read_resource(
                 &resource.body,
