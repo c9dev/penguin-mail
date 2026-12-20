@@ -3424,11 +3424,11 @@ msgstr "屏幕阅读器会读出这些文本以代替图片；图片未加载时
 msgid "Description"
 msgstr "说明"
 
-#: app/src/ui/composer/editor.rs:874
+#: app/src/ui/composer/editor.rs:877
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "签名已更改。请选择希望 AI 编辑的文字。"
 
-#: app/src/ui/composer/editor.rs:885
+#: app/src/ui/composer/editor.rs:888
 msgid "Select text without inline images to edit with AI."
 msgstr "请选择不含内嵌图片的文字以使用 AI 编辑。"
 

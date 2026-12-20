@@ -3474,11 +3474,11 @@ msgstr ""
 msgid "Description"
 msgstr "설명"
 
-#: app/src/ui/composer/editor.rs:874
+#: app/src/ui/composer/editor.rs:877
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "서명이 변경되었습니다. AI가 편집할 텍스트를 선택하세요."
 
-#: app/src/ui/composer/editor.rs:885
+#: app/src/ui/composer/editor.rs:888
 msgid "Select text without inline images to edit with AI."
 msgstr "AI로 편집하려면 인라인 이미지가 없는 텍스트를 선택하세요."
 
