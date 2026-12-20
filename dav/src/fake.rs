@@ -13,7 +13,7 @@ use mailrs_domain::EpochMillis;
 
 use crate::DavError;
 use crate::client::{
-    Collection, CollectionState, DavApi, Fetched, Homes, Kind, Member, Precondition, Synced,
+    Collection, CollectionState, DavApi, Fetch, Fetched, Homes, Kind, Member, Precondition, Synced,
 };
 use crate::ids::canonical_href;
 
@@ -376,23 +376,28 @@ impl DavApi for FakeDav {
         _collection: &str,
         _kind: Kind,
         hrefs: &[String],
-    ) -> Result<Vec<Fetched>, DavError> {
+    ) -> Result<Fetch, DavError> {
         let mut s = self.open()?;
         s.gets += hrefs.len();
         if s.fetch_nothing {
-            return Ok(Vec::new());
+            return Ok(Fetch::default());
         }
-        Ok(hrefs
-            .iter()
-            .map(|h| canonical_href(h))
-            .filter_map(|h| {
-                s.resources.get(&h).map(|(etag, body)| Fetched {
-                    href: h,
+        let mut out = Fetch::default();
+        for h in hrefs.iter().map(|h| canonical_href(h)) {
+            let Some((etag, body)) = s.resources.get(&h) else {
+                continue;
+            };
+            if body.len() > crate::MOST_RESOURCE_BYTES {
+                out.too_large.push(h);
+            } else {
+                out.found.push(Fetched {
                     etag: etag.clone(),
                     body: body.clone(),
-                })
-            })
-            .collect())
+                    href: h,
+                });
+            }
+        }
+        Ok(out)
     }
 
     async fn get(&self, href: &str) -> Result<Fetched, DavError> {

@@ -92,6 +92,14 @@ pub struct Fetched {
     pub body: String,
 }
 
+/// What a multiget returned: the resources, and the hrefs of any left out
+/// for passing [`MOST_RESOURCE_BYTES`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fetch {
+    pub found: Vec<Fetched>,
+    pub too_large: Vec<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Synced {
     pub changed: Vec<Member>,
@@ -160,7 +168,7 @@ pub trait DavApi: Send + Sync + 'static {
         collection: &str,
         kind: Kind,
         hrefs: &[String],
-    ) -> impl Future<Output = Result<Vec<Fetched>, DavError>> + Send;
+    ) -> impl Future<Output = Result<Fetch, DavError>> + Send;
     fn get(&self, href: &str) -> impl Future<Output = Result<Fetched, DavError>> + Send;
     fn put(
         &self,
@@ -850,8 +858,8 @@ impl DavApi for DavClient {
         collection: &str,
         kind: Kind,
         hrefs: &[String],
-    ) -> Result<Vec<Fetched>, DavError> {
-        let mut out = Vec::new();
+    ) -> Result<Fetch, DavError> {
+        let mut out = Fetch::default();
         for batch in hrefs.chunks(MULTIGET_BATCH) {
             let request = match kind {
                 Kind::Calendar => body::calendar_multiget(batch),
@@ -859,24 +867,26 @@ impl DavApi for DavClient {
             };
             let found = self.multistatus("REPORT", collection, "1", request).await?;
             let asked = self.url(collection)?;
-            out.extend(
-                found
-                    .responses
-                    .into_iter()
-                    .filter(|r| r.status != Some(404))
-                    .filter_map(|r| {
-                        let body = r.props.calendar_data.or(r.props.address_data)?;
-                        // One resource past the limit is left out, not the batch.
-                        if body.len() > MOST_RESOURCE_BYTES {
-                            return None;
-                        }
-                        Some(Fetched {
-                            etag: r.props.etag.unwrap_or_default(),
-                            href: absolute(&asked, &r.href),
-                            body,
-                        })
-                    }),
-            );
+            for r in found
+                .responses
+                .into_iter()
+                .filter(|r| r.status != Some(404))
+            {
+                let Some(body) = r.props.calendar_data.or(r.props.address_data) else {
+                    continue;
+                };
+                let href = absolute(&asked, &r.href);
+                // One resource past the limit is left out, not the batch.
+                if body.len() > MOST_RESOURCE_BYTES {
+                    out.too_large.push(href);
+                    continue;
+                }
+                out.found.push(Fetched {
+                    etag: r.props.etag.unwrap_or_default(),
+                    href,
+                    body,
+                });
+            }
         }
         Ok(out)
     }

@@ -8,7 +8,9 @@ use mailrs_domain::{MailRoute, Memberships};
 use mailrs_gmail::labels as gmail;
 use rusqlite::Connection;
 
-use super::{MIGRATIONS, configure, forget_old_copies, migrate, open_with, schema_version};
+use super::{
+    MIGRATIONS, configure, forget_old_copies, migrate, open_connection, open_with, schema_version,
+};
 use crate::StoreError;
 
 const TO_MAILBOXES: &str = include_str!("26-mailboxes.sql");
@@ -1554,6 +1556,39 @@ fn threads_get_the_date_of_their_newest_sent_message() {
     .unwrap();
     drop(conn);
     let conn = open_with(&path, MIGRATIONS).unwrap();
+    let sent: Vec<i64> = conn
+        .prepare("SELECT sent_at FROM threads ORDER BY id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(sent, [10, 0]);
+}
+
+/// Threads a 1.1.1 run synced into a store that has `sent_at` carry 0, and
+/// opening the store gives the ones with Sent mail their date again.
+#[test]
+fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_connection(&path).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
+             (1, 1, 'SENT', 'Sent', 'folder', 'sent'), (2, 1, 'INBOX', 'Inbox', 'folder', 'inbox');
+         INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'm1', 't1', 'a@example.org', '[]', '[]', 'Hi', 10, '', 1, 0, 1),
+                    (1, 'm2', 't1', 'a@example.org', '[]', '[]', 'Hi', 90, '', 1, 0, 1),
+                    (1, 'm3', 't2', 'a@example.org', '[]', '[]', 'Hi', 50, '', 1, 0, 1);
+         INSERT INTO message_mailboxes (account_id, message_id, mailbox) VALUES
+             (1, 'm1', 1), (1, 'm2', 2), (1, 'm3', 2);
+         INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, unread, starred, has_attachments, sent_at) VALUES
+             (1, 't1', 90, 'Hi', '', '', 2, 0, 0, 0, 0), (1, 't2', 50, 'Hi', '', '', 1, 0, 0, 0, 0);",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_connection(&path).unwrap();
     let sent: Vec<i64> = conn
         .prepare("SELECT sent_at FROM threads ORDER BY id")
         .unwrap()

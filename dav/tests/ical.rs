@@ -432,6 +432,15 @@ fn a_published_ttl_counts_when_no_refresh_interval_is_given() {
 }
 
 #[test]
+fn a_refresh_interval_too_big_to_count_is_no_interval() {
+    let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nREFRESH-INTERVAL;VALUE=DURATION:P9999999999999999D\r\nEND:VCALENDAR\r\n";
+    assert_eq!(
+        mailrs_dav::ical::read_feed(text, "c").unwrap().refresh,
+        None
+    );
+}
+
+#[test]
 fn a_google_feed_in_portuguese_keeps_its_name_and_accents() {
     let feed = feed("google-pt-holidays.ics");
     assert_eq!(feed.name.as_deref(), Some("Feriados em Portugal"));

@@ -1,6 +1,7 @@
 //! Fetching a published calendar by its link. The link is the person's
-//! own, but what it answers is not: the fetch refuses a host on this
-//! computer or the local network that the person did not type, sends no
+//! own, but what it answers is not: the fetch refuses a name that leads to
+//! this computer or the local network, and a redirect to such an address,
+//! unless the person typed the address itself or `localhost`. It sends no
 //! cookies and no credentials, follows a few redirects, and stops reading
 //! at a size limit.
 
@@ -200,7 +201,9 @@ async fn get(client: &reqwest::Client, url: Url, seen: &Validators) -> Result<An
         body.extend_from_slice(&chunk);
     }
     Ok(Answer::Body {
-        text: String::from_utf8_lossy(&body).into_owned(),
+        // No second copy of a feed up to MOST_FEED_BYTES when it is valid UTF-8.
+        text: String::from_utf8(body)
+            .unwrap_or_else(|err| String::from_utf8_lossy(err.as_bytes()).into_owned()),
         validators,
     })
 }
@@ -241,7 +244,7 @@ fn literal_local(url: &Url) -> bool {
 }
 
 /// The resolver. A name that leads to this computer or the local network
-/// is refused, unless it is the host the person typed.
+/// is refused, unless it is `localhost` as the person typed it.
 struct Guard {
     lookup: Lookup,
     typed_host: String,
@@ -250,7 +253,11 @@ struct Guard {
 impl Resolve for Guard {
     fn resolve(&self, name: Name) -> Resolving {
         let looking = (self.lookup)(name.as_str().to_string());
-        let exempt = name.as_str().eq_ignore_ascii_case(&self.typed_host);
+        // Only `localhost` typed as such: a name the person typed may still
+        // answer a private address, which an attacker's DNS can arrange.
+        // A literal address never reaches the resolver.
+        let exempt =
+            self.typed_host == "localhost" && name.as_str().eq_ignore_ascii_case("localhost");
         Box::pin(async move {
             let found = looking.await?;
             // One local address is enough to refuse: the connection could

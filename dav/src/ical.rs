@@ -436,7 +436,7 @@ fn duration_secs(text: &str) -> Option<i64> {
             'S' if in_time => 1,
             _ => return None,
         };
-        total += digits.parse::<i64>().ok()? * unit;
+        total = total.checked_add(digits.parse::<i64>().ok()?.checked_mul(unit)?)?;
         digits.clear();
     }
     digits.is_empty().then_some(total)

@@ -13,7 +13,7 @@ use std::time::Duration;
 use futures::future::Either;
 
 use mailrs_dav::{
-    Collection, CollectionState, DavApi, DavClient, DavError, Fetched, Homes, Kind, Member,
+    Collection, CollectionState, DavApi, DavClient, DavError, Fetch, Fetched, Homes, Kind, Member,
     Precondition, Synced,
 };
 use mailrs_domain::calendar;
@@ -317,7 +317,7 @@ either_client! {
         fn state(collection: &str) -> Result<CollectionState, DavError>;
         fn sync(collection: &str, token: &str) -> Result<Synced, DavError>;
         fn members(collection: &str, kind: Kind, range: Option<(EpochMillis, EpochMillis)>) -> Result<Vec<Member>, DavError>;
-        fn fetch(collection: &str, kind: Kind, hrefs: &[String]) -> Result<Vec<Fetched>, DavError>;
+        fn fetch(collection: &str, kind: Kind, hrefs: &[String]) -> Result<Fetch, DavError>;
         fn get(href: &str) -> Result<Fetched, DavError>;
         fn put(href: &str, body: &str, kind: Kind, when: Precondition) -> Result<Option<String>, DavError>;
         fn put_at(href: &str, body: &str, kind: Kind, when: Precondition) -> Result<(Option<String>, Option<String>), DavError>;

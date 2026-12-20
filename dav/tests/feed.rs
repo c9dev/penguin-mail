@@ -88,7 +88,7 @@ async fn a_body_over_the_limit_is_refused() {
 }
 
 #[tokio::test]
-async fn a_name_that_leads_to_a_private_address_is_refused_unless_typed() {
+async fn a_redirect_to_a_name_that_leads_to_a_private_address_is_refused() {
     // The redirect goes to a host the lookup maps to a private address.
     let server = MockServer::start().await;
     let port = server.address().port();
@@ -101,7 +101,7 @@ async fn a_name_that_leads_to_a_private_address_is_refused_unless_typed() {
         .await;
     let lookup: Lookup = Arc::new(|name| {
         Box::pin(async move {
-            let ip = if name == "typed.example" {
+            let ip = if name == "localhost" {
                 "127.0.0.1"
             } else {
                 "10.0.0.7"
@@ -109,7 +109,7 @@ async fn a_name_that_leads_to_a_private_address_is_refused_unless_typed() {
             Ok(vec![SocketAddr::new(ip.parse().unwrap(), 0)])
         })
     });
-    let link = format!("http://typed.example:{port}/c.ics");
+    let link = format!("http://localhost:{port}/c.ics");
     let err = Fetcher::with_lookup(lookup)
         .fetch(&link, &Validators::default())
         .await;
@@ -118,17 +118,39 @@ async fn a_name_that_leads_to_a_private_address_is_refused_unless_typed() {
 }
 
 #[tokio::test]
-async fn a_host_the_person_typed_may_be_local() {
+async fn localhost_and_an_address_typed_by_the_person_may_be_local() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .respond_with(ResponseTemplate::new(200).set_body_string(ICS))
         .mount(&server)
         .await;
-    let link = format!("http://pinned.invalid:{}/c.ics", server.address().port());
-    let got = Fetcher::with_lookup(answering("127.0.0.1"))
-        .fetch(&link, &Validators::default())
+    let port = server.address().port();
+    for link in [
+        format!("http://localhost:{port}/c.ics"),
+        format!("http://127.0.0.1:{port}/c.ics"),
+    ] {
+        let got = Fetcher::with_lookup(answering("127.0.0.1"))
+            .fetch(&link, &Validators::default())
+            .await;
+        assert!(matches!(got, Ok(Answer::Body { .. })), "{link}: {got:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_typed_name_that_answers_a_private_address_is_refused() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(ICS))
+        .mount(&server)
         .await;
-    assert!(matches!(got, Ok(Answer::Body { .. })), "{got:?}");
+    for ip in ["127.0.0.1", "10.0.0.7", "169.254.169.254"] {
+        let link = format!("http://nas.example:{}/c.ics", server.address().port());
+        let err = Fetcher::with_lookup(answering(ip))
+            .fetch(&link, &Validators::default())
+            .await;
+        assert!(matches!(err, Err(DavError::Forbidden(_))), "{ip}: {err:?}");
+    }
+    assert!(server.received_requests().await.unwrap().is_empty());
 }
 
 #[tokio::test]

@@ -1361,7 +1361,9 @@ const KEEP_COPY_FOR: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// date. Before migrating a store that holds mail it copies it next to
 /// itself, and puts the copy back if the migration fails.
 pub fn open_connection(path: &Path) -> Result<Connection> {
-    open_with(path, MIGRATIONS)
+    let conn = open_with(path, MIGRATIONS)?;
+    repair_sent_at(&conn)?;
+    Ok(conn)
 }
 
 /// `open_connection` up to the end of `migrations`, so a test can hand it
@@ -1398,6 +1400,29 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
     // costs milliseconds and does nothing once the statistics are current.
     conn.execute_batch("PRAGMA optimize=0x10002")?;
     Ok(conn)
+}
+
+/// Gives a thread its `sent_at` when it has mail in a Sent mailbox and 0
+/// there. Version 1.1.1 knows no such column, so threads it synced while
+/// the store was downgraded carry 0, and the Sent list would never show
+/// them. The same backfill as the migration, for those threads only. The
+/// search starts at the Sent mailboxes, so a store with nothing to repair
+/// reads only its sent mail's index entries.
+fn repair_sent_at(conn: &Connection) -> Result<()> {
+    conn.execute(
+        "UPDATE threads SET sent_at = COALESCE((
+             SELECT MAX(m.date) FROM messages m
+             JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+             JOIN mailboxes b ON b.key = l.mailbox
+             WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0)
+         WHERE sent_at = 0 AND (account_id, id) IN (
+             SELECT m.account_id, m.thread_id FROM mailboxes b
+             CROSS JOIN message_mailboxes l ON l.mailbox = b.key
+             CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
+             WHERE b.role = 'sent')",
+        [],
+    )?;
+    Ok(())
 }
 
 /// Where the copy taken before migrating to `version` goes: beside the
