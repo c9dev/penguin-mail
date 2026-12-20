@@ -25,6 +25,15 @@ const KEEP: u32 = 30;
 const BURST_SECONDS: f64 = 2.2;
 /// The scene fades in over this long, as the mockup's `.scene-wrap`.
 const FADE_SECONDS: f64 = 0.4;
+/// How long the art plays after it comes into view. Then the tick stops
+/// and the last frame stays, so an idle window costs no frames.
+const SETTLE_SECONDS: f64 = 8.0;
+
+/// Whether the art has played long enough to stop. A burst of confetti
+/// finishes first.
+fn settled(elapsed: f64, burst_on: bool) -> bool {
+    elapsed >= SETTLE_SECONDS && !burst_on
+}
 
 /// What a canvas draws.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -79,7 +88,7 @@ impl Canvas {
     /// Whether the person's Moving Decorations switch is on.
     pub fn set_motion(&self, on: bool) {
         if self.imp().motion.replace(on) != on {
-            self.imp().retick();
+            self.imp().wake();
             self.queue_draw();
         }
     }
@@ -91,6 +100,7 @@ impl Canvas {
         let imp = self.imp();
         if !imp.still.get() && imp.motion.get() && animations_on() {
             imp.burst_due.set(true);
+            imp.retick();
             self.queue_draw();
         }
     }
@@ -155,6 +165,8 @@ mod imp {
         /// The frame time the art's motion counts from, and the latest.
         pub began: Cell<Option<i64>>,
         pub now: Cell<i64>,
+        /// The art has played its time and stands still at its last frame.
+        pub settled: Cell<bool>,
         pub burst_due: Cell<bool>,
         pub burst_began: Cell<Option<i64>>,
         pub keep: RefCell<Option<glib::SourceId>>,
@@ -174,6 +186,7 @@ mod imp {
                 tick: RefCell::default(),
                 began: Cell::new(None),
                 now: Cell::new(0),
+                settled: Cell::new(false),
                 burst_due: Cell::new(false),
                 burst_began: Cell::new(None),
                 keep: RefCell::default(),
@@ -244,7 +257,7 @@ mod imp {
             }
             self.watch();
             self.ensure();
-            self.retick();
+            self.wake();
         }
 
         fn unmap(&self) {
@@ -326,6 +339,9 @@ mod imp {
         fn seconds(&self) -> Option<f64> {
             if !self.moving() {
                 return None;
+            }
+            if self.settled.get() {
+                return Some(SETTLE_SECONDS);
             }
             self.began
                 .get()
@@ -435,17 +451,34 @@ mod imp {
                     if !same_holiday {
                         imp.began.set(None);
                     }
+                    if !same_holiday {
+                        imp.settled.set(false);
+                    }
                     imp.retick();
                     canvas.queue_draw();
                 }
             });
         }
 
-        /// Starts or stops the tick to match whether the art moves.
+        /// Plays the art again from the start: it came into view.
+        pub fn wake(&self) {
+            self.settled.set(false);
+            self.began.set(None);
+            self.retick();
+            self.obj().queue_draw();
+        }
+
+        /// Whether frames are still owed: the art is playing, or a burst is.
+        fn owes_frames(&self) -> bool {
+            self.moving()
+                && (!self.settled.get() || self.burst_due.get() || self.burst_began.get().is_some())
+        }
+
+        /// Starts or stops the tick to match whether frames are owed.
         pub fn retick(&self) {
-            let moving = self.moving();
+            let owed = self.owes_frames();
             let ticking = self.tick.borrow().is_some();
-            if moving && !ticking {
+            if owed && !ticking {
                 let id = self.obj().add_tick_callback(|canvas, clock| {
                     let imp = canvas.imp();
                     let now = clock.frame_time();
@@ -461,13 +494,30 @@ mod imp {
                     {
                         imp.burst_began.set(None);
                     }
+                    let elapsed = imp
+                        .began
+                        .get()
+                        .map_or(0.0, |began| (now - began) as f64 / 1e6);
+                    let burst_on = imp.burst_began.get().is_some();
+                    if !imp.settled.get() && settled(elapsed, burst_on) {
+                        imp.settled.set(true);
+                    }
                     canvas.queue_draw();
+                    if imp.settled.get() && !burst_on {
+                        // The last frame stays; the next map, focus or
+                        // change of season plays it again.
+                        imp.tick.take();
+                        return glib::ControlFlow::Break;
+                    }
                     glib::ControlFlow::Continue
                 });
                 self.tick.replace(Some(id));
-            } else if !moving && ticking {
+            } else if !owed && ticking {
                 self.stop();
-                self.began.set(None);
+                if !self.moving() {
+                    self.began.set(None);
+                    self.settled.set(false);
+                }
                 self.obj().queue_draw();
             }
         }
@@ -503,6 +553,17 @@ mod imp {
                     }
                 });
                 watching.push((settings.upcast(), id));
+            }
+            if let Some(window) = obj.root().and_downcast::<gtk::Window>() {
+                let weak = obj.downgrade();
+                let id = window.connect_is_active_notify(move |window| {
+                    if let Some(canvas) = weak.upgrade()
+                        && window.is_active()
+                    {
+                        canvas.imp().wake();
+                    }
+                });
+                watching.push((window.upcast(), id));
             }
             let weak = obj.downgrade();
             let id = obj.connect_scale_factor_notify(move |_| {
@@ -601,4 +662,23 @@ fn draw_group(
         snapshot.pop();
     }
     snapshot.restore();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SETTLE_SECONDS, settled};
+
+    #[test]
+    fn the_art_plays_for_its_time_and_then_stands_still() {
+        assert!(!settled(0.0, false));
+        assert!(!settled(SETTLE_SECONDS - 0.1, false));
+        assert!(settled(SETTLE_SECONDS, false));
+        assert!(settled(SETTLE_SECONDS + 30.0, false));
+    }
+
+    #[test]
+    fn a_burst_of_confetti_plays_out_before_the_art_settles() {
+        assert!(!settled(SETTLE_SECONDS + 1.0, true));
+        assert!(settled(SETTLE_SECONDS + 1.0, false));
+    }
 }
