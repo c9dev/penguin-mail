@@ -487,6 +487,31 @@ impl Owned {
         self.tasks.spawner().spawn(Box::pin(run));
     }
 
+    /// Every minute, ten seconds after the start first: local rules over
+    /// mail no new-mail event names, and rule changes that waited for a
+    /// ManageSieve server, as the GTK app's timer does. A refusal has no
+    /// toast here yet, so it is logged.
+    pub(crate) fn start_rules_tick(&self) {
+        let clock = OwnerClock {
+            core: Rc::clone(&self.core),
+            tasks: self.tasks.spawner(),
+        };
+        let core = Rc::clone(&self.core);
+        self.tasks.spawner().spawn(Box::pin(async move {
+            let mut wait = std::time::Duration::from_secs(10);
+            loop {
+                mailrs_client::sending::Clock::sleep(&clock, wait).await;
+                wait = std::time::Duration::from_secs(60);
+                let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
+                    continue;
+                };
+                for words in mailrs_client::rules::tick::tick(&*core, &accounts).await {
+                    tracing::warn!(%words, "the server refused a waiting rule change");
+                }
+            }
+        }));
+    }
+
     /// Makes a named change, saves it, and carries out what it brings, as
     /// the GTK app's `change_settings` does: the calendar's words, the
     /// address books, the accounts' order. Swift hears `SettingsChanged`
@@ -682,6 +707,7 @@ impl Owner {
                 let _ = spawner.spawn_local(owned.tasks.run());
                 owned.sending.start_scheduler();
                 owned.start_storage_checks();
+                owned.start_rules_tick();
                 owned.start_calendars();
                 owned.start_contacts();
                 owned.start_unread();
