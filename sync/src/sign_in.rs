@@ -246,12 +246,18 @@ pub async fn google_signed_in_as(
     } = token;
     let address = email.to_string();
     let held = db
-        .read(move |c| match accounts::account_by_email(c, &address)? {
-            Some(held) if held.provider != Provider::Gmail => {
-                Ok(Err(held.provider_name().to_string()))
+        .read(move |c| {
+            // A Google account added for its calendar beside a mail
+            // account of the address takes the sign-in; the mail account
+            // is not a Google account to sign in again.
+            let held = accounts::accounts_at(c, &address)?;
+            match held.iter().find(|a| a.provider == Provider::Gmail) {
+                Some(held) => Ok(Ok(Some((held.id, accounts::gmail_sign_in(c, held.id)?)))),
+                None => match held.first() {
+                    Some(other) => Ok(Err(other.provider_name().to_string())),
+                    None => Ok(Ok(None)),
+                },
             }
-            Some(held) => Ok(Ok(Some((held.id, accounts::gmail_sign_in(c, held.id)?)))),
-            None => Ok(Ok(None)),
         })
         .await?
         .map_err(|provider| SignInError::Taken {
@@ -411,7 +417,7 @@ pub async fn imap_signed_in<P: PasswordStore + 'static>(
     } = new;
     let email = address.clone();
     let before = db
-        .read(move |c| accounts::account_by_email(c, &email))
+        .read(move |c| accounts::mail_account_by_email(c, &email))
         .await?;
     let id = match &before {
         Some(held) if held.provider != Provider::Imap => {
@@ -438,7 +444,7 @@ pub async fn imap_signed_in<P: PasswordStore + 'static>(
                     let Some(id) = accounts::insert_imap_account(c, &email, &name, now)? else {
                         // Another provider's account took the address
                         // between the read and this write.
-                        let held = accounts::account_by_email(c, &email)?;
+                        let held = accounts::mail_account_by_email(c, &email)?;
                         return Ok(Err(held.map(|a| a.provider_name().to_string())));
                     };
                     servers::save(c, id, &kept)?;
@@ -473,7 +479,7 @@ pub async fn imap_signed_in<P: PasswordStore + 'static>(
         })
         .await?;
     }
-    db.read(move |c| accounts::account_by_email(c, &address))
+    db.read(move |c| accounts::mail_account_by_email(c, &address))
         .await?
         .ok_or(ImapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,
@@ -901,7 +907,7 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
     } = new;
     let email = address.clone();
     let before = db
-        .read(move |c| accounts::account_by_email(c, &email))
+        .read(move |c| accounts::mail_account_by_email(c, &email))
         .await?;
     let id = match &before {
         Some(held) if held.provider != Provider::Pop3 => {
@@ -923,7 +929,7 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
                     else {
                         // Another provider's account took the address
                         // between the read and this write.
-                        let held = accounts::account_by_email(c, &email)?;
+                        let held = accounts::mail_account_by_email(c, &email)?;
                         return Ok(Err(held.map(|a| a.provider_name().to_string())));
                     };
                     servers::save_pop3(c, id, &kept)?;
@@ -958,7 +964,7 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
         })
         .await?;
     }
-    db.read(move |c| accounts::account_by_email(c, &address))
+    db.read(move |c| accounts::mail_account_by_email(c, &address))
         .await?
         .ok_or(ImapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,
@@ -1013,7 +1019,7 @@ pub async fn ews_signed_in<P: PasswordStore + 'static>(
     } = new;
     let email = address.clone();
     let before = db
-        .read(move |c| accounts::account_by_email(c, &email))
+        .read(move |c| accounts::mail_account_by_email(c, &email))
         .await?;
     if let Some(held) = &before {
         if held.provider != Provider::Ews {
@@ -1031,7 +1037,7 @@ pub async fn ews_signed_in<P: PasswordStore + 'static>(
             let Some(id) = accounts::insert_ews_account(c, &email, now)? else {
                 // Another provider's account took the address between the
                 // read and this write.
-                let held = accounts::account_by_email(c, &email)?;
+                let held = accounts::mail_account_by_email(c, &email)?;
                 return Ok(Err(held.map(|a| a.provider_name().to_string())));
             };
             mailrs_store::ews::save(c, id, &saved)?;
@@ -1051,7 +1057,7 @@ pub async fn ews_signed_in<P: PasswordStore + 'static>(
         db.write(move |c| accounts::delete_account(c, id)).await?;
         return Err(err.into());
     }
-    db.read(move |c| accounts::account_by_email(c, &address))
+    db.read(move |c| accounts::mail_account_by_email(c, &address))
         .await?
         .ok_or(ImapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,
@@ -1202,7 +1208,7 @@ pub async fn jmap_signed_in(
     let email = address.clone();
     let (before, held_row) = db
         .read(move |c| {
-            let held = accounts::account_by_email(c, &email)?;
+            let held = accounts::mail_account_by_email(c, &email)?;
             let row = match &held {
                 Some(held) if held.provider == Provider::Jmap => {
                     mailrs_store::jmap::load(c, held.id)?
@@ -1257,7 +1263,7 @@ pub async fn jmap_signed_in(
             let Some(id) = accounts::insert_jmap_account(c, &email, &provider_name, now)? else {
                 // Another provider's account took the address between the
                 // read and this write.
-                let held = accounts::account_by_email(c, &email)?;
+                let held = accounts::mail_account_by_email(c, &email)?;
                 return Ok(Err(held.map(|a| a.provider_name().to_string())));
             };
             mailrs_store::jmap::save(c, id, &saved)?;
@@ -1290,7 +1296,7 @@ pub async fn jmap_signed_in(
             },
         );
     let account = db
-        .read(move |c| accounts::account_by_email(c, &address))
+        .read(move |c| accounts::mail_account_by_email(c, &address))
         .await?
         .ok_or(JmapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,

@@ -541,6 +541,7 @@ mod tests {
 
     fn account() -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: AccountState::Ok,

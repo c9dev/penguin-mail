@@ -279,7 +279,7 @@ fn google_carddav(
 }
 
 /// The calendar and contacts of `account` with no mail.
-async fn without_mail(
+pub(crate) async fn without_mail(
     connector: &Connector,
     account: &Account,
 ) -> Result<AccountServices, SyncError> {

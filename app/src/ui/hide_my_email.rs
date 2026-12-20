@@ -885,6 +885,7 @@ mod tests {
 
     fn account(id: i64, email: &str) -> Account {
         Account {
+            mail_off: false,
             id,
             email: email.into(),
             state: AccountState::Ok,

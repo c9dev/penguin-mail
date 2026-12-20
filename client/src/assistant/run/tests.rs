@@ -98,6 +98,7 @@ const CALENDARS: &str = "robin@cloud.example.org";
 async fn with_calendar_account() -> Harness {
     let h = harness().await;
     h.desk.0.borrow_mut().accounts.push(mailrs_domain::Account {
+        mail_off: false,
         id: 9,
         email: CALENDARS.into(),
         state: mailrs_domain::AccountState::Ok,
@@ -185,6 +186,7 @@ async fn with_calendar_accounts_alone_a_calendar_tool_needs_no_account_named() {
     {
         let mut desk = h.desk.0.borrow_mut();
         desk.accounts = vec![mailrs_domain::Account {
+            mail_off: false,
             id: h.account_id,
             email: CALENDARS.into(),
             state: mailrs_domain::AccountState::Ok,
@@ -395,6 +397,7 @@ async fn list_mail_says_why_a_system_label_is_empty_on_an_unsynced_account() {
     {
         let mut screen = h.desk.0.borrow_mut();
         screen.accounts.push(mailrs_domain::Account {
+            mail_off: false,
             id: cold_id,
             email: "cold@example.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -1107,6 +1110,7 @@ async fn categorize_sender_asks_then_moves_their_mail_and_sorts_the_rest() {
 #[test]
 fn the_categorize_question_names_the_accounts_provider() {
     let account = mailrs_domain::Account {
+        mail_off: false,
         id: 1,
         email: ME.into(),
         state: mailrs_domain::AccountState::Ok,
@@ -1124,6 +1128,7 @@ fn the_categorize_question_names_the_accounts_provider() {
 #[test]
 fn the_categorize_question_for_a_microsoft_account_makes_no_mention_of_a_rule() {
     let account = mailrs_domain::Account {
+        mail_off: false,
         id: 1,
         email: "dana@outlook.com".into(),
         state: mailrs_domain::AccountState::Ok,

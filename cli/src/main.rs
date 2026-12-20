@@ -652,7 +652,7 @@ async fn account_sync(db: &Db, config: &Config, email: &str) -> Result<AccountSy
 
 async fn find_account(db: &Db, email: &str) -> Result<Account> {
     let owned = email.to_string();
-    db.read(move |c| accounts::account_by_email(c, &owned))
+    db.read(move |c| accounts::mail_account_by_email(c, &owned))
         .await?
         .with_context(|| format!("no account {email}; `penguin-mail-cli account list` shows them"))
 }

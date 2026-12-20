@@ -252,6 +252,12 @@ impl Connector {
         &self,
         account: &Account,
     ) -> Result<Result<AccountServices, Lacks>, SyncError> {
+        // Added for its calendar and contacts beside a mail account at the
+        // same address. Whatever its sign-in, and whatever Online Accounts'
+        // Mail switch says later, it never starts a second mailbox there.
+        if account.mail_off {
+            return Ok(Ok(gmail_route::without_mail(self, account).await?));
+        }
         let id = account.id;
         let sign_in = self
             .db

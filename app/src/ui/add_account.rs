@@ -5141,6 +5141,7 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
                 // as one.
                 "jmap-browser-again" => {
                     let account = Account {
+                        mail_off: false,
                         id: 0,
                         email: fastmail.full(),
                         state: mailrs_domain::AccountState::NeedsReauth,
@@ -5263,6 +5264,7 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
         }
         "consent" => {
             let account = Account {
+                mail_off: false,
                 id: 1,
                 email: "maria.costa@gmail.com".into(),
                 state: mailrs_domain::AccountState::Ok,

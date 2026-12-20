@@ -245,6 +245,7 @@ mod tests {
             .iter()
             .zip(1..)
             .map(|(email, id)| Account {
+                mail_off: false,
                 id,
                 email: email.to_string(),
                 state: AccountState::Ok,
@@ -280,6 +281,7 @@ mod tests {
         all.insert(
             0,
             Account {
+                mail_off: false,
                 id: 9,
                 email: "robin@cloud.example.org".into(),
                 state: AccountState::Ok,

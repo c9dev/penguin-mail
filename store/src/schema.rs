@@ -4,8 +4,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use rusqlite::Connection;
 use rusqlite::functions::FunctionFlags;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::{Result, StoreError};
 
@@ -1273,6 +1273,65 @@ UPDATE threads SET sent_at = COALESCE((
     WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0);
 CREATE INDEX threads_by_sent_order ON threads(sent_at DESC, account_id, id) WHERE sent_at > 0;
 "#,
+    // Two accounts may share an address when at most one of them has mail:
+    // a Google account added for its calendar and contacts beside an IMAP
+    // account at the same address. `email` stops being UNIQUE for that, which
+    // SQLite can only do by rebuilding the table, so this one runs with
+    // foreign keys off (see `migrate`) and checks them before it commits.
+    // A partial unique index keeps one mail account per address, and
+    // the same index refuses a later switch of `mail_off` to 0 that
+    // would make two. The three choices name another account and clear
+    // when it goes: where an accepted invitation is saved (account and
+    // calendar) and which account's contacts a message's new recipients
+    // are saved to. NULL means the account's own.
+    r#"-- foreign keys off
+CREATE TABLE accounts_new (
+    id              INTEGER PRIMARY KEY,
+    email           TEXT NOT NULL,
+    state           TEXT NOT NULL DEFAULT 'bootstrapping',
+    backfill_cursor TEXT,
+    backfill_done   INTEGER NOT NULL DEFAULT 0,
+    sync_gen        INTEGER NOT NULL DEFAULT 1,
+    added_at        INTEGER NOT NULL,
+    checked_at      INTEGER,
+    oauth_client    TEXT NOT NULL DEFAULT 'built_in',
+    provider        TEXT NOT NULL DEFAULT 'gmail',
+    sync_state      TEXT,
+    provider_name   TEXT,
+    granted_scopes  TEXT,
+    asked_scopes    TEXT,
+    rules_ran_until INTEGER,
+    pop3_remove     TEXT NOT NULL DEFAULT 'never'
+        CHECK (pop3_remove IN ('never', 'downloaded', 'days')),
+    pop3_remove_days INTEGER
+        CHECK (pop3_remove_days IS NULL OR pop3_remove_days > 0),
+    pop3_first_check_done INTEGER NOT NULL DEFAULT 0
+        CHECK (pop3_first_check_done IN (0, 1)),
+    window_days     INTEGER,
+    backfill_extends INTEGER NOT NULL DEFAULT 0,
+    mail_route      TEXT NOT NULL DEFAULT 'gmail_api',
+    goa_id          TEXT,
+    microsoft_session TEXT,
+    all_folders     INTEGER NOT NULL DEFAULT 0,
+    mail_off        INTEGER NOT NULL DEFAULT 0 CHECK (mail_off IN (0, 1)),
+    invitation_calendar_account INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    invitation_calendar TEXT,
+    contacts_account INTEGER REFERENCES accounts(id) ON DELETE SET NULL
+);
+INSERT INTO accounts_new (id, email, state, backfill_cursor, backfill_done, sync_gen, added_at,
+    checked_at, oauth_client, provider, sync_state, provider_name, granted_scopes, asked_scopes,
+    rules_ran_until, pop3_remove, pop3_remove_days, pop3_first_check_done, window_days,
+    backfill_extends, mail_route, goa_id, microsoft_session, all_folders)
+SELECT id, email, state, backfill_cursor, backfill_done, sync_gen, added_at,
+    checked_at, oauth_client, provider, sync_state, provider_name, granted_scopes, asked_scopes,
+    rules_ran_until, pop3_remove, pop3_remove_days, pop3_first_check_done, window_days,
+    backfill_extends, mail_route, goa_id, microsoft_session, all_folders
+FROM accounts;
+DROP TABLE accounts;
+ALTER TABLE accounts_new RENAME TO accounts;
+CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
+CREATE INDEX accounts_by_address ON accounts(email);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
@@ -1470,11 +1529,45 @@ pub(crate) fn configure(conn: &Connection) -> Result<()> {
 fn migrate(conn: &mut Connection, migrations: &[&str]) -> Result<()> {
     let current = usize::try_from(schema_version(conn)?).unwrap_or(0);
     for (index, sql) in migrations.iter().enumerate().skip(current) {
-        let tx = conn.transaction()?;
-        tx.execute_batch(sql)?;
-        tx.pragma_update(None, "user_version", (index + 1) as i64)?;
-        tx.commit()?;
+        // Rebuilding a table other tables point at needs foreign keys off,
+        // or dropping it would cascade through every row that names it.
+        // The pragma does nothing inside a transaction, so it is set here.
+        let rebuild = sql.starts_with(REBUILD_MARK);
+        if rebuild {
+            conn.pragma_update(None, "foreign_keys", false)?;
+        }
+        let done = run_one(conn, sql, index, rebuild);
+        if rebuild {
+            conn.pragma_update(None, "foreign_keys", true)?;
+        }
+        done?;
     }
+    Ok(())
+}
+
+/// What a migration that rebuilds a parent table starts with.
+const REBUILD_MARK: &str = "-- foreign keys off";
+
+fn run_one(conn: &mut Connection, sql: &str, index: usize, rebuild: bool) -> Result<()> {
+    let tx = conn.transaction()?;
+    tx.execute_batch(sql)?;
+    if rebuild {
+        let broken: Option<String> = tx
+            .query_row(
+                "SELECT \"table\" FROM pragma_foreign_key_check LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(table) = broken {
+            return Err(StoreError::Corrupt {
+                column: "foreign key after a rebuild",
+                value: table,
+            });
+        }
+    }
+    tx.pragma_update(None, "user_version", (index + 1) as i64)?;
+    tx.commit()?;
     Ok(())
 }
 

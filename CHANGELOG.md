@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Mail from one provider and a calendar from another can share an address. Add the Google account through Online Accounts with Mail turned off, and it joins your IMAP account for its calendar and contacts. A Calendar for Invitations choice in each account's preferences saves the events you accept to any calendar you can write to, while your reply still goes out through that account. A Save New Contacts To choice does the same for the people you write to.
 - Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
 - Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.
 - A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.

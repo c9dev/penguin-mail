@@ -51,10 +51,7 @@ pub fn can_propose(provider: Option<Provider>, services: Option<&AccountServices
 /// shows the calendar and offers no switch to a mail space that would be
 /// empty. No account at all is the first-run page instead.
 pub fn only_calendars(accounts: &[Account]) -> bool {
-    !accounts.is_empty()
-        && accounts
-            .iter()
-            .all(|account| !account.provider.serves_mail())
+    !accounts.is_empty() && accounts.iter().all(|account| !account.serves_mail())
 }
 
 /// Whether the window may show `space`. With calendar accounts alone the
@@ -1105,6 +1102,7 @@ mod tests {
 
     fn gmail_in(state: AccountState) -> Account {
         Account {
+            mail_off: false,
             id: 8,
             email: "maria.costa@gmail.com".into(),
             state,
@@ -1183,6 +1181,7 @@ mod tests {
 
     fn pop3_account() -> Account {
         Account {
+            mail_off: false,
             id: 5,
             email: "dana@example.org".into(),
             state: AccountState::Ok,
@@ -1315,6 +1314,7 @@ mod tests {
 
     fn calendar_account() -> Account {
         Account {
+            mail_off: false,
             id: 7,
             email: "robin@cloud.example.org".into(),
             state: AccountState::Ok,
@@ -1475,6 +1475,7 @@ mod tests {
 
     fn gmail() -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: AccountState::Ok,
@@ -1485,6 +1486,7 @@ mod tests {
 
     fn fastmail() -> Account {
         Account {
+            mail_off: false,
             id: 2,
             email: "dana@fastmail.com".into(),
             state: AccountState::Ok,

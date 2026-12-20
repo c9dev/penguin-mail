@@ -59,6 +59,9 @@ pub struct SidebarAccount {
     /// Calendar offers only New Calendar and the rows lose Unsubscribe.
     pub subscribes: bool,
     pub provider: Provider,
+    /// Added for its calendar and contacts beside a mail account at the
+    /// same address.
+    pub mail_off: bool,
     pub state: AccountState,
 }
 
@@ -67,7 +70,7 @@ impl SidebarAccount {
     /// heading for it, so its heading here carries Sign In Again and
     /// Remove Account.
     pub fn calendar_only(&self) -> bool {
-        !self.provider.serves_mail()
+        !self.provider.serves_mail() || self.mail_off
     }
 
     /// A calendar account whose server stopped taking its password: the
@@ -115,6 +118,7 @@ pub fn sidebar_accounts(
                 changeable: offers.calendar_list,
                 subscribes: offers.subscriptions,
                 provider: account.provider,
+                mail_off: account.mail_off,
                 state: account.state,
             }
         })
@@ -1700,6 +1704,7 @@ mod tests {
 
     fn account(id: AccountId, email: &str) -> Account {
         Account {
+            mail_off: false,
             id,
             email: email.into(),
             state: AccountState::Ok,
@@ -1777,6 +1782,7 @@ mod tests {
                 changeable: true,
                 subscribes: true,
                 provider: Provider::Gmail,
+                mail_off: false,
                 state: AccountState::Ok,
             }]
         );

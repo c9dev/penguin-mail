@@ -55,20 +55,33 @@ impl MainWindow {
         account_id: AccountId,
         recipients: Vec<Address>,
     ) {
-        let reads = self.account(account_id).is_some_and(|account| {
-            self.app
-                .upgrade()
-                .is_some_and(|app| app.settings().reads_contacts(&account.email))
-        });
-        if !reads || recipients.is_empty() {
+        if recipients.is_empty() {
             return self.toast(&said);
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
+            // The person may keep their contacts in another account than
+            // the one they send from; the offer goes to that one.
+            let target = this
+                .core
+                .read(move |c| mailrs_store::accounts::contacts_account(c, account_id))
+                .await
+                .ok()
+                .flatten()
+                .filter(|target| this.account(*target).is_some())
+                .unwrap_or(account_id);
+            let reads = this.account(target).is_some_and(|account| {
+                this.app
+                    .upgrade()
+                    .is_some_and(|app| app.settings().reads_contacts(&account.email))
+            });
+            if !reads {
+                return this.toast(&said);
+            }
             let book = this.core.contacts();
             let found = this
                 .core
-                .call(async move { book.new_recipients(account_id, &recipients).await })
+                .call(async move { book.new_recipients(target, &recipients).await })
                 .await;
             let people = found.unwrap_or_else(|err| {
                 tracing::warn!(error = %err, "could not tell which recipients are new");
@@ -76,7 +89,7 @@ impl MainWindow {
             });
             match people.is_empty() {
                 true => this.toast(&said),
-                false => this.offer_to_save(&said, account_id, people),
+                false => this.offer_to_save(&said, target, people),
             }
         });
     }

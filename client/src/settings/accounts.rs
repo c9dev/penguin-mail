@@ -238,6 +238,7 @@ mod tests {
     #[test]
     fn only_calendar_events_can_go_to_a_calendar_account() {
         let account = |id, provider| mailrs_domain::Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.org"),
             state: mailrs_domain::AccountState::Ok,

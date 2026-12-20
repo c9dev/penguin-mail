@@ -977,6 +977,7 @@ async fn page_opened_by(reach: &Connector, browser: Browser, wanted: Wanted) -> 
 #[tokio::test]
 async fn signing_a_google_account_in_again_opens_googles_page() {
     let me = Account {
+        mail_off: false,
         id: 1,
         email: "me@gmail.com".into(),
         state: AccountState::NeedsReauth,
@@ -991,6 +992,7 @@ async fn signing_a_google_account_in_again_opens_googles_page() {
 #[tokio::test]
 async fn signing_a_microsoft_account_in_again_opens_microsofts_page_for_its_address() {
     let dana = Account {
+        mail_off: false,
         id: 1,
         email: "dana@outlook.com".into(),
         state: AccountState::NeedsReauth,
