@@ -172,8 +172,12 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           search words, notifications and event reminders, the
           assistant and its tools (client::assistant::{words, markdown,
           pane, models, relay}, the AI settings in client::preferences::ai),
-          reading an unsubscribe page, the
-          demo, and the core each frontend starts the engine through
+          reading an unsubscribe page (client::unsubscribe_page,
+          with its hidden web view's script and state machine),
+          loose message and calendar files (mail_file, calendar_file),
+          the storage bands over a list, the wake burst (wake), the
+          About page (about), the demo, and the core each frontend
+          starts the engine through
 ffi/      the core as Swift reaches it, through UniFFI: async calls,
           plain records and one listener for engine events, with the
           core on a thread of its own; the assistant is ffi::assistant,
@@ -181,7 +185,10 @@ ffi/      the core as Swift reaches it, through UniFFI: async calls,
           settings ffi::settings::ai;
           ffi/bindgen/ is UniFFI's Swift generator at the same version
 macos/    the Swift package of the SwiftUI Mac app, built into
-          Penguin Mail.app by scripts/build-macos-app.sh
+          Penguin Mail.app by scripts/build-macos-app.sh: PenguinMailModel
+          (the observable models), PenguinMailUI (the views),
+          PenguinMailApp (windows, menus, Dock, notifications, the
+          network watch and the unsubscribe web view)
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

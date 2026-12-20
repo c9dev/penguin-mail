@@ -7,9 +7,9 @@ GTK app, kept for macOS 14 and 15, with the bundle identifier
 settings and store, so a person can switch between them. Keychain items are
 not shared: the app that did not store an item asks once for each.
 
-The SwiftUI app is unfinished. This page says how it is built, the rules
-that keep its Swift code thin, what it does so far, and what is still to
-come.
+This page says how the SwiftUI app is built, the rules that keep its Swift
+code thin, what it does, where it differs from the GTK app, what is Linux
+only, and the follow-ups.
 
 ## How it is built
 
@@ -86,8 +86,26 @@ syncing the mail, and the app shows it in place of the mail.
 
 A three-column main window (sidebar, message list, conversation) with the
 actions in its toolbar, search, a message window for each conversation, a
-composer with Undo Send, drafts, and `mailto:` links. `.eml` and `.ics`
-files are accepted by the app and get their windows later.
+composer with Undo Send, drafts, and `mailto:` links.
+
+A double-clicked `.eml` opens in a message window of its own, with Reply,
+View Source, Export and Print, and an `.ics` opens in a window that shows its
+events and adds them to a calendar the person picks. Both open with no main
+window, as Mail.app does, and a file that is not a message or a calendar says
+so. Opening the same file twice gives it a fresh window and closes the old
+one. An attached `.eml` opens the same way. The logic is in
+`client::{mail_file,calendar_file}`.
+
+The storage warnings of the GTK app show over the message list: one line per
+account near its limit, with Review Storage (it opens Settings on that
+account) and Hide Until Next Launch. Rust works out the lines
+(`client::storage::bands`) and when a hidden one comes back. After the Mac
+wakes, or the network answers again, the accounts reconnect: Rust settles the
+burst of signals for three seconds and resets the connections once
+(`client::wake`). About Penguin Mail is a window with the version, the
+operating system, the accounts and the links (`client::about`). View has Make
+Text Bigger, Make Text Smaller and Normal Text Size, with the keys Rust's table
+gives them.
 
 Accounts and signing in are all here. A first start opens a welcome, and the
 sidebar's plus button and Penguin Mail > Add Account open the same sheet. It
@@ -291,8 +309,41 @@ What differs on a Mac:
 - **Quitting needs no question.** Command-Q with a turn running stops it,
   answers No to every open card, stops the MCP servers the app started and
   closes the socket. It does not wait for a model.
-- **Reading an unsubscribe page out of sight** needs a hidden web view,
-  which the Mac app does not have yet.
+- **Unsubscribe pages are read out of sight** in a web view the person
+  never sees, with no stored cookies, pictures blocked and scripts that
+  Rust sends (`client::unsubscribe_page`). The person says yes to loading
+  the page, then yes again to the button Rust names. A page that goes
+  elsewhere on its own stays where it was.
+
+## Differences the owner decides on
+
+Where the SwiftUI app does something other than the GTK app on purpose.
+Each is a ruling in the plan's ledger, and each can be turned around.
+
+- **Layout.** Three fixed columns; the contact form in place of the page
+  rather than a sheet; picking several rows with Command or Shift rather than
+  a Select mode; the event editor as a sheet; one calendar page with no swipe
+  between weeks and no narrow mode.
+- **Contacts.** The photo is cropped in Swift from the square Rust chooses;
+  Show in Contacts is on the contact card; there is no vCard import.
+- **Files.** An `.eml` or `.ics` opens in its own window with no main window;
+  GTK brings the main window up first for an `.eml`. There is no Open Recent
+  and no File > Open.
+- **Wake.** A wake is a signal as well as a network change, because a Mac
+  that sleeps with Wi-Fi up does not always report a path change. The first
+  answer of the network monitor resets nothing. Cost if wrong: one extra
+  reconnect after a wake.
+- **Storage.** The band's close button hides it until the next launch, as
+  GTK's does.
+- **About.** It has no update line or button until the update check exists.
+- **Keys.** Help > Keyboard Shortcuts opens Settings > Keyboard, where the
+  keys can be changed; the GTK app has a separate dialog. The GTK Donate
+  menu item is a link in About.
+- **Unsubscribe.** The page is read in two steps with two questions, the
+  same as GTK; there is no https-only check, because the system refuses plain
+  http for an app.
+- **Toolbars and Settings.** No Customize Toolbar dialog (the system's own
+  customizing applies) and no search field in Settings.
 
 ## What is Linux only
 
