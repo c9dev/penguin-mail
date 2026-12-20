@@ -238,7 +238,7 @@ impl AccountSync {
             self.touch_body(message_id, now);
             return Ok(body);
         }
-        let (body, complete) = self.download_body(message_id, true).await?;
+        let (body, complete) = self.download_body_waiting(message_id).await?;
         // A body that lacks a part the server failed to send, such as an
         // invitation's calendar refused by a rate limit, is shown but not
         // kept, so the next opening asks for the part again.
@@ -404,6 +404,31 @@ impl AccountSync {
             return Err(crate::BackendError::IncompleteBody.into());
         }
         self.store_body(message_id, &body, now_millis(), true).await
+    }
+
+    /// [`AccountSync::download_body`] for a reader who is waiting on it. A
+    /// server that says to slow down, as Gmail does when a long thread asks
+    /// for thirty bodies at once, usually means a second or two; the reader
+    /// would rather see the message a moment late than an error. A wait the
+    /// server names beyond [`crate::error::INLINE_WAIT`] is left to the
+    /// caller, and so is the third refusal in a row.
+    async fn download_body_waiting(
+        &self,
+        message_id: &str,
+    ) -> Result<(MessageBody, bool), SyncError> {
+        let mut refusals = 0;
+        loop {
+            let error = match self.download_body(message_id, true).await {
+                Err(SyncError::Backend(BackendError::RateLimited(wait))) => wait,
+                other => return other,
+            };
+            let wait = error.unwrap_or(crate::error::UNNAMED_WAIT);
+            refusals += 1;
+            if refusals > crate::error::INLINE_RETRIES || wait > crate::error::INLINE_WAIT {
+                return Err(BackendError::RateLimited(error).into());
+            }
+            tokio::time::sleep(wait).await;
+        }
     }
 
     pub(super) async fn download_body(

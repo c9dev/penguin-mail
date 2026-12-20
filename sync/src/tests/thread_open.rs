@@ -65,6 +65,74 @@ async fn bodies_are_fetched_once_then_served_from_the_cache() {
     assert_eq!(h.fake.with(|s| s.body_fetches), 1);
 }
 
+/// A thread with one message `a` whose body the server holds, ready for `body`.
+async fn with_a_body(h: &super::Harness) {
+    h.fake.seed(meta("a", "t1", now_millis(), &["INBOX"]));
+    h.bootstrap_all().await;
+    h.fake.with(|s| {
+        s.bodies.insert(
+            "a".into(),
+            MessageBody {
+                text: Some("hello".into()),
+                ..Default::default()
+            },
+        );
+    });
+}
+
+fn rate_limited(wait: Option<std::time::Duration>) -> mailrs_gmail::GmailError {
+    mailrs_gmail::GmailError::RateLimited { retry_after: wait }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_short_rate_limit_is_waited_out_when_a_body_is_opened() {
+    let h = harness().await;
+    with_a_body(&h).await;
+    h.fake.fail_call(
+        "users.messages.get",
+        0,
+        rate_limited(Some(std::time::Duration::from_secs(1))),
+    );
+    let body = h.sync.body("a").await.expect("the second ask is answered");
+    assert_eq!(body.text.as_deref(), Some("hello"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_rate_limit_that_names_no_wait_is_waited_out_too() {
+    let h = harness().await;
+    with_a_body(&h).await;
+    h.fake.fail_call("users.messages.get", 0, rate_limited(None));
+    assert!(h.sync.body("a").await.is_ok());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_long_rate_limit_is_not_waited_out_on_the_reader() {
+    let h = harness().await;
+    with_a_body(&h).await;
+    h.fake.fail_call(
+        "users.messages.get",
+        0,
+        rate_limited(Some(std::time::Duration::from_secs(60))),
+    );
+    let started = tokio::time::Instant::now();
+    assert!(h.sync.body("a").await.is_err());
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_server_that_keeps_refusing_is_given_up_on() {
+    let h = harness().await;
+    with_a_body(&h).await;
+    for _ in 0..4 {
+        h.fake.fail_call(
+            "users.messages.get",
+            0,
+            rate_limited(Some(std::time::Duration::from_secs(1))),
+        );
+    }
+    assert!(h.sync.body("a").await.is_err());
+}
+
 #[tokio::test]
 async fn prefetch_caches_only_the_requested_newest_inbox_bodies() {
     let h = harness().await;
