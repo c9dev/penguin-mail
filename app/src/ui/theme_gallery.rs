@@ -856,6 +856,7 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         });
     }
     list.select_row(list.row_at_index(0).as_ref());
+    update();
 
     let name = adw::EntryRow::builder()
         .title(gettext("Name"))
