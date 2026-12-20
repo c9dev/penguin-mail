@@ -14,6 +14,8 @@ use futures::{FutureExt, select_biased};
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 use mailrs_sync::Storage;
 
+pub mod bands;
+
 use crate::core::Core;
 
 pub const FIRST_LOOK: Duration = Duration::from_secs(10);

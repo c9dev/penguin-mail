@@ -49,6 +49,7 @@ mod shared;
 mod sidebar;
 mod smart;
 mod space;
+mod storage_bands;
 mod spelling;
 mod switch;
 mod templates;

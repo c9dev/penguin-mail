@@ -210,6 +210,8 @@ pub(crate) struct Owned {
     >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
+    /// The storage bands the person closed since the app started.
+    pub(crate) bands: crate::storage_bands::Closed,
     /// What the system last said about the network, so only a change
     /// resets the connections.
     pub(crate) network_heard: std::cell::Cell<Option<bool>>,
@@ -331,6 +333,7 @@ impl Owned {
             calendar_sync_failed: std::cell::Cell::new(false),
             calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
+            bands: Default::default(),
             network_heard: std::cell::Cell::new(None),
             wake: Rc::default(),
             settle: std::cell::Cell::new(mailrs_client::wake::SETTLE),

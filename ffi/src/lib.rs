@@ -50,6 +50,7 @@ mod setup;
 mod shared;
 mod smart;
 mod spelling;
+mod storage_bands;
 mod switch;
 mod templates;
 mod notify;
@@ -177,6 +178,7 @@ pub use calendar_file::{
     calendar_file_plan,
 };
 pub use loose::{LooseFileData, TitleData};
+pub use storage_bands::StorageBandData;
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
     ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
