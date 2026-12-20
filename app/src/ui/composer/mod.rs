@@ -3789,6 +3789,7 @@ fn choice_picker<T: Copy + 'static>(
     name(&button, tip);
     let popover = gtk::Popover::new();
     let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    list.add_css_class("format-choice");
     list.set_margin_top(4);
     list.set_margin_bottom(4);
     list.set_margin_start(4);

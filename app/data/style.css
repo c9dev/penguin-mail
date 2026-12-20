@@ -381,6 +381,7 @@ flowboxchild:focus-visible > .recipient-chip {
 .format-group { padding: 0 6px; }
 .format-group + .format-group { border-left: 1px solid alpha(currentColor, 0.15); }
 .format-bar button { min-width: 28px; min-height: 26px; padding: 2px 4px; }
+.format-choice button { font-weight: 400; }
 .format-bar togglebutton:checked { background: alpha(currentColor, 0.16); }
 
 /* The bar over the text that offers to format Markdown written in a rich
