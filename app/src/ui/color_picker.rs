@@ -82,10 +82,12 @@ struct Widgets {
     spins: [gtk::SpinButton; 4],
 }
 
+type Changed = Box<dyn Fn(&str)>;
+
 struct Inner {
     hsva: Cell<Hsva>,
     widgets: RefCell<Option<Widgets>>,
-    changed: RefCell<Option<Box<dyn Fn(&str)>>>,
+    changed: RefCell<Option<Changed>>,
     syncing: Cell<bool>,
 }
 
@@ -193,11 +195,17 @@ fn describe(w: &Widgets, [h, s, v, a]: Hsva) {
     ]);
     w.hue.update_property(&[
         Property::ValueNow(h),
-        Property::ValueText(&fill(&gettext("Hue {degrees}°"), &[("degrees", &format!("{h:.0}"))])),
+        Property::ValueText(&fill(
+            &gettext("Hue {degrees}°"),
+            &[("degrees", &format!("{h:.0}"))],
+        )),
     ]);
     w.opacity.update_property(&[
         Property::ValueNow(a * 100.0),
-        Property::ValueText(&fill(&gettext("Opacity {percent} %"), &[("percent", &format!("{:.0}", a * 100.0))])),
+        Property::ValueText(&fill(
+            &gettext("Opacity {percent} %"),
+            &[("percent", &format!("{:.0}", a * 100.0))],
+        )),
     ]);
 }
 
@@ -242,8 +250,15 @@ fn control(
         let (weak, write, area) = (weak.clone(), Rc::clone(&write), area.clone());
         move |x: f64, y: f64| {
             if let Some(inner) = weak.upgrade() {
-                let (w, h) = (f64::from(area.width()).max(1.0), f64::from(area.height()).max(1.0));
-                let next = write(inner.hsva.get(), (x / w).clamp(0.0, 1.0), (y / h).clamp(0.0, 1.0));
+                let (w, h) = (
+                    f64::from(area.width()).max(1.0),
+                    f64::from(area.height()).max(1.0),
+                );
+                let next = write(
+                    inner.hsva.get(),
+                    (x / w).clamp(0.0, 1.0),
+                    (y / h).clamp(0.0, 1.0),
+                );
                 inner.set(next, Source::Drawn);
             }
         }
@@ -265,7 +280,11 @@ fn control(
         let Some(inner) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
-        let big = if state.contains(gdk::ModifierType::SHIFT_MASK) { 10.0 } else { 1.0 };
+        let big = if state.contains(gdk::ModifierType::SHIFT_MASK) {
+            10.0
+        } else {
+            1.0
+        };
         match nudge(inner.hsva.get(), key, big) {
             Some(next) => {
                 inner.set(next, Source::Drawn);
@@ -385,14 +404,24 @@ impl ColorPicker {
             spin.set_valign(gtk::Align::Center);
             super::name(
                 &spin,
-                &[gettext("Red"), gettext("Green"), gettext("Blue"), gettext("Opacity")][i],
+                &[
+                    gettext("Red"),
+                    gettext("Green"),
+                    gettext("Blue"),
+                    gettext("Opacity"),
+                ][i],
             );
             spin
         });
         let fields = gtk::Box::builder().spacing(6).build();
         fields.append(&entry);
         for (spin, letter) in spins.iter().zip(["R", "G", "B", "A"]) {
-            fields.append(&gtk::Label::builder().label(letter).css_classes(["dim-label", "caption"]).build());
+            fields.append(
+                &gtk::Label::builder()
+                    .label(letter)
+                    .css_classes(["dim-label", "caption"])
+                    .build(),
+            );
             fields.append(spin);
         }
         #[cfg(target_os = "linux")]
@@ -402,7 +431,12 @@ impl ColorPicker {
             .spacing(12)
             .halign(gtk::Align::Center)
             .build();
-        for part in [square.upcast_ref::<gtk::Widget>(), hue.upcast_ref(), opacity.upcast_ref(), fields.upcast_ref()] {
+        for part in [
+            square.upcast_ref::<gtk::Widget>(),
+            hue.upcast_ref(),
+            opacity.upcast_ref(),
+            fields.upcast_ref(),
+        ] {
             widget.append(part);
         }
         *inner.widgets.borrow_mut() = Some(Widgets {
@@ -454,7 +488,10 @@ impl ColorPicker {
                 inner.set(next, Source::Spin);
             });
         }
-        let picker = Rc::new(ColorPicker { widget, inner: Rc::clone(&inner) });
+        let picker = Rc::new(ColorPicker {
+            widget,
+            inner: Rc::clone(&inner),
+        });
         inner.set(hsva, Source::Outside);
         // Closures hold the state and the state holds the widgets; letting go
         // of the widgets when the picker is destroyed ends that loop.
@@ -529,7 +566,10 @@ async fn pick(proxy: &gtk::gio::DBusProxy) -> Option<[f64; 3]> {
     use gtk::glib::VariantDict;
     use gtk::prelude::ToVariant;
     let connection = proxy.connection();
-    let sender = connection.unique_name()?.trim_start_matches(':').replace('.', "_");
+    let sender = connection
+        .unique_name()?
+        .trim_start_matches(':')
+        .replace('.', "_");
     let token = format!("penguin_mail_{}", glib::random_int());
     let path = format!("/org/freedesktop/portal/desktop/request/{sender}/{token}");
     let (reply, answer) = async_channel::bounded::<Option<[f64; 3]>>(1);
@@ -544,7 +584,12 @@ async fn pick(proxy: &gtk::gio::DBusProxy) -> Option<[f64; 3]> {
             let params = signal.parameters;
             let color = params
                 .try_child_value(1)
-                .and_then(|results| VariantDict::new(Some(&results)).lookup::<(f64, f64, f64)>("color").ok().flatten())
+                .and_then(|results| {
+                    VariantDict::new(Some(&results))
+                        .lookup::<(f64, f64, f64)>("color")
+                        .ok()
+                        .flatten()
+                })
                 .filter(|_| params.child_value(0).get::<u32>() == Some(0))
                 .map(|(r, g, b)| [r, g, b]);
             let _ = reply.try_send(color);
@@ -553,10 +598,18 @@ async fn pick(proxy: &gtk::gio::DBusProxy) -> Option<[f64; 3]> {
     let options = VariantDict::new(None);
     options.insert_value("handle_token", &token.to_variant());
     let sent = proxy
-        .call_future("PickColor", Some(&("", options.end()).to_variant()), gio::DBusCallFlags::NONE, -1)
+        .call_future(
+            "PickColor",
+            Some(&("", options.end()).to_variant()),
+            gio::DBusCallFlags::NONE,
+            -1,
+        )
         .await;
-    let color = if sent.is_ok() { answer.recv().await.ok().flatten() } else { None };
-    color
+    if sent.is_ok() {
+        answer.recv().await.ok().flatten()
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -565,7 +618,9 @@ mod tests {
 
     #[test]
     fn hex_survives_a_trip_through_hsv() {
-        for hex in ["#ff0000", "#00ff00", "#0000ff", "#336699", "#c0ffee", "#000000", "#ffffff", "#808080"] {
+        for hex in [
+            "#ff0000", "#00ff00", "#0000ff", "#336699", "#c0ffee", "#000000", "#ffffff", "#808080",
+        ] {
             let hsva = from_hex(hex, 0.0).expect("parses");
             assert_eq!(to_hex(hsva), hex);
         }
@@ -579,8 +634,14 @@ mod tests {
 
     #[test]
     fn alpha_is_written_only_below_full() {
-        assert_eq!(to_hex(from_hex("#33669940", 0.0).expect("parses")), "#33669940");
-        assert_eq!(to_hex(from_hex("rgba(51, 102, 153, 1)", 0.0).expect("parses")), "#336699");
+        assert_eq!(
+            to_hex(from_hex("#33669940", 0.0).expect("parses")),
+            "#33669940"
+        );
+        assert_eq!(
+            to_hex(from_hex("rgba(51, 102, 153, 1)", 0.0).expect("parses")),
+            "#336699"
+        );
     }
 
     #[test]

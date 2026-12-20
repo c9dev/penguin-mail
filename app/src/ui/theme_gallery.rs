@@ -760,7 +760,14 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         actions.append(b);
     }
 
-    let (base_colors, colors_for_reset, rows_for_reset, picker_for_reset, selected_for_reset, update_for_reset) = (
+    let (
+        base_colors,
+        colors_for_reset,
+        rows_for_reset,
+        picker_for_reset,
+        selected_for_reset,
+        update_for_reset,
+    ) = (
         base.colors.clone(),
         Rc::clone(&colors),
         Rc::clone(&rows),

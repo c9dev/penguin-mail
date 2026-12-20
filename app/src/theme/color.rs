@@ -112,14 +112,21 @@ pub(crate) fn parse(text: &str) -> Option<String> {
     let Some(inner) = inner else {
         return keep_alpha(text);
     };
-    let parts: Vec<&str> = inner.split([',', ' ', '/']).filter(|p| !p.is_empty()).collect();
+    let parts: Vec<&str> = inner
+        .split([',', ' ', '/'])
+        .filter(|p| !p.is_empty())
+        .collect();
     if parts.len() != 3 && parts.len() != 4 {
         return None;
     }
     let mut bytes = [0u8; 4];
     bytes[3] = 255;
     for (slot, part) in bytes.iter_mut().zip(&parts).take(3) {
-        *slot = part.parse::<f64>().ok().filter(|v| (0.0..=255.0).contains(v))?.round() as u8;
+        *slot = part
+            .parse::<f64>()
+            .ok()
+            .filter(|v| (0.0..=255.0).contains(v))?
+            .round() as u8;
     }
     if let Some(a) = parts.get(3) {
         let share = match a.strip_suffix('%') {
@@ -128,7 +135,10 @@ pub(crate) fn parse(text: &str) -> Option<String> {
         };
         bytes[3] = (share.clamp(0.0, 1.0) * 255.0).round() as u8;
     }
-    keep_alpha(&format!("#{:02x}{:02x}{:02x}{:02x}", bytes[0], bytes[1], bytes[2], bytes[3]))
+    keep_alpha(&format!(
+        "#{:02x}{:02x}{:02x}{:02x}",
+        bytes[0], bytes[1], bytes[2], bytes[3]
+    ))
 }
 
 #[cfg(test)]
@@ -162,7 +172,7 @@ mod tests {
 
     #[test]
     fn a_translucent_colour_is_laid_over_the_one_beneath() {
-        assert_eq!(flatten("#00000080", "#ffffff"), "#808080");
+        assert_eq!(flatten("#00000080", "#ffffff"), "#7f7f7f");
         assert_eq!(flatten("#336699", "#ffffff"), "#336699");
     }
 

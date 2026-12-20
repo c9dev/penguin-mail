@@ -489,12 +489,22 @@ mod tests {
 
     #[test]
     fn a_translucent_colour_is_measured_over_the_one_beneath() {
-        let mut c = builtin().into_iter().find(|t| t.id == DEFAULT_DARK).expect("dark").colors;
+        let mut c = builtin()
+            .into_iter()
+            .find(|t| t.id == DEFAULT_DARK)
+            .expect("dark")
+            .colors;
         c.window_fg = "#ffffff10".into();
         let r = resolve(&c);
-        assert!(r.adjusted, "a nearly invisible text colour is not left as it is");
+        assert!(
+            r.adjusted,
+            "a nearly invisible text colour is not left as it is"
+        );
         assert!(contrast(&r.fg, &r.colors.view_bg) >= AA);
-        assert!(r.colors.window_fg.len() == 7, "the stylesheet gets flat colours");
+        assert!(
+            r.colors.window_fg.len() == 7,
+            "the stylesheet gets flat colours"
+        );
     }
 
     #[test]
