@@ -151,6 +151,14 @@ impl App {
                             .is_some_and(|app| app.settings.borrow().autosave_drafts)
                     })
                 },
+                compose_defaults: {
+                    let app = Rc::downgrade(self);
+                    Rc::new(move || {
+                        app.upgrade()
+                            .map(|app| app.settings.borrow().compose_defaults)
+                            .unwrap_or_default()
+                    })
+                },
                 sign_by_default: settings.sign_by_default,
                 encrypt_when_possible: settings.encrypt_when_possible,
             }

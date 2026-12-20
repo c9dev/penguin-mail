@@ -946,6 +946,7 @@ fn writing_page(
         Change::SignatureSeparator,
     ));
     page.add(&sending);
+    page.add(&text_style_group(app, settings));
 
     if let Some(protection) = protection_group(app, settings, accounts, dialog) {
         page.add(&protection);
@@ -953,6 +954,102 @@ fn writing_page(
     page.add(&spelling_group(app, settings, accounts));
     page.add(&super::templates::group(app));
     page
+}
+
+/// The font, size and color new text is written in. They go out as inline
+/// styles on what the writer types, so Markdown and plain text ignore them,
+/// and quoted text keeps the look it arrived with.
+fn text_style_group(app: &Rc<App>, settings: &Settings) -> adw::PreferencesGroup {
+    use mailrs_client::richtext::{Font, SIZES};
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Default Text Style"))
+        .description(gettext(
+            "Used for what you type in new messages, replies and forwards. \
+             Rich text only; quoted text keeps its own look.",
+        ))
+        .build();
+    let current = settings.compose_defaults;
+    let default = gettext("Default");
+    let fonts: Vec<String> = std::iter::once(default.clone())
+        .chain(Font::ALL.iter().map(|f| f.name().to_string()))
+        .collect();
+    let sizes: Vec<String> = std::iter::once(default.clone())
+        .chain(
+            SIZES
+                .iter()
+                .map(|pt| fill(&gettext("{size} pt"), &[("size", &pt.to_string())])),
+        )
+        .collect();
+    let palette = super::composer::palette(false);
+    let colors: Vec<String> = std::iter::once(default)
+        .chain(palette.iter().map(|(_, name)| name.clone()))
+        .collect();
+    let at = |index: u32| (index as usize).checked_sub(1);
+    let row = |title: String, labels: &[String], selected: u32| {
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        adw::ComboRow::builder()
+            .title(title)
+            .model(&gtk::StringList::new(&labels))
+            .selected(selected)
+            .build()
+    };
+    let change = |app: &Rc<App>, edit: Box<dyn Fn(&mut mailrs_client::richtext::TypeDefaults)>| {
+        let mut defaults = app.settings().compose_defaults;
+        edit(&mut defaults);
+        app.change_settings(Change::ComposeDefaults(defaults));
+    };
+
+    let font_row = row(
+        gettext("Font"),
+        &fonts,
+        current
+            .font
+            .and_then(|f| Font::ALL.iter().position(|x| *x == f))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    font_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let font = at(row.selected()).map(|i| Font::ALL[i]);
+            change(&app, Box::new(move |d| d.font = font));
+        }
+    });
+    group.add(&font_row);
+
+    let size_row = row(
+        gettext("Size"),
+        &sizes,
+        current
+            .size
+            .and_then(|s| SIZES.iter().position(|x| *x == s))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    size_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let size = at(row.selected()).map(|i| SIZES[i]);
+            change(&app, Box::new(move |d| d.size = size));
+        }
+    });
+    group.add(&size_row);
+
+    let color_row = row(
+        gettext("Text Color"),
+        &colors,
+        current
+            .color
+            .and_then(|c| palette.iter().position(|(x, _)| *x == c))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    color_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let color = at(row.selected()).map(|i| super::composer::palette(false)[i].0);
+            change(&app, Box::new(move |d| d.color = color));
+        }
+    });
+    group.add(&color_row);
+    group
 }
 
 /// What this computer signs and encrypts with, which of the writer's

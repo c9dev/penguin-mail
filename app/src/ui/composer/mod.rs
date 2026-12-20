@@ -44,7 +44,7 @@ use mailrs_client::compose::{
 use mailrs_client::core::Core;
 use mailrs_client::format::{future_date, human_size, send_later_presets};
 use mailrs_client::protection::{self, Held, Standard};
-use mailrs_client::richtext::{Align, BlockKind, RichBody, hex_color};
+use mailrs_client::richtext::{Align, BlockKind, Font, RichBody, SIZES, TypeDefaults, hex_color};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
@@ -76,6 +76,9 @@ pub struct Writing {
     /// autosave tick so Preferences reaches windows already open. Off, the
     /// writer saves by hand and the close prompt guards them.
     pub autosave_drafts: Rc<dyn Fn() -> bool>,
+    /// The font, size and color new text is written in, asked each time the
+    /// body is read so Preferences reaches windows already open.
+    pub compose_defaults: Rc<dyn Fn() -> TypeDefaults>,
     /// Start with Sign on.
     pub sign_by_default: bool,
     /// Turn Encrypt on as soon as gpg holds a key for every recipient.
@@ -337,7 +340,8 @@ pub struct Composer {
     /// bar shows how the line under the cursor sits.
     align: RefCell<Option<gio::SimpleAction>>,
     align_button: RefCell<Option<gtk::MenuButton>>,
-    /// The color and highlight pickers, which Markdown has no marks for.
+    /// The font, size, color and highlight pickers, which Markdown has no
+    /// marks for.
     color_pickers: RefCell<Vec<gtk::MenuButton>>,
     identities: Vec<Identity>,
     /// Which identity the From row is on, so a change knows what to undo.
@@ -382,6 +386,8 @@ pub struct Composer {
     fail_told: Cell<bool>,
     /// Whether this composer saves itself, asked at each autosave tick.
     autosave_drafts: Rc<dyn Fn() -> bool>,
+    /// The font, size and color unstyled new text goes out in.
+    compose_defaults: Rc<dyn Fn() -> TypeDefaults>,
     /// How many of this window's dialogs are open. The writer is being
     /// asked something, so autosave holds off rather than saving under the
     /// answer.
@@ -427,6 +433,7 @@ impl Composer {
             remember,
             check_attachments,
             autosave_drafts,
+            compose_defaults,
             sign_by_default,
             encrypt_when_possible,
         } = writing;
@@ -666,6 +673,7 @@ impl Composer {
         body.set_vexpand(true);
         name(&body, &gettext("Message"));
         let editor = Editor::new(&body, format);
+        editor.set_defaults(compose_defaults.clone());
         let preview = WebView::sealed();
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -894,6 +902,7 @@ impl Composer {
             fails: Cell::new(0),
             fail_told: Cell::new(false),
             autosave_drafts,
+            compose_defaults,
             prompting: Cell::new(0),
             send_queued: Cell::new(false),
             holding: Cell::new(false),
@@ -1381,6 +1390,19 @@ impl Composer {
         }
     }
 
+    /// What the editor holds, with the writer's default font, size and
+    /// color written into text that has none of its own. The quote and the
+    /// forwarded message are held apart from the editor, so they keep their
+    /// look; an HTML signature is added later and keeps its own. Markdown
+    /// has no such marks and goes out as written.
+    fn written(&self) -> editor::Written {
+        let mut written = self.editor.written();
+        if let Some(rich) = written.rich.take() {
+            written.rich = Some(rich.with_defaults(&(self.compose_defaults)()));
+        }
+        written
+    }
+
     /// The body as HTML, with the folded quote or the message it forwards
     /// under it, as it goes out: an untouched HTML signature of the address
     /// it goes out from stands as its HTML, as it does in the sent message.
@@ -1389,7 +1411,7 @@ impl Composer {
             let base = self.base.borrow();
             (base.quoted.clone(), base.signature_separator)
         };
-        let written = self.editor.written();
+        let written = self.written();
         let signature = self.identity().and_then(|identity| {
             mailrs_client::compose::expand_html_signature(
                 &identity.signature,
@@ -1926,7 +1948,7 @@ impl Composer {
         draft.cc = self.cc.addresses();
         draft.bcc = self.bcc.addresses();
         draft.subject = self.subject.text().trim().to_string();
-        let written = self.editor.written();
+        let written = self.written();
         draft.markdown = written.markdown;
         draft.rich = written.rich;
         draft.attachments = self.attachments.borrow().clone();
@@ -2653,6 +2675,52 @@ impl Composer {
                 .width_chars(2)
                 .build()
         };
+        // The font and size come first, as in other mail composers. Markdown
+        // has no marks for them, so they hide there with the colors.
+        let faces = group();
+        let mut items = vec![(gettext("Default Font"), None, None)];
+        for font in Font::ALL {
+            items.push((font.name().to_string(), Some(font), Some(font.name())));
+        }
+        let weak = Rc::downgrade(self);
+        let picker = choice_picker(
+            "penguin-mail-font-symbolic",
+            &gettext("Font"),
+            items,
+            move |font| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_font(font);
+                    c.body.grab_focus();
+                }
+            },
+        );
+        faces.append(&picker);
+        members.borrow_mut().push(picker.clone().upcast());
+        self.color_pickers.borrow_mut().push(picker);
+        let mut items = vec![(gettext("Default Size"), None, None)];
+        for pt in SIZES {
+            items.push((
+                fill(&gettext("{size} pt"), &[("size", &pt.to_string())]),
+                Some(pt),
+                None,
+            ));
+        }
+        let weak = Rc::downgrade(self);
+        let picker = choice_picker(
+            "penguin-mail-text-size-symbolic",
+            &gettext("Size"),
+            items,
+            move |points| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_size(points);
+                    c.body.grab_focus();
+                }
+            },
+        );
+        faces.append(&picker);
+        members.borrow_mut().push(picker.clone().upcast());
+        self.color_pickers.borrow_mut().push(picker);
+
         // Letters read better than the text-style icons at this size.
         let styles = group();
         for (markup, tip, tag) in [
@@ -3586,7 +3654,7 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
 /// Text colors are dark enough to read on white, yellow and orange as a
 /// gold and a burnt orange; highlights are pastels, so the words on them
 /// stay readable.
-fn palette(background: bool) -> [([u8; 3], String); 8] {
+pub(crate) fn palette(background: bool) -> [([u8; 3], String); 8] {
     if background {
         return [
             ([0xff, 0xf5, 0x9d], gettext("Yellow")),
@@ -3711,6 +3779,58 @@ fn color_picker(
     });
     content.append(&clear);
     popover.set_child(Some(&content));
+    button.set_popover(Some(&popover));
+    button
+}
+
+/// A menu button with an icon, opening a short list: picking an item calls
+/// `pick` with its value, and the first item, which has none, puts the
+/// mail's own look back. `family` shows an item in its own font.
+fn choice_picker<T: Copy + 'static>(
+    icon: &str,
+    tip: &str,
+    items: Vec<(String, Option<T>, Option<&'static str>)>,
+    pick: impl Fn(Option<T>) + 'static,
+) -> gtk::MenuButton {
+    let button = gtk::MenuButton::builder()
+        .icon_name(icon)
+        .tooltip_text(tip)
+        .css_classes(["flat"])
+        .build();
+    name(&button, tip);
+    let popover = gtk::Popover::new();
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    list.add_css_class("format-choice");
+    list.set_margin_top(4);
+    list.set_margin_bottom(4);
+    list.set_margin_start(4);
+    list.set_margin_end(4);
+    let pick = Rc::new(pick);
+    for (index, (text, value, family)) in items.into_iter().enumerate() {
+        let row = gtk::Button::builder().css_classes(["flat"]).build();
+        let shown = gtk::Label::builder().xalign(0.0).build();
+        match family {
+            Some(family) => shown.set_markup(&format!(
+                "<span font_family=\"{family}\">{}</span>",
+                glib::markup_escape_text(&text)
+            )),
+            None => shown.set_text(&text),
+        }
+        row.set_child(Some(&shown));
+        name(&row, &text);
+        let pop = popover.clone();
+        let pick = pick.clone();
+        row.connect_clicked(move |_| {
+            pop.popdown();
+            pick(value);
+        });
+        list.append(&row);
+        // The reset has its own place, apart from the real choices.
+        if index == 0 {
+            list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+        }
+    }
+    popover.set_child(Some(&list));
     button.set_popover(Some(&popover));
     button
 }

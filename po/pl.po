@@ -433,8 +433,8 @@ msgstr "Oznacz wszystkie jako przeczytane"
 msgid "Open Penguin Mail"
 msgstr "Otwórz Penguin Mail"
 
-#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:436
-#: app/src/ui/composer/mod.rs:777 app/src/ui/composer/mod.rs:1758
+#: app/src/tray.rs:271 app/src/ui/composer/mod.rs:443
+#: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:660
@@ -455,7 +455,7 @@ msgstr "Co nowego w wersji {version}"
 
 #: app/src/tray.rs:288 app/src/ui/about.rs:137 app/src/ui/about.rs:245
 #: app/src/ui/about.rs:253 app/src/ui/about.rs:260
-#: app/src/ui/preferences.rs:1401 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Sprawdź aktualizacje"
 
@@ -663,9 +663,9 @@ msgstr "Spróbuj ponownie"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:303
 #: app/src/ui/calendar/manage.rs:457 app/src/ui/calendar/manage.rs:511
 #: app/src/ui/calendar/manage.rs:571 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:2254
-#: app/src/ui/composer/mod.rs:2478 app/src/ui/composer/mod.rs:2902
-#: app/src/ui/composer/mod.rs:3360 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2276
+#: app/src/ui/composer/mod.rs:2500 app/src/ui/composer/mod.rs:2970
+#: app/src/ui/composer/mod.rs:3428 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
@@ -842,7 +842,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail przechowuje na tym komputerze każdą pobraną wiadomość."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1771
+#: app/src/ui/preferences.rs:1868
 msgid "Days"
 msgstr "Dni"
 
@@ -1130,7 +1130,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:451 app/src/ui/composer/mod.rs:2173
+#: app/src/ui/composer/mod.rs:458 app/src/ui/composer/mod.rs:2195
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Wyślij"
@@ -1299,7 +1299,7 @@ msgid "No models found."
 msgstr "Nie znaleziono modeli."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2622
+#: app/src/ui/composer/mod.rs:2644
 msgid "Remove {file}"
 msgstr "Usuń {file}"
 
@@ -1345,7 +1345,7 @@ msgid "Edit {server}"
 msgstr "Edytuj {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2618 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3863
 msgid "Remove"
@@ -1360,7 +1360,7 @@ msgid "Removed {server}"
 msgstr "Usunięto {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1329
+#: app/src/ui/preferences.rs:1426
 msgid "Off"
 msgstr "Wyłączone"
 
@@ -1395,7 +1395,7 @@ msgstr ""
 "serwerem przez HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:424
-#: app/src/ui/composer/mod.rs:3355 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nazwa"
@@ -1431,7 +1431,7 @@ msgstr "Sprawdź"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:358 app/src/ui/composer/mod.rs:3360
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3428
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -2055,7 +2055,7 @@ msgstr "Anulowane"
 msgid "Tentative"
 msgstr "Wstępnie"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1568
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1665
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2142,7 +2142,7 @@ msgstr "Tylko nowe"
 msgid "New and existing"
 msgstr "Nowe i istniejące"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:667
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:674
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -2169,11 +2169,11 @@ msgstr "Data zakończenia"
 msgid "End time"
 msgstr "Godzina zakończenia"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1723
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1820
 msgid "Starts"
 msgstr "Początek"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1725
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1822
 msgid "Ends"
 msgstr "Koniec"
 
@@ -2339,7 +2339,7 @@ msgstr "Nie udało się dołączyć pliku {file}: {reason}"
 msgid "Time zone"
 msgstr "Strefa czasowa"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:481
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
 #: app/src/ui/thread_list.rs:494 app/src/ui/thread_list.rs:500
 #: app/src/ui/thread_list.rs:1534
 msgid "More"
@@ -2920,8 +2920,8 @@ msgid "All-day"
 msgstr "Cały dzień"
 
 #: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3268
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1588
-#: app/src/ui/preferences.rs:1779
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1685
+#: app/src/ui/preferences.rs:1876
 msgid "%a"
 msgstr "%a"
 
@@ -2944,7 +2944,7 @@ msgstr[0] "Usunięto {count} wydarzenie z twojego kalendarza"
 msgstr[1] "Usunięto {count} wydarzenia z twojego kalendarza"
 msgstr[2] "Usunięto {count} wydarzeń z twojego kalendarza"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1587
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
@@ -3521,8 +3521,8 @@ msgstr "Nie udało się wygenerować propozycji: {reason}"
 msgid "No suggestion was applied."
 msgstr "Nie zastosowano żadnej propozycji."
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2461
-#: app/src/ui/composer/mod.rs:2464
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2483
+#: app/src/ui/composer/mod.rs:2486
 msgid "That account is not connected."
 msgstr "To konto nie jest połączone."
 
@@ -3534,15 +3534,15 @@ msgstr "Oryginalna rozmowa nie jest już dostępna."
 msgid "Could not paste the image"
 msgstr "Nie udało się wkleić obrazu"
 
-#: app/src/ui/composer/editor.rs:315
+#: app/src/ui/composer/editor.rs:319
 msgid "Describe Picture…"
 msgstr "Opisz obraz…"
 
-#: app/src/ui/composer/editor.rs:346
+#: app/src/ui/composer/editor.rs:350
 msgid "Describe Picture"
 msgstr "Opisz obraz"
 
-#: app/src/ui/composer/editor.rs:348
+#: app/src/ui/composer/editor.rs:352
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -3550,15 +3550,15 @@ msgstr ""
 "Czytniki ekranu odczytują te słowa zamiast obrazu. Opis pojawia się też, gdy "
 "obraz się nie wczyta."
 
-#: app/src/ui/composer/editor.rs:352 app/src/ui/composer/editor.rs:356
+#: app/src/ui/composer/editor.rs:356 app/src/ui/composer/editor.rs:360
 msgid "Description"
 msgstr "Opis"
 
-#: app/src/ui/composer/editor.rs:828
+#: app/src/ui/composer/editor.rs:874
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "Podpis się zmienił. Zaznacz tekst, który AI ma edytować."
 
-#: app/src/ui/composer/editor.rs:839
+#: app/src/ui/composer/editor.rs:885
 msgid "Select text without inline images to edit with AI."
 msgstr "Zaznacz tekst bez osadzonych obrazów, aby edytować go za pomocą AI."
 
@@ -3578,497 +3578,517 @@ msgstr "Nie udało się otworzyć {file}: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:156
+#: app/src/ui/composer/mod.rs:159
 msgid "Attach Files…"
 msgstr "Dołącz pliki…"
 
-#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:162 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Szablony"
 
-#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1187
+#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1196
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Podgląd"
 
-#: app/src/ui/composer/mod.rs:161
+#: app/src/ui/composer/mod.rs:164
 msgid "Send as Plain Text"
 msgstr "Wyślij jako zwykły tekst"
 
-#: app/src/ui/composer/mod.rs:165
+#: app/src/ui/composer/mod.rs:168
 msgid "Sign"
 msgstr "Podpisz"
 
-#: app/src/ui/composer/mod.rs:166
+#: app/src/ui/composer/mod.rs:169
 msgid "Encrypt"
 msgstr "Zaszyfruj"
 
-#: app/src/ui/composer/mod.rs:174
+#: app/src/ui/composer/mod.rs:177
 msgid "Request Read Receipt"
 msgstr "Poproś o potwierdzenie przeczytania"
 
-#: app/src/ui/composer/mod.rs:445 app/src/ui/conversation.rs:2091
+#: app/src/ui/composer/mod.rs:452 app/src/ui/conversation.rs:2091
 msgid "Choose a Time…"
 msgstr "Wybierz termin…"
 
-#: app/src/ui/composer/mod.rs:456 app/src/ui/composer/mod.rs:2270
+#: app/src/ui/composer/mod.rs:463 app/src/ui/composer/mod.rs:2292
 #: app/src/ui/sidebar.rs:1767 app/src/ui/sidebar.rs:2324
 msgid "Send Later"
 msgstr "Wyślij później"
 
-#: app/src/ui/composer/mod.rs:458 app/src/ui/composer/mod.rs:1802
+#: app/src/ui/composer/mod.rs:465 app/src/ui/composer/mod.rs:1824
 msgid "Send (Ctrl+Enter)"
 msgstr "Wyślij (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:462
+#: app/src/ui/composer/mod.rs:469
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Dołącz pliki (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:469
+#: app/src/ui/composer/mod.rs:476
 msgid "Save as Template…"
 msgstr "Zapisz jako szablon…"
 
-#: app/src/ui/composer/mod.rs:487
+#: app/src/ui/composer/mod.rs:494
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Dodaj odbiorcę, dla którego ten komputer może zaszyfrować wiadomość."
 
-#: app/src/ui/composer/mod.rs:532
+#: app/src/ui/composer/mod.rs:539
 msgid "Recipients"
 msgstr "Odbiorcy"
 
-#: app/src/ui/composer/mod.rs:533
+#: app/src/ui/composer/mod.rs:540
 msgid "Carbon copy"
 msgstr "Kopia"
 
-#: app/src/ui/composer/mod.rs:534
+#: app/src/ui/composer/mod.rs:541
 msgid "Blind carbon copy"
 msgstr "Ukryta kopia"
 
-#: app/src/ui/composer/mod.rs:553
+#: app/src/ui/composer/mod.rs:560
 msgid "Cc/Bcc"
 msgstr "DW/UDW"
 
-#: app/src/ui/composer/mod.rs:554 app/src/ui/composer/mod.rs:1377
+#: app/src/ui/composer/mod.rs:561 app/src/ui/composer/mod.rs:1386
 msgid "Show Cc and Bcc"
 msgstr "Pokaż DW i UDW"
 
-#: app/src/ui/composer/mod.rs:568
+#: app/src/ui/composer/mod.rs:575
 msgid "+suffix or .suffix"
 msgstr "+suffix lub .suffix"
 
-#: app/src/ui/composer/mod.rs:571
+#: app/src/ui/composer/mod.rs:578
 msgid "Address Suffix"
 msgstr "Przyrostek adresu"
 
-#: app/src/ui/composer/mod.rs:583 app/src/ui/composer/mod.rs:588
+#: app/src/ui/composer/mod.rs:590 app/src/ui/composer/mod.rs:595
 msgid "New Masked Address"
 msgstr "Nowy adres maskowany"
 
-#: app/src/ui/composer/mod.rs:605
+#: app/src/ui/composer/mod.rs:612
 msgid "Masked"
 msgstr "Maskowany"
 
-#: app/src/ui/composer/mod.rs:633 app/src/ui/composer/mod.rs:634
+#: app/src/ui/composer/mod.rs:640 app/src/ui/composer/mod.rs:641
 #: app/src/ui/rules.rs:464 app/src/ui/rules.rs:493
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "Od"
 
-#: app/src/ui/composer/mod.rs:639 app/src/ui/rules.rs:465
+#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:465
 msgid "To"
 msgstr "Do"
 
-#: app/src/ui/composer/mod.rs:643
+#: app/src/ui/composer/mod.rs:650
 msgid "Cc"
 msgstr "DW"
 
-#: app/src/ui/composer/mod.rs:645
+#: app/src/ui/composer/mod.rs:652
 msgid "Bcc"
 msgstr "UDW"
 
-#: app/src/ui/composer/mod.rs:655 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:662 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Temat"
 
-#: app/src/ui/composer/mod.rs:694 app/src/ui/composer/mod.rs:698
+#: app/src/ui/composer/mod.rs:702 app/src/ui/composer/mod.rs:706
 msgid "Show trimmed content"
 msgstr "Pokaż ukrytą treść"
 
-#: app/src/ui/composer/mod.rs:719
+#: app/src/ui/composer/mod.rs:727
 msgid "Formatting"
 msgstr "Formatowanie"
 
-#: app/src/ui/composer/mod.rs:748 app/src/ui/composer/mod.rs:1553
+#: app/src/ui/composer/mod.rs:756 app/src/ui/composer/mod.rs:1575
 msgid "Forwarded Message"
 msgstr "Przekazana wiadomość"
 
-#: app/src/ui/composer/mod.rs:1375
+#: app/src/ui/composer/mod.rs:1384
 msgid "Hide Cc and Bcc"
 msgstr "Ukryj DW i UDW"
 
-#: app/src/ui/composer/mod.rs:1471
+#: app/src/ui/composer/mod.rs:1493
 msgid "Remove Quoted Text"
 msgstr "Usuń cytowany tekst"
 
-#: app/src/ui/composer/mod.rs:1472
+#: app/src/ui/composer/mod.rs:1494
 msgid "Do Not Forward the Original"
 msgstr "Nie przekazuj oryginału"
 
-#: app/src/ui/composer/mod.rs:1582
+#: app/src/ui/composer/mod.rs:1604
 msgid "Quoted text removed"
 msgstr "Usunięto cytowany tekst"
 
-#: app/src/ui/composer/mod.rs:1583
+#: app/src/ui/composer/mod.rs:1605
 msgid "Forwarded message removed"
 msgstr "Usunięto przekazaną wiadomość"
 
-#: app/src/ui/composer/mod.rs:1691
+#: app/src/ui/composer/mod.rs:1713
 msgid "Sending from {address}"
 msgstr "Wysyłanie z {address}"
 
-#: app/src/ui/composer/mod.rs:1697
+#: app/src/ui/composer/mod.rs:1719
 msgid "Could not make a masked address: {reason}"
 msgstr "Nie udało się utworzyć adresu maskowanego: {reason}"
 
-#: app/src/ui/composer/mod.rs:1766
+#: app/src/ui/composer/mod.rs:1788
 msgid "Scheduled to send {when}"
 msgstr "Zaplanowano wysłanie: {when}"
 
-#: app/src/ui/composer/mod.rs:1790 app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:1812 app/src/ui/composer/mod.rs:2314
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Wybierz nadawcę i wpisz dozwolony przyrostek adresu."
 
-#: app/src/ui/composer/mod.rs:1966 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1988 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Anuluj wysyłanie"
 
-#: app/src/ui/composer/mod.rs:2165 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2187 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Wysyłanie…"
 
-#: app/src/ui/composer/mod.rs:2217
+#: app/src/ui/composer/mod.rs:2239
 msgid "Attachment Missing?"
 msgstr "Brakuje załącznika?"
 
-#: app/src/ui/composer/mod.rs:2219
+#: app/src/ui/composer/mod.rs:2241
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Wiadomość zawiera zdanie „{sentence}”, ale nie ma załączonego pliku."
 
-#: app/src/ui/composer/mod.rs:2224
+#: app/src/ui/composer/mod.rs:2246
 msgid "Add Attachment"
 msgstr "Dodaj załącznik"
 
-#: app/src/ui/composer/mod.rs:2225
+#: app/src/ui/composer/mod.rs:2247
 msgid "Send Anyway"
 msgstr "Wyślij mimo to"
 
-#: app/src/ui/composer/mod.rs:2247
+#: app/src/ui/composer/mod.rs:2269
 msgid "Send Without Encryption?"
 msgstr "Wysłać bez szyfrowania?"
 
-#: app/src/ui/composer/mod.rs:2249
+#: app/src/ui/composer/mod.rs:2271
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Ta wiadomość miała zostać wysłana w postaci zaszyfrowanej, ale nie jest to "
 "możliwe. {reason}"
 
-#: app/src/ui/composer/mod.rs:2255
+#: app/src/ui/composer/mod.rs:2277
 msgid "Send Readable"
 msgstr "Wyślij bez szyfrowania"
 
-#: app/src/ui/composer/mod.rs:2271
+#: app/src/ui/composer/mod.rs:2293
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail wyśle ją w tym terminie, jeśli będzie uruchomiony, także w "
 "zasobniku."
 
-#: app/src/ui/composer/mod.rs:2272
+#: app/src/ui/composer/mod.rs:2294
 msgid "Schedule"
 msgstr "Zaplanuj"
 
-#: app/src/ui/composer/mod.rs:2377
+#: app/src/ui/composer/mod.rs:2399
 msgid "Draft saved, encrypted to your own key"
 msgstr "Zapisano szkic zaszyfrowany twoim kluczem"
 
-#: app/src/ui/composer/mod.rs:2379
+#: app/src/ui/composer/mod.rs:2401
 msgid "Draft saved"
 msgstr "Zapisano szkic"
 
-#: app/src/ui/composer/mod.rs:2473
+#: app/src/ui/composer/mod.rs:2495
 msgid "Save as Draft?"
 msgstr "Zapisać jako szkic?"
 
-#: app/src/ui/composer/mod.rs:2477 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2499 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Odrzuć"
 
-#: app/src/ui/composer/mod.rs:2479
+#: app/src/ui/composer/mod.rs:2501
 msgid "Save Draft"
 msgstr "Zapisz szkic"
 
-#: app/src/ui/composer/mod.rs:2521
+#: app/src/ui/composer/mod.rs:2543
 msgid "Attach Files"
 msgstr "Dołącz pliki"
 
-#: app/src/ui/composer/mod.rs:2560
+#: app/src/ui/composer/mod.rs:2582
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2565
+#: app/src/ui/composer/mod.rs:2587
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} załącznik"
 msgstr[1] "{count} załączniki"
 msgstr[2] "{count} załączników"
 
-#: app/src/ui/composer/mod.rs:2606
+#: app/src/ui/composer/mod.rs:2628
 msgid "Open {file}"
 msgstr "Otwórz {file}"
 
-#: app/src/ui/composer/mod.rs:2659 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2681
+msgid "Default Font"
+msgstr "Domyślna czcionka"
+
+#: app/src/ui/composer/mod.rs:2688 app/src/ui/preferences.rs:1003
+msgid "Font"
+msgstr "Czcionka"
+
+#: app/src/ui/composer/mod.rs:2700
+msgid "Default Size"
+msgstr "Domyślny rozmiar"
+
+#: app/src/ui/composer/mod.rs:2703 app/src/ui/preferences.rs:980
+msgid "{size} pt"
+msgstr "{size} pkt"
+
+#: app/src/ui/composer/mod.rs:2711 app/src/ui/preferences.rs:1020
+msgid "Size"
+msgstr "Rozmiar"
+
+#: app/src/ui/composer/mod.rs:2727 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Pogrubienie (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2660 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2728 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Kursywa (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2729
 msgid "Underline (Ctrl+U)"
 msgstr "Podkreślenie (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2732
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Przekreślenie (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2735
 msgid "Code (Ctrl+E)"
 msgstr "Kod (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2756 app/src/ui/preferences.rs:1037
 msgid "Text Color"
 msgstr "Kolor tekstu"
 
-#: app/src/ui/composer/mod.rs:2689
+#: app/src/ui/composer/mod.rs:2757
 msgid "Highlight Color"
 msgstr "Kolor zakreślenia"
 
-#: app/src/ui/composer/mod.rs:2713 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2781 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Odnośnik (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2723
+#: app/src/ui/composer/mod.rs:2791
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Lista wypunktowana (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2728
+#: app/src/ui/composer/mod.rs:2796
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Lista numerowana (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2733
+#: app/src/ui/composer/mod.rs:2801
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Cytat (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2817
 msgid "Align Left"
 msgstr "Wyrównaj do lewej"
 
-#: app/src/ui/composer/mod.rs:2750
+#: app/src/ui/composer/mod.rs:2818
 msgid "Align Center"
 msgstr "Wyśrodkuj"
 
-#: app/src/ui/composer/mod.rs:2751
+#: app/src/ui/composer/mod.rs:2819
 msgid "Align Right"
 msgstr "Wyrównaj do prawej"
 
-#: app/src/ui/composer/mod.rs:2752
+#: app/src/ui/composer/mod.rs:2820
 msgid "Justify"
 msgstr "Wyjustuj"
 
-#: app/src/ui/composer/mod.rs:2763 app/src/ui/composer/mod.rs:2767
+#: app/src/ui/composer/mod.rs:2831 app/src/ui/composer/mod.rs:2835
 msgid "Alignment"
 msgstr "Wyrównanie"
 
-#: app/src/ui/composer/mod.rs:2778
+#: app/src/ui/composer/mod.rs:2846
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Wstaw obraz (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2788
+#: app/src/ui/composer/mod.rs:2856
 msgid "Paragraph"
 msgstr "Akapit"
 
-#: app/src/ui/composer/mod.rs:2789
+#: app/src/ui/composer/mod.rs:2857
 msgid "Heading 1"
 msgstr "Nagłówek 1"
 
-#: app/src/ui/composer/mod.rs:2790
+#: app/src/ui/composer/mod.rs:2858
 msgid "Heading 2"
 msgstr "Nagłówek 2"
 
-#: app/src/ui/composer/mod.rs:2791
+#: app/src/ui/composer/mod.rs:2859
 msgid "Heading 3"
 msgstr "Nagłówek 3"
 
-#: app/src/ui/composer/mod.rs:2792
+#: app/src/ui/composer/mod.rs:2860
 msgid "Code Block"
 msgstr "Blok kodu"
 
-#: app/src/ui/composer/mod.rs:2806
+#: app/src/ui/composer/mod.rs:2874
 msgid "Turn Markdown into Formatting"
 msgstr "Zamień Markdown na formatowanie"
 
-#: app/src/ui/composer/mod.rs:2810
+#: app/src/ui/composer/mod.rs:2878
 msgid "Clear Formatting"
 msgstr "Wyczyść formatowanie"
 
-#: app/src/ui/composer/mod.rs:2816
+#: app/src/ui/composer/mod.rs:2884
 msgid "Write in Markdown"
 msgstr "Pisz w Markdown"
 
-#: app/src/ui/composer/mod.rs:2823 app/src/ui/composer/mod.rs:2827
+#: app/src/ui/composer/mod.rs:2891 app/src/ui/composer/mod.rs:2895
 msgid "More Formatting"
 msgstr "Więcej formatowania"
 
-#: app/src/ui/composer/mod.rs:2885
+#: app/src/ui/composer/mod.rs:2953
 msgid "Add a Link"
 msgstr "Dodaj odnośnik"
 
-#: app/src/ui/composer/mod.rs:2891
+#: app/src/ui/composer/mod.rs:2959
 msgid "Text"
 msgstr "Tekst"
 
-#: app/src/ui/composer/mod.rs:2903
+#: app/src/ui/composer/mod.rs:2971
 msgid "Add Link"
 msgstr "Dodaj odnośnik"
 
-#: app/src/ui/composer/mod.rs:2939
+#: app/src/ui/composer/mod.rs:3007
 msgid "Markdown formatted"
 msgstr "Zastosowano formatowanie Markdown"
 
-#: app/src/ui/composer/mod.rs:3082
+#: app/src/ui/composer/mod.rs:3150
 msgid "Pasted as rich text"
 msgstr "Wklejono tekst sformatowany"
 
-#: app/src/ui/composer/mod.rs:3083
+#: app/src/ui/composer/mod.rs:3151
 msgid "Paste as Plain Text"
 msgstr "Wklej jako zwykły tekst"
 
-#: app/src/ui/composer/mod.rs:3117
+#: app/src/ui/composer/mod.rs:3185
 msgid "Editing as Markdown"
 msgstr "Edycja w Markdown"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3241
 msgid "Images"
 msgstr "Obrazy"
 
-#: app/src/ui/composer/mod.rs:3178
+#: app/src/ui/composer/mod.rs:3246
 msgid "Insert Image"
 msgstr "Wstaw obraz"
 
-#: app/src/ui/composer/mod.rs:3225
+#: app/src/ui/composer/mod.rs:3293
 msgid "Could not read the file: {reason}"
 msgstr "Nie udało się odczytać pliku: {reason}"
 
-#: app/src/ui/composer/mod.rs:3299
+#: app/src/ui/composer/mod.rs:3367
 msgid "No Templates Yet"
 msgstr "Nie ma jeszcze szablonów"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3417
 msgid "Save as Template"
 msgstr "Zapisz jako szablon"
 
-#: app/src/ui/composer/mod.rs:3351
+#: app/src/ui/composer/mod.rs:3419
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Pola takie jak {{first_name}} są uzupełniane przy każdym użyciu."
 
-#: app/src/ui/composer/mod.rs:3379 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3447 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Nadaj szablonowi nazwę"
 
-#: app/src/ui/composer/mod.rs:3387
+#: app/src/ui/composer/mod.rs:3455
 msgid "Template saved"
 msgstr "Zapisano szablon"
 
-#: app/src/ui/composer/mod.rs:3390
+#: app/src/ui/composer/mod.rs:3458
 msgid "Template not saved: {reason}"
 msgstr "Nie zapisano szablonu: {reason}"
 
-#: app/src/ui/composer/mod.rs:3513
+#: app/src/ui/composer/mod.rs:3581
 msgid "This looks like Markdown"
 msgstr "To wygląda na Markdown"
 
-#: app/src/ui/composer/mod.rs:3519
+#: app/src/ui/composer/mod.rs:3587
 msgid "Format"
 msgstr "Formatuj"
 
-#: app/src/ui/composer/mod.rs:3520
+#: app/src/ui/composer/mod.rs:3588
 msgid "Turn the Markdown into rich text"
 msgstr "Zamień Markdown na tekst sformatowany"
 
-#: app/src/ui/composer/mod.rs:3526 app/src/ui/composer/mod.rs:3530
+#: app/src/ui/composer/mod.rs:3594 app/src/ui/composer/mod.rs:3598
 msgid "Dismiss"
 msgstr "Zamknij"
 
-#: app/src/ui/composer/mod.rs:3592 app/src/ui/composer/mod.rs:3607
+#: app/src/ui/composer/mod.rs:3660 app/src/ui/composer/mod.rs:3675
 msgid "Yellow"
 msgstr "Żółty"
 
-#: app/src/ui/composer/mod.rs:3593 app/src/ui/composer/mod.rs:3608
+#: app/src/ui/composer/mod.rs:3661 app/src/ui/composer/mod.rs:3676
 msgid "Green"
 msgstr "Zielony"
 
-#: app/src/ui/composer/mod.rs:3594
+#: app/src/ui/composer/mod.rs:3662
 msgid "Teal"
 msgstr "Morski"
 
-#: app/src/ui/composer/mod.rs:3595 app/src/ui/composer/mod.rs:3609
+#: app/src/ui/composer/mod.rs:3663 app/src/ui/composer/mod.rs:3677
 msgid "Blue"
 msgstr "Niebieski"
 
-#: app/src/ui/composer/mod.rs:3596
+#: app/src/ui/composer/mod.rs:3664
 msgid "Pink"
 msgstr "Różowy"
 
-#: app/src/ui/composer/mod.rs:3597 app/src/ui/composer/mod.rs:3610
+#: app/src/ui/composer/mod.rs:3665 app/src/ui/composer/mod.rs:3678
 msgid "Purple"
 msgstr "Fioletowy"
 
-#: app/src/ui/composer/mod.rs:3598 app/src/ui/composer/mod.rs:3606
+#: app/src/ui/composer/mod.rs:3666 app/src/ui/composer/mod.rs:3674
 msgid "Orange"
 msgstr "Pomarańczowy"
 
-#: app/src/ui/composer/mod.rs:3599 app/src/ui/composer/mod.rs:3604
+#: app/src/ui/composer/mod.rs:3667 app/src/ui/composer/mod.rs:3672
 msgid "Gray"
 msgstr "Szary"
 
-#: app/src/ui/composer/mod.rs:3603
+#: app/src/ui/composer/mod.rs:3671
 msgid "Black"
 msgstr "Czarny"
 
-#: app/src/ui/composer/mod.rs:3605
+#: app/src/ui/composer/mod.rs:3673
 msgid "Red"
 msgstr "Czerwony"
 
-#: app/src/ui/composer/mod.rs:3700 app/src/ui/composer/mod.rs:3703
+#: app/src/ui/composer/mod.rs:3768 app/src/ui/composer/mod.rs:3771
 msgid "No Color"
 msgstr "Bez koloru"
 
-#: app/src/ui/composer/mod.rs:3776
+#: app/src/ui/composer/mod.rs:3896
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Szkic jest przechowywany na tym komputerze, więc możesz tu dokończyć go "
 "później."
 
-#: app/src/ui/composer/mod.rs:3780
+#: app/src/ui/composer/mod.rs:3900
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Szkic jest przechowywany w {provider}, więc możesz dokończyć go później na "
 "dowolnym urządzeniu."
 
-#: app/src/ui/composer/mod.rs:3784
+#: app/src/ui/composer/mod.rs:3904
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -6735,11 +6755,29 @@ msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "Dodaje nad podpisem wiersz „-- ”, jak od dawna robią programy pocztowe"
 
-#: app/src/ui/preferences.rs:977
+#: app/src/ui/preferences.rs:965
+msgid "Default Text Style"
+msgstr "Domyślny styl tekstu"
+
+#: app/src/ui/preferences.rs:967
+msgid ""
+"Used for what you type in new messages, replies and forwards. Rich text "
+"only; quoted text keeps its own look."
+msgstr ""
+"Dotyczy tego, co piszesz w nowych wiadomościach, odpowiedziach i "
+"przekazanych wiadomościach. Tylko tekst sformatowany; cytowany tekst "
+"zachowuje własny wygląd."
+
+#: app/src/ui/preferences.rs:972 app/src/ui/preferences/destinations.rs:95
+#: app/src/ui/preferences/destinations.rs:168
+msgid "Default"
+msgstr "Domyślny"
+
+#: app/src/ui/preferences.rs:1074
 msgid "Signing and Encryption"
 msgstr "Podpisywanie i szyfrowanie"
 
-#: app/src/ui/preferences.rs:979
+#: app/src/ui/preferences.rs:1076
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -6747,49 +6785,49 @@ msgstr ""
 "Penguin Mail podpisuje i szyfruje za pomocą GnuPG, które przechowuje klucze "
 "i samo pyta o hasło."
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:1081
 msgid "Your OpenPGP Keys"
 msgstr "Twoje klucze OpenPGP"
 
-#: app/src/ui/preferences.rs:985
+#: app/src/ui/preferences.rs:1082
 msgid "Asking gpg…"
 msgstr "Odpytywanie gpg…"
 
-#: app/src/ui/preferences.rs:989
+#: app/src/ui/preferences.rs:1086
 msgid "Your S/MIME Certificates"
 msgstr "Twoje certyfikaty S/MIME"
 
-#: app/src/ui/preferences.rs:990
+#: app/src/ui/preferences.rs:1087
 msgid "Asking gpgsm…"
 msgstr "Odpytywanie gpgsm…"
 
-#: app/src/ui/preferences.rs:997
+#: app/src/ui/preferences.rs:1094
 msgid "Sign My Messages by Default"
 msgstr "Domyślnie podpisuj moje wiadomości"
 
-#: app/src/ui/preferences.rs:998
+#: app/src/ui/preferences.rs:1095
 msgid "New messages open with Sign turned on"
 msgstr "Nowe wiadomości mają włączoną opcję Podpisz"
 
-#: app/src/ui/preferences.rs:1004
+#: app/src/ui/preferences.rs:1101
 msgid "Encrypt When I Can"
 msgstr "Szyfruj, gdy to możliwe"
 
-#: app/src/ui/preferences.rs:1006
+#: app/src/ui/preferences.rs:1103
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Włączaj szyfrowanie, gdy każdy odbiorca ma klucz lub certyfikat"
 
-#: app/src/ui/preferences.rs:1098
+#: app/src/ui/preferences.rs:1195
 msgid "gpg could not be asked: {reason}"
 msgstr "Nie udało się odpytać gpg: {reason}"
 
-#: app/src/ui/preferences.rs:1117
+#: app/src/ui/preferences.rs:1214
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Nie udało się odpytać gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1127
+#: app/src/ui/preferences.rs:1224
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -6806,7 +6844,7 @@ msgstr[2] ""
 "Penguin Mail podpisuje i szyfruje za pomocą {programs}. Te programy "
 "przechowują klucze i same pytają o hasło."
 
-#: app/src/ui/preferences.rs:1151
+#: app/src/ui/preferences.rs:1248
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -6816,7 +6854,7 @@ msgstr ""
 "Zainstaluj słownik Hunspell, np. hunspell-en-us lub hunspell-pt-pt, i otwórz "
 "ponownie okno tworzenia wiadomości."
 
-#: app/src/ui/preferences.rs:1164
+#: app/src/ui/preferences.rs:1261
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -6825,11 +6863,11 @@ msgstr ""
 "pliki .aff i .dic słownika w folderze {folder} i otwórz ponownie okno "
 "tworzenia wiadomości."
 
-#: app/src/ui/preferences.rs:1185 app/src/ui/preferences.rs:1194
+#: app/src/ui/preferences.rs:1282 app/src/ui/preferences.rs:1291
 msgid "Spelling"
 msgstr "Pisownia"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1293
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -6837,59 +6875,59 @@ msgstr ""
 "Język sprawdzania pisowni dla każdego konta. Zainstalowane słowniki: "
 "{languages}."
 
-#: app/src/ui/preferences.rs:1208
+#: app/src/ui/preferences.rs:1305
 msgid "System: {language}"
 msgstr "Systemowy: {language}"
 
-#: app/src/ui/preferences.rs:1223
+#: app/src/ui/preferences.rs:1320
 msgid "All Installed Languages"
 msgstr "Wszystkie zainstalowane języki"
 
-#: app/src/ui/preferences.rs:1266
+#: app/src/ui/preferences.rs:1363
 msgid "Sync"
 msgstr "Synchronizacja"
 
-#: app/src/ui/preferences.rs:1274
+#: app/src/ui/preferences.rs:1371
 msgid "Checking"
 msgstr "Sprawdzanie"
 
-#: app/src/ui/preferences.rs:1280
+#: app/src/ui/preferences.rs:1377
 msgid "Check for New Mail"
 msgstr "Sprawdzaj nową pocztę"
 
-#: app/src/ui/preferences.rs:1289
+#: app/src/ui/preferences.rs:1386
 msgid "Storage"
 msgstr "Przechowywanie"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1394
 msgid "Keep Mail on This Computer For"
 msgstr "Przechowuj pocztę na tym komputerze przez"
 
-#: app/src/ui/preferences.rs:1318
+#: app/src/ui/preferences.rs:1415
 msgid "Message text kept for opening offline"
 msgstr "Tekst wiadomości przechowywany do otwierania bez połączenia"
 
-#: app/src/ui/preferences.rs:1321
+#: app/src/ui/preferences.rs:1418
 msgid "Message Cache"
 msgstr "Pamięć podręczna wiadomości"
 
-#: app/src/ui/preferences.rs:1330
+#: app/src/ui/preferences.rs:1427
 msgid "100 messages"
 msgstr "100 wiadomości"
 
-#: app/src/ui/preferences.rs:1331
+#: app/src/ui/preferences.rs:1428
 msgid "300 messages"
 msgstr "300 wiadomości"
 
-#: app/src/ui/preferences.rs:1332
+#: app/src/ui/preferences.rs:1429
 msgid "1,000 messages"
 msgstr "1000 wiadomości"
 
-#: app/src/ui/preferences.rs:1336
+#: app/src/ui/preferences.rs:1433
 msgid "Download Recent Inbox Messages"
 msgstr "Pobieraj najnowsze wiadomości ze skrzynki odbiorczej"
 
-#: app/src/ui/preferences.rs:1337
+#: app/src/ui/preferences.rs:1434
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -6897,136 +6935,136 @@ msgstr ""
 "Pobiera tekst wiadomości z każdego konta, aby szybciej je otwierać i czytać "
 "bez połączenia. Załączniki i zdalne obrazy nie są pobierane."
 
-#: app/src/ui/preferences.rs:1364
+#: app/src/ui/preferences.rs:1461
 msgid "Startup"
 msgstr "Uruchamianie"
 
-#: app/src/ui/preferences.rs:1367
+#: app/src/ui/preferences.rs:1464
 msgid "Start in the Tray at Login"
 msgstr "Uruchamiaj w zasobniku po zalogowaniu"
 
-#: app/src/ui/preferences.rs:1382
+#: app/src/ui/preferences.rs:1479
 msgid "Not available in demo mode"
 msgstr "Niedostępne w trybie demonstracyjnym"
 
-#: app/src/ui/preferences.rs:1390
+#: app/src/ui/preferences.rs:1487
 msgid "Top Bar Icon"
 msgstr "Ikona na górnym pasku"
 
-#: app/src/ui/preferences.rs:1392
+#: app/src/ui/preferences.rs:1489
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "„Ukryta” usuwa ikonę; Penguin Mail nadal się synchronizuje"
 
-#: app/src/ui/preferences.rs:1402
+#: app/src/ui/preferences.rs:1499
 msgid "Look for a new release once a day"
 msgstr "Szukaj nowego wydania raz dziennie"
 
-#: app/src/ui/preferences.rs:1409
+#: app/src/ui/preferences.rs:1506
 msgid "Updates"
 msgstr "Aktualności"
 
-#: app/src/ui/preferences.rs:1443
+#: app/src/ui/preferences.rs:1540
 msgid "{used} of {limit}"
 msgstr "{used} z {limit}"
 
-#: app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1552
 msgid "{amount} · Full"
 msgstr "{amount} · Pełne"
 
-#: app/src/ui/preferences.rs:1457
+#: app/src/ui/preferences.rs:1554
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Prawie pełne"
 
-#: app/src/ui/preferences.rs:1469
+#: app/src/ui/preferences.rs:1566
 msgid "Senders Who May Load Images"
 msgstr "Nadawcy z pozwoleniem na wczytywanie obrazów"
 
-#: app/src/ui/preferences.rs:1470 app/src/ui/preferences.rs:1479
+#: app/src/ui/preferences.rs:1567 app/src/ui/preferences.rs:1576
 msgid "Nobody yet"
 msgstr "Jeszcze nikt"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1578
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} nadawca"
 msgstr[1] "{count} nadawcy"
 msgstr[2] "{count} nadawców"
 
-#: app/src/ui/preferences.rs:1491
+#: app/src/ui/preferences.rs:1588
 msgid "Anyone at this domain"
 msgstr "Każdy z tej domeny"
 
-#: app/src/ui/preferences.rs:1493
+#: app/src/ui/preferences.rs:1590
 msgid "This address"
 msgstr "Ten adres"
 
-#: app/src/ui/preferences.rs:1498
+#: app/src/ui/preferences.rs:1595
 msgid "Stop Loading Images from This Sender"
 msgstr "Przestań wczytywać obrazy od tego nadawcy"
 
-#: app/src/ui/preferences.rs:1505
+#: app/src/ui/preferences.rs:1602
 msgid "Stop loading images from {sender}"
 msgstr "Przestań wczytywać obrazy od {sender}"
 
-#: app/src/ui/preferences.rs:1581
+#: app/src/ui/preferences.rs:1678
 msgid "Monday to Friday"
 msgstr "Od poniedziałku do piątku"
 
-#: app/src/ui/preferences.rs:1582
+#: app/src/ui/preferences.rs:1679
 msgid "Every day of the week"
 msgstr "Każdy dzień tygodnia"
 
-#: app/src/ui/preferences.rs:1583
+#: app/src/ui/preferences.rs:1680
 msgid "No days"
 msgstr "Żadne dni"
 
-#: app/src/ui/preferences.rs:1590
+#: app/src/ui/preferences.rs:1687
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1593
+#: app/src/ui/preferences.rs:1690
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1659
+#: app/src/ui/preferences.rs:1756
 msgid "Time Format"
 msgstr "Format czasu"
 
-#: app/src/ui/preferences.rs:1663
+#: app/src/ui/preferences.rs:1760
 msgid "Automatic follows the system clock format"
 msgstr "Automatyczny używa systemowego formatu czasu"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1774
 msgid "Week Starts On"
 msgstr "Początek tygodnia"
 
-#: app/src/ui/preferences.rs:1682
+#: app/src/ui/preferences.rs:1779
 msgid "Automatic follows the locale's own first day of the week"
 msgstr ""
 "Automatycznie wybiera pierwszy dzień tygodnia zgodnie z ustawieniami "
 "regionalnymi"
 
-#: app/src/ui/preferences.rs:1696
+#: app/src/ui/preferences.rs:1793
 msgid "Working Hours"
 msgstr "Godziny pracy"
 
-#: app/src/ui/preferences.rs:1715
+#: app/src/ui/preferences.rs:1812
 msgid "Hours"
 msgstr "Godziny"
 
-#: app/src/ui/preferences.rs:1766
+#: app/src/ui/preferences.rs:1863
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1789
+#: app/src/ui/preferences.rs:1886
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1824
+#: app/src/ui/preferences.rs:1921
 msgid "Show Only Subscribed Folders"
 msgstr "Pokaż tylko subskrybowane foldery"
 
-#: app/src/ui/preferences.rs:1826
+#: app/src/ui/preferences.rs:1923
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -7034,31 +7072,31 @@ msgstr ""
 "Foldery, których nie subskrybujesz, nie są widoczne w panelu bocznym. "
 "Wybierz je w Zarządzaj folderami, w menu konta."
 
-#: app/src/ui/preferences.rs:1870
+#: app/src/ui/preferences.rs:1967
 msgid "Could not change the folders: {reason}"
 msgstr "Nie udało się zmienić folderów: {reason}"
 
-#: app/src/ui/preferences.rs:1914
+#: app/src/ui/preferences.rs:2011
 msgid "Never Translate"
 msgstr "Nigdy nie tłumacz"
 
-#: app/src/ui/preferences.rs:1916
+#: app/src/ui/preferences.rs:2013
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Dla wiadomości w tych językach nie proponuj tłumaczenia"
 
-#: app/src/ui/preferences.rs:1945
+#: app/src/ui/preferences.rs:2042
 msgid "Follow System"
 msgstr "Zgodny z systemem"
 
-#: app/src/ui/preferences.rs:1949
+#: app/src/ui/preferences.rs:2046
 msgid "Language"
 msgstr "Język"
 
-#: app/src/ui/preferences.rs:1950
+#: app/src/ui/preferences.rs:2047
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail pokaże nowy język po ponownym uruchomieniu"
 
-#: app/src/ui/preferences.rs:2031 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2128 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Bez podpisu"
 
@@ -7165,11 +7203,6 @@ msgid ""
 msgstr ""
 "Gdzie zapisywane są wydarzenia, które tu przyjmujesz. Twoja odpowiedź nadal "
 "wychodzi przez to konto."
-
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
-msgid "Default"
-msgstr "Domyślny"
 
 #: app/src/ui/preferences/destinations.rs:99
 msgid "Save New Contacts To"
@@ -15256,239 +15289,239 @@ msgstr "{host} odrzucił logowanie: {reason}"
 msgid "Rules"
 msgstr "Reguły"
 
-#: client/src/settings/mod.rs:304
+#: client/src/settings/mod.rs:306
 msgid "Local Server"
 msgstr "Serwer lokalny"
 
-#: client/src/settings/mod.rs:305
+#: client/src/settings/mod.rs:307
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: client/src/settings/mod.rs:306
+#: client/src/settings/mod.rs:308
 msgid "Claude Subscription"
 msgstr "Subskrypcja Claude"
 
-#: client/src/settings/mod.rs:310
+#: client/src/settings/mod.rs:312
 msgid "API Key"
 msgstr "Klucz API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:363
+#: client/src/settings/mod.rs:365
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Rezygnowanie z subskrypcji"
 
-#: client/src/settings/mod.rs:370
+#: client/src/settings/mod.rs:372
 msgid "Answers questions and acts on your mail"
 msgstr "Odpowiada na pytania i wykonuje czynności w poczcie"
 
-#: client/src/settings/mod.rs:371
+#: client/src/settings/mod.rs:373
 msgid "Translates a message when you ask"
 msgstr "Tłumaczy wiadomość na Twoją prośbę"
 
-#: client/src/settings/mod.rs:373
+#: client/src/settings/mod.rs:375
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "Odczytuje stronę rezygnacji z biuletynu, gdy reguły nie wystarczają"
 
-#: client/src/settings/mod.rs:376
+#: client/src/settings/mod.rs:378
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Wypełnia kartę dla wiadomości o rezerwacji, które nie mają wbudowanych "
 "szczegółów"
 
-#: client/src/settings/mod.rs:414
+#: client/src/settings/mod.rs:416
 msgid "Same as the Assistant"
 msgstr "Tak samo jak asystent"
 
-#: client/src/settings/mod.rs:560
+#: client/src/settings/mod.rs:562
 msgid "Claude's own only"
 msgstr "Tylko własne wyszukiwanie Claude"
 
-#: client/src/settings/mod.rs:561
+#: client/src/settings/mod.rs:563
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:562
+#: client/src/settings/mod.rs:564
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:563
+#: client/src/settings/mod.rs:565
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:802
+#: client/src/settings/mod.rs:805
 msgid "Rich text"
 msgstr "Tekst sformatowany"
 
-#: client/src/settings/mod.rs:803
+#: client/src/settings/mod.rs:806
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:845
+#: client/src/settings/mod.rs:848
 msgid "12-hour (AM/PM)"
 msgstr "12-godzinny (AM/PM)"
 
-#: client/src/settings/mod.rs:846
+#: client/src/settings/mod.rs:849
 msgid "24-hour"
 msgstr "24-godzinny"
 
-#: client/src/settings/mod.rs:884
+#: client/src/settings/mod.rs:887
 msgid "When opened"
 msgstr "Po otwarciu"
 
-#: client/src/settings/mod.rs:885
+#: client/src/settings/mod.rs:888
 msgid "After 2 seconds"
 msgstr "Po 2 sekundach"
 
-#: client/src/settings/mod.rs:886
+#: client/src/settings/mod.rs:889
 msgid "Only when I choose"
 msgstr "Tylko na moje polecenie"
 
-#: client/src/settings/mod.rs:902 client/src/settings/mod.rs:920
+#: client/src/settings/mod.rs:905 client/src/settings/mod.rs:923
 msgid "Ask each time"
 msgstr "Pytaj za każdym razem"
 
-#: client/src/settings/mod.rs:903
+#: client/src/settings/mod.rs:906
 msgid "Always load"
 msgstr "Zawsze wczytuj"
 
-#: client/src/settings/mod.rs:921
+#: client/src/settings/mod.rs:924
 msgid "Never ask"
 msgstr "Nigdy nie pytaj"
 
-#: client/src/settings/mod.rs:948
+#: client/src/settings/mod.rs:951
 msgid "No Preview"
 msgstr "Bez podglądu"
 
-#: client/src/settings/mod.rs:949
+#: client/src/settings/mod.rs:952
 msgid "1 Line"
 msgstr "1 wiersz"
 
-#: client/src/settings/mod.rs:950
+#: client/src/settings/mod.rs:953
 msgid "2 Lines"
 msgstr "2 wiersze"
 
-#: client/src/settings/mod.rs:983
+#: client/src/settings/mod.rs:986
 msgid "Comfortable"
 msgstr "Wygodna"
 
-#: client/src/settings/mod.rs:984
+#: client/src/settings/mod.rs:987
 msgid "Compact"
 msgstr "Zwarta"
 
-#: client/src/settings/mod.rs:1009
+#: client/src/settings/mod.rs:1012
 msgid "Beside the Message"
 msgstr "Obok wiadomości"
 
-#: client/src/settings/mod.rs:1010
+#: client/src/settings/mod.rs:1013
 msgid "Full Window Width"
 msgstr "Pełna szerokość okna"
 
-#: client/src/settings/mod.rs:1037
+#: client/src/settings/mod.rs:1040
 msgid "Short (80 Characters)"
 msgstr "Krótki (80 znaków)"
 
-#: client/src/settings/mod.rs:1038
+#: client/src/settings/mod.rs:1041
 msgid "Medium (140 Characters)"
 msgstr "Średni (140 znaków)"
 
-#: client/src/settings/mod.rs:1039
+#: client/src/settings/mod.rs:1042
 msgid "Long (280 Characters)"
 msgstr "Długi (280 znaków)"
 
-#: client/src/settings/mod.rs:1057
+#: client/src/settings/mod.rs:1060
 msgid "With Unread Count"
 msgstr "Z liczbą nieprzeczytanych"
 
-#: client/src/settings/mod.rs:1058
+#: client/src/settings/mod.rs:1061
 msgid "Icon Only"
 msgstr "Tylko ikona"
 
-#: client/src/settings/mod.rs:1059
+#: client/src/settings/mod.rs:1062
 msgid "Hidden"
 msgstr "Ukryta"
 
-#: client/src/settings/mod.rs:1093
+#: client/src/settings/mod.rs:1096
 msgid "Small"
 msgstr "Mały"
 
-#: client/src/settings/mod.rs:1095
+#: client/src/settings/mod.rs:1098
 msgid "Large"
 msgstr "Duży"
 
-#: client/src/settings/mod.rs:1096
+#: client/src/settings/mod.rs:1099
 msgid "Larger"
 msgstr "Większy"
 
-#: client/src/settings/mod.rs:1134
+#: client/src/settings/mod.rs:1137
 msgid "5 seconds"
 msgstr "5 sekund"
 
-#: client/src/settings/mod.rs:1135
+#: client/src/settings/mod.rs:1138
 msgid "10 seconds"
 msgstr "10 sekund"
 
-#: client/src/settings/mod.rs:1136
+#: client/src/settings/mod.rs:1139
 msgid "20 seconds"
 msgstr "20 sekund"
 
-#: client/src/settings/mod.rs:1137
+#: client/src/settings/mod.rs:1140
 msgid "30 seconds"
 msgstr "30 sekund"
 
-#: client/src/settings/mod.rs:1154
+#: client/src/settings/mod.rs:1157
 msgid "Follow system"
 msgstr "Zgodnie z systemem"
 
-#: client/src/settings/mod.rs:1155
+#: client/src/settings/mod.rs:1158
 msgid "Light"
 msgstr "Jasny"
 
-#: client/src/settings/mod.rs:1156
+#: client/src/settings/mod.rs:1159
 msgid "Dark"
 msgstr "Ciemny"
 
-#: client/src/settings/mod.rs:1192
+#: client/src/settings/mod.rs:1195
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Co sekundę"
 msgstr[1] "Co {count} sekundy"
 msgstr[2] "Co {count} sekund"
 
-#: client/src/settings/mod.rs:1200
+#: client/src/settings/mod.rs:1203
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Co minutę"
 msgstr[1] "Co {count} minuty"
 msgstr[2] "Co {count} minut"
 
-#: client/src/settings/mod.rs:1217
+#: client/src/settings/mod.rs:1220
 msgid "2 weeks"
 msgstr "2 tygodnie"
 
-#: client/src/settings/mod.rs:1218
+#: client/src/settings/mod.rs:1221
 msgid "30 days"
 msgstr "30 dni"
 
-#: client/src/settings/mod.rs:1219
+#: client/src/settings/mod.rs:1222
 msgid "90 days"
 msgstr "90 dni"
 
-#: client/src/settings/mod.rs:1220
+#: client/src/settings/mod.rs:1223
 msgid "1 year"
 msgstr "1 rok"
 
-#: client/src/settings/mod.rs:1221
+#: client/src/settings/mod.rs:1224
 msgid "2 years"
 msgstr "2 lata"
 
-#: client/src/settings/mod.rs:1222
+#: client/src/settings/mod.rs:1225
 msgid "5 years"
 msgstr "5 lat"
 
-#: client/src/settings/mod.rs:1244
+#: client/src/settings/mod.rs:1247
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15496,21 +15529,21 @@ msgstr ""
 "Wszystkie wiadomości pozostają na tym komputerze. Duże konto zajmuje dużo "
 "miejsca na dysku i pamięci, a jego starsza poczta pobiera się w tle."
 
-#: client/src/settings/mod.rs:1246
+#: client/src/settings/mod.rs:1249
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Cała poczta ze skrzynki odbiorczej także pozostaje, a starszą pocztę nadal "
 "można wyszukiwać"
 
-#: client/src/settings/mod.rs:1253
+#: client/src/settings/mod.rs:1256
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1254
+#: client/src/settings/mod.rs:1257
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1255
+#: client/src/settings/mod.rs:1258
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -17143,9 +17176,6 @@ msgstr "Przenieś do {folder}"
 #~ msgstr ""
 #~ "Google zapisuje urodziny tylko z rokiem. Dodaj rok albo usuń urodziny."
 
-#~ msgid "{date} ({year})"
-#~ msgstr "{date} ({year})"
-
 #~ msgid "Mail and calendar for Linux. Your mail stays on your computer."
 #~ msgstr ""
 #~ "Poczta i kalendarz dla Linuksa. Twoja poczta pozostaje na twoim "
@@ -17399,6 +17429,9 @@ msgstr "Przenieś do {folder}"
 #, fuzzy
 #~ msgid "Mailbox"
 #~ msgstr "Skrzynki pocztowe"
+
+#~ msgid "{date} ({year})"
+#~ msgstr "{date} ({year})"
 
 #, fuzzy
 #~ msgid "{calendar} in {account}"

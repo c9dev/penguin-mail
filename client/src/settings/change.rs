@@ -92,6 +92,8 @@ pub enum Change {
     UpdateAnnounced(String),
     /// What a new message starts as.
     ComposeFormat(ComposeFormat),
+    /// The font, size and color new rich-text messages are written in.
+    ComposeDefaults(crate::richtext::TypeDefaults),
     /// Ask before a message that promises a file goes without one.
     CheckAttachments(bool),
     /// Keep an open message in Drafts as it is written, or only when saved.
@@ -414,6 +416,7 @@ impl Change {
             Change::UpdateChecked(at) => settings.last_update_check = Some(at),
             Change::UpdateAnnounced(version) => settings.announced_update = Some(version),
             Change::ComposeFormat(format) => settings.compose_format = format,
+            Change::ComposeDefaults(defaults) => settings.compose_defaults = defaults,
             Change::CheckAttachments(on) => settings.check_attachments = on,
             Change::AutosaveDrafts(on) => settings.autosave_drafts = on,
             Change::ReadReceipts(when) => settings.read_receipts = when,
@@ -792,6 +795,7 @@ settable! {
         UndoSend => undo_send,
         DefaultAccount => default_account,
         ComposeFormat => compose_format,
+        ComposeDefaults => compose_defaults,
     }
     held_back {
         show_booking_cards,
@@ -1138,6 +1142,7 @@ impl Effects {
             send_as,
             send_as_checked,
             compose_format,
+            compose_defaults,
             check_attachments,
             autosave_drafts,
             read_receipts,
@@ -1205,6 +1210,8 @@ impl Effects {
             send_as,
             send_as_checked,
             compose_format,
+            // Each open composer asks for these when it saves or sends.
+            compose_defaults,
             check_attachments,
             // Each open composer asks for this at its next autosave tick,
             // so there is nothing for the window to do.

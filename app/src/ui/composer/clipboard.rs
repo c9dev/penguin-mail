@@ -97,6 +97,7 @@ pub(super) mod checks {
                 remember: Rc::new(|_| {}),
                 check_attachments: false,
                 autosave_drafts: Rc::new(|| false),
+                compose_defaults: Rc::new(Default::default),
                 sign_by_default: false,
                 encrypt_when_possible: false,
             },

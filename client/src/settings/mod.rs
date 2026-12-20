@@ -175,6 +175,8 @@ pub struct Settings {
     pub send_as_checked: BTreeMap<String, i64>,
     /// What a new message starts as: styled text, or Markdown source.
     pub compose_format: ComposeFormat,
+    /// The font, size and color new rich-text messages are written in.
+    pub compose_defaults: crate::richtext::TypeDefaults,
     /// Ask before sending a message that promises a file and carries none.
     pub check_attachments: bool,
     /// Keep an open message in Drafts as it is written, so closing the
@@ -709,6 +711,7 @@ impl Default for Settings {
             send_as: BTreeMap::new(),
             send_as_checked: BTreeMap::new(),
             compose_format: ComposeFormat::Rich,
+            compose_defaults: Default::default(),
             check_attachments: true,
             autosave_drafts: true,
             read_receipts: ReadReceipts::Ask,
