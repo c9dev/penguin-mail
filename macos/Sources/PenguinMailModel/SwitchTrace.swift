@@ -14,7 +14,8 @@ import os
 /// (subsystem io.github.c9dev.PenguinMail) and in
 /// `~/Library/Logs/Penguin Mail/space-switch.log`. It says when Rust
 /// answered, when the page or the list of the new space arrived, how long the
-/// busy stretches ran and when the window settled.
+/// busy stretches ran and when the window settled. A path in the environment
+/// variable PENGUIN_TRACE_SWITCH names the file instead, for runs of the demo.
 @MainActor
 public final class SwitchTrace {
     static let key = "TraceSpaceSwitch"
@@ -120,11 +121,23 @@ public final class SwitchTrace {
         Int((duration / .milliseconds(1)).rounded())
     }
 
+    /// The file a block goes to. A path in `PENGUIN_TRACE_SWITCH` names it,
+    /// so a run of the demo stays out of the person's own log; any other
+    /// value, or the setting, means the log in the Library.
+    static func logFile(environment: [String: String], library: URL?) -> URL? {
+        if let named = environment["PENGUIN_TRACE_SWITCH"], named.hasPrefix("/") {
+            return URL(fileURLWithPath: named)
+        }
+        return library?.appendingPathComponent("Logs/Penguin Mail/space-switch.log")
+    }
+
     private static func append(_ block: String) {
-        guard let logs = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
-        let folder = logs.appendingPathComponent("Logs/Penguin Mail", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appendingPathComponent("space-switch.log")
+        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first
+        guard let file = logFile(environment: ProcessInfo.processInfo.environment, library: library) else {
+            return
+        }
+        try? FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let stamp = ISO8601DateFormatter().string(from: Date())
         let data = Data("\(stamp) \(block)\n".utf8)
         if let handle = try? FileHandle(forWritingTo: file) {
