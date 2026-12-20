@@ -75,7 +75,7 @@ impl Defaults {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let accounts = app.accounts();
+        let accounts = mailrs_domain::signed_in_accounts(&app.accounts());
         for picker in &self.rows {
             picker.refresh(&app, &accounts);
         }

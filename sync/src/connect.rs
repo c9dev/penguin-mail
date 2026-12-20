@@ -222,6 +222,7 @@ impl Connector {
             Provider::CalDav => {
                 connect_caldav(db, Arc::clone(&self.secrets.passwords), account).await
             }
+            Provider::Feeds => Ok(AccountServices::feeds(db.clone(), account.id)),
             Provider::Microsoft => {
                 let Some(client) = self.clients.microsoft.clone() else {
                     tracing::warn!(account = account.id, "no Microsoft client in this build");

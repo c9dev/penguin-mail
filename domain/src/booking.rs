@@ -775,7 +775,7 @@ pub(crate) fn trusts(receiver: &Receiver<'_>, name: Option<&str>) -> bool {
                 _ => false,
             }
         }
-        (Provider::CalDav, _) => false,
+        (Provider::CalDav | Provider::Feeds, _) => false,
     }
 }
 

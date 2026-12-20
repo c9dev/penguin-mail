@@ -10,8 +10,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{Datelike, Days, NaiveDate};
 use gtk::{gdk, gio, glib};
-use mailrs_domain::calendar::Calendar;
 use mailrs_domain::calendar::list;
+use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId, AccountState, EpochMillis, Provider};
 use mailrs_store::services::Miss;
@@ -60,9 +60,27 @@ pub struct SidebarAccount {
     pub subscribes: bool,
     pub provider: Provider,
     pub state: AccountState,
+    /// Why a subscription's last read failed, by calendar id. The rows
+    /// carry a quiet mark and the reason.
+    pub problems: HashMap<String, String>,
 }
 
 impl SidebarAccount {
+    /// The holder of the calendars subscribed to by link, which the list
+    /// shows as its own group rather than as an account.
+    pub fn is_feeds(&self) -> bool {
+        self.provider == Provider::Feeds
+    }
+
+    /// What the account's heading says: its address, or for the holder of
+    /// subscriptions, their group's name.
+    pub fn title(&self) -> String {
+        match self.is_feeds() {
+            true => gettext("Subscriptions"),
+            false => self.address.clone(),
+        }
+    }
+
     /// The account holds calendars and no mail. The mail sidebar has no
     /// heading for it, so its heading here carries Sign In Again and
     /// Remove Account.
@@ -116,6 +134,7 @@ pub fn sidebar_accounts(
                 subscribes: offers.subscriptions,
                 provider: account.provider,
                 state: account.state,
+                problems: HashMap::new(),
             }
         })
         .collect()
@@ -148,6 +167,15 @@ pub fn take_off_the_list(
 /// keeps its heading all the same: Sign In Again and Remove Account are
 /// nowhere else.
 pub fn shows_heading(account: &SidebarAccount) -> bool {
+    // The subscriptions' group has nothing to say without a subscription.
+    if account.is_feeds() {
+        return match &account.reach {
+            CalendarReach::Calendars(list) | CalendarReach::PrimaryOnly(list) => {
+                !list.is_empty() || !account.hidden.is_empty()
+            }
+            _ => false,
+        };
+    }
     account.calendar_only()
         || !matches!(&account.reach, CalendarReach::Calendars(list) if list.is_empty() && !account.hidden.is_empty())
 }
@@ -170,6 +198,8 @@ pub enum RowItem {
     Rename,
     Delete,
     Unsubscribe,
+    /// Read a subscription again now.
+    Refresh,
 }
 
 /// What a calendar row's menu offers: hiding and a colour for every
@@ -194,6 +224,9 @@ pub fn row_menu(calendar: &Calendar, changeable: bool, subscribes: bool) -> Vec<
     if allows.unsubscribe && subscribes {
         items.push(RowItem::Unsubscribe);
     }
+    if calendar.access == Access::Feed {
+        items.push(RowItem::Refresh);
+    }
     items
 }
 
@@ -201,7 +234,7 @@ pub fn row_menu(calendar: &Calendar, changeable: bool, subscribes: bool) -> Vec<
 /// whose calendars the sidebar lists.
 pub fn adding_accounts(rows: &[SidebarAccount]) -> Vec<(AccountId, String)> {
     rows.iter()
-        .filter(|row| row.changeable)
+        .filter(|row| row.changeable && !row.is_feeds())
         .filter(|row| {
             matches!(
                 row.reach,
@@ -433,6 +466,14 @@ pub enum ListChange {
         account: AccountId,
         kind: AddKind,
     },
+    /// Asked to read a subscription again now.
+    Refresh {
+        account: AccountId,
+        calendar: String,
+    },
+    /// Asked to subscribe to a calendar by its link, which opens a dialog.
+    /// It belongs to no account.
+    Link,
 }
 
 type OnDate = dyn Fn(NaiveDate);
@@ -1018,7 +1059,12 @@ impl CalendarSidebar {
         while let Some(child) = self.calendar_list.first_child() {
             self.calendar_list.remove(&child);
         }
-        for account in accounts.iter().filter(|a| shows_heading(a)) {
+        // The subscriptions are no account's, so their group closes the list.
+        let ordered = accounts
+            .iter()
+            .filter(|a| !a.is_feeds())
+            .chain(accounts.iter().filter(|a| a.is_feeds()));
+        for account in ordered.filter(|a| shows_heading(a)) {
             // The gap under the heading sits inside the part that folds,
             // so a folded account's heading runs straight on to the next.
             let body = gtk::Box::builder()
@@ -1063,6 +1109,7 @@ impl CalendarSidebar {
                 body.append(&dim_line(&gettext("The server refused the password")));
                 body.append(&sign_in_row(account));
             }
+            let title = account.title();
             let folded = self
                 .folded
                 .borrow()
@@ -1073,8 +1120,8 @@ impl CalendarSidebar {
                 .transition_type(gtk::RevealerTransitionType::SlideDown)
                 .transition_duration(150)
                 .build();
-            let heading = self.heading(&account.address, folded, &revealer);
-            if account.calendar_only() {
+            let heading = self.heading(&account.address, &title, folded, &revealer);
+            if account.calendar_only() && !account.is_feeds() {
                 let line = gtk::Box::builder()
                     .spacing(2)
                     .css_classes(["calendar-account"])
@@ -1092,23 +1139,22 @@ impl CalendarSidebar {
         // A hairline closes the accounts' lists, so Add Calendar and
         // Hidden Calendars read as acting on the whole list rather than
         // on the last account, whose note can sit right above them.
-        if !adding.is_empty() || hidden_count(accounts) > 0 {
+        // Add Calendar is always there: a link needs no account.
+        {
             self.calendar_list.append(
                 &gtk::Separator::builder()
                     .css_classes(["calendar-list-end"])
                     .build(),
             );
         }
-        if !adding.is_empty() {
-            let adding: Vec<(AccountId, String, bool)> = adding
-                .into_iter()
-                .map(|(id, address)| {
-                    let subscribes = accounts.iter().any(|a| a.id == id && a.subscribes);
-                    (id, address, subscribes)
-                })
-                .collect();
-            self.calendar_list.append(&add_menu(&adding));
-        }
+        let adding: Vec<(AccountId, String, bool)> = adding
+            .into_iter()
+            .map(|(id, address)| {
+                let subscribes = accounts.iter().any(|a| a.id == id && a.subscribes);
+                (id, address, subscribes)
+            })
+            .collect();
+        self.calendar_list.append(&add_menu(&adding));
         if hidden_count(accounts) > 0 {
             self.calendar_list.append(&hidden_menu(accounts));
         }
@@ -1118,9 +1164,15 @@ impl CalendarSidebar {
     /// it away and opens them again, as a mail account's heading does.
     /// The chevron shows while the account is folded, or under the
     /// pointer or the focus, so an open list looks as the mockup draws it.
-    fn heading(&self, address: &str, folded: bool, revealer: &gtk::Revealer) -> gtk::Button {
+    fn heading(
+        &self,
+        address: &str,
+        title: &str,
+        folded: bool,
+        revealer: &gtk::Revealer,
+    ) -> gtk::Button {
         let label = gtk::Label::builder()
-            .label(address)
+            .label(title)
             // A2's heading class (`app/data/style.css`) sets the size,
             // weight and faint colour every sidebar heading shares; an
             // account's address stays sentence case, so it takes none of
@@ -1148,7 +1200,7 @@ impl CalendarSidebar {
         }
         crate::ui::describe(
             &button,
-            address,
+            title,
             &gettext("Show or hide this account's calendars"),
         );
         button.update_state(&[gtk::accessible::State::Expanded(Some(!folded))]);
@@ -1198,11 +1250,16 @@ impl CalendarSidebar {
             .build();
         // Two accounts can each have a calendar called Personal; the
         // account address tells them apart.
-        crate::ui::describe(
-            &check,
-            &calendar.name,
-            &calendar_detail(address, calendar.access.can_write()),
-        );
+        let problem = account.problems.get(&calendar.id);
+        let detail = match (calendar.access, problem) {
+            (Access::Feed, Some(why)) => fill(
+                &gettext("Subscription. You can only read this calendar. {reason}"),
+                &[("reason", why)],
+            ),
+            (Access::Feed, None) => gettext("Subscription. You can only read this calendar"),
+            _ => calendar_detail(address, calendar.access.can_write()),
+        };
+        crate::ui::describe(&check, &calendar.name, &detail);
         let label = gtk::Label::builder()
             .label(&calendar.name)
             .css_classes(["calendar-name"])
@@ -1213,6 +1270,14 @@ impl CalendarSidebar {
             .build();
         row.append(&check);
         row.append(&label);
+        // A read that failed keeps the events and says so, quietly.
+        if let Some(why) = problem {
+            let mark = gtk::Image::from_icon_name("dialog-warning-symbolic");
+            mark.add_css_class("calendar-lock");
+            mark.set_pixel_size(12);
+            mark.set_tooltip_text(Some(why));
+            row.append(&mark);
+        }
         if !calendar.access.can_write() {
             let lock = gtk::Image::from_icon_name("penguin-mail-lock-symbolic");
             lock.add_css_class("calendar-lock");
@@ -1448,7 +1513,7 @@ fn list_actions(on_change: &Rc<OnChange>) -> gio::SimpleActionGroup {
         }
     });
     actions.add_action(&color);
-    for name in ["rename", "delete", "unsubscribe"] {
+    for name in ["rename", "delete", "unsubscribe", "refresh"] {
         let action = gio::SimpleAction::new(
             name,
             Some(glib::VariantTy::new("(xs)").expect("a valid type")),
@@ -1459,12 +1524,17 @@ fn list_actions(on_change: &Rc<OnChange>) -> gio::SimpleActionGroup {
                 on_change(match action.name().as_str() {
                     "rename" => ListChange::Rename { account, calendar },
                     "unsubscribe" => ListChange::Unsubscribe { account, calendar },
+                    "refresh" => ListChange::Refresh { account, calendar },
                     _ => ListChange::Delete { account, calendar },
                 });
             }
         });
         actions.add_action(&action);
     }
+    let link = gio::SimpleAction::new("link", None);
+    let on_link = Rc::clone(on_change);
+    link.connect_activate(move |_, _| on_link(ListChange::Link));
+    actions.add_action(&link);
     for (name, kind) in [
         ("new", AddKind::New),
         ("subscribe", AddKind::Subscribe),
@@ -1524,6 +1594,14 @@ fn add_menu(accounts: &[(AccountId, String, bool)]) -> gtk::MenuButton {
         let heading = (accounts.len() > 1).then_some(address.as_str());
         menu.append_section(heading, &section);
     }
+    // A link belongs to no account, and says so beside accounts' own.
+    let link = gio::Menu::new();
+    link.append(
+        Some(&gettext("Subscribe to Calendar Link…")),
+        Some("calendars.link"),
+    );
+    let heading = (!accounts.is_empty()).then(|| gettext("Without an Account"));
+    menu.append_section(heading.as_deref(), &link);
     let content = gtk::Box::builder().spacing(6).build();
     content.append(
         &gtk::Image::builder()
@@ -1601,6 +1679,7 @@ fn calendar_menu(
     }
     let owned = gio::Menu::new();
     for (item, label, action) in [
+        (RowItem::Refresh, gettext("Refresh"), "calendars.refresh"),
         (RowItem::Rename, gettext("Rename…"), "calendars.rename"),
         (RowItem::Delete, gettext("Delete…"), "calendars.delete"),
         (
@@ -1643,7 +1722,8 @@ fn hidden_menu(accounts: &[SidebarAccount]) -> gtk::MenuButton {
             );
             section.append_item(&item);
         }
-        let heading = (hiding.len() > 1).then_some(account.address.as_str());
+        let title = account.title();
+        let heading = (hiding.len() > 1).then_some(title.as_str());
         menu.append_section(heading, &section);
     }
     let count = hidden_count(accounts);
@@ -1778,6 +1858,7 @@ mod tests {
                 subscribes: true,
                 provider: Provider::Gmail,
                 state: AccountState::Ok,
+                problems: HashMap::new(),
             }]
         );
     }
@@ -2117,6 +2198,36 @@ mod tests {
                 RowItem::Delete
             ]
         );
+    }
+
+    #[test]
+    fn a_subscription_by_link_offers_refresh_rename_and_unsubscribe_but_never_delete() {
+        let mut feed = calendar("feed");
+        feed.access = Access::Feed;
+        let items = row_menu(&feed, true, true);
+        for item in [RowItem::Refresh, RowItem::Rename, RowItem::Unsubscribe] {
+            assert!(items.contains(&item), "{item:?}");
+        }
+        assert!(!items.contains(&RowItem::Delete));
+    }
+
+    #[test]
+    fn the_subscriptions_group_shows_only_while_it_holds_a_calendar() {
+        let group = |list: Vec<Calendar>| SidebarAccount {
+            id: 9,
+            address: "holder".into(),
+            reach: CalendarReach::Calendars(list),
+            hidden: Vec::new(),
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Feeds,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        assert!(!shows_heading(&group(Vec::new())));
+        assert!(shows_heading(&group(vec![calendar("feed")])));
+        assert_eq!(group(Vec::new()).title(), "Subscriptions");
+        assert!(adding_accounts(&[group(vec![calendar("feed")])]).is_empty());
     }
 
     #[test]

@@ -1569,7 +1569,8 @@ impl MainWindow {
         };
         // The demo shows the first-run page on request, for screenshots.
         let first_run = self.core.demo && std::env::var_os("MAILRS_DEMO_FIRST_RUN").is_some();
-        let page = if data.is_empty() || first_run {
+        let signed_in = data.iter().any(|(a, _)| a.provider.is_account());
+        let page = if !signed_in || first_run {
             "first-account"
         } else {
             "mail"
