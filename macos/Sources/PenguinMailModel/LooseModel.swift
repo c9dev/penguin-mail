@@ -113,4 +113,8 @@ extension LooseModel: MenuTarget {
     public func menuFind(_ step: FindStep) async {
         await conversation.menuFind(step)
     }
+
+    public func menuStepTextSize(_ step: Int32) async {
+        await conversation.stepTextSize(step)
+    }
 }

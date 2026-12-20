@@ -239,3 +239,32 @@ fn a_mail_letter_does_nothing_while_the_calendar_shows() {
         running.mail.close();
     }
 }
+
+#[test]
+fn the_text_size_commands_carry_the_tables_keys() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let running = Running::open(mode);
+        let commands = running.mail.text_size_commands();
+        let steps: Vec<_> = commands.iter().map(|c| c.step).collect();
+        assert_eq!(steps, [1, -1, 0], "{mode:?}");
+        assert!(commands.iter().all(|c| !c.title.is_empty()), "{mode:?}");
+        let keys: Vec<_> = commands
+            .iter()
+            .map(|c| {
+                let key = c.key.clone().expect("every size command has a chord");
+                (key.key, key.command)
+            })
+            .collect();
+        assert_eq!(
+            keys,
+            [
+                ("+".to_string(), true),
+                ("-".to_string(), true),
+                ("0".to_string(), true)
+            ],
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}

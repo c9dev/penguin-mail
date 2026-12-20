@@ -228,7 +228,7 @@ fn calendar_chord(map: &Keymap, wanted: CalendarKey) -> Option<KeyEquivalentData
 }
 
 /// The chord a menu item for the main window's `action` shows.
-fn action_chord(map: &Keymap, action: &str) -> Option<KeyEquivalentData> {
+pub(crate) fn action_chord(map: &Keymap, action: &str) -> Option<KeyEquivalentData> {
     let key = lines_for(map.preset())
         .flat_map(|line| line.keys)
         .find(|key| key.action == action && !key.letter && key.argument.is_none())?;

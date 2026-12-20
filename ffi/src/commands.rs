@@ -81,6 +81,15 @@ pub enum LetterAction {
     Wait,
 }
 
+/// One of the View menu's text size commands. `step` is what
+/// `step_text_size` takes: 1 for bigger, -1 for smaller, 0 for normal.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TextSizeCommandData {
+    pub step: i32,
+    pub title: String,
+    pub key: Option<KeyEquivalentData>,
+}
+
 /// One row of the Dock menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum DockRowKind {
@@ -131,6 +140,21 @@ const COMMANDS: &[(CommandId, &str, MenuKind)] = &[
         MenuKind::View,
     ),
 ];
+
+/// The text size commands, with the chord each has in the keys the person
+/// recorded.
+fn text_size_commands_in(map: &Keymap) -> Vec<TextSizeCommandData> {
+    let command = |step, title: String, action| TextSizeCommandData {
+        step,
+        title,
+        key: crate::calendar::spaces::action_chord(map, action),
+    };
+    vec![
+        command(1, gettext("Make Text Bigger"), "win.zoom-in"),
+        command(-1, gettext("Make Text Smaller"), "win.zoom-out"),
+        command(0, gettext("Normal Text Size"), "win.zoom-reset"),
+    ]
+}
 
 fn title(id: CommandId) -> String {
     let words = gates::words(None, Marks::default());
@@ -270,6 +294,12 @@ impl PenguinMail {
     /// after a `SettingsChanged` that names the shortcuts.
     pub fn menu_commands(&self) -> Vec<MenuCommandData> {
         menu_commands_in(&KEYMAP.read().unwrap_or_else(|e| e.into_inner()))
+    }
+
+    /// The View menu's text size commands, with the key each shows, read
+    /// again after a `SettingsChanged` that names the shortcuts.
+    pub fn text_size_commands(&self) -> Vec<TextSizeCommandData> {
+        text_size_commands_in(&KEYMAP.read().unwrap_or_else(|e| e.into_inner()))
     }
 
     /// What a key press in the main window asks for, if anything: a letter

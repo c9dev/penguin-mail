@@ -56,6 +56,29 @@ struct MenuBarTests {
         #expect(model.menu.calendarCommands(in: .edit).contains { $0.kind == .delete })
     }
 
+    @Test func theViewMenuHasTheTextSizeCommandsWithRustsKeys() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let commands = model.menu.textSizeCommands
+        #expect(commands.map(\.step) == [1, -1, 0])
+        #expect(commands.map(\.title) == mail.textSizeCommands().map(\.title), "Rust's words")
+        #expect(commands.allSatisfy { $0.key?.command == true }, "each has a Command key")
+        #expect(commands.map { $0.key?.key } == ["+", "-", "0"])
+    }
+
+    @Test func aTextSizeCommandSizesTheConversationShown() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try #require(model.conversation.zoom == 1)
+        await model.menuStepTextSize(1)
+        #expect(model.conversation.zoom > 1, "bigger")
+        await model.menuStepTextSize(-1)
+        await model.menuStepTextSize(-1)
+        #expect(model.conversation.zoom < 1, "smaller")
+        await model.menuStepTextSize(0)
+        #expect(model.conversation.zoom == 1, "normal again")
+    }
+
     /// Puts Contacts on screen and opens its space, as the main window does.
     func showingContacts(_ model: MainModel) async throws {
         for _ in 0..<300 {

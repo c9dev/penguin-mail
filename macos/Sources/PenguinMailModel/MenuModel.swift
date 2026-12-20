@@ -15,6 +15,9 @@ public final class MenuModel {
     public private(set) var calendarCommands: [CalendarCommandData] = []
     /// The View menu's Assistant item: its name and the key Rust gives it.
     public private(set) var assistant: AssistantMenuData
+    /// What Rust offers the View menu's text size items now.
+    public private(set) var textSizeCommands: [TextSizeCommandData] = []
+    @ObservationIgnored private let textSizeSource: () -> [TextSizeCommandData]
     @ObservationIgnored private let assistantSource: () -> AssistantMenuData
     @ObservationIgnored private let source: () -> [MenuCommandData]
     @ObservationIgnored private let calendarSource: () -> [CalendarCommandData]
@@ -31,11 +34,13 @@ public final class MenuModel {
     public init(
         source: @escaping () -> [MenuCommandData],
         calendar: @escaping () -> [CalendarCommandData] = { [] },
-        assistant: @escaping () -> AssistantMenuData = { AssistantMenuData(title: "Assistant", key: nil) }
+        assistant: @escaping () -> AssistantMenuData = { AssistantMenuData(title: "Assistant", key: nil) },
+        textSize: @escaping () -> [TextSizeCommandData] = { [] }
     ) {
         self.source = source
         self.calendarSource = calendar
         self.assistantSource = assistant
+        self.textSizeSource = textSize
         self.assistant = assistant()
         reload()
     }
@@ -45,6 +50,7 @@ public final class MenuModel {
         commands = source()
         calendarCommands = calendarSource()
         assistant = assistantSource()
+        textSizeCommands = textSizeSource()
         reads += 1
     }
 
@@ -229,6 +235,9 @@ public protocol MenuTarget: AnyObject {
     /// The find bar of the conversation shown: open it, or step to the
     /// next or previous match.
     func menuFind(_ step: FindStep) async
+    /// Makes the text of the conversation shown bigger (1), smaller (-1)
+    /// or normal (0).
+    func menuStepTextSize(_ step: Int32) async
 }
 
 public enum FindStep: Sendable {
@@ -254,6 +263,10 @@ extension MainModel: MenuTarget {
 
     public func menuFind(_ step: FindStep) async {
         await conversation.menuFind(step)
+    }
+
+    public func menuStepTextSize(_ step: Int32) async {
+        await conversation.stepTextSize(step)
     }
 }
 
@@ -291,6 +304,10 @@ extension MessageModel: MenuTarget {
 
     public func menuFind(_ step: FindStep) async {
         await conversation.menuFind(step)
+    }
+
+    public func menuStepTextSize(_ step: Int32) async {
+        await conversation.stepTextSize(step)
     }
 }
 

@@ -13,7 +13,7 @@ mod page;
 mod quick;
 mod records;
 mod reminders;
-mod spaces;
+pub(crate) mod spaces;
 
 #[cfg(feature = "fake")]
 pub use editor::EventEditorHold;

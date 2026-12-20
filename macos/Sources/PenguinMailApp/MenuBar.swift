@@ -83,6 +83,7 @@ struct MenuBar: Commands {
             }
             items(.view)
             calendarItems(.view)
+            textSizeItems()
         }
         CommandGroup(after: .newItem) {
             calendarItems(.file)
@@ -128,6 +129,21 @@ struct MenuBar: Commands {
                 }
                 .optionalShortcut(keyboardShortcut(command.key))
                 .disabled(!(target?.menuIsOn(command.id) ?? false))
+            }
+        }
+    }
+
+    /// Make Text Bigger, Smaller and Normal, with Rust's words and chords.
+    /// They size the page of the conversation shown, and are off with none.
+    @ViewBuilder private func textSizeItems() -> some View {
+        if let model = core?.main.menu {
+            ForEach(model.textSizeCommands, id: \.step) { command in
+                Button(command.title) {
+                    guard let target else { return }
+                    Task { await target.menuStepTextSize(command.step) }
+                }
+                .optionalShortcut(keyboardShortcut(command.key))
+                .disabled(target == nil || core?.main.showsContacts == true)
             }
         }
     }
