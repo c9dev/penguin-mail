@@ -5,6 +5,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### New
+
+- Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
+
 ## 1.1.2 (2026-12-20)
 
 ### New
