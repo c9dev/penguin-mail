@@ -70,7 +70,7 @@ jobs:
           swift --version
       - name: Install build dependencies
         run: |
-          brew install librsvg
+          brew install librsvg gettext
           rust=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
           rustup toolchain install "$rust" --profile minimal --component clippy \
             --target aarch64-apple-darwin --target x86_64-apple-darwin

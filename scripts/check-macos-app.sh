@@ -1,7 +1,8 @@
 #!/bin/sh
 # Checks a built SwiftUI Penguin Mail.app against what it promises: no
 # Homebrew, GTK or GLib library behind its binary, the bundle identifier
-# io.github.c9dev.PenguinMail and a minimum system of 26.0. With --start it
+# io.github.c9dev.PenguinMail, a minimum system of 26.0 and the compiled
+# translations the app reads from Contents/share/locale. With --start it
 # also runs the app on the demo's sample accounts and waits for its first
 # line of log, so a bundle that cannot start fails here. That needs this
 # Mac's architecture, and a window server.
@@ -40,6 +41,14 @@ fi
 minimum=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$plist")
 if [ "$minimum" != 26.0 ]; then
     echo "LSMinimumSystemVersion is $minimum, not 26.0" >&2
+    bad=1
+fi
+
+# The app looks for its catalogues beside the binary, in Contents/share/locale
+# (client/src/language.rs). A bundle without one runs in English for everyone.
+catalogue=$app/Contents/share/locale/pt_PT/LC_MESSAGES/penguin-mail.mo
+if [ ! -s "$catalogue" ]; then
+    echo "The bundle holds no translations: $catalogue is missing" >&2
     bad=1
 fi
 

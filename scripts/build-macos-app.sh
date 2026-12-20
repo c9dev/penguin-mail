@@ -93,6 +93,15 @@ for logo in app/data/logos/*; do
     esac
 done
 
+# The translations, compiled where the app looks for them: beside the binary
+# in Contents/share/locale. Without them every person gets English.
+command -v msgfmt >/dev/null || { echo "msgfmt is missing: brew install gettext" >&2; exit 1; }
+for po in po/*.po; do
+    lang=$(basename "$po" .po)
+    mkdir -p "$bundle/Contents/share/locale/$lang/LC_MESSAGES"
+    msgfmt "$po" -o "$bundle/Contents/share/locale/$lang/LC_MESSAGES/penguin-mail.mo"
+done
+
 # An ad hoc signature gives the app one identity for the Keychain and for
 # notification permission, rather than none.
 codesign --force --sign - "$bundle"
