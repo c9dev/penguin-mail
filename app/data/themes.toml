@@ -4,7 +4,7 @@
 # The first fifty-two were drawn in the approved mockup; the others were read
 # from the upstream files on 2026-12-20.
 
-# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html
+# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html (LGPL-2.1-or-later)
 [[theme]]
 id = "adwaita"
 name = "Adwaita"
@@ -18,7 +18,7 @@ window_fg = "#1f1f23"
 dim_fg = "#5e5e66"
 accent_color = "#3584e4"
 
-# https://github.com/catppuccin/palette
+# https://github.com/catppuccin/palette (MIT)
 [[theme]]
 id = "latte"
 name = "Catppuccin Latte"
@@ -32,7 +32,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#8839ef"
 
-# https://draculatheme.com/spec
+# https://draculatheme.com/spec (Dracula PRO, commercial)
 [[theme]]
 id = "alucard"
 name = "Alucard"
@@ -46,7 +46,7 @@ window_fg = "#1f1f1f"
 dim_fg = "#635d97"
 accent_color = "#644ac9"
 
-# https://github.com/rose-pine/rose-pine-theme
+# https://github.com/rose-pine/rose-pine-theme (MIT)
 [[theme]]
 id = "dawn"
 name = "Rosé Pine Dawn"
@@ -60,7 +60,7 @@ window_fg = "#575279"
 dim_fg = "#6e6a86"
 accent_color = "#907aa9"
 
-# https://ethanschoonover.com/solarized/
+# https://ethanschoonover.com/solarized/ (MIT)
 [[theme]]
 id = "sollight"
 name = "Solarized Light"
@@ -74,7 +74,7 @@ window_fg = "#073642"
 dim_fg = "#586e75"
 accent_color = "#268bd2"
 
-# https://github.com/morhetz/gruvbox
+# https://github.com/morhetz/gruvbox (licence file not identified)
 [[theme]]
 id = "gruvlight"
 name = "Gruvbox Light"
@@ -88,7 +88,7 @@ window_fg = "#3c3836"
 dim_fg = "#665c54"
 accent_color = "#af3a03"
 
-# https://www.nordtheme.com/docs/colors-and-palettes
+# https://www.nordtheme.com/docs/colors-and-palettes (MIT)
 [[theme]]
 id = "nordlight"
 name = "Nord Light"
@@ -102,7 +102,7 @@ window_fg = "#2e3440"
 dim_fg = "#4c566a"
 accent_color = "#5e81ac"
 
-# https://github.com/primer/github-vscode-theme
+# https://github.com/primer/github-vscode-theme (MIT)
 [[theme]]
 id = "ghlight"
 name = "GitHub Light"
@@ -116,7 +116,7 @@ window_fg = "#1f2328"
 dim_fg = "#59636e"
 accent_color = "#0969da"
 
-# https://github.com/atom/atom/tree/master/packages/one-light-ui
+# https://github.com/atom/atom/tree/master/packages/one-light-ui (MIT)
 [[theme]]
 id = "onelight"
 name = "One Light"
@@ -130,7 +130,7 @@ window_fg = "#383a42"
 dim_fg = "#696c77"
 accent_color = "#4078f2"
 
-# https://github.com/sainnhe/everforest
+# https://github.com/sainnhe/everforest (MIT)
 [[theme]]
 id = "everlight"
 name = "Everforest Light"
@@ -144,7 +144,7 @@ window_fg = "#5c6a72"
 dim_fg = "#708089"
 accent_color = "#8da101"
 
-# https://github.com/rebelot/kanagawa.nvim
+# https://github.com/rebelot/kanagawa.nvim (MIT)
 [[theme]]
 id = "lotus"
 name = "Kanagawa Lotus"
@@ -158,7 +158,7 @@ window_fg = "#545464"
 dim_fg = "#716e61"
 accent_color = "#4d699b"
 
-# https://github.com/folke/tokyonight.nvim
+# https://github.com/folke/tokyonight.nvim (Apache-2.0)
 [[theme]]
 id = "tokyoday"
 name = "Tokyo Night Day"
@@ -172,7 +172,7 @@ window_fg = "#3760bf"
 dim_fg = "#6172b0"
 accent_color = "#2e7de9"
 
-# https://github.com/ayu-theme/ayu-colors
+# https://github.com/ayu-theme/ayu-colors (MIT)
 [[theme]]
 id = "ayulight"
 name = "Ayu Light"
@@ -186,7 +186,7 @@ window_fg = "#5c6166"
 dim_fg = "#787b80"
 accent_color = "#fa8d3e"
 
-# https://stephango.com/flexoki
+# https://stephango.com/flexoki (MIT)
 [[theme]]
 id = "flexlight"
 name = "Flexoki Light"
@@ -200,7 +200,7 @@ window_fg = "#100f0f"
 dim_fg = "#6f6e69"
 accent_color = "#205ea6"
 
-# https://github.com/NLKNguyen/papercolor-theme
+# https://github.com/NLKNguyen/papercolor-theme (MIT)
 [[theme]]
 id = "paper"
 name = "Paper"
@@ -214,7 +214,7 @@ window_fg = "#444444"
 dim_fg = "#5f5f5f"
 accent_color = "#005f87"
 
-# https://github.com/sdras/night-owl-vscode-theme
+# https://github.com/sdras/night-owl-vscode-theme (MIT)
 [[theme]]
 id = "owl"
 name = "Light Owl"
@@ -228,7 +228,7 @@ window_fg = "#403f53"
 dim_fg = "#5f5e72"
 accent_color = "#4876d6"
 
-# https://github.com/jan-warchol/selenized
+# https://github.com/jan-warchol/selenized (MIT)
 [[theme]]
 id = "selenl"
 name = "Selenized Light"
@@ -242,7 +242,7 @@ window_fg = "#53676d"
 dim_fg = "#66787d"
 accent_color = "#0072d4"
 
-# https://code.visualstudio.com/docs/getstarted/themes
+# https://code.visualstudio.com/docs/getstarted/themes (MIT)
 [[theme]]
 id = "hclight"
 name = "High Contrast Light"
@@ -256,7 +256,7 @@ window_fg = "#000000"
 dim_fg = "#303030"
 accent_color = "#0040b0"
 
-# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html
+# https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/named-colors.html (LGPL-2.1-or-later)
 [[theme]]
 id = "adwaita-dark"
 name = "Adwaita Dark"
@@ -270,7 +270,7 @@ window_fg = "#f2f2f4"
 dim_fg = "#b3b3bb"
 accent_color = "#3584e4"
 
-# https://draculatheme.com/contribute
+# https://draculatheme.com/contribute (MIT)
 [[theme]]
 id = "dracula"
 name = "Dracula"
@@ -284,7 +284,7 @@ window_fg = "#f8f8f2"
 dim_fg = "#a2a8c8"
 accent_color = "#bd93f9"
 
-# https://github.com/catppuccin/palette
+# https://github.com/catppuccin/palette (MIT)
 [[theme]]
 id = "mocha"
 name = "Catppuccin Mocha"
@@ -298,7 +298,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#cba6f7"
 
-# https://github.com/catppuccin/palette
+# https://github.com/catppuccin/palette (MIT)
 [[theme]]
 id = "macchiato"
 name = "Catppuccin Macchiato"
@@ -312,7 +312,7 @@ window_fg = "#cad3f5"
 dim_fg = "#a5adcb"
 accent_color = "#c6a0f6"
 
-# https://github.com/catppuccin/palette
+# https://github.com/catppuccin/palette (MIT)
 [[theme]]
 id = "frappe"
 name = "Catppuccin Frappé"
@@ -326,7 +326,7 @@ window_fg = "#c6d0f5"
 dim_fg = "#a5adce"
 accent_color = "#ca9ee6"
 
-# https://www.nordtheme.com/docs/colors-and-palettes
+# https://www.nordtheme.com/docs/colors-and-palettes (MIT)
 [[theme]]
 id = "nord"
 name = "Nord"
@@ -340,7 +340,7 @@ window_fg = "#eceff4"
 dim_fg = "#d8dee9"
 accent_color = "#88c0d0"
 
-# https://github.com/morhetz/gruvbox
+# https://github.com/morhetz/gruvbox (licence file not identified)
 [[theme]]
 id = "gruvdark"
 name = "Gruvbox Dark"
@@ -354,7 +354,7 @@ window_fg = "#ebdbb2"
 dim_fg = "#bdae93"
 accent_color = "#fe8019"
 
-# https://github.com/sainnhe/gruvbox-material
+# https://github.com/sainnhe/gruvbox-material (MIT)
 [[theme]]
 id = "gruvmat"
 name = "Gruvbox Material"
@@ -368,7 +368,7 @@ window_fg = "#d4be98"
 dim_fg = "#a89984"
 accent_color = "#e78a4e"
 
-# https://github.com/folke/tokyonight.nvim
+# https://github.com/folke/tokyonight.nvim (Apache-2.0)
 [[theme]]
 id = "tokyo"
 name = "Tokyo Night"
@@ -382,7 +382,7 @@ window_fg = "#c0caf5"
 dim_fg = "#a9b1d6"
 accent_color = "#7aa2f7"
 
-# https://github.com/folke/tokyonight.nvim
+# https://github.com/folke/tokyonight.nvim (Apache-2.0)
 [[theme]]
 id = "storm"
 name = "Tokyo Night Storm"
@@ -396,7 +396,7 @@ window_fg = "#c0caf5"
 dim_fg = "#a9b1d6"
 accent_color = "#7aa2f7"
 
-# https://github.com/rose-pine/rose-pine-theme
+# https://github.com/rose-pine/rose-pine-theme (MIT)
 [[theme]]
 id = "rosepine"
 name = "Rosé Pine"
@@ -410,7 +410,7 @@ window_fg = "#e0def4"
 dim_fg = "#908caa"
 accent_color = "#c4a7e7"
 
-# https://github.com/rose-pine/rose-pine-theme
+# https://github.com/rose-pine/rose-pine-theme (MIT)
 [[theme]]
 id = "moon"
 name = "Rosé Pine Moon"
@@ -424,7 +424,7 @@ window_fg = "#e0def4"
 dim_fg = "#908caa"
 accent_color = "#c4a7e7"
 
-# https://github.com/atom/atom/tree/master/packages/one-dark-ui
+# https://github.com/atom/atom/tree/master/packages/one-dark-ui (MIT)
 [[theme]]
 id = "onedark"
 name = "One Dark"
@@ -438,7 +438,7 @@ window_fg = "#abb2bf"
 dim_fg = "#9aa2ad"
 accent_color = "#61afef"
 
-# https://monokai.pro/
+# https://monokai.pro/ (proprietary, Monokai Pro)
 [[theme]]
 id = "monokai"
 name = "Monokai Pro"
@@ -452,7 +452,7 @@ window_fg = "#fcfcfa"
 dim_fg = "#c1c0c0"
 accent_color = "#ffd866"
 
-# https://ethanschoonover.com/solarized/
+# https://ethanschoonover.com/solarized/ (MIT)
 [[theme]]
 id = "soldark"
 name = "Solarized Dark"
@@ -466,7 +466,7 @@ window_fg = "#93a1a1"
 dim_fg = "#839496"
 accent_color = "#268bd2"
 
-# https://github.com/sainnhe/everforest
+# https://github.com/sainnhe/everforest (MIT)
 [[theme]]
 id = "everdark"
 name = "Everforest Dark"
@@ -480,7 +480,7 @@ window_fg = "#d3c6aa"
 dim_fg = "#9da9a0"
 accent_color = "#a7c080"
 
-# https://github.com/rebelot/kanagawa.nvim
+# https://github.com/rebelot/kanagawa.nvim (MIT)
 [[theme]]
 id = "wave"
 name = "Kanagawa Wave"
@@ -494,7 +494,7 @@ window_fg = "#dcd7ba"
 dim_fg = "#c8c093"
 accent_color = "#7e9cd8"
 
-# https://github.com/primer/github-vscode-theme
+# https://github.com/primer/github-vscode-theme (MIT)
 [[theme]]
 id = "ghdark"
 name = "GitHub Dark"
@@ -508,7 +508,7 @@ window_fg = "#e6edf3"
 dim_fg = "#9198a1"
 accent_color = "#2f81f7"
 
-# https://github.com/primer/github-vscode-theme
+# https://github.com/primer/github-vscode-theme (MIT)
 [[theme]]
 id = "dimmed"
 name = "GitHub Dark Dimmed"
@@ -522,7 +522,7 @@ window_fg = "#adbac7"
 dim_fg = "#909dab"
 accent_color = "#539bf5"
 
-# https://github.com/ayu-theme/ayu-colors
+# https://github.com/ayu-theme/ayu-colors (MIT)
 [[theme]]
 id = "mirage"
 name = "Ayu Mirage"
@@ -536,7 +536,7 @@ window_fg = "#cccac2"
 dim_fg = "#9ba1ab"
 accent_color = "#ffcc66"
 
-# https://github.com/ayu-theme/ayu-colors
+# https://github.com/ayu-theme/ayu-colors (MIT)
 [[theme]]
 id = "ayudark"
 name = "Ayu Dark"
@@ -550,7 +550,7 @@ window_fg = "#bfbdb6"
 dim_fg = "#8f8c85"
 accent_color = "#e6b450"
 
-# https://github.com/material-theme/vsc-material-theme
+# https://github.com/material-theme/vsc-material-theme (licence file not identified)
 [[theme]]
 id = "palenight"
 name = "Material Palenight"
@@ -564,7 +564,7 @@ window_fg = "#a6accd"
 dim_fg = "#8e94b5"
 accent_color = "#c792ea"
 
-# https://github.com/sdras/night-owl-vscode-theme
+# https://github.com/sdras/night-owl-vscode-theme (MIT)
 [[theme]]
 id = "nightowl"
 name = "Night Owl"
@@ -578,7 +578,7 @@ window_fg = "#d6deeb"
 dim_fg = "#a2aabc"
 accent_color = "#82aaff"
 
-# https://github.com/robb0wen/synthwave-vscode
+# https://github.com/robb0wen/synthwave-vscode (MIT)
 [[theme]]
 id = "synthwave"
 name = "Synthwave '84"
@@ -592,7 +592,7 @@ window_fg = "#ffffff"
 dim_fg = "#b6b1c7"
 accent_color = "#ff7edb"
 
-# https://github.com/jolaleye/horizon-theme-vscode
+# https://github.com/jolaleye/horizon-theme-vscode (MIT)
 [[theme]]
 id = "horizon"
 name = "Horizon"
@@ -606,7 +606,7 @@ window_fg = "#d5d8da"
 dim_fg = "#a5a7ab"
 accent_color = "#e95678"
 
-# https://github.com/drcmda/poimandres-theme
+# https://github.com/drcmda/poimandres-theme (MIT)
 [[theme]]
 id = "poimandres"
 name = "Poimandres"
@@ -620,7 +620,7 @@ window_fg = "#e4f0fb"
 dim_fg = "#a6accd"
 accent_color = "#5de4c7"
 
-# https://github.com/atomiks/moonlight-vscode-theme
+# https://github.com/atomiks/moonlight-vscode-theme (MIT)
 [[theme]]
 id = "moonlight"
 name = "Moonlight"
@@ -634,7 +634,7 @@ window_fg = "#c8d3f5"
 dim_fg = "#a9b8e8"
 accent_color = "#82aaff"
 
-# https://github.com/ahmadawais/shades-of-purple-vscode
+# https://github.com/ahmadawais/shades-of-purple-vscode (licence file not identified)
 [[theme]]
 id = "shades"
 name = "Shades of Purple"
@@ -648,7 +648,7 @@ window_fg = "#ffffff"
 dim_fg = "#c3c0e6"
 accent_color = "#fad000"
 
-# https://github.com/wesbos/cobalt2
+# https://github.com/wesbos/cobalt2 (licence file not identified)
 [[theme]]
 id = "cobalt"
 name = "Cobalt2"
@@ -662,7 +662,7 @@ window_fg = "#ffffff"
 dim_fg = "#a6c1d6"
 accent_color = "#ffc600"
 
-# https://github.com/raunofreiberg/vesper
+# https://github.com/raunofreiberg/vesper (MIT)
 [[theme]]
 id = "vesper"
 name = "Vesper"
@@ -676,7 +676,7 @@ window_fg = "#ffffff"
 dim_fg = "#a0a0a0"
 accent_color = "#ffc799"
 
-# https://stephango.com/flexoki
+# https://stephango.com/flexoki (MIT)
 [[theme]]
 id = "flexdark"
 name = "Flexoki Dark"
@@ -690,7 +690,7 @@ window_fg = "#cecdc3"
 dim_fg = "#878580"
 accent_color = "#4385be"
 
-# https://github.com/voronianski/oceanic-next-color-scheme
+# https://github.com/voronianski/oceanic-next-color-scheme (licence file not identified)
 [[theme]]
 id = "oceanic"
 name = "Oceanic Next"
@@ -704,7 +704,7 @@ window_fg = "#d8dee9"
 dim_fg = "#a7adba"
 accent_color = "#6699cc"
 
-# https://github.com/jnurmine/Zenburn
+# https://github.com/jnurmine/Zenburn (licence file not identified)
 [[theme]]
 id = "zenburn"
 name = "Zenburn"
@@ -718,7 +718,7 @@ window_fg = "#dcdccc"
 dim_fg = "#b6b6a6"
 accent_color = "#8cd0d3"
 
-# https://code.visualstudio.com/docs/getstarted/themes
+# https://code.visualstudio.com/docs/getstarted/themes (MIT)
 [[theme]]
 id = "hcdark"
 name = "High Contrast Dark"
@@ -732,7 +732,7 @@ window_fg = "#ffffff"
 dim_fg = "#d0d0d0"
 accent_color = "#79b8ff"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nightfox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nightfox.lua (MIT)
 [[theme]]
 id = "nightfox"
 name = "Nightfox"
@@ -746,7 +746,7 @@ window_fg = "#cdcecf"
 dim_fg = "#71839b"
 accent_color = "#719cd6"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dayfox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dayfox.lua (MIT)
 [[theme]]
 id = "dayfox"
 name = "Dayfox"
@@ -760,7 +760,7 @@ window_fg = "#3d2b5a"
 dim_fg = "#837a72"
 accent_color = "#2848a9"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dawnfox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/dawnfox.lua (MIT)
 [[theme]]
 id = "dawnfox"
 name = "Dawnfox"
@@ -774,7 +774,7 @@ window_fg = "#575279"
 dim_fg = "#9893a5"
 accent_color = "#286983"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/duskfox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/duskfox.lua (MIT)
 [[theme]]
 id = "duskfox"
 name = "Duskfox"
@@ -788,7 +788,7 @@ window_fg = "#e0def4"
 dim_fg = "#6e6a86"
 accent_color = "#569fba"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nordfox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/nordfox.lua (MIT)
 [[theme]]
 id = "nordfox"
 name = "Nordfox"
@@ -802,7 +802,7 @@ window_fg = "#cdcecf"
 dim_fg = "#7e8188"
 accent_color = "#81a1c1"
 
-# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/terafox.lua
+# https://github.com/EdenEast/nightfox.nvim/blob/main/lua/nightfox/palette/terafox.lua (MIT)
 [[theme]]
 id = "terafox"
 name = "Terafox"
@@ -816,7 +816,7 @@ window_fg = "#e6eaea"
 dim_fg = "#587b7b"
 accent_color = "#5a93aa"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-rosewater"
 name = "Catppuccin Latte Rosewater"
@@ -830,7 +830,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#dc8a78"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-flamingo"
 name = "Catppuccin Latte Flamingo"
@@ -844,7 +844,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#dd7878"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-pink"
 name = "Catppuccin Latte Pink"
@@ -858,7 +858,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#ea76cb"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-red"
 name = "Catppuccin Latte Red"
@@ -872,7 +872,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#d20f39"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-maroon"
 name = "Catppuccin Latte Maroon"
@@ -886,7 +886,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#e64553"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-peach"
 name = "Catppuccin Latte Peach"
@@ -900,7 +900,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#fe640b"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-yellow"
 name = "Catppuccin Latte Yellow"
@@ -914,7 +914,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#df8e1d"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-green"
 name = "Catppuccin Latte Green"
@@ -928,7 +928,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#40a02b"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-teal"
 name = "Catppuccin Latte Teal"
@@ -942,7 +942,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#179299"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-sky"
 name = "Catppuccin Latte Sky"
@@ -956,7 +956,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#04a5e5"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-sapphire"
 name = "Catppuccin Latte Sapphire"
@@ -970,7 +970,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#209fb5"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-blue"
 name = "Catppuccin Latte Blue"
@@ -984,7 +984,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#1e66f5"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "latte-lavender"
 name = "Catppuccin Latte Lavender"
@@ -998,7 +998,7 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#7287fd"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-rosewater"
 name = "Catppuccin Mocha Rosewater"
@@ -1012,7 +1012,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#f5e0dc"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-flamingo"
 name = "Catppuccin Mocha Flamingo"
@@ -1026,7 +1026,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#f2cdcd"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-pink"
 name = "Catppuccin Mocha Pink"
@@ -1040,7 +1040,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#f5c2e7"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-red"
 name = "Catppuccin Mocha Red"
@@ -1054,7 +1054,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#f38ba8"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-maroon"
 name = "Catppuccin Mocha Maroon"
@@ -1068,7 +1068,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#eba0ac"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-peach"
 name = "Catppuccin Mocha Peach"
@@ -1082,7 +1082,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#fab387"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-yellow"
 name = "Catppuccin Mocha Yellow"
@@ -1096,7 +1096,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#f9e2af"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-green"
 name = "Catppuccin Mocha Green"
@@ -1110,7 +1110,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#a6e3a1"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-teal"
 name = "Catppuccin Mocha Teal"
@@ -1124,7 +1124,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#94e2d5"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-sky"
 name = "Catppuccin Mocha Sky"
@@ -1138,7 +1138,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#89dceb"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-sapphire"
 name = "Catppuccin Mocha Sapphire"
@@ -1152,7 +1152,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#74c7ec"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-blue"
 name = "Catppuccin Mocha Blue"
@@ -1166,7 +1166,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#89b4fa"
 
-# https://github.com/catppuccin/palette/blob/main/palette.json
+# https://github.com/catppuccin/palette/blob/main/palette.json (MIT)
 [[theme]]
 id = "mocha-lavender"
 name = "Catppuccin Mocha Lavender"
@@ -1180,7 +1180,7 @@ window_fg = "#cdd6f4"
 dim_fg = "#a6adc8"
 accent_color = "#b4befe"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-operandi"
 name = "Modus Operandi"
@@ -1194,7 +1194,7 @@ window_fg = "#000000"
 dim_fg = "#595959"
 accent_color = "#0031a9"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-operandi-tinted"
 name = "Modus Operandi Tinted"
@@ -1208,7 +1208,7 @@ window_fg = "#000000"
 dim_fg = "#595959"
 accent_color = "#0031a9"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-operandi-deuteranopia"
 name = "Modus Operandi Deuteranopia"
@@ -1222,7 +1222,7 @@ window_fg = "#000000"
 dim_fg = "#595959"
 accent_color = "#0031a9"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-vivendi"
 name = "Modus Vivendi"
@@ -1236,7 +1236,7 @@ window_fg = "#ffffff"
 dim_fg = "#989898"
 accent_color = "#2fafff"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-vivendi-tinted"
 name = "Modus Vivendi Tinted"
@@ -1250,7 +1250,7 @@ window_fg = "#ffffff"
 dim_fg = "#989898"
 accent_color = "#2fafff"
 
-# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el
+# https://github.com/protesilaos/modus-themes/blob/main/modus-themes.el (LGPL-3.0)
 [[theme]]
 id = "modus-vivendi-deuteranopia"
 name = "Modus Vivendi Deuteranopia"
@@ -1264,7 +1264,7 @@ window_fg = "#ffffff"
 dim_fg = "#989898"
 accent_color = "#2fafff"
 
-# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua
+# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua (MIT)
 [[theme]]
 id = "oxocarbon-dark"
 name = "Oxocarbon Dark"
@@ -1278,7 +1278,7 @@ window_fg = "#f3f3f3"
 dim_fg = "#d5d5d5"
 accent_color = "#78a9ff"
 
-# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua
+# https://github.com/nyoom-engineering/oxocarbon.nvim/blob/main/lua/oxocarbon/init.lua (MIT)
 [[theme]]
 id = "oxocarbon-light"
 name = "Oxocarbon Light"
@@ -1292,7 +1292,7 @@ window_fg = "#37474f"
 dim_fg = "#525252"
 accent_color = "#0f62fe"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-default"
 name = "Sonokai Default"
@@ -1306,7 +1306,7 @@ window_fg = "#e2e2e3"
 dim_fg = "#7f8490"
 accent_color = "#76cce0"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-shusia"
 name = "Sonokai Shusia"
@@ -1320,7 +1320,7 @@ window_fg = "#e3e1e4"
 dim_fg = "#848089"
 accent_color = "#7accd7"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-andromeda"
 name = "Sonokai Andromeda"
@@ -1334,7 +1334,7 @@ window_fg = "#e1e3e4"
 dim_fg = "#7e8294"
 accent_color = "#6dcae8"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-atlantis"
 name = "Sonokai Atlantis"
@@ -1348,7 +1348,7 @@ window_fg = "#e1e3e4"
 dim_fg = "#828a9a"
 accent_color = "#72cce8"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-maia"
 name = "Sonokai Maia"
@@ -1362,7 +1362,7 @@ window_fg = "#e1e2e3"
 dim_fg = "#82878b"
 accent_color = "#78cee9"
 
-# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim
+# https://github.com/sainnhe/sonokai/blob/master/autoload/sonokai.vim (MIT)
 [[theme]]
 id = "sonokai-espresso"
 name = "Sonokai Espresso"
@@ -1376,7 +1376,7 @@ window_fg = "#e4e3e1"
 dim_fg = "#90817b"
 accent_color = "#81d0c9"
 
-# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim
+# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim (MIT)
 [[theme]]
 id = "edge-dark"
 name = "Edge Dark"
@@ -1390,7 +1390,7 @@ window_fg = "#c5cdd9"
 dim_fg = "#758094"
 accent_color = "#6cb6eb"
 
-# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim
+# https://github.com/sainnhe/edge/blob/master/autoload/edge.vim (MIT)
 [[theme]]
 id = "edge-light"
 name = "Edge Light"
@@ -1404,7 +1404,7 @@ window_fg = "#4b505b"
 dim_fg = "#8790a0"
 accent_color = "#5079be"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-dark-hard"
 name = "Everforest Dark Hard"
@@ -1418,7 +1418,7 @@ window_fg = "#d3c6aa"
 dim_fg = "#9da9a0"
 accent_color = "#a7c080"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-light-hard"
 name = "Everforest Light Hard"
@@ -1432,7 +1432,7 @@ window_fg = "#5c6a72"
 dim_fg = "#829181"
 accent_color = "#8da101"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-dark-medium"
 name = "Everforest Dark Medium"
@@ -1446,7 +1446,7 @@ window_fg = "#d3c6aa"
 dim_fg = "#9da9a0"
 accent_color = "#a7c080"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-light-medium"
 name = "Everforest Light Medium"
@@ -1460,7 +1460,7 @@ window_fg = "#5c6a72"
 dim_fg = "#829181"
 accent_color = "#8da101"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-dark-soft"
 name = "Everforest Dark Soft"
@@ -1474,7 +1474,7 @@ window_fg = "#d3c6aa"
 dim_fg = "#9da9a0"
 accent_color = "#a7c080"
 
-# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim
+# https://github.com/sainnhe/everforest/blob/master/autoload/everforest.vim (MIT)
 [[theme]]
 id = "everforest-light-soft"
 name = "Everforest Light Soft"
@@ -1488,7 +1488,7 @@ window_fg = "#5c6a72"
 dim_fg = "#829181"
 accent_color = "#8da101"
 
-# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim (MIT)
 [[theme]]
 id = "gruvbox-material-dark-hard"
 name = "Gruvbox Material Dark Hard"
@@ -1502,7 +1502,7 @@ window_fg = "#d4be98"
 dim_fg = "#a89984"
 accent_color = "#e78a4e"
 
-# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim (MIT)
 [[theme]]
 id = "gruvbox-material-light-hard"
 name = "Gruvbox Material Light Hard"
@@ -1516,7 +1516,7 @@ window_fg = "#654735"
 dim_fg = "#7c6f64"
 accent_color = "#c35e0a"
 
-# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim (MIT)
 [[theme]]
 id = "gruvbox-material-light-medium"
 name = "Gruvbox Material Light Medium"
@@ -1530,7 +1530,7 @@ window_fg = "#654735"
 dim_fg = "#7c6f64"
 accent_color = "#c35e0a"
 
-# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim (MIT)
 [[theme]]
 id = "gruvbox-material-dark-soft"
 name = "Gruvbox Material Dark Soft"
@@ -1544,7 +1544,7 @@ window_fg = "#d4be98"
 dim_fg = "#a89984"
 accent_color = "#e78a4e"
 
-# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim
+# https://github.com/sainnhe/gruvbox-material/blob/master/autoload/gruvbox_material.vim (MIT)
 [[theme]]
 id = "gruvbox-material-light-soft"
 name = "Gruvbox Material Light Soft"
@@ -1558,7 +1558,7 @@ window_fg = "#654735"
 dim_fg = "#7c6f64"
 accent_color = "#c35e0a"
 
-# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes
+# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes (MIT)
 [[theme]]
 id = "melange-dark"
 name = "Melange Dark"
@@ -1572,7 +1572,7 @@ window_fg = "#ece1d7"
 dim_fg = "#c1a78e"
 accent_color = "#a3a9ce"
 
-# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes
+# https://github.com/savq/melange-nvim/tree/master/lua/melange/palettes (MIT)
 [[theme]]
 id = "melange-light"
 name = "Melange Light"
@@ -1586,7 +1586,7 @@ window_fg = "#54433a"
 dim_fg = "#7d6658"
 accent_color = "#465aa4"
 
-# https://github.com/KDE/breeze/tree/master/colors
+# https://github.com/KDE/breeze/tree/master/colors (LGPL-2.1-or-later)
 [[theme]]
 id = "breeze-light"
 name = "Breeze Light"
@@ -1600,7 +1600,7 @@ window_fg = "#232629"
 dim_fg = "#707d8a"
 accent_color = "#3daee9"
 
-# https://github.com/KDE/breeze/tree/master/colors
+# https://github.com/KDE/breeze/tree/master/colors (LGPL-2.1-or-later)
 [[theme]]
 id = "breeze-dark"
 name = "Breeze Dark"
@@ -1614,7 +1614,7 @@ window_fg = "#fcfcfc"
 dim_fg = "#a1a9b1"
 accent_color = "#3daee9"
 
-# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua
+# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua (MIT)
 [[theme]]
 id = "cyberdream"
 name = "Cyberdream"
@@ -1628,7 +1628,7 @@ window_fg = "#ffffff"
 dim_fg = "#7b8496"
 accent_color = "#5ea1ff"
 
-# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua
+# https://github.com/scottmckendry/cyberdream.nvim/blob/main/lua/cyberdream/colors.lua (MIT)
 [[theme]]
 id = "cyberdream-light"
 name = "Cyberdream Light"
@@ -1642,7 +1642,7 @@ window_fg = "#16181a"
 dim_fg = "#7b8496"
 accent_color = "#0057d1"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ocean.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ocean.yaml (MIT)
 [[theme]]
 id = "base16-ocean"
 name = "Base16 Ocean"
@@ -1656,7 +1656,7 @@ window_fg = "#c0c5ce"
 dim_fg = "#a7adba"
 accent_color = "#8fa1b3"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-darker.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-darker.yaml (MIT)
 [[theme]]
 id = "material-darker"
 name = "Material Darker"
@@ -1670,7 +1670,7 @@ window_fg = "#eeffff"
 dim_fg = "#b2ccd6"
 accent_color = "#82aaff"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material.yaml (MIT)
 [[theme]]
 id = "material"
 name = "Material"
@@ -1684,7 +1684,7 @@ window_fg = "#eeffff"
 dim_fg = "#b2ccd6"
 accent_color = "#82aaff"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-lighter.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/material-lighter.yaml (MIT)
 [[theme]]
 id = "material-lighter"
 name = "Material Lighter"
@@ -1698,7 +1698,7 @@ window_fg = "#80cbc4"
 dim_fg = "#8796b0"
 accent_color = "#6182b8"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-dark.yaml (MIT)
 [[theme]]
 id = "base16-default-dark"
 name = "Base16 Default Dark"
@@ -1712,7 +1712,7 @@ window_fg = "#d8d8d8"
 dim_fg = "#b8b8b8"
 accent_color = "#7cafc2"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-light.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/default-light.yaml (MIT)
 [[theme]]
 id = "base16-default-light"
 name = "Base16 Default Light"
@@ -1726,7 +1726,7 @@ window_fg = "#383838"
 dim_fg = "#585858"
 accent_color = "#7cafc2"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow.yaml (MIT)
 [[theme]]
 id = "tomorrow"
 name = "Tomorrow"
@@ -1740,7 +1740,7 @@ window_fg = "#373b41"
 dim_fg = "#969896"
 accent_color = "#4271ae"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night.yaml (MIT)
 [[theme]]
 id = "tomorrow-night"
 name = "Tomorrow Night"
@@ -1754,7 +1754,7 @@ window_fg = "#c5c8c6"
 dim_fg = "#b4b7b4"
 accent_color = "#81a2be"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night-eighties.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tomorrow-night-eighties.yaml (MIT)
 [[theme]]
 id = "tomorrow-night-eighties"
 name = "Tomorrow Night Eighties"
@@ -1768,7 +1768,7 @@ window_fg = "#cccccc"
 dim_fg = "#b4b7b4"
 accent_color = "#6699cc"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/eighties.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/eighties.yaml (MIT)
 [[theme]]
 id = "eighties"
 name = "Eighties"
@@ -1782,7 +1782,7 @@ window_fg = "#d3d0c8"
 dim_fg = "#a09f93"
 accent_color = "#6699cc"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spacemacs.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spacemacs.yaml (MIT)
 [[theme]]
 id = "spacemacs"
 name = "Spacemacs"
@@ -1796,7 +1796,7 @@ window_fg = "#a3a3a3"
 dim_fg = "#b8b8b8"
 accent_color = "#4f97d7"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tender.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tender.yaml (MIT)
 [[theme]]
 id = "tender"
 name = "Tender"
@@ -1810,7 +1810,7 @@ window_fg = "#eeeeee"
 dim_fg = "#b8b8b8"
 accent_color = "#b3deef"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/woodland.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/woodland.yaml (MIT)
 [[theme]]
 id = "woodland"
 name = "Woodland"
@@ -1824,7 +1824,7 @@ window_fg = "#cabcb1"
 dim_fg = "#b4a490"
 accent_color = "#88a4d3"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ashes.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/ashes.yaml (MIT)
 [[theme]]
 id = "ashes"
 name = "Ashes"
@@ -1838,7 +1838,7 @@ window_fg = "#c7ccd1"
 dim_fg = "#adb3ba"
 accent_color = "#ae95c7"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/mocha.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/mocha.yaml (MIT)
 [[theme]]
 id = "base16-mocha"
 name = "Base16 Mocha"
@@ -1852,7 +1852,7 @@ window_fg = "#d0c8c6"
 dim_fg = "#b8afad"
 accent_color = "#8ab3b5"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-dark.yaml (MIT)
 [[theme]]
 id = "harmonic-dark"
 name = "Harmonic Dark"
@@ -1866,7 +1866,7 @@ window_fg = "#cbd6e2"
 dim_fg = "#aabcce"
 accent_color = "#8b56bf"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-light.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/harmonic16-light.yaml (MIT)
 [[theme]]
 id = "harmonic-light"
 name = "Harmonic Light"
@@ -1880,7 +1880,7 @@ window_fg = "#405c79"
 dim_fg = "#627e99"
 accent_color = "#8b56bf"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/icy.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/icy.yaml (MIT)
 [[theme]]
 id = "icy"
 name = "Icy"
@@ -1894,7 +1894,7 @@ window_fg = "#095b67"
 dim_fg = "#064048"
 accent_color = "#00bcd4"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-dark.yaml (MIT)
 [[theme]]
 id = "google-dark"
 name = "Google Dark"
@@ -1908,7 +1908,7 @@ window_fg = "#c5c8c6"
 dim_fg = "#b4b7b4"
 accent_color = "#3971ed"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-light.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/google-light.yaml (MIT)
 [[theme]]
 id = "google-light"
 name = "Google Light"
@@ -1922,7 +1922,7 @@ window_fg = "#373b41"
 dim_fg = "#969896"
 accent_color = "#3971ed"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/atlas.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/atlas.yaml (MIT)
 [[theme]]
 id = "atlas"
 name = "Atlas"
@@ -1936,7 +1936,7 @@ window_fg = "#a1a19a"
 dim_fg = "#869696"
 accent_color = "#14747e"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/nova.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/nova.yaml (MIT)
 [[theme]]
 id = "nova"
 name = "Nova"
@@ -1950,7 +1950,7 @@ window_fg = "#c5d4dd"
 dim_fg = "#899ba6"
 accent_color = "#83afe5"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/seti.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/seti.yaml (MIT)
 [[theme]]
 id = "seti"
 name = "Seti"
@@ -1964,7 +1964,7 @@ window_fg = "#d6d6d6"
 dim_fg = "#43a5d5"
 accent_color = "#55b5db"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/twilight.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/twilight.yaml (MIT)
 [[theme]]
 id = "twilight"
 name = "Twilight"
@@ -1978,7 +1978,7 @@ window_fg = "#a7a7a7"
 dim_fg = "#838184"
 accent_color = "#7587a6"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-dark.yaml (MIT)
 [[theme]]
 id = "papercolor-dark"
 name = "PaperColor Dark"
@@ -1992,7 +1992,7 @@ window_fg = "#9e9e9e"
 dim_fg = "#808080"
 accent_color = "#5fafd7"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-light.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/papercolor-light.yaml (MIT)
 [[theme]]
 id = "papercolor-light"
 name = "PaperColor Light"
@@ -2006,7 +2006,7 @@ window_fg = "#5e5e5e"
 dim_fg = "#6b6b6b"
 accent_color = "#005f87"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-hard.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-hard.yaml (MIT)
 [[theme]]
 id = "gruvbox-dark-hard"
 name = "Gruvbox Dark Hard"
@@ -2020,7 +2020,7 @@ window_fg = "#d5c4a1"
 dim_fg = "#bdae93"
 accent_color = "#83a598"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-soft.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-dark-soft.yaml (MIT)
 [[theme]]
 id = "gruvbox-dark-soft"
 name = "Gruvbox Dark Soft"
@@ -2034,7 +2034,7 @@ window_fg = "#d5c4a1"
 dim_fg = "#bdae93"
 accent_color = "#83a598"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-hard.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-hard.yaml (MIT)
 [[theme]]
 id = "gruvbox-light-hard"
 name = "Gruvbox Light Hard"
@@ -2048,7 +2048,7 @@ window_fg = "#504945"
 dim_fg = "#665c54"
 accent_color = "#076678"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-soft.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/gruvbox-light-soft.yaml (MIT)
 [[theme]]
 id = "gruvbox-light-soft"
 name = "Gruvbox Light Soft"
@@ -2062,7 +2062,7 @@ window_fg = "#504945"
 dim_fg = "#665c54"
 accent_color = "#076678"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/brogrammer.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/brogrammer.yaml (MIT)
 [[theme]]
 id = "brogrammer"
 name = "Brogrammer"
@@ -2076,7 +2076,7 @@ window_fg = "#4e5ab7"
 dim_fg = "#2a84d2"
 accent_color = "#5350b9"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/chalk.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/chalk.yaml (MIT)
 [[theme]]
 id = "chalk"
 name = "Chalk"
@@ -2090,7 +2090,7 @@ window_fg = "#d0d0d0"
 dim_fg = "#b0b0b0"
 accent_color = "#6fc2ef"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml (MIT)
 [[theme]]
 id = "snazzy"
 name = "Snazzy"
@@ -2104,7 +2104,7 @@ window_fg = "#e2e4e5"
 dim_fg = "#a5a5a9"
 accent_color = "#57c7ff"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/monokai.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/monokai.yaml (MIT)
 [[theme]]
 id = "monokai-classic"
 name = "Monokai Classic"
@@ -2118,7 +2118,7 @@ window_fg = "#f8f8f2"
 dim_fg = "#a59f85"
 accent_color = "#66d9ef"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spaceduck.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/spaceduck.yaml (MIT)
 [[theme]]
 id = "spaceduck"
 name = "Spaceduck"
@@ -2132,7 +2132,7 @@ window_fg = "#ecf0c1"
 dim_fg = "#818596"
 accent_color = "#7a5ccc"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/vice.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/vice.yaml (MIT)
 [[theme]]
 id = "vice"
 name = "Vice"
@@ -2146,7 +2146,7 @@ window_fg = "#8b9cbe"
 dim_fg = "#555e70"
 accent_color = "#00eaff"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-dark.yaml (MIT)
 [[theme]]
 id = "selenized-dark"
 name = "Selenized Dark"
@@ -2160,7 +2160,7 @@ window_fg = "#adbcbc"
 dim_fg = "#72898f"
 accent_color = "#4695f7"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-black.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/selenized-black.yaml (MIT)
 [[theme]]
 id = "selenized-black"
 name = "Selenized Black"
@@ -2174,7 +2174,7 @@ window_fg = "#b9b9b9"
 dim_fg = "#777777"
 accent_color = "#368aeb"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-dark.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-dark.yaml (MIT)
 [[theme]]
 id = "tokyo-city-dark"
 name = "Tokyo City Dark"
@@ -2188,7 +2188,7 @@ window_fg = "#d8e2ec"
 dim_fg = "#b7c5d3"
 accent_color = "#7aa2f7"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-light.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/tokyo-city-light.yaml (MIT)
 [[theme]]
 id = "tokyo-city-light"
 name = "Tokyo City Light"
@@ -2202,7 +2202,7 @@ window_fg = "#343b59"
 dim_fg = "#4c505e"
 accent_color = "#34548a"
 
-# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/rebecca.yaml
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/rebecca.yaml (MIT)
 [[theme]]
 id = "rebecca"
 name = "Rebecca"
@@ -2215,3 +2215,241 @@ card_bg = "#663399"
 window_fg = "#f1eff8"
 dim_fg = "#a0a0c5"
 accent_color = "#2de0a7"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/darcula.yaml (MIT)
+[[theme]]
+id = "darcula"
+name = "Darcula"
+style = "dark"
+tags = ["Retro"]
+window_bg = "#2b2b2b"
+sidebar_bg = "#323232"
+view_bg = "#2b2b2b"
+card_bg = "#323232"
+window_fg = "#a9b7c6"
+dim_fg = "#a4a3a3"
+accent_color = "#9876aa"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/cupertino.yaml (MIT)
+[[theme]]
+id = "cupertino"
+name = "Cupertino"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#c0c0c0"
+view_bg = "#ffffff"
+card_bg = "#c0c0c0"
+window_fg = "#404040"
+dim_fg = "#808080"
+accent_color = "#0000ff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/github.yaml (MIT)
+[[theme]]
+id = "base16-github"
+name = "GitHub Base16"
+style = "light"
+tags = ["Minimal"]
+window_bg = "#ffffff"
+sidebar_bg = "#f6f8fa"
+view_bg = "#ffffff"
+card_bg = "#f6f8fa"
+window_fg = "#454c54"
+dim_fg = "#59636e"
+accent_color = "#0969da"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/primer-dark.yaml (MIT)
+[[theme]]
+id = "primer-dark"
+name = "Primer Dark"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#010409"
+sidebar_bg = "#21262d"
+view_bg = "#010409"
+card_bg = "#21262d"
+window_fg = "#b1bac4"
+dim_fg = "#8b949e"
+accent_color = "#58a6ff"
+
+# https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/primer-light.yaml (MIT)
+[[theme]]
+id = "primer-light"
+name = "Primer Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#fafbfc"
+sidebar_bg = "#e1e4e8"
+view_bg = "#fafbfc"
+card_bg = "#e1e4e8"
+window_fg = "#2f363d"
+dim_fg = "#444d56"
+accent_color = "#0366d6"
+
+# https://github.com/EdenEast/nightfox.nvim/blob/main/extra/carbonfox/base16.yaml (MIT)
+[[theme]]
+id = "carbonfox"
+name = "Carbonfox"
+style = "dark"
+tags = ["Minimal"]
+window_bg = "#161616"
+sidebar_bg = "#252525"
+view_bg = "#161616"
+card_bg = "#252525"
+window_fg = "#f2f4f8"
+dim_fg = "#7b7c7e"
+accent_color = "#78a9ff"
+
+# https://github.com/rebelot/kanagawa.nvim/blob/master/extras/alacritty_kanagawa_dragon.toml (MIT)
+[[theme]]
+id = "kanagawa-dragon"
+name = "Kanagawa Dragon"
+style = "dark"
+tags = ["Warm", "Retro"]
+window_bg = "#181616"
+sidebar_bg = "#0d0c0c"
+view_bg = "#181616"
+card_bg = "#262424"
+window_fg = "#c5c9c5"
+dim_fg = "#a6a69c"
+accent_color = "#8ba4b0"
+
+# https://github.com/uloco/bluloco.nvim/blob/main/terminal-themes/kitty/BlulocoDark.conf (LGPL-3.0)
+[[theme]]
+id = "bluloco-dark"
+name = "Bluloco Dark"
+style = "dark"
+tags = ["Vivid"]
+window_bg = "#282c34"
+sidebar_bg = "#1e2127"
+view_bg = "#282c34"
+card_bg = "#343840"
+window_fg = "#b9c0cb"
+dim_fg = "#8f9aae"
+accent_color = "#3476ff"
+
+# https://github.com/uloco/bluloco.nvim/blob/main/terminal-themes/kitty/BlulocoLight.conf (LGPL-3.0)
+[[theme]]
+id = "bluloco-light"
+name = "Bluloco Light"
+style = "light"
+tags = ["Vivid"]
+window_bg = "#f9f9f9"
+sidebar_bg = "#f1f1f2"
+view_bg = "#f9f9f9"
+card_bg = "#e9eaea"
+window_fg = "#373a41"
+dim_fg = "#676a77"
+accent_color = "#275fe4"
+
+# https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim (MIT)
+[[theme]]
+id = "iceberg-dark"
+name = "Iceberg Dark"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#161821"
+sidebar_bg = "#1e2132"
+view_bg = "#161821"
+card_bg = "#1e2132"
+window_fg = "#c6c8d1"
+dim_fg = "#6b7089"
+accent_color = "#84a0c6"
+
+# https://github.com/cocopon/iceberg.vim/blob/master/colors/iceberg.vim (MIT)
+[[theme]]
+id = "iceberg-light"
+name = "Iceberg Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#e8e9ec"
+sidebar_bg = "#dcdfe7"
+view_bg = "#e8e9ec"
+card_bg = "#dcdfe7"
+window_fg = "#33374c"
+dim_fg = "#8389a3"
+accent_color = "#2d539e"
+
+# https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua (LGPL-2.0)
+[[theme]]
+id = "material-ocean"
+name = "Material Ocean"
+style = "dark"
+tags = ["Cool"]
+window_bg = "#0f111a"
+sidebar_bg = "#090b10"
+view_bg = "#0f111a"
+card_bg = "#1f2233"
+window_fg = "#a6accd"
+dim_fg = "#717cb4"
+accent_color = "#82aaff"
+
+# https://github.com/marko-cerovac/material.nvim/blob/main/lua/material/colors/init.lua (LGPL-2.0)
+[[theme]]
+id = "material-oceanic"
+name = "Material Oceanic"
+style = "dark"
+tags = ["Cool", "Nature"]
+window_bg = "#25363b"
+sidebar_bg = "#1c2c30"
+view_bg = "#25363b"
+card_bg = "#354a51"
+window_fg = "#b0bec5"
+dim_fg = "#7c9ead"
+accent_color = "#82aaff"
+
+# https://github.com/ubuntu/yaru/blob/master/gtk/src/default/gtk-3.0/_colors.scss (LGPL-3.0)
+[[theme]]
+id = "yaru-light"
+name = "Yaru Light"
+style = "light"
+tags = ["Warm", "Popular"]
+window_bg = "#fafafa"
+sidebar_bg = "#fcfcfc"
+view_bg = "#ffffff"
+card_bg = "#ffffff"
+window_fg = "#3d3d3d"
+dim_fg = "#5d5d5d"
+accent_color = "#e95420"
+
+# https://github.com/ubuntu/yaru/blob/master/gtk/src/default/gtk-3.0/_colors.scss (LGPL-3.0)
+[[theme]]
+id = "yaru-dark"
+name = "Yaru Dark"
+style = "dark"
+tags = ["Warm", "Popular"]
+window_bg = "#2c2c2c"
+sidebar_bg = "#2a2a2a"
+view_bg = "#272727"
+card_bg = "#353535"
+window_fg = "#f7f7f7"
+dim_fg = "#878787"
+accent_color = "#e95420"
+
+# https://github.com/elementary/stylesheet/blob/master/src/gtk-3.0/_palette.scss (GPL-3.0)
+[[theme]]
+id = "elementary-light"
+name = "elementary Light"
+style = "light"
+tags = ["Cool", "Minimal"]
+window_bg = "#fafafa"
+sidebar_bg = "#fafafa"
+view_bg = "#ffffff"
+card_bg = "#fafafa"
+window_fg = "#333333"
+dim_fg = "#555761"
+accent_color = "#3689e6"
+
+# https://github.com/elementary/stylesheet/blob/master/src/gtk-3.0/_palette.scss (GPL-3.0)
+[[theme]]
+id = "elementary-dark"
+name = "elementary Dark"
+style = "dark"
+tags = ["Cool", "Minimal"]
+window_bg = "#333333"
+sidebar_bg = "#1a1a1a"
+view_bg = "#333333"
+card_bg = "#4d4d4d"
+window_fg = "#fafafa"
+dim_fg = "#abacae"
+accent_color = "#64baff"

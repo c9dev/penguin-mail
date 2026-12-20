@@ -70,7 +70,10 @@ pub(crate) fn normalize(text: &str) -> Option<String> {
     match hex.len() {
         3 => Some(format!(
             "#{}",
-            hex.chars().flat_map(|c| [c, c]).collect::<String>().to_lowercase()
+            hex.chars()
+                .flat_map(|c| [c, c])
+                .collect::<String>()
+                .to_lowercase()
         )),
         6 | 8 => Some(format!("#{}", hex[..6].to_lowercase())),
         _ => None,

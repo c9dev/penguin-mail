@@ -176,7 +176,11 @@ pub fn resolve(colors: &Colors) -> Resolved {
 /// The opacity at which `fg` over `bg` draws `dim`, averaged over the
 /// channels that differ, kept in a range that still reads as dimmed.
 fn dim_alpha(fg: &str, dim: &str, bg: &str) -> f64 {
-    let (f, d, b) = (color::channels(fg), color::channels(dim), color::channels(bg));
+    let (f, d, b) = (
+        color::channels(fg),
+        color::channels(dim),
+        color::channels(bg),
+    );
     let shares: Vec<f64> = (0..3)
         .filter(|&i| (f[i] - b[i]).abs() > 20.0)
         .map(|i| (d[i] - b[i]) / (f[i] - b[i]))
@@ -290,7 +294,9 @@ pub fn library(dir: &Path) -> Library {
         .collect();
     files.sort();
     for path in files {
-        let file = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        let file = path
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
         let read = std::fs::metadata(&path)
             .map_err(|e| e.to_string())
             .and_then(|m| {
@@ -303,7 +309,9 @@ pub fn library(dir: &Path) -> Library {
             .and_then(|text| import::penguin(&text));
         match read {
             Ok(mut theme) => {
-                theme.id = path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+                theme.id = path
+                    .file_stem()
+                    .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
                 theme.user = true;
                 users.push(theme);
             }
@@ -428,7 +436,8 @@ mod tests {
     #[test]
     fn a_light_theme_has_a_light_page_and_a_dark_theme_a_dark_one() {
         for theme in builtin() {
-            let light_page = contrast(&theme.colors.view_bg, WHITE) < contrast(&theme.colors.view_bg, BLACK);
+            let light_page =
+                contrast(&theme.colors.view_bg, WHITE) < contrast(&theme.colors.view_bg, BLACK);
             assert_eq!(light_page, !theme.dark, "{}", theme.id);
         }
     }
@@ -436,7 +445,10 @@ mod tests {
     #[test]
     fn the_default_themes_match_the_stylesheets_windows() {
         let themes = builtin();
-        let light = themes.iter().find(|t| t.id == DEFAULT_LIGHT).expect("light");
+        let light = themes
+            .iter()
+            .find(|t| t.id == DEFAULT_LIGHT)
+            .expect("light");
         assert_eq!(light.colors.window_bg, "#f6f6f7");
         let dark = themes.iter().find(|t| t.id == DEFAULT_DARK).expect("dark");
         assert_eq!(dark.colors.view_bg, "#1e1e21");
@@ -472,7 +484,11 @@ mod tests {
     #[test]
     fn a_broken_theme_file_is_skipped_and_named() {
         let dir = temp_dir("broken");
-        std::fs::write(dir.join("bad.toml"), "name = \"Bad\"\nstyle = \"dark\"\n[colors]\nwindow_bg = \"nope\"\n").expect("write");
+        std::fs::write(
+            dir.join("bad.toml"),
+            "name = \"Bad\"\nstyle = \"dark\"\n[colors]\nwindow_bg = \"nope\"\n",
+        )
+        .expect("write");
         let theme = pick(&dir, "bad", true);
         let lib = library(&dir);
         std::fs::remove_dir_all(&dir).ok();
@@ -485,7 +501,10 @@ mod tests {
     #[test]
     fn a_saved_theme_loads_and_beats_a_built_in_of_the_same_name() {
         let dir = temp_dir("save");
-        let mut theme = builtin().into_iter().find(|t| t.id == "nord").expect("nord");
+        let mut theme = builtin()
+            .into_iter()
+            .find(|t| t.id == "nord")
+            .expect("nord");
         theme.colors.accent_color = "#112233".into();
         let id = save(&dir, &theme).expect("save");
         assert_eq!(id, "nord-2", "a built-in id is taken");

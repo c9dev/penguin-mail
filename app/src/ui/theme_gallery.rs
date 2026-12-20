@@ -99,7 +99,14 @@ fn draw_mini(cr: &gtk::cairo::Context, width: f64, r: &Resolved) {
             cr.arc(44.0, y + 4.0, 2.0, 0.0, 2.0 * std::f64::consts::PI);
             let _ = cr.fill();
         }
-        bar(49.0, y, if i % 2 == 1 { 30.0 } else { 34.0 }, 4.0, &r.fg, if i < 2 { 0.9 } else { 0.5 });
+        bar(
+            49.0,
+            y,
+            if i % 2 == 1 { 30.0 } else { 34.0 },
+            4.0,
+            &r.fg,
+            if i < 2 { 0.9 } else { 0.5 },
+        );
         bar(49.0, y + 7.0, 26.0, 3.0, &r.dim, 0.8);
     }
     bar(95.0, 11.0, 40.0, 6.0, &r.fg, 1.0);
@@ -135,13 +142,20 @@ fn live_mini(colors: &Rc<RefCell<Colors>>, width: i32) -> gtk::DrawingArea {
     area.add_css_class("theme-mini");
     area.set_overflow(gtk::Overflow::Hidden);
     let colors = Rc::clone(colors);
-    area.set_draw_func(move |_, cr, w, _| draw_mini(cr, f64::from(w), &theme::resolve(&colors.borrow())));
+    area.set_draw_func(move |_, cr, w, _| {
+        draw_mini(cr, f64::from(w), &theme::resolve(&colors.borrow()))
+    });
     area
 }
 
 fn hex_of(c: &gdk::RGBA) -> String {
     let byte = |v: f32| (v * 255.0).round().clamp(0.0, 255.0) as u8;
-    format!("#{:02x}{:02x}{:02x}", byte(c.red()), byte(c.green()), byte(c.blue()))
+    format!(
+        "#{:02x}{:02x}{:02x}",
+        byte(c.red()),
+        byte(c.green()),
+        byte(c.blue())
+    )
 }
 
 struct Gallery {
@@ -165,9 +179,17 @@ struct Gallery {
 /// whatever is chosen.
 pub fn open(app: &Rc<App>, dark: bool, row: &adw::ActionRow) {
     let settings = app.settings();
-    let selected = if dark { settings.themes.dark } else { settings.themes.light };
+    let selected = if dark {
+        settings.themes.dark
+    } else {
+        settings.themes.light
+    };
     let dialog = adw::Dialog::builder()
-        .title(if dark { gettext("Dark Theme") } else { gettext("Light Theme") })
+        .title(if dark {
+            gettext("Dark Theme")
+        } else {
+            gettext("Light Theme")
+        })
         .content_width(820)
         .content_height(680)
         .build();
@@ -197,7 +219,10 @@ pub fn open(app: &Rc<App>, dark: bool, row: &adw::ActionRow) {
         themes: RefCell::new(Vec::new()),
         cards: RefCell::new(Vec::new()),
         flow,
-        count: gtk::Label::builder().xalign(0.0).css_classes(["dim-label", "caption"]).build(),
+        count: gtk::Label::builder()
+            .xalign(0.0)
+            .css_classes(["dim-label", "caption"])
+            .build(),
         skipped: gtk::Label::builder()
             .xalign(0.0)
             .wrap(true)
@@ -276,7 +301,8 @@ impl Gallery {
             chips.append(&chip);
         }
         let this = Rc::clone(self);
-        self.flow.set_filter_func(move |child| this.shows(child.index() as usize));
+        self.flow
+            .set_filter_func(move |child| this.shows(child.index() as usize));
         let body = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -332,7 +358,11 @@ impl Gallery {
         }
         self.cards.borrow_mut().clear();
         let library = theme::library(&theme::user_dir());
-        let themes: Vec<Theme> = library.themes.into_iter().filter(|t| t.dark == self.dark).collect();
+        let themes: Vec<Theme> = library
+            .themes
+            .into_iter()
+            .filter(|t| t.dark == self.dark)
+            .collect();
         if library.notes.is_empty() {
             self.skipped.set_visible(false);
         } else {
@@ -345,10 +375,14 @@ impl Gallery {
         for theme in &themes {
             let card = self.card(theme);
             self.cards.borrow_mut().push(card.clone());
-            let child = gtk::FlowBoxChild::builder().child(&card).focusable(false).build();
+            let child = gtk::FlowBoxChild::builder()
+                .child(&card)
+                .focusable(false)
+                .build();
             self.flow.append(&child);
         }
         *self.themes.borrow_mut() = themes;
+        self.flow.invalidate_filter();
         self.update_count();
         self.mark_selected();
         let selected = self.selected.borrow().clone();
@@ -378,12 +412,26 @@ impl Gallery {
             .css_classes(["theme-name"])
             .build();
         title.append(&name);
-        for hex in [&theme.colors.accent_color, &resolved.fg, &theme.colors.sidebar_bg] {
-            let dot = gtk::DrawingArea::builder().content_width(10).content_height(10).valign(gtk::Align::Center).build();
+        for hex in [
+            &theme.colors.accent_color,
+            &resolved.fg,
+            &theme.colors.sidebar_bg,
+        ] {
+            let dot = gtk::DrawingArea::builder()
+                .content_width(10)
+                .content_height(10)
+                .valign(gtk::Align::Center)
+                .build();
             let hex = hex.clone();
             dot.set_draw_func(move |_, cr, w, h| {
                 paint(cr, &hex, 1.0);
-                cr.arc(f64::from(w) / 2.0, f64::from(h) / 2.0, f64::from(w) / 2.0, 0.0, 2.0 * std::f64::consts::PI);
+                cr.arc(
+                    f64::from(w) / 2.0,
+                    f64::from(h) / 2.0,
+                    f64::from(w) / 2.0,
+                    0.0,
+                    2.0 * std::f64::consts::PI,
+                );
                 let _ = cr.fill();
             });
             dot.add_css_class("theme-dot");
@@ -392,11 +440,19 @@ impl Gallery {
         body.append(&title);
         let meta = gtk::Box::builder().spacing(6).build();
         let mark = if resolved.adjusted {
-            let label = gtk::Label::builder().label(gettext("Adjusted")).css_classes(["theme-mark", "adjusted"]).build();
-            label.set_tooltip_text(Some(&gettext("Penguin Mail changed a color so the text stays easy to read")));
+            let label = gtk::Label::builder()
+                .label(gettext("Adjusted"))
+                .css_classes(["theme-mark", "adjusted"])
+                .build();
+            label.set_tooltip_text(Some(&gettext(
+                "Penguin Mail changed a color so the text stays easy to read",
+            )));
             label
         } else {
-            let label = gtk::Label::builder().label("AA").css_classes(["theme-mark", "aa"]).build();
+            let label = gtk::Label::builder()
+                .label("AA")
+                .css_classes(["theme-mark", "aa"])
+                .build();
             label.set_tooltip_text(Some(&gettext("Every text color reads clearly")));
             label
         };
@@ -411,7 +467,10 @@ impl Gallery {
                 .build(),
         );
         body.append(&meta);
-        let button = gtk::Button::builder().child(&body).css_classes(["theme-card"]).build();
+        let button = gtk::Button::builder()
+            .child(&body)
+            .css_classes(["theme-card"])
+            .build();
         // The name alone is what a screen reader should say first; the
         // card's marks follow as its description.
         button.update_property(&[gtk::accessible::Property::Label(&theme.name)]);
@@ -458,7 +517,11 @@ impl Gallery {
 
     fn current(&self) -> Option<Theme> {
         let selected = self.selected.borrow();
-        self.themes.borrow().iter().find(|t| t.id == *selected).cloned()
+        self.themes
+            .borrow()
+            .iter()
+            .find(|t| t.id == *selected)
+            .cloned()
     }
 
     fn toast(&self, text: &str) {
@@ -472,22 +535,28 @@ impl Gallery {
     fn import(self: &Rc<Self>) {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let chooser = gtk::FileDialog::builder().title(gettext("Import Theme")).build();
+            let chooser = gtk::FileDialog::builder()
+                .title(gettext("Import Theme"))
+                .build();
             let Ok(file) = chooser.open_future(this.window().as_ref()).await else {
                 return;
             };
-            let name = file.basename().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+            let name = file
+                .basename()
+                .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
             let read = match file.load_bytes_future().await {
                 Ok((bytes, _)) if bytes.len() <= 1 << 20 => String::from_utf8(bytes.to_vec())
                     .map_err(|_| gettext("This is not a theme file")),
                 Ok(_) => Err(gettext("The file is too large")),
                 Err(err) => Err(err.to_string()),
             };
-            let saved = read.and_then(|text| theme::import::any(&name, &text)).and_then(|theme| {
-                theme::save(&theme::user_dir(), &theme)
-                    .map(|id| (id, theme))
-                    .map_err(|e| e.to_string())
-            });
+            let saved = read
+                .and_then(|text| theme::import::any(&name, &text))
+                .and_then(|theme| {
+                    theme::save(&theme::user_dir(), &theme)
+                        .map(|id| (id, theme))
+                        .map_err(|e| e.to_string())
+                });
             match saved {
                 Ok((id, theme)) => {
                     let message = if theme.dark == this.dark {
@@ -495,7 +564,11 @@ impl Gallery {
                         this.choose(&id);
                         fill(&gettext("Imported {name}"), &[("name", &theme.name)])
                     } else {
-                        let slot = if theme.dark { gettext("Dark Theme") } else { gettext("Light Theme") };
+                        let slot = if theme.dark {
+                            gettext("Dark Theme")
+                        } else {
+                            gettext("Light Theme")
+                        };
                         fill(
                             &gettext("Imported {name}. Find it under {slot}."),
                             &[("name", &theme.name), ("slot", &slot)],
@@ -548,12 +621,23 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
     let preview = live_mini(&colors, 300);
     preview.set_margin_top(6);
     let picked = Rc::new(RefCell::new(base.clone()));
-    let checks = adw::PreferencesGroup::builder().title(gettext("Contrast")).build();
+    let checks = adw::PreferencesGroup::builder()
+        .title(gettext("Contrast"))
+        .build();
     let check_rows: Vec<(adw::ActionRow, gtk::LevelBar, gtk::Label)> = (0..4)
         .map(|_| {
             let row = adw::ActionRow::new();
-            let bar = gtk::LevelBar::builder().min_value(0.0).max_value(10.0).valign(gtk::Align::Center).width_request(90).build();
-            let ratio = gtk::Label::builder().css_classes(["numeric"]).width_chars(7).xalign(1.0).build();
+            let bar = gtk::LevelBar::builder()
+                .min_value(0.0)
+                .max_value(10.0)
+                .valign(gtk::Align::Center)
+                .width_request(90)
+                .build();
+            let ratio = gtk::Label::builder()
+                .css_classes(["numeric"])
+                .width_chars(7)
+                .xalign(1.0)
+                .build();
             row.add_suffix(&bar);
             row.add_suffix(&ratio);
             checks.add(&row);
@@ -570,7 +654,10 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             for (check, (row, bar, label)) in resolved.checks.iter().zip(&check_rows) {
                 row.set_title(&pair_label(check.pair));
                 row.set_subtitle(&if check.fixed() {
-                    fill(&gettext("Adjusted from {ratio}:1"), &[("ratio", &format!("{:.1}", check.raw_ratio))])
+                    fill(
+                        &gettext("Adjusted from {ratio}:1"),
+                        &[("ratio", &format!("{:.1}", check.raw_ratio))],
+                    )
                 } else {
                     gettext("Passes")
                 });
@@ -584,12 +671,16 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             themes::preview(&theme);
         })
     };
-    let group = adw::PreferencesGroup::builder().title(gettext("Colors")).build();
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Colors"))
+        .build();
     let buttons: Vec<gtk::ColorDialogButton> = ROLES
         .iter()
         .enumerate()
         .map(|(slot, role)| {
-            let button = gtk::ColorDialogButton::new(Some(gtk::ColorDialog::builder().with_alpha(false).build()));
+            let button = gtk::ColorDialogButton::new(Some(
+                gtk::ColorDialog::builder().with_alpha(false).build(),
+            ));
             button.set_valign(gtk::Align::Center);
             if let Ok(rgba) = gdk::RGBA::parse(base.colors.clone().slots_mut()[slot].as_str()) {
                 button.set_rgba(&rgba);
@@ -621,10 +712,23 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         .build();
     let naming = adw::PreferencesGroup::new();
     naming.add(&name);
-    let save = gtk::Button::builder().label(gettext("Save as New Theme")).css_classes(["suggested-action", "pill"]).build();
-    let export = gtk::Button::builder().label(gettext("Export")).css_classes(["pill"]).build();
-    let reset = gtk::Button::builder().label(gettext("Reset")).css_classes(["pill"]).build();
-    let actions = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).margin_top(6).build();
+    let save = gtk::Button::builder()
+        .label(gettext("Save as New Theme"))
+        .css_classes(["suggested-action", "pill"])
+        .build();
+    let export = gtk::Button::builder()
+        .label(gettext("Export"))
+        .css_classes(["pill"])
+        .build();
+    let reset = gtk::Button::builder()
+        .label(gettext("Reset"))
+        .css_classes(["pill"])
+        .build();
+    let actions = gtk::Box::builder()
+        .spacing(8)
+        .halign(gtk::Align::Center)
+        .margin_top(6)
+        .build();
     for b in [&reset, &export, &save] {
         actions.append(b);
     }
@@ -651,9 +755,20 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             let Ok(file) = chooser.save_future(g.window().as_ref()).await else {
                 return;
             };
-            match file.replace_contents_future(theme::to_toml(&theme).into_bytes(), None, false, gio::FileCreateFlags::NONE).await {
+            match file
+                .replace_contents_future(
+                    theme::to_toml(&theme).into_bytes(),
+                    None,
+                    false,
+                    gio::FileCreateFlags::NONE,
+                )
+                .await
+            {
                 Ok(_) => g.toast(&gettext("Theme exported")),
-                Err((_, err)) => g.toast(&fill(&gettext("Could not export the theme: {reason}"), &[("reason", &err.to_string())])),
+                Err((_, err)) => g.toast(&fill(
+                    &gettext("Could not export the theme: {reason}"),
+                    &[("reason", &err.to_string())],
+                )),
             }
         });
     });
@@ -674,7 +789,10 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
                 g.nav.pop();
                 g.toast(&gettext("Theme saved"));
             }
-            Err(err) => g.toast(&fill(&gettext("Could not save the theme: {reason}"), &[("reason", &err.to_string())])),
+            Err(err) => g.toast(&fill(
+                &gettext("Could not save the theme: {reason}"),
+                &[("reason", &err.to_string())],
+            )),
         }
     });
 

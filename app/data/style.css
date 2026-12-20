@@ -2515,5 +2515,5 @@ button.theme-card.selected { border-color: var(--accent-color); }
   font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
   background-color: alpha(var(--window-fg-color), 0.1);
 }
-togglebutton.theme-chip { padding: 2px 12px; min-height: 28px; border-radius: 99px; }
-togglebutton.theme-chip:checked { background: var(--accent-fill); color: var(--accent-fg-color); }
+button.theme-chip { padding: 2px 12px; min-height: 28px; border-radius: 99px; }
+button.theme-chip:checked { background: var(--accent-fill); color: var(--accent-fg-color); }

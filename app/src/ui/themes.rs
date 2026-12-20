@@ -41,7 +41,8 @@ pub fn apply(themes: &Themes) {
 
 /// Puts back the theme the settings name, after a preview.
 pub fn restore() {
-    let (themes, dark) = STATE.with_borrow(|s| (s.themes.clone(), adw::StyleManager::default().is_dark()));
+    let (themes, dark) =
+        STATE.with_borrow(|s| (s.themes.clone(), adw::StyleManager::default().is_dark()));
     let id = if dark { &themes.dark } else { &themes.light };
     show(&theme::pick(&theme::user_dir(), id, dark), themes.accent);
 }
@@ -83,12 +84,22 @@ fn show(theme: &Theme, accent: bool) {
 
 /// The Colors group: the two themes and the accent switch.
 pub fn group(app: &Rc<App>, settings: &Settings) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(gettext("Colors")).build();
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Colors"))
+        .build();
     let dir = theme::user_dir();
     for dark in [false, true] {
-        let id = if dark { &settings.themes.dark } else { &settings.themes.light };
+        let id = if dark {
+            &settings.themes.dark
+        } else {
+            &settings.themes.light
+        };
         let row = adw::ActionRow::builder()
-            .title(if dark { gettext("Dark Theme") } else { gettext("Light Theme") })
+            .title(if dark {
+                gettext("Dark Theme")
+            } else {
+                gettext("Light Theme")
+            })
             .subtitle(theme::pick(&dir, id, dark).name)
             .activatable(true)
             .build();

@@ -14,7 +14,7 @@ fn not_a_theme() -> String {
 }
 
 fn bad_colour() -> String {
-    gettext("A colour is not written like #1a2b3c")
+    gettext("A color is not written like #1a2b3c")
 }
 
 fn dark_page(view: &str) -> bool {
@@ -28,7 +28,9 @@ fn name_from(file: &str) -> String {
         .filter(|w| !w.is_empty())
         .map(|w| {
             let mut c = w.chars();
-            c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
+            c.next().map_or_else(String::new, |f| {
+                f.to_uppercase().collect::<String>() + c.as_str()
+            })
         })
         .collect::<Vec<_>>()
         .join(" ")
@@ -37,7 +39,11 @@ fn name_from(file: &str) -> String {
 fn clean_name(name: &str) -> String {
     let name: String = name.chars().filter(|c| !c.is_control()).take(60).collect();
     let name = name.trim();
-    if name.is_empty() { gettext("Imported Theme") } else { name.to_string() }
+    if name.is_empty() {
+        gettext("Imported Theme")
+    } else {
+        name.to_string()
+    }
 }
 
 fn theme(name: &str, dark: bool, colors: Colors) -> Theme {
@@ -147,8 +153,12 @@ fn strip_jsonc(text: &str) -> String {
 /// `sideBar.background`, `editor.foreground`, `descriptionForeground` and
 /// `focusBorder` or `button.background`.
 pub fn vscode(file: &str, text: &str) -> Result<Theme, String> {
-    let json: serde_json::Value = serde_json::from_str(&strip_jsonc(text)).map_err(|_| not_a_theme())?;
-    let colors = json.get("colors").and_then(|c| c.as_object()).ok_or_else(not_a_theme)?;
+    let json: serde_json::Value =
+        serde_json::from_str(&strip_jsonc(text)).map_err(|_| not_a_theme())?;
+    let colors = json
+        .get("colors")
+        .and_then(|c| c.as_object())
+        .ok_or_else(not_a_theme)?;
     let get = |key: &str| colors.get(key).and_then(|v| v.as_str()).and_then(normalize);
     let bg = get("editor.background").ok_or_else(not_a_theme)?;
     let fg = get("editor.foreground")
@@ -157,7 +167,10 @@ pub fn vscode(file: &str, text: &str) -> Result<Theme, String> {
     let accent = get("focusBorder")
         .or_else(|| get("button.background"))
         .ok_or_else(not_a_theme)?;
-    let name = json.get("name").and_then(|n| n.as_str()).map_or_else(|| name_from(file), str::to_string);
+    let name = json
+        .get("name")
+        .and_then(|n| n.as_str())
+        .map_or_else(|| name_from(file), str::to_string);
     let mut t = derived(&name, &bg, &fg, get("descriptionForeground"), &accent);
     if let Some(side) = get("sideBar.background") {
         t.colors.sidebar_bg = side;
@@ -179,7 +192,13 @@ fn terminal(file: &str, colours: &HashMap<&str, String>) -> Result<Theme, String
         .get("c4")
         .or_else(|| colours.get("cursor"))
         .unwrap_or(fg);
-    Ok(derived(&name_from(file), bg, fg, colours.get("c8").cloned(), accent))
+    Ok(derived(
+        &name_from(file),
+        bg,
+        fg,
+        colours.get("c8").cloned(),
+        accent,
+    ))
 }
 
 /// `key value` lines, as Kitty writes them.
@@ -212,7 +231,9 @@ pub fn alacritty(file: &str, text: &str) -> Result<Theme, String> {
         for key in path {
             node = node.and_then(|n| n.get(*key));
         }
-        node.and_then(|n| n.as_str()).map(|s| normalize(s).ok_or_else(bad_colour)).transpose()
+        node.and_then(|n| n.as_str())
+            .map(|s| normalize(s).ok_or_else(bad_colour))
+            .transpose()
     };
     let mut found = HashMap::new();
     for (slot, path) in [
@@ -298,7 +319,10 @@ pub fn any(file: &str, text: &str) -> Result<Theme, String> {
         };
     }
     let has_line = |start: &str| text.lines().any(|l| l.trim_start().starts_with(start));
-    if text.lines().any(|l| l.trim() == "[colors]" || l.trim().starts_with("[colors-")) {
+    if text
+        .lines()
+        .any(|l| l.trim() == "[colors]" || l.trim().starts_with("[colors-"))
+    {
         foot(file, text)
     } else if has_line("palette") || has_line("background =") || has_line("background=") {
         ghostty(file, text)
@@ -343,7 +367,10 @@ mod tests {
         assert_eq!(t.colors.sidebar_bg, "#181825");
         assert_eq!(t.colors.window_fg, "#cdd6f4");
         assert_eq!(t.colors.dim_fg, "#a6adc8");
-        assert_eq!(t.colors.accent_color, "#89b4fa", "focusBorder without its alpha");
+        assert_eq!(
+            t.colors.accent_color, "#89b4fa",
+            "focusBorder without its alpha"
+        );
     }
 
     #[test]
@@ -385,7 +412,11 @@ mod tests {
 
     #[test]
     fn a_terminal_file_without_colour_four_uses_the_cursor() {
-        let t = kitty("x.conf", "background #ffffff\nforeground #000000\ncursor #ff0000\n").expect("parses");
+        let t = kitty(
+            "x.conf",
+            "background #ffffff\nforeground #000000\ncursor #ff0000\n",
+        )
+        .expect("parses");
         assert_eq!(t.colors.accent_color, "#ff0000");
         assert!(!t.dark);
     }
