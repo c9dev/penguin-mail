@@ -214,22 +214,19 @@ struct FlagColorItems: View {
     }
 }
 
-/// The main window's toolbar, laid out as Mail lays its own: New Message,
-/// the answers, what files the conversation away, then the flag. The
-/// assistant and the less used buttons (Mark as Read or Unread, Label,
-/// Categorize Sender) come last, so a window too narrow for all of them
-/// pushes those behind the double arrow first. It is not customizable: a
-/// customizable toolbar in the mail space and plain ones in the calendar
-/// and contacts spaces of the same window crash AppKit's toolbar layout
-/// when the window changes space. Every button is an icon, so each carries
-/// the words VoiceOver reads and the tooltip.
-struct MainToolbar: ToolbarContent {
+/// The toolbar over the message list, as Mail keeps it there: New Message,
+/// and the buttons for the selection that are used less (Mark as Read or
+/// Unread, Label, Categorize Sender). They sit over their own column so the
+/// one over the conversation has room for the answers, the flag and a search
+/// field that stays open; the system folds the search field into a button
+/// once the buttons leave it no room.
+struct ListToolbar: ToolbarContent {
     let model: MainModel
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             ControlGroup {
-                button(.newMessage)
+                mainButton(.newMessage, model)
                 if model.showsDrafts {
                     Button {
                         Task { await model.editDraft() }
@@ -242,19 +239,36 @@ struct MainToolbar: ToolbarContent {
                 }
             }
         }
+        ToolbarItem(placement: .primaryAction) { mainButton(.readState, model) }
+        ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
+        ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
+    }
+}
+
+/// The toolbar over the open conversation, in Mail's order: the answers,
+/// what files the conversation away, the flag, then the assistant. A window
+/// too narrow for all of them pushes the last behind the double arrow
+/// first. It is not customizable: a customizable toolbar in the mail space
+/// and plain ones in the calendar and contacts spaces of the same window
+/// crash AppKit's toolbar layout when the window changes space. Every button
+/// is an icon, so each carries the words VoiceOver reads and the tooltip.
+struct MainToolbar: ToolbarContent {
+    let model: MainModel
+
+    var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             ControlGroup {
-                ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
+                ForEach([MainAction.reply, .replyAll, .forward]) { mainButton($0, model) }
             }
         }
         ToolbarItem(placement: .primaryAction) {
             ControlGroup {
-                ForEach([MainAction.archive, .trash, .junk]) { button($0) }
+                ForEach([MainAction.archive, .trash, .junk]) { mainButton($0, model) }
             }
         }
         ToolbarItem(placement: .primaryAction) {
             ControlGroup {
-                button(.flag)
+                mainButton(.flag, model)
                 Menu {
                     FlagColorItems(model: model)
                 } label: {
@@ -268,17 +282,14 @@ struct MainToolbar: ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             AssistantToggle(model: model.assistant)
         }
-        ToolbarItem(placement: .primaryAction) { button(.readState) }
-        ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
-        ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
     }
+}
 
-    private func button(_ action: MainAction) -> some View {
-        ActionButton(
-            action: action, title: action.title(model), symbol: action.symbol(model),
-            enabled: action.isEnabled(model)
-        ) { await action.run(model) }
-    }
+@MainActor private func mainButton(_ action: MainAction, _ model: MainModel) -> some View {
+    ActionButton(
+        action: action, title: action.title(model), symbol: action.symbol(model),
+        enabled: action.isEnabled(model)
+    ) { await action.run(model) }
 }
 
 /// A message window's toolbar: the main window's, less New Message and

@@ -57,6 +57,7 @@ public struct MainView: View {
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)
+                .toolbar { ListToolbar(model: model) }
         } detail: {
             Group {
                 if model.selected.count > 1 {
