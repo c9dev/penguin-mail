@@ -866,7 +866,11 @@ struct FakeHost {
     page: Mutex<Option<Arc<mailrs_ffi::UnsubscribePage>>>,
     at: Mutex<String>,
     pressed: Mutex<bool>,
+    /// Whether the button was pressed at any time, a reset or not.
+    ever_pressed: Mutex<bool>,
     loads: Mutex<Vec<String>>,
+    /// What the view was asked, in order: "reset", "load", "run".
+    calls: Mutex<Vec<&'static str>>,
     /// Whether the press worked: false leaves the page as it was.
     works: bool,
 }
@@ -877,7 +881,9 @@ impl FakeHost {
             page: Mutex::new(None),
             at: Mutex::new(String::new()),
             pressed: Mutex::new(false),
+            ever_pressed: Mutex::new(false),
             loads: Mutex::new(Vec::new()),
+            calls: Mutex::new(Vec::new()),
             works,
         })
     }
@@ -888,7 +894,14 @@ impl FakeHost {
 }
 
 impl mailrs_ffi::UnsubscribeHost for FakeHost {
+    fn reset(&self) {
+        self.calls.lock().unwrap().push("reset");
+        *self.pressed.lock().unwrap() = false;
+        *self.at.lock().unwrap() = String::new();
+    }
+
     fn load(&self, url: String) {
+        self.calls.lock().unwrap().push("load");
         self.loads.lock().unwrap().push(url.clone());
         *self.at.lock().unwrap() = url;
         let page = self.page();
@@ -908,6 +921,7 @@ impl mailrs_ffi::UnsubscribeHost for FakeHost {
         if script.starts_with('(') {
             if self.works {
                 *self.pressed.lock().unwrap() = true;
+                *self.ever_pressed.lock().unwrap() = true;
             }
             return page.script_answered(token, r#"{"missing":[]}"#.into());
         }
@@ -986,8 +1000,51 @@ fn a_page_is_read_out_of_sight_and_its_button_pressed_after_two_yeses() {
             },
             "{mode:?}"
         );
-        assert!(*host.pressed.lock().unwrap(), "{mode:?}");
+        assert!(*host.ever_pressed.lock().unwrap(), "{mode:?}");
         open.until(&mut running, "the band to go", |o| band(o) == Some(false));
+        // A view that kept nothing of the last run reads this one, and what
+        // this one set goes with it.
+        let calls = host.calls.lock().unwrap().clone();
+        assert_eq!(calls.first(), Some(&"reset"), "{mode:?}: {calls:?}");
+        assert_eq!(
+            calls.iter().position(|c| *c == "reset"),
+            Some(0),
+            "{mode:?}: the first reset comes before the first load: {calls:?}"
+        );
+        assert!(
+            calls.iter().position(|c| *c == "load").unwrap() > 0,
+            "{mode:?}: {calls:?}"
+        );
+        assert_eq!(calls.last(), Some(&"reset"), "{mode:?}: reset after the press: {calls:?}");
+    }
+}
+
+#[test]
+fn a_page_read_and_declined_is_thrown_away() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the first question");
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second question");
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.confirm_unsubscribe(false).await })
+            .expect("the no");
+        let calls = host.calls.lock().unwrap().clone();
+        assert_eq!(calls.last(), Some(&"reset"), "{mode:?}: {calls:?}");
+        assert!(!*host.pressed.lock().unwrap(), "{mode:?}");
     }
 }
 

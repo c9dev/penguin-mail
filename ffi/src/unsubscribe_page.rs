@@ -39,12 +39,18 @@ pub trait UnsubscribeHost: Send + Sync {
     /// Runs `script` in the page's own world and says its answer, a string,
     /// through `script_answered` or `script_failed` with the same `token`.
     fn run(&self, token: u64, script: String);
+    /// Throws the view away for a new one with a data store of its own:
+    /// no cookies, cache or storage a page set survives into the next run.
+    /// Rust calls it before each page is read and after each run ends, as
+    /// the GTK app starts a new view for every run.
+    fn reset(&self);
 }
 
 /// What the owner keeps of the host: the run over it, and the scripts it
 /// has been asked to run and not answered.
 pub(crate) struct Page {
     pub(crate) hidden: Rc<Hidden<HostEngine>>,
+    host: Arc<dyn UnsubscribeHost>,
     state: Rc<State>,
     answers: Rc<Answers>,
 }
@@ -96,6 +102,7 @@ impl Page {
             core: Rc::clone(&owned.core),
             tasks: owned.tasks.spawner(),
         };
+        let kept = Arc::clone(&host);
         let hidden = Hidden::over(
             {
                 let (shared, answers) = (Rc::clone(&shared), Rc::clone(&answers));
@@ -110,6 +117,7 @@ impl Page {
         let state = shared.borrow_mut().take().expect("the engine was made");
         Page {
             hidden: Rc::new(hidden),
+            host: kept,
             state,
             answers,
         }
@@ -230,6 +238,16 @@ impl PenguinMail {
 }
 
 impl Owned {
+    /// A new view for the next run, or for none: what the last page set is
+    /// gone. Does nothing without a host.
+    pub(crate) fn reset_page(&self) {
+        let page = self.unsubscribe_page.borrow().clone();
+        if let Some(page) = page {
+            page.host.reset();
+            page.answers.waiting.borrow_mut().clear();
+        }
+    }
+
     /// The hidden page the host reads with, if Swift gave one.
     pub(crate) fn hidden_page(&self) -> Option<Rc<Hidden<HostEngine>>> {
         self.unsubscribe_page

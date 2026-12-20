@@ -330,6 +330,13 @@ impl OpenConversation {
             };
         };
         if !yes {
+            // A page that was read and is not going to be pressed goes
+            // with the run.
+            if matches!(leaving.stage, Stage::Ready(_))
+                && let Some(owned) = self.ports.owner()
+            {
+                owned.reset_page();
+            }
             return UnsubscribeStep::Said {
                 line: String::new(),
             };
@@ -356,6 +363,10 @@ impl OpenConversation {
                     .map(|o| o.settings.settings().ai)
                     .unwrap_or_default();
                 let adviser = model_adviser(&ai, self.ports.core.runtime());
+                // Every run starts on a view that kept nothing of the last.
+                if let Some(owned) = self.ports.owner() {
+                    owned.reset_page();
+                }
                 let prepared = read_page(
                     &*hidden,
                     adviser.as_ref().map(|a| a as &dyn Adviser),
@@ -364,6 +375,9 @@ impl OpenConversation {
                 )
                 .await;
                 if !self.view.is_showing(&offer.target) {
+                    if let Some(owned) = self.ports.owner() {
+                        owned.reset_page();
+                    }
                     return UnsubscribeStep::Said {
                         line: String::new(),
                     };
@@ -386,7 +400,12 @@ impl OpenConversation {
                         line: String::new(),
                     };
                 };
-                finish(&*hidden, &prepared).await
+                let outcome = finish(&*hidden, &prepared).await;
+                // Whatever the page set goes with the run.
+                if let Some(owned) = self.ports.owner() {
+                    owned.reset_page();
+                }
+                outcome
             }
             (Unsubscribe::Page(url) | Unsubscribe::BodyLink(url), Stage::Plain) => {
                 Outcome::OpenInBrowser(url.clone())
