@@ -2529,3 +2529,7 @@ button.theme-chip:checked { background: var(--accent-fill); color: var(--accent-
 /* The colour picker's drawn controls and the Customize page's role rows. */
 .picker-area:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 .role-swatch { border-radius: 6px; }
+
+/* The Customize page's contrast bars: green as written, amber when adjusted. */
+levelbar.check-pass block.filled { background-color: var(--success-bg-color); }
+levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }

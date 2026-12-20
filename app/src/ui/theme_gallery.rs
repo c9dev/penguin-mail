@@ -781,6 +781,14 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
                     &[("ratio", &format!("{:.1}", check.raw_ratio))],
                 ));
                 row.bar.set_value(check.ratio.min(10.0));
+                // Green for a pair that passes as written, amber for one the fix changed.
+                row.bar.remove_css_class("check-pass");
+                row.bar.remove_css_class("check-fixed");
+                row.bar.add_css_class(if check.fixed() {
+                    "check-fixed"
+                } else {
+                    "check-pass"
+                });
                 row.ratio.set_label(&format!("{:.1}:1", check.ratio));
             }
             let mut theme = picked.borrow().clone();

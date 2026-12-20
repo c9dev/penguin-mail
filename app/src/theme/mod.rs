@@ -242,7 +242,26 @@ pub fn css(r: &Resolved, dark: bool, use_accent: bool) -> String {
         line = mix(&c.view_bg, &r.fg, if dark { 0.08 } else { 0.07 }),
         line2 = mix(&c.view_bg, &r.fg, if dark { 0.15 } else { 0.13 }),
     );
+    // Surfaces every banner on the theme, in place of libadwaita's greys.
+    let banner = format!(
+        "banner > revealer > widget, banner > revealer > widget:backdrop {{\n\
+         background-color: color-mix(in srgb, var({tint}) 14%, var(--window-bg-color));\n\
+         color: var(--window-fg-color); }}\n",
+        tint = if use_accent {
+            "--accent-color"
+        } else {
+            "--window-fg-color"
+        },
+    );
     if use_accent {
+        // The conversation page asks for these two by name.
+        css.insert_str(
+            0,
+            &format!(
+                "@define-color penguin_accent {};\n@define-color penguin_accent_text {};\n",
+                r.fill, r.link
+            ),
+        );
         css.push_str(&format!(
             "--accent-bg-color: {fill}; --accent-fg-color: {on}; --accent-color: {link}; --accent-fill: {fill};\n",
             fill = r.fill,
@@ -251,6 +270,7 @@ pub fn css(r: &Resolved, dark: bool, use_accent: bool) -> String {
         ));
     }
     css.push_str("}\n");
+    css.push_str(&banner);
     css
 }
 
