@@ -96,6 +96,7 @@ public final class AssistantModel {
     /// Where a question goes; tests hold the answer here.
     @ObservationIgnored var submitter: (@MainActor (String) async -> Bool)?
     /// Where the model list is asked for; tests hold the answer here.
+    @ObservationIgnored private var menuTicket = 0
     @ObservationIgnored var menuLoader: (@MainActor (String) async -> ModelMenuData?)?
     /// Where what the main window shows goes; tests listen here.
     @ObservationIgnored var reporter: (@MainActor (OnScreenData) -> Void)?
@@ -156,10 +157,24 @@ public final class AssistantModel {
         openLink?(url)
     }
 
-    /// Draws everything a state holds, from nothing.
+    /// Draws everything a state holds. An item that is already on screen
+    /// keeps its entry, so a view keeps its place and a question or a
+    /// problem already shown does not count or sound a second time; an
+    /// item after the last one that matches is new.
     func show(_ state: AssistantState) {
-        entries = []
-        for item in state.items { add(item) }
+        var kept: [Entry] = []
+        var fresh = state.items[...]
+        for (at, item) in state.items.enumerated() {
+            let kind = Self.kind(of: item)
+            if at < entries.count, Self.same(entries[at].kind, kind) {
+                kept.append(Entry(id: entries[at].id, kind: kind))
+                fresh = state.items[(at + 1)...]
+            } else {
+                break
+            }
+        }
+        entries = kept
+        for item in fresh { add(item) }
         running = state.running
         setup = state.setup
         model = state.model
@@ -209,18 +224,27 @@ public final class AssistantModel {
         }
     }
 
+    private static func kind(of item: ItemData) -> Entry.Kind {
+        switch item {
+        case .you(let text): .you(text)
+        case .turn(let turn): .turn(turn)
+        case .note(let text, let problem): .note(text: text, problem: problem)
+        case .card(let card): .card(card)
+        }
+    }
+
+    /// Whether `now` is the item `shown` already draws: equal, or the same
+    /// turn or card with what Rust has changed in it since.
+    private static func same(_ shown: Entry.Kind, _ now: Entry.Kind) -> Bool {
+        switch (shown, now) {
+        case (.turn(let a), .turn(let b)): a.id == b.id
+        case (.card(let a), .card(let b)): a.id == b.id
+        default: shown == now
+        }
+    }
+
     private func add(_ item: ItemData) {
-        let kind: Entry.Kind =
-            switch item {
-            case .you(let text):
-                .you(text)
-            case .turn(let turn):
-                .turn(turn)
-            case .note(let text, let problem):
-                .note(text: text, problem: problem)
-            case .card(let card):
-                .card(card)
-            }
+        let kind = Self.kind(of: item)
         next += 1
         entries.append(Entry(id: next, kind: kind))
         switch kind {
@@ -382,6 +406,8 @@ public final class AssistantModel {
     /// answer that arrives after the window closed is dropped.
     public func loadModels(query: String = "") async {
         guard !closed else { return }
+        menuTicket += 1
+        let mine = menuTicket
         let found: ModelMenuData?
         if let menuLoader {
             found = await menuLoader(query)
@@ -390,7 +416,9 @@ public final class AssistantModel {
         } else {
             found = nil
         }
-        guard !closed else { return }
+        // Typing fires a search per key: the answer to the latest is the one
+        // that stays, whatever order they come back in.
+        guard !closed, mine == menuTicket else { return }
         modelMenu = found
     }
 

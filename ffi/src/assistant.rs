@@ -700,35 +700,51 @@ impl AssistantHandle {
         let menu = self
             .on_open(move |owned, open| {
                 Box::pin(async move {
-                    let settings = owned.settings.settings();
-                    let ai = settings.ai.clone();
-                    let provider = ai.provider;
-                    if provider == mailrs_client::settings::AiProvider::Off {
-                        return ModelMenuData {
-                            heading: String::new(),
-                            rows: Vec::new(),
-                            note: None,
-                        };
-                    }
-                    let found = match models::list_config(&ai, provider) {
-                        Err(problem) => Err(problem),
-                        Ok(config) => {
-                            let query_config = config.clone();
-                            let core = Rc::clone(&owned.core);
-                            let request = open.cache.borrow_mut().request(
-                                config,
-                                Instant::now(),
-                                move || {
-                                    async move {
-                                        core.call(async move { models::list(&query_config).await })
+                    // The list can take seconds, and the person can choose a
+                    // model or another connection meanwhile. The menu is
+                    // built from the settings as they are when the list
+                    // answers, and the list is asked for again only when
+                    // the connection it came from is gone.
+                    let mut settings = owned.settings.settings();
+                    let (settings, ai, provider, found) = loop {
+                        let ai = settings.ai.clone();
+                        let provider = ai.provider;
+                        if provider == mailrs_client::settings::AiProvider::Off {
+                            return ModelMenuData {
+                                heading: String::new(),
+                                rows: Vec::new(),
+                                note: None,
+                            };
+                        }
+                        let asked = models::list_config(&ai, provider);
+                        let found = match asked.clone() {
+                            Err(problem) => Err(problem),
+                            Ok(config) => {
+                                let query_config = config.clone();
+                                let core = Rc::clone(&owned.core);
+                                let request = open.cache.borrow_mut().request(
+                                    config,
+                                    Instant::now(),
+                                    move || {
+                                        async move {
+                                            core.call(async move {
+                                                models::list(&query_config).await
+                                            })
                                             .await
                                             .map_err(|err| err.to_string())
-                                    }
-                                    .boxed_local()
-                                },
-                            );
-                            request.await
+                                        }
+                                        .boxed_local()
+                                    },
+                                );
+                                request.await
+                            }
+                        };
+                        let now = owned.settings.settings();
+                        if models::list_config(&now.ai, now.ai.provider) == asked {
+                            let (ai, provider) = (now.ai.clone(), now.ai.provider);
+                            break (now, ai, provider, found);
                         }
+                        settings = now;
                     };
                     let menu = models::menu(&ai, provider, found);
                     if let Some((id, caption)) = menu.current()

@@ -56,10 +56,21 @@ public final class AIConnectionsModel {
     /// The model list each Used For row's popover shows, by feature.
     public private(set) var pickers: [String: ModelPickerData] = [:]
 
+    /// Counts the reads and changes of the Used For group and of each
+    /// feature's model list, so an answer that comes back after a newer
+    /// one was asked for is dropped.
+    @ObservationIgnored private var usedForTicket = 0
+    @ObservationIgnored private var pickerTickets: [String: Int] = [:]
     @ObservationIgnored var backend: AIBackend?
     @ObservationIgnored private(set) var closed = false
 
     public init() {}
+
+    /// The Found group's title and its looking line: Rust's answer to the
+    /// look when it is here, and until then the words that came with the
+    /// connections, so the group is never untitled.
+    public var foundTitle: String { found?.title ?? connections?.foundTitle ?? "" }
+    public var foundLooking: String { found?.looking ?? connections?.foundLooking ?? "" }
 
     public func draft(_ connection: String) -> ConnectionDraft {
         drafts[connection] ?? ConnectionDraft()
@@ -76,12 +87,14 @@ public final class AIConnectionsModel {
 
     public func load() async {
         guard let backend, !closed else { return }
+        usedForTicket += 1
+        let mine = usedForTicket
         async let connections = try? backend.connections()
         async let usedFor = try? backend.usedFor()
         let (now, uses) = await (connections, usedFor)
         guard !closed else { return }
         if let now { self.connections = now }
-        if let uses { self.usedFor = uses }
+        if let uses, mine == usedForTicket { self.usedFor = uses }
     }
 
     /// Looks for local servers, coding tools and keys on this computer.
@@ -157,16 +170,20 @@ public final class AIConnectionsModel {
 
     public func chooseUse(_ feature: String, _ index: Int) async {
         guard let backend, !closed else { return }
+        usedForTicket += 1
+        let mine = usedForTicket
         let answer = try? await backend.chooseUse(feature, UInt32(index))
-        guard !closed, let answer else { return }
+        guard !closed, mine == usedForTicket, let answer else { return }
         usedFor = answer
         pickers[feature] = nil
     }
 
     public func chooseModel(_ feature: String, _ model: String) async {
         guard let backend, !closed else { return }
+        usedForTicket += 1
+        let mine = usedForTicket
         let answer = try? await backend.chooseModel(feature, model)
-        guard !closed, let answer else { return }
+        guard !closed, mine == usedForTicket, let answer else { return }
         usedFor = answer
     }
 
@@ -174,8 +191,10 @@ public final class AIConnectionsModel {
     public func loadModels(_ feature: String) async {
         guard let backend, !closed else { return }
         let entered = entered()
+        pickerTickets[feature, default: 0] += 1
+        let mine = pickerTickets[feature]
         let answer = try? await backend.models(feature, entered)
-        guard !closed, let answer else { return }
+        guard !closed, mine == pickerTickets[feature], let answer else { return }
         pickers[feature] = answer
     }
 

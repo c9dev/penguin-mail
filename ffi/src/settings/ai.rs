@@ -234,14 +234,21 @@ pub struct ConnectionRowData {
 pub struct ConnectionsData {
     pub title: String,
     pub description: String,
+    /// The Found group's title and its looking line, given with the
+    /// connections so the group has its words before the look finishes.
+    pub found_title: String,
+    pub found_looking: String,
     pub rows: Vec<ConnectionRowData>,
 }
 
 impl From<conn::Connections> for ConnectionsData {
     fn from(c: conn::Connections) -> ConnectionsData {
+        let found = conn::found_group(&[]);
         ConnectionsData {
             title: c.title,
             description: c.description,
+            found_title: found.title,
+            found_looking: found.looking,
             rows: c
                 .rows
                 .into_iter()

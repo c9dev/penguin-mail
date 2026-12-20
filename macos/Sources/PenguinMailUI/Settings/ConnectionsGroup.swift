@@ -114,11 +114,11 @@ private struct FoundGroup: View {
             } else {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text(model.found?.looking ?? "")
+                    Text(model.foundLooking)
                 }
             }
         } header: {
-            Text(model.found?.title ?? "")
+            Text(model.foundTitle)
         }
         .task { await model.look() }
     }

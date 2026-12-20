@@ -1270,3 +1270,22 @@ fn an_mcp_token_the_keychain_refuses_stops_the_save() {
         "the server was not saved without its token"
     );
 }
+
+#[test]
+fn the_found_group_has_its_title_while_loading() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open(&mut running);
+    let asked = Arc::clone(&settings);
+    // The look for local servers has not run: the title and the line that
+    // says it is looking come with the connections.
+    let connections = running
+        .wait(30, async move { asked.ai_connections().await })
+        .unwrap();
+    assert_eq!(connections.found_title, "Found on This Computer");
+    assert!(
+        connections.found_looking.starts_with("Looking for local servers"),
+        "{}",
+        connections.found_looking
+    );
+}

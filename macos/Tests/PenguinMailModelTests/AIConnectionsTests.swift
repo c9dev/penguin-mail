@@ -16,7 +16,9 @@ struct AIConnectionsTests {
     }
 
     func connections(saved: Bool = false) -> ConnectionsData {
-        ConnectionsData(title: "Connections", description: "", rows: [row("local", saved: saved), row("anthropic"), row("api")])
+        ConnectionsData(
+            title: "Connections", description: "", foundTitle: "Found on This Computer",
+            foundLooking: "Looking for local servers…", rows: [row("local", saved: saved), row("anthropic"), row("api")])
     }
 
     func used(selected: UInt32 = 0, model: String = "a-model") -> UsedForData {
@@ -251,5 +253,60 @@ struct AIConnectionsTests {
         #expect(script.changes == ["api-provider=1"])
         #expect(model.draft("api").provider == 1)
         #expect(script.asked.contains("connections"), "the key line belongs to the new provider")
+    }
+
+    @Test func theFoundGroupHasItsTitleWhileLoading() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        #expect(model.foundTitle.isEmpty, "nothing is known before the first read")
+        await model.load()
+        #expect(model.found == nil, "the look has not run")
+        #expect(model.foundTitle == "Found on This Computer")
+        #expect(model.foundLooking == "Looking for local servers…")
+        await model.look()
+        #expect(model.foundTitle == "Found", "Rust's answer to the look wins once it is here")
+    }
+
+    @Test func anOlderUsedForAnswerIsIgnored() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var first = true
+        model.backend?.chooseModel = { _, name in
+            if first {
+                first = false
+                for await _ in gate { break }
+            }
+            return self.used(model: name)
+        }
+        let older = Task { await model.chooseModel("assistant", "old-model") }
+        try await Task.sleep(for: .milliseconds(50))
+        await model.chooseModel("assistant", "new-model")
+        release.yield()
+        await older.value
+        #expect(model.usedFor?.rows.first?.model == "new-model", "the later choice stays on screen")
+    }
+
+    @Test func anOlderModelSearchAnswerIsIgnored() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var first = true
+        model.backend?.models = { _, _ in
+            let mine = first
+            first = false
+            if mine { for await _ in gate { break } }
+            return ModelPickerData(
+                rows: [PickRowData(id: mine ? "old" : "new", name: "", alias: false, chosen: false, subtitle: nil)],
+                note: nil, searchable: true)
+        }
+        let older = Task { await model.loadModels("assistant") }
+        try await Task.sleep(for: .milliseconds(50))
+        await model.loadModels("assistant")
+        release.yield()
+        await older.value
+        #expect(model.pickers["assistant"]?.rows.first?.id == "new")
     }
 }

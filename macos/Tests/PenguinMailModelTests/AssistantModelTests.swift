@@ -134,4 +134,66 @@ struct AssistantModelTests {
         // first instead of sending the question anywhere.
         #expect(model.setup)
     }
+
+    func state(_ items: [ItemData], model: String = "m") -> AssistantState {
+        AssistantState(
+            items: items, running: false, setup: false, model: model, starters: false, chips: [],
+            mcp: false, skills: false)
+    }
+
+    @Test func reloadDoesNotReplayTheTranscriptAsNew() async throws {
+        let model = AssistantModel(mail: nil)
+        var said: [String] = []
+        model.announce = { said.append($0) }
+        let items: [ItemData] = [
+            .you(text: "Hi"), .turn(turn: turn()), .note(text: "The model did not answer.", problem: true),
+        ]
+        model.show(state(items))
+        let ids = model.entries.map(\.id)
+        let asked = model.questions
+        said.removeAll()
+        model.show(state(items))
+        #expect(model.entries.map(\.id) == ids, "a view keeps its place when nothing changed")
+        #expect(model.questions == asked, "no jump to the end")
+        #expect(said.isEmpty, "a problem said once is not said again")
+        model.show(state(items + [.you(text: "More")]))
+        #expect(Array(model.entries.map(\.id).prefix(3)) == ids)
+        #expect(model.entries.count == 4)
+        #expect(model.questions == asked + 1, "only the new question counts")
+    }
+
+    @Test func aReloadThatChangedATurnKeepsItsPlace() async throws {
+        let model = AssistantModel(mail: nil)
+        model.show(state([.you(text: "Hi"), .turn(turn: turn(id: 1))]))
+        let ids = model.entries.map(\.id)
+        model.show(state([.you(text: "Hi"), .turn(turn: turn(id: 1, rows: [tool("search_mail")]))]))
+        #expect(model.entries.map(\.id) == ids)
+        guard case .turn(let data) = model.entries[1].kind else { Issue.record("no turn"); return }
+        #expect(data.rows.count == 1, "the turn shows what Rust says now")
+    }
+
+    @Test func aClearedChatReloadsEmpty() async throws {
+        let model = AssistantModel(mail: nil)
+        model.show(state([.you(text: "Hi")]))
+        model.show(state([]))
+        #expect(model.entries.isEmpty)
+    }
+
+    @Test func anOlderModelSearchAnswerIsIgnored() async throws {
+        let model = AssistantModel(mail: nil)
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var first = true
+        model.menuLoader = { query in
+            let mine = first
+            first = false
+            if mine { for await _ in gate { break } }
+            return ModelMenuData(heading: mine ? "old" : "new", rows: [], note: nil)
+        }
+        let older = Task { await model.loadModels(query: "a") }
+        try await Task.sleep(for: .milliseconds(50))
+        await model.loadModels(query: "ab")
+        release.yield()
+        await older.value
+        #expect(model.modelMenu?.heading == "new")
+    }
 }

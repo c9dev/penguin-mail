@@ -5,6 +5,7 @@
 use std::collections::VecDeque;
 use std::io::{Read, Write};
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -32,6 +33,8 @@ pub(crate) enum Reply {
 pub(crate) struct Model {
     pub(crate) base: String,
     bodies: Arc<Mutex<Vec<String>>>,
+    /// How long the model list takes to come, in milliseconds.
+    list_delay: Arc<AtomicU64>,
 }
 
 impl Model {
@@ -41,13 +44,25 @@ impl Model {
         let script = Arc::new(Mutex::new(VecDeque::from(script)));
         let bodies = Arc::new(Mutex::new(Vec::new()));
         let seen = Arc::clone(&bodies);
+        let list_delay = Arc::new(AtomicU64::new(0));
+        let delay = Arc::clone(&list_delay);
         std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
                 let (script, bodies) = (Arc::clone(&script), Arc::clone(&seen));
-                std::thread::spawn(move || answer(stream, &script, &bodies));
+                let delay = Arc::clone(&delay);
+                std::thread::spawn(move || answer(stream, &script, &bodies, &delay));
             }
         });
-        Model { base, bodies }
+        Model {
+            base,
+            bodies,
+            list_delay,
+        }
+    }
+
+    /// Makes the model list take `ms` milliseconds to come.
+    fn slow_list(&self, ms: u64) {
+        self.list_delay.store(ms, Ordering::SeqCst);
     }
 
     fn requests(&self) -> Vec<String> {
@@ -59,6 +74,7 @@ fn answer(
     mut stream: std::net::TcpStream,
     script: &Mutex<VecDeque<Reply>>,
     bodies: &Mutex<Vec<String>>,
+    list_delay: &AtomicU64,
 ) {
     let mut raw = Vec::new();
     let mut chunk = [0u8; 4096];
@@ -97,6 +113,7 @@ fn answer(
         let _ = stream.write_all(reply.as_bytes());
     };
     if head.starts_with("GET /v1/models") {
+        std::thread::sleep(Duration::from_millis(list_delay.load(Ordering::SeqCst)));
         let list = r#"{"data":[{"id":"a-model"},{"id":"other-model"}]}"#;
         return respond(&mut stream, "application/json", list);
     }
@@ -548,6 +565,36 @@ fn the_model_menu_lists_the_connections_models_and_marks_the_current_one() {
         log.iter()
             .any(|c| matches!(c, AssistantChange::Mode { model, .. } if model == "other-model"))
     });
+}
+
+#[test]
+fn the_menu_header_names_the_model_chosen_when_the_list_answered() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![]);
+    let mut chat = Chat::open(&model);
+    model.slow_list(800);
+    let assistant = Arc::clone(&chat.assistant);
+    let asking = std::thread::spawn(move || {
+        futures::executor::block_on(assistant.models(String::new())).unwrap()
+    });
+    // The list is on its way; the person picks the other model meanwhile.
+    std::thread::sleep(Duration::from_millis(300));
+    chat.assistant.choose_model("other-model".into());
+    chat.until("the new model's name", |log| {
+        log.iter()
+            .any(|c| matches!(c, AssistantChange::Mode { model, .. } if model == "other-model"))
+    });
+    let menu = asking.join().unwrap();
+    let rows: Vec<_> = menu
+        .rows
+        .iter()
+        .map(|r| (r.id.as_str(), r.chosen))
+        .collect();
+    assert_eq!(
+        rows,
+        [("a-model", false), ("other-model", true)],
+        "the menu marks the model chosen while the list loaded"
+    );
 }
 
 /// A thread sink that says when a page arrived.
