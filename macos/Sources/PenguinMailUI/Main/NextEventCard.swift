@@ -23,6 +23,10 @@ struct NextEventCard: View {
                 }
                 Spacer(minLength: 0)
             }
+            // The bar has a width and no height of its own, so it takes the
+            // height it is offered, and in the sidebar's footer that is the
+            // whole sidebar: the card then covered it, blurred.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(8)
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
