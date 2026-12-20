@@ -556,3 +556,40 @@ Use the save button beside an attachment to choose its filename and destination.
 The desktop file chooser grants Flatpak access to the selected file. Opening
 an attachment uses the system's default application for its type. A picture's
 **Open in Another Program** button opens the desktop's application chooser.
+
+## Spelling
+
+Penguin Mail checks spelling with Hunspell dictionaries: a pair of files
+named after the language, such as `en_US.aff` and `en_US.dic`. It looks for
+them in these folders, in this order:
+
+1. the folders in `$DICPATH`
+2. `~/.local/share/hunspell`
+3. on Windows, `share\hunspell` in the folder Penguin Mail is installed in
+4. `/usr/share/hunspell`
+5. `/usr/share/myspell/dicts`
+
+With the `.deb`, rpm or Arch package, install your distribution's
+dictionary package, then open a new message:
+
+- Debian and Ubuntu: `sudo apt install hunspell-en-us` (or `hunspell-pt-pt`, `hunspell-es`, ...)
+- Fedora: `sudo dnf install hunspell-en-US`
+- Arch: `sudo pacman -S hunspell-en_us`
+
+On a Mac, or for a language your distribution doesn't package, put the two
+files in `~/.local/share/hunspell/`. The
+[LibreOffice dictionaries](https://github.com/LibreOffice/dictionaries)
+repository has them for most languages: for English, take `en/en_US.aff`
+and `en/en_US.dic`.
+
+The Flatpak can't see those folders on its own. Put the files in
+`~/.local/share/hunspell` and let the app read that folder:
+
+```sh
+flatpak override --user --filesystem=~/.local/share/hunspell:ro \
+  --env=DICPATH=$HOME/.local/share/hunspell io.github.c9dev.penguin-mail
+```
+
+Preferences > Writing > Spelling lists the dictionaries Penguin Mail found
+and picks the language per account. If none are installed, it says so
+there.
