@@ -328,6 +328,7 @@ fn main() -> glib::ExitCode {
         .ok()
         .and_then(|here| named_file(&raw_args, &here));
     let demo = args.iter().any(|a| a == "--demo");
+    ui::seasonal::init(demo);
     // A toast click opens its own window, so the start has none of its own.
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {

@@ -59,6 +59,7 @@ pub enum Change {
     NotificationBoldSubject(bool),
     NotificationPreviewLength(super::NotificationPreviewLength),
     TopBarIcon(super::TopBarIcon),
+    Seasonal(crate::seasonal::SeasonalChange),
     NotifyVipsOnly(bool),
     /// Puts one button on new-mail notifications, or takes it off.
     NotificationButton {
@@ -385,6 +386,7 @@ impl Change {
                 settings.notification_preview_length = length
             }
             Change::TopBarIcon(icon) => settings.top_bar_icon = icon,
+            Change::Seasonal(change) => change.apply_to(&mut settings.seasonal),
             Change::NotifyVipsOnly(on) => settings.notify_vips_only = on,
             Change::NotificationButton { button, show } => {
                 settings.show_notification_button(button, show)
@@ -874,6 +876,8 @@ settable! {
         notification_preview_length,
         // The tray icon is the app's own to show or hide, not the assistant's.
         top_bar_icon,
+        // Dressing the window up is the person's choice, not the assistant's.
+        seasonal,
         // A list too, of the languages the person reads as they are.
         never_translate,
         send_as,
@@ -960,6 +964,8 @@ pub enum Effect {
     /// conversation's card reads.
     Translation,
     Toolbar,
+    /// Whether the window is dressed for a holiday, and how.
+    Seasonal,
     /// Which senders' mailing list band is hidden, which the open
     /// conversation's band reads.
     ListNotices,
@@ -968,7 +974,7 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 21] = [
+    pub const ALL: [Effect; 22] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
@@ -989,6 +995,7 @@ impl Effect {
         Effect::Calendar,
         Effect::Translation,
         Effect::Toolbar,
+        Effect::Seasonal,
         Effect::ListNotices,
     ];
 }
@@ -1102,6 +1109,7 @@ impl Effects {
             notification_bold_subject,
             notification_preview_length,
             top_bar_icon,
+            seasonal,
             event_reminders,
             never_translate,
             smart_mailboxes,
@@ -1299,6 +1307,7 @@ impl Effects {
                         != (before.ai.provider, before.ai.model_on(before.ai.provider))
                 }
                 Effect::Toolbar => *toolbar != before.toolbar,
+                Effect::Seasonal => *seasonal != before.seasonal,
                 Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
@@ -2227,6 +2236,7 @@ mod tests {
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
         after.hidden_list_notices.insert("news@list.example".into());
+        after.seasonal.colour = !before.seasonal.colour;
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2433,6 +2443,7 @@ mod tests {
             Change::HideListNotice {
                 email: "news@list.example".into(),
             },
+            Change::Seasonal(crate::seasonal::SeasonalChange::Colour(false)),
         ];
         let mut seen: Vec<Effect> = Vec::new();
         for change in changes {

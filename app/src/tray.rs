@@ -101,6 +101,9 @@ pub struct MailTray {
     /// Where the installed icons are when the host may not search there;
     /// see `installed_icons`.
     pub icon_theme_path: String,
+    /// The hatted mark at each size while a holiday is on; it takes the
+    /// place of the themed icon, and none leaves the usual ones.
+    pub season: Vec<ksni::Icon>,
 }
 
 /// The icon folder of the install this program runs from, for a host
@@ -159,18 +162,21 @@ pub fn load_pixmaps() {
 fn pixmaps(pngs: &[&'static [u8]]) -> Vec<ksni::Icon> {
     pngs.iter()
         .filter_map(|png| gdk::Texture::from_bytes(&glib::Bytes::from_static(png)).ok())
-        .map(|texture| {
-            let mut downloader = gdk::TextureDownloader::new(&texture);
-            downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
-            let (rgba, stride) = downloader.download_bytes();
-            let (width, height) = (texture.width(), texture.height());
-            ksni::Icon {
-                width,
-                height,
-                data: argb(&rgba, width as usize, height as usize, stride),
-            }
-        })
+        .map(|texture| pixmap(&texture))
         .collect()
+}
+
+/// One texture as a pixmap a host can draw.
+pub fn pixmap(texture: &gdk::Texture) -> ksni::Icon {
+    let mut downloader = gdk::TextureDownloader::new(texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (rgba, stride) = downloader.download_bytes();
+    let (width, height) = (texture.width(), texture.height());
+    ksni::Icon {
+        width,
+        height,
+        data: argb(&rgba, width as usize, height as usize, stride),
+    }
 }
 
 /// Straight RGBA rows (`stride` bytes apart) as the `[a, r, g, b]`
@@ -308,6 +314,9 @@ impl ksni::Tray for MailTray {
     /// Only the unread state sends a pixmap: Plasma reads it before the
     /// name, and the read state's themed glyph must follow the panel colour.
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        if !self.season.is_empty() {
+            return self.season.clone();
+        }
         match (self.unread > 0, PIXMAPS.get()) {
             (true, Some(icons)) => icons.clone(),
             _ => Vec::new(),
@@ -318,6 +327,11 @@ impl ksni::Tray for MailTray {
     /// recolor symbolic icons or omit overlays. The read icon follows the
     /// panel's foreground color.
     fn icon_name(&self) -> String {
+        // A host draws a name it finds before a pixmap, so a holiday's hat
+        // goes out with no name.
+        if !self.season.is_empty() {
+            return String::new();
+        }
         match self.unread {
             ..=0 => format!("{APP_ID}-symbolic"),
             _ => format!("{APP_ID}-unread"),
@@ -404,6 +418,7 @@ mod tests {
             can_update: false,
             update: None,
             icon_theme_path: String::new(),
+            season: Vec::new(),
         }
     }
 
@@ -665,6 +680,22 @@ mod tests {
     }
 
     #[test]
+    fn a_holiday_sends_its_own_pixmap_and_no_name() {
+        use ksni::Tray;
+        let mut tray = tray(3);
+        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
+        tray.season = vec![ksni::Icon {
+            width: 1,
+            height: 1,
+            data: vec![255, 1, 2, 3],
+        }];
+        assert_eq!(tray.icon_name(), "");
+        assert_eq!(tray.icon_pixmap().len(), 1);
+        tray.unread = 0;
+        assert_eq!(tray.icon_pixmap().len(), 1, "read or unread, the hat stays");
+    }
+
+    #[test]
     fn choosing_an_account_line_asks_to_open_that_inbox() {
         use ksni::Tray;
         use ksni::menu::MenuItem;
@@ -677,6 +708,7 @@ mod tests {
             can_update: false,
             update: None,
             icon_theme_path: String::new(),
+            season: Vec::new(),
         };
         let menu = tray.menu();
         let MenuItem::Standard(line) = &menu[0] else {

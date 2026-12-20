@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Seasonal Touches: for a few days around Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, a garland hangs over the sidebar, the penguin dresses up in the empty reading pane and in an empty inbox, the accent takes the season's colour, and a greeting appears on the holiday's first day. Your mail and what you send never change. Preferences, under Appearance, turn it off, keep your own accent colour, stop the movement, or switch off single holidays.
 - Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
 - Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.
 - A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.

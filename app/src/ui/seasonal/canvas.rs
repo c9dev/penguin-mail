@@ -1,0 +1,604 @@
+//! The widget that draws seasonal art: a scene, or a garland. It loads
+//! the art when it is on screen, moves its groups from a tick callback
+//! and gives the textures back once it has been off screen a while.
+//!
+//! Motion runs only while the widget is mapped, GTK's enable-animations
+//! setting is on, the person's Moving Decorations switch is on and the
+//! art is not a still preview. Otherwise it draws the mockup's still
+//! frame, every group at rest.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Duration;
+
+use adw::prelude::*;
+use gtk::subclass::prelude::*;
+use gtk::{gdk, gio, glib, graphene, gsk};
+use mailrs_client::seasonal::Holiday;
+
+use super::anim::Pose;
+use super::art::{Art, Group, Look, Node, RawGarlands, RawScene, Rect};
+
+/// How long art stays drawn after its widget leaves the screen.
+const KEEP: u32 = 30;
+/// How long the confetti runs: its longest delay and its duration.
+const BURST_SECONDS: f64 = 2.2;
+/// The scene fades in over this long, as the mockup's `.scene-wrap`.
+const FADE_SECONDS: f64 = 0.4;
+
+/// What a canvas draws.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Part {
+    /// A scene, wanting `width` units of room at most.
+    Scene { width: f32 },
+    /// The strip along the top of a column.
+    Garland,
+}
+
+/// What the loaded art was drawn for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Want {
+    holiday: Holiday,
+    dark: bool,
+    /// Device pixels to a unit of art, in eighths.
+    eighths: u32,
+    /// For a garland, whether the wide strip is the one wanted.
+    wide: bool,
+    still: bool,
+}
+
+thread_local! {
+    /// One sheet is drawn at a time: glycin starts a sandbox for each, and
+    /// six preview tiles asking together would start six.
+    static TURN: Rc<futures::lock::Mutex<()>> = Rc::new(futures::lock::Mutex::new(()));
+}
+
+glib::wrapper! {
+    pub struct Canvas(ObjectSubclass<imp::Canvas>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl Canvas {
+    /// A canvas for `part`. `still` art never moves and leaves out what
+    /// only falls: the preview tiles.
+    pub fn new(part: Part, still: bool) -> Canvas {
+        let canvas: Canvas = glib::Object::new();
+        canvas.imp().part.set(part);
+        canvas.imp().still.set(still);
+        canvas
+    }
+
+    pub fn set_holiday(&self, holiday: Option<Holiday>) {
+        if self.imp().holiday.replace(holiday) != holiday {
+            self.imp().ensure();
+            self.queue_draw();
+        }
+    }
+
+    /// Whether the person's Moving Decorations switch is on.
+    pub fn set_motion(&self, on: bool) {
+        if self.imp().motion.replace(on) != on {
+            self.imp().retick();
+            self.queue_draw();
+        }
+    }
+
+    /// One burst of confetti over the scene.
+    pub fn burst(&self) {
+        // The scene may not be drawn yet: the inbox empties as its page
+        // appears, so the burst waits for the first frame that moves.
+        let imp = self.imp();
+        if !imp.still.get() && imp.motion.get() && animations_on() {
+            imp.burst_due.set(true);
+            self.queue_draw();
+        }
+    }
+
+    /// Whether anything is loaded: for tests and screenshots.
+    pub fn is_drawn(&self) -> bool {
+        self.imp().art.borrow().is_some()
+    }
+}
+
+fn animations_on() -> bool {
+    gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations())
+}
+
+/// The art's file, read and drawn to textures on the thread that calls.
+fn make(want: Want, part: Part) -> Option<Art> {
+    let name = want.holiday.key();
+    let read = |file: String| {
+        let path = format!("/io/github/c9dev/PenguinMail/seasonal/{file}");
+        gio::resources_lookup_data(&path, gio::ResourceLookupFlags::NONE)
+            .map_err(|err| tracing::warn!(%path, error = %err, "no seasonal art"))
+            .ok()
+    };
+    let scale = want.eighths as f32 / 8.0;
+    let look = Look {
+        dark: want.dark,
+        scale,
+        still: want.still,
+    };
+    let raw: RawScene = match part {
+        Part::Scene { .. } => serde_json::from_slice(&read(format!("{name}.json"))?).ok()?,
+        Part::Garland => {
+            let garlands: RawGarlands =
+                serde_json::from_slice(&read(format!("{name}-garland.json"))?).ok()?;
+            garlands.for_width(if want.wide { 360.0 } else { 272.0 })
+        }
+    };
+    let sketch = raw.sketch(&look, matches!(part, Part::Scene { .. }) && !want.still);
+    let textures = super::art::render(&sketch, &look)?;
+    Some(Art {
+        w: sketch.w,
+        h: sketch.h,
+        tree: sketch.tree,
+        confetti: sketch.confetti,
+        textures,
+        scale,
+    })
+}
+
+mod imp {
+    use super::*;
+
+    pub struct Canvas {
+        pub part: Cell<Part>,
+        pub still: Cell<bool>,
+        pub holiday: Cell<Option<Holiday>>,
+        pub motion: Cell<bool>,
+        pub art: RefCell<Option<(Want, Art)>>,
+        /// What a load in flight is for.
+        pub loading: Cell<Option<Want>>,
+        pub tick: RefCell<Option<gtk::TickCallbackId>>,
+        /// The frame time the art's motion counts from, and the latest.
+        pub began: Cell<Option<i64>>,
+        pub now: Cell<i64>,
+        pub burst_due: Cell<bool>,
+        pub burst_began: Cell<Option<i64>>,
+        pub keep: RefCell<Option<glib::SourceId>>,
+        pub resize: RefCell<Option<glib::SourceId>>,
+        pub watching: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
+    }
+
+    impl Default for Canvas {
+        fn default() -> Self {
+            Canvas {
+                part: Cell::new(Part::Garland),
+                still: Cell::new(false),
+                holiday: Cell::new(None),
+                motion: Cell::new(true),
+                art: RefCell::default(),
+                loading: Cell::new(None),
+                tick: RefCell::default(),
+                began: Cell::new(None),
+                now: Cell::new(0),
+                burst_due: Cell::new(false),
+                burst_began: Cell::new(None),
+                keep: RefCell::default(),
+                resize: RefCell::default(),
+                watching: RefCell::default(),
+            }
+        }
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Canvas {
+        const NAME: &'static str = "MailrsSeasonalCanvas";
+        type Type = super::Canvas;
+        type ParentType = gtk::Widget;
+
+        fn class_init(klass: &mut Self::Class) {
+            // Decoration: a screen reader reads the greeting beside it.
+            klass.set_accessible_role(gtk::AccessibleRole::Presentation);
+        }
+    }
+
+    impl ObjectImpl for Canvas {
+        fn constructed(&self) {
+            self.parent_constructed();
+            self.obj().set_can_target(false);
+        }
+
+        fn dispose(&self) {
+            self.unwatch();
+            self.stop();
+        }
+    }
+
+    impl WidgetImpl for Canvas {
+        fn request_mode(&self) -> gtk::SizeRequestMode {
+            gtk::SizeRequestMode::HeightForWidth
+        }
+
+        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+            let (nominal_w, nominal_h) = match self.part.get() {
+                Part::Scene { width } => (width, width * 300.0 / 520.0),
+                Part::Garland => (272.0, 64.0),
+            };
+            match orientation {
+                gtk::Orientation::Horizontal => (0, nominal_w as i32, -1, -1),
+                _ => {
+                    let h = if for_size > 0 {
+                        (for_size as f32 * nominal_h / nominal_w).ceil() as i32
+                    } else {
+                        nominal_h as i32
+                    };
+                    // It draws to fit whatever it is given, so it asks for no
+                    // minimum and only hopes for its natural height.
+                    (0, h, -1, -1)
+                }
+            }
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            self.parent_size_allocate(width, height, baseline);
+            self.ensure();
+        }
+
+        fn map(&self) {
+            self.parent_map();
+            if let Some(keep) = self.keep.take() {
+                keep.remove();
+            }
+            self.watch();
+            self.ensure();
+            self.retick();
+        }
+
+        fn unmap(&self) {
+            self.burst_due.set(false);
+            self.unwatch();
+            self.stop();
+            if let Some(resize) = self.resize.take() {
+                resize.remove();
+            }
+            let weak = self.obj().downgrade();
+            if let Some(old) = self.keep.replace(Some(glib::timeout_add_seconds_local_once(
+                KEEP,
+                move || {
+                    if let Some(canvas) = weak.upgrade() {
+                        canvas.imp().keep.take();
+                        if !canvas.is_mapped() {
+                            canvas.imp().art.take();
+                            canvas.imp().loading.take();
+                        }
+                    }
+                },
+            ))) {
+                old.remove();
+            }
+            self.parent_unmap();
+        }
+
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            let art = self.art.borrow();
+            let Some((_, art)) = art.as_ref() else {
+                return;
+            };
+            let obj = self.obj();
+            let (width, height) = (obj.width() as f32, obj.height() as f32);
+            let fit = match self.part.get() {
+                Part::Scene { .. } => (width / art.w).min(height / art.h),
+                Part::Garland => width / art.w,
+            };
+            let (left, top) = match self.part.get() {
+                Part::Scene { .. } => ((width - art.w * fit) / 2.0, (height - art.h * fit) / 2.0),
+                Part::Garland => (0.0, 0.0),
+            };
+            let seconds = self.seconds();
+            let fade = match (self.moving(), seconds) {
+                (true, Some(s)) => ease_out((s / FADE_SECONDS).min(1.0)) as f32,
+                _ => 1.0,
+            };
+            snapshot.save();
+            snapshot.translate(&graphene::Point::new(left, top));
+            snapshot.scale(fit, fit);
+            if fade < 1.0 {
+                snapshot.push_opacity(f64::from(fade));
+            }
+            draw(snapshot, &art.tree, &art.textures, seconds);
+            if let Some(began) = self.burst_began.get() {
+                let since = (self.now.get() - began) as f64 / 1e6;
+                if self.moving() && since < BURST_SECONDS {
+                    draw(snapshot, &art.confetti, &art.textures, Some(since));
+                }
+            }
+            if fade < 1.0 {
+                snapshot.pop();
+            }
+            snapshot.restore();
+        }
+    }
+
+    impl Canvas {
+        /// Whether the art moves now.
+        pub fn moving(&self) -> bool {
+            !self.still.get()
+                && self.motion.get()
+                && animations_on()
+                && self.obj().is_mapped()
+                && self.art.borrow().is_some()
+        }
+
+        /// Seconds into the art's motion, or none for the still frame.
+        fn seconds(&self) -> Option<f64> {
+            if !self.moving() {
+                return None;
+            }
+            self.began
+                .get()
+                .map(|began| (self.now.get() - began) as f64 / 1e6)
+        }
+
+        fn want(&self) -> Option<Want> {
+            let holiday = self.holiday.get()?;
+            let obj = self.obj();
+            let (width, height) = (obj.width() as f32, obj.height() as f32);
+            if width < 1.0 || height < 1.0 {
+                return None;
+            }
+            let factor = obj.scale_factor() as f32;
+            let (units, wide) = match self.part.get() {
+                Part::Scene { .. } => (width.min(height * 520.0 / 300.0) / 520.0, false),
+                Part::Garland => {
+                    let wide = width > 316.0;
+                    (width / if wide { 360.0 } else { 272.0 }, wide)
+                }
+            };
+            Some(Want {
+                holiday,
+                dark: adw::StyleManager::default().is_dark(),
+                eighths: (units * factor * 8.0).ceil().max(1.0) as u32,
+                wide,
+                still: self.still.get(),
+            })
+        }
+
+        /// Loads the art if what is loaded is not what is wanted.
+        pub fn ensure(&self) {
+            let obj = self.obj();
+            if !obj.is_mapped() {
+                return;
+            }
+            let Some(want) = self.want() else {
+                self.art.take();
+                return;
+            };
+            if self.loading.get() == Some(want) {
+                return;
+            }
+            if let Some((have, _)) = self.art.borrow().as_ref() {
+                let same = (have.holiday, have.dark, have.wide, have.still)
+                    == (want.holiday, want.dark, want.wide, want.still);
+                // Art drawn a little too small or a lot too big keeps
+                // serving until a resize settles.
+                let close = want.eighths <= have.eighths + have.eighths / 32
+                    && want.eighths * 2 >= have.eighths;
+                if same && close {
+                    return;
+                }
+                if same && self.resize.borrow().is_none() {
+                    let weak = obj.downgrade();
+                    let id = glib::timeout_add_local_once(Duration::from_millis(250), move || {
+                        if let Some(canvas) = weak.upgrade() {
+                            canvas.imp().resize.take();
+                            canvas.imp().start(canvas.imp().want());
+                        }
+                    });
+                    self.resize.replace(Some(id));
+                    return;
+                }
+                if same {
+                    return;
+                }
+            }
+            self.start(Some(want));
+        }
+
+        fn start(&self, want: Option<Want>) {
+            let Some(want) = want else { return };
+            if self.loading.get() == Some(want) {
+                return;
+            }
+            self.loading.set(Some(want));
+            let part = self.part.get();
+            let weak = self.obj().downgrade();
+            glib::spawn_future_local(async move {
+                let turn = TURN.with(Rc::clone);
+                let _turn = turn.lock().await;
+                let Some(canvas) = weak.upgrade() else { return };
+                if canvas.imp().loading.get() != Some(want) {
+                    return;
+                }
+                let art = crate::ui::texture::off_thread(crate::ui::texture::WAIT, move || {
+                    make(want, part)
+                })
+                .await
+                .flatten();
+                let Some(canvas) = weak.upgrade() else { return };
+                let imp = canvas.imp();
+                if imp.loading.get() != Some(want) {
+                    return;
+                }
+                imp.loading.take();
+                if let Some(art) = art {
+                    // A new size or a new style keeps the motion going; a
+                    // new holiday starts it afresh, with the penguin's entrance.
+                    let same_holiday = imp
+                        .art
+                        .borrow()
+                        .as_ref()
+                        .is_some_and(|(have, _)| have.holiday == want.holiday);
+                    imp.art.replace(Some((want, art)));
+                    if !same_holiday {
+                        imp.began.set(None);
+                    }
+                    imp.retick();
+                    canvas.queue_draw();
+                }
+            });
+        }
+
+        /// Starts or stops the tick to match whether the art moves.
+        pub fn retick(&self) {
+            let moving = self.moving();
+            let ticking = self.tick.borrow().is_some();
+            if moving && !ticking {
+                let id = self.obj().add_tick_callback(|canvas, clock| {
+                    let imp = canvas.imp();
+                    let now = clock.frame_time();
+                    imp.now.set(now);
+                    if imp.began.get().is_none() {
+                        imp.began.set(Some(now));
+                    }
+                    if imp.burst_due.take() {
+                        imp.burst_began.set(Some(now));
+                    }
+                    if let Some(began) = imp.burst_began.get()
+                        && (now - began) as f64 / 1e6 >= BURST_SECONDS
+                    {
+                        imp.burst_began.set(None);
+                    }
+                    canvas.queue_draw();
+                    glib::ControlFlow::Continue
+                });
+                self.tick.replace(Some(id));
+            } else if !moving && ticking {
+                self.stop();
+                self.began.set(None);
+                self.obj().queue_draw();
+            }
+        }
+
+        fn stop(&self) {
+            if let Some(tick) = self.tick.take() {
+                tick.remove();
+            }
+        }
+
+        /// While on screen, follow what changes the drawing: the style,
+        /// the display's scale and GTK's animation switch.
+        fn watch(&self) {
+            let mut watching = self.watching.borrow_mut();
+            if !watching.is_empty() {
+                return;
+            }
+            let obj = self.obj();
+            let style = adw::StyleManager::default();
+            let weak = obj.downgrade();
+            let id = style.connect_dark_notify(move |_| {
+                if let Some(canvas) = weak.upgrade() {
+                    canvas.imp().ensure();
+                }
+            });
+            watching.push((style.upcast(), id));
+            if let Some(settings) = gtk::Settings::default() {
+                let weak = obj.downgrade();
+                let id = settings.connect_gtk_enable_animations_notify(move |_| {
+                    if let Some(canvas) = weak.upgrade() {
+                        canvas.imp().retick();
+                        canvas.queue_draw();
+                    }
+                });
+                watching.push((settings.upcast(), id));
+            }
+            let weak = obj.downgrade();
+            let id = obj.connect_scale_factor_notify(move |_| {
+                if let Some(canvas) = weak.upgrade() {
+                    canvas.imp().ensure();
+                }
+            });
+            watching.push((obj.clone().upcast(), id));
+        }
+
+        fn unwatch(&self) {
+            for (object, id) in self.watching.take() {
+                object.disconnect(id);
+            }
+        }
+    }
+}
+
+fn ease_out(x: f64) -> f64 {
+    super::anim::Ease::Bezier(0.0, 0.0, 0.58, 1.0).at(x)
+}
+
+fn rect(r: Rect) -> graphene::Rect {
+    graphene::Rect::new(r.x, r.y, r.w, r.h)
+}
+
+/// Draws nodes at `seconds` into the motion, or at rest for none.
+fn draw(snapshot: &gtk::Snapshot, nodes: &[Node], textures: &[gdk::Texture], seconds: Option<f64>) {
+    for node in nodes {
+        match node {
+            Node::Leaf { at, texture } => {
+                if let Some(texture) = textures.get(*texture) {
+                    snapshot.append_texture(texture, &rect(*at));
+                }
+            }
+            Node::Group(group) => draw_group(snapshot, group, textures, seconds),
+        }
+    }
+}
+
+fn draw_group(
+    snapshot: &gtk::Snapshot,
+    group: &Group,
+    textures: &[gdk::Texture],
+    seconds: Option<f64>,
+) {
+    let pose = match (&group.anim, seconds) {
+        (Some(anim), Some(s)) => anim.pose(s),
+        _ => Pose::REST,
+    };
+    // A piece that faded out and has not begun again has nothing to draw.
+    if pose.opacity <= 0.002 {
+        return;
+    }
+    snapshot.save();
+    if let Some([a, b, c, d, e, f]) = group.matrix {
+        let matrix = graphene::Matrix::from_2d(
+            f64::from(a),
+            f64::from(b),
+            f64::from(c),
+            f64::from(d),
+            f64::from(e),
+            f64::from(f),
+        );
+        snapshot.transform(Some(&gsk::Transform::new().matrix(&matrix)));
+    }
+    let clipped = group.clip.is_some();
+    if let Some([cx, cy, rx, ry]) = group.clip {
+        let size = graphene::Size::new(rx, ry);
+        let ellipse = gsk::RoundedRect::new(
+            graphene::Rect::new(cx - rx, cy - ry, rx * 2.0, ry * 2.0),
+            size,
+            size,
+            size,
+            size,
+        );
+        snapshot.push_rounded_clip(&ellipse);
+    }
+    if let (Some(anim), Some(_)) = (&group.anim, seconds) {
+        let (ox, oy) = anim.origin;
+        snapshot.translate(&graphene::Point::new(ox, oy));
+        snapshot.translate(&graphene::Point::new(pose.tx as f32, pose.ty as f32));
+        snapshot.rotate(pose.rot as f32);
+        snapshot.scale(pose.sx as f32, pose.sy as f32);
+        snapshot.translate(&graphene::Point::new(-ox, -oy));
+    }
+    let faded = pose.opacity < 0.999;
+    if faded {
+        snapshot.push_opacity(pose.opacity);
+    }
+    draw(snapshot, &group.kids, textures, seconds);
+    if faded {
+        snapshot.pop();
+    }
+    if clipped {
+        snapshot.pop();
+    }
+    snapshot.restore();
+}

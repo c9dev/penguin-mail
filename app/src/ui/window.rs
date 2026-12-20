@@ -1298,6 +1298,15 @@ impl MainWindow {
             settings.show_avatars,
             settings.show_protection,
         );
+        window.dress_season();
+        window.list.garland.allow(window.split.is_collapsed());
+        let weak = Rc::downgrade(&window);
+        window.split.connect_collapsed_notify(move |split| {
+            if let Some(win) = weak.upgrade() {
+                win.list.garland.allow(split.is_collapsed());
+            }
+        });
+        window.greet_season();
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
             if let Some(window) = weak.upgrade() {
@@ -4395,7 +4404,8 @@ impl MainWindow {
     /// `MAILRS_DEMO_ADD_ACCOUNT` opens Add Account on one of its stages
     /// (see `ui::add_account::preview`), `MAILRS_DEMO_FIRST_RUN` shows the
     /// first-run page over the sample accounts, and
-    /// `MAILRS_DEMO_ACTION` activates a window action such as
+    /// `MAILRS_DEMO_PREFERENCES` opens Preferences on a page by name,
+    /// and `MAILRS_DEMO_ACTION` activates a window action such as
     /// `shortcuts`, or one with a target such as `account-rules(int64
     /// 1)`. With a thread to open, the action waits for it, so
     /// `toggle-vip` has a sender to add.
@@ -4414,6 +4424,9 @@ impl MainWindow {
             if std::env::var_os("MAILRS_DEMO_OFFLINE").is_some() {
                 this.calendar.synced(true);
                 this.calendar.synced(false);
+            }
+            if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
+                this.show_preferences_page(&page);
             }
             if let Ok(query) = std::env::var("MAILRS_DEMO_SEARCH") {
                 this.list.open_search();
@@ -4794,6 +4807,48 @@ impl MainWindow {
         self.toast(&vip_message(added, sender.display()));
     }
 
+    /// Dresses the window for today's holiday, or strips it: the style
+    /// classes that carry the accent, the garlands and the empty panes.
+    fn dress_season(&self) {
+        let settings = self.settings();
+        let holiday = super::seasonal::current(&settings.seasonal);
+        let motion = settings.seasonal.motion;
+        super::seasonal::mark(&self.window, &settings.seasonal);
+        self.sidebar.garland.set(holiday, motion);
+        self.list.set_season(holiday, motion);
+        for view in self.views() {
+            view.set_season(holiday, motion);
+        }
+    }
+
+    /// The greeting toast on a holiday's first day, once per holiday and
+    /// year. Turn Off switches Seasonal Touches off.
+    fn greet_season(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        // After the window has settled, as the mockup's toast rises late.
+        glib::timeout_add_local_once(std::time::Duration::from_millis(900), move || {
+            let Some(win) = weak.upgrade() else { return };
+            let seasonal = win.settings().seasonal;
+            let today = super::seasonal::today();
+            let Some(holiday) = super::seasonal::current(&seasonal) else {
+                return;
+            };
+            if !seasonal.greeting_due(holiday, today) || !win.window.is_visible() {
+                return;
+            }
+            let Some(app) = win.app.upgrade() else { return };
+            if let Some(change) = mailrs_client::seasonal::Seasonal::greeted(holiday, today) {
+                app.change_settings(Change::Seasonal(change));
+            }
+            let toast = super::seasonal::greeting(holiday, move || {
+                app.change_settings(Change::Seasonal(
+                    mailrs_client::seasonal::SeasonalChange::Touches(false),
+                ));
+            });
+            win.toasts.add_toast(toast);
+        });
+    }
+
     /// Brings what is on screen back in line after a settings change.
     /// `Effects` comes in the order the window wants: the accounts first,
     /// because the rows and the smart mailbox on screen read what it sets.
@@ -4875,6 +4930,7 @@ impl MainWindow {
                     view.set_toolbar(settings.toolbar.as_deref());
                 }
             }
+            Effect::Seasonal => self.dress_season(),
             Effect::ListNotices => {
                 for view in self.views() {
                     view.set_hidden_lists(settings.hidden_list_notices.clone());
@@ -5056,8 +5112,13 @@ impl MainWindow {
             return;
         };
         let kept_here = mailrs_client::offered::kept_here_lines(&self.accounts());
-        let about =
-            crate::ui::about::About::new(app.can_update(), &self.core.store_path, &kept_here);
+        let season = super::seasonal::current(&self.settings().seasonal);
+        let about = crate::ui::about::About::new(
+            app.can_update(),
+            &self.core.store_path,
+            &kept_here,
+            season,
+        );
         if let Some(state) = app.update_state() {
             about.show_update(&state);
         }

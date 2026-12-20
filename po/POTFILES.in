@@ -272,3 +272,7 @@ sync/src/services/google/mod.rs
 domain/src/contact.rs
 app/src/ui/composer/ai.rs
 app/src/ui/window/rule_from.rs
+client/src/seasonal.rs
+app/src/ui/seasonal/mod.rs
+app/src/ui/seasonal/prefs.rs
+app/src/ui/window/searching.rs
