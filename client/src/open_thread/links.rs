@@ -65,6 +65,10 @@ pub fn unescape(raw: &str) -> Option<String> {
     while at < bytes.len() {
         if bytes[at] == b'%' {
             let pair = raw.get(at + 1..at + 3)?;
+            // `from_str_radix` takes a leading sign, which an escape never has.
+            if !pair.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return None;
+            }
             out.push(u8::from_str_radix(pair, 16).ok()?);
             at += 3;
         } else {
@@ -132,6 +136,17 @@ pub fn preview(href: &str, text: &str) -> Option<Preview> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_escape_is_two_hex_digits_and_nothing_else() {
+        assert_eq!(unescape("a%20b").as_deref(), Some("a b"));
+        assert_eq!(unescape("%C3%A9").as_deref(), Some("\u{e9}"));
+        // Rust's own radix parse takes a sign, which an escape never has.
+        assert_eq!(unescape("%+1"), None);
+        assert_eq!(unescape("%-1"), None);
+        assert_eq!(unescape("%2"), None);
+        assert_eq!(unescape("%zz"), None);
+    }
+
     use super::*;
 
     fn labels(href: &str) -> Vec<String> {
