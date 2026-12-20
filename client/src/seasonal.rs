@@ -222,7 +222,7 @@ pub fn active(today: NaiveDate, wanted: impl Fn(Holiday) -> bool) -> Option<Holi
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Seasonal {
-    /// The garland, the dressed-up penguin and the greeting.
+    /// The dressed-up penguin in the sidebar's corner and the greeting.
     pub touches: bool,
     /// The season's accent in place of the desktop's.
     pub colour: bool,

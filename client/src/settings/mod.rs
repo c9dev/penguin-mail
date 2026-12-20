@@ -85,7 +85,7 @@ pub struct Settings {
     pub notification_preview_length: NotificationPreviewLength,
     /// What the top bar's tray icon shows, if the desktop has one.
     pub top_bar_icon: TopBarIcon,
-    /// Holiday dress for the garland, the empty panes and the icon.
+    /// Holiday dress for the sidebar's penguin, the empty panes and the icon.
     pub seasonal: crate::seasonal::Seasonal,
     /// The general default account; each task can follow it or keep its context.
     pub default_account: Option<String>,

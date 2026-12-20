@@ -214,27 +214,15 @@ impl MainWindow {
     }
 
     /// Hands the calendar the accounts just read, and shows or hides the
-    /// switch: it shows once a running account offers a calendar (ruling
-    /// R9), unless no account has mail. The first read also goes back to
-    /// the space shown last.
+    /// switch: it shows with any account, since a calendar link needs no
+    /// account that offers a calendar, and the calendar space says so when
+    /// none does. The first read also goes back to the space shown last.
     pub(super) fn accounts_for_calendar(self: &Rc<Self>, accounts: &[Account]) {
-        let mut started = Vec::new();
-        let mut waiting = false;
-        for account in accounts {
-            match self.core.account(account.id) {
-                Some(running) => started.push(running.services().offers()),
-                None => waiting = true,
-            }
-        }
         let remembered = self.settings().space;
         // With calendar accounts alone there is no mail to switch to: the
         // calendar shows, and the switch stays away.
         let only_calendars = mailrs_client::offered::only_calendars(accounts);
-        // Contacts is always one of the spaces, so the switch shows with
-        // any account that has mail; the Calendar toggle waits for an
-        // account that offers one.
-        let calendar =
-            mailrs_client::offered::offers_calendar_toggle(&started, waiting, remembered);
+        let calendar = !accounts.is_empty();
         self.sidebar.set_calendar_offered(calendar);
         let visible = !only_calendars && !accounts.is_empty();
         self.sidebar.set_switch_visible(visible);

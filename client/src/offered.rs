@@ -57,7 +57,7 @@ pub fn only_calendars(accounts: &[Account]) -> bool {
 /// Whether the window may show `space`. With calendar accounts alone the
 /// calendar is the one space there is, shown though no switch offers it,
 /// and there is no mail to show, nor contacts. Otherwise the calendar shows
-/// only while an account offers one.
+/// once the window has an account: a link needs none that offers a calendar.
 pub fn may_show(
     space: crate::settings::Space,
     calendar_offered: bool,
@@ -68,21 +68,6 @@ pub fn may_show(
         crate::settings::Space::Calendar => only_calendars(accounts) || calendar_offered,
         crate::settings::Space::Contacts => !accounts.is_empty() && !only_calendars(accounts),
     }
-}
-
-/// Whether the switch offers the Calendar toggle. `started` holds
-/// what each running account offers; `waiting` says some account has not
-/// started yet. Once one running account offers a calendar the switch
-/// shows. Until the accounts have started nobody knows, so the switch
-/// follows the space the window opened on last, which keeps it from
-/// blinking away and back for someone who uses the calendar.
-pub fn offers_calendar_toggle(
-    started: &[Offers],
-    waiting: bool,
-    remembered: crate::settings::Space,
-) -> bool {
-    started.iter().any(|offers| offers.calendar)
-        || (waiting && remembered == crate::settings::Space::Calendar)
 }
 
 /// Whether the category bar shows over `mailbox`: the person has
@@ -655,6 +640,28 @@ pub fn calendar_link(account: &Account, offers: Offers) -> Calendar {
     }
 }
 
+/// Whether no account reaches a calendar, and then the Gmail accounts that
+/// hold none until the person connects it, with their addresses. A link
+/// subscription needs no account, so the calendar space opens either way.
+pub fn no_calendar(accounts: &[(Account, Offers, Withheld)]) -> Option<Vec<(AccountId, String)>> {
+    let reaches = |account: &Account, offers: Offers| {
+        offers.calendar && !calendar_link(account, offers).shows_connect()
+    };
+    if accounts
+        .iter()
+        .any(|(account, offers, _)| reaches(account, *offers))
+    {
+        return None;
+    }
+    Some(
+        accounts
+            .iter()
+            .filter(|(account, offers, _)| calendar_link(account, *offers).shows_connect())
+            .map(|(account, _, _)| (account.id, account.email.clone()))
+            .collect(),
+    )
+}
+
 /// The rows Preferences shows under Not Available: one for each account
 /// that lacks something, as its address and one reason for each thing it
 /// lacks. The category bar needs no reason because it is not there.
@@ -1090,14 +1097,13 @@ mod tests {
     use mailrs_domain::{Account, AccountState, Provider, RemoveSetting};
     use mailrs_store::pop3::{FailReason, Failing};
     use mailrs_store::services::Miss;
-    use mailrs_sync::{Missing, Offers};
+    use mailrs_sync::{Missing, Offers, Withheld};
 
     use super::{
         Calendar, calendar_link, failing_lines, held_back_line, hides_addresses, kept_here_lines,
-        offers_calendar_toggle, offers_for, reason, reason_on, remove_account_body,
-        still_held_line, withheld_for,
+        no_calendar, offers_for, reason, reason_on, remove_account_body, still_held_line,
+        withheld_for,
     };
-    use crate::settings::Space;
     use mailrs_domain::MailRoute;
 
     fn gmail_in(state: AccountState) -> Account {
@@ -1445,32 +1451,17 @@ mod tests {
     }
 
     #[test]
-    fn the_switch_shows_once_a_started_account_offers_a_calendar() {
-        assert!(offers_calendar_toggle(
-            &[NO_CALENDAR, Offers::EVERYTHING],
-            false,
-            Space::Mail
-        ));
-    }
-
-    #[test]
-    fn the_switch_hides_when_no_started_account_offers_a_calendar() {
-        assert!(!offers_calendar_toggle(
-            &[NO_CALENDAR],
-            false,
-            Space::Calendar
-        ));
-        assert!(!offers_calendar_toggle(&[], false, Space::Calendar));
-    }
-
-    #[test]
-    fn before_the_accounts_start_the_switch_follows_the_last_space() {
-        assert!(offers_calendar_toggle(
-            &[NO_CALENDAR],
-            true,
-            Space::Calendar
-        ));
-        assert!(!offers_calendar_toggle(&[], true, Space::Mail));
+    fn a_link_needs_no_account_so_the_space_opens_with_none_reaching_a_calendar() {
+        let none = (gmail(), NO_CALENDAR, Withheld::NONE);
+        assert_eq!(no_calendar(&[]), Some(vec![]));
+        assert_eq!(
+            no_calendar(std::slice::from_ref(&none)),
+            Some(vec![(1, "me@gmail.com".into())])
+        );
+        let plain = (fastmail(), NO_CALENDAR, Withheld::NONE);
+        assert_eq!(no_calendar(&[plain]), Some(vec![]));
+        let reads = (fastmail(), Offers::EVERYTHING, Withheld::NONE);
+        assert_eq!(no_calendar(&[none, reads]), None);
     }
 
     fn gmail() -> Account {

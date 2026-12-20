@@ -40,7 +40,7 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
     };
     let touches = row(
         gettext("Seasonal Touches"),
-        gettext("Garland, the dressed-up penguin and a greeting"),
+        gettext("The dressed-up penguin, the season's color and a greeting"),
         seasonal.touches,
         SeasonalChange::Touches,
     );

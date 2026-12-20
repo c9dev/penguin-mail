@@ -883,6 +883,9 @@ const HTML_BODY_CSS: &str = "@font-face{font-family:Helvetica;src:local(\"Libera
 color:#1d1d20;overflow-wrap:break-word;overflow-x:auto;container-type:inline-size}\
 img{max-width:100cqw !important;height:auto !important}\
 table{max-width:100%}a{color:#1c71d8}\
+.markdown table{border-collapse:collapse}\
+.markdown th,.markdown td{border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:4px 10px}\
+.markdown th{background:color-mix(in srgb,currentColor 8%,transparent)}\
 a:focus-visible{outline:2px solid var(--accent,#1c71d8);outline-offset:2px}";
 
 /// The button that shows the quoted history, drawn in the page's colours
@@ -1287,6 +1290,19 @@ mod tests {
             HTML_BODY_CSS.contains("table{max-width:100%}"),
             "{HTML_BODY_CSS}"
         );
+    }
+
+    /// Tables drawn from Markdown get a grid, and the rules name the
+    /// Markdown wrapper so a sender's own tables keep their layout.
+    #[test]
+    fn only_markdown_tables_get_a_grid() {
+        for rule in HTML_BODY_CSS
+            .split('}')
+            .filter(|rule| rule.contains("border:1px"))
+        {
+            assert!(rule.starts_with(".markdown "), "{rule}");
+        }
+        assert!(HTML_BODY_CSS.contains(".markdown th,.markdown td{border:1px solid"));
     }
 
     /// A picture's width limit is the message's width, not its cell's.

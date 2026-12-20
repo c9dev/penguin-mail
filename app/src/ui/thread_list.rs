@@ -145,8 +145,6 @@ pub struct ThreadList {
     empty: adw::StatusPage,
     /// The empty inbox in season: the scene and its line.
     zero: super::seasonal::Page,
-    /// The garland over the header, shown only in a narrow window.
-    pub garland: super::seasonal::Garland,
     /// Whether the person's holiday is on, for the empty inbox.
     season: Cell<Option<mailrs_client::seasonal::Holiday>>,
     /// The empty list is the inbox's: the one that gets the scene.
@@ -480,9 +478,7 @@ impl ThreadList {
             .revealed(false)
             .build();
         let toolbar = adw::ToolbarView::new();
-        let garland = super::seasonal::Garland::wrap(&header);
-        garland.allow(false);
-        toolbar.add_top_bar(&garland.widget);
+        toolbar.add_top_bar(&header);
         toolbar.add_top_bar(&categories_slot);
         toolbar.add_top_bar(&search_bar);
         toolbar.add_top_bar(&banner);
@@ -538,7 +534,6 @@ impl ThreadList {
             stack,
             empty,
             zero,
-            garland,
             season: Cell::new(None),
             zero_inbox: Cell::new(false),
             store,
@@ -1028,7 +1023,6 @@ impl ThreadList {
     pub fn set_season(&self, holiday: Option<mailrs_client::seasonal::Holiday>, motion: bool) {
         self.season.set(holiday);
         self.zero.set(holiday, motion);
-        self.garland.set(holiday, motion);
         if self.stack.visible_child_name().as_deref() != Some("list")
             && self.stack.visible_child_name().as_deref() != Some("loading")
         {

@@ -17,7 +17,7 @@ use gtk::{gdk, gio, glib, graphene, gsk};
 use mailrs_client::seasonal::Holiday;
 
 use super::anim::Pose;
-use super::art::{Art, Group, Look, Node, RawGarlands, RawScene, Rect};
+use super::art::{Art, Group, Look, Node, RawScene, Rect};
 
 /// How long art stays drawn after its widget leaves the screen.
 const KEEP: u32 = 30;
@@ -25,14 +25,21 @@ const KEEP: u32 = 30;
 const BURST_SECONDS: f64 = 2.2;
 /// The scene fades in over this long, as the mockup's `.scene-wrap`.
 const FADE_SECONDS: f64 = 0.4;
+/// How long the art plays after it comes into view. Then the tick stops
+/// and the last frame stays, so an idle window costs no frames.
+const SETTLE_SECONDS: f64 = 8.0;
+
+/// Whether the art has played long enough to stop. A burst of confetti
+/// finishes first.
+fn settled(elapsed: f64, burst_on: bool) -> bool {
+    elapsed >= SETTLE_SECONDS && !burst_on
+}
 
 /// What a canvas draws.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Part {
     /// A scene, wanting `width` units of room at most.
     Scene { width: f32 },
-    /// The strip along the top of a column.
-    Garland,
 }
 
 /// What the loaded art was drawn for.
@@ -42,8 +49,6 @@ pub struct Want {
     dark: bool,
     /// Device pixels to a unit of art, in eighths.
     eighths: u32,
-    /// For a garland, whether the wide strip is the one wanted.
-    wide: bool,
     still: bool,
 }
 
@@ -79,7 +84,7 @@ impl Canvas {
     /// Whether the person's Moving Decorations switch is on.
     pub fn set_motion(&self, on: bool) {
         if self.imp().motion.replace(on) != on {
-            self.imp().retick();
+            self.imp().wake();
             self.queue_draw();
         }
     }
@@ -91,6 +96,7 @@ impl Canvas {
         let imp = self.imp();
         if !imp.still.get() && imp.motion.get() && animations_on() {
             imp.burst_due.set(true);
+            imp.retick();
             self.queue_draw();
         }
     }
@@ -122,11 +128,6 @@ fn make(want: Want, part: Part) -> Option<Art> {
     };
     let raw: RawScene = match part {
         Part::Scene { .. } => serde_json::from_slice(&read(format!("{name}.json"))?).ok()?,
-        Part::Garland => {
-            let garlands: RawGarlands =
-                serde_json::from_slice(&read(format!("{name}-garland.json"))?).ok()?;
-            garlands.for_width(if want.wide { 360.0 } else { 272.0 })
-        }
     };
     let sketch = raw.sketch(&look, matches!(part, Part::Scene { .. }) && !want.still);
     let textures = super::art::render(&sketch, &look)?;
@@ -155,6 +156,8 @@ mod imp {
         /// The frame time the art's motion counts from, and the latest.
         pub began: Cell<Option<i64>>,
         pub now: Cell<i64>,
+        /// The art has played its time and stands still at its last frame.
+        pub settled: Cell<bool>,
         pub burst_due: Cell<bool>,
         pub burst_began: Cell<Option<i64>>,
         pub keep: RefCell<Option<glib::SourceId>>,
@@ -165,7 +168,7 @@ mod imp {
     impl Default for Canvas {
         fn default() -> Self {
             Canvas {
-                part: Cell::new(Part::Garland),
+                part: Cell::new(Part::Scene { width: 300.0 }),
                 still: Cell::new(false),
                 holiday: Cell::new(None),
                 motion: Cell::new(true),
@@ -174,6 +177,7 @@ mod imp {
                 tick: RefCell::default(),
                 began: Cell::new(None),
                 now: Cell::new(0),
+                settled: Cell::new(false),
                 burst_due: Cell::new(false),
                 burst_began: Cell::new(None),
                 keep: RefCell::default(),
@@ -215,7 +219,6 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
             let (nominal_w, nominal_h) = match self.part.get() {
                 Part::Scene { width } => (width, width * 300.0 / 520.0),
-                Part::Garland => (272.0, 64.0),
             };
             match orientation {
                 gtk::Orientation::Horizontal => (0, nominal_w as i32, -1, -1),
@@ -244,7 +247,7 @@ mod imp {
             }
             self.watch();
             self.ensure();
-            self.retick();
+            self.wake();
         }
 
         fn unmap(&self) {
@@ -281,11 +284,9 @@ mod imp {
             let (width, height) = (obj.width() as f32, obj.height() as f32);
             let fit = match self.part.get() {
                 Part::Scene { .. } => (width / art.w).min(height / art.h),
-                Part::Garland => width / art.w,
             };
             let (left, top) = match self.part.get() {
                 Part::Scene { .. } => ((width - art.w * fit) / 2.0, (height - art.h * fit) / 2.0),
-                Part::Garland => (0.0, 0.0),
             };
             let seconds = self.seconds();
             let fade = match (self.moving(), seconds) {
@@ -327,6 +328,9 @@ mod imp {
             if !self.moving() {
                 return None;
             }
+            if self.settled.get() {
+                return Some(SETTLE_SECONDS);
+            }
             self.began
                 .get()
                 .map(|began| (self.now.get() - began) as f64 / 1e6)
@@ -340,18 +344,13 @@ mod imp {
                 return None;
             }
             let factor = obj.scale_factor() as f32;
-            let (units, wide) = match self.part.get() {
-                Part::Scene { .. } => (width.min(height * 520.0 / 300.0) / 520.0, false),
-                Part::Garland => {
-                    let wide = width > 316.0;
-                    (width / if wide { 360.0 } else { 272.0 }, wide)
-                }
+            let units = match self.part.get() {
+                Part::Scene { .. } => width.min(height * 520.0 / 300.0) / 520.0,
             };
             Some(Want {
                 holiday,
                 dark: adw::StyleManager::default().is_dark(),
                 eighths: (units * factor * 8.0).ceil().max(1.0) as u32,
-                wide,
                 still: self.still.get(),
             })
         }
@@ -370,8 +369,8 @@ mod imp {
                 return;
             }
             if let Some((have, _)) = self.art.borrow().as_ref() {
-                let same = (have.holiday, have.dark, have.wide, have.still)
-                    == (want.holiday, want.dark, want.wide, want.still);
+                let same =
+                    (have.holiday, have.dark, have.still) == (want.holiday, want.dark, want.still);
                 // Art drawn a little too small or a lot too big keeps
                 // serving until a resize settles.
                 let close = want.eighths <= have.eighths + have.eighths / 32
@@ -435,17 +434,34 @@ mod imp {
                     if !same_holiday {
                         imp.began.set(None);
                     }
+                    if !same_holiday {
+                        imp.settled.set(false);
+                    }
                     imp.retick();
                     canvas.queue_draw();
                 }
             });
         }
 
-        /// Starts or stops the tick to match whether the art moves.
+        /// Plays the art again from the start: it came into view.
+        pub fn wake(&self) {
+            self.settled.set(false);
+            self.began.set(None);
+            self.retick();
+            self.obj().queue_draw();
+        }
+
+        /// Whether frames are still owed: the art is playing, or a burst is.
+        fn owes_frames(&self) -> bool {
+            self.moving()
+                && (!self.settled.get() || self.burst_due.get() || self.burst_began.get().is_some())
+        }
+
+        /// Starts or stops the tick to match whether frames are owed.
         pub fn retick(&self) {
-            let moving = self.moving();
+            let owed = self.owes_frames();
             let ticking = self.tick.borrow().is_some();
-            if moving && !ticking {
+            if owed && !ticking {
                 let id = self.obj().add_tick_callback(|canvas, clock| {
                     let imp = canvas.imp();
                     let now = clock.frame_time();
@@ -461,13 +477,30 @@ mod imp {
                     {
                         imp.burst_began.set(None);
                     }
+                    let elapsed = imp
+                        .began
+                        .get()
+                        .map_or(0.0, |began| (now - began) as f64 / 1e6);
+                    let burst_on = imp.burst_began.get().is_some();
+                    if !imp.settled.get() && settled(elapsed, burst_on) {
+                        imp.settled.set(true);
+                    }
                     canvas.queue_draw();
+                    if imp.settled.get() && !burst_on {
+                        // The last frame stays; the next map, focus or
+                        // change of season plays it again.
+                        imp.tick.take();
+                        return glib::ControlFlow::Break;
+                    }
                     glib::ControlFlow::Continue
                 });
                 self.tick.replace(Some(id));
-            } else if !moving && ticking {
+            } else if !owed && ticking {
                 self.stop();
-                self.began.set(None);
+                if !self.moving() {
+                    self.began.set(None);
+                    self.settled.set(false);
+                }
                 self.obj().queue_draw();
             }
         }
@@ -503,6 +536,17 @@ mod imp {
                     }
                 });
                 watching.push((settings.upcast(), id));
+            }
+            if let Some(window) = obj.root().and_downcast::<gtk::Window>() {
+                let weak = obj.downgrade();
+                let id = window.connect_is_active_notify(move |window| {
+                    if let Some(canvas) = weak.upgrade()
+                        && window.is_active()
+                    {
+                        canvas.imp().wake();
+                    }
+                });
+                watching.push((window.upcast(), id));
             }
             let weak = obj.downgrade();
             let id = obj.connect_scale_factor_notify(move |_| {
@@ -601,4 +645,23 @@ fn draw_group(
         snapshot.pop();
     }
     snapshot.restore();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SETTLE_SECONDS, settled};
+
+    #[test]
+    fn the_art_plays_for_its_time_and_then_stands_still() {
+        assert!(!settled(0.0, false));
+        assert!(!settled(SETTLE_SECONDS - 0.1, false));
+        assert!(settled(SETTLE_SECONDS, false));
+        assert!(settled(SETTLE_SECONDS + 30.0, false));
+    }
+
+    #[test]
+    fn a_burst_of_confetti_plays_out_before_the_art_settles() {
+        assert!(!settled(SETTLE_SECONDS + 1.0, true));
+        assert!(settled(SETTLE_SECONDS + 1.0, false));
+    }
 }

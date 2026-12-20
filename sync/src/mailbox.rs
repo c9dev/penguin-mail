@@ -888,8 +888,7 @@ impl<A: Accounts> Mailboxes<A> {
         ) {
             return Ok(Some(String::new()));
         }
-        let text = body
-            .text
+        let text = mailrs_mime::preview_text(&body)
             .filter(|text| !text.trim().is_empty())
             .or_else(|| body.html.map(|html| mailrs_mime::html::html_to_text(&html)));
         let text = text

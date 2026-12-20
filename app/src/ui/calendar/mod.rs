@@ -54,7 +54,7 @@ use gtk::{gdk, gio, glib};
 use mailrs_domain::calendar::series::{self, RepeatScope};
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{date_locale, fill_plural, gettext, with_reason};
+use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Listed;
@@ -91,6 +91,8 @@ pub struct Hooks {
     pub change: Box<dyn Fn(Change)>,
     /// Asks the account for the permissions it left out.
     pub grant: Box<dyn Fn(AccountId)>,
+    /// Opens the page that adds a calendar account.
+    pub add_calendar: Box<dyn Fn()>,
     /// Explains that what the person did needs a permission the account
     /// withheld, and offers to ask for it, as every other refusal of that
     /// kind does before a browser opens: the calendar permission for an
@@ -205,6 +207,9 @@ pub struct CalendarView {
     search_bar: gtk::SearchBar,
     search_entry: gtk::SearchEntry,
     views: gtk::Stack,
+    /// Over the views while no account reaches a calendar: connect one,
+    /// add one, or subscribe to a link, which needs none.
+    empty: adw::StatusPage,
     /// The quiet pill over the bottom of the grid or list that says older
     /// events are loading, or cannot load while offline.
     older_note: gtk::Box,
@@ -522,6 +527,12 @@ impl CalendarView {
         crate::ui::name(&older_spinner, &gettext("Loading older events"));
         let over_views = gtk::Overlay::builder().child(&views).build();
         over_views.add_overlay(&older_note);
+        let empty = adw::StatusPage::builder()
+            .icon_name("penguin-mail-calendar-symbolic")
+            .css_classes(["calendar-empty", "compact"])
+            .visible(false)
+            .build();
+        over_views.add_overlay(&empty);
         card.append(&over_views);
 
         let bin = adw::Bin::builder()
@@ -629,6 +640,7 @@ impl CalendarView {
                 search_bar,
                 search_entry,
                 views,
+                empty,
                 older_note,
                 older_spinner,
                 older_label,
@@ -1120,7 +1132,67 @@ impl CalendarView {
     /// and offers Connect instead of a reason.
     pub fn set_accounts(self: &Rc<Self>, accounts: Vec<CalendarAccount>) {
         self.accounts.replace(accounts);
+        self.show_empty();
         self.reload();
+    }
+
+    /// Fills the page that stands in for the grid while no account
+    /// reaches a calendar, or hides it.
+    fn show_empty(self: &Rc<Self>) {
+        let missing = mailrs_client::offered::no_calendar(&self.accounts.borrow());
+        self.empty.set_visible(missing.is_some());
+        let Some(connect) = missing else { return };
+        let (title, body) = match connect.is_empty() {
+            true => (
+                gettext("No Calendars Yet"),
+                gettext("Subscribe to a public calendar by its link, or add a calendar account."),
+            ),
+            false => (
+                gettext("Connect your Google calendar"),
+                gettext("Your browser opens once so you can allow it."),
+            ),
+        };
+        self.empty.set_title(&title);
+        self.empty.set_description(Some(&body));
+        let buttons = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .halign(gtk::Align::Center)
+            .build();
+        let button = |label: String, suggested: bool| {
+            let button = gtk::Button::builder()
+                .label(label)
+                .css_classes(["pill"])
+                .build();
+            if suggested {
+                button.add_css_class("suggested-action");
+            }
+            buttons.append(&button);
+            button
+        };
+        let first = connect.is_empty();
+        for (account, address) in connect {
+            let label = fill(&gettext("Connect {account}"), &[("account", &address)]);
+            let hooks = Rc::downgrade(self);
+            button(label, true).connect_clicked(move |_| {
+                if let Some(view) = hooks.upgrade() {
+                    (view.hooks.grant)(account);
+                }
+            });
+        }
+        let weak = Rc::downgrade(self);
+        button(gettext("Subscribe to Calendar Link…"), first).connect_clicked(move |_| {
+            if let Some(view) = weak.upgrade() {
+                view.list_changed(ListChange::Link);
+            }
+        });
+        let weak = Rc::downgrade(self);
+        button(gettext("Add Calendar"), false).connect_clicked(move |_| {
+            if let Some(view) = weak.upgrade() {
+                (view.hooks.add_calendar)();
+            }
+        });
+        self.empty.set_child(Some(&buttons));
     }
 
     /// What `read` makes of the preferences, without copying them all.

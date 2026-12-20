@@ -965,6 +965,11 @@ button.link.gmail-link image { -gtk-icon-size: 12px; }
   border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 
+/* The page over the grid while no account reaches a calendar. */
+.calendar-empty {
+  background: var(--view-bg-color);
+}
+
 /* The note over the bottom of the grid while older events load or cannot:
    a small pill, quiet, that never takes a click. */
 .older-note {
@@ -2488,11 +2493,6 @@ window.season-colour.season-valentine.app-dark { --accent-color: #f29ac4; }
 window.season-colour.season-easter.app-dark { --accent-color: #6fcf7f; }
 window.season-colour.season-halloween.app-dark { --accent-color: #ca91e1; }
 window.season-colour { --accent-fg-color: #ffffff; }
-
-/* A faint wash of the accent at the top of the sidebar, under the garland. */
-window.seasonal .sidebar-card {
-  background-image: linear-gradient(alpha(var(--accent-bg-color), 0.10), transparent 38%);
-}
 
 /* The greeting over an empty pane, and the line under it. */
 .season-heading { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }

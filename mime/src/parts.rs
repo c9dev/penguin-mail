@@ -128,6 +128,10 @@ impl Parts {
     }
 }
 
+/// What opens the HTML drawn from Markdown. Cached bodies keep it, so a
+/// preview can tell them from mail a sender made in HTML.
+pub(crate) const MARKDOWN_OPEN: &str = "<div class=\"markdown\">";
+
 /// The body the window shows for a message with these parts.
 pub fn body(parts: &Parts) -> MessageBody {
     let mut body = MessageBody {
@@ -171,7 +175,9 @@ pub fn body(parts: &Parts) -> MessageBody {
                         | pulldown_cmark::Options::ENABLE_STRIKETHROUGH,
                 ),
             );
-            body.html = Some(html);
+            // The class lets the reading pane draw tables with a grid for
+            // Markdown alone: a sender's own HTML decides its tables.
+            body.html = Some(format!("{MARKDOWN_OPEN}{html}</div>"));
             body.text = Some(source);
         } else if body.text.is_none() {
             body.text = Some(source);

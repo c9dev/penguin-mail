@@ -113,6 +113,8 @@ impl UndoPill {
 pub struct NextEvent {
     pub revealer: gtk::Revealer,
     pub button: gtk::Button,
+    /// The dressed-up penguin over the card's top edge, in season.
+    pub corner: super::seasonal::Corner,
     bar: gtk::Box,
     when: gtk::Label,
     what: gtk::Label,
@@ -151,10 +153,16 @@ impl NextEvent {
             .css_classes(["next-event"])
             .tooltip_text(gettext("Show in Calendar"))
             .build();
+        let corner = super::seasonal::Corner::row();
+        let stack = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .build();
+        stack.append(&corner.widget);
+        stack.append(&button);
         let revealer = gtk::Revealer::builder()
             .transition_type(gtk::RevealerTransitionType::Crossfade)
             .transition_duration(200)
-            .child(&button)
+            .child(&stack)
             .build();
         let css = gtk::CssProvider::new();
         if let Some(display) = gdk::Display::default() {
@@ -167,6 +175,7 @@ impl NextEvent {
         NextEvent {
             revealer,
             button,
+            corner,
             bar,
             when,
             what,
@@ -302,8 +311,6 @@ mod foot_tests {
 pub struct Sidebar {
     pub page: adw::ToolbarView,
     pub header: adw::HeaderBar,
-    /// Hangs over the top of the column in season.
-    pub garland: super::seasonal::Garland,
     /// The next event, above Undo Send at the foot of the card. Belongs
     /// to the Mail space only; hidden while the calendar shows.
     pub next: NextEvent,
@@ -653,8 +660,7 @@ impl Sidebar {
             .margin_start(8)
             .margin_end(8)
             .build();
-        let garland = super::seasonal::Garland::wrap(&header);
-        page.add_top_bar(&garland.widget);
+        page.add_top_bar(&header);
         page.set_content(Some(&content));
         let next = NextEvent::new();
         let undo = UndoPill::new();
@@ -670,7 +676,6 @@ impl Sidebar {
         let sidebar = Rc::new(Sidebar {
             page,
             header,
-            garland,
             next,
             undo,
             foot,
