@@ -371,6 +371,7 @@ impl Owned {
     /// and every open list read them again.
     pub(crate) fn accounts_changed(&self) {
         self.settings.changed();
+        self.carry_account_words();
         self.storage_accounts();
         self.unread_accounts();
         for list in self.open_lists() {
@@ -381,6 +382,44 @@ impl Owned {
             thread.accounts_changed();
         }
         self.spaces_changed();
+    }
+
+    /// What the person saved, carried to the places that hold it on this
+    /// thread or in the engine, as the GTK app does when it starts: the
+    /// keys, the week and the clock, what the engine does with bookings,
+    /// and the names and colors accounts wear. A change made later carries
+    /// the same parts one by one, in `change_settings`.
+    fn carry_saved_settings(&self) {
+        let settings = self.settings.settings();
+        mailrs_client::shortcuts::edit::apply(&settings);
+        mailrs_client::settings::carry::calendar_words(&settings);
+        mailrs_client::booking_reader::apply(&settings, self.core.demo);
+        self.carry_account_words();
+    }
+
+    /// The names and colors accounts wear in a row, a chip or a toast,
+    /// read for this thread. Contacts used to be the only one to set them,
+    /// so All Inboxes drew the default colors until it had been opened.
+    fn carry_account_words(&self) {
+        let (core, settings) = (Rc::clone(&self.core), self.settings.settings());
+        self.tasks.spawner().spawn(Box::pin(async move {
+            let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
+                return;
+            };
+            mailrs_client::format::set_account_labels(crate::recipients::labels(
+                &accounts, &settings,
+            ));
+            mailrs_client::format::set_account_colors(
+                settings
+                    .account_colors
+                    .iter()
+                    .filter_map(|(email, index)| {
+                        let id = accounts.iter().find(|a| a.email == *email)?.id;
+                        Some((id, *index))
+                    })
+                    .collect(),
+            );
+        }));
     }
 
     /// A wake or a network change: every account's connections are reset
@@ -470,6 +509,9 @@ impl Owned {
         }
         if effects.has(Effect::Calendar) {
             mailrs_client::settings::carry::calendar_words(&settings);
+        }
+        if effects.has(Effect::Bookings) {
+            mailrs_client::booking_reader::apply(&settings, self.core.demo);
         }
         // Week start, clock, declined events and birthdays
         // change what an open calendar and the next-event card show, as
@@ -644,7 +686,7 @@ impl Owner {
                 owned.start_contacts();
                 owned.start_unread();
                 owned.start_outside();
-                mailrs_client::shortcuts::edit::apply(&owned.settings.settings());
+                owned.carry_saved_settings();
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
                         let _ = spawner.spawn_local(command(Rc::clone(&owned)));

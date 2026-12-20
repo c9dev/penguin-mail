@@ -57,7 +57,7 @@ pub const WAIT_CEILING: std::time::Duration = std::time::Duration::from_secs(60)
 /// only the pages a thread touches take memory.
 pub const WORKER_STACK: usize = 8 << 20;
 
-pub use account::bookings::{set_file_away, set_reading};
+pub use account::bookings::{file_away, reading, set_file_away, set_reading};
 pub use account::reader::{Ask, Asking, BookingReader, set_reader};
 pub use account::{
     ALL_MAIL, AccountSync, DEFAULT_BODY_CACHE_BYTES, DEFAULT_WINDOW_DAYS, Emptied,

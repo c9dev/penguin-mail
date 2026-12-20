@@ -1000,3 +1000,65 @@ fn choosing_promotions_lists_promotions() {
         assert_eq!(after.selected, other, "{mode:?}: Rust keeps the tab chosen");
     }
 }
+
+/// The dots of the rows an account owns in All Inboxes.
+fn dots_of(shown: &Shown, account: i64) -> Vec<Option<u32>> {
+    shown
+        .rows
+        .iter()
+        .filter(|row| row.account == account)
+        .map(|row| row.account_dot)
+        .collect()
+}
+
+fn dana(running: &mut Running) -> i64 {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.accounts())
+        .unwrap()
+        .iter()
+        .find(|a| a.email == "dana@fernwood.example")
+        .unwrap()
+        .id
+}
+
+#[test]
+fn a_chosen_account_color_is_on_the_rows_from_the_first_list() {
+    let _demo = demo_lock();
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("settings.toml");
+    std::fs::write(&file, "[account_colors]\n\"dana@fernwood.example\" = 7\n").unwrap();
+    let _var = crate::common::DemoVar::set("MAILRS_SETTINGS", &file);
+    let mut running = Running::open(Mode::Thread);
+    let mut shown = Shown::open(&running);
+    shown.list.show(unified(StandardBox::Inbox));
+    shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+    let id = dana(&mut running);
+    let dots = dots_of(&shown, id);
+    assert!(!dots.is_empty());
+    assert!(
+        dots.iter().all(|dot| *dot == Some(7)),
+        "the dot ignored the color chosen before the start: {dots:?}"
+    );
+}
+
+#[test]
+fn a_color_chosen_now_reaches_the_rows_of_the_open_list() {
+    let _demo = demo_lock();
+    let mut running = Running::open(Mode::Thread);
+    let mut shown = Shown::open(&running);
+    shown.list.show(unified(StandardBox::Inbox));
+    shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+    let before = shown.set_rows();
+    let id = dana(&mut running);
+    assert!(dots_of(&shown, id).iter().all(|dot| *dot != Some(7)));
+    crate::common::change_settings(&mut running, |settings| {
+        settings.account_colors.insert("dana@fernwood.example".into(), 7);
+    });
+    running.mail.accounts_changed();
+    shown.until(&mut running, "the list again", |s| s.set_rows() > before);
+    assert!(
+        dots_of(&shown, id).iter().all(|dot| *dot == Some(7)),
+        "the dot kept the old color"
+    );
+}

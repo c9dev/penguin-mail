@@ -828,3 +828,67 @@ fn closing_the_sheet_drops_a_late_answer_and_keeps_what_was_used() {
         running.mail.close();
     }
 }
+
+/// Opens a demo core on a settings file holding `text`, the way a person's
+/// saved choices are there at a start.
+fn running_on(text: &str) -> (Running, super::common::DemoVar, tempfile::TempDir) {
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("settings.toml");
+    std::fs::write(&file, text).unwrap();
+    let var = super::common::DemoVar::set("MAILRS_SETTINGS", &file);
+    (Running::open(BOTH[0]), var, folder)
+}
+
+#[test]
+fn the_saved_booking_choices_reach_the_engine_at_a_start() {
+    let _demo = demo_lock();
+    let (mut running, _var, _folder) =
+        running_on("show_booking_cards = false\nfile_away_alerts = true\n");
+    // The owner has settled once it answers.
+    let mail = Arc::clone(&running.mail);
+    running.wait(30, mail.accounts()).unwrap();
+    assert!(!mailrs_sync::reading(), "Show Booking Cards was off when the app started");
+    assert!(mailrs_sync::file_away(), "File Away was on when the app started");
+    running.mail.close();
+    mailrs_sync::set_reading(true);
+    mailrs_sync::set_file_away(false);
+}
+
+#[test]
+fn a_booking_switch_reaches_the_engine_when_it_changes() {
+    let _demo = demo_lock();
+    let (mut running, _var, _folder) = running_on("");
+    assert!(!mailrs_sync::file_away());
+    let mail = Arc::clone(&running.mail);
+    let settings = running.wait(30, mail.open_settings()).unwrap();
+    let kept = Arc::clone(&settings);
+    assert!(
+        running
+            .wait(30, async move {
+                kept.set_switch("file-away-alerts".into(), true).await
+            })
+            .unwrap()
+    );
+    settings.close();
+    assert!(mailrs_sync::file_away(), "the switch was on but the engine never heard");
+    running.mail.close();
+    mailrs_sync::set_file_away(false);
+}
+
+#[test]
+fn the_saved_week_start_holds_after_a_start() {
+    let _demo = demo_lock();
+    let mut first_days = Vec::new();
+    for choice in ["monday", "sunday"] {
+        let (mut running, _var, _folder) = running_on(&format!("week_start = \"{choice}\"\n"));
+        let heard = Arc::new(super::calendar::Heard::default());
+        let _calendar = super::calendar::open(&mut running, &heard);
+        super::calendar::until("the week", &heard, |h| h.last_page().is_some());
+        first_days.push(super::calendar::first_day(&heard).unwrap());
+        running.mail.close();
+    }
+    assert_ne!(
+        first_days[0], first_days[1],
+        "a week that starts on Monday and one that starts on Sunday began on the same day"
+    );
+}
