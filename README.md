@@ -20,6 +20,13 @@ Mail and calendar for Linux, macOS and Windows, written in Rust.
 <a href="https://snapcraft.io/penguin-mail"><img src="https://snapcraft.io/en/dark/install.svg" height="56" alt="Get it from the Snap Store"></a>
 <a href="https://alternativeto.net/software/penguin-mail/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-wide-dark.svg" height="56" alt="Penguin Mail | AlternativeTo"></a>
 
+<br><br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/christmas-dark.svg">
+  <img src="docs/screenshots/christmas.svg" width="560" alt="Merry Christmas and a happy New Year. Thank you for using Penguin Mail.">
+</picture>
+
 </div>
 
 Penguin Mail is mail, calendar and contacts for Linux, macOS and Windows. It reads
