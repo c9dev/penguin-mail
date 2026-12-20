@@ -185,7 +185,7 @@ fn with_dot(icon: &ksni::Icon) -> ksni::Icon {
     let (w, h) = (icon.width as f32, icon.height as f32);
     let (cx, cy, r) = (w * 0.8, h * 0.8, w * 0.17);
     let mut data = icon.data.clone();
-    for (i, px) in data.chunks_exact_mut(4).enumerate() {
+    for (i, px) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let (x, y) = (
             (i as i32 % icon.width) as f32 + 0.5,
             (i as i32 / icon.width) as f32 + 0.5,
