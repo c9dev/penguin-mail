@@ -531,6 +531,9 @@ public final class MainModel {
         }
         await readLook()
         await calendar.open()
+        // Contacts opens with the window too: opening it on the first switch
+        // put its read in the middle of the switch, as a second stall.
+        await contacts.open()
         await spaces.refresh()
         if dayTask == nil {
             // "Yesterday" goes stale at midnight: Rust words the dates again.
