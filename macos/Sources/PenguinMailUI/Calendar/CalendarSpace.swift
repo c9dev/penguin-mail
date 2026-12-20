@@ -15,8 +15,11 @@ struct CalendarSpace: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
         } detail: {
             CalendarContent(model: model.calendar)
+                // On the detail column, where the room is: on the split view
+                // the system sets the items in the strip above the sidebar,
+                // and New Event ends up behind the double arrow.
+                .toolbar { CalendarToolbar(model: model.calendar) }
         }
-        .toolbar { CalendarToolbar(model: model.calendar) }
         .calendarSheets(model.calendar.side)
         .eventEditor(model.calendar)
         .sheet(isPresented: Bindable(model.calendar).dateAsked) {
@@ -34,7 +37,12 @@ struct CalendarSpace: View {
         .onChange(of: searchShown) {
             if !searchShown, model.calendar.searching { model.calendar.endSearch() }
         }
+        // The window keeps its title, which the Window menu and Mission
+        // Control read. Drawn in the toolbar it takes 140 points the search
+        // field needs, and the switch above the sidebar already says where
+        // you are.
         .navigationTitle(tr("Calendar"))
+        .toolbar(removing: .title)
     }
 }
 

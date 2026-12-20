@@ -39,7 +39,10 @@ struct CalendarToolbar: ToolbarContent {
             .help(model.bar?.next ?? "")
             .accessibilityLabel(model.bar?.next ?? "")
         }
-        ToolbarItem(placement: .principal) {
+        // Beside the arrows, not centered: a centered title leaves each side
+        // of the bar half the width, and the search field folds into a
+        // button there is room for.
+        ToolbarItem(placement: .navigation) {
             if let bar = model.bar {
                 HStack(spacing: 4) {
                     Text(bar.title).font(.title3.bold())
