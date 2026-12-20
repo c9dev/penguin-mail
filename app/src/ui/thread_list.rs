@@ -143,6 +143,14 @@ pub struct ThreadList {
     narrow: Cell<bool>,
     stack: gtk::Stack,
     empty: adw::StatusPage,
+    /// The empty inbox in season: the scene and its line.
+    zero: super::seasonal::Page,
+    /// The garland over the header, shown only in a narrow window.
+    pub garland: super::seasonal::Garland,
+    /// Whether the person's holiday is on, for the empty inbox.
+    season: Cell<Option<mailrs_client::seasonal::Holiday>>,
+    /// The empty list is the inbox's: the one that gets the scene.
+    zero_inbox: Cell<bool>,
     store: gio::ListStore,
     selection: gtk::MultiSelection,
     view: gtk::ListView,
@@ -378,6 +386,8 @@ impl ThreadList {
             .build();
         stack.add_named(&scroller, Some("list"));
         stack.add_named(&empty, Some("empty"));
+        let zero = super::seasonal::Page::new(super::seasonal::Words::Zero);
+        stack.add_named(&zero.widget, Some("zero"));
         stack.add_named(&spinner, Some("loading"));
 
         let search_entry = gtk::SearchEntry::builder()
@@ -470,7 +480,9 @@ impl ThreadList {
             .revealed(false)
             .build();
         let toolbar = adw::ToolbarView::new();
-        toolbar.add_top_bar(&header);
+        let garland = super::seasonal::Garland::wrap(&header);
+        garland.allow(false);
+        toolbar.add_top_bar(&garland.widget);
         toolbar.add_top_bar(&categories_slot);
         toolbar.add_top_bar(&search_bar);
         toolbar.add_top_bar(&banner);
@@ -525,6 +537,10 @@ impl ThreadList {
             narrow: Cell::new(false),
             stack,
             empty,
+            zero,
+            garland,
+            season: Cell::new(None),
+            zero_inbox: Cell::new(false),
             store,
             selection,
             view,
@@ -987,12 +1003,39 @@ impl ThreadList {
         self.muted.set(false);
         self.empty.set_title(empty_title);
         self.empty.set_icon_name(Some(empty_icon));
-        self.stack
-            .set_visible_child_name(if self.rows.borrow().is_empty() {
-                "empty"
-            } else {
-                "list"
-            });
+        let was_empty = old.is_empty();
+        let now_empty = self.rows.borrow().is_empty();
+        self.zero_inbox.set(empty_title == gettext("Inbox Zero"));
+        let page = if !now_empty {
+            "list"
+        } else if self.season.get().is_some() && self.zero_inbox.get() {
+            "zero"
+        } else {
+            "empty"
+        };
+        // The burst marks the moment the inbox empties, not each refresh
+        // of one that already is.
+        if page == "zero"
+            && !was_empty
+            && self.stack.visible_child_name().as_deref() == Some("list")
+        {
+            self.zero.burst();
+        }
+        self.stack.set_visible_child_name(page);
+    }
+
+    /// Dresses the empty inbox for `holiday`, or strips it.
+    pub fn set_season(&self, holiday: Option<mailrs_client::seasonal::Holiday>, motion: bool) {
+        self.season.set(holiday);
+        self.zero.set(holiday, motion);
+        self.garland.set(holiday, motion);
+        if self.stack.visible_child_name().as_deref() != Some("list")
+            && self.stack.visible_child_name().as_deref() != Some("loading")
+        {
+            let zero = holiday.is_some() && self.zero_inbox.get();
+            self.stack
+                .set_visible_child_name(if zero { "zero" } else { "empty" });
+        }
     }
 
     /// Adds a page of older rows at the end, leaving the selection alone.

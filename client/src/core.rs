@@ -438,7 +438,12 @@ impl Core {
         let own = self
             .db
             .read(move |c| {
-                let Some(account) = accounts::account_by_email(c, &address)? else {
+                // The Google account at the address, which may sit beside a
+                // mail account of another provider that holds the same one.
+                let Some(account) = accounts::accounts_at(c, &address)?
+                    .into_iter()
+                    .find(|a| a.provider == mailrs_domain::Provider::Gmail)
+                else {
                     return Ok(false);
                 };
                 Ok(accounts::google_sign_ins(c)?
@@ -1293,6 +1298,36 @@ impl Core {
             // the copy reads at once rather than when it is next due.
             calendar_copy.permission_changed(account.id);
             Ok::<_, anyhow::Error>(account)
+        })
+        .await
+    }
+
+    /// Subscribes to the calendar published at `link`, with no sign-in,
+    /// and starts reading it. `name` is empty to take the calendar's own.
+    /// Answers the holder of subscriptions and the new calendar's id.
+    pub async fn subscribe_to_link(
+        &self,
+        link: String,
+        name: String,
+    ) -> Result<(AccountId, String)> {
+        let engine = self.calendar_engine()?;
+        let (db, copy) = (self.db.clone(), self.calendar_copy());
+        self.call(async move {
+            let (holder, id) = copy.subscribe_feed(&link, &name, now_millis()).await?;
+            engine.start_account(holder.id, AccountServices::feeds(db, holder.id));
+            // The first read fills the calendar; the person sees it fill.
+            copy.refresh_feed(holder.id, &id).await?;
+            Ok::<_, anyhow::Error>((holder.id, id))
+        })
+        .await
+    }
+
+    /// Reads the subscription `calendar` again now.
+    pub async fn refresh_link(&self, account_id: AccountId, calendar: String) -> Result<()> {
+        let copy = self.calendar_copy();
+        self.call(async move {
+            copy.refresh_feed(account_id, &calendar).await?;
+            Ok::<_, anyhow::Error>(())
         })
         .await
     }
@@ -3078,6 +3113,7 @@ mod tests {
     #[test]
     fn an_account_looked_for_offline_is_looked_for_again_online() {
         let imap = |id, email: &str, name: Option<&str>| mailrs_domain::Account {
+            mail_off: false,
             id,
             email: email.into(),
             state: mailrs_domain::AccountState::Ok,
@@ -3108,6 +3144,7 @@ mod tests {
     #[test]
     fn fastmail_is_switchable_from_the_table_alone() {
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 1,
             email: "me@fastmail.com".into(),
             state: mailrs_domain::AccountState::Ok,

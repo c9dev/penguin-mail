@@ -126,6 +126,7 @@ app/src/ui/preferences/shared_mailbox.rs
 app/src/ui/preferences/dialog.rs
 app/src/ui/preferences/accounts.rs
 app/src/ui/preferences/google_route.rs
+app/src/ui/preferences/destinations.rs
 app/src/ui/preferences/keyboard.rs
 app/src/ui/sender_prefs.rs
 app/src/ui/sender_prefs/signature.rs
@@ -208,6 +209,7 @@ sync/src/actions/carry.rs
 sync/src/actions.rs
 sync/src/calendar_copy.rs
 sync/src/calendar_copy/birthdays.rs
+sync/src/calendar_copy/event_change.rs
 sync/src/error.rs
 sync/src/mailbox.rs
 sync/src/outbox.rs
@@ -221,6 +223,7 @@ sync/src/sign_in/own_client.rs
 sync/src/triage.rs
 # the template from the crate roots and warns when this list has drifted
 sync/src/rules/forward.rs
+sync/src/services/feeds.rs
 sync/src/services/local.rs
 sync/src/services/sieve.rs
 sync/src/services/microsoft/errors.rs
@@ -270,3 +273,7 @@ sync/src/services/google/mod.rs
 domain/src/contact.rs
 app/src/ui/composer/ai.rs
 app/src/ui/window/rule_from.rs
+client/src/seasonal.rs
+app/src/ui/seasonal/mod.rs
+app/src/ui/seasonal/prefs.rs
+app/src/ui/window/searching.rs

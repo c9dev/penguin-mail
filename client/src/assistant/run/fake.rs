@@ -665,6 +665,7 @@ impl Harness {
         fill_store(&sync).await.expect("the first sync runs");
         let mut syncing = HashMap::from([(account_id, sync)]);
         let mut listed = vec![Account {
+            mail_off: false,
             id: account_id,
             email: ME.into(),
             state: AccountState::Ok,
@@ -696,6 +697,7 @@ impl Harness {
             fill_store(&sync).await.expect("the second sync runs");
             syncing.insert(id, sync);
             listed.push(Account {
+                mail_off: false,
                 id,
                 email: YOU.into(),
                 state: AccountState::Ok,

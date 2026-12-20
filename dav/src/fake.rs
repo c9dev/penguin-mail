@@ -58,6 +58,9 @@ pub struct FakeState {
     /// Apple's mark for none; a URL gets a group and
     /// a label.
     pub google_quirks: bool,
+    /// A multiget answers none of the resources it names, as iCloud did to
+    /// a request that named them by full URL.
+    pub fetch_nothing: bool,
 }
 
 /// What Google's CardDAV makes of a card it was sent.
@@ -376,6 +379,9 @@ impl DavApi for FakeDav {
     ) -> Result<Vec<Fetched>, DavError> {
         let mut s = self.open()?;
         s.gets += hrefs.len();
+        if s.fetch_nothing {
+            return Ok(Vec::new());
+        }
         Ok(hrefs
             .iter()
             .map(|h| canonical_href(h))

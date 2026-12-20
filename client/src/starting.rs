@@ -231,6 +231,7 @@ mod tests {
 
     fn account(id: AccountId) -> Account {
         Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.com"),
             state: AccountState::Ok,

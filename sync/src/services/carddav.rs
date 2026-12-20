@@ -431,7 +431,7 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         revision: Option<&str>,
     ) -> Result<(), BackendError> {
         let current = self.api.get(resource).await.map_err(|e| self.err(e))?;
-        if revision.is_some_and(|etag| etag != current.etag) {
+        if revision.is_some_and(|etag| !mailrs_dav::same_etag(etag, &current.etag)) {
             return Err(self.err(mailrs_dav::DavError::Changed));
         }
         self.api
@@ -641,7 +641,7 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         if fields_in
             .expected_revision
             .as_ref()
-            .is_some_and(|etag| etag != &current.etag)
+            .is_some_and(|etag| !mailrs_dav::same_etag(etag, &current.etag))
         {
             return Err(self.err(mailrs_dav::DavError::Changed));
         }

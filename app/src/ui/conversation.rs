@@ -489,6 +489,9 @@ pub struct ConversationView {
     /// pane cannot shrink.
     header: adw::HeaderBar,
     many: adw::StatusPage,
+    /// The empty pane in season: the scene and its greeting.
+    season: super::seasonal::Page,
+    seasoned: Cell<bool>,
     many_read: gtk::Button,
     many_star: gtk::Button,
     many_mute: gtk::Button,
@@ -698,6 +701,8 @@ impl ConversationView {
             .transition_type(gtk::StackTransitionType::Crossfade)
             .build();
         stack.add_named(&empty, Some("empty"));
+        let season = super::seasonal::Page::new(super::seasonal::Words::Reading);
+        stack.add_named(&season.widget, Some("season"));
         stack.add_named(&web_box, Some("thread"));
         stack.add_named(&many, Some("many"));
 
@@ -945,6 +950,8 @@ impl ConversationView {
             assistant_toggle,
             header: header.clone(),
             many,
+            season,
+            seasoned: Cell::new(false),
             many_read,
             many_star,
             many_mute,
@@ -1446,12 +1453,32 @@ impl ConversationView {
         self.clear();
     }
 
+    /// The page for a pane with nothing open: the scene in season, the
+    /// plain status page otherwise.
+    fn empty_page(&self) -> &'static str {
+        if self.seasoned.get() {
+            "season"
+        } else {
+            "empty"
+        }
+    }
+
+    /// Dresses the empty pane for `holiday`, or strips it.
+    pub fn set_season(&self, holiday: Option<mailrs_client::seasonal::Holiday>, motion: bool) {
+        self.seasoned.set(holiday.is_some());
+        self.season.set(holiday, motion);
+        let showing = self.stack.visible_child_name();
+        if matches!(showing.as_deref(), Some("empty" | "season")) {
+            self.stack.set_visible_child_name(self.empty_page());
+        }
+    }
+
     pub fn clear(&self) {
         super::link_preview::clear(&self.webview);
         self.find.close();
         *self.open.borrow_mut() = None;
         self.refuse_held();
-        self.stack.set_visible_child_name("empty");
+        self.stack.set_visible_child_name(self.empty_page());
         self.apply_toolbar(Holds::Nothing);
         self.banner.set_revealed(false);
         self.list_banner.set_reveal_child(false);

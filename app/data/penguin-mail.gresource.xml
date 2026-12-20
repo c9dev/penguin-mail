@@ -73,5 +73,23 @@
     <file>band/error.svg</file>
     <file>band/unreachable.svg</file>
     <file>band/success.svg</file>
+    <file compressed="true">seasonal/christmas.json</file>
+    <file compressed="true">seasonal/christmas-garland.json</file>
+    <file>seasonal/icon-christmas.svg</file>
+    <file compressed="true">seasonal/newyear.json</file>
+    <file compressed="true">seasonal/newyear-garland.json</file>
+    <file>seasonal/icon-newyear.svg</file>
+    <file compressed="true">seasonal/lunar.json</file>
+    <file compressed="true">seasonal/lunar-garland.json</file>
+    <file>seasonal/icon-lunar.svg</file>
+    <file compressed="true">seasonal/valentine.json</file>
+    <file compressed="true">seasonal/valentine-garland.json</file>
+    <file>seasonal/icon-valentine.svg</file>
+    <file compressed="true">seasonal/easter.json</file>
+    <file compressed="true">seasonal/easter-garland.json</file>
+    <file>seasonal/icon-easter.svg</file>
+    <file compressed="true">seasonal/halloween.json</file>
+    <file compressed="true">seasonal/halloween-garland.json</file>
+    <file>seasonal/icon-halloween.svg</file>
   </gresource>
 </gresources>

@@ -1376,7 +1376,7 @@ pub fn shows_folder(provider: Provider, role: mailrs_domain::Role) -> bool {
         Provider::Gmail => role != mailrs_domain::Role::Archive,
         Provider::Pop3 => role == mailrs_domain::Role::Inbox,
         Provider::Imap | Provider::Microsoft | Provider::Jmap | Provider::Ews => true,
-        Provider::CalDav => false,
+        Provider::CalDav | Provider::Feeds => false,
     }
 }
 
@@ -3014,6 +3014,7 @@ mod tests {
 
     fn icloud_account() -> Account {
         Account {
+            mail_off: false,
             id: 4,
             email: "dana@icloud.com".into(),
             state: AccountState::NeedsReauth,
@@ -3078,6 +3079,7 @@ mod tests {
     #[test]
     fn an_account_saved_under_its_domain_shows_its_real_provider() {
         let account = Account {
+            mail_off: false,
             id: 8,
             email: "dana@fastmail.com".into(),
             state: AccountState::NeedsReauth,
@@ -4359,6 +4361,7 @@ mod tests {
     #[test]
     fn signing_in_again_reads_the_saved_session() {
         let account = Account {
+            mail_off: false,
             id: 4,
             email: "me@fastmail.com".into(),
             state: AccountState::NeedsReauth,
@@ -4383,6 +4386,7 @@ mod tests {
     #[test]
     fn signing_in_again_starts_on_the_kind_of_secret_the_account_kept() {
         let account = Account {
+            mail_off: false,
             id: 5,
             email: "me@example.org".into(),
             state: AccountState::NeedsReauth,

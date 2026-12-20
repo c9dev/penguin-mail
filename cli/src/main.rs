@@ -283,8 +283,12 @@ async fn remove_account(db: &Db, email: &str) -> Result<()> {
             Provider::Gmail => format!(
                 "Removed {email}. Revoke Google's side at https://myaccount.google.com/permissions if you want."
             ),
-            Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews | Provider::CalDav =>
-                format!("Removed {email} and its password or token."),
+            Provider::Imap
+            | Provider::Pop3
+            | Provider::Jmap
+            | Provider::Ews
+            | Provider::CalDav
+            | Provider::Feeds => format!("Removed {email} and its password or token."),
             Provider::Microsoft => format!(
                 "Removed {email} and its sign-in. Revoke Microsoft's side at https://account.live.com/consent/Manage if you want."
             ),
@@ -652,7 +656,7 @@ async fn account_sync(db: &Db, config: &Config, email: &str) -> Result<AccountSy
 
 async fn find_account(db: &Db, email: &str) -> Result<Account> {
     let owned = email.to_string();
-    db.read(move |c| accounts::account_by_email(c, &owned))
+    db.read(move |c| accounts::mail_account_by_email(c, &owned))
         .await?
         .with_context(|| format!("no account {email}; `penguin-mail-cli account list` shows them"))
 }

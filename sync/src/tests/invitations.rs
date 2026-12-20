@@ -17,7 +17,7 @@ use crate::fake::meta;
 use crate::invitations::{Change, Invitations, Told};
 use crate::settings::Permitted;
 
-const UID: &str = "demo-event@google.com";
+pub(super) const UID: &str = "demo-event@google.com";
 
 fn me() -> Address {
     Address {

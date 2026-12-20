@@ -43,6 +43,7 @@ pub mod route_choice;
 pub mod rules;
 pub mod sanitize;
 pub mod search;
+pub mod seasonal;
 pub mod servers;
 pub mod settings;
 pub mod smime;

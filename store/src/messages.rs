@@ -977,19 +977,27 @@ pub(crate) fn refresh_thread(
         .query_row(params![account_id, thread_id], |row| {
             Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?;
+    let sent_at: i64 = conn
+        .prepare_cached(
+            "SELECT COALESCE(MAX(m.date), 0) FROM messages m \
+             CROSS JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id \
+             WHERE m.account_id = ?1 AND m.thread_id = ?2 \
+             AND l.mailbox IN (SELECT key FROM mailboxes WHERE account_id = ?1 AND role = 'sent')",
+        )?
+        .query_row(params![account_id, thread_id], |row| row.get(0))?;
     let flag_color: Option<String> = conn
         .prepare_cached(NEWEST_FLAG_COLOR)?
         .query_row(params![account_id, thread_id], |row| row.get(0))
         .optional()?;
     conn.prepare_cached(
         "INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, \
-         unread, starred, has_attachments, flag_color, from_email, muted, listed) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) \
+         unread, starred, has_attachments, flag_color, from_email, muted, listed, sent_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) \
          ON CONFLICT (account_id, id) DO UPDATE SET last_message_at = excluded.last_message_at, \
          subject = excluded.subject, snippet = excluded.snippet, from_display = excluded.from_display, \
          message_count = excluded.message_count, unread = excluded.unread, starred = excluded.starred, \
          has_attachments = excluded.has_attachments, flag_color = excluded.flag_color, \
-         from_email = excluded.from_email, muted = excluded.muted, listed = excluded.listed",
+         from_email = excluded.from_email, muted = excluded.muted, listed = excluded.listed, sent_at = excluded.sent_at",
     )?
     .execute(params![
         account_id,
@@ -1006,6 +1014,7 @@ pub(crate) fn refresh_thread(
         from_email,
         muted,
         listed,
+        sent_at,
     ])?;
     // One row per mailbox a message of the thread sits in. `listed` is
     // Gmail's rule for that mailbox's list: the thread shows while one of

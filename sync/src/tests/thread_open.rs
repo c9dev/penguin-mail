@@ -284,6 +284,7 @@ async fn list_trash(h: &super::Harness) -> Vec<String> {
     let connected = HashMap::from([(h.account_id, Arc::clone(&h.sync))]);
     let lists = Mailboxes::new(Arc::new(super::Connected(connected)), h.db.clone());
     let scope = Scope::of_mail_accounts(&[Account {
+        mail_off: false,
         id: h.account_id,
         email: "me@example.com".into(),
         state: AccountState::Ok,

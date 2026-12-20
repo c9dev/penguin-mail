@@ -22,6 +22,12 @@ pub enum Notice {
     MailOff {
         address: String,
     },
+    /// Mail is on for the account in Online Accounts, but it was added for
+    /// its calendar and contacts beside a mail account at the same
+    /// address, so its mail stays off here.
+    MailStaysOff {
+        address: String,
+    },
     /// Google refused the sign-in Online Accounts handed over.
     ImapRefused {
         address: String,
@@ -62,6 +68,10 @@ pub fn notices(
             };
             if found.attention_needed {
                 Some(Notice::SignInAgain { address })
+            } else if account.mail_off {
+                // Off by choice, so Online Accounts' own switch off is as
+                // expected; on, it is a mailbox this one will not start.
+                (!found.mail_disabled).then_some(Notice::MailStaysOff { address })
             } else if found.mail_disabled {
                 Some(Notice::MailOff { address })
             } else if account.state == AccountState::NeedsReauth {
@@ -101,6 +111,16 @@ pub fn shown(notice: &Notice) -> NoticeContent {
                 &[("address", address)],
             )
         }
+        Notice::MailStaysOff { address } => {
+            buttons.push((Action::OpenOnlineAccounts, open()));
+            fill(
+                // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+                &gettext(
+                    "{address} is here for its calendar and contacts, because another account already has its mail. Turn Mail off for it in Online Accounts.",
+                ),
+                &[("address", address)],
+            )
+        }
         // Translators: Google and IMAP are names; keep them as they are.
         Notice::ImapRefused { .. } => gettext(
             "Google refused this computer's sign-in for mail. Is IMAP turned on for this account?",
@@ -123,6 +143,7 @@ mod tests {
 
     fn account(id: AccountId, state: AccountState) -> Account {
         Account {
+            mail_off: false,
             id,
             email: "dana@example.com".into(),
             state,
@@ -161,6 +182,33 @@ mod tests {
                 "Open Online Accounts".to_string()
             )]
         );
+    }
+
+    fn calendar_twin() -> Vec<(Account, Option<String>)> {
+        let twin = Account {
+            mail_off: true,
+            ..account(2, AccountState::Ok)
+        };
+        vec![(twin, Some("account_1_0".into()))]
+    }
+
+    #[test]
+    fn a_calendar_account_with_mail_off_in_online_accounts_has_nothing_to_say() {
+        let list = Ok(vec![goa("account_1_0", false, true)]);
+        assert_eq!(notices(&calendar_twin(), &list, 0), []);
+    }
+
+    #[test]
+    fn mail_turned_on_for_a_calendar_account_says_it_stays_off_here() {
+        let list = Ok(vec![goa("account_1_0", false, false)]);
+        let found = notices(&calendar_twin(), &list, 0);
+        assert_eq!(
+            found,
+            [Notice::MailStaysOff {
+                address: "dana@example.com".into()
+            }]
+        );
+        assert!(shown(&found[0]).title.contains("Turn Mail off"));
     }
 
     #[test]

@@ -2826,6 +2826,7 @@ dependencies = [
  "html5ever",
  "mail-parser 1.0.5",
  "mailrs-domain",
+ "pulldown-cmark",
  "serde_json",
 ]
 

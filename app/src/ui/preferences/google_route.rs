@@ -467,6 +467,7 @@ pub(crate) mod checks {
 
     fn account(state: AccountState) -> Account {
         Account {
+            mail_off: false,
             id: 3,
             email: "maria.costa@gmail.com".into(),
             state,

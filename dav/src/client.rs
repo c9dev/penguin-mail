@@ -101,6 +101,24 @@ pub struct Synced {
     pub more: bool,
 }
 
+/// An entity-tag in the one form kept and sent: quoted (RFC 9110 8.8.3).
+/// Open-Xchange (mailbox.org) lists a bare `getetag` but quotes the `ETag`
+/// of a PUT. A quoted or weak (`W/"x"`) tag stays as it is, so rows stored
+/// by older versions in either form still work.
+pub fn entity_tag(raw: &str) -> String {
+    let raw = raw.trim();
+    if raw.starts_with('"') || raw.starts_with("W/\"") {
+        raw.to_string()
+    } else {
+        format!("\"{raw}\"")
+    }
+}
+
+/// Whether two entity-tags name the same version, whichever form each is in.
+pub fn same_etag(a: &str, b: &str) -> bool {
+    entity_tag(a) == entity_tag(b)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Precondition {
     /// `If-Match`: only while the resource still has this etag.
@@ -477,7 +495,7 @@ impl DavClient {
                 .headers()
                 .get("ETag")
                 .and_then(|e| e.to_str().ok())
-                .map(str::to_string);
+                .map(entity_tag);
             let dav = response
                 .headers()
                 .get("DAV")
@@ -903,7 +921,7 @@ impl DavApi for DavClient {
         };
         let mut headers = vec![("Content-Type", content_type.to_string())];
         match when {
-            Precondition::Match(etag) => headers.push(("If-Match", etag)),
+            Precondition::Match(etag) => headers.push(("If-Match", entity_tag(&etag))),
             Precondition::NoneMatch => headers.push(("If-None-Match", "*".to_string())),
         }
         // The body is not XML, so it goes through `send` without the XML
@@ -941,7 +959,7 @@ impl DavApi for DavClient {
             .headers()
             .get("ETag")
             .and_then(|e| e.to_str().ok())
-            .map(str::to_string);
+            .map(entity_tag);
         // Where the server put it, in the form a listing gives its hrefs.
         let location = response
             .headers()
@@ -970,7 +988,7 @@ impl DavApi for DavClient {
 
     async fn delete(&self, href: &str, etag: Option<&str>) -> Result<(), DavError> {
         let headers: Vec<(&str, String)> = etag
-            .map(|e| ("If-Match", e.to_string()))
+            .map(|e| ("If-Match", entity_tag(e)))
             .into_iter()
             .collect();
         self.send("DELETE", href, None, None, &headers)
@@ -1043,5 +1061,19 @@ mod tests {
             .await;
         let response = reqwest::get(server.uri()).await.unwrap();
         assert_eq!(read_prefix(response, 64 << 10).await, "nope");
+    }
+}
+
+#[cfg(test)]
+mod etag_tests {
+    use super::{entity_tag, same_etag};
+
+    #[test]
+    fn a_bare_tag_is_quoted_and_a_quoted_or_weak_one_is_kept() {
+        assert_eq!(entity_tag("1-2-3"), "\"1-2-3\"");
+        assert_eq!(entity_tag("\"1-2-3\""), "\"1-2-3\"");
+        assert_eq!(entity_tag(" W/\"x\" "), "W/\"x\"");
+        assert!(same_etag("1-2-3", "\"1-2-3\""));
+        assert!(!same_etag("W/\"x\"", "\"x\""));
     }
 }

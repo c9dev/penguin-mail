@@ -443,6 +443,7 @@ impl Effects for FakeWindow {
                     ..Calendar::default()
                 }],
                 unlisted: Vec::new(),
+                problems: Default::default(),
             })
             .collect();
         let busy = self.found(from, to);
