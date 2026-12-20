@@ -14,6 +14,10 @@ fn tr_returns_the_portuguese_text_when_bound() {
         );
         return;
     };
+    if !has_a_locale() {
+        eprintln!("skipped: glibc ignores LANGUAGE in the C locale, which this process runs in");
+        return;
+    }
     // One binary, one test that binds: nothing else here reads the
     // environment while it changes.
     unsafe { std::env::set_var("PENGUIN_MAIL_LOCALE_DIR", &dir) };
@@ -60,6 +64,15 @@ fn fill_names_placeholders() {
 
 /// The folder holding `pt_PT/LC_MESSAGES/penguin-mail.mo`: the one
 /// `scripts/update-po.sh` fills, or one built here from `po/pt_PT.po`.
+/// Whether the environment names a locale other than C. gettext follows
+/// `LANGUAGE` only then, and a bare container names none.
+fn has_a_locale() -> bool {
+    let named = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()));
+    named.is_some_and(|name| name != "POSIX" && name != "C" && !name.starts_with("C."))
+}
+
 fn catalogues() -> Option<std::path::PathBuf> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let built = root.join("target/locale");

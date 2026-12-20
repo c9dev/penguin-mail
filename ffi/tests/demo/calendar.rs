@@ -199,7 +199,13 @@ fn the_demo_week_shows_its_events_in_their_columns() {
             .map(|t| t.column)
             .collect();
         columns.sort_unstable();
-        assert_eq!(columns, [0, 1, 2, 3, 4], "{mode:?}: the weekday stand-up");
+        // The week starts on Monday or Sunday, depending on the locale.
+        let weekdays: Vec<u32> = (0..)
+            .zip(&page.days)
+            .filter(|(_, day)| !matches!(day.weekday.as_str(), "Sat" | "Sun"))
+            .map(|(column, _)| column)
+            .collect();
+        assert_eq!(columns, weekdays, "{mode:?}: the weekday stand-up");
         assert!(page.days.iter().any(|d| d.today));
         running.mail.close();
     }

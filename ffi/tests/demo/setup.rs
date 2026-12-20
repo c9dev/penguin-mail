@@ -356,7 +356,7 @@ fn closing_the_setup_drops_the_lookup_answer() {
 // ---- B9: the browser, Google's routes, the own project --------------------
 
 #[test]
-fn the_google_routes_on_a_mac_are_the_own_project_and_an_app_password() {
+fn the_google_routes_are_the_own_project_and_the_platforms_other_way() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
@@ -365,11 +365,14 @@ fn the_google_routes_on_a_mac_are_the_own_project_and_an_app_password() {
             .wait(30, setup.routes(Some("dana@gmail.com".into())))
             .unwrap();
         let routes: Vec<RouteKind> = page.rows.iter().map(|row| row.route).collect();
-        assert_eq!(
-            routes,
-            [RouteKind::OwnProject, RouteKind::AppPassword],
-            "no Online Accounts here: {page:?}"
-        );
+        // A Mac has no Online Accounts, so it offers an app password; Linux
+        // offers Online Accounts, which the demo fakes with one Google account.
+        let other = if cfg!(target_os = "macos") {
+            RouteKind::AppPassword
+        } else {
+            RouteKind::OnlineAccounts
+        };
+        assert_eq!(routes, [RouteKind::OwnProject, other], "{page:?}");
         assert!(!page.title.is_empty() && !page.footer.is_empty());
         // Choosing a route says where to go next.
         let next = running

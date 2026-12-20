@@ -332,16 +332,12 @@ fn a_stale_form_is_dropped() {
         let id = gmail(&mut running);
         let rules = open(&mut running, id);
         let (first, second) = (Arc::clone(&rules), Arc::clone(&rules));
-        let early = running.call(async move { first.form(None, None).await });
-        let late = running.call(async move { second.form(None, None).await });
-        let early = running
-            .wait(30, async { early.recv().await })
-            .unwrap()
-            .unwrap();
-        let late = running
-            .wait(30, async { late.recv().await })
-            .unwrap()
-            .unwrap();
+        // One task asks both, in order. Two threads of their own raced to the
+        // owner, and whichever got there first counted as the first ask.
+        let asked = running
+            .call(async move { futures::join!(first.form(None, None), second.form(None, None)) });
+        let (early, late) = running.wait(30, async { asked.recv().await }).unwrap();
+        let (early, late) = (early.unwrap(), late.unwrap());
         assert!(
             early.is_none(),
             "{mode:?}: the form asked for first still answered"

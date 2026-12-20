@@ -186,7 +186,10 @@ mod tests {
         let lower = find(&all(), "bold");
         assert!(!lower.is_empty());
         assert_eq!(find(&all(), "BOLD"), lower);
-        assert!(find(&all(), "bold senders").len() < lower.len());
+        // "Always Bold Senders" is the only bold row that says "always"; the
+        // Mac's "Bold Subject" row is not on Linux, so "senders" alone would
+        // match every bold row there.
+        assert!(find(&all(), "bold always").len() < lower.len());
         assert!(find(&all(), "zzzz nothing").is_empty());
         assert!(find(&all(), "   ").is_empty());
         assert!(find(&all(), "").is_empty());
