@@ -1296,7 +1296,10 @@ mod tests {
     /// Markdown wrapper so a sender's own tables keep their layout.
     #[test]
     fn only_markdown_tables_get_a_grid() {
-        for rule in HTML_BODY_CSS.split('}').filter(|rule| rule.contains("border:1px")) {
+        for rule in HTML_BODY_CSS
+            .split('}')
+            .filter(|rule| rule.contains("border:1px"))
+        {
             assert!(rule.starts_with(".markdown "), "{rule}");
         }
         assert!(HTML_BODY_CSS.contains(".markdown th,.markdown td{border:1px solid"));

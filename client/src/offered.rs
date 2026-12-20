@@ -647,7 +647,10 @@ pub fn no_calendar(accounts: &[(Account, Offers, Withheld)]) -> Option<Vec<(Acco
     let reaches = |account: &Account, offers: Offers| {
         offers.calendar && !calendar_link(account, offers).shows_connect()
     };
-    if accounts.iter().any(|(account, offers, _)| reaches(account, *offers)) {
+    if accounts
+        .iter()
+        .any(|(account, offers, _)| reaches(account, *offers))
+    {
         return None;
     }
     Some(
@@ -1098,8 +1101,8 @@ mod tests {
 
     use super::{
         Calendar, calendar_link, failing_lines, held_back_line, hides_addresses, kept_here_lines,
-        no_calendar, offers_for, reason, reason_on, remove_account_body,
-        still_held_line, withheld_for,
+        no_calendar, offers_for, reason, reason_on, remove_account_body, still_held_line,
+        withheld_for,
     };
     use mailrs_domain::MailRoute;
 
@@ -1451,7 +1454,10 @@ mod tests {
     fn a_link_needs_no_account_so_the_space_opens_with_none_reaching_a_calendar() {
         let none = (gmail(), NO_CALENDAR, Withheld::NONE);
         assert_eq!(no_calendar(&[]), Some(vec![]));
-        assert_eq!(no_calendar(&[none.clone()]), Some(vec![(1, "me@gmail.com".into())]));
+        assert_eq!(
+            no_calendar(&[none.clone()]),
+            Some(vec![(1, "me@gmail.com".into())])
+        );
         let plain = (fastmail(), NO_CALENDAR, Withheld::NONE);
         assert_eq!(no_calendar(&[plain]), Some(vec![]));
         let reads = (fastmail(), Offers::EVERYTHING, Withheld::NONE);

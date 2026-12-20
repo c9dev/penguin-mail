@@ -99,7 +99,10 @@ fn a_markdown_table_arrives_as_a_table_inside_the_markdown_wrapper() {
     let body = read(b"Content-Type: text/markdown\r\n\r\n| a | b |\n|---|---|\n| 1 | 2 |\n");
     let html = body.html.unwrap();
     assert!(html.starts_with("<div class=\"markdown\">"), "{html}");
-    assert!(html.contains("<table>") && html.contains("<td>1</td>"), "{html}");
+    assert!(
+        html.contains("<table>") && html.contains("<td>1</td>"),
+        "{html}"
+    );
 }
 
 #[test]
