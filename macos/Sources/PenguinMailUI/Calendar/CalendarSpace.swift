@@ -18,7 +18,7 @@ struct CalendarSpace: View {
                 // On the detail column, where the room is: on the split view
                 // the system sets the items in the strip above the sidebar,
                 // and New Event ends up behind the double arrow.
-                .toolbar { CalendarToolbar(model: model.calendar) }
+                .lateToolbar { CalendarToolbar(model: model.calendar) }
         }
         .calendarSheets(model.calendar.side)
         .eventEditor(model.calendar)

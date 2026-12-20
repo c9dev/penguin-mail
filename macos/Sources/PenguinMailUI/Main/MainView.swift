@@ -62,7 +62,7 @@ public struct MainView: View {
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)
-                .toolbar { ListToolbar(model: model) }
+                .lateToolbar { ListToolbar(model: model) }
         } detail: {
             Group {
                 if model.selected.count > 1 {
@@ -83,7 +83,7 @@ public struct MainView: View {
             // On the detail column, where the room is: on the split view the
             // system sets the items in the strip above the sidebar and puts
             // all but four behind the double arrow.
-            .toolbar { MainToolbar(model: model) }
+            .lateToolbar { MainToolbar(model: model) }
         }
         // One at a time shows the conversation alone once one is open. A
         // three column split has no list-only state, so before that the
