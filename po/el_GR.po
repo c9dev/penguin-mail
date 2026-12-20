@@ -419,8 +419,8 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση του Penguin Mail"
 msgid "Report a Problem"
 msgstr "Αναφορά προβλήματος"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:549
 #
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
 msgid "This is not a theme file"
 msgstr "Αυτό δεν είναι αρχείο θέματος"
 
@@ -428,13 +428,13 @@ msgstr "Αυτό δεν είναι αρχείο θέματος"
 msgid "A color is not written like #1a2b3c"
 msgstr "Ένα χρώμα δεν γράφεται όπως #1a2b3c"
 
-#: app/src/theme/import.rs:43
 #
+#: app/src/theme/import.rs:43
 msgid "Imported Theme"
 msgstr "Εισηγμένο θέμα"
 
-#: app/src/theme/mod.rs:304 app/src/ui/theme_gallery.rs:550
 #
+#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
 msgid "The file is too large"
 msgstr "Το αρχείο είναι πολύ μεγάλο"
 
@@ -1427,7 +1427,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:710
+#: app/src/ui/theme_gallery.rs:737
 msgid "Name"
 msgstr "Όνομα"
 
@@ -3493,6 +3493,55 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Αποδοχή αυτού του πιστοποιητικού"
 
+#: app/src/ui/color_picker.rs:187
+msgid "Saturation {saturation} %, brightness {brightness} %"
+msgstr "Κορεσμός {saturation} %, φωτεινότητα {brightness} %"
+
+#: app/src/ui/color_picker.rs:196
+msgid "Hue {degrees}°"
+msgstr "Απόχρωση {degrees}°"
+
+#: app/src/ui/color_picker.rs:200
+#
+msgid "Opacity {percent} %"
+msgstr "Αδιαφάνεια {percent} %"
+
+#: app/src/ui/color_picker.rs:294
+msgid "Saturation and brightness"
+msgstr "Κορεσμός και φωτεινότητα"
+
+#: app/src/ui/color_picker.rs:329
+#
+msgid "Hue"
+msgstr "Απόχρωση"
+
+#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+msgid "Opacity"
+msgstr "Αδιαφάνεια"
+
+#: app/src/ui/color_picker.rs:380
+#
+msgid "Hex color"
+msgstr "Χρώμα hex"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "Μπλε"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/composer/mod.rs:3676
+msgid "Green"
+msgstr "Πράσινο"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "Κόκκινο"
+
+#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+msgid "Pick a color from the screen"
+msgstr "Επιλογή χρώματος από την οθόνη"
+
 #: app/src/ui/composer/ai.rs:15
 msgid "Write a Message…"
 msgstr "Σύνταξη μηνύματος…"
@@ -4026,7 +4075,7 @@ msgstr "Περισσότερη μορφοποίηση"
 msgid "Add a Link"
 msgstr "Προσθήκη συνδέσμου"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:611
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
 msgid "Text"
 msgstr "Κείμενο"
 
@@ -4108,17 +4157,9 @@ msgstr "Απόρριψη"
 msgid "Yellow"
 msgstr "Κίτρινο"
 
-#: app/src/ui/composer/mod.rs:3661 app/src/ui/composer/mod.rs:3676
-msgid "Green"
-msgstr "Πράσινο"
-
 #: app/src/ui/composer/mod.rs:3662
 msgid "Teal"
 msgstr "Γαλαζοπράσινο"
-
-#: app/src/ui/composer/mod.rs:3663 app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "Μπλε"
 
 #: app/src/ui/composer/mod.rs:3664
 msgid "Pink"
@@ -4139,10 +4180,6 @@ msgstr "Γκρι"
 #: app/src/ui/composer/mod.rs:3671
 msgid "Black"
 msgstr "Μαύρο"
-
-#: app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "Κόκκινο"
 
 #: app/src/ui/composer/mod.rs:3768 app/src/ui/composer/mod.rs:3771
 msgid "No Color"
@@ -8388,244 +8425,246 @@ msgstr "Κείμενο μηνύματος"
 msgid "New Template"
 msgstr "Νέο πρότυπο"
 
-#: app/src/ui/theme_gallery.rs:34
+#: app/src/ui/theme_gallery.rs:35
 msgid "All"
 msgstr "Όλα"
 
-#: app/src/ui/theme_gallery.rs:35
+#: app/src/ui/theme_gallery.rs:36
 msgid "Popular"
 msgstr "Δημοφιλή"
 
-#: app/src/ui/theme_gallery.rs:36
 #
+#: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "Παστέλ"
 
-#: app/src/ui/theme_gallery.rs:37
+#: app/src/ui/theme_gallery.rs:38
 msgid "Warm"
 msgstr "Ζεστά"
 
-#: app/src/ui/theme_gallery.rs:38
+#: app/src/ui/theme_gallery.rs:39
 msgid "Cool"
 msgstr "Ψυχρά"
 
-#: app/src/ui/theme_gallery.rs:39
+#: app/src/ui/theme_gallery.rs:40
 msgid "Vivid"
 msgstr "Έντονα"
 
-#: app/src/ui/theme_gallery.rs:40
+#: app/src/ui/theme_gallery.rs:41
 msgid "Minimal"
 msgstr "Μινιμαλιστικά"
 
-#: app/src/ui/theme_gallery.rs:41
+#: app/src/ui/theme_gallery.rs:42
 msgid "Retro"
 msgstr "Ρετρό"
 
-#: app/src/ui/theme_gallery.rs:42
 #
+#: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "Φύση"
 
-#: app/src/ui/theme_gallery.rs:43
 #
+#: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "Υψηλή αντίθεση"
 
-#: app/src/ui/theme_gallery.rs:50
 #
+#: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "Κείμενο στη σελίδα"
 
-#: app/src/ui/theme_gallery.rs:51
 #
+#: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "Δευτερεύον κείμενο"
 
-#: app/src/ui/theme_gallery.rs:52
+#: app/src/ui/theme_gallery.rs:53
 msgid "Links and accent text"
 msgstr "Σύνδεσμοι και κείμενο έμφασης"
 
-#: app/src/ui/theme_gallery.rs:53
+#: app/src/ui/theme_gallery.rs:54
 msgid "Text on buttons"
 msgstr "Κείμενο σε κουμπιά"
 
-#: app/src/ui/theme_gallery.rs:189 app/src/ui/theme_gallery.rs:568
+#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Σκούρο θέμα"
 
-#: app/src/ui/theme_gallery.rs:191 app/src/ui/theme_gallery.rs:570
-#: app/src/ui/themes.rs:101
 #
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Ανοιχτό θέμα"
 
-#: app/src/ui/theme_gallery.rs:246
 #
+#: app/src/ui/theme_gallery.rs:237
 msgid "Import"
 msgstr "Εισαγωγή"
 
-#: app/src/ui/theme_gallery.rs:247
 #
+#: app/src/ui/theme_gallery.rs:238
 msgid "Import a theme from a file"
 msgstr "Εισαγωγή θέματος από αρχείο"
 
-#: app/src/ui/theme_gallery.rs:253
 #
+#: app/src/ui/theme_gallery.rs:244
 msgid "Customize"
 msgstr "Προσαρμογή"
 
-#: app/src/ui/theme_gallery.rs:254
+#: app/src/ui/theme_gallery.rs:245
 msgid "Change the colors of the chosen theme"
 msgstr "Αλλαγή των χρωμάτων του επιλεγμένου θέματος"
 
-#: app/src/ui/theme_gallery.rs:260 app/src/ui/theme_gallery.rs:265
 #
+#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
 msgid "Search themes"
 msgstr "Αναζήτηση θεμάτων"
 
-#: app/src/ui/theme_gallery.rs:349
 #
+#: app/src/ui/theme_gallery.rs:340
 msgid "{shown} of {total}"
 msgstr "{shown} από {total}"
 
-#: app/src/ui/theme_gallery.rs:370
 #
+#: app/src/ui/theme_gallery.rs:361
 msgid "Skipped theme files: {files}"
 msgstr "Αρχεία θεμάτων που παραλείφθηκαν: {files}"
 
-#: app/src/ui/theme_gallery.rs:444
+#: app/src/ui/theme_gallery.rs:435
 msgid "Adjusted"
 msgstr "Προσαρμοσμένο"
 
-#: app/src/ui/theme_gallery.rs:448
+#: app/src/ui/theme_gallery.rs:439
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Το Penguin Mail άλλαξε ένα χρώμα ώστε το κείμενο να διαβάζεται εύκολα"
 
-#: app/src/ui/theme_gallery.rs:456
+#: app/src/ui/theme_gallery.rs:447
 msgid "Every text color reads clearly"
 msgstr "Κάθε χρώμα κειμένου διαβάζεται καθαρά"
 
-#: app/src/ui/theme_gallery.rs:539
+#: app/src/ui/theme_gallery.rs:530
 msgid "Import Theme"
 msgstr "Εισαγωγή θέματος"
 
-#: app/src/ui/theme_gallery.rs:565
 #
+#: app/src/ui/theme_gallery.rs:556
 msgid "Imported {name}"
 msgstr "Έγινε εισαγωγή του {name}"
 
-#: app/src/ui/theme_gallery.rs:573
+#: app/src/ui/theme_gallery.rs:564
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Έγινε εισαγωγή του {name}. Θα το βρείτε στο «{slot}»."
 
-#: app/src/ui/theme_gallery.rs:580
 #
+#: app/src/ui/theme_gallery.rs:571
 msgid "Could not import {file}: {reason}"
 msgstr "Δεν ήταν δυνατή η εισαγωγή του {file}: {reason}"
 
-#: app/src/ui/theme_gallery.rs:607
+#: app/src/ui/theme_gallery.rs:598
 msgid "Window"
 msgstr "Παράθυρο"
 
-#: app/src/ui/theme_gallery.rs:608
+#: app/src/ui/theme_gallery.rs:599
 msgid "Sidebar"
 msgstr "Πλευρική στήλη"
 
-#: app/src/ui/theme_gallery.rs:609
 #
+#: app/src/ui/theme_gallery.rs:600
 msgid "Page"
 msgstr "Σελίδα"
 
-#: app/src/ui/theme_gallery.rs:610
 #
+#: app/src/ui/theme_gallery.rs:601
 msgid "Cards"
 msgstr "Κάρτες"
 
-#: app/src/ui/theme_gallery.rs:612
 #
+#: app/src/ui/theme_gallery.rs:603
 msgid "Secondary Text"
 msgstr "Δευτερεύον κείμενο"
 
-#: app/src/ui/theme_gallery.rs:613
+#: app/src/ui/theme_gallery.rs:604
 msgid "Accent"
 msgstr "Έμφαση"
 
-#: app/src/ui/theme_gallery.rs:625
 #
+#: app/src/ui/theme_gallery.rs:616
 msgid "Contrast"
 msgstr "Αντίθεση"
 
-#: app/src/ui/theme_gallery.rs:658
+#: app/src/ui/theme_gallery.rs:649
 msgid "Adjusted from {ratio}:1"
 msgstr "Προσαρμόστηκε από {ratio}:1"
 
-#: app/src/ui/theme_gallery.rs:662
 #
+#: app/src/ui/theme_gallery.rs:653
 msgid "Passes"
 msgstr "Επιτυχία"
 
-#: app/src/ui/theme_gallery.rs:675 app/src/ui/themes.rs:88
 #
+#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "Χρώματα"
 
-#: app/src/ui/theme_gallery.rs:711
+#: app/src/ui/theme_gallery.rs:738
 msgid "{name} Copy"
 msgstr "{name} αντίγραφο"
 
-#: app/src/ui/theme_gallery.rs:716
 #
+#: app/src/ui/theme_gallery.rs:743
 msgid "Save as New Theme"
 msgstr "Αποθήκευση ως νέο θέμα"
 
-#: app/src/ui/theme_gallery.rs:720
 #
+#: app/src/ui/theme_gallery.rs:747
 msgid "Export"
 msgstr "Εξαγωγή"
 
-#: app/src/ui/theme_gallery.rs:724
 #
+#: app/src/ui/theme_gallery.rs:751
 msgid "Reset"
 msgstr "Επαναφορά"
 
-#: app/src/ui/theme_gallery.rs:752
 #
+#: app/src/ui/theme_gallery.rs:788
 msgid "Export Theme"
 msgstr "Εξαγωγή θέματος"
 
-#: app/src/ui/theme_gallery.rs:767
 #
+#: app/src/ui/theme_gallery.rs:803
 msgid "Theme exported"
 msgstr "Το θέμα εξήχθη"
 
-#: app/src/ui/theme_gallery.rs:769
 #
+#: app/src/ui/theme_gallery.rs:805
 msgid "Could not export the theme: {reason}"
 msgstr "Δεν ήταν δυνατή η εξαγωγή του θέματος: {reason}"
 
-#: app/src/ui/theme_gallery.rs:790
 #
+#: app/src/ui/theme_gallery.rs:826
 msgid "Theme saved"
 msgstr "Το θέμα αποθηκεύτηκε"
 
-#: app/src/ui/theme_gallery.rs:793
 #
+#: app/src/ui/theme_gallery.rs:829
 msgid "Could not save the theme: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση του θέματος: {reason}"
 
-#: app/src/ui/theme_gallery.rs:813
 #
+#: app/src/ui/theme_gallery.rs:852
 msgid "Customize {name}"
 msgstr "Προσαρμογή του {name}"
 
+#
 #: app/src/ui/themes.rs:115
-#
 msgid "Off keeps your desktop's accent color, or the season's"
-msgstr "Όταν είναι ανενεργό, μένει το χρώμα έμφασης της επιφάνειας εργασίας ή της εποχής"
+msgstr ""
+"Όταν είναι ανενεργό, μένει το χρώμα έμφασης της επιφάνειας εργασίας ή της "
+"εποχής"
 
-#: app/src/ui/themes.rs:117
 #
+#: app/src/ui/themes.rs:117
 msgid "Use the Theme's Accent"
 msgstr "Χρήση της έμφασης του θέματος"
 

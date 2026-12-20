@@ -13,6 +13,7 @@ pub mod autocomplete;
 pub mod calendar;
 pub mod card_place;
 pub mod certificate;
+pub mod color_picker;
 pub mod combo_value;
 pub mod composer;
 pub mod confirm;

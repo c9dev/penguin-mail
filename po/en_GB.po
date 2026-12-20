@@ -325,7 +325,7 @@ msgstr "Penguin Mail Could Not Start"
 msgid "Report a Problem"
 msgstr "Report a Problem"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:549
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
 msgid "This is not a theme file"
 msgstr "This is not a theme file"
 
@@ -337,7 +337,7 @@ msgstr "A colour is not written like #1a2b3c"
 msgid "Imported Theme"
 msgstr "Imported Theme"
 
-#: app/src/theme/mod.rs:304 app/src/ui/theme_gallery.rs:550
+#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
 msgid "The file is too large"
 msgstr "The file is too large"
 
@@ -1246,7 +1246,7 @@ msgstr "A command runs on this computer and talks over its input and output, as 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:710
+#: app/src/ui/theme_gallery.rs:737
 msgid "Name"
 msgstr "Name"
 
@@ -3142,6 +3142,52 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Accept This Certificate"
 
+#: app/src/ui/color_picker.rs:187
+msgid "Saturation {saturation} %, brightness {brightness} %"
+msgstr "Saturation {saturation} %, brightness {brightness} %"
+
+#: app/src/ui/color_picker.rs:196
+msgid "Hue {degrees}°"
+msgstr "Hue {degrees}°"
+
+#: app/src/ui/color_picker.rs:200
+msgid "Opacity {percent} %"
+msgstr "Opacity {percent} %"
+
+#: app/src/ui/color_picker.rs:294
+msgid "Saturation and brightness"
+msgstr "Saturation and brightness"
+
+#: app/src/ui/color_picker.rs:329
+msgid "Hue"
+msgstr "Hue"
+
+#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+msgid "Opacity"
+msgstr "Opacity"
+
+#: app/src/ui/color_picker.rs:380
+msgid "Hex color"
+msgstr "Hex colour"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "Blue"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/composer/mod.rs:3676
+msgid "Green"
+msgstr "Green"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "Red"
+
+#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+msgid "Pick a color from the screen"
+msgstr "Pick a colour from the screen"
+
 #: app/src/ui/composer/ai.rs:15
 msgid "Write a Message…"
 msgstr "Write a Message…"
@@ -3653,7 +3699,7 @@ msgstr "More Formatting"
 msgid "Add a Link"
 msgstr "Add a Link"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:611
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
 msgid "Text"
 msgstr "Text"
 
@@ -3733,17 +3779,9 @@ msgstr "Dismiss"
 msgid "Yellow"
 msgstr "Yellow"
 
-#: app/src/ui/composer/mod.rs:3661 app/src/ui/composer/mod.rs:3676
-msgid "Green"
-msgstr "Green"
-
 #: app/src/ui/composer/mod.rs:3662
 msgid "Teal"
 msgstr "Teal"
-
-#: app/src/ui/composer/mod.rs:3663 app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "Blue"
 
 #: app/src/ui/composer/mod.rs:3664
 msgid "Pink"
@@ -3764,10 +3802,6 @@ msgstr "Grey"
 #: app/src/ui/composer/mod.rs:3671
 msgid "Black"
 msgstr "Black"
-
-#: app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "Red"
 
 #: app/src/ui/composer/mod.rs:3768 app/src/ui/composer/mod.rs:3771
 msgid "No Color"
@@ -7519,205 +7553,205 @@ msgstr "Body"
 msgid "New Template"
 msgstr "New Template"
 
-#: app/src/ui/theme_gallery.rs:34
+#: app/src/ui/theme_gallery.rs:35
 msgid "All"
 msgstr "All"
 
-#: app/src/ui/theme_gallery.rs:35
+#: app/src/ui/theme_gallery.rs:36
 msgid "Popular"
 msgstr "Popular"
 
-#: app/src/ui/theme_gallery.rs:36
+#: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "Pastel"
 
-#: app/src/ui/theme_gallery.rs:37
+#: app/src/ui/theme_gallery.rs:38
 msgid "Warm"
 msgstr "Warm"
 
-#: app/src/ui/theme_gallery.rs:38
+#: app/src/ui/theme_gallery.rs:39
 msgid "Cool"
 msgstr "Cool"
 
-#: app/src/ui/theme_gallery.rs:39
+#: app/src/ui/theme_gallery.rs:40
 msgid "Vivid"
 msgstr "Vivid"
 
-#: app/src/ui/theme_gallery.rs:40
+#: app/src/ui/theme_gallery.rs:41
 msgid "Minimal"
 msgstr "Minimal"
 
-#: app/src/ui/theme_gallery.rs:41
+#: app/src/ui/theme_gallery.rs:42
 msgid "Retro"
 msgstr "Retro"
 
-#: app/src/ui/theme_gallery.rs:42
+#: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "Nature"
 
-#: app/src/ui/theme_gallery.rs:43
+#: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "High contrast"
 
-#: app/src/ui/theme_gallery.rs:50
+#: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "Text on the page"
 
-#: app/src/ui/theme_gallery.rs:51
+#: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "Secondary text"
 
-#: app/src/ui/theme_gallery.rs:52
+#: app/src/ui/theme_gallery.rs:53
 msgid "Links and accent text"
 msgstr "Links and accent text"
 
-#: app/src/ui/theme_gallery.rs:53
+#: app/src/ui/theme_gallery.rs:54
 msgid "Text on buttons"
 msgstr "Text on buttons"
 
-#: app/src/ui/theme_gallery.rs:189 app/src/ui/theme_gallery.rs:568
+#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Dark Theme"
 
-#: app/src/ui/theme_gallery.rs:191 app/src/ui/theme_gallery.rs:570
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Light Theme"
 
-#: app/src/ui/theme_gallery.rs:246
+#: app/src/ui/theme_gallery.rs:237
 msgid "Import"
 msgstr "Import"
 
-#: app/src/ui/theme_gallery.rs:247
+#: app/src/ui/theme_gallery.rs:238
 msgid "Import a theme from a file"
 msgstr "Import a theme from a file"
 
-#: app/src/ui/theme_gallery.rs:253
+#: app/src/ui/theme_gallery.rs:244
 msgid "Customize"
 msgstr "Customise"
 
-#: app/src/ui/theme_gallery.rs:254
+#: app/src/ui/theme_gallery.rs:245
 msgid "Change the colors of the chosen theme"
 msgstr "Change the colours of the chosen theme"
 
-#: app/src/ui/theme_gallery.rs:260 app/src/ui/theme_gallery.rs:265
+#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
 msgid "Search themes"
 msgstr "Search themes"
 
-#: app/src/ui/theme_gallery.rs:349
+#: app/src/ui/theme_gallery.rs:340
 msgid "{shown} of {total}"
 msgstr "{shown} of {total}"
 
-#: app/src/ui/theme_gallery.rs:370
+#: app/src/ui/theme_gallery.rs:361
 msgid "Skipped theme files: {files}"
 msgstr "Skipped theme files: {files}"
 
-#: app/src/ui/theme_gallery.rs:444
+#: app/src/ui/theme_gallery.rs:435
 msgid "Adjusted"
 msgstr "Adjusted"
 
-#: app/src/ui/theme_gallery.rs:448
+#: app/src/ui/theme_gallery.rs:439
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail changed a colour so the text stays easy to read"
 
-#: app/src/ui/theme_gallery.rs:456
+#: app/src/ui/theme_gallery.rs:447
 msgid "Every text color reads clearly"
 msgstr "Every text colour reads clearly"
 
-#: app/src/ui/theme_gallery.rs:539
+#: app/src/ui/theme_gallery.rs:530
 msgid "Import Theme"
 msgstr "Import Theme"
 
-#: app/src/ui/theme_gallery.rs:565
+#: app/src/ui/theme_gallery.rs:556
 msgid "Imported {name}"
 msgstr "Imported {name}"
 
-#: app/src/ui/theme_gallery.rs:573
+#: app/src/ui/theme_gallery.rs:564
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Imported {name}. Find it under {slot}."
 
-#: app/src/ui/theme_gallery.rs:580
+#: app/src/ui/theme_gallery.rs:571
 msgid "Could not import {file}: {reason}"
 msgstr "Could not import {file}: {reason}"
 
-#: app/src/ui/theme_gallery.rs:607
+#: app/src/ui/theme_gallery.rs:598
 msgid "Window"
 msgstr "Window"
 
-#: app/src/ui/theme_gallery.rs:608
+#: app/src/ui/theme_gallery.rs:599
 msgid "Sidebar"
 msgstr "Sidebar"
 
-#: app/src/ui/theme_gallery.rs:609
+#: app/src/ui/theme_gallery.rs:600
 msgid "Page"
 msgstr "Page"
 
-#: app/src/ui/theme_gallery.rs:610
+#: app/src/ui/theme_gallery.rs:601
 msgid "Cards"
 msgstr "Cards"
 
-#: app/src/ui/theme_gallery.rs:612
+#: app/src/ui/theme_gallery.rs:603
 msgid "Secondary Text"
 msgstr "Secondary Text"
 
-#: app/src/ui/theme_gallery.rs:613
+#: app/src/ui/theme_gallery.rs:604
 msgid "Accent"
 msgstr "Accent"
 
-#: app/src/ui/theme_gallery.rs:625
+#: app/src/ui/theme_gallery.rs:616
 msgid "Contrast"
 msgstr "Contrast"
 
-#: app/src/ui/theme_gallery.rs:658
+#: app/src/ui/theme_gallery.rs:649
 msgid "Adjusted from {ratio}:1"
 msgstr "Adjusted from {ratio}:1"
 
-#: app/src/ui/theme_gallery.rs:662
+#: app/src/ui/theme_gallery.rs:653
 msgid "Passes"
 msgstr "Passes"
 
-#: app/src/ui/theme_gallery.rs:675 app/src/ui/themes.rs:88
+#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "Colours"
 
-#: app/src/ui/theme_gallery.rs:711
+#: app/src/ui/theme_gallery.rs:738
 msgid "{name} Copy"
 msgstr "{name} Copy"
 
-#: app/src/ui/theme_gallery.rs:716
+#: app/src/ui/theme_gallery.rs:743
 msgid "Save as New Theme"
 msgstr "Save as New Theme"
 
-#: app/src/ui/theme_gallery.rs:720
+#: app/src/ui/theme_gallery.rs:747
 msgid "Export"
 msgstr "Export"
 
-#: app/src/ui/theme_gallery.rs:724
+#: app/src/ui/theme_gallery.rs:751
 msgid "Reset"
 msgstr "Reset"
 
-#: app/src/ui/theme_gallery.rs:752
+#: app/src/ui/theme_gallery.rs:788
 msgid "Export Theme"
 msgstr "Export Theme"
 
-#: app/src/ui/theme_gallery.rs:767
+#: app/src/ui/theme_gallery.rs:803
 msgid "Theme exported"
 msgstr "Theme exported"
 
-#: app/src/ui/theme_gallery.rs:769
+#: app/src/ui/theme_gallery.rs:805
 msgid "Could not export the theme: {reason}"
 msgstr "Could not export the theme: {reason}"
 
-#: app/src/ui/theme_gallery.rs:790
+#: app/src/ui/theme_gallery.rs:826
 msgid "Theme saved"
 msgstr "Theme saved"
 
-#: app/src/ui/theme_gallery.rs:793
+#: app/src/ui/theme_gallery.rs:829
 msgid "Could not save the theme: {reason}"
 msgstr "Could not save the theme: {reason}"
 
-#: app/src/ui/theme_gallery.rs:813
+#: app/src/ui/theme_gallery.rs:852
 msgid "Customize {name}"
 msgstr "Customise {name}"
 

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use mailrs_domain::translate::gettext;
 
-use super::color::{BLACK, WHITE, contrast, mix, normalize};
+use super::color::{BLACK, WHITE, contrast, keep_alpha, mix, normalize};
 use super::{Colors, Theme};
 
 fn not_a_theme() -> String {
@@ -88,13 +88,13 @@ pub fn penguin(text: &str) -> Result<Theme, String> {
     }
     let file: File = toml::from_str(text).map_err(|_| not_a_theme())?;
     let colors = Colors {
-        window_bg: normalize(&file.colors.window_bg).ok_or_else(bad_colour)?,
-        sidebar_bg: normalize(&file.colors.sidebar_bg).ok_or_else(bad_colour)?,
-        view_bg: normalize(&file.colors.view_bg).ok_or_else(bad_colour)?,
-        card_bg: normalize(&file.colors.card_bg).ok_or_else(bad_colour)?,
-        window_fg: normalize(&file.colors.window_fg).ok_or_else(bad_colour)?,
-        dim_fg: normalize(&file.colors.dim_fg).ok_or_else(bad_colour)?,
-        accent_color: normalize(&file.colors.accent_color).ok_or_else(bad_colour)?,
+        window_bg: keep_alpha(&file.colors.window_bg).ok_or_else(bad_colour)?,
+        sidebar_bg: keep_alpha(&file.colors.sidebar_bg).ok_or_else(bad_colour)?,
+        view_bg: keep_alpha(&file.colors.view_bg).ok_or_else(bad_colour)?,
+        card_bg: keep_alpha(&file.colors.card_bg).ok_or_else(bad_colour)?,
+        window_fg: keep_alpha(&file.colors.window_fg).ok_or_else(bad_colour)?,
+        dim_fg: keep_alpha(&file.colors.dim_fg).ok_or_else(bad_colour)?,
+        accent_color: keep_alpha(&file.colors.accent_color).ok_or_else(bad_colour)?,
     };
     let dark = match file.style.as_str() {
         "dark" => true,

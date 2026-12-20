@@ -141,6 +141,7 @@ app/src/ui/signature_preview.rs
 app/src/ui/smart_editor.rs
 app/src/ui/switch_jmap.rs
 app/src/ui/templates.rs
+app/src/ui/color_picker.rs
 app/src/ui/theme_gallery.rs
 app/src/ui/themes.rs
 app/src/theme/import.rs

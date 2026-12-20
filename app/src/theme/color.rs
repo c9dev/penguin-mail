@@ -63,21 +63,72 @@ pub(crate) fn fix(color: &str, bg: &str, toward: &str) -> String {
 /// `#rrggbb` from `#rgb`, `#rrggbb`, `#rrggbbaa` or the same without the
 /// hash, in lower case. The alpha is dropped.
 pub(crate) fn normalize(text: &str) -> Option<String> {
+    keep_alpha(text).map(|c| c[..7].to_string())
+}
+
+/// Like [`normalize`], but a colour that is not fully opaque keeps its
+/// alpha as `#rrggbbaa`.
+pub(crate) fn keep_alpha(text: &str) -> Option<String> {
     let hex = text.trim().trim_start_matches('#');
     if !hex.is_ascii() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
+    let hex = hex.to_lowercase();
     match hex.len() {
-        3 => Some(format!(
-            "#{}",
-            hex.chars()
-                .flat_map(|c| [c, c])
-                .collect::<String>()
-                .to_lowercase()
-        )),
-        6 | 8 => Some(format!("#{}", hex[..6].to_lowercase())),
+        3 | 4 => keep_alpha(&hex.chars().flat_map(|c| [c, c]).collect::<String>()),
+        6 => Some(format!("#{hex}")),
+        8 if hex.ends_with("ff") => Some(format!("#{}", &hex[..6])),
+        8 => Some(format!("#{hex}")),
         _ => None,
     }
+}
+
+/// Opacity of `#rrggbb` or `#rrggbbaa`, from 0 to 1.
+pub(crate) fn alpha(hex: &str) -> f64 {
+    hex.get(7..9)
+        .and_then(|a| u8::from_str_radix(a, 16).ok())
+        .map_or(1.0, |a| f64::from(a) / 255.0)
+}
+
+/// `top` laid over the opaque `under`, as `#rrggbb`.
+pub(crate) fn flatten(top: &str, under: &str) -> String {
+    let a = alpha(top);
+    if a >= 1.0 {
+        return top[..7].to_string();
+    }
+    mix(under, &top[..7], a)
+}
+
+/// The colour `text` names: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`
+/// or `rgba(r, g, b, a)` with `a` from 0 to 1 or as a percentage, as
+/// `#rrggbb` or `#rrggbbaa`.
+pub(crate) fn parse(text: &str) -> Option<String> {
+    let text = text.trim();
+    let lower = text.to_lowercase();
+    let inner = lower
+        .strip_prefix("rgba(")
+        .or_else(|| lower.strip_prefix("rgb("))
+        .and_then(|rest| rest.strip_suffix(')'));
+    let Some(inner) = inner else {
+        return keep_alpha(text);
+    };
+    let parts: Vec<&str> = inner.split([',', ' ', '/']).filter(|p| !p.is_empty()).collect();
+    if parts.len() != 3 && parts.len() != 4 {
+        return None;
+    }
+    let mut bytes = [0u8; 4];
+    bytes[3] = 255;
+    for (slot, part) in bytes.iter_mut().zip(&parts).take(3) {
+        *slot = part.parse::<f64>().ok().filter(|v| (0.0..=255.0).contains(v))?.round() as u8;
+    }
+    if let Some(a) = parts.get(3) {
+        let share = match a.strip_suffix('%') {
+            Some(p) => p.parse::<f64>().ok()? / 100.0,
+            None => a.parse::<f64>().ok()?,
+        };
+        bytes[3] = (share.clamp(0.0, 1.0) * 255.0).round() as u8;
+    }
+    keep_alpha(&format!("#{:02x}{:02x}{:02x}{:02x}", bytes[0], bytes[1], bytes[2], bytes[3]))
 }
 
 #[cfg(test)]
@@ -99,6 +150,32 @@ mod tests {
     #[test]
     fn the_extreme_passes_on_a_mid_grey() {
         assert!(contrast(extreme_for("#777777"), "#777777") >= AA);
+    }
+
+    #[test]
+    fn alpha_is_kept_only_when_below_full() {
+        assert_eq!(keep_alpha("#11223380").as_deref(), Some("#11223380"));
+        assert_eq!(keep_alpha("#112233ff").as_deref(), Some("#112233"));
+        assert!((alpha("#11223380") - 0.5).abs() < 0.01);
+        assert_eq!(alpha("#112233"), 1.0);
+    }
+
+    #[test]
+    fn a_translucent_colour_is_laid_over_the_one_beneath() {
+        assert_eq!(flatten("#00000080", "#ffffff"), "#808080");
+        assert_eq!(flatten("#336699", "#ffffff"), "#336699");
+    }
+
+    #[test]
+    fn parse_reads_hex_and_functional_forms() {
+        assert_eq!(parse("#abc").as_deref(), Some("#aabbcc"));
+        assert_eq!(parse("#aabbcc80").as_deref(), Some("#aabbcc80"));
+        assert_eq!(parse("rgb(255, 0, 128)").as_deref(), Some("#ff0080"));
+        assert_eq!(parse("rgba(0, 0, 0, 0.5)").as_deref(), Some("#00000080"));
+        assert_eq!(parse("rgba(0 0 0 / 50%)").as_deref(), Some("#00000080"));
+        assert_eq!(parse("rgb(300, 0, 0)"), None);
+        assert_eq!(parse("rgb(1, 2)"), None);
+        assert_eq!(parse("nope"), None);
     }
 
     #[test]

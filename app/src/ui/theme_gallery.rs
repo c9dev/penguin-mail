@@ -2,14 +2,15 @@
 //! Preferences. A card is a small drawing of the window in that theme;
 //! pointing at one previews it, choosing one applies it at once.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gio, glib};
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, gettext};
 
+use super::color_picker::ColorPicker;
 use super::themes;
 use crate::app::App;
 use crate::theme::color::channels;
@@ -146,16 +147,6 @@ fn live_mini(colors: &Rc<RefCell<Colors>>, width: i32) -> gtk::DrawingArea {
         draw_mini(cr, f64::from(w), &theme::resolve(&colors.borrow()))
     });
     area
-}
-
-fn hex_of(c: &gdk::RGBA) -> String {
-    let byte = |v: f32| (v * 255.0).round().clamp(0.0, 255.0) as u8;
-    format!(
-        "#{:02x}{:02x}{:02x}",
-        byte(c.red()),
-        byte(c.green()),
-        byte(c.blue())
-    )
 }
 
 struct Gallery {
@@ -671,39 +662,75 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             themes::preview(&theme);
         })
     };
+    // Seven rows choose which colour the picker below edits.
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Colors"))
         .build();
-    let buttons: Vec<gtk::ColorDialogButton> = ROLES
-        .iter()
-        .enumerate()
-        .map(|(slot, role)| {
-            let button = gtk::ColorDialogButton::new(Some(
-                gtk::ColorDialog::builder().with_alpha(false).build(),
-            ));
-            button.set_valign(gtk::Align::Center);
-            if let Ok(rgba) = gdk::RGBA::parse(base.colors.clone().slots_mut()[slot].as_str()) {
-                button.set_rgba(&rgba);
+    let selected = Rc::new(Cell::new(0usize));
+    let rows: Rc<RefCell<Vec<(adw::ActionRow, gtk::DrawingArea)>>> = Rc::default();
+    let hex_at = {
+        let colors = Rc::clone(&colors);
+        move |slot: usize| colors.borrow_mut().slots_mut()[slot].clone()
+    };
+    let picker = {
+        let (colors, selected, rows, update) = (
+            Rc::clone(&colors),
+            Rc::clone(&selected),
+            Rc::clone(&rows),
+            Rc::clone(&update),
+        );
+        ColorPicker::new(&hex_at(0), move |hex| {
+            let slot = selected.get();
+            *colors.borrow_mut().slots_mut()[slot] = hex.to_string();
+            if let Some((row, swatch)) = rows.borrow().get(slot) {
+                row.set_subtitle(hex);
+                swatch.queue_draw();
             }
-            super::name(&button, &role_label(role));
-            let row = adw::ActionRow::builder().title(role_label(role)).build();
-            row.add_suffix(&button);
-            row.set_activatable_widget(Some(&button));
-            group.add(&row);
-            let (colors, update) = (Rc::clone(&colors), Rc::clone(&update));
-            button.connect_rgba_notify(move |b| {
-                let hex = hex_of(&b.rgba());
-                let mut c = colors.borrow_mut();
-                let slot = &mut *c.slots_mut()[slot];
-                if *slot != hex {
-                    *slot = hex;
-                    drop(c);
-                    update();
-                }
-            });
-            button
+            update();
         })
-        .collect();
+    };
+    for (slot, role) in ROLES.iter().enumerate() {
+        let swatch = gtk::DrawingArea::builder()
+            .content_width(28)
+            .content_height(28)
+            .valign(gtk::Align::Center)
+            .css_classes(["role-swatch"])
+            .build();
+        swatch.set_overflow(gtk::Overflow::Hidden);
+        let colors_for_draw = Rc::clone(&colors);
+        swatch.set_draw_func(move |_, cr, w, h| {
+            let hex = colors_for_draw.borrow_mut().slots_mut()[slot].clone();
+            super::color_picker::swatch(cr, f64::from(w), f64::from(h), &hex);
+        });
+        let row = adw::ActionRow::builder()
+            .title(role_label(role))
+            .subtitle(hex_at(slot))
+            .activatable(true)
+            .build();
+        row.add_prefix(&swatch);
+        if slot == 0 {
+            row.add_css_class("role-selected");
+        }
+        group.add(&row);
+        rows.borrow_mut().push((row.clone(), swatch));
+        let (selected, rows_for_click, picker, hex_at) = (
+            Rc::clone(&selected),
+            Rc::clone(&rows),
+            Rc::clone(&picker),
+            hex_at.clone(),
+        );
+        row.connect_activated(move |_| {
+            selected.set(slot);
+            for (i, (row, _)) in rows_for_click.borrow().iter().enumerate() {
+                if i == slot {
+                    row.add_css_class("role-selected");
+                } else {
+                    row.remove_css_class("role-selected");
+                }
+            }
+            picker.set_color(&hex_at(slot));
+        });
+    }
     update();
 
     let name = adw::EntryRow::builder()
@@ -733,14 +760,23 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         actions.append(b);
     }
 
-    let (base_colors, buttons_for_reset) = (base.colors.clone(), buttons.clone());
+    let (base_colors, colors_for_reset, rows_for_reset, picker_for_reset, selected_for_reset, update_for_reset) = (
+        base.colors.clone(),
+        Rc::clone(&colors),
+        Rc::clone(&rows),
+        Rc::clone(&picker),
+        Rc::clone(&selected),
+        Rc::clone(&update),
+    );
     reset.connect_clicked(move |_| {
-        let mut base = base_colors.clone();
-        for (slot, button) in buttons_for_reset.iter().enumerate() {
-            if let Ok(rgba) = gdk::RGBA::parse(base.slots_mut()[slot].as_str()) {
-                button.set_rgba(&rgba);
-            }
+        *colors_for_reset.borrow_mut() = base_colors.clone();
+        let mut shown = base_colors.clone();
+        for (slot, (row, swatch)) in rows_for_reset.borrow().iter().enumerate() {
+            row.set_subtitle(shown.slots_mut()[slot].as_str());
+            swatch.queue_draw();
         }
+        picker_for_reset.set_color(shown.slots_mut()[selected_for_reset.get()].as_str());
+        update_for_reset();
     });
     let (picked_export, g) = (Rc::clone(&picked), Rc::clone(gallery));
     let name_export = name.clone();
@@ -801,6 +837,9 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
     head.add(&preview);
     page.add(&head);
     page.add(&group);
+    let picking = adw::PreferencesGroup::new();
+    picking.add(&picker.widget);
+    page.add(&picking);
     page.add(&checks);
     page.add(&naming);
     let foot = adw::PreferencesGroup::new();

@@ -402,8 +402,8 @@ msgstr "Penguin Mail không thể khởi động"
 msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:549
 #
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
 msgid "This is not a theme file"
 msgstr "Đây không phải là tệp chủ đề"
 
@@ -411,13 +411,13 @@ msgstr "Đây không phải là tệp chủ đề"
 msgid "A color is not written like #1a2b3c"
 msgstr "Có màu không được viết dạng #1a2b3c"
 
-#: app/src/theme/import.rs:43
 #
+#: app/src/theme/import.rs:43
 msgid "Imported Theme"
 msgstr "Chủ đề đã nhập"
 
-#: app/src/theme/mod.rs:304 app/src/ui/theme_gallery.rs:550
 #
+#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
 msgid "The file is too large"
 msgstr "Tệp quá lớn"
 
@@ -1392,7 +1392,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:710
+#: app/src/ui/theme_gallery.rs:737
 msgid "Name"
 msgstr "Tên"
 
@@ -3406,6 +3406,55 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Chấp nhận chứng chỉ này"
 
+#: app/src/ui/color_picker.rs:187
+msgid "Saturation {saturation} %, brightness {brightness} %"
+msgstr "Độ bão hòa {saturation} %, độ sáng {brightness} %"
+
+#: app/src/ui/color_picker.rs:196
+msgid "Hue {degrees}°"
+msgstr "Sắc độ {degrees}°"
+
+#: app/src/ui/color_picker.rs:200
+#
+msgid "Opacity {percent} %"
+msgstr "Độ mờ đục {percent} %"
+
+#: app/src/ui/color_picker.rs:294
+msgid "Saturation and brightness"
+msgstr "Độ bão hòa và độ sáng"
+
+#: app/src/ui/color_picker.rs:329
+#
+msgid "Hue"
+msgstr "Sắc độ"
+
+#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+msgid "Opacity"
+msgstr "Độ mờ đục"
+
+#: app/src/ui/color_picker.rs:380
+#
+msgid "Hex color"
+msgstr "Màu thập lục phân"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "Xanh dương"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/composer/mod.rs:3676
+msgid "Green"
+msgstr "Xanh lá"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "Đỏ"
+
+#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+msgid "Pick a color from the screen"
+msgstr "Chọn màu từ màn hình"
+
 #: app/src/ui/composer/ai.rs:15
 msgid "Write a Message…"
 msgstr "Viết thư…"
@@ -3930,7 +3979,7 @@ msgstr "Thêm định dạng"
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:611
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
 msgid "Text"
 msgstr "Văn bản"
 
@@ -4010,17 +4059,9 @@ msgstr "Bỏ qua"
 msgid "Yellow"
 msgstr "Vàng"
 
-#: app/src/ui/composer/mod.rs:3661 app/src/ui/composer/mod.rs:3676
-msgid "Green"
-msgstr "Xanh lá"
-
 #: app/src/ui/composer/mod.rs:3662
 msgid "Teal"
 msgstr "Xanh mòng két"
-
-#: app/src/ui/composer/mod.rs:3663 app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "Xanh dương"
 
 #: app/src/ui/composer/mod.rs:3664
 msgid "Pink"
@@ -4041,10 +4082,6 @@ msgstr "Xám"
 #: app/src/ui/composer/mod.rs:3671
 msgid "Black"
 msgstr "Đen"
-
-#: app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "Đỏ"
 
 #: app/src/ui/composer/mod.rs:3768 app/src/ui/composer/mod.rs:3771
 msgid "No Color"
@@ -8128,244 +8165,244 @@ msgstr "Nội dung"
 msgid "New Template"
 msgstr "Mẫu thư mới"
 
-#: app/src/ui/theme_gallery.rs:34
+#: app/src/ui/theme_gallery.rs:35
 msgid "All"
 msgstr "Tất cả"
 
-#: app/src/ui/theme_gallery.rs:35
+#: app/src/ui/theme_gallery.rs:36
 msgid "Popular"
 msgstr "Phổ biến"
 
-#: app/src/ui/theme_gallery.rs:36
 #
+#: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "Pastel"
 
-#: app/src/ui/theme_gallery.rs:37
+#: app/src/ui/theme_gallery.rs:38
 msgid "Warm"
 msgstr "Ấm"
 
-#: app/src/ui/theme_gallery.rs:38
+#: app/src/ui/theme_gallery.rs:39
 msgid "Cool"
 msgstr "Lạnh"
 
-#: app/src/ui/theme_gallery.rs:39
+#: app/src/ui/theme_gallery.rs:40
 msgid "Vivid"
 msgstr "Rực rỡ"
 
-#: app/src/ui/theme_gallery.rs:40
+#: app/src/ui/theme_gallery.rs:41
 msgid "Minimal"
 msgstr "Tối giản"
 
-#: app/src/ui/theme_gallery.rs:41
+#: app/src/ui/theme_gallery.rs:42
 msgid "Retro"
 msgstr "Cổ điển"
 
-#: app/src/ui/theme_gallery.rs:42
 #
+#: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "Thiên nhiên"
 
-#: app/src/ui/theme_gallery.rs:43
 #
+#: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "Tương phản cao"
 
-#: app/src/ui/theme_gallery.rs:50
 #
+#: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "Chữ trên trang"
 
-#: app/src/ui/theme_gallery.rs:51
 #
+#: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "Chữ phụ"
 
-#: app/src/ui/theme_gallery.rs:52
+#: app/src/ui/theme_gallery.rs:53
 msgid "Links and accent text"
 msgstr "Liên kết và chữ nhấn"
 
-#: app/src/ui/theme_gallery.rs:53
+#: app/src/ui/theme_gallery.rs:54
 msgid "Text on buttons"
 msgstr "Chữ trên nút"
 
-#: app/src/ui/theme_gallery.rs:189 app/src/ui/theme_gallery.rs:568
+#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Chủ đề tối"
 
-#: app/src/ui/theme_gallery.rs:191 app/src/ui/theme_gallery.rs:570
-#: app/src/ui/themes.rs:101
 #
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Chủ đề sáng"
 
-#: app/src/ui/theme_gallery.rs:246
 #
+#: app/src/ui/theme_gallery.rs:237
 msgid "Import"
 msgstr "Nhập"
 
-#: app/src/ui/theme_gallery.rs:247
 #
+#: app/src/ui/theme_gallery.rs:238
 msgid "Import a theme from a file"
 msgstr "Nhập chủ đề từ một tệp"
 
-#: app/src/ui/theme_gallery.rs:253
 #
+#: app/src/ui/theme_gallery.rs:244
 msgid "Customize"
 msgstr "Tùy chỉnh"
 
-#: app/src/ui/theme_gallery.rs:254
+#: app/src/ui/theme_gallery.rs:245
 msgid "Change the colors of the chosen theme"
 msgstr "Đổi màu của chủ đề đã chọn"
 
-#: app/src/ui/theme_gallery.rs:260 app/src/ui/theme_gallery.rs:265
 #
+#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
 msgid "Search themes"
 msgstr "Tìm chủ đề"
 
-#: app/src/ui/theme_gallery.rs:349
 #
+#: app/src/ui/theme_gallery.rs:340
 msgid "{shown} of {total}"
 msgstr "{shown} trên {total}"
 
-#: app/src/ui/theme_gallery.rs:370
 #
+#: app/src/ui/theme_gallery.rs:361
 msgid "Skipped theme files: {files}"
 msgstr "Các tệp chủ đề đã bỏ qua: {files}"
 
-#: app/src/ui/theme_gallery.rs:444
+#: app/src/ui/theme_gallery.rs:435
 msgid "Adjusted"
 msgstr "Đã chỉnh"
 
-#: app/src/ui/theme_gallery.rs:448
+#: app/src/ui/theme_gallery.rs:439
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail đã đổi một màu để chữ dễ đọc"
 
-#: app/src/ui/theme_gallery.rs:456
+#: app/src/ui/theme_gallery.rs:447
 msgid "Every text color reads clearly"
 msgstr "Mọi màu chữ đều đọc rõ"
 
-#: app/src/ui/theme_gallery.rs:539
+#: app/src/ui/theme_gallery.rs:530
 msgid "Import Theme"
 msgstr "Nhập chủ đề"
 
-#: app/src/ui/theme_gallery.rs:565
 #
+#: app/src/ui/theme_gallery.rs:556
 msgid "Imported {name}"
 msgstr "Đã nhập {name}"
 
-#: app/src/ui/theme_gallery.rs:573
+#: app/src/ui/theme_gallery.rs:564
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Đã nhập {name}. Bạn sẽ thấy nó ở mục {slot}."
 
-#: app/src/ui/theme_gallery.rs:580
 #
+#: app/src/ui/theme_gallery.rs:571
 msgid "Could not import {file}: {reason}"
 msgstr "Không thể nhập {file}: {reason}"
 
-#: app/src/ui/theme_gallery.rs:607
+#: app/src/ui/theme_gallery.rs:598
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: app/src/ui/theme_gallery.rs:608
+#: app/src/ui/theme_gallery.rs:599
 msgid "Sidebar"
 msgstr "Thanh bên"
 
-#: app/src/ui/theme_gallery.rs:609
 #
+#: app/src/ui/theme_gallery.rs:600
 msgid "Page"
 msgstr "Trang"
 
-#: app/src/ui/theme_gallery.rs:610
 #
+#: app/src/ui/theme_gallery.rs:601
 msgid "Cards"
 msgstr "Thẻ"
 
-#: app/src/ui/theme_gallery.rs:612
 #
+#: app/src/ui/theme_gallery.rs:603
 msgid "Secondary Text"
 msgstr "Chữ phụ"
 
-#: app/src/ui/theme_gallery.rs:613
+#: app/src/ui/theme_gallery.rs:604
 msgid "Accent"
 msgstr "Màu nhấn"
 
-#: app/src/ui/theme_gallery.rs:625
 #
+#: app/src/ui/theme_gallery.rs:616
 msgid "Contrast"
 msgstr "Độ tương phản"
 
-#: app/src/ui/theme_gallery.rs:658
+#: app/src/ui/theme_gallery.rs:649
 msgid "Adjusted from {ratio}:1"
 msgstr "Đã chỉnh từ {ratio}:1"
 
-#: app/src/ui/theme_gallery.rs:662
 #
+#: app/src/ui/theme_gallery.rs:653
 msgid "Passes"
 msgstr "Đạt"
 
-#: app/src/ui/theme_gallery.rs:675 app/src/ui/themes.rs:88
 #
+#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "Màu sắc"
 
-#: app/src/ui/theme_gallery.rs:711
+#: app/src/ui/theme_gallery.rs:738
 msgid "{name} Copy"
 msgstr "Bản sao của {name}"
 
-#: app/src/ui/theme_gallery.rs:716
 #
+#: app/src/ui/theme_gallery.rs:743
 msgid "Save as New Theme"
 msgstr "Lưu thành chủ đề mới"
 
-#: app/src/ui/theme_gallery.rs:720
 #
+#: app/src/ui/theme_gallery.rs:747
 msgid "Export"
 msgstr "Xuất"
 
-#: app/src/ui/theme_gallery.rs:724
 #
+#: app/src/ui/theme_gallery.rs:751
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: app/src/ui/theme_gallery.rs:752
 #
+#: app/src/ui/theme_gallery.rs:788
 msgid "Export Theme"
 msgstr "Xuất chủ đề"
 
-#: app/src/ui/theme_gallery.rs:767
 #
+#: app/src/ui/theme_gallery.rs:803
 msgid "Theme exported"
 msgstr "Đã xuất chủ đề"
 
-#: app/src/ui/theme_gallery.rs:769
 #
+#: app/src/ui/theme_gallery.rs:805
 msgid "Could not export the theme: {reason}"
 msgstr "Không thể xuất chủ đề: {reason}"
 
-#: app/src/ui/theme_gallery.rs:790
 #
+#: app/src/ui/theme_gallery.rs:826
 msgid "Theme saved"
 msgstr "Đã lưu chủ đề"
 
-#: app/src/ui/theme_gallery.rs:793
 #
+#: app/src/ui/theme_gallery.rs:829
 msgid "Could not save the theme: {reason}"
 msgstr "Không thể lưu chủ đề: {reason}"
 
-#: app/src/ui/theme_gallery.rs:813
 #
+#: app/src/ui/theme_gallery.rs:852
 msgid "Customize {name}"
 msgstr "Tùy chỉnh {name}"
 
-#: app/src/ui/themes.rs:115
 #
+#: app/src/ui/themes.rs:115
 msgid "Off keeps your desktop's accent color, or the season's"
 msgstr "Khi tắt, giữ màu nhấn của máy tính hoặc của mùa"
 
-#: app/src/ui/themes.rs:117
 #
+#: app/src/ui/themes.rs:117
 msgid "Use the Theme's Accent"
 msgstr "Dùng màu nhấn của chủ đề"
 

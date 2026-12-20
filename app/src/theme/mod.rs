@@ -9,7 +9,7 @@ pub mod import;
 
 use std::path::{Path, PathBuf};
 
-use color::{AA, BLACK, WHITE, contrast, extreme_for, fix, mix};
+use color::{AA, BLACK, WHITE, contrast, extreme_for, fix, flatten, mix};
 use mailrs_domain::translate::gettext;
 use serde::{Deserialize, Serialize};
 
@@ -56,7 +56,7 @@ impl Colors {
             &self.accent_color,
         ]
         .iter()
-        .all(|c| color::normalize(c).as_deref() == Some(c.as_str()))
+        .all(|c| color::keep_alpha(c).as_deref() == Some(c.as_str()))
     }
 }
 
@@ -109,7 +109,28 @@ pub struct Resolved {
     pub dim_alpha: f64,
 }
 
+/// `colors` with each translucent colour laid over the one beneath it,
+/// as the window shows them: the window over white or black, the sidebar,
+/// page and text over the window, and the cards and accent over the page.
+/// Contrast is measured on these.
+fn flattened(colors: &Colors, dark: bool) -> Colors {
+    let window = flatten(&colors.window_bg, if dark { BLACK } else { WHITE });
+    let view = flatten(&colors.view_bg, &window);
+    Colors {
+        sidebar_bg: flatten(&colors.sidebar_bg, &window),
+        card_bg: flatten(&colors.card_bg, &view),
+        window_fg: flatten(&colors.window_fg, &view),
+        dim_fg: flatten(&colors.dim_fg, &view),
+        accent_color: flatten(&colors.accent_color, &view),
+        window_bg: window,
+        view_bg: view,
+    }
+}
+
 pub fn resolve(colors: &Colors) -> Resolved {
+    // A page lighter than middle grey is a light theme, whatever its alpha.
+    let dark = contrast(&colors.view_bg[..7], WHITE) > contrast(&colors.view_bg[..7], BLACK);
+    let colors = &flattened(colors, dark);
     let c = colors;
     let extreme = extreme_for(&c.view_bg);
     let fg = fix(&c.window_fg, &c.view_bg, extreme);
@@ -464,6 +485,24 @@ mod tests {
         assert!(contrast(&r.link, &c.view_bg) >= AA);
         assert!(contrast(&r.dim, &c.view_bg) >= AA);
         assert!(contrast(&r.on, &r.fill) >= AA);
+    }
+
+    #[test]
+    fn a_translucent_colour_is_measured_over_the_one_beneath() {
+        let mut c = builtin().into_iter().find(|t| t.id == DEFAULT_DARK).expect("dark").colors;
+        c.window_fg = "#ffffff10".into();
+        let r = resolve(&c);
+        assert!(r.adjusted, "a nearly invisible text colour is not left as it is");
+        assert!(contrast(&r.fg, &r.colors.view_bg) >= AA);
+        assert!(r.colors.window_fg.len() == 7, "the stylesheet gets flat colours");
+    }
+
+    #[test]
+    fn a_translucent_colour_is_written_with_its_alpha() {
+        let mut theme = builtin().remove(0);
+        theme.colors.accent_color = "#3584e480".into();
+        let back = import::penguin(&to_toml(&theme)).expect("parses");
+        assert_eq!(back.colors.accent_color, "#3584e480");
     }
 
     #[test]

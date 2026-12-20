@@ -2517,3 +2517,8 @@ button.theme-card.selected { border-color: var(--accent-color); }
 }
 button.theme-chip { padding: 2px 12px; min-height: 28px; border-radius: 99px; }
 button.theme-chip:checked { background: var(--accent-fill); color: var(--accent-fg-color); }
+
+/* The colour picker's drawn controls and the Customize page's role rows. */
+.picker-area:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.role-swatch { border-radius: 6px; }
+row.role-selected { background-color: alpha(var(--accent-color), 0.14); }

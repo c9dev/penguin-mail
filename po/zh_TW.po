@@ -389,8 +389,8 @@ msgstr "Penguin Mail 無法啟動"
 msgid "Report a Problem"
 msgstr "回報問題"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:549
 #
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:540
 msgid "This is not a theme file"
 msgstr "這不是佈景主題檔案"
 
@@ -398,13 +398,13 @@ msgstr "這不是佈景主題檔案"
 msgid "A color is not written like #1a2b3c"
 msgstr "有顏色不是 #1a2b3c 這樣的寫法"
 
-#: app/src/theme/import.rs:43
 #
+#: app/src/theme/import.rs:43
 msgid "Imported Theme"
 msgstr "已匯入的佈景主題"
 
-#: app/src/theme/mod.rs:304 app/src/ui/theme_gallery.rs:550
 #
+#: app/src/theme/mod.rs:325 app/src/ui/theme_gallery.rs:541
 msgid "The file is too large"
 msgstr "檔案太大"
 
@@ -1365,7 +1365,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:710
+#: app/src/ui/theme_gallery.rs:737
 msgid "Name"
 msgstr "名稱"
 
@@ -3346,6 +3346,55 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "接受此憑證"
 
+#: app/src/ui/color_picker.rs:187
+msgid "Saturation {saturation} %, brightness {brightness} %"
+msgstr "飽和度 {saturation}%，亮度 {brightness}%"
+
+#: app/src/ui/color_picker.rs:196
+msgid "Hue {degrees}°"
+msgstr "色相 {degrees}°"
+
+#: app/src/ui/color_picker.rs:200
+#
+msgid "Opacity {percent} %"
+msgstr "不透明度 {percent}%"
+
+#: app/src/ui/color_picker.rs:294
+msgid "Saturation and brightness"
+msgstr "飽和度和亮度"
+
+#: app/src/ui/color_picker.rs:329
+#
+msgid "Hue"
+msgstr "色相"
+
+#: app/src/ui/color_picker.rs:353 app/src/ui/color_picker.rs:388
+msgid "Opacity"
+msgstr "不透明度"
+
+#: app/src/ui/color_picker.rs:380
+#
+msgid "Hex color"
+msgstr "十六進位顏色"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3677
+msgid "Blue"
+msgstr "藍色"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3661
+#: app/src/ui/composer/mod.rs:3676
+msgid "Green"
+msgstr "綠色"
+
+#: app/src/ui/color_picker.rs:388 app/src/ui/composer/mod.rs:3673
+msgid "Red"
+msgstr "紅色"
+
+#: app/src/ui/color_picker.rs:482 app/src/ui/color_picker.rs:486
+msgid "Pick a color from the screen"
+msgstr "從螢幕取色"
+
 #: app/src/ui/composer/ai.rs:15
 msgid "Write a Message…"
 msgstr "撰寫郵件…"
@@ -3864,7 +3913,7 @@ msgstr "更多格式"
 msgid "Add a Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:611
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:602
 msgid "Text"
 msgstr "文字"
 
@@ -3944,17 +3993,9 @@ msgstr "關閉"
 msgid "Yellow"
 msgstr "黃色"
 
-#: app/src/ui/composer/mod.rs:3661 app/src/ui/composer/mod.rs:3676
-msgid "Green"
-msgstr "綠色"
-
 #: app/src/ui/composer/mod.rs:3662
 msgid "Teal"
 msgstr "藍綠色"
-
-#: app/src/ui/composer/mod.rs:3663 app/src/ui/composer/mod.rs:3677
-msgid "Blue"
-msgstr "藍色"
 
 #: app/src/ui/composer/mod.rs:3664
 msgid "Pink"
@@ -3975,10 +4016,6 @@ msgstr "灰色"
 #: app/src/ui/composer/mod.rs:3671
 msgid "Black"
 msgstr "黑色"
-
-#: app/src/ui/composer/mod.rs:3673
-msgid "Red"
-msgstr "紅色"
 
 #: app/src/ui/composer/mod.rs:3768 app/src/ui/composer/mod.rs:3771
 msgid "No Color"
@@ -7962,244 +7999,244 @@ msgstr "內文"
 msgid "New Template"
 msgstr "新增範本"
 
-#: app/src/ui/theme_gallery.rs:34
+#: app/src/ui/theme_gallery.rs:35
 msgid "All"
 msgstr "全部"
 
-#: app/src/ui/theme_gallery.rs:35
+#: app/src/ui/theme_gallery.rs:36
 msgid "Popular"
 msgstr "熱門"
 
-#: app/src/ui/theme_gallery.rs:36
 #
+#: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "粉彩"
 
-#: app/src/ui/theme_gallery.rs:37
+#: app/src/ui/theme_gallery.rs:38
 msgid "Warm"
 msgstr "暖色"
 
-#: app/src/ui/theme_gallery.rs:38
+#: app/src/ui/theme_gallery.rs:39
 msgid "Cool"
 msgstr "冷色"
 
-#: app/src/ui/theme_gallery.rs:39
+#: app/src/ui/theme_gallery.rs:40
 msgid "Vivid"
 msgstr "鮮豔"
 
-#: app/src/ui/theme_gallery.rs:40
+#: app/src/ui/theme_gallery.rs:41
 msgid "Minimal"
 msgstr "極簡"
 
-#: app/src/ui/theme_gallery.rs:41
+#: app/src/ui/theme_gallery.rs:42
 msgid "Retro"
 msgstr "復古"
 
-#: app/src/ui/theme_gallery.rs:42
 #
+#: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "自然"
 
-#: app/src/ui/theme_gallery.rs:43
 #
+#: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "高對比"
 
-#: app/src/ui/theme_gallery.rs:50
 #
+#: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "頁面上的文字"
 
-#: app/src/ui/theme_gallery.rs:51
 #
+#: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "次要文字"
 
-#: app/src/ui/theme_gallery.rs:52
+#: app/src/ui/theme_gallery.rs:53
 msgid "Links and accent text"
 msgstr "連結與強調文字"
 
-#: app/src/ui/theme_gallery.rs:53
+#: app/src/ui/theme_gallery.rs:54
 msgid "Text on buttons"
 msgstr "按鈕上的文字"
 
-#: app/src/ui/theme_gallery.rs:189 app/src/ui/theme_gallery.rs:568
+#: app/src/ui/theme_gallery.rs:180 app/src/ui/theme_gallery.rs:559
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "深色佈景主題"
 
-#: app/src/ui/theme_gallery.rs:191 app/src/ui/theme_gallery.rs:570
-#: app/src/ui/themes.rs:101
 #
+#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:561
+#: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "淺色佈景主題"
 
-#: app/src/ui/theme_gallery.rs:246
 #
+#: app/src/ui/theme_gallery.rs:237
 msgid "Import"
 msgstr "匯入"
 
-#: app/src/ui/theme_gallery.rs:247
 #
+#: app/src/ui/theme_gallery.rs:238
 msgid "Import a theme from a file"
 msgstr "從檔案匯入佈景主題"
 
-#: app/src/ui/theme_gallery.rs:253
 #
+#: app/src/ui/theme_gallery.rs:244
 msgid "Customize"
 msgstr "自訂"
 
-#: app/src/ui/theme_gallery.rs:254
+#: app/src/ui/theme_gallery.rs:245
 msgid "Change the colors of the chosen theme"
 msgstr "變更所選佈景主題的顏色"
 
-#: app/src/ui/theme_gallery.rs:260 app/src/ui/theme_gallery.rs:265
 #
+#: app/src/ui/theme_gallery.rs:251 app/src/ui/theme_gallery.rs:256
 msgid "Search themes"
 msgstr "搜尋佈景主題"
 
-#: app/src/ui/theme_gallery.rs:349
 #
+#: app/src/ui/theme_gallery.rs:340
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
-#: app/src/ui/theme_gallery.rs:370
 #
+#: app/src/ui/theme_gallery.rs:361
 msgid "Skipped theme files: {files}"
 msgstr "已略過的佈景主題檔案：{files}"
 
-#: app/src/ui/theme_gallery.rs:444
+#: app/src/ui/theme_gallery.rs:435
 msgid "Adjusted"
 msgstr "已調整"
 
-#: app/src/ui/theme_gallery.rs:448
+#: app/src/ui/theme_gallery.rs:439
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail 變更了一種顏色，讓文字保持易讀"
 
-#: app/src/ui/theme_gallery.rs:456
+#: app/src/ui/theme_gallery.rs:447
 msgid "Every text color reads clearly"
 msgstr "所有文字顏色都清晰易讀"
 
-#: app/src/ui/theme_gallery.rs:539
+#: app/src/ui/theme_gallery.rs:530
 msgid "Import Theme"
 msgstr "匯入佈景主題"
 
-#: app/src/ui/theme_gallery.rs:565
 #
+#: app/src/ui/theme_gallery.rs:556
 msgid "Imported {name}"
 msgstr "已匯入 {name}"
 
-#: app/src/ui/theme_gallery.rs:573
+#: app/src/ui/theme_gallery.rs:564
 msgid "Imported {name}. Find it under {slot}."
 msgstr "已匯入 {name}。可在「{slot}」中找到。"
 
-#: app/src/ui/theme_gallery.rs:580
 #
+#: app/src/ui/theme_gallery.rs:571
 msgid "Could not import {file}: {reason}"
 msgstr "無法匯入 {file}：{reason}"
 
-#: app/src/ui/theme_gallery.rs:607
+#: app/src/ui/theme_gallery.rs:598
 msgid "Window"
 msgstr "視窗"
 
-#: app/src/ui/theme_gallery.rs:608
+#: app/src/ui/theme_gallery.rs:599
 msgid "Sidebar"
 msgstr "側邊欄"
 
-#: app/src/ui/theme_gallery.rs:609
 #
+#: app/src/ui/theme_gallery.rs:600
 msgid "Page"
 msgstr "頁面"
 
-#: app/src/ui/theme_gallery.rs:610
 #
+#: app/src/ui/theme_gallery.rs:601
 msgid "Cards"
 msgstr "卡片"
 
-#: app/src/ui/theme_gallery.rs:612
 #
+#: app/src/ui/theme_gallery.rs:603
 msgid "Secondary Text"
 msgstr "次要文字"
 
-#: app/src/ui/theme_gallery.rs:613
+#: app/src/ui/theme_gallery.rs:604
 msgid "Accent"
 msgstr "強調色"
 
-#: app/src/ui/theme_gallery.rs:625
 #
+#: app/src/ui/theme_gallery.rs:616
 msgid "Contrast"
 msgstr "對比度"
 
-#: app/src/ui/theme_gallery.rs:658
+#: app/src/ui/theme_gallery.rs:649
 msgid "Adjusted from {ratio}:1"
 msgstr "已從 {ratio}:1 調整"
 
-#: app/src/ui/theme_gallery.rs:662
 #
+#: app/src/ui/theme_gallery.rs:653
 msgid "Passes"
 msgstr "達標"
 
-#: app/src/ui/theme_gallery.rs:675 app/src/ui/themes.rs:88
 #
+#: app/src/ui/theme_gallery.rs:667 app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "顏色"
 
-#: app/src/ui/theme_gallery.rs:711
+#: app/src/ui/theme_gallery.rs:738
 msgid "{name} Copy"
 msgstr "{name} 複本"
 
-#: app/src/ui/theme_gallery.rs:716
 #
+#: app/src/ui/theme_gallery.rs:743
 msgid "Save as New Theme"
 msgstr "另存為新佈景主題"
 
-#: app/src/ui/theme_gallery.rs:720
 #
+#: app/src/ui/theme_gallery.rs:747
 msgid "Export"
 msgstr "匯出"
 
-#: app/src/ui/theme_gallery.rs:724
 #
+#: app/src/ui/theme_gallery.rs:751
 msgid "Reset"
 msgstr "重設"
 
-#: app/src/ui/theme_gallery.rs:752
 #
+#: app/src/ui/theme_gallery.rs:788
 msgid "Export Theme"
 msgstr "匯出佈景主題"
 
-#: app/src/ui/theme_gallery.rs:767
 #
+#: app/src/ui/theme_gallery.rs:803
 msgid "Theme exported"
 msgstr "佈景主題已匯出"
 
-#: app/src/ui/theme_gallery.rs:769
 #
+#: app/src/ui/theme_gallery.rs:805
 msgid "Could not export the theme: {reason}"
 msgstr "無法匯出佈景主題：{reason}"
 
-#: app/src/ui/theme_gallery.rs:790
 #
+#: app/src/ui/theme_gallery.rs:826
 msgid "Theme saved"
 msgstr "佈景主題已儲存"
 
-#: app/src/ui/theme_gallery.rs:793
 #
+#: app/src/ui/theme_gallery.rs:829
 msgid "Could not save the theme: {reason}"
 msgstr "無法儲存佈景主題：{reason}"
 
-#: app/src/ui/theme_gallery.rs:813
 #
+#: app/src/ui/theme_gallery.rs:852
 msgid "Customize {name}"
 msgstr "自訂 {name}"
 
-#: app/src/ui/themes.rs:115
 #
+#: app/src/ui/themes.rs:115
 msgid "Off keeps your desktop's accent color, or the season's"
 msgstr "關閉後保留桌面或季節的強調色"
 
-#: app/src/ui/themes.rs:117
 #
+#: app/src/ui/themes.rs:117
 msgid "Use the Theme's Accent"
 msgstr "使用佈景主題的強調色"
 
