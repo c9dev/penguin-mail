@@ -11,19 +11,27 @@ struct CategoryBar: View {
     let bar: CategoryBarData
 
     var body: some View {
-        // The chips wrap onto a second and a third line rather than lose
-        // their names, as in the GTK app.
-        ChipFlow(spacing: 6) {
-            ForEach(bar.chips, id: \.category) { chip in
-                CategoryChip(chip: chip, chosen: chip.category == bar.selected) {
-                    model.showCategory(chip.category)
-                }
-            }
+        // One row with every icon if it fits; else one row with the icon on
+        // the chosen chip only; else the chips wrap onto more lines rather
+        // than lose their names, as in the GTK app.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 3) { chips(icons: .all) }
+            HStack(spacing: 3) { chips(icons: .chosen) }
+            ChipFlow(spacing: 3) { chips(icons: .all) }
         }
-        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("Categories"))
+    }
+
+    private func chips(icons: CategoryChip.Icons) -> some View {
+        ForEach(bar.chips, id: \.category) { chip in
+            CategoryChip(chip: chip, chosen: chip.category == bar.selected, icons: icons) {
+                model.showCategory(chip.category)
+            }
+        }
     }
 
     /// The icon of a category; Focused and Other are worded tabs with none.
@@ -43,12 +51,16 @@ struct CategoryBar: View {
 private struct CategoryChip: View {
     let chip: CategoryChipData
     let chosen: Bool
+    let icons: Icons
     let choose: () -> Void
+
+    /// Which chips show their icon.
+    enum Icons { case all, chosen }
 
     var body: some View {
         Button(action: choose) {
-            HStack(spacing: 5) {
-                if let symbol = CategoryBar.symbol(chip.category) {
+            HStack(spacing: 3) {
+                if icons == .all || chosen, let symbol = CategoryBar.symbol(chip.category) {
                     Image(systemName: symbol)
                 }
                 Text(chip.title).lineLimit(1).fixedSize()
@@ -57,9 +69,9 @@ private struct CategoryChip: View {
                         .opacity(chosen ? 1 : 0.7)
                 }
             }
-            .font(.callout.weight(.medium))
+            .font(.caption.weight(.medium))
             .foregroundStyle(chosen ? Color.white : Color.primary)
-            .padding(.horizontal, 12).padding(.vertical, 6)
+            .padding(.horizontal, 7).padding(.vertical, 4)
             .background(chosen ? Color.accentColor : Color.primary.opacity(0.1), in: Capsule())
             .contentShape(Capsule())
         }

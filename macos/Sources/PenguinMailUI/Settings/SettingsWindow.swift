@@ -71,8 +71,12 @@ public struct SettingsWindow: View {
             }
             .searchable(text: $model.query, prompt: Text(tr("Search")))
             .onChange(of: model.query) { Task { await model.search() } }
-            .frame(width: 600, height: 560)
+            // Wide enough for all ten panes and the search field in the
+            // toolbar; narrower, macOS folds the last panes into a menu.
+            .frame(width: Self.width, height: 560)
         }
+
+        private static let width: CGFloat = 960
     }
 }
 
