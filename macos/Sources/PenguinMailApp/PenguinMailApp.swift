@@ -62,6 +62,14 @@ struct PenguinMailApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             MenuBar(core: { if case .running(let core) = start { core } else { nil } }())
+            // About is a window of Rust's words, which has the links and,
+            // for a POP3 account, the file to back up.
+            CommandGroup(replacing: .appInfo) {
+                Button(tr("About Penguin Mail")) {
+                    if case .running(let core) = start { core.showWindow("about") }
+                }
+                .disabled({ if case .running = start { false } else { true } }())
+            }
             // Mail keeps Add Account beside its Settings.
             CommandGroup(after: .appSettings) {
                 Button(tr("Add Account…")) {
@@ -133,6 +141,14 @@ struct PenguinMailApp: App {
             }
         }
         .defaultSize(width: 420, height: 640)
+        .restorationBehavior(.disabled)
+
+        Window(tr("About Penguin Mail"), id: "about") {
+            if case .running(let core) = start {
+                AboutView(model: core.about)
+            }
+        }
+        .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
 
         WindowGroup(id: "source", for: UInt64.self) { $id in

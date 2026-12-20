@@ -34,6 +34,8 @@ final class AppCore {
     private(set) var sharing: SharedMailbox?
     /// The Settings window's side of the core, while the window is open.
     private(set) var settings: SettingsModel?
+    /// What the About window says.
+    let about: AboutModel
     /// The Automatic Reply sheet, while one is open.
     private(set) var autoReplying: AutoReplyModel?
     /// Opens the Settings window. The window's view hands it over as it
@@ -116,6 +118,7 @@ final class AppCore {
     private init(mail: PenguinMail) {
         self.mail = mail
         main = MainModel(mail: mail)
+        about = AboutModel(mail: mail)
         sending = SendingModel(mail: mail)
         sendingPanel = SendingPanel(model: sending)
         main.compose = { [unowned self] draft in openComposer(draft) }
