@@ -14,22 +14,24 @@ struct ContactsSpace: View {
         let contacts = model.contacts
         NavigationSplitView(columnVisibility: $visibility) {
             ContactsSidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 320)
         } content: {
             ContactList(model: contacts, palette: model.listLook?.palette ?? [])
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 460)
+                // In the list's strip: the sidebar's strip is the switch's.
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { contacts.beginNew() } label: {
+                            Label(tr("New Contact"), systemImage: "plus")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .help(tr("New Contact"))
+                    }
+                }
         } detail: {
             ContactDetail(model: contacts, palette: model.listLook?.palette ?? [])
         }
         .safeAreaInset(edge: .top, spacing: 0) { ContactsBanner(model: contacts) }
-        .toolbar {
-            ToolbarItem {
-                Button { contacts.beginNew() } label: {
-                    Label(tr("New Contact"), systemImage: "plus")
-                }
-                .help(tr("New Contact"))
-            }
-        }
         // Rust's question before a move that would lose what the form holds.
         .alert(
             contacts.question?.heading ?? "",

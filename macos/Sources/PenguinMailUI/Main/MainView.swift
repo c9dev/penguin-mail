@@ -10,6 +10,8 @@ public struct MainView: View {
     /// Whether the search field of the Calendar or Contacts has the cursor.
     /// Mail keeps its own in the model.
     @State private var searchShown = false
+    /// Where the space switch stands: the title bar, or the sidebar's top.
+    @State private var titlebar = TitlebarSwitch()
 
     public init(model: MainModel) {
         self.model = model
@@ -28,6 +30,8 @@ public struct MainView: View {
         .modifier(SpaceSearch(model: model, shown: $searchShown))
         .onChange(of: model.spaces.shown) { searchShown = false }
         .modifier(MainHosts(model: model))
+        .environment(titlebar)
+        .titlebarSwitch(model.spaces, titlebar)
         // The assistant docks as the trailing inspector. Detached, it has
         // a window of its own and none shows here.
         .inspector(
@@ -58,7 +62,7 @@ public struct MainView: View {
     private var mailSpace: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 320)
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)

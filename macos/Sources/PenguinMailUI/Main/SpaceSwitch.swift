@@ -8,22 +8,6 @@ import SwiftUI
 /// The words are in the tooltip and the spoken name, with the count Rust
 /// says. Rust says whether the switch shows, which toggles it has and which
 /// is on.
-extension View {
-    /// The switch at the top of a sidebar, under the window buttons. A toolbar
-    /// item cannot sit by the buttons: the system puts every item of a column
-    /// after the sidebar, and a title bar accessory there squeezed the
-    /// toolbar of Contacts until its search field folded.
-    /// A bar, so the list scrolls under it behind the edge effect rather than
-    /// through the buttons.
-    func spaceSwitch(_ spaces: Spaces) -> some View {
-        safeAreaBar(edge: .top) {
-            SpaceSwitchView(spaces: spaces)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        }
-    }
-}
-
 struct SpaceSwitchView: View {
     let spaces: Spaces
 
@@ -69,7 +53,7 @@ private struct SpaceButton: View {
             Image(systemName: SpaceSwitchView.symbol(toggle.kind))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(chosen ? Color.primary : Color.secondary)
-                .frame(width: 34, height: 26)
+                .frame(width: 28, height: 24)
                 .background(chosen ? Color.primary.opacity(0.16) : .clear, in: Capsule())
                 .overlay(alignment: .topTrailing) {
                     if let badge = toggle.badgeText {
