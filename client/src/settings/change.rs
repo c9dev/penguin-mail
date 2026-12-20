@@ -2260,6 +2260,7 @@ mod tests {
         after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
+        after.icon_style = "lucide".into();
         after.language = "pt_PT".into();
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
@@ -2463,6 +2464,7 @@ mod tests {
                 on: true,
             },
             Change::ColorScheme(ColorScheme::Light),
+            Change::IconStyle("lucide".into()),
             Change::Language("pt_PT".into()),
             Change::WeekStart(mailrs_domain::calendar::week::WeekStart::Monday),
             Change::NeverTranslate {

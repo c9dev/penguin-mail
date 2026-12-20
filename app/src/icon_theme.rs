@@ -112,7 +112,12 @@ fn theme_for(id: &str, desktop: &str) -> Result<String, String> {
         DEFAULT => None,
         SYSTEM if desktop.is_empty() || desktop == THEME => None,
         SYSTEM => {
-            write_theme(&root.join(&name), &name, &format!("{desktop},{THEME}"), None)?;
+            write_theme(
+                &root.join(&name),
+                &name,
+                &format!("{desktop},{THEME}"),
+                None,
+            )?;
             Some(name.clone())
         }
         _ if bundled().iter().any(|style| style.id == id) => {
@@ -156,8 +161,9 @@ fn write_theme(dir: &Path, name: &str, inherits: &str, style: Option<&str>) -> R
     .map_err(io)?;
     if let Some(id) = style {
         let from = format!("{RESOURCES}/{id}");
-        let files = gtk::gio::resources_enumerate_children(&from, gtk::gio::ResourceLookupFlags::NONE)
-            .map_err(|e| e.to_string())?;
+        let files =
+            gtk::gio::resources_enumerate_children(&from, gtk::gio::ResourceLookupFlags::NONE)
+                .map_err(|e| e.to_string())?;
         for file in files {
             let bytes = gtk::gio::resources_lookup_data(
                 &format!("{from}/{file}"),
@@ -251,13 +257,18 @@ mod tests {
     }
 
     fn style_dir(id: &str) -> std::path::PathBuf {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/icon-styles").join(id)
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("data/icon-styles")
+            .join(id)
     }
 
     #[test]
     fn every_style_covers_ninety_percent_of_the_icons_the_app_names() {
         let mut names = std::collections::BTreeSet::new();
-        collect_names(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut names);
+        collect_names(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+            &mut names,
+        );
         assert!(names.len() > 100, "found only {} icon names", names.len());
         assert!(super::bundled().len() >= 20, "fewer than 20 styles");
         for style in super::bundled() {
@@ -265,10 +276,24 @@ mod tests {
             collect_svgs(&style_dir(style.id), &mut have);
             let covered = names.iter().filter(|n| have.contains(*n)).count();
             let share = covered as f64 / names.len() as f64;
-            eprintln!("{}: {covered} of {} ({:.0}%)", style.id, names.len(), share * 100.0);
+            eprintln!(
+                "{}: {covered} of {} ({:.0}%)",
+                style.id,
+                names.len(),
+                share * 100.0
+            );
             // Bootstrap Fill draws no text formatting icons; Adwaita fills in.
-            let floor = if style.id == "bootstrap-fill" { 0.8 } else { 0.9 };
-            assert!(share >= floor, "{} covers only {covered} of {}", style.id, names.len());
+            let floor = if style.id == "bootstrap-fill" {
+                0.8
+            } else {
+                0.9
+            };
+            assert!(
+                share >= floor,
+                "{} covers only {covered} of {}",
+                style.id,
+                names.len()
+            );
         }
     }
 
@@ -282,8 +307,16 @@ mod tests {
                     .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
                 for node in doc.descendants().filter(|n| n.is_element()) {
                     let tag = node.tag_name().name();
-                    assert!(["svg", "path", "rect", "circle"].contains(&tag), "{}: <{tag}>", path.display());
-                    assert!(node.attribute("stroke").is_none(), "{}: stroke", path.display());
+                    assert!(
+                        ["svg", "path", "rect", "circle"].contains(&tag),
+                        "{}: <{tag}>",
+                        path.display()
+                    );
+                    assert!(
+                        node.attribute("stroke").is_none(),
+                        "{}: stroke",
+                        path.display()
+                    );
                 }
             }
         }

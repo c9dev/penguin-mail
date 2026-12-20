@@ -167,11 +167,11 @@ msgstr "Menulis balasan, dengan riwayat kutipan dilipat"
 msgid "The assistant beside your mail"
 msgstr "Asisten di samping email Anda"
 
-#: app/src/app.rs:559
+#: app/src/app.rs:562
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tidak dapat menandai semua email sebagai sudah dibaca: {reason}"
 
-#: app/src/app.rs:606
+#: app/src/app.rs:609
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -392,7 +392,7 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opsi tidak dikenal {option}"
 
-#: app/src/main.rs:344 app/src/main.rs:609 app/src/ui/about.rs:64
+#: app/src/main.rs:344 app/src/main.rs:609 app/src/ui/about.rs:123
 #: app/src/ui/window.rs:1083
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
@@ -401,7 +401,7 @@ msgstr "Penguin Mail"
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Tidak Dapat Dimulai"
 
-#: app/src/main.rs:599 app/src/ui/about.rs:199
+#: app/src/main.rs:599 app/src/ui/about.rs:260
 msgid "Report a Problem"
 msgstr "Laporkan Masalah"
 
@@ -443,9 +443,9 @@ msgstr "Pasang Pembaruan {version}"
 msgid "What's New in {version}"
 msgstr "Yang Baru di {version}"
 
-#: app/src/tray.rs:318 app/src/ui/about.rs:137 app/src/ui/about.rs:245
-#: app/src/ui/about.rs:253 app/src/ui/about.rs:260
-#: app/src/ui/preferences.rs:1498 app/src/update/mod.rs:108
+#: app/src/tray.rs:318 app/src/ui/about.rs:196 app/src/ui/about.rs:320
+#: app/src/ui/about.rs:328 app/src/ui/about.rs:335
+#: app/src/ui/preferences.rs:1499 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
@@ -458,77 +458,97 @@ msgstr "Keluar"
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: app/src/ui/about.rs:78
+#: app/src/ui/about.rs:22
+msgid "Icon Sets"
+msgstr "Set Ikon"
+
+#: app/src/ui/about.rs:24
+msgid ""
+"Penguin Mail can draw its icons in these sets, each used under its own "
+"license."
+msgstr ""
+"Penguin Mail dapat menggambar ikonnya dengan set ini, masing-masing "
+"digunakan dengan lisensinya sendiri."
+
+#: app/src/ui/about.rs:68 app/src/ui/about.rs:265
+msgid "Credits"
+msgstr "Kredit"
+
+#: app/src/ui/about.rs:137
 msgid "Version {version}"
 msgstr "Versi {version}"
 
-#: app/src/ui/about.rs:95
+#: app/src/ui/about.rs:154
 msgid "Mail and calendar for {os}. Your mail stays on your computer."
 msgstr "Email dan kalender untuk {os}. Email Anda tetap di komputer Anda."
 
-#: app/src/ui/about.rs:192
+#: app/src/ui/about.rs:253
 msgid "What's New"
 msgstr "Yang Baru"
 
-#: app/src/ui/about.rs:196 app/src/ui/contacts/editor.rs:357
+#: app/src/ui/about.rs:257 app/src/ui/contacts/editor.rs:357
 #: app/src/ui/contacts/person.rs:1295 app/src/ui/contacts/person.rs:1305
 #: app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "Situs Web"
 
-#: app/src/ui/about.rs:197 app/src/ui/window.rs:4185
+#: app/src/ui/about.rs:258 app/src/ui/window.rs:4185
 msgid "Donate"
 msgstr "Donasi"
 
-#: app/src/ui/about.rs:204
+#: app/src/ui/about.rs:266
+msgid "Icon sets and their licenses"
+msgstr "Set ikon dan lisensinya"
+
+#: app/src/ui/about.rs:278
 msgid "License"
 msgstr "Lisensi"
 
-#: app/src/ui/about.rs:221 app/src/ui/window.rs:4184
+#: app/src/ui/about.rs:295 app/src/ui/window.rs:4184
 msgid "About Penguin Mail"
 msgstr "Tentang Penguin Mail"
 
-#: app/src/ui/about.rs:251 app/src/ui/preferences/shared_mailbox.rs:116
+#: app/src/ui/about.rs:326 app/src/ui/preferences/shared_mailbox.rs:116
 msgid "Checking…"
 msgstr "Memeriksa…"
 
-#: app/src/ui/about.rs:257
+#: app/src/ui/about.rs:332
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail sudah versi terbaru"
 
-#: app/src/ui/about.rs:265
+#: app/src/ui/about.rs:340
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
 
-#: app/src/ui/about.rs:270
+#: app/src/ui/about.rs:345
 msgid "Install {version}"
 msgstr "Pasang {version}"
 
-#: app/src/ui/about.rs:277
+#: app/src/ui/about.rs:352
 msgid "Version {version} is available"
 msgstr "Versi {version} tersedia"
 
-#: app/src/ui/about.rs:282
+#: app/src/ui/about.rs:357
 msgid "Installing…"
 msgstr "Memasang…"
 
-#: app/src/ui/about.rs:287
+#: app/src/ui/about.rs:362
 msgid "Installing version {version}"
 msgstr "Memasang versi {version}"
 
-#: app/src/ui/about.rs:292 app/src/update/mod.rs:104
+#: app/src/ui/about.rs:367 app/src/update/mod.rs:104
 msgid "Restart to Update"
 msgstr "Mulai Ulang untuk Memperbarui"
 
-#: app/src/ui/about.rs:297
+#: app/src/ui/about.rs:372
 msgid "Version {version} is installed"
 msgstr "Versi {version} telah terpasang"
 
-#: app/src/ui/about.rs:302 app/src/update/mod.rs:137
+#: app/src/ui/about.rs:377 app/src/update/mod.rs:137
 msgid "Show Log"
 msgstr "Tampilkan Log"
 
-#: app/src/ui/about.rs:307 app/src/update/mod.rs:134
+#: app/src/ui/about.rs:382 app/src/update/mod.rs:134
 msgid "The update to {version} failed"
 msgstr "Pembaruan ke {version} gagal"
 
@@ -828,7 +848,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail menyimpan semua pesan yang diunduh di komputer ini."
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1868
+#: app/src/ui/preferences.rs:1869
 msgid "Days"
 msgstr "Hari"
 
@@ -1098,7 +1118,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5141 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5143 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Tutup"
 
@@ -1348,7 +1368,7 @@ msgid "Removed {server}"
 msgstr "{server} dihapus"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1426
+#: app/src/ui/preferences.rs:1427
 msgid "Off"
 msgstr "Nonaktif"
 
@@ -1842,7 +1862,7 @@ msgstr ""
 "kotak pasir tanpa akses ke email, kunci, atau folder pribadi Anda, dan "
 "asisten meminta izin sebelum setiap perintah."
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:707
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:708
 msgid "Not Available"
 msgstr "Tidak Tersedia"
 
@@ -2036,7 +2056,7 @@ msgstr "Dibatalkan"
 msgid "Tentative"
 msgstr "Tentatif"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1665
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1666
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2150,11 +2170,11 @@ msgstr "Tanggal selesai"
 msgid "End time"
 msgstr "Waktu selesai"
 
-#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1820
+#: app/src/ui/calendar/editor.rs:773 app/src/ui/preferences.rs:1821
 msgid "Starts"
 msgstr "Mulai"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1822
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1823
 msgid "Ends"
 msgstr "Selesai"
 
@@ -2924,8 +2944,8 @@ msgid "All-day"
 msgstr "Sepanjang Hari"
 
 #: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3340
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1685
-#: app/src/ui/preferences.rs:1876
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1686
+#: app/src/ui/preferences.rs:1877
 msgid "%a"
 msgstr "%a"
 
@@ -3827,7 +3847,7 @@ msgstr "Buka {file}"
 msgid "Default Font"
 msgstr "Font Bawaan"
 
-#: app/src/ui/composer/mod.rs:2688 app/src/ui/preferences.rs:1003
+#: app/src/ui/composer/mod.rs:2688 app/src/ui/preferences.rs:1004
 msgid "Font"
 msgstr "Font"
 
@@ -3835,11 +3855,11 @@ msgstr "Font"
 msgid "Default Size"
 msgstr "Ukuran Bawaan"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/preferences.rs:980
+#: app/src/ui/composer/mod.rs:2703 app/src/ui/preferences.rs:981
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2711 app/src/ui/preferences.rs:1020
+#: app/src/ui/composer/mod.rs:2711 app/src/ui/preferences.rs:1021
 msgid "Size"
 msgstr "Ukuran"
 
@@ -3863,7 +3883,7 @@ msgstr "Coret (Ctrl+Shift+X)"
 msgid "Code (Ctrl+E)"
 msgstr "Kode (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2756 app/src/ui/preferences.rs:1037
+#: app/src/ui/composer/mod.rs:2756 app/src/ui/preferences.rs:1038
 msgid "Text Color"
 msgstr "Warna Teks"
 
@@ -4961,8 +4981,8 @@ msgstr ""
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "Nama mirip di dua akun. Menautkan tidak menghapus apa pun."
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:585
-#: app/src/ui/preferences.rs:592 app/src/ui/sidebar/sections.rs:28
+#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:586
+#: app/src/ui/preferences.rs:593 app/src/ui/sidebar/sections.rs:28
 #: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "Akun"
@@ -4996,7 +5016,7 @@ msgstr "Cari Lagi"
 msgid "Edit…"
 msgstr "Edit…"
 
-#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:677
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:678
 msgid "Shared mailboxes support mail only."
 msgstr "Kotak surat bersama hanya mendukung surel."
 
@@ -5778,6 +5798,29 @@ msgstr "Alamat Baru Anda"
 msgid "Address Created"
 msgstr "Alamat Dibuat"
 
+#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:132
+msgid "Icon Style"
+msgstr "Gaya Ikon"
+
+#: app/src/ui/icon_style_prefs.rs:57 app/src/ui/icon_style_prefs.rs:102
+#: app/src/ui/preferences.rs:2043
+msgid "Follow System"
+msgstr "Ikuti Sistem"
+
+#: app/src/ui/icon_style_prefs.rs:97 app/src/ui/preferences.rs:973
+#: app/src/ui/preferences/destinations.rs:95
+#: app/src/ui/preferences/destinations.rs:168
+msgid "Default"
+msgstr "Bawaan"
+
+#: app/src/ui/icon_style_prefs.rs:103
+msgid "Your desktop's icon theme"
+msgstr "Tema ikon desktop"
+
+#: app/src/ui/icon_style_prefs.rs:180
+msgid "{style}, {license}"
+msgstr "{style}, {license}"
+
 #: app/src/ui/ics_file.rs:40
 msgid "The event at line {line} is not written the way calendar files are."
 msgstr "Acara di baris {line} tidak ditulis seperti berkas kalender."
@@ -6175,7 +6218,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, selalu ditampilkan"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:827
+#: app/src/ui/preferences.rs:828
 msgid "This account is not syncing yet"
 msgstr "Akun ini belum menyinkronkan"
 
@@ -6518,75 +6561,75 @@ msgid ""
 msgstr ""
 "Aktifkan jika pesan tampak kosong atau rusak. Berlaku setelah mulai ulang"
 
-#: app/src/ui/preferences.rs:405 app/src/ui/preferences.rs:410
+#: app/src/ui/preferences.rs:406 app/src/ui/preferences.rs:411
 msgid "Notifications"
 msgstr "Notifikasi"
 
-#: app/src/ui/preferences.rs:414
+#: app/src/ui/preferences.rs:415
 msgid "Notify About New Mail"
 msgstr "Beri Tahu Email Baru"
 
-#: app/src/ui/preferences.rs:421
+#: app/src/ui/preferences.rs:422
 msgid "Show Sender and Subject"
 msgstr "Tampilkan Pengirim dan Subjek"
 
-#: app/src/ui/preferences.rs:422
+#: app/src/ui/preferences.rs:423
 msgid "Turn off to see only how much mail arrived"
 msgstr "Nonaktifkan untuk hanya melihat jumlah email yang tiba"
 
-#: app/src/ui/preferences.rs:432
+#: app/src/ui/preferences.rs:433
 msgid "Show Message Preview"
 msgstr "Tampilkan Pratinjau Pesan"
 
-#: app/src/ui/preferences.rs:434
+#: app/src/ui/preferences.rs:435
 msgid "Include a short extract of the message below the subject"
 msgstr "Sertakan kutipan singkat pesan di bawah subjek"
 
-#: app/src/ui/preferences.rs:455
+#: app/src/ui/preferences.rs:456
 msgid "Bold Subject"
 msgstr "Subjek Tebal"
 
-#: app/src/ui/preferences.rs:472
+#: app/src/ui/preferences.rs:473
 msgid "Message Preview Length"
 msgstr "Panjang Pratinjau Pesan"
 
-#: app/src/ui/preferences.rs:474
+#: app/src/ui/preferences.rs:475
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
 "Desktop mungkin menampilkan lebih sedikit karakter agar muat dalam notifikasi"
 
-#: app/src/ui/preferences.rs:492
+#: app/src/ui/preferences.rs:493
 msgid "Only for VIPs"
 msgstr "Hanya untuk VIP"
 
-#: app/src/ui/preferences.rs:493
+#: app/src/ui/preferences.rs:494
 msgid "Stay quiet about mail from everyone else"
 msgstr "Jangan beri tahu email dari pengirim lain"
 
-#: app/src/ui/preferences.rs:503
+#: app/src/ui/preferences.rs:504
 msgid "Buttons"
 msgstr "Tombol"
 
-#: app/src/ui/preferences.rs:505
+#: app/src/ui/preferences.rs:506
 msgid "What a notification offers besides opening the conversation"
 msgstr "Tindakan yang ditawarkan notifikasi selain membuka percakapan"
 
-#: app/src/ui/preferences.rs:541
+#: app/src/ui/preferences.rs:542
 msgid "Event Reminders"
 msgstr "Pengingat Acara"
 
-#: app/src/ui/preferences.rs:543
+#: app/src/ui/preferences.rs:544
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr ""
 "Notifikasi sebelum setiap acara, pada waktu yang ditentukan acara atau "
 "kalendernya"
 
-#: app/src/ui/preferences.rs:551 app/src/ui/window.rs:4149
+#: app/src/ui/preferences.rs:552 app/src/ui/window.rs:4149
 msgid "Show Declined Events"
 msgstr "Tampilkan Acara yang Ditolak"
 
-#: app/src/ui/preferences.rs:553
+#: app/src/ui/preferences.rs:554
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
@@ -6594,7 +6637,7 @@ msgstr ""
 "Acara yang Anda tolak atau yang dibatalkan tetap ada di kalender, dengan "
 "tampilan pudar dan dicoret"
 
-#: app/src/ui/preferences.rs:593
+#: app/src/ui/preferences.rs:594
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
@@ -6602,43 +6645,43 @@ msgstr ""
 "Tanda tangan, alamat pengirim, server, kontak, dan ruang penyimpanan yang "
 "dilaporkan server."
 
-#: app/src/ui/preferences.rs:598 app/src/ui/preferences.rs:890
+#: app/src/ui/preferences.rs:599 app/src/ui/preferences.rs:891
 msgid "No Accounts Yet"
 msgstr "Belum Ada Akun"
 
-#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:892
+#: app/src/ui/preferences.rs:601 app/src/ui/preferences.rs:893
 msgid "Add an account to choose a sender and write signatures."
 msgstr "Tambahkan akun untuk memilih pengirim dan menulis tanda tangan."
 
-#: app/src/ui/preferences.rs:650
+#: app/src/ui/preferences.rs:651
 msgid "Mailbox storage is not available through this connection."
 msgstr "Informasi penyimpanan kotak surat tidak tersedia melalui koneksi ini."
 
-#: app/src/ui/preferences.rs:652
+#: app/src/ui/preferences.rs:653
 msgid "The server has not reported its storage usage."
 msgstr "Server belum melaporkan penggunaan penyimpanannya."
 
-#: app/src/ui/preferences.rs:655
+#: app/src/ui/preferences.rs:656
 msgid "Space on the Server"
 msgstr "Ruang di Server"
 
-#: app/src/ui/preferences.rs:670
+#: app/src/ui/preferences.rs:671
 msgid "Shared Mailbox"
 msgstr "Kotak Surat Bersama"
 
-#: app/src/ui/preferences.rs:674
+#: app/src/ui/preferences.rs:675
 msgid "Signed in through {account}"
 msgstr "Masuk melalui {account}"
 
-#: app/src/ui/preferences.rs:687
+#: app/src/ui/preferences.rs:688
 msgid "Add Microsoft Teams to New Calendar Invitations"
 msgstr "Tambahkan Microsoft Teams ke Undangan Kalender Baru"
 
-#: app/src/ui/preferences.rs:765 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:766 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "Tanda Tangan"
 
-#: app/src/ui/preferences.rs:779
+#: app/src/ui/preferences.rs:780
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -6648,40 +6691,40 @@ msgstr ""
 "Markdown dan HTML didukung. <email> menjadi alamat pengirim, termasuk "
 "akhirannya; <domain> menjadi domainnya."
 
-#: app/src/ui/preferences.rs:788 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:789 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "Tanda tangan untuk {account}"
 
-#: app/src/ui/preferences.rs:807
+#: app/src/ui/preferences.rs:808
 msgid "Import from Gmail"
 msgstr "Impor dari Gmail"
 
-#: app/src/ui/preferences.rs:843
+#: app/src/ui/preferences.rs:844
 msgid "Imported the signature from Gmail"
 msgstr "Tanda tangan diimpor dari Gmail"
 
-#: app/src/ui/preferences.rs:847
+#: app/src/ui/preferences.rs:848
 msgid "Gmail has no signature for this account"
 msgstr "Gmail tidak memiliki tanda tangan untuk akun ini"
 
-#: app/src/ui/preferences.rs:850
+#: app/src/ui/preferences.rs:851
 msgid "Could not import: {reason}"
 msgstr "Tidak dapat mengimpor: {reason}"
 
-#: app/src/ui/preferences.rs:885 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:886 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "Menulis"
 
-#: app/src/ui/preferences.rs:901 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:902 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "Pesan Baru"
 
-#: app/src/ui/preferences.rs:905
+#: app/src/ui/preferences.rs:906
 msgid "New Messages Start As"
 msgstr "Format Awal Pesan Baru"
 
-#: app/src/ui/preferences.rs:907
+#: app/src/ui/preferences.rs:908
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "Teks berformat menata kata secara langsung; Markdown menampilkan tanda "
@@ -6689,51 +6732,51 @@ msgstr ""
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:914 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:915 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "Batalkan Pengiriman"
 
-#: app/src/ui/preferences.rs:916
+#: app/src/ui/preferences.rs:917
 msgid "How long you can take a message back after sending it"
 msgstr "Waktu untuk menarik kembali pesan setelah mengirimnya"
 
-#: app/src/ui/preferences.rs:923
+#: app/src/ui/preferences.rs:924
 msgid "Check for Missing Attachments"
 msgstr "Periksa Lampiran yang Terlupa"
 
-#: app/src/ui/preferences.rs:925
+#: app/src/ui/preferences.rs:926
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Tanya sebelum mengirim pesan yang menyebut berkas tetapi tidak melampirkannya"
 
-#: app/src/ui/preferences.rs:932
+#: app/src/ui/preferences.rs:933
 msgid "Save Drafts While Writing"
 msgstr "Simpan Draf Saat Menulis"
 
-#: app/src/ui/preferences.rs:934
+#: app/src/ui/preferences.rs:935
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Simpan pesan yang terbuka di Draf selagi Anda menulis, agar tidak ada yang "
 "hilang jika ditutup lebih awal"
 
-#: app/src/ui/preferences.rs:941
+#: app/src/ui/preferences.rs:942
 msgid "Signature Separator"
 msgstr "Pemisah Tanda Tangan"
 
-#: app/src/ui/preferences.rs:943
+#: app/src/ui/preferences.rs:944
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr ""
 "Tambahkan baris \"-- \" di atas tanda tangan Anda, seperti yang sudah lama "
 "dilakukan program surel"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:966
 msgid "Default Text Style"
 msgstr "Gaya Teks Bawaan"
 
-#: app/src/ui/preferences.rs:967
+#: app/src/ui/preferences.rs:968
 msgid ""
 "Used for what you type in new messages, replies and forwards. Rich text "
 "only; quoted text keeps its own look."
@@ -6741,16 +6784,11 @@ msgstr ""
 "Dipakai untuk yang Anda tulis di pesan baru, balasan, dan teruskan. Hanya "
 "untuk teks berformat; teks kutipan tetap memakai tampilannya sendiri."
 
-#: app/src/ui/preferences.rs:972 app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
-msgid "Default"
-msgstr "Bawaan"
-
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1075
 msgid "Signing and Encryption"
 msgstr "Penandatanganan dan Enkripsi"
 
-#: app/src/ui/preferences.rs:1076
+#: app/src/ui/preferences.rs:1077
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -6758,49 +6796,49 @@ msgstr ""
 "Penguin Mail menandatangani dan mengenkripsi melalui GnuPG, yang menyimpan "
 "kunci Anda dan meminta frasa sandinya sendiri."
 
-#: app/src/ui/preferences.rs:1081
+#: app/src/ui/preferences.rs:1082
 msgid "Your OpenPGP Keys"
 msgstr "Kunci OpenPGP Anda"
 
-#: app/src/ui/preferences.rs:1082
+#: app/src/ui/preferences.rs:1083
 msgid "Asking gpg…"
 msgstr "Meminta gpg…"
 
-#: app/src/ui/preferences.rs:1086
+#: app/src/ui/preferences.rs:1087
 msgid "Your S/MIME Certificates"
 msgstr "Sertifikat S/MIME Anda"
 
-#: app/src/ui/preferences.rs:1087
+#: app/src/ui/preferences.rs:1088
 msgid "Asking gpgsm…"
 msgstr "Meminta gpgsm…"
 
-#: app/src/ui/preferences.rs:1094
+#: app/src/ui/preferences.rs:1095
 msgid "Sign My Messages by Default"
 msgstr "Tandatangani Pesan Saya secara Bawaan"
 
-#: app/src/ui/preferences.rs:1095
+#: app/src/ui/preferences.rs:1096
 msgid "New messages open with Sign turned on"
 msgstr "Pesan baru dibuka dengan Tandatangani aktif"
 
-#: app/src/ui/preferences.rs:1101
+#: app/src/ui/preferences.rs:1102
 msgid "Encrypt When I Can"
 msgstr "Enkripsi Jika Memungkinkan"
 
-#: app/src/ui/preferences.rs:1103
+#: app/src/ui/preferences.rs:1104
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Aktifkan Enkripsi saat semua penerima memiliki kunci atau sertifikat"
 
-#: app/src/ui/preferences.rs:1195
+#: app/src/ui/preferences.rs:1196
 msgid "gpg could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpg: {reason}"
 
-#: app/src/ui/preferences.rs:1214
+#: app/src/ui/preferences.rs:1215
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1224
+#: app/src/ui/preferences.rs:1225
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -6814,7 +6852,7 @@ msgstr[1] ""
 "Penguin Mail menandatangani dan mengenkripsi melalui {programs}, yang "
 "menyimpan kunci Anda dan meminta frasa sandinya sendiri."
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1249
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -6824,7 +6862,7 @@ msgstr ""
 "Pasang kamus Hunspell, seperti hunspell-en-us atau hunspell-pt-pt, lalu buka "
 "kembali editor pesan."
 
-#: app/src/ui/preferences.rs:1261
+#: app/src/ui/preferences.rs:1262
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -6833,69 +6871,69 @@ msgstr ""
 "Letakkan berkas .aff dan .dic sebuah kamus di {folder}, lalu buka kembali "
 "editor pesan."
 
-#: app/src/ui/preferences.rs:1282 app/src/ui/preferences.rs:1291
+#: app/src/ui/preferences.rs:1283 app/src/ui/preferences.rs:1292
 msgid "Spelling"
 msgstr "Ejaan"
 
-#: app/src/ui/preferences.rs:1293
+#: app/src/ui/preferences.rs:1294
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "Bahasa pemeriksaan ejaan setiap akun. Kamus terpasang: {languages}."
 
-#: app/src/ui/preferences.rs:1305
+#: app/src/ui/preferences.rs:1306
 msgid "System: {language}"
 msgstr "Sistem: {language}"
 
-#: app/src/ui/preferences.rs:1320
+#: app/src/ui/preferences.rs:1321
 msgid "All Installed Languages"
 msgstr "Semua Bahasa Terpasang"
 
-#: app/src/ui/preferences.rs:1363
+#: app/src/ui/preferences.rs:1364
 msgid "Sync"
 msgstr "Sinkronisasi"
 
-#: app/src/ui/preferences.rs:1371
+#: app/src/ui/preferences.rs:1372
 msgid "Checking"
 msgstr "Pemeriksaan"
 
-#: app/src/ui/preferences.rs:1377
+#: app/src/ui/preferences.rs:1378
 msgid "Check for New Mail"
 msgstr "Periksa Email Baru"
 
-#: app/src/ui/preferences.rs:1386
+#: app/src/ui/preferences.rs:1387
 msgid "Storage"
 msgstr "Penyimpanan"
 
-#: app/src/ui/preferences.rs:1394
+#: app/src/ui/preferences.rs:1395
 msgid "Keep Mail on This Computer For"
 msgstr "Simpan Email di Komputer Ini Selama"
 
-#: app/src/ui/preferences.rs:1415
+#: app/src/ui/preferences.rs:1416
 msgid "Message text kept for opening offline"
 msgstr "Teks pesan yang disimpan agar bisa dibuka tanpa koneksi"
 
-#: app/src/ui/preferences.rs:1418
+#: app/src/ui/preferences.rs:1419
 msgid "Message Cache"
 msgstr "Singgahan Pesan"
 
-#: app/src/ui/preferences.rs:1427
+#: app/src/ui/preferences.rs:1428
 msgid "100 messages"
 msgstr "100 pesan"
 
-#: app/src/ui/preferences.rs:1428
+#: app/src/ui/preferences.rs:1429
 msgid "300 messages"
 msgstr "300 pesan"
 
-#: app/src/ui/preferences.rs:1429
+#: app/src/ui/preferences.rs:1430
 msgid "1,000 messages"
 msgstr "1.000 pesan"
 
-#: app/src/ui/preferences.rs:1433
+#: app/src/ui/preferences.rs:1434
 msgid "Download Recent Inbox Messages"
 msgstr "Unduh Pesan Kotak Masuk Terbaru"
 
-#: app/src/ui/preferences.rs:1434
+#: app/src/ui/preferences.rs:1435
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -6903,133 +6941,133 @@ msgstr ""
 "Unduh teks pesan di setiap akun agar lebih cepat dibuka dan bisa dibaca "
 "tanpa koneksi. Lampiran dan gambar jarak jauh tidak diunduh."
 
-#: app/src/ui/preferences.rs:1461
+#: app/src/ui/preferences.rs:1462
 msgid "Startup"
 msgstr "Saat Memulai"
 
-#: app/src/ui/preferences.rs:1464
+#: app/src/ui/preferences.rs:1465
 msgid "Start in the Tray at Login"
 msgstr "Mulai di Baki Saat Masuk"
 
-#: app/src/ui/preferences.rs:1479
+#: app/src/ui/preferences.rs:1480
 msgid "Not available in demo mode"
 msgstr "Tidak tersedia dalam mode demo"
 
-#: app/src/ui/preferences.rs:1487
+#: app/src/ui/preferences.rs:1488
 msgid "Top Bar Icon"
 msgstr "Ikon Bilah Atas"
 
-#: app/src/ui/preferences.rs:1489
+#: app/src/ui/preferences.rs:1490
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "Disembunyikan menghapus ikon; Penguin Mail tetap menyinkronkan"
 
-#: app/src/ui/preferences.rs:1499
+#: app/src/ui/preferences.rs:1500
 msgid "Look for a new release once a day"
 msgstr "Cari rilis baru sekali sehari"
 
-#: app/src/ui/preferences.rs:1506
+#: app/src/ui/preferences.rs:1507
 msgid "Updates"
 msgstr "Pembaruan"
 
-#: app/src/ui/preferences.rs:1540
+#: app/src/ui/preferences.rs:1541
 msgid "{used} of {limit}"
 msgstr "{used} dari {limit}"
 
-#: app/src/ui/preferences.rs:1552
+#: app/src/ui/preferences.rs:1553
 msgid "{amount} · Full"
 msgstr "{amount} · Penuh"
 
-#: app/src/ui/preferences.rs:1554
+#: app/src/ui/preferences.rs:1555
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Hampir penuh"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1567
 msgid "Senders Who May Load Images"
 msgstr "Pengirim yang Boleh Memuat Gambar"
 
-#: app/src/ui/preferences.rs:1567 app/src/ui/preferences.rs:1576
+#: app/src/ui/preferences.rs:1568 app/src/ui/preferences.rs:1577
 msgid "Nobody yet"
 msgstr "Belum ada"
 
-#: app/src/ui/preferences.rs:1578
+#: app/src/ui/preferences.rs:1579
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} pengirim"
 msgstr[1] "{count} pengirim"
 
-#: app/src/ui/preferences.rs:1588
+#: app/src/ui/preferences.rs:1589
 msgid "Anyone at this domain"
 msgstr "Siapa pun di domain ini"
 
-#: app/src/ui/preferences.rs:1590
+#: app/src/ui/preferences.rs:1591
 msgid "This address"
 msgstr "Alamat ini"
 
-#: app/src/ui/preferences.rs:1595
+#: app/src/ui/preferences.rs:1596
 msgid "Stop Loading Images from This Sender"
 msgstr "Berhenti Memuat Gambar dari Pengirim Ini"
 
-#: app/src/ui/preferences.rs:1602
+#: app/src/ui/preferences.rs:1603
 msgid "Stop loading images from {sender}"
 msgstr "Berhenti memuat gambar dari {sender}"
 
-#: app/src/ui/preferences.rs:1678
+#: app/src/ui/preferences.rs:1679
 msgid "Monday to Friday"
 msgstr "Senin sampai Jumat"
 
-#: app/src/ui/preferences.rs:1679
+#: app/src/ui/preferences.rs:1680
 msgid "Every day of the week"
 msgstr "Setiap hari dalam seminggu"
 
-#: app/src/ui/preferences.rs:1680
+#: app/src/ui/preferences.rs:1681
 msgid "No days"
 msgstr "Tidak ada hari"
 
-#: app/src/ui/preferences.rs:1687
+#: app/src/ui/preferences.rs:1688
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1690
+#: app/src/ui/preferences.rs:1691
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1756
+#: app/src/ui/preferences.rs:1757
 msgid "Time Format"
 msgstr "Format Waktu"
 
-#: app/src/ui/preferences.rs:1760
+#: app/src/ui/preferences.rs:1761
 msgid "Automatic follows the system clock format"
 msgstr "Otomatis mengikuti format waktu sistem"
 
-#: app/src/ui/preferences.rs:1774
+#: app/src/ui/preferences.rs:1775
 msgid "Week Starts On"
 msgstr "Awal Minggu"
 
-#: app/src/ui/preferences.rs:1779
+#: app/src/ui/preferences.rs:1780
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Otomatis mengikuti hari pertama dalam seminggu menurut lokal"
 
-#: app/src/ui/preferences.rs:1793
+#: app/src/ui/preferences.rs:1794
 msgid "Working Hours"
 msgstr "Jam Kerja"
 
-#: app/src/ui/preferences.rs:1812
+#: app/src/ui/preferences.rs:1813
 msgid "Hours"
 msgstr "Jam"
 
-#: app/src/ui/preferences.rs:1863
+#: app/src/ui/preferences.rs:1864
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1886
+#: app/src/ui/preferences.rs:1887
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1921
+#: app/src/ui/preferences.rs:1922
 msgid "Show Only Subscribed Folders"
 msgstr "Tampilkan Hanya Folder yang Dilanggani"
 
-#: app/src/ui/preferences.rs:1923
+#: app/src/ui/preferences.rs:1924
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -7037,31 +7075,27 @@ msgstr ""
 "Folder yang tidak Anda langgani tidak muncul di bilah samping. Pilih folder "
 "di Kelola Folder, di menu akun."
 
-#: app/src/ui/preferences.rs:1967
+#: app/src/ui/preferences.rs:1968
 msgid "Could not change the folders: {reason}"
 msgstr "Tidak dapat mengubah folder: {reason}"
 
-#: app/src/ui/preferences.rs:2011
+#: app/src/ui/preferences.rs:2012
 msgid "Never Translate"
 msgstr "Jangan Terjemahkan"
 
-#: app/src/ui/preferences.rs:2013
+#: app/src/ui/preferences.rs:2014
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Pesan dalam bahasa ini tidak mendapat tawaran terjemahan"
 
-#: app/src/ui/preferences.rs:2042
-msgid "Follow System"
-msgstr "Ikuti Sistem"
-
-#: app/src/ui/preferences.rs:2046
+#: app/src/ui/preferences.rs:2047
 msgid "Language"
 msgstr "Bahasa"
 
-#: app/src/ui/preferences.rs:2047
+#: app/src/ui/preferences.rs:2048
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/preferences.rs:2128 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2129 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Tanpa tanda tangan"
 
@@ -8873,23 +8907,23 @@ msgstr "Kalender dan kontak {account} telah terhubung."
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5025
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:5025 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5027 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5092
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5118
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:5118
+#: app/src/ui/window.rs:5120
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -15164,237 +15198,237 @@ msgstr "{host} menolak masuk: {reason}"
 msgid "Rules"
 msgstr "Aturan"
 
-#: client/src/settings/mod.rs:306
+#: client/src/settings/mod.rs:309
 msgid "Local Server"
 msgstr "Server Lokal"
 
-#: client/src/settings/mod.rs:307
+#: client/src/settings/mod.rs:310
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: client/src/settings/mod.rs:308
+#: client/src/settings/mod.rs:311
 msgid "Claude Subscription"
 msgstr "Langganan Claude"
 
-#: client/src/settings/mod.rs:312
+#: client/src/settings/mod.rs:315
 msgid "API Key"
 msgstr "Kunci API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:365
+#: client/src/settings/mod.rs:368
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Berhenti Berlangganan"
 
-#: client/src/settings/mod.rs:372
+#: client/src/settings/mod.rs:375
 msgid "Answers questions and acts on your mail"
 msgstr "Menjawab pertanyaan dan melakukan tindakan pada email Anda"
 
-#: client/src/settings/mod.rs:373
+#: client/src/settings/mod.rs:376
 msgid "Translates a message when you ask"
 msgstr "Menerjemahkan pesan saat Anda meminta"
 
-#: client/src/settings/mod.rs:375
+#: client/src/settings/mod.rs:378
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Membaca halaman berhenti berlangganan nawala jika aturan tidak dapat "
 "melakukannya"
 
-#: client/src/settings/mod.rs:378
+#: client/src/settings/mod.rs:381
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "Mengisi kartu untuk email pemesanan yang tidak membawa rincian bawaan"
 
-#: client/src/settings/mod.rs:416
+#: client/src/settings/mod.rs:419
 msgid "Same as the Assistant"
 msgstr "Sama dengan Asisten"
 
-#: client/src/settings/mod.rs:562
+#: client/src/settings/mod.rs:565
 msgid "Claude's own only"
 msgstr "Hanya milik Claude"
 
-#: client/src/settings/mod.rs:563
+#: client/src/settings/mod.rs:566
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:564
+#: client/src/settings/mod.rs:567
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:565
+#: client/src/settings/mod.rs:568
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:805
+#: client/src/settings/mod.rs:809
 msgid "Rich text"
 msgstr "Teks berformat"
 
-#: client/src/settings/mod.rs:806
+#: client/src/settings/mod.rs:810
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:848
+#: client/src/settings/mod.rs:852
 msgid "12-hour (AM/PM)"
 msgstr "12 jam (AM/PM)"
 
-#: client/src/settings/mod.rs:849
+#: client/src/settings/mod.rs:853
 msgid "24-hour"
 msgstr "24 jam"
 
-#: client/src/settings/mod.rs:887
+#: client/src/settings/mod.rs:891
 msgid "When opened"
 msgstr "Saat dibuka"
 
-#: client/src/settings/mod.rs:888
+#: client/src/settings/mod.rs:892
 msgid "After 2 seconds"
 msgstr "Setelah 2 detik"
 
-#: client/src/settings/mod.rs:889
+#: client/src/settings/mod.rs:893
 msgid "Only when I choose"
 msgstr "Hanya saat saya memilih"
 
-#: client/src/settings/mod.rs:905 client/src/settings/mod.rs:923
+#: client/src/settings/mod.rs:909 client/src/settings/mod.rs:927
 msgid "Ask each time"
 msgstr "Tanyakan setiap kali"
 
-#: client/src/settings/mod.rs:906
+#: client/src/settings/mod.rs:910
 msgid "Always load"
 msgstr "Selalu muat"
 
-#: client/src/settings/mod.rs:924
+#: client/src/settings/mod.rs:928
 msgid "Never ask"
 msgstr "Jangan tanya"
 
-#: client/src/settings/mod.rs:951
+#: client/src/settings/mod.rs:955
 msgid "No Preview"
 msgstr "Tanpa Pratinjau"
 
-#: client/src/settings/mod.rs:952
+#: client/src/settings/mod.rs:956
 msgid "1 Line"
 msgstr "1 Baris"
 
-#: client/src/settings/mod.rs:953
+#: client/src/settings/mod.rs:957
 msgid "2 Lines"
 msgstr "2 Baris"
 
-#: client/src/settings/mod.rs:986
+#: client/src/settings/mod.rs:990
 msgid "Comfortable"
 msgstr "Longgar"
 
-#: client/src/settings/mod.rs:987
+#: client/src/settings/mod.rs:991
 msgid "Compact"
 msgstr "Ringkas"
 
-#: client/src/settings/mod.rs:1012
+#: client/src/settings/mod.rs:1016
 msgid "Beside the Message"
 msgstr "Di samping pesan"
 
-#: client/src/settings/mod.rs:1013
+#: client/src/settings/mod.rs:1017
 msgid "Full Window Width"
 msgstr "Selebar jendela"
 
-#: client/src/settings/mod.rs:1040
+#: client/src/settings/mod.rs:1044
 msgid "Short (80 Characters)"
 msgstr "Pendek (80 Karakter)"
 
-#: client/src/settings/mod.rs:1041
+#: client/src/settings/mod.rs:1045
 msgid "Medium (140 Characters)"
 msgstr "Sedang (140 Karakter)"
 
-#: client/src/settings/mod.rs:1042
+#: client/src/settings/mod.rs:1046
 msgid "Long (280 Characters)"
 msgstr "Panjang (280 Karakter)"
 
-#: client/src/settings/mod.rs:1060
+#: client/src/settings/mod.rs:1064
 msgid "With Unread Count"
 msgstr "Dengan Jumlah Belum Dibaca"
 
-#: client/src/settings/mod.rs:1061
+#: client/src/settings/mod.rs:1065
 msgid "Icon Only"
 msgstr "Hanya Ikon"
 
-#: client/src/settings/mod.rs:1062
+#: client/src/settings/mod.rs:1066
 msgid "Hidden"
 msgstr "Disembunyikan"
 
-#: client/src/settings/mod.rs:1096
+#: client/src/settings/mod.rs:1100
 msgid "Small"
 msgstr "Kecil"
 
-#: client/src/settings/mod.rs:1098
+#: client/src/settings/mod.rs:1102
 msgid "Large"
 msgstr "Besar"
 
-#: client/src/settings/mod.rs:1099
+#: client/src/settings/mod.rs:1103
 msgid "Larger"
 msgstr "Lebih besar"
 
-#: client/src/settings/mod.rs:1137
+#: client/src/settings/mod.rs:1141
 msgid "5 seconds"
 msgstr "5 detik"
 
-#: client/src/settings/mod.rs:1138
+#: client/src/settings/mod.rs:1142
 msgid "10 seconds"
 msgstr "10 detik"
 
-#: client/src/settings/mod.rs:1139
+#: client/src/settings/mod.rs:1143
 msgid "20 seconds"
 msgstr "20 detik"
 
-#: client/src/settings/mod.rs:1140
+#: client/src/settings/mod.rs:1144
 msgid "30 seconds"
 msgstr "30 detik"
 
-#: client/src/settings/mod.rs:1157
+#: client/src/settings/mod.rs:1161
 msgid "Follow system"
 msgstr "Ikuti sistem"
 
-#: client/src/settings/mod.rs:1158
+#: client/src/settings/mod.rs:1162
 msgid "Light"
 msgstr "Terang"
 
-#: client/src/settings/mod.rs:1159
+#: client/src/settings/mod.rs:1163
 msgid "Dark"
 msgstr "Gelap"
 
-#: client/src/settings/mod.rs:1195
+#: client/src/settings/mod.rs:1199
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Setiap {count} detik"
 msgstr[1] "Setiap {count} detik"
 
-#: client/src/settings/mod.rs:1203
+#: client/src/settings/mod.rs:1207
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Setiap {count} menit"
 msgstr[1] "Setiap {count} menit"
 
-#: client/src/settings/mod.rs:1220
+#: client/src/settings/mod.rs:1224
 msgid "2 weeks"
 msgstr "2 minggu"
 
-#: client/src/settings/mod.rs:1221
+#: client/src/settings/mod.rs:1225
 msgid "30 days"
 msgstr "30 hari"
 
-#: client/src/settings/mod.rs:1222
+#: client/src/settings/mod.rs:1226
 msgid "90 days"
 msgstr "90 hari"
 
-#: client/src/settings/mod.rs:1223
+#: client/src/settings/mod.rs:1227
 msgid "1 year"
 msgstr "1 tahun"
 
-#: client/src/settings/mod.rs:1224
+#: client/src/settings/mod.rs:1228
 msgid "2 years"
 msgstr "2 tahun"
 
-#: client/src/settings/mod.rs:1225
+#: client/src/settings/mod.rs:1229
 msgid "5 years"
 msgstr "5 tahun"
 
-#: client/src/settings/mod.rs:1247
+#: client/src/settings/mod.rs:1251
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15402,20 +15436,20 @@ msgstr ""
 "Semua pesan tetap di komputer ini. Akun besar memerlukan banyak ruang disk "
 "dan memori, dan email lamanya diunduh di latar belakang."
 
-#: client/src/settings/mod.rs:1249
+#: client/src/settings/mod.rs:1253
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Semua isi kotak masuk juga tetap disimpan, dan email lama tetap dapat dicari"
 
-#: client/src/settings/mod.rs:1256
+#: client/src/settings/mod.rs:1260
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1257
+#: client/src/settings/mod.rs:1261
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1258
+#: client/src/settings/mod.rs:1262
 msgid "4 GB"
 msgstr "4 GB"
 

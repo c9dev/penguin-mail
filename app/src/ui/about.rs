@@ -43,7 +43,12 @@ fn credits_dialog() -> adw::Dialog {
                 .build();
             label.add_css_class("caption");
             label.add_css_class("monospace");
-            expander.add_row(&gtk::ListBoxRow::builder().activatable(false).child(&label).build());
+            expander.add_row(
+                &gtk::ListBoxRow::builder()
+                    .activatable(false)
+                    .child(&label)
+                    .build(),
+            );
         }
         group.add(&expander);
     };
