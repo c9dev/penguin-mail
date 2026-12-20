@@ -498,10 +498,79 @@ final class AppCore {
 
     /// A view handed over the way to open windows: what waited can go.
     func windowsReady() {
+        let first = !windowsAreReady
         windowsAreReady = true
+        if first {
+            startWindowCheck()
+            startTour()
+        }
         let waiting = waitingForWindows
         waitingForWindows = []
         for job in waiting { job() }
+    }
+
+    /// `scripts/check-macos-app.sh --start` starts the demo with
+    /// `--demo-windows`: once the list has rows it opens a conversation, a
+    /// composer and a problem window, and each says when it got its
+    /// content (`sceneReady`). A window that stays empty fails the check.
+    private func startWindowCheck() {
+        guard CommandLine.arguments.contains("--demo-windows") else { return }
+        Task { [self] in
+            for _ in 0..<150 where main.rows.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
+            guard let row = main.rows.first else { return }
+            showConversation(row.key)
+            await main.newMessage()
+            nextProblem += 1
+            problems[nextProblem] = FileProblem(name: "check", reason: "check")
+            showProblemWindow(nextProblem)
+        }
+    }
+
+    /// `scripts/tour-macos-app.sh` starts the demo with `--demo-tour`: the
+    /// app walks through its windows and spaces, saying on standard error
+    /// which one it shows now ("penguin-mail: tour 3 settings"), and records
+    /// its windows into the folder `PENGUIN_TOUR_OUT` names.
+    private func startTour() {
+        guard CommandLine.arguments.contains("--demo-tour") else { return }
+        Task { [self] in
+            let folder = ProcessInfo.processInfo.environment["PENGUIN_TOUR_OUT"].map { URL(fileURLWithPath: $0) }
+            @MainActor func step(_ number: Int, _ name: String) async {
+                FileHandle.standardError.write(Data("penguin-mail: tour \(number) \(name)\n".utf8))
+                // Let the window draw before it is recorded.
+                try? await Task.sleep(for: .seconds(2))
+                if let folder { WindowDump.write(step: "\(number)-\(name)", into: folder) }
+                try? await Task.sleep(for: .seconds(1))
+            }
+            for _ in 0..<150 where main.rows.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
+            guard let row = main.rows.first else { return }
+            await step(1, "mail")
+            main.select(thread: row.key)
+            await step(2, "mail-with-a-conversation")
+            showConversation(row.key)
+            await step(3, "message-window")
+            await main.newMessage()
+            await step(4, "composer")
+            showSettings()
+            await step(5, "settings")
+            showWindow("about")
+            await step(6, "about")
+            showWindow("assistant")
+            await step(7, "assistant")
+            await main.spaces.show(.calendar)
+            await step(8, "calendar")
+            FileHandle.standardError.write(Data("penguin-mail: tour showing contacts\n".utf8))
+            await main.spaces.show(.contacts)
+            await step(9, "contacts")
+            await main.spaces.show(.mail)
+            FileHandle.standardError.write(Data("penguin-mail: tour done\n".utf8))
+        }
+    }
+
+    /// A window got its content. Said on standard error for the window
+    /// check only.
+    func sceneReady(_ kind: String) {
+        guard CommandLine.arguments.contains("--demo-windows") else { return }
+        FileHandle.standardError.write(Data("penguin-mail: window ready \(kind)\n".utf8))
     }
 
     /// Opens the mail file at `url` in a window of its own, or a window

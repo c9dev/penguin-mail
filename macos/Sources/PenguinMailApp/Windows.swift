@@ -31,6 +31,22 @@ private struct WindowOpener: ViewModifier {
     }
 }
 
+/// A window's root while its model is not there yet. A window whose first
+/// frame is empty never runs `.onAppear` or `.task` on macOS 27, so the
+/// model that would fill it never came and the window stayed blank. Every
+/// window that makes its model as it appears holds this, which always
+/// draws something.
+private struct Held<Model, Content: View>: View {
+    let model: Model?
+    @ViewBuilder let content: (Model) -> Content
+
+    var body: some View {
+        ZStack {
+            if let model { content(model) } else { Color.clear }
+        }
+    }
+}
+
 /// The main window: Mail's three columns, or the welcome with no account.
 struct MainWindow: View {
     let core: AppCore
@@ -132,14 +148,12 @@ struct ComposerWindow: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let model {
-                ComposeView(model: model)
-                    .background(
-                        CloseGuard(
-                            allowed: { model.isFinished }, ask: { Task { await model.closeRequested() } },
-                            found: { window = $0 }))
-            }
+        Held(model: model) { model in
+            ComposeView(model: model)
+                .background(
+                    CloseGuard(
+                        allowed: { model.isFinished }, ask: { Task { await model.closeRequested() } },
+                        found: { window = $0 }))
         }
         .frame(minWidth: 480, minHeight: 360)
         .modifier(WindowOpener(core: core))
@@ -162,6 +176,7 @@ struct ComposerWindow: View {
                 window?.makeKeyAndOrderFront(nil)
             })
             model = made
+            core.sceneReady("composer")
         }
         .onDisappear {
             guard let model else { return }
@@ -179,11 +194,7 @@ struct ConversationWindow: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let model {
-                MessageView(model: model)
-            }
-        }
+        Held(model: model) { MessageView(model: $0) }
         .frame(minWidth: 480, minHeight: 360)
         .modifier(WindowOpener(core: core))
         .onAppear {
@@ -193,6 +204,7 @@ struct ConversationWindow: View {
             made.chooseFile = { await FilePanels.save(named: $0) }
             made.start()
             model = made
+            core.sceneReady("conversation")
         }
         .onDisappear {
             if let model {
@@ -224,9 +236,7 @@ struct SourceWindowScene: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let model { SourceWindow(model: model) }
-        }
+        Held(model: model) { SourceWindow(model: $0) }
         .onAppear {
             guard model == nil else { return }
             // A window restored without its text has nothing to show.
@@ -248,9 +258,7 @@ struct LooseWindowScene: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let model { LooseView(model: model) }
-        }
+        Held(model: model) { LooseView(model: $0) }
         .frame(minWidth: 480, minHeight: 360)
         .modifier(WindowOpener(core: core))
         .onAppear {
@@ -275,9 +283,7 @@ struct FileProblemScene: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let problem { FileProblemView(name: problem.name, reason: problem.reason) }
-        }
+        Held(model: problem) { FileProblemView(name: $0.name, reason: $0.reason) }
         .onAppear {
             guard problem == nil else { return }
             guard let found = core.take(problem: id) else {
@@ -285,6 +291,7 @@ struct FileProblemScene: View {
                 return
             }
             problem = found
+            core.sceneReady("problem")
         }
     }
 }
@@ -299,9 +306,7 @@ struct CalendarFileScene: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
-            if let model { CalendarFileView(model: model) }
-        }
+        Held(model: model) { CalendarFileView(model: $0) }
         .background(CloseGuard(allowed: { true }, ask: {}, found: { window = $0 }))
         .modifier(WindowOpener(core: core))
         .onAppear {

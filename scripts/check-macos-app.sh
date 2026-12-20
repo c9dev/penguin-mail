@@ -4,8 +4,10 @@
 # io.github.c9dev.PenguinMail, a minimum system of 26.0 and the compiled
 # translations the app reads from Contents/share/locale. With --start it
 # also runs the app on the demo's sample accounts and waits for its first
-# line of log, so a bundle that cannot start fails here. That needs this
-# Mac's architecture, and a window server.
+# line of log, so a bundle that cannot start fails here. It then opens a
+# message window, a composer and a problem window and waits for each to say
+# it got its content, since a window that stays empty is a bug nothing else
+# here sees. That needs this Mac's architecture, and a window server.
 #
 #   scripts/check-macos-app.sh [--start] "target/macos-app/Penguin Mail.app"
 set -eu
@@ -58,7 +60,7 @@ echo "$app is clean."
 if [ -n "$start" ]; then
     log=$(mktemp)
     trap 'rm -f "$log"' EXIT
-    "$binary" --demo >"$log" 2>&1 &
+    "$binary" --demo --demo-windows >"$log" 2>&1 &
     pid=$!
     started=
     for _ in $(seq 1 60); do
@@ -69,12 +71,33 @@ if [ -n "$start" ]; then
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.5
     done
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
     if [ -z "$started" ]; then
+        kill "$pid" 2>/dev/null || true
+        wait "$pid" 2>/dev/null || true
         echo "The demo did not start:" >&2
         cat "$log" >&2
         exit 1
     fi
     echo "The demo started."
+
+    # Each window the app opens for itself must get its content. Up to 30
+    # seconds for the list to load and the three windows to come up.
+    missing=
+    for _ in $(seq 1 60); do
+        missing=
+        for kind in conversation composer problem; do
+            grep -q "penguin-mail: window ready $kind" "$log" 2>/dev/null || missing="$missing $kind"
+        done
+        [ -z "$missing" ] && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    if [ -n "$missing" ]; then
+        echo "These windows stayed empty:$missing" >&2
+        cat "$log" >&2
+        exit 1
+    fi
+    echo "The demo's windows got their content."
 fi
