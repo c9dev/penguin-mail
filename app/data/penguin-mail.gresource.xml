@@ -974,6 +974,7 @@
     <file compressed="true">icon-styles/remix-line/avatar-default-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/call-start-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/changes-prevent-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-line/channel-insecure-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/channel-secure-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/computer-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/content-loading-symbolic.svg</file>
@@ -986,6 +987,7 @@
     <file compressed="true">icon-styles/remix-line/document-save-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/drive-harddisk-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/edit-copy-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-line/edit-delete-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/edit-find-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/edit-undo-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/emblem-system-symbolic.svg</file>
@@ -1073,6 +1075,7 @@
     <file compressed="true">icon-styles/remix-line/system-search-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/system-users-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/text-x-generic-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-line/user-trash-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/video-x-generic-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/view-list-bullet-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/view-list-ordered-symbolic.svg</file>
@@ -1096,6 +1099,7 @@
     <file compressed="true">icon-styles/remix-fill/avatar-default-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/call-start-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/changes-prevent-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-fill/channel-insecure-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/channel-secure-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/computer-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/content-loading-symbolic.svg</file>
@@ -1108,6 +1112,7 @@
     <file compressed="true">icon-styles/remix-fill/document-save-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/drive-harddisk-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/edit-copy-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-fill/edit-delete-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/edit-find-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/edit-undo-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/emblem-system-symbolic.svg</file>
@@ -1195,6 +1200,7 @@
     <file compressed="true">icon-styles/remix-fill/system-search-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/system-users-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/text-x-generic-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-fill/user-trash-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/video-x-generic-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/view-list-bullet-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/view-list-ordered-symbolic.svg</file>

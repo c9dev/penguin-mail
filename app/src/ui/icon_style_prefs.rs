@@ -1,4 +1,4 @@
-//! Preferences → Appearance → Icon Style: a row that opens a page of cards,
+//! Preferences → Appearance → Icon Style: a row that opens a dialog of cards,
 //! one per icon style, each showing twelve of its icons, its name and its
 //! licence. Choosing a card applies the style at once.
 
@@ -39,14 +39,9 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
     let weak = Rc::downgrade(app);
     row.connect_activated(move |row| {
-        let (Some(app), Some(dialog)) = (
-            weak.upgrade(),
-            row.ancestor(adw::PreferencesDialog::static_type())
-                .and_downcast::<adw::PreferencesDialog>(),
-        ) else {
-            return;
-        };
-        dialog.push_subpage(&page(&app, row));
+        if let Some(app) = weak.upgrade() {
+            page(&app, row).present(Some(row));
+        }
     });
     group.add(&row);
     group
@@ -62,8 +57,9 @@ fn label_of(id: &str) -> String {
     }
 }
 
-/// The page of cards. `row` shows the choice and follows it.
-fn page(app: &Rc<App>, row: &adw::ActionRow) -> adw::NavigationPage {
+/// The dialog of cards, opened over Preferences. `row` shows the choice and
+/// follows it.
+fn page(app: &Rc<App>, row: &adw::ActionRow) -> adw::Dialog {
     let cards = gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .homogeneous(true)
@@ -128,8 +124,10 @@ fn page(app: &Rc<App>, row: &adw::ActionRow) -> adw::NavigationPage {
             .child(&clamp)
             .build(),
     ));
-    adw::NavigationPage::builder()
+    adw::Dialog::builder()
         .title(gettext("Icon Style"))
+        .content_width(760)
+        .content_height(640)
         .child(&view)
         .build()
 }
