@@ -571,6 +571,21 @@ final class AppCore {
             await main.spaces.show(.mail)
             await main.respond(.reply)
             await step(10, "reply")
+            // Rounds of every switch between the spaces: for timing them
+            // (PENGUIN_TRACE_SWITCH), and because AppKit has thrown while
+            // SwiftUI changed the toolbar on the way from the Calendar to
+            // Contacts, which one switch per tour seldom shows.
+            let rounds = Int(ProcessInfo.processInfo.environment["PENGUIN_TOUR_ROUNDS"] ?? "") ?? 0
+            for round in 0..<max(rounds, 0) {
+                FileHandle.standardError.write(Data("penguin-mail: tour round \(round + 1)\n".utf8))
+                for space in [SpaceKind.calendar, .contacts, .calendar, .mail, .contacts, .mail] {
+                    await main.spaces.show(space)
+                    try? await Task.sleep(for: .milliseconds(1500))
+                }
+            }
+            // The trace writes a switch when the next one starts, or four
+            // seconds after it.
+            if rounds > 0 { try? await Task.sleep(for: .seconds(5)) }
             FileHandle.standardError.write(Data("penguin-mail: tour done\n".utf8))
         }
     }

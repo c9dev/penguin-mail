@@ -11,6 +11,10 @@
 #
 # PENGUIN_TOUR_APPEARANCE=light (or dark) draws the tour in that style, as
 # Settings > Appearance > Style does, without touching the system's setting.
+# PENGUIN_TOUR_ROUNDS=N then switches between the three spaces N times round,
+# six switches a round. With PENGUIN_TRACE_SWITCH=/path/to/file each switch is
+# timed into that file.
+#
 # It needs this Mac's architecture and a window server. Files go to OUT-DIR
 # (target/macos-tour by default), a PNG and a TXT per window per step.
 set -eu
@@ -28,7 +32,7 @@ PENGUIN_TOUR_OUT=$(cd "$out" && pwd) "$binary" --demo --demo-tour >"$log" 2>&1 &
 pid=$!
 finished=
 # Nine steps of about three seconds, and the start.
-for _ in $(seq 1 120); do
+for _ in $(seq 1 $((120 + ${PENGUIN_TOUR_ROUNDS:-0} * 12))); do
     if grep -q "penguin-mail: tour done" "$log"; then
         finished=1
         break
