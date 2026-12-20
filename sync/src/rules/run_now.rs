@@ -253,9 +253,7 @@ impl<A: Accounts> RulesEngine<A> {
         if kept.is_empty() {
             return Ok(plan);
         }
-        let words = kept
-            .iter()
-            .any(|(r, _)| matching::needs_body(&r.criteria));
+        let words = kept.iter().any(|(r, _)| matching::needs_body(&r.criteria));
         let held_place = place.clone();
         let mut ids: Vec<String> = self
             .db
@@ -279,7 +277,9 @@ impl<A: Accounts> RulesEngine<A> {
                     let mut texts = Vec::with_capacity(metas.len());
                     for meta in &metas {
                         texts.push(match words {
-                            true => bodies::peek_body(c, account_id, &meta.id)?.and_then(|b| b.text),
+                            true => {
+                                bodies::peek_body(c, account_id, &meta.id)?.and_then(|b| b.text)
+                            }
                             false => None,
                         });
                     }
@@ -321,7 +321,12 @@ impl<A: Accounts> RulesEngine<A> {
                 }
                 let outcome = self
                     .actions
-                    .run_from(chunk, MailAction::Triage(relabel(&planned.rule.action)), History::Record, &from)
+                    .run_from(
+                        chunk,
+                        MailAction::Triage(relabel(&planned.rule.action)),
+                        History::Record,
+                        &from,
+                    )
                     .await;
                 done.changed += outcome.done.len();
                 done.failed += outcome.failed.len();
@@ -350,4 +355,3 @@ impl<A: Accounts> RulesEngine<A> {
         undone
     }
 }
-

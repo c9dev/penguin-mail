@@ -797,6 +797,42 @@ impl Core {
             .await
     }
 
+    /// What `rules` would do to the mail stored in `place`. Writes nothing.
+    pub async fn plan_rules(
+        &self,
+        account_id: AccountId,
+        rules: Vec<mailrs_domain::Filter>,
+        place: mailrs_domain::MailSet,
+        progress: Arc<mailrs_sync::rules::run_now::Progress>,
+    ) -> Result<mailrs_sync::rules::run_now::RunPlan> {
+        let engine = Arc::clone(&self.rules);
+        self.call(async move { engine.plan(account_id, &rules, &place, &progress).await })
+            .await
+    }
+
+    /// Runs a plan `plan_rules` made, as undoable batches.
+    pub async fn apply_rules(
+        &self,
+        plan: mailrs_sync::rules::run_now::RunPlan,
+        progress: Arc<mailrs_sync::rules::run_now::Progress>,
+    ) -> Result<mailrs_sync::rules::run_now::RunDone> {
+        let engine = Arc::clone(&self.rules);
+        self.call(
+            async move { Ok::<_, std::convert::Infallible>(engine.apply(&plan, &progress).await) },
+        )
+        .await
+    }
+
+    /// Takes back the batches a run made, newest first.
+    pub async fn undo_rules(
+        &self,
+        recorded: Vec<mailrs_sync::Recorded>,
+    ) -> Result<mailrs_sync::rules::run_now::RunUndone> {
+        let engine = Arc::clone(&self.rules);
+        self.call(async move { Ok::<_, std::convert::Infallible>(engine.undo(&recorded).await) })
+            .await
+    }
+
     /// Sends rule changes that waited for a ManageSieve server.
     pub async fn send_rule_changes(&self, account_id: AccountId) -> Result<mailrs_sync::SentRules> {
         let settings = Arc::clone(&self.gmail_settings);

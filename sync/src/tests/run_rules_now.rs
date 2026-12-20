@@ -89,8 +89,10 @@ fn graph_rule(id: &str, sequence: u32, from: &str, stop: bool, tag: &str) -> Mes
 async fn every_kind_of_rule_matches_through_the_same_matcher() {
     // Outlook: read through the adapter from Graph's own shape.
     let h = outlook().await;
-    h.fake
-        .with(|s| s.rules.push(graph_rule("r1", 1, "ann@example.com", false, "Blue")));
+    h.fake.with(|s| {
+        s.rules
+            .push(graph_rule("r1", 1, "ann@example.com", false, "Blue"))
+    });
     let graph = h
         .sync
         .services()
@@ -250,7 +252,14 @@ fn a_rule_the_matcher_cannot_check_exactly_is_unavailable() {
     };
     assert_eq!(unavailable(&words("receipt")), None);
     assert_eq!(unavailable(&words("\"has:drive\" receipt")), None);
-    for operator in ["has:drive", "a OR b", "-spam", "{a b}", "label:work", "a AND b"] {
+    for operator in [
+        "has:drive",
+        "a OR b",
+        "-spam",
+        "{a b}",
+        "label:work",
+        "a AND b",
+    ] {
         assert_eq!(
             unavailable(&words(operator)),
             Some(Unavailable::Operators),
@@ -284,7 +293,8 @@ async fn the_preview_writes_nothing_and_apply_then_undo_puts_it_back() {
         h.imap
             .deliver("INBOX", letter(n, "news@example.com"), at + i64::from(n));
     }
-    h.imap.deliver("INBOX", letter(9, "ann@example.com"), at + 9);
+    h.imap
+        .deliver("INBOX", letter(9, "ann@example.com"), at + 9);
     h.bootstrap().await;
     let accounts = Arc::new(Connected([(h.account_id, Arc::clone(&h.sync))].into()));
     let actions = Arc::new(MailActions::new(
@@ -314,7 +324,11 @@ async fn the_preview_writes_nothing_and_apply_then_undo_puts_it_back() {
     assert_eq!(plan.rules[0].targets.len(), 3);
     assert_eq!((plan.changes(), plan.left_out), (3, 1));
     assert_eq!(progress.total.load(Ordering::Relaxed), 4);
-    assert_eq!(h.imap.messages_in("INBOX").len(), 4, "a preview moves nothing");
+    assert_eq!(
+        h.imap.messages_in("INBOX").len(),
+        4,
+        "a preview moves nothing"
+    );
 
     let done = engine.apply(&plan, &progress).await;
     assert_eq!((done.changed, done.failed), (3, 0), "{done:?}");
@@ -326,7 +340,10 @@ async fn the_preview_writes_nothing_and_apply_then_undo_puts_it_back() {
     assert_eq!(again.changes(), 0, "a second run has nothing left to do");
 
     let undone = engine.undo(&done.recorded).await;
-    assert_eq!((undone.restored, undone.left_alone, undone.missing), (3, 0, 0));
+    assert_eq!(
+        (undone.restored, undone.left_alone, undone.missing),
+        (3, 0, 0)
+    );
     assert_eq!(h.imap.messages_in("INBOX").len(), 4);
 }
 
