@@ -7,7 +7,7 @@ import SwiftUI
 /// search field, and the person at the right.
 struct ContactsSpace: View {
     let model: MainModel
-    @State private var searchShown = false
+    @Binding var searchShown: Bool
     @State private var visibility = NavigationSplitViewVisibility.all
 
     var body: some View {
@@ -22,12 +22,6 @@ struct ContactsSpace: View {
             ContactDetail(model: contacts, palette: model.listLook?.palette ?? [])
         }
         .safeAreaInset(edge: .top, spacing: 0) { ContactsBanner(model: contacts) }
-        .modifier(
-            ContactSearch(
-                visible: contacts.list?.searchVisible ?? true,
-                text: Binding(get: { contacts.searchText }, set: { contacts.search($0) }),
-                shown: $searchShown,
-                prompt: contacts.list?.placeholder ?? tr("Search contacts")))
         .toolbar {
             ToolbarItem {
                 Button { contacts.beginNew() } label: {
@@ -61,24 +55,6 @@ struct ContactsSpace: View {
             Text(asked.ask.body)
         }
         .task { await contacts.open() }
-    }
-}
-
-/// The search field at the trailing end of the toolbar, which Rust hides
-/// while the list shows words instead of rows.
-private struct ContactSearch: ViewModifier {
-    let visible: Bool
-    let text: Binding<String>
-    let shown: Binding<Bool>
-    let prompt: String
-
-    func body(content: Content) -> some View {
-        if visible {
-            content.searchable(
-                text: text, isPresented: shown, placement: .toolbar, prompt: Text(prompt))
-        } else {
-            content
-        }
     }
 }
 

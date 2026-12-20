@@ -7,7 +7,7 @@ import SwiftUI
 /// month or the agenda, at the right.
 struct CalendarSpace: View {
     let model: MainModel
-    @State private var searchShown = false
+    @Binding var searchShown: Bool
 
     var body: some View {
         NavigationSplitView {
@@ -25,13 +25,6 @@ struct CalendarSpace: View {
         .sheet(isPresented: Bindable(model.calendar).dateAsked) {
             GoToDateSheet(model: model.calendar)
         }
-        .searchable(
-            text: Binding(
-                get: { model.calendar.searchText },
-                set: { model.calendar.search($0) }),
-            isPresented: $searchShown,
-            placement: .toolbar, prompt: Text(tr("Search the Calendar"))
-        )
         // Command-F, which Rust names, puts the cursor in the field.
         .onChange(of: model.calendar.searchRequested) { searchShown = true }
         .onChange(of: searchShown) {

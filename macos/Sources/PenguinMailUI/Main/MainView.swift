@@ -7,6 +7,9 @@ public struct MainView: View {
     let model: MainModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var visibility = NavigationSplitViewVisibility.all
+    /// Whether the search field of the Calendar or Contacts has the cursor.
+    /// Mail keeps its own in the model.
+    @State private var searchShown = false
 
     public init(model: MainModel) {
         self.model = model
@@ -15,13 +18,15 @@ public struct MainView: View {
     public var body: some View {
         Group {
             if model.spaces.shown == .calendar {
-                CalendarSpace(model: model)
+                CalendarSpace(model: model, searchShown: $searchShown)
             } else if model.spaces.shown == .contacts {
-                ContactsSpace(model: model)
+                ContactsSpace(model: model, searchShown: $searchShown)
             } else {
                 mailSpace
             }
         }
+        .modifier(SpaceSearch(model: model, shown: $searchShown))
+        .onChange(of: model.spaces.shown) { searchShown = false }
         .modifier(MainHosts(model: model))
         // The assistant docks as the trailing inspector. Detached, it has
         // a window of its own and none shows here.
@@ -80,25 +85,70 @@ public struct MainView: View {
             // all but four behind the double arrow.
             .toolbar { MainToolbar(model: model) }
         }
-        // Mail's search field, at the trailing end of the toolbar. It
-        // searches the mailbox's account, or every account when the
-        // mailbox spans them.
-        .searchable(
-            text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
-            isPresented: Binding(get: { model.searching }, set: { model.searching = $0 }),
-            placement: .toolbar, prompt: Text(tr("Search mail"))
-        )
-        .searchSuggestions {
-            ForEach(model.suggestions, id: \.query) { suggestion in
-                Text(suggestion.label).searchCompletion(suggestion.query)
-            }
-        }
-        .onSubmit(of: .search) { model.submitSearch() }
         // One at a time shows the conversation alone once one is open. A
         // three column split has no list-only state, so before that the
         // list shows beside the empty reader.
         .onChange(of: model.columns, initial: true) {
             visibility = model.columns == .reader ? .detailOnly : .all
+        }
+    }
+}
+
+/// The one search field of the window, at the trailing end of the toolbar,
+/// for whichever space shows. Each space used to carry its own, and the
+/// toolbar took the new one in before it let the old one go: AppKit threw
+/// "already contains an item with the identifier com.apple.SwiftUI.search"
+/// and took the app down on the way from one space to another. With one
+/// field the toolbar keeps it, and only the words in it change.
+///
+/// Mail's searches the mailbox's account, or every account when the mailbox
+/// spans them. Contacts hides it while Rust's list shows words instead of
+/// rows.
+private struct SpaceSearch: ViewModifier {
+    let model: MainModel
+    let shown: Binding<Bool>
+
+    func body(content: Content) -> some View {
+        let contacts = model.contacts
+        let space = model.spaces.shown
+        content
+            .searchable(
+                text: Binding(
+                    get: {
+                        switch space {
+                        case .calendar: model.calendar.searchText
+                        case .contacts: contacts.searchText
+                        default: model.searchText
+                        }
+                    },
+                    set: {
+                        switch space {
+                        case .calendar: model.calendar.search($0)
+                        case .contacts: contacts.search($0)
+                        default: model.searchText = $0
+                        }
+                    }),
+                isPresented: Binding(
+                    get: { space == .mail ? model.searching : shown.wrappedValue },
+                    set: { if space == .mail { model.searching = $0 } else { shown.wrappedValue = $0 } }),
+                placement: .toolbar,
+                prompt: Text(prompt(space))
+            )
+            .searchSuggestions {
+                if space == .mail {
+                    ForEach(model.suggestions, id: \.query) { suggestion in
+                        Text(suggestion.label).searchCompletion(suggestion.query)
+                    }
+                }
+            }
+            .onSubmit(of: .search) { if space == .mail { model.submitSearch() } }
+    }
+
+    private func prompt(_ space: SpaceKind) -> String {
+        switch space {
+        case .calendar: tr("Search the Calendar")
+        case .contacts: model.contacts.list?.placeholder ?? tr("Search contacts")
+        default: tr("Search mail")
         }
     }
 }
