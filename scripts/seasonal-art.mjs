@@ -157,7 +157,7 @@ for (const key of A.order) {
   result[key] = {
     scene: { w: 520, h: 300, sky, tree: kidsOf(scene), confetti: kidsOf(burst) },
     garland: { "272": { w: 272, h: 64, tree: kidsOf(g272) }, "360": { w: 360, h: 64, tree: kidsOf(g360) } },
-    icon: A.icon(key).replace(/ class="(blink|pbody)"/g, " data-$1"),
+    icon: A.icon(key).replace(/ class="(blink|pbody)"/g, ""),
     name: A.S[key],
   };
 }

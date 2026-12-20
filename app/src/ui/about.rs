@@ -35,7 +35,12 @@ pub struct About {
 }
 
 impl About {
-    pub fn new(can_update: bool, store: &std::path::Path, kept_here: &[String]) -> Rc<About> {
+    pub fn new(
+        can_update: bool,
+        store: &std::path::Path,
+        kept_here: &[String],
+        season: Option<mailrs_client::seasonal::Holiday>,
+    ) -> Rc<About> {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
@@ -45,11 +50,13 @@ impl About {
             .margin_end(24)
             .build();
 
-        let icon = gtk::Image::builder()
-            .icon_name(crate::APP_ID)
-            .pixel_size(128)
-            .margin_bottom(12)
-            .build();
+        // The hatted mark in season, drawn from the same art as the tray's.
+        let icon = match season {
+            Some(holiday) => super::seasonal::icon_image(holiday, 128),
+            None => gtk::Image::builder().icon_name(crate::APP_ID).build(),
+        };
+        icon.set_pixel_size(128);
+        icon.set_margin_bottom(12);
         icon.add_css_class("icon-dropshadow");
         icon.set_accessible_role(gtk::AccessibleRole::Presentation);
         content.append(&icon);

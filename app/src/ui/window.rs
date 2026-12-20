@@ -5107,8 +5107,13 @@ impl MainWindow {
             return;
         };
         let kept_here = mailrs_client::offered::kept_here_lines(&self.accounts());
-        let about =
-            crate::ui::about::About::new(app.can_update(), &self.core.store_path, &kept_here);
+        let season = super::seasonal::current(&self.settings().seasonal);
+        let about = crate::ui::about::About::new(
+            app.can_update(),
+            &self.core.store_path,
+            &kept_here,
+            season,
+        );
         if let Some(state) = app.update_state() {
             about.show_update(&state);
         }

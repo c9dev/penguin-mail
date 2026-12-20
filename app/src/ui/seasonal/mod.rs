@@ -11,6 +11,7 @@
 pub mod anim;
 pub mod art;
 pub mod canvas;
+pub mod prefs;
 
 use std::sync::OnceLock;
 
@@ -100,12 +101,12 @@ pub struct Page {
 impl Page {
     pub fn new(words: Words) -> Page {
         let width = match words {
-            Words::Reading => 520.0,
-            Words::Zero => 320.0,
+            Words::Reading | Words::Zero => 300.0,
         };
         let canvas = Canvas::new(Part::Scene { width }, false);
         canvas.set_halign(gtk::Align::Center);
         canvas.set_hexpand(true);
+        canvas.set_margin_bottom(2);
         let heading = gtk::Label::builder()
             .wrap(true)
             .justify(gtk::Justification::Center)
@@ -240,29 +241,28 @@ pub async fn icon_texture(holiday: Holiday, size: i32) -> Option<gdk::Texture> {
     .flatten()
 }
 
-/// The hatted mark in a picture of `size` pixels, filled in once drawn.
-pub fn icon_picture(holiday: Holiday, size: i32) -> gtk::Picture {
-    let picture = gtk::Picture::builder()
-        .width_request(size)
-        .height_request(size)
-        .content_fit(gtk::ContentFit::ScaleDown)
-        .can_shrink(false)
+/// The hatted mark in an image `size` pixels wide, filled in once drawn.
+pub fn icon_image(holiday: Holiday, size: i32) -> gtk::Image {
+    let image = gtk::Image::builder()
+        .pixel_size(size)
         .accessible_role(gtk::AccessibleRole::Presentation)
         .build();
-    let weak = picture.downgrade();
+    let weak = image.downgrade();
     glib::spawn_future_local(async move {
-        let texture = icon_texture(holiday, size * 2).await;
-        if let (Some(picture), Some(texture)) = (weak.upgrade(), texture) {
-            picture.set_paintable(Some(&texture));
+        let scale = weak.upgrade().map_or(1, |image| image.scale_factor());
+        let texture = icon_texture(holiday, size * scale).await;
+        if let (Some(image), Some(texture)) = (weak.upgrade(), texture) {
+            image.set_paintable(Some(&texture));
+            image.set_pixel_size(size);
         }
     });
-    picture
+    image
 }
 
 /// The greeting toast: the hatted mark, the words and a Turn Off button.
 pub fn greeting(holiday: Holiday, turn_off: impl Fn() + 'static) -> adw::Toast {
     let row = gtk::Box::builder().spacing(10).build();
-    row.append(&icon_picture(holiday, 30));
+    row.append(&icon_image(holiday, 30));
     row.append(
         &gtk::Label::builder()
             .label(holiday.toast())

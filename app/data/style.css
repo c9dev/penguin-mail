@@ -2460,26 +2460,26 @@ button.cts-nav:active { background: alpha(black, 0.12); }
    text colour holds its tint, which `accent_contrast.rs` checks. */
 window.season-colour.season-christmas,
 window.season-colour.season-lunar {
-  --accent-bg-color: #e62d42; --accent-fill: #c01c28; --accent-color: #b8172a;
+  --accent-bg-color: #e62d42; --accent-fill: #c01c28; --accent-color: #a91527;
 }
 window.season-colour.season-newyear {
-  --accent-bg-color: #3584e4; --accent-fill: #1c71d8; --accent-color: #1a5fb4;
+  --accent-bg-color: #3584e4; --accent-fill: #1c71d8; --accent-color: #1859a9;
 }
 window.season-colour.season-valentine {
-  --accent-bg-color: #d56199; --accent-fill: #b3417a; --accent-color: #a23670;
+  --accent-bg-color: #d56199; --accent-fill: #b3417a; --accent-color: #9a336a;
 }
 window.season-colour.season-easter {
-  --accent-bg-color: #3a944a; --accent-fill: #2b7a39; --accent-color: #26703a;
+  --accent-bg-color: #3a944a; --accent-fill: #2b7a39; --accent-color: #236735;
 }
 window.season-colour.season-halloween {
   --accent-bg-color: #9141ac; --accent-fill: #813d9c; --accent-color: #7a3592;
 }
 window.season-colour.season-christmas.app-dark,
-window.season-colour.season-lunar.app-dark { --accent-color: #ff7b8a; }
-window.season-colour.season-newyear.app-dark { --accent-color: #78aeed; }
-window.season-colour.season-valentine.app-dark { --accent-color: #f08fbe; }
+window.season-colour.season-lunar.app-dark { --accent-color: #ff8492; }
+window.season-colour.season-newyear.app-dark { --accent-color: #87b7ef; }
+window.season-colour.season-valentine.app-dark { --accent-color: #f29ac4; }
 window.season-colour.season-easter.app-dark { --accent-color: #6fcf7f; }
-window.season-colour.season-halloween.app-dark { --accent-color: #c88ee0; }
+window.season-colour.season-halloween.app-dark { --accent-color: #ca91e1; }
 window.season-colour { --accent-fg-color: #ffffff; }
 
 /* A faint wash of the accent at the top of the sidebar, under the garland. */
@@ -2491,3 +2491,6 @@ window.seasonal .sidebar-card {
 .season-heading { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
 .season-heading-small { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .season-line { color: alpha(var(--window-fg-color), 0.72); }
+
+/* A holiday's tile in Preferences: its scene, and greyed while it is off. */
+.holiday-tile.off .holiday-preview { filter: grayscale(1) opacity(0.4); }

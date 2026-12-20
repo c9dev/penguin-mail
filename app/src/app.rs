@@ -507,6 +507,9 @@ impl App {
         if effects.has(Effect::Theme) {
             self.apply_style();
         }
+        if effects.has(Effect::Seasonal) {
+            self.dress_tray();
+        }
         if effects.has(Effect::Calendar) {
             mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
             crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
@@ -2282,12 +2285,14 @@ impl App {
             can_update: self.updater.is_some(),
             update: None,
             icon_theme_path: crate::tray::installed_icons(),
+            season: Vec::new(),
         };
         let slot = Arc::clone(&self.tray);
         // The icon comes up on the runtime, then takes the newest count and
         // each one after it, in order.
         let counts = self.tray_unread.subscribe();
         self.start_tray_icon(tray, slot, counts);
+        self.dress_tray();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             while let Ok(command) = received.recv().await {
@@ -2312,6 +2317,45 @@ impl App {
                 }
             }
         });
+    }
+
+    /// Puts the holiday's hat on the tray icon, or takes it off. The hat is
+    /// the app's hatted mark drawn at the sizes a host picks from.
+    fn dress_tray(self: &Rc<Self>) {
+        #[cfg(not(windows))]
+        {
+            let holiday = crate::ui::seasonal::current(&self.settings().seasonal);
+            let slot = Arc::clone(&self.tray);
+            let core = Rc::clone(&self.core);
+            glib::spawn_future_local(async move {
+                let mut icons = Vec::new();
+                if let Some(holiday) = holiday {
+                    for size in [16, 22, 24, 32, 48] {
+                        if let Some(texture) = crate::ui::seasonal::icon_texture(holiday, size).await
+                        {
+                            icons.push(crate::tray::pixmap(&texture));
+                        }
+                    }
+                }
+                // The icon registers on the runtime a moment after the app
+                // starts, so wait for it a few seconds.
+                let mut handle = None;
+                for _ in 0..20 {
+                    handle = slot.lock().expect("tray slot poisoned").clone();
+                    if handle.is_some() {
+                        break;
+                    }
+                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                }
+                if let Some(handle) = handle {
+                    core.spawn(async move {
+                        handle
+                            .update(move |tray: &mut MailTray| tray.season = icons)
+                            .await;
+                    });
+                }
+            });
+        }
     }
 
     /// Registers the StatusNotifierItem on the runtime, then feeds it the
