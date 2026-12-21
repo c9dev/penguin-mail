@@ -28,6 +28,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
+- The Mac app's Settings no longer shows a Pull to Check for Mail switch that did nothing there.
 - In the Mac app, when an unsubscribe page says nothing clear, or a list's server turns the one-click request down, the message offers Open Page so you can finish on the list's own page.
 - The Mac app's sidebar names each account by the name you gave it, instead of showing your own name on every account.
 - In the Mac app, the sidebar comes back when you click Show Sidebar after hiding it.

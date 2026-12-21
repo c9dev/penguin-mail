@@ -681,9 +681,12 @@ impl SettingsHandle {
             Box::pin(async move {
                 use mailrs_client::preferences::search::{Place, find, index};
                 let engines = owned.core.has_gpg() || owned.core.has_gpgsm();
-                let all = index(&owned.settings.settings(), &owned.core.sync_config(), engines);
+                let settings = owned.settings.settings();
+                let all = index(&settings, &owned.core.sync_config(), engines);
+                let missing = panes::titles_not_on_mac(&[pane::reading(&settings)]);
                 find(&all, &query)
                     .into_iter()
+                    .filter(|hit| !(hit.place == Place::Reading && missing.contains(&hit.title)))
                     .map(|hit| SettingsHit {
                         pane: match hit.place {
                             Place::Accounts => PaneKind::Accounts,

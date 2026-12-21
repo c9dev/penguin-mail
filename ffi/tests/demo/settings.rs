@@ -149,6 +149,30 @@ fn a_switch_saves_and_reads_back() {
 }
 
 #[test]
+fn the_mac_has_no_pull_to_check_row_and_search_does_not_offer_it() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = open_settings(&mut running);
+    let s = Arc::clone(&settings);
+    let reading = running.wait(30, async move { s.reading().await }).unwrap();
+    let keys: Vec<&str> = reading
+        .iter()
+        .flat_map(|g| &g.rows)
+        .map(|r| match r {
+            PaneRow::Switch { key, .. } | PaneRow::Choice { key, .. } => key.as_str(),
+        })
+        .collect();
+    assert!(keys.contains(&"threading"), "{keys:?}");
+    assert!(!keys.contains(&"pull-to-refresh"), "a GTK gesture: {keys:?}");
+    let s = Arc::clone(&settings);
+    let hits = running
+        .wait(30, async move { s.search("Pull to Check".into()).await })
+        .unwrap();
+    assert!(hits.iter().all(|h| h.title != "Pull to Check for Mail"), "{hits:?}");
+    running.mail.close();
+}
+
+#[test]
 fn a_style_choice_announces_the_theme() {
     let _demo = demo_lock();
     for mode in BOTH {
