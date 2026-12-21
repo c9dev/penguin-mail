@@ -345,7 +345,7 @@ StatusNotifier host, which Ubuntu's AppIndicator extension provides.
 
 | | .deb | rpm | Arch | Flatpak | Snap | Windows |
 |---|---|---|---|---|---|---|
-| Updates | Install in the app, or `apt upgrade` | `dnf upgrade` | Download the new `.pkg.tar.zst` | `flatpak update` | Snap Store | Install in the app |
+| Updates | Install in the app, or `apt upgrade` | `dnf upgrade` | Download the new `.pkg.tar.zst` | `flatpak update` | Snap Store | Install in the app, or `scoop update` |
 | GnuPG | the system's | the system's | the system's | the runtime's, on your `~/.gnupg` | the snap's, on your `~/.gnupg` | Gpg4win's, optional |
 | Assistant skills | yes | yes | yes | no | no | yes |
 | Claude Code, and MCP servers you run as a command | yes | yes | yes | no | no | yes |
@@ -415,6 +415,22 @@ Penguin Mail updates itself: open About and install the new version when it
 offers one. The app closes, installs and opens again, and your mail and
 settings stay in your user folder. If you already have PGP keys, install
 [Gpg4win](https://www.gpg4win.org); Penguin Mail finds it on its own.
+
+### With Scoop, on Windows
+
+Penguin Mail has a Scoop bucket in its own repository:
+
+```sh
+scoop bucket add penguin-mail https://github.com/c9dev/penguin-mail
+scoop install penguin-mail/penguin-mail
+```
+
+That runs the same per-user installer the release ships: no administrator
+rights, a Start Menu entry, and mailto links plus .eml and .ics files that
+open with the app.
+
+`scoop update penguin-mail` brings each new version, and
+`scoop uninstall penguin-mail` removes the copy Scoop owns.
 
 ### With apt (recommended on Ubuntu)
 
@@ -556,7 +572,8 @@ notification, a banner across the window, and the tray menu, and
   installs it into the same folder as before, with no password.
 - **On Windows** it downloads the new installer, runs it silently and
   starts Penguin Mail again. The installer includes the small program that
-  checks the signature below.
+  checks the signature below. A copy from the Scoop bucket updates the same
+  way, or with `scoop update penguin-mail`.
 
 Before it installs anything, Penguin Mail checks that the release's
 `SHA256SUMS` carries a good signature from the apt repository's key,

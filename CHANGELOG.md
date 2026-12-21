@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
+- Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
 
 ## 1.1.2 (2026-12-20)
 
