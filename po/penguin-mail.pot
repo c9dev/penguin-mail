@@ -15185,11 +15185,11 @@ msgstr ""
 msgid "That template is gone."
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:42
+#: macos/Sources/PenguinMailApp/MenuBar.swift:49
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:99
+#: macos/Sources/PenguinMailApp/MenuBar.swift:109
 msgid "Card"
 msgstr ""
 
