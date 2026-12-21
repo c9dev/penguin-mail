@@ -126,7 +126,12 @@ impl App {
         self.core
             .call(async move { outbox.keep_for_undo(item).await })
             .await
-            .map_err(|err| fill(&gettext("Not sent: {reason}"), &[("reason", &err.to_string())]))
+            .map_err(|err| {
+                fill(
+                    &gettext("Not sent: {reason}"),
+                    &[("reason", &err.to_string())],
+                )
+            })
     }
 
     /// Takes the stored message out of its delay and opens it again, or
@@ -347,11 +352,7 @@ impl App {
     }
 
     /// Says what became of a message sent now.
-    fn sent_or_waiting(
-        self: &Rc<Self>,
-        draft: Draft,
-        posted: Result<Posted, anyhow::Error>,
-    ) {
+    fn sent_or_waiting(self: &Rc<Self>, draft: Draft, posted: Result<Posted, anyhow::Error>) {
         match posted {
             Ok(Posted::Sent(_)) => {
                 self.contacts_stale.set(true);

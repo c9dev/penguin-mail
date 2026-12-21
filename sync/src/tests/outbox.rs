@@ -12,7 +12,7 @@ use super::{Connected, Harness, harness};
 use crate::fake::{attachment_path, meta};
 use crate::{
     AccountServices, AutoReplyService, BackendError, Cancelled, Outbox, Permitted, Posted,
-    now_millis, outbox_row,
+    Reopened, now_millis, outbox_row,
 };
 
 /// Puts a draft's message in the store, as history replay does once the
@@ -952,7 +952,7 @@ async fn a_scheduled_draft_saved_again_keeps_its_hour_under_its_new_message() {
         .unwrap();
     assert_ne!(Some(&saved.message_id), before.message_id.as_ref());
     outbox
-        .draft_saved(h.account_id, Some(draft_id), saved.clone())
+        .draft_saved(h.account_id, Some(draft_id), saved.clone(), false)
         .await
         .unwrap();
 
@@ -968,7 +968,10 @@ async fn a_scheduled_draft_saved_again_keeps_its_hour_under_its_new_message() {
         .save_draft(b"Subject: Other\r\n\r\nHi".to_vec(), None, None)
         .await
         .unwrap();
-    outbox.draft_saved(h.account_id, None, other).await.unwrap();
+    outbox
+        .draft_saved(h.account_id, None, other, false)
+        .await
+        .unwrap();
     assert_eq!(h.db.read(outbox::scheduled).await.unwrap(), after);
 }
 
@@ -1286,6 +1289,144 @@ async fn a_new_hour_for_a_message_being_sent_is_refused() {
     assert_eq!(drained.unwrap().sent.len(), 1);
     assert!(moved.is_err(), "{moved:?}");
     assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+}
+
+/// `synchronous = NORMAL` leaves a commit in the log, which a power cut can
+/// lose. The row and the try it counts are in the database file itself
+/// before the message goes, so a restart after a power cut looks in Sent.
+#[tokio::test]
+async fn the_row_and_its_counted_try_are_in_the_database_file_before_the_send() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut held = h.fake.hold("users.messages.send");
+
+    let posting = outbox.post(message(h.account_id, "Report"));
+    let copying = async {
+        held.entered().await;
+        // The file alone, as a power cut leaves it: no log beside it.
+        let copy = h._dir.path().join("cut.db");
+        std::fs::copy(h._dir.path().join("mail.db"), &copy).unwrap();
+        held.release();
+        let conn = mailrs_store::open_connection(&copy).unwrap();
+        outbox::list(&conn).unwrap()
+    };
+    let (posted, rows) = tokio::join!(posting, copying);
+
+    assert!(matches!(posted.unwrap(), Posted::Sent(_)));
+    assert_eq!(rows.len(), 1, "the row is in the file: {rows:?}");
+    assert_eq!(rows[0].attempts, 1, "and so is the try");
+}
+
+/// A Send Later message open in a composer is not the pass's to send: the
+/// hour passes, nothing goes, and closing the window releases it.
+#[tokio::test]
+async fn a_message_open_in_a_composer_is_left_alone_at_its_hour() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    let hour = later.send_at;
+    let Posted::Waiting(id) = outbox.schedule(later).await.unwrap() else {
+        panic!("Send Later keeps the message");
+    };
+    assert_eq!(outbox.reopen_held(id).await.unwrap(), Reopened::Free);
+
+    let drained = outbox.send_due(hour + 1).await.unwrap();
+    assert!(drained.sent.is_empty(), "{drained:?}");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 0);
+
+    outbox.close_composer(id);
+    let drained = outbox.send_due(hour + 1).await.unwrap();
+    assert_eq!(
+        drained.sent.len(),
+        1,
+        "closed unchanged, it goes as it stood"
+    );
+}
+
+/// Send from the composer that holds the row: the message goes once, from
+/// the new words, and the row goes with it.
+#[tokio::test]
+async fn sending_from_a_composer_that_holds_the_row_sends_once() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    let hour = later.send_at;
+    let Posted::Waiting(id) = outbox.schedule(later).await.unwrap() else {
+        panic!("Send Later keeps the message");
+    };
+    outbox.reopen_held(id).await.unwrap();
+    let draft_id = outbox.find(id).await.unwrap().unwrap().draft_id;
+    let mut finished = message(h.account_id, "Monday");
+    finished.raw = Some(b"Subject: Monday\r\n\r\nthe finished words".to_vec());
+    finished.draft_id = draft_id;
+
+    let posted = outbox.post(finished).await.unwrap();
+
+    assert!(matches!(posted, Posted::Sent(_)), "{posted:?}");
+    let drained = outbox.send_due(hour + 1).await.unwrap();
+    assert!(drained.sent.is_empty(), "{drained:?}");
+    let sent = h.fake.with(|s| s.sent.clone());
+    assert_eq!(sent.len(), 1, "once");
+    assert!(String::from_utf8_lossy(&sent[0].0).contains("finished words"));
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+}
+
+/// A draft saved signed or encrypted is not the message to send at the hour.
+#[tokio::test]
+async fn saving_a_protected_draft_takes_its_message_out_of_send_later() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    let hour = later.send_at;
+    outbox.schedule(later).await.unwrap();
+    let draft_id = h.db.read(outbox::scheduled).await.unwrap()[0]
+        .draft_id
+        .clone()
+        .unwrap();
+    let saved = h
+        .sync
+        .save_draft(
+            b"Subject: Monday\r\n\r\nsealed".to_vec(),
+            None,
+            Some(draft_id.clone()),
+        )
+        .await
+        .unwrap();
+
+    let unscheduled = outbox
+        .draft_saved(h.account_id, Some(draft_id), saved, true)
+        .await
+        .unwrap();
+
+    assert!(unscheduled);
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+    let drained = outbox.send_due(hour + 1).await.unwrap();
+    assert!(drained.sent.is_empty());
+    assert_eq!(h.fake.with(|s| s.drafts.len()), 1, "the draft stays");
+}
+
+/// Removing an account deletes its rows, so each is saved to Drafts first,
+/// and the ones that cannot be are named.
+#[tokio::test]
+async fn removing_an_account_saves_its_unsent_messages_and_names_the_rest() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut stuck = message(h.account_id, "Stuck");
+    stuck.problem = Some("Network error".into());
+    h.db.write(move |c| outbox::put(c, &stuck)).await.unwrap();
+    assert_eq!(outbox.unsent_count(h.account_id).await.unwrap(), 1);
+
+    let left = outbox.call_back_account(h.account_id).await.unwrap();
+
+    assert_eq!(left, crate::Left::default());
+    assert_eq!(h.fake.with(|s| s.drafts.len()), 1, "saved to Drafts");
+
+    h.fake.fail_next(GmailError::Network("offline".into()));
+    let left = outbox.call_back_account(h.account_id).await.unwrap();
+    assert_eq!(left.unsaved, ["Stuck"], "named when it could not be saved");
 }
 
 /// A message whose claim outlived a crash is not stuck for good: the

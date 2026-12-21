@@ -2034,6 +2034,32 @@ impl Composer {
         });
     }
 
+    /// Runs `closed` when the window is gone, whichever way it closed.
+    pub fn on_destroy(&self, closed: Box<dyn Fn()>) {
+        self.window.connect_destroy(move |_| closed());
+    }
+
+    /// Says so when the hour this message was scheduled for passes while the
+    /// window is open. The row waits for the window, so nothing goes out at
+    /// the hour, and the title stops promising it.
+    pub fn watch_hour(self: &Rc<Self>, at: mailrs_domain::EpochMillis) {
+        let wait = (at - mailrs_sync::now_millis()).clamp(0, i64::from(u32::MAX));
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(wait as u64), move || {
+            let Some(composer) = weak.upgrade() else {
+                return;
+            };
+            if mailrs_sync::now_millis() < at || composer.base.borrow().send_at != Some(at) {
+                return;
+            }
+            composer.base.borrow_mut().send_at = None;
+            composer.update_title();
+            composer.toast_wrapping(&gettext(
+                "Its time has passed. Send it now or pick a new time.",
+            ));
+        });
+    }
+
     /// Treats the message as unsaved, so closing asks before discarding it.
     pub fn mark_unsaved(&self) {
         self.touch();
@@ -2355,7 +2381,10 @@ impl Composer {
         glib::spawn_future_local(async move {
             let saved =
                 mailrs_client::protection::saving::save(&this.core, &draft, secret, standard).await;
-            let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
+            let made = saved
+                .as_ref()
+                .ok()
+                .map(|saved| saved.draft.draft_id.as_str());
             // Whoever waits on this save hears of it here, and runs only
             // once this has set the draft id below, since nothing in
             // between awaits.
@@ -2377,7 +2406,13 @@ impl Composer {
                 this.show_idle();
             }
             match saved {
-                Ok(_) => {
+                Ok(saved) => {
+                    // The hour it was scheduled for no longer holds, and
+                    // the title stops saying so.
+                    if saved.unscheduled {
+                        this.base.borrow_mut().send_at = None;
+                        this.update_title();
+                    }
                     // `saving` holds the draft id for the next save, by
                     // account, so the base keeps the thread the window
                     // opened on for the writer who switches back.
@@ -2393,6 +2428,10 @@ impl Composer {
                     if then_close {
                         this.closing.set(true);
                         this.window.close();
+                    } else if saved.unscheduled {
+                        this.toast(&gettext(
+                            "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
+                        ));
                     } else if quiet {
                         // Quiet as promised.
                     } else if secret {

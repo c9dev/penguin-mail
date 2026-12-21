@@ -867,7 +867,10 @@ async fn an_edit_of_a_held_copy_sends_once_in_all() {
         .save_draft(changed(), open.thread_id.clone(), old.clone())
         .await
         .unwrap();
-    outbox.draft_saved(h.account_id, old, saved).await.unwrap();
+    outbox
+        .draft_saved(h.account_id, old, saved, false)
+        .await
+        .unwrap();
     h.fake.release_due(i64::MAX);
     let drained = queue(&h).send_due(at + MINUTE).await.unwrap();
     assert_eq!(drained.sent.len(), 1);
@@ -1063,7 +1066,7 @@ async fn removing_an_account_calls_its_holds_back_to_drafts() {
     );
     assert_eq!(
         outbox.call_back_account(h.account_id).await.unwrap(),
-        0,
+        crate::Left::default(),
         "every hold came back"
     );
     assert_eq!(pending(&h), 0);
@@ -1086,7 +1089,10 @@ async fn removing_an_account_whose_server_cannot_hear_counts_what_may_still_go()
     h.fake.with(|s| s.submission_get = false);
     assert_eq!(
         queue(&h).call_back_account(h.account_id).await.unwrap(),
-        1,
+        crate::Left {
+            held: 1,
+            unsaved: Vec::new()
+        },
         "the server may still send it"
     );
     assert_eq!(pending(&h), 1);

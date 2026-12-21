@@ -3192,7 +3192,11 @@ impl MainWindow {
             // The row of a held message called back for this composer.
             let mut reopened = None;
             let send_at = waiting.as_ref().map(|row| row.send_at);
-            if let Some(row) = waiting.filter(|row| row.held.is_some()) {
+            // The row a composer holds open: the pass that sends what is due
+            // leaves it alone until the window closes.
+            let mut open_row = None;
+            if let Some(row) = waiting {
+                open_row = Some(row.id);
                 let (outbox, id) = (this.core.outbox(), row.id);
                 match this
                     .core
@@ -3282,6 +3286,15 @@ impl MainWindow {
                         win.hold_unchanged(id);
                     }
                 }));
+            }
+            if let Some(id) = open_row {
+                let outbox = this.core.outbox();
+                composer.on_destroy(Box::new(move || outbox.close_composer(id)));
+                if let Some(at) = send_at
+                    && locked.is_none()
+                {
+                    composer.watch_hour(at);
+                }
             }
             if let Some((notice, target)) = locked {
                 let cancel = target.map(|target| {
@@ -3769,8 +3782,33 @@ impl MainWindow {
                     ));
                 }
             };
+            // Every message of the account that has not gone out is deleted
+            // with it, so the count is not the held ones alone.
+            let outbox = this.core.outbox();
+            let unsent = match this
+                .core
+                .call(async move { outbox.unsent_count(account_id).await })
+                .await
+            {
+                Ok(unsent) => unsent,
+                Err(err) => {
+                    return this.toast(&with_reason(
+                        &gettext(
+                            "Could not check for unsent messages, so {account} stays: {reason}",
+                        ),
+                        &err,
+                        &[("account", &account.email)],
+                    ));
+                }
+            };
             let mut body = mailrs_client::offered::remove_account_body(&account, remove);
-            if let Some(line) = mailrs_client::offered::held_back_line(held) {
+            for line in [
+                mailrs_client::offered::unsent_line(unsent),
+                mailrs_client::offered::held_back_line(held),
+            ]
+            .into_iter()
+            .flatten()
+            {
                 body = format!("{body}\n\n{line}");
             }
             let title = fill(
@@ -3781,18 +3819,36 @@ impl MainWindow {
             if !question.ask(&this.window).await {
                 return;
             }
-            if held > 0 {
+            if unsent > 0 {
                 let outbox = this.core.outbox();
-                let left = this
+                let left = match this
                     .core
                     .call(async move { outbox.call_back_account(account_id).await })
                     .await
-                    .unwrap_or(held);
+                {
+                    Ok(left) => left,
+                    Err(err) => {
+                        return this.toast(&with_reason(
+                            &gettext(
+                                "Could not save its unsent messages, so {account} stays: {reason}",
+                            ),
+                            &err,
+                            &[("account", &account.email)],
+                        ));
+                    }
+                };
                 this.scheduled_changed();
-                if left > 0 {
+                let mut lines = Vec::new();
+                if left.held > 0 {
+                    lines.push(mailrs_client::offered::still_held_line(left.held));
+                }
+                if !left.unsaved.is_empty() {
+                    lines.push(mailrs_client::offered::unsaved_line(&left.unsaved));
+                }
+                if !lines.is_empty() {
                     let question = confirm(
                         &title,
-                        &mailrs_client::offered::still_held_line(left),
+                        &lines.join("\n\n"),
                         &gettext("Remove Anyway"),
                         Tone::Destructive,
                     );
