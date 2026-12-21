@@ -48,7 +48,7 @@ impl App {
             let (today, minute) = (now.date_naive(), now.hour() * 60 + now.minute());
             let due = this
                 .core
-                .read(move |c| Ok(store::tasks(c)?))
+                .read(store::tasks)
                 .await
                 .unwrap_or_default();
             let ready: Vec<store::Task> = due
@@ -68,7 +68,7 @@ impl App {
                 let body = task
                     .link
                     .as_ref()
-                    .map(|l| mailrs_client::tasks::words::party_words(l))
+                    .map(mailrs_client::tasks::words::party_words)
                     .unwrap_or_default();
                 let title = fill(&gettext("Task: {title}"), &[("title", &task.title)]);
                 if this.notifications.task_reminder(task.id, &title, &body).await {
@@ -106,7 +106,7 @@ impl App {
             let app = Rc::clone(app);
             glib::spawn_future_local(async move {
                 let today = Local::now().date_naive();
-                let found = app.core.read(move |c| store::tasks(c)).await.unwrap_or_default();
+                let found = app.core.read(store::tasks).await.unwrap_or_default();
                 if let Some(task) = found.into_iter().find(|t| t.id == id && !t.is_done()) {
                     let next = repeat::next_copy(&task, today);
                     let _ = app.core.write(move |c| store::tick(c, id, now_millis(), next).map(|_| ())).await;
