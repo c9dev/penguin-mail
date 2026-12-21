@@ -553,10 +553,11 @@ final class AppCore {
             await step(1, "mail")
             main.select(thread: row.key)
             await step(2, "mail-with-a-conversation")
+            await checkSidebar("mail", step: step)
             // PENGUIN_TOUR_FULLSCREEN=1 also records the main window in full
             // screen, where the title bar moves into a window of its own.
             if ProcessInfo.processInfo.environment["PENGUIN_TOUR_FULLSCREEN"] != nil,
-                let window = NSApp.keyWindow ?? NSApp.mainWindow
+                let window = tourMainWindow()
             {
                 window.toggleFullScreen(nil)
                 try? await Task.sleep(for: .seconds(3))
@@ -576,9 +577,11 @@ final class AppCore {
             await step(7, "assistant")
             await main.spaces.show(.calendar)
             await step(8, "calendar")
+            await checkSidebar("calendar", step: step)
             FileHandle.standardError.write(Data("penguin-mail: tour showing contacts\n".utf8))
             await main.spaces.show(.contacts)
             await step(9, "contacts")
+            await checkSidebar("contacts", step: step)
             await main.spaces.show(.mail)
             await main.respond(.reply)
             await step(10, "reply")
@@ -594,11 +597,78 @@ final class AppCore {
                     try? await Task.sleep(for: .milliseconds(1500))
                 }
             }
+            // PENGUIN_TOUR_OPENS=N goes N times between the longest
+            // conversation in the list and the next row, for timing an open
+            // with PENGUIN_TRACE_SWITCH (and MAILRS_DEMO_BULK for a long
+            // conversation and a mailbox of a real size).
+            let opens = Int(ProcessInfo.processInfo.environment["PENGUIN_TOUR_OPENS"] ?? "") ?? 0
+            if opens > 0 {
+                await main.spaces.show(.mail)
+                try? await Task.sleep(for: .seconds(2))
+                let rows = main.rows
+                if let long = rows.max(by: { $0.count < $1.count }) {
+                    let others = rows.filter { $0.key != long.key }
+                    for round in 0..<opens {
+                        FileHandle.standardError.write(Data("penguin-mail: tour open \(round + 1)\n".utf8))
+                        main.select(thread: long.key)
+                        try? await Task.sleep(for: .seconds(3))
+                        if !others.isEmpty { main.select(thread: others[round % others.count].key) }
+                        try? await Task.sleep(for: .seconds(3))
+                    }
+                }
+            }
             // The trace writes a switch when the next one starts, or four
             // seconds after it.
-            if rounds > 0 { try? await Task.sleep(for: .seconds(5)) }
+            if rounds > 0 || opens > 0 { try? await Task.sleep(for: .seconds(5)) }
             FileHandle.standardError.write(Data("penguin-mail: tour done\n".utf8))
         }
+    }
+
+    /// The main window, brought to the front: the tour runs beside other
+    /// apps, so the app may not be active and have no key window.
+    private func tourMainWindow() -> NSWindow? {
+        let window = NSApp.windows.first { window in
+            window.isVisible && TourChecks.sidebarButton(in: window) != nil
+        } ?? NSApp.keyWindow ?? NSApp.mainWindow
+        window?.makeKeyAndOrderFront(nil)
+        return window
+    }
+
+    /// Clicks the main window's sidebar button twice, as a person would,
+    /// and says what did not happen: the sidebar folding away, or coming
+    /// back. A title bar button something else covers is a problem in
+    /// either state.
+    private func checkSidebar(_ space: String, step: @MainActor (Int, String) async -> Void) async {
+        guard let window = tourMainWindow() else { return TourChecks.problem("\(space): no main window") }
+        try? await Task.sleep(for: .milliseconds(500))
+        TourChecks.checkTitlebar(of: window, step: space)
+        guard let button = TourChecks.sidebarButton(in: window) else {
+            return TourChecks.problem("\(space): the title bar has no sidebar button")
+        }
+        let before = TourChecks.sidebarWidth(in: window) ?? 0
+        let text = await TourChecks.pageText(in: window)
+        TourChecks.click(button)
+        try? await Task.sleep(for: .milliseconds(1500))
+        let folded = TourChecks.sidebarWidth(in: window) ?? 0
+        TourChecks.note("\(space): sidebar \(Int(before)) pt, after a click \(Int(folded)) pt")
+        if folded > 1 { TourChecks.problem("\(space): the sidebar button did not fold the sidebar away") }
+        await step(30, "\(space)-sidebar-folded")
+        TourChecks.checkTitlebar(of: window, step: "\(space) with the sidebar folded")
+        guard let again = TourChecks.sidebarButton(in: window) else {
+            return TourChecks.problem("\(space): with the sidebar folded, the title bar has no sidebar button")
+        }
+        TourChecks.click(again)
+        try? await Task.sleep(for: .milliseconds(1500))
+        let back = TourChecks.sidebarWidth(in: window) ?? 0
+        TourChecks.note("\(space): after a second click \(Int(back)) pt")
+        if back < 100 { TourChecks.problem("\(space): the sidebar button did not bring the sidebar back") }
+        // A page on screen before the sidebar moved is still there after.
+        if let text, text > 0 {
+            let after = await TourChecks.pageText(in: window) ?? 0
+            TourChecks.note("\(space): page text \(text) characters, after the sidebar round \(after)")
+            if after == 0 { TourChecks.problem("\(space): the page went empty when the sidebar folded and came back") }
+        }
+        await step(31, "\(space)-sidebar-back")
     }
 
     /// A window got its content. Said on standard error for the window

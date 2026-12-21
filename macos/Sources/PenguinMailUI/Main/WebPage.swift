@@ -48,6 +48,8 @@ struct WebPage: NSViewRepresentable {
     var preview: @MainActor (String, String) -> LinkPreviewData? = { _, _ in nil }
     /// What a `mailrs:` address asks for.
     var request: @MainActor (String) -> PageRequestData? = { _ in nil }
+    /// The page Rust sent finished loading.
+    var loaded: @MainActor () -> Void = {}
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -95,6 +97,7 @@ struct WebPage: NSViewRepresentable {
         coordinator.menu = menu
         coordinator.preview = preview
         coordinator.request = request
+        coordinator.loaded = loaded
         coordinator.install(scripts)
         coordinator.show(page)
         coordinator.apply(patch)
@@ -120,6 +123,7 @@ struct WebPage: NSViewRepresentable {
         var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
         var preview: @MainActor (String, String) -> LinkPreviewData? = { _, _ in nil }
         var request: @MainActor (String) -> PageRequestData? = { _ in nil }
+        var loaded: @MainActor () -> Void = {}
         private var installed = false
         private let hover = HoverHandler()
 
@@ -284,6 +288,7 @@ struct WebPage: NSViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             parsed = true
+            if shown != nil { loaded() }
             if let waiting {
                 self.waiting = nil
                 run(waiting)

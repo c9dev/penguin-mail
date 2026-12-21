@@ -151,7 +151,8 @@ struct ConversationView: View {
                         scripts: conversation.pageScripts(),
                         menu: { await PageMenuBuilder.menu(for: $0, conversation: conversation, host: host) },
                         preview: { conversation.linkPreview(href: $0, text: $1) },
-                        request: { conversation.pageRequest($0) })
+                        request: { conversation.pageRequest($0) },
+                        loaded: { conversation.pageLoaded() })
                     if !conversation.attachments.isEmpty {
                         Files(conversation: conversation)
                     }

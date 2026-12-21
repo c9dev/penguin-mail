@@ -239,6 +239,86 @@ const DAY: i64 = 24 * HOUR;
 const CLIENT_WORKSHOP_NOTES: &str = "Agenda:\n1. Where the pilot stands\n2. What the client saw in week one\n3. Changes to the rollout\n4. Training for the support team\n5. Next steps and owners\n\nPlease read the pilot report before the call.\n\n________________________________________\nVideo call\nJoin: https://meet.example.com/client-workshop\nMeeting ID: 482 193 775 204\nPasscode: 5KQ2\n\nDial in by phone\n+351 21 000 0000, Lisbon\n+44 20 0000 0000, London\nPhone conference ID: 918 227 441#\n\nFind a local number\nReset dial-in PIN\n\nFor organizers: Meeting options\n________________________________________";
 
 fn samples() -> Vec<Sample> {
+    let mut all = written_samples();
+    all.extend(bulk_samples(bulk_wanted()));
+    all
+}
+
+/// How many extra threads `MAILRS_DEMO_BULK` asks for: none unless set.
+/// The tour and the screenshots are drawn without them.
+fn bulk_wanted() -> usize {
+    std::env::var("MAILRS_DEMO_BULK")
+        .ok()
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or(0)
+}
+
+/// A mailbox the size of a real one, for timing: `count` threads of one
+/// message in the first account's inbox, and one conversation of forty
+/// messages whose replies each quote the ones before, as a long thread on
+/// a mailing list or a ticket does. The strings live as long as the demo.
+fn bulk_samples(count: usize) -> Vec<Sample> {
+    if count == 0 {
+        return Vec::new();
+    }
+    let leak = |text: String| -> &'static str { Box::leak(text.into_boxed_str()) };
+    const PEOPLE: [(&str, &str); 4] = [
+        ("Mara Okafor", "mara.okafor@example.org"),
+        ("Theo Lindqvist", "theo@lindqvist.example"),
+        ("Ines Duarte", "Ines@Example.org"),
+        ("Priya Natarajan", "priya@natarajan.example"),
+    ];
+    let mut samples = Vec::with_capacity(count + 40);
+    let mut history = String::new();
+    for n in 0..40usize {
+        let who = PEOPLE[n % PEOPLE.len()];
+        let said = format!(
+            "<p>Reply {n} on the rollout. The numbers from site {site} came in this morning, and \
+             the queue is down to {queue} tickets. I moved the review to Thursday so that \
+             everyone has read the report first.</p><p>Two things are still open: the \
+             training dates and who signs off on the second phase.</p>",
+            site = n % 7 + 1,
+            queue = 400 - n * 9,
+        );
+        let html = format!(
+            "<html><body>{said}<blockquote>{history}</blockquote></body></html>"
+        );
+        history = format!("<p>{} wrote:</p>{said}{history}", who.0);
+        samples.push(Sample {
+            account: 0,
+            thread: "t-bulk-long",
+            id: leak(format!("bulk-long-{n}")),
+            from: who,
+            to: &[ME],
+            subject: "Rollout of the second phase",
+            minutes_ago: i64::try_from(40 - n).unwrap_or(0) * 7,
+            labels: &["INBOX"],
+            text: leak(format!("Reply {n} on the rollout.")),
+            html: Some(leak(html)),
+            ..PLAIN
+        });
+    }
+    for n in 0..count {
+        let who = PEOPLE[n % PEOPLE.len()];
+        samples.push(Sample {
+            account: 0,
+            thread: leak(format!("t-bulk-{n}")),
+            id: leak(format!("bulk-{n}")),
+            from: who,
+            to: &[ME],
+            subject: leak(format!("Weekly figures, part {n}")),
+            minutes_ago: 3 * DAY + i64::try_from(n).unwrap_or(0) * 11,
+            labels: if n % 3 == 0 { &["INBOX", "UNREAD"] } else { &["INBOX"] },
+            text: leak(format!(
+                "The figures for part {n} are attached below. Nothing changed since last week."
+            )),
+            ..PLAIN
+        });
+    }
+    samples
+}
+
+fn written_samples() -> Vec<Sample> {
     vec![
         // One mail for each kind of card the page can draw.
         Sample {

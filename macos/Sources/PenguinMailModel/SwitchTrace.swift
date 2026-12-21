@@ -2,8 +2,9 @@ import CoreFoundation
 import Foundation
 import os
 
-/// Times a switch between Mail, the Calendar and Contacts, for finding out
-/// where a slow one spends its time. Off unless the person turns it on:
+/// Times a switch between Mail, the Calendar and Contacts, or from one
+/// conversation to another, for finding out where a slow one spends its
+/// time. Off unless the person turns it on:
 ///
 ///     defaults write io.github.c9dev.PenguinMail TraceSpaceSwitch -bool YES
 ///

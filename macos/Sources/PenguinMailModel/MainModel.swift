@@ -857,6 +857,7 @@ public final class MainModel {
             rows += new.filter { !have.contains($0.key) }
             hasMore = more
         case .replace(let new):
+            conversation.trace.note("the list replaced its \(new.count) rows")
             rows = new
             selected = selected.intersection(new.map(\.key))
         case .dropRows(let gone, let next):
@@ -902,6 +903,8 @@ public final class MainModel {
     }
 
     private func show(_ key: ThreadKey) {
+        conversation.trace.begin(
+            from: selection?.threadId ?? "nothing", to: "\(key.threadId), list of \(rows.count) rows")
         selection = key
         selected = [key]
         selectionFacts = nil

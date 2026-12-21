@@ -31,6 +31,9 @@ public final class Conversation {
     public internal(set) var neverNote: NeverTranslated?
     /// The find bar over the page.
     public let find: FindModel
+    /// Times an open, from the pick in the list to the page loaded, when
+    /// the switch trace is on (`SwitchTrace`).
+    @ObservationIgnored public let trace = SwitchTrace()
     /// How much larger or smaller than normal the page draws its text.
     public internal(set) var zoom: Double = 1
     /// Prints the page, once the web view is there to do it.
@@ -327,11 +330,13 @@ public final class Conversation {
     func apply(_ event: ThreadEvent) {
         switch event {
         case .whole(let html, let base, let imagesAllowed):
+            trace.note("Rust sent the whole page, \(html.utf8.count / 1024) KB")
             serial += 1
             page = PageState(id: serial, html: html, baseURL: base, blockRemote: !imagesAllowed)
             patch = nil
             readLooseTitle()
         case .patch(let articles):
+            trace.note("Rust sent a patch of \(articles.count) articles")
             serial += 1
             patch = PatchState(id: serial, articles: articles)
         case .attachments(let items):
@@ -357,6 +362,11 @@ public final class Conversation {
             imageOffer = nil
             remember = nil
         }
+    }
+
+    /// The web view finished loading the page Rust sent.
+    public func pageLoaded() {
+        trace.note("the web view loaded the page")
     }
 
     /// The page could not take a patch: ask for the whole page.
