@@ -577,6 +577,7 @@ final class AppCore {
             await step(7, "assistant")
             await main.spaces.show(.calendar)
             await step(8, "calendar")
+            checkHoursScrolled()
             await checkSidebar("calendar", step: step)
             FileHandle.standardError.write(Data("penguin-mail: tour showing contacts\n".utf8))
             await main.spaces.show(.contacts)
@@ -638,6 +639,17 @@ final class AppCore {
     /// and says what did not happen: the sidebar folding away, or coming
     /// back. A title bar button something else covers is a problem in
     /// either state.
+    /// The demo's week has its first events at half past nine, and Rust
+    /// asks the hours to open near them. Hours left at midnight show a
+    /// screen of empty night.
+    private func checkHoursScrolled() {
+        guard let window = tourMainWindow(), let hours = TourChecks.deepestScroll(in: window) else {
+            return TourChecks.problem("calendar: found no hours to scroll")
+        }
+        TourChecks.note("calendar: hours \(Int(hours.height)) pt tall, scrolled to \(Int(hours.offset)) pt")
+        if hours.offset < 1 { TourChecks.problem("calendar: the hours opened at midnight") }
+    }
+
     private func checkSidebar(_ space: String, step: @MainActor (Int, String) async -> Void) async {
         guard let window = tourMainWindow() else { return TourChecks.problem("\(space): no main window") }
         try? await Task.sleep(for: .milliseconds(500))

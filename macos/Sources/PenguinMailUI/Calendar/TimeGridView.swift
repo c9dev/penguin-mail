@@ -18,6 +18,12 @@ struct TimeGridView: View {
 
     static let gutter: CGFloat = 52
 
+    /// What a scroll to an hour looks for: the hour's label in the gutter.
+    /// A bare number would also name the grid lines, which their ForEach
+    /// gives ids 0 to 23 and which are all laid out at the top, moved down
+    /// only by an offset.
+    struct HourMark: Hashable { let hour: Int }
+
     /// How far the hours are scrolled, and where their viewport starts in
     /// the page's space, for the drags that cross the strip and the hours.
     @State private var scrollY: CGFloat = 0
@@ -25,6 +31,16 @@ struct TimeGridView: View {
     /// The span a drag across empty time covers so far.
     @State private var selecting: EventSpanData?
     @State private var selectionStart: (column: Int, instant: Int64)?
+    /// The hour asked for and not scrolled to yet, and the height the
+    /// scroll view shows.
+    @State private var pendingHour: Int?
+    @State private var shownHeight: CGFloat = 0
+
+    private func scrollIfReady(_ reader: ScrollViewProxy) {
+        guard let hour = pendingHour, shownHeight >= CGFloat(metrics.hour) else { return }
+        pendingHour = nil
+        reader.scrollTo(HourMark(hour: hour), anchor: .top)
+    }
 
     private func measure(width: CGFloat) -> GridMeasure {
         GridMeasure(
@@ -55,7 +71,16 @@ struct TimeGridView: View {
                     }
                     .onChange(of: scroll, initial: true) {
                         guard let scroll else { return }
-                        reader.scrollTo(Int(scroll.hour.rounded(.down)), anchor: .top)
+                        // The hour arrives with the page, while the scroll
+                        // view is still a sliver too short to scroll, and a
+                        // scroll asked of it then is lost. The hour waits
+                        // until the view shows at least an hour.
+                        pendingHour = Int(scroll.hour.rounded(.down))
+                        DispatchQueue.main.async { scrollIfReady(reader) }
+                    }
+                    .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
+                        shownHeight = height
+                        scrollIfReady(reader)
                     }
                     .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, new in
                         scrollY = new
@@ -73,7 +98,9 @@ struct TimeGridView: View {
     }
 
     private func headings(width: CGFloat) -> some View {
-        HStack(spacing: 0) {
+        // Top-aligned, so a day with no working place under it keeps its
+        // date on the line of the days that have one.
+        HStack(alignment: .top, spacing: 0) {
             Color.clear.frame(width: Self.gutter, height: 1)
             ForEach(Array(page.days.enumerated()), id: \.offset) { _, day in
                 Button {
@@ -110,7 +137,7 @@ struct TimeGridView: View {
                         .font(.caption2).foregroundStyle(.secondary)
                         .frame(width: Self.gutter - 6, height: hour, alignment: .topTrailing)
                         .offset(y: -6)
-                        .id(h)
+                        .id(HourMark(hour: h))
                 }
             }
             .frame(width: Self.gutter, alignment: .trailing)

@@ -94,6 +94,27 @@ enum TourChecks {
         return nil
     }
 
+    /// How far the tallest scrolled content in `window` is scrolled down,
+    /// with its height: in the Calendar that is the day's hours, which
+    /// should open at the hour Rust asks for, not at midnight. Nil when no
+    /// scroll view holds more than it shows.
+    static func deepestScroll(in window: NSWindow) -> (offset: CGFloat, height: CGFloat)? {
+        guard let root = window.contentView else { return nil }
+        var best: (offset: CGFloat, height: CGFloat)?
+        var queue = [root]
+        while !queue.isEmpty {
+            let view = queue.removeFirst()
+            if let scroll = view as? NSScrollView, !scroll.isHidden, let document = scroll.documentView {
+                let height = document.frame.height
+                if height > scroll.contentView.bounds.height, height > best?.height ?? 0 {
+                    best = (scroll.contentView.bounds.origin.y, height)
+                }
+            }
+            queue.append(contentsOf: view.subviews)
+        }
+        return best
+    }
+
     /// How many characters of text the conversation's page in `window`
     /// holds, read from the page itself: the pictures leave web content
     /// out, so an empty pane there proves nothing. Nil with no page.

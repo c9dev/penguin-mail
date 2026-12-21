@@ -28,6 +28,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
 - The Mac app's sidebar names each account by the name you gave it, instead of showing your own name on every account.
 - In the Mac app, the sidebar comes back when you click Show Sidebar after hiding it.
+- In the Mac app, the calendar's day and week open at the day's first events instead of at midnight.
+- In the Mac app's week view, every day's date sits on the same line, whether or not a working place shows under it.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Quitting while a message waits out Undo Send now sends it instead of losing it.
 - Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
