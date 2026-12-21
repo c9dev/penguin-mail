@@ -1189,14 +1189,15 @@ impl Choice for ColorScheme {
     }
 }
 
-/// What the window shows beside the sidebar: the mail, the calendar or the
-/// contacts.
+/// What the window shows beside the sidebar: the mail, the calendar, the
+/// tasks or the contacts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Space {
     #[default]
     Mail,
     Calendar,
+    Tasks,
     Contacts,
 }
 

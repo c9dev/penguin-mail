@@ -152,6 +152,7 @@ pub struct MainWindow {
     about: RefCell<Option<Rc<crate::ui::about::About>>>,
     /// The Contacts space.
     pub contacts: Rc<super::contacts::Contacts>,
+    pub tasks: Rc<super::tasks::Tasks>,
     /// Preferences while it is open, so another press brings it back
     /// rather than stacking a second one.
     preferences: RefCell<Option<Rc<super::preferences::dialog::Dialog>>>,
@@ -804,6 +805,28 @@ impl MainWindow {
                 )
             };
             spaces.add_named(&contacts.page, Some("contacts"));
+            let tasks = {
+                let (open, due) = (weak.clone(), weak.clone());
+                super::tasks::Tasks::new(
+                    app,
+                    super::tasks::Hooks {
+                        open_thread: Box::new(move |account_id, thread_id, reply| {
+                            if let Some(win) = open.upgrade() {
+                                win.open_invitation_mail(account_id, thread_id);
+                                if reply {
+                                    win.reply_when_ready();
+                                }
+                            }
+                        }),
+                        due_changed: Box::new(move |count| {
+                            if let Some(win) = due.upgrade() {
+                                win.sidebar.set_due(count);
+                            }
+                        }),
+                    },
+                )
+            };
+            spaces.add_named(&tasks.page, Some("tasks"));
             let split = adw::OverlaySplitView::builder()
                 .sidebar_width_unit(adw::LengthUnit::Px)
                 .sidebar(&sidebar.page)
@@ -865,6 +888,15 @@ impl MainWindow {
                 .build();
             split
                 .bind_property("show-sidebar", &calendar.sidebar_button, "active")
+                .bidirectional()
+                .sync_create()
+                .build();
+            split
+                .bind_property("collapsed", &tasks.sidebar_button, "visible")
+                .sync_create()
+                .build();
+            split
+                .bind_property("show-sidebar", &tasks.sidebar_button, "active")
                 .bidirectional()
                 .sync_create()
                 .build();
@@ -991,6 +1023,7 @@ impl MainWindow {
                 // the widest seen stands for them wherever they are.
                 let buttons = Cell::new(0);
                 let contacts_on = Rc::downgrade(app);
+                let tasks_on = Rc::downgrade(app);
                 // The space needs the wider of the mail and the calendar,
                 // so switching between them leaves the panes where they
                 // are. The mail needs its list beside the conversation's
@@ -1018,6 +1051,7 @@ impl MainWindow {
                         space: match contacts_on
                             .upgrade()
                             .is_some_and(|a| a.contacts_visible.get())
+                            || tasks_on.upgrade().is_some_and(|a| a.tasks_visible.get())
                         {
                             true => 340,
                             false => mail.max(calendar),
@@ -1128,6 +1162,7 @@ impl MainWindow {
                 update_menu: gio::Menu::new(),
                 about: RefCell::new(None),
                 contacts,
+                tasks,
                 preferences: RefCell::new(None),
                 stack,
                 split,
@@ -4509,6 +4544,31 @@ impl MainWindow {
     /// no row in the list, so this opens the conversation the way the
     /// assistant does and leaves the list on the mailbox it showed. The
     /// row is selected only when the list holds it.
+    /// Replies to the conversation just opened, once its bodies have
+    /// arrived: the reply needs the newest message's text.
+    fn reply_when_ready(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        let tries = std::cell::Cell::new(0);
+        glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
+            let Some(win) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            tries.set(tries.get() + 1);
+            let ready = win
+                .conversation
+                .find(|open| open.answering(None, false))
+                .is_some();
+            if ready {
+                win.reply(&win.conversation, ReplyKind::Reply);
+                return glib::ControlFlow::Break;
+            }
+            if tries.get() >= 20 {
+                return glib::ControlFlow::Break;
+            }
+            glib::ControlFlow::Continue
+        });
+    }
+
     fn open_invitation_mail(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
         self.show_space(mailrs_client::settings::Space::Mail);
         let this = Rc::clone(self);

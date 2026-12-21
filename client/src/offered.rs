@@ -66,7 +66,9 @@ pub fn may_show(
     match space {
         crate::settings::Space::Mail => !only_calendars(accounts),
         crate::settings::Space::Calendar => only_calendars(accounts) || calendar_offered,
-        crate::settings::Space::Contacts => !accounts.is_empty() && !only_calendars(accounts),
+        crate::settings::Space::Tasks | crate::settings::Space::Contacts => {
+            !accounts.is_empty() && !only_calendars(accounts)
+        }
     }
 }
 

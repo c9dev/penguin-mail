@@ -639,6 +639,11 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Calendar,
+        description: || gettext("Show tasks"),
+        keys: &[main("<Alt>4", "win.show-tasks")],
+    },
+    Shortcut {
+        section: Section::Calendar,
         description: || gettext("Show contacts"),
         keys: &[main("<Alt>3", "win.show-contacts")],
     },
@@ -903,6 +908,9 @@ pub(super) enum Route {
     /// Goes to the contacts page: its search and New Message answer the
     /// search keys and C while it shows.
     Contacts,
+    /// Goes to the tasks page: Ctrl+F and the search keys search the
+    /// tasks while it shows.
+    Tasks,
     /// Does nothing, since it would act on a conversation the calendar
     /// hides.
     Skip,
@@ -956,6 +964,14 @@ pub(super) fn route(space: Space, name: &str) -> Route {
             Route::Skip
         }
         Space::Calendar => Route::Run,
+        Space::Tasks if matches!(name, "customize-toolbar" | "customize-mailboxes") => Route::Run,
+        Space::Tasks if matches!(name, "find" | "search") => Route::Tasks,
+        Space::Tasks
+            if MAIL_ONLY.contains(&name) || VIEW_ACTIONS.iter().any(|(n, _)| *n == name) =>
+        {
+            Route::Skip
+        }
+        Space::Tasks => Route::Run,
         Space::Contacts if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
             Route::Run
         }
@@ -1094,6 +1110,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("search", |win| win.list.open_search()),
     ("show-mail", |win| win.show_space(Space::Mail)),
     ("show-calendar", |win| win.show_space(Space::Calendar)),
+    ("show-tasks", |win| win.show_space(Space::Tasks)),
     ("show-contacts", |win| win.show_space(Space::Contacts)),
     ("hide-my-email", |win| win.show_hide_my_email(None)),
     ("check", |win| {
@@ -1315,6 +1332,7 @@ impl MainWindow {
                     None | Some(Route::Run) => run(&win, &view),
                     Some(Route::Calendar) => win.calendar.focus_search(),
                     Some(Route::Contacts) => win.contacts_page_key(name),
+                    Some(Route::Tasks) => win.tasks.focus_search(),
                     Some(Route::Skip) => {}
                 }
             });
@@ -1348,6 +1366,7 @@ impl MainWindow {
                     Route::Run => run(&win),
                     Route::Calendar => win.calendar.focus_search(),
                     Route::Contacts => win.contacts_page_key(name),
+                    Route::Tasks => win.tasks.focus_search(),
                     Route::Skip => {}
                 }
             });
@@ -1726,6 +1745,12 @@ mod tests {
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Contacts, name), expected, "{name}");
+            let expected = match *name {
+                "find" => Route::Tasks,
+                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                _ => Route::Skip,
+            };
+            assert_eq!(route(Space::Tasks, name), expected, "{name}");
         }
     }
 

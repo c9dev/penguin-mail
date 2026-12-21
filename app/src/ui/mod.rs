@@ -76,6 +76,8 @@ pub mod thread_row;
 pub mod tile_grid;
 pub mod toolbar;
 pub mod translation;
+mod tasks;
+mod undo_lane;
 pub mod unsubscribe;
 pub mod vacation;
 pub mod welcome;

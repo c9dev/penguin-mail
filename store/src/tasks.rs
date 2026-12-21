@@ -465,3 +465,14 @@ pub fn prune_done(conn: &Connection, before: EpochMillis) -> Result<usize> {
         params![before],
     )?)
 }
+
+/// Whether the conversation a task came from is still in the store. A
+/// message deleted for good, or its account removed, leaves the task and
+/// takes this to false.
+pub fn thread_exists(conn: &Connection, account_id: AccountId, thread_id: &str) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM messages WHERE account_id = ?1 AND thread_id = ?2)",
+        params![account_id, thread_id],
+        |row| row.get(0),
+    )?)
+}

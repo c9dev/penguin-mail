@@ -157,6 +157,9 @@ pub struct App {
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
+    /// Whether the Tasks space shows, which the window's room follows as it
+    /// does Contacts'.
+    pub tasks_visible: Cell<bool>,
     /// The person heard this run that the Calendar API is off in their
     /// own project. A read that works clears it, so a later switch-off
     /// is told again.
@@ -273,6 +276,7 @@ impl App {
             contacts_stale: Cell::new(true),
             contacts_api_off: RefCell::new(None),
             contacts_visible: Cell::new(false),
+            tasks_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,

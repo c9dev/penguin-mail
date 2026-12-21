@@ -63,6 +63,7 @@ impl MainWindow {
     pub(super) fn space(&self) -> Space {
         match self.spaces.visible_child_name().as_deref() {
             Some("calendar") => Space::Calendar,
+            Some("tasks") => Space::Tasks,
             Some("contacts") => Space::Contacts,
             _ => Space::Mail,
         }
@@ -88,6 +89,7 @@ impl MainWindow {
         let name = match space {
             Space::Mail => "mail",
             Space::Calendar => "calendar",
+            Space::Tasks => "tasks",
             Space::Contacts => "contacts",
         };
         self.sidebar.switch.set_active_name(Some(name));
@@ -97,6 +99,7 @@ impl MainWindow {
     fn space_picked(self: &Rc<Self>) {
         let space = match self.sidebar.switch.active_name().as_deref() {
             Some("calendar") => Space::Calendar,
+            Some("tasks") => Space::Tasks,
             Some("contacts") => Space::Contacts,
             _ => Space::Mail,
         };
@@ -116,6 +119,11 @@ impl MainWindow {
                 // the list that had the focus is gone.
                 self.calendar.take_focus();
             }
+            Space::Tasks => {
+                self.spaces.set_visible_child_name("tasks");
+                self.sidebar.show_tasks(&self.tasks.sidebar);
+                self.tasks.shown();
+            }
             Space::Contacts => {
                 self.spaces.set_visible_child_name("contacts");
                 self.sidebar.show_contacts(&self.contacts.sidebar);
@@ -133,6 +141,7 @@ impl MainWindow {
         self.gate(&scene);
         if let Some(app) = self.app.upgrade() {
             app.contacts_visible.set(space == Space::Contacts);
+            app.tasks_visible.set(space == Space::Tasks);
         }
         // What the space asks for changes the window's arrangement.
         if let Some(room) = self.split.parent().and_downcast::<super::room::Room>() {
