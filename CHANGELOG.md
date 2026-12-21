@@ -12,6 +12,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
 - Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
 
+### Improved
+
+- Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
+
 ## 1.1.2 (2026-12-20)
 
 ### New

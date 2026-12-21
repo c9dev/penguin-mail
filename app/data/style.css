@@ -2212,14 +2212,58 @@ list.own-paste { margin-top: 12px; }
 .app-dark .own-ready-icon { color: #7fd1a0; }
 .own-ready-text { font-size: 14px; font-weight: 700; }
 
-/* The banner for what Online Accounts needs, over the mail list. */
-.goa-banner {
-  padding: 6px 12px;
-  background-color: @accent_bg_color;
-  color: @accent_fg_color;
+/* Notices: the bell in the list's header, its popover, and the card an
+   urgent notice keeps over the list. Colours come from the theme's own
+   variables, so a colour theme carries through. */
+.notice-count {
+  min-width: 15px;
+  min-height: 15px;
+  padding: 0 3px;
+  margin: -3px -5px 0 0;
+  border-radius: 8px;
+  background: var(--warning-color);
+  color: var(--view-bg-color);
+  font-size: 10px;
+  font-weight: 800;
 }
-.goa-banner button { min-height: 0; padding: 3px 12px; }
-.goa-banner button.suggested-action { background-color: alpha(@accent_fg_color, 0.2); color: @accent_fg_color; }
+.notice-badge {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 8px;
+  background: alpha(var(--accent-bg-color), 0.16);
+  color: var(--accent-color);
+}
+.notice-badge.urgent {
+  background: alpha(var(--warning-color), 0.18);
+  color: var(--warning-color);
+}
+.notice-badge > image { margin: 5px; }
+.notice-title { font-size: 13px; font-weight: 700; }
+.notice-detail { font-size: 12px; color: alpha(currentColor, 0.72); }
+.notice-detail tt { font-size: 11.5px; }
+button.notice-button {
+  min-height: 0;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+button.notice-button.suggested-action {
+  background: var(--accent-fill, var(--accent-bg-color));
+  color: var(--accent-fg-color);
+}
+.notice-card {
+  margin: 0 12px 8px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 12px;
+  background: var(--card-bg-color);
+  box-shadow: 0 0 0 1px var(--line-color), 0 2px 6px -3px alpha(black, 0.18);
+}
+.notice-card button.circular { min-width: 24px; min-height: 24px; padding: 0; }
+popover.notice-popover > contents { border-radius: 14px; padding: 6px; }
+.notice-entry { padding: 10px; }
+popover.notice-popover separator { background: var(--line-color); margin: 0 10px; }
 
 /* The app-password page, as its mockups: a 19 px heading, links that
    start under the step's words, a 34 px Sign In and a 13.5 px disclosure. */

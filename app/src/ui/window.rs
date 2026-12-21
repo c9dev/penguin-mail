@@ -26,6 +26,7 @@ use super::calendar::{CalendarView, Hooks};
 use super::confirm::{Tone, confirm};
 use super::contact_card;
 use super::conversation::{Action, ConversationView};
+use super::notices;
 use super::permission;
 use super::sidebar::Sidebar;
 use super::thread_list::{Picked, ThreadList};
@@ -58,12 +59,12 @@ mod column_width;
 mod customize_mailboxes;
 #[cfg(test)]
 pub(crate) use customize_mailboxes::check_released;
+mod attention;
 mod detached;
 mod export;
 mod flags;
 mod followup;
 mod gates;
-pub(crate) mod goa_banner;
 mod hide_my_email;
 mod images;
 mod in_flight;
@@ -135,33 +136,14 @@ pub struct MainWindow {
     /// Mail actions still on their way to the server: the rows they took
     /// out of the list and the toast that speaks for them.
     in_flight: in_flight::InFlight,
-    /// Says a release is available, installing, waiting to restart, or failed.
-    update_banner: adw::Banner,
-    /// Says a snap cannot reach the keyring and gives the command that
-    /// connects it. Revealed once, for the rest of the run.
-    keyring_banner: adw::Banner,
-    /// One bar per account whose own consent leaves something out, at the
-    /// top of the mail list; see [`mailrs_client::permission::wants_banner`].
-    /// Rebuilt whenever the accounts are read again.
-    grant_banners: gtk::Box,
-    goa_banner: goa_banner::Bar,
-    /// Counts the Online Accounts banner's refreshes, so an older one that
+    /// Every notice that is up: what the bell, its popover and the urgent
+    /// cards over the list show.
+    notices: RefCell<notices::Items>,
+    /// Counts the Online Accounts notice's refreshes, so an older one that
     /// ends late does not show a stale notice.
     goa_banner_reads: Cell<u64>,
     /// When the first key of a two-key sequence such as G then I came.
     sequence: Cell<Option<std::time::Instant>>,
-    /// The banner `grant_banners` holds for each account that wants one,
-    /// so a later rebuild changes only what changed rather than tearing
-    /// every banner down and putting it back: a screen reader can be
-    /// mid-walk when the accounts are read again, and a banner that
-    /// blinks out and back shifts every row below it for a moment.
-    grant_banner_widgets: RefCell<HashMap<AccountId, adw::Banner>>,
-    /// The Review Certificate banner of each account whose server showed a
-    /// certificate the system does not trust, beside the Grant Access ones.
-    certificate_banner_widgets: RefCell<HashMap<AccountId, adw::Banner>>,
-    /// The storage banner of each nearly full account, beside the Grant
-    /// Access banners, and whether the account was full when it went up.
-    storage_banner_widgets: RefCell<HashMap<AccountId, storage::StorageBand>>,
     /// The main menu's update entry: Check for Updates, or what to do with
     /// the one that is waiting.
     update_menu: gio::Menu,
@@ -1055,21 +1037,7 @@ impl MainWindow {
             };
             stack.add_named(&room, Some("mail"));
             stack.add_named(&first_page, Some("first-account"));
-            // An update's banner spans the whole window, above the panes,
-            // since it is about the app and not the mail on screen.
-            let update_banner = adw::Banner::builder()
-                .use_markup(false)
-                .revealed(false)
-                .build();
-            // The keyring notice is about the app too, and the command it
-            // gives needs the width a pane would cut short.
-            let keyring_banner = adw::Banner::builder().revealed(false).build();
-            let grant_banners = list.grant_bars.clone();
-            let goa_banner = goa_banner::Bar::new();
-            grant_banners.prepend(goa_banner.widget());
             let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            content.append(&update_banner);
-            content.append(&keyring_banner);
             content.append(&stack);
             stack.set_vexpand(true);
             let toasts = adw::ToastOverlay::new();
@@ -1154,15 +1122,9 @@ impl MainWindow {
                 core: Rc::clone(&app.core),
                 toasts,
                 in_flight: in_flight::InFlight::default(),
-                update_banner,
-                keyring_banner,
-                grant_banners,
+                notices: RefCell::default(),
                 goa_banner_reads: Cell::new(0),
                 sequence: Cell::new(None),
-                goa_banner,
-                grant_banner_widgets: RefCell::new(HashMap::new()),
-                certificate_banner_widgets: RefCell::new(HashMap::new()),
-                storage_banner_widgets: RefCell::new(HashMap::new()),
                 update_menu: gio::Menu::new(),
                 about: RefCell::new(None),
                 contacts,
@@ -1411,24 +1373,6 @@ impl MainWindow {
         window.install_menu();
         window.install_keys();
         window.install_spaces();
-        let weak = Rc::downgrade(&window);
-        window.list.banner.connect_button_clicked(move |_| {
-            let Some(win) = weak.upgrade() else { return };
-            let account = win
-                .accounts()
-                .into_iter()
-                .find(|a| win.wants_sign_in_banner(a));
-            match account {
-                Some(account) => win.sign_in_again(account),
-                None => win.authorize(None),
-            }
-        });
-        let weak = Rc::downgrade(&window);
-        window.goa_banner.connect_press(move |action| {
-            if let Some(win) = weak.upgrade() {
-                win.press_goa_banner(action);
-            }
-        });
         if let Some(filter) = app.filter() {
             window.conversation.set_filter(filter);
         }
@@ -1470,10 +1414,9 @@ impl MainWindow {
         self.conversation.read(OpenThread::target)
     }
 
-    /// Shows where an update stands, or hides the banner when nothing does.
-    /// Each state's button runs an app action, so the banner needs no
-    /// callbacks of its own.
-    fn show_update(&self, state: &crate::update::State) {
+    /// Shows where an update stands, or takes its notice down when nothing
+    /// does. Each state's button runs an app action.
+    fn show_update(self: &Rc<Self>, state: &crate::update::State) {
         if let Some(about) = self.about.borrow().as_ref() {
             about.show_update(state);
         }
@@ -1481,23 +1424,21 @@ impl MainWindow {
         self.update_menu.remove_all();
         self.update_menu
             .append(Some(&shown.menu.label), shown.menu.action);
-        let banner = &self.update_banner;
-        let Some(news) = shown.banner else {
-            banner.set_revealed(false);
-            return;
-        };
-        banner.set_title(&news.title);
-        match news.button {
-            Some((label, action)) => {
-                banner.set_button_label(Some(&label));
-                banner.set_action_name(Some(action));
+        match shown.banner {
+            Some(news) => {
+                let stage = match state {
+                    crate::update::State::Available(_) => 0,
+                    crate::update::State::Installing(_) => 1,
+                    crate::update::State::Installed(_) => 2,
+                    _ => 3,
+                };
+                self.notices
+                    .borrow_mut()
+                    .put(notices::Item::update(&news, stage));
             }
-            None => {
-                banner.set_button_label(None);
-                banner.set_action_name(None);
-            }
+            None => self.notices.borrow_mut().remove(notices::Kind::Update),
         }
-        banner.set_revealed(true);
+        self.redraw_notices();
     }
 
     fn toast(&self, text: &str) {
@@ -1702,23 +1643,18 @@ impl MainWindow {
         self.follow_gates();
         self.list
             .set_show_accounts(mailbox.account().is_none() && data.len() > 1);
-        match &reauth {
-            Some(account) => {
-                let through_browser = self
-                    .app
-                    .upgrade()
-                    .is_some_and(|app| app.signs_in_through_browser(account.id));
-                self.list
-                    .banner
-                    .set_title(&mailrs_client::add_account::sign_in_again_banner(
-                        &account.email,
-                        through_browser,
-                    ));
-                self.list.banner.set_button_label(Some(&gettext("Sign In")));
-                self.list.banner.set_revealed(true);
-            }
-            None => self.list.banner.set_revealed(false),
-        }
+        let sign_in = reauth.as_ref().map(|account| {
+            let through_browser = self
+                .app
+                .upgrade()
+                .is_some_and(|app| app.signs_in_through_browser(account.id));
+            notices::Item::sign_in(account.id, &account.email, through_browser)
+        });
+        self.notices.borrow_mut().replace_group(
+            |k| matches!(k, notices::Kind::SignIn(_)),
+            sign_in.into_iter().collect(),
+        );
+        self.redraw_notices();
         match vanished {
             // Showing the inbox lists it, so it is not listed again below.
             Some(redraw) => self.listing.carry(redraw),
@@ -1759,53 +1695,36 @@ impl MainWindow {
             if plug.wants_notice() {
                 win.show_keyring_notice();
             } else {
-                win.keyring_banner.set_revealed(false);
+                win.notices.borrow_mut().remove(notices::Kind::Keyring);
+                win.redraw_notices();
             }
         });
     }
 
     fn show_keyring_notice(self: &Rc<Self>) {
-        let banner = &self.keyring_banner;
-        // A later check can show the notice again after hiding it; the
-        // button keeps the one handler it got the first time.
-        if banner.button_label().is_none() {
-            banner.set_use_markup(true);
-            banner.set_title(&crate::keyring_plug::notice_markup());
-            banner.set_button_label(Some(&gettext("Copy Command")));
-            let weak = Rc::downgrade(self);
-            banner.connect_button_clicked(move |banner| {
-                banner
-                    .clipboard()
-                    .set_text(mailrs_client::keyring_plug::COMMAND);
-                if let Some(win) = weak.upgrade() {
-                    win.toast(&gettext("Command copied"));
-                }
-            });
-        }
-        banner.set_revealed(true);
+        // A later check puts the same notice up again; a Hide stays.
+        self.notices.borrow_mut().put(notices::Item::keyring());
+        self.redraw_notices();
     }
 
-    /// Brings the Grant Access banners in line with `accounts` and
+    /// Brings the Grant Access notices in line with `accounts` and
     /// `consent`: one per account whose own scopes leave something out
-    /// and that has never been asked for everything. Only accounts whose
-    /// answer changed gain or lose a banner; one that already has the
-    /// right banner keeps the same widget, so a later call from an
-    /// unrelated account starting or stopping never shifts what is
-    /// already on screen. The banner opens the browser only when its
-    /// button is pressed; nothing here does at start or from the tray.
+    /// and that has never been asked for everything. The notice opens the
+    /// browser only when its button is pressed; nothing here does at start
+    /// or from the tray.
     fn rebuild_grant_banners(
         self: &Rc<Self>,
         accounts: &[Account],
         consent: &HashMap<AccountId, mailrs_store::accounts::Consent>,
     ) {
-        let wanted: Vec<&Account> = accounts
+        let wanted: Vec<notices::Item> = accounts
             .iter()
             .filter(|account| {
                 let sign_in = self
                     .app
                     .upgrade()
                     .and_then(|a| a.google_sign_in(account.id));
-                // An Online Accounts account has banners of its own that
+                // An Online Accounts account has notices of its own that
                 // name what Online Accounts needs.
                 if sign_in.as_ref().is_some_and(|s| s.on_online_accounts()) {
                     return false;
@@ -1815,94 +1734,37 @@ impl MainWindow {
                 let own = mailrs_client::permission::own_scopes(account.provider, sign_in.as_ref());
                 mailrs_client::permission::wants_banner(withheld, asked, own)
             })
+            .map(|account| {
+                let missing =
+                    mailrs_client::permission::withheld_permissions(self.withheld(account.id));
+                tracing::debug!(account = account.id, ?missing, "a Grant Access notice");
+                notices::Item::grant(
+                    account.id,
+                    &mailrs_client::permission::grant_bar_title(
+                        &account.email,
+                        &missing,
+                        account.provider,
+                    ),
+                )
+            })
             .collect();
-        let wanted_ids: HashSet<AccountId> = wanted.iter().map(|a| a.id).collect();
-        let mut widgets = self.grant_banner_widgets.borrow_mut();
-        widgets.retain(|id, banner| {
-            let keep = wanted_ids.contains(id);
-            if !keep {
-                self.grant_banners.remove(banner);
-            }
-            keep
-        });
-        for account in wanted {
-            let missing =
-                mailrs_client::permission::withheld_permissions(self.withheld(account.id));
-            if let Some(banner) = widgets.get(&account.id) {
-                // The same widget stays; only its words follow what is
-                // still missing.
-                banner.set_title(&mailrs_client::permission::grant_bar_title(
-                    &account.email,
-                    &missing,
-                    account.provider,
-                ));
-                continue;
-            }
-            tracing::info!(
-                account = account.id,
-                ?missing,
-                "showing the Grant Access banner"
-            );
-            // The title holds the address, which may carry an "&".
-            let banner = adw::Banner::builder()
-                .use_markup(false)
-                .title(mailrs_client::permission::grant_bar_title(
-                    &account.email,
-                    &missing,
-                    account.provider,
-                ))
-                .button_label(gettext("Grant Access"))
-                .revealed(true)
-                .build();
-            // A weak reference: the banner lives in the window, and a
-            // strong one would keep a closed window and its WebView alive.
-            let (weak, account_id) = (Rc::downgrade(self), account.id);
-            banner.connect_button_clicked(move |_| {
-                if let Some(win) = weak.upgrade() {
-                    win.grant_access(account_id);
-                }
-            });
-            self.grant_banners.append(&banner);
-            widgets.insert(account.id, banner);
-        }
+        self.notices
+            .borrow_mut()
+            .replace_group(|k| matches!(k, notices::Kind::Grant(_)), wanted);
+        self.redraw_notices();
     }
 
-    /// One banner per account that waits for a certificate review. An
-    /// account that already has one keeps its widget.
+    /// One notice per account that waits for a certificate review.
     fn rebuild_certificate_banners(self: &Rc<Self>, accounts: &[Account]) {
-        let waiting: HashSet<AccountId> = accounts
+        let waiting = accounts
             .iter()
             .filter(|a| a.state == AccountState::NeedsCertificate)
-            .map(|a| a.id)
+            .map(|a| notices::Item::certificate(a.id, &a.email))
             .collect();
-        let mut widgets = self.certificate_banner_widgets.borrow_mut();
-        widgets.retain(|id, banner| {
-            let keep = waiting.contains(id);
-            if !keep {
-                self.grant_banners.remove(banner);
-            }
-            keep
-        });
-        for account in accounts.iter().filter(|a| waiting.contains(&a.id)) {
-            if widgets.contains_key(&account.id) {
-                continue;
-            }
-            // The title holds the address, which may carry an "&".
-            let banner = adw::Banner::builder()
-                .use_markup(false)
-                .title(crate::certificate::banner_title(&account.email))
-                .button_label(gettext("Review Certificate"))
-                .revealed(true)
-                .build();
-            let (weak, account_id) = (Rc::downgrade(self), account.id);
-            banner.connect_button_clicked(move |_| {
-                if let Some(win) = weak.upgrade() {
-                    win.review_certificate(account_id);
-                }
-            });
-            self.grant_banners.append(&banner);
-            widgets.insert(account.id, banner);
-        }
+        self.notices
+            .borrow_mut()
+            .replace_group(|k| matches!(k, notices::Kind::Certificate(_)), waiting);
+        self.redraw_notices();
     }
 
     /// Shows the certificate `account_id` waits on. On Accept it is kept
@@ -1934,11 +1796,14 @@ impl MainWindow {
         });
     }
 
-    /// Whether `account` gets the Sign In banner: it needs to sign in again
-    /// and does not read through Online Accounts, whose banner says what
-    /// that needs.
+    /// Whether `account` gets the Sign In notice: it needs to sign in again
+    /// and does not read through Online Accounts, whose notice says what
+    /// that needs. `MAILRS_DEMO_SIGN_IN_AGAIN` asks the demo's first account.
     fn wants_sign_in_banner(&self, account: &Account) -> bool {
-        account.state == AccountState::NeedsReauth
+        (account.state == AccountState::NeedsReauth
+            || (self.core.demo
+                && account.id == 1
+                && std::env::var_os("MAILRS_DEMO_SIGN_IN_AGAIN").is_some()))
             && !self
                 .app
                 .upgrade()
@@ -1967,7 +1832,13 @@ impl MainWindow {
                 return;
             }
             let shown = notices.first().map(mailrs_client::goa_notice::shown);
-            this.goa_banner.show(shown);
+            let mut notices = this.notices.borrow_mut();
+            match shown {
+                Some(content) => notices.put(notices::Item::goa(&content)),
+                None => notices.remove(notices::Kind::Goa),
+            }
+            drop(notices);
+            this.redraw_notices();
         });
     }
 
@@ -2088,7 +1959,6 @@ impl MainWindow {
             self.gate(&self.scene());
             self.follow_categories();
             self.follow_follow_ups();
-            self.place_storage_banners();
         }
         if redraw.category {
             let category = self.listing.category();
