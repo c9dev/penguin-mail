@@ -117,6 +117,8 @@ extension Conversation {
             if let page = URL(string: url) { openLink(page) }
         case .said(let line):
             if !line.isEmpty { say(line) }
+        case .saidOpening(let line, let url):
+            if let page = URL(string: url), let sayOpening { sayOpening(line, page) } else { say(line) }
         }
     }
 }

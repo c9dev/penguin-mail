@@ -112,6 +112,9 @@ public final class Conversation {
 
     /// Where the conversation's words go: the toast of the window it is in.
     var say: (String) -> Void = { _ in }
+    /// Says a line with Open Page for a page the person may finish on. A
+    /// window with no button for its toast says the line alone.
+    public var sayOpening: ((String, URL) -> Void)?
 
     /// Asks the person where to put a file, given its name, and answers
     /// the place they chose, or nil if they backed out. The host shows the

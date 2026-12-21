@@ -1100,11 +1100,14 @@ fn a_press_the_page_ignores_leaves_the_list_and_says_so() {
         let said = running
             .wait(60, async move { thread.confirm_unsubscribe(true).await })
             .expect("the answer");
-        let mailrs_ffi::UnsubscribeStep::Said { line } = said else {
+        // The page said nothing either way, so the line offers the page the
+        // press left, as GTK's toast does.
+        let mailrs_ffi::UnsubscribeStep::SaidOpening { line, url } = said else {
             panic!("{mode:?}: {said:?}");
         };
         assert!(!line.is_empty(), "{mode:?}");
         assert!(!line.starts_with("Unsubscribed from"), "{mode:?}: {line}");
+        assert!(url.starts_with("http"), "{mode:?}: {url}");
         assert_eq!(band(&open), Some(true), "{mode:?}: the list is not left");
     }
 }

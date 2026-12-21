@@ -74,6 +74,10 @@ pub enum UnsubscribeStep {
     /// Say `line`: the list was left, could not be, or needs a word more.
     /// Empty when the person said no, or the conversation left meanwhile.
     Said { line: String },
+    /// Say `line` with Open Page for `url`: the form went in and its page
+    /// said nothing either way, or the list's server turned the one-click
+    /// request down and its page is where to finish by hand.
+    SaidOpening { line: String, url: String },
 }
 
 /// What blocking a sender came to.
@@ -471,7 +475,13 @@ impl OpenConversation {
         if closing.left && self.view.is_showing(&offer.target) {
             self.view.left_list();
         }
-        self.words(&offer.target, closing.said)
+        match closing.opening {
+            Some(url) if self.view.is_showing(&offer.target) => UnsubscribeStep::SaidOpening {
+                line: closing.said,
+                url,
+            },
+            _ => self.words(&offer.target, closing.said),
+        }
     }
 
     /// The page for the person's own browser, if the conversation that

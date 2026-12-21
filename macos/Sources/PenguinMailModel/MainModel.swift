@@ -392,6 +392,10 @@ public final class MainModel {
         }
         next.show = { [weak self] spot in await self?.showEvent(spot) }
         conversation.say = { [weak self] text in self?.toast = text }
+        conversation.sayOpening = { [weak self] text, url in
+            guard let self else { return }
+            say(text, button: ToastButton(title: tr("Open Page")) { [weak self] in self?.conversation.openLink(url) })
+        }
         conversation.mailbox = { [weak self] in self?.mailbox ?? .unified(standard: .inbox) }
         conversation.acted = { [weak self] outcome in
             guard let self else { return }
