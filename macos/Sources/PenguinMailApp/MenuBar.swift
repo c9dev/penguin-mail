@@ -11,7 +11,14 @@ struct MenuBar: Commands {
     @FocusedValue(\.menuTarget) private var target
     @FocusedValue(\.composeModel) private var composer
 
+    /// SwiftUI's builder takes ten commands at most (older runners fail on
+    /// more), so the menus come in two halves.
     var body: some Commands {
+        fileAndEditMenus
+        otherMenus
+    }
+
+    @CommandsBuilder private var fileAndEditMenus: some Commands {
         // Print and Export sit where Mail has them, in File.
         CommandGroup(replacing: .printItem) {
             items(.file)
@@ -89,6 +96,9 @@ struct MenuBar: Commands {
             calendarItems(.file)
             contactsItems(.file)
         }
+    }
+
+    @CommandsBuilder private var otherMenus: some Commands {
         CommandGroup(after: .pasteboard) {
             calendarItems(.edit)
             contactsItems(.edit)

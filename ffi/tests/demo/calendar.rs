@@ -177,6 +177,24 @@ pub(crate) fn first_day(heard: &Heard) -> Option<String> {
         .and_then(|p| p.days.first().map(|d| d.day.clone()))
 }
 
+/// Waits until the calendar has drawn nothing for a second. The first page
+/// with events is not the last one at start: another account's calendars,
+/// or a sync tick, can draw again a moment later, and a test that counts
+/// what a step draws must count from after that. A slow computer takes longer
+/// to get there than a fast one.
+fn quiet(heard: &Heard) {
+    let drawn = || heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len();
+    let mut last = (drawn(), std::time::Instant::now());
+    let limit = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while last.1.elapsed() < std::time::Duration::from_secs(1) && std::time::Instant::now() < limit
+    {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        if drawn() != last.0 {
+            last = (drawn(), std::time::Instant::now());
+        }
+    }
+}
+
 fn week_with_blocks(h: &Heard) -> bool {
     h.last_page().is_some_and(|p| !p.timed.is_empty())
 }
@@ -476,6 +494,7 @@ fn a_calendar_off_screen_draws_nothing() {
         let heard = Arc::new(Heard::default());
         let calendar = open(&mut running, &heard);
         until("the week", &heard, week_with_blocks);
+        quiet(&heard);
         let before = heard.pages.lock().unwrap().len();
         let home = first_day(&heard).unwrap();
         calendar.on_screen(false);
@@ -1291,6 +1310,7 @@ fn a_step_of_the_mini_month_leaves_the_page_alone() {
         until("the sidebar", &heard, with_sidebar);
         until("the week", &heard, week_with_blocks);
         let before = heard.last_sidebar().unwrap().mini;
+        quiet(&heard);
         let pages = heard.pages.lock().unwrap().len();
         let first = first_day(&heard);
         calendar.mini_step(1);
@@ -1633,6 +1653,7 @@ fn a_calendar_shown_after_close_stays_shown_and_draws_nothing() {
             futures::executor::block_on(asking.set_shown(account, id_for, true))
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
+        quiet(&heard);
         let drawn = heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len();
         held.close();
         // The close is a job on the owner's thread: let it run first.
@@ -2002,6 +2023,7 @@ fn an_edit_answered_after_close_is_kept_and_says_closed() {
             futures::executor::block_on(asking.new_calendar(account, "Late".into(), 1))
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
+        quiet(&heard);
         let drawn = heard.sidebars.lock().unwrap().len() + heard.pages.lock().unwrap().len();
         held.close();
         let mail = Arc::clone(&running.mail);
