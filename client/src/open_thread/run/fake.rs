@@ -138,6 +138,8 @@ pub struct Screen {
     /// The invitation on the card while it offers no Show in Calendar.
     pub off_calendar: Option<Invitation>,
     pub flag_color: Option<FlagColor>,
+    /// Whether the person gets mail at more than one address.
+    pub several_addresses: bool,
     /// What the outbox holds, by row id.
     pub queued: HashMap<i64, Queued>,
     pub translation: Result<Vec<Option<String>>, String>,
@@ -475,6 +477,7 @@ impl FakeWindow {
             strips: Vec::new(),
             off_calendar: None,
             flag_color: Some(FlagColor::Orange),
+            several_addresses: false,
             queued: HashMap::new(),
             translation: Ok(vec![Some("Hello Ana".to_string())]),
             delay: Some(2),
@@ -636,6 +639,10 @@ impl Desk for FakeWindow {
 
     fn me(&self, _account_id: AccountId) -> Vec<String> {
         vec!["me@example.com".to_string()]
+    }
+
+    fn several_addresses(&self) -> bool {
+        self.with(|screen| screen.several_addresses)
     }
 
     fn images_allowed(&self, senders: &[String]) -> bool {

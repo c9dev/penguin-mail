@@ -36,6 +36,18 @@ fn opened(inside: mailrs_domain::MessageBody) -> Read {
     }
 }
 
+/// The thread learns whether the person has several addresses, so its
+/// "me" can say which one the mail went to.
+#[tokio::test]
+async fn an_opened_thread_knows_whether_there_are_several_addresses() {
+    let window = FakeWindow::new();
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.open(|open| open.several_addresses), Some(false));
+    window.with(|screen| screen.several_addresses = true);
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.open(|open| open.several_addresses), Some(true));
+}
+
 #[tokio::test]
 async fn trusting_the_summary_sender_does_not_trust_the_whole_thread() {
     let window = FakeWindow::new();

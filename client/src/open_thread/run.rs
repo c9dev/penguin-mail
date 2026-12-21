@@ -113,6 +113,9 @@ pub trait Desk: Screen {
     fn still_loading(&self, ticket: u64) -> bool;
     /// The user's own addresses in the account.
     fn me(&self, account_id: AccountId) -> Vec<String>;
+    /// Whether the person gets mail at more than one address: two
+    /// accounts, or one that sends as another address too.
+    fn several_addresses(&self) -> bool;
     /// Whether mail from all of these senders may load remote images.
     fn images_allowed(&self, senders: &[String]) -> bool;
     fn images_always_allowed(&self) -> bool;
@@ -520,6 +523,7 @@ impl ThreadRun {
             .map_or_else(|| summary.subject.clone(), |m| m.subject.clone());
         let me = self.desk.me(target.account_id);
         let mut thread = OpenThread::new(&target, subject, messages, bodies, me);
+        thread.several_addresses = self.desk.several_addresses();
         // The stored copy goes on screen whole rather than loading, so its
         // bodies are cleaned first.
         let html = thread.to_clean();
@@ -617,6 +621,7 @@ impl ThreadRun {
         }
         let me = self.desk.me(loose.account_id);
         let mut thread = OpenThread::loose(&loose, parsed, me);
+        thread.several_addresses = self.desk.several_addresses();
         let html = thread.to_clean();
         if !html.is_empty() {
             let cleaned = self.effects.clean(html).await;
@@ -649,6 +654,7 @@ impl ThreadRun {
         let unsent = Unsent::of(&queued, chrono::Local::now());
         let me = self.desk.me(queued.account_id);
         let mut thread = OpenThread::queued(&queued, unsent, me);
+        thread.several_addresses = self.desk.several_addresses();
         let html = thread.to_clean();
         if !html.is_empty() {
             let cleaned = self.effects.clean(html).await;
