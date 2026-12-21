@@ -71,7 +71,7 @@ struct CalendarChangesTests {
     @Test func theQuestionShowsRustsButtonsAndEscapeGivesItsCloseResponse() async throws {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }
-        let spot = try #require(model.page?.timed.first { $0.block.title == "Lunch with Ana" }?.block.spot)
+        let spot = try #require(model.page?.timed.filter { $0.block.title == "Lunch with Ana" }.map(\.block.spot).min { $0.account < $1.account })
         try await editable(model, spot)
         let deleting = Task { await model.delete(spot) }
         try await until("the question") { main.eventChanges.question != nil }
@@ -101,7 +101,7 @@ struct CalendarChangesTests {
     @Test func aClosedWindowLeavesNoQuestionUp() async throws {
         let (main, model, mail) = try await opened()
         defer { mail.close() }
-        let spot = try #require(model.page?.timed.first { $0.block.title == "Lunch with Ana" }?.block.spot)
+        let spot = try #require(model.page?.timed.filter { $0.block.title == "Lunch with Ana" }.map(\.block.spot).min { $0.account < $1.account })
         try await editable(model, spot)
         let deleting = Task { await model.delete(spot) }
         try await until("the question") { main.eventChanges.question != nil }
