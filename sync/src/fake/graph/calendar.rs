@@ -361,6 +361,17 @@ pub(super) fn respond(
     comment: Option<&str>,
 ) -> Answer<()> {
     s.refuses(Area::Calendar)?;
+    // Graph takes a declined meeting off the attendee's calendar.
+    if response == Response::Decline {
+        let (calendar, _) = s.events.remove(id).ok_or(GraphError::NotFound)?;
+        s.responses.push(Answered {
+            event: id.to_string(),
+            response,
+            comment: comment.filter(|c| !c.is_empty()).map(str::to_string),
+        });
+        log(s, &calendar, id);
+        return Ok(());
+    }
     let (calendar, event) = s.events.get_mut(id).ok_or(GraphError::NotFound)?;
     let text = match response {
         Response::Accept => "accepted",
@@ -569,8 +580,10 @@ mod tests {
         fake.respond(&made.id, Response::Decline, Some("Away"))
             .await
             .unwrap();
-        let held = fake.event(&made.id).await.unwrap();
-        assert_eq!(held.response_status.unwrap().response, "declined");
+        assert!(
+            matches!(fake.event(&made.id).await, Err(GraphError::NotFound)),
+            "a declined event leaves the calendar"
+        );
         assert_eq!(
             fake.with(|s| s.responses[0].comment.clone()),
             Some("Away".to_string())

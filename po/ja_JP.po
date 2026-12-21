@@ -16797,19 +16797,19 @@ msgstr "Outlookには共有するファイルがありません。"
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlookでは予定を別のカレンダーに移動できません。"
 
-#: sync/src/services/microsoft/calendar.rs:956
+#: sync/src/services/microsoft/calendar.rs:962
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlookではカレンダーを一覧から削除できません。"
 
-#: sync/src/services/microsoft/calendar.rs:961
+#: sync/src/services/microsoft/calendar.rs:967
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlookではすべての端末でカレンダーを非表示にできません。"
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:972
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlookではアドレスを指定したカレンダーの購読に対応していません。"
 
-#: sync/src/services/microsoft/calendar.rs:970
+#: sync/src/services/microsoft/calendar.rs:976
 msgid "Outlook has no other calendars to add."
 msgstr "Outlookには追加できるほかのカレンダーがありません。"
 

@@ -915,12 +915,18 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             .respond(&target, response_of(answer), note)
             .await
             .map_err(|e| self.service(e))?;
-        let held = self
-            .graph()
-            .event(&target)
-            .await
-            .map_err(|e| self.service(e))?;
-        Ok(self.event_of(&held, calendar))
+        // Outlook takes a declined meeting off the guest's calendar, so
+        // there is nothing to read back. The decline went through, and the
+        // next read of the calendar drops the event from the copy.
+        match self.graph().event(&target).await {
+            Ok(held) => Ok(self.event_of(&held, calendar)),
+            Err(GraphError::NotFound) if answer == Answer::No => Ok(model::Event {
+                id: id.to_string(),
+                calendar: calendar.to_string(),
+                ..model::Event::default()
+            }),
+            Err(e) => Err(self.service(e)),
+        }
     }
 
     async fn edit_list(
