@@ -10880,19 +10880,19 @@ msgid_plural "{count} sent messages have had no reply"
 msgstr[0] ""
 msgstr[1] ""
 
-#: client/src/listing/row.rs:102
+#: client/src/listing/row.rs:104
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr ""
 
-#: client/src/listing/row.rs:103
+#: client/src/listing/row.rs:105
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr ""
 
-#: client/src/listing/row.rs:104
+#: client/src/listing/row.rs:106
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr ""
 
-#: client/src/listing/row.rs:105
+#: client/src/listing/row.rs:107
 msgid "{sender}, {subject}, {snippet}"
 msgstr ""
 
