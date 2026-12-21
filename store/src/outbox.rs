@@ -65,23 +65,21 @@ fn to_queued(row: &Row<'_>) -> rusqlite::Result<Queued> {
     })
 }
 
-/// Stores a message: as a new row, or over the row it already has, which
-/// is the one its id names, the one holding the same Gmail draft, or the
-/// one holding the same server hold. Gives back the row's id. Writing over
-/// a row lets go of any claim on it, since the caller that claimed it is
-/// done with it.
+/// Stores a message that has no row yet: as a new row, or over the one
+/// holding the same Gmail draft, or the one holding the same server hold.
+/// Gives back the row's id. It never goes by `message.id`: a caller that
+/// has a row of its own writes it with [`update`], so a row that has gone
+/// stays gone. Writing over a row lets go of any claim on it.
 ///
 /// A message that finds its row by draft alone may not change that row's
 /// hold: the server would still send what it holds, and the row would
 /// lose the handle that calls it back. That answers [`StoreError::Held`].
-/// The caller that names the row by its id has called the hold back.
 pub fn put(conn: &Connection, message: &Queued) -> Result<i64> {
     let by_draft = match &message.draft_id {
         Some(draft_id) => find_draft(conn, message.account_id, draft_id)?,
         None => None,
     };
-    if message.id <= 0
-        && let Some(row) = &by_draft
+    if let Some(row) = &by_draft
         && row.held.is_some()
         && row.held != message.held
     {
@@ -94,34 +92,10 @@ pub fn put(conn: &Connection, message: &Queued) -> Result<i64> {
         }
         _ => None,
     };
-    let already = Some(message.id)
-        .filter(|id| *id > 0)
-        .or(by_draft)
-        .or(by_hold);
-    if let Some(id) = already {
-        let changed = conn.execute(
-            "UPDATE outbox SET draft_id = ?2, message_id = ?3, thread_id = ?4, subject = ?5, \
-             recipients = ?6, send_at = ?7, raw = ?8, composer = ?9, attempts = ?10, \
-             problem = ?11, held = ?12 WHERE id = ?1",
-            params![
-                id,
-                message.draft_id,
-                message.message_id,
-                message.thread_id,
-                message.subject,
-                message.recipients,
-                message.send_at,
-                message.raw,
-                message.composer,
-                message.attempts,
-                message.problem,
-                message.held
-            ],
-        )?;
-        if changed > 0 {
-            release(conn, id)?;
-            return Ok(id);
-        }
+    if let Some(id) = by_draft.or(by_hold)
+        && write_over(conn, id, message)?
+    {
+        return Ok(id);
     }
     conn.execute(
         "INSERT INTO outbox (account_id, draft_id, message_id, thread_id, subject, recipients, \
@@ -143,6 +117,39 @@ pub fn put(conn: &Connection, message: &Queued) -> Result<i64> {
         ],
     )?;
     Ok(conn.last_insert_rowid())
+}
+
+/// Writes `message` over the row `message.id` names, which lets go of any
+/// claim on it. `None` when that row has gone: another caller deleted it
+/// while this one held a copy, and a copy never brings it back.
+pub fn update(conn: &Connection, message: &Queued) -> Result<Option<i64>> {
+    Ok(write_over(conn, message.id, message)?.then_some(message.id))
+}
+
+fn write_over(conn: &Connection, id: i64, message: &Queued) -> Result<bool> {
+    let changed = conn.execute(
+        "UPDATE outbox SET draft_id = ?2, message_id = ?3, thread_id = ?4, subject = ?5, \
+         recipients = ?6, send_at = ?7, raw = ?8, composer = ?9, attempts = ?10, \
+         problem = ?11, held = ?12 WHERE id = ?1",
+        params![
+            id,
+            message.draft_id,
+            message.message_id,
+            message.thread_id,
+            message.subject,
+            message.recipients,
+            message.send_at,
+            message.raw,
+            message.composer,
+            message.attempts,
+            message.problem,
+            message.held
+        ],
+    )?;
+    if changed > 0 {
+        release(conn, id)?;
+    }
+    Ok(changed > 0)
 }
 
 /// Everything waiting, soonest first.
@@ -324,6 +331,17 @@ pub fn claim(
         0 => Ok(None),
         _ => find(conn, id),
     }
+}
+
+/// Keeps the claim on the message `id` for another stretch, for a try that
+/// is still running. A claim that has lapsed and been taken is not
+/// touched.
+pub fn renew(conn: &Connection, id: i64, now: EpochMillis) -> Result<()> {
+    conn.execute(
+        "UPDATE outbox_claims SET claimed_at = ?2 WHERE id = ?1",
+        params![id, now],
+    )?;
+    Ok(())
 }
 
 /// Lets go of a claim without changing the message, for a caller that

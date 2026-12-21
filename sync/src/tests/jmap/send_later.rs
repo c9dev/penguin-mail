@@ -694,7 +694,7 @@ async fn cancel_after_a_new_hour_whose_hold_was_never_found_keeps_the_bcc() {
         let mark = row.held.take().unwrap();
         let id_part = mark.splitn(3, ':').nth(2).unwrap().to_string();
         row.held = Some(format!("unconfirmed:0:{id_part}"));
-        outbox::put(c, &row)?;
+        outbox::update(c, &row)?;
         Ok(())
     })
     .await
@@ -759,7 +759,7 @@ async fn a_row_asking_to_check_sent_can_be_dismissed_in_any_language() {
     h.db.write(move |c| {
         let mut row = outbox::find(c, id)?.unwrap();
         row.problem = Some("O Penguin Mail não conseguiu confirmar se esta mensagem foi enviada. Verifique as Enviadas.".into());
-        outbox::put(c, &row)?;
+        outbox::update(c, &row)?;
         Ok(())
     })
     .await

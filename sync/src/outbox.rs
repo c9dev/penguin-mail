@@ -39,9 +39,13 @@ use crate::{
     Want, now_millis, outbox_id,
 };
 
-/// How long a claim on a waiting message holds. A send that takes longer
-/// than this belongs to a run that died, and the message is free again.
-const CLAIM_LASTS: EpochMillis = 10 * 60 * 1000;
+/// How long a claim on a waiting message holds. A try renews its claim
+/// every [`RENEW_EVERY`] while it runs, so a claim this old belongs to a
+/// run that died, and the message is free again.
+const CLAIM_LASTS: EpochMillis = 2 * 60 * 1000;
+
+/// How often a running try renews its claim.
+const RENEW_EVERY: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// How long the outbox waits before asking about a hold again, once its
 /// hour has come and the server has not sent it yet.
@@ -114,6 +118,18 @@ fn still_with_server() -> String {
 /// Why changes to a message the server sent already went nowhere.
 fn already_went() -> String {
     gettext("The server had already sent this message.")
+}
+
+/// Why a message cannot be deleted while a try at it runs.
+fn being_sent() -> SyncError {
+    SyncError::Backend(BackendError::Invalid(gettext(
+        "It is being sent right now, so it could not be deleted.",
+    )))
+}
+
+/// Why a copy of a row cannot be written back: the row has gone.
+fn no_longer_waiting() -> String {
+    gettext("That message is no longer waiting.")
 }
 
 /// Why a held message cannot be deleted now.
@@ -358,7 +374,10 @@ impl<A: Accounts> Outbox<A> {
             }
             Err(err) if worth_retrying(&err) => {
                 message.attempts += 1;
-                Ok(Posted::Waiting(self.keep(message, &err).await?.id))
+                Ok(match self.keep(message, &err).await? {
+                    Some(kept) => Posted::Waiting(kept.id),
+                    None => Posted::Refused(no_longer_waiting()),
+                })
             }
             Err(err) => {
                 // A message already waiting keeps its place, so the Outbox
@@ -401,8 +420,10 @@ impl<A: Accounts> Outbox<A> {
         // a plain one the app would send as well.
         if let Some(id) = message.raw.as_deref().and_then(message_id_header) {
             message.held = Some(mark(now_millis(), &id));
-            let stored = message.clone();
-            message.id = self.db.write(move |c| outbox::put(c, &stored)).await?;
+            let Some(id) = self.store(&message).await? else {
+                return Ok(Posted::Refused(no_longer_waiting()));
+            };
+            message.id = id;
         }
         let handed = self.hand_over(&message, message.send_at).await;
         message.held = None;
@@ -449,8 +470,7 @@ impl<A: Accounts> Outbox<A> {
                 return Ok(Posted::Refused(err.to_string()));
             }
         }
-        let id = self.db.write(move |c| outbox::put(c, &message)).await?;
-        Ok(Posted::Waiting(id))
+        self.put_waiting(message).await
     }
 
     /// Tries every message whose time has come, soonest first. One the
@@ -537,7 +557,7 @@ impl<A: Accounts> Outbox<A> {
                     };
                     let gave_up = retry_delay(message.attempts).is_none();
                     let kept = self.keep(message, &err).await?;
-                    if gave_up {
+                    if gave_up && let Some(kept) = kept {
                         drained.stuck.push(kept);
                     }
                 }
@@ -570,13 +590,15 @@ impl<A: Accounts> Outbox<A> {
     /// asks the person to check Sent goes when the server cannot be asked
     /// at all, since nothing would change that.
     pub async fn drop_one(&self, id: i64) -> Result<(), SyncError> {
-        let Some(message) = self.find(id).await? else {
+        if self.find(id).await?.is_none() {
             return Ok(());
+        }
+        // Every row is claimed, so a try at it that is running keeps the
+        // row, and its failure cannot write a deleted message back.
+        let Some(message) = self.claim(id).await? else {
+            return Err(being_sent());
         };
         if message.held.is_some() {
-            let Some(message) = self.claim(id).await? else {
-                return Err(still_holds());
-            };
             let unknown = past_knowing(&message);
             match self.let_go(&message).await {
                 Ok(()) => {}
@@ -669,8 +691,9 @@ impl<A: Accounts> Outbox<A> {
             .as_deref()
             .and_then(message_id_header)
             .map(|id| mark(now_millis(), &id));
-        let stored = message.clone();
-        self.db.write(move |c| outbox::put(c, &stored)).await?;
+        if self.store(&message).await?.is_none() {
+            return Ok(Reheld::Here);
+        }
         let handed = self.hand_over(&message, message.send_at).await;
         let reheld = match handed {
             Ok(Handed::Held(held)) => {
@@ -697,7 +720,9 @@ impl<A: Accounts> Outbox<A> {
                 Reheld::Here
             }
         };
-        self.db.write(move |c| outbox::put(c, &message)).await?;
+        if self.store(&message).await?.is_none() {
+            return Ok(Reheld::Here);
+        }
         Ok(reheld)
     }
 
@@ -876,8 +901,7 @@ impl<A: Accounts> Outbox<A> {
                     return Ok(None);
                 };
                 message.send_at = at;
-                outbox::put(c, &message)?;
-                Ok(Some(message))
+                Ok(outbox::update(c, &message)?.map(|_| message))
             })
             .await?)
     }
@@ -934,34 +958,56 @@ impl<A: Accounts> Outbox<A> {
             let id = message.id;
             self.db.write(move |c| outbox::count_try(c, id)).await?;
         }
-        match (&message.raw, &message.draft_id) {
-            (Some(raw), draft_id) => {
-                if message.attempts > 0
-                    && let Some(sent) = sync.sent_copy(raw).await?
-                {
-                    tracing::info!(
-                        account = message.account_id,
-                        "a message tried before is already in Sent; not sending it again"
-                    );
-                    // A server that keeps one copy of the same bytes sent
-                    // the draft itself: the copy found is the draft, and
-                    // deleting it would delete the sent message.
-                    if let Some(draft_id) = draft_id
-                        && *draft_id != sent
-                        && let Err(err) = sync.delete_draft(draft_id).await
+        self.while_claimed(message.id, async {
+            match (&message.raw, &message.draft_id) {
+                (Some(raw), draft_id) => {
+                    if message.attempts > 0
+                        && let Some(sent) = sync.sent_copy(raw).await?
                     {
-                        tracing::warn!(error = %err, "sent, but could not delete the draft");
+                        tracing::info!(
+                            account = message.account_id,
+                            "a message tried before is already in Sent; not sending it again"
+                        );
+                        // A server that keeps one copy of the same bytes sent
+                        // the draft itself: the copy found is the draft, and
+                        // deleting it would delete the sent message.
+                        if let Some(draft_id) = draft_id
+                            && *draft_id != sent
+                            && let Err(err) = sync.delete_draft(draft_id).await
+                        {
+                            tracing::warn!(error = %err, "sent, but could not delete the draft");
+                        }
+                        return Ok::<_, SyncError>(sent);
                     }
-                    return Ok(sent);
+                    sync.send(raw.clone(), message.thread_id.clone(), draft_id.clone())
+                        .await
                 }
-                sync.send(raw.clone(), message.thread_id.clone(), draft_id.clone())
-                    .await
+                (None, Some(draft_id)) => Ok(sync
+                    .send_draft(draft_id)
+                    .await?
+                    .unwrap_or_else(|| draft_id.clone())),
+                (None, None) => Err(BackendError::NotFound.into()),
             }
-            (None, Some(draft_id)) => Ok(sync
-                .send_draft(draft_id)
-                .await?
-                .unwrap_or_else(|| draft_id.clone())),
-            (None, None) => Err(BackendError::NotFound.into()),
+        })
+        .await
+    }
+
+    /// Runs `work` for the message `id`, which the caller has claimed,
+    /// and renews the claim while it runs. A try slower than the claim
+    /// lasts, such as a large upload, would otherwise let a second pass
+    /// claim the row and send it again.
+    async fn while_claimed<T>(&self, id: i64, work: impl std::future::Future<Output = T>) -> T {
+        tokio::pin!(work);
+        loop {
+            tokio::select! {
+                done = &mut work => return done,
+                () = tokio::time::sleep(RENEW_EVERY), if id > 0 => {
+                    let now = now_millis();
+                    if let Err(err) = self.db.write(move |c| outbox::renew(c, id, now)).await {
+                        tracing::warn!(error = %err, "could not renew the claim on a message being sent");
+                    }
+                }
+            }
         }
     }
 
@@ -1007,27 +1053,39 @@ impl<A: Accounts> Outbox<A> {
     /// Keeps a message that would not go out, with why and when to try
     /// again, and gives back the row as it now stands. `message.attempts`
     /// already counts this try.
-    async fn keep(&self, mut message: Queued, err: &SyncError) -> Result<Queued, SyncError> {
+    async fn keep(
+        &self,
+        mut message: Queued,
+        err: &SyncError,
+    ) -> Result<Option<Queued>, SyncError> {
         message.problem = Some(err.to_string());
         message.send_at = now_millis()
             + retry_delay(message.attempts)
                 .unwrap_or_default()
                 .as_millis() as EpochMillis;
-        message.id = self
+        Ok(self.store(&message).await?.map(|id| Queued { id, ..message }))
+    }
+
+    /// Writes `message` under its own row, or as a new row when it has
+    /// none. `None` means its row has gone: another caller deleted the
+    /// message, and a copy in hand does not bring it back.
+    async fn store(&self, message: &Queued) -> Result<Option<i64>, SyncError> {
+        let message = message.clone();
+        Ok(self
             .db
-            .write({
-                let message = message.clone();
-                move |c| outbox::put(c, &message)
+            .write(move |c| match message.id > 0 {
+                true => outbox::update(c, &message),
+                false => outbox::put(c, &message).map(Some),
             })
-            .await?;
-        Ok(message)
+            .await?)
     }
 
     /// Stores a message that waits for its hour.
     async fn put_waiting(&self, message: Queued) -> Result<Posted, SyncError> {
-        Ok(Posted::Waiting(
-            self.db.write(move |c| outbox::put(c, &message)).await?,
-        ))
+        Ok(match self.store(&message).await? {
+            Some(id) => Posted::Waiting(id),
+            None => Posted::Refused(no_longer_waiting()),
+        })
     }
 
     /// Removes the row `schedule` wrote before a refusal.
@@ -1131,13 +1189,11 @@ impl<A: Accounts> Outbox<A> {
 
     /// Records that nothing can say whether the server sent `message`. It
     /// keeps its hold and waits in the Outbox, and nothing here sends it.
-    async fn unconfirmable(&self, mut message: Queued) -> Result<Queued, SyncError> {
+    async fn unconfirmable(&self, mut message: Queued) -> Result<Option<Queued>, SyncError> {
         self.looked(message.id);
         message.problem = Some(check_sent());
         message.attempts = MOST_TRIES;
-        let stored = message.clone();
-        message.id = self.db.write(move |c| outbox::put(c, &stored)).await?;
-        Ok(message)
+        Ok(self.store(&message).await?.map(|_| message))
     }
 
     /// Where a held message stands once its hour came: still waiting, sent
@@ -1160,7 +1216,7 @@ impl<A: Accounts> Outbox<A> {
                 Ok(Looked::Found(held)) => {
                     self.take_found(&sync, &mut message, held).await;
                     // The next pass settles the hold.
-                    self.db.write(move |c| outbox::put(c, &message)).await?;
+                    self.store(&message).await?;
                     drained.changed = true;
                 }
                 // Looked for right before it goes, so a send from here
@@ -1189,7 +1245,7 @@ impl<A: Accounts> Outbox<A> {
                     self.release(message.id).await?;
                 }
                 Err(_) => {
-                    drained.stuck.push(self.unconfirmable(message).await?);
+                    drained.stuck.extend(self.unconfirmable(message).await?);
                     drained.changed = true;
                 }
             }
@@ -1226,13 +1282,13 @@ impl<A: Accounts> Outbox<A> {
                 message.draft_id = None;
                 message.problem = Some(canceled_elsewhere());
                 message.attempts = MOST_TRIES;
-                let stored = message.clone();
-                self.db.write(move |c| outbox::put(c, &stored)).await?;
-                drained.stuck.push(message);
+                if self.store(&message).await?.is_some() {
+                    drained.stuck.push(message);
+                }
                 drained.changed = true;
             }
             Ok(Settled::Unknown) => {
-                drained.stuck.push(self.unconfirmable(message).await?);
+                drained.stuck.extend(self.unconfirmable(message).await?);
                 drained.changed = true;
             }
             // The server still holds it whatever went wrong here, so the row
@@ -1341,8 +1397,9 @@ impl<A: Accounts> Outbox<A> {
                 .and_then(message_id_header)
                 .map(|id| mark(now_millis(), &id));
         }
-        let stored = message.clone();
-        let id = self.db.write(move |c| outbox::put(c, &stored)).await?;
+        let Some(id) = self.store(&message).await? else {
+            return Ok(Recalled::Done(Posted::Refused(no_longer_waiting())));
+        };
         Ok(match self.claim(id).await? {
             Some(_) => Recalled::Here(Box::new(Queued { id, ..message })),
             None => Recalled::Done(Posted::Waiting(id)),
@@ -1429,8 +1486,7 @@ impl<A: Accounts> Outbox<A> {
                 Ok(Looked::Nothing) => {
                     self.looked(id);
                     item.held = None;
-                    let stored = item.clone();
-                    self.db.write(move |c| outbox::put(c, &stored)).await?;
+                    self.store(&item).await?;
                     if item.draft_id.is_none() {
                         return Ok(Some(item));
                     }
@@ -1496,8 +1552,7 @@ impl<A: Accounts> Outbox<A> {
     ) -> Result<Option<Queued>, SyncError> {
         if let Err(err) = self.restore_draft(sync, &item).await {
             tracing::info!(error = %err, "could not put the whole message back in Drafts");
-            let stored = item.clone();
-            self.db.write(move |c| outbox::put(c, &stored)).await?;
+            self.store(&item).await?;
             cancelled.unsaved.push(item);
             return Ok(None);
         }
@@ -1642,8 +1697,7 @@ impl<A: Accounts> Outbox<A> {
                 }
             }
         }
-        let stored = row.clone();
-        self.db.write(move |c| outbox::put(c, &stored)).await?;
+        self.store(&row).await?;
         Ok(row)
     }
 
@@ -1697,9 +1751,7 @@ impl<A: Accounts> Outbox<A> {
                 tracing::info!(error = %quiet_text(err), "the server would not hold the message again; the app sends it")
             }
         }
-        let kept = message.clone();
-        self.db.write(move |c| outbox::put(c, &message)).await?;
-        Ok(Some(kept))
+        Ok(self.store(&message).await?.map(|_| message))
     }
 }
 

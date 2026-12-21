@@ -1058,6 +1058,39 @@ async fn a_message_sent_by_hand_while_the_pass_sends_it_goes_out_once() {
     assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 }
 
+/// Delete, or Edit, pressed while a try runs. The try holds the claim, so
+/// the delete is refused: a failed try used to write the row back after it.
+#[tokio::test]
+async fn deleting_a_message_while_a_try_runs_is_refused_and_the_row_stays_single() {
+    let h = harness().await;
+    let mut waiting = message(h.account_id, "Report");
+    waiting.problem = Some("Network error".into());
+    waiting.attempts = 1;
+    let id = h.db.write(move |c| outbox::put(c, &waiting)).await.unwrap();
+    let outbox = queue(&h);
+    h.fake.fail_next(GmailError::Network("offline".into()));
+    let mut held = h.fake.hold("users.messages.send");
+
+    let trying = outbox.send_due(now_millis());
+    let deleting = async {
+        held.entered().await;
+        let dropped = outbox.drop_one(id).await;
+        held.release();
+        dropped
+    };
+    let (drained, dropped) = tokio::join!(trying, deleting);
+
+    drained.unwrap();
+    let refused = dropped.expect_err("a message being sent cannot be deleted");
+    assert_eq!(
+        refused.to_string(),
+        "It is being sent right now, so it could not be deleted."
+    );
+    let rows = h.db.read(outbox::list).await.unwrap();
+    assert_eq!(rows.len(), 1, "one row, not two: {rows:?}");
+    assert_eq!(rows[0].id, id);
+}
+
 /// A message whose claim outlived a crash is not stuck for good: the
 /// claim lapses and the next pass sends it.
 #[tokio::test]
