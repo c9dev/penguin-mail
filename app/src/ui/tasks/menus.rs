@@ -94,7 +94,12 @@ pub(super) fn popup(anchor: &gtk::Widget, items: Vec<Item>) {
                 .build(),
         );
         if let Some(hint) = &item.hint {
-            row.append(&gtk::Label::builder().label(hint).css_classes(["tk-hint"]).build());
+            row.append(
+                &gtk::Label::builder()
+                    .label(hint)
+                    .css_classes(["tk-hint"])
+                    .build(),
+            );
         }
         let button = gtk::Button::builder()
             .child(&row)
@@ -130,7 +135,13 @@ pub(super) fn ask_name(
         .spacing(10)
         .css_classes(["tk-ask"])
         .build();
-    column.append(&gtk::Label::builder().label(heading).xalign(0.0).css_classes(["tk-ask-title"]).build());
+    column.append(
+        &gtk::Label::builder()
+            .label(heading)
+            .xalign(0.0)
+            .css_classes(["tk-ask-title"])
+            .build(),
+    );
     let entry = gtk::Entry::builder()
         .text(current)
         .max_length(80)
@@ -207,20 +218,35 @@ pub(super) fn pick_color(anchor: &gtk::Widget, current: usize, chosen: impl Fn(u
 }
 
 /// A month to pick a day from.
-pub(super) fn pick_date(anchor: &gtk::Widget, current: Option<NaiveDate>, chosen: impl Fn(NaiveDate) + 'static) {
-    let calendar = gtk::Calendar::builder().css_classes(["tk-calendar"]).build();
+pub(super) fn pick_date(
+    anchor: &gtk::Widget,
+    current: Option<NaiveDate>,
+    chosen: impl Fn(NaiveDate) + 'static,
+) {
+    let calendar = gtk::Calendar::builder()
+        .css_classes(["tk-calendar"])
+        .build();
     if let Some(day) = current {
         crate::ui::set_calendar_date(
             &calendar,
-            &glib::DateTime::from_local(day.year(), day.month() as i32, day.day() as i32, 0, 0, 0.0)
-                .unwrap_or_else(|_| glib::DateTime::now_local().expect("a clock")),
+            &glib::DateTime::from_local(
+                day.year(),
+                day.month() as i32,
+                day.day() as i32,
+                0,
+                0,
+                0.0,
+            )
+            .unwrap_or_else(|_| glib::DateTime::now_local().expect("a clock")),
         );
     }
     let popover = on(anchor, &calendar, &gettext("Pick a date"));
     let shown = popover.clone();
     calendar.connect_day_selected(move |calendar| {
         let date = calendar.date();
-        if let Some(day) = NaiveDate::from_ymd_opt(date.year(), date.month() as u32, date.day_of_month() as u32) {
+        if let Some(day) =
+            NaiveDate::from_ymd_opt(date.year(), date.month() as u32, date.day_of_month() as u32)
+        {
             shown.popdown();
             chosen(day);
         }
@@ -229,7 +255,11 @@ pub(super) fn pick_date(anchor: &gtk::Widget, current: Option<NaiveDate>, chosen
 }
 
 /// An hour and a minute to pick a time from.
-pub(super) fn pick_time(anchor: &gtk::Widget, current: Option<NaiveTime>, chosen: impl Fn(NaiveTime) + 'static) {
+pub(super) fn pick_time(
+    anchor: &gtk::Widget,
+    current: Option<NaiveTime>,
+    chosen: impl Fn(NaiveTime) + 'static,
+) {
     let now = current.unwrap_or_else(|| NaiveTime::from_hms_opt(9, 0, 0).unwrap_or_default());
     let hours = gtk::SpinButton::with_range(0.0, 23.0, 1.0);
     let minutes = gtk::SpinButton::with_range(0.0, 59.0, 5.0);
@@ -245,7 +275,10 @@ pub(super) fn pick_time(anchor: &gtk::Widget, current: Option<NaiveTime>, chosen
     }
     crate::ui::name(&hours, &gettext("Hour"));
     crate::ui::name(&minutes, &gettext("Minute"));
-    let row = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).build();
+    let row = gtk::Box::builder()
+        .spacing(8)
+        .halign(gtk::Align::Center)
+        .build();
     row.append(&hours);
     row.append(&gtk::Label::new(Some(":")));
     row.append(&minutes);

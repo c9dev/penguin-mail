@@ -1046,7 +1046,12 @@ impl Sidebar {
         } else {
             Space::Calendar
         };
-        let badges = space_badges(on_screen, self.unread.get(), self.waiting.get(), self.due.get());
+        let badges = space_badges(
+            on_screen,
+            self.unread.get(),
+            self.waiting.get(),
+            self.due.get(),
+        );
         // An `adw::Toggle` is not a widget, and the group points each of
         // its buttons' `LabelledBy` at the toggle's content, which wins
         // over a label set later. The buttons are the group's radio

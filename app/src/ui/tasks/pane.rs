@@ -175,7 +175,12 @@ impl Tasks {
         self.mark_rows();
         self.arrange();
         if let Some(id) = back_to {
-            let at = self.state.borrow().rows.iter().position(|r| r.task.id == id);
+            let at = self
+                .state
+                .borrow()
+                .rows
+                .iter()
+                .position(|r| r.task.id == id);
             if let Some(at) = at {
                 self.view
                     .scroll_to(at as u32, gtk::ListScrollFlags::FOCUS, None);
@@ -186,9 +191,12 @@ impl Tasks {
     /// Redraws the pane for the open task, unless the person is typing in it.
     pub(super) fn sync_pane(self: &Rc<Self>) {
         let typing = self.pane.root.focus_child().is_some()
-            && self.pane.root.root().and_then(|r| r.focus()).is_some_and(|w| {
-                w.is::<gtk::Text>() || w.is::<gtk::TextView>()
-            });
+            && self
+                .pane
+                .root
+                .root()
+                .and_then(|r| r.focus())
+                .is_some_and(|w| w.is::<gtk::Text>() || w.is::<gtk::TextView>());
         if self.state.borrow().open.is_none() {
             self.arrange();
         } else if !typing {
@@ -208,7 +216,9 @@ impl Tasks {
             let Some(e) = editing.as_ref() else { return };
             let text = |view: &gtk::TextView| {
                 let buffer = view.buffer();
-                buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string()
+                buffer
+                    .text(&buffer.start_iter(), &buffer.end_iter(), false)
+                    .to_string()
             };
             (e.id, text(&e.title), text(&e.notes))
         };
@@ -280,7 +290,9 @@ impl Tasks {
         let weak = Rc::downgrade(self);
         keys.connect_key_pressed(move |_, key, _, modifiers| {
             use gtk::gdk::Key;
-            if matches!(key, Key::Return | Key::KP_Enter) && !modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK) {
+            if matches!(key, Key::Return | Key::KP_Enter)
+                && !modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK)
+            {
                 if let Some(this) = weak.upgrade() {
                     this.commit_pane();
                     this.pane.body.grab_focus();
@@ -318,11 +330,32 @@ impl Tasks {
         let row = |icon: &str, label: &str, value: &str, dot: Option<usize>, late: bool| {
             let button = gtk::Button::builder().css_classes(["flat", "tk-r"]).build();
             let line = gtk::Box::builder().spacing(13).build();
-            line.append(&gtk::Image::builder().icon_name(icon).pixel_size(16).css_classes(["tk-ric"]).build());
-            line.append(&gtk::Label::builder().label(label).xalign(0.0).hexpand(true).css_classes(["tk-rl"]).build());
-            let tail = gtk::Box::builder().spacing(7).valign(gtk::Align::Center).build();
+            line.append(
+                &gtk::Image::builder()
+                    .icon_name(icon)
+                    .pixel_size(16)
+                    .css_classes(["tk-ric"])
+                    .build(),
+            );
+            line.append(
+                &gtk::Label::builder()
+                    .label(label)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .css_classes(["tk-rl"])
+                    .build(),
+            );
+            let tail = gtk::Box::builder()
+                .spacing(7)
+                .valign(gtk::Align::Center)
+                .build();
             if let Some(hue) = dot {
-                tail.append(&gtk::Box::builder().valign(gtk::Align::Center).css_classes(["tk-dot", &format!("tk-hue-{hue}")]).build());
+                tail.append(
+                    &gtk::Box::builder()
+                        .valign(gtk::Align::Center)
+                        .css_classes(["tk-dot", &format!("tk-hue-{hue}")])
+                        .build(),
+                );
             }
             let value = gtk::Label::builder()
                 .label(value)
@@ -333,24 +366,40 @@ impl Tasks {
                 value.add_css_class("late");
             }
             tail.append(&value);
-            tail.append(&gtk::Image::builder().icon_name("penguin-mail-chevron-down-symbolic").pixel_size(12).css_classes(["tk-ric"]).build());
+            tail.append(
+                &gtk::Image::builder()
+                    .icon_name("penguin-mail-chevron-down-symbolic")
+                    .pixel_size(12)
+                    .css_classes(["tk-ric"])
+                    .build(),
+            );
             line.append(&tail);
             button.set_child(Some(&line));
             crate::ui::name(&button, &format!("{label}, {}", value.label()));
             button
         };
-        let due = row("penguin-mail-calendar-symbolic", &gettext("Due"), &words::due_words(task.due, today), None, late);
+        let due = row(
+            "penguin-mail-calendar-symbolic",
+            &gettext("Due"),
+            &words::due_words(task.due, today),
+            None,
+            late,
+        );
         let remind = row(
             "alarm-symbolic",
             &gettext("Remind me"),
-            &task.remind.map_or_else(|| gettext("Off"), mailrs_client::clock_format::time_text),
+            &task
+                .remind
+                .map_or_else(|| gettext("Off"), mailrs_client::clock_format::time_text),
             None,
             false,
         );
         let repeat = row(
             "penguin-mail-repeat-symbolic",
             &gettext("Repeat"),
-            &task.repeat.map_or_else(|| gettext("Never"), |r| words::repeat_words(r, task.due)),
+            &task
+                .repeat
+                .map_or_else(|| gettext("Never"), |r| words::repeat_words(r, task.due)),
             None,
             false,
         );
@@ -434,11 +483,15 @@ impl Tasks {
             }) as Box<dyn Fn()>
         };
         let next_week = words::after(today, 7);
-        let weekday = next_week.format_localized("%A", mailrs_domain::translate::date_locale()).to_string();
+        let weekday = next_week
+            .format_localized("%A", mailrs_domain::translate::date_locale())
+            .to_string();
         let pick = {
             let (weak, anchor) = (weak.clone(), anchor.downgrade());
             Box::new(move || {
-                let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else { return };
+                let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else {
+                    return;
+                };
                 glib::idle_add_local_once(move || {
                     let weak = Rc::downgrade(&this);
                     menus::pick_date(&anchor, task_due(&this, id), move |day| {
@@ -453,9 +506,24 @@ impl Tasks {
         menus::popup(
             anchor,
             vec![
-                Item::choice(&gettext("Today"), None, task.due == Some(today), set(Some(today))),
-                Item::choice(&gettext("Tomorrow"), None, task.due == Some(words::after(today, 1)), set(Some(words::after(today, 1)))),
-                Item::choice(&gettext("Next week"), Some(weekday), task.due == Some(next_week), set(Some(next_week))),
+                Item::choice(
+                    &gettext("Today"),
+                    None,
+                    task.due == Some(today),
+                    set(Some(today)),
+                ),
+                Item::choice(
+                    &gettext("Tomorrow"),
+                    None,
+                    task.due == Some(words::after(today, 1)),
+                    set(Some(words::after(today, 1))),
+                ),
+                Item::choice(
+                    &gettext("Next week"),
+                    Some(weekday),
+                    task.due == Some(next_week),
+                    set(Some(next_week)),
+                ),
                 Item::choice(&gettext("Pick a date\u{2026}"), None, false, pick),
                 Item::choice(&gettext("No date"), None, task.due.is_none(), set(None)),
             ],
@@ -477,7 +545,12 @@ impl Tasks {
             }) as Box<dyn Fn()>
         };
         let time = |h| NaiveTime::from_hms_opt(h, 0, 0);
-        let mut items = vec![Item::choice(&gettext("Off"), None, task.remind.is_none(), set(None))];
+        let mut items = vec![Item::choice(
+            &gettext("Off"),
+            None,
+            task.remind.is_none(),
+            set(None),
+        )];
         let presets = [9u32, 12, 14, 18];
         // A time picked by hand is listed, so the menu shows what is set.
         let mut times: Vec<NaiveTime> = presets.iter().filter_map(|h| time(*h)).collect();
@@ -498,7 +571,9 @@ impl Tasks {
         let pick = {
             let (weak, anchor) = (weak.clone(), anchor.downgrade());
             Box::new(move || {
-                let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else { return };
+                let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else {
+                    return;
+                };
                 let current = task.remind;
                 glib::idle_add_local_once(move || {
                     let weak = Rc::downgrade(&this);
@@ -513,7 +588,12 @@ impl Tasks {
                 });
             }) as Box<dyn Fn()>
         };
-        items.push(Item::choice(&gettext("Pick a time\u{2026}"), None, false, pick));
+        items.push(Item::choice(
+            &gettext("Pick a time\u{2026}"),
+            None,
+            false,
+            pick,
+        ));
         menus::popup(anchor, items);
     }
 
@@ -548,7 +628,12 @@ impl Tasks {
             }) as Box<dyn Fn()>
         };
         let mut items = Vec::new();
-        for repeat in [Repeat::Daily, Repeat::Weekly, Repeat::Monthly, Repeat::Yearly] {
+        for repeat in [
+            Repeat::Daily,
+            Repeat::Weekly,
+            Repeat::Monthly,
+            Repeat::Yearly,
+        ] {
             items.push(Item::choice(
                 &words::repeat_words(repeat, task.due),
                 None,
@@ -556,7 +641,12 @@ impl Tasks {
                 set(Some(repeat)),
             ));
         }
-        items.push(Item::choice(&gettext("Never"), None, task.repeat.is_none(), set(None)));
+        items.push(Item::choice(
+            &gettext("Never"),
+            None,
+            task.repeat.is_none(),
+            set(None),
+        ));
         menus::popup(anchor, items);
     }
 
@@ -576,7 +666,8 @@ impl Tasks {
                     list.id == task.list_id,
                     Box::new(move || {
                         if let Some(this) = weak.upgrade() {
-                            let words = fill(&gettext("Moved to the list “{name}”"), &[("name", &name)]);
+                            let words =
+                                fill(&gettext("Moved to the list “{name}”"), &[("name", &name)]);
                             this.edit(id, Some(words), |t| t.list_id = target);
                         }
                     }),
@@ -612,7 +703,10 @@ impl Tasks {
         from.set_hexpand(true);
         head_line.append(&from);
         if let Some(at) = link.sent_at {
-            head_line.append(&dim_label(&mailrs_client::format::relative_date(at, chrono::Local::now()), &["tk-when-small"]));
+            head_line.append(&dim_label(
+                &mailrs_client::format::relative_date(at, chrono::Local::now()),
+                &["tk-when-small"],
+            ));
         }
         text.append(&head_line);
         text.append(&dim_label(&link.subject, &["tk-subject"]));
@@ -624,8 +718,13 @@ impl Tasks {
         }
         head.append(&text);
         card.append(&head);
-        let actions = gtk::Box::builder().spacing(8).css_classes(["tk-acts"]).build();
-        let reply = gtk::Button::builder().css_classes(["cts-btn", "tk-small"]).build();
+        let actions = gtk::Box::builder()
+            .spacing(8)
+            .css_classes(["tk-acts"])
+            .build();
+        let reply = gtk::Button::builder()
+            .css_classes(["cts-btn", "tk-small"])
+            .build();
         let reply_line = gtk::Box::builder().spacing(8).build();
         reply_line.append(&gtk::Image::from_icon_name("mail-reply-sender-symbolic"));
         reply_line.append(&gtk::Label::new(Some(&gettext("Reply"))));
@@ -650,9 +749,25 @@ impl Tasks {
             }
         });
         // Mark done when I reply.
-        let line = gtk::Box::builder().spacing(13).css_classes(["tk-r", "tk-switchrow"]).build();
-        line.append(&gtk::Image::builder().icon_name("penguin-mail-ct-ok-symbolic").pixel_size(16).css_classes(["tk-ric"]).build());
-        line.append(&gtk::Label::builder().label(gettext("Mark done when I reply")).xalign(0.0).hexpand(true).css_classes(["tk-rl"]).build());
+        let line = gtk::Box::builder()
+            .spacing(13)
+            .css_classes(["tk-r", "tk-switchrow"])
+            .build();
+        line.append(
+            &gtk::Image::builder()
+                .icon_name("penguin-mail-ct-ok-symbolic")
+                .pixel_size(16)
+                .css_classes(["tk-ric"])
+                .build(),
+        );
+        line.append(
+            &gtk::Label::builder()
+                .label(gettext("Mark done when I reply"))
+                .xalign(0.0)
+                .hexpand(true)
+                .css_classes(["tk-rl"])
+                .build(),
+        );
         let switch = gtk::Switch::builder()
             .active(task.done_on_reply)
             .valign(gtk::Align::Center)
@@ -684,7 +799,9 @@ impl Tasks {
         let Some(account) = link.account_id else {
             return self.say_message_gone();
         };
-        let Some(app) = self.app.upgrade() else { return };
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
         let thread = link.thread_id.clone();
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
@@ -765,7 +882,10 @@ impl Tasks {
                 .valign(gtk::Align::Center)
                 .css_classes(["flat", "circular", "tk-sx"])
                 .build();
-            crate::ui::name(&remove, &fill(&gettext("Remove step: {title}"), &[("title", &step.title)]));
+            crate::ui::name(
+                &remove,
+                &fill(&gettext("Remove step: {title}"), &[("title", &step.title)]),
+            );
             let weak = Rc::downgrade(self);
             remove.connect_clicked(move |_| {
                 if let Some(this) = weak.upgrade() {
@@ -779,7 +899,9 @@ impl Tasks {
             line.append(&remove);
             block.append(&line);
         }
-        let add = gtk::Box::builder().css_classes(["tk-step", "tk-stepadd"]).build();
+        let add = gtk::Box::builder()
+            .css_classes(["tk-step", "tk-stepadd"])
+            .build();
         add.append(&parts::icon("plus"));
         let entry = gtk::Entry::builder()
             .hexpand(true)
@@ -796,7 +918,11 @@ impl Tasks {
             }
             if let Some(this) = weak.upgrade() {
                 this.edit(id, None, move |t| {
-                    t.steps.push(Step { id: 0, title, done: false });
+                    t.steps.push(Step {
+                        id: 0,
+                        title,
+                        done: false,
+                    });
                 });
                 // The new line takes the focus again, for the next step.
                 glib::idle_add_local_once({

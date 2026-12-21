@@ -16,7 +16,12 @@ use crate::ui::contacts::parts;
 impl Tasks {
     /// Opens the New Task popover on `anchor`, filled by `suggested`, for a
     /// task that will keep `link`.
-    pub fn new_task_popover(self: &Rc<Self>, anchor: &gtk::Widget, link: Link, suggested: Suggested) {
+    pub fn new_task_popover(
+        self: &Rc<Self>,
+        anchor: &gtk::Widget,
+        link: Link,
+        suggested: Suggested,
+    ) {
         let weak = Rc::downgrade(self);
         let anchor = anchor.clone();
         // The lists may not be read yet when the page was never opened.
@@ -88,12 +93,20 @@ impl Tasks {
         column.append(&parts::label(&gettext("List"), &["tk-lbl"]));
         let names: Vec<&str> = lists.iter().map(|l| l.name.as_str()).collect();
         let first = gettext("Tasks");
-        let model = gtk::StringList::new(&if names.is_empty() { vec![first.as_str()] } else { names });
+        let model = gtk::StringList::new(&if names.is_empty() {
+            vec![first.as_str()]
+        } else {
+            names
+        });
         let list = gtk::DropDown::builder().model(&model).build();
         crate::ui::name(&list, &gettext("List"));
         column.append(&list);
 
-        let foot = gtk::Box::builder().spacing(8).halign(gtk::Align::End).css_classes(["tk-make-foot"]).build();
+        let foot = gtk::Box::builder()
+            .spacing(8)
+            .halign(gtk::Align::End)
+            .css_classes(["tk-make-foot"])
+            .build();
         let cancel = parts::button(&gettext("Cancel"), &[]);
         let add = parts::button(&gettext("Add Task"), &["yes"]);
         foot.append(&cancel);

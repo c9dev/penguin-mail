@@ -46,9 +46,9 @@ mod hidden;
 mod mail_file;
 mod notifications;
 mod reminders;
-mod task_reminders;
 mod sending;
 mod storage;
+mod task_reminders;
 mod tray_feed;
 
 pub use composing::Signature;

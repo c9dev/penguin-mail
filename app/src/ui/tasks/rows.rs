@@ -60,7 +60,10 @@ impl Tasks {
                         group,
                         label: group_words(group),
                         sub: (group == Group::Tomorrow).then(|| {
-                            mailrs_client::calendar_words::full_date_words(words::after(state.today, 1))
+                            mailrs_client::calendar_words::full_date_words(words::after(
+                                state.today,
+                                1,
+                            ))
                         }),
                     });
                     RowData {
@@ -92,8 +95,11 @@ impl Tasks {
             .cloned()
             .map(glib::BoxedAnyObject::new)
             .collect();
-        self.store
-            .splice((prefix) as u32, (old.len() - prefix - suffix) as u32, &added);
+        self.store.splice(
+            (prefix) as u32,
+            (old.len() - prefix - suffix) as u32,
+            &added,
+        );
         self.draw_status();
         self.draw_head();
     }
@@ -192,9 +198,11 @@ impl Tasks {
             };
             let mut state = this.state.borrow_mut();
             // A row bound again elsewhere keeps its entry.
-            let same = state.shown.get(&row.task.id).and_then(|w| w.upgrade()).is_some_and(|w| {
-                item.child().is_some_and(|c| c == w)
-            });
+            let same = state
+                .shown
+                .get(&row.task.id)
+                .and_then(|w| w.upgrade())
+                .is_some_and(|w| item.child().is_some_and(|c| c == w));
             if same {
                 state.shown.remove(&row.task.id);
             }
@@ -312,11 +320,7 @@ impl Tasks {
             .orientation(gtk::Orientation::Vertical)
             .build();
         if !row.first {
-            column.append(
-                &gtk::Box::builder()
-                    .css_classes(["tk-sep"])
-                    .build(),
-            );
+            column.append(&gtk::Box::builder().css_classes(["tk-sep"]).build());
         }
         column.append(&overlay);
         let revealer = gtk::Revealer::builder()
@@ -438,7 +442,12 @@ impl Tasks {
         };
         let mut any = false;
         if let Some(link) = &task.link {
-            meta.append(&item(Some("penguin-mail-ct-mail-symbolic"), None, &words::party_words(link), true));
+            meta.append(&item(
+                Some("penguin-mail-ct-mail-symbolic"),
+                None,
+                &words::party_words(link),
+                true,
+            ));
             any = true;
         }
         if row.show_list
@@ -472,7 +481,10 @@ impl Tasks {
                 None,
                 &fill(
                     &gettext("{done} of {total}"),
-                    &[("done", &done.to_string()), ("total", &task.steps.len().to_string())],
+                    &[
+                        ("done", &done.to_string()),
+                        ("total", &task.steps.len().to_string()),
+                    ],
                 ),
                 false,
             ));
@@ -498,7 +510,10 @@ impl Tasks {
                 .build();
             crate::ui::name(
                 &button,
-                &fill(&gettext("Move to tomorrow: {title}"), &[("title", &task.title)]),
+                &fill(
+                    &gettext("Move to tomorrow: {title}"),
+                    &[("title", &task.title)],
+                ),
             );
             let weak = Rc::downgrade(self);
             button.connect_clicked(move |_| {
@@ -514,7 +529,10 @@ impl Tasks {
             .tooltip_text(gettext("Change Date"))
             .css_classes(["flat", "circular"])
             .build();
-        crate::ui::name(&date, &fill(&gettext("Change date: {title}"), &[("title", &task.title)]));
+        crate::ui::name(
+            &date,
+            &fill(&gettext("Change date: {title}"), &[("title", &task.title)]),
+        );
         let (weak, current) = (Rc::downgrade(self), task.due);
         date.connect_clicked(move |button| {
             let Some(this) = weak.upgrade() else { return };
@@ -554,7 +572,12 @@ impl Tasks {
         let holder = self.state.borrow().shown.get(&id).and_then(|w| w.upgrade());
         let (Some(holder), Some(row)) = (
             holder.and_downcast::<gtk::Box>(),
-            self.state.borrow().rows.iter().find(|r| r.task.id == id).cloned(),
+            self.state
+                .borrow()
+                .rows
+                .iter()
+                .find(|r| r.task.id == id)
+                .cloned(),
         ) else {
             return;
         };

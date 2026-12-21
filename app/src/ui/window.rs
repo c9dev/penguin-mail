@@ -4577,7 +4577,12 @@ impl MainWindow {
                     for task in mailrs_store::tasks::for_thread(c, account_id, &thread_id)? {
                         if mailrs_client::tasks::finishes(&task, &reply) {
                             let next = mailrs_client::tasks::repeat::next_copy(&task, today);
-                            let made = mailrs_store::tasks::tick(c, task.id, mailrs_sync::now_millis(), next)?;
+                            let made = mailrs_store::tasks::tick(
+                                c,
+                                task.id,
+                                mailrs_sync::now_millis(),
+                                next,
+                            )?;
                             ticked.push((task, made.next));
                         }
                     }
@@ -4585,10 +4590,15 @@ impl MainWindow {
                 })
                 .await
                 .unwrap_or_default();
-            let Some((first, _)) = done.first().cloned() else { return };
+            let Some((first, _)) = done.first().cloned() else {
+                return;
+            };
             this.tasks.reload();
             let words = match done.len() {
-                1 => fill(&gettext("Sent. Task done: {task}"), &[("task", &first.title)]),
+                1 => fill(
+                    &gettext("Sent. Task done: {task}"),
+                    &[("task", &first.title)],
+                ),
                 n => fill_plural(
                     "Sent. {count} task done",
                     "Sent. {count} tasks done",
@@ -4596,7 +4606,11 @@ impl MainWindow {
                     &[("count", &n.to_string())],
                 ),
             };
-            let toast = adw::Toast::builder().title(toast_title(&words)).button_label(gettext("Undo")).timeout(8).build();
+            let toast = adw::Toast::builder()
+                .title(toast_title(&words))
+                .button_label(gettext("Undo"))
+                .timeout(8)
+                .build();
             let weak = Rc::downgrade(&this);
             toast.connect_button_clicked(move |_| {
                 let Some(win) = weak.upgrade() else { return };
@@ -4642,7 +4656,10 @@ impl MainWindow {
             let found = this
                 .core
                 .read(move |c| {
-                    Ok((mailrs_store::tasks::for_thread(c, account_id, &key)?, mailrs_store::tasks::lists(c)?))
+                    Ok((
+                        mailrs_store::tasks::for_thread(c, account_id, &key)?,
+                        mailrs_store::tasks::lists(c)?,
+                    ))
                 })
                 .await;
             let Ok((tasks, lists)) = found else { return };
@@ -4655,7 +4672,13 @@ impl MainWindow {
             let today = chrono::Local::now().date_naive();
             for task in tasks.into_iter().filter(|t| !t.is_done()) {
                 let list = lists.iter().find(|l| l.id == task.list_id);
-                strips.append(&crate::ui::tasks::strip(&this.tasks, &this, &task, list, today));
+                strips.append(&crate::ui::tasks::strip(
+                    &this.tasks,
+                    &this,
+                    &task,
+                    list,
+                    today,
+                ));
             }
             strips.set_visible(strips.first_child().is_some());
         });
@@ -4665,13 +4688,17 @@ impl MainWindow {
     /// from what the message says. A bill or a deadline gives its date.
     pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
         use mailrs_domain::Role;
-        let Some((account_id, thread_id, meta)) = view.read(|open| {
-            let meta = match &open.only_message {
-                Some(id) => open.messages.iter().find(|m| &m.id == id),
-                None => open.messages.last(),
-            };
-            meta.cloned().map(|m| (open.account_id, open.thread_id.clone(), m))
-        }).flatten() else {
+        let Some((account_id, thread_id, meta)) = view
+            .read(|open| {
+                let meta = match &open.only_message {
+                    Some(id) => open.messages.iter().find(|m| &m.id == id),
+                    None => open.messages.last(),
+                };
+                meta.cloned()
+                    .map(|m| (open.account_id, open.thread_id.clone(), m))
+            })
+            .flatten()
+        else {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
@@ -4689,7 +4716,10 @@ impl MainWindow {
             let party = match (outgoing, meta.to.first(), &meta.from) {
                 (true, Some(to), _) => to.clone(),
                 (_, _, Some(from)) => from.clone(),
-                _ => mailrs_domain::Address { name: None, email: String::new() },
+                _ => mailrs_domain::Address {
+                    name: None,
+                    email: String::new(),
+                },
             };
             let link = mailrs_store::tasks::Link {
                 account_id: Some(account_id),
@@ -4730,7 +4760,9 @@ impl MainWindow {
                 return glib::ControlFlow::Break;
             }
             if tries.get() >= 20 {
-                win.toast(&gettext("The message did not load, so there is nothing to reply to yet"));
+                win.toast(&gettext(
+                    "The message did not load, so there is nothing to reply to yet",
+                ));
                 return glib::ControlFlow::Break;
             }
             glib::ControlFlow::Continue

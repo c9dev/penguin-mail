@@ -121,7 +121,9 @@ impl Action {
             Self::Join => reminder::Button::Join.label(),
             Self::Snooze | Self::TaskSnooze => reminder::Button::Snooze.label(),
             Self::TaskDone => mailrs_domain::translate::gettext("Mark Done"),
-            Self::OpenMail | Self::OpenEvent | Self::OpenTask => unreachable!("opening is not a button"),
+            Self::OpenMail | Self::OpenEvent | Self::OpenTask => {
+                unreachable!("opening is not a button")
+            }
         }
     }
 

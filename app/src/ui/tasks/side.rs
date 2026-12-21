@@ -44,13 +44,39 @@ impl Tasks {
                 ],
             )
         };
-        self.side_box.append(&gtk::Box::builder().height_request(2).build());
+        self.side_box
+            .append(&gtk::Box::builder().height_request(2).build());
         for (filter, icon, label, count) in [
-            (Filter::Today, "penguin-mail-today-symbolic", gettext("Today"), Some(counts[0])),
-            (Filter::Upcoming, "penguin-mail-calendar-symbolic", gettext("Upcoming"), Some(counts[1])),
-            (Filter::All, "view-list-bullet-symbolic", gettext("All Tasks"), Some(counts[2])),
-            (Filter::FromMail, "penguin-mail-ct-mail-symbolic", gettext("From Mail"), Some(counts[3])),
-            (Filter::Done, "penguin-mail-task-symbolic", gettext("Done"), None),
+            (
+                Filter::Today,
+                "penguin-mail-today-symbolic",
+                gettext("Today"),
+                Some(counts[0]),
+            ),
+            (
+                Filter::Upcoming,
+                "penguin-mail-calendar-symbolic",
+                gettext("Upcoming"),
+                Some(counts[1]),
+            ),
+            (
+                Filter::All,
+                "view-list-bullet-symbolic",
+                gettext("All Tasks"),
+                Some(counts[2]),
+            ),
+            (
+                Filter::FromMail,
+                "penguin-mail-ct-mail-symbolic",
+                gettext("From Mail"),
+                Some(counts[3]),
+            ),
+            (
+                Filter::Done,
+                "penguin-mail-task-symbolic",
+                gettext("Done"),
+                None,
+            ),
         ] {
             let lead = gtk::Image::builder().icon_name(icon).pixel_size(16).build();
             self.append_nav(lead.upcast(), &label, count, filter, current, None);
@@ -201,8 +227,16 @@ impl Tasks {
         menus::popup(
             anchor,
             vec![
-                Item::plain(&gettext("Rename"), "document-edit-symbolic", at(|t, id, a| t.rename_list(id, a))),
-                Item::plain(&gettext("Color"), "penguin-mail-tag-symbolic", at(|t, id, a| t.color_list(id, a))),
+                Item::plain(
+                    &gettext("Rename"),
+                    "document-edit-symbolic",
+                    at(|t, id, a| t.rename_list(id, a)),
+                ),
+                Item::plain(
+                    &gettext("Color"),
+                    "penguin-mail-tag-symbolic",
+                    at(|t, id, a| t.color_list(id, a)),
+                ),
                 Item::danger(&gettext("Delete"), "user-trash-symbolic", delete),
             ],
         );
@@ -220,49 +254,78 @@ impl Tasks {
             self.more_button.clone().upcast()
         };
         let weak = Rc::downgrade(self);
-        menus::ask_name(&anchor, &gettext("New List"), "", &gettext("Create"), move |name| {
-            let Some(this) = weak.upgrade() else { return };
-            let next = this.state.borrow().lists.len();
-            let list = List {
-                id: 0,
-                name,
-                color: hue_color(next).to_string(),
-                position: 0,
-            };
-            this.run(
-                move |c| store::save_list(c, &list),
-                |this, id| {
-                    this.reload_then(move |this| this.show_filter(Filter::List(id)));
-                },
-            );
-        });
+        menus::ask_name(
+            &anchor,
+            &gettext("New List"),
+            "",
+            &gettext("Create"),
+            move |name| {
+                let Some(this) = weak.upgrade() else { return };
+                let next = this.state.borrow().lists.len();
+                let list = List {
+                    id: 0,
+                    name,
+                    color: hue_color(next).to_string(),
+                    position: 0,
+                };
+                this.run(
+                    move |c| store::save_list(c, &list),
+                    |this, id| {
+                        this.reload_then(move |this| this.show_filter(Filter::List(id)));
+                    },
+                );
+            },
+        );
     }
 
     pub(super) fn rename_list(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
-        let Some(list) = self.state.borrow().lists.iter().find(|l| l.id == id).cloned() else {
+        let Some(list) = self
+            .state
+            .borrow()
+            .lists
+            .iter()
+            .find(|l| l.id == id)
+            .cloned()
+        else {
             return;
         };
         let weak = Rc::downgrade(self);
         let current = list.name.clone();
-        menus::ask_name(anchor, &gettext("Rename List"), &current, &gettext("Rename"), move |name| {
-            let Some(this) = weak.upgrade() else { return };
-            let before = list.clone();
-            let after = List { name, ..list.clone() };
-            this.run(
-                move |c| store::save_list(c, &after).map(|_| ()),
-                move |this, ()| {
-                    this.reload();
-                    this.tell(
-                        &fill(&gettext("Renamed to “{name}”"), &[("name", &before.name)]),
-                        None,
-                    );
-                },
-            );
-        });
+        menus::ask_name(
+            anchor,
+            &gettext("Rename List"),
+            &current,
+            &gettext("Rename"),
+            move |name| {
+                let Some(this) = weak.upgrade() else { return };
+                let before = list.clone();
+                let after = List {
+                    name,
+                    ..list.clone()
+                };
+                this.run(
+                    move |c| store::save_list(c, &after).map(|_| ()),
+                    move |this, ()| {
+                        this.reload();
+                        this.tell(
+                            &fill(&gettext("Renamed to “{name}”"), &[("name", &before.name)]),
+                            None,
+                        );
+                    },
+                );
+            },
+        );
     }
 
     pub(super) fn color_list(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
-        let Some(list) = self.state.borrow().lists.iter().find(|l| l.id == id).cloned() else {
+        let Some(list) = self
+            .state
+            .borrow()
+            .lists
+            .iter()
+            .find(|l| l.id == id)
+            .cloned()
+        else {
             return;
         };
         let weak = Rc::downgrade(self);
@@ -272,7 +335,10 @@ impl Tasks {
                 color: hue_color(hue).to_string(),
                 ..list.clone()
             };
-            this.run(move |c| store::save_list(c, &after).map(|_| ()), |this, ()| this.reload());
+            this.run(
+                move |c| store::save_list(c, &after).map(|_| ()),
+                |this, ()| this.reload(),
+            );
         });
     }
 
@@ -300,7 +366,10 @@ impl Tasks {
                     this.tell(
                         &fill(&gettext("Deleted the list “{name}”"), &[("name", &name)]),
                         Some(Box::new(move |this| {
-                            this.run(move |c| store::restore(c, removed), |this, ()| this.reload())
+                            this.run(
+                                move |c| store::restore(c, removed),
+                                |this, ()| this.reload(),
+                            )
                         })),
                     );
                 },
@@ -310,7 +379,10 @@ impl Tasks {
             return go();
         }
         let question = confirm(
-            &fill(&gettext("Delete “{name}”?"), &[("name", &self.list_name(id))]),
+            &fill(
+                &gettext("Delete “{name}”?"),
+                &[("name", &self.list_name(id))],
+            ),
             &fill_plural(
                 "The {count} task in this list is deleted with it. You can undo this right after.",
                 "The {count} tasks in this list are deleted with it. You can undo this right after.",

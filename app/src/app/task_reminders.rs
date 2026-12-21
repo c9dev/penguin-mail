@@ -7,8 +7,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use chrono::{Local, Timelike};
 use adw::prelude::*;
+use chrono::{Local, Timelike};
 use gtk::{gio, glib};
 use mailrs_client::tasks::repeat;
 use mailrs_domain::EpochMillis;
@@ -46,11 +46,7 @@ impl App {
         glib::spawn_future_local(async move {
             let now = Local::now();
             let (today, minute) = (now.date_naive(), now.hour() * 60 + now.minute());
-            let due = this
-                .core
-                .read(store::tasks)
-                .await
-                .unwrap_or_default();
+            let due = this.core.read(store::tasks).await.unwrap_or_default();
             let ready: Vec<store::Task> = due
                 .into_iter()
                 .filter(|t| {
@@ -61,7 +57,8 @@ impl App {
                     !t.is_done()
                         && t.due == Some(today)
                         && t.reminded != Some(today)
-                        && t.remind.is_some_and(|r| r.hour() * 60 + r.minute() <= minute)
+                        && t.remind
+                            .is_some_and(|r| r.hour() * 60 + r.minute() <= minute)
                 })
                 .collect();
             for task in ready {
@@ -71,10 +68,18 @@ impl App {
                     .map(mailrs_client::tasks::words::party_words)
                     .unwrap_or_default();
                 let title = fill(&gettext("Task: {title}"), &[("title", &task.title)]);
-                if this.notifications.task_reminder(task.id, &title, &body).await {
+                if this
+                    .notifications
+                    .task_reminder(task.id, &title, &body)
+                    .await
+                {
                     SNOOZED.with_borrow_mut(|s| s.remove(&task.id));
                     let id = task.id;
-                    if let Err(err) = this.core.write(move |c| store::mark_reminded(c, id, today)).await {
+                    if let Err(err) = this
+                        .core
+                        .write(move |c| store::mark_reminded(c, id, today))
+                        .await
+                    {
                         tracing::warn!(%err, "could not record the task reminder");
                     }
                 }
@@ -87,7 +92,9 @@ impl App {
             let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
             let weak = Rc::downgrade(self);
             action.connect_activate(move |_, parameter| {
-                let id = parameter.and_then(|p| p.get::<String>()).and_then(|t| t.parse().ok());
+                let id = parameter
+                    .and_then(|p| p.get::<String>())
+                    .and_then(|t| t.parse().ok());
                 if let (Some(app), Some(id)) = (weak.upgrade(), id) {
                     run(&app, id);
                 }
@@ -109,7 +116,10 @@ impl App {
                 let found = app.core.read(store::tasks).await.unwrap_or_default();
                 if let Some(task) = found.into_iter().find(|t| t.id == id && !t.is_done()) {
                     let next = repeat::next_copy(&task, today);
-                    let _ = app.core.write(move |c| store::tick(c, id, now_millis(), next).map(|_| ())).await;
+                    let _ = app
+                        .core
+                        .write(move |c| store::tick(c, id, now_millis(), next).map(|_| ()))
+                        .await;
                     if let Some(window) = app.window.borrow().as_ref() {
                         window.tasks.reload();
                     }

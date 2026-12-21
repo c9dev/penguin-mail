@@ -205,7 +205,9 @@ impl Tasks {
         // chips for what was read under the text.
         let entry = gtk::Entry::builder()
             .hexpand(true)
-            .placeholder_text(gettext("Add a task, such as “Call the bank Friday 10:00 #work”"))
+            .placeholder_text(gettext(
+                "Add a task, such as “Call the bank Friday 10:00 #work”",
+            ))
             .css_classes(["tk-entry"])
             .build();
         super::name(&entry, &gettext("Add a task"));
@@ -522,8 +524,11 @@ impl Tasks {
         self.pane.close.set_visible(!self.narrow.get());
         // The window's own buttons sit in the right-most header.
         let in_pane = open && !self.narrow.get();
-        self.controls.set_visible(!in_pane || !self.pane.root.is_visible());
-        self.pane.controls.set_visible(in_pane || (open && self.narrow.get()));
+        self.controls
+            .set_visible(!in_pane || !self.pane.root.is_visible());
+        self.pane
+            .controls
+            .set_visible(in_pane || (open && self.narrow.get()));
     }
 
     /// Whether `key` was used by the page.
@@ -713,7 +718,6 @@ impl Tasks {
         });
     }
 
-
     pub fn due_count(&self) -> i64 {
         let state = self.state.borrow();
         state
@@ -758,22 +762,26 @@ impl Tasks {
                 if !hours.is_working_day(chrono::Datelike::weekday(&today)) {
                     return None;
                 }
-                let minute = |at: EpochMillis| {
-                    (((at - day_start) / 60_000).clamp(0, 24 * 60)) as u16
-                };
+                let minute =
+                    |at: EpochMillis| (((at - day_start) / 60_000).clamp(0, 24 * 60)) as u16;
                 let busy: Vec<(u16, u16)> = found
                     .iter()
                     .filter(|o| !o.event.all_day && o.event.busy)
                     .map(|o| (minute(o.start), minute(o.end)))
                     .collect();
                 let now = Local::now();
-                let now = (chrono::Timelike::hour(&now) * 60 + chrono::Timelike::minute(&now)) as u16;
+                let now =
+                    (chrono::Timelike::hour(&now) * 60 + chrono::Timelike::minute(&now)) as u16;
                 words::longest_gap(&busy, now, hours.start_minutes, hours.end_minutes).map(
                     |(from, to)| {
                         let clock = |m: u16| {
                             mailrs_client::clock_format::time_text(
-                                chrono::NaiveTime::from_hms_opt(u32::from(m) / 60, u32::from(m) % 60, 0)
-                                    .unwrap_or_default(),
+                                chrono::NaiveTime::from_hms_opt(
+                                    u32::from(m) / 60,
+                                    u32::from(m) % 60,
+                                    0,
+                                )
+                                .unwrap_or_default(),
                             )
                         };
                         fill(
@@ -893,7 +901,10 @@ impl Tasks {
                 Ok(value) => then(&this, value),
                 Err(err) => {
                     this.tell(
-                        &fill(&gettext("Could not save the task: {reason}"), &[("reason", &err.to_string())]),
+                        &fill(
+                            &gettext("Could not save the task: {reason}"),
+                            &[("reason", &err.to_string())],
+                        ),
                         None,
                     );
                     this.reload();
@@ -957,7 +968,10 @@ impl Tasks {
         let (found, due, list) = self.entry_task();
         let today = self.state.borrow().today;
         let chip = |icon: Option<&str>, hue: Option<usize>, text: &str| {
-            let chip = gtk::Box::builder().spacing(6).css_classes(["tk-chip"]).build();
+            let chip = gtk::Box::builder()
+                .spacing(6)
+                .css_classes(["tk-chip"])
+                .build();
             if let Some(icon) = icon {
                 chip.append(&gtk::Image::from_icon_name(icon));
             }
@@ -1033,7 +1047,10 @@ impl Tasks {
                 this.tell(
                     &fill(&gettext("Added “{title}”"), &[("title", &title)]),
                     Some(Box::new(move |this| {
-                        this.run(move |c| store::delete(c, id).map(|_| ()), |this, ()| this.reload())
+                        this.run(
+                            move |c| store::delete(c, id).map(|_| ()),
+                            |this, ()| this.reload(),
+                        )
                     })),
                 );
             },
@@ -1050,7 +1067,11 @@ impl Tasks {
         }
         // Only the fields that changed are written, and only those are put
         // back, so a note typed or a tick made since is never lost.
-        let (id, forward, back) = (after.id, store::diff(&before, &after), store::diff(&after, &before));
+        let (id, forward, back) = (
+            after.id,
+            store::diff(&before, &after),
+            store::diff(&after, &before),
+        );
         self.run(
             move |c| store::set(c, id, &forward),
             move |this, ()| {
@@ -1059,10 +1080,13 @@ impl Tasks {
                     this.tell(
                         &words,
                         Some(Box::new(move |this| {
-                            this.run(move |c| store::set(c, id, &back), |this, ()| {
-                                this.reload();
-                                this.sync_pane_force();
-                            })
+                            this.run(
+                                move |c| store::set(c, id, &back),
+                                |this, ()| {
+                                    this.reload();
+                                    this.sync_pane_force();
+                                },
+                            )
                         })),
                     );
                 }
@@ -1071,7 +1095,12 @@ impl Tasks {
     }
 
     pub(super) fn task(&self, id: i64) -> Option<Task> {
-        self.state.borrow().tasks.iter().find(|t| t.id == id).cloned()
+        self.state
+            .borrow()
+            .tasks
+            .iter()
+            .find(|t| t.id == id)
+            .cloned()
     }
 
     /// Ticks a task, or opens it again. The circle fills at once and the row
@@ -1114,7 +1143,10 @@ impl Tasks {
                             }
                         }
                         this.mark_row(id);
-                        this.run(move |c| store::untick(c, id, repeats.as_ref()), |this, ()| this.reload());
+                        this.run(
+                            move |c| store::untick(c, id, repeats.as_ref()),
+                            |this, ()| this.reload(),
+                        );
                     })),
                 );
                 let _ = token;
@@ -1187,7 +1219,10 @@ impl Tasks {
             }
         };
         if animated {
-            glib::timeout_add_local_once(std::time::Duration::from_millis(u64::from(LINGER_MS)), go);
+            glib::timeout_add_local_once(
+                std::time::Duration::from_millis(u64::from(LINGER_MS)),
+                go,
+            );
         } else {
             go();
         }
@@ -1220,7 +1255,8 @@ impl Tasks {
             return;
         }
         let count = before.len();
-        let forward: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, Some(today))).collect();
+        let forward: Vec<(i64, Option<NaiveDate>)> =
+            before.iter().map(|t| (t.id, Some(today))).collect();
         let back: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, t.due)).collect();
         let write = |changes: Vec<(i64, Option<NaiveDate>)>| {
             move |c: &rusqlite::Connection| {
@@ -1229,23 +1265,20 @@ impl Tasks {
                     .try_for_each(|(id, due)| store::set(c, *id, &[store::Field::Due(*due)]))
             }
         };
-        self.run(
-            write(forward),
-            move |this, ()| {
-                this.reload();
-                this.tell(
-                    &fill_plural(
-                        "Moved {count} task to today",
-                        "Moved {count} tasks to today",
-                        count,
-                        &[("count", &count.to_string())],
-                    ),
-                    Some(Box::new(move |this| {
-                        this.run(write(back), |this, ()| this.reload())
-                    })),
-                );
-            },
-        );
+        self.run(write(forward), move |this, ()| {
+            this.reload();
+            this.tell(
+                &fill_plural(
+                    "Moved {count} task to today",
+                    "Moved {count} tasks to today",
+                    count,
+                    &[("count", &count.to_string())],
+                ),
+                Some(Box::new(move |this| {
+                    this.run(write(back), |this, ()| this.reload())
+                })),
+            );
+        });
     }
 
     pub(super) fn delete_task(self: &Rc<Self>, id: i64) {
@@ -1261,7 +1294,10 @@ impl Tasks {
                 this.tell(
                     &fill(&gettext("Deleted “{title}”"), &[("title", &title)]),
                     Some(Box::new(move |this| {
-                        this.run(move |c| store::restore(c, removed), |this, ()| this.reload())
+                        this.run(
+                            move |c| store::restore(c, removed),
+                            |this, ()| this.reload(),
+                        )
                     })),
                 );
             },
@@ -1352,7 +1388,10 @@ impl Tasks {
                 let today = self.state.borrow().today;
                 self.run(
                     move |c| {
-                        for task in store::tasks(c)?.into_iter().filter(|t| t.due.is_some_and(|d| d <= today)) {
+                        for task in store::tasks(c)?
+                            .into_iter()
+                            .filter(|t| t.due.is_some_and(|d| d <= today))
+                        {
                             store::delete(c, task.id)?;
                         }
                         Ok(())
@@ -1467,16 +1506,29 @@ pub(super) fn strip(
             .build(),
     );
     let due = match task.due {
-        Some(_) => fill(&gettext("Due {day}"), &[("day", &words::due_words(task.due, today))]),
+        Some(_) => fill(
+            &gettext("Due {day}"),
+            &[("day", &words::due_words(task.due, today))],
+        ),
         None => gettext("No date"),
     };
     let sub = match list {
         Some(l) => format!("{due} \u{b7} {}", l.name),
         None => due,
     };
-    text.append(&gtk::Label::builder().label(sub).xalign(0.0).css_classes(["tk-strip-sub"]).build());
+    text.append(
+        &gtk::Label::builder()
+            .label(sub)
+            .xalign(0.0)
+            .css_classes(["tk-strip-sub"])
+            .build(),
+    );
     bar.append(&text);
-    let show = gtk::Button::builder().label(gettext("Show Task")).css_classes(["cts-btn", "tk-small"]).valign(gtk::Align::Center).build();
+    let show = gtk::Button::builder()
+        .label(gettext("Show Task"))
+        .css_classes(["cts-btn", "tk-small"])
+        .valign(gtk::Align::Center)
+        .build();
     let (weak, id) = (Rc::downgrade(win), task.id);
     show.connect_clicked(move |_| {
         if let Some(win) = weak.upgrade() {
