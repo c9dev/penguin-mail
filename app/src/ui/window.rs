@@ -72,6 +72,7 @@ mod invitation;
 mod link_menu;
 mod listing;
 mod loose;
+mod message_actions;
 mod message_menu;
 mod notice;
 mod on_screen;
@@ -627,6 +628,7 @@ impl MainWindow {
             // sidebar shade an `AdwNavigationSplitView` pane takes by
             // default.
             let settings = app.settings();
+            crate::ui::message_actions::list(&settings.message_actions);
             let nav = adw::NavigationSplitView::builder()
                 .sidebar(&list.page)
                 .content(&conversation.page)
@@ -1441,7 +1443,7 @@ impl MainWindow {
         self.redraw_notices();
     }
 
-    fn toast(&self, text: &str) {
+    pub(crate) fn toast(&self, text: &str) {
         self.toast_overlay().add_toast(
             adw::Toast::builder()
                 .title(toast_title(text))
@@ -4316,6 +4318,8 @@ impl MainWindow {
     /// (see `ui::add_account::preview`), `MAILRS_DEMO_FIRST_RUN` shows the
     /// first-run page over the sample accounts, and
     /// `MAILRS_DEMO_PREFERENCES` opens Preferences on a page by name,
+    /// `MAILRS_DEMO_NEW_MAIL` takes the messages it lists, by id and
+    /// separated by commas, as new mail for the message actions,
     /// and `MAILRS_DEMO_ACTION` activates a window action such as
     /// `shortcuts`, or one with a target such as `account-rules(int64
     /// 1)`. With a thread to open, the action waits for it, so
@@ -4338,6 +4342,11 @@ impl MainWindow {
             }
             if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
                 this.show_preferences_page(&page);
+            }
+            if let (Ok(ids), Some(app)) =
+                (std::env::var("MAILRS_DEMO_NEW_MAIL"), this.app.upgrade())
+            {
+                app.demo_new_mail(ids.split(',').map(str::to_string).collect());
             }
             if let Ok(query) = std::env::var("MAILRS_DEMO_SEARCH") {
                 this.list.open_search();
@@ -4847,6 +4856,7 @@ impl MainWindow {
                     view.set_hidden_lists(settings.hidden_list_notices.clone());
                 }
             }
+            Effect::MessageActions => crate::ui::message_actions::list(&settings.message_actions),
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());

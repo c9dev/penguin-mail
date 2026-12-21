@@ -38,6 +38,7 @@ const BLOCK_REMOTE_RULES: &str = r#"[
 ]"#;
 
 mod announce;
+mod automatic;
 mod calendar_file;
 mod composing;
 mod dictionaries;
@@ -104,6 +105,8 @@ pub struct App {
     /// The newest count for the tray, All Inboxes and each account's
     /// inbox, which the tray takes in order once it is up.
     tray_unread: tokio::sync::watch::Sender<(i64, Vec<AccountUnread>)>,
+    /// The message actions new mail started, waiting their turn.
+    automatic: automatic::Queue,
     /// What somebody picked on a new-mail notification.
     chosen: async_channel::Sender<notify::Request>,
     /// The new-mail notifications posted this run, by token, so a click
@@ -243,6 +246,7 @@ impl App {
             names: RefCell::new(HashMap::new()),
             tray: Arc::new(Mutex::new(None)),
             tray_unread: tokio::sync::watch::Sender::new((0, Vec::new())),
+            automatic: automatic::Queue::default(),
             chosen,
             issued: RefCell::default(),
             notifications: notifications::Notifications::new(gio_app, core_demo),
@@ -1946,6 +1950,7 @@ impl App {
     /// whose rules run on the server announces at once.
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
         if !self.core.rules_here(account_id) {
+            self.new_mail_for_actions(account_id, &message_ids);
             return self.announce(account_id, message_ids);
         }
         let this = Rc::clone(self);
@@ -1961,7 +1966,10 @@ impl App {
                 .read(move |c| announced(c, account_id, &message_ids))
                 .await
             {
-                Ok(found) => this.announce_found(account_id, found),
+                Ok(found) => {
+                    this.hand_new_mail(account_id, &found);
+                    this.announce_found(account_id, found)
+                }
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
                 }

@@ -42,6 +42,7 @@ mod mac_text_keys;
 #[cfg(target_os = "macos")]
 pub use mac_text_keys::install as mac_text_keys_install;
 pub mod manage_folders;
+pub mod message_actions;
 pub mod moving;
 pub mod narrow_header;
 pub mod notices;

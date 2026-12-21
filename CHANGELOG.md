@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Hand a message to a program of your own, such as a script that files it in a ticket system. Add message actions in Preferences, under Reading, and run one from a message's menu or the More menu. The program can answer with a line for the toast, or ask Penguin Mail to label, flag, mark or archive the message. Like a webhook, an action takes events: turn on New Mail to hand it each new message by itself, for example to let an AI agent sort your mail, and send a test message to check it first. docs/message-actions.md has the details.
 - Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
 - Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
