@@ -960,16 +960,18 @@ impl<A: Accounts> Outbox<A> {
         {
             return self.hold_again(message, at).await;
         }
-        Ok(self
-            .db
-            .write(move |c| {
-                let Some(mut message) = outbox::find(c, id)?.filter(|m| m.problem.is_none()) else {
-                    return Ok(None);
-                };
-                message.send_at = at;
-                Ok(outbox::update(c, &message)?.map(|_| message))
-            })
-            .await?)
+        // Claimed, so a try that is sending the message keeps its row and
+        // the new hour is refused, not written over it.
+        let Some(mut message) = self.find(id).await?.filter(|m| m.problem.is_none()) else {
+            return Ok(None);
+        };
+        if self.claim(id).await?.is_none() {
+            return Err(SyncError::Backend(BackendError::Invalid(gettext(
+                "It is being sent right now, so its time could not be changed.",
+            ))));
+        }
+        message.send_at = at;
+        Ok(self.store(&message).await?.map(|_| message))
     }
 
     /// Takes the waiting message `id` for this caller, or `None` when it

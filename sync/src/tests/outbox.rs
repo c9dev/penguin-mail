@@ -1260,6 +1260,34 @@ async fn a_message_whose_hour_comes_during_its_upload_goes_out_once() {
     assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 }
 
+/// A new hour picked while the message goes out is refused, rather than
+/// written over the row the sender holds.
+#[tokio::test]
+async fn a_new_hour_for_a_message_being_sent_is_refused() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Report");
+    later.send_at = now_millis() + 60_000;
+    let hour = later.send_at;
+    let Posted::Waiting(id) = outbox.schedule(later).await.unwrap() else {
+        panic!("Send Later keeps the message");
+    };
+    let mut held = h.fake.hold("users.drafts.send");
+
+    let sending = outbox.send_due(hour + 1);
+    let moving = async {
+        held.entered().await;
+        let moved = outbox.reschedule(id, hour + 86_400_000).await;
+        held.release();
+        moved
+    };
+    let (drained, moved) = tokio::join!(sending, moving);
+
+    assert_eq!(drained.unwrap().sent.len(), 1);
+    assert!(moved.is_err(), "{moved:?}");
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+}
+
 /// A message whose claim outlived a crash is not stuck for good: the
 /// claim lapses and the next pass sends it.
 #[tokio::test]
