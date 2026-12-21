@@ -369,6 +369,29 @@ async fn a_saved_draft_lives_in_drafts_and_saving_again_leaves_one() {
     assert_eq!(h.ids_in(MailSet::Role(Role::Sent)).await.len(), 1);
 }
 
+/// The server took the draft's message and the draft was discarded while
+/// it answered. The message went out, so the send says so and a copy goes
+/// in Sent, which on POP3 is the only record of it.
+#[tokio::test]
+async fn a_draft_discarded_while_it_is_sent_still_counts_as_sent() {
+    let h = pop3_harness(FakePop3::default(), RemoveSetting::Never).await;
+    let raw = b"From: me@example.org\r\nTo: ana@example.org\r\nSubject: Plan\r\n\r\nhello\r\n";
+    let saved = h.sync.save_draft(raw.to_vec(), None, None).await.unwrap();
+    let mut held = h.smtp.hold();
+
+    let sending = h.sync.send_draft(&saved.draft_id);
+    let discarding = async {
+        held.entered().await;
+        h.sync.delete_draft(&saved.draft_id).await.unwrap();
+        held.release();
+    };
+    let (sent, ()) = tokio::join!(sending, discarding);
+
+    assert!(matches!(sent.unwrap(), crate::DraftSent::Sent(_)));
+    assert_eq!(h.smtp.sent().len(), 1);
+    assert_eq!(h.ids_in(MailSet::Role(Role::Sent)).await.len(), 1);
+}
+
 #[tokio::test]
 async fn connect_pop3_keeps_rules_here_and_takes_a_confirmed_calendar_and_contacts() {
     let dir = tempfile::tempdir().unwrap();
