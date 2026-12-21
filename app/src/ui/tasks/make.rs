@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use gtk::glib;
 use mailrs_client::tasks::suggest::Suggested;
 use mailrs_client::tasks::words;
@@ -40,23 +40,40 @@ impl Tasks {
             .css_classes(["tk-make"])
             .build();
         column.append(&parts::label(&gettext("New Task"), &["tk-make-title"]));
-        column.append(&parts::label(&gettext("Name"), &["tk-lbl"]));
+        column.append(&parts::label(&gettext("Task"), &["tk-lbl"]));
         let name = gtk::Entry::builder()
             .text(&suggested.title)
             .max_length(300)
             .build();
-        crate::ui::name(&name, &gettext("Name"));
+        crate::ui::name(&name, &gettext("Task"));
         column.append(&name);
 
         column.append(&parts::label(&gettext("Due"), &["tk-lbl"]));
         let due = std::rc::Rc::new(std::cell::Cell::new(suggested.due));
-        let pills = gtk::Box::builder().spacing(6).build();
-        let choices: Vec<(String, Option<NaiveDate>)> = vec![
+        let pills = adw::WrapBox::builder()
+            .child_spacing(6)
+            .line_spacing(6)
+            .build();
+        // The day the message names comes first when it is not one of the
+        // usual choices, so it shows as chosen.
+        let monday = (2..=8)
+            .map(|days| words::after(today, days))
+            .find(|day| day.weekday() == chrono::Weekday::Mon)
+            .unwrap_or(today);
+        let mut choices: Vec<(String, Option<NaiveDate>)> = vec![
             (gettext("Today"), Some(today)),
             (gettext("Tomorrow"), Some(words::after(today, 1))),
-            (gettext("Next week"), Some(words::after(today, 7))),
+            (words::due_words(Some(monday), today), Some(monday)),
             (gettext("No date"), None),
         ];
+        if let Some(day) = suggested.due
+            && !choices.iter().any(|(_, d)| *d == Some(day))
+        {
+            choices.insert(
+                0,
+                (mailrs_client::format::short_date(day, today), Some(day)),
+            );
+        }
         let buttons: Vec<gtk::ToggleButton> = choices
             .iter()
             .map(|(label, day)| {

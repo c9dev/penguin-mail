@@ -828,6 +828,12 @@ impl MainWindow {
                             move || {
                                 if let Some(win) = weak.upgrade() {
                                     win.refresh_task_strips();
+                                    win.refresh_task_marks();
+                                    win.calendar.reload();
+                                    // A change in a reminder's time moves the next wake.
+                                    if let Some(app) = win.app.upgrade() {
+                                        app.check_event_reminders();
+                                    }
                                 }
                             }
                         }),
@@ -4649,6 +4655,7 @@ impl MainWindow {
             .read(|open| (open.account_id, open.thread_id.clone()))
         else {
             strips.set_visible(false);
+            self.conversation.set_task_added(false);
             return;
         };
         let target = mailrs_domain::Target::thread(account_id, thread_id.clone());
@@ -4682,7 +4689,20 @@ impl MainWindow {
                     today,
                 ));
             }
-            strips.set_visible(strips.first_child().is_some());
+            let any = strips.first_child().is_some();
+            strips.set_visible(any);
+            this.conversation.set_task_added(any);
+        });
+    }
+
+    /// Marks the list rows of conversations that have a task still open.
+    pub(super) fn refresh_task_marks(self: &Rc<Self>) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let found = this.core.read(mailrs_store::tasks::open_threads).await;
+            if let Ok(found) = found {
+                this.list.set_tasked(found.into_iter().collect());
+            }
         });
     }
 
@@ -4733,41 +4753,46 @@ impl MainWindow {
                 sent_at: Some(meta.date).filter(|d| *d > 0),
                 outgoing,
             };
-            let anchor = view.page.clone().upcast::<gtk::Widget>();
+            let anchor = view.add_task_anchor();
             this.tasks.new_task_popover(&anchor, link, suggested);
         });
     }
 
     /// Replies to the conversation just opened, once its bodies have
-    /// arrived: the reply needs the newest message's text.
+    /// arrived: the reply needs the newest message's text. It answers
+    /// only the conversation it was asked for, and drops the reply when
+    /// the person moves to another one.
     fn reply_when_ready(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
         let target = mailrs_domain::Target::thread(account_id, thread_id);
         let weak = Rc::downgrade(self);
-        let tries = std::cell::Cell::new(0);
+        let (looks, seen) = (std::cell::Cell::new(0), std::cell::Cell::new(false));
         glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
             let Some(win) = weak.upgrade() else {
                 return glib::ControlFlow::Break;
             };
-            tries.set(tries.get() + 1);
-            // The person moved to another conversation: the reply is not theirs to get.
-            if tries.get() > 2 && !win.conversation.is_showing(&target) {
-                return glib::ControlFlow::Break;
+            looks.set(looks.get() + 1);
+            let showing = win.conversation.is_showing(&target);
+            let ready = showing
+                && win
+                    .conversation
+                    .find(|open| open.answering(None, false))
+                    .is_some();
+            let next = reply_wait(looks.get(), showing, seen.get(), ready);
+            seen.set(seen.get() || showing);
+            match next {
+                ReplyWait::Keep => glib::ControlFlow::Continue,
+                ReplyWait::Stop => glib::ControlFlow::Break,
+                ReplyWait::Reply => {
+                    win.reply(&win.conversation, ReplyKind::Reply);
+                    glib::ControlFlow::Break
+                }
+                ReplyWait::GiveUp => {
+                    win.toast(&gettext(
+                        "The message did not load, so there is nothing to reply to yet",
+                    ));
+                    glib::ControlFlow::Break
+                }
             }
-            let ready = win
-                .conversation
-                .find(|open| open.answering(None, false))
-                .is_some();
-            if ready {
-                win.reply(&win.conversation, ReplyKind::Reply);
-                return glib::ControlFlow::Break;
-            }
-            if tries.get() >= 20 {
-                win.toast(&gettext(
-                    "The message did not load, so there is nothing to reply to yet",
-                ));
-                return glib::ControlFlow::Break;
-            }
-            glib::ControlFlow::Continue
         });
     }
 
@@ -5650,9 +5675,39 @@ fn arranged_room(
     room::Room::new(assistant_split, decide, apply)
 }
 
+/// What a reply waiting for its conversation does at one look.
+#[derive(Debug, PartialEq, Eq)]
+enum ReplyWait {
+    Keep,
+    Reply,
+    /// The person moved to another conversation: the reply is not theirs to get.
+    Stop,
+    GiveUp,
+}
+
+/// `looks` counts looks so far; `seen` is whether the conversation was
+/// on screen at an earlier look.
+fn reply_wait(looks: u32, showing: bool, seen: bool, ready: bool) -> ReplyWait {
+    match (showing, seen) {
+        (false, true) => ReplyWait::Stop,
+        (true, _) if ready => ReplyWait::Reply,
+        _ if looks >= 20 => ReplyWait::GiveUp,
+        _ => ReplyWait::Keep,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reply_waits_for_its_own_conversation_and_drops_when_the_reader_leaves() {
+        // Another conversation is open and ready: this reply is not for it.
+        assert_eq!(reply_wait(1, false, false, false), ReplyWait::Keep);
+        assert_eq!(reply_wait(2, true, false, true), ReplyWait::Reply);
+        assert_eq!(reply_wait(3, false, true, false), ReplyWait::Stop);
+        assert_eq!(reply_wait(20, true, true, false), ReplyWait::GiveUp);
+    }
 
     #[cfg(not(windows))]
     #[test]

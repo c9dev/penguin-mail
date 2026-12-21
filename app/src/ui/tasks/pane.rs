@@ -688,6 +688,7 @@ impl Tasks {
         let card = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["tk-card", "tk-mail"])
+            .overflow(gtk::Overflow::Hidden)
             .build();
         let Some(link) = &task.link else { return block };
         let head = gtk::Box::builder().spacing(7).css_classes(["tk-m"]).build();

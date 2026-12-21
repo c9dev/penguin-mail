@@ -158,8 +158,8 @@ fn date(column: &'static str, text: Option<String>) -> Result<Option<NaiveDate>>
 }
 
 pub fn lists(conn: &Connection) -> Result<Vec<List>> {
-    let mut stmt =
-        conn.prepare_cached("SELECT id, name, color, position FROM task_lists ORDER BY position, id")?;
+    let mut stmt = conn
+        .prepare_cached("SELECT id, name, color, position FROM task_lists ORDER BY position, id")?;
     let rows = stmt.query_map([], |row| {
         Ok(List {
             id: row.get(0)?,
@@ -203,8 +203,12 @@ const COLUMNS: &str = "id, list_id, title, notes, due, remind, repeat, done_at, 
      account_id, thread_id, message_id, from_name, from_email, subject, snippet, done_on_reply, reminded, repeat_from, sent_at, outgoing";
 
 fn to_task(row: &Row<'_>) -> rusqlite::Result<Result<Task>> {
-    let (due, remind, repeat, reminded): (Option<String>, Option<String>, Option<String>, Option<String>) =
-        (row.get(4)?, row.get(5)?, row.get(6)?, row.get(17)?);
+    let (due, remind, repeat, reminded): (
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+    ) = (row.get(4)?, row.get(5)?, row.get(6)?, row.get(17)?);
     let repeat_from: Option<String> = row.get(18)?;
     let thread_id: Option<String> = row.get(10)?;
     let link = thread_id.map(|thread_id| -> rusqlite::Result<Link> {
@@ -240,7 +244,9 @@ fn to_task(row: &Row<'_>) -> rusqlite::Result<Result<Task>> {
             notes,
             due: date("tasks.due", due)?,
             remind: remind
-                .map(|t| NaiveTime::parse_from_str(&t, CLOCK).map_err(|_| corrupt("tasks.remind", &t)))
+                .map(|t| {
+                    NaiveTime::parse_from_str(&t, CLOCK).map_err(|_| corrupt("tasks.remind", &t))
+                })
                 .transpose()?,
             repeat: repeat
                 .map(|t| t.parse().map_err(|()| corrupt("tasks.repeat", &t)))
@@ -307,9 +313,23 @@ pub fn for_thread(conn: &Connection, account_id: AccountId, thread_id: &str) -> 
     )
 }
 
+/// The conversations that have a task still open, for the list's task mark.
+pub fn open_threads(conn: &Connection) -> Result<Vec<(AccountId, String)>> {
+    Ok(conn
+        .prepare_cached(
+            "SELECT DISTINCT account_id, thread_id FROM tasks \
+             WHERE account_id IS NOT NULL AND done_at IS NULL",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
 /// The tasks due from `first` to `last`, both included, for the calendar.
 pub fn between(conn: &Connection, first: NaiveDate, last: NaiveDate) -> Result<Vec<Task>> {
-    let (first, last) = (first.format(DATE).to_string(), last.format(DATE).to_string());
+    let (first, last) = (
+        first.format(DATE).to_string(),
+        last.format(DATE).to_string(),
+    );
     read_tasks(conn, "WHERE due BETWEEN ?1 AND ?2", params![first, last])
 }
 
@@ -336,7 +356,8 @@ fn values(task: &Task) -> rusqlite::ParamsFromIter<Vec<Value>> {
         text(task.repeat.map(|r| r.as_str().to_string())),
         task.done_at.map_or(Value::Null, Value::Integer),
         Value::Integer(task.created_at),
-        link.and_then(|l| l.account_id).map_or(Value::Null, Value::Integer),
+        link.and_then(|l| l.account_id)
+            .map_or(Value::Null, Value::Integer),
         text(link.map(|l| l.thread_id.clone())),
         text(link.map(|l| l.message_id.clone())),
         text(link.and_then(|l| l.from.name.clone())),
@@ -346,7 +367,8 @@ fn values(task: &Task) -> rusqlite::ParamsFromIter<Vec<Value>> {
         Value::Integer(task.done_on_reply.into()),
         day(task.reminded),
         day(task.repeat_from),
-        link.and_then(|l| l.sent_at).map_or(Value::Null, Value::Integer),
+        link.and_then(|l| l.sent_at)
+            .map_or(Value::Null, Value::Integer),
         Value::Integer(link.is_some_and(|l| l.outgoing).into()),
     ])
 }
@@ -381,7 +403,10 @@ pub fn save(conn: &Connection, task: &Task) -> Result<i64> {
         conn.last_insert_rowid()
     } else {
         conn.execute(
-            &format!("UPDATE tasks SET ({NAMES}) = ({MARKS}) WHERE id = {}", task.id),
+            &format!(
+                "UPDATE tasks SET ({NAMES}) = ({MARKS}) WHERE id = {}",
+                task.id
+            ),
             values(task),
         )?;
         task.id
@@ -409,7 +434,10 @@ pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
     }
     for task in &removed.tasks {
         conn.execute(
-            &format!("INSERT INTO tasks (id, {NAMES}) VALUES ({}, {MARKS})", task.id),
+            &format!(
+                "INSERT INTO tasks (id, {NAMES}) VALUES ({}, {MARKS})",
+                task.id
+            ),
             values(task),
         )?;
         put_steps(conn, task, task.id)?;
@@ -464,7 +492,10 @@ pub fn tick(
 pub fn untick(conn: &Connection, id: i64, next: Option<&Task>) -> Result<()> {
     conn.execute("UPDATE tasks SET done_at = NULL WHERE id = ?1", params![id])?;
     if let Some(made) = next
-        && read_tasks(conn, "WHERE id = ?1", params![made.id])?.pop().as_ref() == Some(made)
+        && read_tasks(conn, "WHERE id = ?1", params![made.id])?
+            .pop()
+            .as_ref()
+            == Some(made)
     {
         conn.execute("DELETE FROM tasks WHERE id = ?1", params![made.id])?;
     }
@@ -521,8 +552,12 @@ pub fn set(conn: &Connection, id: i64, fields: &[Field]) -> Result<()> {
     let day = |d: &Option<NaiveDate>| d.map(|d| d.format(DATE).to_string());
     for field in fields {
         match field {
-            Field::Title(t) => conn.execute("UPDATE tasks SET title = ?2 WHERE id = ?1", params![id, t])?,
-            Field::Notes(n) => conn.execute("UPDATE tasks SET notes = ?2 WHERE id = ?1", params![id, n])?,
+            Field::Title(t) => {
+                conn.execute("UPDATE tasks SET title = ?2 WHERE id = ?1", params![id, t])?
+            }
+            Field::Notes(n) => {
+                conn.execute("UPDATE tasks SET notes = ?2 WHERE id = ?1", params![id, n])?
+            }
             Field::Due(d) => conn.execute(
                 "UPDATE tasks SET due = ?2, reminded = NULL, repeat_from = NULL WHERE id = ?1",
                 params![id, day(d)],
@@ -535,10 +570,14 @@ pub fn set(conn: &Connection, id: i64, fields: &[Field]) -> Result<()> {
                 "UPDATE tasks SET repeat = ?2, repeat_from = NULL WHERE id = ?1",
                 params![id, r.map(Repeat::as_str)],
             )?,
-            Field::List(l) => conn.execute("UPDATE tasks SET list_id = ?2 WHERE id = ?1", params![id, l])?,
-            Field::DoneOnReply(on) => {
-                conn.execute("UPDATE tasks SET done_on_reply = ?2 WHERE id = ?1", params![id, on])?
-            }
+            Field::List(l) => conn.execute(
+                "UPDATE tasks SET list_id = ?2 WHERE id = ?1",
+                params![id, l],
+            )?,
+            Field::DoneOnReply(on) => conn.execute(
+                "UPDATE tasks SET done_on_reply = ?2 WHERE id = ?1",
+                params![id, on],
+            )?,
             Field::Steps(steps) => {
                 conn.execute("DELETE FROM task_steps WHERE task_id = ?1", params![id])?;
                 for (position, step) in steps.iter().enumerate() {

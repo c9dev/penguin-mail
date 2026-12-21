@@ -380,6 +380,13 @@ impl Tasks {
         this.draw_head();
         this.install_actions(&this.page);
         this.refresh_badge();
+        // The window, which draws the task marks and strips, is not built yet.
+        let weak = Rc::downgrade(&this);
+        glib::idle_add_local_once(move || {
+            if let Some(this) = weak.upgrade() {
+                (this.hooks.changed)();
+            }
+        });
         this
     }
 
@@ -1491,7 +1498,9 @@ pub(super) fn strip(
     today: NaiveDate,
 ) -> gtk::Box {
     let hue = list.map_or(0, |l| hue_of(&l.color));
-    let bar = gtk::Box::builder().css_classes(["tk-strip"]).build();
+    let bar = gtk::Box::builder()
+        .css_classes(["tk-strip".to_string(), format!("tk-hue-{hue}")])
+        .build();
     bar.append(&tasks.circle(task, hue));
     let text = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)

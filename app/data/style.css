@@ -455,6 +455,7 @@ flowboxchild:focus-visible > .recipient-chip {
 .flag-gray { color: #6f8396; }
 .flag-swatch { padding: 6px; min-width: 20px; min-height: 20px; }
 .thread-row .vip.marker { color: #e5a50a; opacity: 1; }
+.thread-row .task.marker { color: var(--accent-color); opacity: 1; }
 /* The VIPs star and the Flagged row keep Apple Mail's own colours. */
 .sidebar-vip { color: #e5a50a; }
 
@@ -2673,7 +2674,6 @@ button.tk-r:focus-visible { outline: 2px solid var(--accent-color); outline-offs
 .app-dark .tk-rv.late { color: #ff9088; }
 .tk-ric { color: alpha(currentColor, 0.72); }
 .tk-lbl { font-size: 0.89em; font-weight: 800; margin-bottom: 7px; }
-.tk-mail { overflow: hidden; }
 .tk-m { padding: 12px 14px 10px 8px; }
 .tk-from { font-weight: 700; }
 .tk-subject { font-size: 0.89em; }
@@ -2802,6 +2802,7 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
 .tk-make .tk-pill { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 0.89em; font-weight: 600; background: var(--pill-bg); box-shadow: none; }
 .tk-make .tk-pill:checked { background: color-mix(in srgb, var(--accent-bg-color) 24%, var(--view-bg-color)); color: var(--accent-color); }
 .tk-strips { padding: 8px 36px 0; border-spacing: 6px; }
-.tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--view-bg-color)); }
-.app-dark .tk-strip { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--view-bg-color)); }
+.tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--tk-c) 16%, var(--view-bg-color)); }
+.app-dark .tk-strip { background: color-mix(in srgb, var(--tk-c) 26%, var(--view-bg-color)); }
+.tk-strip .cts-btn { background: alpha(currentColor, 0.09); border-color: transparent; box-shadow: none; }
 .tk-strip-sub { font-size: 0.85em; color: alpha(currentColor, 0.8); }
