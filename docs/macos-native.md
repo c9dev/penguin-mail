@@ -64,6 +64,12 @@ Homebrew's GTK, and packaged by `scripts/package-macos.sh`.
    under `macos/Sources` through `scripts/extract-swift-po.py`, which takes
    only the plain string given to `tr`. A new string needs European
    Portuguese in `po/pt_PT.po` in the same change.
+6. **What GTK has, the Mac has.** A feature added to the GTK app comes to
+   this app in the same change, or `macos/parity.toml` lists it: `missing`
+   with a follow-up below, `linux_only`, or `mac_has` where this app does it
+   its own way. `scripts/mac-parity.py` fails on a string only the GTK app
+   shows that the file does not cover. `AGENTS.md`, under "Two front ends",
+   says what to do after bringing `main` in.
 
 ## Quitting
 
@@ -110,9 +116,9 @@ gives them.
 Accounts and signing in are all here. A first start opens a welcome, and the
 sidebar's plus button and Penguin Mail > Add Account open the same sheet. It
 signs in with a password or an app password, with Server Settings typed by
-hand, with Exchange or a calendar alone, through the browser for Google,
-Microsoft and JMAP servers, and through a Google project of the person's
-own. A server certificate the system does not trust is shown for review
+hand, with Exchange or a calendar alone, through the browser for Google
+and Microsoft, and through a Google project of the person's own. Switch to
+JMAP signs a JMAP server in through the browser; Add Account does not yet. A server certificate the system does not trust is shown for review
 before anything is kept. An account's menu in the sidebar holds Sign In
 Again, Review Certificate, Switch to JMAP, Add Shared Mailbox (Microsoft
 365) and Hide My Email. A secret the keychain refuses or lacks shows "Sign in
@@ -137,7 +143,8 @@ assistant's switches, connections, web search, MCP servers, skills and Other
 AI Apps, described below. Settings > Writing holds Signing and Encryption
 where gpg or gpgsm is installed, described below.
 
-The main window is at parity with the GTK app. Several rows can be selected,
+The main window matches the GTK app, apart from what `macos/parity.toml`
+lists as missing. Several rows can be selected,
 across accounts, and an action acts on all of them with one toast and one
 Undo; Edit > Undo takes it back. A flag has its seven colors. The sidebar
 holds Favorites, VIPs, the flag colors, the Outbox, Send Later, Remind Me,
@@ -166,7 +173,8 @@ Code for a sign-in code); a click opens the thread, and a notice goes when
 its mail is read anywhere. The window follows every setting at once: preview
 lines, density, text size, layout, VIPs, categories and the rest.
 
-The composer is at parity with the GTK app. Recipients are chips with
+The composer matches the GTK app, apart from what `macos/parity.toml` lists
+as missing. Recipients are chips with
 suggestions from the address book, and a chip drags between To, Cc and Bcc.
 The From row offers each address an account sends as, a suffix on it
 (`name+suffix@`) and a masked address Rust makes. The body is written in a
@@ -179,6 +187,13 @@ text; a picture a signature names by address is fetched and drawn when it
 arrives. The system spell checker uses the languages Settings > Writing
 gives each account and leaves the words you kept alone. Templates fill their
 placeholders in at the cursor and Save as Template keeps what is written.
+Write with AI, the sparkle at the start of the toolbar while a model is set
+up, writes, improves, corrects or translates the selected words or the
+writer's part above the signature, and on a reply suggests one from the
+conversation. A review shows where the words go, takes the instruction and
+lets the suggestion be edited before Apply to Draft puts it in one step
+Undo takes back; it refuses when the draft changed meanwhile. The menu, the
+held part and the model call are `client::compose::writing`'s, as in GTK.
 The Security menu signs and encrypts where gpg or gpgsm is installed, says
 why Encrypt is off, and wears a shield while the message goes out protected;
 the same menu asks for a read receipt. Send Later, Undo Send, a message that
@@ -391,6 +406,45 @@ with what it costs, so the owner can order it. Each has a task in
 - **A menu bar extra, start at login, and an update check.** New on a
   Mac rather than a gap: they need decisions about a Login Item and where the
   app is updated from.
+
+The sweep of 2026-12-21 compared every string only the GTK app shows with
+the Mac app and found these besides. `scripts/mac-parity.py --missing` lists
+the strings of each, from `macos/parity.toml`.
+
+- **Run Rule Now and Run All Rules Now** (`ui/rules/run.rs`): pick a folder,
+  see what would change, run, Undo. Nothing in ffi calls
+  `mailrs_sync::rules::run_now`. Medium.
+- **Composer formatting:** font, size, text and highlight color, underline
+  and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
+  them. Default Text Style in Settings goes with it. Medium to large.
+- **Send as Plain Text, Describe Picture, opening an attached file, and the
+  words of a link** in the composer. Small each; Describe Picture is J22.
+- **Signature tools:** the Signature Separator switch, Bold, Italic and Link
+  buttons with Command-B, I and K over the signature box, and its Preview.
+  Small.
+- **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
+  token choice, the calendar app password and Use IMAP Instead; the POP3
+  offer when a server has one; and "Could not reach {host}". ffi has most of
+  the parts. Medium.
+- **Gmail app password help:** why Google's page may say the setting is not
+  available, and that a password change removes app passwords. Small.
+- **Calendar:** Subscribe to Calendar Link with no account and Refresh on
+  such a calendar (`Core::subscribe_to_link`, `Core::refresh_link`), the
+  empty page when no account reaches a calendar, the reason a link calendar
+  failed, and moving or resizing an event with Shift and the arrow keys,
+  which VoiceOver already announces. Small to medium.
+- **Per-account Calendar for Invitations and Save New Contacts To**, and
+  **Find Again** for an account's servers. Small.
+- **Tags** for Outlook accounts, the Archive folder toast, the Restart button
+  on the language notice, the follow-up banner over All Inboxes, the "On the
+  server" chip on a Send Later row, a refused rule change, and the notice
+  that the preferences file could not be read. Small each, apart from Tags.
+- **The "alias" mark on a model** in Settings > AI, which ffi already sends.
+  Small.
+- **Color themes** (the gallery, a light and a dark theme, Use the Theme's
+  Accent, theme import) and **Seasonal Touches**. Large, and each could be
+  ruled a difference: the Mac follows the system's appearance. Until the
+  owner rules, they are listed as missing.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

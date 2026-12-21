@@ -23,6 +23,7 @@ run after your last edit:
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 scripts/update-po.sh --check      # stale? run scripts/update-po.sh, commit the result
+scripts/mac-parity.py             # a GTK feature the Mac app lacks and macos/parity.toml does not list
 scripts/a11y-names.sh             # only when you touched the UI; exits 1 on an unnamed control
 ```
 
@@ -116,6 +117,31 @@ that only moves `HOME` still reaches your own gpg-agent, and a secret
 key it imports lands in your keyring.
 Render SVGs with `rsvg-convert`: ImageMagick mangles gradients and makes
 a good icon look broken.
+
+## Two front ends
+
+Penguin Mail has two front ends over the same Rust: the GTK app in `app/`
+(Linux, Windows, and macOS 14 and 15) and the SwiftUI app in `macos/`
+(macOS 26 and later), which reaches Rust through `ffi/`. They are one
+product, so a feature a person can use in one belongs in the other.
+
+- **Build it once.** What a window decides goes into `client` or `sync`,
+  and both front ends call it; only the drawing is per front end. Moving
+  GTK logic out of `app/` first is part of the change, not a refactor for
+  later. `docs/macos-native.md` has the Mac app's rules.
+- **Ship both, or say why not.** A change that adds or changes something a
+  person sees in the GTK app makes the same change in the Mac app, with
+  its ffi call and Swift view. When that cannot happen in the same change,
+  or the feature makes no sense on a Mac, `macos/parity.toml` says so:
+  `missing` (with a follow-up in `docs/macos-native.md`), `linux_only`, or
+  `mac_has` when the Mac does it its own way. `scripts/mac-parity.py` finds
+  every string only the GTK app shows and fails on one the file does not
+  cover, and on an entry that no longer applies.
+- **Bringing `main` into a Mac branch.** After a rebase or a merge, run
+  `scripts/update-po.sh` and `scripts/mac-parity.py`. A new line is a GTK
+  feature `main` added: port it, or list it as `missing`. Where both sides
+  changed the same GTK code, keep `main`'s behavior and move it into the
+  shared code the branch made, so the Mac gets it too.
 
 ## How the code is shaped
 
