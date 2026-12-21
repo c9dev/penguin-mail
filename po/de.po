@@ -131,6 +131,22 @@ msgstr ""
 "Browser hinzu. Penguin Mail ist mit GTK und libadwaita gebaut und passt am "
 "besten zu GNOME, läuft aber auf jeder Linux-Arbeitsumgebung."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "E-Mail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "Mail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "Posteingang"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Alle Ihre Konten in einem Posteingang, mit geöffneter Antwort"
@@ -14961,10 +14977,8 @@ msgstr[0] "{named} und {count} weitere Person"
 msgstr[1] "{named} und {count} weitere Personen"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "Von {address}"
+msgstr "ich ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17690,18 +17704,6 @@ msgstr "Als kein Spam markieren"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Nach {folder} verschieben"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "E-Mail"
-
-#~ msgid "mail"
-#~ msgstr "Mail"
-
-#~ msgid "inbox"
-#~ msgstr "Posteingang"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Speicherwarnung bis zum nächsten Start ausblenden"

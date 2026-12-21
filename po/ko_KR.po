@@ -123,6 +123,22 @@ msgstr ""
 "다. GTK와 libadwaita로 만든 Penguin Mail은 GNOME에 잘 어울리며 모든 Linux 데"
 "스크톱에서 실행됩니다."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "이메일"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "메일"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "받은편지함"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "모든 계정이 모인 받은편지함과 열린 답장"
@@ -14371,10 +14387,8 @@ msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} 외 {count}명"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "발신자 {address}"
+msgstr "나 ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17008,18 +17022,6 @@ msgstr "스팸 아님으로 표시"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "이메일"
-
-#~ msgid "mail"
-#~ msgstr "메일"
-
-#~ msgid "inbox"
-#~ msgstr "받은편지함"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "다음 실행까지 저장 공간 경고 숨기기"

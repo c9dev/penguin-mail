@@ -132,6 +132,22 @@ msgstr ""
 "в браузере. Penguin Mail создан на GTK и libadwaita и лучше всего подходит "
 "для GNOME, но работает в любом окружении рабочего стола Linux."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "почта"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "письма"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "входящие"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Все ваши учётные записи в общих входящих, с открытым ответом"
@@ -14927,10 +14943,8 @@ msgstr[1] "{named} и ещё {count}"
 msgstr[2] "{named} и ещё {count}"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "От {address}"
+msgstr "я ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17631,18 +17645,6 @@ msgstr "Отметить как не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Переместить в {folder}"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "почта"
-
-#~ msgid "mail"
-#~ msgstr "письма"
-
-#~ msgid "inbox"
-#~ msgstr "входящие"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Скрыть предупреждение о хранилище до следующего запуска"

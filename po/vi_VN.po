@@ -126,6 +126,22 @@ msgstr ""
 "duyệt. Penguin Mail được xây dựng với GTK và libadwaita, phù hợp nhất với "
 "GNOME nhưng chạy được trên mọi môi trường Linux."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "email"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "thư"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "hộp thư đến"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Mọi tài khoản trong một hộp thư đến, với thư trả lời đang mở"
@@ -14410,10 +14426,8 @@ msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} và {count} người khác"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "Từ {address}"
+msgstr "tôi ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17038,18 +17052,6 @@ msgstr "Đánh dấu không phải thư rác"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Chuyển vào {folder}"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "email"
-
-#~ msgid "mail"
-#~ msgstr "thư"
-
-#~ msgid "inbox"
-#~ msgstr "hộp thư đến"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"

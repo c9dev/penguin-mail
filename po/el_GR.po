@@ -133,6 +133,22 @@ msgstr ""
 "και ταιριάζει καλύτερα στο GNOME, αλλά λειτουργεί σε κάθε επιφάνεια εργασίας "
 "Linux."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "ηλεκτρονικό ταχυδρομείο"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "αλληλογραφία"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "εισερχόμενα"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Όλοι οι λογαριασμοί σας σε κοινά εισερχόμενα, με μια απάντηση ανοιχτή"
@@ -15034,10 +15050,8 @@ msgstr[0] "{named} και {count} ακόμη"
 msgstr[1] "{named} και {count} ακόμη"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "Από {address}"
+msgstr "εγώ ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17794,18 +17808,6 @@ msgstr "Σήμανση ως μη ανεπιθύμητο"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Μετακίνηση σε {folder}"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "ηλεκτρονικό ταχυδρομείο"
-
-#~ msgid "mail"
-#~ msgstr "αλληλογραφία"
-
-#~ msgid "inbox"
-#~ msgstr "εισερχόμενα"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Απόκρυψη προειδοποίησης χώρου έως την επόμενη εκκίνηση"

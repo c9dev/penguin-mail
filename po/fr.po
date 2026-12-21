@@ -132,6 +132,22 @@ msgstr ""
 "navigateur. Penguin Mail est conçu avec GTK et libadwaita et s’intègre au "
 "mieux à GNOME, mais il fonctionne sur n’importe quel bureau Linux."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "courriel"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "courrier"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "boîte de réception"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr ""
@@ -14905,10 +14921,8 @@ msgstr[0] "{named}, et {count} autre"
 msgstr[1] "{named}, et {count} autres"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "De {address}"
+msgstr "moi ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17628,18 +17642,6 @@ msgstr "Marquer comme non indésirable"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Déplacer vers {folder}"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "courriel"
-
-#~ msgid "mail"
-#~ msgstr "courrier"
-
-#~ msgid "inbox"
-#~ msgstr "boîte de réception"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Masquer l’alerte d’espace jusqu’au prochain lancement"

@@ -132,6 +132,22 @@ msgstr ""
 "Penguin Mail korzysta z GTK i libadwaita. Najlepiej pasuje do GNOME, ale "
 "działa w każdym środowisku graficznym Linuksa."
 
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
+msgid "gmail"
+msgstr "gmail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
+msgid "email"
+msgstr "e-mail"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
+msgid "mail"
+msgstr "poczta"
+
+#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
+msgid "inbox"
+msgstr "skrzynka odbiorcza"
+
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Wszystkie konta we wspólnej skrzynce odbiorczej, z otwartą odpowiedzią"
@@ -14902,10 +14918,8 @@ msgstr[1] "{named} i {count} inni"
 msgstr[2] "{named} i {count} innych"
 
 #: client/src/render.rs:792
-#, fuzzy
-#| msgid "From {address}"
 msgid "me ({address})"
-msgstr "Od {address}"
+msgstr "ja ({address})"
 
 #: client/src/render.rs:796
 msgid "me"
@@ -17596,18 +17610,6 @@ msgstr "Oznacz jako pożądaną pocztę"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Przenieś do {folder}"
-
-#~ msgid "gmail"
-#~ msgstr "gmail"
-
-#~ msgid "email"
-#~ msgstr "e-mail"
-
-#~ msgid "mail"
-#~ msgstr "poczta"
-
-#~ msgid "inbox"
-#~ msgstr "skrzynka odbiorcza"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Ukryj ostrzeżenie o miejscu do następnego uruchomienia"
