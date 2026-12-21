@@ -16712,19 +16712,19 @@ msgstr "Outlook không có tệp để chia sẻ."
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook không thể chuyển sự kiện sang lịch khác."
 
-#: sync/src/services/microsoft/calendar.rs:956
+#: sync/src/services/microsoft/calendar.rs:962
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook không thể xóa lịch khỏi danh sách."
 
-#: sync/src/services/microsoft/calendar.rs:961
+#: sync/src/services/microsoft/calendar.rs:967
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook không thể ẩn lịch trên mọi thiết bị."
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:972
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook không thể đăng ký lịch bằng địa chỉ."
 
-#: sync/src/services/microsoft/calendar.rs:970
+#: sync/src/services/microsoft/calendar.rs:976
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook không có lịch khác để thêm."
 

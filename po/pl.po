@@ -17269,19 +17269,19 @@ msgstr "Outlook nie ma plików do udostępnienia."
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook nie może przenieść wydarzenia do innego kalendarza."
 
-#: sync/src/services/microsoft/calendar.rs:956
+#: sync/src/services/microsoft/calendar.rs:962
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook nie może usunąć kalendarza z listy."
 
-#: sync/src/services/microsoft/calendar.rs:961
+#: sync/src/services/microsoft/calendar.rs:967
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook nie może ukryć kalendarza na wszystkich twoich urządzeniach."
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:972
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook nie może zasubskrybować kalendarza za pomocą jego adresu."
 
-#: sync/src/services/microsoft/calendar.rs:970
+#: sync/src/services/microsoft/calendar.rs:976
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook nie ma innych kalendarzy do dodania."
 

@@ -16683,19 +16683,19 @@ msgstr "Outlook에 공유할 파일이 없습니다."
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook은 일정을 다른 캘린더로 이동할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:956
+#: sync/src/services/microsoft/calendar.rs:962
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook은 목록에서 캘린더를 제거할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:961
+#: sync/src/services/microsoft/calendar.rs:967
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook은 모든 기기에서 캘린더를 숨길 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:972
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook은 주소로 캘린더를 구독할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:970
+#: sync/src/services/microsoft/calendar.rs:976
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook에 추가할 다른 캘린더가 없습니다."
 
