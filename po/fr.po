@@ -17290,19 +17290,19 @@ msgstr "Outlook n’a pas de fichiers à partager."
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook ne peut pas déplacer un événement vers un autre agenda."
 
-#: sync/src/services/microsoft/calendar.rs:956
+#: sync/src/services/microsoft/calendar.rs:962
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook ne peut pas retirer un agenda de la liste."
 
-#: sync/src/services/microsoft/calendar.rs:961
+#: sync/src/services/microsoft/calendar.rs:967
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook ne peut pas masquer un agenda sur tous vos appareils."
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:972
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook ne peut pas s’abonner à un agenda par son adresse."
 
-#: sync/src/services/microsoft/calendar.rs:970
+#: sync/src/services/microsoft/calendar.rs:976
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook n’a pas d’autres agendas à ajouter."
 
