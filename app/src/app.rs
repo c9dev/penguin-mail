@@ -1061,13 +1061,10 @@ impl App {
         Ok(loaded)
     }
 
-    /// What the store said of how each account signs in, as
-    /// `reload_accounts` last read it.
-    pub fn sign_in_facts(&self) -> mailrs_client::account_status::SignInFacts {
-        mailrs_client::account_status::SignInFacts {
-            google: self.google_sign_ins.borrow().clone(),
-            through_browser: self.through_browser.borrow().clone(),
-        }
+    /// Whether `account_id` signs in again in the browser, which the Sign
+    /// In notice says, as `reload_accounts` last read it.
+    pub fn signs_in_through_browser(&self, account_id: AccountId) -> bool {
+        self.through_browser.borrow().contains(&account_id)
     }
 
     pub fn microsoft_owner(&self, account_id: AccountId) -> Option<Account> {

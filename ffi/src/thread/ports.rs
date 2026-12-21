@@ -278,6 +278,17 @@ impl Desk for Ports {
             .unwrap_or_default()
     }
 
+    fn several_addresses(&self) -> bool {
+        let known = self.known.borrow();
+        let addresses: Vec<String> = known
+            .accounts
+            .iter()
+            .filter(|account| !account.mail_off)
+            .flat_map(|account| self.sender_addresses(account.id).1)
+            .collect();
+        mailrs_client::render::several_addresses(addresses.iter().map(String::as_str))
+    }
+
     fn images_allowed(&self, senders: &[String]) -> bool {
         let remote = self.settings.settings().remote_images;
         mailrs_client::images::allowed_for(remote, &self.known.borrow().image_senders, senders)

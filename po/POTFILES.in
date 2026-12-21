@@ -112,7 +112,6 @@ app/src/ui/invitation.rs
 client/src/invitation/strip.rs
 app/src/ui/key_import.rs
 app/src/ui/mod.rs
-app/src/ui/moving.rs
 app/src/ui/notices.rs
 app/src/ui/own_project.rs
 app/src/ui/permission.rs

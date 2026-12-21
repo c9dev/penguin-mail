@@ -49,6 +49,7 @@ extension MainModel {
         .listShape, .pullToRefresh, .bookings, .accounts, .rowColors, .rowAppearance, .shortcuts,
         .mailLayout, .smartMailboxes, .vips, .followUps, .categories, .assistant, .textSize,
         .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices, .seasonal,
+        .iconStyle,
     ]
 
     public static func handling(_ kind: EffectKind) -> EffectHandling {
@@ -72,6 +73,7 @@ extension MainModel {
         case .toolbar: .elsewhere("The system's toolbar customization keeps its own.")
         case .listNotices: .elsewhere("Rust redraws each open conversation's band.")
         case .seasonal: .elsewhere("The Mac app has no holiday look.")
+        case .iconStyle: .elsewhere("The Mac app draws SF Symbols, not the GTK icon styles.")
         }
     }
 

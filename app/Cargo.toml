@@ -33,6 +33,7 @@ mailrs-smime.workspace = true
 # `gtk-4-20` features below turn on what newer ones add.
 adw = { workspace = true, features = ["v1_7"] }
 anyhow.workspace = true
+roxmltree.workspace = true
 thiserror.workspace = true
 reqwest.workspace = true
 sha2.workspace = true
