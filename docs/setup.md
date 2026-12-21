@@ -445,16 +445,18 @@ says what kind they are (`packaging-rpm`, `packaging-debian`,
 Ubuntu .deb and tarball; a Debian 13 .deb is built with
 `scripts/package-debian.sh` and updated by hand).
 The macOS app uses the native build. Its WebKit view and app menu use macOS
-instead of Linux's WebKitGTK and tray.
+instead of Linux's WebKitGTK and tray. The Windows installer sets up a
+per-user copy; a Scoop bucket in the same repository installs and updates
+it with `scoop update penguin-mail`.
 
-| | .deb | rpm | Arch | Flatpak | Snap | macOS app |
-|---|---|---|---|---|---|---|
-| Updates | Install in the app, or the apt repository | the dnf repository | pacman, by hand | the Flatpak remote | Snap Store | `brew upgrade`, or replace the app from a release zip |
-| GnuPG | system | system | system | runtime's `gpg`, on `~/.gnupg` | snap's `gpg`, on a keyring inside the snap | install separately |
-| Assistant skills | yes | yes | yes | no | no | no |
-| Claude Code, MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH |
-| Tray icon | yes | yes | yes | yes | yes | no |
-| Start at login | autostart file | autostart file | autostart file | Background portal | snapd autostart | no |
+| | .deb | rpm | Arch | Flatpak | Snap | macOS app | Windows |
+|---|---|---|---|---|---|---|---|
+| Updates | Install in the app, or the apt repository | the dnf repository | pacman, by hand | the Flatpak remote | Snap Store | `brew upgrade`, or replace the app from a release zip | Install in the app, or `scoop update` |
+| GnuPG | system | system | system | runtime's `gpg`, on `~/.gnupg` | snap's `gpg`, on a keyring inside the snap | install separately | Gpg4win's, optional |
+| Assistant skills | yes | yes | yes | no | no | no | yes |
+| Claude Code, MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH | yes |
+| Tray icon | yes | yes | yes | yes | yes | no | yes |
+| Start at login | autostart file | autostart file | autostart file | Background portal | snapd autostart | no | a registry entry the app writes |
 
 - **Updates.** The .deb checks GitHub once a day and offers Install,
   which downloads the new .deb and installs it through apt; `apt upgrade`
@@ -468,7 +470,10 @@ instead of Linux's WebKitGTK and tray.
   updates with `brew upgrade penguin-mail`, and a copy from a zip updates
   by downloading the next zip from the
   [releases page](https://github.com/c9dev/penguin-mail/releases/latest)
-  and replacing `Penguin Mail.app`. Preferences and the About window say
+  and replacing `Penguin Mail.app`. On Windows, the same two paths update
+  the app; a copy installed with `scoop bucket add penguin-mail
+  https://github.com/c9dev/penguin-mail` also updates with
+  `scoop update penguin-mail`. Preferences and the About window say
   which update method applies to the Linux packages.
 - **GnuPG.** The Flatpak reaches two places for signing and encryption:
   `~/.gnupg`, read and written, and the gpg-agent socket folder under
