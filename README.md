@@ -26,7 +26,7 @@ Mail and calendar for Linux, macOS and Windows, written in Rust.
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/christmas-dark.svg">
   <img src="docs/screenshots/christmas.svg" width="560" alt="Merry Christmas and a happy New Year. Thank you for using Penguin Mail.">
 </picture>
-
+<br><br>
 </div>
 
 Penguin Mail is mail, calendar and contacts for Linux, macOS and Windows. It reads

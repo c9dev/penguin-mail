@@ -1979,6 +1979,22 @@ impl MainWindow {
             .unwrap_or_default()
     }
 
+    /// Whether the person gets mail at more than one address: across the
+    /// mail accounts, their own addresses and the ones they send as.
+    fn several_addresses(&self) -> bool {
+        let Some(app) = self.app.upgrade() else {
+            return false;
+        };
+        let settings = app.settings();
+        let addresses: Vec<String> = app
+            .mail_accounts()
+            .iter()
+            .flat_map(|account| settings.senders(&account.email))
+            .map(|sender| sender.email)
+            .collect();
+        mailrs_client::render::several_addresses(addresses.iter().map(String::as_str))
+    }
+
     fn open_thread(self: &Rc<Self>, summary: ThreadSummary) {
         self.nav.set_show_content(true);
         if self.conversation.is_showing_row(&summary) {
