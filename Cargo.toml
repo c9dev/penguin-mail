@@ -53,7 +53,7 @@ dirs = "7.0.0"
 encodify = "1.0.3"
 # Thunderbird's Exchange Web Services types (MPL-2.0); mailrs-ews sends
 # them over its own connection.
-ews = "0.1.2"
+ews = "0.2.0"
 encoding_rs = "0.8.44"
 futures = "0.3.34"
 # A `.pkpass` is a zip of a few small files; mime reads its `pass.json`
