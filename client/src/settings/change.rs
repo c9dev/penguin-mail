@@ -57,6 +57,7 @@ pub enum Change {
     DarkTheme(String),
     /// Whether the theme's accent replaces the desktop's.
     ThemeAccent(bool),
+    IconStyle(String),
     /// The locale the interface speaks; empty follows the desktop.
     Language(String),
     Notifications(bool),
@@ -390,6 +391,7 @@ impl Change {
             Change::LightTheme(id) => settings.themes.light = id,
             Change::DarkTheme(id) => settings.themes.dark = id,
             Change::ThemeAccent(on) => settings.themes.accent = on,
+            Change::IconStyle(id) => settings.icon_style = id,
             Change::Language(code) => settings.language = code,
             Change::Notifications(on) => settings.notifications = on,
             Change::NotificationPreviews(on) => settings.notification_previews = on,
@@ -871,6 +873,8 @@ settable! {
         // neither restart the app nor ask for one, so it would change a
         // preference with nothing to show.
         language,
+        // The icon style is the person's own pick from the Preferences page.
+        icon_style,
         last_sender,
         // Which storage banners the person took down is their own click.
         storage_dismissed,
@@ -973,6 +977,8 @@ pub enum Effect {
     Contacts,
     /// Light or dark.
     Theme,
+    /// Which icon style the app draws its icons in.
+    IconStyle,
     /// The interface's language, which only a restart can change: GTK and
     /// gettext both read the locale as the process starts. The window says
     /// so and offers a restart rather than translating half of itself.
@@ -993,7 +999,7 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 22] = [
+    pub const ALL: [Effect; 23] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
@@ -1010,6 +1016,7 @@ impl Effect {
         Effect::TextSize,
         Effect::Contacts,
         Effect::Theme,
+        Effect::IconStyle,
         Effect::Language,
         Effect::Calendar,
         Effect::Translation,
@@ -1112,6 +1119,7 @@ impl Effects {
             software_rendering,
             color_scheme,
             themes,
+            icon_style,
             language,
             notifications,
             notification_previews,
@@ -1337,6 +1345,7 @@ impl Effects {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
                 }
                 Effect::Theme => *color_scheme != before.color_scheme || *themes != before.themes,
+                Effect::IconStyle => *icon_style != before.icon_style,
                 Effect::Language => *language != before.language,
                 Effect::Calendar => {
                     *week_start != before.week_start
@@ -1798,6 +1807,8 @@ mod tests {
         assert!(effects(Change::SuggestFollowUps(false)).has(Effect::FollowUps));
         assert!(effects(Change::TextSize(TextSize::Large)).has(Effect::TextSize));
         assert!(effects(Change::ColorScheme(ColorScheme::Dark)).has(Effect::Theme));
+        assert!(effects(Change::IconStyle("lucide".into())).has(Effect::IconStyle));
+        assert!(!effects(Change::IconStyle("adwaita".into())).has(Effect::IconStyle));
         assert!(
             effects(Change::WeekStart(
                 mailrs_domain::calendar::week::WeekStart::Monday
@@ -2261,6 +2272,7 @@ mod tests {
         after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
+        after.icon_style = "lucide".into();
         after.language = "pt_PT".into();
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
@@ -2464,6 +2476,7 @@ mod tests {
                 on: true,
             },
             Change::ColorScheme(ColorScheme::Light),
+            Change::IconStyle("lucide".into()),
             Change::Language("pt_PT".into()),
             Change::WeekStart(mailrs_domain::calendar::week::WeekStart::Monday),
             Change::NeverTranslate {

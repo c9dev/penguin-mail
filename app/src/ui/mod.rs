@@ -31,6 +31,7 @@ pub mod find;
 pub mod gmail_password_page;
 pub mod goa_page;
 pub mod hide_my_email;
+mod icon_style_prefs;
 pub mod ics_file;
 pub mod invitation;
 pub mod key_import;

@@ -2533,3 +2533,16 @@ button.theme-chip:checked { background: var(--accent-fill); color: var(--accent-
 /* The Customize page's contrast bars: green as written, amber when adjusted. */
 levelbar.check-pass block.filled { background-color: var(--success-bg-color); }
 levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
+/* Icon Style dialog (Preferences > Appearance): a card for each style. The
+   chosen one gets a 2 px accent outline and a light accent tint, drawn over
+   the card's own colour so the tint stays pale in light and dark. */
+.icon-style-card {
+  padding: 14px;
+}
+.icon-style-card:checked,
+.icon-style-card:checked:hover,
+.icon-style-card:checked:active {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--accent-bg-color) 8%, var(--card-bg-color));
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}

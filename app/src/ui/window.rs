@@ -4998,6 +4998,8 @@ impl MainWindow {
                     view.render(false);
                 }
             }
+            // The app swaps the icon theme; every icon redraws itself.
+            Effect::IconStyle => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
                 // The View menu's check follows the Preferences switch.

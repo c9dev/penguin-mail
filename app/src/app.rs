@@ -507,6 +507,9 @@ impl App {
         if effects.has(Effect::Theme) {
             self.apply_style();
         }
+        if effects.has(Effect::IconStyle) {
+            crate::icon_theme::apply(&self.settings.borrow().icon_style);
+        }
         if effects.has(Effect::Seasonal) {
             self.dress_tray();
         }
