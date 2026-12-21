@@ -841,6 +841,39 @@ async fn an_event_gone_from_graph_is_listed_as_removed_on_the_next_read() {
 }
 
 #[tokio::test]
+async fn declining_one_occurrence_is_not_taken_for_a_deletion() {
+    let h = outlook().await;
+    h.fake.put_event("cal-1", weekly_standup());
+    h.fake.put_event(
+        "cal-1",
+        occurrence("o2", "2026-10-26T09:00:00.0000000", "Standup", "occurrence"),
+    );
+    let series = read_all(&h)
+        .await
+        .events
+        .into_iter()
+        .find(|e| e.id == "m1")
+        .unwrap();
+    let id = occurrence_id(&series, millis("2026-10-26T09:00:00Z"));
+    let answer = h
+        .sync
+        .services()
+        .calendar
+        .clone()
+        .unwrap()
+        .answer_event("cal-1", &id, "me@outlook.com", Answer::No, None)
+        .await;
+    assert!(
+        h.fake.with(|s| s.responses.iter().any(|r| r.event == "o2")),
+        "Graph took the decline"
+    );
+    assert!(
+        answer.is_ok(),
+        "a decline Graph took is not an error: {answer:?}"
+    );
+}
+
+#[tokio::test]
 async fn answering_an_event_on_the_calendar_answers_the_event() {
     let h = outlook().await;
     h.fake.put_event(
