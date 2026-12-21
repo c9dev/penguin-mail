@@ -180,12 +180,13 @@ mod tests {
     #[test]
     fn each_install_method_fetches_its_own_file_and_the_sums() {
         let deb_name = deb_name();
+        let tarball = tarball();
         let r = release(
             "0.2.0",
             &[
                 deb_name.as_str(),
                 "penguin-mail_0.2.0_other.deb",
-                "penguin-mail-0.2.0-x86_64.tar.gz",
+                tarball.as_str(),
                 "penguin-mail-0.2.0-x86_64.zip",
                 "SHA256SUMS",
             ],
@@ -200,7 +201,7 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(local.package.name, tarball());
+        assert_eq!(local.package.name, tarball);
     }
 
     #[test]
