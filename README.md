@@ -7,7 +7,7 @@
 
 # Penguin Mail
 
-Mail and calendar for Linux, macOS and Windows, written in Rust.
+Mail and calendar for Linux, macOS and Windows, written in Rust. A native SwiftUI app on the Mac.
 
 [![CI](https://github.com/c9dev/penguin-mail/actions/workflows/ci.yml/badge.svg)](https://github.com/c9dev/penguin-mail/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/c9dev/penguin-mail?sort=semver&label=release)](https://github.com/c9dev/penguin-mail/releases/latest)
@@ -38,10 +38,16 @@ Windows, it can sync from the system tray.
 Gmail and Google Calendar accounts talk to Google directly, and Microsoft
 accounts talk to Microsoft Graph, so no other server sees your mail.
 
-It is built with GTK and libadwaita and fits best on GNOME. It also runs on
-other Linux desktops, on macOS and on Windows. On macOS, Settings lives in
-the native app menu; on Windows, mail pages draw with WebView2 and the tray
-icon, toasts and taskbar badge are the system's own.
+On Linux and Windows it is built with GTK and libadwaita and fits best on
+GNOME. It also runs on other Linux desktops. On Windows, mail pages draw with
+WebView2 and the tray icon, toasts and taskbar badge are the system's own.
+
+On macOS 26 and later it is a native SwiftUI app, not a port of the GTK one:
+Mail, Calendar and Contacts are spaces you switch between in one window, with
+the system's own toolbar, menus, Settings window, notifications, Dock badge
+and Keychain. The mail, calendar, sync and assistant engine is the same Rust
+code the other desktops run, called from Swift. Macs on macOS 14 and 15 keep
+the GTK app, named Penguin Mail (Legacy).
 
 A new Gmail account signs in one of two ways, and you pick one for it:
 
@@ -260,8 +266,8 @@ programs you run can reach it.
 
 ## Screenshots
 
-The screenshots show the Linux build. The macOS app uses the same views
-with a native app menu.
+The screenshots show the Linux build. The macOS app has the same features in
+a SwiftUI window of its own.
 
 ![All accounts in one inbox, with a reply open and its quoted history folded](docs/screenshots/inbox.png)
 
@@ -323,8 +329,8 @@ method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
 downloaded copy, use a flag instead: `sh install.sh --flatpak`. Read a script
 before you pipe it into a shell: [install.sh](install.sh) is short.
 
-Penguin Mail runs on Linux x86_64, macOS on Apple Silicon, and
-Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
+Penguin Mail runs on Linux x86_64, macOS 26 or later on Apple Silicon
+(macOS 14 and 15 use the legacy GTK app), and Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
 also come for 64-bit ARM (arm64): the files end in `_arm64.deb`,
 `.aarch64.rpm` and `-aarch64.AppImage`, and the tarball and zip are named `-aarch64`, and the apt and dnf repositories
 serve both kinds of computer. The Arch package, Flatpak and snap are
@@ -377,18 +383,20 @@ xattr -cr "/Applications/Penguin Mail.app"
 ```
 
 `brew upgrade penguin-mail` brings each new version, and
-`brew uninstall penguin-mail` removes the copy Homebrew owns. The app
-includes its GTK libraries, so it needs no other packages.
+`brew uninstall penguin-mail` removes the copy Homebrew owns. The SwiftUI app
+needs no other packages and requires macOS 26 or later.
 
 ### From a zip, on macOS
 
 Download the macOS zip for your computer from the
 [latest release](https://github.com/c9dev/penguin-mail/releases/latest):
 `macos-arm64`, for Apple Silicon. Intel Macs can stay on version 1.1.1 for
-now. Unzip it,
-move `Penguin Mail.app` to Applications, and open it from Finder. The bundle
-includes its GTK libraries, so you do not need Homebrew to run it. The app
-bundle records the minimum macOS version each build requires.
+now. Unzip it, move `Penguin Mail.app` to Applications, and open it from
+Finder. The SwiftUI app needs macOS 26 or later and nothing else, not even
+Homebrew. On macOS 14 or 15, download the zip named
+`penguin-mail-legacy-VERSION-macos-arm64` instead: it is the GTK app and
+includes its own libraries. [docs/macos-release.md](docs/macos-release.md)
+explains the difference.
 
 The macOS builds are not notarized yet, so their zips end in `-unsigned`
 and macOS blocks the first launch. Open the app once, then go to System
@@ -607,7 +615,7 @@ the first time. For a copy built from source, pull and run
 penguin-mail --demo
 ```
 
-On macOS, run `"/Applications/Penguin Mail.app/Contents/MacOS/penguin-mail" --demo`
+On macOS, run `"/Applications/Penguin Mail.app/Contents/MacOS/PenguinMailApp" --demo`
 from Terminal instead.
 
 The demo opens three sample accounts in a throwaway store. Search, triage,
@@ -620,8 +628,8 @@ talks to Google.
 
 On Linux, Apple Mail's shortcuts work with Ctrl in place of Command.
 Gmail's single keys work whenever you are not typing. `Ctrl+?` lists every
-shortcut. On macOS, open **Keyboard Shortcuts** from the window's main menu
-to see the keys for that build.
+shortcut. On macOS, open **Keyboard Shortcuts** from the Help menu
+(Command+?) to see and change the keys.
 
 | Key | Action | Key | Action |
 |---|---|---|---|
