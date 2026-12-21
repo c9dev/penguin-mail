@@ -121,14 +121,12 @@ pub struct ThreadList {
     pub filters: filters::Filters,
     pub sorting: Rc<sort::Sorting>,
     /// Where `CategoryBar::install_categories` puts the chips, right under
-    /// the header and above the banners, so a sign-in or Grant Access
-    /// banner never lands between the header and the chips.
+    /// the header and above the notice cards, so a card never lands
+    /// between the header and the chips.
     pub categories_slot: gtk::Box,
-    pub banner: adw::Banner,
-    /// The Grant Access bars, one for each account that still wants
-    /// one; the window fills it. They sit on the mail list, since the
-    /// calendar says what its accounts lack in its own sidebar.
-    pub grant_bars: gtk::Box,
+    /// The notices' bell in the header and the urgent cards over the
+    /// list; the window fills both from its notices.
+    pub bell: super::notices::Bell,
     pub search_entry: gtk::SearchEntry,
     search_bar: gtk::SearchBar,
     /// "All Inboxes", and under it the unread count and category.
@@ -462,6 +460,8 @@ impl ThreadList {
         header.pack_start(&titles);
         header.pack_end(&compose_button);
         header.pack_end(&search_button);
+        let bell = super::notices::Bell::new();
+        header.pack_end(&bell.button);
         let filters = filters::Filters::new();
         header.pack_end(&filters.button);
         let sorting = Rc::new(sort::Sorting::new());
@@ -473,17 +473,11 @@ impl ThreadList {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["categories-slot"])
             .build();
-        let banner = adw::Banner::builder()
-            .use_markup(false)
-            .revealed(false)
-            .build();
         let toolbar = adw::ToolbarView::new();
         toolbar.add_top_bar(&header);
         toolbar.add_top_bar(&categories_slot);
         toolbar.add_top_bar(&search_bar);
-        toolbar.add_top_bar(&banner);
-        let grant_bars = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        toolbar.add_top_bar(&grant_bars);
+        toolbar.add_top_bar(&bell.cards);
         // A page can contain only replies to one conversation, leaving
         // no scrollbar. Keep the next server page reachable by a button.
         let more = gtk::Button::builder()
@@ -520,8 +514,7 @@ impl ThreadList {
             filters,
             sorting,
             categories_slot,
-            banner,
-            grant_bars,
+            bell,
             search_entry,
             search_bar,
             title,

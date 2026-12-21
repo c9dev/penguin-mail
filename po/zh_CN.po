@@ -377,7 +377,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知选项 {option}"
 
 #: app/src/main.rs:345 app/src/main.rs:610 app/src/ui/about.rs:128
-#: app/src/ui/window.rs:1083
+#: app/src/ui/window.rs:1051
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -389,7 +389,6 @@ msgstr "Penguin Mail 无法启动"
 msgid "Report a Problem"
 msgstr "报告问题"
 
-#
 #: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
 msgid "This is not a theme file"
 msgstr "这不是主题文件"
@@ -398,12 +397,10 @@ msgstr "这不是主题文件"
 msgid "A color is not written like #1a2b3c"
 msgstr "有颜色不是 #1a2b3c 这样的写法"
 
-#
 #: app/src/theme/import.rs:43
 msgid "Imported Theme"
 msgstr "已导入的主题"
 
-#
 #: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
 msgid "The file is too large"
 msgstr "文件太大"
@@ -429,11 +426,11 @@ msgstr "打开 Penguin Mail"
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:655
+#: app/src/ui/thread_list.rs:648
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4164
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4033
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -451,7 +448,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4186
+#: app/src/tray.rs:323 app/src/ui/window.rs:4055
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "退出"
@@ -493,7 +490,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4185
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4054
 msgid "Donate"
 msgstr "捐款"
 
@@ -505,7 +502,7 @@ msgstr "图标集及其许可证"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4184
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4053
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -554,13 +551,13 @@ msgstr "显示日志"
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
-#: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1774
+#: app/src/ui/add_account.rs:523 app/src/ui/notices.rs:116
+#: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
 msgid "Copy Command"
 msgstr "复制命令"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1781
+#: app/src/ui/window/attention.rs:57
 msgid "Command copied"
 msgstr "已复制命令"
 
@@ -696,7 +693,7 @@ msgstr "取消"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1717
+#: app/src/ui/notices.rs:142
 msgid "Sign In"
 msgstr "登录"
 
@@ -824,8 +821,8 @@ msgstr "暂时不要"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
-#: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1854
+#: app/src/ui/invitation.rs:468 app/src/ui/notices.rs:162
+#: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
 msgstr "授予访问权限"
 
@@ -999,7 +996,7 @@ msgid "Could not sign in"
 msgstr "无法登录"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1406
+#: app/src/ui/calendar/sidebar.rs:1406 app/src/ui/notices.rs:137
 msgid "Sign In Again"
 msgstr "重新登录"
 
@@ -1010,7 +1007,7 @@ msgstr "再次使用你的 Google 项目"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2560
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2429
 msgid "Open Google Cloud"
 msgstr "打开 Google Cloud"
 
@@ -1104,14 +1101,14 @@ msgstr "解释此会话"
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4303
-#: app/src/ui/window.rs:4304
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4172
+#: app/src/ui/window.rs:4173
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5148 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5017 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "关闭"
 
@@ -1338,7 +1335,7 @@ msgstr "编辑 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3894
+#: app/src/ui/window.rs:3763
 msgid "Remove"
 msgstr "移除"
 
@@ -2291,8 +2288,8 @@ msgid "Time zone"
 msgstr "时区"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:490
-#: app/src/ui/thread_list.rs:496 app/src/ui/thread_list.rs:1528
+#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:484
+#: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:1521
 msgid "More"
 msgstr "更多"
 
@@ -3314,7 +3311,7 @@ msgstr "静音提醒"
 msgid "Original Color"
 msgstr "原始颜色"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4145
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4014
 msgid "Refresh"
 msgstr "刷新"
 
@@ -3374,7 +3371,6 @@ msgstr "饱和度 {saturation}%，亮度 {brightness}%"
 msgid "Hue {degrees}°"
 msgstr "色相 {degrees}°"
 
-#
 #: app/src/ui/color_picker.rs:206
 msgid "Opacity {percent} %"
 msgstr "不透明度 {percent}%"
@@ -3383,7 +3379,6 @@ msgstr "不透明度 {percent}%"
 msgid "Saturation and brightness"
 msgstr "饱和度和亮度"
 
-#
 #: app/src/ui/color_picker.rs:348
 msgid "Hue"
 msgstr "色相"
@@ -3392,7 +3387,6 @@ msgstr "色相"
 msgid "Opacity"
 msgstr "不透明度"
 
-#
 #: app/src/ui/color_picker.rs:399
 msgid "Hex color"
 msgstr "十六进制颜色"
@@ -4360,7 +4354,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4165
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4034
 msgid "Contacts"
 msgstr "联系人"
 
@@ -4614,7 +4608,7 @@ msgstr "将 {name} 加入 VIP"
 msgid "Every conversation with this person"
 msgstr "与此人的所有会话"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:437
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:435
 msgid "New Message (C)"
 msgstr "新建邮件（C）"
 
@@ -4649,7 +4643,7 @@ msgstr[0] "{count} 个对话"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:526
 #: app/src/ui/sidebar.rs:596 app/src/ui/sidebar.rs:2222
-#: app/src/ui/thread_list.rs:511
+#: app/src/ui/thread_list.rs:505
 msgid "Mail"
 msgstr "邮件"
 
@@ -5008,7 +5002,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4175
+#: app/src/ui/window.rs:4044
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -5628,7 +5622,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4402
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4271
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -6092,6 +6086,56 @@ msgstr "邮件无法移至该处"
 msgid "The mail is already in All Mail"
 msgstr "邮件已在所有邮件中"
 
+#: app/src/ui/notices.rs:114
+msgid "Keyring Not Connected"
+msgstr "钥匙环未连接"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#: app/src/ui/notices.rs:124
+msgid "Online Accounts"
+msgstr "在线账号"
+
+#: app/src/ui/notices.rs:149
+msgid "Certificate Needs Review"
+msgstr "证书需要检查"
+
+#: app/src/ui/notices.rs:151
+msgid "Review Certificate"
+msgstr "检查证书"
+
+#: app/src/ui/notices.rs:160
+msgid "Permission Needed"
+msgstr "需要授权"
+
+#: app/src/ui/notices.rs:168
+msgid "Mailbox Full"
+msgstr "邮箱已满"
+
+#: app/src/ui/notices.rs:169
+msgid "Mailbox Almost Full"
+msgstr "邮箱快满了"
+
+#: app/src/ui/notices.rs:176
+msgid "Review Storage"
+msgstr "查看存储空间"
+
+#: app/src/ui/notices.rs:290
+msgid "{count} notice"
+msgid_plural "{count} notices"
+msgstr[0] "{count} 条通知"
+
+#: app/src/ui/notices.rs:329
+msgid "Notices"
+msgstr "通知"
+
+#: app/src/ui/notices.rs:442
+msgid "Hide {notice}"
+msgstr "隐藏{notice}"
+
+#: app/src/ui/notices.rs:459
+msgid "Hide"
+msgstr "隐藏"
+
 #: app/src/ui/own_project.rs:46
 msgid "To sign in another way, remove this account and add it again."
 msgstr "若要用其他方式登录，请移除此账号后重新添加。"
@@ -6461,7 +6505,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4149
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4018
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -6987,7 +7031,7 @@ msgstr "上次使用的日历账号"
 msgid "Same as New Messages"
 msgstr "与新邮件相同"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:412
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:410
 msgid "All Inboxes"
 msgstr "所有收件箱"
 
@@ -7031,7 +7075,7 @@ msgstr "此账号"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4182 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4051 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "首选项"
 
@@ -7842,7 +7886,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4168
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4037
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -8111,7 +8155,6 @@ msgstr "全部"
 msgid "Popular"
 msgstr "热门"
 
-#
 #: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "粉彩"
@@ -8136,22 +8179,18 @@ msgstr "极简"
 msgid "Retro"
 msgstr "复古"
 
-#
 #: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "自然"
 
-#
 #: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "高对比度"
 
-#
 #: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "页面上的文字"
 
-#
 #: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "次要文字"
@@ -8164,19 +8203,14 @@ msgstr "链接和强调文字"
 msgid "Text on buttons"
 msgstr "按钮上的文字"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:55
 msgid "Text on the window"
 msgstr "窗口上的文字"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:56
 msgid "Text on the sidebar"
 msgstr "侧边栏上的文字"
 
-#
 #: app/src/ui/theme_gallery.rs:57
 msgid "Text on cards"
 msgstr "卡片上的文字"
@@ -8186,23 +8220,19 @@ msgstr "卡片上的文字"
 msgid "Dark Theme"
 msgstr "深色主题"
 
-#
 #: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "浅色主题"
 
-#
 #: app/src/ui/theme_gallery.rs:247
 msgid "Import"
 msgstr "导入"
 
-#
 #: app/src/ui/theme_gallery.rs:248
 msgid "Import a theme from a file"
 msgstr "从文件导入主题"
 
-#
 #: app/src/ui/theme_gallery.rs:258
 msgid "Customize"
 msgstr "自定义"
@@ -8211,32 +8241,26 @@ msgstr "自定义"
 msgid "Change the colors of the chosen theme"
 msgstr "更改所选主题的颜色"
 
-#
 #: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
 msgid "Search themes"
 msgstr "搜索主题"
 
-#
 #: app/src/ui/theme_gallery.rs:362
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
-#
 #: app/src/ui/theme_gallery.rs:383
 msgid "Skipped theme files: {files}"
 msgstr "已跳过的主题文件：{files}"
 
-#
 #: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
 msgid "Delete this theme"
 msgstr "删除此主题"
 
-#
 #: app/src/ui/theme_gallery.rs:443
 msgid "Could not delete the theme: {reason}"
 msgstr "无法删除主题：{reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:459
 msgid "Deleted {name}"
 msgstr "已删除 {name}"
@@ -8245,8 +8269,6 @@ msgstr "已删除 {name}"
 msgid "A theme with that file name was saved since, so it was not brought back"
 msgstr "之后已保存了同名文件的主题，因此没有恢复"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:478
 msgid "Could not bring the theme back: {reason}"
 msgstr "无法恢复主题：{reason}"
@@ -8267,7 +8289,6 @@ msgstr "所有文字颜色都清晰易读"
 msgid "Import Theme"
 msgstr "导入主题"
 
-#
 #: app/src/ui/theme_gallery.rs:670
 msgid "Imported {name}"
 msgstr "已导入 {name}"
@@ -8276,7 +8297,6 @@ msgstr "已导入 {name}"
 msgid "Imported {name}. Find it under {slot}."
 msgstr "已导入 {name}。可在“{slot}”中找到。"
 
-#
 #: app/src/ui/theme_gallery.rs:685
 msgid "Could not import {file}: {reason}"
 msgstr "无法导入 {file}：{reason}"
@@ -8289,17 +8309,14 @@ msgstr "窗口"
 msgid "Sidebar"
 msgstr "侧边栏"
 
-#
 #: app/src/ui/theme_gallery.rs:727
 msgid "Page"
 msgstr "页面"
 
-#
 #: app/src/ui/theme_gallery.rs:728
 msgid "Cards"
 msgstr "卡片"
 
-#
 #: app/src/ui/theme_gallery.rs:730
 msgid "Secondary Text"
 msgstr "次要文字"
@@ -8316,90 +8333,78 @@ msgstr "已从 {ratio}:1 调整"
 msgid "{name} Copy"
 msgstr "{name} 副本"
 
-#
 #: app/src/ui/theme_gallery.rs:932
 msgid "Save as New Theme"
 msgstr "另存为新主题"
 
-#
 #: app/src/ui/theme_gallery.rs:936
 msgid "Export"
 msgstr "导出"
 
-#
 #: app/src/ui/theme_gallery.rs:941
 msgid "Reset"
 msgstr "重置"
 
-#
 #: app/src/ui/theme_gallery.rs:982
 msgid "Export Theme"
 msgstr "导出主题"
 
-#
 #: app/src/ui/theme_gallery.rs:997
 msgid "Theme exported"
 msgstr "主题已导出"
 
-#
 #: app/src/ui/theme_gallery.rs:999
 msgid "Could not export the theme: {reason}"
 msgstr "无法导出主题：{reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:1021
 msgid "Theme saved"
 msgstr "主题已保存"
 
-#
 #: app/src/ui/theme_gallery.rs:1024
 msgid "Could not save the theme: {reason}"
 msgstr "无法保存主题：{reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:1079
 msgid "Customize {name}"
 msgstr "自定义 {name}"
 
-#
 #: app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "颜色"
 
-#
 #: app/src/ui/themes.rs:115
 msgid "Off keeps your desktop's accent color, or the season's"
 msgstr "关闭后保留桌面或季节的强调色"
 
-#
 #: app/src/ui/themes.rs:117
 msgid "Use the Theme's Accent"
 msgstr "使用主题的强调色"
 
-#: app/src/ui/thread_list.rs:373
+#: app/src/ui/thread_list.rs:371
 msgid "No Mail"
 msgstr "没有邮件"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:393
+#: app/src/ui/thread_list.rs:391
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "搜索邮件，例如 from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:432 app/src/ui/thread_list.rs:452
+#: app/src/ui/thread_list.rs:430 app/src/ui/thread_list.rs:450
 msgid "Show Mailboxes"
 msgstr "显示邮箱"
 
-#: app/src/ui/thread_list.rs:442
+#: app/src/ui/thread_list.rs:440
 msgid "Search (/)"
 msgstr "搜索（/）"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:451
+#: app/src/ui/thread_list.rs:449
 msgid "Search mail"
 msgstr "搜索邮件"
 
-#: app/src/ui/thread_list.rs:1003 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:996 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "收件箱已清空"
 
@@ -8477,7 +8482,7 @@ msgstr "无法对此列表排序"
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:174 app/src/ui/window.rs:452
+#: app/src/ui/thread_row.rs:174 app/src/ui/window.rs:434
 msgid "Muted"
 msgstr "已静音"
 
@@ -8687,330 +8692,326 @@ msgid ""
 "Choose where your mail lives. You can add more later from the main menu."
 msgstr "请选择邮件服务。之后可从主菜单添加其他账号。"
 
-#: app/src/ui/window.rs:313
+#: app/src/ui/window.rs:295
 msgid "Deleted forever"
 msgstr "已永久删除"
 
-#: app/src/ui/window.rs:315
+#: app/src/ui/window.rs:297
 msgid "Deleted {count} conversation forever"
 msgid_plural "Deleted {count} conversations forever"
 msgstr[0] "已永久删除 {count} 个对话"
 
-#: app/src/ui/window.rs:321
+#: app/src/ui/window.rs:303
 msgid "Deleted {count} message forever"
 msgid_plural "Deleted {count} messages forever"
 msgstr[0] "已永久删除 {count} 封邮件"
 
-#: app/src/ui/window.rs:334
+#: app/src/ui/window.rs:316
 msgid "{label}, on this mail"
 msgstr "{label}，此邮件已应用"
 
-#: app/src/ui/window.rs:383
+#: app/src/ui/window.rs:365
 msgid "Added {person} to VIPs"
 msgstr "已将 {person} 加入 VIP"
 
-#: app/src/ui/window.rs:384
+#: app/src/ui/window.rs:366
 msgid "Removed {person} from VIPs"
 msgstr "已将 {person} 从 VIP 移除"
 
-#: app/src/ui/window.rs:390
+#: app/src/ui/window.rs:372
 msgid "Could not load mail: {reason}"
 msgstr "无法加载邮件：{reason}"
 
-#: app/src/ui/window.rs:400
+#: app/src/ui/window.rs:382
 msgid "Added {account}. Downloading mail…"
 msgstr "已添加 {account}。正在下载邮件…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3462
+#: app/src/ui/window.rs:386 app/src/ui/window.rs:3331
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登录。"
 
-#: app/src/ui/window.rs:423
+#: app/src/ui/window.rs:405
 msgid "Made a folder called “{name}” on {provider} for archived mail"
 msgstr "已创建「{name}」文件夹，位于 {provider}，用于归档邮件"
 
-#: app/src/ui/window.rs:432
+#: app/src/ui/window.rs:414
 msgid "Flagged red"
 msgstr "已加上红色标记"
 
-#: app/src/ui/window.rs:433
+#: app/src/ui/window.rs:415
 msgid "Flagged orange"
 msgstr "已加上橙色标记"
 
-#: app/src/ui/window.rs:434
+#: app/src/ui/window.rs:416
 msgid "Flagged yellow"
 msgstr "已加上黄色标记"
 
-#: app/src/ui/window.rs:435
+#: app/src/ui/window.rs:417
 msgid "Flagged green"
 msgstr "已加上绿色标记"
 
-#: app/src/ui/window.rs:436
+#: app/src/ui/window.rs:418
 msgid "Flagged blue"
 msgstr "已加上蓝色标记"
 
-#: app/src/ui/window.rs:437
+#: app/src/ui/window.rs:419
 msgid "Flagged purple"
 msgstr "已加上紫色标记"
 
-#: app/src/ui/window.rs:438
+#: app/src/ui/window.rs:420
 msgid "Flagged gray"
 msgstr "已加上灰色标记"
 
-#: app/src/ui/window.rs:449 app/src/ui/window.rs:549
+#: app/src/ui/window.rs:431 app/src/ui/window.rs:531
 msgid "Labels changed"
 msgstr "已更改标签"
 
-#: app/src/ui/window.rs:453
+#: app/src/ui/window.rs:435
 msgid "Unmuted"
 msgstr "已取消静音"
 
-#: app/src/ui/window.rs:455
+#: app/src/ui/window.rs:437
 msgid "Muted {count} conversation"
 msgid_plural "Muted {count} conversations"
 msgstr[0] "已将 {count} 个对话静音"
 
-#: app/src/ui/window.rs:461
+#: app/src/ui/window.rs:443
 msgid "Muted {count} message"
 msgid_plural "Muted {count} messages"
 msgstr[0] "已将 {count} 封邮件静音"
 
-#: app/src/ui/window.rs:467
+#: app/src/ui/window.rs:449
 msgid "Unmuted {count} conversation"
 msgid_plural "Unmuted {count} conversations"
 msgstr[0] "已取消 {count} 个对话的静音"
 
-#: app/src/ui/window.rs:473
+#: app/src/ui/window.rs:455
 msgid "Unmuted {count} message"
 msgid_plural "Unmuted {count} messages"
 msgstr[0] "已取消 {count} 封邮件的静音"
 
-#: app/src/ui/window.rs:485
+#: app/src/ui/window.rs:467
 msgid "Dismissed {count} follow-up"
 msgid_plural "Dismissed {count} follow-ups"
 msgstr[0] "已取消 {count} 个跟进"
 
-#: app/src/ui/window.rs:494
+#: app/src/ui/window.rs:476
 msgid "Archived"
 msgstr "已归档"
 
-#: app/src/ui/window.rs:496
+#: app/src/ui/window.rs:478
 msgid "Archived {count} conversation"
 msgid_plural "Archived {count} conversations"
 msgstr[0] "已归档 {count} 个对话"
 
-#: app/src/ui/window.rs:502
+#: app/src/ui/window.rs:484
 msgid "Archived {count} message"
 msgid_plural "Archived {count} messages"
 msgstr[0] "已归档 {count} 封邮件"
 
-#: app/src/ui/window.rs:507
+#: app/src/ui/window.rs:489
 msgid "Moved to Trash"
 msgstr "已移至回收站"
 
-#: app/src/ui/window.rs:509
+#: app/src/ui/window.rs:491
 msgid "Moved {count} conversation to Trash"
 msgid_plural "Moved {count} conversations to Trash"
 msgstr[0] "已将 {count} 个对话移至回收站"
 
-#: app/src/ui/window.rs:515
+#: app/src/ui/window.rs:497
 msgid "Moved {count} message to Trash"
 msgid_plural "Moved {count} messages to Trash"
 msgstr[0] "已将 {count} 封邮件移至回收站"
 
-#: app/src/ui/window.rs:520
+#: app/src/ui/window.rs:502
 msgid "Marked as junk"
 msgstr "已标记为垃圾邮件"
 
-#: app/src/ui/window.rs:522
+#: app/src/ui/window.rs:504
 msgid "Marked {count} conversation as junk"
 msgid_plural "Marked {count} conversations as junk"
 msgstr[0] "已将 {count} 个对话标记为垃圾邮件"
 
-#: app/src/ui/window.rs:528
+#: app/src/ui/window.rs:510
 msgid "Marked {count} message as junk"
 msgid_plural "Marked {count} messages as junk"
 msgstr[0] "已将 {count} 封邮件标记为垃圾邮件"
 
-#: app/src/ui/window.rs:533
+#: app/src/ui/window.rs:515
 msgid "Moved to the Inbox"
 msgstr "已移至收件箱"
 
-#: app/src/ui/window.rs:535
+#: app/src/ui/window.rs:517
 msgid "Moved {count} conversation to the Inbox"
 msgid_plural "Moved {count} conversations to the Inbox"
 msgstr[0] "已将 {count} 个对话移至收件箱"
 
-#: app/src/ui/window.rs:541
+#: app/src/ui/window.rs:523
 msgid "Moved {count} message to the Inbox"
 msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "已将 {count} 封邮件移至收件箱"
 
-#: app/src/ui/window.rs:1081
+#: app/src/ui/window.rs:1049
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（演示）"
 
-#: app/src/ui/window.rs:1598
+#: app/src/ui/window.rs:1539
 msgid "Could not read accounts: {reason}"
 msgstr "无法读取账号：{reason}"
 
-#: app/src/ui/window.rs:1894
-msgid "Review Certificate"
-msgstr "检查证书"
-
-#: app/src/ui/window.rs:1931
+#: app/src/ui/window.rs:1792
 msgid "Could not keep the certificate"
 msgstr "无法保存证书"
 
-#: app/src/ui/window.rs:2445
+#: app/src/ui/window.rs:2314
 msgid "Could not delete the mail: {reason}"
 msgstr "无法删除邮件：{reason}"
 
-#: app/src/ui/window.rs:2558
+#: app/src/ui/window.rs:2427
 msgid "Turn On the {service}"
 msgstr "启用 {service}"
 
-#: app/src/ui/window.rs:2763 app/src/ui/window.rs:2766
+#: app/src/ui/window.rs:2632 app/src/ui/window.rs:2635
 msgid "Move to Inbox"
 msgstr "移至收件箱"
 
-#: app/src/ui/window.rs:2943
+#: app/src/ui/window.rs:2812
 msgid "Search all folders"
 msgstr "搜索所有文件夹"
 
-#: app/src/ui/window.rs:3007
+#: app/src/ui/window.rs:2876
 msgid "Select mail from one account to tag it."
 msgstr "请选择同一账号中的邮件以添加类别。"
 
-#: app/src/ui/window.rs:3019
+#: app/src/ui/window.rs:2888
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此账号尚无类别。请在 Outlook 中创建。"
 
-#: app/src/ui/window.rs:3140
+#: app/src/ui/window.rs:3009
 msgid "Add an account to reply or forward"
 msgstr "添加账号后即可回复或转发"
 
-#: app/src/ui/window.rs:3245
+#: app/src/ui/window.rs:3114
 msgid "Could not include {file}: {reason}"
 msgstr "无法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3326
+#: app/src/ui/window.rs:3195
 msgid "The server had already sent this message."
 msgstr "服务器已经发送这封邮件。"
 
-#: app/src/ui/window.rs:3331
+#: app/src/ui/window.rs:3200
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "这封邮件已在其他应用中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3347 app/src/ui/window.rs:3370
+#: app/src/ui/window.rs:3216 app/src/ui/window.rs:3239
 msgid "Could not open the draft: {reason}"
 msgstr "无法打开草稿：{reason}"
 
-#: app/src/ui/window.rs:3670
+#: app/src/ui/window.rs:3539
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登录功能。"
 
-#: app/src/ui/window.rs:3684
+#: app/src/ui/window.rs:3553
 msgid "Continue in your browser"
 msgstr "请在浏览器中继续"
 
-#: app/src/ui/window.rs:3734
+#: app/src/ui/window.rs:3603
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登录功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3737
+#: app/src/ui/window.rs:3606
 msgid "Set up your own Google project"
 msgstr "设置您自己的 Google 项目"
 
-#: app/src/ui/window.rs:3756
+#: app/src/ui/window.rs:3625
 msgid "Get a Release"
 msgstr "取得发行版本"
 
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3749
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "无法检查服务器保留待稍后发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3891
+#: app/src/ui/window.rs:3760
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3910
+#: app/src/ui/window.rs:3779
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3923
+#: app/src/ui/window.rs:3792
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3925
+#: app/src/ui/window.rs:3794
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4158 app/src/ui/window.rs:4256
+#: app/src/ui/window.rs:4027 app/src/ui/window.rs:4125
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/ui/window.rs:4166
+#: app/src/ui/window.rs:4035
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4167
+#: app/src/ui/window.rs:4036
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4179
+#: app/src/ui/window.rs:4048
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4183 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4052 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4192 app/src/ui/window.rs:4194
+#: app/src/ui/window.rs:4061 app/src/ui/window.rs:4063
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4268 app/src/ui/window.rs:4269
+#: app/src/ui/window.rs:4137 app/src/ui/window.rs:4138
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4349
+#: app/src/ui/window.rs:4218
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/ui/window.rs:4403
+#: app/src/ui/window.rs:4272
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4724
+#: app/src/ui/window.rs:4593
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:4840
+#: app/src/ui/window.rs:4709
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:5030
+#: app/src/ui/window.rs:4899
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:5032 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4901 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:5097
+#: app/src/ui/window.rs:4966
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5123
+#: app/src/ui/window.rs:4992
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5125
+#: app/src/ui/window.rs:4994
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9236,7 +9237,6 @@ msgid "Review"
 msgstr "查看"
 
 #: app/src/ui/window/followup.rs:39 app/src/ui/window/followup.rs:43
-#: app/src/ui/window/storage.rs:121
 msgid "Hide Until Next Launch"
 msgstr "隐藏至下次启动"
 
@@ -10042,23 +10042,13 @@ msgstr "未保存「{title}」的更改：{reason}"
 msgid "Show Event"
 msgstr "显示活动"
 
-#: app/src/ui/window/storage.rs:30
+#: app/src/ui/window/storage.rs:24
 msgid "{address} is full and may refuse new mail"
 msgstr "{address} 已满，可能会拒收新邮件"
 
-#: app/src/ui/window/storage.rs:35
+#: app/src/ui/window/storage.rs:29
 msgid "{address} is {percent}% full"
 msgstr "{address} 已使用 {percent}%"
-
-#: app/src/ui/window/storage.rs:116
-msgid "Review Storage"
-msgstr "查看存储空间"
-
-#. The Follow Up banner's close has the tooltip's words for its
-#. name, so this one says what it hides.
-#: app/src/ui/window/storage.rs:127
-msgid "Hide Storage Warning Until Next Launch"
-msgstr "隐藏空间警告至下次启动"
 
 #: app/src/ui/window/thread.rs:724
 msgid "The account is not connected yet."
@@ -16679,11 +16669,12 @@ msgstr "标记为非垃圾邮件"
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
 
-#
+#~ msgid "Hide Storage Warning Until Next Launch"
+#~ msgstr "隐藏空间警告至下次启动"
+
 #~ msgid "Contrast"
 #~ msgstr "对比度"
 
-#
 #~ msgid "Passes"
 #~ msgstr "达标"
 
@@ -16953,10 +16944,6 @@ msgstr "移至 {folder}"
 
 #~ msgid "Some events were left out, since they have no id or start time"
 #~ msgstr "部分活动没有识别码或开始时间，已略过"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "邮箱"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date}（{year}）"

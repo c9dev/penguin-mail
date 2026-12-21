@@ -44,6 +44,7 @@ pub use mac_text_keys::install as mac_text_keys_install;
 pub mod manage_folders;
 pub mod moving;
 pub mod narrow_header;
+pub mod notices;
 pub mod own_project;
 pub mod permission;
 pub mod pgp;

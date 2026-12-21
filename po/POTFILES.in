@@ -119,6 +119,7 @@ client/src/invitation/strip.rs
 app/src/ui/key_import.rs
 app/src/ui/mod.rs
 app/src/ui/moving.rs
+app/src/ui/notices.rs
 app/src/ui/own_project.rs
 app/src/ui/permission.rs
 app/src/ui/pgp.rs
@@ -162,6 +163,7 @@ app/src/ui/window/across.rs
 app/src/ui/window/arrange.rs
 app/src/ui/window/assistant.rs
 app/src/ui/window/attachments.rs
+app/src/ui/window/attention.rs
 app/src/ui/window/cards.rs
 app/src/ui/window/categories/chip.rs
 app/src/ui/window/categories.rs
