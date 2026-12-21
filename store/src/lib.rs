@@ -39,6 +39,7 @@ mod schema;
 pub mod servers;
 pub mod services;
 pub mod switch;
+pub mod tasks;
 pub mod templates;
 pub mod threading;
 pub mod threads;
