@@ -390,7 +390,7 @@ msgid "Report a Problem"
 msgstr "回報問題"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
 msgid "This is not a theme file"
 msgstr "這不是佈景主題檔案"
 
@@ -404,7 +404,7 @@ msgid "Imported Theme"
 msgstr "已匯入的佈景主題"
 
 #
-#: app/src/theme/mod.rs:350 app/src/ui/theme_gallery.rs:608
+#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
 msgid "The file is too large"
 msgstr "檔案太大"
 
@@ -1384,7 +1384,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:870
+#: app/src/ui/theme_gallery.rs:923
 msgid "Name"
 msgstr "名稱"
 
@@ -2896,7 +2896,7 @@ msgstr[0] "已從行事曆中移除 {count} 個活動"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/theme_gallery.rs:460 app/src/ui/window/cards.rs:142
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3933,7 +3933,7 @@ msgstr "更多格式"
 msgid "Add a Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "文字"
 
@@ -5676,26 +5676,26 @@ msgstr "新地址"
 msgid "Address Created"
 msgstr "已建立地址"
 
-#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:128
+#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:130
 msgid "Icon Style"
 msgstr "圖示樣式"
 
-#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:98
+#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
 #: app/src/ui/preferences.rs:2044
 msgid "Follow System"
 msgstr "跟隨系統"
 
-#: app/src/ui/icon_style_prefs.rs:93 app/src/ui/preferences.rs:974
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:974
 #: app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "預設"
 
-#: app/src/ui/icon_style_prefs.rs:99
+#: app/src/ui/icon_style_prefs.rs:101
 msgid "Your desktop's icon theme"
 msgstr "桌面的圖示主題"
 
-#: app/src/ui/icon_style_prefs.rs:178
+#: app/src/ui/icon_style_prefs.rs:180
 msgid "{style}, {license}"
 msgstr "{style}，{license}"
 
@@ -8094,173 +8094,200 @@ msgstr "連結與強調文字"
 msgid "Text on buttons"
 msgstr "按鈕上的文字"
 
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
+#
+#
+#: app/src/ui/theme_gallery.rs:55
+msgid "Text on the window"
+msgstr "視窗上的文字"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:56
+msgid "Text on the sidebar"
+msgstr "側邊欄上的文字"
+
+#
+#: app/src/ui/theme_gallery.rs:57
+msgid "Text on cards"
+msgstr "卡片上的文字"
+
+#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:673
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "深色佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
+#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "淺色佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:247
 msgid "Import"
 msgstr "匯入"
 
 #
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:248
 msgid "Import a theme from a file"
 msgstr "從檔案匯入佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:251
+#: app/src/ui/theme_gallery.rs:258
 msgid "Customize"
 msgstr "自訂"
 
-#: app/src/ui/theme_gallery.rs:252
+#: app/src/ui/theme_gallery.rs:259
 msgid "Change the colors of the chosen theme"
 msgstr "變更所選佈景主題的顏色"
 
 #
-#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
+#: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
 msgid "Search themes"
 msgstr "搜尋佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:347
+#: app/src/ui/theme_gallery.rs:362
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:368
+#: app/src/ui/theme_gallery.rs:383
 msgid "Skipped theme files: {files}"
 msgstr "已略過的佈景主題檔案：{files}"
 
 #
-#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
 msgid "Delete this theme"
 msgstr "刪除此佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:424
+#: app/src/ui/theme_gallery.rs:443
 msgid "Could not delete the theme: {reason}"
 msgstr "無法刪除佈景主題：{reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:440
+#: app/src/ui/theme_gallery.rs:459
 msgid "Deleted {name}"
 msgstr "已刪除 {name}"
 
-#: app/src/ui/theme_gallery.rs:502
+#: app/src/ui/theme_gallery.rs:474
+msgid "A theme with that file name was saved since, so it was not brought back"
+msgstr "之後已儲存了同檔名的佈景主題，因此沒有還原"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:478
+msgid "Could not bring the theme back: {reason}"
+msgstr "無法還原佈景主題：{reason}"
+
+#: app/src/ui/theme_gallery.rs:533
 msgid "Adjusted"
 msgstr "已調整"
 
-#: app/src/ui/theme_gallery.rs:506
+#: app/src/ui/theme_gallery.rs:537
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail 變更了一種顏色，讓文字保持易讀"
 
-#: app/src/ui/theme_gallery.rs:514
+#: app/src/ui/theme_gallery.rs:545
 msgid "Every text color reads clearly"
 msgstr "所有文字顏色都清晰易讀"
 
-#: app/src/ui/theme_gallery.rs:597
+#: app/src/ui/theme_gallery.rs:632
 msgid "Import Theme"
 msgstr "匯入佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:623
+#: app/src/ui/theme_gallery.rs:670
 msgid "Imported {name}"
 msgstr "已匯入 {name}"
 
-#: app/src/ui/theme_gallery.rs:631
+#: app/src/ui/theme_gallery.rs:678
 msgid "Imported {name}. Find it under {slot}."
 msgstr "已匯入 {name}。可在「{slot}」中找到。"
 
 #
-#: app/src/ui/theme_gallery.rs:638
+#: app/src/ui/theme_gallery.rs:685
 msgid "Could not import {file}: {reason}"
 msgstr "無法匯入 {file}：{reason}"
 
-#: app/src/ui/theme_gallery.rs:678
+#: app/src/ui/theme_gallery.rs:725
 msgid "Window"
 msgstr "視窗"
 
-#: app/src/ui/theme_gallery.rs:679
+#: app/src/ui/theme_gallery.rs:726
 msgid "Sidebar"
 msgstr "側邊欄"
 
 #
-#: app/src/ui/theme_gallery.rs:680
+#: app/src/ui/theme_gallery.rs:727
 msgid "Page"
 msgstr "頁面"
 
 #
-#: app/src/ui/theme_gallery.rs:681
+#: app/src/ui/theme_gallery.rs:728
 msgid "Cards"
 msgstr "卡片"
 
 #
-#: app/src/ui/theme_gallery.rs:683
+#: app/src/ui/theme_gallery.rs:730
 msgid "Secondary Text"
 msgstr "次要文字"
 
-#: app/src/ui/theme_gallery.rs:684
+#: app/src/ui/theme_gallery.rs:731
 msgid "Accent"
 msgstr "強調色"
 
-#: app/src/ui/theme_gallery.rs:780
+#: app/src/ui/theme_gallery.rs:833
 msgid "Adjusted from {ratio}:1"
 msgstr "已從 {ratio}:1 調整"
 
-#: app/src/ui/theme_gallery.rs:871
+#: app/src/ui/theme_gallery.rs:924
 msgid "{name} Copy"
 msgstr "{name} 複本"
 
 #
-#: app/src/ui/theme_gallery.rs:879
+#: app/src/ui/theme_gallery.rs:932
 msgid "Save as New Theme"
 msgstr "另存為新佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:883
+#: app/src/ui/theme_gallery.rs:936
 msgid "Export"
 msgstr "匯出"
 
 #
-#: app/src/ui/theme_gallery.rs:888
+#: app/src/ui/theme_gallery.rs:941
 msgid "Reset"
 msgstr "重設"
 
 #
-#: app/src/ui/theme_gallery.rs:928
+#: app/src/ui/theme_gallery.rs:982
 msgid "Export Theme"
 msgstr "匯出佈景主題"
 
 #
-#: app/src/ui/theme_gallery.rs:943
+#: app/src/ui/theme_gallery.rs:997
 msgid "Theme exported"
 msgstr "佈景主題已匯出"
 
 #
-#: app/src/ui/theme_gallery.rs:945
+#: app/src/ui/theme_gallery.rs:999
 msgid "Could not export the theme: {reason}"
 msgstr "無法匯出佈景主題：{reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:966
+#: app/src/ui/theme_gallery.rs:1021
 msgid "Theme saved"
 msgstr "佈景主題已儲存"
 
 #
-#: app/src/ui/theme_gallery.rs:969
+#: app/src/ui/theme_gallery.rs:1024
 msgid "Could not save the theme: {reason}"
 msgstr "無法儲存佈景主題：{reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:1024
+#: app/src/ui/theme_gallery.rs:1079
 msgid "Customize {name}"
 msgstr "自訂 {name}"
 

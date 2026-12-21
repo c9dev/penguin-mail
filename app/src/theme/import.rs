@@ -185,6 +185,24 @@ pub fn vscode(file: &str, text: &str) -> Result<Theme, String> {
 
 /// The five colours a terminal palette gives: background, foreground,
 /// colour 4 (blue) or the cursor as accent, and colour 8 as secondary text.
+/// Stores a terminal colour. Only the background and foreground must
+/// parse; any other value that does not (a cursor named `CellForeground`,
+/// `none`) is left out, and the theme falls back on what else it has.
+fn put(
+    found: &mut HashMap<&'static str, String>,
+    slot: &'static str,
+    value: &str,
+) -> Result<(), String> {
+    match normalize(value) {
+        Some(colour) => {
+            found.insert(slot, colour);
+            Ok(())
+        }
+        None if matches!(slot, "bg" | "fg") => Err(bad_colour()),
+        None => Ok(()),
+    }
+}
+
 fn terminal(file: &str, colours: &HashMap<&str, String>) -> Result<Theme, String> {
     let bg = colours.get("bg").ok_or_else(not_a_theme)?;
     let fg = colours.get("fg").ok_or_else(not_a_theme)?;
@@ -217,7 +235,7 @@ pub fn kitty(file: &str, text: &str) -> Result<Theme, String> {
             "cursor" => "cursor",
             _ => continue,
         };
-        found.insert(slot, normalize(value).ok_or_else(bad_colour)?);
+        put(&mut found, slot, value)?;
     }
     terminal(file, &found)
 }
@@ -226,14 +244,12 @@ pub fn kitty(file: &str, text: &str) -> Result<Theme, String> {
 /// `colors.bright.black` and `colors.cursor.cursor`.
 pub fn alacritty(file: &str, text: &str) -> Result<Theme, String> {
     let doc: toml::Table = toml::from_str(text).map_err(|_| not_a_theme())?;
-    let at = |path: &[&str]| -> Result<Option<String>, String> {
+    let at = |path: &[&str]| -> Option<String> {
         let mut node = doc.get("colors");
         for key in path {
             node = node.and_then(|n| n.get(*key));
         }
-        node.and_then(|n| n.as_str())
-            .map(|s| normalize(s).ok_or_else(bad_colour))
-            .transpose()
+        node.and_then(|n| n.as_str()).map(str::to_string)
     };
     let mut found = HashMap::new();
     for (slot, path) in [
@@ -243,8 +259,8 @@ pub fn alacritty(file: &str, text: &str) -> Result<Theme, String> {
         ("c8", &["bright", "black"]),
         ("cursor", &["cursor", "cursor"]),
     ] {
-        if let Some(c) = at(path)? {
-            found.insert(slot, c);
+        if let Some(value) = at(path) {
+            put(&mut found, slot, &value)?;
         }
     }
     terminal(file, &found)
@@ -270,7 +286,7 @@ pub fn ghostty(file: &str, text: &str) -> Result<Theme, String> {
             },
             _ => continue,
         };
-        found.insert(slot, normalize(value).ok_or_else(bad_colour)?);
+        put(&mut found, slot, value)?;
     }
     terminal(file, &found)
 }
@@ -298,7 +314,7 @@ pub fn foot(file: &str, text: &str) -> Result<Theme, String> {
             _ => continue,
         };
         if in_colors {
-            found.insert(slot, normalize(value).ok_or_else(bad_colour)?);
+            put(&mut found, slot, value)?;
         }
     }
     terminal(file, &found)
@@ -419,6 +435,27 @@ mod tests {
         .expect("parses");
         assert_eq!(t.colors.accent_color, "#ff0000");
         assert!(!t.dark);
+    }
+
+    #[test]
+    fn a_cursor_that_is_not_a_colour_is_skipped_but_a_bad_background_is_not() {
+        let t = kitty(
+            "x.conf",
+            "background #000000\nforeground #ffffff\ncursor none\n",
+        )
+        .expect("parses");
+        assert_eq!(
+            t.colors.accent_color, "#ffffff",
+            "no colour 4 and no cursor: the text colour"
+        );
+        assert!(kitty("x.conf", "background none\nforeground #ffffff\n").is_err());
+        assert!(
+            ghostty(
+                "g",
+                "background = #000000\nforeground = #ffffff\ncursor-color = cell-foreground\n"
+            )
+            .is_ok()
+        );
     }
 
     #[test]

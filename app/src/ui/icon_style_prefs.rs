@@ -87,6 +87,8 @@ fn page(app: &Rc<App>, row: &adw::ActionRow) -> adw::Dialog {
         });
         cards.append(&card);
     };
+    // One Adwaita theme object serves every card whose style lacks a glyph.
+    let adwaita = theme_of(Some(icon_theme::THEME));
     add(
         DEFAULT,
         "Adwaita".into(),
@@ -104,7 +106,7 @@ fn page(app: &Rc<App>, row: &adw::ActionRow) -> adw::Dialog {
             style.id,
             style.label.to_owned(),
             Some(style.licence.to_owned()),
-            bundled_icons(style.id, scale),
+            bundled_icons(style.id, scale, &adwaita),
         );
     }
 
@@ -194,14 +196,13 @@ fn image(paintable: &impl IsA<gtk::gdk::Paintable>) -> gtk::Image {
 
 /// The sample icons of a bundled style, from the copy in the resources. A
 /// name the style has no glyph for shows Adwaita's, as the app will draw it.
-fn bundled_icons(id: &str, scale: i32) -> Vec<gtk::Image> {
-    let adwaita = theme_of(Some(icon_theme::THEME));
+fn bundled_icons(id: &str, scale: i32, adwaita: &gtk::IconTheme) -> Vec<gtk::Image> {
     SAMPLE
         .iter()
         .map(|name| {
             let path = format!("/io/github/c9dev/PenguinMail/icon-styles/{id}/{name}-symbolic.svg");
             if gtk::gio::resources_get_info(&path, gtk::gio::ResourceLookupFlags::NONE).is_err() {
-                return theme_icon(&adwaita, name, scale);
+                return theme_icon(adwaita, name, scale);
             }
             let file = gtk::gio::File::for_uri(&icon_theme::resource_of(id, name));
             image(&gtk::IconPaintable::for_file(&file, ICON_SIZE, scale))

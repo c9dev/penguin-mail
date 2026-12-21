@@ -69,7 +69,11 @@ pub(crate) fn normalize(text: &str) -> Option<String> {
 /// Like [`normalize`], but a colour that is not fully opaque keeps its
 /// alpha as `#rrggbbaa`.
 pub(crate) fn keep_alpha(text: &str) -> Option<String> {
-    let hex = text.trim().trim_start_matches('#');
+    let text = text.trim();
+    // Alacritty's older files write 0x282c34.
+    let hex = text
+        .strip_prefix("0x")
+        .unwrap_or_else(|| text.trim_start_matches('#'));
     if !hex.is_ascii() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
@@ -193,6 +197,7 @@ mod tests {
         assert_eq!(normalize("#ABC").as_deref(), Some("#aabbcc"));
         assert_eq!(normalize("1F2328").as_deref(), Some("#1f2328"));
         assert_eq!(normalize("#11223344").as_deref(), Some("#112233"));
+        assert_eq!(normalize("0x282C34").as_deref(), Some("#282c34"));
         assert_eq!(normalize("#12345"), None);
         assert_eq!(normalize("red"), None);
     }

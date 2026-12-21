@@ -416,7 +416,7 @@ msgid "Report a Problem"
 msgstr "Problem melden"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
 msgid "This is not a theme file"
 msgstr "Das ist keine Designdatei"
 
@@ -430,7 +430,7 @@ msgid "Imported Theme"
 msgstr "Importiertes Design"
 
 #
-#: app/src/theme/mod.rs:350 app/src/ui/theme_gallery.rs:608
+#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
 msgid "The file is too large"
 msgstr "Die Datei ist zu groß"
 
@@ -1444,7 +1444,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:870
+#: app/src/ui/theme_gallery.rs:923
 msgid "Name"
 msgstr "Name"
 
@@ -3022,7 +3022,7 @@ msgstr[1] "{count} Termine aus Ihrem Kalender entfernt"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/theme_gallery.rs:460 app/src/ui/window/cards.rs:142
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -4083,7 +4083,7 @@ msgstr "Weitere Formatierung"
 msgid "Add a Link"
 msgstr "Einen Link hinzufügen"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "Text"
 
@@ -5920,26 +5920,26 @@ msgstr "Ihre neue Adresse"
 msgid "Address Created"
 msgstr "Adresse erstellt"
 
-#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:128
+#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:130
 msgid "Icon Style"
 msgstr "Symbolstil"
 
-#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:98
+#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
 #: app/src/ui/preferences.rs:2044
 msgid "Follow System"
 msgstr "Systemeinstellung folgen"
 
-#: app/src/ui/icon_style_prefs.rs:93 app/src/ui/preferences.rs:974
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:974
 #: app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Standard"
 
-#: app/src/ui/icon_style_prefs.rs:99
+#: app/src/ui/icon_style_prefs.rs:101
 msgid "Your desktop's icon theme"
 msgstr "Das Symbolthema des Desktops"
 
-#: app/src/ui/icon_style_prefs.rs:178
+#: app/src/ui/icon_style_prefs.rs:180
 msgid "{style}, {license}"
 msgstr "{style}, {license}"
 
@@ -8482,173 +8482,202 @@ msgstr "Links und Akzenttext"
 msgid "Text on buttons"
 msgstr "Text auf Schaltflächen"
 
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
+#
+#
+#: app/src/ui/theme_gallery.rs:55
+msgid "Text on the window"
+msgstr "Text im Fenster"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:56
+msgid "Text on the sidebar"
+msgstr "Text in der Seitenleiste"
+
+#
+#: app/src/ui/theme_gallery.rs:57
+msgid "Text on cards"
+msgstr "Text auf Karten"
+
+#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:673
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Dunkles Design"
 
 #
-#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
+#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Helles Design"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:247
 msgid "Import"
 msgstr "Importieren"
 
 #
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:248
 msgid "Import a theme from a file"
 msgstr "Ein Design aus einer Datei importieren"
 
 #
-#: app/src/ui/theme_gallery.rs:251
+#: app/src/ui/theme_gallery.rs:258
 msgid "Customize"
 msgstr "Anpassen"
 
-#: app/src/ui/theme_gallery.rs:252
+#: app/src/ui/theme_gallery.rs:259
 msgid "Change the colors of the chosen theme"
 msgstr "Die Farben des gewählten Designs ändern"
 
 #
-#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
+#: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
 msgid "Search themes"
 msgstr "Designs durchsuchen"
 
 #
-#: app/src/ui/theme_gallery.rs:347
+#: app/src/ui/theme_gallery.rs:362
 msgid "{shown} of {total}"
 msgstr "{shown} von {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:368
+#: app/src/ui/theme_gallery.rs:383
 msgid "Skipped theme files: {files}"
 msgstr "Übersprungene Designdateien: {files}"
 
 #
-#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
 msgid "Delete this theme"
 msgstr "Dieses Design löschen"
 
 #
-#: app/src/ui/theme_gallery.rs:424
+#: app/src/ui/theme_gallery.rs:443
 msgid "Could not delete the theme: {reason}"
 msgstr "Das Design konnte nicht gelöscht werden: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:440
+#: app/src/ui/theme_gallery.rs:459
 msgid "Deleted {name}"
 msgstr "{name} gelöscht"
 
-#: app/src/ui/theme_gallery.rs:502
+#: app/src/ui/theme_gallery.rs:474
+msgid "A theme with that file name was saved since, so it was not brought back"
+msgstr ""
+"Seitdem wurde ein Design mit diesem Dateinamen gespeichert, deshalb wurde es "
+"nicht wiederhergestellt"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:478
+msgid "Could not bring the theme back: {reason}"
+msgstr "Das Design konnte nicht wiederhergestellt werden: {reason}"
+
+#: app/src/ui/theme_gallery.rs:533
 msgid "Adjusted"
 msgstr "Angepasst"
 
-#: app/src/ui/theme_gallery.rs:506
+#: app/src/ui/theme_gallery.rs:537
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail hat eine Farbe geändert, damit der Text gut lesbar bleibt"
 
-#: app/src/ui/theme_gallery.rs:514
+#: app/src/ui/theme_gallery.rs:545
 msgid "Every text color reads clearly"
 msgstr "Jede Textfarbe ist gut lesbar"
 
-#: app/src/ui/theme_gallery.rs:597
+#: app/src/ui/theme_gallery.rs:632
 msgid "Import Theme"
 msgstr "Design importieren"
 
 #
-#: app/src/ui/theme_gallery.rs:623
+#: app/src/ui/theme_gallery.rs:670
 msgid "Imported {name}"
 msgstr "{name} importiert"
 
-#: app/src/ui/theme_gallery.rs:631
+#: app/src/ui/theme_gallery.rs:678
 msgid "Imported {name}. Find it under {slot}."
 msgstr "{name} importiert. Sie finden es unter „{slot}“."
 
 #
-#: app/src/ui/theme_gallery.rs:638
+#: app/src/ui/theme_gallery.rs:685
 msgid "Could not import {file}: {reason}"
 msgstr "{file} konnte nicht importiert werden: {reason}"
 
-#: app/src/ui/theme_gallery.rs:678
+#: app/src/ui/theme_gallery.rs:725
 msgid "Window"
 msgstr "Fenster"
 
-#: app/src/ui/theme_gallery.rs:679
+#: app/src/ui/theme_gallery.rs:726
 msgid "Sidebar"
 msgstr "Seitenleiste"
 
 #
-#: app/src/ui/theme_gallery.rs:680
+#: app/src/ui/theme_gallery.rs:727
 msgid "Page"
 msgstr "Seite"
 
 #
-#: app/src/ui/theme_gallery.rs:681
+#: app/src/ui/theme_gallery.rs:728
 msgid "Cards"
 msgstr "Karten"
 
 #
-#: app/src/ui/theme_gallery.rs:683
+#: app/src/ui/theme_gallery.rs:730
 msgid "Secondary Text"
 msgstr "Sekundärer Text"
 
-#: app/src/ui/theme_gallery.rs:684
+#: app/src/ui/theme_gallery.rs:731
 msgid "Accent"
 msgstr "Akzent"
 
-#: app/src/ui/theme_gallery.rs:780
+#: app/src/ui/theme_gallery.rs:833
 msgid "Adjusted from {ratio}:1"
 msgstr "Angepasst von {ratio}:1"
 
-#: app/src/ui/theme_gallery.rs:871
+#: app/src/ui/theme_gallery.rs:924
 msgid "{name} Copy"
 msgstr "{name} Kopie"
 
 #
-#: app/src/ui/theme_gallery.rs:879
+#: app/src/ui/theme_gallery.rs:932
 msgid "Save as New Theme"
 msgstr "Als neues Design speichern"
 
 #
-#: app/src/ui/theme_gallery.rs:883
+#: app/src/ui/theme_gallery.rs:936
 msgid "Export"
 msgstr "Exportieren"
 
 #
-#: app/src/ui/theme_gallery.rs:888
+#: app/src/ui/theme_gallery.rs:941
 msgid "Reset"
 msgstr "Zurücksetzen"
 
 #
-#: app/src/ui/theme_gallery.rs:928
+#: app/src/ui/theme_gallery.rs:982
 msgid "Export Theme"
 msgstr "Design exportieren"
 
 #
-#: app/src/ui/theme_gallery.rs:943
+#: app/src/ui/theme_gallery.rs:997
 msgid "Theme exported"
 msgstr "Design exportiert"
 
 #
-#: app/src/ui/theme_gallery.rs:945
+#: app/src/ui/theme_gallery.rs:999
 msgid "Could not export the theme: {reason}"
 msgstr "Das Design konnte nicht exportiert werden: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:966
+#: app/src/ui/theme_gallery.rs:1021
 msgid "Theme saved"
 msgstr "Design gespeichert"
 
 #
-#: app/src/ui/theme_gallery.rs:969
+#: app/src/ui/theme_gallery.rs:1024
 msgid "Could not save the theme: {reason}"
 msgstr "Das Design konnte nicht gespeichert werden: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:1024
+#: app/src/ui/theme_gallery.rs:1079
 msgid "Customize {name}"
 msgstr "{name} anpassen"
 

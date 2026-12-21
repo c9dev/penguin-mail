@@ -8,7 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
-- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker, or import a VS Code or terminal theme. Every theme keeps text readable.
+- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
 - Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
 
 ## 1.1.2 (2026-12-20)

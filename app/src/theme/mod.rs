@@ -78,6 +78,10 @@ pub enum Pair {
     Secondary,
     Links,
     Buttons,
+    /// Text on the window, the sidebar or the cards: shown only when it needed a fix.
+    Window,
+    Sidebar,
+    Cards,
 }
 
 #[derive(Debug, Clone)]
@@ -104,6 +108,8 @@ pub struct Resolved {
     pub fill: String,
     pub on: String,
     pub checks: [Check; 4],
+    /// Text against the window, sidebar and cards, for those that needed a fix.
+    pub extra: Vec<Check>,
     pub adjusted: bool,
     /// The share of the text colour that makes the secondary text over the page.
     pub dim_alpha: f64,
@@ -130,11 +136,48 @@ fn flattened(colors: &Colors, dark: bool) -> Colors {
 pub fn resolve(colors: &Colors) -> Resolved {
     // A page lighter than middle grey is a light theme, whatever its alpha.
     let dark = contrast(&colors.view_bg[..7], WHITE) > contrast(&colors.view_bg[..7], BLACK);
-    let colors = &flattened(colors, dark);
-    let c = colors;
+    let mut c = flattened(colors, dark);
     let extreme = extreme_for(&c.view_bg);
-    let fg = fix(&c.window_fg, &c.view_bg, extreme);
-    let dim = fix(&c.dim_fg, &c.view_bg, &fg);
+    let (c_fg, c_dim) = (c.window_fg.clone(), c.dim_fg.clone());
+    let mut fg = fix(&c.window_fg, &c.view_bg, extreme);
+    let mut dim = fix(&c.dim_fg, &c.view_bg, &fg);
+    // The text sits on the window, the sidebar and the cards as well, so it
+    // is fixed against each of them too.
+    let mut extra = Vec::new();
+    let view = c.view_bg.clone();
+    for pair in [Pair::Window, Pair::Sidebar, Pair::Cards] {
+        let region = match pair {
+            Pair::Window => &mut c.window_bg,
+            Pair::Sidebar => &mut c.sidebar_bg,
+            _ => &mut c.card_bg,
+        };
+        let raw_ratio = contrast(&c_fg, region).min(contrast(&c_dim, region));
+        let (fixed_fg, fixed_dim) = {
+            let f = fix(&fg, region, extreme_for(region));
+            (f.clone(), fix(&dim, region, &f))
+        };
+        if contrast(&fixed_fg, &view) >= AA {
+            (fg, dim) = (fixed_fg, fixed_dim);
+        } else {
+            // No one text colour reads on both this surface and the page (a
+            // red sidebar under dark text), so the surface moves toward the
+            // page until the text reads on it.
+            let original = region.clone();
+            for step in 1..=20 {
+                *region = mix(&original, &view, f64::from(step) * 0.05);
+                if contrast(&fg, region).min(contrast(&dim, region)) >= AA {
+                    break;
+                }
+            }
+        }
+        if raw_ratio < AA {
+            extra.push(Check {
+                pair,
+                ratio: contrast(&fg, region).min(contrast(&dim, region)),
+                raw_ratio,
+            });
+        }
+    }
     let link = fix(&c.accent_color, &c.view_bg, extreme);
     let mut on = if contrast(WHITE, &c.accent_color) >= contrast(&c.view_bg, &c.accent_color) {
         WHITE.to_string()
@@ -179,16 +222,17 @@ pub fn resolve(colors: &Colors) -> Resolved {
             raw_ratio: raw_buttons,
         },
     ];
-    let adjusted = checks.iter().any(Check::fixed);
+    let adjusted = checks.iter().any(Check::fixed) || !extra.is_empty();
     let dim_alpha = dim_alpha(&fg, &dim, &c.view_bg);
     Resolved {
-        colors: colors.clone(),
+        colors: c,
         fg,
         dim,
         link,
         fill,
         on,
         checks,
+        extra,
         adjusted,
         dim_alpha,
     }
@@ -367,8 +411,12 @@ pub fn library(dir: &Path) -> Library {
             }
         }
     }
+    // A file replaces a built-in of its own mode only, so each mode keeps
+    // its default whatever the files are called.
     for user in &users {
-        themes.retain(|t| t.id != user.id && !t.name.eq_ignore_ascii_case(&user.name));
+        themes.retain(|t| {
+            t.dark != user.dark || (t.id != user.id && !t.name.eq_ignore_ascii_case(&user.name))
+        });
     }
     themes.extend(users);
     Library { themes, notes }
@@ -379,12 +427,15 @@ pub fn library(dir: &Path) -> Library {
 pub fn pick(dir: &Path, id: &str, dark: bool) -> Theme {
     let default = if dark { DEFAULT_DARK } else { DEFAULT_LIGHT };
     let mut themes = library(dir).themes;
-    let at = themes
-        .iter()
-        .position(|t| t.id == id && t.dark == dark)
-        .or_else(|| themes.iter().position(|t| t.id == default))
-        .expect("the defaults are built in");
-    themes.swap_remove(at)
+    let at = themes.iter().position(|t| t.id == id && t.dark == dark);
+    match at {
+        Some(at) => themes.swap_remove(at),
+        // A file may have taken the default's place, so ask the built-ins.
+        None => builtin()
+            .into_iter()
+            .find(|t| t.id == default)
+            .expect("the defaults are built in"),
+    }
 }
 
 /// Whether the theme is the stylesheet's own colours.
@@ -423,9 +474,16 @@ pub fn remove(dir: &Path, id: &str) -> std::io::Result<String> {
 }
 
 /// Writes back what [`remove`] returned.
+/// Never replaces a file saved under the same name since: that is an
+/// `AlreadyExists` error.
 pub fn restore(dir: &Path, id: &str, text: &str) -> std::io::Result<()> {
+    use std::io::Write;
     std::fs::create_dir_all(dir)?;
-    std::fs::write(dir.join(format!("{id}.toml")), text)
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(dir.join(format!("{id}.toml")))?
+        .write_all(text.as_bytes())
 }
 
 /// A file name for `name`: lower-case letters, digits and dashes.
@@ -482,6 +540,11 @@ mod tests {
         for theme in builtin() {
             assert!(theme.colors.valid(), "{} has a bad colour", theme.id);
             let r = resolve(&theme.colors);
+            for bg in [&r.colors.window_bg, &r.colors.sidebar_bg, &r.colors.card_bg] {
+                for text in [&r.fg, &r.dim] {
+                    assert!(contrast(text, bg) >= AA, "{}: {text} on {bg}", theme.id);
+                }
+            }
             for check in &r.checks {
                 assert!(
                     check.ratio >= AA,
@@ -613,6 +676,63 @@ mod tests {
         assert_eq!(back.colors, theme.colors);
         assert_eq!(back.dark, theme.dark);
         assert_eq!(back.name, theme.name);
+    }
+
+    #[test]
+    fn text_that_fails_on_the_sidebar_is_fixed_and_counts_as_adjusted() {
+        let mut c = builtin()
+            .into_iter()
+            .find(|t| t.id == DEFAULT_LIGHT)
+            .expect("light")
+            .colors;
+        c.sidebar_bg = "#777777".into();
+        let r = resolve(&c);
+        assert!(r.adjusted);
+        assert!(r.extra.iter().any(|e| e.pair == Pair::Sidebar && e.fixed()));
+        assert!(contrast(&r.fg, &r.colors.sidebar_bg) >= AA);
+        assert!(contrast(&r.dim, &r.colors.sidebar_bg) >= AA);
+    }
+
+    #[test]
+    fn a_file_named_like_a_default_of_the_other_mode_cannot_remove_it() {
+        let dir = temp_dir("shadow");
+        let mut theme = builtin()
+            .into_iter()
+            .find(|t| t.id == DEFAULT_DARK)
+            .expect("dark");
+        theme.dark = false;
+        theme.id = String::new();
+        std::fs::write(dir.join("adwaita-dark.toml"), to_toml(&theme)).expect("write");
+        // A light file with the dark default's name and id, and a dark file
+        // that replaces the dark default outright.
+        let mut replacement = theme.clone();
+        replacement.dark = true;
+        replacement.name = "Adwaita Dark".into();
+        std::fs::write(dir.join("mine.toml"), to_toml(&replacement)).expect("write");
+        let dark = pick(&dir, "gone", true);
+        let light = pick(&dir, DEFAULT_LIGHT, false);
+        let lib = library(&dir);
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(dark.id, DEFAULT_DARK, "no panic, and the built-in default");
+        assert_eq!(light.id, DEFAULT_LIGHT);
+        assert!(
+            lib.themes
+                .iter()
+                .any(|t| t.user && t.dark && t.id == "mine")
+        );
+    }
+
+    #[test]
+    fn undo_does_not_overwrite_a_theme_saved_since() {
+        let dir = temp_dir("undo-clash");
+        let id = save(&dir, &builtin().remove(2)).expect("save");
+        let text = remove(&dir, &id).expect("remove");
+        std::fs::write(dir.join(format!("{id}.toml")), "newer").expect("write");
+        let err = restore(&dir, &id, &text).expect_err("refuses");
+        let kept = std::fs::read_to_string(dir.join(format!("{id}.toml"))).expect("read");
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(kept, "newer");
     }
 
     #[test]

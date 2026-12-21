@@ -403,7 +403,7 @@ msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
 #
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:607
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
 msgid "This is not a theme file"
 msgstr "Đây không phải là tệp chủ đề"
 
@@ -417,7 +417,7 @@ msgid "Imported Theme"
 msgstr "Chủ đề đã nhập"
 
 #
-#: app/src/theme/mod.rs:350 app/src/ui/theme_gallery.rs:608
+#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
 msgid "The file is too large"
 msgstr "Tệp quá lớn"
 
@@ -1412,7 +1412,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
 #: app/src/ui/composer/mod.rs:3423 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:870
+#: app/src/ui/theme_gallery.rs:923
 msgid "Name"
 msgstr "Tên"
 
@@ -2954,7 +2954,7 @@ msgstr[0] "Đã xóa {count} sự kiện khỏi lịch của bạn"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/theme_gallery.rs:441 app/src/ui/window/cards.rs:142
+#: app/src/ui/theme_gallery.rs:460 app/src/ui/window/cards.rs:142
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -4000,7 +4000,7 @@ msgstr "Thêm định dạng"
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:682
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "Văn bản"
 
@@ -5790,26 +5790,26 @@ msgstr "Địa chỉ mới của bạn"
 msgid "Address Created"
 msgstr "Đã tạo địa chỉ"
 
-#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:128
+#: app/src/ui/icon_style_prefs.rs:35 app/src/ui/icon_style_prefs.rs:130
 msgid "Icon Style"
 msgstr "Kiểu biểu tượng"
 
-#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:98
+#: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
 #: app/src/ui/preferences.rs:2044
 msgid "Follow System"
 msgstr "Theo hệ thống"
 
-#: app/src/ui/icon_style_prefs.rs:93 app/src/ui/preferences.rs:974
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:974
 #: app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Mặc định"
 
-#: app/src/ui/icon_style_prefs.rs:99
+#: app/src/ui/icon_style_prefs.rs:101
 msgid "Your desktop's icon theme"
 msgstr "Chủ đề biểu tượng của máy tính"
 
-#: app/src/ui/icon_style_prefs.rs:178
+#: app/src/ui/icon_style_prefs.rs:180
 msgid "{style}, {license}"
 msgstr "{style}, {license}"
 
@@ -8261,173 +8261,202 @@ msgstr "Liên kết và chữ nhấn"
 msgid "Text on buttons"
 msgstr "Chữ trên nút"
 
-#: app/src/ui/theme_gallery.rs:182 app/src/ui/theme_gallery.rs:626
+#
+#
+#: app/src/ui/theme_gallery.rs:55
+msgid "Text on the window"
+msgstr "Chữ trên cửa sổ"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:56
+msgid "Text on the sidebar"
+msgstr "Chữ trên thanh bên"
+
+#
+#: app/src/ui/theme_gallery.rs:57
+msgid "Text on cards"
+msgstr "Chữ trên thẻ"
+
+#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:673
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "Chủ đề tối"
 
 #
-#: app/src/ui/theme_gallery.rs:184 app/src/ui/theme_gallery.rs:628
+#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Chủ đề sáng"
 
 #
-#: app/src/ui/theme_gallery.rs:244
+#: app/src/ui/theme_gallery.rs:247
 msgid "Import"
 msgstr "Nhập"
 
 #
-#: app/src/ui/theme_gallery.rs:245
+#: app/src/ui/theme_gallery.rs:248
 msgid "Import a theme from a file"
 msgstr "Nhập chủ đề từ một tệp"
 
 #
-#: app/src/ui/theme_gallery.rs:251
+#: app/src/ui/theme_gallery.rs:258
 msgid "Customize"
 msgstr "Tùy chỉnh"
 
-#: app/src/ui/theme_gallery.rs:252
+#: app/src/ui/theme_gallery.rs:259
 msgid "Change the colors of the chosen theme"
 msgstr "Đổi màu của chủ đề đã chọn"
 
 #
-#: app/src/ui/theme_gallery.rs:258 app/src/ui/theme_gallery.rs:263
+#: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
 msgid "Search themes"
 msgstr "Tìm chủ đề"
 
 #
-#: app/src/ui/theme_gallery.rs:347
+#: app/src/ui/theme_gallery.rs:362
 msgid "{shown} of {total}"
 msgstr "{shown} trên {total}"
 
 #
-#: app/src/ui/theme_gallery.rs:368
+#: app/src/ui/theme_gallery.rs:383
 msgid "Skipped theme files: {files}"
 msgstr "Các tệp chủ đề đã bỏ qua: {files}"
 
 #
-#: app/src/ui/theme_gallery.rs:404 app/src/ui/theme_gallery.rs:411
+#: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
 msgid "Delete this theme"
 msgstr "Xóa chủ đề này"
 
 #
-#: app/src/ui/theme_gallery.rs:424
+#: app/src/ui/theme_gallery.rs:443
 msgid "Could not delete the theme: {reason}"
 msgstr "Không thể xóa chủ đề: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:440
+#: app/src/ui/theme_gallery.rs:459
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
 
-#: app/src/ui/theme_gallery.rs:502
+#: app/src/ui/theme_gallery.rs:474
+msgid "A theme with that file name was saved since, so it was not brought back"
+msgstr ""
+"Từ đó đã có chủ đề khác được lưu với cùng tên tệp nên chủ đề cũ không được "
+"khôi phục"
+
+#
+#
+#: app/src/ui/theme_gallery.rs:478
+msgid "Could not bring the theme back: {reason}"
+msgstr "Không thể khôi phục chủ đề: {reason}"
+
+#: app/src/ui/theme_gallery.rs:533
 msgid "Adjusted"
 msgstr "Đã chỉnh"
 
-#: app/src/ui/theme_gallery.rs:506
+#: app/src/ui/theme_gallery.rs:537
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail đã đổi một màu để chữ dễ đọc"
 
-#: app/src/ui/theme_gallery.rs:514
+#: app/src/ui/theme_gallery.rs:545
 msgid "Every text color reads clearly"
 msgstr "Mọi màu chữ đều đọc rõ"
 
-#: app/src/ui/theme_gallery.rs:597
+#: app/src/ui/theme_gallery.rs:632
 msgid "Import Theme"
 msgstr "Nhập chủ đề"
 
 #
-#: app/src/ui/theme_gallery.rs:623
+#: app/src/ui/theme_gallery.rs:670
 msgid "Imported {name}"
 msgstr "Đã nhập {name}"
 
-#: app/src/ui/theme_gallery.rs:631
+#: app/src/ui/theme_gallery.rs:678
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Đã nhập {name}. Bạn sẽ thấy nó ở mục {slot}."
 
 #
-#: app/src/ui/theme_gallery.rs:638
+#: app/src/ui/theme_gallery.rs:685
 msgid "Could not import {file}: {reason}"
 msgstr "Không thể nhập {file}: {reason}"
 
-#: app/src/ui/theme_gallery.rs:678
+#: app/src/ui/theme_gallery.rs:725
 msgid "Window"
 msgstr "Cửa sổ"
 
-#: app/src/ui/theme_gallery.rs:679
+#: app/src/ui/theme_gallery.rs:726
 msgid "Sidebar"
 msgstr "Thanh bên"
 
 #
-#: app/src/ui/theme_gallery.rs:680
+#: app/src/ui/theme_gallery.rs:727
 msgid "Page"
 msgstr "Trang"
 
 #
-#: app/src/ui/theme_gallery.rs:681
+#: app/src/ui/theme_gallery.rs:728
 msgid "Cards"
 msgstr "Thẻ"
 
 #
-#: app/src/ui/theme_gallery.rs:683
+#: app/src/ui/theme_gallery.rs:730
 msgid "Secondary Text"
 msgstr "Chữ phụ"
 
-#: app/src/ui/theme_gallery.rs:684
+#: app/src/ui/theme_gallery.rs:731
 msgid "Accent"
 msgstr "Màu nhấn"
 
-#: app/src/ui/theme_gallery.rs:780
+#: app/src/ui/theme_gallery.rs:833
 msgid "Adjusted from {ratio}:1"
 msgstr "Đã chỉnh từ {ratio}:1"
 
-#: app/src/ui/theme_gallery.rs:871
+#: app/src/ui/theme_gallery.rs:924
 msgid "{name} Copy"
 msgstr "Bản sao của {name}"
 
 #
-#: app/src/ui/theme_gallery.rs:879
+#: app/src/ui/theme_gallery.rs:932
 msgid "Save as New Theme"
 msgstr "Lưu thành chủ đề mới"
 
 #
-#: app/src/ui/theme_gallery.rs:883
+#: app/src/ui/theme_gallery.rs:936
 msgid "Export"
 msgstr "Xuất"
 
 #
-#: app/src/ui/theme_gallery.rs:888
+#: app/src/ui/theme_gallery.rs:941
 msgid "Reset"
 msgstr "Đặt lại"
 
 #
-#: app/src/ui/theme_gallery.rs:928
+#: app/src/ui/theme_gallery.rs:982
 msgid "Export Theme"
 msgstr "Xuất chủ đề"
 
 #
-#: app/src/ui/theme_gallery.rs:943
+#: app/src/ui/theme_gallery.rs:997
 msgid "Theme exported"
 msgstr "Đã xuất chủ đề"
 
 #
-#: app/src/ui/theme_gallery.rs:945
+#: app/src/ui/theme_gallery.rs:999
 msgid "Could not export the theme: {reason}"
 msgstr "Không thể xuất chủ đề: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:966
+#: app/src/ui/theme_gallery.rs:1021
 msgid "Theme saved"
 msgstr "Đã lưu chủ đề"
 
 #
-#: app/src/ui/theme_gallery.rs:969
+#: app/src/ui/theme_gallery.rs:1024
 msgid "Could not save the theme: {reason}"
 msgstr "Không thể lưu chủ đề: {reason}"
 
 #
-#: app/src/ui/theme_gallery.rs:1024
+#: app/src/ui/theme_gallery.rs:1079
 msgid "Customize {name}"
 msgstr "Tùy chỉnh {name}"
 

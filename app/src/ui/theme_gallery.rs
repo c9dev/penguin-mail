@@ -52,6 +52,9 @@ fn pair_label(pair: Pair) -> String {
         Pair::Secondary => gettext("Secondary text"),
         Pair::Links => gettext("Links and accent text"),
         Pair::Buttons => gettext("Text on buttons"),
+        Pair::Window => gettext("Text on the window"),
+        Pair::Sidebar => gettext("Text on the sidebar"),
+        Pair::Cards => gettext("Text on cards"),
     }
 }
 
@@ -244,15 +247,23 @@ impl Gallery {
             .label(gettext("Import"))
             .tooltip_text(gettext("Import a theme from a file"))
             .build();
-        let this = Rc::clone(self);
-        import.connect_clicked(move |_| this.import());
+        let this = Rc::downgrade(self);
+        import.connect_clicked(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.import();
+            }
+        });
         header.pack_start(&import);
         let customize = gtk::Button::builder()
             .label(gettext("Customize"))
             .tooltip_text(gettext("Change the colors of the chosen theme"))
             .build();
-        let this = Rc::clone(self);
-        customize.connect_clicked(move |_| this.customize());
+        let this = Rc::downgrade(self);
+        customize.connect_clicked(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.customize();
+            }
+        });
         header.pack_end(&customize);
         let search = gtk::SearchEntry::builder()
             .placeholder_text(gettext("Search themes"))
@@ -261,8 +272,9 @@ impl Gallery {
             .margin_end(18)
             .build();
         super::name(&search, &gettext("Search themes"));
-        let this = Rc::clone(self);
+        let this = Rc::downgrade(self);
         search.connect_search_changed(move |s| {
+            let Some(this) = this.upgrade() else { return };
             *this.query.borrow_mut() = s.text().to_lowercase();
             this.flow.invalidate_filter();
             this.update_count();
@@ -280,8 +292,9 @@ impl Gallery {
             } else {
                 first = Some(chip.clone());
             }
-            let this = Rc::clone(self);
+            let this = Rc::downgrade(self);
             chip.connect_toggled(move |chip| {
+                let Some(this) = this.upgrade() else { return };
                 if chip.is_active() {
                     *this.tag.borrow_mut() = tag;
                     this.flow.invalidate_filter();
@@ -290,9 +303,11 @@ impl Gallery {
             });
             chips.append(&chip);
         }
-        let this = Rc::clone(self);
-        self.flow
-            .set_filter_func(move |child| this.shows(child.index() as usize));
+        let this = Rc::downgrade(self);
+        self.flow.set_filter_func(move |child| {
+            this.upgrade()
+                .is_some_and(|this| this.shows(child.index() as usize))
+        });
         let body = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -409,8 +424,12 @@ impl Gallery {
             .css_classes(["circular", "osd"])
             .build();
         super::name(&button, &gettext("Delete this theme"));
-        let (this, theme) = (Rc::clone(self), theme.clone());
-        button.connect_clicked(move |_| this.delete(&theme));
+        let (this, theme) = (Rc::downgrade(self), theme.clone());
+        button.connect_clicked(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.delete(&theme);
+            }
+        });
         button
     }
 
@@ -440,13 +459,25 @@ impl Gallery {
             .title(fill(&gettext("Deleted {name}"), &[("name", &theme.name)]))
             .button_label(gettext("Undo"))
             .build();
-        let (this, id) = (Rc::clone(self), theme.id.clone());
+        let (this, id) = (Rc::downgrade(self), theme.id.clone());
         toast.connect_button_clicked(move |_| {
-            if theme::restore(&dir, &id, &text).is_ok() {
-                this.fill();
-                if was_chosen {
-                    this.choose(&id);
+            let Some(this) = this.upgrade() else { return };
+            match theme::restore(&dir, &id, &text) {
+                Ok(()) => {
+                    this.fill();
+                    if was_chosen {
+                        this.choose(&id);
+                    }
                 }
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
+                    this.toast(&gettext(
+                        "A theme with that file name was saved since, so it was not brought back",
+                    ))
+                }
+                Err(err) => this.toast(&fill(
+                    &gettext("Could not bring the theme back: {reason}"),
+                    &[("reason", &err.to_string())],
+                )),
             }
         });
         self.toasts.add_toast(toast);
@@ -537,9 +568,13 @@ impl Gallery {
         hover.connect_enter(move |_, _, _| themes::preview(&hovered));
         hover.connect_leave(|_| themes::restore());
         button.add_controller(hover);
-        let this = Rc::clone(self);
+        let this = Rc::downgrade(self);
         let id = theme.id.clone();
-        button.connect_clicked(move |_| this.choose(&id));
+        button.connect_clicked(move |_| {
+            if let Some(this) = this.upgrade() {
+                this.choose(&id);
+            }
+        });
         button
     }
 
@@ -602,10 +637,22 @@ impl Gallery {
             let name = file
                 .basename()
                 .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-            let read = match file.load_bytes_future().await {
-                Ok((bytes, _)) if bytes.len() <= 1 << 20 => String::from_utf8(bytes.to_vec())
-                    .map_err(|_| gettext("This is not a theme file")),
-                Ok(_) => Err(gettext("The file is too large")),
+            // The size is asked before the file is read, so a huge file is never loaded.
+            let size = file
+                .query_info_future(
+                    "standard::size",
+                    gio::FileQueryInfoFlags::NONE,
+                    glib::Priority::DEFAULT,
+                )
+                .await
+                .map(|info| info.size());
+            let read = match size {
+                Ok(size) if size > 1 << 20 => Err(gettext("The file is too large")),
+                Ok(_) => match file.load_bytes_future().await {
+                    Ok((bytes, _)) => String::from_utf8(bytes.to_vec())
+                        .map_err(|_| gettext("This is not a theme file")),
+                    Err(err) => Err(err.to_string()),
+                },
                 Err(err) => Err(err.to_string()),
             };
             let saved = read
@@ -762,7 +809,7 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         .orientation(gtk::Orientation::Vertical)
         .spacing(6)
         .build();
-    let check_rows: Vec<CheckRow> = (0..4).map(|_| check_row()).collect();
+    let check_rows: Vec<CheckRow> = (0..7).map(|_| check_row()).collect();
     for row in &check_rows {
         checks_box.append(&row.root);
     }
@@ -773,7 +820,13 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         Rc::new(move || {
             let current = colors.borrow().clone();
             let resolved = theme::resolve(&current);
-            for (check, row) in resolved.checks.iter().zip(&check_rows) {
+            let shown = resolved.checks.iter().chain(&resolved.extra);
+            for (row, check) in check_rows
+                .iter()
+                .zip(shown.map(Some).chain(std::iter::repeat(None)))
+            {
+                row.root.set_visible(check.is_some());
+                let Some(check) = check else { continue };
                 row.title.set_label(&pair_label(check.pair));
                 row.note.set_visible(check.fixed());
                 row.note.set_label(&fill(
@@ -918,10 +971,11 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
         picker_for_reset.set_color(shown.slots_mut()[selected_for_reset.get()].as_str());
         update_for_reset();
     });
-    let (picked_export, g) = (Rc::clone(&picked), Rc::clone(gallery));
+    let (picked_export, g) = (Rc::clone(&picked), Rc::downgrade(gallery));
     let name_export = name.clone();
     export.connect_clicked(move |_| {
-        let (mut theme, g) = (picked_export.borrow().clone(), Rc::clone(&g));
+        let Some(g) = g.upgrade() else { return };
+        let mut theme = picked_export.borrow().clone();
         theme.name = name_export.text().to_string();
         glib::spawn_future_local(async move {
             let chooser = gtk::FileDialog::builder()
@@ -948,9 +1002,10 @@ fn editor(gallery: &Rc<Gallery>, base: Theme) -> adw::NavigationPage {
             }
         });
     });
-    let (picked_save, g) = (Rc::clone(&picked), Rc::clone(gallery));
+    let (picked_save, g) = (Rc::clone(&picked), Rc::downgrade(gallery));
     let name_save = name.clone();
     save.connect_clicked(move |_| {
+        let Some(g) = g.upgrade() else { return };
         let mut theme = picked_save.borrow().clone();
         theme.name = name_save.text().trim().to_string();
         if theme.name.is_empty() {

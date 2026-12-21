@@ -58,7 +58,7 @@ pub fn preview(theme: &Theme) {
 
 fn show(theme: &Theme, accent: bool) {
     let dark = adw::StyleManager::default().is_dark();
-    let css = if theme::is_default(&theme.id) {
+    let css = if theme::is_default(&theme.id) && !theme.user {
         String::new()
     } else {
         theme::css(&theme::resolve(&theme.colors), dark, accent)

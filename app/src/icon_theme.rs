@@ -140,15 +140,46 @@ fn theme_for(id: &str, desktop: &str) -> Result<String, String> {
 }
 
 /// Writes the theme folder `dir`: its `index.theme`, and the style's icons
-/// copied out of the resources. A stamp, written last, says the copy is whole
-/// and from this version of the app.
+/// copied out of the resources. It is built in a folder beside `dir` and
+/// renamed into place, so another copy of the app sharing the cache never
+/// sees half of it. A stamp, written last, names the app version and the
+/// `Inherits=` line, so a change of either builds the folder again.
 fn write_theme(dir: &Path, name: &str, inherits: &str, style: Option<&str>) -> Result<(), String> {
-    let stamp = dir.join(".version");
-    if std::fs::read_to_string(&stamp).is_ok_and(|v| v == env!("CARGO_PKG_VERSION")) {
+    let stamp_text = format!("{}\n{inherits}", env!("CARGO_PKG_VERSION"));
+    let stamp_is_current =
+        |at: &Path| std::fs::read_to_string(at.join(".version")).is_ok_and(|v| v == stamp_text);
+    if stamp_is_current(dir) {
         return Ok(());
     }
     let io = |e: std::io::Error| format!("{}: {e}", dir.display());
+    let parent = dir.parent().ok_or("the icon cache has no folder")?;
+    let temp = parent.join(format!(".{name}.{}.tmp", std::process::id()));
+    let _ = std::fs::remove_dir_all(&temp);
+    let built = build_theme(&temp, name, inherits, style, &stamp_text).map_err(|e| e.to_string());
+    if let Err(error) = built {
+        let _ = std::fs::remove_dir_all(&temp);
+        return Err(error);
+    }
     let _ = std::fs::remove_dir_all(dir);
+    if let Err(error) = std::fs::rename(&temp, dir) {
+        // Another copy of the app renamed its own in first; that one is whole.
+        let whole = stamp_is_current(dir);
+        let _ = std::fs::remove_dir_all(&temp);
+        if !whole {
+            return Err(io(error));
+        }
+    }
+    Ok(())
+}
+
+fn build_theme(
+    dir: &Path,
+    name: &str,
+    inherits: &str,
+    style: Option<&str>,
+    stamp: &str,
+) -> Result<(), String> {
+    let io = |e: std::io::Error| format!("{}: {e}", dir.display());
     let icons = dir.join("symbolic");
     std::fs::create_dir_all(&icons).map_err(io)?;
     std::fs::write(
@@ -173,7 +204,7 @@ fn write_theme(dir: &Path, name: &str, inherits: &str, style: Option<&str>) -> R
             std::fs::write(icons.join(file.as_str()), &bytes).map_err(io)?;
         }
     }
-    std::fs::write(stamp, env!("CARGO_PKG_VERSION")).map_err(io)
+    std::fs::write(dir.join(".version"), stamp).map_err(io)
 }
 
 #[cfg(test)]
