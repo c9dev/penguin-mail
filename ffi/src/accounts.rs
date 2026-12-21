@@ -780,6 +780,8 @@ pub struct AccountHeadingData {
     /// Open on first sight: the one account of a person who has one.
     pub expanded_by_default: bool,
     pub tooltip: String,
+    /// The account's color as a hex string, for the dot beside its name.
+    pub color: String,
 }
 
 /// One account's heading and the rows under it.
@@ -897,6 +899,7 @@ async fn sidebar_of(
                     unread: u32::try_from(heading.unread).unwrap_or(u32::MAX),
                     expanded_by_default: heading.expanded_by_default,
                     tooltip: heading.tooltip,
+                    color: heading.color,
                 },
                 rows: rows.into_iter().filter_map(row_data).collect(),
             })

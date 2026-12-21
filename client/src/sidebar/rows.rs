@@ -14,6 +14,7 @@ use mailrs_sync::{Mailbox, Offers};
 
 use super::sections::{self, LAYOUT, Place, Section};
 use super::tree::{label_rows, tag_rows};
+use crate::format::{PALETTE, account_color_index};
 use crate::settings::Settings;
 use mailrs_sync::mailbox::Standard;
 
@@ -77,6 +78,9 @@ pub struct Heading {
     /// Open on first sight: the one account of a person who has one.
     pub expanded_by_default: bool,
     pub tooltip: String,
+    /// The account's color, as a hex string: the dot beside the heading,
+    /// which the rows of All Inboxes repeat.
+    pub color: String,
 }
 
 /// What the sidebar shows.
@@ -530,6 +534,7 @@ impl Builder<'_> {
             unread,
             expanded_by_default: self.source.accounts.len() <= 1,
             tooltip: heading_description(account),
+            color: PALETTE[account_color_index(account.id) % PALETTE.len()].to_owned(),
         };
         let mut order: HashMap<String, i64> = self
             .source
@@ -870,6 +875,21 @@ mod tests {
             .map(|(heading, _)| heading.title.as_str())
             .collect();
         assert_eq!(titles, ["CDN", "bob@example.com"]);
+    }
+
+    #[test]
+    fn each_heading_wears_its_account_color_for_the_dot() {
+        let two = vec![
+            (account(1, "ann@example.com"), Vec::new()),
+            (account(2, "bob@example.com"), Vec::new()),
+        ];
+        let sidebar = built(&Settings::default(), &Counts::default(), &two);
+        let colors: Vec<&str> = sidebar
+            .accounts
+            .iter()
+            .map(|(heading, _)| heading.color.as_str())
+            .collect();
+        assert_eq!(colors, [PALETTE[0], PALETTE[1]]);
     }
 
     #[test]

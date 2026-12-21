@@ -178,6 +178,8 @@ pub struct ThreadRow {
     pub vip: bool,
     /// Which of the account colors the row's dot has, with several accounts.
     pub account_dot: Option<u32>,
+    /// Whose account the dot stands for, by the name the sidebar shows.
+    pub account_name: Option<String>,
     pub muted: bool,
     pub invitation: bool,
     /// The wrapper's word, while the marks are on.
@@ -223,6 +225,7 @@ fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
         account_dot: shown
             .account_dot
             .map(|index| u32::try_from(index).unwrap_or(0)),
+        account_name: shown.account_name,
         muted: row.muted,
         invitation: row.invitation && shown.booking.is_none(),
         protection: shown.protection,

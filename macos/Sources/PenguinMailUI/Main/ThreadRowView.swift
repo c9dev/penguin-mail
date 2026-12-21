@@ -116,7 +116,10 @@ struct ThreadRowView: View {
     /// invited, booked and protected.
     @ViewBuilder private var marks: some View {
         if let dot = row.accountDot, Int(dot) < palette.count {
+            // The account's color, as the dot beside its name in the
+            // sidebar; the pointer names it.
             Circle().fill(Color(hex: palette[Int(dot)])).frame(width: 8, height: 8)
+                .help(row.accountName ?? "")
                 .accessibilityHidden(true)
         }
         if row.muted {

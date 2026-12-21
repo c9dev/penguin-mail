@@ -210,8 +210,9 @@ struct SidebarRowView: View {
     }
 }
 
-/// An account's name, its unread count while it is closed, and a symbol
-/// with its line when it is not syncing as it should. Rust words each.
+/// An account's dot and name, its unread count while it is closed, and a
+/// symbol with its line when it is not syncing as it should. Rust words
+/// each. The dot is the one the rows of All Inboxes wear for the account.
 struct AccountHeading: View {
     let model: MainModel
     let block: AccountBlockData
@@ -219,6 +220,11 @@ struct AccountHeading: View {
     var body: some View {
         let account = model.accounts.first { $0.id == block.heading.account }
         HStack(spacing: 4) {
+            Circle()
+                .fill(Color(hex: block.heading.color))
+                .frame(width: 8, height: 8)
+                .padding(.trailing, 2)
+                .accessibilityHidden(true)
             Text(block.heading.title)
             if !model.isExpanded(block.heading), block.heading.unread > 0 {
                 Text("\(block.heading.unread)")

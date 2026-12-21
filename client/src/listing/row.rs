@@ -8,7 +8,7 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{FlagColor, ThreadSummary};
 
 use crate::booking_words;
-use crate::format::{account_color_index, avatar_hue, initials, relative_date};
+use crate::format::{account_color_index, account_label, avatar_hue, initials, relative_date};
 use crate::security_words::{self, protection_word};
 use crate::settings::Settings;
 
@@ -65,6 +65,8 @@ pub struct Shown {
     pub vip: bool,
     /// Which of the account colors the row's dot has, with several accounts.
     pub account_dot: Option<usize>,
+    /// Whose account the dot stands for, by the name the sidebar shows.
+    pub account_name: Option<String>,
     /// The wrapper's word, while the marks are on.
     pub protection: Option<String>,
     pub shield: Option<(Level, String)>,
@@ -229,6 +231,10 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
         account_dot: context
             .several_accounts
             .then(|| account_color_index(thread.account_id)),
+        account_name: context
+            .several_accounts
+            .then(|| account_label(thread.account_id).full)
+            .filter(|name| !name.is_empty()),
         protection: protection_word(thread.protection).filter(|_| settings.show_protection),
         shield: level.map(|level| (level, security_words::details(thread).unwrap_or_default())),
         booking: brief.map(|brief| BookingLine {
@@ -389,6 +395,22 @@ mod tests {
         let row = received();
         assert_eq!(shown(&row, &context(&settings, false)).account_dot, None);
         assert!(shown(&row, &context(&settings, true)).account_dot.is_some());
+    }
+
+    #[test]
+    fn the_account_dot_names_its_account_as_the_sidebar_does() {
+        let settings = Settings::default();
+        let row = received();
+        crate::format::set_account_labels(crate::format::account_labels(&[(
+            row.account_id,
+            "me@cdn.example",
+            Some("CDN"),
+        )]));
+        assert_eq!(shown(&row, &context(&settings, false)).account_name, None);
+        assert_eq!(
+            shown(&row, &context(&settings, true)).account_name.as_deref(),
+            Some("CDN")
+        );
     }
 
     #[test]
