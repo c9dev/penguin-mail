@@ -66,9 +66,9 @@ pub fn may_show(
     match space {
         crate::settings::Space::Mail => !only_calendars(accounts),
         crate::settings::Space::Calendar => only_calendars(accounts) || calendar_offered,
-        crate::settings::Space::Tasks | crate::settings::Space::Contacts => {
-            !accounts.is_empty() && !only_calendars(accounts)
-        }
+        // Tasks live on this computer and need no mail account.
+        crate::settings::Space::Tasks => true,
+        crate::settings::Space::Contacts => !accounts.is_empty() && !only_calendars(accounts),
     }
 }
 
@@ -1422,6 +1422,8 @@ mod tests {
             !super::may_show(Space::Mail, switch_hidden, &calendars_alone),
             "a shortcut must not open an empty mail window"
         );
+        // Tasks need no mail account: calendar accounts alone still get them.
+        assert!(super::may_show(Space::Tasks, switch_hidden, &calendars_alone));
         assert!(super::may_show(Space::Mail, switch_hidden, &with_mail));
         assert!(
             !super::may_show(Space::Calendar, switch_hidden, &with_mail),

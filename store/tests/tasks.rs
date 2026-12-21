@@ -80,6 +80,8 @@ fn a_task_outlives_the_account_its_message_came_from() {
     let home = list(&conn, "Home");
     let mut task = Task::new(home, "Answer", 1);
     task.link = Some(Link {
+        sent_at: Some(5),
+        outgoing: false,
         account_id: Some(account),
         thread_id: "t1".into(),
         message_id: "m1".into(),
@@ -127,16 +129,16 @@ fn ticking_a_repeating_task_twice_makes_one_next_task() {
     task.repeat = Some(Repeat::Weekly);
     let id = tasks::save(&conn, &task).unwrap();
 
-    let first = tasks::tick(&conn, id, 10, Some(day(9))).unwrap();
-    let second = tasks::tick(&conn, id, 11, Some(day(9))).unwrap();
+    let first = tasks::tick(&conn, id, 10, Some((day(9), day(2)))).unwrap();
+    let second = tasks::tick(&conn, id, 11, Some((day(9), day(2)))).unwrap();
     assert!(first.next.is_some());
     assert_eq!(second.next, None);
     assert_eq!(tasks::tasks(&conn).unwrap().len(), 2);
 
     // Ticking, undoing and ticking again still leaves one open copy.
-    tasks::untick(&conn, id, first.next).unwrap();
+    tasks::untick(&conn, id, first.next.as_ref()).unwrap();
     assert_eq!(tasks::tasks(&conn).unwrap().len(), 1);
-    let third = tasks::tick(&conn, id, 12, Some(day(9))).unwrap();
+    let third = tasks::tick(&conn, id, 12, Some((day(9), day(2)))).unwrap();
     assert!(third.next.is_some());
     let open: Vec<_> = tasks::tasks(&conn).unwrap().into_iter().filter(|t| !t.is_done()).collect();
     assert_eq!((open.len(), open[0].due), (1, Some(day(9))));
@@ -154,4 +156,53 @@ fn the_calendar_and_the_badge_read_by_day() {
     let titles = |found: Vec<Task>| found.into_iter().map(|t| t.title).collect::<Vec<_>>();
     assert_eq!(titles(tasks::between(&conn, day(2), day(8)).unwrap()), ["today"]);
     assert_eq!(tasks::due_count(&conn, day(2)).unwrap(), 2);
+}
+
+#[test]
+fn undo_puts_back_only_the_field_a_change_touched() {
+    let conn = mailrs_store::open_in_memory().unwrap();
+    let home = list(&conn, "Home");
+    let mut task = Task::new(home, "Call", 1);
+    task.due = Some(day(2));
+    let id = tasks::save(&conn, &task).unwrap();
+    let before = tasks::tasks(&conn).unwrap().pop().unwrap();
+    let mut moved = before.clone();
+    moved.due = Some(day(3));
+    tasks::set(&conn, id, &tasks::diff(&before, &moved)).unwrap();
+    // A note typed after the move, and a tick that lands after it.
+    tasks::set(&conn, id, &[tasks::Field::Notes("bring the card".into())]).unwrap();
+    tasks::tick(&conn, id, 9, None).unwrap();
+    tasks::set(&conn, id, &tasks::diff(&moved, &before)).unwrap();
+    let now = tasks::tasks(&conn).unwrap().pop().unwrap();
+    assert_eq!((now.due, now.notes.as_str()), (Some(day(2)), "bring the card"));
+    assert!(now.is_done(), "undoing a move must not open a done task");
+}
+
+#[test]
+fn undoing_a_tick_keeps_a_next_copy_the_person_edited() {
+    let conn = mailrs_store::open_in_memory().unwrap();
+    let home = list(&conn, "Home");
+    let mut task = Task::new(home, "Water", 1);
+    task.due = Some(day(2));
+    task.repeat = Some(Repeat::Weekly);
+    let id = tasks::save(&conn, &task).unwrap();
+    let ticked = tasks::tick(&conn, id, 10, Some((day(9), day(2)))).unwrap();
+    let copy = ticked.next.clone().unwrap();
+    tasks::set(&conn, copy.id, &[tasks::Field::Notes("edited".into())]).unwrap();
+    tasks::untick(&conn, id, ticked.next.as_ref()).unwrap();
+    assert_eq!(tasks::tasks(&conn).unwrap().len(), 2, "the edited copy stays");
+}
+
+#[test]
+fn a_deleted_id_is_never_given_to_a_new_task() {
+    let conn = mailrs_store::open_in_memory().unwrap();
+    let home = list(&conn, "Home");
+    let old = tasks::save(&conn, &Task::new(home, "old", 1)).unwrap();
+    let removed = tasks::delete(&conn, old).unwrap();
+    let newer = tasks::save(&conn, &Task::new(home, "newer", 2)).unwrap();
+    assert_ne!(old, newer);
+    tasks::restore(&conn, removed).unwrap();
+    let titles: Vec<String> = tasks::tasks(&conn).unwrap().into_iter().map(|t| t.title).collect();
+    assert_eq!(titles.len(), 2);
+    assert!(titles.contains(&"newer".to_string()) && titles.contains(&"old".to_string()));
 }

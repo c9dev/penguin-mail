@@ -2607,8 +2607,8 @@ button.tk-link:hover { background: alpha(var(--accent-bg-color), 0.12); }
 .tk-item:active .tk-task { background: alpha(currentColor, 0.09); }
 .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--window-bg-color)); }
 .app-dark .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--window-bg-color)); }
-.tk-sep { min-height: 1px; margin: 0 8px 0 42px; background: var(--line2-color); }
-.tk-item:hover .tk-sep, .tk-item.open .tk-sep { opacity: 0; }
+.tk-sep { min-height: 1px; margin: 0 8px 0 40px; background: var(--line2-color); }
+.tk-item.active .tk-sep, .tk-item.after-active .tk-sep { opacity: 0; }
 .tk-name { min-height: 20px; font-size: 0.99em; font-weight: 600; }
 .tk-task.done .tk-name { text-decoration: line-through; color: alpha(currentColor, 0.62); }
 .tk-meta { min-height: 18px; margin-top: 3px; font-size: 0.85em; color: alpha(currentColor, 0.72); font-feature-settings: "tnum"; }
@@ -2635,7 +2635,7 @@ button.tk-ck:focus-visible { outline: 2px solid var(--accent-color); outline-off
 button.tk-ck:hover .tk-ring { background: alpha(var(--tk-c, #8e8e98), 0.25); }
 .tk-ring.on, button.tk-ck:hover .tk-ring.on { background: color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color)); color: var(--view-bg-color); }
 .tk-ring.step { --tk-c: var(--window-fg-color); min-width: 14px; min-height: 14px; }
-button.tk-sck { margin: -7px -7px -7px -7px; }
+button.tk-sck { margin: -7px -5px -7px -7px; }
 
 /* An empty list says why */
 .tk-status { padding: 24px 32px 76px; border-spacing: 0; }
@@ -2652,12 +2652,12 @@ button.tk-status-button { margin-top: 12px; }
 .tk-pbar { padding: 16px 14px 6px 14px; border-spacing: 6px; }
 .tk-pbody { padding: 6px 22px 24px; border-spacing: 20px; }
 .tk-ptitle { padding-left: 12px; border-spacing: 11px; }
-button.tk-pck { margin: 5px -6px -11px -6px; }
+button.tk-pck { margin: -2px -6px -11px -6px; }
 textview.tk-ptext, textview.tk-ptext text { background: none; font-size: 1.295em; font-weight: 800; }
 textview.tk-ptext { padding: 2px 0; }
 textview.tk-ptext.done text { text-decoration: line-through; color: alpha(currentColor, 0.62); }
 .tk-card { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line2-color); }
-button.tk-r, .tk-r { min-height: 46px; padding: 7px 14px; border-radius: 0; background: none; box-shadow: none; font-weight: 400; }
+button.tk-r, .tk-r { min-height: 32px; padding: 7px 14px; border-radius: 0; background: none; box-shadow: none; font-weight: 400; }
 .tk-card > button.tk-r:first-child { border-radius: 12px 12px 0 0; }
 .tk-card > button.tk-r:last-child { border-radius: 0 0 12px 12px; }
 button.tk-r:hover { background: alpha(currentColor, 0.045); }
@@ -2674,14 +2674,16 @@ button.tk-r:focus-visible { outline: 2px solid var(--accent-color); outline-offs
 .tk-m { padding: 12px 14px 10px 8px; }
 .tk-from { font-weight: 700; }
 .tk-subject { font-size: 0.89em; }
+.tk-when-small { font-size: 0.82em; color: alpha(currentColor, 0.72); }
+button.tk-sidebtn { margin: 0 4px 0 -6px; }
 .tk-snippet { font-size: 0.89em; color: alpha(currentColor, 0.72); }
 .app-dark .tk-snippet { color: alpha(currentColor, 0.66); }
 .tk-acts { padding: 2px 14px 12px 43px; }
 button.tk-small { min-height: 30px; padding: 0 12px; font-size: 0.89em; }
-.tk-switchrow { min-height: 46px; padding: 7px 14px; }
+.tk-switchrow { min-height: 32px; padding: 7px 14px; }
 .tk-step { min-height: 34px; padding-left: 12px; border-spacing: 11px; }
 .tk-step.on .tk-stitle { text-decoration: line-through; color: alpha(currentColor, 0.62); }
-.tk-stepadd { border-spacing: 8px; }
+.tk-stepadd { border-spacing: 11px; }
 .tk-stepadd .cts-icon { margin: 0 2px; }
 entry.tk-stepentry { min-height: 30px; padding: 0 6px; margin-left: -6px; border: none; box-shadow: none; background: none; outline: none; }
 entry.tk-stepentry:focus { background: alpha(currentColor, 0.045); border-radius: 6px; }

@@ -47,6 +47,8 @@ mod tests {
             },
             subject: "Hi".into(),
             snippet: String::new(),
+            sent_at: None,
+            outgoing: false,
         });
         task
     }

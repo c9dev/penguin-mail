@@ -83,6 +83,10 @@ pub struct Link {
     pub from: Address,
     pub subject: String,
     pub snippet: String,
+    /// When the message was sent.
+    pub sent_at: Option<EpochMillis>,
+    /// The person wrote the message themselves: `from` then names who it went to.
+    pub outgoing: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -103,6 +107,8 @@ pub struct Task {
     pub done_on_reply: bool,
     /// The day a reminder last went up.
     pub reminded: Option<NaiveDate>,
+    /// The day a repeat counts from, kept across copies.
+    pub repeat_from: Option<NaiveDate>,
     pub steps: Vec<Step>,
 }
 
@@ -122,6 +128,7 @@ impl Task {
             link: None,
             done_on_reply: false,
             reminded: None,
+            repeat_from: None,
             steps: Vec::new(),
         }
     }
@@ -193,11 +200,12 @@ pub fn delete_list(conn: &Connection, id: i64) -> Result<Removed> {
 }
 
 const COLUMNS: &str = "id, list_id, title, notes, due, remind, repeat, done_at, created_at, \
-     account_id, thread_id, message_id, from_name, from_email, subject, snippet, done_on_reply, reminded";
+     account_id, thread_id, message_id, from_name, from_email, subject, snippet, done_on_reply, reminded, repeat_from, sent_at, outgoing";
 
 fn to_task(row: &Row<'_>) -> rusqlite::Result<Result<Task>> {
     let (due, remind, repeat, reminded): (Option<String>, Option<String>, Option<String>, Option<String>) =
         (row.get(4)?, row.get(5)?, row.get(6)?, row.get(17)?);
+    let repeat_from: Option<String> = row.get(18)?;
     let thread_id: Option<String> = row.get(10)?;
     let link = thread_id.map(|thread_id| -> rusqlite::Result<Link> {
         Ok(Link {
@@ -210,6 +218,8 @@ fn to_task(row: &Row<'_>) -> rusqlite::Result<Result<Task>> {
             },
             subject: row.get::<_, Option<String>>(14)?.unwrap_or_default(),
             snippet: row.get::<_, Option<String>>(15)?.unwrap_or_default(),
+            sent_at: row.get(19)?,
+            outgoing: row.get(20)?,
         })
     });
     let link = link.transpose()?;
@@ -240,6 +250,7 @@ fn to_task(row: &Row<'_>) -> rusqlite::Result<Result<Task>> {
             link,
             done_on_reply,
             reminded: date("tasks.reminded", reminded)?,
+            repeat_from: date("tasks.repeat_from", repeat_from)?,
             steps: Vec::new(),
         })
     })())
@@ -334,21 +345,25 @@ fn values(task: &Task) -> rusqlite::ParamsFromIter<Vec<Value>> {
         text(link.map(|l| l.snippet.clone())),
         Value::Integer(task.done_on_reply.into()),
         day(task.reminded),
+        day(task.repeat_from),
+        link.and_then(|l| l.sent_at).map_or(Value::Null, Value::Integer),
+        Value::Integer(link.is_some_and(|l| l.outgoing).into()),
     ])
 }
 
 const NAMES: &str = "list_id, title, notes, due, remind, repeat, done_at, created_at, account_id, \
-     thread_id, message_id, from_name, from_email, subject, snippet, done_on_reply, reminded";
+     thread_id, message_id, from_name, from_email, subject, snippet, done_on_reply, reminded, \
+     repeat_from, sent_at, outgoing";
 /// `?9` is the account number; a number with no account behind it is stored as none.
 const MARKS: &str = "?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, (SELECT id FROM accounts WHERE id = ?9), \
-     ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17";
+     ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20";
 
 fn put_steps(conn: &Connection, task: &Task, id: i64) -> Result<()> {
     conn.execute("DELETE FROM task_steps WHERE task_id = ?1", params![id])?;
     for (position, step) in task.steps.iter().enumerate() {
         let step_id = (step.id != 0).then_some(step.id);
         conn.execute(
-            "INSERT OR REPLACE INTO task_steps (id, task_id, position, title, done) VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO task_steps (id, task_id, position, title, done) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![step_id, id, position as i64, step.title, step.done],
         )?;
     }
@@ -388,13 +403,13 @@ pub fn delete(conn: &Connection, id: i64) -> Result<Removed> {
 pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
     if let Some(list) = &removed.list {
         conn.execute(
-            "INSERT OR REPLACE INTO task_lists (id, name, color, position) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO task_lists (id, name, color, position) VALUES (?1, ?2, ?3, ?4)",
             params![list.id, list.name, list.color, list.position],
         )?;
     }
     for task in &removed.tasks {
         conn.execute(
-            &format!("INSERT OR REPLACE INTO tasks (id, {NAMES}) VALUES ({}, {MARKS})", task.id),
+            &format!("INSERT INTO tasks (id, {NAMES}) VALUES ({}, {MARKS})", task.id),
             values(task),
         )?;
         put_steps(conn, task, task.id)?;
@@ -403,27 +418,34 @@ pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
 }
 
 /// What ticking a task did.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ticked {
-    /// The next copy of a repeating task, when this tick made one.
-    pub next: Option<i64>,
+    /// The next copy of a repeating task, as this tick saved it.
+    pub next: Option<Task>,
 }
 
 /// Marks an open task done at `now`. A task that repeats gets its next
-/// copy, due `next`, in the same step. A task already done is left alone,
-/// so a second tick in a row makes no second copy.
-pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate>) -> Result<Ticked> {
+/// copy in the same step, due `next.0` and counting its repeats from
+/// `next.1`. A task already done is left alone, so a second tick in a row
+/// makes no second copy.
+pub fn tick(
+    conn: &Connection,
+    id: i64,
+    now: EpochMillis,
+    next: Option<(NaiveDate, NaiveDate)>,
+) -> Result<Ticked> {
     let changed = conn.execute(
         "UPDATE tasks SET done_at = ?2 WHERE id = ?1 AND done_at IS NULL",
         params![id, now],
     )?;
     let mut made = None;
     if changed == 1
-        && let Some(due) = next
+        && let Some((due, from)) = next
         && let Some(mut copy) = read_tasks(conn, "WHERE id = ?1", params![id])?.pop()
     {
         copy.id = 0;
         copy.due = Some(due);
+        copy.repeat_from = Some(from);
         copy.done_at = None;
         copy.created_at = now;
         copy.reminded = None;
@@ -431,21 +453,113 @@ pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate
             step.id = 0;
             step.done = false;
         }
-        made = Some(save(conn, &copy)?);
+        copy.id = save(conn, &copy)?;
+        made = read_tasks(conn, "WHERE id = ?1", params![copy.id])?.pop();
     }
     Ok(Ticked { next: made })
 }
 
-/// Takes a tick back: the task is open again and the copy the tick made
-/// goes, if nobody has touched it since.
-pub fn untick(conn: &Connection, id: i64, next: Option<i64>) -> Result<()> {
+/// Takes a tick back: the task is open again, and the copy the tick made
+/// goes only while it still equals what the tick made.
+pub fn untick(conn: &Connection, id: i64, next: Option<&Task>) -> Result<()> {
     conn.execute("UPDATE tasks SET done_at = NULL WHERE id = ?1", params![id])?;
-    if let Some(next) = next {
-        conn.execute(
-            "DELETE FROM tasks WHERE id = ?1 AND done_at IS NULL",
-            params![next],
-        )?;
+    if let Some(made) = next
+        && read_tasks(conn, "WHERE id = ?1", params![made.id])?.pop().as_ref() == Some(made)
+    {
+        conn.execute("DELETE FROM tasks WHERE id = ?1", params![made.id])?;
     }
+    Ok(())
+}
+
+/// One field of a task, for changes and Undo that touch only what they name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Field {
+    Title(String),
+    Notes(String),
+    /// A new date also starts a repeat afresh and lets a reminder go again.
+    Due(Option<NaiveDate>),
+    Remind(Option<NaiveTime>),
+    Repeat(Option<Repeat>),
+    List(i64),
+    DoneOnReply(bool),
+    Steps(Vec<Step>),
+}
+
+/// The fields in which `after` differs from `before`, with `after`'s values.
+pub fn diff(before: &Task, after: &Task) -> Vec<Field> {
+    let mut found = Vec::new();
+    if before.title != after.title {
+        found.push(Field::Title(after.title.clone()));
+    }
+    if before.notes != after.notes {
+        found.push(Field::Notes(after.notes.clone()));
+    }
+    if before.due != after.due {
+        found.push(Field::Due(after.due));
+    }
+    if before.remind != after.remind {
+        found.push(Field::Remind(after.remind));
+    }
+    if before.repeat != after.repeat {
+        found.push(Field::Repeat(after.repeat));
+    }
+    if before.list_id != after.list_id {
+        found.push(Field::List(after.list_id));
+    }
+    if before.done_on_reply != after.done_on_reply {
+        found.push(Field::DoneOnReply(after.done_on_reply));
+    }
+    if before.steps != after.steps {
+        found.push(Field::Steps(after.steps.clone()));
+    }
+    found
+}
+
+/// Writes `fields` to task `id` and nothing else. A task ticked in the
+/// meantime stays done.
+pub fn set(conn: &Connection, id: i64, fields: &[Field]) -> Result<()> {
+    let day = |d: &Option<NaiveDate>| d.map(|d| d.format(DATE).to_string());
+    for field in fields {
+        match field {
+            Field::Title(t) => conn.execute("UPDATE tasks SET title = ?2 WHERE id = ?1", params![id, t])?,
+            Field::Notes(n) => conn.execute("UPDATE tasks SET notes = ?2 WHERE id = ?1", params![id, n])?,
+            Field::Due(d) => conn.execute(
+                "UPDATE tasks SET due = ?2, reminded = NULL, repeat_from = NULL WHERE id = ?1",
+                params![id, day(d)],
+            )?,
+            Field::Remind(r) => conn.execute(
+                "UPDATE tasks SET remind = ?2, reminded = NULL WHERE id = ?1",
+                params![id, r.map(|t| t.format(CLOCK).to_string())],
+            )?,
+            Field::Repeat(r) => conn.execute(
+                "UPDATE tasks SET repeat = ?2, repeat_from = NULL WHERE id = ?1",
+                params![id, r.map(Repeat::as_str)],
+            )?,
+            Field::List(l) => conn.execute("UPDATE tasks SET list_id = ?2 WHERE id = ?1", params![id, l])?,
+            Field::DoneOnReply(on) => {
+                conn.execute("UPDATE tasks SET done_on_reply = ?2 WHERE id = ?1", params![id, on])?
+            }
+            Field::Steps(steps) => {
+                conn.execute("DELETE FROM task_steps WHERE task_id = ?1", params![id])?;
+                for (position, step) in steps.iter().enumerate() {
+                    conn.execute(
+                        "INSERT INTO task_steps (task_id, position, title, done) VALUES (?1, ?2, ?3, ?4)",
+                        params![id, position as i64, step.title, step.done],
+                    )?;
+                }
+                0
+            }
+        };
+    }
+    Ok(())
+}
+
+/// Sets the day a reminder last went up.
+pub fn mark_reminded(conn: &Connection, id: i64, day: NaiveDate) -> Result<()> {
+    conn.execute(
+        "UPDATE tasks SET reminded = ?2 WHERE id = ?1",
+        params![id, day.format(DATE).to_string()],
+    )?;
     Ok(())
 }
 

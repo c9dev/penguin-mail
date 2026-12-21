@@ -221,7 +221,7 @@ impl Tasks {
             said.push(name.clone());
         }
         if let Some(link) = &row.task.link {
-            said.push(link.from.display().to_string());
+            said.push(words::party_words(link));
         }
         said.join(", ")
     }
@@ -232,6 +232,8 @@ impl Tasks {
         }
         holder.remove_css_class("leaving");
         holder.remove_css_class("open");
+        holder.remove_css_class("active");
+        holder.remove_css_class("after-active");
         if self.state.borrow().open == Some(row.task.id) {
             holder.add_css_class("open");
         }
@@ -239,6 +241,26 @@ impl Tasks {
         if let Some(heading) = &row.heading {
             holder.append(&self.heading_widget(heading));
         }
+        let motion = gtk::EventControllerMotion::new();
+        let (weak, id) = (Rc::downgrade(self), row.task.id);
+        motion.connect_enter(move |_, _, _| {
+            if let Some(this) = weak.upgrade() {
+                this.state.borrow_mut().hover = Some(id);
+                this.mark_rows();
+            }
+        });
+        let weak = Rc::downgrade(self);
+        motion.connect_leave(move |_| {
+            if let Some(this) = weak.upgrade() {
+                let mut state = this.state.borrow_mut();
+                if state.hover == Some(id) {
+                    state.hover = None;
+                }
+                drop(state);
+                this.mark_rows();
+            }
+        });
+        holder.add_controller(motion);
         let line = gtk::Box::builder().css_classes(["tk-task"]).build();
         if task.is_done() {
             line.add_css_class("done");
@@ -283,8 +305,8 @@ impl Tasks {
         line.append(&when);
 
         let overlay = gtk::Overlay::builder().child(&line).build();
-        if !task.is_done() && task.due != Some(words::after(row.today, 1)) {
-            overlay.add_overlay(&self.quick_actions(task));
+        if !task.is_done() {
+            overlay.add_overlay(&self.quick_actions(task, row.today));
         }
         let column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -416,7 +438,7 @@ impl Tasks {
         };
         let mut any = false;
         if let Some(link) = &task.link {
-            meta.append(&item(Some("penguin-mail-ct-mail-symbolic"), None, link.from.display(), true));
+            meta.append(&item(Some("penguin-mail-ct-mail-symbolic"), None, &words::party_words(link), true));
             any = true;
         }
         if row.show_list
@@ -436,7 +458,7 @@ impl Tasks {
         }
         if let Some(repeat) = task.repeat {
             meta.append(&item(
-                Some("mail-send-receive-symbolic"),
+                Some("penguin-mail-repeat-symbolic"),
                 None,
                 &words::repeat_words(repeat, task.due),
                 false,
@@ -459,52 +481,71 @@ impl Tasks {
         any.then_some(meta)
     }
 
-    /// The buttons that show on hover and on the keyboard focus.
-    fn quick_actions(self: &Rc<Self>, task: &Task) -> gtk::Box {
+    /// The buttons that show on hover and on the keyboard focus: Move to
+    /// Tomorrow, and Change Date.
+    fn quick_actions(self: &Rc<Self>, task: &Task, today: NaiveDate) -> gtk::Box {
         let bar = gtk::Box::builder()
             .halign(gtk::Align::End)
             .valign(gtk::Align::Start)
             .css_classes(["tk-hov"])
             .build();
-        let button = gtk::Button::builder()
-            .icon_name("go-next-symbolic")
-            .tooltip_text(gettext("Move to Tomorrow"))
+        let id = task.id;
+        if task.due != Some(words::after(today, 1)) {
+            let button = gtk::Button::builder()
+                .icon_name("go-next-symbolic")
+                .tooltip_text(gettext("Move to Tomorrow"))
+                .css_classes(["flat", "circular"])
+                .build();
+            crate::ui::name(
+                &button,
+                &fill(&gettext("Move to tomorrow: {title}"), &[("title", &task.title)]),
+            );
+            let weak = Rc::downgrade(self);
+            button.connect_clicked(move |_| {
+                if let Some(this) = weak.upgrade() {
+                    let tomorrow = words::after(this.state.borrow().today, 1);
+                    this.move_to(id, Some(tomorrow));
+                }
+            });
+            bar.append(&button);
+        }
+        let date = gtk::Button::builder()
+            .icon_name("penguin-mail-calendar-symbolic")
+            .tooltip_text(gettext("Change Date"))
             .css_classes(["flat", "circular"])
             .build();
-        crate::ui::name(
-            &button,
-            &fill(&gettext("Move to tomorrow: {title}"), &[("title", &task.title)]),
-        );
-        let (weak, id) = (Rc::downgrade(self), task.id);
-        button.connect_clicked(move |_| {
-            if let Some(this) = weak.upgrade() {
-                let tomorrow = words::after(this.state.borrow().today, 1);
-                this.move_to(id, Some(tomorrow));
-            }
+        crate::ui::name(&date, &fill(&gettext("Change date: {title}"), &[("title", &task.title)]));
+        let (weak, current) = (Rc::downgrade(self), task.due);
+        date.connect_clicked(move |button| {
+            let Some(this) = weak.upgrade() else { return };
+            let weak = Rc::downgrade(&this);
+            super::menus::pick_date(button.upcast_ref(), current, move |day| {
+                if let Some(this) = weak.upgrade() {
+                    this.move_to(id, Some(day));
+                }
+            });
         });
-        bar.append(&button);
+        bar.append(&date);
         bar
     }
 
-    /// Puts the open class on the open task's row and takes it off the rest.
+    /// Marks the open and the hovered rows, and the row after each, so no
+    /// line shows above or below them.
     pub(super) fn mark_rows(&self) {
-        let (open, shown) = {
-            let state = self.state.borrow();
-            (
-                state.open,
-                state
-                    .shown
-                    .iter()
-                    .filter_map(|(id, w)| w.upgrade().map(|w| (*id, w)))
-                    .collect::<Vec<_>>(),
-            )
-        };
-        for (id, holder) in shown {
-            if Some(id) == open {
-                holder.add_css_class("open");
-            } else {
-                holder.remove_css_class("open");
-            }
+        let state = self.state.borrow();
+        let active = |id: i64| state.open == Some(id) || state.hover == Some(id);
+        let ids: Vec<i64> = state.rows.iter().map(|r| r.task.id).collect();
+        for (at, id) in ids.iter().enumerate() {
+            let Some(holder) = state.shown.get(id).and_then(|w| w.upgrade()) else {
+                continue;
+            };
+            let set = |class: &str, on: bool| match on {
+                true => holder.add_css_class(class),
+                false => holder.remove_css_class(class),
+            };
+            set("open", state.open == Some(*id));
+            set("active", active(*id));
+            set("after-active", at > 0 && active(ids[at - 1]));
         }
     }
 

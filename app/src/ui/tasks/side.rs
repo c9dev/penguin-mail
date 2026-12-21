@@ -67,7 +67,8 @@ impl Tasks {
                 .count();
             let dot = gtk::Box::builder()
                 .valign(gtk::Align::Center)
-                .halign(gtk::Align::Center)
+                .halign(gtk::Align::Start)
+                .margin_start(4)
                 .css_classes(["tk-dot", &format!("tk-hue-{}", hue_of(&list.color))])
                 .build();
             let lead = gtk::Box::builder().width_request(16).build();
@@ -117,7 +118,7 @@ impl Tasks {
                 .ellipsize(gtk::pango::EllipsizeMode::End)
                 .build(),
         );
-        if let Some(count) = count {
+        if let Some(count) = count.filter(|n| *n > 0) {
             row.append(
                 &gtk::Label::builder()
                     .label(count.to_string())

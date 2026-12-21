@@ -64,6 +64,11 @@ pub(super) struct State {
     pub open: Option<i64>,
     /// Ticked tasks whose rows are still fading out.
     pub leaving: HashSet<i64>,
+    /// The row under the pointer.
+    hover: Option<i64>,
+    /// The fade each leaving row is on, so an Undo can cancel its timers.
+    fade: HashMap<i64, u64>,
+    fades: u64,
     pub today: NaiveDate,
     /// "free from 13:00 to 15:00", read from the calendar for today.
     pub free: Option<String>,
@@ -176,7 +181,7 @@ impl Tasks {
             .child(&gtk::Image::from_icon_name("sidebar-show-symbolic"))
             .tooltip_text(gettext("Show Lists"))
             .valign(gtk::Align::Start)
-            .css_classes(["cts-iconbtn", "tk-headbtn"])
+            .css_classes(["cts-iconbtn", "tk-headbtn", "tk-sidebtn"])
             .visible(false)
             .build();
         super::name(&sidebar_button, &gettext("Show Lists"));
@@ -351,6 +356,9 @@ impl Tasks {
                 query: None,
                 open: None,
                 leaving: HashSet::new(),
+                hover: None,
+                fade: HashMap::new(),
+                fades: 0,
                 today,
                 free: None,
                 undo: None,
@@ -365,6 +373,7 @@ impl Tasks {
         this.wire(&factory, &bin);
         this.draw_head();
         this.install_actions(&this.page);
+        this.refresh_badge();
         this
     }
 
@@ -487,8 +496,12 @@ impl Tasks {
             let changed = this.state.borrow().today != today;
             if changed {
                 this.state.borrow_mut().today = today;
-                this.after_load();
+                if this.state.borrow().loaded {
+                    this.after_load();
+                }
             }
+            // Read from the store, so the badge is right before the page ever opens.
+            this.refresh_badge();
             glib::ControlFlow::Continue
         });
         self.arrange();
@@ -669,6 +682,23 @@ impl Tasks {
         self.read_free_time();
     }
 
+    /// Reads how many tasks are due from the store and tells the window,
+    /// whether or not the page was ever opened.
+    pub fn refresh_badge(self: &Rc<Self>) {
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let today = Local::now().date_naive();
+            if let Ok(count) = app.core.read(move |c| store::due_count(c, today)).await
+                && let Some(this) = weak.upgrade()
+            {
+                (this.hooks.due_changed)(count);
+            }
+        });
+    }
+
     pub fn due_count(&self) -> i64 {
         let state = self.state.borrow();
         state
@@ -847,7 +877,10 @@ impl Tasks {
             match done {
                 Ok(value) => then(&this, value),
                 Err(err) => {
-                    this.tell(&err.to_string(), None);
+                    this.tell(
+                        &fill(&gettext("Could not save the task: {reason}"), &[("reason", &err.to_string())]),
+                        None,
+                    );
                     this.reload();
                 }
             }
@@ -1000,15 +1033,18 @@ impl Tasks {
                 *slot = after.clone();
             }
         }
+        // Only the fields that changed are written, and only those are put
+        // back, so a note typed or a tick made since is never lost.
+        let (id, forward, back) = (after.id, store::diff(&before, &after), store::diff(&after, &before));
         self.run(
-            move |c| store::save(c, &after),
-            move |this, _| {
+            move |c| store::set(c, id, &forward),
+            move |this, ()| {
                 this.reload();
                 if let Some(words) = words {
                     this.tell(
                         &words,
                         Some(Box::new(move |this| {
-                            this.run(move |c| store::save(c, &before).map(|_| ()), |this, ()| {
+                            this.run(move |c| store::set(c, id, &back), |this, ()| {
                                 this.reload();
                                 this.sync_pane_force();
                             })
@@ -1035,11 +1071,7 @@ impl Tasks {
             return;
         }
         let (today, now) = (self.state.borrow().today, now_millis());
-        let next = task
-            .repeat
-            .zip(task.due)
-            .map(|(r, due)| repeat::next(due, r, today))
-            .or_else(|| task.repeat.map(|r| repeat::next(today, r, today)));
+        let next = repeat::next_copy(&task, today);
         {
             let mut state = self.state.borrow_mut();
             state.leaving.insert(id);
@@ -1048,19 +1080,29 @@ impl Tasks {
             }
         }
         self.mark_row(id);
-        self.leave_later(id);
+        let token = self.leave_later(id);
         self.run(
             move |c| store::tick(c, id, now, next),
             move |this, ticked| {
-                let (title, repeats) = (task.title.clone(), ticked.next);
+                let (title, repeats) = (task.title.clone(), ticked.next.clone());
                 let words = fill(&gettext("Done: “{title}”"), &[("title", &title)]);
                 this.tell(
                     &words,
                     Some(Box::new(move |this| {
-                        this.state.borrow_mut().leaving.remove(&id);
-                        this.run(move |c| store::untick(c, id, repeats), |this, ()| this.reload());
+                        // The fade and the closing up stop; the row comes back whole.
+                        {
+                            let mut state = this.state.borrow_mut();
+                            state.leaving.remove(&id);
+                            state.fade.remove(&id);
+                            if let Some(slot) = state.tasks.iter_mut().find(|t| t.id == id) {
+                                slot.done_at = None;
+                            }
+                        }
+                        this.mark_row(id);
+                        this.run(move |c| store::untick(c, id, repeats.as_ref()), |this, ()| this.reload());
                     })),
                 );
+                let _ = token;
                 // The next copy shows once the ticked row has gone.
                 if ticked.next.is_some() {
                     this.reload();
@@ -1082,17 +1124,35 @@ impl Tasks {
     /// Fades the ticked row after [`LINGER_MS`], closes the rows below it up
     /// over [`CLOSE_MS`], then drops it from the model. With animations off
     /// the row goes at once.
-    fn leave_later(self: &Rc<Self>, id: i64) {
+    fn leave_later(self: &Rc<Self>, id: i64) -> u64 {
         let animated = gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations());
+        let token = {
+            let mut state = self.state.borrow_mut();
+            state.fades += 1;
+            let token = state.fades;
+            state.fade.insert(id, token);
+            token
+        };
         let weak = Rc::downgrade(self);
         let go = move || {
             let Some(this) = weak.upgrade() else { return };
+            // An Undo took the id out: nothing fades or shrinks any more.
+            if this.state.borrow().fade.get(&id) != Some(&token) {
+                return;
+            }
             let holder = this.state.borrow().shown.get(&id).and_then(|w| w.upgrade());
             let finish = {
                 let weak = Rc::downgrade(&this);
                 move || {
                     if let Some(this) = weak.upgrade() {
-                        this.state.borrow_mut().leaving.remove(&id);
+                        if this.state.borrow().fade.get(&id) != Some(&token) {
+                            return;
+                        }
+                        {
+                            let mut state = this.state.borrow_mut();
+                            state.leaving.remove(&id);
+                            state.fade.remove(&id);
+                        }
                         this.rebuild();
                         this.draw_side();
                         this.draw_head();
@@ -1116,6 +1176,7 @@ impl Tasks {
         } else {
             go();
         }
+        token
     }
 
     /// Moves a task to `due`, with Undo.
@@ -1125,13 +1186,7 @@ impl Tasks {
         after.due = due;
         after.reminded = None;
         let today = self.state.borrow().today;
-        let words = fill(
-            &gettext("Moved “{title}” to {day}"),
-            &[
-                ("title", &before.title),
-                ("day", &words::due_words(due, today).to_lowercase()),
-            ],
-        );
+        let words = words::moved_words(&before.title, due, today);
         self.change_task(before, after, Some(words));
     }
 
@@ -1150,17 +1205,17 @@ impl Tasks {
             return;
         }
         let count = before.len();
-        let after: Vec<Task> = before
-            .iter()
-            .cloned()
-            .map(|mut t| {
-                t.due = Some(today);
-                t
-            })
-            .collect();
-        let back = before;
+        let forward: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, Some(today))).collect();
+        let back: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, t.due)).collect();
+        let write = |changes: Vec<(i64, Option<NaiveDate>)>| {
+            move |c: &rusqlite::Connection| {
+                changes
+                    .iter()
+                    .try_for_each(|(id, due)| store::set(c, *id, &[store::Field::Due(*due)]))
+            }
+        };
         self.run(
-            move |c| after.iter().try_for_each(|t| store::save(c, t).map(|_| ())),
+            write(forward),
             move |this, ()| {
                 this.reload();
                 this.tell(
@@ -1171,10 +1226,7 @@ impl Tasks {
                         &[("count", &count.to_string())],
                     ),
                     Some(Box::new(move |this| {
-                        this.run(
-                            move |c| back.iter().try_for_each(|t| store::save(c, t).map(|_| ())),
-                            |this, ()| this.reload(),
-                        )
+                        this.run(write(back), |this, ()| this.reload())
                     })),
                 );
             },
@@ -1349,7 +1401,7 @@ pub(super) fn visible(state: &State) -> Vec<(Option<Group>, Task)> {
             .iter()
             .filter(|t| {
                 let from = t.link.as_ref().map_or(String::new(), |l| {
-                    format!("{} {}", l.from.display(), l.from.email)
+                    format!("{} {}", words::party_words(l), l.from.email)
                 });
                 entry::fold(&format!("{} {}", t.title, from)).contains(&needle)
             })

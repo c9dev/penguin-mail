@@ -3146,17 +3146,30 @@ pub fn seed_tasks(conn: &Connection, now: EpochMillis) -> Result<()> {
         if let Some(subject) = demo.mail {
             let found = conn
                 .query_row(
-                    "SELECT account_id, thread_id, id, from_name, from_addr, subject, snippet FROM messages \
-                     WHERE subject = ?1 ORDER BY date LIMIT 1",
+                    "SELECT m.account_id, m.thread_id, m.id, m.from_name, m.from_addr, m.subject, m.snippet, m.date, \
+                            m.to_addrs, (m.from_addr = a.email) FROM messages m JOIN accounts a ON a.id = m.account_id \
+                     WHERE m.subject = ?1 ORDER BY m.date LIMIT 1",
                     [subject],
                     |row| {
+                        let outgoing: bool = row.get(9)?;
+                        let to: Vec<mailrs_domain::Address> =
+                            serde_json::from_str(&row.get::<_, String>(8)?).unwrap_or_default();
+                        let from = match (outgoing, to.into_iter().next()) {
+                            (true, Some(first)) => first,
+                            _ => mailrs_domain::Address {
+                                name: row.get(3)?,
+                                email: row.get::<_, Option<String>>(4)?.unwrap_or_default(),
+                            },
+                        };
                         Ok(Link {
                             account_id: row.get(0)?,
                             thread_id: row.get(1)?,
                             message_id: row.get(2)?,
-                            from: mailrs_domain::Address { name: row.get(3)?, email: row.get::<_, Option<String>>(4)?.unwrap_or_default() },
+                            from,
                             subject: row.get(5)?,
                             snippet: row.get(6)?,
+                            sent_at: row.get(7)?,
+                            outgoing,
                         })
                     },
                 )

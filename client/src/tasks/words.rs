@@ -39,6 +39,31 @@ pub fn repeat_words(repeat: Repeat, due: Option<NaiveDate>) -> String {
     }
 }
 
+/// Who a task's message names: the sender, or for a message the person
+/// wrote, "To {name}".
+pub fn party_words(link: &mailrs_store::tasks::Link) -> String {
+    let name = link.from.display();
+    match link.outgoing {
+        true => fill(&gettext("To {name}"), &[("name", name)]),
+        false => name.to_string(),
+    }
+}
+
+/// What the lane says after a task moved to `due`: a whole sentence for each
+/// case, so a language can decline the day.
+pub fn moved_words(title: &str, due: Option<NaiveDate>, today: NaiveDate) -> String {
+    let title = [("title", title)];
+    match due {
+        None => fill(&gettext("Removed the date from “{title}”"), &title),
+        Some(d) if d == today => fill(&gettext("Moved “{title}” to today"), &title),
+        Some(d) if d == after(today, 1) => fill(&gettext("Moved “{title}” to tomorrow"), &title),
+        Some(d) => fill(
+            &gettext("Moved “{title}” to {date}"),
+            &[("title", title[0].1), ("date", &short_date(d, today))],
+        ),
+    }
+}
+
 /// The date `days` after `today`.
 pub fn after(today: NaiveDate, days: u64) -> NaiveDate {
     today.checked_add_days(Days::new(days)).unwrap_or(today)
@@ -95,6 +120,35 @@ mod tests {
         assert_eq!(longest_gap(&busy, at(9, 30), at(9, 0), at(18, 0)), None);
         assert_eq!(longest_gap(&[], at(19, 0), at(9, 0), at(18, 0)), None);
         assert_eq!(longest_gap(&[], at(14, 0), at(9, 0), at(18, 0)), Some((at(14, 0), at(18, 0))));
+    }
+
+    #[test]
+    fn a_task_from_a_message_the_person_sent_names_who_it_went_to() {
+        use mailrs_domain::Address;
+        let mut link = mailrs_store::tasks::Link {
+            account_id: Some(1),
+            thread_id: "t".into(),
+            message_id: "m".into(),
+            from: Address { name: Some("Harbor Lane Lettings".into()), email: "o@h.example".into() },
+            subject: String::new(),
+            snippet: String::new(),
+            sent_at: None,
+            outgoing: true,
+        };
+        assert_eq!(party_words(&link), "To Harbor Lane Lettings");
+        link.outgoing = false;
+        assert_eq!(party_words(&link), "Harbor Lane Lettings");
+    }
+
+    #[test]
+    fn a_move_says_a_whole_sentence_for_each_case() {
+        mailrs_domain::translate::set_date_locale("en_GB");
+        let today = NaiveDate::from_ymd_opt(2026, 12, 2).unwrap();
+        let on = |d| Some(NaiveDate::from_ymd_opt(2026, 12, d).unwrap());
+        assert_eq!(moved_words("Call", on(2), today), "Moved “Call” to today");
+        assert_eq!(moved_words("Call", on(3), today), "Moved “Call” to tomorrow");
+        assert_eq!(moved_words("Call", on(10), today), "Moved “Call” to Thu, 10 Dec");
+        assert_eq!(moved_words("Call", None, today), "Removed the date from “Call”");
     }
 
     #[test]

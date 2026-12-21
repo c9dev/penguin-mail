@@ -83,18 +83,35 @@ impl Pane {
     }
 }
 
-/// A text view in a scrolled window that grows with its text up to `most`
-/// pixels. A bare text view inside the pane's scrolled box measured its
-/// wrapped height at a tiny width and grew to hundreds of pixels.
-fn framed(view: &gtk::TextView, least: i32, most: i32) -> gtk::ScrolledWindow {
-    gtk::ScrolledWindow::builder()
-        .child(view)
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .propagate_natural_height(true)
-        .min_content_height(least)
-        .max_content_height(most)
-        .hexpand(true)
-        .build()
+/// Sizes `view` to its wrapped text, between `least` and `most` pixels. Left
+/// to ask for its own height inside the pane's scrolled box, a text view
+/// wrapped its text at its narrowest and grew to hundreds of pixels, so the
+/// height is measured at the width it has and set.
+fn fit_height(view: &gtk::TextView, least: i32, most: i32) {
+    let last = std::rc::Rc::new(std::cell::Cell::new(-1));
+    let again = last.clone();
+    view.buffer().connect_changed({
+        let view = view.downgrade();
+        move |_| {
+            if let Some(view) = view.upgrade() {
+                // Text that got shorter must be able to shrink the view.
+                view.set_height_request(-1);
+                again.set(-1);
+            }
+        }
+    });
+    view.add_tick_callback(move |view, _| {
+        let width = view.width();
+        if width > 0 {
+            let (_, natural, _, _) = view.measure(gtk::Orientation::Vertical, width);
+            let wanted = natural.clamp(least, most);
+            if last.get() != wanted {
+                last.set(wanted);
+                view.set_height_request(wanted);
+            }
+        }
+        glib::ControlFlow::Continue
+    });
 }
 
 fn dim_label(text: &str, classes: &[&str]) -> gtk::Label {
@@ -281,9 +298,8 @@ impl Tasks {
             }
         });
         view.add_controller(focus);
-        let frame = framed(&view, 30, 160);
-        frame.set_valign(gtk::Align::Start);
-        row.append(&frame);
+        fit_height(&view, 28, 160);
+        row.append(&view);
         (row, view)
     }
 
@@ -332,7 +348,7 @@ impl Tasks {
             false,
         );
         let repeat = row(
-            "mail-send-receive-symbolic",
+            "penguin-mail-repeat-symbolic",
             &gettext("Repeat"),
             &task.repeat.map_or_else(|| gettext("Never"), |r| words::repeat_words(r, task.due)),
             None,
@@ -591,7 +607,14 @@ impl Tasks {
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
             .build();
-        text.append(&dim_label(link.from.display(), &["tk-from"]));
+        let head_line = gtk::Box::builder().spacing(8).build();
+        let from = dim_label(&words::party_words(link), &["tk-from"]);
+        from.set_hexpand(true);
+        head_line.append(&from);
+        if let Some(at) = link.sent_at {
+            head_line.append(&dim_label(&mailrs_client::format::relative_date(at, chrono::Local::now()), &["tk-when-small"]));
+        }
+        text.append(&head_line);
         text.append(&dim_label(&link.subject, &["tk-subject"]));
         if !link.snippet.is_empty() {
             let snippet = dim_label(&link.snippet, &["tk-snippet"]);
@@ -823,7 +846,8 @@ impl Tasks {
             }
         });
         view.add_controller(focus);
-        block.append(&framed(&view, 74, 320));
+        fit_height(&view, 74, 320);
+        block.append(&view);
         (block, view)
     }
 }

@@ -812,9 +812,9 @@ impl MainWindow {
                     super::tasks::Hooks {
                         open_thread: Box::new(move |account_id, thread_id, reply| {
                             if let Some(win) = open.upgrade() {
-                                win.open_invitation_mail(account_id, thread_id);
+                                win.open_invitation_mail(account_id, thread_id.clone());
                                 if reply {
-                                    win.reply_when_ready();
+                                    win.reply_when_ready(account_id, thread_id);
                                 }
                             }
                         }),
@@ -4552,7 +4552,8 @@ impl MainWindow {
     /// row is selected only when the list holds it.
     /// Replies to the conversation just opened, once its bodies have
     /// arrived: the reply needs the newest message's text.
-    fn reply_when_ready(self: &Rc<Self>) {
+    fn reply_when_ready(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
+        let target = mailrs_domain::Target::thread(account_id, thread_id);
         let weak = Rc::downgrade(self);
         let tries = std::cell::Cell::new(0);
         glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
@@ -4560,6 +4561,10 @@ impl MainWindow {
                 return glib::ControlFlow::Break;
             };
             tries.set(tries.get() + 1);
+            // The person moved to another conversation: the reply is not theirs to get.
+            if tries.get() > 2 && !win.conversation.is_showing(&target) {
+                return glib::ControlFlow::Break;
+            }
             let ready = win
                 .conversation
                 .find(|open| open.answering(None, false))
@@ -4569,6 +4574,7 @@ impl MainWindow {
                 return glib::ControlFlow::Break;
             }
             if tries.get() >= 20 {
+                win.toast(&gettext("The message did not load, so there is nothing to reply to yet"));
                 return glib::ControlFlow::Break;
             }
             glib::ControlFlow::Continue
