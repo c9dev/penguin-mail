@@ -2502,14 +2502,16 @@ window.season-colour { --accent-fg-color: #ffffff; }
 /* A holiday's tile in Preferences: its scene, and greyed while it is off. */
 .holiday-tile.off .holiday-preview { filter: grayscale(1) opacity(0.4); }
 
-/* Icon Style page (Preferences > Appearance): a card for each style, the
-   chosen one outlined in the accent. */
+/* Icon Style dialog (Preferences > Appearance): a card for each style. The
+   chosen one gets a 2 px accent outline and a light accent tint, drawn over
+   the card's own colour so the tint stays pale in light and dark. */
 .icon-style-card {
   padding: 14px;
 }
 .icon-style-card:checked,
-.icon-style-card:checked:hover {
+.icon-style-card:checked:hover,
+.icon-style-card:checked:active {
   background-image: none;
-  background-color: alpha(var(--accent-bg-color), 0.1);
+  background-color: color-mix(in srgb, var(--accent-bg-color) 8%, var(--card-bg-color));
   box-shadow: inset 0 0 0 2px var(--accent-bg-color);
 }

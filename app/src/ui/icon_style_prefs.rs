@@ -192,36 +192,50 @@ fn image(paintable: &impl IsA<gtk::gdk::Paintable>) -> gtk::Image {
     image
 }
 
-/// The sample icons of a bundled style, from the copy in the resources.
+/// The sample icons of a bundled style, from the copy in the resources. A
+/// name the style has no glyph for shows Adwaita's, as the app will draw it.
 fn bundled_icons(id: &str, scale: i32) -> Vec<gtk::Image> {
+    let adwaita = theme_of(Some(icon_theme::THEME));
     SAMPLE
         .iter()
         .map(|name| {
+            let path = format!("/io/github/c9dev/PenguinMail/icon-styles/{id}/{name}-symbolic.svg");
+            if gtk::gio::resources_get_info(&path, gtk::gio::ResourceLookupFlags::NONE).is_err() {
+                return theme_icon(&adwaita, name, scale);
+            }
             let file = gtk::gio::File::for_uri(&icon_theme::resource_of(id, name));
             image(&gtk::IconPaintable::for_file(&file, ICON_SIZE, scale))
         })
         .collect()
 }
 
-/// The sample icons of an installed theme, in a theme object of their own so
-/// the card shows that theme whatever style the app draws in now.
-fn theme_icons(theme: Option<&str>, scale: i32) -> Vec<gtk::Image> {
+/// A theme object of its own, so a card shows that theme whatever style the
+/// app draws in now.
+fn theme_of(theme: Option<&str>) -> gtk::IconTheme {
     let icons = gtk::IconTheme::new();
     if let Some(theme) = theme {
         icons.set_theme_name(Some(theme));
     }
     icons.add_resource_path("/io/github/c9dev/PenguinMail/icons");
+    icons
+}
+
+fn theme_icon(icons: &gtk::IconTheme, name: &str, scale: i32) -> gtk::Image {
+    image(&icons.lookup_icon(
+        &format!("{name}-symbolic"),
+        &[],
+        ICON_SIZE,
+        scale,
+        gtk::TextDirection::None,
+        gtk::IconLookupFlags::FORCE_SYMBOLIC,
+    ))
+}
+
+/// The sample icons of an installed theme.
+fn theme_icons(theme: Option<&str>, scale: i32) -> Vec<gtk::Image> {
+    let icons = theme_of(theme);
     SAMPLE
         .iter()
-        .map(|name| {
-            image(&icons.lookup_icon(
-                &format!("{name}-symbolic"),
-                &[],
-                ICON_SIZE,
-                scale,
-                gtk::TextDirection::None,
-                gtk::IconLookupFlags::FORCE_SYMBOLIC,
-            ))
-        })
+        .map(|name| theme_icon(&icons, name, scale))
         .collect()
 }
