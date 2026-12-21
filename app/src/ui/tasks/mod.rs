@@ -134,7 +134,7 @@ pub(super) fn hue_color(index: usize) -> &'static str {
 }
 
 /// The palette place of a stored colour, 0 for one it does not know.
-pub(super) fn hue_of(color: &str) -> usize {
+pub(crate) fn hue_of(color: &str) -> usize {
     EVENT_COLORS
         .iter()
         .position(|(_, hex)| hex.eq_ignore_ascii_case(color))
@@ -498,25 +498,6 @@ impl Tasks {
         });
         self.page.add_controller(keys);
 
-        // The day turns over while the app is open: Today, the badge and
-        // the header move on without a restart.
-        let weak = Rc::downgrade(self);
-        glib::timeout_add_seconds_local(30, move || {
-            let Some(this) = weak.upgrade() else {
-                return glib::ControlFlow::Break;
-            };
-            let today = Local::now().date_naive();
-            let changed = this.state.borrow().today != today;
-            if changed {
-                this.state.borrow_mut().today = today;
-                if this.state.borrow().loaded {
-                    this.after_load();
-                }
-            }
-            // Read from the store, so the badge is right before the page ever opens.
-            this.refresh_badge();
-            glib::ControlFlow::Continue
-        });
         self.arrange();
     }
 
@@ -697,6 +678,20 @@ impl Tasks {
         (self.hooks.due_changed)(self.due_count());
         (self.hooks.changed)();
         self.read_free_time();
+    }
+
+    /// Called when the timer wakes, which it does at midnight: Today, the
+    /// badge, the strips and the calendar move on without a restart.
+    pub fn day_may_have_turned(self: &Rc<Self>) {
+        let today = Local::now().date_naive();
+        let turned = std::mem::replace(&mut self.state.borrow_mut().today, today) != today;
+        if turned {
+            if self.state.borrow().loaded {
+                self.after_load();
+            }
+            (self.hooks.changed)();
+        }
+        self.refresh_badge();
     }
 
     /// Reads how many tasks are due from the store and tells the window,

@@ -2806,3 +2806,15 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
 .app-dark .tk-strip { background: color-mix(in srgb, var(--tk-c) 26%, var(--view-bg-color)); }
 .tk-strip .cts-btn { background: alpha(currentColor, 0.09); border-color: transparent; box-shadow: none; }
 .tk-strip-sub { font-size: 0.85em; color: alpha(currentColor, 0.8); }
+
+/* The calendar's Tasks row: a ring and a title in each day's column, with
+   a rule between the columns like the grid's. */
+.task-lane-day { padding: 4px 8px 5px 4px; }
+.task-lane-day.after { border-left: 1px solid alpha(currentColor, 0.1); }
+.task-lane-chip { min-height: 27px; }
+button.task-lane-ck { min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px 0 -3px; border-radius: 999px; background: none; box-shadow: none; }
+button.task-lane-ck:hover .tk-ring { background: alpha(var(--tk-c, #8e8e98), 0.25); }
+button.task-lane-title { padding: 0 4px; min-height: 24px; border-radius: 6px; font-size: 0.89em; font-weight: 500; }
+.task-lane-more { margin-left: 22px; }
+.task-lane-more > button { min-height: 24px; padding: 0 4px; font-size: 0.85em; font-weight: 700; color: var(--accent-color); }
+.task-lane-more-list { padding: 4px; min-width: 220px; }

@@ -2,8 +2,10 @@
 //! day, repeating, what a message suggests and what a reply finishes. The
 //! Tasks page, the reading pane and the calendar all call these.
 
+pub mod calendar;
 pub mod entry;
 pub mod group;
+pub mod reminders;
 pub mod repeat;
 pub mod suggest;
 pub mod words;

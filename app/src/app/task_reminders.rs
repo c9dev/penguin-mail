@@ -8,9 +8,9 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use chrono::{Local, Timelike};
+use chrono::Local;
 use gtk::{gio, glib};
-use mailrs_client::tasks::repeat;
+use mailrs_client::tasks::{reminders, repeat};
 use mailrs_domain::EpochMillis;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::tasks as store;
@@ -27,64 +27,46 @@ thread_local! {
 }
 
 impl App {
+    /// Registers the actions a task reminder offers. The first check runs
+    /// with the event reminders', which also set the timer for both.
     pub(super) fn start_task_reminders(self: &Rc<Self>) {
         self.install_task_actions();
-        self.check_task_reminders();
-        let weak = Rc::downgrade(self);
-        glib::timeout_add_seconds_local(30, move || {
-            let Some(app) = weak.upgrade() else {
-                return glib::ControlFlow::Break;
-            };
-            app.check_task_reminders();
-            glib::ControlFlow::Continue
-        });
     }
 
-    /// Posts the reminders that are due and records the day for each.
-    pub(crate) fn check_task_reminders(self: &Rc<Self>) {
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let now = Local::now();
-            let (today, minute) = (now.date_naive(), now.hour() * 60 + now.minute());
-            let due = this.core.read(store::tasks).await.unwrap_or_default();
-            let ready: Vec<store::Task> = due
-                .into_iter()
-                .filter(|t| {
-                    let snoozed = SNOOZED.with_borrow(|s| s.get(&t.id).copied());
-                    if let Some(until) = snoozed {
-                        return until <= now_millis();
-                    }
-                    !t.is_done()
-                        && t.due == Some(today)
-                        && t.reminded != Some(today)
-                        && t.remind
-                            .is_some_and(|r| r.hour() * 60 + r.minute() <= minute)
-                })
-                .collect();
-            for task in ready {
-                let body = task
-                    .link
-                    .as_ref()
-                    .map(mailrs_client::tasks::words::party_words)
-                    .unwrap_or_default();
-                let title = fill(&gettext("Task: {title}"), &[("title", &task.title)]);
-                if this
-                    .notifications
-                    .task_reminder(task.id, &title, &body)
+    /// Posts the reminders that are due, records the day for each, tells the
+    /// Tasks page the day may have turned, and says when to look again.
+    pub(crate) async fn post_task_reminders(self: &Rc<Self>) -> Option<EpochMillis> {
+        let now = now_millis();
+        let tasks = self.core.read(store::tasks).await.ok()?;
+        let snoozed = SNOOZED.with_borrow(Clone::clone);
+        let plan = reminders::plan(&tasks, &snoozed, now, &Local);
+        let today = Local::now().date_naive();
+        for id in plan.post {
+            let Some(task) = tasks.iter().find(|t| t.id == id) else {
+                continue;
+            };
+            let body = task
+                .link
+                .as_ref()
+                .map(mailrs_client::tasks::words::party_words)
+                .unwrap_or_default();
+            let title = fill(&gettext("Task: {title}"), &[("title", &task.title)]);
+            if self.notifications.task_reminder(id, &title, &body).await {
+                SNOOZED.with_borrow_mut(|s| s.remove(&id));
+                if let Err(err) = self
+                    .core
+                    .write(move |c| store::mark_reminded(c, id, today))
                     .await
                 {
-                    SNOOZED.with_borrow_mut(|s| s.remove(&task.id));
-                    let id = task.id;
-                    if let Err(err) = this
-                        .core
-                        .write(move |c| store::mark_reminded(c, id, today))
-                        .await
-                    {
-                        tracing::warn!(%err, "could not record the task reminder");
-                    }
+                    tracing::warn!(%err, "could not record the task reminder");
                 }
             }
-        });
+        }
+        let window = self.window.borrow().clone();
+        if let Some(window) = window {
+            window.tasks.day_may_have_turned();
+        }
+        plan.next
     }
 
     fn install_task_actions(self: &Rc<Self>) {
@@ -107,6 +89,7 @@ impl App {
             SNOOZED.with_borrow_mut(|s| {
                 s.insert(id, now_millis() + SNOOZE);
             });
+            app.check_event_reminders();
         });
         add("done-task", |app, id| {
             app.notifications.withdraw(&format!("task-{id}"));

@@ -758,6 +758,22 @@ impl MainWindow {
                             }
                         }
                     }),
+                    open_task: Box::new({
+                        let win = weak.clone();
+                        move |id| {
+                            if let Some(win) = win.upgrade() {
+                                win.show_task_by_id(id);
+                            }
+                        }
+                    }),
+                    tick_task: Box::new({
+                        let win = weak.clone();
+                        move |id| {
+                            if let Some(win) = win.upgrade() {
+                                win.tick_task_from_calendar(id);
+                            }
+                        }
+                    }),
                 },
             );
             // Each space asks for its own width only, so the calendar's
@@ -4614,28 +4630,66 @@ impl MainWindow {
                     &[("count", &n.to_string())],
                 ),
             };
-            let toast = adw::Toast::builder()
-                .title(toast_title(&words))
-                .button_label(gettext("Undo"))
-                .timeout(8)
-                .build();
-            let weak = Rc::downgrade(&this);
-            toast.connect_button_clicked(move |_| {
-                let Some(win) = weak.upgrade() else { return };
-                let done = done.clone();
-                let core = Rc::clone(&win.core);
-                glib::spawn_future_local(async move {
-                    let _ = core
-                        .write(move |c| {
-                            done.iter().try_for_each(|(task, next)| {
-                                mailrs_store::tasks::untick(c, task.id, next.as_ref())
-                            })
+            this.offer_task_undo(&words, done);
+        });
+    }
+
+    /// Says `words` in a toast with Undo, which opens each task of `done`
+    /// again and takes the copy a repeat made.
+    fn offer_task_undo(
+        self: &Rc<Self>,
+        words: &str,
+        done: Vec<(mailrs_store::tasks::Task, Option<mailrs_store::tasks::Task>)>,
+    ) {
+        let toast = adw::Toast::builder()
+            .title(toast_title(words))
+            .button_label(gettext("Undo"))
+            .timeout(8)
+            .build();
+        let weak = Rc::downgrade(self);
+        toast.connect_button_clicked(move |_| {
+            let Some(win) = weak.upgrade() else { return };
+            let done = done.clone();
+            let core = Rc::clone(&win.core);
+            glib::spawn_future_local(async move {
+                let _ = core
+                    .write(move |c| {
+                        done.iter().try_for_each(|(task, next)| {
+                            mailrs_store::tasks::untick(c, task.id, next.as_ref())
                         })
-                        .await;
-                    win.tasks.reload();
-                });
+                    })
+                    .await;
+                win.tasks.reload();
             });
-            this.toasts.add_toast(toast);
+        });
+        self.toasts.add_toast(toast);
+    }
+
+    /// Ticks a task from its ring in the calendar's Tasks row, with Undo.
+    pub(super) fn tick_task_from_calendar(self: &Rc<Self>, id: i64) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let today = chrono::Local::now().date_naive();
+            let ticked = this
+                .core
+                .write(move |c| {
+                    let Some(task) = mailrs_store::tasks::tasks(c)?
+                        .into_iter()
+                        .find(|t| t.id == id && !t.is_done())
+                    else {
+                        return Ok(None);
+                    };
+                    let next = mailrs_client::tasks::repeat::next_copy(&task, today);
+                    let made = mailrs_store::tasks::tick(c, id, mailrs_sync::now_millis(), next)?;
+                    Ok(Some((task, made.next)))
+                })
+                .await;
+            let Ok(Some((task, next))) = ticked else {
+                return;
+            };
+            this.tasks.reload();
+            let words = fill(&gettext("Done: “{title}”"), &[("title", &task.title)]);
+            this.offer_task_undo(&words, vec![(task, next)]);
         });
     }
 

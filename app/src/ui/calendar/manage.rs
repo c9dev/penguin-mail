@@ -86,6 +86,7 @@ fn list_edit_of(change: &ListChange) -> Option<AccountId> {
         | ListChange::Unsubscribe { account, .. }
         | ListChange::Add { account, .. } => Some(*account),
         ListChange::Birthdays(_)
+        | ListChange::Tasks(_)
         | ListChange::Link
         | ListChange::Refresh { .. }
         | ListChange::Listed { .. }
@@ -193,6 +194,7 @@ impl CalendarView {
                 });
             }
             ListChange::Birthdays(_)
+            | ListChange::Tasks(_)
             | ListChange::Shown { .. }
             | ListChange::Muted { .. }
             | ListChange::Folded { .. } => {}

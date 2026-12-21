@@ -41,6 +41,7 @@ pub mod run;
 pub mod scope;
 pub mod shown;
 pub mod sidebar;
+mod task_lane;
 pub mod time_grid;
 pub mod tint;
 
@@ -120,6 +121,10 @@ pub struct Hooks {
     /// Hears how many invitations "Waiting for your answer" lists, each
     /// time it is read again, for the Calendar toggle's badge.
     pub waiting: Box<dyn Fn(usize)>,
+    /// Opens a task on the Tasks page.
+    pub open_task: Box<dyn Fn(i64)>,
+    /// Ticks a task done, from its ring in the Tasks row.
+    pub tick_task: Box<dyn Fn(i64)>,
 }
 
 /// An account as the calendar reads it: who it is, what its provider
@@ -139,6 +144,9 @@ enum PageView {
 struct GridPage {
     root: gtk::Box,
     headings: headings::DayHeadings,
+    tasks: task_lane::TaskLane,
+    /// What the Tasks row's rings and titles call; the row holds it weakly.
+    doors: Rc<task_lane::Doors>,
     strip: AllDayStrip,
     scroller: gtk::ScrolledWindow,
     grid: TimeGrid,
@@ -849,6 +857,8 @@ impl CalendarView {
         self.calendar_sidebar.week_start_changed();
         self.calendar_sidebar
             .set_birthdays(self.settings_with(|s| s.show_contact_birthdays));
+        self.calendar_sidebar
+            .set_tasks(self.settings_with(|s| s.show_tasks_in_calendar));
         self.rebuild_pages();
         self.show_range();
         self.run.fill_all();
@@ -1636,6 +1646,7 @@ impl CalendarView {
             .build();
         let strip_row = gtk::Overlay::builder().child(&strip).build();
         strip_row.add_overlay(&all_day);
+        let tasks = task_lane::TaskLane::new(GUTTER as i32);
         let grid = TimeGrid::new();
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -1656,6 +1667,8 @@ impl CalendarView {
             .build();
         root.append(&headings);
         root.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+        root.append(&tasks.root);
+        root.append(&tasks.rule);
         root.append(&strip_row);
         root.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         root.append(&scroller);
@@ -1668,8 +1681,12 @@ impl CalendarView {
         // keeps the rest. (The bar's own `visible` never changes: the
         // scrolled window shows and hides it as a child.)
         let keep_columns = {
-            let (scroller, headings, strip_row) =
-                (scroller.downgrade(), headings.clone(), strip_row.clone());
+            let (scroller, headings, strip_row, lane) = (
+                scroller.downgrade(),
+                headings.clone(),
+                strip_row.clone(),
+                tasks.root.clone(),
+            );
             move |page: &gtk::Adjustment| {
                 let Some(scroller) = scroller.upgrade() else {
                     return;
@@ -1677,6 +1694,7 @@ impl CalendarView {
                 let bar = (f64::from(scroller.width()) - page.page_size()).round() as i32;
                 headings.set_margin_end(bar.max(0));
                 strip_row.set_margin_end(bar.max(0));
+                lane.set_margin_end(bar.max(0));
             }
         };
         scroller.hadjustment().connect_changed(keep_columns);
@@ -1761,9 +1779,24 @@ impl CalendarView {
         grid.connect_carousel_interactive(move |on| carousel.set_interactive(on));
         let carousel = self.carousel.clone();
         strip.connect_carousel_interactive(move |on| carousel.set_interactive(on));
+        let (open, tick) = (Rc::downgrade(self), Rc::downgrade(self));
+        let doors = Rc::new(task_lane::Doors {
+            open: Box::new(move |id| {
+                if let Some(view) = open.upgrade() {
+                    (view.hooks.open_task)(id);
+                }
+            }),
+            tick: Box::new(move |id| {
+                if let Some(view) = tick.upgrade() {
+                    (view.hooks.tick_task)(id);
+                }
+            }),
+        });
         GridPage {
             root,
             headings,
+            tasks,
+            doors,
             strip,
             scroller,
             grid,
@@ -1883,6 +1916,14 @@ impl CalendarView {
                     .collect();
                 crate::ui::name(&grid.grid, &title.join(" "));
                 self.fill_headings(&grid.headings, &days, &places);
+                // The Tasks row takes the tasks; the grid and the all-day
+                // row draw the events.
+                grid.tasks.show(&days, &found, &grid.doors);
+                let found: Vec<Occurrence> = found
+                    .iter()
+                    .filter(|o| mailrs_client::tasks::calendar::task_of(o).is_none())
+                    .cloned()
+                    .collect();
                 grid.strip.show(&days, &found, &calendars);
                 let now = chrono::Local::now().timestamp_millis();
                 grid.grid.show(
@@ -2075,6 +2116,10 @@ impl CalendarView {
     /// show for an event the account may change as a whole; a guest gets
     /// Edit, limited to their own parts, and Remove.
     fn show_event(self: &Rc<Self>, anchor: &gtk::Widget, o: &Occurrence) {
+        if let Some(id) = mailrs_client::tasks::calendar::task_of(o) {
+            (self.hooks.open_task)(id);
+            return;
+        }
         if self
             .editor_opened
             .get()
@@ -2215,6 +2260,10 @@ impl CalendarView {
     /// withheld the calendar permission is asked for it instead, and
     /// an event nobody here may change opens its popover.
     fn edit_or_show(self: &Rc<Self>, o: &Occurrence, anchor: Option<&gtk::Widget>) {
+        if let Some(id) = mailrs_client::tasks::calendar::task_of(o) {
+            (self.hooks.open_task)(id);
+            return;
+        }
         match self.editing(o) {
             draft::Editing::Whole | draft::Editing::Guest => self.open_editor(o),
             draft::Editing::NeedsPermission => self.needs(Permission::Calendar, o.account_id),
@@ -3063,6 +3112,11 @@ impl CalendarView {
                     (self.hooks.change)(Change::ShowContactBirthdays(on));
                 }
             }
+            ListChange::Tasks(on) => {
+                if on != self.settings_with(|s| s.show_tasks_in_calendar) {
+                    (self.hooks.change)(Change::ShowTasksInCalendar(on));
+                }
+            }
             ListChange::Shown {
                 account,
                 calendar,
@@ -3155,6 +3209,8 @@ impl CalendarView {
         }
         self.calendar_sidebar
             .set_birthdays(self.settings_with(|s| s.show_contact_birthdays));
+        self.calendar_sidebar
+            .set_tasks(self.settings_with(|s| s.show_tasks_in_calendar));
         ensure_tints(by_key.values().map(|c| c.color.as_str()));
         self.calendars.replace(by_key);
         let rows: Vec<(Account, Offers, Withheld, Vec<Calendar>)> = self
