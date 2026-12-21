@@ -281,7 +281,7 @@ impl Tasks {
             }
         });
         view.add_controller(focus);
-        let frame = framed(&view, 0, 160);
+        let frame = framed(&view, 30, 160);
         frame.set_valign(gtk::Align::Start);
         row.append(&frame);
         (row, view)
