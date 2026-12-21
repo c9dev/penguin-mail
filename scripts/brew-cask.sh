@@ -2,8 +2,10 @@
 # Regenerates Casks/penguin-mail.rb from a published release. The arm64
 # macOS asset name and its sha256 digest come from the GitHub release,
 # so the cask matches what the release actually ships, including the
-# -unsigned suffix while the builds are unsigned. Release 1.1.2 ships an
-# arm64 app only; Intel Macs stay on 1.1.1.
+# -unsigned suffix while the builds are unsigned. The cask installs the
+# SwiftUI app, which needs macOS 26 and has no command-line program in its
+# bundle; the legacy GTK zips are named penguin-mail-legacy-... and are not
+# in it. Release 1.1.2 ships an arm64 app only; Intel Macs stay on 1.1.1.
 #
 #   scripts/brew-cask.sh [version]   default: the latest release
 #
@@ -70,9 +72,9 @@ cask = f'''cask "penguin-mail" do
   sha256 arm:  "{arm_sha}"
   url "https://github.com/c9dev/penguin-mail/releases/download/v{version}/penguin-mail-{version}-macos-#{{arch}}{suffix}.zip"
   depends_on arch: :arm64
+  depends_on macos: ">= :tahoe"
 
   app "Penguin Mail.app"
-  binary "#{{appdir}}/Penguin Mail.app/Contents/MacOS/penguin-mail"
 
   zap trash: "~/Library/Application Support/penguin-mail"
 

@@ -372,8 +372,8 @@ brew tap c9dev/penguin-mail https://github.com/c9dev/penguin-mail
 brew install c9dev/penguin-mail/penguin-mail
 ```
 
-That puts `Penguin Mail.app` in Applications and `penguin-mail` on the
-PATH.
+That puts `Penguin Mail.app` in Applications. On macOS 14 and 15, which
+the SwiftUI app does not support, install the legacy app from its zip below.
 
 The build is not notarized, so macOS blocks the first launch. Clear
 its quarantine attribute once and it opens normally:

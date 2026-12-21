@@ -363,10 +363,11 @@ On macOS, quit the app and start it from Terminal:
 
 ```sh
 PENGUIN_MAIL_GOOGLE_CLIENT_ID=... PENGUIN_MAIL_GOOGLE_CLIENT_SECRET=... \
-"/Applications/Penguin Mail.app/Contents/MacOS/penguin-mail"
+"/Applications/Penguin Mail.app/Contents/MacOS/PenguinMailApp"
 ```
 
-A copy installed with `scripts/install-macos.sh` also needs
+In the legacy GTK app the program is `Contents/MacOS/penguin-mail`, and a copy
+installed with `scripts/install-macos.sh` also needs
 `XDG_DATA_DIRS="$(brew --prefix)/share:/usr/local/share:/usr/share"` before
 the command when started from Terminal. Finder sets this through the
 app's `Info.plist`.
@@ -398,7 +399,8 @@ client, from these variables:
 The release workflow takes them from the secrets
 `PENGUIN_MAIL_GOOGLE_CLIENT_ID`, `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET` and
 `MICROSOFT_CLIENT_ID`. `scripts/install.sh` and `scripts/install-macos.sh`
-read them from `packaging/secrets.env` when that file exists. A copy built
+read them from `packaging/secrets.env` when that file exists;
+`scripts/build-macos-app.sh` reads them from the environment. A copy built
 without them works in every other way and says so when you try to add a
 Google account.
 Without `PENGUIN_MAIL_MICROSOFT_CLIENT_ID`, a build signs in to Microsoft
@@ -444,10 +446,12 @@ says what kind they are (`packaging-rpm`, `packaging-debian`,
 `packaging-arch`, `packaging-flatpak`, `packaging-snap`, or none for the
 Ubuntu .deb and tarball; a Debian 13 .deb is built with
 `scripts/package-debian.sh` and updated by hand).
-The macOS app uses the native build. Its WebKit view and app menu use macOS
-instead of Linux's WebKitGTK and tray. The Windows installer sets up a
-per-user copy; a Scoop bucket in the same repository installs and updates
-it with `scoop update penguin-mail`.
+The macOS app is the SwiftUI app, not the GTK build. It needs macOS 26 and
+uses macOS's own windows, menus, WebKit view and notifications instead of
+GTK, WebKitGTK and the tray. The same Rust engine syncs the mail. Macs on
+macOS 14 and 15 run the legacy GTK app, which this page does not cover separately.
+The Windows installer sets up a per-user copy; a Scoop bucket in the same
+repository installs and updates it with `scoop update penguin-mail`.
 
 | | .deb | rpm | Arch | Flatpak | Snap | macOS app | Windows |
 |---|---|---|---|---|---|---|---|

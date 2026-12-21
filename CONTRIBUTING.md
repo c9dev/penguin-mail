@@ -1,6 +1,6 @@
 # Contributing
 
-Penguin Mail is a mail client for Linux and macOS. It takes pull requests:
+Penguin Mail is a mail client for Linux, macOS and Windows. It takes pull requests:
 bug fixes, translations, packaging and features have all come in from
 outside. This file covers reporting a problem, sending a change, building
 the app, and how it works.
@@ -85,8 +85,22 @@ account sign-in, and checks.
 
 ### macOS
 
-On a Mac, install Rust 1.98 and the Homebrew build dependencies, then build
-a portable app:
+On a Mac with macOS 26, Xcode 27 and `librsvg` (it draws the app icon),
+install Rust 1.98 and build the SwiftUI app. Nothing from Homebrew goes
+into the app itself:
+
+```sh
+scripts/build-macos-app.sh --demo-check
+open -n "target/macos-app/Penguin Mail.app" --args --demo
+```
+
+It writes `target/macos-app/Penguin Mail.app`, signed ad hoc, and
+`--demo-check` starts it on the sample accounts to prove the bundle runs.
+`swift test --package-path macos` runs its tests, after
+`scripts/build-native-mac.sh`. [docs/macos-native.md](docs/macos-native.md)
+explains how the app is built and the rules it follows.
+
+The legacy GTK app, for macOS 14 and 15, needs Homebrew's libraries:
 
 ```sh
 brew install gtk4 libadwaita adwaita-icon-theme gettext librsvg pkgconf
@@ -95,7 +109,7 @@ scripts/package-macos.sh dist
 
 The zip in `dist` includes the GTK libraries. `scripts/install-macos.sh`
 instead installs a copy linked to your local Homebrew libraries, for
-development on that Mac. The [macOS release guide](docs/macos-release.md)
+development on that app. The [macOS release guide](docs/macos-release.md)
 covers signing and notarization. Without the OAuth variables described in
 [setup](docs/setup.md#building-your-own-copy), the app builds but cannot
 add a Google or Microsoft account; use `--demo` to explore it.
@@ -217,8 +231,7 @@ scripts/a11y-names.sh                                 # every control has a name
 
 CI runs those four on every push, in an Ubuntu 26.04 container set up by
 `scripts/ci-deps.sh`, validates the AppStream metainfo and the desktop
-entry, builds and starts the Flatpak, and checks the app on Apple Silicon
-and Intel macOS runners. The OpenPGP and S/MIME tests
+entry, builds and starts the Flatpak, and checks both Mac apps on macOS runners. The OpenPGP and S/MIME tests
 build a throwaway GnuPG keyring and skip when `gpg` or `gpgsm` is missing.
 `PENGUIN_MAIL_REQUIRE_CRYPTO=1`, which CI sets, turns that skip into a
 failure. The IMAP and SMTP tests start Dovecot and Mailpit in Docker and
@@ -284,7 +297,7 @@ Both run on the demo's sample accounts, and nothing talks to Google.
 
 ## Releasing
 
-The [macOS release guide](docs/macos-release.md) covers the portable app,
+The [macOS release guide](docs/macos-release.md) covers the portable apps,
 optional Developer ID signing and notarization, and the GitHub secrets.
 
 `scripts/release.sh` bumps the version, opens the changelog draft in your
@@ -315,7 +328,8 @@ The tag starts the release workflow:
   `APT_SIGNING_KEY` secret that also signs the repositories.
 - It builds the snap and sends it to the Snap Store's edge channel once the
   `SNAPCRAFT_STORE_CREDENTIALS` secret exists.
-- It builds portable macOS apps for Apple Silicon and Intel. With Apple
+- It builds the SwiftUI Mac app and the legacy GTK app as portable zips for
+  Apple Silicon and Intel (the legacy Intel build is paused). With Apple
   signing credentials, it signs and notarizes them before publication;
   otherwise it marks their zips `-unsigned` for testing.
 - Every package gets the Google client from the
