@@ -1,0 +1,13 @@
+{
+  // A comment VS Code allows.
+  "name": "Sample Night",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1e1e2e",
+    "sideBar.background": "#181825",
+    "editor.foreground": "#cdd6f4",
+    "descriptionForeground": "#a6adc8",
+    "focusBorder": "#89b4fab3",
+    "button.background": "#cba6f7",
+  },
+}

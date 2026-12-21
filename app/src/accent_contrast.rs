@@ -14,30 +14,7 @@ const DESKTOP_ORANGE: &str = "#ed5b00";
 /// The mockups' orange, kept for large shapes, icons, bars and tints.
 const MOCKUP_ORANGE: &str = "#e8660c";
 const WHITE: &str = "#ffffff";
-pub(crate) const AA: f64 = 4.5;
-
-pub(crate) fn channels(hex: &str) -> [f64; 3] {
-    let hex = hex.trim_start_matches('#');
-    let byte = |at: usize| f64::from(u8::from_str_radix(&hex[at..at + 2], 16).expect("hex digits"));
-    [byte(0), byte(2), byte(4)]
-}
-
-fn luminance(hex: &str) -> f64 {
-    let [r, g, b] = channels(hex).map(|c| {
-        let c = c / 255.0;
-        if c <= 0.04045 {
-            c / 12.92
-        } else {
-            ((c + 0.055) / 1.055).powf(2.4)
-        }
-    });
-    0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-pub(crate) fn contrast(a: &str, b: &str) -> f64 {
-    let (a, b) = (luminance(a), luminance(b));
-    (a.max(b) + 0.05) / (a.min(b) + 0.05)
-}
+pub(crate) use crate::theme::color::{AA, channels, contrast};
 
 /// The value a custom property takes inside the rule for `selector`.
 pub(crate) fn custom_property(selector: &str, name: &str) -> Option<String> {

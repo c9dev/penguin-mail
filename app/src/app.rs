@@ -507,6 +507,9 @@ impl App {
         if effects.has(Effect::Theme) {
             self.apply_style();
         }
+        if effects.has(Effect::IconStyle) {
+            crate::icon_theme::apply(&self.settings.borrow().icon_style);
+        }
         if effects.has(Effect::Seasonal) {
             self.dress_tray();
         }
@@ -538,6 +541,7 @@ impl App {
             ColorScheme::Light => adw::ColorScheme::ForceLight,
             ColorScheme::Dark => adw::ColorScheme::ForceDark,
         });
+        crate::ui::themes::apply(&self.settings.borrow().themes);
     }
 
     /// Marks the unread mail in every account's inbox read, the tray's

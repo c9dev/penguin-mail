@@ -1947,15 +1947,27 @@ impl ConversationView {
             Some((colors, _, dark)) => (Some(colors), dark),
             None => (None, style.is_dark()),
         };
+        // A theme from Preferences that sets the accent names it for the page.
+        #[allow(deprecated)]
+        let named = |name: &str| {
+            self.webview
+                .widget()
+                .style_context()
+                .lookup_color(name)
+                .map(|c| c.to_str().to_string())
+        };
         Theme {
             dark,
             colors,
-            accent: style.accent_color_rgba().to_str().to_string(),
-            accent_text: style
-                .accent_color()
-                .to_standalone_rgba(dark)
-                .to_str()
-                .to_string(),
+            accent: named("penguin_accent")
+                .unwrap_or_else(|| style.accent_color_rgba().to_str().to_string()),
+            accent_text: named("penguin_accent_text").unwrap_or_else(|| {
+                style
+                    .accent_color()
+                    .to_standalone_rgba(dark)
+                    .to_str()
+                    .to_string()
+            }),
             // A conversation in its own window has no assistant beside it.
             summarize: self.summarize.get() && !self.detached.get(),
             font: gtk::Settings::default()

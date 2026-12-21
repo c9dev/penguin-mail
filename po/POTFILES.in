@@ -112,6 +112,7 @@ app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs
 app/src/ui/hide_my_email.rs
+app/src/ui/icon_style_prefs.rs
 app/src/ui/ics_file.rs
 app/src/ui/invitation.rs
 client/src/invitation/strip.rs
@@ -142,6 +143,11 @@ app/src/ui/signature_preview.rs
 app/src/ui/smart_editor.rs
 app/src/ui/switch_jmap.rs
 app/src/ui/templates.rs
+app/src/ui/color_picker.rs
+app/src/ui/theme_gallery.rs
+app/src/ui/themes.rs
+app/src/theme/import.rs
+app/src/theme/mod.rs
 app/src/ui/thread_list.rs
 app/src/ui/thread_list/pull.rs
 app/src/ui/security_marks.rs
