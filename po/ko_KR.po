@@ -9343,7 +9343,7 @@ msgstr "먼저 대화를 여세요"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:95
 #: app/src/ui/window/organize.rs:144 app/src/ui/window/organize.rs:188
 #: app/src/ui/window/organize.rs:227 app/src/ui/window/organize.rs:256
-#: app/src/ui/window/senders.rs:298
+#: app/src/ui/window/senders.rs:310
 msgid "That account is not connected"
 msgstr "해당 계정이 연결되지 않았습니다"
 
@@ -9847,7 +9847,7 @@ msgstr "이 목록"
 msgid "This message has no unsubscribe link"
 msgstr "이 메시지에는 구독 해지 링크가 없습니다"
 
-#: app/src/ui/window/senders.rs:154
+#: app/src/ui/window/senders.rs:161
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -9855,23 +9855,23 @@ msgstr ""
 "{sender}의 구독 해지 요청이 보낼편지함에서 대기 중입니다. 가능한 즉시 보냅니"
 "다."
 
-#: app/src/ui/window/senders.rs:220
+#: app/src/ui/window/senders.rs:232
 msgid "Open Page"
 msgstr "페이지 열기"
 
-#: app/src/ui/window/senders.rs:257
+#: app/src/ui/window/senders.rs:269
 msgid "The app is closing."
 msgstr "앱을 닫는 중입니다."
 
-#: app/src/ui/window/senders.rs:275
+#: app/src/ui/window/senders.rs:287
 msgid "Open a message from the sender to block"
 msgstr "차단할 발신자의 메시지를 여세요"
 
-#: app/src/ui/window/senders.rs:281
+#: app/src/ui/window/senders.rs:293
 msgid "Block {sender}?"
 msgstr "{sender}을(를) 차단할까요?"
 
-#: app/src/ui/window/senders.rs:284
+#: app/src/ui/window/senders.rs:296
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -9879,15 +9879,15 @@ msgstr ""
 "{email}의 새 메일을 바로 휴지통으로 보냅니다. 이 대화도 지금 휴지통으로 이동"
 "합니다. 차단을 해제하려면 규칙에서 해당 규칙을 제거하세요."
 
-#: app/src/ui/window/senders.rs:289
+#: app/src/ui/window/senders.rs:301
 msgid "Block"
 msgstr "차단"
 
-#: app/src/ui/window/senders.rs:316
+#: app/src/ui/window/senders.rs:328
 msgid "Blocked {sender}"
 msgstr "{sender}을(를) 차단했습니다"
 
-#: app/src/ui/window/senders.rs:323
+#: app/src/ui/window/senders.rs:335
 msgid "Could not block the sender: {reason}"
 msgstr "발신자를 차단할 수 없습니다: {reason}"
 

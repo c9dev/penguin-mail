@@ -9193,7 +9193,7 @@ msgstr "请先打开对话"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:95
 #: app/src/ui/window/organize.rs:144 app/src/ui/window/organize.rs:188
 #: app/src/ui/window/organize.rs:227 app/src/ui/window/organize.rs:256
-#: app/src/ui/window/senders.rs:298
+#: app/src/ui/window/senders.rs:310
 msgid "That account is not connected"
 msgstr "此账号尚未连接"
 
@@ -9682,29 +9682,29 @@ msgstr "此列表"
 msgid "This message has no unsubscribe link"
 msgstr "此邮件没有取消订阅链接"
 
-#: app/src/ui/window/senders.rs:154
+#: app/src/ui/window/senders.rs:161
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
 msgstr "取消订阅 {sender} 的请求正在发件箱中等待，能发送时就会送出。"
 
-#: app/src/ui/window/senders.rs:220
+#: app/src/ui/window/senders.rs:232
 msgid "Open Page"
 msgstr "打开页面"
 
-#: app/src/ui/window/senders.rs:257
+#: app/src/ui/window/senders.rs:269
 msgid "The app is closing."
 msgstr "程序正在关闭。"
 
-#: app/src/ui/window/senders.rs:275
+#: app/src/ui/window/senders.rs:287
 msgid "Open a message from the sender to block"
 msgstr "请先打开要阻止的发件人寄来的邮件"
 
-#: app/src/ui/window/senders.rs:281
+#: app/src/ui/window/senders.rs:293
 msgid "Block {sender}?"
 msgstr "是否阻止 {sender}？"
 
-#: app/src/ui/window/senders.rs:284
+#: app/src/ui/window/senders.rs:296
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -9712,15 +9712,15 @@ msgstr ""
 "来自 {email} 的新邮件会直接移至回收站，此对话现在也会移至回收站。若要解除阻"
 "止，请在 [规则] 中移除该规则。"
 
-#: app/src/ui/window/senders.rs:289
+#: app/src/ui/window/senders.rs:301
 msgid "Block"
 msgstr "阻止"
 
-#: app/src/ui/window/senders.rs:316
+#: app/src/ui/window/senders.rs:328
 msgid "Blocked {sender}"
 msgstr "已阻止 {sender}"
 
-#: app/src/ui/window/senders.rs:323
+#: app/src/ui/window/senders.rs:335
 msgid "Could not block the sender: {reason}"
 msgstr "无法阻止发件人：{reason}"
 

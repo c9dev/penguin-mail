@@ -468,3 +468,23 @@ async fn a_request_that_would_not_go_out_fails() {
     assert_eq!(outcomes(&answer)[0].1, "failed");
     assert_eq!(answer["lists"][0]["reason"], "Gmail refused it");
 }
+
+#[tokio::test]
+async fn a_refused_one_click_request_names_the_page_to_finish_on() {
+    let h = with_three().await;
+    h.one_click.refuse_next();
+
+    let answer = h
+        .ok(
+            "unsubscribe",
+            json!({"conversations": [conversation("tn1")]}),
+        )
+        .await;
+
+    assert_eq!(outcomes(&answer)[0].1, "failed");
+    let reason = answer["lists"][0]["reason"].as_str().unwrap_or_default();
+    assert!(
+        reason.ends_with("The person can still leave on the list's page: https://trail.example/u/1"),
+        "{reason}"
+    );
+}
