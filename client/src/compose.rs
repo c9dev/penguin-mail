@@ -13,6 +13,7 @@ mod html_signature;
 pub mod outgoing;
 pub mod pictures;
 pub mod web_picture;
+pub mod writing;
 pub mod saving;
 mod senders;
 
@@ -1218,14 +1219,16 @@ pub fn expand_signature(template: &str, email: &str) -> String {
     result
 }
 
-/// Changes only an untouched rich signature, reading no further than the first
-/// history block. Quotes that belong to the generated signature are matched first.
-pub fn rich_signature_change(
+/// Where the signature `old` sits in a rich body: its first block, the end
+/// of the writer's part it closes (before a quoted original), and how many
+/// blocks the body has. With no signature, `first` is that end. `None`
+/// when a signature is given and not found right above the quote or at the
+/// end.
+pub(crate) fn rich_signature_span(
     blocks: impl IntoIterator<Item = Block>,
     old: &str,
-    new: &str,
     separator: bool,
-) -> Option<(usize, usize, RichBody)> {
+) -> Option<SignatureSpan> {
     let expected = if old.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1270,6 +1273,25 @@ pub fn rich_signature_change(
     } else {
         matched.filter(|(_, past)| *past == end)?.0
     };
+    Some(SignatureSpan { first, end, count })
+}
+
+/// What [`rich_signature_span`] found.
+pub(crate) struct SignatureSpan {
+    pub first: usize,
+    pub end: usize,
+    pub count: usize,
+}
+
+/// Changes only an untouched rich signature, reading no further than the first
+/// history block. Quotes that belong to the generated signature are matched first.
+pub fn rich_signature_change(
+    blocks: impl IntoIterator<Item = Block>,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<(usize, usize, RichBody)> {
+    let SignatureSpan { first, end, count } = rich_signature_span(blocks, old, separator)?;
     let mut replacement = if new.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1359,7 +1381,7 @@ fn attribution_tail() -> String {
 
 /// Where the quoted original starts, counting the "On Monday, Ann wrote:"
 /// line that introduces it. `None` when nothing is quoted.
-fn quote_starts_at(markdown: &str) -> Option<usize> {
+pub(crate) fn quote_starts_at(markdown: &str) -> Option<usize> {
     quote_after_signature(markdown, "", true)
 }
 

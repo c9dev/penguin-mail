@@ -797,8 +797,8 @@ msgstr ""
 msgid "Attach"
 msgstr ""
 
-#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:125
-#: app/src/ui/composer/ai.rs:134 app/src/ui/composer/ai.rs:135
+#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:92
+#: app/src/ui/composer/ai.rs:101 app/src/ui/composer/ai.rs:102
 msgid "Stop"
 msgstr ""
 
@@ -2180,103 +2180,25 @@ msgstr ""
 msgid "Pick a color from the screen"
 msgstr ""
 
-#: app/src/ui/composer/ai.rs:15
-msgid "Write a Message…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:16
-msgid "Write a message based on these notes:"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:20
-msgid "Improve Writing…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:21
-msgid "Improve clarity and tone while keeping the meaning."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:25
-msgid "Correct Spelling and Grammar…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:26
-msgid "Correct spelling and grammar without changing the meaning."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:30
-msgid "Translate…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:31
-msgid "Translate into the language chosen in AI preferences."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:35
-msgid "Suggest a Reply…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:37
-msgid ""
-"Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
-#: app/src/ui/composer/ai.rs:85
-msgid "Write with AI"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:101
-msgid ""
-"Review the suggestion before applying it. It replaces the selected text, or "
-"the body above the signature. Formatting in that part is replaced. Only "
-"Suggest a Reply can read the conversation and its attachments."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:116
+#: app/src/ui/composer/ai.rs:83
 msgid "Writing Instructions"
 msgstr ""
 
-#: app/src/ui/composer/ai.rs:124 app/src/ui/composer/ai.rs:131
-#: app/src/ui/composer/ai.rs:132
+#: app/src/ui/composer/ai.rs:91 app/src/ui/composer/ai.rs:98
+#: app/src/ui/composer/ai.rs:99
 msgid "Generate Suggestion"
 msgstr ""
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:94
 msgid "Apply to Draft"
 msgstr ""
 
-#: app/src/ui/composer/ai.rs:145
+#: app/src/ui/composer/ai.rs:112
 msgid "Suggested Text"
 msgstr ""
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
+#: app/src/ui/composer/ai.rs:157
 msgid "The draft changed. Close this dialog and try again."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:226
-msgid "Generating suggestion…"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:285
-msgid "Review and edit the suggestion, then apply it to the draft."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:289
-msgid "Could not generate a suggestion: {reason}"
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
-msgid "No suggestion was applied."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2441
-#: app/src/ui/composer/mod.rs:2444
-msgid "That account is not connected."
-msgstr ""
-
-#: app/src/ui/composer/ai.rs:326
-msgid "The original conversation is no longer available."
 msgstr ""
 
 #: app/src/ui/composer/clipboard.rs:50
@@ -2513,6 +2435,10 @@ msgstr ""
 
 #: app/src/ui/composer/mod.rs:2376
 msgid "Draft saved"
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:2441 app/src/ui/composer/mod.rs:2444
+msgid "That account is not connected."
 msgstr ""
 
 #: app/src/ui/composer/mod.rs:2453
@@ -9805,59 +9731,59 @@ msgstr ""
 msgid "Move to Bcc"
 msgstr ""
 
-#: client/src/compose.rs:712 client/src/compose.rs:4057
+#: client/src/compose.rs:713 client/src/compose.rs:4079
 msgid "Add at least one recipient."
 msgstr ""
 
-#: client/src/compose.rs:721
+#: client/src/compose.rs:722
 msgid "“{address}” is not an email address."
 msgstr ""
 
-#: client/src/compose.rs:947 client/src/compose.rs:4063
+#: client/src/compose.rs:948 client/src/compose.rs:4085
 msgid "Choose a time in the future"
 msgstr ""
 
-#: client/src/compose.rs:988
+#: client/src/compose.rs:989
 msgid "Attachment Missing?"
 msgstr ""
 
-#: client/src/compose.rs:990
+#: client/src/compose.rs:991
 msgid "The message says “{sentence}” and carries no file."
 msgstr ""
 
-#: client/src/compose.rs:993
+#: client/src/compose.rs:994
 msgid "Add Attachment"
 msgstr ""
 
-#: client/src/compose.rs:994
+#: client/src/compose.rs:995
 msgid "Send Anyway"
 msgstr ""
 
-#: client/src/compose.rs:1002
+#: client/src/compose.rs:1003
 msgid "Send Without Encryption?"
 msgstr ""
 
-#: client/src/compose.rs:1004
+#: client/src/compose.rs:1005
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 
-#: client/src/compose.rs:1008
+#: client/src/compose.rs:1009
 msgid "Send Readable"
 msgstr ""
 
-#: client/src/compose.rs:1335
+#: client/src/compose.rs:1357
 msgid "On {date}, {sender} wrote:"
 msgstr ""
 
-#: client/src/compose.rs:1341
+#: client/src/compose.rs:1363
 msgid "{sender} wrote:"
 msgstr ""
 
-#: client/src/compose.rs:1732
+#: client/src/compose.rs:1754
 msgid "Penguin Mail could not put the message together."
 msgstr ""
 
-#: client/src/compose.rs:1756
+#: client/src/compose.rs:1778
 msgid "The list did not give one address to write to."
 msgstr ""
 
@@ -9877,6 +9803,78 @@ msgstr ""
 
 #: client/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
+msgstr ""
+
+#: client/src/compose/writing.rs:68
+msgid "Write a Message…"
+msgstr ""
+
+#: client/src/compose/writing.rs:69
+msgid "Improve Writing…"
+msgstr ""
+
+#: client/src/compose/writing.rs:70
+msgid "Correct Spelling and Grammar…"
+msgstr ""
+
+#: client/src/compose/writing.rs:71
+msgid "Translate…"
+msgstr ""
+
+#: client/src/compose/writing.rs:72
+msgid "Suggest a Reply…"
+msgstr ""
+
+#: client/src/compose/writing.rs:80
+msgid "Write a message based on these notes:"
+msgstr ""
+
+#: client/src/compose/writing.rs:81
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr ""
+
+#: client/src/compose/writing.rs:83
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr ""
+
+#: client/src/compose/writing.rs:85
+msgid "Translate into the language chosen in AI preferences."
+msgstr ""
+
+#: client/src/compose/writing.rs:87
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+
+#: client/src/compose/writing.rs:108
+msgid "Write with AI"
+msgstr ""
+
+#: client/src/compose/writing.rs:119
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+
+#: client/src/compose/writing.rs:126
+msgid "Generating suggestion…"
+msgstr ""
+
+#: client/src/compose/writing.rs:131
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr ""
+
+#: client/src/compose/writing.rs:136
+msgid "No suggestion was applied."
+msgstr ""
+
+#: client/src/compose/writing.rs:142
+msgid "Could not generate a suggestion: {reason}"
+msgstr ""
+
+#: client/src/compose/writing.rs:219
+msgid "The original conversation is no longer available."
 msgstr ""
 
 #: client/src/contacts.rs:123
@@ -12500,30 +12498,30 @@ msgid ""
 "this computer's Google sign-in doesn't offer."
 msgstr ""
 
-#: client/src/preferences/ai.rs:266
+#: client/src/preferences/ai.rs:287
 msgid "Same as Interface"
 msgstr ""
 
-#: client/src/preferences/ai.rs:268
+#: client/src/preferences/ai.rs:289
 msgid "Other…"
 msgstr ""
 
-#: client/src/preferences/ai.rs:280
+#: client/src/preferences/ai.rs:301
 msgid "AI Language"
 msgstr ""
 
-#: client/src/preferences/ai.rs:282
+#: client/src/preferences/ai.rs:303
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
 "otherwise."
 msgstr ""
 
-#: client/src/preferences/ai.rs:288
+#: client/src/preferences/ai.rs:309
 msgid "Language Name"
 msgstr ""
 
-#: client/src/preferences/ai.rs:301
+#: client/src/preferences/ai.rs:322
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -15560,61 +15558,61 @@ msgstr ""
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:165
 msgid "Bcc Address Field"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:168
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:170
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
 msgid "Header Fields"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
 msgid "Italic"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
 msgid "Bulleted List"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
 msgid "Numbered List"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 msgid "To:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
 msgid "Cc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
 msgid "Subject:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
 msgid "From:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:321
 msgid "Remove Link"
 msgstr ""
 

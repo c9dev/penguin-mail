@@ -158,6 +158,9 @@ pub use compose::{
 
 
 };
+pub use compose::{
+    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem, writing_held_problem,
+};
 pub use customize::{
     CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData,
     CustomizeRowData,

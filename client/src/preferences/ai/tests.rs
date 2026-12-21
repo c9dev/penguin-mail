@@ -63,6 +63,38 @@ fn each_switch_makes_the_change_the_gtk_control_makes() {
         on(key::DETAILS_EXPANDED),
         Change::AssistantDetailsExpanded(true)
     ));
+    assert!(matches!(
+        on(key::IMAGE_ATTACHMENTS),
+        Change::Ai(AiChange::ImageAttachments(true))
+    ));
+    assert!(matches!(
+        on(key::FILE_ATTACHMENTS),
+        Change::Ai(AiChange::FileAttachments(true))
+    ));
+}
+
+#[test]
+fn any_attachment_holds_the_image_switch_on() {
+    let switch = |page: &Page, key: &str| {
+        page.safety.rows.iter().find_map(|row| match row {
+            Row::Switch {
+                key: k, on, enabled, ..
+            } if k == key => Some((*on, *enabled)),
+            _ => None,
+        })
+    };
+    let mut settings = Settings::default();
+    assert_eq!(switch(&page(&settings), key::IMAGE_ATTACHMENTS), Some((false, true)));
+    assert_eq!(switch(&page(&settings), key::FILE_ATTACHMENTS), Some((false, true)));
+    Change::Ai(AiChange::FileAttachments(true)).apply_to(&mut settings);
+    assert!(settings.ai.image_attachments, "any attachment allows images too");
+    assert_eq!(switch(&page(&settings), key::IMAGE_ATTACHMENTS), Some((true, false)));
+    Change::Ai(AiChange::FileAttachments(false)).apply_to(&mut settings);
+    assert_eq!(
+        switch(&page(&settings), key::IMAGE_ATTACHMENTS),
+        Some((true, true)),
+        "images stay allowed, as the GTK switch left them"
+    );
 }
 
 #[test]

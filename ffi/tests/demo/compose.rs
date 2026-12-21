@@ -106,7 +106,7 @@ pub(crate) fn account(running: &mut Running) -> (AccountId, String) {
 }
 
 /// Every address the account sends as.
-fn mine(running: &mut Running, email: &str) -> Vec<String> {
+pub(crate) fn mine(running: &mut Running, email: &str) -> Vec<String> {
     let email = email.to_string();
     on_owner(running, move |core| {
         Box::pin(async move {
@@ -124,7 +124,7 @@ fn mine(running: &mut Running, email: &str) -> Vec<String> {
 
 /// A message of the demo's that someone else wrote to the account and to
 /// at least one other person, with the thread it is in.
-fn written_to_me_and_others(
+pub(crate) fn written_to_me_and_others(
     running: &mut Running,
     account: AccountId,
     mine: Vec<String>,
@@ -163,7 +163,7 @@ fn written_to_me_and_others(
     })
 }
 
-fn key(message: &MessageMeta, account: AccountId) -> ThreadKey {
+pub(crate) fn key(message: &MessageMeta, account: AccountId) -> ThreadKey {
     ThreadKey {
         account,
         thread_id: message.thread_id.clone(),

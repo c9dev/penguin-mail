@@ -838,8 +838,8 @@ msgstr "发送"
 msgid "Attach"
 msgstr "附加文件"
 
-#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:125
-#: app/src/ui/composer/ai.rs:134 app/src/ui/composer/ai.rs:135
+#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:92
+#: app/src/ui/composer/ai.rs:101 app/src/ui/composer/ai.rs:102
 msgid "Stop"
 msgstr "停止"
 
@@ -2247,106 +2247,26 @@ msgstr "蓝色"
 msgid "Pick a color from the screen"
 msgstr "从屏幕取色"
 
-#: app/src/ui/composer/ai.rs:15
-msgid "Write a Message…"
-msgstr "撰写邮件…"
-
-#: app/src/ui/composer/ai.rs:16
-msgid "Write a message based on these notes:"
-msgstr "根据以下笔记撰写邮件："
-
-#: app/src/ui/composer/ai.rs:20
-msgid "Improve Writing…"
-msgstr "润色文字…"
-
-#: app/src/ui/composer/ai.rs:21
-msgid "Improve clarity and tone while keeping the meaning."
-msgstr "在保留原意的同时改善表达的清晰度和语气。"
-
-#: app/src/ui/composer/ai.rs:25
-msgid "Correct Spelling and Grammar…"
-msgstr "纠正拼写和语法…"
-
-#: app/src/ui/composer/ai.rs:26
-msgid "Correct spelling and grammar without changing the meaning."
-msgstr "纠正拼写和语法，不改变原意。"
-
-#: app/src/ui/composer/ai.rs:30
-msgid "Translate…"
-msgstr "翻译…"
-
-#: app/src/ui/composer/ai.rs:31
-msgid "Translate into the language chosen in AI preferences."
-msgstr "翻译成 AI 偏好设置中选择的语言。"
-
-#: app/src/ui/composer/ai.rs:35
-msgid "Suggest a Reply…"
-msgstr "建议回复…"
-
-#: app/src/ui/composer/ai.rs:37
-msgid ""
-"Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "根据往来邮件建议回复。不要编造事实或承诺。"
-
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
-#: app/src/ui/composer/ai.rs:85
-msgid "Write with AI"
-msgstr "使用 AI 撰写"
-
-#: app/src/ui/composer/ai.rs:101
-msgid ""
-"Review the suggestion before applying it. It replaces the selected text, or "
-"the body above the signature. Formatting in that part is replaced. Only "
-"Suggest a Reply can read the conversation and its attachments."
-msgstr ""
-"应用前请检查建议。它会替换所选文字或签名上方的正文，该部分的格式也会被替换。"
-"只有“建议回复”才能读取会话及其附件。"
-
-#: app/src/ui/composer/ai.rs:116
+#: app/src/ui/composer/ai.rs:83
 msgid "Writing Instructions"
 msgstr "写作指令"
 
-#: app/src/ui/composer/ai.rs:124 app/src/ui/composer/ai.rs:131
-#: app/src/ui/composer/ai.rs:132
+#: app/src/ui/composer/ai.rs:91 app/src/ui/composer/ai.rs:98
+#: app/src/ui/composer/ai.rs:99
 msgid "Generate Suggestion"
 msgstr "生成建议"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:94
 msgid "Apply to Draft"
 msgstr "应用到草稿"
 
-#: app/src/ui/composer/ai.rs:145
+#: app/src/ui/composer/ai.rs:112
 msgid "Suggested Text"
 msgstr "建议的文字"
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
+#: app/src/ui/composer/ai.rs:157
 msgid "The draft changed. Close this dialog and try again."
 msgstr "草稿已更改。请关闭此对话框后重试。"
-
-#: app/src/ui/composer/ai.rs:226
-msgid "Generating suggestion…"
-msgstr "正在生成建议…"
-
-#: app/src/ui/composer/ai.rs:285
-msgid "Review and edit the suggestion, then apply it to the draft."
-msgstr "检查并编辑建议，然后应用到草稿。"
-
-#: app/src/ui/composer/ai.rs:289
-msgid "Could not generate a suggestion: {reason}"
-msgstr "无法生成建议：{reason}"
-
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
-msgid "No suggestion was applied."
-msgstr "未应用任何建议。"
-
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2441
-#: app/src/ui/composer/mod.rs:2444
-msgid "That account is not connected."
-msgstr "此账号尚未连接。"
-
-#: app/src/ui/composer/ai.rs:326
-msgid "The original conversation is no longer available."
-msgstr "原始会话已不可用。"
 
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
@@ -2583,6 +2503,10 @@ msgstr "已保存草稿，并以自己的密钥加密"
 #: app/src/ui/composer/mod.rs:2376
 msgid "Draft saved"
 msgstr "已保存草稿"
+
+#: app/src/ui/composer/mod.rs:2441 app/src/ui/composer/mod.rs:2444
+msgid "That account is not connected."
+msgstr "此账号尚未连接。"
 
 #: app/src/ui/composer/mod.rs:2453
 msgid "Save as Draft?"
@@ -9961,59 +9885,59 @@ msgstr "移到抄送"
 msgid "Move to Bcc"
 msgstr "移到密送"
 
-#: client/src/compose.rs:712 client/src/compose.rs:4057
+#: client/src/compose.rs:713 client/src/compose.rs:4079
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
-#: client/src/compose.rs:721
+#: client/src/compose.rs:722
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: client/src/compose.rs:947 client/src/compose.rs:4063
+#: client/src/compose.rs:948 client/src/compose.rs:4085
 msgid "Choose a time in the future"
 msgstr "请选择未来的时间"
 
-#: client/src/compose.rs:988
+#: client/src/compose.rs:989
 msgid "Attachment Missing?"
 msgstr "忘记附件了吗？"
 
-#: client/src/compose.rs:990
+#: client/src/compose.rs:991
 msgid "The message says “{sentence}” and carries no file."
 msgstr "邮件提到「{sentence}」，但没有附上文件。"
 
-#: client/src/compose.rs:993
+#: client/src/compose.rs:994
 msgid "Add Attachment"
 msgstr "添加附件"
 
-#: client/src/compose.rs:994
+#: client/src/compose.rs:995
 msgid "Send Anyway"
 msgstr "仍要发送"
 
-#: client/src/compose.rs:1002
+#: client/src/compose.rs:1003
 msgid "Send Without Encryption?"
 msgstr "是否不加密发送？"
 
-#: client/src/compose.rs:1004
+#: client/src/compose.rs:1005
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此邮件原定加密发送，但无法加密。{reason}"
 
-#: client/src/compose.rs:1008
+#: client/src/compose.rs:1009
 msgid "Send Readable"
 msgstr "以明文发送"
 
-#: client/src/compose.rs:1335
+#: client/src/compose.rs:1357
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 写道："
 
-#: client/src/compose.rs:1341
+#: client/src/compose.rs:1363
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:1732
+#: client/src/compose.rs:1754
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:1756
+#: client/src/compose.rs:1778
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 
@@ -10034,6 +9958,80 @@ msgstr "草稿会保存在您的账号中，方便您稍后在任何设备上完
 #: client/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
 msgstr "[签名图片]"
+
+#: client/src/compose/writing.rs:68
+msgid "Write a Message…"
+msgstr "撰写邮件…"
+
+#: client/src/compose/writing.rs:69
+msgid "Improve Writing…"
+msgstr "润色文字…"
+
+#: client/src/compose/writing.rs:70
+msgid "Correct Spelling and Grammar…"
+msgstr "纠正拼写和语法…"
+
+#: client/src/compose/writing.rs:71
+msgid "Translate…"
+msgstr "翻译…"
+
+#: client/src/compose/writing.rs:72
+msgid "Suggest a Reply…"
+msgstr "建议回复…"
+
+#: client/src/compose/writing.rs:80
+msgid "Write a message based on these notes:"
+msgstr "根据以下笔记撰写邮件："
+
+#: client/src/compose/writing.rs:81
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "在保留原意的同时改善表达的清晰度和语气。"
+
+#: client/src/compose/writing.rs:83
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "纠正拼写和语法，不改变原意。"
+
+#: client/src/compose/writing.rs:85
+msgid "Translate into the language chosen in AI preferences."
+msgstr "翻译成 AI 偏好设置中选择的语言。"
+
+#: client/src/compose/writing.rs:87
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr "根据往来邮件建议回复。不要编造事实或承诺。"
+
+#: client/src/compose/writing.rs:108
+msgid "Write with AI"
+msgstr "使用 AI 撰写"
+
+#: client/src/compose/writing.rs:119
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+"应用前请检查建议。它会替换所选文字或签名上方的正文，该部分的格式也会被替换。"
+"只有“建议回复”才能读取会话及其附件。"
+
+#: client/src/compose/writing.rs:126
+msgid "Generating suggestion…"
+msgstr "正在生成建议…"
+
+#: client/src/compose/writing.rs:131
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr "检查并编辑建议，然后应用到草稿。"
+
+#: client/src/compose/writing.rs:136
+msgid "No suggestion was applied."
+msgstr "未应用任何建议。"
+
+#: client/src/compose/writing.rs:142
+msgid "Could not generate a suggestion: {reason}"
+msgstr "无法生成建议：{reason}"
+
+#: client/src/compose/writing.rs:219
+msgid "The original conversation is no longer available."
+msgstr "原始会话已不可用。"
 
 #: client/src/contacts.rs:123
 msgid "from mail"
@@ -12716,19 +12714,19 @@ msgstr ""
 "过滤器、别名和自动回复需要 Gmail 自己的连接，而这台计算机的 Google 登录不提供"
 "这种连接。"
 
-#: client/src/preferences/ai.rs:266
+#: client/src/preferences/ai.rs:287
 msgid "Same as Interface"
 msgstr "与界面相同"
 
-#: client/src/preferences/ai.rs:268
+#: client/src/preferences/ai.rs:289
 msgid "Other…"
 msgstr "其他…"
 
-#: client/src/preferences/ai.rs:280
+#: client/src/preferences/ai.rs:301
 msgid "AI Language"
 msgstr "AI 语言"
 
-#: client/src/preferences/ai.rs:282
+#: client/src/preferences/ai.rs:303
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -12737,11 +12735,11 @@ msgstr ""
 "助手回答、摘要及翻译使用的语言。除非另有要求，邮件回复与草稿会沿用往来邮件的"
 "语言。"
 
-#: client/src/preferences/ai.rs:288
+#: client/src/preferences/ai.rs:309
 msgid "Language Name"
 msgstr "语言名称"
 
-#: client/src/preferences/ai.rs:301
+#: client/src/preferences/ai.rs:322
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -15762,70 +15760,70 @@ msgstr "更改 Gmail 设置"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:165
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "已复制地址"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:168
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:170
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
 #, fuzzy
 msgid "Header Fields"
 msgstr "移除字段"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
 #, fuzzy
 msgid "Italic"
 msgstr "意大利语"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
 #, fuzzy
 msgid "Bulleted List"
 msgstr "已删除{list}。"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
 #, fuzzy
 msgid "Numbered List"
 msgstr "次数"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #, fuzzy
 msgid "To:"
 msgstr "收件人"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
 #, fuzzy
 msgid "Cc:"
 msgstr "抄送"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
 #, fuzzy
 msgid "Subject:"
 msgstr "主题"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
 #, fuzzy
 msgid "From:"
 msgstr "发件人"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:321
 #, fuzzy
 msgid "Remove Link"
 msgstr "移除"

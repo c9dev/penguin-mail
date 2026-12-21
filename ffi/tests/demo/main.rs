@@ -57,3 +57,4 @@ mod templates;
 mod thread;
 mod wake;
 mod welcome;
+mod writing;

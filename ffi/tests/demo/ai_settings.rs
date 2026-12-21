@@ -58,6 +58,22 @@ fn a_switch_changes_what_the_page_reads_back() {
     assert!(!on(&after.safety, "ask-before-acting"));
     let again = page(&mut running, &settings);
     assert_eq!(again, after, "the change stood");
+
+    // Any attachment holds the image switch on and greyed, as in GTK.
+    assert!(!on(&again.safety, "image-attachments") && !on(&again.safety, "file-attachments"));
+    let files = change(
+        &mut running,
+        &settings,
+        "file-attachments",
+        AiValue::On { on: true },
+    )
+    .unwrap();
+    assert!(on(&files.safety, "file-attachments") && on(&files.safety, "image-attachments"));
+    let images_enabled = files.safety.rows.iter().find_map(|row| match row {
+        PaneRow::Switch { key, enabled, .. } if key == "image-attachments" => Some(*enabled),
+        _ => None,
+    });
+    assert_eq!(images_enabled, Some(false), "held on by Allow Any Attachment");
     let expanded = change(
         &mut running,
         &settings,

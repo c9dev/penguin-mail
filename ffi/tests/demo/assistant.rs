@@ -65,7 +65,7 @@ impl Model {
         self.list_delay.store(ms, Ordering::SeqCst);
     }
 
-    fn requests(&self) -> Vec<String> {
+    pub(crate) fn requests(&self) -> Vec<String> {
         self.bodies.lock().unwrap().clone()
     }
 }

@@ -870,8 +870,8 @@ msgstr "Надіслати"
 msgid "Attach"
 msgstr "Вкласти"
 
-#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:125
-#: app/src/ui/composer/ai.rs:134 app/src/ui/composer/ai.rs:135
+#: app/src/ui/assistant.rs:573 app/src/ui/composer/ai.rs:92
+#: app/src/ui/composer/ai.rs:101 app/src/ui/composer/ai.rs:102
 msgid "Stop"
 msgstr "Зупинити"
 
@@ -2325,109 +2325,26 @@ msgstr "Синій"
 msgid "Pick a color from the screen"
 msgstr "Вибрати колір з екрана"
 
-#: app/src/ui/composer/ai.rs:15
-msgid "Write a Message…"
-msgstr "Написати листа…"
-
-#: app/src/ui/composer/ai.rs:16
-msgid "Write a message based on these notes:"
-msgstr "Напиши листа на основі цих нотаток:"
-
-#: app/src/ui/composer/ai.rs:20
-msgid "Improve Writing…"
-msgstr "Поліпшити текст…"
-
-#: app/src/ui/composer/ai.rs:21
-msgid "Improve clarity and tone while keeping the meaning."
-msgstr "Поліпши ясність і тон, зберігши зміст."
-
-#: app/src/ui/composer/ai.rs:25
-msgid "Correct Spelling and Grammar…"
-msgstr "Виправити правопис і граматику…"
-
-#: app/src/ui/composer/ai.rs:26
-msgid "Correct spelling and grammar without changing the meaning."
-msgstr "Виправ правопис і граматику, не змінюючи зміст."
-
-#: app/src/ui/composer/ai.rs:30
-msgid "Translate…"
-msgstr "Перекласти…"
-
-#: app/src/ui/composer/ai.rs:31
-msgid "Translate into the language chosen in AI preferences."
-msgstr "Переклади мовою, вибраною в налаштуваннях ШІ."
-
-#: app/src/ui/composer/ai.rs:35
-msgid "Suggest a Reply…"
-msgstr "Запропонувати відповідь…"
-
-#: app/src/ui/composer/ai.rs:37
-msgid ""
-"Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "Запропонуй відповідь на листування. Не вигадуй фактів чи зобов’язань."
-
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
-#: app/src/ui/composer/ai.rs:85
-msgid "Write with AI"
-msgstr "Написати з ШІ"
-
-#: app/src/ui/composer/ai.rs:101
-msgid ""
-"Review the suggestion before applying it. It replaces the selected text, or "
-"the body above the signature. Formatting in that part is replaced. Only "
-"Suggest a Reply can read the conversation and its attachments."
-msgstr ""
-"Перевірте запропонований текст перед застосуванням. Він замінить виділений "
-"текст або тіло листа над підписом. Форматування цієї частини буде замінено. "
-"Лише дія «Запропонувати відповідь» може читати листування та його вкладення."
-
-#: app/src/ui/composer/ai.rs:116
+#: app/src/ui/composer/ai.rs:83
 msgid "Writing Instructions"
 msgstr "Інструкції для написання"
 
-#: app/src/ui/composer/ai.rs:124 app/src/ui/composer/ai.rs:131
-#: app/src/ui/composer/ai.rs:132
+#: app/src/ui/composer/ai.rs:91 app/src/ui/composer/ai.rs:98
+#: app/src/ui/composer/ai.rs:99
 msgid "Generate Suggestion"
 msgstr "Запропонувати текст"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:94
 msgid "Apply to Draft"
 msgstr "Застосувати до чернетки"
 
-#: app/src/ui/composer/ai.rs:145
+#: app/src/ui/composer/ai.rs:112
 msgid "Suggested Text"
 msgstr "Запропонований текст"
 
-#: app/src/ui/composer/ai.rs:190 app/src/ui/composer/ai.rs:351
+#: app/src/ui/composer/ai.rs:157
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Чернетка змінилася. Закрийте це вікно й спробуйте ще раз."
-
-#: app/src/ui/composer/ai.rs:226
-msgid "Generating suggestion…"
-msgstr "Створення пропозиції…"
-
-#: app/src/ui/composer/ai.rs:285
-msgid "Review and edit the suggestion, then apply it to the draft."
-msgstr ""
-"Перевірте й відредагуйте запропонований текст, а потім застосуйте його до "
-"чернетки."
-
-#: app/src/ui/composer/ai.rs:289
-msgid "Could not generate a suggestion: {reason}"
-msgstr "Не вдалося створити пропозицію: {reason}"
-
-#: app/src/ui/composer/ai.rs:293 app/src/ui/composer/ai.rs:348
-msgid "No suggestion was applied."
-msgstr "Пропозицію не застосовано."
-
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2441
-#: app/src/ui/composer/mod.rs:2444
-msgid "That account is not connected."
-msgstr "Цей обліковий запис не під'єднано."
-
-#: app/src/ui/composer/ai.rs:326
-msgid "The original conversation is no longer available."
-msgstr "Початкове листування більше недоступне."
 
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
@@ -2669,6 +2586,10 @@ msgstr "Чернетку збережено, зашифровано вашим �
 #: app/src/ui/composer/mod.rs:2376
 msgid "Draft saved"
 msgstr "Чернетку збережено"
+
+#: app/src/ui/composer/mod.rs:2441 app/src/ui/composer/mod.rs:2444
+msgid "That account is not connected."
+msgstr "Цей обліковий запис не під'єднано."
 
 #: app/src/ui/composer/mod.rs:2453
 msgid "Save as Draft?"
@@ -10437,60 +10358,60 @@ msgstr "Перемістити в «Копія»"
 msgid "Move to Bcc"
 msgstr "Перемістити в «Прихована копія»"
 
-#: client/src/compose.rs:712 client/src/compose.rs:4057
+#: client/src/compose.rs:713 client/src/compose.rs:4079
 msgid "Add at least one recipient."
 msgstr "Додайте принаймні одного отримувача."
 
-#: client/src/compose.rs:721
+#: client/src/compose.rs:722
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не є адресою електронної пошти."
 
-#: client/src/compose.rs:947 client/src/compose.rs:4063
+#: client/src/compose.rs:948 client/src/compose.rs:4085
 msgid "Choose a time in the future"
 msgstr "Виберіть час у майбутньому"
 
-#: client/src/compose.rs:988
+#: client/src/compose.rs:989
 msgid "Attachment Missing?"
 msgstr "Забули вкладення?"
 
-#: client/src/compose.rs:990
+#: client/src/compose.rs:991
 msgid "The message says “{sentence}” and carries no file."
 msgstr "У повідомленні сказано «{sentence}», але файлу немає."
 
-#: client/src/compose.rs:993
+#: client/src/compose.rs:994
 msgid "Add Attachment"
 msgstr "Додати вкладення"
 
-#: client/src/compose.rs:994
+#: client/src/compose.rs:995
 msgid "Send Anyway"
 msgstr "Усе одно надіслати"
 
-#: client/src/compose.rs:1002
+#: client/src/compose.rs:1003
 msgid "Send Without Encryption?"
 msgstr "Надіслати без шифрування?"
 
-#: client/src/compose.rs:1004
+#: client/src/compose.rs:1005
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Це повідомлення мало бути надіслане зашифрованим, але це неможливо. {reason}"
 
-#: client/src/compose.rs:1008
+#: client/src/compose.rs:1009
 msgid "Send Readable"
 msgstr "Надіслати незашифрованим"
 
-#: client/src/compose.rs:1335
+#: client/src/compose.rs:1357
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пише:"
 
-#: client/src/compose.rs:1341
+#: client/src/compose.rs:1363
 msgid "{sender} wrote:"
 msgstr "{sender} пише:"
 
-#: client/src/compose.rs:1732
+#: client/src/compose.rs:1754
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не вдалося скласти повідомлення."
 
-#: client/src/compose.rs:1756
+#: client/src/compose.rs:1778
 msgid "The list did not give one address to write to."
 msgstr "Список не надав жодної адреси для листування."
 
@@ -10517,6 +10438,83 @@ msgstr ""
 #: client/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
 msgstr "[Зображення підпису]"
+
+#: client/src/compose/writing.rs:68
+msgid "Write a Message…"
+msgstr "Написати листа…"
+
+#: client/src/compose/writing.rs:69
+msgid "Improve Writing…"
+msgstr "Поліпшити текст…"
+
+#: client/src/compose/writing.rs:70
+msgid "Correct Spelling and Grammar…"
+msgstr "Виправити правопис і граматику…"
+
+#: client/src/compose/writing.rs:71
+msgid "Translate…"
+msgstr "Перекласти…"
+
+#: client/src/compose/writing.rs:72
+msgid "Suggest a Reply…"
+msgstr "Запропонувати відповідь…"
+
+#: client/src/compose/writing.rs:80
+msgid "Write a message based on these notes:"
+msgstr "Напиши листа на основі цих нотаток:"
+
+#: client/src/compose/writing.rs:81
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "Поліпши ясність і тон, зберігши зміст."
+
+#: client/src/compose/writing.rs:83
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "Виправ правопис і граматику, не змінюючи зміст."
+
+#: client/src/compose/writing.rs:85
+msgid "Translate into the language chosen in AI preferences."
+msgstr "Переклади мовою, вибраною в налаштуваннях ШІ."
+
+#: client/src/compose/writing.rs:87
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr "Запропонуй відповідь на листування. Не вигадуй фактів чи зобов’язань."
+
+#: client/src/compose/writing.rs:108
+msgid "Write with AI"
+msgstr "Написати з ШІ"
+
+#: client/src/compose/writing.rs:119
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+"Перевірте запропонований текст перед застосуванням. Він замінить виділений "
+"текст або тіло листа над підписом. Форматування цієї частини буде замінено. "
+"Лише дія «Запропонувати відповідь» може читати листування та його вкладення."
+
+#: client/src/compose/writing.rs:126
+msgid "Generating suggestion…"
+msgstr "Створення пропозиції…"
+
+#: client/src/compose/writing.rs:131
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr ""
+"Перевірте й відредагуйте запропонований текст, а потім застосуйте його до "
+"чернетки."
+
+#: client/src/compose/writing.rs:136
+msgid "No suggestion was applied."
+msgstr "Пропозицію не застосовано."
+
+#: client/src/compose/writing.rs:142
+msgid "Could not generate a suggestion: {reason}"
+msgstr "Не вдалося створити пропозицію: {reason}"
+
+#: client/src/compose/writing.rs:219
+msgid "The original conversation is no longer available."
+msgstr "Початкове листування більше недоступне."
 
 #: client/src/contacts.rs:123
 msgid "from mail"
@@ -13397,19 +13395,19 @@ msgstr ""
 "Фільтри, псевдоніми й автовідповідь потребують власного підключення Gmail, "
 "якого вхід Google на цьому комп’ютері не пропонує."
 
-#: client/src/preferences/ai.rs:266
+#: client/src/preferences/ai.rs:287
 msgid "Same as Interface"
 msgstr "Як в інтерфейсі"
 
-#: client/src/preferences/ai.rs:268
+#: client/src/preferences/ai.rs:289
 msgid "Other…"
 msgstr "Інша…"
 
-#: client/src/preferences/ai.rs:280
+#: client/src/preferences/ai.rs:301
 msgid "AI Language"
 msgstr "Мова ШІ"
 
-#: client/src/preferences/ai.rs:282
+#: client/src/preferences/ai.rs:303
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -13418,11 +13416,11 @@ msgstr ""
 "Мова відповідей асистента, підсумків і перекладів. Відповіді на листи й "
 "чернетки пишуться мовою листування, якщо ви не попросите інакше."
 
-#: client/src/preferences/ai.rs:288
+#: client/src/preferences/ai.rs:309
 msgid "Language Name"
 msgstr "Назва мови"
 
-#: client/src/preferences/ai.rs:301
+#: client/src/preferences/ai.rs:322
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -16631,70 +16629,70 @@ msgstr "Змінювати налаштування Gmail"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:165
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "Адресу скопійовано"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:168
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:170
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
 #, fuzzy
 msgid "Header Fields"
 msgstr "Вилучити поле"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
 #, fuzzy
 msgid "Italic"
 msgstr "Італійська"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
 #, fuzzy
 msgid "Bulleted List"
 msgstr "Видалено: {list}."
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
 #, fuzzy
 msgid "Numbered List"
 msgstr "Кількість разів"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #, fuzzy
 msgid "To:"
 msgstr "Кому"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
 #, fuzzy
 msgid "Cc:"
 msgstr "Копія"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
 #, fuzzy
 msgid "Subject:"
 msgstr "Тема"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
 #, fuzzy
 msgid "From:"
 msgstr "Від"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:321
 #, fuzzy
 msgid "Remove Link"
 msgstr "Прибрати"

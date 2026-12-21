@@ -24,6 +24,8 @@ pub mod web;
 pub mod key {
     pub const ASK_BEFORE_ACTING: &str = "ask-before-acting";
     pub const ANALYSIS_TOOLS: &str = "analysis-tools";
+    pub const IMAGE_ATTACHMENTS: &str = "image-attachments";
+    pub const FILE_ATTACHMENTS: &str = "file-attachments";
     pub const ASSISTANT_REASONING: &str = "assistant-reasoning";
     pub const TRANSLATION_REASONING: &str = "translation-reasoning";
     pub const BOOKINGS_REASONING: &str = "bookings-reasoning";
@@ -173,6 +175,25 @@ fn safety(settings: &Settings) -> Group {
                 )),
                 ai.analysis_tools,
             ),
+            // Any attachment takes in images too, so while it is on the
+            // image switch shows on and cannot be turned off.
+            Row::Switch {
+                key: key::IMAGE_ATTACHMENTS.into(),
+                title: gettext("Allow Image Attachments"),
+                line: Some(gettext(
+                    "Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the selected provider when requested. Off by default.",
+                )),
+                on: ai.image_attachments || ai.file_attachments,
+                enabled: !ai.file_attachments,
+            },
+            switch(
+                key::FILE_ATTACHMENTS,
+                gettext("Allow Any Attachment"),
+                Some(gettext(
+                    "Also allow original documents and other files, including images. Up to 5 MB per file; supported formats depend on the provider. Files are never executed. Off by default.",
+                )),
+                ai.file_attachments,
+            ),
         ],
     }
 }
@@ -316,6 +337,8 @@ pub fn change(key: &str, value: Value) -> Result<Option<Change>, String> {
     match key {
         key::ASK_BEFORE_ACTING => ai(AiChange::ConfirmActions(on(value)?)),
         key::ANALYSIS_TOOLS => ai(AiChange::AnalysisTools(on(value)?)),
+        key::IMAGE_ATTACHMENTS => ai(AiChange::ImageAttachments(on(value)?)),
+        key::FILE_ATTACHMENTS => ai(AiChange::FileAttachments(on(value)?)),
         key::ASSISTANT_REASONING => ai(AiChange::AssistantReasoning(on(value)?)),
         key::TRANSLATION_REASONING => ai(AiChange::TranslationReasoning(on(value)?)),
         key::BOOKINGS_REASONING => ai(AiChange::BookingsReasoning(on(value)?)),

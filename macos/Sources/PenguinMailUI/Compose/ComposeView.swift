@@ -113,6 +113,7 @@ public struct ComposeView: View {
         }
         .task { await model.start() }
         .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
+        .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
         .frame(minWidth: 480, minHeight: 380)
     }
 
@@ -122,6 +123,9 @@ public struct ComposeView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            WritingMenuButton(model: model)
+        }
         ToolbarItem(placement: .navigation) {
             Menu {
                 ForEach(model.laterChoices, id: \.at) { choice in

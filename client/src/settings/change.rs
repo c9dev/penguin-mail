@@ -705,7 +705,14 @@ impl AiChange {
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
             AiChange::ImageAttachments(on) => ai.image_attachments = on,
-            AiChange::FileAttachments(on) => ai.file_attachments = on,
+            AiChange::FileAttachments(on) => {
+                ai.file_attachments = on;
+                // Any attachment includes images, so allowing it allows
+                // them, and they stay allowed if it is turned off again.
+                if on {
+                    ai.image_attachments = true;
+                }
+            }
             AiChange::LocalServer { base_url, model } => {
                 ai.base_url = base_url;
                 ai.local_model = model;

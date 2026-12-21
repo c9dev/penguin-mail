@@ -42,6 +42,11 @@ use crate::listing::ThreadKey;
 use crate::owner::{Owned, Preferences};
 use crate::{FfiError, PenguinMail};
 
+mod writing;
+pub use writing::{
+    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem, writing_held_problem,
+};
+
 /// Composers and Undo tokens kept at most, the oldest let go first. A
 /// composer Swift closed without sending or discarding stays until then.
 const KEPT: usize = 100;

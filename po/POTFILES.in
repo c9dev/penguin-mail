@@ -28,6 +28,7 @@ client/src/assistant/turn.rs
 app/src/autostart.rs
 client/src/compose.rs
 client/src/compose/html_signature.rs
+client/src/compose/writing.rs
 client/src/contacts.rs
 client/src/core.rs
 client/src/core/goa.rs

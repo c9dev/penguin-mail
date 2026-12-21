@@ -106,7 +106,7 @@ public final class ComposeModel {
     /// Why the message cannot go, as the gate says.
     public private(set) var problems: [String] = []
     /// A line about the last save or file that failed.
-    public private(set) var notice: String?
+    public internal(set) var notice: String?
     /// The saved draft this composer wrote last.
     public private(set) var savedDraftId: String?
     /// The last close could not save, so the window stayed: the writer may
@@ -172,6 +172,13 @@ public final class ComposeModel {
     private var askedWhen = SendWhenData.now
     /// How many edits the writer made, and how many of them a save holds.
     private var edits = 0
+    /// How many edits the message has had, for a review that must notice
+    /// the draft changed under it.
+    var editCount: Int { edits }
+    /// The Write with AI menu, once Rust said what it holds, and the
+    /// review that is open.
+    public var writingMenu: WritingMenu?
+    public var writingReview: WritingReviewModel?
     private var savedEdits = 0
     /// What the composer opened with, so writing the same thing back
     /// leaves nothing to keep.
@@ -306,6 +313,7 @@ public final class ComposeModel {
             Task { await self.learned(word) }
         }
         await readSpelling()
+        await readWritingMenu()
         fetchWebPictures()
         await askKeys()
         await loadTemplates()
