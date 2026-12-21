@@ -1420,7 +1420,6 @@ mod tests {
         crate::ui::route_page::checks::run();
         crate::ui::gmail_password_page::checks::run();
         crate::ui::goa_page::checks::run();
-        crate::ui::window::goa_banner::checks::run();
         crate::ui::preferences::google_route::checks::run();
         // The extraction script needs a real engine to run in, and this
         // is the one test binary that starts one.

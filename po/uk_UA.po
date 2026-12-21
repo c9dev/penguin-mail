@@ -401,7 +401,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: невідомий параметр {option}"
 
 #: app/src/main.rs:345 app/src/main.rs:610 app/src/ui/about.rs:128
-#: app/src/ui/window.rs:1083
+#: app/src/ui/window.rs:1051
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -413,7 +413,6 @@ msgstr "Не вдалося запустити Penguin Mail"
 msgid "Report a Problem"
 msgstr "Повідомити про проблему"
 
-#
 #: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
 msgid "This is not a theme file"
 msgstr "Це не файл теми"
@@ -422,12 +421,10 @@ msgstr "Це не файл теми"
 msgid "A color is not written like #1a2b3c"
 msgstr "Колір записано не у форматі #1a2b3c"
 
-#
 #: app/src/theme/import.rs:43
 msgid "Imported Theme"
 msgstr "Імпортована тема"
 
-#
 #: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
 msgid "The file is too large"
 msgstr "Файл завеликий"
@@ -455,11 +452,11 @@ msgstr "Відкрити Penguin Mail"
 #: app/src/ui/composer/mod.rs:785 app/src/ui/composer/mod.rs:1780
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:655
+#: app/src/ui/thread_list.rs:648
 msgid "New Message"
 msgstr "Нове повідомлення"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4164
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4034
 msgid "Check for Mail"
 msgstr "Перевірити пошту"
 
@@ -477,7 +474,7 @@ msgstr "Що нового у {version}"
 msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4186
+#: app/src/tray.rs:323 app/src/ui/window.rs:4056
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Вийти"
@@ -521,7 +518,7 @@ msgstr "Що нового"
 msgid "Website"
 msgstr "Вебсайт"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4185
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4055
 msgid "Donate"
 msgstr "Пожертвувати"
 
@@ -533,7 +530,7 @@ msgstr "Набори піктограм і їхні ліцензії"
 msgid "License"
 msgstr "Ліцензія"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4184
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4054
 msgid "About Penguin Mail"
 msgstr "Про Penguin Mail"
 
@@ -583,13 +580,13 @@ msgstr "Показати журнал"
 msgid "The update to {version} failed"
 msgstr "Не вдалося оновити до {version}"
 
-#: app/src/ui/add_account.rs:523 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1774
+#: app/src/ui/add_account.rs:523 app/src/ui/notices.rs:119
+#: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
 msgid "Copy Command"
 msgstr "Копіювати команду"
 
 #: app/src/ui/add_account.rs:533 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1781
+#: app/src/ui/window/attention.rs:57
 msgid "Command copied"
 msgstr "Команду скопійовано"
 
@@ -726,7 +723,7 @@ msgstr "Скасувати"
 #: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
 #: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1717
+#: app/src/ui/notices.rs:145
 msgid "Sign In"
 msgstr "Увійти"
 
@@ -859,8 +856,8 @@ msgstr "Не зараз"
 
 #: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1825
 #: app/src/ui/calendar/sidebar.rs:1100 app/src/ui/contacts_prefs.rs:517
-#: app/src/ui/invitation.rs:468 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1854
+#: app/src/ui/invitation.rs:468 app/src/ui/notices.rs:165
+#: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
 msgstr "Надати доступ"
 
@@ -1036,7 +1033,7 @@ msgid "Could not sign in"
 msgstr "Не вдалося увійти"
 
 #: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
-#: app/src/ui/calendar/sidebar.rs:1406
+#: app/src/ui/calendar/sidebar.rs:1406 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Увійти знову"
 
@@ -1047,7 +1044,7 @@ msgstr "Знову використати ваш проєкт Google"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2560
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2430
 msgid "Open Google Cloud"
 msgstr "Відкрити Google Cloud"
 
@@ -1145,14 +1142,14 @@ msgstr "Пояснити це листування"
 msgid "Choose a Model"
 msgstr "Вибрати модель"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4303
-#: app/src/ui/window.rs:4304
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4173
+#: app/src/ui/window.rs:4174
 msgid "Detach"
 msgstr "Відкріпити"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5148 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5018 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Закрити"
 
@@ -1387,7 +1384,7 @@ msgstr "Змінити {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3894
+#: app/src/ui/window.rs:3764
 msgid "Remove"
 msgstr "Прибрати"
 
@@ -2379,8 +2376,8 @@ msgid "Time zone"
 msgstr "Часовий пояс"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:490
-#: app/src/ui/thread_list.rs:496 app/src/ui/thread_list.rs:1528
+#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:484
+#: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:1521
 msgid "More"
 msgstr "Більше"
 
@@ -3436,7 +3433,7 @@ msgstr "Вимкнути нагадування"
 msgid "Original Color"
 msgstr "Початковий колір"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4145
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4015
 msgid "Refresh"
 msgstr "Оновити"
 
@@ -3500,7 +3497,6 @@ msgstr "Насиченість {saturation} %, яскравість {brightness}
 msgid "Hue {degrees}°"
 msgstr "Відтінок {degrees}°"
 
-#
 #: app/src/ui/color_picker.rs:206
 msgid "Opacity {percent} %"
 msgstr "Непрозорість {percent} %"
@@ -3509,7 +3505,6 @@ msgstr "Непрозорість {percent} %"
 msgid "Saturation and brightness"
 msgstr "Насиченість і яскравість"
 
-#
 #: app/src/ui/color_picker.rs:348
 msgid "Hue"
 msgstr "Відтінок"
@@ -3518,7 +3513,6 @@ msgstr "Відтінок"
 msgid "Opacity"
 msgstr "Непрозорість"
 
-#
 #: app/src/ui/color_picker.rs:399
 msgid "Hex color"
 msgstr "Колір у форматі hex"
@@ -4514,7 +4508,7 @@ msgstr[2] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4165
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4035
 msgid "Contacts"
 msgstr "Контакти"
 
@@ -4788,7 +4782,7 @@ msgstr "Додати {name} до VIP"
 msgid "Every conversation with this person"
 msgstr "Усе листування з цією людиною"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:437
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:435
 msgid "New Message (C)"
 msgstr "Нове повідомлення (C)"
 
@@ -4825,7 +4819,7 @@ msgstr[2] "{count} розмов"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:526
 #: app/src/ui/sidebar.rs:596 app/src/ui/sidebar.rs:2222
-#: app/src/ui/thread_list.rs:511
+#: app/src/ui/thread_list.rs:505
 msgid "Mail"
 msgstr "Пошта"
 
@@ -5209,7 +5203,7 @@ msgid "Export…"
 msgstr "Експортувати…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4175
+#: app/src/ui/window.rs:4045
 msgid "Customize Toolbar…"
 msgstr "Налаштувати панель інструментів…"
 
@@ -5849,7 +5843,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Дозволити «Сховати e-mail»"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4402
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4272
 msgid "Add an account first"
 msgstr "Спершу додайте обліковий запис"
 
@@ -6356,6 +6350,58 @@ msgstr "Пошту не можна туди перемістити"
 msgid "The mail is already in All Mail"
 msgstr "Пошта вже в «Усій пошті»"
 
+#: app/src/ui/notices.rs:117
+msgid "Keyring Not Connected"
+msgstr "В'язку ключів не підключено"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#: app/src/ui/notices.rs:127
+msgid "Online Accounts"
+msgstr "Облікові записи в мережі"
+
+#: app/src/ui/notices.rs:152
+msgid "Certificate Needs Review"
+msgstr "Сертифікат потрібно перевірити"
+
+#: app/src/ui/notices.rs:154
+msgid "Review Certificate"
+msgstr "Перевірити сертифікат"
+
+#: app/src/ui/notices.rs:163
+msgid "Permission Needed"
+msgstr "Потрібен дозвіл"
+
+#: app/src/ui/notices.rs:171
+msgid "Mailbox Full"
+msgstr "Поштова скринька заповнена"
+
+#: app/src/ui/notices.rs:172
+msgid "Mailbox Almost Full"
+msgstr "Поштова скринька майже заповнена"
+
+#: app/src/ui/notices.rs:179
+msgid "Review Storage"
+msgstr "Переглянути сховище"
+
+#: app/src/ui/notices.rs:290
+msgid "{count} notice"
+msgid_plural "{count} notices"
+msgstr[0] "{count} сповіщення"
+msgstr[1] "{count} сповіщення"
+msgstr[2] "{count} сповіщень"
+
+#: app/src/ui/notices.rs:330
+msgid "Notices"
+msgstr "Сповіщення"
+
+#: app/src/ui/notices.rs:439
+msgid "Hide {notice}"
+msgstr "Приховати: {notice}"
+
+#: app/src/ui/notices.rs:456
+msgid "Hide"
+msgstr "Приховати"
+
 #: app/src/ui/own_project.rs:46
 msgid "To sign in another way, remove this account and add it again."
 msgstr ""
@@ -6744,7 +6790,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Сповіщення перед кожною подією в час, заданий подією або її календарем"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4149
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4019
 msgid "Show Declined Events"
 msgstr "Показувати відхилені події"
 
@@ -7300,7 +7346,7 @@ msgstr "Останній використаний обліковий запис 
 msgid "Same as New Messages"
 msgstr "Як для нових повідомлень"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:412
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:410
 msgid "All Inboxes"
 msgstr "Усі вхідні"
 
@@ -7348,7 +7394,7 @@ msgstr "Цей обліковий запис"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4182 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4052 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -8207,7 +8253,7 @@ msgstr "Автовідповідь…"
 msgid "Rules…"
 msgstr "Правила…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4168
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4038
 msgid "Hide My Email…"
 msgstr "Сховати e-mail…"
 
@@ -8490,7 +8536,6 @@ msgstr "Усі"
 msgid "Popular"
 msgstr "Популярні"
 
-#
 #: app/src/ui/theme_gallery.rs:37
 msgid "Pastel"
 msgstr "Пастельні"
@@ -8515,22 +8560,18 @@ msgstr "Мінімалістичні"
 msgid "Retro"
 msgstr "Ретро"
 
-#
 #: app/src/ui/theme_gallery.rs:43
 msgid "Nature"
 msgstr "Природа"
 
-#
 #: app/src/ui/theme_gallery.rs:44
 msgid "High contrast"
 msgstr "Високий контраст"
 
-#
 #: app/src/ui/theme_gallery.rs:51
 msgid "Text on the page"
 msgstr "Текст на сторінці"
 
-#
 #: app/src/ui/theme_gallery.rs:52
 msgid "Secondary text"
 msgstr "Другорядний текст"
@@ -8543,19 +8584,14 @@ msgstr "Посилання й акцентний текст"
 msgid "Text on buttons"
 msgstr "Текст на кнопках"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:55
 msgid "Text on the window"
 msgstr "Текст у вікні"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:56
 msgid "Text on the sidebar"
 msgstr "Текст на бічній панелі"
 
-#
 #: app/src/ui/theme_gallery.rs:57
 msgid "Text on cards"
 msgstr "Текст на картках"
@@ -8565,23 +8601,19 @@ msgstr "Текст на картках"
 msgid "Dark Theme"
 msgstr "Темна тема"
 
-#
 #: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "Світла тема"
 
-#
 #: app/src/ui/theme_gallery.rs:247
 msgid "Import"
 msgstr "Імпорт"
 
-#
 #: app/src/ui/theme_gallery.rs:248
 msgid "Import a theme from a file"
 msgstr "Імпортувати тему з файлу"
 
-#
 #: app/src/ui/theme_gallery.rs:258
 msgid "Customize"
 msgstr "Налаштувати"
@@ -8590,32 +8622,26 @@ msgstr "Налаштувати"
 msgid "Change the colors of the chosen theme"
 msgstr "Змінити кольори вибраної теми"
 
-#
 #: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
 msgid "Search themes"
 msgstr "Пошук тем"
 
-#
 #: app/src/ui/theme_gallery.rs:362
 msgid "{shown} of {total}"
 msgstr "{shown} із {total}"
 
-#
 #: app/src/ui/theme_gallery.rs:383
 msgid "Skipped theme files: {files}"
 msgstr "Пропущені файли тем: {files}"
 
-#
 #: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
 msgid "Delete this theme"
 msgstr "Видалити цю тему"
 
-#
 #: app/src/ui/theme_gallery.rs:443
 msgid "Could not delete the theme: {reason}"
 msgstr "Не вдалося видалити тему: {reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:459
 msgid "Deleted {name}"
 msgstr "Видалено {name}"
@@ -8624,8 +8650,6 @@ msgstr "Видалено {name}"
 msgid "A theme with that file name was saved since, so it was not brought back"
 msgstr "Відтоді збережено тему з такою назвою файлу, тому її не відновлено"
 
-#
-#
 #: app/src/ui/theme_gallery.rs:478
 msgid "Could not bring the theme back: {reason}"
 msgstr "Не вдалося відновити тему: {reason}"
@@ -8646,7 +8670,6 @@ msgstr "Усі кольори тексту добре читаються"
 msgid "Import Theme"
 msgstr "Імпорт теми"
 
-#
 #: app/src/ui/theme_gallery.rs:670
 msgid "Imported {name}"
 msgstr "Імпортовано {name}"
@@ -8655,7 +8678,6 @@ msgstr "Імпортовано {name}"
 msgid "Imported {name}. Find it under {slot}."
 msgstr "Імпортовано {name}. Її можна знайти в «{slot}»."
 
-#
 #: app/src/ui/theme_gallery.rs:685
 msgid "Could not import {file}: {reason}"
 msgstr "Не вдалося імпортувати {file}: {reason}"
@@ -8668,17 +8690,14 @@ msgstr "Вікно"
 msgid "Sidebar"
 msgstr "Бічна панель"
 
-#
 #: app/src/ui/theme_gallery.rs:727
 msgid "Page"
 msgstr "Сторінка"
 
-#
 #: app/src/ui/theme_gallery.rs:728
 msgid "Cards"
 msgstr "Картки"
 
-#
 #: app/src/ui/theme_gallery.rs:730
 msgid "Secondary Text"
 msgstr "Другорядний текст"
@@ -8695,90 +8714,78 @@ msgstr "Скориговано з {ratio}:1"
 msgid "{name} Copy"
 msgstr "{name} — копія"
 
-#
 #: app/src/ui/theme_gallery.rs:932
 msgid "Save as New Theme"
 msgstr "Зберегти як нову тему"
 
-#
 #: app/src/ui/theme_gallery.rs:936
 msgid "Export"
 msgstr "Експорт"
 
-#
 #: app/src/ui/theme_gallery.rs:941
 msgid "Reset"
 msgstr "Скинути"
 
-#
 #: app/src/ui/theme_gallery.rs:982
 msgid "Export Theme"
 msgstr "Експорт теми"
 
-#
 #: app/src/ui/theme_gallery.rs:997
 msgid "Theme exported"
 msgstr "Тему експортовано"
 
-#
 #: app/src/ui/theme_gallery.rs:999
 msgid "Could not export the theme: {reason}"
 msgstr "Не вдалося експортувати тему: {reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:1021
 msgid "Theme saved"
 msgstr "Тему збережено"
 
-#
 #: app/src/ui/theme_gallery.rs:1024
 msgid "Could not save the theme: {reason}"
 msgstr "Не вдалося зберегти тему: {reason}"
 
-#
 #: app/src/ui/theme_gallery.rs:1079
 msgid "Customize {name}"
 msgstr "Налаштувати «{name}»"
 
-#
 #: app/src/ui/themes.rs:88
 msgid "Colors"
 msgstr "Кольори"
 
-#
 #: app/src/ui/themes.rs:115
 msgid "Off keeps your desktop's accent color, or the season's"
 msgstr "Якщо вимкнено, лишається акцентний колір стільниці або сезону"
 
-#
 #: app/src/ui/themes.rs:117
 msgid "Use the Theme's Accent"
 msgstr "Використовувати акцент теми"
 
-#: app/src/ui/thread_list.rs:373
+#: app/src/ui/thread_list.rs:371
 msgid "No Mail"
 msgstr "Немає пошти"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:393
+#: app/src/ui/thread_list.rs:391
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Пошук пошти, напр. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:432 app/src/ui/thread_list.rs:452
+#: app/src/ui/thread_list.rs:430 app/src/ui/thread_list.rs:450
 msgid "Show Mailboxes"
 msgstr "Показати поштові скриньки"
 
-#: app/src/ui/thread_list.rs:442
+#: app/src/ui/thread_list.rs:440
 msgid "Search (/)"
 msgstr "Пошук (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:451
+#: app/src/ui/thread_list.rs:449
 msgid "Search mail"
 msgstr "Пошук пошти"
 
-#: app/src/ui/thread_list.rs:1003 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:996 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "Вхідні порожні"
 
@@ -8856,7 +8863,7 @@ msgstr "Цей список не можна сортувати"
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:174 app/src/ui/window.rs:452
+#: app/src/ui/thread_row.rs:174 app/src/ui/window.rs:434
 msgid "Muted"
 msgstr "Ігноровані"
 
@@ -9076,279 +9083,275 @@ msgstr ""
 "Виберіть, де зберігається ваша пошта. Інші можна додати пізніше з головного "
 "меню."
 
-#: app/src/ui/window.rs:313
+#: app/src/ui/window.rs:295
 msgid "Deleted forever"
 msgstr "Вилучено назавжди"
 
-#: app/src/ui/window.rs:315
+#: app/src/ui/window.rs:297
 msgid "Deleted {count} conversation forever"
 msgid_plural "Deleted {count} conversations forever"
 msgstr[0] "Назавжди вилучено {count} розмову"
 msgstr[1] "Назавжди вилучено {count} розмови"
 msgstr[2] "Назавжди вилучено {count} розмов"
 
-#: app/src/ui/window.rs:321
+#: app/src/ui/window.rs:303
 msgid "Deleted {count} message forever"
 msgid_plural "Deleted {count} messages forever"
 msgstr[0] "Назавжди вилучено {count} повідомлення"
 msgstr[1] "Назавжди вилучено {count} повідомлення"
 msgstr[2] "Назавжди вилучено {count} повідомлень"
 
-#: app/src/ui/window.rs:334
+#: app/src/ui/window.rs:316
 msgid "{label}, on this mail"
 msgstr "{label}, на цьому листі"
 
-#: app/src/ui/window.rs:383
+#: app/src/ui/window.rs:365
 msgid "Added {person} to VIPs"
 msgstr "{person} додано до VIP-контактів"
 
-#: app/src/ui/window.rs:384
+#: app/src/ui/window.rs:366
 msgid "Removed {person} from VIPs"
 msgstr "{person} прибрано з VIP-контактів"
 
-#: app/src/ui/window.rs:390
+#: app/src/ui/window.rs:372
 msgid "Could not load mail: {reason}"
 msgstr "Не вдалося завантажити пошту: {reason}"
 
-#: app/src/ui/window.rs:400
+#: app/src/ui/window.rs:382
 msgid "Added {account}. Downloading mail…"
 msgstr "Додано {account}. Завантаження пошти…"
 
-#: app/src/ui/window.rs:404 app/src/ui/window.rs:3462
+#: app/src/ui/window.rs:386 app/src/ui/window.rs:3332
 msgid "{account} is signed in again."
 msgstr "Вхід до {account} виконано знову."
 
-#: app/src/ui/window.rs:423
+#: app/src/ui/window.rs:405
 msgid "Made a folder called “{name}” on {provider} for archived mail"
 msgstr "Створено теку «{name}» на {provider} для архівованої пошти"
 
-#: app/src/ui/window.rs:432
+#: app/src/ui/window.rs:414
 msgid "Flagged red"
 msgstr "Позначено червоним прапорцем"
 
-#: app/src/ui/window.rs:433
+#: app/src/ui/window.rs:415
 msgid "Flagged orange"
 msgstr "Позначено помаранчевим прапорцем"
 
-#: app/src/ui/window.rs:434
+#: app/src/ui/window.rs:416
 msgid "Flagged yellow"
 msgstr "Позначено жовтим прапорцем"
 
-#: app/src/ui/window.rs:435
+#: app/src/ui/window.rs:417
 msgid "Flagged green"
 msgstr "Позначено зеленим прапорцем"
 
-#: app/src/ui/window.rs:436
+#: app/src/ui/window.rs:418
 msgid "Flagged blue"
 msgstr "Позначено синім прапорцем"
 
-#: app/src/ui/window.rs:437
+#: app/src/ui/window.rs:419
 msgid "Flagged purple"
 msgstr "Позначено фіолетовим прапорцем"
 
-#: app/src/ui/window.rs:438
+#: app/src/ui/window.rs:420
 msgid "Flagged gray"
 msgstr "Позначено сірим прапорцем"
 
-#: app/src/ui/window.rs:449 app/src/ui/window.rs:549
+#: app/src/ui/window.rs:431 app/src/ui/window.rs:531
 msgid "Labels changed"
 msgstr "Мітки змінено"
 
-#: app/src/ui/window.rs:453
+#: app/src/ui/window.rs:435
 msgid "Unmuted"
 msgstr "Більше не ігнорується"
 
-#: app/src/ui/window.rs:455
+#: app/src/ui/window.rs:437
 msgid "Muted {count} conversation"
 msgid_plural "Muted {count} conversations"
 msgstr[0] "Ігнорується {count} розмова"
 msgstr[1] "Ігноруються {count} розмови"
 msgstr[2] "Ігнорується {count} розмов"
 
-#: app/src/ui/window.rs:461
+#: app/src/ui/window.rs:443
 msgid "Muted {count} message"
 msgid_plural "Muted {count} messages"
 msgstr[0] "Ігнорується {count} повідомлення"
 msgstr[1] "Ігноруються {count} повідомлення"
 msgstr[2] "Ігнорується {count} повідомлень"
 
-#: app/src/ui/window.rs:467
+#: app/src/ui/window.rs:449
 msgid "Unmuted {count} conversation"
 msgid_plural "Unmuted {count} conversations"
 msgstr[0] "Більше не ігнорується {count} розмова"
 msgstr[1] "Більше не ігноруються {count} розмови"
 msgstr[2] "Більше не ігнорується {count} розмов"
 
-#: app/src/ui/window.rs:473
+#: app/src/ui/window.rs:455
 msgid "Unmuted {count} message"
 msgid_plural "Unmuted {count} messages"
 msgstr[0] "Більше не ігнорується {count} повідомлення"
 msgstr[1] "Більше не ігноруються {count} повідомлення"
 msgstr[2] "Більше не ігнорується {count} повідомлень"
 
-#: app/src/ui/window.rs:485
+#: app/src/ui/window.rs:467
 msgid "Dismissed {count} follow-up"
 msgid_plural "Dismissed {count} follow-ups"
 msgstr[0] "Закрито {count} нагадування про відповідь"
 msgstr[1] "Закрито {count} нагадування про відповідь"
 msgstr[2] "Закрито {count} нагадувань про відповідь"
 
-#: app/src/ui/window.rs:494
+#: app/src/ui/window.rs:476
 msgid "Archived"
 msgstr "Архівовано"
 
-#: app/src/ui/window.rs:496
+#: app/src/ui/window.rs:478
 msgid "Archived {count} conversation"
 msgid_plural "Archived {count} conversations"
 msgstr[0] "Архівовано {count} розмову"
 msgstr[1] "Архівовано {count} розмови"
 msgstr[2] "Архівовано {count} розмов"
 
-#: app/src/ui/window.rs:502
+#: app/src/ui/window.rs:484
 msgid "Archived {count} message"
 msgid_plural "Archived {count} messages"
 msgstr[0] "Архівовано {count} повідомлення"
 msgstr[1] "Архівовано {count} повідомлення"
 msgstr[2] "Архівовано {count} повідомлень"
 
-#: app/src/ui/window.rs:507
+#: app/src/ui/window.rs:489
 msgid "Moved to Trash"
 msgstr "Переміщено до «Смітника»"
 
-#: app/src/ui/window.rs:509
+#: app/src/ui/window.rs:491
 msgid "Moved {count} conversation to Trash"
 msgid_plural "Moved {count} conversations to Trash"
 msgstr[0] "{count} розмову переміщено до «Смітника»"
 msgstr[1] "{count} розмови переміщено до «Смітника»"
 msgstr[2] "{count} розмов переміщено до «Смітника»"
 
-#: app/src/ui/window.rs:515
+#: app/src/ui/window.rs:497
 msgid "Moved {count} message to Trash"
 msgid_plural "Moved {count} messages to Trash"
 msgstr[0] "{count} повідомлення переміщено до «Смітника»"
 msgstr[1] "{count} повідомлення переміщено до «Смітника»"
 msgstr[2] "{count} повідомлень переміщено до «Смітника»"
 
-#: app/src/ui/window.rs:520
+#: app/src/ui/window.rs:502
 msgid "Marked as junk"
 msgstr "Позначено як спам"
 
-#: app/src/ui/window.rs:522
+#: app/src/ui/window.rs:504
 msgid "Marked {count} conversation as junk"
 msgid_plural "Marked {count} conversations as junk"
 msgstr[0] "{count} розмову позначено як спам"
 msgstr[1] "{count} розмови позначено як спам"
 msgstr[2] "{count} розмов позначено як спам"
 
-#: app/src/ui/window.rs:528
+#: app/src/ui/window.rs:510
 msgid "Marked {count} message as junk"
 msgid_plural "Marked {count} messages as junk"
 msgstr[0] "{count} повідомлення позначено як спам"
 msgstr[1] "{count} повідомлення позначено як спам"
 msgstr[2] "{count} повідомлень позначено як спам"
 
-#: app/src/ui/window.rs:533
+#: app/src/ui/window.rs:515
 msgid "Moved to the Inbox"
 msgstr "Переміщено до «Вхідних»"
 
-#: app/src/ui/window.rs:535
+#: app/src/ui/window.rs:517
 msgid "Moved {count} conversation to the Inbox"
 msgid_plural "Moved {count} conversations to the Inbox"
 msgstr[0] "{count} розмову переміщено до «Вхідних»"
 msgstr[1] "{count} розмови переміщено до «Вхідних»"
 msgstr[2] "{count} розмов переміщено до «Вхідних»"
 
-#: app/src/ui/window.rs:541
+#: app/src/ui/window.rs:523
 msgid "Moved {count} message to the Inbox"
 msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "{count} повідомлення переміщено до «Вхідних»"
 msgstr[1] "{count} повідомлення переміщено до «Вхідних»"
 msgstr[2] "{count} повідомлень переміщено до «Вхідних»"
 
-#: app/src/ui/window.rs:1081
+#: app/src/ui/window.rs:1049
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (демо)"
 
-#: app/src/ui/window.rs:1598
+#: app/src/ui/window.rs:1539
 msgid "Could not read accounts: {reason}"
 msgstr "Не вдалося прочитати облікові записи: {reason}"
 
-#: app/src/ui/window.rs:1894
-msgid "Review Certificate"
-msgstr "Перевірити сертифікат"
-
-#: app/src/ui/window.rs:1931
+#: app/src/ui/window.rs:1793
 msgid "Could not keep the certificate"
 msgstr "Не вдалося зберегти сертифікат"
 
-#: app/src/ui/window.rs:2445
+#: app/src/ui/window.rs:2315
 msgid "Could not delete the mail: {reason}"
 msgstr "Не вдалося вилучити пошту: {reason}"
 
-#: app/src/ui/window.rs:2558
+#: app/src/ui/window.rs:2428
 msgid "Turn On the {service}"
 msgstr "Увімкніть {service}"
 
-#: app/src/ui/window.rs:2763 app/src/ui/window.rs:2766
+#: app/src/ui/window.rs:2633 app/src/ui/window.rs:2636
 msgid "Move to Inbox"
 msgstr "Перемістити до «Вхідних»"
 
-#: app/src/ui/window.rs:2943
+#: app/src/ui/window.rs:2813
 msgid "Search all folders"
 msgstr "Шукати в усіх теках"
 
-#: app/src/ui/window.rs:3007
+#: app/src/ui/window.rs:2877
 msgid "Select mail from one account to tag it."
 msgstr "Щоб додати тег, виберіть пошту з одного облікового запису."
 
-#: app/src/ui/window.rs:3019
+#: app/src/ui/window.rs:2889
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Цей обліковий запис ще не має тегів. Створіть тег в Outlook."
 
-#: app/src/ui/window.rs:3140
+#: app/src/ui/window.rs:3010
 msgid "Add an account to reply or forward"
 msgstr "Додайте обліковий запис, щоб відповідати або пересилати"
 
-#: app/src/ui/window.rs:3245
+#: app/src/ui/window.rs:3115
 msgid "Could not include {file}: {reason}"
 msgstr "Не вдалося додати {file}: {reason}"
 
-#: app/src/ui/window.rs:3326
+#: app/src/ui/window.rs:3196
 msgid "The server had already sent this message."
 msgstr "Сервер уже надіслав це повідомлення."
 
-#: app/src/ui/window.rs:3331
+#: app/src/ui/window.rs:3201
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Це повідомлення скасовано в іншій програмі, і його більше немає в "
 "«Чернетках»."
 
-#: app/src/ui/window.rs:3347 app/src/ui/window.rs:3370
+#: app/src/ui/window.rs:3217 app/src/ui/window.rs:3240
 msgid "Could not open the draft: {reason}"
 msgstr "Не вдалося відкрити чернетку: {reason}"
 
-#: app/src/ui/window.rs:3670
+#: app/src/ui/window.rs:3540
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Цю копію Penguin Mail зібрано без підтримки входу через Microsoft."
 
-#: app/src/ui/window.rs:3684
+#: app/src/ui/window.rs:3554
 msgid "Continue in your browser"
 msgstr "Продовжте в браузері"
 
-#: app/src/ui/window.rs:3734
+#: app/src/ui/window.rs:3604
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Цю копію Penguin Mail зібрано без входу через Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3737
+#: app/src/ui/window.rs:3607
 msgid "Set up your own Google project"
 msgstr "Налаштувати власний проєкт Google"
 
-#: app/src/ui/window.rs:3756
+#: app/src/ui/window.rs:3626
 msgid "Get a Release"
 msgstr "Отримати випуск"
 
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3750
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9356,84 +9359,84 @@ msgstr ""
 "Не вдалося перевірити, чи сервер зберігає повідомлення для пізнішого "
 "надсилання, тому {account} залишається: {reason}"
 
-#: app/src/ui/window.rs:3891
+#: app/src/ui/window.rs:3761
 msgid "Remove {account}?"
 msgstr "Прибрати {account}?"
 
-#: app/src/ui/window.rs:3910
+#: app/src/ui/window.rs:3780
 msgid "Remove Anyway"
 msgstr "Усе одно прибрати"
 
-#: app/src/ui/window.rs:3923
+#: app/src/ui/window.rs:3793
 msgid "Removed {account}"
 msgstr "{account} прибрано"
 
-#: app/src/ui/window.rs:3925
+#: app/src/ui/window.rs:3795
 msgid "Could not remove {account}: {reason}"
 msgstr "Не вдалося прибрати {account}: {reason}"
 
-#: app/src/ui/window.rs:4158 app/src/ui/window.rs:4256
+#: app/src/ui/window.rs:4028 app/src/ui/window.rs:4126
 msgid "Assistant"
 msgstr "Асистент"
 
-#: app/src/ui/window.rs:4166
+#: app/src/ui/window.rs:4036
 msgid "Add Account…"
 msgstr "Додати обліковий запис…"
 
-#: app/src/ui/window.rs:4167
+#: app/src/ui/window.rs:4037
 msgid "New Smart Mailbox…"
 msgstr "Нова розумна скринька…"
 
-#: app/src/ui/window.rs:4179
+#: app/src/ui/window.rs:4049
 msgid "Customize Mailboxes…"
 msgstr "Налаштувати скриньки…"
 
-#: app/src/ui/window.rs:4183 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4053 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Комбінації клавіш"
 
-#: app/src/ui/window.rs:4192 app/src/ui/window.rs:4194
+#: app/src/ui/window.rs:4062 app/src/ui/window.rs:4064
 msgid "Main Menu"
 msgstr "Головне меню"
 
-#: app/src/ui/window.rs:4268 app/src/ui/window.rs:4269
+#: app/src/ui/window.rs:4138 app/src/ui/window.rs:4139
 msgid "Dock"
 msgstr "Закріпити"
 
-#: app/src/ui/window.rs:4349
+#: app/src/ui/window.rs:4219
 msgid "Open a conversation first."
 msgstr "Спочатку відкрийте листування."
 
-#: app/src/ui/window.rs:4403
+#: app/src/ui/window.rs:4273
 msgid "Add a mail account first"
 msgstr "Спочатку додайте поштовий обліковий запис"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4724
+#: app/src/ui/window.rs:4594
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Календар і контакти {account} підключено."
 
-#: app/src/ui/window.rs:4840
+#: app/src/ui/window.rs:4710
 msgid "Open a message from the person first"
 msgstr "Спочатку відкрийте повідомлення від цієї людини"
 
-#: app/src/ui/window.rs:5030
+#: app/src/ui/window.rs:4900
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
-#: app/src/ui/window.rs:5032 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4902 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Перезапустити"
 
-#: app/src/ui/window.rs:5097
+#: app/src/ui/window.rs:4967
 msgid "Show Rules"
 msgstr "Показати правила"
 
-#: app/src/ui/window.rs:5123
+#: app/src/ui/window.rs:4993
 msgid "Messages That Will Not Download"
 msgstr "Повідомлення, які не завантажуються"
 
-#: app/src/ui/window.rs:5125
+#: app/src/ui/window.rs:4995
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9671,7 +9674,6 @@ msgid "Review"
 msgstr "Переглянути"
 
 #: app/src/ui/window/followup.rs:39 app/src/ui/window/followup.rs:43
-#: app/src/ui/window/storage.rs:121
 msgid "Hide Until Next Launch"
 msgstr "Сховати до наступного запуску"
 
@@ -10540,23 +10542,13 @@ msgstr "Вашу зміну в «{title}» не збережено: {reason}"
 msgid "Show Event"
 msgstr "Показати подію"
 
-#: app/src/ui/window/storage.rs:30
+#: app/src/ui/window/storage.rs:24
 msgid "{address} is full and may refuse new mail"
 msgstr "Скринька {address} заповнена й може не приймати нову пошту"
 
-#: app/src/ui/window/storage.rs:35
+#: app/src/ui/window/storage.rs:29
 msgid "{address} is {percent}% full"
 msgstr "Скринька {address} заповнена на {percent}%"
-
-#: app/src/ui/window/storage.rs:116
-msgid "Review Storage"
-msgstr "Переглянути сховище"
-
-#. The Follow Up banner's close has the tooltip's words for its
-#. name, so this one says what it hides.
-#: app/src/ui/window/storage.rs:127
-msgid "Hide Storage Warning Until Next Launch"
-msgstr "Сховати попередження про сховище до наступного запуску"
 
 #: app/src/ui/window/thread.rs:724
 msgid "The account is not connected yet."
@@ -17633,11 +17625,12 @@ msgstr "Позначити як не спам"
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
 
-#
+#~ msgid "Hide Storage Warning Until Next Launch"
+#~ msgstr "Сховати попередження про сховище до наступного запуску"
+
 #~ msgid "Contrast"
 #~ msgstr "Контрастність"
 
-#
 #~ msgid "Passes"
 #~ msgstr "Проходить"
 
@@ -17929,10 +17922,6 @@ msgstr "Перемістити до {folder}"
 #~ msgid "Some events were left out, since they have no id or start time"
 #~ msgstr ""
 #~ "Деякі події пропущено, бо вони не мають ідентифікатора або часу початку"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Пошта"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date} ({year})"
