@@ -464,9 +464,6 @@ impl Tasks {
                 this.show_filter(Filter::Upcoming);
             }
         });
-        let weak = Rc::downgrade(self);
-        self.sidebar_button.connect_active_notify(|_| {});
-        drop(weak);
 
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -1256,8 +1253,8 @@ impl Tasks {
 
 impl Tasks {
     /// Screenshot hooks, honoured only in demo mode (`MAILRS_DEMO_TASKS`):
-    /// `open` opens the first task with steps, `entry` types into the
-    /// entry, `empty` clears what is due, `menu` opens the first list's menu
+    /// `open` opens the first task with steps, `tick` ticks the third row,
+    /// `entry` types into the entry, `empty` clears what is due, `menu` opens the first list's menu
     /// and `repeat` opens the Repeat menu of the open task.
     pub fn demo_script(self: &Rc<Self>, mode: &str) {
         match mode {
@@ -1271,6 +1268,12 @@ impl Tasks {
                     .map(|t| t.id);
                 if let Some(id) = found {
                     self.open_task(id);
+                }
+            }
+            "tick" => {
+                let found = self.state.borrow().rows.get(2).map(|r| r.task.id);
+                if let Some(id) = found {
+                    self.tick(id);
                 }
             }
             "entry" => {

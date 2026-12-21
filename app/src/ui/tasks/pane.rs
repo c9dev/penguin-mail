@@ -83,6 +83,20 @@ impl Pane {
     }
 }
 
+/// A text view in a scrolled window that grows with its text up to `most`
+/// pixels. A bare text view inside the pane's scrolled box measured its
+/// wrapped height at a tiny width and grew to hundreds of pixels.
+fn framed(view: &gtk::TextView, least: i32, most: i32) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .child(view)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_height(true)
+        .min_content_height(least)
+        .max_content_height(most)
+        .hexpand(true)
+        .build()
+}
+
 fn dim_label(text: &str, classes: &[&str]) -> gtk::Label {
     let label = parts::label(text, classes);
     label.set_wrap(true);
@@ -210,7 +224,8 @@ impl Tasks {
                 .find(|l| l.id == task.list_id)
                 .map_or(0, |l| hue_of(&l.color))
         };
-        body.append(&self.title_row(&task, hue));
+        let (title_row, title) = self.title_row(&task, hue);
+        body.append(&title_row);
         body.append(&self.property_rows(&task));
         if task.link.is_some() {
             body.append(&self.message_card(&task));
@@ -218,20 +233,14 @@ impl Tasks {
         body.append(&self.steps_block(&task));
         let (notes_block, notes) = self.notes_block(&task);
         body.append(&notes_block);
-        let title = body
-            .first_child()
-            .and_then(|row| row.last_child())
-            .and_downcast::<gtk::TextView>();
-        if let Some(title) = title {
-            *self.pane.editing.borrow_mut() = Some(Editing {
-                id: task.id,
-                title,
-                notes,
-            });
-        }
+        *self.pane.editing.borrow_mut() = Some(Editing {
+            id: task.id,
+            title,
+            notes,
+        });
     }
 
-    fn title_row(self: &Rc<Self>, task: &Task, hue: usize) -> gtk::Box {
+    fn title_row(self: &Rc<Self>, task: &Task, hue: usize) -> (gtk::Box, gtk::TextView) {
         let row = gtk::Box::builder().css_classes(["tk-ptitle"]).build();
         let circle = self.circle(task, hue);
         circle.add_css_class("tk-pck");
@@ -272,8 +281,10 @@ impl Tasks {
             }
         });
         view.add_controller(focus);
-        row.append(&view);
-        row
+        let frame = framed(&view, 0, 160);
+        frame.set_valign(gtk::Align::Start);
+        row.append(&frame);
+        (row, view)
     }
 
     /// Due, Remind me, Repeat and List: each a row that opens a menu.
@@ -812,7 +823,7 @@ impl Tasks {
             }
         });
         view.add_controller(focus);
-        block.append(&view);
+        block.append(&framed(&view, 74, 320));
         (block, view)
     }
 }

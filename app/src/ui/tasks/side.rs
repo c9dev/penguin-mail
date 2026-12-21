@@ -202,7 +202,7 @@ impl Tasks {
             vec![
                 Item::plain(&gettext("Rename"), "document-edit-symbolic", at(|t, id, a| t.rename_list(id, a))),
                 Item::plain(&gettext("Color"), "penguin-mail-tag-symbolic", at(|t, id, a| t.color_list(id, a))),
-                Item::danger(&gettext("Delete"), "edit-delete-symbolic", delete),
+                Item::danger(&gettext("Delete"), "user-trash-symbolic", delete),
             ],
         );
     }
