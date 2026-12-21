@@ -424,7 +424,12 @@ impl<D: Dial> ImapClient<D> {
         if !conn.capabilities.idle {
             return Err(ImapError::Unsupported("IDLE"));
         }
-        match within(COMMAND_LIMIT, conn.ensure_selected(mailbox)).await {
+        match within(
+            COMMAND_LIMIT,
+            or_reset(&mut reset, conn.ensure_selected(mailbox)),
+        )
+        .await
+        {
             Ok(()) => {}
             Err(err) if err.drops_connection() => return Err(err),
             Err(err) => {

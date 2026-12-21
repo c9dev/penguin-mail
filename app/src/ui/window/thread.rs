@@ -181,6 +181,11 @@ impl Desk for Ports {
             .unwrap_or_default()
     }
 
+    fn several_addresses(&self) -> bool {
+        self.window()
+            .is_some_and(|window| window.several_addresses())
+    }
+
     fn images_allowed(&self, senders: &[String]) -> bool {
         self.window()
             .is_some_and(|window| window.images_allowed_for(senders))

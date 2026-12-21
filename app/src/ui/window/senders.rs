@@ -89,6 +89,13 @@ impl MainWindow {
                 (Way::Reading, Some(url.clone()))
             }
         };
+        // A list's server can turn the one-click request down or never
+        // answer it. Its link still leads to the sender's page, where the
+        // person can finish by hand.
+        let one_click_page = match &method {
+            Unsubscribe::OneClick(url) => Some(url.clone()),
+            _ => None,
+        };
         let how = match &method {
             Unsubscribe::OneClick(_) => How::OneClick,
             Unsubscribe::Email { .. } => How::Email,
@@ -169,12 +176,17 @@ impl MainWindow {
                 this.keep_left(asked_on.account_id, email, how).await;
             }
             let said = summary(&sender, &outcome);
-            match outcome {
+            let to_open = match outcome {
                 // The form went in and the page said nothing either way.
                 // Whoever wants to know can look at what it did say,
                 // which is the page the press left, not the form.
-                Outcome::Unclear(url) => this.toast_opening(&said, &url),
-                _ => this.toast(&said),
+                Outcome::Unclear(url) => Some(url),
+                Outcome::Failed(_) => one_click_page,
+                _ => None,
+            };
+            match to_open {
+                Some(url) => this.toast_opening(&said, &url),
+                None => this.toast(&said),
             }
         });
     }

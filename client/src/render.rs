@@ -108,7 +108,7 @@ pub struct Conversation<'a> {
     pub subject: &'a str,
     pub messages: Vec<MessageView<'a>>,
     /// The account's own addresses, shown as "me" in recipient lists.
-    pub me: &'a [String],
+    pub me: Me<'a>,
     /// Contact photos by lower-case sender address, as `data:` URIs. The
     /// page loads nothing from disk, so a photo travels inline.
     pub photos: &'a Photos,
@@ -250,13 +250,37 @@ pub fn source_of(uri: &str) -> Option<&str> {
         .filter(|id| !id.is_empty())
 }
 
-pub fn article(view: &MessageView, me: &[String], face: Option<Face>) -> String {
+/// The person's own addresses as a recipient list shows them.
+#[derive(Clone, Copy)]
+pub struct Me<'a> {
+    /// The account's own addresses, which the list calls "me".
+    pub addresses: &'a [String],
+    /// Whether the person gets mail at more than one address, so "me"
+    /// also says which one this message went to.
+    pub several: bool,
+}
+
+/// Whether these addresses, the person's accounts and the addresses they
+/// send as, come to more than one once case is ignored.
+pub fn several_addresses<'a>(addresses: impl IntoIterator<Item = &'a str>) -> bool {
+    let mut first: Option<&str> = None;
+    for address in addresses {
+        match first {
+            None => first = Some(address),
+            Some(seen) if !seen.eq_ignore_ascii_case(address) => return true,
+            Some(_) => {}
+        }
+    }
+    false
+}
+
+pub fn article(view: &MessageView, me: Me, face: Option<Face>) -> String {
     let mut html = String::new();
     render_message(&mut html, view, me, face);
     html
 }
 
-fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Option<Face>) {
+fn render_message(html: &mut String, view: &MessageView, me: Me, face: Option<Face>) {
     let meta = view.meta;
     // A closed message is also shut, which keeps its body out of layout: a
     // forty message newsletter thread with one message open finished
@@ -504,7 +528,7 @@ fn render_body(html: &mut String, view: &MessageView) {
 /// It is a `<details>` element, so Details opens and closes it with no
 /// JavaScript: the page carries none, and a link that opened a panel
 /// would cost a round trip through the app and a redraw.
-fn render_details(html: &mut String, meta: &MessageMeta, me: &[String], view: &MessageView) {
+fn render_details(html: &mut String, meta: &MessageMeta, me: Me, view: &MessageView) {
     let to = escape(&fill(
         &gettext("To: {recipients}"),
         &[("recipients", &recipients(meta, me))],
@@ -732,8 +756,9 @@ pub fn shown_in_body(attachment: &mailrs_domain::Attachment, body: &MessageBody)
         .is_some_and(|html| mailrs_mime::html::refers_to_cid(html, cid))
 }
 
-/// "me, Bob Smith, and 2 others".
-fn recipients(meta: &MessageMeta, me: &[String]) -> String {
+/// "me, Bob Smith, and 2 others", or "me (work@example.com), Bob Smith"
+/// for someone with several addresses.
+fn recipients(meta: &MessageMeta, me: Me) -> String {
     let names: Vec<String> = meta
         .to
         .iter()
@@ -755,11 +780,20 @@ fn recipients(meta: &MessageMeta, me: &[String]) -> String {
     }
 }
 
-fn label(address: &Address, me: &[String]) -> String {
-    if me.iter().any(|m| m.eq_ignore_ascii_case(&address.email)) {
-        gettext("me")
-    } else {
+fn label(address: &Address, me: Me) -> String {
+    if !me
+        .addresses
+        .iter()
+        .any(|m| m.eq_ignore_ascii_case(&address.email))
+    {
         address.display().to_string()
+    } else if me.several {
+        fill(
+            &gettext("me ({address})"),
+            &[("address", &address.email)],
+        )
+    } else {
+        gettext("me")
     }
 }
 
@@ -1459,7 +1493,10 @@ mod tests {
             &Conversation {
                 subject,
                 messages: views,
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos,
                 allow_remote: false,
             },
@@ -2410,10 +2447,44 @@ mod tests {
                 email: format!("p{i}@x.com"),
             })
             .collect();
-        assert_eq!(
-            recipients(&m, &["me@example.com".into()]),
-            "me, Bob Smith, and 4 others"
-        );
+        let me = ["me@example.com".to_string()];
+        let me = Me {
+            addresses: &me,
+            several: false,
+        };
+        assert_eq!(recipients(&m, me), "me, Bob Smith, and 4 others");
+    }
+
+    /// Someone with several addresses sees which one a message went to,
+    /// whatever case the message wrote it in.
+    #[test]
+    fn me_names_the_address_when_there_are_several() {
+        let mut m = meta("m1", "Ann", &[]);
+        m.to[0].email = "Me@Example.com".into();
+        let mine = ["me@example.com".to_string()];
+        let several = Me {
+            addresses: &mine,
+            several: true,
+        };
+        assert_eq!(recipients(&m, several), "me (Me@Example.com), Bob Smith");
+        let one = Me {
+            addresses: &mine,
+            several: false,
+        };
+        assert_eq!(recipients(&m, one), "me, Bob Smith");
+    }
+
+    #[test]
+    fn several_addresses_ignores_case_and_repeats() {
+        assert!(!several_addresses([]));
+        assert!(!several_addresses(["me@example.com"]));
+        assert!(!several_addresses(["me@example.com", "ME@example.com"]));
+        assert!(several_addresses(["me@example.com", "team@example.com"]));
+        assert!(several_addresses([
+            "me@example.com",
+            "Me@example.com",
+            "alias@example.com"
+        ]));
     }
 
     #[test]
@@ -2424,7 +2495,10 @@ mod tests {
             &Conversation {
                 subject: "x",
                 messages: vec![],
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos: &photos,
                 allow_remote: false,
             },
@@ -2438,7 +2512,10 @@ mod tests {
             &Conversation {
                 subject: "x",
                 messages: vec![],
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos: &photos,
                 allow_remote: true,
             },
