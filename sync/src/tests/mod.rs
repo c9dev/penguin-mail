@@ -52,6 +52,7 @@ mod read_inbox;
 mod reader;
 mod rsvp;
 mod rule_queue;
+mod run_rules_now;
 mod search;
 mod security;
 mod senders;

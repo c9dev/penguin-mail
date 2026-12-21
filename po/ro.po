@@ -542,6 +542,7 @@ msgid "About Penguin Mail"
 msgstr "Despre Penguin Mail"
 
 #: app/src/ui/about.rs:331 app/src/ui/preferences/shared_mailbox.rs:116
+#: app/src/ui/rules/run.rs:169
 msgid "Checking…"
 msgstr "Se verifică…"
 
@@ -710,7 +711,7 @@ msgstr "Încearcă din nou"
 #: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
-#: app/src/ui/rules.rs:672 app/src/ui/rules.rs:880
+#: app/src/ui/rules.rs:698 app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
@@ -1480,7 +1481,7 @@ msgstr "Testează"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3428
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
-#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
+#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -2388,8 +2389,8 @@ msgid "Time zone"
 msgstr "Fus orar"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:496
-#: app/src/ui/thread_list.rs:1528
+#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:490
+#: app/src/ui/thread_list.rs:496 app/src/ui/thread_list.rs:1528
 msgid "More"
 msgstr "Mai multe"
 
@@ -2828,7 +2829,7 @@ msgid "New Calendar"
 msgstr "Calendar nou"
 
 #: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
-#: app/src/ui/rules.rs:666 app/src/ui/smart_editor.rs:325
+#: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
@@ -3022,9 +3023,9 @@ msgstr[2] "S-au eliminat {count} de evenimente din calendar"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/theme_gallery.rs:460 app/src/ui/window/cards.rs:142
-#: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
-#: app/src/ui/window/shortcuts.rs:558
+#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
+#: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
 msgstr "Anulează"
 
@@ -3792,12 +3793,12 @@ msgid "Masked"
 msgstr "Mascată"
 
 #: app/src/ui/composer/mod.rs:640 app/src/ui/composer/mod.rs:641
-#: app/src/ui/rules.rs:464 app/src/ui/rules.rs:493
+#: app/src/ui/rules.rs:490 app/src/ui/rules.rs:519
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "De la"
 
-#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:465
+#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:491
 msgid "To"
 msgstr "Către"
 
@@ -5249,7 +5250,7 @@ msgid "Archive"
 msgstr "Arhivează"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:1377
-#: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:572
+#: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:598
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Marchează ca citit"
@@ -6472,7 +6473,8 @@ msgstr "Neverificat"
 msgid "Reading"
 msgstr "Citire"
 
-#: app/src/ui/preferences.rs:142 app/src/ui/smart_editor.rs:119
+#: app/src/ui/preferences.rs:142 app/src/ui/rules/run.rs:36
+#: app/src/ui/smart_editor.rs:119
 msgid "Inbox"
 msgstr "Mesaje primite"
 
@@ -7591,219 +7593,223 @@ msgstr "Continuă la Google"
 msgid "Recommended"
 msgstr "Recomandat"
 
-#: app/src/ui/rules.rs:80 app/src/ui/rules.rs:93 app/src/ui/rules.rs:95
-#: app/src/ui/rules.rs:666
+#: app/src/ui/rules.rs:84 app/src/ui/rules.rs:184
+msgid "Run All Rules Now"
+msgstr "Rulează toate regulile acum"
+
+#: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
+#: app/src/ui/rules.rs:692
 msgid "New Rule"
 msgstr "Regulă nouă"
 
-#: app/src/ui/rules.rs:86
+#: app/src/ui/rules.rs:99
 msgid "No Rules"
 msgstr "Nicio regulă"
 
-#: app/src/ui/rules.rs:118
+#: app/src/ui/rules.rs:131
 msgid "Rules for {account}"
 msgstr "Reguli pentru {account}"
 
-#: app/src/ui/rules.rs:213 app/src/ui/vacation.rs:100
+#: app/src/ui/rules.rs:235 app/src/ui/vacation.rs:100
 msgid "This account is not syncing yet."
 msgstr "Acest cont nu se sincronizează încă."
 
-#: app/src/ui/rules.rs:273
+#: app/src/ui/rules.rs:297
 msgid "Add Rule"
 msgstr "Adaugă o regulă"
 
-#: app/src/ui/rules.rs:301
+#: app/src/ui/rules.rs:325
 msgid "Made elsewhere. Change it where you made it."
 msgstr "Creată în altă parte. Modificați-o acolo unde ați creat-o."
 
-#: app/src/ui/rules.rs:323
+#: app/src/ui/rules.rs:348
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Pe acest calculator, cât timp Penguin Mail este deschis"
 
-#: app/src/ui/rules.rs:333
+#: app/src/ui/rules.rs:358
 msgid "Off: its folder is not on this server"
 msgstr "Dezactivată: dosarul ei nu există pe acest server"
 
-#: app/src/ui/rules.rs:343
+#: app/src/ui/rules.rs:368
 msgid "Edit the rule for {mail}"
 msgstr "Editați regula pentru {mail}"
 
-#: app/src/ui/rules.rs:354
+#: app/src/ui/rules.rs:379
 msgid "Delete Rule"
 msgstr "Șterge regula"
 
-#: app/src/ui/rules.rs:361
+#: app/src/ui/rules.rs:386
 msgid "Delete the rule for {mail}"
 msgstr "Ștergeți regula pentru {mail}"
 
-#: app/src/ui/rules.rs:378
+#: app/src/ui/rules.rs:404
 msgid "Rules Written Elsewhere"
 msgstr "Reguli scrise în altă parte"
 
-#: app/src/ui/rules.rs:380
+#: app/src/ui/rules.rs:406
 msgid ""
 "Penguin Mail keeps these as they are. Change them where they were written."
 msgstr ""
 "Penguin Mail le păstrează așa cum sunt. Modificați-le acolo unde au fost "
 "scrise."
 
-#: app/src/ui/rules.rs:411
+#: app/src/ui/rules.rs:437
 msgid "Rule deleted"
 msgstr "Regula a fost ștearsă"
 
-#: app/src/ui/rules.rs:415
+#: app/src/ui/rules.rs:441
 msgid "Could not delete the rule: {reason}"
 msgstr "Nu s-a putut șterge regula: {reason}"
 
-#: app/src/ui/rules.rs:423
+#: app/src/ui/rules.rs:449
 msgid "Could Not Load the Rules"
 msgstr "Regulile nu au putut fi încărcate"
 
-#: app/src/ui/rules.rs:432
+#: app/src/ui/rules.rs:458
 msgid "Allow Rules"
 msgstr "Permite regulile"
 
-#: app/src/ui/rules.rs:466
+#: app/src/ui/rules.rs:492
 msgid "Subject Contains"
 msgstr "Subiectul conține"
 
-#: app/src/ui/rules.rs:467
+#: app/src/ui/rules.rs:493
 msgid "Has the Words"
 msgstr "Conține cuvintele"
 
-#: app/src/ui/rules.rs:468
+#: app/src/ui/rules.rs:494
 msgid "Doesn't Have"
 msgstr "Nu conține"
 
-#: app/src/ui/rules.rs:470
+#: app/src/ui/rules.rs:496
 msgid "Any Sender"
 msgstr "Orice expeditor"
 
-#: app/src/ui/rules.rs:470
+#: app/src/ui/rules.rs:496
 msgid "Sender Contains"
 msgstr "Expeditorul conține"
 
-#: app/src/ui/rules.rs:472 app/src/ui/rules.rs:491
+#: app/src/ui/rules.rs:498 app/src/ui/rules.rs:517
 msgid "Sender Domain"
 msgstr "Domeniul expeditorului"
 
-#: app/src/ui/rules.rs:475
+#: app/src/ui/rules.rs:501
 msgid "Match Sender"
 msgstr "Potrivire expeditor"
 
-#: app/src/ui/rules.rs:481
+#: app/src/ui/rules.rs:507
 msgid "Include Subdomains"
 msgstr "Include subdomeniile"
 
-#: app/src/ui/rules.rs:483
+#: app/src/ui/rules.rs:509
 msgid "For example, example.com also matches lists.example.com."
 msgstr "De exemplu, example.com se potrivește și cu lists.example.com."
 
-#: app/src/ui/rules.rs:498
+#: app/src/ui/rules.rs:524
 msgid "Has an Attachment"
 msgstr "Are un atașament"
 
-#: app/src/ui/rules.rs:500
+#: app/src/ui/rules.rs:526
 msgid "When Mail Matches"
 msgstr "Când mesajul corespunde"
 
-#: app/src/ui/rules.rs:501
+#: app/src/ui/rules.rs:527
 msgid "All selected conditions must match."
 msgstr "Toate condițiile selectate trebuie să se potrivească."
 
-#: app/src/ui/rules.rs:506
+#: app/src/ui/rules.rs:532
 msgid "Use This Subject"
 msgstr "Folosește acest subiect"
 
-#: app/src/ui/rules.rs:535
+#: app/src/ui/rules.rs:561
 msgid "Any Recipient"
 msgstr "Orice destinatar"
 
-#: app/src/ui/rules.rs:538
+#: app/src/ui/rules.rs:564
 msgid "Use Recipient from Message"
 msgstr "Folosește destinatarul din mesaj"
 
-#: app/src/ui/rules.rs:571
+#: app/src/ui/rules.rs:597
 msgid "Skip the Inbox"
 msgstr "Omite Mesaje primite"
 
-#: app/src/ui/rules.rs:573
+#: app/src/ui/rules.rs:599
 msgid "Star It"
 msgstr "Marchează cu stea"
 
-#: app/src/ui/rules.rs:574
+#: app/src/ui/rules.rs:600
 msgid "Never Send to Spam"
 msgstr "Nu trimite niciodată în Spam"
 
-#: app/src/ui/rules.rs:575
+#: app/src/ui/rules.rs:601
 msgid "Delete It"
 msgstr "Șterge-l"
 
-#: app/src/ui/rules.rs:578
+#: app/src/ui/rules.rs:604
 msgid "Apply Label"
 msgstr "Aplică eticheta"
 
-#: app/src/ui/rules.rs:578
+#: app/src/ui/rules.rs:604
 msgid "Don't Apply a Label"
 msgstr "Nu aplica nicio etichetă"
 
-#: app/src/ui/rules.rs:579
+#: app/src/ui/rules.rs:605
 msgid "Don't Move"
 msgstr "Nu muta"
 
-#: app/src/ui/rules.rs:579
+#: app/src/ui/rules.rs:605
 msgid "Move to Folder"
 msgstr "Mută în dosar"
 
-#: app/src/ui/rules.rs:590
+#: app/src/ui/rules.rs:616
 msgid "Do This"
 msgstr "Fă următoarele"
 
-#: app/src/ui/rules.rs:605
+#: app/src/ui/rules.rs:631
 msgid "Based on This Message"
 msgstr "Pe baza acestui mesaj"
 
-#: app/src/ui/rules.rs:654
+#: app/src/ui/rules.rs:680
 msgid "This rule also does things this form can't show. Saving keeps them."
 msgstr ""
 "Această regulă face și lucruri pe care acest formular nu le poate arăta. "
 "Salvarea le păstrează."
 
-#: app/src/ui/rules.rs:665
+#: app/src/ui/rules.rs:691
 msgid "Edit Rule"
 msgstr "Editează regula"
 
-#: app/src/ui/rules.rs:733
+#: app/src/ui/rules.rs:759
 msgid "Enter a domain such as example.com, without @ or wildcards"
 msgstr "Introduceți un domeniu precum example.com, fără @ sau metacaractere"
 
-#: app/src/ui/rules.rs:761
+#: app/src/ui/rules.rs:787
 msgid "Rule added"
 msgstr "Regula a fost adăugată"
 
-#: app/src/ui/rules.rs:776 app/src/ui/rules.rs:852
+#: app/src/ui/rules.rs:802 app/src/ui/rules.rs:878
 msgid "Could not add the rule: {reason}"
 msgstr "Nu s-a putut adăuga regula: {reason}"
 
-#: app/src/ui/rules.rs:794
+#: app/src/ui/rules.rs:820
 msgid "Rule saved"
 msgstr "Regula a fost salvată"
 
-#: app/src/ui/rules.rs:799
+#: app/src/ui/rules.rs:825
 msgid "Saved, but Gmail kept the old rule too, so both run now: {reason}"
 msgstr ""
 "Salvată, dar Gmail a păstrat și regula veche, așa că acum rulează amândouă: "
 "{reason}"
 
-#: app/src/ui/rules.rs:823
+#: app/src/ui/rules.rs:849
 msgid "Could not save the rule: {reason}"
 msgstr "Nu s-a putut salva regula: {reason}"
 
-#: app/src/ui/rules.rs:873
+#: app/src/ui/rules.rs:899
 msgid "Replace “{script}”?"
 msgstr "Înlocuiți „{script}”?"
 
-#: app/src/ui/rules.rs:875
+#: app/src/ui/rules.rs:901
 msgid ""
 "{provider} runs one set of rules at a time, and it runs “{script}” now. "
 "Penguin Mail's rules would take its place; “{script}” stays on the server, "
@@ -7813,9 +7819,89 @@ msgstr ""
 "„{script}”. Regulile Penguin Mail i-ar lua locul; „{script}” rămâne pe "
 "server, dezactivat."
 
-#: app/src/ui/rules.rs:881
+#: app/src/ui/rules.rs:907
 msgid "Replace"
 msgstr "Înlocuiește"
+
+#: app/src/ui/rules/run.rs:49 app/src/ui/rules/run.rs:92
+msgid "Run Rule Now"
+msgstr "Rulează regula acum"
+
+#: app/src/ui/rules/run.rs:84
+msgid "Options for the rule for {mail}"
+msgstr "Opțiuni pentru regula pentru {mail}"
+
+#: app/src/ui/rules/run.rs:102
+msgid "Folder"
+msgstr "Dosar"
+
+#: app/src/ui/rules/run.rs:111
+msgid "What Would Change"
+msgstr "Ce s-ar schimba"
+
+#: app/src/ui/rules/run.rs:119
+msgid "Run"
+msgstr "Rulează"
+
+#: app/src/ui/rules/run.rs:200
+msgid "Could not check the mail: {reason}"
+msgstr "Nu s-a putut verifica poșta: {reason}"
+
+#: app/src/ui/rules/run.rs:262 app/src/ui/rules/run.rs:267
+#: app/src/ui/rules/run.rs:300
+msgid "Could not run the rules: {reason}"
+msgstr "Nu s-au putut rula regulile: {reason}"
+
+#: app/src/ui/rules/run.rs:276
+msgid "{count} message changed"
+msgid_plural "{count} messages changed"
+msgstr[0] "{count} mesaj modificat"
+msgstr[1] "{count} mesaje modificate"
+msgstr[2] "{count} de mesaje modificate"
+
+#: app/src/ui/rules/run.rs:292
+msgid "Part of this run is too old to undo."
+msgstr "O parte din această rulare este prea veche pentru a fi anulată."
+
+#: app/src/ui/rules/run.rs:295
+msgid "{count} message restored"
+msgid_plural "{count} messages restored"
+msgstr[0] "{count} mesaj restaurat"
+msgstr[1] "{count} mesaje restaurate"
+msgstr[2] "{count} de mesaje restaurate"
+
+#: app/src/ui/rules/run.rs:340
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} mesaj"
+msgstr[1] "{count} mesaje"
+msgstr[2] "{count} de mesaje"
+
+#: app/src/ui/rules/run.rs:352
+msgid "Nothing in this folder matches."
+msgstr "Nimic din acest dosar nu se potrivește."
+
+#: app/src/ui/rules/run.rs:362
+msgid "{count} rule cannot run on stored mail and was left out."
+msgid_plural "{count} rules cannot run on stored mail and were left out."
+msgstr[0] "{count} regulă nu poate rula pe poșta stocată și a fost omisă."
+msgstr[1] "{count} reguli nu pot rula pe poșta stocată și au fost omise."
+msgstr[2] "{count} de reguli nu pot rula pe poșta stocată și au fost omise."
+
+#: app/src/ui/rules/run.rs:370
+msgid ""
+"{count} message has no stored text, so rules that read words skipped it."
+msgid_plural ""
+"{count} messages have no stored text, so rules that read words skipped them."
+msgstr[0] ""
+"{count} mesaj nu are text stocat, așa că regulile care citesc cuvinte l-au "
+"omis."
+msgstr[1] ""
+"{count} mesaje nu au text stocat, așa că regulile care citesc cuvinte le-au "
+"omis."
+msgstr[2] ""
+"{count} de mesaje nu au text stocat, așa că regulile care citesc cuvinte le-"
+"au omis."
 
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
@@ -12989,34 +13075,34 @@ msgstr ""
 "Penguin Mail nu a putut actualiza depozitul de corespondență și l-a păstrat "
 "pe cel vechi."
 
-#: client/src/core.rs:1069 client/src/core.rs:1142 client/src/core.rs:1218
-#: client/src/core.rs:1377 client/src/core.rs:1391 client/src/core.rs:1444
-#: client/src/core.rs:1499 client/src/core.rs:1598 client/src/core.rs:1854
+#: client/src/core.rs:1105 client/src/core.rs:1178 client/src/core.rs:1254
+#: client/src/core.rs:1413 client/src/core.rs:1427 client/src/core.rs:1480
+#: client/src/core.rs:1535 client/src/core.rs:1634 client/src/core.rs:1890
 msgid "Demo mode cannot add real accounts."
 msgstr "Modul demonstrativ nu poate adăuga conturi reale."
 
-#: client/src/core.rs:1773 client/src/core.rs:1799
+#: client/src/core.rs:1809 client/src/core.rs:1835
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Acest cont nu păstrează nicio parolă acceptată de un server de calendar sau "
 "de contacte."
 
-#: client/src/core.rs:1923
+#: client/src/core.rs:1959
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Elimină cutiile poștale partajate ale acestui cont înainte de a elimina "
 "contul folosit pentru autentificare."
 
-#: client/src/core.rs:2120 client/src/core.rs:2220
+#: client/src/core.rs:2156 client/src/core.rs:2256
 msgid "The demo cannot switch accounts."
 msgstr "Demonstrația nu poate schimba conturile."
 
-#: client/src/core.rs:2174
+#: client/src/core.rs:2210
 msgid "The demo cannot connect a calendar."
 msgstr "Demonstrația nu poate conecta un calendar."
 
-#: client/src/core.rs:2240
+#: client/src/core.rs:2276
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "S-a renunțat la așteptarea navigatorului după cinci minute."
 
@@ -14800,13 +14886,6 @@ msgstr ""
 "propria cheie, iar acest calculator nu are nicio cheie sau certificat pentru "
 "{address}."
 
-#: client/src/render.rs:178
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} mesaj"
-msgstr[1] "{count} mesaje"
-msgstr[2] "{count} de mesaje"
-
 #: client/src/render.rs:186
 msgid "Summarize"
 msgstr "Rezumă"
@@ -15585,81 +15664,107 @@ msgstr ""
 "O regulă mută, etichetează sau marchează corespondența de la un expeditor "
 "sau cu un anumit subiect."
 
-#: client/src/rules.rs:37
+#: client/src/rules.rs:39
+msgid "This rule is turned off."
+msgstr "Această regulă este dezactivată."
+
+#: client/src/rules.rs:41
+msgid ""
+"Penguin Mail cannot read all of this rule, or it is turned off, so it cannot "
+"run it."
+msgstr ""
+"Penguin Mail nu poate citi toată această regulă sau aceasta este "
+"dezactivată, deci nu o poate rula."
+
+#: client/src/rules.rs:44
+msgid "This rule forwards mail, which it never does for old mail."
+msgstr ""
+"Această regulă redirecționează mesaje, lucru pe care nu îl face niciodată cu "
+"mesajele vechi."
+
+#: client/src/rules.rs:47
+msgid ""
+"This rule uses search operators that Penguin Mail cannot check on stored "
+"mail."
+msgstr ""
+"Această regulă folosește operatori de căutare pe care Penguin Mail nu îi "
+"poate verifica în poșta stocată."
+
+#: client/src/rules.rs:55
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr ""
 "{provider} nu răspunde. Modificările așteaptă aici și pleacă atunci când "
 "răspunde."
 
-#: client/src/rules.rs:271
+#: client/src/rules.rs:289
 msgid "From {domain} and its subdomains"
 msgstr "De la {domain} și subdomeniile sale"
 
-#: client/src/rules.rs:273
+#: client/src/rules.rs:291
 msgid "From domain {domain}"
 msgstr "Din domeniul {domain}"
 
-#: client/src/rules.rs:279
+#: client/src/rules.rs:297
 msgid "From {address}"
 msgstr "De la {address}"
 
-#: client/src/rules.rs:282
+#: client/src/rules.rs:300
 msgid "To {address}"
 msgstr "Către {address}"
 
-#: client/src/rules.rs:286
+#: client/src/rules.rs:304
 msgid "Subject has “{words}”"
 msgstr "Subiectul conține „{words}”"
 
-#: client/src/rules.rs:291
+#: client/src/rules.rs:309
 msgid "Has “{words}”"
 msgstr "Conține „{words}”"
 
-#: client/src/rules.rs:295
+#: client/src/rules.rs:313
 msgid "Doesn't have “{words}”"
 msgstr "Nu conține „{words}”"
 
-#: client/src/rules.rs:305
+#: client/src/rules.rs:323
 msgid "Smaller than {size}"
 msgstr "Mai mic de {size}"
 
-#: client/src/rules.rs:306
+#: client/src/rules.rs:324
 msgid "Larger than {size}"
 msgstr "Mai mare de {size}"
 
-#: client/src/rules.rs:311
+#: client/src/rules.rs:329
 msgid "All mail"
 msgstr "Toată corespondența"
 
-#: client/src/rules.rs:331
+#: client/src/rules.rs:349
 msgid "Delete it"
 msgstr "Șterge-l"
 
-#: client/src/rules.rs:338
+#: client/src/rules.rs:356
 msgid "Apply {label}"
 msgstr "Aplică {label}"
 
-#: client/src/rules.rs:344
+#: client/src/rules.rs:362
 msgid "Star it"
 msgstr "Marchează-l cu stea"
 
-#: client/src/rules.rs:350
+#: client/src/rules.rs:368
 msgid "Mark as important"
 msgstr "Marchează ca important"
 
-#: client/src/rules.rs:353
+#: client/src/rules.rs:371
 msgid "Never mark as important"
 msgstr "Nu marca niciodată ca important"
 
-#: client/src/rules.rs:356
+#: client/src/rules.rs:374
 msgid "Never send to Spam"
 msgstr "Nu trimite niciodată în Spam"
 
-#: client/src/rules.rs:359
+#: client/src/rules.rs:377
 msgid "Forward to {address}"
 msgstr "Redirecționează către {address}"
 
-#: client/src/rules.rs:362
+#: client/src/rules.rs:380
 msgid "Nothing"
 msgstr "Nimic"
 
@@ -16590,11 +16695,11 @@ msgstr "Acest mesaj nu cere confirmare de citire."
 msgid "The server refused this request."
 msgstr "Serverul a refuzat această cerere."
 
-#: sync/src/account/writes.rs:808
+#: sync/src/account/writes.rs:825
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} este ocupat. Se lucrează încă la {conversations}."
 
-#: sync/src/account/writes.rs:831
+#: sync/src/account/writes.rs:848
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -16602,7 +16707,7 @@ msgstr ""
 "{provider} este ocupat, așa că „{action}” nu s-a aplicat pentru "
 "{conversations}. Încercați din nou peste câteva clipe."
 
-#: sync/src/account/writes.rs:840
+#: sync/src/account/writes.rs:857
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -16610,22 +16715,22 @@ msgstr ""
 "{provider} a rămas ocupat timp de {waited}, așa că „{action}” nu s-a aplicat "
 "pentru {conversations}."
 
-#: sync/src/account/writes.rs:847
+#: sync/src/account/writes.rs:864
 msgid "{action} failed: {reason}"
 msgstr "{action} a eșuat: {reason}"
 
-#: sync/src/account/writes.rs:865
+#: sync/src/account/writes.rs:882
 msgid "a moment"
 msgstr "câteva clipe"
 
-#: sync/src/account/writes.rs:867
+#: sync/src/account/writes.rs:884
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} secundă"
 msgstr[1] "{count} secunde"
 msgstr[2] "{count} de secunde"
 
-#: sync/src/account/writes.rs:872
+#: sync/src/account/writes.rs:889
 msgid "a minute"
 msgstr "un minut"
 
@@ -17329,7 +17434,7 @@ msgstr ""
 "Microsoft nu poate trimite un mesaj semnat sau criptat mai mare de 3 MB. "
 "Micșorați fișierele sau trimiteți-le separat."
 
-#: sync/src/services/microsoft/rules.rs:119
+#: sync/src/services/microsoft/rules.rs:120
 msgid "Outlook's rules cannot do that."
 msgstr "Regulile Outlook nu pot face acest lucru."
 
