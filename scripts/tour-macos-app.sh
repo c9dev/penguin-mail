@@ -40,8 +40,9 @@ trap 'rm -f "$log"' EXIT
 PENGUIN_TOUR_OUT=$(cd "$out" && pwd) "$binary" --demo --demo-tour >"$log" 2>&1 &
 pid=$!
 finished=
-# Nine steps of about three seconds, and the start.
-for _ in $(seq 1 $((120 + ${PENGUIN_TOUR_ROUNDS:-0} * 12 + ${PENGUIN_TOUR_OPENS:-0} * 7 + ${MAILRS_DEMO_BULK:-0} / 20))); do
+# Ten steps of about three seconds, three rounds of the sidebar button, the
+# windows each step records, and the start.
+for _ in $(seq 1 $((240 + ${PENGUIN_TOUR_ROUNDS:-0} * 12 + ${PENGUIN_TOUR_OPENS:-0} * 7 + ${MAILRS_DEMO_BULK:-0} / 20))); do
     if grep -q "penguin-mail: tour done" "$log"; then
         finished=1
         break
