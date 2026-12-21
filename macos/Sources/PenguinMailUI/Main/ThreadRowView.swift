@@ -45,6 +45,18 @@ struct ThreadRowView: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if let dot = row.accountDot, Int(dot) < palette.count {
+                        // The account's color, as the dot beside its name in
+                        // the sidebar. It is a short bar, as in the GTK app,
+                        // so it never reads as a second unread dot; the
+                        // pointer names the account.
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(Color(hex: palette[Int(dot)]))
+                            .frame(width: 3, height: 12)
+                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
+                            .help(row.accountName ?? "")
+                            .accessibilityHidden(true)
+                    }
                     if row.vip {
                         Image(systemName: "star.fill")
                             .font(.caption)
@@ -112,16 +124,9 @@ struct ThreadRowView: View {
 
     private var emphasizeSubject: Bool { row.unread && look?.boldUnread != false }
 
-    /// The small marks after the sender: whose account, muted, attached,
+    /// The small marks after the sender: muted, attached,
     /// invited, booked and protected.
     @ViewBuilder private var marks: some View {
-        if let dot = row.accountDot, Int(dot) < palette.count {
-            // The account's color, as the dot beside its name in the
-            // sidebar; the pointer names it.
-            Circle().fill(Color(hex: palette[Int(dot)])).frame(width: 8, height: 8)
-                .help(row.accountName ?? "")
-                .accessibilityHidden(true)
-        }
         if row.muted {
             Image(systemName: "bell.slash").font(.caption).foregroundStyle(.secondary)
                 .accessibilityLabel(tr("Mute"))

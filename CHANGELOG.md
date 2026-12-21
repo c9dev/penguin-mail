@@ -18,7 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - A conversation is marked read after you have had it open for two seconds, as in Mail on the Mac, instead of the moment it opens. Settings > Reading can bring the old behavior back.
 - In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.
-- In the Mac app, each account in the sidebar has a dot in its color, the same dot its mail shows in All Inboxes. Point at a row's dot to see whose account it is.
+- In the Mac app, each account in the sidebar has a dot in its color, and its mail in All Inboxes carries a short bar in the same color before the sender, as in the Linux app, instead of a second round dot that looked like an unread mark. Point at the bar to see whose account it is.
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
 - Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
