@@ -45,7 +45,10 @@ struct EventEditorTests {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }
         let editor = try await newEditor(model)
-        let length = Int(editor.form.endMinutes) - Int(editor.form.startMinutes)
+        // A new event made late in the evening ends after midnight, on the
+        // next day's minutes.
+        var length = Int(editor.form.endMinutes) - Int(editor.form.startMinutes)
+        if editor.form.endDay != editor.form.startDay { length += 24 * 60 }
         editor.setStart(day: editor.form.startDay, minutes: 14 * 60)
         await editor.settle()
         #expect(editor.form.startMinutes == 14 * 60)

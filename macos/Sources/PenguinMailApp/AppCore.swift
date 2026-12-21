@@ -635,21 +635,26 @@ final class AppCore {
         return window
     }
 
-    /// Clicks the main window's sidebar button twice, as a person would,
-    /// and says what did not happen: the sidebar folding away, or coming
-    /// back. A title bar button something else covers is a problem in
-    /// either state.
-    /// The demo's week has its first events at half past nine, and Rust
-    /// asks the hours to open near them. Hours left at midnight show a
-    /// screen of empty night.
+    /// Rust asks the hours to open at the week's first events. Hours left
+    /// at midnight when it asked for later show a screen of empty night.
+    /// The demo puts its next event a few minutes after now, so a tour run
+    /// after midnight is asked for the small hours and stays at the top.
     private func checkHoursScrolled() {
         guard let window = tourMainWindow(), let hours = TourChecks.deepestScroll(in: window) else {
             return TourChecks.problem("calendar: found no hours to scroll")
         }
-        TourChecks.note("calendar: hours \(Int(hours.height)) pt tall, scrolled to \(Int(hours.offset)) pt")
-        if hours.offset < 1 { TourChecks.problem("calendar: the hours opened at midnight") }
+        let asked = main.calendar.scroll?.hour ?? 0
+        TourChecks.note(
+            "calendar: hours \(Int(hours.height)) pt tall, scrolled to \(Int(hours.offset)) pt for hour \(asked)")
+        if asked >= 1, hours.offset < 1 {
+            TourChecks.problem("calendar: the hours stayed at midnight, not at hour \(Int(asked))")
+        }
     }
 
+    /// Clicks the main window's sidebar button twice, as a person would,
+    /// and says what did not happen: the sidebar folding away, or coming
+    /// back. A title bar button something else covers is a problem in
+    /// either state.
     private func checkSidebar(_ space: String, step: @MainActor (Int, String) async -> Void) async {
         guard let window = tourMainWindow() else { return TourChecks.problem("\(space): no main window") }
         try? await Task.sleep(for: .milliseconds(500))
