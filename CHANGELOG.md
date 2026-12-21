@@ -7,8 +7,23 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
 - Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
+- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
+- Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
+
+### Improved
+
+- With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
+- Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
+- Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
+
+### Fixed
+
+- Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
+- When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
+- IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 
 ## 1.1.2 (2026-12-20)
 

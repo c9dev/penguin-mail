@@ -272,6 +272,7 @@ impl EwsClient {
             let op = SyncFolderHierarchy {
                 folder_shape: FolderShape {
                     base_shape: BaseShape::Default,
+                    additional_properties: None,
                 },
                 sync_folder_id: None,
                 sync_state: state.clone(),
@@ -336,6 +337,7 @@ impl EwsClient {
             item_shape: if bare {
                 ItemShape {
                     base_shape: BaseShape::IdOnly,
+                    additional_properties: None,
                     ..Default::default()
                 }
             } else {
@@ -620,6 +622,7 @@ impl EwsClient {
         let op = GetFolder {
             folder_shape: FolderShape {
                 base_shape: BaseShape::IdOnly,
+                additional_properties: None,
             },
             folder_ids: names
                 .iter()

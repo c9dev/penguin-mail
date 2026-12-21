@@ -400,10 +400,12 @@ impl OpenThread {
         if drawn
             .common
             .as_ref()
-            .is_none_or(|(me, day)| *me != self.me || *day != today)
+            .is_none_or(|(me, several, day)| {
+                *me != self.me || *several != self.several_addresses || *day != today
+            })
         {
             drawn.articles.clear();
-            drawn.common = Some((self.me.clone(), today));
+            drawn.common = Some((self.me.clone(), self.several_addresses, today));
         }
         let same_messages = drawn
             .shown
@@ -565,7 +567,15 @@ impl OpenThread {
     fn build(&self, meta: &MessageMeta, face: Option<Face>) -> Article {
         Article {
             message_id: meta.id.clone(),
-            html: render::article(&self.view(meta), &self.me, face).into(),
+            html: render::article(
+                &self.view(meta),
+                render::Me {
+                    addresses: &self.me,
+                    several: self.several_addresses,
+                },
+                face,
+            )
+            .into(),
         }
     }
 
@@ -826,9 +836,9 @@ pub(super) struct Drawn {
     head: Option<(HeadInputs, Rc<str>)>,
     /// Each message's article as last built, with what it was built from.
     articles: HashMap<String, (Inputs, Article)>,
-    /// What every article depends on: the person's addresses, and the day
-    /// its dates are written against.
-    common: Option<(Vec<String>, NaiveDate)>,
+    /// What every article depends on: the person's addresses, whether
+    /// they have several, and the day its dates are written against.
+    common: Option<(Vec<String>, bool, NaiveDate)>,
     /// The messages on the page on screen, in order. `None` before the
     /// first page and after one was lost, which loads the next one whole.
     shown: Option<Vec<String>>,
@@ -1037,6 +1047,27 @@ mod tests {
             .map(|(a, b)| Rc::ptr_eq(&a.html, &b.html))
             .collect();
         assert_eq!(kept, [true, true, false]);
+    }
+
+    /// Learning that the person has a second address rewrites every
+    /// article, since each one's "me" now names its address.
+    #[test]
+    fn a_second_address_rebuilds_every_article() {
+        let mut open = conversation(2);
+        for meta in &mut open.messages {
+            meta.to = vec![Address {
+                name: None,
+                email: "me@example.com".to_string(),
+            }];
+        }
+        open.me = vec!["me@example.com".to_string()];
+        let first = whole(open.page(&theme()));
+        assert!(first.contains("To: me<"), "{first}");
+        open.several_addresses = true;
+        assert_eq!(patched(open.page(&theme())), ["m0", "m1"]);
+        open.page_lost();
+        let after = whole(open.page(&theme()));
+        assert!(after.contains("To: me (me@example.com)<"), "{after}");
     }
 
     /// A theme reaches the head alone, so a new one builds no article.

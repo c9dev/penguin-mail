@@ -48,6 +48,8 @@ thiserror.workspace = true
 tokio.workspace = true
 toml.workspace = true
 tracing.workspace = true
+# Checks that a List-Unsubscribe link is a URL a request can go to.
+url.workspace = true
 
 # Online Accounts is a D-Bus service on Linux; macOS has none.
 [target.'cfg(target_os = "linux")'.dependencies]

@@ -249,7 +249,9 @@ type Imapped<T> = Result<T, ImapError>;
 either_client! {
     /// An IMAP server: the client, or the in-memory server.
     AnyImap(ImapClient, FakeImap): ImapApi;
-    now {}
+    now {
+        fn reset() -> ();
+    }
     later {
         fn unread(mailbox: &str) -> Result<u32, ImapError>;
         fn quota_root(mailbox: &str) -> Imapped<Vec<mailrs_imap::QuotaUse>>;

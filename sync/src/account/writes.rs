@@ -257,6 +257,23 @@ impl AccountSync {
         self.change_all(targets, &ops, &what, from.as_ref()).await
     }
 
+    /// Whether `action` takes mail out of `place` on this account, which
+    /// Run Rule Now needs to know before it acts. `Unsupported` when the
+    /// account cannot do the action at all.
+    pub async fn leaves(&self, action: &TriageAction, place: &MailSet) -> Result<bool, SyncError> {
+        let mail = &self.mail;
+        let (roles, tags) = (self.roles(), self.tags().await?);
+        let ops = ops_for(action, &mail.capabilities(), &roles, &tags, |id| {
+            mail.set_of(id)
+        })?;
+        let source = source_mailbox(place, &roles, &tags);
+        Ok(ops.iter().any(|op| match op {
+            MailOp::MoveToRole(_) | MailOp::MoveToMailbox(_) => true,
+            MailOp::RemoveFromMailbox(id) => source.as_deref() == Some(id.as_str()),
+            _ => false,
+        }))
+    }
+
     /// `action` in words, each server mailbox it names given by the name
     /// the store holds for it, or by its id where the store holds none.
     /// On IMAP that id is the server's raw mailbox name, in modified

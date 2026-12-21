@@ -28,6 +28,7 @@ mod photos;
 mod recent;
 #[cfg(test)]
 mod text_contrast;
+mod theme;
 mod tray;
 mod ui;
 mod unsubscribe_page;
@@ -543,7 +544,7 @@ pub fn ensure_gtk() {
     if let Some(display) = gdk::Display::default() {
         let icons = gtk::IconTheme::for_display(&display);
         icons.add_resource_path("/io/github/c9dev/PenguinMail/icons");
-        gtk::Settings::for_display(&display).set_gtk_icon_theme_name(Some(icon_theme::THEME));
+        icon_theme::apply(&Settings::load(&Settings::default_path()).icon_style);
         let css = gtk::CssProvider::new();
         css.load_from_resource("/io/github/c9dev/PenguinMail/style.css");
         gtk::style_context_add_provider_for_display(

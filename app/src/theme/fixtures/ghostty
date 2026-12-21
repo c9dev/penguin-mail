@@ -1,0 +1,6 @@
+# One Dark for Ghostty
+background = #282c34
+foreground = #abb2bf
+cursor-color = cell-foreground
+palette = 4=#61afef
+palette = 8=#5c6370

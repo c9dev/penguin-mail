@@ -901,6 +901,11 @@ pub struct Filter {
     /// again from the Rules dialog turns it back on.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub off: bool,
+    /// Rules after this one leave a message it matched alone. Only
+    /// Outlook's "stop processing more rules" says so; no other kind of
+    /// rule stops the ones after it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stop_processing: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1006,6 +1011,7 @@ impl Filter {
             },
             read_only: false,
             off: false,
+            stop_processing: false,
         }
     }
 }

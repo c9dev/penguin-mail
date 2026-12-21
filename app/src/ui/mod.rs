@@ -13,6 +13,7 @@ pub mod autocomplete;
 pub mod calendar;
 pub mod card_place;
 pub mod certificate;
+pub mod color_picker;
 pub mod combo_value;
 pub mod composer;
 pub mod confirm;
@@ -30,6 +31,7 @@ pub mod find;
 pub mod gmail_password_page;
 pub mod goa_page;
 pub mod hide_my_email;
+mod icon_style_prefs;
 pub mod ics_file;
 pub mod invitation;
 pub mod key_import;
@@ -42,6 +44,7 @@ pub use mac_text_keys::install as mac_text_keys_install;
 pub mod manage_folders;
 pub mod moving;
 pub mod narrow_header;
+pub mod notices;
 pub mod own_project;
 pub mod permission;
 pub mod pgp;
@@ -66,6 +69,8 @@ pub mod smart_editor;
 pub mod switch_jmap;
 pub mod templates;
 pub mod texture;
+pub mod theme_gallery;
+pub mod themes;
 pub mod thread_list;
 pub mod thread_row;
 pub mod tile_grid;
@@ -130,10 +135,14 @@ pub fn theme_page_colors(
     let context = widget.style_context();
     let bg = context.lookup_color("view_bg_color")?;
     let fg = context.lookup_color("window_fg_color")?;
-    if OWN_VIEW_COLORS
-        .iter()
-        .filter_map(|own| gdk::RGBA::parse(*own).ok())
-        .any(|own| own == bg)
+    // A theme from Preferences names itself, so a page that happens to be
+    // as white as the app's own still takes the theme's text colour.
+    let themed = context.lookup_color("penguin_theme_active").is_some();
+    if !themed
+        && OWN_VIEW_COLORS
+            .iter()
+            .filter_map(|own| gdk::RGBA::parse(*own).ok())
+            .any(|own| own == bg)
     {
         return None;
     }
