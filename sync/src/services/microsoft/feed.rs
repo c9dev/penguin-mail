@@ -365,6 +365,15 @@ impl<G: GraphApi> Microsoft<G> {
                     if now_in == folder {
                         continue;
                     }
+                    // Exchange Online keeps a deleted message in Recoverable
+                    // Items, outside the folder tree, and still answers for
+                    // it. Nothing reads that folder, so a move there is a
+                    // delete. A folder made since the last listing gets its
+                    // mail back once a listing names it.
+                    if !self.known().names.contains_key(&now_in) {
+                        changes.push(RemoteChange::Deleted { id });
+                        continue;
+                    }
                     changes.push(RemoteChange::Lost {
                         id,
                         memberships: vec![Membership::Mailbox(folder)],

@@ -882,10 +882,19 @@ pub(super) fn send_draft(s: &mut GraphState, id: &str) -> Answer<()> {
 
 pub(super) fn delete_message(s: &mut GraphState, id: &str) -> Answer<()> {
     s.refuses(Area::Mail)?;
+    if s.soft_deletes {
+        held(s, id)?;
+        move_to(s, id, RECOVERABLE_ITEMS);
+        return Ok(());
+    }
     let gone = s.messages.remove(id).ok_or(GraphError::NotFound)?;
     log(s, &gone.folder, id);
     Ok(())
 }
+
+/// The id of the folder a soft delete moves a message to. No listing names
+/// it, as no listing names Recoverable Items.
+const RECOVERABLE_ITEMS: &str = "AAMk-recoverable-items";
 
 #[cfg(test)]
 mod tests {

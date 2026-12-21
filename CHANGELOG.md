@@ -16,6 +16,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
 
+### Fixed
+
+- On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
+
 ## 1.1.2 (2026-12-20)
 
 ### New
