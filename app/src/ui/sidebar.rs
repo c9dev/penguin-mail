@@ -3875,9 +3875,11 @@ pub(crate) mod checks {
                 assert_eq!(titles.halign(), gtk::Align::Fill, "{layout}");
                 let bounds = sidebar.switch.compute_bounds(&sidebar.header).unwrap();
                 let button = menu.compute_bounds(&sidebar.header).unwrap();
-                // Without the stylesheet the toggles are wider than the card;
-                // GTK then keeps the menu reachable and clips the switch.
-                if bounds.width() + button.width() <= sidebar.header.width() as f32 {
+                // Without the stylesheet the four toggles are wider than the
+                // card once a window button shares the bar; GTK then keeps
+                // the menu reachable and clips the switch. 68 px is two
+                // window buttons.
+                if bounds.width() + button.width() + 68.0 <= sidebar.header.width() as f32 {
                     assert!(
                         bounds.x() + bounds.width() <= button.x() + 1.0,
                         "{layout} at {width}: {bounds:?} against {button:?}"

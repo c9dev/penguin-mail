@@ -869,8 +869,7 @@ impl Tasks {
     /// What the entry holds now, read for the chips.
     pub(super) fn read_entry(&self) -> entry::Entry {
         let state = self.state.borrow();
-        let found = entry::read(self.entry.text().as_str(), state.today, &state.lists);
-        found
+        entry::read(self.entry.text().as_str(), state.today, &state.lists)
     }
 
     fn entry_changed(self: &Rc<Self>) {

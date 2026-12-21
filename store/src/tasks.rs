@@ -183,13 +183,12 @@ pub fn save_list(conn: &Connection, list: &List) -> Result<i64> {
 
 /// Deletes a list and every task and step in it.
 pub fn delete_list(conn: &Connection, id: i64) -> Result<Removed> {
-    let tx = conn;
-    let list = lists(&tx)?.into_iter().find(|l| l.id == id);
-    let tasks = tasks(&tx)?
+    let list = lists(conn)?.into_iter().find(|l| l.id == id);
+    let tasks = tasks(conn)?
         .into_iter()
         .filter(|t| t.list_id == id)
         .collect();
-    tx.execute("DELETE FROM task_lists WHERE id = ?1", params![id])?;
+    conn.execute("DELETE FROM task_lists WHERE id = ?1", params![id])?;
     Ok(Removed { list, tasks })
 }
 
@@ -359,29 +358,27 @@ fn put_steps(conn: &Connection, task: &Task, id: i64) -> Result<()> {
 /// Saves a task and its steps, in the order given. A task with id 0 is
 /// new. Returns its id.
 pub fn save(conn: &Connection, task: &Task) -> Result<i64> {
-    let tx = conn;
     let id = if task.id == 0 {
-        tx.execute(
+        conn.execute(
             &format!("INSERT INTO tasks ({NAMES}) VALUES ({MARKS})"),
             values(task),
         )?;
-        tx.last_insert_rowid()
+        conn.last_insert_rowid()
     } else {
-        tx.execute(
+        conn.execute(
             &format!("UPDATE tasks SET ({NAMES}) = ({MARKS}) WHERE id = {}", task.id),
             values(task),
         )?;
         task.id
     };
-    put_steps(&tx, task, id)?;
+    put_steps(conn, task, id)?;
     Ok(id)
 }
 
 /// Deletes a task and its steps.
 pub fn delete(conn: &Connection, id: i64) -> Result<Removed> {
-    let tx = conn;
-    let tasks = read_tasks(&tx, "WHERE id = ?1", params![id])?;
-    tx.execute("DELETE FROM tasks WHERE id = ?1", params![id])?;
+    let tasks = read_tasks(conn, "WHERE id = ?1", params![id])?;
+    conn.execute("DELETE FROM tasks WHERE id = ?1", params![id])?;
     Ok(Removed { list: None, tasks })
 }
 
@@ -389,19 +386,18 @@ pub fn delete(conn: &Connection, id: i64) -> Result<Removed> {
 /// numbers. A task whose account went in the meantime comes back unlinked
 /// from it but keeps the words of its link.
 pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
-    let tx = conn;
     if let Some(list) = &removed.list {
-        tx.execute(
+        conn.execute(
             "INSERT OR REPLACE INTO task_lists (id, name, color, position) VALUES (?1, ?2, ?3, ?4)",
             params![list.id, list.name, list.color, list.position],
         )?;
     }
     for task in &removed.tasks {
-        tx.execute(
+        conn.execute(
             &format!("INSERT OR REPLACE INTO tasks (id, {NAMES}) VALUES ({}, {MARKS})", task.id),
             values(task),
         )?;
-        put_steps(&tx, task, task.id)?;
+        put_steps(conn, task, task.id)?;
     }
     Ok(())
 }
@@ -417,15 +413,14 @@ pub struct Ticked {
 /// copy, due `next`, in the same step. A task already done is left alone,
 /// so a second tick in a row makes no second copy.
 pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate>) -> Result<Ticked> {
-    let tx = conn;
-    let changed = tx.execute(
+    let changed = conn.execute(
         "UPDATE tasks SET done_at = ?2 WHERE id = ?1 AND done_at IS NULL",
         params![id, now],
     )?;
     let mut made = None;
     if changed == 1
         && let Some(due) = next
-        && let Some(mut copy) = read_tasks(&tx, "WHERE id = ?1", params![id])?.pop()
+        && let Some(mut copy) = read_tasks(conn, "WHERE id = ?1", params![id])?.pop()
     {
         copy.id = 0;
         copy.due = Some(due);
@@ -436,7 +431,7 @@ pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate
             step.id = 0;
             step.done = false;
         }
-        made = Some(save(&tx, &copy)?);
+        made = Some(save(conn, &copy)?);
     }
     Ok(Ticked { next: made })
 }
@@ -444,10 +439,9 @@ pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate
 /// Takes a tick back: the task is open again and the copy the tick made
 /// goes, if nobody has touched it since.
 pub fn untick(conn: &Connection, id: i64, next: Option<i64>) -> Result<()> {
-    let tx = conn;
-    tx.execute("UPDATE tasks SET done_at = NULL WHERE id = ?1", params![id])?;
+    conn.execute("UPDATE tasks SET done_at = NULL WHERE id = ?1", params![id])?;
     if let Some(next) = next {
-        tx.execute(
+        conn.execute(
             "DELETE FROM tasks WHERE id = ?1 AND done_at IS NULL",
             params![next],
         )?;

@@ -364,7 +364,7 @@ impl Tasks {
 /// The names of the palette colours, for the picker.
 pub(super) fn color_names() -> Vec<String> {
     (0..mailrs_domain::calendar::EVENT_COLORS.len())
-        .map(|i| palette_name_for(i))
+        .map(palette_name_for)
         .collect()
 }
 

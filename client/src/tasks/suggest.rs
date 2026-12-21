@@ -109,7 +109,7 @@ pub fn from_message(message: &MessageMeta, booking: Option<&Booking>) -> Suggest
 mod tests {
     use super::*;
     use mailrs_domain::booking::{
-        Bill, Deadline, Key, Links, Money, Source, State, Tag, Written, Zoned, parse,
+        Bill, Deadline, Key, Links, Money, Source, State, Tag, Written, Zoned,
     };
 
     fn message(subject: &str, from: &str) -> MessageMeta {
@@ -137,7 +137,7 @@ mod tests {
     }
 
     fn zoned(text: &str) -> Zoned {
-        let written: Written = parse(text).expect("an ISO time");
+        let written: Written = mailrs_domain::booking::time::parse(text).expect("an ISO time");
         Zoned::new(written, None)
     }
 
