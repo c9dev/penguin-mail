@@ -83,7 +83,6 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
         var show = false { didSet { update() } }
         private var switchView: NSHostingView<AnyView>?
         private var observers: [NSObjectProtocol] = []
-        private var fullScreen = false
 
         /// The size of the switch: three icons in a capsule, with room for a
         /// count on a corner.
@@ -105,15 +104,13 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
             guard let bar = window.standardWindowButton(.closeButton)?.superview else { return }
             bar.addSubview(hosting, positioned: .above, relativeTo: nil)
             switchView = hosting
-            for name in [NSWindow.willEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
+            // Full screen moves the title bar into a window of its own and
+            // back, so the switch is put in place again after each move.
+            for name in [NSWindow.didEnterFullScreenNotification, NSWindow.didExitFullScreenNotification] {
                 observers.append(
                     NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) {
-                        [weak self] note in
-                        let entering = note.name == NSWindow.willEnterFullScreenNotification
-                        MainActor.assumeIsolated {
-                            self?.fullScreen = entering
-                            self?.update()
-                        }
+                        [weak self] _ in
+                        MainActor.assumeIsolated { self?.update() }
                     })
             }
             update()
@@ -150,7 +147,7 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
 
         private func update() {
             guard let switchView else { return }
-            let hosted = show && !fullScreen
+            let hosted = show
             switchView.isHidden = !hosted
             position()
             if place?.hosted != hosted { place?.hosted = hosted }

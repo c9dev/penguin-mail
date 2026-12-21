@@ -12,7 +12,8 @@
 # PENGUIN_TOUR_APPEARANCE=light (or dark) draws the tour in that style, as
 # Settings > Appearance > Style does, without touching the system's setting.
 # PENGUIN_TOUR_ROUNDS=N then switches between the three spaces N times round,
-# six switches a round. With PENGUIN_TRACE_SWITCH=/path/to/file each switch is
+# six switches a round. PENGUIN_TOUR_FULLSCREEN=1 adds a step with the main
+# window in full screen. With PENGUIN_TRACE_SWITCH=/path/to/file each switch is
 # timed into that file.
 #
 # It needs this Mac's architecture and a window server. Files go to OUT-DIR

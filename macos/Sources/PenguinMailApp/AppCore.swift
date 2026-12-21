@@ -553,6 +553,17 @@ final class AppCore {
             await step(1, "mail")
             main.select(thread: row.key)
             await step(2, "mail-with-a-conversation")
+            // PENGUIN_TOUR_FULLSCREEN=1 also records the main window in full
+            // screen, where the title bar moves into a window of its own.
+            if ProcessInfo.processInfo.environment["PENGUIN_TOUR_FULLSCREEN"] != nil,
+                let window = NSApp.keyWindow ?? NSApp.mainWindow
+            {
+                window.toggleFullScreen(nil)
+                try? await Task.sleep(for: .seconds(3))
+                await step(21, "mail-full-screen")
+                window.toggleFullScreen(nil)
+                try? await Task.sleep(for: .seconds(3))
+            }
             showConversation(row.key)
             await step(3, "message-window")
             await main.newMessage()
