@@ -79,7 +79,7 @@ url.workspace = true
 [target."cfg(windows)".dependencies]
 # The locale's week start and clock, as Windows names them, and the
 # skill sandbox on Windows: an AppContainer under a job object.
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Globalization",
     "Win32_Security",
