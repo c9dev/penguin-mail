@@ -17533,6 +17533,282 @@ msgstr "Marcar como correo deseado"
 msgid "Move to {folder}"
 msgstr "Mover a {folder}"
 
+#: client/src/contacts/commands.rs:104
+#, fuzzy
+msgid "New Contact"
+msgstr "Contacto nuevo"
+
+#: client/src/contacts/commands.rs:111
+#, fuzzy
+msgid "Edit Card"
+msgstr "Editar borrador"
+
+#: client/src/contacts/commands.rs:155
+msgid "Find"
+msgstr ""
+
+#: client/src/contacts/lists.rs:647
+#, fuzzy
+msgid "{count} contact selected"
+msgid_plural "{count} contacts selected"
+msgstr[0] "{count} seleccionado"
+msgstr[1] "{count} seleccionados"
+
+#: client/src/filing/picker.rs:62
+#, fuzzy
+msgid "{label}, on some of this mail"
+msgstr "{label}, en este correo"
+
+#: client/src/invitation/answers.rs:160
+#, fuzzy
+msgid "This event has no time to move"
+msgstr "Este mensaje no tiene ningún remitente que recordar."
+
+#: client/src/invitation/card.rs:572
+#, fuzzy
+msgid "{name}: {said}"
+msgstr "{name}, {address}"
+
+#: client/src/key_import.rs:245
+#, fuzzy
+msgid "Importing keys is turned off in the demo."
+msgstr "Drive está desactivado en tu proyecto."
+
+#: client/src/preferences/ai/connections.rs:193
+msgid ""
+"Could not keep the key in the keychain ({reason}). It works until you quit."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:48
+msgid ""
+"Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
+"A skill's instructions still work."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:216
+#, fuzzy
+msgid "Could not make the skills folder: {reason}"
+msgstr "No se ha podido crear la carpeta: {reason}"
+
+#: ffi/src/calendar/spaces.rs:326
+#, fuzzy
+msgid "Go to Date…"
+msgstr "Ir a una fecha"
+
+#: ffi/src/categories.rs:169
+#, fuzzy
+msgid "Allow Categorize Sender"
+msgstr "Clasificar al remitente"
+
+#: ffi/src/commands.rs:153
+msgid "Make Text Bigger"
+msgstr ""
+
+#: ffi/src/commands.rs:154
+msgid "Make Text Smaller"
+msgstr ""
+
+#: ffi/src/commands.rs:155
+#, fuzzy
+msgid "Normal Text Size"
+msgstr "Tamaño de texto normal"
+
+#: ffi/src/drafts.rs:55
+#, fuzzy
+msgid "This conversation has no draft."
+msgstr "Esta conversación"
+
+#: ffi/src/settings/servers.rs:109
+#, fuzzy
+msgid "That account is gone."
+msgstr "Esa cuenta no está conectada."
+
+#: ffi/src/setup.rs:557
+#, fuzzy
+msgid "Session"
+msgstr "URL de sesión"
+
+#: ffi/src/templates.rs:125
+#, fuzzy
+msgid "That template is gone."
+msgstr "Plantilla guardada"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:42
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:99
+#, fuzzy
+msgid "Card"
+msgstr "Editar borrador"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Cambiar la configuración de Gmail"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "Dirección copiada"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#, fuzzy
+msgid "Header Fields"
+msgstr "Quitar campo"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#, fuzzy
+msgid "Italic"
+msgstr "italiano"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Bulleted List"
+msgstr "Se eliminó {list}."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Numbered List"
+msgstr "Número de veces"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#, fuzzy
+msgid "To:"
+msgstr "Para"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#, fuzzy
+msgid "Cc:"
+msgstr "Cc"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#, fuzzy
+msgid "Subject:"
+msgstr "Asunto"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#, fuzzy
+msgid "From:"
+msgstr "De"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#, fuzzy
+msgid "Remove Link"
+msgstr "Quitar"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#, fuzzy
+msgid "Strikethrough"
+msgstr "Tachado (Ctrl+Mayús+X)"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#, fuzzy
+msgid "Code"
+msgstr "Copiar código"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "Párrafo"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail lo envía a esta hora mientras se esté ejecutando, incluso en la "
+"bandeja del sistema."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "Desactivar contactos"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "Desactivar contactos"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "Leyendo la página…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "Clasificar al remitente"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:134
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "Se ha creado «{name}»"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "Mostrar contactos"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "Añadir buzón compartido"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "Firma de {account}"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#. The keychain would not give the password up: the person clicked
+#. Deny, or the other app's owner declined. Reading it again would
+#. ask the same question, so only a new sign-in helps.
+#: sync/src/passwords.rs:23
+msgid "The keychain would not give Penguin Mail this account’s password."
+msgstr ""
+
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Ocultar el aviso de espacio hasta el próximo inicio"
 
@@ -17893,3 +18169,7 @@ msgstr "Mover a {folder}"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Mailbox"
+#~ msgstr "Buzones"

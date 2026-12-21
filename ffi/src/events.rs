@@ -108,6 +108,7 @@ pub enum EffectKind {
     Translation,
     Toolbar,
     ListNotices,
+    Seasonal,
 }
 
 impl From<Effect> for EffectKind {
@@ -134,6 +135,7 @@ impl From<Effect> for EffectKind {
             Effect::Translation => EffectKind::Translation,
             Effect::Toolbar => EffectKind::Toolbar,
             Effect::ListNotices => EffectKind::ListNotices,
+            Effect::Seasonal => EffectKind::Seasonal,
         }
     }
 }

@@ -2054,8 +2054,12 @@ fn two_conversations_open_at_once_each_draw_their_own() {
                 .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
         });
         main.settle(&mut running, 1);
+        // Only the window's own message counts: a conversation the main pane
+        // held for two seconds is marked read, and that patch is its own.
         assert!(
-            !main.log.iter().any(|s| matches!(s, Seen::Patch(_))),
+            !main.log.iter().any(
+                |s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first))
+            ),
             "{mode:?}: the window's patch reached the main pane: {:?}",
             main.log
         );

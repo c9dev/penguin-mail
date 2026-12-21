@@ -4,7 +4,6 @@
 
 use mailrs_domain::Account;
 use mailrs_domain::translate::{fill_plural, gettext};
-use mailrs_sync::Offers;
 
 use crate::offered;
 use crate::settings::Space;
@@ -22,23 +21,16 @@ pub struct Spaces {
     pub forced: Option<Space>,
 }
 
-/// The switch for `accounts`. `started` holds what each running account
-/// offers and `waiting` says some account has not started yet; `remembered`
-/// is the space the window last showed and `current` the one on screen.
+/// The switch for `accounts`. `current` is the space on screen.
 ///
 /// With calendar accounts alone there is no mail to switch to: the
 /// calendar shows and the switch stays away. Contacts is always one of the
-/// spaces, so the switch shows with any account that has mail; the Calendar
-/// toggle waits for an account that offers one (ruling R9).
-pub fn spaces(
-    accounts: &[Account],
-    started: &[Offers],
-    waiting: bool,
-    remembered: Space,
-    current: Space,
-) -> Spaces {
+/// spaces, so the switch shows with any account that has mail. A calendar
+/// link needs no account that offers a calendar, so the Calendar toggle is
+/// there with any account, and the calendar space says what is missing.
+pub fn spaces(accounts: &[Account], current: Space) -> Spaces {
     let only_calendars = offered::only_calendars(accounts);
-    let calendar_offered = offered::offers_calendar_toggle(started, waiting, remembered);
+    let calendar_offered = !accounts.is_empty();
     let forced = if only_calendars {
         Some(Space::Calendar)
     } else if !calendar_offered && current == Space::Calendar {
@@ -155,6 +147,7 @@ mod tests {
 
     fn account(id: i64, provider: Provider) -> Account {
         Account {
+            mail_off: false,
             id,
             email: format!("person{id}@example.com"),
             state: AccountState::Ok,
@@ -163,82 +156,35 @@ mod tests {
         }
     }
 
-    fn calendar_offers() -> Offers {
-        Offers::EVERYTHING
-    }
-
-    fn none_offered() -> Offers {
-        Offers {
-            calendar: false,
-            ..Offers::EVERYTHING
-        }
-    }
-
     #[test]
     fn with_calendars_alone_the_calendar_shows_and_the_switch_stays_away() {
         let accounts = [account(1, Provider::CalDav)];
-        let shown = spaces(
-            &accounts,
-            &[calendar_offers()],
-            false,
-            Space::Mail,
-            Space::Mail,
-        );
+        let shown = spaces(&accounts, Space::Mail);
         assert!(!shown.switch_visible);
         assert_eq!(shown.forced, Some(Space::Calendar));
     }
 
     #[test]
-    fn the_calendar_toggle_waits_for_an_account_that_offers_one() {
+    fn the_calendar_toggle_is_there_with_any_account() {
+        // A calendar link needs no account that offers a calendar.
         let accounts = [account(1, Provider::Gmail)];
-        let none = spaces(
-            &accounts,
-            &[none_offered()],
-            false,
-            Space::Mail,
-            Space::Mail,
-        );
-        assert!(none.switch_visible && !none.calendar_offered);
-        let some = spaces(
-            &accounts,
-            &[calendar_offers()],
-            false,
-            Space::Mail,
-            Space::Mail,
-        );
-        assert!(some.calendar_offered);
-        // Until the accounts have started, the space shown last decides.
-        let starting = spaces(&accounts, &[], true, Space::Calendar, Space::Calendar);
-        assert!(starting.calendar_offered);
-        let starting = spaces(&accounts, &[], true, Space::Mail, Space::Mail);
-        assert!(!starting.calendar_offered);
+        let shown = spaces(&accounts, Space::Mail);
+        assert!(shown.switch_visible && shown.calendar_offered);
+        assert_eq!(shown.forced, None);
     }
 
     #[test]
-    fn a_calendar_that_went_away_sends_the_window_back_to_mail() {
-        let accounts = [account(1, Provider::Gmail)];
-        let gone = spaces(
-            &accounts,
-            &[none_offered()],
-            false,
-            Space::Calendar,
-            Space::Calendar,
-        );
+    fn without_accounts_a_calendar_on_screen_sends_the_window_back_to_mail() {
+        let gone = spaces(&[], Space::Calendar);
         assert_eq!(gone.forced, Some(Space::Mail));
-        let here = spaces(
-            &accounts,
-            &[none_offered()],
-            false,
-            Space::Calendar,
-            Space::Mail,
-        );
+        let here = spaces(&[], Space::Mail);
         assert_eq!(here.forced, None);
     }
 
     #[test]
     fn with_no_accounts_the_switch_is_hidden() {
-        let shown = spaces(&[], &[], false, Space::Mail, Space::Mail);
-        assert!(!shown.switch_visible);
+        let shown = spaces(&[], Space::Mail);
+        assert!(!shown.switch_visible && !shown.calendar_offered);
         assert_eq!(shown.forced, None);
     }
 

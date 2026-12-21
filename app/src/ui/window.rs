@@ -15,8 +15,8 @@ use mailrs_domain::{
 };
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope,
-    View, Withheld,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope, TriageAction, View,
+    Withheld,
 };
 
 use super::add_account::{Done, Opening, OwnStart};
@@ -271,7 +271,7 @@ pub(crate) fn track_dark_class(window: &adw::Window) {
     });
 }
 
-use mailrs_client::filing::picker::{Mark, filing_choice, label_row_name, shown_name};
+use mailrs_client::filing::picker::{Mark, filing_choice, label_row_name, move_choice, shown_name};
 
 /// The mark of a row that is on the mail, or not.
 fn mark(applied: bool) -> Mark {
@@ -2278,6 +2278,16 @@ impl MainWindow {
         // The rows leave and the toast shows now; the server may take a
         // while, behind a sync pass or a slow connection.
         let asked = targets.len();
+        let reading =
+            if history == History::Skip && action == MailAction::Triage(TriageAction::MarkRead) {
+                targets
+                    .iter()
+                    .cloned()
+                    .map(|target| self.list.begin_read(target))
+                    .collect()
+            } else {
+                Vec::new()
+            };
         let leaving = leaves(&action, &self.shown()).then(|| {
             self.list
                 .retain(|row| !targets.iter().any(|target| covers(target, row)));
@@ -2993,7 +3003,7 @@ impl MainWindow {
                     ));
                     // A calendar account has no mail for the list to read
                     // again.
-                    win.refresh_accounts(if account.provider.serves_mail() {
+                    win.refresh_accounts(if account.serves_mail() {
                         Reload::Yes
                     } else {
                         Reload::No
@@ -4642,7 +4652,8 @@ impl MainWindow {
             &self.core.store_path,
             &self.accounts(),
         );
-        let about = crate::ui::about::About::new(app.can_update(), &page);
+        let season = super::seasonal::current(&self.settings().seasonal);
+        let about = crate::ui::about::About::new(app.can_update(), &page, season);
         if let Some(state) = app.update_state() {
             about.show_update(&state);
         }

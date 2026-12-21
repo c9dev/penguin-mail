@@ -18,8 +18,8 @@ Allow keeps the answer.
 
 ## Installing a release
 
-Choose the zip for your Mac and `arm64` on an Apple Silicon Mac or `x86_64`
-on an Intel Mac from the [latest release](https://github.com/c9dev/penguin-mail/releases/latest).
+Choose the zip for your Mac, `arm64` on an Apple Silicon Mac, from the
+[latest release](https://github.com/c9dev/penguin-mail/releases/latest).
 Unzip the download, move the app to Applications, and open it in Finder.
 Neither app needs Homebrew on the computer where you use it. The SwiftUI app
 has no library of its own beyond macOS's. The legacy app includes its GTK
@@ -40,11 +40,12 @@ app (`macos.yml`) separately. Apple silicon builds run on GitHub's macOS 26
 runners for the SwiftUI app and macOS 15 for the legacy one. GitHub has no
 Intel runner with macOS 26, so the Intel SwiftUI app is cross-compiled on
 Apple silicon (`scripts/build-macos-app.sh --arch x86_64`) and is not
-started in CI. The Intel legacy app builds on an Intel macOS 15 runner. Each
-legacy zip contains `Penguin Mail.app`, including GTK, libadwaita, image
-loaders, icons, fonts configuration and translations. WebKit and the other
-Apple frameworks come from macOS. Homebrew is needed on the legacy build
-machine only.
+started in CI. The Intel legacy app is paused: Homebrew stopped shipping
+Intel bottles, and building GTK's stack from source on an Intel runner takes
+longer than a job may run. The legacy zip contains `Penguin Mail.app`,
+including GTK, libadwaita, image loaders, icons, fonts configuration and
+translations. WebKit and the other Apple frameworks come from macOS. Homebrew
+is needed on the legacy build machine only.
 
 The legacy app's minimum macOS version is taken from the bundled binaries,
 so a dependency built for a newer macOS cannot silently raise the

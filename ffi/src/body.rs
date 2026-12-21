@@ -126,6 +126,7 @@ pub fn body_html(lines: Vec<BodyLine>) -> String {
                                 italic: span.italic,
                                 strike: span.strike,
                                 code: span.code,
+                                ..Style::default()
                             },
                             link: span.link,
                             image: span.image,

@@ -160,6 +160,7 @@ pub enum Route {
 pub const MAIL_ONLY: &[&str] = &[
     "mute",
     "label",
+    "move-to",
     "tag",
     "undo",
     "remind-custom",

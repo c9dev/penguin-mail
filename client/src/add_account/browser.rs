@@ -398,6 +398,12 @@ fn again_with(
     sign_in: Option<&GmailSignIn>,
     route: impl Fn(Browser) -> Route,
 ) -> Again {
+    // A Google account added for its calendar has only the built-in
+    // client's token to renew: no app password, and Online Accounts holds
+    // nothing of it.
+    if account.mail_off {
+        return Again::Browser(Browser::Google);
+    }
     // A Gmail account that reads its mail over IMAP signs in again with a
     // new app password, and one on Online Accounts signs in again there.
     if account.provider == Provider::Gmail && sign_in.is_some_and(GmailSignIn::on_online_accounts) {
@@ -426,6 +432,7 @@ mod tests {
 
     fn account(provider: Provider) -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "dana@example.org".into(),
             state: AccountState::NeedsReauth,

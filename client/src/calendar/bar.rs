@@ -268,6 +268,7 @@ mod tests {
     fn a_calendar_the_person_took_off_the_list_takes_no_new_events() {
         let accounts = [(
             Account {
+                mail_off: false,
                 id: 1,
                 email: "me@example.com".into(),
                 state: AccountState::Ok,

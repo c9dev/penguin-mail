@@ -58,9 +58,15 @@ pub fn locale_dir() -> Option<PathBuf> {
 /// The catalogue directories of this desktop: each folder GLib lists for
 /// data, under `locale`, which is where a GNU package's words go.
 fn system_catalogues() -> impl Iterator<Item = PathBuf> {
-    gtk::glib::system_data_dirs()
-        .into_iter()
+    // What GLib lists: `XDG_DATA_DIRS`, or its two defaults when that is
+    // unset or empty. Only absolute folders count.
+    let named = std::env::var_os("XDG_DATA_DIRS").filter(|value| !value.is_empty());
+    let dirs = named.unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    std::env::split_paths(&dirs)
+        .filter(|share| share.is_absolute())
         .map(|share| share.join("locale"))
+        .collect::<Vec<_>>()
+        .into_iter()
 }
 
 /// The catalogue directories under the prefix `above`, in the order they

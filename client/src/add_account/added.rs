@@ -209,6 +209,7 @@ mod tests {
 
     fn account(provider: Provider) -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "dana@fastmail.com".into(),
             state: AccountState::Ok,

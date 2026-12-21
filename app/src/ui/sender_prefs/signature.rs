@@ -37,6 +37,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .accepts_tab(false)
         .build();
     text.buffer().set_text(&choice.text);
+    crate::ui::signature_paste::keep_formatting(&text);
     crate::ui::name(&text, &title);
     let help = choice.help.clone();
     crate::ui::describe(&text, &title, &help);

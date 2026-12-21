@@ -734,3 +734,5 @@ Each question has You above it. What it did folds the turn's thoughts and tool c
 Detach sits before the window controls and moves the same chat into its own window. The main window controls appear above the assistant while it is docked and open, and above the message or calendar when the assistant is closed or detached. Dock returns it to the mail window, preserving your question, file chips and pending approval. Closing the detached window docks the chat and hides it. Ctrl+J in the mail window presents a detached chat. Stop declines a pending approval and stops the turn.
 
 On a Mac the pane and Settings > AI work the same way, with Command-J for Ctrl+J. Skill scripts are the one difference: they need Linux's sandbox, so the Skills group says they are unavailable and offers no Allow Network. See [macos-native.md](macos-native.md).
+
+Original file bytes stay only while an answer is running. History keeps their descriptions; later questions can request the attachment again.

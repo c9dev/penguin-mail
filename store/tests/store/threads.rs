@@ -536,7 +536,7 @@ fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
 
 #[test]
 fn sent_sorts_and_dates_a_conversation_by_the_newest_message_sent() {
-    let (conn, a) = common::db();
+    let (conn, a) = crate::common::db();
     store(
         &conn,
         &[
@@ -582,7 +582,7 @@ fn sent_sorts_and_dates_a_conversation_by_the_newest_message_sent() {
 
 #[test]
 fn sent_date_follows_a_message_leaving_the_folder() {
-    let (conn, a) = common::db();
+    let (conn, a) = crate::common::db();
     store(
         &conn,
         &[

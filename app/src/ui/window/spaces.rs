@@ -178,13 +178,7 @@ impl MainWindow {
     /// none does. The first read also goes back to the space shown last.
     pub(super) fn accounts_for_calendar(self: &Rc<Self>, accounts: &[Account]) {
         let remembered = self.settings().space;
-        let shown = mailrs_client::calendar::spaces::spaces(
-            accounts,
-            &started,
-            waiting,
-            remembered,
-            self.space(),
-        );
+        let shown = mailrs_client::calendar::spaces::spaces(accounts, self.space());
         self.sidebar.set_calendar_offered(shown.calendar_offered);
         self.sidebar.set_switch_visible(shown.switch_visible);
         if let Some(space) = shown.forced {

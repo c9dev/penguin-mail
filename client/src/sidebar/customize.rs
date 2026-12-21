@@ -368,6 +368,7 @@ mod tests {
 
     fn account(email: &str) -> (Account, Vec<Label>) {
         let account = Account {
+            mail_off: false,
             id: 1,
             email: email.into(),
             state: mailrs_domain::AccountState::Ok,

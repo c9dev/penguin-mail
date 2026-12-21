@@ -224,12 +224,8 @@ impl Shortcut {
     /// What the dialog's line says. The label key opens the label picker,
     /// so its line reads the way the picker words itself for `filing`.
     pub fn line(&self, filing: Filing) -> String {
-        // Gmail's own `v` line keeps Gmail's name for it.
-        match self
-            .keys
-            .iter()
-            .any(|k| k.action == "win.label" && k.trigger != "v")
-        {
+        // Gmail's own `v` line is its own action and keeps Gmail's name for it.
+        match self.keys.iter().any(|k| k.action == "win.label") {
             true => filing.shortcut_line(),
             false => (self.description)(),
         }
@@ -310,7 +306,7 @@ pub static GMAIL_SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         section: Section::Organizing,
         description: || gettext("Move to"),
-        keys: &[letter("v", "win.label")],
+        keys: &[letter("v", "win.move-to")],
     },
     Shortcut {
         section: Section::Organizing,
@@ -549,11 +545,22 @@ pub static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Writing,
-        description: || gettext("Bold, italic, link"),
+        description: || gettext("Bold, italic, underline, link"),
         keys: &[
             composer("<Primary>b"),
             composer("<Primary>i"),
+            composer("<Primary>u"),
             composer("<Primary>k"),
+        ],
+    },
+    Shortcut {
+        section: Section::Writing,
+        description: || gettext("Align left, center, right or justify"),
+        keys: &[
+            composer("<Primary><Shift>l"),
+            composer("<Primary><Shift>e"),
+            composer("<Primary><Shift>r"),
+            composer("<Primary><Shift>j"),
         ],
     },
     Shortcut {

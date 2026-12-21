@@ -83,6 +83,7 @@ mod tests {
 
     fn microsoft(name: &str) -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "dana@contoso.com".into(),
             state: AccountState::Ok,

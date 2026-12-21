@@ -16,7 +16,7 @@ use gtk::glib;
 use mailrs_domain::AccountId;
 use mailrs_domain::calendar::Calendar;
 use mailrs_domain::calendar::list;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_sync::{Permitted, SyncError, Withheld};
 
 use super::CalendarView;

@@ -10,7 +10,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{Datelike, Days, NaiveDate};
 use gtk::{gdk, gio, glib};
-use mailrs_domain::calendar::Calendar;
+use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::Waiting;

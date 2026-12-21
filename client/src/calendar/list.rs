@@ -7,8 +7,8 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::{Datelike, Days, NaiveDate};
-use mailrs_domain::calendar::Calendar;
 use mailrs_domain::calendar::list;
+use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_domain::translate::{date_locale, fill, gettext};
 use mailrs_domain::{Account, AccountId, AccountState, Provider};
 use mailrs_store::services::Miss;
@@ -54,15 +54,36 @@ pub struct SidebarAccount {
     /// Calendar offers only New Calendar and the rows lose Unsubscribe.
     pub subscribes: bool,
     pub provider: Provider,
+    /// Added for its calendar and contacts beside a mail account at the
+    /// same address.
+    pub mail_off: bool,
     pub state: AccountState,
+    /// Why a subscription's last read failed, by calendar id. The rows
+    /// carry a quiet mark and the reason.
+    pub problems: HashMap<String, String>,
 }
 
 impl SidebarAccount {
+    /// The holder of the calendars subscribed to by link, which the list
+    /// shows as its own group rather than as an account.
+    pub fn is_feeds(&self) -> bool {
+        self.provider == Provider::Feeds
+    }
+
+    /// What the account's heading says: its address, or for the holder of
+    /// subscriptions, their group's name.
+    pub fn title(&self) -> String {
+        match self.is_feeds() {
+            true => gettext("Subscriptions"),
+            false => self.address.clone(),
+        }
+    }
+
     /// The account holds calendars and no mail. The mail sidebar has no
     /// heading for it, so its heading here carries Sign In Again and
     /// Remove Account.
     pub fn calendar_only(&self) -> bool {
-        !self.provider.serves_mail()
+        !self.provider.serves_mail() || self.mail_off
     }
 
     /// A calendar account whose server stopped taking its password: the
@@ -110,7 +131,9 @@ pub fn sidebar_accounts(
                 changeable: offers.calendar_list,
                 subscribes: offers.subscriptions,
                 provider: account.provider,
+                mail_off: account.mail_off,
                 state: account.state,
+                problems: HashMap::new(),
             }
         })
         .collect()
@@ -143,6 +166,15 @@ pub fn take_off_the_list(
 /// keeps its heading all the same: Sign In Again and Remove Account are
 /// nowhere else.
 pub fn shows_heading(account: &SidebarAccount) -> bool {
+    // The subscriptions' group has nothing to say without a subscription.
+    if account.is_feeds() {
+        return match &account.reach {
+            CalendarReach::Calendars(list) | CalendarReach::PrimaryOnly(list) => {
+                !list.is_empty() || !account.hidden.is_empty()
+            }
+            _ => false,
+        };
+    }
     account.calendar_only()
         || !matches!(&account.reach, CalendarReach::Calendars(list) if list.is_empty() && !account.hidden.is_empty())
 }
@@ -165,6 +197,8 @@ pub enum RowItem {
     Rename,
     Delete,
     Unsubscribe,
+    /// Read a subscription again now.
+    Refresh,
 }
 
 /// What a calendar row's menu offers: hiding and a colour for every
@@ -189,6 +223,9 @@ pub fn row_menu(calendar: &Calendar, changeable: bool, subscribes: bool) -> Vec<
     if allows.unsubscribe && subscribes {
         items.push(RowItem::Unsubscribe);
     }
+    if calendar.access == Access::Feed {
+        items.push(RowItem::Refresh);
+    }
     items
 }
 
@@ -196,7 +233,7 @@ pub fn row_menu(calendar: &Calendar, changeable: bool, subscribes: bool) -> Vec<
 /// whose calendars the sidebar lists.
 pub fn adding_accounts(rows: &[SidebarAccount]) -> Vec<(AccountId, String)> {
     rows.iter()
-        .filter(|row| row.changeable)
+        .filter(|row| row.changeable && !row.is_feeds())
         .filter(|row| {
             matches!(
                 row.reach,
@@ -393,6 +430,14 @@ pub enum ListChange {
         account: AccountId,
         kind: AddKind,
     },
+    /// Asked to read a subscription again now.
+    Refresh {
+        account: AccountId,
+        calendar: String,
+    },
+    /// Asked to subscribe to a calendar by its link, which opens a dialog.
+    /// It belongs to no account.
+    Link,
 }
 
 /// What a screen reader hears after a calendar's name: its account's
@@ -776,6 +821,7 @@ mod tests {
 
     fn account(id: AccountId, email: &str) -> Account {
         Account {
+            mail_off: false,
             id,
             email: email.into(),
             state: AccountState::Ok,
@@ -853,7 +899,9 @@ mod tests {
                 changeable: true,
                 subscribes: true,
                 provider: Provider::Gmail,
+                mail_off: false,
                 state: AccountState::Ok,
+                problems: HashMap::new(),
             }]
         );
     }
@@ -1193,6 +1241,37 @@ mod tests {
                 RowItem::Delete
             ]
         );
+    }
+
+    #[test]
+    fn a_subscription_by_link_offers_refresh_rename_and_unsubscribe_but_never_delete() {
+        let mut feed = calendar("feed");
+        feed.access = Access::Feed;
+        let items = row_menu(&feed, true, true);
+        for item in [RowItem::Refresh, RowItem::Rename, RowItem::Unsubscribe] {
+            assert!(items.contains(&item), "{item:?}");
+        }
+        assert!(!items.contains(&RowItem::Delete));
+    }
+
+    #[test]
+    fn the_subscriptions_group_shows_only_while_it_holds_a_calendar() {
+        let group = |list: Vec<Calendar>| SidebarAccount {
+            id: 9,
+            address: "holder".into(),
+            reach: CalendarReach::Calendars(list),
+            hidden: Vec::new(),
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Feeds,
+            mail_off: false,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        assert!(!shows_heading(&group(Vec::new())));
+        assert!(shows_heading(&group(vec![calendar("feed")])));
+        assert_eq!(group(Vec::new()).title(), "Subscriptions");
+        assert!(adding_accounts(&[group(vec![calendar("feed")])]).is_empty());
     }
 
     #[test]
@@ -1555,7 +1634,9 @@ mod tests {
             changeable: true,
             subscribes: true,
             provider: Provider::Gmail,
+            mail_off: false,
             state: AccountState::Ok,
+            problems: HashMap::new(),
         };
         let muted: HashSet<String> = [crate::settings::muted_key(1, "work")].into();
         let day = d2(2026, 12, 18);
@@ -1604,7 +1685,9 @@ mod tests {
             changeable: true,
             subscribes: true,
             provider: Provider::Gmail,
+            mail_off: false,
             state: AccountState::Ok,
+            problems: HashMap::new(),
         };
         let day = d2(2026, 12, 18);
         let mini = || mini_month(day, day, None, day, &HashSet::new());

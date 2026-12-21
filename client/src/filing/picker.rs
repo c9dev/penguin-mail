@@ -81,6 +81,26 @@ pub fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Pre
     }
 }
 
+/// What choosing a row does when the picker was opened as Move to: on a
+/// label account a row not yet on the mail puts it there and takes the
+/// mail out of the mailbox it is shown in, as a drop onto that label does.
+pub fn move_choice(
+    filing: Filing,
+    account_id: AccountId,
+    id: &str,
+    name: &str,
+    applied: bool,
+) -> Press {
+    match filing {
+        Filing::Labels if !applied => Press::Drop(Mailbox::Label {
+            account_id,
+            label_id: id.to_string(),
+            name: name.to_string(),
+        }),
+        _ => filing_choice(filing, id, name, applied),
+    }
+}
+
 /// Whether choosing a row with `mark` removes its label, adds it or moves
 /// the mail.
 pub fn choice(filing: Filing, mark: Mark) -> Choice {
@@ -345,6 +365,35 @@ impl Picker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn move_to_on_a_label_account_puts_the_label_on_and_leaves_the_mailbox() {
+        let label = Mailbox::Label {
+            account_id: 3,
+            label_id: "Label_5".into(),
+            name: "Receipts".into(),
+        };
+        assert_eq!(
+            move_choice(Filing::Labels, 3, "Label_5", "Receipts", false),
+            Press::Drop(label.clone())
+        );
+        let inbox = Mailbox::Standard {
+            account_id: 3,
+            which: Standard::Inbox,
+        };
+        assert_eq!(
+            crate::moving::move_action(&inbox, &label),
+            Ok(TriageAction::Relabel {
+                add: vec![MailSet::Mailbox("Label_5".into())],
+                remove: vec![MailSet::Role(Role::Inbox)],
+            })
+        );
+        // A label the mail carries already still comes off, as in the picker.
+        assert_eq!(
+            move_choice(Filing::Labels, 3, "Label_5", "Receipts", true),
+            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
+        );
+    }
 
     fn label(id: &str) -> Label {
         Label {

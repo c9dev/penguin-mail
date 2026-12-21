@@ -149,6 +149,7 @@ mod tests {
             .iter()
             .enumerate()
             .map(|(i, email)| Account {
+                mail_off: false,
                 id: i as i64 + 1,
                 email: (*email).into(),
                 state: AccountState::Ok,

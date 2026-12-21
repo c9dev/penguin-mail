@@ -419,6 +419,7 @@ mod tests {
     #[test]
     fn a_mailbox_of_a_removed_account_is_gone() {
         let account = |id| Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.com"),
             state: AccountState::Ok,

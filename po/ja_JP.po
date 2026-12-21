@@ -17147,6 +17147,280 @@ msgstr "迷惑メールではないとする"
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
 
+#: client/src/contacts/commands.rs:104
+#, fuzzy
+msgid "New Contact"
+msgstr "新しい連絡先"
+
+#: client/src/contacts/commands.rs:111
+#, fuzzy
+msgid "Edit Card"
+msgstr "下書きを編集"
+
+#: client/src/contacts/commands.rs:155
+msgid "Find"
+msgstr ""
+
+#: client/src/contacts/lists.rs:647
+#, fuzzy
+msgid "{count} contact selected"
+msgid_plural "{count} contacts selected"
+msgstr[0] "{count} 件選択中"
+
+#: client/src/filing/picker.rs:62
+#, fuzzy
+msgid "{label}, on some of this mail"
+msgstr "{label}、このメールに設定済み"
+
+#: client/src/invitation/answers.rs:160
+#, fuzzy
+msgid "This event has no time to move"
+msgstr "このメッセージには記憶できる差出人がありません。"
+
+#: client/src/invitation/card.rs:572
+#, fuzzy
+msgid "{name}: {said}"
+msgstr "{name}、{address}"
+
+#: client/src/key_import.rs:245
+#, fuzzy
+msgid "Importing keys is turned off in the demo."
+msgstr "プロジェクトでドライブがオフになっています。"
+
+#: client/src/preferences/ai/connections.rs:193
+msgid ""
+"Could not keep the key in the keychain ({reason}). It works until you quit."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:48
+msgid ""
+"Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
+"A skill's instructions still work."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:216
+#, fuzzy
+msgid "Could not make the skills folder: {reason}"
+msgstr "フォルダーを作成できませんでした: {reason}"
+
+#: ffi/src/calendar/spaces.rs:326
+#, fuzzy
+msgid "Go to Date…"
+msgstr "日付へ移動"
+
+#: ffi/src/categories.rs:169
+#, fuzzy
+msgid "Allow Categorize Sender"
+msgstr "差出人のカテゴリを設定"
+
+#: ffi/src/commands.rs:153
+msgid "Make Text Bigger"
+msgstr ""
+
+#: ffi/src/commands.rs:154
+msgid "Make Text Smaller"
+msgstr ""
+
+#: ffi/src/commands.rs:155
+#, fuzzy
+msgid "Normal Text Size"
+msgstr "標準の文字サイズ"
+
+#: ffi/src/drafts.rs:55
+#, fuzzy
+msgid "This conversation has no draft."
+msgstr "このスレッド"
+
+#: ffi/src/settings/servers.rs:109
+#, fuzzy
+msgid "That account is gone."
+msgstr "そのアカウントは接続されていません。"
+
+#: ffi/src/setup.rs:557
+#, fuzzy
+msgid "Session"
+msgstr "セッション URL"
+
+#: ffi/src/templates.rs:125
+#, fuzzy
+msgid "That template is gone."
+msgstr "テンプレートを保存しました"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:42
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:99
+#, fuzzy
+msgid "Card"
+msgstr "下書きを編集"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Gmail の設定を変更"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "アドレスをコピーしました"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#, fuzzy
+msgid "Header Fields"
+msgstr "項目を削除"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#, fuzzy
+msgid "Italic"
+msgstr "イタリア語"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Bulleted List"
+msgstr "{list} を削除しました。"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Numbered List"
+msgstr "繰り返す回数"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#, fuzzy
+msgid "To:"
+msgstr "宛先"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#, fuzzy
+msgid "Cc:"
+msgstr "Cc"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#, fuzzy
+msgid "Subject:"
+msgstr "件名"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#, fuzzy
+msgid "From:"
+msgstr "差出人"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#, fuzzy
+msgid "Remove Link"
+msgstr "削除"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#, fuzzy
+msgid "Strikethrough"
+msgstr "取り消し線（Ctrl+Shift+X）"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#, fuzzy
+msgid "Code"
+msgstr "コードをコピー"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "段落"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail の起動中にこの時刻に送信します。トレイでの動作中も送信します。"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "連絡先をオフにする"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "連絡先をオフにする"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "ページを読み取り中…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "差出人のカテゴリを設定"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:134
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "「{name}」を作成しました"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "連絡先を表示"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "共有メールボックスを追加"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "{account}の署名"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#. The keychain would not give the password up: the person clicked
+#. Deny, or the other app's owner declined. Reading it again would
+#. ask the same question, so only a new sign-in helps.
+#: sync/src/passwords.rs:23
+msgid "The keychain would not give Penguin Mail this account’s password."
+msgstr ""
+
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "次回起動まで容量の警告を非表示"
 
@@ -17451,3 +17725,7 @@ msgstr "{folder}に移動"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar}（{account}）"
+
+#, fuzzy
+#~ msgid "Mailbox"
+#~ msgstr "メールボックス"

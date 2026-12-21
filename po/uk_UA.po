@@ -17629,6 +17629,283 @@ msgstr "Позначити як не спам"
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
 
+#: client/src/contacts/commands.rs:104
+#, fuzzy
+msgid "New Contact"
+msgstr "Новий контакт"
+
+#: client/src/contacts/commands.rs:111
+#, fuzzy
+msgid "Edit Card"
+msgstr "Змінити чернетку"
+
+#: client/src/contacts/commands.rs:155
+msgid "Find"
+msgstr ""
+
+#: client/src/contacts/lists.rs:647
+#, fuzzy
+msgid "{count} contact selected"
+msgid_plural "{count} contacts selected"
+msgstr[0] "Вибрано: {count}"
+msgstr[1] "Вибрано: {count}"
+msgstr[2] "Вибрано: {count}"
+
+#: client/src/filing/picker.rs:62
+#, fuzzy
+msgid "{label}, on some of this mail"
+msgstr "{label}, на цьому листі"
+
+#: client/src/invitation/answers.rs:160
+#, fuzzy
+msgid "This event has no time to move"
+msgstr "У цього повідомлення немає відправника, якого можна запам'ятати."
+
+#: client/src/invitation/card.rs:572
+#, fuzzy
+msgid "{name}: {said}"
+msgstr "{name}, {address}"
+
+#: client/src/key_import.rs:245
+#, fuzzy
+msgid "Importing keys is turned off in the demo."
+msgstr "Drive вимкнено у вашому проєкті."
+
+#: client/src/preferences/ai/connections.rs:193
+msgid ""
+"Could not keep the key in the keychain ({reason}). It works until you quit."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:48
+msgid ""
+"Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
+"A skill's instructions still work."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:216
+#, fuzzy
+msgid "Could not make the skills folder: {reason}"
+msgstr "Не вдалося створити теку: {reason}"
+
+#: ffi/src/calendar/spaces.rs:326
+#, fuzzy
+msgid "Go to Date…"
+msgstr "Перейти до дати"
+
+#: ffi/src/categories.rs:169
+#, fuzzy
+msgid "Allow Categorize Sender"
+msgstr "Визначити категорію відправника"
+
+#: ffi/src/commands.rs:153
+msgid "Make Text Bigger"
+msgstr ""
+
+#: ffi/src/commands.rs:154
+msgid "Make Text Smaller"
+msgstr ""
+
+#: ffi/src/commands.rs:155
+#, fuzzy
+msgid "Normal Text Size"
+msgstr "Звичайний розмір тексту"
+
+#: ffi/src/drafts.rs:55
+#, fuzzy
+msgid "This conversation has no draft."
+msgstr "Ця розмова"
+
+#: ffi/src/settings/servers.rs:109
+#, fuzzy
+msgid "That account is gone."
+msgstr "Цей обліковий запис не під'єднано."
+
+#: ffi/src/setup.rs:557
+#, fuzzy
+msgid "Session"
+msgstr "URL сеансу"
+
+#: ffi/src/templates.rs:125
+#, fuzzy
+msgid "That template is gone."
+msgstr "Шаблон збережено"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:42
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:99
+#, fuzzy
+msgid "Card"
+msgstr "Змінити чернетку"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Змінювати налаштування Gmail"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "Адресу скопійовано"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#, fuzzy
+msgid "Header Fields"
+msgstr "Вилучити поле"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#, fuzzy
+msgid "Italic"
+msgstr "Італійська"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Bulleted List"
+msgstr "Видалено: {list}."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Numbered List"
+msgstr "Кількість разів"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#, fuzzy
+msgid "To:"
+msgstr "Кому"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#, fuzzy
+msgid "Cc:"
+msgstr "Копія"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#, fuzzy
+msgid "Subject:"
+msgstr "Тема"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#, fuzzy
+msgid "From:"
+msgstr "Від"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#, fuzzy
+msgid "Remove Link"
+msgstr "Прибрати"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#, fuzzy
+msgid "Strikethrough"
+msgstr "Закреслений (Ctrl+Shift+X)"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#, fuzzy
+msgid "Code"
+msgstr "Скопіювати код"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "Абзац"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail надішле його в цей час, якщо працюватиме, навіть у системному "
+"лотку."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "Вимкнути контакти"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "Вимкнути контакти"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "Читання сторінки…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "Визначити категорію відправника"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:134
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "Створено «{name}»"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "Показати контакти"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "Додати спільну поштову скриньку"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "Підпис для {account}"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#. The keychain would not give the password up: the person clicked
+#. Deny, or the other app's owner declined. Reading it again would
+#. ask the same question, so only a new sign-in helps.
+#: sync/src/passwords.rs:23
+msgid "The keychain would not give Penguin Mail this account’s password."
+msgstr ""
+
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Сховати попередження про сховище до наступного запуску"
 
@@ -17933,3 +18210,7 @@ msgstr "Перемістити до {folder}"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Mailbox"
+#~ msgstr "Пошта"

@@ -1290,9 +1290,14 @@ pub fn rich_signature_change(
 /// `body` with its signature swapped from `old` to `new`, by the rule
 /// [`rich_signature_change`] gives, for a frontend that holds the body as
 /// blocks rather than in an editor. `None` when nothing changes.
-pub fn swap_rich_signature(body: &RichBody, old: &str, new: &str) -> Option<RichBody> {
+pub fn swap_rich_signature(
+    body: &RichBody,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<RichBody> {
     let (first, removed, replacement) =
-        rich_signature_change(body.blocks.iter().cloned(), old, new)?;
+        rich_signature_change(body.blocks.iter().cloned(), old, new, separator)?;
     let mut blocks = body.blocks.clone();
     blocks.splice(first..first + removed, replacement.blocks);
     Some(RichBody { blocks })
@@ -2968,14 +2973,14 @@ mod tests {
     #[test]
     fn a_swapped_rich_signature_keeps_the_words_and_the_quote() {
         let typed = "Hello\n\nOn Monday, Ann wrote:\n> Original message";
-        let body = RichBody::from_markdown(&with_signature(typed, "Ann Lee"));
-        let swapped = swap_rich_signature(&body, "Ann Lee", "Bo Peep").expect("it changes");
+        let body = RichBody::from_markdown(&with_signature(typed, "Ann Lee", true));
+        let swapped = swap_rich_signature(&body, "Ann Lee", "Bo Peep", true).expect("it changes");
         assert_eq!(
             swapped,
-            RichBody::from_markdown(&with_signature(typed, "Bo Peep"))
+            RichBody::from_markdown(&with_signature(typed, "Bo Peep", true))
         );
         assert_eq!(
-            swap_rich_signature(&body, "Cy", "Bo Peep"),
+            swap_rich_signature(&body, "Cy", "Bo Peep", true),
             None,
             "an edited one stays"
         );

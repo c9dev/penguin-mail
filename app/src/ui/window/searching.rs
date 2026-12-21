@@ -6,8 +6,11 @@
 //! computer, and from three letters on over the servers too.
 
 use std::rc::{Rc, Weak};
+use std::time::Duration;
 
 use adw::prelude::*;
+use gtk::glib;
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Target, ThreadSummary};
 use mailrs_sync::{Listing, Loaded, Scope, View};
 

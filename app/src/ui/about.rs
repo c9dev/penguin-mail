@@ -98,7 +98,11 @@ pub struct About {
 }
 
 impl About {
-    pub fn new(can_update: bool, page: &Page) -> Rc<About> {
+    pub fn new(
+        can_update: bool,
+        page: &Page,
+        season: Option<mailrs_client::seasonal::Holiday>,
+    ) -> Rc<About> {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)

@@ -70,6 +70,8 @@ pub fn list_edit_of(change: &ListChange) -> Option<AccountId> {
         | ListChange::Unsubscribe { account, .. }
         | ListChange::Add { account, .. } => Some(*account),
         ListChange::Birthdays(_)
+        | ListChange::Link
+        | ListChange::Refresh { .. }
         | ListChange::Listed { .. }
         | ListChange::Shown { .. }
         | ListChange::Muted { .. }

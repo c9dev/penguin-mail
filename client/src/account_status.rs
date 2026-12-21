@@ -159,6 +159,7 @@ mod tests {
 
     fn account(id: i64, email: &str, state: AccountState) -> Account {
         Account {
+            mail_off: false,
             id,
             email: email.into(),
             state,

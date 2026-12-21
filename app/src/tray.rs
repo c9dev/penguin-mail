@@ -621,6 +621,22 @@ mod tests {
     }
 
     #[test]
+    fn a_holiday_sends_its_own_pixmap_and_no_name() {
+        use ksni::Tray;
+        let mut tray = tray(3);
+        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
+        tray.season = vec![ksni::Icon {
+            width: 1,
+            height: 1,
+            data: vec![255, 1, 2, 3],
+        }];
+        assert_eq!(tray.icon_name(), "");
+        assert_eq!(tray.icon_pixmap().len(), 1);
+        tray.unread = 0;
+        assert_eq!(tray.icon_pixmap().len(), 1, "read or unread, the hat stays");
+    }
+
+    #[test]
     fn choosing_an_account_line_asks_to_open_that_inbox() {
         use ksni::Tray;
         use ksni::menu::MenuItem;

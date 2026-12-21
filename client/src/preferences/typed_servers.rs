@@ -120,6 +120,7 @@ mod tests {
 
     fn account(provider: Provider, email: &str) -> Account {
         Account {
+            mail_off: false,
             id: 4,
             email: email.into(),
             state: AccountState::Ok,

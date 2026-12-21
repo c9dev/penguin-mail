@@ -115,6 +115,7 @@ mod tests {
 
     fn account(id: AccountId, provider: Provider) -> Account {
         Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.com"),
             state: mailrs_domain::AccountState::Ok,

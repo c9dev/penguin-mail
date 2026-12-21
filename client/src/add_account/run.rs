@@ -378,6 +378,7 @@ mod tests {
 
     fn dana() -> Account {
         Account {
+            mail_off: false,
             id: 7,
             email: "dana@fastmail.com".into(),
             state: AccountState::Ok,

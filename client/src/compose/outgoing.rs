@@ -127,9 +127,11 @@ impl Outgoing<'_> {
     pub fn signed(&self, mut draft: Draft) -> Draft {
         let account = self.account_email(draft.account_id);
         let template = self.settings.signature_for(&account, &draft.from.email);
+        draft.signature_separator = self.settings.signature_separator;
         draft.markdown = with_signature(
             &draft.markdown,
             &expand_signature(template, &draft.from.email),
+            draft.signature_separator,
         );
         draft.html_signature = expand_html_signature(template, &draft.from.email);
         draft
@@ -243,6 +245,7 @@ mod tests {
             .iter()
             .zip(1..)
             .map(|(email, id)| Account {
+                mail_off: false,
                 id,
                 email: email.to_string(),
                 state: AccountState::Ok,
@@ -278,6 +281,7 @@ mod tests {
         all.insert(
             0,
             Account {
+                mail_off: false,
                 id: 9,
                 email: "robin@cloud.example.org".into(),
                 state: AccountState::Ok,

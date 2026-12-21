@@ -389,6 +389,7 @@ mod tests {
 
     fn account() -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: "dana@example.com".into(),
             state: mailrs_domain::AccountState::Ok,

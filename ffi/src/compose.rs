@@ -1032,19 +1032,19 @@ fn open_from(
 
 /// `data` moved to the address `to`, with the signature of the one it
 /// leaves swapped for the one it takes.
-fn moved_to(data: DraftData, to: &str, template: &str) -> DraftData {
+fn moved_to(data: DraftData, to: &str, template: &str, separator: bool) -> DraftData {
     let old = compose::expand_signature(template, &data.from);
     let new = compose::expand_signature(template, to);
     let (html, markdown) = match data.format {
         WritingFormat::Rich => {
             let body = RichBody::from_html(&data.html);
-            let html = compose::swap_rich_signature(&body, &old, &new)
+            let html = compose::swap_rich_signature(&body, &old, &new, separator)
                 .map_or(data.html.clone(), |swapped| swapped.to_html());
             (html, data.markdown.clone())
         }
         WritingFormat::Markdown => (
             data.html.clone(),
-            compose::restyle_signature(&data.markdown, &old, &new),
+            compose::restyle_signature(&data.markdown, &old, &new, separator),
         ),
     };
     DraftData {
@@ -1538,13 +1538,18 @@ impl PenguinMail {
                 let (html, markdown) = match draft.format {
                     WritingFormat::Rich => {
                         let body = RichBody::from_html(&draft.html);
-                        let html = compose::swap_rich_signature(&body, &old, &new)
-                            .map_or(draft.html.clone(), |swapped| swapped.to_html());
+                        let html = compose::swap_rich_signature(
+                            &body,
+                            &old,
+                            &new,
+                            settings.signature_separator,
+                        )
+                        .map_or(draft.html.clone(), |swapped| swapped.to_html());
                         (html, draft.markdown.clone())
                     }
                     WritingFormat::Markdown => (
                         draft.html.clone(),
-                        compose::restyle_signature(&draft.markdown, &old, &new),
+                        compose::restyle_signature(&draft.markdown, &old, &new, settings.signature_separator),
                     ),
                 };
                 Ok(DraftData {
@@ -1609,7 +1614,12 @@ impl PenguinMail {
                 let address = base.suffixes.address(&base.address, suffix.trim()).ok_or_else(|| {
                     FfiError::failed(gettext("Choose a sender and enter a permitted address suffix."))
                 })?;
-                Ok(moved_to(draft, &address.email, &base.signature))
+                Ok(moved_to(
+                    draft,
+                    &address.email,
+                    &base.signature,
+                    settings.signature_separator,
+                ))
             })
         })
         .await?
@@ -1656,7 +1666,12 @@ impl PenguinMail {
                             &[("reason", &err.to_string())],
                         ))
                     })?;
-                Ok(moved_to(draft, &made.email, &chosen.signature))
+                Ok(moved_to(
+                    draft,
+                    &made.email,
+                    &chosen.signature,
+                    settings.signature_separator,
+                ))
             })
         })
         .await?

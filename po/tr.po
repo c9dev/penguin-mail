@@ -17374,6 +17374,281 @@ msgstr "Gereksiz değil işaretle"
 msgid "Move to {folder}"
 msgstr "{folder} klasörüne taşı"
 
+#: client/src/contacts/commands.rs:104
+#, fuzzy
+msgid "New Contact"
+msgstr "Yeni kişi"
+
+#: client/src/contacts/commands.rs:111
+#, fuzzy
+msgid "Edit Card"
+msgstr "Taslağı Düzenle"
+
+#: client/src/contacts/commands.rs:155
+msgid "Find"
+msgstr ""
+
+#: client/src/contacts/lists.rs:647
+#, fuzzy
+msgid "{count} contact selected"
+msgid_plural "{count} contacts selected"
+msgstr[0] "{count} seçili"
+msgstr[1] "{count} seçili"
+
+#: client/src/filing/picker.rs:62
+#, fuzzy
+msgid "{label}, on some of this mail"
+msgstr "{label}, bu postada"
+
+#: client/src/invitation/answers.rs:160
+#, fuzzy
+msgid "This event has no time to move"
+msgstr "Bu iletinin hatırlanacak bir göndereni yok."
+
+#: client/src/invitation/card.rs:572
+#, fuzzy
+msgid "{name}: {said}"
+msgstr "{name}, {address}"
+
+#: client/src/key_import.rs:245
+#, fuzzy
+msgid "Importing keys is turned off in the demo."
+msgstr "Drive projenizde kapalı."
+
+#: client/src/preferences/ai/connections.rs:193
+msgid ""
+"Could not keep the key in the keychain ({reason}). It works until you quit."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:48
+msgid ""
+"Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
+"A skill's instructions still work."
+msgstr ""
+
+#: client/src/preferences/ai/skills.rs:216
+#, fuzzy
+msgid "Could not make the skills folder: {reason}"
+msgstr "Klasör oluşturulamadı: {reason}"
+
+#: ffi/src/calendar/spaces.rs:326
+#, fuzzy
+msgid "Go to Date…"
+msgstr "Tarihe git"
+
+#: ffi/src/categories.rs:169
+#, fuzzy
+msgid "Allow Categorize Sender"
+msgstr "Göndereni Kategorilendir"
+
+#: ffi/src/commands.rs:153
+msgid "Make Text Bigger"
+msgstr ""
+
+#: ffi/src/commands.rs:154
+msgid "Make Text Smaller"
+msgstr ""
+
+#: ffi/src/commands.rs:155
+#, fuzzy
+msgid "Normal Text Size"
+msgstr "Normal metin boyutu"
+
+#: ffi/src/drafts.rs:55
+#, fuzzy
+msgid "This conversation has no draft."
+msgstr "Bu yazışma"
+
+#: ffi/src/settings/servers.rs:109
+#, fuzzy
+msgid "That account is gone."
+msgstr "Bu hesap bağlı değil."
+
+#: ffi/src/setup.rs:557
+#, fuzzy
+msgid "Session"
+msgstr "Oturum URL'si"
+
+#: ffi/src/templates.rs:125
+#, fuzzy
+msgid "That template is gone."
+msgstr "Şablon kaydedildi"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:42
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:99
+#, fuzzy
+msgid "Card"
+msgstr "Taslağı Düzenle"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Gmail ayarlarını değiştir"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:161
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "Adres kopyalandı"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:164
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
+#, fuzzy
+msgid "Header Fields"
+msgstr "Alanı Kaldır"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#, fuzzy
+msgid "Italic"
+msgstr "İtalyanca"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:204
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:206
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:207
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Bulleted List"
+msgstr "Silindi: {list}."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Numbered List"
+msgstr "Yineleme sayısı"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:222
+#, fuzzy
+msgid "To:"
+msgstr "Kime"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:225
+#, fuzzy
+msgid "Cc:"
+msgstr "Bilgi"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#, fuzzy
+msgid "Subject:"
+msgstr "Konu"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#, fuzzy
+msgid "From:"
+msgstr "Gönderen"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:317
+#, fuzzy
+msgid "Remove Link"
+msgstr "Kaldır"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#, fuzzy
+msgid "Strikethrough"
+msgstr "Üstü Çizili (Ctrl+Shift+X)"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#, fuzzy
+msgid "Code"
+msgstr "Kodu Kopyala"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "Paragraf"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail, sistem tepsisinde olsa bile çalışırken bu saatte gönderir."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "Kişileri kapat"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "Kişileri kapat"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "Sayfa okunuyor…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "Göndereni Kategorilendir"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:134
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "“{name}” oluşturuldu"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "Kişileri göster"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "Paylaşılan Posta Kutusu Ekle"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "{account} için imza"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#. The keychain would not give the password up: the person clicked
+#. Deny, or the other app's owner declined. Reading it again would
+#. ask the same question, so only a new sign-in helps.
+#: sync/src/passwords.rs:23
+msgid "The keychain would not give Penguin Mail this account’s password."
+msgstr ""
+
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Depolama Uyarısını Sonraki Başlatmaya Kadar Gizle"
 
@@ -17688,3 +17963,7 @@ msgstr "{folder} klasörüne taşı"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Mailbox"
+#~ msgstr "Posta Kutuları"

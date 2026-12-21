@@ -619,6 +619,7 @@ mod tests {
         let accounts: Vec<Account> = [(1, "a@x.example"), (2, "b@x.example")]
             .iter()
             .map(|(id, email)| Account {
+                mail_off: false,
                 id: *id,
                 email: email.to_string(),
                 state: AccountState::Ok,

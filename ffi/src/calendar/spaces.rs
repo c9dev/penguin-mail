@@ -379,24 +379,18 @@ impl Owned {
     /// screen moved off one that went away.
     pub(crate) async fn space_switch(self: &Rc<Self>) -> SpaceSwitchData {
         let accounts = self.accounts_for_spaces().await;
-        let mut started = Vec::new();
-        let mut waiting = false;
         let mut asked = Vec::new();
         for account in &accounts {
-            match self.core.account(account.id) {
-                Some(running) => {
-                    let services = running.services();
-                    let offers = services.offers();
-                    if offers.calendar && !offered::withheld_for(Some(services)).calendar {
-                        asked.push(account.id);
-                    }
-                    started.push(offers);
+            if let Some(running) = self.core.account(account.id) {
+                let services = running.services();
+                let offers = services.offers();
+                if offers.calendar && !offered::withheld_for(Some(services)).calendar {
+                    asked.push(account.id);
                 }
-                None => waiting = true,
             }
         }
         let remembered = self.settings.settings().space;
-        let shown = spaces(&accounts, &started, waiting, remembered, self.space.get());
+        let shown = spaces(&accounts, self.space.get());
         if let Some(space) = shown.forced
             && space != self.space.get()
         {

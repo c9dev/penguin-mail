@@ -89,6 +89,7 @@ mod tests {
 
     fn account(provider: Provider, email: &str) -> Account {
         Account {
+            mail_off: false,
             id: 1,
             email: email.into(),
             state: AccountState::Ok,

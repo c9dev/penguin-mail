@@ -48,7 +48,7 @@ extension MainModel {
     public static let everyEffect: [EffectKind] = [
         .listShape, .pullToRefresh, .bookings, .accounts, .rowColors, .rowAppearance, .shortcuts,
         .mailLayout, .smartMailboxes, .vips, .followUps, .categories, .assistant, .textSize,
-        .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices,
+        .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices, .seasonal,
     ]
 
     public static func handling(_ kind: EffectKind) -> EffectHandling {
@@ -71,6 +71,7 @@ extension MainModel {
         case .translation: .elsewhere("Rust offers each open message its card again.")
         case .toolbar: .elsewhere("The system's toolbar customization keeps its own.")
         case .listNotices: .elsewhere("Rust redraws each open conversation's band.")
+        case .seasonal: .elsewhere("The Mac app has no holiday look.")
         }
     }
 
