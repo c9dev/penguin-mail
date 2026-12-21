@@ -508,9 +508,15 @@ impl Builder<'_> {
             return None;
         }
         let offers = (self.source.offers)(account.id);
+        // The name the person gave the account, as GTK's sidebar shows
+        // it. The name mail goes out under is the same person on every
+        // account, so it cannot tell them apart.
         let title = self
             .settings
-            .display_name(&account.email)
+            .account_names
+            .get(&account.email)
+            .filter(|name| !name.trim().is_empty())
+            .cloned()
             .unwrap_or_else(|| account.email.clone());
         let inbox = Mailbox::Standard {
             account_id: account.id,
@@ -836,6 +842,34 @@ mod tests {
             .unwrap();
         assert!(outbox.warning);
         assert_eq!(outbox.icon, "dialog-warning-symbolic");
+    }
+
+    #[test]
+    fn the_heading_is_the_name_given_to_the_account_not_the_sender_name() {
+        let mut settings = Settings::default();
+        let me = |email: &str| crate::compose::SendAsAddress {
+            email: email.into(),
+            name: Some("Anton".into()),
+            default: true,
+            ..Default::default()
+        };
+        for email in ["ann@example.com", "bob@example.com"] {
+            settings.send_as.insert(email.into(), vec![me(email)]);
+        }
+        settings
+            .account_names
+            .insert("ann@example.com".into(), "CDN".into());
+        let two = vec![
+            (account(1, "ann@example.com"), Vec::new()),
+            (account(2, "bob@example.com"), Vec::new()),
+        ];
+        let sidebar = built(&settings, &Counts::default(), &two);
+        let titles: Vec<&str> = sidebar
+            .accounts
+            .iter()
+            .map(|(heading, _)| heading.title.as_str())
+            .collect();
+        assert_eq!(titles, ["CDN", "bob@example.com"]);
     }
 
     #[test]
