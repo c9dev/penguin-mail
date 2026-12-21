@@ -27,20 +27,66 @@ pub enum Unsubscribe {
     BodyLink(String),
 }
 
-/// Words a link uses when it takes the reader off a list, in English,
-/// Portuguese and German. They match what a sender wrote, not what
-/// Penguin Mail says, so they stay here rather than in the po files.
-const LEAVING: [&str; 10] = [
+/// Words a link uses when it takes the reader off a list, in the
+/// languages Penguin Mail is translated into. They match what a sender
+/// wrote, not what Penguin Mail says, so they stay here rather than in the
+/// po files. All lower case.
+const LEAVING: &[&str] = &[
     "unsubscribe",
     "opt out",
     "opt-out",
     "manage preferences",
     "email preferences",
+    // Portuguese
     "cancelar subscrição",
     "anular subscrição",
     "deixar de receber",
+    "cancelar inscrição",
+    "descadastrar",
+    // German
     "abbestellen",
     "abmelden",
+    "austragen",
+    // Spanish
+    "darse de baja",
+    "darte de baja",
+    "cancelar suscripción",
+    "anular suscripción",
+    // French
+    "désabonner",
+    "désinscri",
+    // Italian
+    "disiscriviti",
+    "annulla l'iscrizione",
+    "cancella l'iscrizione",
+    // Polish
+    "wypisz się",
+    "zrezygnuj z subskrypcji",
+    // Romanian
+    "dezabona",
+    // Turkish
+    "abonelikten çık",
+    // Indonesian
+    "berhenti berlangganan",
+    // Vietnamese
+    "hủy đăng ký",
+    // Greek
+    "κατάργηση εγγραφής",
+    // Russian and Ukrainian
+    "отписаться",
+    "відписатися",
+    // Japanese
+    "配信停止",
+    "購読解除",
+    // Korean
+    "수신거부",
+    "수신 거부",
+    "구독 취소",
+    // Chinese
+    "退订",
+    "退訂",
+    "取消订阅",
+    "取消訂閱",
 ];
 
 /// The longest subject a request keeps from the header, in characters.
@@ -84,7 +130,8 @@ pub fn choose(header: &str, one_click: bool) -> Option<Unsubscribe> {
 fn web_link(link: &str) -> bool {
     !link.chars().any(|c| c.is_whitespace() || c.is_control())
         && url::Url::parse(link).is_ok_and(|url| {
-            matches!(url.scheme(), "http" | "https") && url.host_str().is_some_and(|h| !h.is_empty())
+            matches!(url.scheme(), "http" | "https")
+                && url.host_str().is_some_and(|h| !h.is_empty())
         })
 }
 
@@ -577,5 +624,34 @@ mod tests {
                 "HTTPS://shop.example/o?a=1&b=2".into()
             ))
         );
+    }
+
+    /// Each translated language finds its own unsubscribe link.
+    #[test]
+    fn a_body_link_can_read_as_leaving_in_each_translated_language() {
+        for words in [
+            "Darse de baja",
+            "Se désabonner",
+            "Disiscriviti",
+            "Wypisz się",
+            "Dezabonare",
+            "Abonelikten çık",
+            "Berhenti berlangganan",
+            "Hủy đăng ký",
+            "Κατάργηση εγγραφής",
+            "Отписаться",
+            "Відписатися",
+            "配信停止はこちら",
+            "수신거부",
+            "退订",
+            "取消訂閱",
+        ] {
+            let html = format!(r#"<a href="https://news.example/out?u=9">{words}</a>"#);
+            assert_eq!(
+                choose_with_body(None, false, Some(&html)),
+                Some(Unsubscribe::BodyLink("https://news.example/out?u=9".into())),
+                "{words}"
+            );
+        }
     }
 }

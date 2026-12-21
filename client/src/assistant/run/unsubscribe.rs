@@ -499,7 +499,9 @@ impl<A: Accounts> Tools<A> {
             Err(why) => match page {
                 Some(url) => (
                     "failed",
-                    Some(format!("{why}. The person can still leave on the list's page: {url}")),
+                    Some(format!(
+                        "{why}. The person can still leave on the list's page: {url}"
+                    )),
                 ),
                 None => ("failed", Some(why)),
             },
