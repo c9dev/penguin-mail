@@ -131,22 +131,6 @@ msgstr ""
 "Browser hinzu. Penguin Mail ist mit GTK und libadwaita gebaut und passt am "
 "besten zu GNOME, läuft aber auf jeder Linux-Arbeitsumgebung."
 
-#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:54
-msgid "gmail"
-msgstr "gmail"
-
-#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:55
-msgid "email"
-msgstr "E-Mail"
-
-#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:56
-msgid "mail"
-msgstr "Mail"
-
-#: app/data/io.github.c9dev.PenguinMail.metainfo.xml:57
-msgid "inbox"
-msgstr "Posteingang"
-
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:86
 msgid "All your accounts in one inbox, with a reply open"
 msgstr "Alle Ihre Konten in einem Posteingang, mit geöffneter Antwort"
@@ -457,7 +441,7 @@ msgstr "Penguin Mail öffnen"
 msgid "New Message"
 msgstr "Neue Nachricht"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4034
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4050
 msgid "Check for Mail"
 msgstr "Nach E-Mails sehen"
 
@@ -475,7 +459,7 @@ msgstr "Neuigkeiten in {version}"
 msgid "Check for Updates"
 msgstr "Nach Aktualisierungen suchen"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4056
+#: app/src/tray.rs:323 app/src/ui/window.rs:4072
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Beenden"
@@ -518,7 +502,7 @@ msgstr "Neuigkeiten"
 msgid "Website"
 msgstr "Webseite"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4055
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4071
 msgid "Donate"
 msgstr "Spenden"
 
@@ -530,7 +514,7 @@ msgstr "Symbolsätze und ihre Lizenzen"
 msgid "License"
 msgstr "Lizenz"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4054
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4070
 msgid "About Penguin Mail"
 msgstr "Info zu Penguin Mail"
 
@@ -1047,7 +1031,7 @@ msgstr "Ihr Google-Projekt wieder verwenden"
 
 #: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2430
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2446
 msgid "Open Google Cloud"
 msgstr "Google Cloud öffnen"
 
@@ -1149,14 +1133,14 @@ msgstr "Diese Unterhaltung erklären"
 msgid "Choose a Model"
 msgstr "Modell wählen"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4173
-#: app/src/ui/window.rs:4174
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4189
+#: app/src/ui/window.rs:4190
 msgid "Detach"
 msgstr "Abtrennen"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5018 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Schließen"
 
@@ -1393,7 +1377,7 @@ msgstr "{server} bearbeiten"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3764
+#: app/src/ui/window.rs:3780
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -3444,7 +3428,7 @@ msgstr "Erinnerungen stummschalten"
 msgid "Original Color"
 msgstr "Ursprüngliche Farbe"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4015
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4031
 msgid "Refresh"
 msgstr "Aktualisieren"
 
@@ -4518,7 +4502,7 @@ msgstr[1] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4035
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4051
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -5219,7 +5203,7 @@ msgid "Export…"
 msgstr "Exportieren …"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4045
+#: app/src/ui/window.rs:4061
 msgid "Customize Toolbar…"
 msgstr "Werkzeugleiste anpassen…"
 
@@ -5861,7 +5845,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Hide My Email erlauben"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4272
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4288
 msgid "Add an account first"
 msgstr "Fügen Sie zuerst ein Konto hinzu"
 
@@ -6812,7 +6796,7 @@ msgstr ""
 "Eine Benachrichtigung vor jedem Termin, zu den Zeiten, die der Termin oder "
 "sein Kalender festlegt"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4019
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4035
 msgid "Show Declined Events"
 msgstr "Abgelehnte Termine anzeigen"
 
@@ -7418,7 +7402,7 @@ msgstr "Dieses Konto"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4052 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4068 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -8274,7 +8258,7 @@ msgstr "Automatische Antwort …"
 msgid "Rules…"
 msgstr "Regeln …"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4038
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4054
 msgid "Hide My Email…"
 msgstr "Hide My Email …"
 
@@ -9141,7 +9125,7 @@ msgstr "E-Mails konnten nicht geladen werden: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} hinzugefügt. E-Mails werden heruntergeladen …"
 
-#: app/src/ui/window.rs:386 app/src/ui/window.rs:3332
+#: app/src/ui/window.rs:386 app/src/ui/window.rs:3348
 msgid "{account} is signed in again."
 msgstr "{account} ist wieder angemeldet."
 
@@ -9291,76 +9275,76 @@ msgstr "Konten konnten nicht gelesen werden: {reason}"
 msgid "Could not keep the certificate"
 msgstr "Das Zertifikat konnte nicht gespeichert werden"
 
-#: app/src/ui/window.rs:2315
+#: app/src/ui/window.rs:2331
 msgid "Could not delete the mail: {reason}"
 msgstr "Die E-Mails konnten nicht gelöscht werden: {reason}"
 
-#: app/src/ui/window.rs:2428
+#: app/src/ui/window.rs:2444
 msgid "Turn On the {service}"
 msgstr "{service} einschalten"
 
-#: app/src/ui/window.rs:2633 app/src/ui/window.rs:2636
+#: app/src/ui/window.rs:2649 app/src/ui/window.rs:2652
 msgid "Move to Inbox"
 msgstr "In den Posteingang verschieben"
 
-#: app/src/ui/window.rs:2813
+#: app/src/ui/window.rs:2829
 msgid "Search all folders"
 msgstr "In allen Ordnern suchen"
 
-#: app/src/ui/window.rs:2877
+#: app/src/ui/window.rs:2893
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Wählen Sie E-Mails aus einem einzigen Konto aus, um sie zu verschlagworten."
 
-#: app/src/ui/window.rs:2889
+#: app/src/ui/window.rs:2905
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Dieses Konto hat noch keine Schlagwörter. Erstellen Sie eines in Outlook."
 
-#: app/src/ui/window.rs:3010
+#: app/src/ui/window.rs:3026
 msgid "Add an account to reply or forward"
 msgstr "Fügen Sie ein Konto hinzu, um zu antworten oder weiterzuleiten"
 
-#: app/src/ui/window.rs:3115
+#: app/src/ui/window.rs:3131
 msgid "Could not include {file}: {reason}"
 msgstr "{file} konnte nicht eingefügt werden: {reason}"
 
-#: app/src/ui/window.rs:3196
+#: app/src/ui/window.rs:3212
 msgid "The server had already sent this message."
 msgstr "Der Server hatte diese Nachricht bereits gesendet."
 
-#: app/src/ui/window.rs:3201
+#: app/src/ui/window.rs:3217
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Diese Nachricht wurde in einer anderen App abgebrochen und ist nicht mehr in "
 "den Entwürfen."
 
-#: app/src/ui/window.rs:3217 app/src/ui/window.rs:3240
+#: app/src/ui/window.rs:3233 app/src/ui/window.rs:3256
 msgid "Could not open the draft: {reason}"
 msgstr "Der Entwurf konnte nicht geöffnet werden: {reason}"
 
-#: app/src/ui/window.rs:3540
+#: app/src/ui/window.rs:3556
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Diese Ausgabe von Penguin Mail wurde ohne Microsoft-Anmeldung gebaut."
 
-#: app/src/ui/window.rs:3554
+#: app/src/ui/window.rs:3570
 msgid "Continue in your browser"
 msgstr "Im Browser fortfahren"
 
-#: app/src/ui/window.rs:3604
+#: app/src/ui/window.rs:3620
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Diese Ausgabe von Penguin Mail wurde ohne Google-Anmeldung gebaut."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3607
+#: app/src/ui/window.rs:3623
 msgid "Set up your own Google project"
 msgstr "Eigenes Google-Projekt einrichten"
 
-#: app/src/ui/window.rs:3626
+#: app/src/ui/window.rs:3642
 msgid "Get a Release"
 msgstr "Veröffentlichung herunterladen"
 
-#: app/src/ui/window.rs:3750
+#: app/src/ui/window.rs:3766
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9368,84 +9352,84 @@ msgstr ""
 "Die Nachrichten, die der Server zum späteren Senden bereithält, konnten "
 "nicht geprüft werden, daher bleibt {account}: {reason}"
 
-#: app/src/ui/window.rs:3761
+#: app/src/ui/window.rs:3777
 msgid "Remove {account}?"
 msgstr "{account} entfernen?"
 
-#: app/src/ui/window.rs:3780
+#: app/src/ui/window.rs:3796
 msgid "Remove Anyway"
 msgstr "Trotzdem entfernen"
 
-#: app/src/ui/window.rs:3793
+#: app/src/ui/window.rs:3809
 msgid "Removed {account}"
 msgstr "{account} entfernt"
 
-#: app/src/ui/window.rs:3795
+#: app/src/ui/window.rs:3811
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} konnte nicht entfernt werden: {reason}"
 
-#: app/src/ui/window.rs:4028 app/src/ui/window.rs:4126
+#: app/src/ui/window.rs:4044 app/src/ui/window.rs:4142
 msgid "Assistant"
 msgstr "Assistent"
 
-#: app/src/ui/window.rs:4036
+#: app/src/ui/window.rs:4052
 msgid "Add Account…"
 msgstr "Konto hinzufügen …"
 
-#: app/src/ui/window.rs:4037
+#: app/src/ui/window.rs:4053
 msgid "New Smart Mailbox…"
 msgstr "Neues intelligentes Postfach …"
 
-#: app/src/ui/window.rs:4049
+#: app/src/ui/window.rs:4065
 msgid "Customize Mailboxes…"
 msgstr "Postfächer anpassen …"
 
-#: app/src/ui/window.rs:4053 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4069 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: app/src/ui/window.rs:4062 app/src/ui/window.rs:4064
+#: app/src/ui/window.rs:4078 app/src/ui/window.rs:4080
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: app/src/ui/window.rs:4138 app/src/ui/window.rs:4139
+#: app/src/ui/window.rs:4154 app/src/ui/window.rs:4155
 msgid "Dock"
 msgstr "Andocken"
 
-#: app/src/ui/window.rs:4219
+#: app/src/ui/window.rs:4235
 msgid "Open a conversation first."
 msgstr "Öffnen Sie zuerst eine Unterhaltung."
 
-#: app/src/ui/window.rs:4273
+#: app/src/ui/window.rs:4289
 msgid "Add a mail account first"
 msgstr "Fügen Sie zuerst ein E-Mail-Konto hinzu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4594
+#: app/src/ui/window.rs:4610
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender und Kontakte von {account} sind verbunden."
 
-#: app/src/ui/window.rs:4710
+#: app/src/ui/window.rs:4726
 msgid "Open a message from the person first"
 msgstr "Öffnen Sie zuerst eine Nachricht dieser Person"
 
-#: app/src/ui/window.rs:4900
+#: app/src/ui/window.rs:4916
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail zeigt die neue Sprache nach einem Neustart an"
 
-#: app/src/ui/window.rs:4902 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4918 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Neu starten"
 
-#: app/src/ui/window.rs:4967
+#: app/src/ui/window.rs:4983
 msgid "Show Rules"
 msgstr "Regeln anzeigen"
 
-#: app/src/ui/window.rs:4993
+#: app/src/ui/window.rs:5009
 msgid "Messages That Will Not Download"
 msgstr "Nachrichten, die sich nicht herunterladen lassen"
 
-#: app/src/ui/window.rs:4995
+#: app/src/ui/window.rs:5011
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -10559,7 +10543,7 @@ msgstr "{address} ist voll und nimmt eventuell keine neuen E-Mails mehr an"
 msgid "{address} is {percent}% full"
 msgstr "{address} ist zu {percent} % voll"
 
-#: app/src/ui/window/thread.rs:724
+#: app/src/ui/window/thread.rs:729
 msgid "The account is not connected yet."
 msgstr "Das Konto ist noch nicht verbunden."
 
@@ -14860,39 +14844,39 @@ msgstr "Zusammenfassen"
 msgid "Explain"
 msgstr "Erklären"
 
-#: client/src/render.rs:292
+#: client/src/render.rs:316
 msgid "Show or hide this message"
 msgstr "Diese Nachricht ein- oder ausblenden"
 
-#: client/src/render.rs:299
+#: client/src/render.rs:323
 msgid "Contact card for {person}"
 msgstr "Kontaktkarte für {person}"
 
-#: client/src/render.rs:349
+#: client/src/render.rs:373
 msgid "Has an attachment"
 msgstr "Hat einen Anhang"
 
-#: client/src/render.rs:402
+#: client/src/render.rs:426
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:423
+#: client/src/render.rs:447
 msgid "Loading…"
 msgstr "Wird geladen …"
 
-#: client/src/render.rs:428
+#: client/src/render.rs:452
 msgid "This message could not be loaded: {reason}"
 msgstr "Diese Nachricht konnte nicht geladen werden: {reason}"
 
-#: client/src/render.rs:440
+#: client/src/render.rs:464
 msgid "This message could not be displayed"
 msgstr "Diese Nachricht konnte nicht angezeigt werden"
 
-#: client/src/render.rs:458
+#: client/src/render.rs:482
 msgid "Possible phishing links"
 msgstr "Mögliche Phishing-Links"
 
-#: client/src/render.rs:460
+#: client/src/render.rs:484
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
@@ -14900,83 +14884,89 @@ msgstr ""
 "Diese Nachricht enthält möglicherweise irreführende Links. Prüfen Sie das "
 "Ziel, bevor Sie sie öffnen."
 
-#: client/src/render.rs:533
+#: client/src/render.rs:557
 msgid "from"
 msgstr "von"
 
-#: client/src/render.rs:544
+#: client/src/render.rs:568
 msgid "to"
 msgstr "an"
 
-#: client/src/render.rs:558
+#: client/src/render.rs:582
 msgid "delivered-to"
 msgstr "Zustelladresse"
 
-#: client/src/render.rs:561
+#: client/src/render.rs:585
 msgid "cc"
 msgstr "cc"
 
-#: client/src/render.rs:565
+#: client/src/render.rs:589
 msgid "date"
 msgstr "Datum"
 
-#: client/src/render.rs:567
+#: client/src/render.rs:591
 msgid "subject"
 msgstr "Betreff"
 
-#: client/src/render.rs:569
+#: client/src/render.rs:593
 msgid "mailed-by"
 msgstr "gesendet über"
 
-#: client/src/render.rs:572
+#: client/src/render.rs:596
 msgid "signed-by"
 msgstr "signiert von"
 
-#: client/src/render.rs:576
+#: client/src/render.rs:600
 msgid "security"
 msgstr "Sicherheit"
 
-#: client/src/render.rs:578
+#: client/src/render.rs:602
 msgid "Standard encryption (TLS)"
 msgstr "Standardverschlüsselung (TLS)"
 
-#: client/src/render.rs:583
+#: client/src/render.rs:607
 msgid "Not encrypted in transit"
 msgstr "Bei der Übertragung nicht verschlüsselt"
 
-#: client/src/render.rs:652
+#: client/src/render.rs:676
 msgid "Quick Look"
 msgstr "Schnellansicht"
 
-#: client/src/render.rs:655
+#: client/src/render.rs:679
 msgid "Open {file}, {size}"
 msgstr "{file} öffnen, {size}"
 
-#: client/src/render.rs:662
+#: client/src/render.rs:686
 msgid "Save {file}…"
 msgstr "{file} speichern…"
 
-#: client/src/render.rs:669
+#: client/src/render.rs:693
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Alle speichern ({count})"
 msgstr[1] "Alle speichern ({count})"
 
-#: client/src/render.rs:680
+#: client/src/render.rs:704
 msgid "Save every attachment to a folder"
 msgstr "Alle Anhänge in einem Ordner speichern"
 
-#: client/src/render.rs:744
+#: client/src/render.rs:769
 msgid "undisclosed recipients"
 msgstr "Nicht genannte Empfänger"
 
-#: client/src/render.rs:747
+#: client/src/render.rs:772
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} und {count} weitere Person"
 msgstr[1] "{named} und {count} weitere Personen"
 
-#: client/src/render.rs:760
+#: client/src/render.rs:792
+#, fuzzy
+#| msgid "From {address}"
+msgid "me ({address})"
+msgstr "Von {address}"
+
+#: client/src/render.rs:796
 msgid "me"
 msgstr "ich"
 
@@ -17700,6 +17690,18 @@ msgstr "Als kein Spam markieren"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Nach {folder} verschieben"
+
+#~ msgid "gmail"
+#~ msgstr "gmail"
+
+#~ msgid "email"
+#~ msgstr "E-Mail"
+
+#~ msgid "mail"
+#~ msgstr "Mail"
+
+#~ msgid "inbox"
+#~ msgstr "Posteingang"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Speicherwarnung bis zum nächsten Start ausblenden"
