@@ -51,43 +51,102 @@ impl App {
             SendWhen::Now => {
                 let delay = self.settings().undo_send.seconds();
                 match self.window() {
-                    Some(window) if delay > 0 => {
-                        self.pending_sends.set(self.pending_sends.get() + 1);
-                        // Undo and the timer share the one message, and
-                        // whichever runs first takes it. Cloning it for
-                        // Undo cost a copy of every attachment on every
-                        // send.
-                        let held = Rc::new(RefCell::new(Some((draft, built))));
-                        let (undone, app) = (Rc::clone(&held), Rc::clone(self));
-                        window.notice(Notice::UndoSend {
-                            seconds: delay,
-                            undo: Box::new(move || {
-                                let Some((draft, _)) = undone.borrow_mut().take() else {
-                                    return;
-                                };
-                                if let Some(composer) =
-                                    app.open_composer(draft, Signature::AsWritten)
-                                {
-                                    composer.mark_unsaved();
-                                }
-                            }),
-                        });
-                        let app = Rc::clone(self);
-                        // Nothing reaches the outbox until the delay runs
-                        // out, so a message being undone is still only a
-                        // message in hand.
-                        glib::timeout_add_seconds_local_once(delay, move || {
-                            app.pending_sends
-                                .set(app.pending_sends.get().saturating_sub(1));
-                            let taken = held.borrow_mut().take();
-                            if let Some((draft, built)) = taken {
-                                app.send_now(draft, built);
-                            }
-                        });
-                    }
+                    Some(window) if delay > 0 => self.send_after_undo(window, draft, built, delay),
                     _ => self.send_now(draft, built),
                 }
             }
+        }
+    }
+
+    /// Stores the message now, due when the Undo delay ends, so quitting or
+    /// crashing in that time leaves a row the next start sends. Undo takes
+    /// the row back, unless a try has claimed it, and the timer sends it.
+    fn send_after_undo(
+        self: &Rc<Self>,
+        window: Rc<crate::ui::window::MainWindow>,
+        draft: Draft,
+        built: Option<Built>,
+        delay: u32,
+    ) {
+        if self.core.account(draft.account_id).is_none() {
+            return self.reopen(draft, &not_connected());
+        }
+        self.pending_sends.set(self.pending_sends.get() + 1);
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let stored = this.store_for_undo(&draft, built, delay).await;
+            let id = match stored {
+                Ok(id) => id,
+                Err(problem) => {
+                    this.pending_sends
+                        .set(this.pending_sends.get().saturating_sub(1));
+                    return this.reopen(draft, &problem);
+                }
+            };
+            // Undo and the timer share the one draft, and whichever runs
+            // first takes it.
+            let held = Rc::new(RefCell::new(Some(draft)));
+            let (undone, app) = (Rc::clone(&held), Rc::clone(&this));
+            window.notice(Notice::UndoSend {
+                seconds: delay,
+                undo: Box::new(move || {
+                    let Some(draft) = undone.borrow_mut().take() else {
+                        return;
+                    };
+                    let app = Rc::clone(&app);
+                    glib::spawn_future_local(async move { app.undo_send(id, draft).await });
+                }),
+            });
+            let app = Rc::clone(&this);
+            glib::timeout_add_seconds_local_once(delay, move || {
+                app.pending_sends
+                    .set(app.pending_sends.get().saturating_sub(1));
+                let taken = held.borrow_mut().take();
+                if let Some(draft) = taken {
+                    app.send_stored(id, draft);
+                }
+            });
+        });
+    }
+
+    /// Builds the message and writes its row, hidden from every list while
+    /// the delay runs. The error is what to tell the person.
+    async fn store_for_undo(
+        &self,
+        draft: &Draft,
+        built: Option<Built>,
+        delay: u32,
+    ) -> Result<i64, String> {
+        let raw = self.raw_for(draft, built).await?;
+        let (outbox, kept) = (self.core.outbox(), draft.clone());
+        let due = now_millis() + i64::from(delay) * 1000;
+        let item = off_thread(move || queued(&kept, raw, due))
+            .await
+            .map_err(|problem| fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]))?;
+        self.core
+            .call(async move { outbox.keep_for_undo(item).await })
+            .await
+            .map_err(|err| fill(&gettext("Not sent: {reason}"), &[("reason", &err.to_string())]))
+    }
+
+    /// Takes the stored message out of its delay and opens it again, or
+    /// says it is on its way when a try has it already.
+    async fn undo_send(self: &Rc<Self>, id: i64, draft: Draft) {
+        let outbox = self.core.outbox();
+        match self.core.call(async move { outbox.undo(id).await }).await {
+            Ok(true) => {
+                self.scheduled_changed();
+                if let Some(composer) = self.open_composer(draft, Signature::AsWritten) {
+                    composer.mark_unsaved();
+                }
+            }
+            Ok(false) => self.tell_window(Notice::Toast(gettext(
+                "Too late to undo. It is already being sent.",
+            ))),
+            Err(err) => self.tell_window(Notice::Toast(fill(
+                &gettext("Could not undo: {reason}"),
+                &[("reason", &err.to_string())],
+            ))),
         }
     }
 
@@ -270,36 +329,58 @@ impl App {
                 }
             };
             let posted = this.core.call(async move { outbox.post(item).await }).await;
-            match posted {
-                Ok(Posted::Sent(_)) => {
-                    this.contacts_stale.set(true);
-                    this.core.poke(draft.account_id);
-                    this.scheduled_changed();
-                    this.tell_window(Notice::Sent {
-                        said: gettext("Message sent"),
-                        account_id: draft.account_id,
-                        recipients: mailrs_client::contacts::recipients_of(&draft),
-                    });
-                }
-                Ok(Posted::Waiting(_)) => {
-                    this.scheduled_changed();
-                    this.tell_window(Notice::Toast(gettext(
-                        "Waiting in the Outbox. It goes out as soon as it can.",
-                    )));
-                }
-                Ok(Posted::Refused(problem)) => this.reopen(
-                    draft,
-                    &fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]),
-                ),
-                Err(err) => this.reopen(
-                    draft,
-                    &fill(
-                        &gettext("Not sent: {reason}"),
-                        &[("reason", &err.to_string())],
-                    ),
-                ),
-            }
+            this.sent_or_waiting(draft, posted);
         });
+    }
+
+    /// Sends the message `send_after_undo` stored, once its delay is over.
+    fn send_stored(self: &Rc<Self>, id: i64, draft: Draft) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let outbox = this.core.outbox();
+            let posted = this
+                .core
+                .call(async move { outbox.send_one(id).await })
+                .await;
+            this.sent_or_waiting(draft, posted);
+        });
+    }
+
+    /// Says what became of a message sent now.
+    fn sent_or_waiting(
+        self: &Rc<Self>,
+        draft: Draft,
+        posted: Result<Posted, anyhow::Error>,
+    ) {
+        match posted {
+            Ok(Posted::Sent(_)) => {
+                self.contacts_stale.set(true);
+                self.core.poke(draft.account_id);
+                self.scheduled_changed();
+                self.tell_window(Notice::Sent {
+                    said: gettext("Message sent"),
+                    account_id: draft.account_id,
+                    recipients: mailrs_client::contacts::recipients_of(&draft),
+                });
+            }
+            Ok(Posted::Waiting(_)) => {
+                self.scheduled_changed();
+                self.tell_window(Notice::Toast(gettext(
+                    "Waiting in the Outbox. It goes out as soon as it can.",
+                )));
+            }
+            Ok(Posted::Refused(problem)) => self.reopen(
+                draft,
+                &fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]),
+            ),
+            Err(err) => self.reopen(
+                draft,
+                &fill(
+                    &gettext("Not sent: {reason}"),
+                    &[("reason", &err.to_string())],
+                ),
+            ),
+        }
     }
 
     /// Saves `draft` to Gmail and records when to send it.

@@ -168,6 +168,8 @@ pub struct App {
     logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
+    /// Quit has begun: the windows are hidden and what waits is going out.
+    quitting: Cell<bool>,
     /// Hunspell dictionaries already read, by the languages they cover.
     /// Every open composer shares them, because reading one is slow; they
     /// go when the last composer using them closes.
@@ -192,6 +194,9 @@ pub struct App {
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
+
+/// The longest a quit waits for the messages it sends on the way out.
+const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 
 impl App {
     pub fn new(
@@ -277,6 +282,7 @@ impl App {
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
             pending_sends: Cell::new(0),
+            quitting: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
             scheduler_running: Cell::new(false),
@@ -1674,15 +1680,35 @@ impl App {
         add("quit", Box::new(|app| app.quit()));
     }
 
-    /// Quits the whole process, tray included.
-    pub fn quit(&self) {
-        self.gio.quit();
+    /// Quits the whole process, tray included. The windows go at once.
+    /// What waits out its Undo delay or is on its way goes now, and the
+    /// app leaves when that is done or after [`QUIT_WAIT`]. What is not
+    /// out by then keeps its row and goes at the next start, which looks
+    /// in Sent before it sends. A second call leaves at once.
+    pub fn quit(self: &Rc<Self>) {
+        if self.quitting.replace(true) {
+            return self.gio.quit();
+        }
+        for window in gtk::Window::list_toplevels() {
+            window.set_visible(false);
+        }
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let outbox = this.core.outbox();
+            let sending = this
+                .core
+                .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await });
+            if glib::future_with_timeout(QUIT_WAIT, sending).await.is_err() {
+                tracing::info!("a message is still on its way; it goes at the next start");
+            }
+            this.gio.quit();
+        });
     }
 
     /// Starts Penguin Mail again the way it was started, and quits this
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
-    pub fn restart(&self) {
+    pub fn restart(self: &Rc<Self>) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };

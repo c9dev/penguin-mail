@@ -42,10 +42,14 @@ pub struct Queued {
     /// The server's hold, for a message the server sends itself at its
     /// hour. The app sends nothing for it while this is set.
     pub held: Option<String>,
+    /// The message was stored when Send was pressed and still waits out its
+    /// Undo delay: `send_at` is when that ends. No list or count shows it,
+    /// and the pass that sends what is due sends it if the app went away.
+    pub undoing: bool,
 }
 
 const COLUMNS: &str = "id, account_id, draft_id, message_id, thread_id, subject, recipients, \
-                       send_at, raw, composer, attempts, problem, held";
+                       send_at, raw, composer, attempts, problem, held, undoing";
 
 fn to_queued(row: &Row<'_>) -> rusqlite::Result<Queued> {
     Ok(Queued {
@@ -62,6 +66,7 @@ fn to_queued(row: &Row<'_>) -> rusqlite::Result<Queued> {
         attempts: row.get(10)?,
         problem: row.get(11)?,
         held: row.get(12)?,
+        undoing: row.get(13)?,
     })
 }
 
@@ -99,8 +104,8 @@ pub fn put(conn: &Connection, message: &Queued) -> Result<i64> {
     }
     conn.execute(
         "INSERT INTO outbox (account_id, draft_id, message_id, thread_id, subject, recipients, \
-         send_at, raw, composer, attempts, problem, held) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+         send_at, raw, composer, attempts, problem, held, undoing) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
         params![
             message.account_id,
             message.draft_id,
@@ -113,7 +118,8 @@ pub fn put(conn: &Connection, message: &Queued) -> Result<i64> {
             message.composer,
             message.attempts,
             message.problem,
-            message.held
+            message.held,
+            message.undoing
         ],
     )?;
     Ok(conn.last_insert_rowid())
@@ -130,7 +136,7 @@ fn write_over(conn: &Connection, id: i64, message: &Queued) -> Result<bool> {
     let changed = conn.execute(
         "UPDATE outbox SET draft_id = ?2, message_id = ?3, thread_id = ?4, subject = ?5, \
          recipients = ?6, send_at = ?7, raw = ?8, composer = ?9, attempts = ?10, \
-         problem = ?11, held = ?12 WHERE id = ?1",
+         problem = ?11, held = ?12, undoing = ?13 WHERE id = ?1",
         params![
             id,
             message.draft_id,
@@ -143,7 +149,8 @@ fn write_over(conn: &Connection, id: i64, message: &Queued) -> Result<bool> {
             message.composer,
             message.attempts,
             message.problem,
-            message.held
+            message.held,
+            message.undoing
         ],
     )?;
     if changed > 0 {
@@ -165,7 +172,7 @@ pub fn list(conn: &Connection) -> Result<Vec<Queued>> {
 pub fn scheduled(conn: &Connection) -> Result<Vec<Queued>> {
     Ok(list(conn)?
         .into_iter()
-        .filter(|m| m.problem.is_none())
+        .filter(|m| m.problem.is_none() && !m.undoing)
         .collect())
 }
 
@@ -173,7 +180,7 @@ pub fn scheduled(conn: &Connection) -> Result<Vec<Queued>> {
 pub fn stuck(conn: &Connection) -> Result<Vec<Queued>> {
     Ok(list(conn)?
         .into_iter()
-        .filter(|m| m.problem.is_some())
+        .filter(|m| m.problem.is_some() && !m.undoing)
         .collect())
 }
 
@@ -182,7 +189,7 @@ pub fn stuck(conn: &Connection) -> Result<Vec<Queued>> {
 pub fn counts(conn: &Connection) -> Result<(i64, i64)> {
     Ok(conn.query_row(
         "SELECT COUNT(*) FILTER (WHERE problem IS NULL), \
-         COUNT(*) FILTER (WHERE problem IS NOT NULL) FROM outbox",
+         COUNT(*) FILTER (WHERE problem IS NOT NULL) FROM outbox WHERE undoing = 0",
         [],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?)
@@ -294,6 +301,16 @@ pub fn failed(conn: &Connection, id: i64, problem: &str, next_try: EpochMillis) 
 pub fn try_now(conn: &Connection, now: EpochMillis) -> Result<()> {
     conn.execute(
         "UPDATE outbox SET send_at = ?1 WHERE problem IS NOT NULL AND send_at > ?1",
+        params![now],
+    )?;
+    Ok(())
+}
+
+/// Makes every message still waiting out its Undo delay due at `now`, for a
+/// quit that sends what waits before it leaves.
+pub fn undoing_due(conn: &Connection, now: EpochMillis) -> Result<()> {
+    conn.execute(
+        "UPDATE outbox SET send_at = ?1 WHERE undoing = 1 AND send_at > ?1",
         params![now],
     )?;
     Ok(())

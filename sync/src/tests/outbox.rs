@@ -1133,6 +1133,101 @@ async fn a_missing_gmail_draft_is_sent_on_a_later_try_and_gone_on_the_first() {
     assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 }
 
+/// A message sent with no delay is on disk before it goes, so a crash or a
+/// quit during the send leaves a row that looks in Sent and sends it.
+#[tokio::test]
+async fn a_message_has_its_row_while_the_network_call_runs() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut held = h.fake.hold("users.messages.send");
+
+    let posting = outbox.post(message(h.account_id, "Report"));
+    let looking = async {
+        held.entered().await;
+        let rows = h.db.read(outbox::list).await.unwrap();
+        held.release();
+        rows
+    };
+    let (posted, rows) = tokio::join!(posting, looking);
+
+    assert!(matches!(posted.unwrap(), Posted::Sent(_)));
+    assert_eq!(rows.len(), 1, "the row is there while the send runs");
+    assert_eq!(
+        rows[0].attempts, 1,
+        "the try is counted before it goes, so a restart looks in Sent first"
+    );
+    assert!(
+        h.db.read(outbox::list).await.unwrap().is_empty(),
+        "and gone once it went"
+    );
+}
+
+/// Send was pressed and the app went away inside the Undo delay: the row
+/// is there, shown nowhere, and the next start sends it once it is due.
+#[tokio::test]
+async fn a_message_waiting_out_its_undo_delay_survives_the_app_and_is_sent_after() {
+    let h = harness().await;
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 10_000;
+    let due = kept.send_at;
+    let id = queue(&h).keep_for_undo(kept).await.unwrap();
+
+    assert!(h.db.read(outbox::scheduled).await.unwrap().is_empty());
+    assert!(h.db.read(outbox::stuck).await.unwrap().is_empty());
+    assert_eq!(h.db.read(outbox::counts).await.unwrap(), (0, 0));
+    assert!(
+        queue(&h)
+            .send_due(now_millis())
+            .await
+            .unwrap()
+            .sent
+            .is_empty(),
+        "not before the delay ends"
+    );
+
+    // The next start: a new outbox over the same store.
+    let drained = queue(&h).send_due(due + 1).await.unwrap();
+
+    assert_eq!(drained.sent.len(), 1);
+    assert_eq!(drained.sent[0].id, id);
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1);
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn undo_takes_the_row_back_unless_a_try_has_it() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 10_000;
+    let undone = outbox.keep_for_undo(kept.clone()).await.unwrap();
+    assert!(outbox.undo(undone).await.unwrap());
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+
+    let late = outbox.keep_for_undo(kept).await.unwrap();
+    let now = now_millis();
+    h.db.write(move |c| outbox::claim(c, late, now, now - 1))
+        .await
+        .unwrap()
+        .expect("a try takes it");
+    assert!(!outbox.undo(late).await.unwrap(), "too late");
+    assert_eq!(h.db.read(outbox::list).await.unwrap().len(), 1);
+}
+
+/// Quit sends what waits out its delay without waiting for it.
+#[tokio::test]
+async fn quitting_sends_what_waits_out_its_undo_delay() {
+    let h = harness().await;
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 600_000;
+    queue(&h).keep_for_undo(kept).await.unwrap();
+
+    let drained = queue(&h).send_all_now(now_millis()).await.unwrap();
+
+    assert_eq!(drained.sent.len(), 1);
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1);
+}
+
 /// A message whose claim outlived a crash is not stuck for good: the
 /// claim lapses and the next pass sends it.
 #[tokio::test]

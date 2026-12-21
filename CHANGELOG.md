@@ -21,6 +21,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
 - A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
 - A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
 - A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.

@@ -350,6 +350,20 @@ impl<A: Accounts> Outbox<A> {
             // would keep the IMAP ids it replaced.
             None => self.lock_of(message.account_id).read_owned().await,
         };
+        // A new message gets its row before the network call, so a quit or
+        // a crash on the way leaves it where the next start looks in Sent
+        // and sends it. It is written under the sending lock, after any
+        // switch has ended.
+        let fresh = message.id <= 0;
+        if fresh {
+            let Some(id) = self.store(&message).await? else {
+                return Ok(Posted::Refused(no_longer_waiting()));
+            };
+            message.id = id;
+            if self.claim(id).await?.is_none() {
+                return Ok(Posted::Waiting(id));
+            }
+        }
         if message.held.is_some() {
             message = match self.recall(message, Purpose::SendNow).await? {
                 Recalled::Here(message) => *message,
@@ -381,10 +395,14 @@ impl<A: Accounts> Outbox<A> {
             }
             Err(err) => {
                 // A message already waiting keeps its place, so the Outbox
-                // goes on showing it and saying what is wrong with it.
-                if message.id > 0 {
-                    message.attempts = MOST_TRIES;
-                    self.keep(message, &err).await?;
+                // goes on showing it and saying what is wrong with it. A
+                // new one goes back to the person, who has it open again.
+                match fresh {
+                    true => self.drop_written(&message).await?,
+                    false => {
+                        message.attempts = MOST_TRIES;
+                        self.keep(message, &err).await?;
+                    }
                 }
                 Ok(Posted::Refused(err.to_string()))
             }
@@ -571,8 +589,36 @@ impl<A: Accounts> Outbox<A> {
     pub async fn send_one(&self, id: i64) -> Result<Posted, SyncError> {
         match self.db.read(move |c| outbox::find(c, id)).await? {
             Some(message) => self.post(message).await,
-            None => Ok(Posted::Refused("That message is no longer waiting".into())),
+            None => Ok(Posted::Refused(no_longer_waiting())),
         }
+    }
+
+    /// Stores a message when Send is pressed, due when its Undo delay ends,
+    /// and hides it from every list until then. Quitting or crashing in the
+    /// delay leaves the row, and the next pass that finds it due sends it.
+    /// Gives back the row's id for [`Outbox::undo`] and [`Outbox::send_one`].
+    pub async fn keep_for_undo(&self, mut message: Queued) -> Result<i64, SyncError> {
+        message.undoing = true;
+        Ok(self.db.write(move |c| outbox::put(c, &message)).await?)
+    }
+
+    /// Takes a message back out of its Undo delay. `false` when it is too
+    /// late: a try at it has claimed the row, or it has gone out.
+    pub async fn undo(&self, id: i64) -> Result<bool, SyncError> {
+        if self.claim(id).await?.is_none() {
+            return Ok(false);
+        }
+        self.looked(id);
+        self.db.write(move |c| outbox::remove(c, id)).await?;
+        Ok(true)
+    }
+
+    /// Sends every message that waits out its Undo delay, and every other
+    /// that is due, without waiting for the delay to end. A quit calls
+    /// this before the app leaves.
+    pub async fn send_all_now(&self, now: EpochMillis) -> Result<Drained, SyncError> {
+        self.db.write(move |c| outbox::undoing_due(c, now)).await?;
+        self.send_due(now).await
     }
 
     /// Brings every stuck message forward, for when the network comes back
@@ -1070,6 +1116,7 @@ impl<A: Accounts> Outbox<A> {
         err: &SyncError,
     ) -> Result<Option<Queued>, SyncError> {
         message.problem = Some(err.to_string());
+        message.undoing = false;
         message.send_at = now_millis()
             + retry_delay(message.attempts)
                 .unwrap_or_default()
