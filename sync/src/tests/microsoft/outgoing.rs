@@ -5,6 +5,7 @@ use crate::fake::FakeMail;
 use crate::{MailBackend, SearchQuery, now_millis};
 
 const RAW: &[u8] = b"From: me@outlook.com\r\nTo: ann@example.com\r\nSubject: Hi\r\nMessage-ID: <abc@outlook.example>\r\n\r\nHello\r\n";
+const DATED: &[u8] = b"From: me@outlook.com\r\nTo: ann@example.com\r\nSubject: Hi\r\nDate: Mon, 21 Dec 2026 09:00:00 +0000\r\nMessage-ID: <dated@outlook.example>\r\n\r\nHello\r\n";
 
 #[tokio::test]
 async fn a_message_goes_out_as_written_and_graph_files_it() {
@@ -277,4 +278,30 @@ async fn an_unsayable_search_is_left_to_the_store() {
         .search(&SearchQuery::Tree(Query::term(Term::Unread)), 10)
         .await;
     assert!(matches!(answer, Err(crate::BackendError::Unsupported)));
+}
+
+/// Exchange Online keeps a deleted message in Recoverable Items, where a
+/// read by id still finds it. The look that follows a save must not bring
+/// the replaced draft back from there.
+#[tokio::test]
+async fn a_replaced_draft_stays_gone_when_exchange_keeps_it() {
+    let h = outlook().await;
+    h.fake.with(|s| s.soft_deletes = true);
+    h.bootstrap_all().await;
+    let first = h.sync.save_draft(DATED.to_vec(), None, None).await.unwrap();
+    h.look().await;
+    assert!(h.stored(&first.draft_id).await, "the look stores the draft");
+
+    let second = h
+        .sync
+        .save_draft(DATED.to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+    h.look().await;
+
+    assert!(h.stored(&second.draft_id).await);
+    assert!(
+        !h.stored(&first.draft_id).await,
+        "the replaced draft came back from Recoverable Items"
+    );
 }
