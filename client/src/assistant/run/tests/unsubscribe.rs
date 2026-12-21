@@ -484,7 +484,8 @@ async fn a_refused_one_click_request_names_the_page_to_finish_on() {
     assert_eq!(outcomes(&answer)[0].1, "failed");
     let reason = answer["lists"][0]["reason"].as_str().unwrap_or_default();
     assert!(
-        reason.ends_with("The person can still leave on the list's page: https://trail.example/u/1"),
+        reason
+            .ends_with("The person can still leave on the list's page: https://trail.example/u/1"),
         "{reason}"
     );
 }
