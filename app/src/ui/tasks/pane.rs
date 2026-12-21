@@ -36,7 +36,7 @@ impl Pane {
     pub fn new() -> Pane {
         let back = parts::icon_button("back", &gettext("Back to the list"), &["tk-headbtn"]);
         let delete = gtk::Button::builder()
-            .icon_name("edit-delete-symbolic")
+            .icon_name("user-trash-symbolic")
             .tooltip_text(gettext("Delete Task"))
             .valign(gtk::Align::Start)
             .css_classes(["cts-iconbtn", "tk-headbtn", "flat"])
@@ -239,6 +239,8 @@ impl Tasks {
         let view = gtk::TextView::builder()
             .wrap_mode(gtk::WrapMode::WordChar)
             .hexpand(true)
+            .vexpand(false)
+            .valign(gtk::Align::Start)
             .accepts_tab(false)
             .css_classes(["tk-ptext"])
             .build();
@@ -486,6 +488,25 @@ impl Tasks {
         };
         items.push(Item::choice(&gettext("Pick a time\u{2026}"), None, false, pick));
         menus::popup(anchor, items);
+    }
+
+    /// Opens the Repeat menu of the open task, for the demo's screenshots.
+    pub(super) fn demo_repeat(self: &Rc<Self>, id: i64) {
+        let mut rows = Vec::new();
+        let mut stack = vec![self.pane.body.clone().upcast::<gtk::Widget>()];
+        while let Some(widget) = stack.pop() {
+            if widget.has_css_class("tk-r") && widget.is::<gtk::Button>() {
+                rows.push(widget.clone());
+            }
+            let mut child = widget.last_child();
+            while let Some(c) = child {
+                stack.push(c.clone());
+                child = c.prev_sibling();
+            }
+        }
+        if let Some(row) = rows.get(2) {
+            self.repeat_menu(id, row);
+        }
     }
 
     fn repeat_menu(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
@@ -777,6 +798,8 @@ impl Tasks {
         block.append(&parts::label(&gettext("Notes"), &["tk-lbl"]));
         let view = gtk::TextView::builder()
             .wrap_mode(gtk::WrapMode::WordChar)
+            .vexpand(false)
+            .valign(gtk::Align::Start)
             .css_classes(["tk-notes"])
             .build();
         view.buffer().set_text(&task.notes);

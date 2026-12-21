@@ -3136,7 +3136,7 @@ pub fn seed_tasks(conn: &Connection, now: EpochMillis) -> Result<()> {
         lists.push(store::save_list(conn, &List { id: 0, name: name.into(), color, position: 0 })?);
     }
     for (at, demo) in DEMO_TASKS.iter().enumerate() {
-        let mut task = Task::new(lists[demo.list], demo.title, now - (at as i64) * 60_000);
+        let mut task = Task::new(lists[demo.list], demo.title, now - ((DEMO_TASKS.len() - at) as i64) * 60_000);
         task.due = demo.day.map(|d| today + chrono::Duration::days(d));
         task.remind = demo.remind.and_then(|(h, m)| chrono::NaiveTime::from_hms_opt(h, m, 0));
         task.repeat = demo.repeat;

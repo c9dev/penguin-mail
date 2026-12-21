@@ -1,5 +1,8 @@
 //! Tasks kept on this computer: lists, tasks, and the steps of a task.
 //!
+//! Every change here is one step of a store write, which already runs in a
+//! transaction, so none of them opens its own.
+//!
 //! A task made from a message keeps the sender, subject and snippet beside
 //! its link, so it still names them once the message, its mailbox or its
 //! account is gone. Only `account_id` clears when the account goes.
@@ -180,14 +183,13 @@ pub fn save_list(conn: &Connection, list: &List) -> Result<i64> {
 
 /// Deletes a list and every task and step in it.
 pub fn delete_list(conn: &Connection, id: i64) -> Result<Removed> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     let list = lists(&tx)?.into_iter().find(|l| l.id == id);
     let tasks = tasks(&tx)?
         .into_iter()
         .filter(|t| t.list_id == id)
         .collect();
     tx.execute("DELETE FROM task_lists WHERE id = ?1", params![id])?;
-    tx.commit()?;
     Ok(Removed { list, tasks })
 }
 
@@ -357,7 +359,7 @@ fn put_steps(conn: &Connection, task: &Task, id: i64) -> Result<()> {
 /// Saves a task and its steps, in the order given. A task with id 0 is
 /// new. Returns its id.
 pub fn save(conn: &Connection, task: &Task) -> Result<i64> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     let id = if task.id == 0 {
         tx.execute(
             &format!("INSERT INTO tasks ({NAMES}) VALUES ({MARKS})"),
@@ -372,16 +374,14 @@ pub fn save(conn: &Connection, task: &Task) -> Result<i64> {
         task.id
     };
     put_steps(&tx, task, id)?;
-    tx.commit()?;
     Ok(id)
 }
 
 /// Deletes a task and its steps.
 pub fn delete(conn: &Connection, id: i64) -> Result<Removed> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     let tasks = read_tasks(&tx, "WHERE id = ?1", params![id])?;
     tx.execute("DELETE FROM tasks WHERE id = ?1", params![id])?;
-    tx.commit()?;
     Ok(Removed { list: None, tasks })
 }
 
@@ -389,7 +389,7 @@ pub fn delete(conn: &Connection, id: i64) -> Result<Removed> {
 /// numbers. A task whose account went in the meantime comes back unlinked
 /// from it but keeps the words of its link.
 pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     if let Some(list) = &removed.list {
         tx.execute(
             "INSERT OR REPLACE INTO task_lists (id, name, color, position) VALUES (?1, ?2, ?3, ?4)",
@@ -403,7 +403,6 @@ pub fn restore(conn: &Connection, removed: Removed) -> Result<()> {
         )?;
         put_steps(&tx, task, task.id)?;
     }
-    tx.commit()?;
     Ok(())
 }
 
@@ -418,7 +417,7 @@ pub struct Ticked {
 /// copy, due `next`, in the same step. A task already done is left alone,
 /// so a second tick in a row makes no second copy.
 pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate>) -> Result<Ticked> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     let changed = tx.execute(
         "UPDATE tasks SET done_at = ?2 WHERE id = ?1 AND done_at IS NULL",
         params![id, now],
@@ -439,14 +438,13 @@ pub fn tick(conn: &Connection, id: i64, now: EpochMillis, next: Option<NaiveDate
         }
         made = Some(save(&tx, &copy)?);
     }
-    tx.commit()?;
     Ok(Ticked { next: made })
 }
 
 /// Takes a tick back: the task is open again and the copy the tick made
 /// goes, if nobody has touched it since.
 pub fn untick(conn: &Connection, id: i64, next: Option<i64>) -> Result<()> {
-    let tx = conn.unchecked_transaction()?;
+    let tx = conn;
     tx.execute("UPDATE tasks SET done_at = NULL WHERE id = ?1", params![id])?;
     if let Some(next) = next {
         tx.execute(
@@ -454,7 +452,6 @@ pub fn untick(conn: &Connection, id: i64, next: Option<i64>) -> Result<()> {
             params![next],
         )?;
     }
-    tx.commit()?;
     Ok(())
 }
 

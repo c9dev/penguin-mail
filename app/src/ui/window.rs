@@ -4390,6 +4390,12 @@ impl MainWindow {
             if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
                 this.show_preferences_page(&page);
             }
+            if let Ok(mode) = std::env::var("MAILRS_DEMO_TASKS") {
+                let tasks = Rc::clone(&this.tasks);
+                glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
+                    tasks.demo_script(&mode);
+                });
+            }
             if let Ok(query) = std::env::var("MAILRS_DEMO_SEARCH") {
                 this.list.open_search();
                 this.list.search_entry.set_text(&query);

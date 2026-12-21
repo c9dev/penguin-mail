@@ -1349,6 +1349,7 @@ DROP TABLE accounts;
 ALTER TABLE accounts_new RENAME TO accounts;
 CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
 CREATE INDEX accounts_by_address ON accounts(email);
+"#,
     // Tasks kept on this computer: lists, tasks and their steps. A task made
     // from a message keeps the sender, subject and snippet, so it still says
     // where it came from after the message or its account is gone;

@@ -2306,9 +2306,9 @@ popover.notice-popover separator { background: var(--line-color); margin: 0 10px
 toggle-group.space-switch > toggle:not(:checked) buttoncontent > box { border-spacing: 0; }
 toggle-group.space-switch > toggle:not(:checked) buttoncontent label { font-size: 0; min-width: 0; }
 /* The mockup's sizes: an idle space is a 28 px round button, and the open one
-   has 12 px each side and 6 px between its icon and name. */
+   has 9 px each side (the tasks mockup's, so four spaces fit the card) and 6 px between its icon and name. */
 toggle-group.space-switch > toggle:not(:checked) { padding-left: 0; padding-right: 0; min-width: 28px; }
-toggle-group.space-switch > toggle:checked { padding-left: 12px; padding-right: 12px; }
+toggle-group.space-switch > toggle:checked { padding-left: 9px; padding-right: 9px; }
 toggle-group.space-switch > toggle:checked buttoncontent > box { border-spacing: 6px; }
 /* The count sits on the idle icon's top corner, solid accent so it reads
    over the icon; the mockup has no separators between the spaces. */
@@ -2535,7 +2535,7 @@ button.cts-nav:active { background: alpha(black, 0.12); }
 .tk-kicker { margin: 14px 18px 5px; font-size: 0.78em; font-weight: 700; color: alpha(currentColor, 0.75); }
 .app-dark .tk-kicker { color: alpha(currentColor, 0.64); }
 button.tk-nav {
-  min-height: 0; height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
+  min-height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
   background: none; box-shadow: none; font-weight: 400;
   transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -2550,7 +2550,7 @@ button.tk-nav:focus-visible, button.tk-newlist:focus-visible { outline: 2px soli
 .app-dark .tk-n { color: alpha(currentColor, 0.64); }
 button.tk-nav:checked .tk-n { color: inherit; }
 button.tk-newlist {
-  min-height: 0; height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
+  min-height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
   background: none; box-shadow: none; font-weight: 400; color: alpha(currentColor, 0.75);
 }
 button.tk-newlist:hover { background: alpha(currentColor, 0.06); color: inherit; }
@@ -2609,9 +2609,9 @@ button.tk-link:hover { background: alpha(var(--accent-bg-color), 0.12); }
 .app-dark .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--window-bg-color)); }
 .tk-sep { min-height: 1px; margin: 0 8px 0 42px; background: var(--line2-color); }
 .tk-item:hover .tk-sep, .tk-item.open .tk-sep { opacity: 0; }
-.tk-name { font-size: 0.99em; font-weight: 600; }
+.tk-name { min-height: 20px; font-size: 0.99em; font-weight: 600; }
 .tk-task.done .tk-name { text-decoration: line-through; color: alpha(currentColor, 0.62); }
-.tk-meta { margin-top: 3px; font-size: 0.85em; color: alpha(currentColor, 0.72); font-feature-settings: "tnum"; }
+.tk-meta { min-height: 18px; margin-top: 3px; font-size: 0.85em; color: alpha(currentColor, 0.72); font-feature-settings: "tnum"; }
 .app-dark .tk-meta { color: alpha(currentColor, 0.66); }
 .tk-item.open .tk-meta, .tk-item.open .tk-when { color: alpha(currentColor, 0.82); }
 .tk-meta image { -gtk-icon-size: 13px; }

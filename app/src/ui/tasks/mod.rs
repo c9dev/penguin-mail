@@ -164,6 +164,7 @@ impl Tasks {
         titles.append(&head_title);
         titles.append(&head_sub);
         let search_button = parts::icon_button("search", &gettext("Search tasks"), &["tk-headbtn"]);
+        search_button.set_valign(gtk::Align::Start);
         let more_button = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
             .tooltip_text(gettext("More"))
@@ -437,7 +438,10 @@ impl Tasks {
         });
         let weak = Rc::downgrade(self);
         self.search.connect_search_changed(move |entry| {
-            if let Some(this) = weak.upgrade() {
+            // The entry also answers when the search is set empty by a view change.
+            if let Some(this) = weak.upgrade()
+                && this.state.borrow().query.is_some()
+            {
                 this.state.borrow_mut().query = Some(entry.text().trim().to_string());
                 this.rebuild();
             }
@@ -1248,6 +1252,68 @@ impl Tasks {
             group.add_action(&action);
         }
         widget.as_ref().insert_action_group("tasks", Some(&group));
+    }
+}
+
+impl Tasks {
+    /// Screenshot hooks, honoured only in demo mode (`MAILRS_DEMO_TASKS`):
+    /// `open` opens the first task with steps, `entry` types into the
+    /// entry, `empty` clears what is due, `menu` opens the first list's menu
+    /// and `repeat` opens the Repeat menu of the open task.
+    pub fn demo_script(self: &Rc<Self>, mode: &str) {
+        match mode {
+            "open" | "repeat" => {
+                let found = self
+                    .state
+                    .borrow()
+                    .tasks
+                    .iter()
+                    .find(|t| !t.steps.is_empty() && t.link.is_some())
+                    .map(|t| t.id);
+                if let Some(id) = found {
+                    self.open_task(id);
+                }
+            }
+            "entry" => {
+                self.entry.set_text("Call the bank Friday 10:00 #work");
+                self.entry.grab_focus();
+                self.entry.set_position(-1);
+            }
+            "empty" => {
+                let today = self.state.borrow().today;
+                self.run(
+                    move |c| {
+                        for task in store::tasks(c)?.into_iter().filter(|t| t.due.is_some_and(|d| d <= today)) {
+                            store::delete(c, task.id)?;
+                        }
+                        Ok(())
+                    },
+                    |this, ()| this.reload(),
+                );
+            }
+            "menu" => {
+                // The first five buttons are the views; the sixth is the first list.
+                let mut buttons = Vec::new();
+                let mut child = self.side_box.first_child();
+                while let Some(widget) = child {
+                    if widget.is::<gtk::ToggleButton>() {
+                        buttons.push(widget.clone());
+                    }
+                    child = widget.next_sibling();
+                }
+                let first = self.state.borrow().lists.first().map(|l| l.id);
+                if let (Some(id), Some(anchor)) = (first, buttons.get(5)) {
+                    self.list_menu(id, anchor);
+                }
+            }
+            _ => {}
+        }
+        if mode == "repeat" {
+            let id = self.state.borrow().open;
+            if let Some(id) = id {
+                self.demo_repeat(id);
+            }
+        }
     }
 }
 

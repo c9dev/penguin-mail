@@ -276,6 +276,15 @@ sync/src/services/local_contacts.rs
 app/src/ui/contacts/side.rs
 app/src/ui/contacts/person.rs
 app/src/ui/contacts/ops.rs
+client/src/tasks/entry.rs
+client/src/tasks/suggest.rs
+client/src/tasks/words.rs
+app/src/ui/tasks/mod.rs
+app/src/ui/tasks/menus.rs
+app/src/ui/tasks/pane.rs
+app/src/ui/tasks/rows.rs
+app/src/ui/tasks/side.rs
+app/src/ui/undo_lane.rs
 dav/src/vcard.rs
 sync/src/services/carddav.rs
 
