@@ -2789,3 +2789,16 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
   background-color: color-mix(in srgb, var(--accent-bg-color) 8%, var(--card-bg-color));
   box-shadow: inset 0 0 0 2px var(--accent-bg-color);
 }
+
+/* The New Task popover */
+.tk-make { padding: 10px; min-width: 300px; }
+.tk-make-title { font-weight: 800; font-size: 1.09em; margin-bottom: 4px; }
+.tk-make .tk-lbl { margin: 10px 0 2px; }
+.tk-why { font-size: 0.85em; color: alpha(currentColor, 0.72); }
+.tk-make-foot { margin-top: 14px; }
+.tk-make .tk-pill { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 0.89em; font-weight: 600; background: var(--pill-bg); box-shadow: none; }
+.tk-make .tk-pill:checked { background: color-mix(in srgb, var(--accent-bg-color) 24%, var(--view-bg-color)); color: var(--accent-color); }
+.tk-strips { padding: 8px 36px 0; border-spacing: 6px; }
+.tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--view-bg-color)); }
+.app-dark .tk-strip { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--view-bg-color)); }
+.tk-strip-sub { font-size: 0.85em; color: alpha(currentColor, 0.8); }

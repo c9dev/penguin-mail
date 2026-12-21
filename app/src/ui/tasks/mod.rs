@@ -19,6 +19,7 @@ use super::contacts::parts;
 use crate::app::App;
 use crate::ui::undo_lane::Lane;
 
+mod make;
 mod menus;
 mod pane;
 mod rows;
@@ -31,6 +32,9 @@ pub struct Hooks {
     /// Tells the window how many tasks are due today or before, for the
     /// badge on the switch.
     pub due_changed: Box<dyn Fn(i64)>,
+    /// Tells the window a task changed, so the reading pane and the calendar
+    /// read again.
+    pub changed: Box<dyn Fn()>,
 }
 
 /// What the list shows.
@@ -679,6 +683,7 @@ impl Tasks {
         self.rebuild();
         self.sync_pane();
         (self.hooks.due_changed)(self.due_count());
+        (self.hooks.changed)();
         self.read_free_time();
     }
 
@@ -698,6 +703,16 @@ impl Tasks {
             }
         });
     }
+
+    /// Shows one task: the page opens on All Tasks with its pane beside it.
+    pub fn show_task(self: &Rc<Self>, id: i64) {
+        self.reload_then(move |this| {
+            this.show_filter(Filter::All);
+            this.after_load();
+            this.open_task(id);
+        });
+    }
+
 
     pub fn due_count(&self) -> i64 {
         let state = self.state.borrow();
@@ -1425,4 +1440,50 @@ pub(super) fn visible(state: &State) -> Vec<(Option<Group>, Task)> {
         .into_iter()
         .flat_map(|(group, tasks)| tasks.into_iter().map(move |t| (Some(group), t)))
         .collect()
+}
+
+/// The strip above a conversation's first message for one open task: its
+/// circle, name, due day and list, and Show Task.
+pub(super) fn strip(
+    tasks: &Rc<Tasks>,
+    win: &Rc<crate::ui::window::MainWindow>,
+    task: &Task,
+    list: Option<&List>,
+    today: NaiveDate,
+) -> gtk::Box {
+    let hue = list.map_or(0, |l| hue_of(&l.color));
+    let bar = gtk::Box::builder().css_classes(["tk-strip"]).build();
+    bar.append(&tasks.circle(task, hue));
+    let text = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .hexpand(true)
+        .build();
+    text.append(
+        &gtk::Label::builder()
+            .label(&task.title)
+            .xalign(0.0)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .css_classes(["tk-name"])
+            .build(),
+    );
+    let due = match task.due {
+        Some(_) => fill(&gettext("Due {day}"), &[("day", &words::due_words(task.due, today))]),
+        None => gettext("No date"),
+    };
+    let sub = match list {
+        Some(l) => format!("{due} \u{b7} {}", l.name),
+        None => due,
+    };
+    text.append(&gtk::Label::builder().label(sub).xalign(0.0).css_classes(["tk-strip-sub"]).build());
+    bar.append(&text);
+    let show = gtk::Button::builder().label(gettext("Show Task")).css_classes(["cts-btn", "tk-small"]).valign(gtk::Align::Center).build();
+    let (weak, id) = (Rc::downgrade(win), task.id);
+    show.connect_clicked(move |_| {
+        if let Some(win) = weak.upgrade() {
+            win.show_space(mailrs_client::settings::Space::Tasks);
+            win.tasks.show_task(id);
+        }
+    });
+    bar.append(&show);
+    bar
 }

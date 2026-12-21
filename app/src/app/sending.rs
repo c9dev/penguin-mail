@@ -280,6 +280,12 @@ impl App {
                         account_id: draft.account_id,
                         recipients: mailrs_client::contacts::recipients_of(&draft),
                     });
+                    if let Some(thread_id) = draft.thread_id.clone() {
+                        this.tell_window(Notice::Replied {
+                            account_id: draft.account_id,
+                            thread_id,
+                        });
+                    }
                 }
                 Ok(Posted::Waiting(_)) => {
                     this.scheduled_changed();
@@ -400,6 +406,12 @@ impl App {
                             account_id: message.account_id,
                             recipients,
                         });
+                        if let Some(thread_id) = message.thread_id.clone() {
+                            this.tell_window(Notice::Replied {
+                                account_id: message.account_id,
+                                thread_id,
+                            });
+                        }
                     }
                     for message in &drained.stuck {
                         this.tell_window(Notice::Toast(fill(

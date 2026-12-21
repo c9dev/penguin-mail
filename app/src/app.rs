@@ -46,6 +46,7 @@ mod hidden;
 mod mail_file;
 mod notifications;
 mod reminders;
+mod task_reminders;
 mod sending;
 mod storage;
 mod tray_feed;
@@ -357,6 +358,7 @@ impl App {
         app.start_scheduler();
         app.start_storage_checks();
         app.start_event_reminders();
+        app.start_task_reminders();
         app.watch_contacts();
         app.watch_calendars();
         app.watch_rules();

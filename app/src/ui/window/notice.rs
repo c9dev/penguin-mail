@@ -55,6 +55,11 @@ pub enum Notice<'a> {
         account_id: AccountId,
         recipients: Vec<Address>,
     },
+    /// A reply went out in a conversation: tasks that asked for it are ticked.
+    Replied {
+        account_id: AccountId,
+        thread_id: String,
+    },
     /// The Send Later, Outbox or Reminders lists changed.
     OutboxChanged,
     /// How full an account's server is changed.
@@ -97,6 +102,10 @@ impl MainWindow {
                 account_id,
                 recipients,
             } => self.sent(said, account_id, recipients),
+            Notice::Replied {
+                account_id,
+                thread_id,
+            } => self.tasks_replied(account_id, thread_id),
             Notice::OutboxChanged => self.scheduled_changed(),
             Notice::StorageChanged => self.rebuild_storage_banners(),
             Notice::Toast(text) => self.toast(&text),

@@ -7,6 +7,7 @@ app/src/app.rs
 app/src/app/dock_badge/windows.rs
 app/src/app/mail_file.rs
 app/src/app/sending.rs
+app/src/app/task_reminders.rs
 app/src/app/updates.rs
 client/src/assistant.rs
 client/src/assistant/run/calendar.rs
@@ -280,6 +281,7 @@ client/src/tasks/entry.rs
 client/src/tasks/suggest.rs
 client/src/tasks/words.rs
 app/src/ui/tasks/mod.rs
+app/src/ui/tasks/make.rs
 app/src/ui/tasks/menus.rs
 app/src/ui/tasks/pane.rs
 app/src/ui/tasks/rows.rs

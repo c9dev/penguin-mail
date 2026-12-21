@@ -823,6 +823,14 @@ impl MainWindow {
                                 win.sidebar.set_due(count);
                             }
                         }),
+                        changed: Box::new({
+                            let weak = weak.clone();
+                            move || {
+                                if let Some(win) = weak.upgrade() {
+                                    win.refresh_task_strips();
+                                }
+                            }
+                        }),
                     },
                 )
             };
@@ -2037,6 +2045,7 @@ impl MainWindow {
         }
         self.follow_sender_actions(summary.account_id);
         self.load_into(Rc::clone(&self.conversation), summary);
+        self.refresh_task_strips();
     }
 
     // ---- Actions on the selection or the open conversation -----------------
@@ -4550,6 +4559,153 @@ impl MainWindow {
     /// no row in the list, so this opens the conversation the way the
     /// assistant does and leaves the list on the mailbox it showed. The
     /// row is selected only when the list holds it.
+    /// A reply went out in a conversation: ticks the tasks from it that asked
+    /// for that, and says so with Undo. A task that came from another
+    /// conversation is left alone.
+    pub(super) fn tasks_replied(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let today = chrono::Local::now().date_naive();
+            let reply = mailrs_client::tasks::Replied {
+                account_id,
+                thread_id: thread_id.clone(),
+            };
+            let done = this
+                .core
+                .write(move |c| {
+                    let mut ticked = Vec::new();
+                    for task in mailrs_store::tasks::for_thread(c, account_id, &thread_id)? {
+                        if mailrs_client::tasks::finishes(&task, &reply) {
+                            let next = mailrs_client::tasks::repeat::next_copy(&task, today);
+                            let made = mailrs_store::tasks::tick(c, task.id, mailrs_sync::now_millis(), next)?;
+                            ticked.push((task, made.next));
+                        }
+                    }
+                    Ok(ticked)
+                })
+                .await
+                .unwrap_or_default();
+            let Some((first, _)) = done.first().cloned() else { return };
+            this.tasks.reload();
+            let words = match done.len() {
+                1 => fill(&gettext("Sent. Task done: {task}"), &[("task", &first.title)]),
+                n => fill_plural(
+                    "Sent. {count} task done",
+                    "Sent. {count} tasks done",
+                    n,
+                    &[("count", &n.to_string())],
+                ),
+            };
+            let toast = adw::Toast::builder().title(toast_title(&words)).button_label(gettext("Undo")).timeout(8).build();
+            let weak = Rc::downgrade(&this);
+            toast.connect_button_clicked(move |_| {
+                let Some(win) = weak.upgrade() else { return };
+                let done = done.clone();
+                let core = Rc::clone(&win.core);
+                glib::spawn_future_local(async move {
+                    let _ = core
+                        .write(move |c| {
+                            done.iter().try_for_each(|(task, next)| {
+                                mailrs_store::tasks::untick(c, task.id, next.as_ref())
+                            })
+                        })
+                        .await;
+                    win.tasks.reload();
+                });
+            });
+            this.toasts.add_toast(toast);
+        });
+    }
+
+    /// Shows one task on the Tasks page, from a reminder.
+    pub fn show_task_by_id(self: &Rc<Self>, id: i64) {
+        self.show_space(mailrs_client::settings::Space::Tasks);
+        self.tasks.show_task(id);
+    }
+
+    /// Draws the strip of each open task made from the open conversation
+    /// above its first message, and takes them away when there is none. An
+    /// answer for a conversation the person has left is dropped.
+    pub(super) fn refresh_task_strips(self: &Rc<Self>) {
+        let strips = self.conversation.task_strips.clone();
+        let Some((account_id, thread_id)) = self
+            .conversation
+            .read(|open| (open.account_id, open.thread_id.clone()))
+        else {
+            strips.set_visible(false);
+            return;
+        };
+        let target = mailrs_domain::Target::thread(account_id, thread_id.clone());
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let key = thread_id.clone();
+            let found = this
+                .core
+                .read(move |c| {
+                    Ok((mailrs_store::tasks::for_thread(c, account_id, &key)?, mailrs_store::tasks::lists(c)?))
+                })
+                .await;
+            let Ok((tasks, lists)) = found else { return };
+            if !this.conversation.is_showing(&target) {
+                return;
+            }
+            while let Some(child) = strips.first_child() {
+                strips.remove(&child);
+            }
+            let today = chrono::Local::now().date_naive();
+            for task in tasks.into_iter().filter(|t| !t.is_done()) {
+                let list = lists.iter().find(|l| l.id == task.list_id);
+                strips.append(&crate::ui::tasks::strip(&this.tasks, &this, &task, list, today));
+            }
+            strips.set_visible(strips.first_child().is_some());
+        });
+    }
+
+    /// Opens the New Task popover for the newest message of `view`, filled
+    /// from what the message says. A bill or a deadline gives its date.
+    pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
+        use mailrs_domain::Role;
+        let Some((account_id, thread_id, meta)) = view.read(|open| {
+            let meta = match &open.only_message {
+                Some(id) => open.messages.iter().find(|m| &m.id == id),
+                None => open.messages.last(),
+            };
+            meta.cloned().map(|m| (open.account_id, open.thread_id.clone(), m))
+        }).flatten() else {
+            return;
+        };
+        let (this, view) = (Rc::clone(self), Rc::clone(view));
+        glib::spawn_future_local(async move {
+            let id = meta.id.clone();
+            let booking = this
+                .core
+                .read(move |c| mailrs_store::bookings::for_message(c, account_id, &id))
+                .await
+                .ok()
+                .and_then(|rows| rows.into_iter().next())
+                .map(|row| row.booking);
+            let suggested = mailrs_client::tasks::suggest::from_message(&meta, booking.as_ref());
+            let outgoing = meta.in_role(Role::Sent);
+            let party = match (outgoing, meta.to.first(), &meta.from) {
+                (true, Some(to), _) => to.clone(),
+                (_, _, Some(from)) => from.clone(),
+                _ => mailrs_domain::Address { name: None, email: String::new() },
+            };
+            let link = mailrs_store::tasks::Link {
+                account_id: Some(account_id),
+                thread_id,
+                message_id: meta.id.clone(),
+                from: party,
+                subject: meta.subject.clone(),
+                snippet: meta.snippet.clone(),
+                sent_at: Some(meta.date).filter(|d| *d > 0),
+                outgoing,
+            };
+            let anchor = view.page.clone().upcast::<gtk::Widget>();
+            this.tasks.new_task_popover(&anchor, link, suggested);
+        });
+    }
+
     /// Replies to the conversation just opened, once its bodies have
     /// arrived: the reply needs the newest message's text.
     fn reply_when_ready(self: &Rc<Self>, account_id: AccountId, thread_id: String) {

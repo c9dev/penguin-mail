@@ -505,6 +505,8 @@ pub struct ConversationView {
     pub card: Rc<EventCard>,
     /// Lays the card over its place in the page.
     card_host: Rc<CardHost>,
+    /// One strip for each open task made from this conversation.
+    pub task_strips: gtk::Box,
     /// The card above that, shown when gpg has something to say about the
     /// message.
     seal: Rc<PgpCard>,
@@ -693,6 +695,12 @@ impl ConversationView {
         web_box.append(&banner);
         web_box.append(&seal.widget);
         web_box.append(&translate.widget);
+        let task_strips = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .css_classes(["tk-strips"])
+            .visible(false)
+            .build();
+        web_box.append(&task_strips);
         // The event card sits inside the message that carries the
         // invitation, laid over the place the page keeps for it.
         let card_host = CardHost::new(&webview, &card.widget);
@@ -813,6 +821,7 @@ impl ConversationView {
         let tags_item = gio::MenuItem::new(Some(&gettext("Tags…")), Some("win.tag"));
         tags_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         marks.append_item(&tags_item);
+        marks.append(Some(&gettext("Add Task…")), Some("win.add-task"));
         let remind_menu = gio::Menu::new();
         marks.append_submenu(Some(&gettext("Remind Me")), &remind_menu);
         more.append_section(None, &marks);
@@ -962,6 +971,7 @@ impl ConversationView {
             banner,
             card,
             card_host,
+            task_strips,
             seal,
             translate,
             queued,

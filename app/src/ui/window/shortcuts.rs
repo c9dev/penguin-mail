@@ -1198,6 +1198,7 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("toggle-read", |win, view| win.act(view, Action::ToggleRead)),
     ("mark-read", |win, view| win.act(view, Action::MarkRead)),
     ("mark-unread", |win, view| win.act(view, Action::MarkUnread)),
+    ("add-task", |win, view| win.add_task_from(view)),
     ("find", |win, view| win.find(view)),
     ("print", |_, view| view.print()),
     ("view-source", |win, view| win.view_source(view)),

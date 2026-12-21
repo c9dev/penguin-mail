@@ -78,7 +78,7 @@ impl MainWindow {
     /// Shows `space` through the switch, which then shows it and
     /// remembers it, unless the accounts leave it nothing to show
     /// (`offered::may_show`).
-    pub(super) fn show_space(self: &Rc<Self>, space: Space) {
+    pub(in crate::ui) fn show_space(self: &Rc<Self>, space: Space) {
         if !mailrs_client::offered::may_show(
             space,
             self.sidebar.calendar_offered(),
