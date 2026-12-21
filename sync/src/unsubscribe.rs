@@ -27,10 +27,10 @@ pub enum Unsubscribe {
     BodyLink(String),
 }
 
-/// Words a link uses when it takes the reader off a list, in the two
-/// languages the owner reads. They match what a sender wrote, not what
+/// Words a link uses when it takes the reader off a list, in English,
+/// Portuguese and German. They match what a sender wrote, not what
 /// Penguin Mail says, so they stay here rather than in the po files.
-const LEAVING: [&str; 8] = [
+const LEAVING: [&str; 10] = [
     "unsubscribe",
     "opt out",
     "opt-out",
@@ -39,6 +39,8 @@ const LEAVING: [&str; 8] = [
     "cancelar subscrição",
     "anular subscrição",
     "deixar de receber",
+    "abbestellen",
+    "abmelden",
 ];
 
 /// The longest subject a request keeps from the header, in characters.
@@ -524,6 +526,18 @@ mod tests {
             choose_with_body(None, false, Some(html)),
             Some(Unsubscribe::BodyLink("https://news.example/out?u=9".into()))
         );
+    }
+
+    #[test]
+    fn a_body_link_can_read_as_leaving_in_german() {
+        for words in ["Newsletter abbestellen", "Hier abmelden"] {
+            let html = format!(r#"<a href="https://news.example/out?u=9">{words}</a>"#);
+            assert_eq!(
+                choose_with_body(None, false, Some(&html)),
+                Some(Unsubscribe::BodyLink("https://news.example/out?u=9".into())),
+                "{words}"
+            );
+        }
     }
 
     #[test]
