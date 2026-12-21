@@ -8,7 +8,7 @@ use mailrs_ffi::{
     EventSpotData, InvitationAnswerKind, PermissionAskData,
 };
 
-use super::calendar::{Heard, first_day, gated_on, open, spot_of, until};
+use super::calendar::{Heard, first_account_spot_of, first_day, gated_on, open, spot_of, until};
 use crate::common::{BOTH, DemoVar, Running, demo_lock};
 
 /// What the window was told, in order.
@@ -154,7 +154,8 @@ fn deleting_a_meeting_asks_whether_the_guests_hear() {
     for mode in BOTH {
         let mut w = window(mode);
         until("the week", &w.sink, |h| on_week(h, "Lunch with Ana"));
-        let spot = spot_of(&w.sink, "Lunch with Ana").unwrap();
+        let spot = first_account_spot_of(&w.sink, "Lunch with Ana").unwrap();
+        let lunch = spot.clone();
         let calendar = Arc::clone(&w.calendar);
         let deleting =
             std::thread::spawn(move || futures::executor::block_on(calendar.delete(spot)));
@@ -188,9 +189,7 @@ fn deleting_a_meeting_asks_whether_the_guests_hear() {
             EventChangeOutcome::Done,
             "{mode:?}"
         );
-        until("the week without it", &w.sink, |h| {
-            !on_week(h, "Lunch with Ana")
-        });
+        until("the week without it", &w.sink, |h| !has(h, &lunch));
         w.running.mail.close();
     }
 }
@@ -201,7 +200,7 @@ fn cancel_on_the_question_writes_nothing() {
     for mode in BOTH {
         let mut w = window(mode);
         until("the week", &w.sink, |h| on_week(h, "Lunch with Ana"));
-        let spot = spot_of(&w.sink, "Lunch with Ana").unwrap();
+        let spot = first_account_spot_of(&w.sink, "Lunch with Ana").unwrap();
         let lunch = spot.clone();
         let calendar = Arc::clone(&w.calendar);
         let deleting =
@@ -354,7 +353,7 @@ fn a_question_open_when_the_calendar_closes_counts_as_cancel() {
     for mode in BOTH {
         let w = window(mode);
         until("the week", &w.sink, |h| on_week(h, "Lunch with Ana"));
-        let spot = spot_of(&w.sink, "Lunch with Ana").unwrap();
+        let spot = first_account_spot_of(&w.sink, "Lunch with Ana").unwrap();
         let calendar = Arc::clone(&w.calendar);
         let deleting =
             std::thread::spawn(move || futures::executor::block_on(calendar.delete(spot)));

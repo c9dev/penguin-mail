@@ -1110,7 +1110,9 @@ fn the_send_later_choices_are_the_presets_in_words() {
         let running = Running::open(mode);
         let now = mailrs_sync::now_millis();
         let choices = running.mail.send_later_choices();
-        assert!(choices.len() >= 2, "{mode:?}: {choices:?}");
+        // Tomorrow morning always; "Tonight" before 20:00 and Monday on any
+        // day but Sunday come on top.
+        assert!(!choices.is_empty(), "{mode:?}: {choices:?}");
         assert!(choices.iter().all(|c| c.at > now), "{mode:?}: {choices:?}");
         assert!(
             choices.iter().all(|c| !c.label.is_empty()),

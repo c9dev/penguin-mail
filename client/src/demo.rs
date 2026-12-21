@@ -2283,8 +2283,10 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
         ..CalendarEvent::default()
     });
 
-    // One event in each state a guest can see, on the coming Saturday:
-    // accepted, Maybe, declined, not answered and canceled.
+    // One event in each state a guest can see, on the Saturday of the week
+    // on screen: accepted, Maybe, declined, not answered and canceled. The
+    // next Saturday after now would fall in the week after on a Saturday,
+    // and on a Sunday when the week starts on Monday.
     for (hour, id, title, answer, status) in [
         (
             12,
@@ -2345,8 +2347,8 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
                 "primary",
                 id,
                 title,
-                weekday_at(now, chrono::Weekday::Sat, hour).timestamp_millis(),
-                weekday_at(now, chrono::Weekday::Sat, hour + 1).timestamp_millis(),
+                at_week(monday, 5, hour, 0),
+                at_week(monday, 5, hour + 1, 0),
             )
         });
     }
@@ -4531,5 +4533,38 @@ mod week_anchor_tests {
         assert_eq!(demo_monday(day(9, 30), Weekday::Sun), day(9, 28));
         assert_eq!(demo_monday(day(9, 30), Weekday::Mon), day(9, 28));
         assert_eq!(demo_monday(day(10, 3), Weekday::Sat), day(10, 5));
+    }
+
+    #[test]
+    fn every_state_event_is_in_the_week_on_screen_whatever_the_day() {
+        use chrono::TimeZone;
+        // A week of days, early and late, as a demo can start on any of them.
+        for days in 0..7 {
+            for hour in [1, 12, 23] {
+                let at = chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap()
+                    + chrono::Days::new(days);
+                let now = chrono::Local
+                    .from_local_datetime(&at.and_hms_opt(hour, 30, 0).unwrap())
+                    .earliest()
+                    .unwrap()
+                    .timestamp_millis();
+                let monday = crate::demo::week_monday(now).timestamp_millis();
+                let week = monday..monday + 7 * 24 * 60 * 60 * 1000;
+                let events = crate::demo::account1_events(now);
+                for id in [
+                    "state-accepted",
+                    "state-declined",
+                    "state-unanswered",
+                    "state-canceled",
+                ] {
+                    let event = events.iter().find(|e| e.id == id).unwrap();
+                    assert!(
+                        week.contains(&event.start),
+                        "{id} on day {days} at {hour}: {}",
+                        event.start
+                    );
+                }
+            }
+        }
     }
 }

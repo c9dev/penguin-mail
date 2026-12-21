@@ -8,7 +8,7 @@ use mailrs_ffi::{
 
 use mailrs_ffi::UploadStateKind;
 
-use super::calendar::{first_day, spot_of, until, with_sidebar};
+use super::calendar::{first_day, series_spot_of, spot_of, until, with_sidebar};
 use super::calendar_changes::{HOUR, Window, heard, on_week, span, starts_at, window};
 use crate::common::{BOTH, DemoVar, demo_lock};
 
@@ -129,7 +129,13 @@ fn moving_the_start_moves_the_end() {
     for mode in BOTH {
         let mut w = ready(mode);
         let editor = new_editor(&mut w);
-        let before = form_of(&mut w, &editor);
+        let first = form_of(&mut w, &editor);
+        // A new event starts at the next half hour, which late in the evening
+        // runs past midnight. Start from a morning, whatever the hour is.
+        let before = w
+            .running
+            .wait(30, editor.set_start(first.start_day.clone(), 10 * 60))
+            .unwrap();
         let length = before.end_minutes as i64 - before.start_minutes as i64;
         assert!(length > 0 && before.start_day == before.end_day, "{mode:?}");
         let form = w
@@ -269,8 +275,8 @@ fn saving_one_of_a_series_asks_which_events() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut w = ready(mode);
-        until("the series", &w.sink, |h| on_week(h, "Sprint planning"));
-        let spot = spot_of(&w.sink, "Sprint planning").unwrap();
+        until("the series", &w.sink, |h| series_spot_of(h).is_some());
+        let spot = series_spot_of(&w.sink).unwrap();
         let editor = w
             .running
             .wait(30, w.calendar.edit(spot))

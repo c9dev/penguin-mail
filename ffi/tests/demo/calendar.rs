@@ -220,18 +220,21 @@ fn two_events_at_once_share_their_column() {
         let _calendar = open(&mut running, &heard);
         until("the week", &heard, week_with_blocks);
         let page = heard.last_page().unwrap();
-        let planning = page
-            .timed
-            .iter()
-            .find(|t| t.block.title == "Sprint planning")
-            .expect("sprint planning");
-        let dentist = page
-            .timed
-            .iter()
-            .find(|t| t.block.title == "Dentist" && t.column == planning.column)
-            .expect("the dentist the same day");
-        assert_eq!((planning.lanes, dentist.lanes), (2, 2));
-        assert_ne!(planning.lane, dentist.lane);
+        // Which day holds the overlap moves with the weekday the demo runs
+        // on: Sprint planning sits on Wednesday until its update moves that
+        // one to Thursday, and the next-event card's own "Sprint planning"
+        // starts ten minutes from now. So the test asks for a pair, not for
+        // a day or a title.
+        let side_by_side = page.timed.iter().any(|a| {
+            page.timed.iter().any(|b| {
+                a.column == b.column
+                    && a.lane != b.lane
+                    && (a.lanes, b.lanes) == (2, 2)
+                    && a.top < b.bottom
+                    && b.top < a.bottom
+            })
+        });
+        assert!(side_by_side, "{mode:?}: no two events share a column");
         running.mail.close();
     }
 }
@@ -2028,6 +2031,36 @@ pub(crate) fn spot_of(heard: &Heard, title: &str) -> Option<mailrs_ffi::EventSpo
         p.timed
             .iter()
             .find(|t| t.block.title == title)
+            .map(|t| t.block.spot.clone())
+    })
+}
+
+/// The spot of the block titled `title` on the lowest-numbered account that
+/// has one. The second demo account holds an event or two of its own under
+/// the first account's titles ("Lunch with Ana"), and which of them comes
+/// first on the grid changes with the weekday.
+pub(crate) fn first_account_spot_of(
+    heard: &Heard,
+    title: &str,
+) -> Option<mailrs_ffi::EventSpotData> {
+    heard.last_page().and_then(|p| {
+        p.timed
+            .iter()
+            .filter(|t| t.block.title == title)
+            .map(|t| &t.block.spot)
+            .min_by_key(|spot| spot.account)
+            .cloned()
+    })
+}
+
+/// The spot of a block of the Sprint planning series: the Wednesday one, or
+/// the one its update moved to Thursday, which is all of it there is in a
+/// week whose Wednesday still lies ahead.
+pub(crate) fn series_spot_of(heard: &Heard) -> Option<mailrs_ffi::EventSpotData> {
+    heard.last_page().and_then(|p| {
+        p.timed
+            .iter()
+            .find(|t| t.block.spot.id.starts_with("sprint-planning"))
             .map(|t| t.block.spot.clone())
     })
 }

@@ -933,7 +933,9 @@ fn remind_me_sets_the_thread_aside_and_undo_brings_it_back() {
         let mut running = Running::open(mode);
         let mail = Arc::clone(&running.mail);
         let presets = mail.remind_presets();
-        assert!(presets.len() >= 3, "{mode:?}: {presets:?}");
+        // In an hour and tomorrow morning always; "Tonight" before 20:00 and
+        // Monday on any day but Sunday (tomorrow, then) come on top.
+        assert!(presets.len() >= 2, "{mode:?}: {presets:?}");
         let now = chrono::Local::now().timestamp_millis();
         assert!(
             presets
