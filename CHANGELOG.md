@@ -16,15 +16,12 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
-- Unsubscribe finds a German unsubscribe link in a newsletter's text, one that says "abbestellen" or "abmelden", when the message offers no other way out.
+- Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
 
 ### Fixed
 
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
-
-### Fixed
-
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 
 ## 1.1.2 (2026-12-20)
