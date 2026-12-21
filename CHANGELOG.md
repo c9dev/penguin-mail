@@ -14,6 +14,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
 
 ### Fixed
