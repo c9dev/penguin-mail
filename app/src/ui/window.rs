@@ -4123,7 +4123,9 @@ impl MainWindow {
             .build();
         crate::ui::name(&button, &gettext("Main Menu"));
         crate::ui::name_menu_items_of(&button);
-        self.sidebar.header.pack_end(&button);
+        button.set_has_frame(false);
+        button.set_valign(gtk::Align::Center);
+        self.sidebar.header.append(&button);
     }
 
     fn install_keys(self: &Rc<Self>) {

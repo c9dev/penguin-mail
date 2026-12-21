@@ -466,6 +466,9 @@ flowboxchild:focus-visible > .recipient-chip {
 /* `adw::ToolbarView` wraps its top bars in its own box, so a `>` child
    selector on `.sidebar-card` never reaches the header bar underneath. */
 .sidebar-card headerbar { background: none; box-shadow: none; }
+/* The sidebar's own row, a header bar's height and side room. */
+.sidebar-bar { min-height: 47px; padding: 0 6px; }
+.sidebar-bar > menubutton > button { min-width: 24px; padding-left: 4px; padding-right: 4px; }
 /* The mail list is the sidebar pane of window.rs's own inner split, which
    would otherwise take the sidebar shade meant for `Sidebar::page` alone;
    the mockup draws the list column on the window colour. */
@@ -2316,7 +2319,7 @@ toggle-group.space-switch .space-badge {
   min-height: 14px; min-width: 8px; padding: 0 3px; font-size: 0.6em;
   background: var(--accent-fill); color: var(--accent-fg-color);
 }
-toggle-group.space-switch > separator { background: none; min-width: 0; }
+toggle-group.space-switch > separator { background: none; min-width: 0; margin: 0; padding: 0; }
 
 .cts-side { padding: 0 8px 12px; }
 .cts-kicker { margin: 14px 12px 4px; font-size: 0.82em; font-weight: 700; color: alpha(currentColor, 0.75); }

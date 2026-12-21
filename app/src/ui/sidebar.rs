@@ -310,7 +310,9 @@ mod foot_tests {
 
 pub struct Sidebar {
     pub page: adw::ToolbarView,
-    pub header: adw::HeaderBar,
+    /// The row above the sidebar: window buttons, the switch, the menu
+    /// button. The window's main menu button is appended at its end.
+    pub header: gtk::Box,
     /// The next event, above Undo Send at the foot of the card. Belongs
     /// to the Mail space only; hidden while the calendar shows.
     pub next: NextEvent,
@@ -451,49 +453,101 @@ pub struct LabelDrop {
     pub zone: tree::Zone,
 }
 
-fn align_header_title(header: &adw::HeaderBar, titles: &gtk::Box) {
-    fn start_controls(widget: &gtk::Widget) -> Option<gtk::WindowControls> {
-        if let Some(controls) = widget.downcast_ref::<gtk::WindowControls>()
-            && controls.side() == gtk::PackType::Start
-        {
-            return Some(controls.clone());
-        }
-        let mut child = widget.first_child();
-        while let Some(widget) = child {
-            if let Some(controls) = start_controls(&widget) {
-                return Some(controls);
-            }
-            child = widget.next_sibling();
-        }
-        None
-    }
-
-    let titles = titles.downgrade();
-    // Header bars create their window controls when they join a window.
-    header.connect_root_notify(move |header| {
-        if header.root().is_none() {
-            return;
-        }
-        let Some(controls) = start_controls(header.upcast_ref()) else {
-            return;
-        };
-        let header = header.downgrade();
-        let titles = titles.clone();
-        let update = Rc::new(move |controls: &gtk::WindowControls| {
-            let (Some(header), Some(titles)) = (header.upgrade(), titles.upgrade()) else {
-                return;
-            };
-            // The switch takes the room up to the menu button, and sits in
-            // the middle of it, so the active space keeps its name.
-            let _ = controls;
-            titles.set_halign(gtk::Align::Fill);
-            header.set_centering_policy(adw::CenteringPolicy::Loose);
-        });
-        update(&controls);
-        let changed = update.clone();
-        controls.connect_empty_notify(move |controls| changed(controls));
-        controls.connect_visible_notify(move |controls| update(controls));
+/// The switch between the spaces, its toggles' contents and the count
+/// badge of each. Built once for the sidebar and once for
+/// `measure_switch`, so the copy measures what the sidebar draws.
+fn build_switch() -> (
+    adw::ToggleGroup,
+    Vec<adw::ButtonContent>,
+    [(Space, CountBadge); 4],
+) {
+    let switch = adw::ToggleGroup::builder()
+        .css_classes(["round", "space-switch"])
+        .homogeneous(false)
+        .build();
+    let mut labels = Vec::new();
+    let badges = [
+        (Space::Mail, "mail", gettext("Mail"), "mail-unread-symbolic"),
+        (
+            Space::Calendar,
+            "calendar",
+            gettext("Calendar"),
+            "x-office-calendar-symbolic",
+        ),
+        (
+            Space::Tasks,
+            "tasks",
+            gettext("Tasks"),
+            "penguin-mail-task-symbolic",
+        ),
+        (
+            Space::Contacts,
+            "contacts",
+            gettext("Contacts"),
+            "penguin-mail-ct-person-symbolic",
+        ),
+    ]
+    .map(|(space, name, label, icon)| {
+        let content = adw::ButtonContent::builder()
+            .icon_name(icon)
+            .label(&label)
+            .build();
+        content.set_halign(gtk::Align::Center);
+        // Each toggle counts what waits in the other space, in a small
+        // accent pill on the corner of its icon while that space is away,
+        // so the count takes no width from the switch.
+        let badge = glib::Object::builder::<CountBadge>()
+            .property("css-classes", ["space-badge"].as_slice())
+            .property("halign", gtk::Align::End)
+            .property("valign", gtk::Align::Start)
+            .property("can-target", false)
+            .property("visible", false)
+            .build();
+        let child = gtk::Overlay::builder().child(&content).build();
+        child.add_overlay(&badge);
+        labels.push(content);
+        let toggle = adw::Toggle::builder()
+            .name(name)
+            .label(&label)
+            .child(&child)
+            .build();
+        switch.add(toggle);
+        (space, badge)
     });
+    switch.set_active_name(Some("mail"));
+    (switch, labels, badges)
+}
+
+/// The switch's widest width with the longest name open, its height, and
+/// its width with every name dropped. Each reading is of a fresh copy in
+/// a window of its own: a switch whose open toggle changes answers with the
+/// old widths until its next frame, and one outside a window with the
+/// unstyled ones. Run again once the stylesheet applies.
+fn measure_switch() -> (i32, i32, i32) {
+    let window = gtk::Window::new();
+    let measure = |open: &str, dropped: bool| {
+        let (switch, labels, _) = build_switch();
+        switch.set_active_name(Some(open));
+        if dropped {
+            for content in &labels {
+                content.set_label("");
+            }
+            switch.add_css_class("compact");
+        }
+        window.set_child(Some(&switch));
+        let width = switch.measure(gtk::Orientation::Horizontal, -1).1;
+        (width, switch.measure(gtk::Orientation::Vertical, -1).1)
+    };
+    // Only the space on screen shows its name, so the widest layout is
+    // the one with the longest name open.
+    let (mut wide, mut height) = (0, 0);
+    for name in ["mail", "calendar", "tasks", "contacts"] {
+        let (width, tall) = measure(name, false);
+        (wide, height) = (wide.max(width), height.max(tall));
+    }
+    let (compact, _) = measure("mail", true);
+    window.set_child(gtk::Widget::NONE);
+    (wide, height, compact)
 }
 
 impl Sidebar {
@@ -517,98 +571,33 @@ impl Sidebar {
             .ellipsize(pango::EllipsizeMode::End)
             .css_classes(["title"])
             .build();
-        let switch = adw::ToggleGroup::builder()
-            .css_classes(["round", "space-switch"])
-            .homogeneous(false)
-            .valign(gtk::Align::Center)
-            .halign(gtk::Align::Center)
-            .hexpand(true)
-            .visible(false)
-            .build();
-        let mut labels = Vec::new();
-        let badges = [
-            (Space::Mail, "mail", gettext("Mail"), "mail-unread-symbolic"),
-            (
-                Space::Calendar,
-                "calendar",
-                gettext("Calendar"),
-                "x-office-calendar-symbolic",
-            ),
-            (
-                Space::Tasks,
-                "tasks",
-                gettext("Tasks"),
-                "penguin-mail-task-symbolic",
-            ),
-            (
-                Space::Contacts,
-                "contacts",
-                gettext("Contacts"),
-                "penguin-mail-ct-person-symbolic",
-            ),
-        ]
-        .map(|(space, name, label, icon)| {
-            let content = adw::ButtonContent::builder()
-                .icon_name(icon)
-                .label(&label)
-                .build();
-            content.set_halign(gtk::Align::Center);
-            // Each toggle counts what waits in the other space, in a small
-            // accent pill on the corner of its icon while that space is away,
-            // so the count takes no width from the switch.
-            let badge = glib::Object::builder::<CountBadge>()
-                .property("css-classes", ["space-badge"].as_slice())
-                .property("halign", gtk::Align::End)
-                .property("valign", gtk::Align::Start)
-                .property("can-target", false)
-                .property("visible", false)
-                .build();
-            let child = gtk::Overlay::builder().child(&content).build();
-            child.add_overlay(&badge);
-            labels.push(content);
-            let toggle = adw::Toggle::builder()
-                .name(name)
-                .label(&label)
-                .child(&child)
-                .build();
-            switch.add(toggle);
-            (space, badge)
-        });
+        let (switch, labels, badges) = build_switch();
+        switch.set_valign(gtk::Align::Center);
+        switch.set_halign(gtk::Align::Center);
+        switch.set_hexpand(true);
+        switch.set_visible(false);
         switch.set_active_name(Some("mail"));
         let titles = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         titles.append(&title);
         titles.append(&switch);
-        // Loose centring lets the switch use the room up to the menu button,
-        // enough for the active space's name beside the badges.
-        let header = adw::HeaderBar::builder()
-            .show_end_title_buttons(false)
-            .show_title(true)
-            .centering_policy(adw::CenteringPolicy::Loose)
+        // The row is one box the width of the sidebar, not an
+        // `adw::HeaderBar`: a header bar gives its title only what is left
+        // on both sides of the centre, which never fits "Calendar" open
+        // beside the menu button. The switch takes what is left between the
+        // window buttons and the menu button instead.
+        let header = gtk::Box::builder()
+            .css_classes(["sidebar-bar"])
+            .spacing(4)
             .build();
-        // Measure both layouts in this locale.
-        switch.set_visible(true);
-        title.set_visible(false);
-        // Only the space on screen shows its name, so the widest layout is
-        // the one with the longest name open.
-        let mut wide = 0;
-        for name in ["mail", "calendar", "tasks", "contacts"] {
-            switch.set_active_name(Some(name));
-            wide = wide.max(titles.measure(gtk::Orientation::Horizontal, -1).1);
-        }
-        switch.set_active_name(Some("mail"));
-        let height = titles.measure(gtk::Orientation::Vertical, -1).1;
-        for label in &labels {
-            label.set_label("");
-        }
-        switch.add_css_class("compact");
-        let compact = titles.measure(gtk::Orientation::Horizontal, -1).0;
-        switch.remove_css_class("compact");
-        labels[0].set_label(&gettext("Mail"));
-        labels[1].set_label(&gettext("Calendar"));
-        labels[2].set_label(&gettext("Tasks"));
-        labels[3].set_label(&gettext("Contacts"));
-        switch.set_visible(false);
-        title.set_visible(true);
+        // An empty set of window buttons would still take a gap.
+        let controls = gtk::WindowControls::new(gtk::PackType::Start);
+        controls
+            .bind_property("empty", &controls, "visible")
+            .invert_boolean()
+            .sync_create()
+            .build();
+        header.append(&controls);
+        let (wide, height, compact) = measure_switch();
         let adaptive = adw::BreakpointBin::builder()
             .child(&titles)
             .width_request(compact)
@@ -628,34 +617,31 @@ impl Sidebar {
             "css-classes",
             Some(&["round", "space-switch", "compact"].to_value()),
         );
-        // The compact width follows the rooted widgets.
-        let resize: Rc<dyn Fn()> = {
+        // The stylesheet may not have applied when the widths above were
+        // measured, so measure again once the switch is on screen.
+        {
+            let narrow = narrow.clone();
             let adaptive = adaptive.downgrade();
-            let switch = switch.downgrade();
-            let icons = Cell::new(compact);
-            Rc::new(move || {
-                let (Some(adaptive), Some(switch)) = (adaptive.upgrade(), switch.upgrade()) else {
-                    return;
-                };
-                if switch.root().is_some() && switch.is_visible() && switch.has_css_class("compact")
-                {
-                    icons.set(switch.measure(gtk::Orientation::Horizontal, -1).0);
-                }
-                adaptive.set_width_request(icons.get());
-            })
-        };
-        let resized = resize.clone();
-        narrow.connect_apply(move |_| {
-            let resize = resized.clone();
-            glib::idle_add_local_once(move || resize());
-        });
-        switch.connect_map(move |_| {
-            let resize = resize.clone();
-            glib::idle_add_local_once(move || resize());
-        });
+            switch.connect_map(move |_| {
+                let narrow = narrow.clone();
+                let adaptive = adaptive.clone();
+                glib::idle_add_local_once(move || {
+                    let Some(adaptive) = adaptive.upgrade() else {
+                        return;
+                    };
+                    let (wide, _, compact) = measure_switch();
+                    narrow.set_condition(Some(&adw::BreakpointCondition::new_length(
+                        adw::BreakpointConditionLengthType::MaxWidth,
+                        f64::from(wide - 1),
+                        adw::LengthUnit::Px,
+                    )));
+                    adaptive.set_width_request(compact);
+                });
+            });
+        }
         adaptive.add_breakpoint(narrow);
-        header.set_title_widget(Some(&adaptive));
-        align_header_title(&header, &titles);
+        header.append(&adaptive);
+        let handle = gtk::WindowHandle::builder().child(&header).build();
         let content = gtk::Stack::builder()
             .hhomogeneous(false)
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -671,7 +657,7 @@ impl Sidebar {
             .margin_start(8)
             .margin_end(8)
             .build();
-        page.add_top_bar(&header);
+        page.add_top_bar(&handle);
         page.set_content(Some(&content));
         let next = NextEvent::new();
         let undo = UndoPill::new();
@@ -3864,34 +3850,69 @@ pub(crate) mod checks {
             event_min
         );
         sidebar.set_waiting(0);
+        // The real stylesheet, since the toggles' padding decides what fits.
+        let css = gtk::CssProvider::new();
+        css.load_from_string(include_str!("../../data/style.css"));
+        let display = gdk::Display::default().expect("a display");
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &css,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+        // Built after the stylesheet, as the app does, so it measures the
+        // toggles as they draw.
+        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
+        sidebar.set_switch_visible(true);
         let window = adw::Window::new();
         window.set_content(Some(&sidebar.page));
         let menu = gtk::MenuButton::builder()
             .icon_name("open-menu-symbolic")
+            .has_frame(false)
             .build();
-        sidebar.header.pack_end(&menu);
-        let titles = sidebar.switch.parent().unwrap();
+        sidebar.header.append(&menu);
+        let controls = sidebar
+            .header
+            .first_child()
+            .and_downcast::<gtk::WindowControls>()
+            .expect("the row starts with the window buttons");
         for layout in [":close", "close:", ":", ":minimize,maximize,close"] {
-            sidebar.header.set_decoration_layout(Some(layout));
-            for width in [240, 360] {
-                sidebar.header.allocate(width, 48, -1, None);
-                // The switch takes the room up to the menu button, whatever
-                // the window controls, and never runs under the button.
-                assert_eq!(titles.halign(), gtk::Align::Fill, "{layout}");
-                let bounds = sidebar.switch.compute_bounds(&sidebar.header).unwrap();
-                let button = menu.compute_bounds(&sidebar.header).unwrap();
-                // Without the stylesheet the four toggles are wider than the
-                // card once a window button shares the bar; GTK then keeps
-                // the menu reachable and clips the switch. 68 px is two
-                // window buttons.
-                if bounds.width() + button.width() + 68.0 <= sidebar.header.width() as f32 {
+            controls.set_decoration_layout(Some(layout));
+            // The default card is 232 px wide: the 256 px pane less its
+            // margin and the divider.
+            for width in [232, 360] {
+                let (wide, _, _) = measure_switch();
+                let mut shapes = Vec::new();
+                for place in ["mail", "calendar", "tasks", "contacts"] {
+                    sidebar.switch.set_active_name(Some(place));
+                    sidebar.header.allocate(width, 47, -1, None);
+                    // The switch's room runs from the window buttons up to
+                    // the menu button, never under it. The toggles take a
+                    // frame to change size, so a test with no frame clock
+                    // reads the room and the choice, not the drawn width.
+                    let bin = sidebar.switch.parent().unwrap().parent().unwrap();
+                    let room = bin.compute_bounds(&sidebar.header).unwrap();
+                    let button = menu.compute_bounds(&sidebar.header).unwrap();
                     assert!(
-                        bounds.x() + bounds.width() <= button.x() + 1.0,
-                        "{layout} at {width}: {bounds:?} against {button:?}"
+                        room.x() + room.width() <= button.x() + 1.0,
+                        "{layout} at {width}, {place}: {room:?} against {button:?}"
                     );
+                    let compact = sidebar.switch.has_css_class("compact");
+                    assert_eq!(compact, bin.width() < wide, "{layout} at {width}, {place}");
+                    shapes.push(compact);
                 }
+                // Every place finds the same shape, whichever is open.
+                assert!(
+                    shapes.iter().all(|shape| *shape == shapes[0]),
+                    "{layout} at {width}: {shapes:?}"
+                );
+                // The names show when the longest fits and drop for every place
+                // when it does not: a window button on the start side of the
+                // default card leaves too little.
+                let room_for_names = layout != "close:" || width == 360;
+                assert_eq!(!shapes[0], room_for_names, "{layout} at {width}");
             }
         }
+        gtk::style_context_remove_provider_for_display(&display, &css);
         window.set_content(gtk::Widget::NONE);
         a_folder_menu_is_built_when_it_opens();
     }
