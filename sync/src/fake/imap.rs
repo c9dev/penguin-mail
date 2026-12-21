@@ -908,6 +908,16 @@ fn check_search(keys: &str) -> Result<(), ImapError> {
 }
 
 impl ImapApi for FakeImap {
+    /// Only logged, so a failure queued for the next call stays queued.
+    fn reset(&self) {
+        self.with(|s| {
+            s.calls.push_back("reset".into());
+            if s.calls.len() > MAX_CALLS {
+                s.calls.pop_front();
+            }
+        });
+    }
+
     async fn quota_root(&self, mailbox: &str) -> Result<Vec<mailrs_imap::QuotaUse>, ImapError> {
         self.call(format!("getquotaroot {mailbox}"), |s| Ok(s.quota.clone()))
     }

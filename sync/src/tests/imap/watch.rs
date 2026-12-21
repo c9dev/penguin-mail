@@ -437,3 +437,36 @@ fn a_poke_leaves_the_idle_waiting() {
         engine.shutdown();
     });
 }
+
+/// A resume from suspend drops the account's IMAP connections. The reset
+/// once stopped at the client enum, which had no forward for it, so every
+/// resume and every refresh of an offline account did nothing (#306).
+#[test]
+fn reconnecting_after_a_resume_reaches_the_imap_client() {
+    on_worker_stack(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Db::open(&dir.path().join("mail.db")).unwrap();
+        db.write(|c| accounts::insert_account(c, "me@example.com", 0))
+            .await
+            .unwrap();
+        let (engine, events) = SyncEngine::new(db.clone(), EngineConfig::default());
+        let imap = Arc::new(FakeImap::new());
+        engine.start_account(
+            1,
+            AccountServices::fake_imap(Arc::clone(&imap), Arc::new(FakeSmtp::default())),
+        );
+        wait_for(&events, |e| {
+            matches!(
+                e,
+                ChangeEvent::AccountStateChanged {
+                    state: AccountState::Ok,
+                    ..
+                }
+            )
+        })
+        .await;
+
+        engine.reconnect_all();
+        assert_eq!(imap.calls_to("reset"), 1);
+    });
+}
