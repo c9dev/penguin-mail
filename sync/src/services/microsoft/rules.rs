@@ -91,6 +91,7 @@ fn filter_of_override(o: &Override) -> Option<Filter> {
         },
         read_only: false,
         off: false,
+        stop_processing: false,
     })
 }
 
@@ -166,6 +167,7 @@ impl<G: GraphApi> Microsoft<G> {
             action,
             read_only,
             off: false,
+            stop_processing: actions.stop_processing_rules == Some(true),
         }
     }
 
@@ -200,7 +202,7 @@ impl<G: GraphApi> Microsoft<G> {
             return Err(cannot());
         }
         let mut actions = RuleActions {
-            stop_processing_rules: Some(false),
+            stop_processing_rules: Some(filter.stop_processing),
             ..RuleActions::default()
         };
         let mut moves: Vec<String> = Vec::new();
@@ -264,6 +266,9 @@ impl<G: GraphApi> RulesService for Microsoft<G> {
             .overrides()
             .await
             .map_err(|e| self.service_error(Service::Rules, e))?;
+        // Outlook runs rules in sequence order, and so does Run All Rules Now.
+        let mut rules = rules;
+        rules.sort_by_key(|r| r.sequence);
         let mut filters: Vec<Filter> = rules.iter().map(|r| self.filter_of(r)).collect();
         filters.extend(overrides.iter().filter_map(filter_of_override));
         Ok(filters)

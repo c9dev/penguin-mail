@@ -133,6 +133,7 @@ app/src/ui/sender_prefs/signature.rs
 app/src/ui/queued.rs
 app/src/ui/route_page.rs
 app/src/ui/rules.rs
+app/src/ui/rules/run.rs
 app/src/ui/sandbox_setup.rs
 app/src/ui/sidebar.rs
 app/src/ui/sidebar/sections.rs

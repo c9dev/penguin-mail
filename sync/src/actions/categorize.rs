@@ -128,6 +128,7 @@ impl<A: Accounts> MailActions<A> {
             },
             read_only: false,
             off: false,
+            stop_processing: false,
         };
         Ok(match settings.add_rule(account_id, rule).await? {
             Permitted::Done(_) => Permitted::Done(()),

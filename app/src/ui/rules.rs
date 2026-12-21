@@ -21,6 +21,8 @@ use mailrs_client::rules::{
 };
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
+mod run;
+
 /// The save to repeat once the person has agreed to replace a script.
 type Retry = dyn Fn(&Rc<Rules>);
 
@@ -43,6 +45,10 @@ pub struct Rules {
     elsewhere: RefCell<Option<adw::PreferencesGroup>>,
     /// Rows in `list` now, removed on each reload.
     shown: RefCell<Vec<gtk::Widget>>,
+    /// The rules last listed, in order, which Run All Rules Now runs.
+    listed: RefCell<Vec<Filter>>,
+    /// The group holding Run All Rules Now, shown while there are rules.
+    run_all: adw::PreferencesGroup,
     toasts: adw::ToastOverlay,
     grant: Box<dyn Fn()>,
     dialog: adw::Dialog,
@@ -73,7 +79,14 @@ pub fn present(
         Some("loading"),
     );
     let list = adw::PreferencesGroup::new();
+    let run_all = adw::PreferencesGroup::builder().visible(false).build();
+    let run_all_row = adw::ButtonRow::builder()
+        .title(gettext("Run All Rules Now"))
+        .start_icon_name("media-playback-start-symbolic")
+        .build();
+    run_all.add(&run_all_row);
     let page = adw::PreferencesPage::new();
+    page.add(&run_all);
     page.add(&list);
     stack.add_named(&page, Some("list"));
     let start = gtk::Button::builder()
@@ -150,6 +163,8 @@ pub fn present(
         add: add.clone(),
         elsewhere: RefCell::new(None),
         shown: RefCell::new(Vec::new()),
+        listed: RefCell::new(Vec::new()),
+        run_all,
         toasts,
         grant: Box::new(grant),
         dialog: dialog.clone(),
@@ -162,6 +177,13 @@ pub fn present(
             }
         });
     }
+    let weak = Rc::downgrade(&rules);
+    run_all_row.connect_activated(move |_| {
+        if let Some(rules) = weak.upgrade() {
+            let all = rules.listed.borrow().clone();
+            rules.show_run(all, gettext("Run All Rules Now"));
+        }
+    });
     // The dialog owns the state behind its buttons until it closes.
     let keep = RefCell::new(Some(Rc::clone(&rules)));
     dialog.connect_closed(move |_| {
@@ -241,6 +263,8 @@ impl Rules {
         if let Some(old) = self.elsewhere.borrow_mut().take() {
             self.page.remove(&old);
         }
+        *self.listed.borrow_mut() = list.rules.clone();
+        self.run_all.set_visible(!list.rules.is_empty());
         let provider = mailrs_discover::resolved_provider_name(self.account.provider_name());
         // No rules, nothing waiting and nothing from elsewhere: a page that
         // says what a rule is, rather than a near-empty list.
@@ -301,6 +325,7 @@ impl Rules {
                     gettext("Made elsewhere. Change it where you made it."),
                 )));
                 row.set_activatable(false);
+                row.add_suffix(&self.run_menu(&filter));
                 row.add_suffix(&gtk::Image::from_icon_name("changes-prevent-symbolic"));
                 self.list.add(&row);
                 self.shown.borrow_mut().push(row.upcast());
@@ -368,6 +393,7 @@ impl Rules {
                     rules.delete(id);
                 }
             });
+            row.add_suffix(&self.run_menu(&filter));
             row.add_suffix(&delete);
             row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
             self.list.add(&row);
