@@ -12,16 +12,6 @@ import SwiftUI
 final class TitlebarSwitch {
     /// The switch is in the title bar, so the sidebars leave their bar out.
     var hosted = false
-    /// How wide each sidebar on screen is. A sidebar the person folded away
-    /// has no width, and the switch goes with it, as the title bar there
-    /// belongs to the toolbar.
-    private var widths: [UUID: CGFloat] = [:]
-
-    var sidebarShown: Bool { widths.values.contains { $0 > 40 } }
-
-    func sidebar(_ id: UUID, width: CGFloat?) {
-        widths[id] = width
-    }
 }
 
 extension View {
@@ -40,22 +30,17 @@ extension View {
 private struct SpaceSwitchPlace: ViewModifier {
     let spaces: Spaces
     @Environment(TitlebarSwitch.self) private var place: TitlebarSwitch?
-    @State private var id = UUID()
 
     func body(content: Content) -> some View {
-        Group {
-            if place?.hosted == true {
-                content
-            } else {
-                content.safeAreaBar(edge: .top) {
-                    SpaceSwitchView(spaces: spaces)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
+        if place?.hosted == true {
+            content
+        } else {
+            content.safeAreaBar(edge: .top) {
+                SpaceSwitchView(spaces: spaces)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { place?.sidebar(id, width: $0) }
-        .onDisappear { place?.sidebar(id, width: nil) }
     }
 }
 
@@ -73,14 +58,19 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
 
     func updateNSView(_ view: HostView, context: Context) {
         // Read here so that SwiftUI calls this again when either changes.
-        view.show = spaces.visible && place.sidebarShown
+        // Another space brings a split view of its own, which lays out
+        // after this, so its sidebar is read once it has.
+        _ = spaces.shown
+        view.wanted = spaces.visible
+        DispatchQueue.main.async { view.update() }
     }
 
     @MainActor
     final class HostView: NSView {
         var spaces: Spaces?
         var place: TitlebarSwitch?
-        var show = false { didSet { update() } }
+        /// The switch is turned on in the settings.
+        var wanted = false { didSet { update() } }
         private var switchView: NSHostingView<AnyView>?
         private var observers: [NSObjectProtocol] = []
 
@@ -113,7 +103,47 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
                         MainActor.assumeIsolated { self?.update() }
                     })
             }
+            // The sidebar folds and opens by resizing the split view it is
+            // in, from its button, a menu, a key or a drag of its edge.
+            observers.append(
+                NotificationCenter.default.addObserver(
+                    forName: NSSplitView.didResizeSubviewsNotification, object: nil, queue: .main
+                ) { [weak self] note in
+                    let split = note.object as? NSView
+                    MainActor.assumeIsolated {
+                        guard let self, split?.window === self.window else { return }
+                        self.update()
+                    }
+                })
             update()
+        }
+
+        /// Whether the window's sidebar is open. A folded sidebar leaves its
+        /// view at its old width, so the split view item is asked, not the
+        /// view: SwiftUI's geometry of a folded sidebar never changes, and
+        /// the switch stayed over the button that opens it again.
+        private var sidebarOpen: Bool {
+            guard let window, let root = window.contentView else { return false }
+            // The split view found last time, while it is still on screen:
+            // the window resizes it many times a second while it is dragged.
+            if let split, split.window === window, let item = Self.sidebarItem(of: split) {
+                return !item.isCollapsed
+            }
+            var queue = [root]
+            while !queue.isEmpty {
+                let view = queue.removeFirst()
+                if let found = view as? NSSplitView, let item = Self.sidebarItem(of: found) {
+                    split = found
+                    return !item.isCollapsed
+                }
+                queue.append(contentsOf: view.subviews)
+            }
+            return false
+        }
+        private weak var split: NSSplitView?
+
+        private static func sidebarItem(of split: NSSplitView) -> NSSplitViewItem? {
+            (split.delegate as? NSSplitViewController)?.splitViewItems.first { $0.behavior == .sidebar }
         }
 
         override func layout() {
@@ -145,9 +175,9 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
             bar.addSubview(switchView, positioned: .above, relativeTo: nil)
         }
 
-        private func update() {
+        func update() {
             guard let switchView else { return }
-            let hosted = show
+            let hosted = wanted && sidebarOpen
             switchView.isHidden = !hosted
             position()
             if place?.hosted != hosted { place?.hosted = hosted }
