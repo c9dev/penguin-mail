@@ -59,13 +59,7 @@ pub fn choose(header: &str, one_click: bool) -> Option<Unsubscribe> {
                 .map(str::trim)
         })
         .collect();
-    let web = links
-        .iter()
-        .find(|l| {
-            let lower = l.to_ascii_lowercase();
-            lower.starts_with("https://") || lower.starts_with("http://")
-        })
-        .map(|l| l.to_string());
+    let web = links.iter().find(|l| web_link(l)).map(|l| l.to_string());
     // The automatic POST goes only over https.
     if one_click
         && let Some(url) = web
@@ -79,6 +73,17 @@ pub fn choose(header: &str, one_click: bool) -> Option<Unsubscribe> {
     }
     let mailto = links.iter().find_map(|l| strip_prefix_ci(l, "mailto:"))?;
     mail_request(mailto)
+}
+
+/// Whether `link` is a web address a request can go to: http or https,
+/// with a host, and no whitespace. A sender's template can leave stray
+/// words inside the link, and a request to that never leaves the
+/// computer, so such a link counts as none and the next way out wins.
+fn web_link(link: &str) -> bool {
+    !link.chars().any(|c| c.is_whitespace() || c.is_control())
+        && url::Url::parse(link).is_ok_and(|url| {
+            matches!(url.scheme(), "http" | "https") && url.host_str().is_some_and(|h| !h.is_empty())
+        })
 }
 
 /// The request a `mailto:` link describes, when it is one Penguin Mail
@@ -208,16 +213,16 @@ fn body_link(html: &str) -> Option<String> {
         let Some(href) = attribute(tag, "href") else {
             continue;
         };
-        let scheme = href.to_ascii_lowercase();
-        if !scheme.starts_with("http://") && !scheme.starts_with("https://") {
+        // An address in a document carries entities, `&amp;` above all.
+        // There is no markup in it left to strip.
+        let href = html_to_text(&href);
+        if !web_link(&href) {
             continue;
         }
         let text = html_to_text(&html[at..end]);
         let described = attribute(tag, "aria-label").unwrap_or_default();
         if reads_as_leaving(&text) || reads_as_leaving(&described) {
-            // An address in a document carries entities, `&amp;` above
-            // all. There is no markup in it left to strip.
-            return Some(html_to_text(&href));
+            return Some(href);
         }
     }
     None
@@ -479,6 +484,45 @@ mod tests {
                 subject: "Bye Bcc: x@y.example".into(),
                 body: "unsubscribe".into(),
             })
+        );
+    }
+
+    /// A sender's template can leave stray words inside the link. A
+    /// request to that never leaves the computer, so the header's next
+    /// link wins, and with none the body's.
+    #[test]
+    fn a_broken_header_link_is_skipped() {
+        let broken = "<https:// String does not contain 'Sub' or 'SUB'www.news.example/u?id=1>";
+        assert_eq!(choose(broken, true), None);
+        assert_eq!(
+            choose(&format!("{broken}, <https://news.example/u/1>"), true),
+            Some(Unsubscribe::OneClick("https://news.example/u/1".into()))
+        );
+        assert_eq!(
+            choose(&format!("{broken}, <mailto:leave@news.example>"), true),
+            Some(Unsubscribe::Email {
+                to: "leave@news.example".into(),
+                subject: "unsubscribe".into(),
+                body: "unsubscribe".into(),
+            })
+        );
+        let html = r#"<a href="https://news.example/out?u=9">Unsubscribe</a>"#;
+        assert_eq!(
+            choose_with_body(Some(broken), true, Some(html)),
+            Some(Unsubscribe::BodyLink("https://news.example/out?u=9".into()))
+        );
+        for header in ["<https://>", "<http://news.example/u /1>"] {
+            assert_eq!(choose(header, true), None, "{header}");
+        }
+    }
+
+    #[test]
+    fn a_broken_body_link_is_skipped() {
+        let html = r#"<a href="https:// oops www.news.example/out">Unsubscribe</a>
+            <a href="https://news.example/out?u=9">Opt out</a>"#;
+        assert_eq!(
+            choose_with_body(None, false, Some(html)),
+            Some(Unsubscribe::BodyLink("https://news.example/out?u=9".into()))
         );
     }
 
