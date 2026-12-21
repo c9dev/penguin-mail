@@ -438,12 +438,29 @@ impl<A: Accounts> Outbox<A> {
         // a plain one the app would send as well.
         if let Some(id) = message.raw.as_deref().and_then(message_id_header) {
             message.held = Some(mark(now_millis(), &id));
-            let Some(id) = self.store(&message).await? else {
+            let Some(id) = self.store_claimed_row(&message).await? else {
                 return Ok(Posted::Refused(no_longer_waiting()));
             };
             message.id = id;
         }
-        let handed = self.hand_over(&message, message.send_at).await;
+        let id = message.id;
+        let posted = self.hand_over_and_store(message).await;
+        // A failed write leaves the row claimed, and a hold the server took
+        // is found again by its mark, so the claim goes at once.
+        if posted.is_err() && id > 0 {
+            let _ = self.release(id).await;
+        }
+        posted
+    }
+
+    /// The rest of [`Outbox::schedule`], with the row claimed: the server
+    /// holds the message, or Gmail holds a draft, or the bytes wait here.
+    async fn hand_over_and_store(&self, mut message: Queued) -> Result<Posted, SyncError> {
+        // The row stays claimed until the last write below, so the pass at
+        // the hour and Cancel Send leave it while the upload runs.
+        let handed = self
+            .while_claimed(message.id, self.hand_over(&message, message.send_at))
+            .await;
         message.held = None;
         match handed {
             Ok(Handed::Held(held)) => {
@@ -469,7 +486,8 @@ impl<A: Accounts> Outbox<A> {
                 tracing::info!(error = %quiet_text(err), "the server would not hold the message; the app sends it")
             }
         }
-        match self.save_draft(&message).await {
+        let saving = self.while_claimed(message.id, self.save_draft(&message));
+        match saving.await {
             Ok(saved) => {
                 message.draft_id = Some(saved.draft_id);
                 message.message_id = Some(saved.message_id);
@@ -737,10 +755,12 @@ impl<A: Accounts> Outbox<A> {
             .as_deref()
             .and_then(message_id_header)
             .map(|id| mark(now_millis(), &id));
-        if self.store(&message).await?.is_none() {
+        if self.store_claimed_row(&message).await?.is_none() {
             return Ok(Reheld::Here);
         }
-        let handed = self.hand_over(&message, message.send_at).await;
+        let handed = self
+            .while_claimed(message.id, self.hand_over(&message, message.send_at))
+            .await;
         let reheld = match handed {
             Ok(Handed::Held(held)) => {
                 self.drop_old_copy(
@@ -1141,6 +1161,27 @@ impl<A: Accounts> Outbox<A> {
             .await?)
     }
 
+    /// [`Outbox::store`] and a claim on the row in one write, so no pass
+    /// can take the row between the two. `None` when the row has gone, or
+    /// when another caller holds it.
+    async fn store_claimed_row(&self, message: &Queued) -> Result<Option<i64>, SyncError> {
+        let message = message.clone();
+        let now = now_millis();
+        Ok(self
+            .db
+            .write(move |c| {
+                let stored = match message.id > 0 {
+                    true => outbox::update(c, &message)?,
+                    false => Some(outbox::put(c, &message)?),
+                };
+                match stored {
+                    Some(id) => Ok(outbox::claim(c, id, now, now - CLAIM_LASTS)?.map(|_| id)),
+                    None => Ok(None),
+                }
+            })
+            .await?)
+    }
+
     /// Stores a message that waits for its hour.
     async fn put_waiting(&self, message: Queued) -> Result<Posted, SyncError> {
         Ok(match self.store(&message).await? {
@@ -1458,12 +1499,9 @@ impl<A: Accounts> Outbox<A> {
                 .and_then(message_id_header)
                 .map(|id| mark(now_millis(), &id));
         }
-        let Some(id) = self.store(&message).await? else {
-            return Ok(Recalled::Done(Posted::Refused(no_longer_waiting())));
-        };
-        Ok(match self.claim(id).await? {
-            Some(_) => Recalled::Here(Box::new(Queued { id, ..message })),
-            None => Recalled::Done(Posted::Waiting(id)),
+        Ok(match self.store_claimed_row(&message).await? {
+            Some(id) => Recalled::Here(Box::new(Queued { id, ..message })),
+            None => Recalled::Done(Posted::Refused(no_longer_waiting())),
         })
     }
 

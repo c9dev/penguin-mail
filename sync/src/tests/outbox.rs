@@ -1228,6 +1228,38 @@ async fn quitting_sends_what_waits_out_its_undo_delay() {
     assert_eq!(h.fake.with(|s| s.sent.len()), 1);
 }
 
+/// Send Later with a large file: the hour comes while the draft uploads. The
+/// row is claimed while it is handed over, so the pass leaves it alone and
+/// the message goes out once, from its draft, after the upload.
+#[tokio::test]
+async fn a_message_whose_hour_comes_during_its_upload_goes_out_once() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Report");
+    later.raw = Some(b"Message-ID: <up1@example.com>\r\nSubject: Report\r\n\r\nhello".to_vec());
+    later.send_at = now_millis() + 60_000;
+    let hour = later.send_at;
+    let mut held = h.fake.hold("users.drafts.create");
+
+    let scheduling = outbox.schedule(later);
+    let passing = async {
+        held.entered().await;
+        // Past the hour, and past the minute a lost hold waits to be found.
+        let early = outbox.send_due(hour + 120_000).await.unwrap();
+        held.release();
+        early
+    };
+    let (scheduled, early) = tokio::join!(scheduling, passing);
+
+    assert!(matches!(scheduled.unwrap(), Posted::Waiting(_)));
+    assert!(early.sent.is_empty(), "the upload still runs: {early:?}");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 0);
+    let later = outbox.send_due(hour + 120_000).await.unwrap();
+    assert_eq!(later.sent.len(), 1);
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1, "Gmail got it once");
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
+}
+
 /// A message whose claim outlived a crash is not stuck for good: the
 /// claim lapses and the next pass sends it.
 #[tokio::test]
