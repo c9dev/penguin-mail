@@ -15,6 +15,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Improved
 
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
+- Unsubscribe finds the unsubscribe link at the bottom of a newsletter in every language Penguin Mail is translated into, such as German "abbestellen".
+
+### Fixed
+
+- Unsubscribe skips a broken link in a newsletter's header and uses the next way out. If a list refuses the request, the message that says so has an Open Page button so you can finish in your browser.
 
 ## 1.1.2 (2026-12-20)
 

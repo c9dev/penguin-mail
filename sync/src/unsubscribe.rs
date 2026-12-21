@@ -27,18 +27,70 @@ pub enum Unsubscribe {
     BodyLink(String),
 }
 
-/// Words a link uses when it takes the reader off a list, in the two
-/// languages the owner reads. They match what a sender wrote, not what
-/// Penguin Mail says, so they stay here rather than in the po files.
-const LEAVING: [&str; 8] = [
+/// Words a link uses when it takes the reader off a list, in the
+/// languages Penguin Mail is translated into. They match what a sender
+/// wrote, not what Penguin Mail says, so they stay here rather than in the
+/// po files. All lower case.
+const LEAVING: &[&str] = &[
     "unsubscribe",
     "opt out",
     "opt-out",
     "manage preferences",
     "email preferences",
+    // Portuguese
     "cancelar subscrição",
     "anular subscrição",
     "deixar de receber",
+    "cancelar inscrição",
+    "descadastrar",
+    // German
+    "abbestellen",
+    "abmelden",
+    "austragen",
+    // Spanish
+    "darse de baja",
+    "darte de baja",
+    "cancelar suscripción",
+    "anular suscripción",
+    // French
+    "désabonner",
+    "désinscri",
+    // Italian
+    "disiscriviti",
+    "annulla l'iscrizione",
+    "cancella l'iscrizione",
+    // Dutch
+    "afmelden",
+    "uitschrijven",
+    // Polish
+    "wypisz się",
+    "zrezygnuj z subskrypcji",
+    // Romanian
+    "dezabona",
+    // Turkish
+    "abonelikten çık",
+    // Indonesian
+    "berhenti berlangganan",
+    // Vietnamese
+    "hủy đăng ký",
+    // Greek
+    "κατάργηση εγγραφής",
+    "διαγραφή από τη λίστα",
+    // Russian and Ukrainian
+    "отписаться",
+    "відписатися",
+    // Japanese
+    "配信停止",
+    "購読解除",
+    // Korean
+    "수신거부",
+    "수신 거부",
+    "구독 취소",
+    // Chinese
+    "退订",
+    "退訂",
+    "取消订阅",
+    "取消訂閱",
 ];
 
 /// The longest subject a request keeps from the header, in characters.
@@ -59,13 +111,7 @@ pub fn choose(header: &str, one_click: bool) -> Option<Unsubscribe> {
                 .map(str::trim)
         })
         .collect();
-    let web = links
-        .iter()
-        .find(|l| {
-            let lower = l.to_ascii_lowercase();
-            lower.starts_with("https://") || lower.starts_with("http://")
-        })
-        .map(|l| l.to_string());
+    let web = links.iter().find(|l| web_link(l)).map(|l| l.to_string());
     // The automatic POST goes only over https.
     if one_click
         && let Some(url) = web
@@ -208,22 +254,34 @@ fn body_link(html: &str) -> Option<String> {
         let Some(href) = attribute(tag, "href") else {
             continue;
         };
-        let scheme = href.to_ascii_lowercase();
-        if !scheme.starts_with("http://") && !scheme.starts_with("https://") {
+        // An address in a document carries entities, `&amp;` above all.
+        // There is no markup in it left to strip.
+        let href = html_to_text(&href);
+        if !web_link(&href) {
             continue;
         }
         let text = html_to_text(&html[at..end]);
         let described = attribute(tag, "aria-label").unwrap_or_default();
         if reads_as_leaving(&text) || reads_as_leaving(&described) {
-            // An address in a document carries entities, `&amp;` above
-            // all. There is no markup in it left to strip.
-            return Some(html_to_text(&href));
+            return Some(href);
         }
     }
     None
 }
 
-/// Whether `text` says, in either language, that the link leaves a list.
+/// Whether `link` is a web address Penguin Mail can open or post to. A
+/// sender's template error can paste text into the middle of one (#432),
+/// and such a link is skipped for the next way out.
+fn web_link(link: &str) -> bool {
+    if link.chars().any(char::is_whitespace) {
+        return false;
+    }
+    url::Url::parse(link).is_ok_and(|url| {
+        matches!(url.scheme(), "http" | "https") && url.host_str().is_some_and(|h| !h.is_empty())
+    })
+}
+
+/// Whether `text` says, in any of the languages above, that the link leaves a list.
 fn reads_as_leaving(text: &str) -> bool {
     let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let words = words.to_lowercase();
@@ -519,5 +577,37 @@ mod tests {
                 "HTTPS://shop.example/o?a=1&b=2".into()
             ))
         );
+    }
+
+    /// The header of #432: a template error inside the one-click link, and
+    /// a second entry that is no link at all.
+    const BROKEN: &str = "<https:// String does not contain 'Sub' or 'SUB'www.news.example/unsubscribe?u=123>,<abc123.example.onmicrosoft.com@teams.example>";
+
+    #[test]
+    fn a_broken_header_link_is_skipped_for_the_body_link() {
+        assert_eq!(choose(BROKEN, true), None);
+        let html =
+            r#"<a href="https://news.example/abmelden?u=1">Benachrichtigungen abbestellen</a>"#;
+        assert_eq!(
+            choose_with_body(Some(BROKEN), true, Some(html)),
+            Some(Unsubscribe::BodyLink(
+                "https://news.example/abmelden?u=1".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn a_broken_link_gives_way_to_the_next_one_in_the_header() {
+        let header = "<https://bad host.example/u>, <https://news.example/u/2>";
+        assert_eq!(
+            choose(header, true),
+            Some(Unsubscribe::OneClick("https://news.example/u/2".into()))
+        );
+    }
+
+    #[test]
+    fn a_broken_body_link_is_passed_over() {
+        let html = r#"<a href="https:// oops/u">Unsubscribe</a><a href="https://shop.example/u">Se désabonner</a>"#;
+        assert_eq!(body_link(html).as_deref(), Some("https://shop.example/u"));
     }
 }

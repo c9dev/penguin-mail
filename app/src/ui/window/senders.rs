@@ -60,9 +60,19 @@ impl MainWindow {
                 body.one_click_unsubscribe,
                 body.html.as_deref(),
             )?;
-            Some((open.target(), sender, email, method, sent_to))
+            // A one-click request the list refuses still leaves its page,
+            // or the body's link, for the person to finish by hand (#432).
+            let by_hand = match choose_with_body(
+                body.list_unsubscribe.as_deref(),
+                false,
+                body.html.as_deref(),
+            ) {
+                Some(Unsubscribe::Page(url) | Unsubscribe::BodyLink(url)) => Some(url),
+                _ => None,
+            };
+            Some((open.target(), sender, email, method, sent_to, by_hand))
         });
-        let Some((asked_on, sender, email, method, sent_to)) = found else {
+        let Some((asked_on, sender, email, method, sent_to, by_hand)) = found else {
             return self.toast(&gettext("This message has no unsubscribe link"));
         };
         let account = self
@@ -169,11 +179,14 @@ impl MainWindow {
                 this.keep_left(asked_on.account_id, email, how).await;
             }
             let said = summary(&sender, &outcome);
-            match outcome {
-                // The form went in and the page said nothing either way.
-                // Whoever wants to know can look at what it did say,
-                // which is the page the press left, not the form.
-                Outcome::Unclear(url) => this.toast_opening(&said, &url),
+            match (outcome, by_hand) {
+                // The form went in and the page said nothing either way,
+                // so the button opens the page the press left. Or the
+                // request failed, and the button opens a page to finish
+                // it by hand.
+                (Outcome::Unclear(url), _) | (Outcome::Failed(_), Some(url)) => {
+                    this.toast_opening(&said, &url)
+                }
                 _ => this.toast(&said),
             }
         });

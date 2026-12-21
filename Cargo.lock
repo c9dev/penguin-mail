@@ -2912,6 +2912,7 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
+ "url",
  "wiremock",
  "zbus 6.6.0",
 ]
