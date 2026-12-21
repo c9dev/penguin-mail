@@ -6,6 +6,7 @@ pub mod entry;
 pub mod group;
 pub mod repeat;
 pub mod suggest;
+pub mod words;
 
 use mailrs_domain::AccountId;
 use mailrs_store::tasks::Task;
