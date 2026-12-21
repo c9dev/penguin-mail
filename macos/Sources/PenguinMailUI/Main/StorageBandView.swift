@@ -14,12 +14,21 @@ struct StorageBandView: View {
             Image(systemName: "externaldrive.badge.exclamationmark")
                 .foregroundStyle(band.full ? Color.red : Color.orange)
                 .accessibilityHidden(true)
-            Text(band.line)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.disabled)
-            Spacer(minLength: 8)
-            Button(tr("Review Storage"), action: review)
+            // The words and Review Storage share a line where the list is
+            // wide enough, and Review Storage moves under the words where it
+            // is not, so the address never breaks mid-word; as in GTK.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    words.fixedSize()
+                    Spacer(minLength: 0)
+                    Button(tr("Review Storage"), action: review)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    words.fixedSize(horizontal: false, vertical: true)
+                    Button(tr("Review Storage"), action: review)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: hide) { Image(systemName: "xmark") }
                 .buttonStyle(.borderless)
                 .help(tr("Hide Storage Warning Until Next Launch"))
@@ -28,5 +37,13 @@ struct StorageBandView: View {
         .padding(8)
         .background(.bar)
         .accessibilityElement(children: .contain)
+    }
+
+    /// The band's words with a break allowed before the address's "@", for
+    /// a list too narrow for the whole address. Only for show: the text is
+    /// not selectable, so the hidden character never reaches a clipboard.
+    private var words: some View {
+        Text(band.line.replacingOccurrences(of: "@", with: "\u{200B}@", options: [], range: band.line.range(of: "@")))
+            .textSelection(.disabled)
     }
 }

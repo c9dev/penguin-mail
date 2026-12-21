@@ -31,6 +31,9 @@ struct CalendarSidebar: View {
             }
         }
         .spaceSwitch(model.spaces)
+        // The foot is tall and dense, and calendars scrolled under a soft
+        // edge would show through the mini month's dates.
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: 0) {
                 if let bar = calendar.sidebar {
