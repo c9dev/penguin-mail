@@ -9627,7 +9627,7 @@ msgstr "Ouvrez d’abord une conversation"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:95
 #: app/src/ui/window/organize.rs:144 app/src/ui/window/organize.rs:188
 #: app/src/ui/window/organize.rs:227 app/src/ui/window/organize.rs:256
-#: app/src/ui/window/senders.rs:298
+#: app/src/ui/window/senders.rs:310
 msgid "That account is not connected"
 msgstr "Ce compte n’est pas connecté"
 
@@ -10164,7 +10164,7 @@ msgstr "cette liste"
 msgid "This message has no unsubscribe link"
 msgstr "Ce message n’a pas de lien de désabonnement"
 
-#: app/src/ui/window/senders.rs:154
+#: app/src/ui/window/senders.rs:161
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -10172,23 +10172,23 @@ msgstr ""
 "La demande de désabonnement de {sender} attend dans la Boîte d’envoi. Elle "
 "partira dès que possible."
 
-#: app/src/ui/window/senders.rs:220
+#: app/src/ui/window/senders.rs:232
 msgid "Open Page"
 msgstr "Ouvrir la page"
 
-#: app/src/ui/window/senders.rs:257
+#: app/src/ui/window/senders.rs:269
 msgid "The app is closing."
 msgstr "L’application se ferme."
 
-#: app/src/ui/window/senders.rs:275
+#: app/src/ui/window/senders.rs:287
 msgid "Open a message from the sender to block"
 msgstr "Ouvrez un message de l’expéditeur à bloquer"
 
-#: app/src/ui/window/senders.rs:281
+#: app/src/ui/window/senders.rs:293
 msgid "Block {sender}?"
 msgstr "Bloquer {sender} ?"
 
-#: app/src/ui/window/senders.rs:284
+#: app/src/ui/window/senders.rs:296
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -10197,15 +10197,15 @@ msgstr ""
 "conversation y est déplacée dès maintenant. Supprimez la règle dans Règles "
 "pour débloquer."
 
-#: app/src/ui/window/senders.rs:289
+#: app/src/ui/window/senders.rs:301
 msgid "Block"
 msgstr "Bloquer"
 
-#: app/src/ui/window/senders.rs:316
+#: app/src/ui/window/senders.rs:328
 msgid "Blocked {sender}"
 msgstr "{sender} bloqué"
 
-#: app/src/ui/window/senders.rs:323
+#: app/src/ui/window/senders.rs:335
 msgid "Could not block the sender: {reason}"
 msgstr "Impossible de bloquer l’expéditeur : {reason}"
 

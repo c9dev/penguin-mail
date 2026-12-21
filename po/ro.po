@@ -9664,7 +9664,7 @@ msgstr "Deschideți mai întâi o conversație"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:95
 #: app/src/ui/window/organize.rs:144 app/src/ui/window/organize.rs:188
 #: app/src/ui/window/organize.rs:227 app/src/ui/window/organize.rs:256
-#: app/src/ui/window/senders.rs:298
+#: app/src/ui/window/senders.rs:310
 msgid "That account is not connected"
 msgstr "Contul respectiv nu este conectat"
 
@@ -10219,7 +10219,7 @@ msgstr "această listă"
 msgid "This message has no unsubscribe link"
 msgstr "Acest mesaj nu are o legătură de dezabonare"
 
-#: app/src/ui/window/senders.rs:154
+#: app/src/ui/window/senders.rs:161
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -10227,23 +10227,23 @@ msgstr ""
 "Cererea de dezabonare de la {sender} așteaptă în „De trimis”. Va fi trimisă "
 "cât mai curând posibil."
 
-#: app/src/ui/window/senders.rs:220
+#: app/src/ui/window/senders.rs:232
 msgid "Open Page"
 msgstr "Deschide pagina"
 
-#: app/src/ui/window/senders.rs:257
+#: app/src/ui/window/senders.rs:269
 msgid "The app is closing."
 msgstr "Aplicația se închide."
 
-#: app/src/ui/window/senders.rs:275
+#: app/src/ui/window/senders.rs:287
 msgid "Open a message from the sender to block"
 msgstr "Deschideți un mesaj de la expeditorul pe care vreți să îl blocați"
 
-#: app/src/ui/window/senders.rs:281
+#: app/src/ui/window/senders.rs:293
 msgid "Block {sender}?"
 msgstr "Blocați {sender}?"
 
-#: app/src/ui/window/senders.rs:284
+#: app/src/ui/window/senders.rs:296
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -10252,15 +10252,15 @@ msgstr ""
 "conversație este mutată acolo acum. Pentru deblocare, eliminați regula din "
 "Reguli."
 
-#: app/src/ui/window/senders.rs:289
+#: app/src/ui/window/senders.rs:301
 msgid "Block"
 msgstr "Blochează"
 
-#: app/src/ui/window/senders.rs:316
+#: app/src/ui/window/senders.rs:328
 msgid "Blocked {sender}"
 msgstr "{sender} a fost blocat"
 
-#: app/src/ui/window/senders.rs:323
+#: app/src/ui/window/senders.rs:335
 msgid "Could not block the sender: {reason}"
 msgstr "Expeditorul nu a putut fi blocat: {reason}"
 

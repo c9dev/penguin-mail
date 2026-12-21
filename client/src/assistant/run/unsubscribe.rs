@@ -462,6 +462,12 @@ impl<A: Accounts> Tools<A> {
         let State::Ready { how, address } = &list.state else {
             return ("failed", Some("That list has no way out.".into()));
         };
+        // A failed one-click request still leaves the sender's page,
+        // which the person can open and finish by hand.
+        let page = match how {
+            Unsubscribe::OneClick(url) => Some(url.clone()),
+            _ => None,
+        };
         let (mail, account_id, how) =
             (Arc::clone(&self.modules.mail), list.account.id, how.clone());
         let leave = self
@@ -490,7 +496,13 @@ impl<A: Accounts> Tools<A> {
                 self.effects.open_page(&url);
                 ("done", None)
             }
-            Err(why) => ("failed", Some(why)),
+            Err(why) => match page {
+                Some(url) => (
+                    "failed",
+                    Some(format!("{why}. The person can still leave on the list's page: {url}")),
+                ),
+                None => ("failed", Some(why)),
+            },
         }
     }
 
