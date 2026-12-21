@@ -10,6 +10,7 @@ mod labels;
 mod listed;
 mod muted;
 mod outbox;
+pub use outbox::DraftSent;
 mod prefetch;
 pub(crate) mod reader;
 mod receipts;

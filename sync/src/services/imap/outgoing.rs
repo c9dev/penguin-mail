@@ -199,8 +199,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// The draft stays until a send succeeds, so a send the server took
     /// whose answer was lost leaves it for the next try. That try looks in
     /// Sent for the draft's Message-ID first, and when a copy is there it
-    /// erases the draft and answers `NotFound`, the answer for a draft
-    /// already sent: the caller then files no second copy. Only a server
+    /// erases the draft and answers `AlreadySent`: the caller then files no
+    /// second copy. A draft that is not there answers `NotFound`. Only a server
     /// that files what it sends (Yahoo, AOL and Zoho among the known
     /// providers) has that copy after a lost answer; on any other the
     /// client files it after a good answer, so the retry finds nothing and
@@ -224,7 +224,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             if let Err(err) = self.erase(draft_id).await {
                 tracing::warn!(%err, "the draft went out before, but could not remove it from Drafts");
             }
-            return Err(BackendError::NotFound);
+            return Err(BackendError::AlreadySent);
         }
         let sent = self.submit(&raw).await?;
         if let Err(err) = self.erase(draft_id).await {

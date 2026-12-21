@@ -361,7 +361,10 @@ async fn a_saved_draft_lives_in_drafts_and_saving_again_leaves_one() {
         h.ids_in(MailSet::Role(Role::Drafts)).await,
         std::slice::from_ref(&second.message_id)
     );
-    assert!(h.sync.send_draft(&second.draft_id).await.unwrap().is_some());
+    assert!(matches!(
+        h.sync.send_draft(&second.draft_id).await.unwrap(),
+        crate::DraftSent::Sent(_)
+    ));
     assert!(h.ids_in(MailSet::Role(Role::Drafts)).await.is_empty());
     assert_eq!(h.ids_in(MailSet::Role(Role::Sent)).await.len(), 1);
 }

@@ -435,10 +435,16 @@ async fn a_scheduled_draft_sends_once() {
         .save_draft(b"later".to_vec(), None, None)
         .await
         .unwrap();
-    assert!(h.sync.send_draft(&saved.draft_id).await.unwrap().is_some());
+    assert!(matches!(
+        h.sync.send_draft(&saved.draft_id).await.unwrap(),
+        crate::DraftSent::Sent(_)
+    ));
     assert_eq!(h.fake.with(|s| s.sent.clone()), [(b"later".to_vec(), None)]);
     assert!(h.fake.with(|s| s.drafts.is_empty()));
-    assert_eq!(h.sync.send_draft(&saved.draft_id).await.unwrap(), None);
+    assert_eq!(
+        h.sync.send_draft(&saved.draft_id).await.unwrap(),
+        crate::DraftSent::Gone
+    );
 }
 
 #[tokio::test]
@@ -1089,6 +1095,42 @@ async fn deleting_a_message_while_a_try_runs_is_refused_and_the_row_stays_single
     let rows = h.db.read(outbox::list).await.unwrap();
     assert_eq!(rows.len(), 1, "one row, not two: {rows:?}");
     assert_eq!(rows[0].id, id);
+}
+
+/// Gmail deletes a draft it sends, so a draft missing on a later try is a
+/// draft that went out. On the first try nothing went from here, and a
+/// missing draft is one someone deleted.
+#[tokio::test]
+async fn a_missing_gmail_draft_is_sent_on_a_later_try_and_gone_on_the_first() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    let at = later.send_at;
+    outbox.schedule(later).await.unwrap();
+    h.fake.with(|s| s.drafts.clear());
+
+    let drained = outbox.send_due(at + 1).await.unwrap();
+    assert!(drained.sent.is_empty(), "{drained:?}");
+    let row = h.db.read(outbox::stuck).await.unwrap().remove(0);
+    assert!(
+        row.problem
+            .as_deref()
+            .is_some_and(|p| p.contains("no longer in Drafts"))
+    );
+
+    // The same row on a retry: the first try may have gone out.
+    let id = row.id;
+    h.db.write(move |c| {
+        let mut row = outbox::find(c, id)?.unwrap();
+        (row.problem, row.attempts, row.send_at) = (None, 1, at);
+        outbox::update(c, &row).map(drop)
+    })
+    .await
+    .unwrap();
+    let drained = outbox.send_due(at + 1).await.unwrap();
+    assert_eq!(drained.sent.len(), 1, "{drained:?}");
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 }
 
 /// A message whose claim outlived a crash is not stuck for good: the

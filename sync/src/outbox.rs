@@ -35,8 +35,8 @@ use mailrs_store::outbox::{self, Queued};
 use crate::account::message_id_header;
 use crate::backoff::{MOST_TRIES, retry_delay};
 use crate::{
-    AccountSync, Accounts, BackendError, Claimed, Held, SavedDraft, Settled, SyncError, Unheld,
-    Want, now_millis, outbox_id,
+    AccountSync, Accounts, BackendError, Claimed, DraftSent, Held, SavedDraft, Settled, SyncError,
+    Unheld, Want, now_millis, outbox_id,
 };
 
 /// How long a claim on a waiting message holds. A try renews its claim
@@ -935,10 +935,11 @@ impl<A: Accounts> Outbox<A> {
     ///
     /// A message tried before may have reached Gmail on a try whose answer
     /// was lost, so its bytes are looked for in Sent first. A draft is
-    /// checked by the provider: Gmail deletes a draft it sends, so sending
-    /// one that has gone answers that it is gone, which counts as sent;
-    /// IMAP looks in Sent for the draft's Message-ID, and Graph sees that
-    /// the message is no longer a draft.
+    /// checked by the provider: Gmail deletes a draft it sends, so a draft
+    /// that has gone on a later try counts as sent; IMAP and JMAP look in
+    /// Sent for the draft's Message-ID, and Graph sees that the message is
+    /// no longer a draft. A draft that is gone anywhere else was edited,
+    /// moved or deleted, and the message was not sent.
     async fn attempt(&self, message: &Queued) -> Result<String, SyncError> {
         let sync = self
             .accounts
@@ -982,10 +983,20 @@ impl<A: Accounts> Outbox<A> {
                     sync.send(raw.clone(), message.thread_id.clone(), draft_id.clone())
                         .await
                 }
-                (None, Some(draft_id)) => Ok(sync
-                    .send_draft(draft_id)
-                    .await?
-                    .unwrap_or_else(|| draft_id.clone())),
+                (None, Some(draft_id)) => match sync.send_draft(draft_id).await? {
+                    DraftSent::Sent(id) => Ok(id),
+                    DraftSent::AlreadySent => Ok(draft_id.clone()),
+                    // Gmail and Exchange delete a draft they send, so a draft
+                    // missing on a later try went out on the first. On a
+                    // first try, and on any other server, someone edited,
+                    // moved or deleted it, and nothing was sent.
+                    DraftSent::Gone if message.attempts > 0 && sync.drops_sent_drafts() => {
+                        Ok(draft_id.clone())
+                    }
+                    DraftSent::Gone => Err(SyncError::Backend(BackendError::Invalid(gettext(
+                        "This message is no longer in Drafts, so Penguin Mail did not send it. Your changed copy may still be there.",
+                    )))),
+                },
                 (None, None) => Err(BackendError::NotFound.into()),
             }
         })
@@ -1063,7 +1074,10 @@ impl<A: Accounts> Outbox<A> {
             + retry_delay(message.attempts)
                 .unwrap_or_default()
                 .as_millis() as EpochMillis;
-        Ok(self.store(&message).await?.map(|id| Queued { id, ..message }))
+        Ok(self
+            .store(&message)
+            .await?
+            .map(|id| Queued { id, ..message }))
     }
 
     /// Writes `message` under its own row, or as a new row when it has
