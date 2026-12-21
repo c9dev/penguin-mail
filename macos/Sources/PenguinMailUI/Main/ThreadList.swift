@@ -7,14 +7,11 @@ struct ThreadList: View {
     let model: MainModel
 
     var body: some View {
+        let (look, faces, showsFace, last) = (model.listLook, model.faces, model.showsAvatarColumn, model.rows.last?.key)
         List(selection: Binding(get: { model.selected }, set: { model.select(many: $0) })) {
             ForEach(model.rows, id: \.key) { row in
-                ThreadRowView(row: row, look: model.listLook, faces: model.faces, showsFace: model.showsAvatarColumn)
+                ListRow(model: model, row: row, look: look, faces: faces, showsFace: showsFace, last: row.key == last)
                     .tag(row.key)
-                    .draggable(DraggedThreads(model.dragged(row.key)))
-                    .onAppear {
-                        if row.key == model.rows.last?.key { model.loadMore() }
-                    }
             }
         }
         // A double-click or Return opens the conversation in a window of
@@ -85,6 +82,30 @@ struct ThreadList: View {
             }
         }
         .navigationTitle(model.listTitle)
+    }
+}
+
+/// One row with what it does: dragged, and asking for more rows once the
+/// last comes into view. Its inputs are values and the models, compared by
+/// identity, so a change elsewhere in the list (the selection, one row read)
+/// leaves the other rows alone. The closures live in its body: a closure
+/// built in the list's body is new each time, so SwiftUI took every row
+/// for changed and redrew them all, which made a list of hundreds of rows
+/// slow to pick a conversation in.
+private struct ListRow: View {
+    let model: MainModel
+    let row: ThreadRow
+    let look: ListLookData?
+    let faces: Faces
+    let showsFace: Bool
+    let last: Bool
+
+    var body: some View {
+        ThreadRowView(row: row, look: look, faces: faces, showsFace: showsFace)
+            .draggable(DraggedThreads(model.dragged(row.key)))
+            .onAppear {
+                if last { model.loadMore() }
+            }
     }
 }
 
