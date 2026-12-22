@@ -95,6 +95,34 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 - On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
+- Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
+- In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.
+- Changing the time zone of an event in the editor keeps the clock times on screen and moves the event, as Google Calendar does: 10:00 in Lisbon becomes 10:00 in New York, and your guests get that hour.
+- In the event editor, picking an end time earlier than the start means the next day, and the end date changes at once. An overnight event no longer saves as a day long.
+- Splitting a repeating event with This and Following keeps the dates you deleted deleted, with the times after a move, and a series with an end date keeps its last meeting when you move all of it. Moving a monthly or yearly event that names its day of the month, as Outlook writes them, moves that day, and the first half of a split ends on the day before the split.
+- A calendar or invitation with an event that repeats every second no longer holds the calendar up. Penguin Mail shows it once, at its start.
+- A repeating event that ends on a plain date, such as UNTIL=20261030, now shows that day's meeting, and an event that repeats only on listed dates shows its first date and shows a date listed twice once.
+- Events that start and end at the same time show on a series, the same as on a single event, when you open the calendar at that time.
+- An invitation that starts in the hour the clocks skip, such as 01:30 on the night Lisbon goes forward, shows its time and can be added to the calendar. A repeat of every weekday sent as a daily rule reads "Every Monday, Tuesday, Wednesday, Thursday and Friday", and the second Tuesday sent as BYSETPOS reads "Every month on the second Tuesday".
+- Flights of airlines whose code has a digit, such as easyJet U2, Wizz Air W6 and JetBlue B6, show their right number, and their boarding passes show a flight.
+- A notice that says "avant le 15 juil. 2026" now gives July, not June, and dates written "15 de dezembro de 2026" are read. Looking for a code in a very long notice no longer takes seconds.
+- Add to Calendar for a hotel stay that gives a check-out hour but no check-in hour makes a stay of all its days, and a bill with a date at the edge of time no longer closes Penguin Mail when you press Remind.
+- Events that start and end at the same time now show in Day and Week view, as they already did in Month and Agenda.
+- The event popover and the agenda name the day an event ends when it is not the day it starts, such as Friday 18:00 to Monday 08:00.
+- A reminder at the start of an event with no length goes up, and reminders for all-day events on CalDAV and JMAP calendars with no time zone go up at the right hour.
+- A card under Waiting for your answer names the date, such as "14 Oct 10:00", for an invitation more than a week away.
+- In Week view, dragging an event that runs past midnight, such as a 22:00 to 06:00 shift, keeps its whole length, and pulling its bottom edge keeps its end. Shift+arrow moves across the night the clocks go forward keep the length, and a click on empty time picks the right half hour in Nepal and the Chatham Islands.
+- Dropping an event and pressing again at once no longer puts it back where it was.
+- Show in Calendar and event reminders open the event's popover in a tall window that shows all 24 hours.
+- In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
+- The agenda keeps loading when a month has no events, so a trip four months away shows up, and Show in Calendar for an event on a hidden calendar no longer opens its popover later, over what you are doing.
+- Opening one moved date of a repeating event, such as a second Tuesday moved to a Thursday, and changing its title no longer rewrites the repeat rule for every date. On Windows and macOS the calendar reads the computer's time zone from the same place the rest of Penguin Mail does, and after the computer changes zone repeats with no zone follow it without a restart.
+- Removing the events of a cancelled trip from its card and pressing Undo brings back every event, not only the last, and the booking stays filed when nothing was removed.
+- Answering No to one date of a weekly meeting no longer shows No on the card of the whole series, an update to one date no longer says the series moved, and mail from someone who is not the organizer can no longer hide a real update.
+- Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
+- A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
+- The answer chooser on an invitation starts on This Event for each invitation, and answering No to All Events asks first, naming how many meetings it declines.
 
 ## 1.1.2 (2026-12-20)
 
