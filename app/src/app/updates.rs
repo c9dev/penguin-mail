@@ -278,10 +278,14 @@ impl App {
                 let setup =
                     install::work_dir(version).join(format!("penguin-mail-{version}-setup.exe"));
                 tracing::info!("handing over to the installer");
-                match install::windows_installer(&setup, window_open).spawn() {
-                    Ok(_) => self.quit(),
-                    Err(err) => tracing::warn!(error = %err, "could not start the installer"),
-                }
+                let mut installer = install::windows_installer(&setup, window_open);
+                self.quit_with(move |_| match installer.spawn() {
+                    Ok(_) => true,
+                    Err(err) => {
+                        tracing::warn!(error = %err, "could not start the installer");
+                        false
+                    }
+                });
             }
             Restart::Now => {
                 let Ok(exe) = mailrs_client::exe::launcher() else {
@@ -294,8 +298,11 @@ impl App {
                     command.arg("--background");
                 }
                 tracing::info!("restarting into the update");
-                let err = self.exec_into(command);
-                tracing::warn!(error = %err, "could not restart into the update");
+                self.quit_with(move |app| {
+                    let err = app.exec_into(command);
+                    tracing::warn!(error = %err, "could not restart into the update");
+                    false
+                });
             }
         }
     }

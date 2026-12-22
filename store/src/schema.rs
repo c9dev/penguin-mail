@@ -1350,6 +1350,12 @@ ALTER TABLE accounts_new RENAME TO accounts;
 CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
 CREATE INDEX accounts_by_address ON accounts(email);
 "#,
+    // A message stored when Send is pressed waits out its Undo delay in the
+    // table, so quitting or crashing in that time leaves it for the next
+    // start to send. While this is set, no list or count shows the row.
+    r#"
+ALTER TABLE outbox ADD COLUMN undoing INTEGER NOT NULL DEFAULT 0;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

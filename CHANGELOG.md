@@ -21,6 +21,16 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
+- Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
+- Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
+- Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.
+- A power cut just after a message goes out no longer sends it a second time at the next start.
+- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
+- A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
+- A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
+- A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
+- Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
 - On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.

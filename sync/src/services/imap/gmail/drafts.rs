@@ -145,6 +145,22 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             .next()
             .ok_or(BackendError::NotFound)?
             .bytes;
+        // A send whose answer was lost left the draft behind, and Gmail
+        // files what it takes over SMTP in Sent: look there first, as
+        // plain IMAP does. An empty Message-ID would match every message.
+        if let Some(message_id) =
+            mailrs_mime::head::message_id(&raw).filter(|message_id| !message_id.is_empty())
+            && self
+                .gm_find_sent(&message_id)
+                .await?
+                .is_some_and(|found| found != id)
+        {
+            tracing::info!("a draft tried before is already in Sent; not sending it again");
+            if let Err(err) = self.gm_delete_draft(id).await {
+                tracing::warn!(%err, "the draft went out before, but could not remove it from Drafts");
+            }
+            return Err(BackendError::AlreadySent);
+        }
         let sent = self.submit(&raw).await?;
         if let Err(err) = self.gm_delete_draft(id).await {
             tracing::warn!(%err, "sent the draft, but could not remove it from Drafts");

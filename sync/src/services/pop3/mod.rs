@@ -797,7 +797,11 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
     async fn send_draft(&self, draft_id: &str) -> Result<String, BackendError> {
         let raw = self.raw(draft_id).await?;
         let sent = submit_over(&*self.smtp, &self.settings.address, &raw).await?;
-        self.delete_draft(draft_id).await?;
+        // The message has gone out, so nothing after this may fail the send:
+        // the outbox would send it again.
+        if let Err(err) = self.delete_draft(draft_id).await {
+            tracing::warn!(%err, "sent the draft, but could not remove it from Drafts");
+        }
         Ok(sent)
     }
 
