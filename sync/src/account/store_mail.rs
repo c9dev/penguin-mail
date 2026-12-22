@@ -544,6 +544,10 @@ impl StoreMail {
         self.mail.set_of(id)
     }
 
+    pub(crate) fn follows_mailboxes(&self) -> bool {
+        self.mail.follows_mailboxes()
+    }
+
     pub(crate) async fn follow(&self, mailbox: &str) -> Option<Following> {
         let mut moving = Arc::clone(&self.moving).lock_owned().await;
         *moving = moving.wrapping_add(1);

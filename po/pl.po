@@ -17236,29 +17236,29 @@ msgstr ""
 msgid "That account has no Inbox."
 msgstr "To konto nie ma skrzynki odbiorczej."
 
-#: sync/src/actions/carry.rs:204
+#: sync/src/actions/carry.rs:208
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
 "To konto nie może przyjąć poczty z powrotem, więc tego przeniesienia nie "
 "można cofnąć."
 
-#: sync/src/actions/carry.rs:224
+#: sync/src/actions/carry.rs:231
 msgid "The server did not send the message."
 msgstr "Serwer nie wysłał wiadomości."
 
-#: sync/src/actions/carry.rs:251
+#: sync/src/actions/carry.rs:258
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Przeniesiono do {mailbox}, ale kopia pozostała: {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:301
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr "Jedno z kont już nie istnieje, więc ta poczta została tam, gdzie była."
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:360
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Nic nie przywrócono: kopia w {mailbox} została już przeniesiona"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:380
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr "Wróciło na swoje miejsce, ale kopia w {mailbox} pozostała: {reason}"
@@ -17438,84 +17438,84 @@ msgstr "Zmień filtry lub wczytaj więcej wiadomości, jeśli są."
 msgid "This smart mailbox has no conditions"
 msgstr "Ta inteligentna skrzynka nie ma warunków"
 
-#: sync/src/mailbox.rs:1818
+#: sync/src/mailbox.rs:1828
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "Wyniki dla {account} pochodzą tylko z poczty na tym komputerze"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2036
 msgid "Returns {when}"
 msgstr "Wróci {when}"
 
-#: sync/src/mailbox.rs:2069 sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
 msgid "No recipients"
 msgstr "Brak odbiorców"
 
-#: sync/src/mailbox.rs:2072 sync/src/mailbox.rs:2175 sync/src/mailbox.rs:2310
+#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
 msgid "To {recipients}"
 msgstr "Do {recipients}"
 
-#: sync/src/mailbox.rs:2115
+#: sync/src/mailbox.rs:2125
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} nieprzeczytana · {category}"
 msgstr[1] "{count} nieprzeczytane · {category}"
 msgstr[2] "{count} nieprzeczytanych · {category}"
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2130
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} nieprzeczytana"
 msgstr[1] "{count} nieprzeczytane"
 msgstr[2] "{count} nieprzeczytanych"
 
-#: sync/src/mailbox.rs:2127
+#: sync/src/mailbox.rs:2137
 msgid "Sent yesterday, no reply yet"
 msgstr "Wysłano wczoraj, nadal bez odpowiedzi"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2139
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Wysłano {days} dzień temu, nadal bez odpowiedzi"
 msgstr[1] "Wysłano {days} dni temu, nadal bez odpowiedzi"
 msgstr[2] "Wysłano {days} dni temu, nadal bez odpowiedzi"
 
-#: sync/src/mailbox.rs:2213
+#: sync/src/mailbox.rs:2223
 msgid "The server has not sent this message yet."
 msgstr "Serwer jeszcze nie wysłał tej wiadomości."
 
-#: sync/src/mailbox.rs:2214
+#: sync/src/mailbox.rs:2224
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail nie potwierdził przyjęcia tej wiadomości przez serwer."
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2234
 msgid "Sends {when}."
 msgstr "Wysyłka: {when}."
 
-#: sync/src/mailbox.rs:2225
+#: sync/src/mailbox.rs:2235
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Serwer wyśle ją, nawet jeśli Penguin Mail będzie zamknięty."
 
-#: sync/src/mailbox.rs:2227
+#: sync/src/mailbox.rs:2237
 msgid "Sends {when}"
 msgstr "Wysyłka: {when}"
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2244
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "Sprawdź Wysłane. Penguin Mail nie mógł potwierdzić wysłania."
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2247
 msgid "Canceled in another app."
 msgstr "Anulowano w innej aplikacji."
 
-#: sync/src/mailbox.rs:2239
+#: sync/src/mailbox.rs:2249
 msgid "Not sent"
 msgstr "Nie wysłano"
 
-#: sync/src/mailbox.rs:2246
+#: sync/src/mailbox.rs:2256
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Ponowna próba: {when}"
 
-#: sync/src/mailbox.rs:2253
+#: sync/src/mailbox.rs:2263
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail przestał ponawiać próby"
 

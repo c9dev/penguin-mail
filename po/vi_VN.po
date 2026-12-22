@@ -16664,29 +16664,29 @@ msgstr "Thư này đã được chuyển sau đó nên Hoàn tác giữ nguyên 
 msgid "That account has no Inbox."
 msgstr "Tài khoản đó không có Hộp thư đến."
 
-#: sync/src/actions/carry.rs:204
+#: sync/src/actions/carry.rs:208
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
 "Tài khoản đó không thể nhận lại thư của nó, nên không thể hoàn tác việc "
 "chuyển này."
 
-#: sync/src/actions/carry.rs:224
+#: sync/src/actions/carry.rs:231
 msgid "The server did not send the message."
 msgstr "Máy chủ đã không gửi thư."
 
-#: sync/src/actions/carry.rs:251
+#: sync/src/actions/carry.rs:258
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Đã chuyển vào {mailbox}, nhưng một bản sao vẫn còn lại: {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:301
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr "Một trong các tài khoản không còn nữa, nên thư này vẫn ở chỗ cũ."
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:360
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Không có gì được đưa về: bản sao trong {mailbox} đã được chuyển đi"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:380
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr "Đã về chỗ ban đầu, nhưng bản sao trong {mailbox} vẫn còn lại: {reason}"
@@ -16861,78 +16861,78 @@ msgstr "Hãy đổi bộ lọc hoặc tải thêm thư nếu có."
 msgid "This smart mailbox has no conditions"
 msgstr "Hộp thư thông minh này chưa có điều kiện"
 
-#: sync/src/mailbox.rs:1818
+#: sync/src/mailbox.rs:1828
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "Kết quả cho {account} chỉ đến từ thư trên máy tính này"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2036
 msgid "Returns {when}"
 msgstr "Trở lại {when}"
 
-#: sync/src/mailbox.rs:2069 sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
 msgid "No recipients"
 msgstr "Không có người nhận"
 
-#: sync/src/mailbox.rs:2072 sync/src/mailbox.rs:2175 sync/src/mailbox.rs:2310
+#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
 msgid "To {recipients}"
 msgstr "Đến {recipients}"
 
-#: sync/src/mailbox.rs:2115
+#: sync/src/mailbox.rs:2125
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} chưa đọc · {category}"
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2130
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} chưa đọc"
 
-#: sync/src/mailbox.rs:2127
+#: sync/src/mailbox.rs:2137
 msgid "Sent yesterday, no reply yet"
 msgstr "Gửi hôm qua, chưa có trả lời"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2139
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Gửi {days} ngày trước, chưa có trả lời"
 
-#: sync/src/mailbox.rs:2213
+#: sync/src/mailbox.rs:2223
 msgid "The server has not sent this message yet."
 msgstr "Máy chủ chưa gửi thư này."
 
-#: sync/src/mailbox.rs:2214
+#: sync/src/mailbox.rs:2224
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail chưa xác nhận máy chủ đã nhận thư này."
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2234
 msgid "Sends {when}."
 msgstr "Gửi {when}."
 
-#: sync/src/mailbox.rs:2225
+#: sync/src/mailbox.rs:2235
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Máy chủ gửi kể cả khi Penguin Mail đóng."
 
-#: sync/src/mailbox.rs:2227
+#: sync/src/mailbox.rs:2237
 msgid "Sends {when}"
 msgstr "Gửi {when}"
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2244
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "Kiểm tra Đã gửi. Penguin Mail chưa xác nhận thư đã được gửi."
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2247
 msgid "Canceled in another app."
 msgstr "Đã hủy trong ứng dụng khác."
 
-#: sync/src/mailbox.rs:2239
+#: sync/src/mailbox.rs:2249
 msgid "Not sent"
 msgstr "Chưa gửi"
 
-#: sync/src/mailbox.rs:2246
+#: sync/src/mailbox.rs:2256
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Thử lại {when}"
 
-#: sync/src/mailbox.rs:2253
+#: sync/src/mailbox.rs:2263
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail đã ngừng thử"
 

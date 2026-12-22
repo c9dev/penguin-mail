@@ -1300,6 +1300,15 @@ pub trait MailBackend: Send + Sync + 'static {
     /// asked once does no work a second time.
     fn follow(&self, mailbox: &str) -> bool;
 
+    /// Whether a mailbox a person opens is kept in step from then on,
+    /// which [`Self::follow`] starts. A folder server that renames what it
+    /// moves does, by polling it. So does one that restates each changed
+    /// message, as Exchange and Outlook do, by reading it in its feed.
+    fn follows_mailboxes(&self) -> bool {
+        let capabilities = self.capabilities();
+        (capabilities.renames || capabilities.restates) && !capabilities.labels
+    }
+
     /// Forgets a first follow whose initial load failed or was canceled,
     /// including the listing's starting point for the feed. The caller
     /// keeps polls out until that load commits or this reset runs.

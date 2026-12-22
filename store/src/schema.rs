@@ -1435,6 +1435,13 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
     conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
     let current = usize::try_from(schema_version(&conn)?).unwrap_or(0);
     if current == 0 || current >= migrations.len() {
+        // A store file cut to nothing by a power cut while a copy was put
+        // back reads as version 0. The copy beside it is the mail.
+        if current == 0
+            && let Some(copy) = copy_beside(path)
+        {
+            return Err(StoreError::EmptyBesideCopy { copy });
+        }
         // A new store has nothing to lose, and one already up to date
         // has nothing to migrate.
         migrate(&mut conn, migrations)?;
@@ -1494,6 +1501,17 @@ fn copy_path(path: &Path, version: usize) -> PathBuf {
     path.with_file_name(name)
 }
 
+/// A copy taken before a migration that lies beside the store, if any.
+fn copy_beside(path: &Path) -> Option<PathBuf> {
+    let (dir, name) = (path.parent()?, path.file_name()?);
+    let prefix = format!("{}.before-", name.to_string_lossy());
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .find(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
+        .map(|entry| entry.path())
+}
+
 /// Copies the store into `copy` as one file, write-ahead log included. A
 /// copy an earlier failed attempt left is the same store, since that
 /// attempt put it back, so it is replaced.
@@ -1515,7 +1533,18 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
         side.push(suffix);
         remove_if_present(Path::new(&side))?;
     }
-    std::fs::copy(copy, path)?;
+    // Copied beside the store and synced first, then renamed over it: a
+    // copy straight over the store empties it before the bytes are on disk.
+    let mut aside = path.as_os_str().to_os_string();
+    aside.push(".restoring");
+    let aside = PathBuf::from(aside);
+    std::fs::copy(copy, &aside)?;
+    // Windows flushes only a file opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&aside)?
+        .sync_all()?;
+    std::fs::rename(&aside, path)?;
     mark_tally_stale(path).map_err(io::Error::other)
 }
 
