@@ -35,6 +35,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A reply quotes the words it answers exactly. Numbers such as "15. März", asterisks, underscores, backslashes and angle brackets stay as written.
 - The order card shows the order number in Portuguese, Spanish, French, German, Italian, Polish, Romanian, Russian, Turkish and Ukrainian.
 - A file name no longer hides its kind with direction marks and other invisible characters. The row, the save dialog and the saved file show the same name.
+- Changing a sync setting while an account is being added no longer leaves it without mail sync, calendar or contacts until you restart.
 - A short Chinese message in GB2312 or GB18030, such as 谢谢, reads as Chinese instead of Cyrillic letters.
 - A message that was signed and then encrypted names its signer.
 - A translation made before the signature check no longer stays on the page beside a signature that covers only part of the message.

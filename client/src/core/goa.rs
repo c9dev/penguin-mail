@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Result, bail};
 use futures::StreamExt;
 use mailrs_domain::Account;
 use mailrs_domain::translate::gettext;
@@ -123,9 +123,7 @@ impl Core {
                 connector: self.connector(),
                 demo: self.demo_mail.clone(),
             },
-            self.engine
-                .current()
-                .ok_or_else(|| anyhow!("sync is not running"))?,
+            self.running()?,
             self.db.clone(),
         );
         let account = self
@@ -266,12 +264,12 @@ impl Restarts<'_> {
     /// Stops and starts again every linked account, once Online Accounts
     /// answers after it did not.
     async fn all(&self, linked: &[(Account, Option<String>)]) {
-        let Some(engine) = self.engine.current() else {
+        if self.engine.current().is_none() {
             return;
-        };
+        }
         for (account, _) in linked {
-            engine.stop_account(account.id);
-            if let Err(err) = start_again(self.reach, &engine, self.db, account, false).await {
+            self.engine.stop_account(account.id);
+            if let Err(err) = start_again(self.reach, self.engine, self.db, account, false).await {
                 tracing::warn!(account = account.id, error = %err, "could not start the account again once Online Accounts answered");
             }
         }
@@ -286,15 +284,15 @@ impl Restarts<'_> {
         before: Option<&[GoaAccount]>,
         linked: &[(Account, Option<String>)],
     ) {
-        let Some(engine) = self.engine.current() else {
+        if self.engine.current().is_none() {
             return;
-        };
+        }
         for (account, saved) in linked {
             if !concerns(change, before, account, saved.as_deref()) {
                 continue;
             }
-            engine.stop_account(account.id);
-            if let Err(err) = start_again(self.reach, &engine, self.db, account, false).await {
+            self.engine.stop_account(account.id);
+            if let Err(err) = start_again(self.reach, self.engine, self.db, account, false).await {
                 tracing::warn!(account = account.id, error = %err, "could not start the account again after Online Accounts changed");
             }
         }
