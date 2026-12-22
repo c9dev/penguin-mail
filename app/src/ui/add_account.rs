@@ -3369,11 +3369,7 @@ impl Dialog {
         let band = self.bands.borrow().get("password").cloned();
         let (stamp, provider) = band.map_or((None, None), |b| (b.stamp, b.provider));
         match &failure.kind {
-            FailureKind::Unreachable {
-                host,
-                password_sent,
-                ..
-            } => {
+            FailureKind::Unreachable { password_sent, .. } => {
                 self.arrange_password(true);
                 // Only the server that did not answer stays in the list,
                 // marked, and leads to Server Settings.
@@ -3399,10 +3395,11 @@ impl Dialog {
                     &failure.links,
                 );
                 page.failed.buttons.set_visible(true);
-                page.title
-                    .set_text(&fill(&gettext("Could not reach {host}"), &[("host", host)]));
-                if !password_sent {
-                    page.lede.set_text(&gettext("Your password was not sent."));
+                if let Some((heading, lede)) = failure.unreachable_page() {
+                    page.title.set_text(&heading);
+                    if let Some(lede) = lede {
+                        page.lede.set_text(&lede);
+                    }
                 }
                 page.hosts.add_css_class("post-tight");
                 page.hint.hide();

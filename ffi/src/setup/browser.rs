@@ -63,6 +63,9 @@ pub struct BrowserPageData {
 }
 
 /// What a browser sign-in needs before the page opens.
+// The answer crosses to Swift once per sign-in, so the size of its largest
+// case costs nothing worth a box uniffi would have to see through.
+#[expect(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum BrowserRoute {
     /// The waiting page may show and `sign_in_browser` start.

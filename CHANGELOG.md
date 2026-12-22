@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- When a server does not answer while you add an account in the Mac app, the page names the server it could not reach and says when your password was not sent.
 - In the Mac app's composer, Add Link has a Text field for the words the link shows, and an address typed without https:// or mailto: gets it, as in the Linux app.
 - In the Mac app's composer, clicking a file attached to the message opens it in Quick Look, as it will go out.
 - In the Mac app's composer, Describe Picture, in a picture's menu and in the Format menu, sets the words screen readers read in place of the picture.

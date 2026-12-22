@@ -441,8 +441,8 @@ msgstr "複製連結"
 msgid "Try Again"
 msgstr "重試"
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4386
-#: app/src/ui/add_account.rs:4445 app/src/ui/assistant_mcp_prefs.rs:343
+#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
+#: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
 #: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
 #: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
 #: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
@@ -466,8 +466,8 @@ msgstr "取消"
 
 #: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
 #: app/src/ui/add_account.rs:1933 app/src/ui/add_account.rs:3247
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3784
-#: app/src/ui/add_account.rs:3953 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3781
+#: app/src/ui/add_account.rs:3950 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
@@ -514,7 +514,7 @@ msgstr "伺服器設定"
 msgid "Incoming"
 msgstr "收件"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3384
+#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
 msgid "Outgoing"
 msgstr "寄件"
 
@@ -680,7 +680,7 @@ msgstr "使用者名稱"
 msgid "Leave the user name empty to sign in with your address."
 msgstr "使用者名稱留空即以電子郵件地址登入。"
 
-#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3697
+#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3694
 msgid "Use These Settings"
 msgstr "使用這些設定"
 
@@ -725,72 +725,64 @@ msgstr ""
 "留空則使用您的電子郵件地址。"
 
 #: app/src/ui/add_account.rs:3239 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3842 app/src/ui/add_account.rs:3947
-#: app/src/ui/add_account.rs:4838 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3839 app/src/ui/add_account.rs:3944
+#: app/src/ui/add_account.rs:4835 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "正在登入…"
 
-#: app/src/ui/add_account.rs:3403
-msgid "Could not reach {host}"
-msgstr "無法連線至 {host}"
-
-#: app/src/ui/add_account.rs:3405
-msgid "Your password was not sent."
-msgstr "未傳送密碼。"
-
-#: app/src/ui/add_account.rs:3675
+#: app/src/ui/add_account.rs:3672
 msgid "Looking Up…"
 msgstr "正在查詢…"
 
-#: app/src/ui/add_account.rs:3761 app/src/ui/add_account.rs:4062
+#: app/src/ui/add_account.rs:3758 app/src/ui/add_account.rs:4059
 msgid "Could not sign in"
 msgstr "無法登入"
 
-#: app/src/ui/add_account.rs:3783 app/src/ui/add_account.rs:3888
+#: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
 #: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "重新登入"
 
-#: app/src/ui/add_account.rs:4309 app/src/ui/window/shortcuts.rs:408
+#: app/src/ui/add_account.rs:4306 app/src/ui/window/shortcuts.rs:408
 msgid "Link copied"
 msgstr "已複製連結"
 
-#: app/src/ui/add_account.rs:4426
+#: app/src/ui/add_account.rs:4423
 msgid "Sign in with {provider} in your browser"
 msgstr "在瀏覽器中以 {provider} 登入"
 
-#: app/src/ui/add_account.rs:4431
+#: app/src/ui/add_account.rs:4428
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
 msgstr "已在瀏覽器中開啟 {provider} 登入頁面。完成登入後，此視窗會繼續下一步。"
 
-#: app/src/ui/add_account.rs:4438
+#: app/src/ui/add_account.rs:4435
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "Penguin Mail 會在十分鐘後停止等候。"
 
-#: app/src/ui/add_account.rs:4461
+#: app/src/ui/add_account.rs:4458
 msgid "Canceling…"
 msgstr "正在取消…"
 
-#: app/src/ui/add_account.rs:4525
+#: app/src/ui/add_account.rs:4522
 msgid "{account} is added"
 msgstr "已新增 {account}"
 
-#: app/src/ui/add_account.rs:4545
+#: app/src/ui/add_account.rs:4542
 msgid "{account} is ready"
 msgstr "{account} 已準備就緒"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4680
+#: app/src/ui/add_account.rs:4677
 msgid "Go to Step {number}"
 msgstr "前往第 {number} 步"
 
-#: app/src/ui/add_account.rs:4767
+#: app/src/ui/add_account.rs:4764
 msgid "Looking up {domain}"
 msgstr "正在查詢 {domain}"
 
-#: app/src/ui/add_account.rs:4841
+#: app/src/ui/add_account.rs:4838
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -6800,7 +6792,7 @@ msgstr "該伺服器會以未加密的方式收到您的密碼，因此 Penguin 
 msgid "That does not look like an Exchange server address."
 msgstr "這看起來不像 Exchange 伺服器位址。"
 
-#: client/src/add_account.rs:872 client/src/add_account.rs:1412
+#: client/src/add_account.rs:872 client/src/add_account.rs:1430
 msgid "Could not sign in: {reason}"
 msgstr "無法登入：{reason}"
 
@@ -6916,11 +6908,19 @@ msgstr ""
 msgid "Connect Your Keyring"
 msgstr "連結鑰匙圈"
 
-#: client/src/add_account.rs:1057 client/src/add_account.rs:2120
+#: client/src/add_account.rs:1051
+msgid "Could not reach {host}"
+msgstr "無法連線至 {host}"
+
+#: client/src/add_account.rs:1052
+msgid "Your password was not sent."
+msgstr "未傳送密碼。"
+
+#: client/src/add_account.rs:1075 client/src/add_account.rs:2138
 msgid "{provider} refused the password"
 msgstr "{provider} 拒絕此密碼"
 
-#: client/src/add_account.rs:1068
+#: client/src/add_account.rs:1086
 msgid ""
 "{provider} wants an app password here, not your website password. Make one, "
 "paste it above, then choose Sign In."
@@ -6928,39 +6928,39 @@ msgstr ""
 "{provider} 在此需要應用程式密碼，而非網站密碼。請建立一組密碼並貼在上方，再選"
 "擇 [登入]。"
 
-#: client/src/add_account.rs:1072 client/src/add_account.rs:2121
+#: client/src/add_account.rs:1090 client/src/add_account.rs:2139
 msgid "Check the password, then choose Sign In."
 msgstr "請檢查密碼，再選擇 [登入]。"
 
-#: client/src/add_account.rs:1089
+#: client/src/add_account.rs:1107
 msgid "The server said: {reason}"
 msgstr "伺服器回應：{reason}"
 
-#: client/src/add_account.rs:1109
+#: client/src/add_account.rs:1127
 msgid "Make an App Password"
 msgstr "建立應用程式密碼"
 
-#: client/src/add_account.rs:1113
+#: client/src/add_account.rs:1131
 msgid "Turn On IMAP"
 msgstr "啟用 IMAP"
 
-#: client/src/add_account.rs:1259
+#: client/src/add_account.rs:1277
 msgid "{host} is not a server name."
 msgstr "{host} 不是伺服器名稱。"
 
-#: client/src/add_account.rs:1265
+#: client/src/add_account.rs:1283
 msgid "Type the incoming server's name."
 msgstr "請輸入收件伺服器名稱。"
 
-#: client/src/add_account.rs:1266
+#: client/src/add_account.rs:1284
 msgid "Type the outgoing server's name."
 msgstr "請輸入寄件伺服器名稱。"
 
-#: client/src/add_account.rs:1413
+#: client/src/add_account.rs:1431
 msgid "Could not add the calendar: {reason}"
 msgstr "無法新增行事曆：{reason}"
 
-#: client/src/add_account.rs:1428
+#: client/src/add_account.rs:1446
 msgid ""
 "To see this server's calendars there, open Preferences, then Accounts, open "
 "that account, and type this server's address under Calendar, Contacts and "
@@ -6969,32 +6969,32 @@ msgstr ""
 "若要在該帳號查看此伺服器的行事曆，請開啟 [偏好設定]，再前往 [帳號]，展開該帳"
 "號，並在 [行事曆、聯絡人與規則伺服器] 中輸入此伺服器的位址。"
 
-#: client/src/add_account.rs:1441
+#: client/src/add_account.rs:1459
 msgid ""
 "The server did not take that user name and password. Where it uses two-step "
 "sign-in, it needs an app password."
 msgstr ""
 "伺服器未接受該使用者名稱與密碼。若伺服器使用兩步驟登入，則需要應用程式密碼。"
 
-#: client/src/add_account.rs:1445
+#: client/src/add_account.rs:1463
 msgid ""
 "Penguin Mail could not reach that server. Check the address and your "
 "connection."
 msgstr "Penguin Mail 無法連線至該伺服器。請檢查位址與網路連線。"
 
-#: client/src/add_account.rs:1450
+#: client/src/add_account.rs:1468
 msgid "No calendar was found at that address."
 msgstr "在該位址找不到行事曆。"
 
-#: client/src/add_account.rs:1471
+#: client/src/add_account.rs:1489
 msgid "Mail is downloading. You can close this window."
 msgstr "正在下載郵件。可以關閉此視窗。"
 
-#: client/src/add_account.rs:1472 client/src/add_account.rs:1501
+#: client/src/add_account.rs:1490 client/src/add_account.rs:1519
 msgid "Your mail is here."
 msgstr "郵件已下載。"
 
-#: client/src/add_account.rs:1486
+#: client/src/add_account.rs:1504
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -7004,27 +7004,27 @@ msgid_plural ""
 msgstr[0] ""
 "所屬組織未允許 Penguin Mail 要求的 {count} 項權限，因此下列功能仍未啟用："
 
-#: client/src/add_account.rs:1493
+#: client/src/add_account.rs:1511
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
 msgstr[0] "Google 頁面上有 {count} 個核取方塊未勾選，因此下列功能仍未啟用："
 
-#: client/src/add_account.rs:1500
+#: client/src/add_account.rs:1518
 msgid "Mail is downloading."
 msgstr "正在下載郵件。"
 
-#: client/src/add_account.rs:1520
+#: client/src/add_account.rs:1538
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
 msgstr "先下載最新的郵件。即使關閉視窗，也會繼續在背景下載較舊的郵件。"
 
-#: client/src/add_account.rs:1523
+#: client/src/add_account.rs:1541
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr "即使關閉視窗，Penguin Mail 也會繼續檢查新郵件。"
 
-#: client/src/add_account.rs:1534
+#: client/src/add_account.rs:1552
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -7032,7 +7032,7 @@ msgstr ""
 "Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
 "檢查。郵件會保留在伺服器上。"
 
-#: client/src/add_account.rs:1537
+#: client/src/add_account.rs:1555
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7041,7 +7041,7 @@ msgstr ""
 "Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
 "檢查。每封郵件下載後，就會從伺服器移除。"
 
-#: client/src/add_account.rs:1540
+#: client/src/add_account.rs:1558
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7054,198 +7054,198 @@ msgstr[0] ""
 "Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
 "檢查。每封郵件下載 {days} 天後，就會從伺服器移除。"
 
-#: client/src/add_account.rs:1556
+#: client/src/add_account.rs:1574
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "Penguin Mail 需要重新取得 {address} 的密碼。"
 
-#: client/src/add_account.rs:1565
+#: client/src/add_account.rs:1583
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr "請選擇 [使用瀏覽器登入]，重新登入 {address}。"
 
-#: client/src/add_account.rs:1574
+#: client/src/add_account.rs:1592
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr "請透過瀏覽器重新登入以繼續同步 {account}"
 
-#: client/src/add_account.rs:1575
+#: client/src/add_account.rs:1593
 msgid "Sign in again to keep {account} syncing"
 msgstr "請重新登入以繼續同步 {account}"
 
-#: client/src/add_account.rs:1705
+#: client/src/add_account.rs:1723
 msgid "API Token"
 msgstr "API 權杖"
 
-#: client/src/add_account.rs:1724
+#: client/src/add_account.rs:1742
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
 msgstr ""
 "請在 {provider} 的設定中建立具有以下存取權的 API 權杖：{access}。再貼到這裡。"
 
-#: client/src/add_account.rs:1729
+#: client/src/add_account.rs:1747
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr "請在 {provider} 的設定中建立 API 權杖，再貼到這裡。"
 
-#: client/src/add_account.rs:1736
+#: client/src/add_account.rs:1754
 msgid "Tokens need a plan above {plan}."
 msgstr "權杖需要 {plan} 以上的方案。"
 
-#: client/src/add_account.rs:1742 client/src/add_account/post.rs:447
+#: client/src/add_account.rs:1760 client/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "{provider} 使用 API 權杖登入"
 
-#: client/src/add_account.rs:1752 client/src/add_account/post.rs:455
+#: client/src/add_account.rs:1770 client/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "如何建立權杖"
 
-#: client/src/add_account.rs:1762
+#: client/src/add_account.rs:1780
 msgid "Sign in to {provider}"
 msgstr "登入 {provider}"
 
-#: client/src/add_account.rs:1766 client/src/add_account/pages.rs:166
+#: client/src/add_account.rs:1784 client/src/add_account/pages.rs:166
 msgid "Sign in to {domain}"
 msgstr "登入 {domain}"
 
-#: client/src/add_account.rs:1775
+#: client/src/add_account.rs:1793
 msgid "The JMAP server you gave."
 msgstr "指定的 JMAP 伺服器。"
 
-#: client/src/add_account.rs:1779
+#: client/src/add_account.rs:1797
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "Penguin Mail 找到了 {provider} 的 JMAP 伺服器。"
 
-#: client/src/add_account.rs:1783
+#: client/src/add_account.rs:1801
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "Penguin Mail 找到了 {domain} 的 JMAP 伺服器。"
 
-#: client/src/add_account.rs:1802
+#: client/src/add_account.rs:1820
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
 msgstr "{host} 不屬於 {domain}。勾選此方塊後，權杖才會傳送到該處。"
 
-#: client/src/add_account.rs:1805
+#: client/src/add_account.rs:1823
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
 msgstr "{host} 不屬於 {domain}。勾選此方塊後，密碼才會傳送到該處。"
 
-#: client/src/add_account.rs:1808
+#: client/src/add_account.rs:1826
 msgid "Use {host}"
 msgstr "使用 {host}"
 
-#: client/src/add_account.rs:1817
+#: client/src/add_account.rs:1835
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "透過 IMAP 和 SMTP 以應用程式密碼登入"
 
-#: client/src/add_account.rs:1819
+#: client/src/add_account.rs:1837
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "透過 IMAP 和 SMTP 以您的密碼登入"
 
-#: client/src/add_account.rs:1847
+#: client/src/add_account.rs:1865
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "請輸入伺服器位址或其 JMAP 工作階段網址。"
 
-#: client/src/add_account.rs:1859
+#: client/src/add_account.rs:1877
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Penguin Mail 只透過 HTTPS 存取 JMAP 伺服器。"
 
-#: client/src/add_account.rs:2004
+#: client/src/add_account.rs:2022
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr "直接在 {provider} 的頁面登入，不必建立權杖。"
 
-#: client/src/add_account.rs:2012
+#: client/src/add_account.rs:2030
 msgid "Masked Email needs an API token."
 msgstr "Masked Email 需要 API 權杖。"
 
-#: client/src/add_account.rs:2029
+#: client/src/add_account.rs:2047
 msgid "Sign in to {provider} if it asks."
 msgstr "若有要求，請登入 {provider}。"
 
-#: client/src/add_account.rs:2032
+#: client/src/add_account.rs:2050
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "請閱讀 Penguin Mail 要求的權限，然後允許。"
 
-#: client/src/add_account.rs:2057
+#: client/src/add_account.rs:2075
 msgid "{provider} refused the sign-in"
 msgstr "{provider} 拒絕此登入"
 
-#: client/src/add_account.rs:2058
+#: client/src/add_account.rs:2076
 msgid "Choose Sign In With Browser to try again."
 msgstr "請選擇 [使用瀏覽器登入] 再試一次。"
 
-#: client/src/add_account.rs:2061
+#: client/src/add_account.rs:2079
 msgid "The sign-in was declined"
 msgstr "登入遭到拒絕"
 
-#: client/src/add_account.rs:2063
+#: client/src/add_account.rs:2081
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr "請選擇 [使用瀏覽器登入]，並在 {provider} 的頁面上允許存取。"
 
-#: client/src/add_account.rs:2068 client/src/add_account.rs:2164
+#: client/src/add_account.rs:2086 client/src/add_account.rs:2182
 msgid "{provider} does not answer"
 msgstr "{provider} 沒有回應"
 
-#: client/src/add_account.rs:2069
+#: client/src/add_account.rs:2087
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr "請檢查網路連線，再選擇 [使用瀏覽器登入]。"
 
-#: client/src/add_account.rs:2073
+#: client/src/add_account.rs:2091
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr "請等候一分鐘，再選擇 [使用瀏覽器登入]。"
 
-#: client/src/add_account.rs:2080 client/src/add_account.rs:2181
+#: client/src/add_account.rs:2098 client/src/add_account.rs:2199
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr "{provider} 的回應無法供 Penguin Mail 使用。請稍後再試。"
 
-#: client/src/add_account.rs:2116
+#: client/src/add_account.rs:2134
 msgid "{provider} refused the token"
 msgstr "{provider} 拒絕此權杖"
 
-#: client/src/add_account.rs:2117
+#: client/src/add_account.rs:2135
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr "請檢查權杖及建立時設定的存取權，再選擇 [登入]。"
 
-#: client/src/add_account.rs:2126
+#: client/src/add_account.rs:2144
 msgid "The token holds a character that cannot be sent"
 msgstr "權杖含有無法傳送的字元"
 
-#: client/src/add_account.rs:2127
+#: client/src/add_account.rs:2145
 msgid "The password holds a character that cannot be sent"
 msgstr "密碼含有無法傳送的字元"
 
-#: client/src/add_account.rs:2129
+#: client/src/add_account.rs:2147
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr "請去掉換行後重新貼上，再選擇 [登入]。"
 
-#: client/src/add_account.rs:2133
+#: client/src/add_account.rs:2151
 msgid "No JMAP server at {host}"
 msgstr "{host} 沒有 JMAP 伺服器"
 
-#: client/src/add_account.rs:2137
+#: client/src/add_account.rs:2155
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr "請在 [伺服器設定] 中檢查工作階段網址，或改用 IMAP。"
 
-#: client/src/add_account.rs:2138
+#: client/src/add_account.rs:2156
 msgid "Check the session URL in Server Settings."
 msgstr "請在 [伺服器設定] 中檢查工作階段網址。"
 
-#: client/src/add_account.rs:2142
+#: client/src/add_account.rs:2160
 msgid "{provider} offers no mail over JMAP"
 msgstr "{provider} 未透過 JMAP 提供郵件"
 
-#: client/src/add_account.rs:2144
+#: client/src/add_account.rs:2162
 msgid "Use IMAP for this account instead."
 msgstr "請改用 IMAP 設定此帳號。"
 
-#: client/src/add_account.rs:2145
+#: client/src/add_account.rs:2163
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr "請在 [伺服器設定] 中選擇 IMAP 以新增此帳號。"
 
-#: client/src/add_account.rs:2152
+#: client/src/add_account.rs:2170
 msgid "{host} sends the sign-in elsewhere"
 msgstr "{host} 將登入轉往他處"
 
-#: client/src/add_account.rs:2157
+#: client/src/add_account.rs:2175
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -7253,15 +7253,15 @@ msgstr ""
 "它試圖將您的登入轉交給 {other}，Penguin Mail 已拒絕。若您信任 {other}，請在 "
 "[伺服器設定] 中輸入其工作階段網址。"
 
-#: client/src/add_account.rs:2165
+#: client/src/add_account.rs:2183
 msgid "Check your connection, then choose Sign In."
 msgstr "請檢查網路連線，再選擇 [登入]。"
 
-#: client/src/add_account.rs:2169
+#: client/src/add_account.rs:2187
 msgid "Wait a minute, then choose Sign In."
 msgstr "請等候一分鐘，再選擇 [登入]。"
 
-#: client/src/add_account.rs:2178
+#: client/src/add_account.rs:2196
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -15737,7 +15737,7 @@ msgstr "這個對話"
 msgid "That account is gone."
 msgstr "此帳號尚未連線。"
 
-#: ffi/src/setup.rs:557
+#: ffi/src/setup.rs:568
 #, fuzzy
 msgid "Session"
 msgstr "工作階段網址"

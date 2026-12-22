@@ -449,8 +449,8 @@ msgstr "リンクをコピー"
 msgid "Try Again"
 msgstr "再試行"
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4386
-#: app/src/ui/add_account.rs:4445 app/src/ui/assistant_mcp_prefs.rs:343
+#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
+#: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
 #: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
 #: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
 #: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
@@ -474,8 +474,8 @@ msgstr "キャンセル"
 
 #: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
 #: app/src/ui/add_account.rs:1933 app/src/ui/add_account.rs:3247
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3784
-#: app/src/ui/add_account.rs:3953 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3781
+#: app/src/ui/add_account.rs:3950 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
@@ -524,7 +524,7 @@ msgstr "サーバー設定"
 msgid "Incoming"
 msgstr "受信"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3384
+#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
 msgid "Outgoing"
 msgstr "送信"
 
@@ -693,7 +693,7 @@ msgstr "ユーザー名"
 msgid "Leave the user name empty to sign in with your address."
 msgstr "ユーザー名を空欄にすると、メールアドレスでログインします。"
 
-#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3697
+#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3694
 msgid "Use These Settings"
 msgstr "この設定を使う"
 
@@ -739,41 +739,33 @@ msgstr ""
 "アドレスを使います。"
 
 #: app/src/ui/add_account.rs:3239 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3842 app/src/ui/add_account.rs:3947
-#: app/src/ui/add_account.rs:4838 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3839 app/src/ui/add_account.rs:3944
+#: app/src/ui/add_account.rs:4835 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "ログイン中…"
 
-#: app/src/ui/add_account.rs:3403
-msgid "Could not reach {host}"
-msgstr "{host} に接続できませんでした"
-
-#: app/src/ui/add_account.rs:3405
-msgid "Your password was not sent."
-msgstr "パスワードは送信していません。"
-
-#: app/src/ui/add_account.rs:3675
+#: app/src/ui/add_account.rs:3672
 msgid "Looking Up…"
 msgstr "検索中…"
 
-#: app/src/ui/add_account.rs:3761 app/src/ui/add_account.rs:4062
+#: app/src/ui/add_account.rs:3758 app/src/ui/add_account.rs:4059
 msgid "Could not sign in"
 msgstr "ログインできませんでした"
 
-#: app/src/ui/add_account.rs:3783 app/src/ui/add_account.rs:3888
+#: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
 #: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "再ログイン"
 
-#: app/src/ui/add_account.rs:4309 app/src/ui/window/shortcuts.rs:408
+#: app/src/ui/add_account.rs:4306 app/src/ui/window/shortcuts.rs:408
 msgid "Link copied"
 msgstr "リンクをコピーしました"
 
-#: app/src/ui/add_account.rs:4426
+#: app/src/ui/add_account.rs:4423
 msgid "Sign in with {provider} in your browser"
 msgstr "ブラウザーで {provider} にログイン"
 
-#: app/src/ui/add_account.rs:4431
+#: app/src/ui/add_account.rs:4428
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
@@ -781,32 +773,32 @@ msgstr ""
 "ブラウザーで {provider} のログインページを開きました。そちらで完了すると、こ"
 "のウィンドウの処理が進みます。"
 
-#: app/src/ui/add_account.rs:4438
+#: app/src/ui/add_account.rs:4435
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "10 分後に待機を終了します。"
 
-#: app/src/ui/add_account.rs:4461
+#: app/src/ui/add_account.rs:4458
 msgid "Canceling…"
 msgstr "キャンセル中…"
 
-#: app/src/ui/add_account.rs:4525
+#: app/src/ui/add_account.rs:4522
 msgid "{account} is added"
 msgstr "{account} を追加しました"
 
-#: app/src/ui/add_account.rs:4545
+#: app/src/ui/add_account.rs:4542
 msgid "{account} is ready"
 msgstr "{account} の準備ができました"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4680
+#: app/src/ui/add_account.rs:4677
 msgid "Go to Step {number}"
 msgstr "手順 {number} へ"
 
-#: app/src/ui/add_account.rs:4767
+#: app/src/ui/add_account.rs:4764
 msgid "Looking up {domain}"
 msgstr "{domain} を検索中"
 
-#: app/src/ui/add_account.rs:4841
+#: app/src/ui/add_account.rs:4838
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -6951,7 +6943,7 @@ msgstr ""
 msgid "That does not look like an Exchange server address."
 msgstr "Exchange サーバーのアドレスではないようです。"
 
-#: client/src/add_account.rs:872 client/src/add_account.rs:1412
+#: client/src/add_account.rs:872 client/src/add_account.rs:1430
 msgid "Could not sign in: {reason}"
 msgstr "ログインできませんでした: {reason}"
 
@@ -7073,11 +7065,19 @@ msgstr ""
 msgid "Connect Your Keyring"
 msgstr "キーリングに接続"
 
-#: client/src/add_account.rs:1057 client/src/add_account.rs:2120
+#: client/src/add_account.rs:1051
+msgid "Could not reach {host}"
+msgstr "{host} に接続できませんでした"
+
+#: client/src/add_account.rs:1052
+msgid "Your password was not sent."
+msgstr "パスワードは送信していません。"
+
+#: client/src/add_account.rs:1075 client/src/add_account.rs:2138
 msgid "{provider} refused the password"
 msgstr "{provider} がパスワードを拒否しました"
 
-#: client/src/add_account.rs:1068
+#: client/src/add_account.rs:1086
 msgid ""
 "{provider} wants an app password here, not your website password. Make one, "
 "paste it above, then choose Sign In."
@@ -7085,39 +7085,39 @@ msgstr ""
 "{provider} にはウェブサイトのパスワードではなく、アプリパスワードが必要です。"
 "作成して上に貼り付け、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:1072 client/src/add_account.rs:2121
+#: client/src/add_account.rs:1090 client/src/add_account.rs:2139
 msgid "Check the password, then choose Sign In."
 msgstr "パスワードを確認して、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:1089
+#: client/src/add_account.rs:1107
 msgid "The server said: {reason}"
 msgstr "サーバーからの応答: {reason}"
 
-#: client/src/add_account.rs:1109
+#: client/src/add_account.rs:1127
 msgid "Make an App Password"
 msgstr "アプリパスワードを作成"
 
-#: client/src/add_account.rs:1113
+#: client/src/add_account.rs:1131
 msgid "Turn On IMAP"
 msgstr "IMAP を有効にする"
 
-#: client/src/add_account.rs:1259
+#: client/src/add_account.rs:1277
 msgid "{host} is not a server name."
 msgstr "{host} はサーバー名ではありません。"
 
-#: client/src/add_account.rs:1265
+#: client/src/add_account.rs:1283
 msgid "Type the incoming server's name."
 msgstr "受信サーバー名を入力してください。"
 
-#: client/src/add_account.rs:1266
+#: client/src/add_account.rs:1284
 msgid "Type the outgoing server's name."
 msgstr "送信サーバー名を入力してください。"
 
-#: client/src/add_account.rs:1413
+#: client/src/add_account.rs:1431
 msgid "Could not add the calendar: {reason}"
 msgstr "カレンダーを追加できませんでした: {reason}"
 
-#: client/src/add_account.rs:1428
+#: client/src/add_account.rs:1446
 msgid ""
 "To see this server's calendars there, open Preferences, then Accounts, open "
 "that account, and type this server's address under Calendar, Contacts and "
@@ -7127,7 +7127,7 @@ msgstr ""
 "ントを開き、「カレンダー・連絡先・ルールのサーバー」にサーバーのアドレスを入"
 "力してください。"
 
-#: client/src/add_account.rs:1441
+#: client/src/add_account.rs:1459
 msgid ""
 "The server did not take that user name and password. Where it uses two-step "
 "sign-in, it needs an app password."
@@ -7135,25 +7135,25 @@ msgstr ""
 "サーバーがユーザー名とパスワードを受け付けませんでした。2 段階認証を使用して"
 "いる場合は、アプリパスワードが必要です。"
 
-#: client/src/add_account.rs:1445
+#: client/src/add_account.rs:1463
 msgid ""
 "Penguin Mail could not reach that server. Check the address and your "
 "connection."
 msgstr "サーバーに接続できませんでした。アドレスと接続を確認してください。"
 
-#: client/src/add_account.rs:1450
+#: client/src/add_account.rs:1468
 msgid "No calendar was found at that address."
 msgstr "そのアドレスにカレンダーが見つかりませんでした。"
 
-#: client/src/add_account.rs:1471
+#: client/src/add_account.rs:1489
 msgid "Mail is downloading. You can close this window."
 msgstr "メールをダウンロード中です。このウィンドウは閉じてもかまいません。"
 
-#: client/src/add_account.rs:1472 client/src/add_account.rs:1501
+#: client/src/add_account.rs:1490 client/src/add_account.rs:1519
 msgid "Your mail is here."
 msgstr "メールの準備ができました。"
 
-#: client/src/add_account.rs:1486
+#: client/src/add_account.rs:1504
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -7164,7 +7164,7 @@ msgstr[0] ""
 "組織が Penguin Mail の求めた権限のうち {count} 件を許可しなかったため、次の機"
 "能は無効です:"
 
-#: client/src/add_account.rs:1493
+#: client/src/add_account.rs:1511
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
@@ -7172,11 +7172,11 @@ msgstr[0] ""
 "Google のページで {count} 個のチェックボックスを選択しなかったため、次の機能"
 "は無効です:"
 
-#: client/src/add_account.rs:1500
+#: client/src/add_account.rs:1518
 msgid "Mail is downloading."
 msgstr "メールをダウンロード中です。"
 
-#: client/src/add_account.rs:1520
+#: client/src/add_account.rs:1538
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
@@ -7184,11 +7184,11 @@ msgstr ""
 "新しいメールから取得します。古いメールは、ウィンドウを閉じてもバックグラウン"
 "ドで取得します。"
 
-#: client/src/add_account.rs:1523
+#: client/src/add_account.rs:1541
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr "Penguin Mail はウィンドウを閉じても新着メールを確認します。"
 
-#: client/src/add_account.rs:1534
+#: client/src/add_account.rs:1552
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -7196,7 +7196,7 @@ msgstr ""
 "Penguin Mail はサーバーのメールを受信トレイにダウンロードし、ウィンドウを閉じ"
 "てもバックグラウンドで確認を続けます。メールはサーバーに残します。"
 
-#: client/src/add_account.rs:1537
+#: client/src/add_account.rs:1555
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7206,7 +7206,7 @@ msgstr ""
 "てもバックグラウンドで確認を続けます。ダウンロードしたメールはサーバーから削"
 "除します。"
 
-#: client/src/add_account.rs:1540
+#: client/src/add_account.rs:1558
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7220,27 +7220,27 @@ msgstr[0] ""
 "てもバックグラウンドで確認を続けます。ダウンロードから {days} 日後にサーバー"
 "から削除します。"
 
-#: client/src/add_account.rs:1556
+#: client/src/add_account.rs:1574
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "{address} のパスワードを再度入力してください。"
 
-#: client/src/add_account.rs:1565
+#: client/src/add_account.rs:1583
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr "「ブラウザーでログイン」を選び、{address} に再度ログインしてください。"
 
-#: client/src/add_account.rs:1574
+#: client/src/add_account.rs:1592
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr "{account} の同期を続けるにはブラウザーから再度ログインしてください"
 
-#: client/src/add_account.rs:1575
+#: client/src/add_account.rs:1593
 msgid "Sign in again to keep {account} syncing"
 msgstr "{account} の同期を続けるには再度ログインしてください"
 
-#: client/src/add_account.rs:1705
+#: client/src/add_account.rs:1723
 msgid "API Token"
 msgstr "API トークン"
 
-#: client/src/add_account.rs:1724
+#: client/src/add_account.rs:1742
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
@@ -7248,43 +7248,43 @@ msgstr ""
 "{provider} の設定で、次のアクセス権を持つ API トークンを作成し、ここに貼り付"
 "けてください: {access}"
 
-#: client/src/add_account.rs:1729
+#: client/src/add_account.rs:1747
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr "{provider} の設定で API トークンを作成し、ここに貼り付けてください。"
 
-#: client/src/add_account.rs:1736
+#: client/src/add_account.rs:1754
 msgid "Tokens need a plan above {plan}."
 msgstr "トークンには {plan} より上のプランが必要です。"
 
-#: client/src/add_account.rs:1742 client/src/add_account/post.rs:447
+#: client/src/add_account.rs:1760 client/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "{provider} は API トークンでログインします"
 
-#: client/src/add_account.rs:1752 client/src/add_account/post.rs:455
+#: client/src/add_account.rs:1770 client/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "トークンの作成方法"
 
-#: client/src/add_account.rs:1762
+#: client/src/add_account.rs:1780
 msgid "Sign in to {provider}"
 msgstr "{provider} にログイン"
 
-#: client/src/add_account.rs:1766 client/src/add_account/pages.rs:166
+#: client/src/add_account.rs:1784 client/src/add_account/pages.rs:166
 msgid "Sign in to {domain}"
 msgstr "{domain} にログイン"
 
-#: client/src/add_account.rs:1775
+#: client/src/add_account.rs:1793
 msgid "The JMAP server you gave."
 msgstr "入力された JMAP サーバーです。"
 
-#: client/src/add_account.rs:1779
+#: client/src/add_account.rs:1797
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "{provider} の JMAP サーバーが見つかりました。"
 
-#: client/src/add_account.rs:1783
+#: client/src/add_account.rs:1801
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "{domain} の JMAP サーバーが見つかりました。"
 
-#: client/src/add_account.rs:1802
+#: client/src/add_account.rs:1820
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
@@ -7292,7 +7292,7 @@ msgstr ""
 "{host} は {domain} の外部です。チェックボックスを選択した場合にのみトークンを"
 "送信します。"
 
-#: client/src/add_account.rs:1805
+#: client/src/add_account.rs:1823
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
@@ -7300,126 +7300,126 @@ msgstr ""
 "{host} は {domain} の外部です。チェックボックスを選択した場合にのみパスワード"
 "を送信します。"
 
-#: client/src/add_account.rs:1808
+#: client/src/add_account.rs:1826
 msgid "Use {host}"
 msgstr "{host} を使う"
 
-#: client/src/add_account.rs:1817
+#: client/src/add_account.rs:1835
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "アプリパスワードで IMAP と SMTP にログイン"
 
-#: client/src/add_account.rs:1819
+#: client/src/add_account.rs:1837
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "パスワードで IMAP と SMTP にログイン"
 
-#: client/src/add_account.rs:1847
+#: client/src/add_account.rs:1865
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "サーバーのアドレスまたは JMAP セッション URL を入力してください。"
 
-#: client/src/add_account.rs:1859
+#: client/src/add_account.rs:1877
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Penguin Mail は HTTPS 経由でのみ JMAP サーバーに接続します。"
 
-#: client/src/add_account.rs:2004
+#: client/src/add_account.rs:2022
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr "トークンを作成する代わりに、{provider} のページでログインします。"
 
-#: client/src/add_account.rs:2012
+#: client/src/add_account.rs:2030
 msgid "Masked Email needs an API token."
 msgstr "マスクメールには API トークンが必要です。"
 
-#: client/src/add_account.rs:2029
+#: client/src/add_account.rs:2047
 msgid "Sign in to {provider} if it asks."
 msgstr "求められた場合は {provider} にログインしてください。"
 
-#: client/src/add_account.rs:2032
+#: client/src/add_account.rs:2050
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "Penguin Mail が求める権限を確認し、許可してください。"
 
-#: client/src/add_account.rs:2057
+#: client/src/add_account.rs:2075
 msgid "{provider} refused the sign-in"
 msgstr "{provider} がログインを拒否しました"
 
-#: client/src/add_account.rs:2058
+#: client/src/add_account.rs:2076
 msgid "Choose Sign In With Browser to try again."
 msgstr "「ブラウザーでログイン」を選んで再試行してください。"
 
-#: client/src/add_account.rs:2061
+#: client/src/add_account.rs:2079
 msgid "The sign-in was declined"
 msgstr "ログインを拒否されました"
 
-#: client/src/add_account.rs:2063
+#: client/src/add_account.rs:2081
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr ""
 "「ブラウザーでログイン」を選び、{provider} のページでアクセスを許可してくださ"
 "い。"
 
-#: client/src/add_account.rs:2068 client/src/add_account.rs:2164
+#: client/src/add_account.rs:2086 client/src/add_account.rs:2182
 msgid "{provider} does not answer"
 msgstr "{provider} から応答がありません"
 
-#: client/src/add_account.rs:2069
+#: client/src/add_account.rs:2087
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr "接続を確認して、「ブラウザーでログイン」を選んでください。"
 
-#: client/src/add_account.rs:2073
+#: client/src/add_account.rs:2091
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr "1 分待ってから、「ブラウザーでログイン」を選んでください。"
 
-#: client/src/add_account.rs:2080 client/src/add_account.rs:2181
+#: client/src/add_account.rs:2098 client/src/add_account.rs:2199
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr ""
 "{provider} の応答を Penguin Mail で処理できません。後で再試行してください。"
 
-#: client/src/add_account.rs:2116
+#: client/src/add_account.rs:2134
 msgid "{provider} refused the token"
 msgstr "{provider} がトークンを拒否しました"
 
-#: client/src/add_account.rs:2117
+#: client/src/add_account.rs:2135
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr "トークンとそのアクセス権を確認し、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:2126
+#: client/src/add_account.rs:2144
 msgid "The token holds a character that cannot be sent"
 msgstr "トークンに送信できない文字が含まれています"
 
-#: client/src/add_account.rs:2127
+#: client/src/add_account.rs:2145
 msgid "The password holds a character that cannot be sent"
 msgstr "パスワードに送信できない文字が含まれています"
 
-#: client/src/add_account.rs:2129
+#: client/src/add_account.rs:2147
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr "改行を除いて貼り付け直し、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:2133
+#: client/src/add_account.rs:2151
 msgid "No JMAP server at {host}"
 msgstr "{host} に JMAP サーバーがありません"
 
-#: client/src/add_account.rs:2137
+#: client/src/add_account.rs:2155
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr "サーバー設定でセッション URL を確認するか、IMAP を使ってください。"
 
-#: client/src/add_account.rs:2138
+#: client/src/add_account.rs:2156
 msgid "Check the session URL in Server Settings."
 msgstr "サーバー設定でセッション URL を確認してください。"
 
-#: client/src/add_account.rs:2142
+#: client/src/add_account.rs:2160
 msgid "{provider} offers no mail over JMAP"
 msgstr "{provider} は JMAP でメールを提供していません"
 
-#: client/src/add_account.rs:2144
+#: client/src/add_account.rs:2162
 msgid "Use IMAP for this account instead."
 msgstr "このアカウントには IMAP を使ってください。"
 
-#: client/src/add_account.rs:2145
+#: client/src/add_account.rs:2163
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr "サーバー設定で IMAP を選び、このアカウントを追加してください。"
 
-#: client/src/add_account.rs:2152
+#: client/src/add_account.rs:2170
 msgid "{host} sends the sign-in elsewhere"
 msgstr "{host} がログイン情報を別の場所へ送ろうとしています"
 
-#: client/src/add_account.rs:2157
+#: client/src/add_account.rs:2175
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -7428,15 +7428,15 @@ msgstr ""
 "{other} を信頼する場合は、サーバー設定にそのセッション URL を入力してくださ"
 "い。"
 
-#: client/src/add_account.rs:2165
+#: client/src/add_account.rs:2183
 msgid "Check your connection, then choose Sign In."
 msgstr "接続を確認して、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:2169
+#: client/src/add_account.rs:2187
 msgid "Wait a minute, then choose Sign In."
 msgstr "1 分待ってから、「ログイン」を選んでください。"
 
-#: client/src/add_account.rs:2178
+#: client/src/add_account.rs:2196
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -16129,7 +16129,7 @@ msgstr "このスレッド"
 msgid "That account is gone."
 msgstr "そのアカウントは接続されていません。"
 
-#: ffi/src/setup.rs:557
+#: ffi/src/setup.rs:568
 #, fuzzy
 msgid "Session"
 msgstr "セッション URL"

@@ -266,6 +266,11 @@ pub struct FailureCard {
     pub unreachable_host: Option<String>,
     /// Whether the password reached the second server first.
     pub password_sent: bool,
+    /// What replaces the page's heading, and the line under it, when a
+    /// server did not answer: "Could not reach {host}", and that the
+    /// password was not sent when it was not.
+    pub page_title: Option<String>,
+    pub page_lede: Option<String>,
 }
 
 impl From<Failure> for FailureCard {
@@ -278,6 +283,10 @@ impl From<Failure> for FailureCard {
             } => (Some(host.clone()), *password_sent),
             FailureKind::Refused => (None, false),
         };
+        let (page_title, page_lede) = match failure.unreachable_page() {
+            Some((title, lede)) => (Some(title), lede),
+            None => (None, None),
+        };
         FailureCard {
             line: failure.line,
             title: failure.title,
@@ -287,6 +296,8 @@ impl From<Failure> for FailureCard {
             copy: failure.copy,
             unreachable_host,
             password_sent,
+            page_title,
+            page_lede,
         }
     }
 }
@@ -1693,6 +1704,38 @@ mod tests {
     use mailrs_tls::Reason;
 
     use super::*;
+
+    fn unreachable(password_sent: bool) -> Failure {
+        Failure {
+            line: "Could not reach imap.example.org: timed out".into(),
+            title: "No answer on port 993".into(),
+            body: "The server did not answer.".into(),
+            said: None,
+            links: Vec::new(),
+            copy: None,
+            kind: FailureKind::Unreachable {
+                host: "imap.example.org".into(),
+                port: 993,
+                password_sent,
+            },
+        }
+    }
+
+    #[test]
+    fn a_server_out_of_reach_names_itself_over_the_page() {
+        let card = FailureCard::from(unreachable(false));
+        assert_eq!(card.page_title.as_deref(), Some("Could not reach imap.example.org"));
+        assert_eq!(card.page_lede.as_deref(), Some("Your password was not sent."));
+        let after = FailureCard::from(unreachable(true));
+        assert_eq!(after.page_title.as_deref(), Some("Could not reach imap.example.org"));
+        assert_eq!(after.page_lede, None, "the password went to the first server");
+        let refused = Failure {
+            kind: FailureKind::Refused,
+            ..unreachable(false)
+        };
+        let card = FailureCard::from(refused);
+        assert_eq!((card.page_title, card.page_lede), (None, None));
+    }
 
     /// Remembers the certificate questions it was asked.
     #[derive(Default)]

@@ -462,8 +462,8 @@ msgstr "Αντιγραφή συνδέσμου"
 msgid "Try Again"
 msgstr "Δοκιμή ξανά"
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4386
-#: app/src/ui/add_account.rs:4445 app/src/ui/assistant_mcp_prefs.rs:343
+#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
+#: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
 #: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
 #: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
 #: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
@@ -487,8 +487,8 @@ msgstr "Ακύρωση"
 
 #: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
 #: app/src/ui/add_account.rs:1933 app/src/ui/add_account.rs:3247
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3784
-#: app/src/ui/add_account.rs:3953 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3781
+#: app/src/ui/add_account.rs:3950 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
@@ -537,7 +537,7 @@ msgstr "Ρυθμίσεις διακομιστή"
 msgid "Incoming"
 msgstr "Διακομιστής εισερχομένων"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3384
+#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
 msgid "Outgoing"
 msgstr "Διακομιστής εξερχομένων"
 
@@ -709,7 +709,7 @@ msgstr "Όνομα χρήστη"
 msgid "Leave the user name empty to sign in with your address."
 msgstr "Αφήστε το όνομα χρήστη κενό για να συνδεθείτε με τη διεύθυνσή σας."
 
-#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3697
+#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3694
 msgid "Use These Settings"
 msgstr "Χρήση αυτών των ρυθμίσεων"
 
@@ -755,41 +755,33 @@ msgstr ""
 "να χρησιμοποιηθεί η διεύθυνση email σας."
 
 #: app/src/ui/add_account.rs:3239 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3842 app/src/ui/add_account.rs:3947
-#: app/src/ui/add_account.rs:4838 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3839 app/src/ui/add_account.rs:3944
+#: app/src/ui/add_account.rs:4835 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Σύνδεση…"
 
-#: app/src/ui/add_account.rs:3403
-msgid "Could not reach {host}"
-msgstr "Δεν ήταν δυνατή η πρόσβαση στο {host}"
-
-#: app/src/ui/add_account.rs:3405
-msgid "Your password was not sent."
-msgstr "Ο κωδικός πρόσβασής σας δεν στάλθηκε."
-
-#: app/src/ui/add_account.rs:3675
+#: app/src/ui/add_account.rs:3672
 msgid "Looking Up…"
 msgstr "Αναζήτηση…"
 
-#: app/src/ui/add_account.rs:3761 app/src/ui/add_account.rs:4062
+#: app/src/ui/add_account.rs:3758 app/src/ui/add_account.rs:4059
 msgid "Could not sign in"
 msgstr "Αδύνατη η σύνδεση"
 
-#: app/src/ui/add_account.rs:3783 app/src/ui/add_account.rs:3888
+#: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
 #: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Νέα σύνδεση"
 
-#: app/src/ui/add_account.rs:4309 app/src/ui/window/shortcuts.rs:408
+#: app/src/ui/add_account.rs:4306 app/src/ui/window/shortcuts.rs:408
 msgid "Link copied"
 msgstr "Ο σύνδεσμος αντιγράφηκε"
 
-#: app/src/ui/add_account.rs:4426
+#: app/src/ui/add_account.rs:4423
 msgid "Sign in with {provider} in your browser"
 msgstr "Συνδεθείτε με {provider} στο πρόγραμμα περιήγησης"
 
-#: app/src/ui/add_account.rs:4431
+#: app/src/ui/add_account.rs:4428
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
@@ -797,32 +789,32 @@ msgstr ""
 "Η σελίδα σύνδεσης του {provider} είναι ανοιχτή στο πρόγραμμα περιήγησης. "
 "Όταν τελειώσετε εκεί, αυτό το παράθυρο θα συνεχίσει."
 
-#: app/src/ui/add_account.rs:4438
+#: app/src/ui/add_account.rs:4435
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "Το Penguin Mail σταματά να περιμένει μετά από δέκα λεπτά."
 
-#: app/src/ui/add_account.rs:4461
+#: app/src/ui/add_account.rs:4458
 msgid "Canceling…"
 msgstr "Ακύρωση…"
 
-#: app/src/ui/add_account.rs:4525
+#: app/src/ui/add_account.rs:4522
 msgid "{account} is added"
 msgstr "Ο λογαριασμός {account} προστέθηκε"
 
-#: app/src/ui/add_account.rs:4545
+#: app/src/ui/add_account.rs:4542
 msgid "{account} is ready"
 msgstr "Ο λογαριασμός {account} είναι έτοιμος"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4680
+#: app/src/ui/add_account.rs:4677
 msgid "Go to Step {number}"
 msgstr "Μετάβαση στο βήμα {number}"
 
-#: app/src/ui/add_account.rs:4767
+#: app/src/ui/add_account.rs:4764
 msgid "Looking up {domain}"
 msgstr "Αναζήτηση του {domain}"
 
-#: app/src/ui/add_account.rs:4841
+#: app/src/ui/add_account.rs:4838
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -7122,7 +7114,7 @@ msgstr ""
 msgid "That does not look like an Exchange server address."
 msgstr "Αυτό δεν μοιάζει με διεύθυνση διακομιστή Exchange."
 
-#: client/src/add_account.rs:872 client/src/add_account.rs:1412
+#: client/src/add_account.rs:872 client/src/add_account.rs:1430
 msgid "Could not sign in: {reason}"
 msgstr "Αδύνατη η σύνδεση: {reason}"
 
@@ -7252,11 +7244,19 @@ msgstr ""
 msgid "Connect Your Keyring"
 msgstr "Σύνδεση της κλειδοθήκης σας"
 
-#: client/src/add_account.rs:1057 client/src/add_account.rs:2120
+#: client/src/add_account.rs:1051
+msgid "Could not reach {host}"
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {host}"
+
+#: client/src/add_account.rs:1052
+msgid "Your password was not sent."
+msgstr "Ο κωδικός πρόσβασής σας δεν στάλθηκε."
+
+#: client/src/add_account.rs:1075 client/src/add_account.rs:2138
 msgid "{provider} refused the password"
 msgstr "Το {provider} απέρριψε τον κωδικό"
 
-#: client/src/add_account.rs:1068
+#: client/src/add_account.rs:1086
 msgid ""
 "{provider} wants an app password here, not your website password. Make one, "
 "paste it above, then choose Sign In."
@@ -7264,39 +7264,39 @@ msgstr ""
 "Το {provider} θέλει εδώ κωδικό εφαρμογής, όχι τον κωδικό του ιστοτόπου. "
 "Δημιουργήστε έναν, επικολλήστε τον παραπάνω και επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:1072 client/src/add_account.rs:2121
+#: client/src/add_account.rs:1090 client/src/add_account.rs:2139
 msgid "Check the password, then choose Sign In."
 msgstr "Ελέγξτε τον κωδικό και επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:1089
+#: client/src/add_account.rs:1107
 msgid "The server said: {reason}"
 msgstr "Ο διακομιστής απάντησε: {reason}"
 
-#: client/src/add_account.rs:1109
+#: client/src/add_account.rs:1127
 msgid "Make an App Password"
 msgstr "Δημιουργία κωδικού εφαρμογής"
 
-#: client/src/add_account.rs:1113
+#: client/src/add_account.rs:1131
 msgid "Turn On IMAP"
 msgstr "Ενεργοποίηση IMAP"
 
-#: client/src/add_account.rs:1259
+#: client/src/add_account.rs:1277
 msgid "{host} is not a server name."
 msgstr "Το {host} δεν είναι όνομα διακομιστή."
 
-#: client/src/add_account.rs:1265
+#: client/src/add_account.rs:1283
 msgid "Type the incoming server's name."
 msgstr "Πληκτρολογήστε το όνομα του διακομιστή εισερχομένων."
 
-#: client/src/add_account.rs:1266
+#: client/src/add_account.rs:1284
 msgid "Type the outgoing server's name."
 msgstr "Πληκτρολογήστε το όνομα του διακομιστή εξερχομένων."
 
-#: client/src/add_account.rs:1413
+#: client/src/add_account.rs:1431
 msgid "Could not add the calendar: {reason}"
 msgstr "Αδύνατη η προσθήκη του ημερολογίου: {reason}"
 
-#: client/src/add_account.rs:1428
+#: client/src/add_account.rs:1446
 msgid ""
 "To see this server's calendars there, open Preferences, then Accounts, open "
 "that account, and type this server's address under Calendar, Contacts and "
@@ -7307,7 +7307,7 @@ msgstr ""
 "πληκτρολογήστε τη διεύθυνση αυτού του διακομιστή στους «Διακομιστές "
 "ημερολογίου, επαφών και κανόνων»."
 
-#: client/src/add_account.rs:1441
+#: client/src/add_account.rs:1459
 msgid ""
 "The server did not take that user name and password. Where it uses two-step "
 "sign-in, it needs an app password."
@@ -7315,7 +7315,7 @@ msgstr ""
 "Ο διακομιστής δεν δέχτηκε αυτό το όνομα χρήστη και τον κωδικό. Αν "
 "χρησιμοποιεί σύνδεση δύο βημάτων, χρειάζεται κωδικό εφαρμογής."
 
-#: client/src/add_account.rs:1445
+#: client/src/add_account.rs:1463
 msgid ""
 "Penguin Mail could not reach that server. Check the address and your "
 "connection."
@@ -7323,19 +7323,19 @@ msgstr ""
 "Το Penguin Mail δεν μπόρεσε να συνδεθεί με αυτόν τον διακομιστή. Ελέγξτε τη "
 "διεύθυνση και τη σύνδεσή σας."
 
-#: client/src/add_account.rs:1450
+#: client/src/add_account.rs:1468
 msgid "No calendar was found at that address."
 msgstr "Δεν βρέθηκε ημερολόγιο σε αυτή τη διεύθυνση."
 
-#: client/src/add_account.rs:1471
+#: client/src/add_account.rs:1489
 msgid "Mail is downloading. You can close this window."
 msgstr "Γίνεται λήψη της αλληλογραφίας. Μπορείτε να κλείσετε αυτό το παράθυρο."
 
-#: client/src/add_account.rs:1472 client/src/add_account.rs:1501
+#: client/src/add_account.rs:1490 client/src/add_account.rs:1519
 msgid "Your mail is here."
 msgstr "Η αλληλογραφία σας έφτασε."
 
-#: client/src/add_account.rs:1486
+#: client/src/add_account.rs:1504
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -7349,7 +7349,7 @@ msgstr[1] ""
 "Ο οργανισμός σας δεν επέτρεψε {count} από τις άδειες που ζήτησε το Penguin "
 "Mail, οπότε αυτές οι λειτουργίες παραμένουν ανενεργές:"
 
-#: client/src/add_account.rs:1493
+#: client/src/add_account.rs:1511
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
@@ -7360,11 +7360,11 @@ msgstr[1] ""
 "Αφήσατε {count} πλαίσια χωρίς σημάδι στη σελίδα της Google, οπότε αυτές οι "
 "λειτουργίες παραμένουν ανενεργές:"
 
-#: client/src/add_account.rs:1500
+#: client/src/add_account.rs:1518
 msgid "Mail is downloading."
 msgstr "Γίνεται λήψη της αλληλογραφίας."
 
-#: client/src/add_account.rs:1520
+#: client/src/add_account.rs:1538
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
@@ -7372,13 +7372,13 @@ msgstr ""
 "Τα νεότερα μηνύματα έρχονται πρώτα. Τα παλαιότερα συνεχίζουν να έρχονται στο "
 "παρασκήνιο, ακόμη και με το παράθυρο κλειστό."
 
-#: client/src/add_account.rs:1523
+#: client/src/add_account.rs:1541
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr ""
 "Το Penguin Mail συνεχίζει να ελέγχει για νέα μηνύματα, ακόμη και με το "
 "παράθυρο κλειστό."
 
-#: client/src/add_account.rs:1534
+#: client/src/add_account.rs:1552
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -7387,7 +7387,7 @@ msgstr ""
 "και συνεχίζει να ελέγχει στο παρασκήνιο, ακόμη και με το παράθυρο κλειστό. Η "
 "αλληλογραφία παραμένει στον διακομιστή."
 
-#: client/src/add_account.rs:1537
+#: client/src/add_account.rs:1555
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7397,7 +7397,7 @@ msgstr ""
 "και συνεχίζει να ελέγχει στο παρασκήνιο, ακόμη και με το παράθυρο κλειστό. "
 "Αφαιρεί κάθε μήνυμα από τον διακομιστή μετά τη λήψη του."
 
-#: client/src/add_account.rs:1540
+#: client/src/add_account.rs:1558
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7415,31 +7415,31 @@ msgstr[1] ""
 "και συνεχίζει να ελέγχει στο παρασκήνιο, ακόμη και με το παράθυρο κλειστό. "
 "Αφαιρεί κάθε μήνυμα από τον διακομιστή {days} ημέρες μετά τη λήψη του."
 
-#: client/src/add_account.rs:1556
+#: client/src/add_account.rs:1574
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "Το Penguin Mail χρειάζεται ξανά τον κωδικό για το {address}."
 
-#: client/src/add_account.rs:1565
+#: client/src/add_account.rs:1583
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr ""
 "Επιλέξτε «Σύνδεση μέσω προγράμματος περιήγησης» για να συνδεθείτε ξανά στο "
 "{address}."
 
-#: client/src/add_account.rs:1574
+#: client/src/add_account.rs:1592
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr ""
 "Συνδεθείτε ξανά μέσω του προγράμματος περιήγησης για να συνεχίσει ο "
 "συγχρονισμός του {account}"
 
-#: client/src/add_account.rs:1575
+#: client/src/add_account.rs:1593
 msgid "Sign in again to keep {account} syncing"
 msgstr "Συνδεθείτε ξανά για να συνεχίσει ο συγχρονισμός του {account}"
 
-#: client/src/add_account.rs:1705
+#: client/src/add_account.rs:1723
 msgid "API Token"
 msgstr "Διακριτικό API"
 
-#: client/src/add_account.rs:1724
+#: client/src/add_account.rs:1742
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
@@ -7447,45 +7447,45 @@ msgstr ""
 "Δημιουργήστε ένα διακριτικό API στις ρυθμίσεις του {provider} με αυτή την "
 "πρόσβαση: {access}. Επικολλήστε το εδώ."
 
-#: client/src/add_account.rs:1729
+#: client/src/add_account.rs:1747
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr ""
 "Δημιουργήστε ένα διακριτικό API στις ρυθμίσεις του {provider} και "
 "επικολλήστε το εδώ."
 
-#: client/src/add_account.rs:1736
+#: client/src/add_account.rs:1754
 msgid "Tokens need a plan above {plan}."
 msgstr "Τα διακριτικά απαιτούν πρόγραμμα ανώτερο από το {plan}."
 
-#: client/src/add_account.rs:1742 client/src/add_account/post.rs:447
+#: client/src/add_account.rs:1760 client/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "Το {provider} συνδέεται με διακριτικό API"
 
-#: client/src/add_account.rs:1752 client/src/add_account/post.rs:455
+#: client/src/add_account.rs:1770 client/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "Πώς να δημιουργήσετε διακριτικό"
 
-#: client/src/add_account.rs:1762
+#: client/src/add_account.rs:1780
 msgid "Sign in to {provider}"
 msgstr "Σύνδεση στο {provider}"
 
-#: client/src/add_account.rs:1766 client/src/add_account/pages.rs:166
+#: client/src/add_account.rs:1784 client/src/add_account/pages.rs:166
 msgid "Sign in to {domain}"
 msgstr "Σύνδεση στο {domain}"
 
-#: client/src/add_account.rs:1775
+#: client/src/add_account.rs:1793
 msgid "The JMAP server you gave."
 msgstr "Ο διακομιστής JMAP που δώσατε."
 
-#: client/src/add_account.rs:1779
+#: client/src/add_account.rs:1797
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "Το Penguin Mail βρήκε τον διακομιστή JMAP του {provider}."
 
-#: client/src/add_account.rs:1783
+#: client/src/add_account.rs:1801
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "Το Penguin Mail βρήκε διακομιστή JMAP για το {domain}."
 
-#: client/src/add_account.rs:1802
+#: client/src/add_account.rs:1820
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
@@ -7493,7 +7493,7 @@ msgstr ""
 "Το {host} βρίσκεται εκτός του {domain}. Το διακριτικό σας στέλνεται εκεί "
 "μόνο αφού επιλέξετε το πλαίσιο."
 
-#: client/src/add_account.rs:1805
+#: client/src/add_account.rs:1823
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
@@ -7501,137 +7501,137 @@ msgstr ""
 "Το {host} βρίσκεται εκτός του {domain}. Ο κωδικός σας στέλνεται εκεί μόνο "
 "αφού επιλέξετε το πλαίσιο."
 
-#: client/src/add_account.rs:1808
+#: client/src/add_account.rs:1826
 msgid "Use {host}"
 msgstr "Χρήση του {host}"
 
-#: client/src/add_account.rs:1817
+#: client/src/add_account.rs:1835
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "Σύνδεση με κωδικό εφαρμογής μέσω IMAP και SMTP"
 
-#: client/src/add_account.rs:1819
+#: client/src/add_account.rs:1837
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "Σύνδεση με τον κωδικό σας μέσω IMAP και SMTP"
 
-#: client/src/add_account.rs:1847
+#: client/src/add_account.rs:1865
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "Εισαγάγετε τη διεύθυνση του διακομιστή ή το URL συνεδρίας JMAP."
 
-#: client/src/add_account.rs:1859
+#: client/src/add_account.rs:1877
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Το Penguin Mail συνδέεται με διακομιστές JMAP μόνο μέσω HTTPS."
 
-#: client/src/add_account.rs:2004
+#: client/src/add_account.rs:2022
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr ""
 "Συνδεθείτε στη σελίδα του ίδιου του {provider} αντί να δημιουργήσετε "
 "διακριτικό."
 
-#: client/src/add_account.rs:2012
+#: client/src/add_account.rs:2030
 msgid "Masked Email needs an API token."
 msgstr "Το Masked Email χρειάζεται διακριτικό API."
 
-#: client/src/add_account.rs:2029
+#: client/src/add_account.rs:2047
 msgid "Sign in to {provider} if it asks."
 msgstr "Συνδεθείτε στο {provider} αν σας ζητηθεί."
 
-#: client/src/add_account.rs:2032
+#: client/src/add_account.rs:2050
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "Διαβάστε τι ζητά το Penguin Mail και επιτρέψτε το."
 
-#: client/src/add_account.rs:2057
+#: client/src/add_account.rs:2075
 msgid "{provider} refused the sign-in"
 msgstr "Το {provider} απέρριψε τη σύνδεση"
 
-#: client/src/add_account.rs:2058
+#: client/src/add_account.rs:2076
 msgid "Choose Sign In With Browser to try again."
 msgstr ""
 "Επιλέξτε «Σύνδεση μέσω προγράμματος περιήγησης» για να δοκιμάσετε ξανά."
 
-#: client/src/add_account.rs:2061
+#: client/src/add_account.rs:2079
 msgid "The sign-in was declined"
 msgstr "Η σύνδεση απορρίφθηκε"
 
-#: client/src/add_account.rs:2063
+#: client/src/add_account.rs:2081
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr ""
 "Επιλέξτε «Σύνδεση μέσω προγράμματος περιήγησης» και επιτρέψτε την πρόσβαση "
 "στη σελίδα του {provider}."
 
-#: client/src/add_account.rs:2068 client/src/add_account.rs:2164
+#: client/src/add_account.rs:2086 client/src/add_account.rs:2182
 msgid "{provider} does not answer"
 msgstr "Το {provider} δεν απαντά"
 
-#: client/src/add_account.rs:2069
+#: client/src/add_account.rs:2087
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr ""
 "Ελέγξτε τη σύνδεσή σας και επιλέξτε «Σύνδεση μέσω προγράμματος περιήγησης»."
 
-#: client/src/add_account.rs:2073
+#: client/src/add_account.rs:2091
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr ""
 "Περιμένετε ένα λεπτό και επιλέξτε «Σύνδεση μέσω προγράμματος περιήγησης»."
 
-#: client/src/add_account.rs:2080 client/src/add_account.rs:2181
+#: client/src/add_account.rs:2098 client/src/add_account.rs:2199
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr ""
 "Το {provider} έδωσε απάντηση που το Penguin Mail δεν μπορεί να "
 "χρησιμοποιήσει. Δοκιμάστε ξανά αργότερα."
 
-#: client/src/add_account.rs:2116
+#: client/src/add_account.rs:2134
 msgid "{provider} refused the token"
 msgstr "Το {provider} απέρριψε το διακριτικό"
 
-#: client/src/add_account.rs:2117
+#: client/src/add_account.rs:2135
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr ""
 "Ελέγξτε το διακριτικό και την πρόσβαση με την οποία δημιουργήθηκε και "
 "επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:2126
+#: client/src/add_account.rs:2144
 msgid "The token holds a character that cannot be sent"
 msgstr "Το διακριτικό περιέχει χαρακτήρα που δεν μπορεί να σταλεί"
 
-#: client/src/add_account.rs:2127
+#: client/src/add_account.rs:2145
 msgid "The password holds a character that cannot be sent"
 msgstr "Ο κωδικός περιέχει χαρακτήρα που δεν μπορεί να σταλεί"
 
-#: client/src/add_account.rs:2129
+#: client/src/add_account.rs:2147
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr "Επικολλήστε τον ξανά χωρίς την αλλαγή γραμμής και επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:2133
+#: client/src/add_account.rs:2151
 msgid "No JMAP server at {host}"
 msgstr "Δεν υπάρχει διακομιστής JMAP στο {host}"
 
-#: client/src/add_account.rs:2137
+#: client/src/add_account.rs:2155
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr ""
 "Ελέγξτε το URL συνεδρίας στις «Ρυθμίσεις διακομιστή» ή χρησιμοποιήστε IMAP."
 
-#: client/src/add_account.rs:2138
+#: client/src/add_account.rs:2156
 msgid "Check the session URL in Server Settings."
 msgstr "Ελέγξτε το URL συνεδρίας στις «Ρυθμίσεις διακομιστή»."
 
-#: client/src/add_account.rs:2142
+#: client/src/add_account.rs:2160
 msgid "{provider} offers no mail over JMAP"
 msgstr "Το {provider} δεν προσφέρει αλληλογραφία μέσω JMAP"
 
-#: client/src/add_account.rs:2144
+#: client/src/add_account.rs:2162
 msgid "Use IMAP for this account instead."
 msgstr "Χρησιμοποιήστε IMAP για αυτόν τον λογαριασμό."
 
-#: client/src/add_account.rs:2145
+#: client/src/add_account.rs:2163
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr ""
 "Επιλέξτε IMAP στις «Ρυθμίσεις διακομιστή» για να προσθέσετε αυτόν τον "
 "λογαριασμό."
 
-#: client/src/add_account.rs:2152
+#: client/src/add_account.rs:2170
 msgid "{host} sends the sign-in elsewhere"
 msgstr "Το {host} στέλνει τη σύνδεση αλλού"
 
-#: client/src/add_account.rs:2157
+#: client/src/add_account.rs:2175
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -7640,15 +7640,15 @@ msgstr ""
 "αρνήθηκε. Αν εμπιστεύεστε το {other}, εισαγάγετε το URL συνεδρίας του στις "
 "«Ρυθμίσεις διακομιστή»."
 
-#: client/src/add_account.rs:2165
+#: client/src/add_account.rs:2183
 msgid "Check your connection, then choose Sign In."
 msgstr "Ελέγξτε τη σύνδεσή σας και επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:2169
+#: client/src/add_account.rs:2187
 msgid "Wait a minute, then choose Sign In."
 msgstr "Περιμένετε ένα λεπτό και επιλέξτε «Σύνδεση»."
 
-#: client/src/add_account.rs:2178
+#: client/src/add_account.rs:2196
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -16727,7 +16727,7 @@ msgstr "Αυτή η συζήτηση"
 msgid "That account is gone."
 msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμένος."
 
-#: ffi/src/setup.rs:557
+#: ffi/src/setup.rs:568
 #, fuzzy
 msgid "Session"
 msgstr "URL συνεδρίας"

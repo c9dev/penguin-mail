@@ -13,8 +13,10 @@ struct PasswordPage: View {
         ScrollView {
             VStack(spacing: 14) {
                 StampView(stamp: page.stamp, size: 48)
-                Text(page.title).font(.title2.weight(.semibold))
-                Text(page.lede)
+                // A server that did not answer names itself over the page,
+                // and says when the password stayed here.
+                Text(setup.failure?.pageTitle ?? page.title).font(.title2.weight(.semibold))
+                Text(setup.failure?.pageLede ?? page.lede)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 if let hint = page.hint { AdviceCard(advice: hint) }

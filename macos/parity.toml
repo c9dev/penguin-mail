@@ -132,7 +132,7 @@ linux_only = [
 ]
 
 [files."app/src/ui/add_account.rs"]
-why = "mac_has: the Mac Add Account sheet (macos/Sources/PenguinMailUI/Accounts/*.swift, AccountSetup.swift) has the address lookup, password page, Server Settings with POP3 removal, Exchange and calendar-only pages, the Google/Microsoft browser wait, the own-project steps and the Added page, some help lines worded differently or left out; missing: on a JMAP server (Fastmail) Add Account offers no Sign In With Browser, no password-or-token switch, no calendar app password and no Use IMAP Instead (ffi drops imap_instead and Swift ignores offers_token/asks_dav_password), there is no offer to set up a found POP3 server, and an unreachable server does not say 'Could not reach {host}' / 'Your password was not sent.' (Swift ignores FailureCard.unreachable_host/password_sent)."
+why = "mac_has: the Mac Add Account sheet (macos/Sources/PenguinMailUI/Accounts/*.swift, AccountSetup.swift) has the address lookup, password page, Server Settings with POP3 removal, Exchange and calendar-only pages, the Google/Microsoft browser wait, the own-project steps and the Added page, some help lines worded differently or left out; missing: on a JMAP server (Fastmail) Add Account offers no Sign In With Browser, no password-or-token switch, no calendar app password and no Use IMAP Instead (ffi drops imap_instead and Swift ignores offers_token/asks_dav_password), and there is no offer to set up a found POP3 server."
 mac_has = [
     "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an app password for Penguin Mail.",
     "Account Added",
@@ -163,13 +163,11 @@ mac_has = [
 missing = [
     "App Password for Calendar",
     "Canceling…",
-    "Could not reach {host}",
     "Keep this account's mail on this computer alone",
     "Optional. Make an app password with calendar access in the provider's settings.",
     "Penguin Mail stops waiting after ten minutes.",
     "Sign In With a Token",
     "Use an API Token Instead",
-    "Your password was not sent.",
 ]
 
 [files."app/src/ui/add_account/routes.rs"]
