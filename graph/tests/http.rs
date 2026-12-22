@@ -337,12 +337,21 @@ async fn every_batch_entry_asks_for_immutable_ids() {
 /// piece must not put it in the error the log and the Outbox keep.
 #[tokio::test]
 async fn a_failed_upload_does_not_keep_the_upload_address() {
-    let server = wiremock::MockServer::start().await;
-    common::token_endpoint(&server, "r").await;
-    let graph = common::graph(&server);
-    let address = format!("{}/upload?authtoken=secret-value", server.uri());
-    drop(server);
+    // A port nothing listens on, since a dropped mock server stays in wiremock's pool.
+    let port = std::net::TcpListener::bind(("127.0.0.1", 0))
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let client = MicrosoftClient::new(CLIENT).with_endpoints(
+        "http://127.0.0.1:1/a".to_string(),
+        "http://127.0.0.1:1/t".to_string(),
+    );
+    let session = Arc::new(Session::new(client, "r"));
+    let graph = Graph::with_base(session, &format!("http://127.0.0.1:{port}/v1.0/")).unwrap();
+    let address = format!("http://127.0.0.1:{port}/upload?authtoken=secret-value");
     let err = graph.upload(&address, 0, 4, b"data").await.unwrap_err();
+    assert!(matches!(err, GraphError::Network(_)), "{err:?}");
     assert!(!err.to_string().contains("secret-value"), "{err}");
 }
 
