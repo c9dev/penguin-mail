@@ -619,6 +619,11 @@ pub struct Draft {
     /// which puts them in `markdown`, or drops them.
     #[serde(default)]
     pub quoted: Option<String>,
+    /// The address and the sender's name when a reply goes to a `Reply-To`
+    /// address on another domain than the sender's, so the composer can
+    /// say so under the recipients.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub redirected: Option<(String, String)>,
     /// The Gmail draft this composer saves into.
     pub draft_id: Option<String>,
     /// When a scheduled draft is due to go out.
@@ -679,6 +684,7 @@ impl Draft {
             attachments: vec![],
             forwarded: None,
             quoted: None,
+            redirected: None,
             draft_id: None,
             send_at: None,
             sign: false,
@@ -988,6 +994,10 @@ pub enum ReplyKind {
 /// `thread` is the whole conversation, oldest first. `original_text` and
 /// `original_html` are the original's body; a forward carries the HTML
 /// through unchanged, so what goes out is the message that arrived.
+/// `reply_to` is the original's `Reply-To` header: a reply goes to the
+/// addresses in it that are usable and not the person's own, and to the
+/// sender when none is.
+#[allow(clippy::too_many_arguments)]
 pub fn respond(
     kind: ReplyKind,
     account_id: AccountId,
@@ -996,6 +1006,7 @@ pub fn respond(
     original_text: &str,
     original_html: Option<&str>,
     thread: &[MessageMeta],
+    reply_to: &[Address],
 ) -> Draft {
     let blank = Address {
         name: None,
@@ -1012,10 +1023,21 @@ pub fn respond(
     match kind {
         ReplyKind::Reply | ReplyKind::ReplyAll => {
             let from_me = mine.iter().any(|a| same_address(&sender, a));
+            let asked: Vec<Address> = reply_to
+                .iter()
+                .filter(|a| is_address(&a.email) && !mine.iter().any(|m| same_address(a, m)))
+                .cloned()
+                .collect();
             let mut to: Vec<Address> = if from_me {
                 original.to.clone()
-            } else {
+            } else if asked.is_empty() {
                 vec![sender.clone()]
+            } else {
+                draft.redirected = asked
+                    .first()
+                    .filter(|a| domain_of(&a.email) != domain_of(&sender.email))
+                    .map(|a| (a.email.clone(), sender.display().to_string()));
+                asked
             };
             let mut cc = Vec::new();
             if kind == ReplyKind::ReplyAll {
@@ -1064,6 +1086,13 @@ pub fn respond(
         }
     }
     draft
+}
+
+/// The part of an address after its last `@`, in lower case.
+fn domain_of(email: &str) -> String {
+    email
+        .rsplit_once('@')
+        .map_or(String::new(), |(_, domain)| domain.to_ascii_lowercase())
 }
 
 fn same_address(a: &Address, b: &Address) -> bool {
@@ -2192,6 +2221,7 @@ mod tests {
             "Hi",
             None,
             &[original.clone()],
+            &[],
         );
         assert_eq!(draft.thread_id, None);
         assert_eq!(draft.in_reply_to.as_deref(), Some("<m2@mail.example.com>"));
@@ -2218,6 +2248,7 @@ mod tests {
             "Hi",
             None,
             &[original.clone()],
+            &[],
         );
         let quoted = reply.quoted.unwrap_or_default();
         assert!(quoted.starts_with("Ann wrote:\n"), "{quoted}");
@@ -2229,6 +2260,7 @@ mod tests {
             "Hi",
             None,
             &[original.clone()],
+            &[],
         );
         let plain = forward.forwarded.as_ref().unwrap().to_plain();
         assert!(!plain.contains("Date:"), "{plain}");
@@ -2286,6 +2318,7 @@ mod tests {
             "Noon works.\n\nSee you",
             None,
             &thread,
+            &[],
         );
         assert_eq!(draft.to, vec![addr(Some("Ann"), "ann@example.com")]);
         assert!(draft.cc.is_empty());
@@ -2308,7 +2341,16 @@ mod tests {
     #[test]
     fn a_reply_from_another_account_keeps_reply_headers_but_not_a_foreign_thread() {
         let original = message("m2", addr(None, "ann@example.com"), vec![me()], vec![]);
-        let mut draft = respond(ReplyKind::Reply, 1, &[me()], &original, "hello", None, &[]);
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "hello",
+            None,
+            &[],
+            &[],
+        );
         draft.use_account(2, addr(None, "work@example.com"));
         assert_eq!(draft.account_id, 2);
         assert_eq!(draft.from.email, "work@example.com");
@@ -2321,9 +2363,87 @@ mod tests {
     #[test]
     fn keeping_the_account_keeps_its_provider_thread() {
         let original = message("m2", addr(None, "ann@example.com"), vec![me()], vec![]);
-        let mut draft = respond(ReplyKind::Reply, 1, &[me()], &original, "hello", None, &[]);
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "hello",
+            None,
+            &[],
+            &[],
+        );
         draft.use_account(1, me());
         assert_eq!(draft.thread_id.as_deref(), Some("t1"));
+    }
+
+    fn shop_message() -> MessageMeta {
+        message(
+            "m1",
+            addr(Some("Shop"), "noreply@shop.example"),
+            vec![me()],
+            vec![addr(Some("Cy"), "cy@example.com")],
+        )
+    }
+
+    #[test]
+    fn reply_all_puts_the_reply_to_address_in_to_and_keeps_the_rest() {
+        let ask = [addr(None, "customer@example.org")];
+        let draft = respond(
+            ReplyKind::ReplyAll,
+            1,
+            &[me()],
+            &shop_message(),
+            "x",
+            None,
+            &[],
+            &ask,
+        );
+        assert_eq!(draft.to, ask);
+        assert_eq!(draft.cc, [addr(Some("Cy"), "cy@example.com")]);
+    }
+
+    #[test]
+    fn a_reply_to_on_the_senders_domain_is_not_announced() {
+        let ask = [addr(None, "help@SHOP.example")];
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &shop_message(),
+            "x",
+            None,
+            &[],
+            &ask,
+        );
+        assert_eq!(draft.to, ask);
+        assert_eq!(draft.redirected, None);
+    }
+
+    #[test]
+    fn a_reply_to_that_names_no_usable_address_or_only_you_goes_to_the_sender() {
+        for ask in [vec![], vec![addr(None, "not an address")], vec![me()]] {
+            let draft = respond(
+                ReplyKind::Reply,
+                1,
+                &[me()],
+                &shop_message(),
+                "x",
+                None,
+                &[],
+                &ask,
+            );
+            assert_eq!(draft.to, [addr(Some("Shop"), "noreply@shop.example")]);
+            assert_eq!(draft.redirected, None);
+        }
+    }
+
+    #[test]
+    fn replying_to_your_own_message_ignores_its_reply_to() {
+        let sent = message("m1", me(), vec![addr(None, "bob@example.com")], vec![]);
+        let ask = [addr(None, "elsewhere@example.org")];
+        let draft = respond(ReplyKind::Reply, 1, &[me()], &sent, "hi", None, &[], &ask);
+        assert_eq!(draft.to, [addr(None, "bob@example.com")]);
     }
 
     #[test]
@@ -2337,6 +2457,7 @@ mod tests {
             "hi",
             None,
             std::slice::from_ref(&sent),
+            &[],
         );
         assert_eq!(draft.to, vec![addr(None, "bob@example.com")]);
     }
@@ -2363,6 +2484,7 @@ mod tests {
             "x",
             None,
             std::slice::from_ref(&original),
+            &[],
         );
         assert_eq!(
             draft.to,
@@ -2472,7 +2594,7 @@ mod tests {
         );
         let masked = |email: &str| email.eq_ignore_ascii_case("tern.quill@fastmail.example");
         let mine = reply_addresses(&senders, &original, &[], masked);
-        let draft = respond(ReplyKind::ReplyAll, 1, &mine, &original, "", None, &[]);
+        let draft = respond(ReplyKind::ReplyAll, 1, &mine, &original, "", None, &[], &[]);
         assert_eq!(
             draft.from,
             addr(Some("Dana"), "Tern.Quill@fastmail.example")
@@ -2523,6 +2645,7 @@ mod tests {
             "x",
             None,
             std::slice::from_ref(&original),
+            &[],
         );
         assert_eq!(draft.from, sales());
         // Neither of the account's own addresses belongs in the answer.
@@ -2566,7 +2689,7 @@ mod tests {
         ] {
             let mine = reply_addresses(&senders, &original, &delivery, |_| false);
             for kind in [ReplyKind::Reply, ReplyKind::ReplyAll] {
-                let draft = respond(kind, 1, &mine, &original, "text", None, &[]);
+                let draft = respond(kind, 1, &mine, &original, "text", None, &[], &[]);
                 assert_eq!(draft.from.email, expected);
                 assert!(
                     !draft
@@ -2581,7 +2704,7 @@ mod tests {
         original.cc = vec![me()];
         let mine = reply_addresses(&senders, &original, &[sales().email], |_| false);
         assert_eq!(
-            respond(ReplyKind::Reply, 1, &mine, &original, "", None, &[])
+            respond(ReplyKind::Reply, 1, &mine, &original, "", None, &[], &[])
                 .from
                 .email,
             me().email
@@ -2604,6 +2727,7 @@ mod tests {
             "x",
             None,
             std::slice::from_ref(&original),
+            &[],
         );
         assert_eq!(draft.from, me());
     }
@@ -2646,7 +2770,16 @@ mod tests {
                 ],
             );
             let mine = reply_addresses(&senders, &original, &[], |_| false);
-            let draft = respond(ReplyKind::ReplyAll, 1, &mine, &original, "hello", None, &[]);
+            let draft = respond(
+                ReplyKind::ReplyAll,
+                1,
+                &mine,
+                &original,
+                "hello",
+                None,
+                &[],
+                &[],
+            );
             assert_eq!(draft.from, addr(Some("Our Name"), &email));
             assert_eq!(draft.to, vec![addr(None, "ann@example.com")]);
             assert_eq!(draft.cc, vec![addr(None, "cy@example.com")]);
@@ -2694,7 +2827,7 @@ mod tests {
             ],
         );
         let mine = reply_addresses(&senders, &original, &[], |_| false);
-        let draft = respond(ReplyKind::ReplyAll, 1, &mine, &original, "", None, &[]);
+        let draft = respond(ReplyKind::ReplyAll, 1, &mine, &original, "", None, &[], &[]);
         assert_eq!(draft.from.email, "user+shop@example.com");
         assert!(
             draft
@@ -3074,12 +3207,22 @@ mod tests {
         let mut original = message("m1", addr(None, "a@example.com"), vec![], vec![]);
         original.subject = "RE: Budget".into();
         assert_eq!(
-            respond(ReplyKind::Reply, 1, &[me()], &original, "", None, &[]).subject,
+            respond(ReplyKind::Reply, 1, &[me()], &original, "", None, &[], &[]).subject,
             "RE: Budget"
         );
         original.subject = "Fw: Budget".into();
         assert_eq!(
-            respond(ReplyKind::Forward, 1, &[me()], &original, "", None, &[]).subject,
+            respond(
+                ReplyKind::Forward,
+                1,
+                &[me()],
+                &original,
+                "",
+                None,
+                &[],
+                &[]
+            )
+            .subject,
             "Fw: Budget"
         );
     }
@@ -3099,6 +3242,7 @@ mod tests {
             &original,
             "Menu attached.",
             None,
+            &[],
             &[],
         );
         assert!(draft.to.is_empty());
@@ -3137,6 +3281,7 @@ mod tests {
             &original,
             text,
             Some(html),
+            &[],
             &[],
         );
         draft.to = vec![addr(None, "bob@example.com")];
@@ -3210,7 +3355,16 @@ mod tests {
             vec![],
         );
         let text = "Line one\nLine two\n-------------\n# Not a heading\n* Not a bullet";
-        let mut draft = respond(ReplyKind::Forward, 1, &[me()], &original, text, None, &[]);
+        let mut draft = respond(
+            ReplyKind::Forward,
+            1,
+            &[me()],
+            &original,
+            text,
+            None,
+            &[],
+            &[],
+        );
         draft.to = vec![addr(None, "bob@example.com")];
         let raw = build_mime(&draft, 0, "id@example.com").unwrap();
         let sent = MessageParser::default()
@@ -3241,6 +3395,7 @@ mod tests {
             &original,
             "Sale",
             Some(html),
+            &[],
             &[],
         );
         draft.to = vec![addr(None, "bob@example.com")];
@@ -4021,6 +4176,7 @@ mod tests {
             "Noon works.\n\nSee you",
             None,
             &[],
+            &[],
         );
         draft.markdown = with_signature("Thanks.", "Dana", true);
         draft
@@ -4182,6 +4338,7 @@ mod tests {
             &original,
             "Sale today",
             Some("<p>Sale <b>today</b></p>"),
+            &[],
             &[],
         );
         draft.markdown = "FYI".into();

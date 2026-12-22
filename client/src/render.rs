@@ -2135,6 +2135,7 @@ mod tests {
                     "list+news@example.com".into(),
                     "<unsafe>@example.com".into(),
                 ]),
+                reply_to: Some(vec![]),
                 mailed_by: Some("bounce.example.net".into()),
                 signed_by: Some("example.net".into()),
                 encrypted: Some(true),

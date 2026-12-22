@@ -3033,6 +3033,7 @@ impl MainWindow {
             account_id,
             target,
             delivered_to,
+            reply_to,
             text,
             html,
             thread,
@@ -3051,6 +3052,7 @@ impl MainWindow {
             &text,
             html.as_deref(),
             &thread,
+            &reply_to,
         );
         let task = if kind == ReplyKind::Forward {
             mailrs_client::settings::AccountUse::Forwards

@@ -55,6 +55,8 @@ pub struct Answering {
     pub account_id: AccountId,
     pub target: MessageMeta,
     pub delivered_to: Vec<String>,
+    /// The original's `Reply-To` addresses.
+    pub reply_to: Vec<Address>,
     /// The words to quote.
     pub text: String,
     pub html: Option<String>,
@@ -268,6 +270,9 @@ impl OpenThread {
             account_id: self.account_id,
             delivered_to: body
                 .map(|b| b.provenance.delivery_addresses().to_vec())
+                .unwrap_or_default(),
+            reply_to: body
+                .and_then(|b| b.provenance.reply_to.clone())
                 .unwrap_or_default(),
             text: match body {
                 Some(body) => crate::compose::body_text(body),
@@ -484,7 +489,7 @@ impl OpenThread {
             .iter()
             .filter(|m| match self.bodies.get(&m.id) {
                 None => true,
-                Some(Ok(body)) => body.provenance.delivered_to.is_none(),
+                Some(Ok(body)) => !body.provenance.outer_headers_read(),
                 Some(Err(_)) => false,
             })
             .map(|m| m.id.clone())
@@ -518,10 +523,13 @@ impl OpenThread {
                 && let Some(Ok(current)) = self.bodies.get_mut(&id)
             {
                 if let Ok(fresh) = body
-                    && let Some(delivered_to) = &fresh.provenance.delivered_to
-                    && current.provenance.delivered_to.as_ref() != Some(delivered_to)
+                    && fresh.provenance.outer_headers_read()
+                    && (current.provenance.delivered_to != fresh.provenance.delivered_to
+                        || current.provenance.reply_to != fresh.provenance.reply_to)
                 {
-                    Arc::make_mut(current).provenance.delivered_to = Some(delivered_to.clone());
+                    Arc::make_mut(current)
+                        .provenance
+                        .take_outer_headers(&fresh.provenance);
                 }
                 continue;
             }
@@ -550,7 +558,7 @@ impl OpenThread {
         };
         // Delivery belongs to the outer transport headers, not the signed part.
         if let Some(Ok(original)) = self.bodies.get(&message_id) {
-            body.provenance.delivered_to = original.provenance.delivered_to.clone();
+            body.provenance.take_outer_headers(&original.provenance);
         }
         if read.sealed {
             self.sealed.insert(message_id.clone());
@@ -815,6 +823,10 @@ mod tests {
             Ok(std::sync::Arc::new(mailrs_domain::MessageBody {
                 provenance: mailrs_domain::Provenance {
                     delivered_to: Some(vec!["alias@example.com".into()]),
+                    reply_to: Some(vec![mailrs_domain::Address {
+                        name: None,
+                        email: "desk@example.org".into(),
+                    }]),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -828,6 +840,8 @@ mod tests {
         let answering = open.answering(None, false).expect("something to answer");
         assert!(answering.secret);
         assert_eq!(answering.delivered_to, ["alias@example.com"]);
+        // The outer headers outlive the engine's answer, which replaces the body.
+        assert_eq!(answering.reply_to[0].email, "desk@example.org");
         assert_eq!(answering.text, "The key is under the mat.");
         assert!(
             open.answering(Some("m1"), true)
@@ -879,6 +893,7 @@ mod tests {
                     let id = "m1".to_string();
                     let mut fresh = original;
                     fresh.provenance.delivered_to = Some(vec!["alias@example.com".into()]);
+                    fresh.provenance.reply_to = Some(vec![]);
                     let fresh = Arc::new(fresh);
                     let cleaned = super::ToClean::of(1, [(&id, &fresh)]).clean();
                     let result = if refresh_fails {
@@ -1065,7 +1080,12 @@ mod tests {
             .insert("m1".into(), Ok(std::sync::Arc::new(cached.clone())));
         assert_eq!(open.take_messages(&[]), ["m1"]);
         assert_eq!(open.answering(None, false).unwrap().text, "Cached text");
+        // A body kept since delivery headers were read still lacks Reply-To.
         cached.provenance.delivered_to = Some(vec![]);
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::new(cached.clone())));
+        assert_eq!(open.take_messages(&[]), ["m1"]);
+        cached.provenance.reply_to = Some(vec![]);
         open.bodies
             .insert("m1".into(), Ok(std::sync::Arc::new(cached)));
         assert!(open.take_messages(&[]).is_empty());

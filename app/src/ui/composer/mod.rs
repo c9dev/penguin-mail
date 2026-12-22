@@ -298,6 +298,10 @@ pub struct Composer {
     encrypt: Check,
     /// Under Encrypt in the menu: why it cannot be chosen, while it cannot.
     encrypt_note: gtk::Label,
+    /// Under To: the sender asked for replies to go elsewhere, and this
+    /// reply does.
+    redirect_row: gtk::Box,
+    redirect_note: gtk::Label,
     /// Request Read Receipt, a check item in the More menu.
     receipt: Check,
     plain: Check,
@@ -646,6 +650,25 @@ impl Composer {
         let to_row = field(&gettext("To"), &to.field, &column);
         to_row.append(&more_button);
         fields.append(&to_row);
+        let redirect_note = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .hexpand(true)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        // An empty label in the column that holds the field names keeps the
+        // note under the recipients rather than under their names.
+        let redirect_pad = gtk::Label::builder()
+            .css_classes(["composer-label"])
+            .build();
+        column.add_widget(&redirect_pad);
+        let redirect_row = gtk::Box::builder()
+            .visible(false)
+            .css_classes(["composer-field", "composer-redirect"])
+            .build();
+        redirect_row.append(&redirect_pad);
+        redirect_row.append(&redirect_note);
+        fields.append(&redirect_row);
         fields.append(&line());
         let cc_row = field(&gettext("Cc"), &cc.field, &column);
         let cc_line = line();
@@ -861,6 +884,8 @@ impl Composer {
             sign,
             encrypt,
             encrypt_note,
+            redirect_row,
+            redirect_note,
             receipt,
             plain,
             more_menu: more.clone(),
@@ -926,6 +951,7 @@ impl Composer {
         composer.accept_files();
         composer.check_send();
         composer.check_keys();
+        composer.show_redirect();
         composer.check_own();
         composer.load_templates();
         // Preferences may add a template while this window is open, so the
@@ -992,6 +1018,7 @@ impl Composer {
             field.on_change(move || {
                 mark();
                 if let Some(c) = weak.upgrade() {
+                    c.show_redirect();
                     c.check_keys();
                 }
             });
@@ -1933,6 +1960,25 @@ impl Composer {
         found.sort();
         found.dedup();
         found
+    }
+
+    /// Says under To that this reply goes to the address the sender asked
+    /// for, while that address is still among the recipients.
+    fn show_redirect(&self) {
+        let to = self.to.addresses();
+        let asked = self
+            .base
+            .borrow()
+            .redirected
+            .clone()
+            .filter(|(address, _)| to.iter().any(|a| a.email.eq_ignore_ascii_case(address)));
+        if let Some((address, sender)) = &asked {
+            self.redirect_note.set_label(&fill(
+                &gettext("Replies to this message go to {address}, not to {sender}."),
+                &[("address", address), ("sender", sender)],
+            ));
+        }
+        self.redirect_row.set_visible(asked.is_some());
     }
 
     /// The draft as the fields describe it now.

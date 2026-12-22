@@ -723,6 +723,17 @@ mod tests {
         String::from_utf8_lossy(raw).into_owned()
     }
 
+    #[test]
+    fn the_reply_to_header_reaches_the_body() {
+        let raw = b"From: noreply@shop.example\r\nReply-To: Sam <customer@example.org>, help@example.org\r\n\r\nHi";
+        let reply_to = read(raw).provenance.reply_to.expect("read");
+        let emails: Vec<&str> = reply_to.iter().map(|a| a.email.as_str()).collect();
+        assert_eq!(emails, ["customer@example.org", "help@example.org"]);
+        assert_eq!(reply_to[0].name.as_deref(), Some("Sam"));
+        let none = read(b"From: a@example.org\r\n\r\nHi").provenance.reply_to;
+        assert_eq!(none, Some(vec![]));
+    }
+
     /// One parse hands back what `read` and `files` give in two.
     #[test]
     fn opened_gives_the_body_and_files_of_a_full_read_in_one_parse() {

@@ -148,6 +148,12 @@ pub fn body(parts: &Parts) -> MessageBody {
         ..MessageBody::default()
     };
     body.provenance.delivered_to = Some(crate::delivery::addresses(&parts.headers));
+    body.provenance.reply_to = Some(
+        parts
+            .header("Reply-To")
+            .map(crate::address::parse_address_list)
+            .unwrap_or_default(),
+    );
     body.provenance.hops = crate::provenance::hops(&parts.headers);
     let start = match body.protection {
         // What the signature covers is the first part; the second is the
