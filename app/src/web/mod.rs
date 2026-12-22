@@ -33,3 +33,6 @@ pub(crate) mod frame;
 
 #[cfg(windows)]
 pub(crate) mod owned_text;
+
+#[cfg(any(target_os = "windows", test))]
+mod windows_rules;
