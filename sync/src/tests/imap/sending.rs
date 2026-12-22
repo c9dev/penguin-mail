@@ -361,3 +361,58 @@ async fn a_scheduled_draft_edited_elsewhere_is_kept_in_the_outbox_not_called_sen
         rows[0].problem
     );
 }
+
+/// A first try that went out and removed the draft, and then died before the
+/// row was removed, finds no draft on the next try. It may have been sent.
+#[tokio::test]
+async fn a_missing_draft_on_a_later_try_says_it_may_have_been_sent() {
+    use std::collections::HashMap;
+
+    use mailrs_store::outbox::{self, Queued};
+
+    use crate::tests::Connected;
+    use crate::{Outbox, now_millis};
+
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    let outbox = Outbox::new(
+        Arc::new(Connected(HashMap::from([(
+            h.account_id,
+            Arc::clone(&h.sync),
+        )]))),
+        h.db.clone(),
+    );
+    let at = now_millis() + 60_000;
+    let later = Queued {
+        account_id: h.account_id,
+        subject: "Plans".into(),
+        recipients: "ann@example.com".into(),
+        send_at: at,
+        raw: Some(draft("one")),
+        composer: "{}".into(),
+        ..Queued::default()
+    };
+    outbox.schedule(later).await.unwrap();
+    let row = h.db.read(outbox::scheduled).await.unwrap().remove(0);
+    let (id, old) = (row.id, row.draft_id.unwrap());
+    h.sync.delete_draft(&old).await.unwrap();
+    h.db.write(move |c| {
+        let mut row = outbox::find(c, id)?.unwrap();
+        row.attempts = 1;
+        outbox::update(c, &row).map(drop)
+    })
+    .await
+    .unwrap();
+
+    outbox.send_due(at + 1).await.unwrap();
+
+    let rows = h.db.read(outbox::stuck).await.unwrap();
+    assert!(
+        rows[0]
+            .problem
+            .as_deref()
+            .is_some_and(|p| p.contains("may have been sent")),
+        "{:?}",
+        rows[0].problem
+    );
+}

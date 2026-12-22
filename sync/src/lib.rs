@@ -89,7 +89,7 @@ pub use newsletters::Newsletters;
 pub use one_click::OneClick;
 pub use ops::{MailOp, MovedFrom};
 pub use outbox::{
-    Cancelled, Drained, Left, Outbox, OutboxHold, Posted, Reheld, Reopened, server_holds,
+    Cancelled, Drained, Kept, Left, Outbox, OutboxHold, Posted, Reheld, Reopened, server_holds,
 };
 pub use services::{
     AccountServices, AnyAutoReply, AnyCalendar, AnyContacts, AnyDav, AnyGmail, AnyGraph,

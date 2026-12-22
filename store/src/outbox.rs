@@ -287,6 +287,17 @@ pub fn set_message(
     Ok(())
 }
 
+/// Writes what the composer reopens for the message `id`. An encrypted
+/// message is stored without it, and gets it here only once a try fails and
+/// the message moves to the Outbox.
+pub fn set_composer(conn: &Connection, id: i64, composer: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE outbox SET composer = ?2 WHERE id = ?1",
+        params![id, composer],
+    )?;
+    Ok(())
+}
+
 /// Records a failed attempt: why it failed, and when to try again.
 pub fn failed(conn: &Connection, id: i64, problem: &str, next_try: EpochMillis) -> Result<()> {
     conn.execute(

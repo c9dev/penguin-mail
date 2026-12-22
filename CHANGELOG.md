@@ -21,6 +21,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A message you send is no longer lost when you quit or restart Penguin Mail while it is still being built or stored, and a restart waits for a message on its way before the new copy starts.
+- A message the server refuses right after the Undo delay now comes back in the composer only, and no longer also waits in the Outbox.
+- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
+- An encrypted message that you send no longer leaves its text on disk. If it cannot go out, the Outbox sends or deletes it, and cannot edit it.
 - Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
 - Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
 - Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.

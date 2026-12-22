@@ -1173,7 +1173,12 @@ async fn a_message_waiting_out_its_undo_delay_survives_the_app_and_is_sent_after
     let mut kept = message(h.account_id, "Report");
     kept.send_at = now_millis() + 10_000;
     let due = kept.send_at;
-    let id = queue(&h).keep_for_undo(kept).await.unwrap();
+    let id = queue(&h)
+        .keep_for_undo(kept)
+        .await
+        .unwrap()
+        .stored()
+        .unwrap();
 
     assert!(h.db.read(outbox::scheduled).await.unwrap().is_empty());
     assert!(h.db.read(outbox::stuck).await.unwrap().is_empty());
@@ -1203,11 +1208,16 @@ async fn undo_takes_the_row_back_unless_a_try_has_it() {
     let outbox = queue(&h);
     let mut kept = message(h.account_id, "Report");
     kept.send_at = now_millis() + 10_000;
-    let undone = outbox.keep_for_undo(kept.clone()).await.unwrap();
+    let undone = outbox
+        .keep_for_undo(kept.clone())
+        .await
+        .unwrap()
+        .stored()
+        .unwrap();
     assert!(outbox.undo(undone).await.unwrap());
     assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 
-    let late = outbox.keep_for_undo(kept).await.unwrap();
+    let late = outbox.keep_for_undo(kept).await.unwrap().stored().unwrap();
     let now = now_millis();
     h.db.write(move |c| outbox::claim(c, late, now, now - 1))
         .await
@@ -1223,7 +1233,12 @@ async fn quitting_sends_what_waits_out_its_undo_delay() {
     let h = harness().await;
     let mut kept = message(h.account_id, "Report");
     kept.send_at = now_millis() + 600_000;
-    queue(&h).keep_for_undo(kept).await.unwrap();
+    queue(&h)
+        .keep_for_undo(kept)
+        .await
+        .unwrap()
+        .stored()
+        .unwrap();
 
     let drained = queue(&h).send_all_now(now_millis()).await.unwrap();
 
@@ -1427,6 +1442,192 @@ async fn removing_an_account_saves_its_unsent_messages_and_names_the_rest() {
     h.fake.fail_next(GmailError::Network("offline".into()));
     let left = outbox.call_back_account(h.account_id).await.unwrap();
     assert_eq!(left.unsaved, ["Stuck"], "named when it could not be saved");
+}
+
+// ---- Review of the Undo delay ---------------------------------------------
+
+/// The timer sends a message the person has back in the composer when it is
+/// refused, so the row must not also wait in the Outbox.
+#[tokio::test]
+async fn a_message_refused_after_its_undo_delay_leaves_no_row_behind() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 10_000;
+    let id = outbox.keep_for_undo(kept).await.unwrap().stored().unwrap();
+    h.fake.fail_next(http(400));
+
+    let posted = outbox.send_one(id).await.unwrap();
+
+    assert!(matches!(posted, Posted::Refused(_)), "{posted:?}");
+    assert!(
+        h.db.read(outbox::list).await.unwrap().is_empty(),
+        "the composer has it, so the Outbox does not"
+    );
+}
+
+/// The edit of a message that waits on its draft is written over the row
+/// before anything can end the call, so a send that cannot start leaves the
+/// edited words in the row.
+#[tokio::test]
+async fn an_edit_sent_while_the_account_is_away_replaces_the_row_it_found() {
+    let h = harness().await;
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    queue(&h).schedule(later).await.unwrap();
+    let draft_id = h.db.read(outbox::scheduled).await.unwrap()[0]
+        .draft_id
+        .clone();
+    let away = Outbox::new(Arc::new(Connected(HashMap::new())), h.db.clone());
+    let mut edited = message(h.account_id, "Monday");
+    edited.raw = Some(b"Subject: Monday\r\n\r\nthe edit".to_vec());
+    edited.draft_id = draft_id;
+
+    let posted = away.post(edited).await.unwrap();
+
+    assert!(matches!(posted, Posted::Waiting(_)), "{posted:?}");
+    let rows = h.db.read(outbox::list).await.unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0].raw.as_deref(),
+        Some(&b"Subject: Monday\r\n\r\nthe edit"[..])
+    );
+}
+
+/// The pass that runs every half minute and the timer of the Undo delay meet
+/// at the moment the row falls due: this run is timing the row, so the pass
+/// leaves it to the timer.
+#[tokio::test]
+async fn the_pass_leaves_a_row_this_run_is_timing_to_its_timer() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 1_000;
+    let due = kept.send_at;
+    let id = outbox.keep_for_undo(kept).await.unwrap().stored().unwrap();
+
+    let drained = outbox.send_due(due + 1).await.unwrap();
+    assert!(drained.sent.is_empty(), "{drained:?}");
+
+    let posted = outbox.send_one(id).await.unwrap();
+    assert!(matches!(posted, Posted::Sent(_)), "{posted:?}");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1);
+}
+
+/// A try holds the row, and a second message that names the same draft must
+/// not write over it.
+#[tokio::test]
+async fn a_message_cannot_take_the_row_a_try_is_sending() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut later = message(h.account_id, "Monday");
+    later.send_at = now_millis() + 60_000;
+    let Posted::Waiting(id) = outbox.schedule(later).await.unwrap() else {
+        panic!("Send Later keeps the message");
+    };
+    let draft_id = outbox.find(id).await.unwrap().unwrap().draft_id;
+    let now = now_millis();
+    h.db.write(move |c| outbox::claim(c, id, now, now - 1))
+        .await
+        .unwrap()
+        .expect("a try takes it");
+    let mut again = message(h.account_id, "Monday");
+    again.draft_id = draft_id;
+    again.send_at = now_millis() + 10_000;
+
+    let kept = outbox.keep_for_undo(again).await;
+
+    assert!(kept.is_err(), "{kept:?}");
+    let row = outbox.find(id).await.unwrap().unwrap();
+    assert!(!row.undoing, "the sender's row is as it was");
+    let now = now_millis();
+    assert!(
+        h.db.write(move |c| outbox::claim(c, id, now, now - CLAIM))
+            .await
+            .unwrap()
+            .is_none(),
+        "and still claimed"
+    );
+}
+
+const CLAIM: i64 = 120_000;
+
+/// A laptop that slept past the claim's two minutes renewed nothing, but the
+/// try is still running in this process: no pass claims it again.
+#[tokio::test]
+async fn a_try_running_here_is_never_claimed_again_after_the_laptop_slept() {
+    let h = harness().await;
+    let mut waiting = message(h.account_id, "Report");
+    waiting.problem = Some("Network error".into());
+    waiting.attempts = 1;
+    let id = h.db.write(move |c| outbox::put(c, &waiting)).await.unwrap();
+    let outbox = queue(&h);
+    let mut held = h.fake.hold("users.messages.send");
+
+    let trying = outbox.send_due(now_millis());
+    let waking = async {
+        held.entered().await;
+        // Two hours of sleep: the claim reads as lapsed.
+        h.db.write(move |c| {
+            c.execute(
+                "UPDATE outbox_claims SET claimed_at = 1 WHERE id = ?1",
+                [id],
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+        let second = outbox.send_due(now_millis()).await.unwrap();
+        held.release();
+        second
+    };
+    let (first, second) = tokio::join!(trying, waking);
+
+    assert_eq!(first.unwrap().sent.len(), 1);
+    assert!(second.sent.is_empty(), "{second:?}");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1, "once");
+}
+
+/// A row that is merely gone is no refusal: nothing reopens a composer for
+/// a message that went out already.
+#[tokio::test]
+async fn the_timer_of_a_row_that_already_went_out_has_nothing_to_report() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut kept = message(h.account_id, "Report");
+    kept.send_at = now_millis() + 10_000;
+    let id = outbox.keep_for_undo(kept).await.unwrap().stored().unwrap();
+    outbox.send_all_now(now_millis()).await.unwrap();
+
+    assert_eq!(outbox.send_one(id).await.unwrap(), Posted::Gone);
+}
+
+/// Edit, Delete and Undo each say what they could not do.
+#[tokio::test]
+async fn a_message_being_sent_gets_a_sentence_for_each_thing_asked_of_it() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut waiting = message(h.account_id, "Report");
+    waiting.problem = Some("Network error".into());
+    let id = h.db.write(move |c| outbox::put(c, &waiting)).await.unwrap();
+    let now = now_millis();
+    h.db.write(move |c| outbox::claim(c, id, now, now - 1))
+        .await
+        .unwrap()
+        .expect("a try takes it");
+
+    let edit = outbox.take_for_edit(id).await.unwrap_err().to_string();
+    let delete = outbox.drop_one(id).await.unwrap_err().to_string();
+
+    assert_eq!(
+        edit,
+        "It is being sent right now, so it could not be opened for editing."
+    );
+    assert_eq!(
+        delete,
+        "It is being sent right now, so it could not be deleted."
+    );
+    assert!(!outbox.undo(id).await.unwrap(), "Undo has its own toast");
 }
 
 /// A message whose claim outlived a crash is not stuck for good: the
