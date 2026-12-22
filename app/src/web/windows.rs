@@ -921,7 +921,7 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
             };
             let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
             if let Some(args) = args {
-                let _ = unsafe { args.ProcessFailedKind(&mut kind) };
+                let _ = args.ProcessFailedKind(&mut kind);
             }
             match windows_rules::after(kind.0) {
                 // A browser exit takes every page and closes the
@@ -974,7 +974,7 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
                 let _ = args.SetHandled(true);
                 if let Some(inner) = page.upgrade() {
                     let mut raw = OwnedText::default();
-                    let _ = unsafe { args.Uri(raw.out()) };
+                    let _ = args.Uri(raw.out());
                     let uri = raw.read().unwrap_or_default();
                     if !uri.is_empty() {
                         inner.navigated(&uri);
