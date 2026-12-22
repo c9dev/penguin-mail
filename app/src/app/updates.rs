@@ -31,11 +31,10 @@ impl App {
             return;
         }
         self.install_update_actions();
-        // What an earlier update left behind. This copy's own folder may
-        // hold the installer's log, which a person sends when it failed.
+        // What earlier updates left behind.
         glib::spawn_future_local(async {
-            let keep = [version::Version::running()];
-            let _ = gio::spawn_blocking(move || install::clear_old(&keep)).await;
+            let running = version::Version::running();
+            let _ = gio::spawn_blocking(move || install::clear_old(running)).await;
         });
         let weak = Rc::downgrade(self);
         glib::timeout_add_seconds_local_once(FIRST_CHECK, move || {

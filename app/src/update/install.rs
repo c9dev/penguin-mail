@@ -67,21 +67,25 @@ pub fn work_dir(version: Version) -> PathBuf {
     update_dir().join(version.to_string())
 }
 
-/// Removes the update folders of every version but `keep`: each one holds
-/// a package and its unpacked tree, tens of megabytes, and nothing else
-/// removes them.
-pub fn clear_old(keep: &[Version]) {
-    let keep: Vec<String> = keep.iter().map(Version::to_string).collect();
-    clear_old_in(&update_dir(), &keep);
+/// Removes the update folders of versions older than `running`: each one
+/// holds a package and its unpacked tree, tens of megabytes, and nothing
+/// else removes them. A newer folder is an update that did not go in, and
+/// its log says why.
+pub fn clear_old(running: Version) {
+    clear_old_in(&update_dir(), running);
 }
 
-fn clear_old_in(root: &Path, keep: &[String]) {
+fn clear_old_in(root: &Path, running: Version) {
     let Ok(entries) = std::fs::read_dir(root) else {
         return;
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        if keep.iter().any(|kept| name == kept.as_str()) || !entry.path().is_dir() {
+        let old = name
+            .to_str()
+            .and_then(Version::parse)
+            .is_some_and(|version| version < running);
+        if !old || !entry.path().is_dir() {
             continue;
         }
         if let Err(err) = std::fs::remove_dir_all(entry.path()) {
@@ -261,17 +265,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn old_update_folders_go_and_the_kept_one_stays() {
+    fn old_update_folders_go_and_a_failed_updates_stays() {
         let dir = tempfile::tempdir().unwrap();
-        for version in ["1.0.8", "1.0.9", "1.1.0"] {
+        for version in ["1.0.8", "1.0.9", "1.1.0", "1.2.0"] {
             let work = dir.path().join(version);
             std::fs::create_dir_all(work.join("tree")).unwrap();
             std::fs::write(work.join("package.deb"), b"x").unwrap();
         }
-        clear_old_in(dir.path(), &["1.1.0".to_string()]);
+        clear_old_in(dir.path(), Version::parse("1.1.0").unwrap());
         assert!(!dir.path().join("1.0.8").exists());
         assert!(!dir.path().join("1.0.9").exists());
         assert!(dir.path().join("1.1.0/package.deb").exists());
+        assert!(
+            dir.path().join("1.2.0").exists(),
+            "the log of an update that failed stays"
+        );
     }
 
     #[test]

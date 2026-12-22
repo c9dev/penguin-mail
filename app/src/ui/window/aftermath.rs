@@ -293,6 +293,7 @@ impl MainWindow {
     /// Redraws what a mail action from the assistant or a notification
     /// changed.
     pub(super) fn mail_changed(self: &Rc<Self>, action: &MailAction, outcome: &Outcome) {
+        self.in_flight.forget_newest();
         self.after_mail(Cause::Did(action, History::Record), outcome, None);
     }
 

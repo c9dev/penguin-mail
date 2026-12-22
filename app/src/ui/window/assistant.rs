@@ -248,6 +248,7 @@ impl Effects for Ports {
     }
 
     fn undone(&self, outcome: &Outcome) {
+        self.0.in_flight.forget_newest();
         self.0.after_mail(Cause::Undid, outcome, None);
     }
 

@@ -163,6 +163,12 @@ impl InFlight {
             .collect()
     }
 
+    /// Leaves the keyboard's Undo to the top of the undo stack, after
+    /// something other than the window's own buttons acted or undid.
+    pub(super) fn forget_newest(&self) {
+        self.newest.replace(None);
+    }
+
     /// Presses Undo on the newest action the person took, by when they
     /// took it and not by when it ended, so a slow account that finishes
     /// last does not come first.
@@ -436,6 +442,16 @@ mod tests {
             Pressed::Nothing,
             "then the undo stack answers"
         );
+    }
+
+    #[test]
+    fn after_the_assistant_acts_the_keyboard_leaves_an_older_action_alone() {
+        let in_flight = InFlight::default();
+        let run = Rc::new(Run::new(1));
+        run.finish(Some(mailrs_sync::Recorded::for_tests(1)));
+        in_flight.newest.replace(Some(run));
+        in_flight.forget_newest();
+        assert_eq!(in_flight.undo_newest(), Pressed::Nothing);
     }
 
     #[test]
