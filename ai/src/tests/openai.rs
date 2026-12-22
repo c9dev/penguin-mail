@@ -831,7 +831,10 @@ async fn a_reply_that_was_cut_short_is_an_error() {
     ] {
         let server = MockServer::start().await;
         let mut body: String = chunks.iter().map(|c| format!("data: {c}\n\n")).collect();
-        body.push_str("data: [DONE]\n\n");
+        // A connection that closed never got as far as the end mark.
+        if wanted != "closed before" {
+            body.push_str("data: [DONE]\n\n");
+        }
         Mock::given(method("POST"))
             .and(path("/v1/chat/completions"))
             .respond_with(
@@ -849,6 +852,29 @@ async fn a_reply_that_was_cut_short_is_an_error() {
             .unwrap_err();
         assert!(err.to_string().contains(wanted), "{wanted}: {err}");
     }
+}
+
+/// Some servers send the end mark and never give a `finish_reason`.
+#[tokio::test]
+async fn a_reply_with_the_end_mark_and_no_reason_is_whole() {
+    let server = MockServer::start().await;
+    let chunk = json!({"choices": [{"index": 0, "delta": {"content": "Whole"}}]});
+    Mock::given(method("POST"))
+        .and(path("/v1/chat/completions"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("content-type", "text/event-stream")
+                .set_body_string(format!("data: {chunk}\n\ndata: [DONE]\n\n")),
+        )
+        .mount(&server)
+        .await;
+    let (tx, _rx) = async_channel::unbounded();
+    let mut chat = local_chat(&server);
+    let reply = chat
+        .send("Go".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap();
+    assert_eq!(reply, "Whole");
 }
 
 /// DeepSeek answers HTTP 400 to a tool result whose call came without its
