@@ -54,7 +54,9 @@ impl Switch {
             .components()
             .iter()
             .find(|c| c.component_kind().eq_ignore_ascii_case(kind))?;
-        let start = NaiveDateTime::parse_from_str(rule.property_value("DTSTART")?.trim(), "%Y%m%dT%H%M%S").ok()?;
+        let start =
+            NaiveDateTime::parse_from_str(rule.property_value("DTSTART")?.trim(), "%Y%m%dT%H%M%S")
+                .ok()?;
         let text = rule.property_value("RRULE")?.to_ascii_uppercase();
         let part = |key: &str| {
             text.split(';')
@@ -84,7 +86,9 @@ impl Switch {
     /// When the switch happens in `year`, on the clock it is read on.
     fn on(&self, year: i32) -> Option<NaiveDateTime> {
         let day = match self.ordinal {
-            n @ 1..=5 => NaiveDate::from_weekday_of_month_opt(year, self.month, self.weekday, n as u8)?,
+            n @ 1..=5 => {
+                NaiveDate::from_weekday_of_month_opt(year, self.month, self.weekday, n as u8)?
+            }
             -1 => {
                 let first = NaiveDate::from_ymd_opt(year, self.month, 1)?;
                 let next = first.checked_add_months(chrono::Months::new(1))?;
@@ -116,7 +120,11 @@ impl Block {
             // The southern hemisphere's summer runs over the new year.
             local >= begins || local < ends
         };
-        if in_summer { summer.offset } else { self.standard }
+        if in_summer {
+            summer.offset
+        } else {
+            self.standard
+        }
     }
 }
 
@@ -136,7 +144,10 @@ impl Zones {
             // STANDARD comes first when a zone has both, because reading a
             // summer time as winter time is an hour out and reading it the
             // other way puts an autumn meeting an hour early.
-            let (standard, summer) = (rule_offset(block, "STANDARD"), rule_offset(block, "DAYLIGHT"));
+            let (standard, summer) = (
+                rule_offset(block, "STANDARD"),
+                rule_offset(block, "DAYLIGHT"),
+            );
             let summer_time = match (standard, summer) {
                 (Some(_), Some(offset)) => Switch::read(block, "DAYLIGHT")
                     .zip(Switch::read(block, "STANDARD"))

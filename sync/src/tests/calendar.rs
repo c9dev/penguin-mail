@@ -1008,8 +1008,15 @@ async fn a_series_and_its_moved_date_are_added_in_either_order() {
 
         assert_eq!(added.skipped, 0);
         let events = held(&h, "wk@x");
-        let series = events.iter().find(|e| e.series.is_none()).expect("the series");
-        assert_eq!(series.rules, ["RRULE:FREQ=WEEKLY;COUNT=4"], "reversed: {reversed}");
+        let series = events
+            .iter()
+            .find(|e| e.series.is_none())
+            .expect("the series");
+        assert_eq!(
+            series.rules,
+            ["RRULE:FREQ=WEEKLY;COUNT=4"],
+            "reversed: {reversed}"
+        );
         let moved = events
             .iter()
             .find(|e| e.series.is_some())

@@ -61,7 +61,9 @@ async fn demo_view() -> (Rc<CalendarView>, Vec<Occurrence>) {
             .await
             .expect("the demo's calendars");
         for calendar in lists {
-            view.calendars.borrow_mut().insert((id, calendar.id.clone()), calendar);
+            view.calendars
+                .borrow_mut()
+                .insert((id, calendar.id.clone()), calendar);
         }
     }
     let found = core
@@ -87,7 +89,10 @@ async fn demo_view() -> (Rc<CalendarView>, Vec<Occurrence>) {
                 && matches!(view.editing(o), draft::Editing::Whole)
         })
         .collect::<Vec<_>>();
-    assert!(own.len() >= 2, "the demo holds events the person may delete: {seen} seen");
+    assert!(
+        own.len() >= 2,
+        "the demo holds events the person may delete: {seen} seen"
+    );
     (view, own)
 }
 
@@ -98,7 +103,10 @@ async fn ctrl_z_takes_back_the_delete_the_toast_offers() {
     let (view, events) = demo_view().await;
     let o = &events[0];
     assert_eq!(view.remove(o).await, Outcome::Done);
-    assert!(view.holding.borrow().last_id().is_some(), "the delete waits");
+    assert!(
+        view.holding.borrow().last_id().is_some(),
+        "the delete waits"
+    );
     view.undo_last_held();
     assert!(view.holding.borrow().last_id().is_none(), "Undo took it");
 }

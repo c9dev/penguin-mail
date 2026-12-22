@@ -12,6 +12,7 @@ use std::io;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::pin::Pin;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{Context, Poll};
 use std::time::Duration;
 
@@ -36,6 +37,11 @@ const OPEN_LIMIT: Duration = Duration::from_secs(60);
 /// no limit on its whole length, so a large message on a slow link
 /// finishes, and a server that stalls fails it in two minutes.
 const IDLE_LIMIT: Duration = Duration::from_secs(120);
+
+/// How long the server may take to answer the final dot of a message.
+/// RFC 5321 section 4.5.3.2.6 asks for ten minutes: a server may scan the
+/// message first, and a client that gives up earlier sends it again.
+const FINAL_LIMIT: Duration = Duration::from_secs(600);
 
 /// How much of the message lettre copies at a time to double its leading
 /// dots. Handing it the whole message would copy all of it at once.
@@ -134,14 +140,14 @@ where
     /// alone, so a Bcc address goes in `to` and not in `raw`.
     pub async fn submit(&self, from: &str, to: &[String], raw: &[u8]) -> Result<(), ImapError> {
         let envelope = envelope(from, to)?;
-        let (mut conn, login) = within(OPEN_LIMIT, self.open()).await?;
-        send(&mut conn, &envelope, raw, &login).await
+        let (mut conn, login, data) = within(OPEN_LIMIT, self.open()).await?;
+        send(&mut conn, &envelope, raw, &login, &data).await
     }
 
     /// Connects, starts TLS, signs in and says goodbye.
     pub async fn check(&self) -> Result<(), ImapError> {
         within(OPEN_LIMIT, async {
-            let (mut conn, _) = self.open().await?;
+            let (mut conn, ..) = self.open().await?;
             let _ = conn.quit().await;
             Ok(())
         })
@@ -150,16 +156,27 @@ where
 
     /// A signed-in connection and the login it used. A refused access
     /// token may only have run out, so the source is asked once more.
-    async fn open(&self) -> Result<(AsyncSmtpConnection, Login), ImapError> {
+    async fn open(&self) -> Result<(AsyncSmtpConnection, Login, Arc<AtomicBool>), ImapError> {
         crate::login::signed_in(&*self.source, |login| async move {
             self.open_with(&login).await
         })
         .await
+        .map(|((conn, data), login)| (conn, login, data))
     }
 
-    async fn open_with(&self, login: &Login) -> Result<AsyncSmtpConnection, ImapError> {
+    /// The connection, and the flag [`send`] sets once the message is on
+    /// its way, which lengthens the wait for the server's reply.
+    async fn open_with(
+        &self,
+        login: &Login,
+    ) -> Result<(AsyncSmtpConnection, Arc<AtomicBool>), ImapError> {
         let (stream, greeted) = self.dial.dial().await?;
-        let wire = Wire::new(stream, if greeted { STAND_IN } else { b"" });
+        let data = Arc::new(AtomicBool::new(false));
+        let wire = Wire::new(
+            stream,
+            if greeted { STAND_IN } else { b"" },
+            Arc::clone(&data),
+        );
         let lettre = |err| smtp_error(&err, login);
         let mut conn = AsyncSmtpConnection::connect_with_transport(Box::new(wire), &HELLO)
             .await
@@ -191,7 +208,7 @@ where
                 lettre(err)
             }
         })?;
-        Ok(conn)
+        Ok((conn, data))
     }
 }
 
@@ -204,6 +221,7 @@ async fn send(
     envelope: &Envelope,
     raw: &[u8],
     login: &Login,
+    data: &AtomicBool,
 ) -> Result<(), ImapError> {
     let info = conn.server_info();
     let mut options = Vec::new();
@@ -235,6 +253,8 @@ async fn send(
             .map_err(lettre)?;
     }
     conn.command(Data).await.map_err(lettre)?;
+    // The only read from here on is the reply to the final dot.
+    data.store(true, Ordering::Relaxed);
     conn.message_iter(crlf_chunks(raw, CHUNK))
         .await
         .map_err(lettre)?;
@@ -448,31 +468,50 @@ struct Wire<S> {
     stand_in: &'static [u8],
     stream: S,
     idle: Pin<Box<tokio::time::Sleep>>,
+    /// When the last read or write made progress.
+    last: tokio::time::Instant,
+    /// Set once the message is written out: a read then waits for the
+    /// reply to the final dot, for [`FINAL_LIMIT`].
+    data: Arc<AtomicBool>,
 }
 
 impl<S> Wire<S> {
-    fn new(stream: S, stand_in: &'static [u8]) -> Self {
+    fn new(stream: S, stand_in: &'static [u8], data: Arc<AtomicBool>) -> Self {
         Wire {
             stand_in,
             stream,
             idle: Box::pin(tokio::time::sleep(IDLE_LIMIT)),
+            last: tokio::time::Instant::now(),
+            data,
         }
     }
 
     /// Starts the idle limit again after progress, or fails a call that
     /// has waited out the limit.
-    fn watch<T>(&mut self, cx: &mut Context<'_>, poll: Poll<io::Result<T>>) -> Poll<io::Result<T>> {
+    fn watch<T>(
+        &mut self,
+        cx: &mut Context<'_>,
+        poll: Poll<io::Result<T>>,
+        waiting_for_reply: bool,
+    ) -> Poll<io::Result<T>> {
         if poll.is_ready() {
-            let deadline = tokio::time::Instant::now() + IDLE_LIMIT;
-            self.idle.as_mut().reset(deadline);
+            self.last = tokio::time::Instant::now();
+            self.idle.as_mut().reset(self.last + IDLE_LIMIT);
             return poll;
+        }
+        let limit = match waiting_for_reply && self.data.load(Ordering::Relaxed) {
+            true => FINAL_LIMIT,
+            false => IDLE_LIMIT,
+        };
+        if self.idle.deadline() != self.last + limit {
+            self.idle.as_mut().reset(self.last + limit);
         }
         match self.idle.as_mut().poll(cx) {
             Poll::Ready(()) => Poll::Ready(Err(io::Error::new(
                 io::ErrorKind::TimedOut,
                 format!(
                     "the server took or sent nothing for {} seconds",
-                    IDLE_LIMIT.as_secs()
+                    limit.as_secs()
                 ),
             ))),
             Poll::Pending => Poll::Pending,
@@ -489,7 +528,7 @@ impl<S: AsyncRead + Unpin> AsyncRead for Wire<S> {
         let this = self.get_mut();
         if this.stand_in.is_empty() {
             let poll = Pin::new(&mut this.stream).poll_read(cx, buf);
-            return this.watch(cx, poll);
+            return this.watch(cx, poll, true);
         }
         let n = this.stand_in.len().min(buf.remaining());
         buf.put_slice(&this.stand_in[..n]);
@@ -506,13 +545,13 @@ impl<S: AsyncWrite + Unpin> AsyncWrite for Wire<S> {
     ) -> Poll<io::Result<usize>> {
         let this = self.get_mut();
         let poll = Pin::new(&mut this.stream).poll_write(cx, buf);
-        this.watch(cx, poll)
+        this.watch(cx, poll, false)
     }
 
     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
         let this = self.get_mut();
         let poll = Pin::new(&mut this.stream).poll_flush(cx);
-        this.watch(cx, poll)
+        this.watch(cx, poll, false)
     }
 
     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
@@ -709,7 +748,29 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn a_server_that_stops_answering_fails_the_send_after_two_idle_minutes() {
+    async fn a_server_that_stops_answering_a_command_fails_the_send_after_two_idle_minutes() {
+        fn silent_at_data(command: &str) -> Vec<String> {
+            match command {
+                "DATA" => Vec::new(),
+                other => smtp_server(other),
+            }
+        }
+        let stream = smtp_pipe("220 ready", SmtpSeen::default(), silent_at_data);
+        let started = tokio::time::Instant::now();
+        let err = client(stream, false, "pw")
+            .submit("ann@example.com", &["bob@example.com".into()], b"x\r\n")
+            .await
+            .unwrap_err();
+        let waited = started.elapsed();
+        assert!(matches!(err, ImapError::Network(_)), "{err:?}");
+        assert!(
+            waited >= Duration::from_secs(120) && waited < Duration::from_secs(125),
+            "{waited:?}"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_server_that_never_answers_the_final_dot_fails_the_send_after_ten_minutes() {
         fn silent_after_the_message(command: &str) -> Vec<String> {
             match command {
                 "." => Vec::new(),
@@ -725,9 +786,28 @@ mod tests {
         let waited = started.elapsed();
         assert!(matches!(err, ImapError::Network(_)), "{err:?}");
         assert!(
-            waited >= Duration::from_secs(120) && waited < Duration::from_secs(125),
+            waited >= Duration::from_secs(600) && waited < Duration::from_secs(605),
             "{waited:?}"
         );
+    }
+
+    /// RFC 5321 section 4.5.3.2.6 gives a server ten minutes to answer the
+    /// final dot. Giving up sooner makes the outbox send it a second time.
+    #[tokio::test(start_paused = true)]
+    async fn a_server_that_scans_the_message_for_five_minutes_still_takes_it() {
+        fn slow_to_accept(command: &str) -> Vec<String> {
+            match command {
+                "." => vec!["<wait 300>".into(), "250 2.0.0 Queued".into()],
+                other => smtp_server(other),
+            }
+        }
+        let stream = smtp_pipe("220 ready", SmtpSeen::default(), slow_to_accept);
+        let started = tokio::time::Instant::now();
+        client(stream, false, "pw")
+            .submit("ann@example.com", &["bob@example.com".into()], b"x\r\n")
+            .await
+            .unwrap();
+        assert!(started.elapsed() >= Duration::from_secs(300));
     }
 
     /// 1 MiB to a server that reads 1 KiB a second: 17 minutes in all,

@@ -1534,7 +1534,10 @@ mod tests {
             when_words(&friday_to_monday, &Utc),
             "Friday, 2 October 2026 · 18:00–Mon, 5 Oct 08:00"
         );
-        assert_eq!(agenda_span_words(&friday_to_monday, &Utc), "18:00–Mon, 5 Oct 08:00");
+        assert_eq!(
+            agenda_span_words(&friday_to_monday, &Utc),
+            "18:00–Mon, 5 Oct 08:00"
+        );
     }
 
     #[test]

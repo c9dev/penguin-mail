@@ -25,6 +25,8 @@ pub struct FakeMail {
     pub conversation: Option<&'static str>,
     /// File name, content type and bytes.
     pub files: Vec<(&'static str, &'static str, Vec<u8>)>,
+    /// The address its `Reply-To` header names.
+    pub reply_to: Option<&'static str>,
 }
 
 impl Default for FakeMail {
@@ -37,6 +39,7 @@ impl Default for FakeMail {
             at: 0,
             conversation: None,
             files: Vec::new(),
+            reply_to: None,
         }
     }
 }
@@ -54,6 +57,9 @@ impl FakeGraph {
                 .message_id(format!("{id}@outlook.example"))
                 .date(when.timestamp())
                 .text_body(mail.text);
+            if let Some(address) = mail.reply_to {
+                builder = builder.reply_to(address);
+            }
             for (name, kind, bytes) in &mail.files {
                 builder = builder.attachment(*kind, *name, bytes.clone());
             }
@@ -597,12 +603,23 @@ pub(super) fn raw(s: &mut GraphState, id: &str, limit: usize) -> Answer<Vec<u8>>
 pub(super) fn body(s: &mut GraphState, id: &str) -> Answer<MessageBody> {
     s.refuses(Area::Mail)?;
     let held = held(s, id)?;
-    let text = mail_parser::MessageParser::default()
-        .parse(&held.raw)
+    let parsed = mail_parser::MessageParser::default().parse(&held.raw);
+    let text = parsed
+        .as_ref()
         .and_then(|m| m.body_text(0).map(|t| t.to_string()))
         .or_else(|| held.message.body_preview.clone())
         .unwrap_or_default();
+    let reply_to = parsed
+        .as_ref()
+        .and_then(|m| m.reply_to())
+        .map(|list| {
+            list.mailboxes()
+                .filter_map(|a| Some(recipient(a.name().unwrap_or_default(), a.address()?)))
+                .collect()
+        })
+        .unwrap_or_default();
     Ok(MessageBody {
+        reply_to,
         body: ItemBody {
             content_type: "text".into(),
             content: text,

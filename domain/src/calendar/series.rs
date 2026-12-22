@@ -299,7 +299,12 @@ fn moved_rules(
     if !same_rule {
         return shift_dates(rules, series, delta);
     }
-    let followed = follow_month_day(&follow_weekday(rules, series, picked.start, to), series, picked.start, to);
+    let followed = follow_month_day(
+        &follow_weekday(rules, series, picked.start, to),
+        series,
+        picked.start,
+        to,
+    );
     shift_until(&shift_dates(&followed, series, delta), series, delta)
 }
 
@@ -471,8 +476,10 @@ fn until_value(line: &str) -> Option<&str> {
     if !super::is_rule_line(line) {
         return None;
     }
-    line.split([':', ';'])
-        .find_map(|part| part.strip_prefix("UNTIL=").or_else(|| part.strip_prefix("until=")))
+    line.split([':', ';']).find_map(|part| {
+        part.strip_prefix("UNTIL=")
+            .or_else(|| part.strip_prefix("until="))
+    })
 }
 
 /// An `EXDATE` line for the instants `at`, read in the series' zone, or
@@ -522,7 +529,12 @@ fn last_second_before(series: &Event, cut: EpochMillis) -> EpochMillis {
         let day = day_in(cut, zone);
         let midnight = super::local::instant(&zone, day.and_hms_opt(0, 0, 0)?)?;
         let bare = Event {
-            rules: series.rules.iter().filter(|l| super::is_rule_line(l)).cloned().collect(),
+            rules: series
+                .rules
+                .iter()
+                .filter(|l| super::is_rule_line(l))
+                .cloned()
+                .collect(),
             ..series.clone()
         };
         super::expand_in(&bare, midnight, cut, zone)
@@ -1606,7 +1618,17 @@ mod tests {
         // The 26th and the 28th stay out, and every other day is at 10:00.
         assert_eq!(
             days_of(new),
-            vec![(24, 10), (25, 10), (27, 10), (29, 10), (30, 10), (1, 10), (2, 10), (3, 10), (4, 10)]
+            vec![
+                (24, 10),
+                (25, 10),
+                (27, 10),
+                (29, 10),
+                (30, 10),
+                (1, 10),
+                (2, 10),
+                (3, 10),
+                (4, 10)
+            ]
         );
     }
 
@@ -1715,8 +1737,13 @@ mod tests {
         );
         // The last meeting of the old half is still the 8th.
         assert_eq!(
-            crate::calendar::expand_in(saved(&steps)[0], lisbon(10, 1, 0, 0), lisbon(11, 1, 0, 0), Lisbon)
-                .len(),
+            crate::calendar::expand_in(
+                saved(&steps)[0],
+                lisbon(10, 1, 0, 0),
+                lisbon(11, 1, 0, 0),
+                Lisbon
+            )
+            .len(),
             2
         );
     }

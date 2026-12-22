@@ -382,6 +382,11 @@ mod row {
                 ] {
                     row.append(widget);
                 }
+                let this = self.obj().downgrade();
+                crate::ui::calendar::task_lane::press_ring(&row, move || {
+                    let o = this.upgrade()?.occurrence()?;
+                    mailrs_client::tasks::calendar::task_of(&o)
+                });
                 let _ = self.dot.set(dot);
                 let _ = self.kind.set(kind);
                 let _ = self.time.set(time);
@@ -438,9 +443,19 @@ mod row {
             let dot = imp.dot.get().expect("built in constructed");
             let tinted = tint::css_class(colour);
             let look = crate::ui::calendar::kinds::look(&o.event.kind);
-            let mut classes = vec!["agenda-dot", tinted.as_str()];
+            let is_task = mailrs_client::tasks::calendar::task_of(o).is_some();
+            let mut classes = vec!["agenda-dot"];
+            if !is_task {
+                classes.push(tinted.as_str());
+            }
             classes.extend(look.css_class());
             classes.extend(answer_mark(&o.event));
+            let hue = mailrs_client::tasks::calendar::task_of(o)
+                .map(|_| crate::ui::calendar::task_lane::hue_class(o));
+            if let Some(hue) = &hue {
+                classes.push("task-item");
+                classes.push(hue);
+            }
             dot.set_css_classes(&classes);
             let kind = imp.kind.get().expect("built in constructed");
             kind.set_css_classes(&["agenda-kind", &tinted]);

@@ -35,7 +35,9 @@ pub fn current() -> Tz {
 /// calendar calls it each time it reloads, so a laptop that went from
 /// Lisbon to New York with the app running expands its repeats in New York.
 pub fn refresh() {
-    *ZONE.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(system_zone());
+    *ZONE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(system_zone());
 }
 
 /// Runs `f` as though the computer were in `zone`, on this thread only.
@@ -54,12 +56,17 @@ pub fn pinned<T>(zone: Tz, f: impl FnOnce() -> T) -> T {
 static ZONE: RwLock<Option<Tz>> = RwLock::new(None);
 
 fn system() -> Tz {
-    if let Some(zone) = *ZONE.read().unwrap_or_else(std::sync::PoisonError::into_inner) {
+    if let Some(zone) = *ZONE
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
         return zone;
     }
     let zone = system_zone();
     tracing::debug!(zone = zone.name(), "the computer's time zone");
-    *ZONE.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(zone);
+    *ZONE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(zone);
     zone
 }
 

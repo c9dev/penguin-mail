@@ -456,7 +456,12 @@ fn malformed_parts_give_nothing_back_and_never_panic() {
 #[test]
 fn a_length_or_a_rule_too_large_to_hold_never_panics() {
     let event = |lines: &[&str]| {
-        let mut all = vec!["BEGIN:VCALENDAR", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:big"];
+        let mut all = vec![
+            "BEGIN:VCALENDAR",
+            "METHOD:REQUEST",
+            "BEGIN:VEVENT",
+            "UID:big",
+        ];
         all.extend_from_slice(lines);
         all.extend(["END:VEVENT", "END:VCALENDAR"]);
         ics(&all)
@@ -465,7 +470,10 @@ fn a_length_or_a_rule_too_large_to_hold_never_panics() {
         event(&["DTSTART:20260101T100000Z", "DURATION:P99999999999999D"]),
         event(&["DTSTART;VALUE=DATE:20260101", "DURATION:P99999999D"]),
         event(&["DTSTART;VALUE=DATE:20260101", "DURATION:-P99999999D"]),
-        event(&["DTSTART:20260101T100000Z", "DURATION:PT9223372036854775807S"]),
+        event(&[
+            "DTSTART:20260101T100000Z",
+            "DURATION:PT9223372036854775807S",
+        ]),
         event(&["DTSTART:20260101T100000Z", "RRULE:FREQ=MONTHLY;BYDAY=1日"]),
     ];
     for text in odd {
@@ -493,7 +501,10 @@ fn a_start_in_the_hour_the_clocks_skip_still_has_its_time() {
         panic!("a timed event is not all day");
     };
     assert_eq!(
-        chrono::Utc.timestamp_millis_opt(starts_at).unwrap().to_rfc3339(),
+        chrono::Utc
+            .timestamp_millis_opt(starts_at)
+            .unwrap()
+            .to_rfc3339(),
         "2026-03-29T01:30:00+00:00"
     );
 }
@@ -552,8 +563,14 @@ fn a_zone_only_its_own_block_describes_keeps_its_summer_time() {
             .to_rfc3339()
     };
     // 15:00 in Lisbon in July is 14:00 UTC, and in January 15:00.
-    assert_eq!(starts(customized_zone("20260715T150000")), "2026-07-15T14:00:00+00:00");
-    assert_eq!(starts(customized_zone("20260115T150000")), "2026-01-15T15:00:00+00:00");
+    assert_eq!(
+        starts(customized_zone("20260715T150000")),
+        "2026-07-15T14:00:00+00:00"
+    );
+    assert_eq!(
+        starts(customized_zone("20260115T150000")),
+        "2026-01-15T15:00:00+00:00"
+    );
 }
 
 #[test]

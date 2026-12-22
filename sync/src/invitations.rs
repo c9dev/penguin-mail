@@ -1202,9 +1202,7 @@ fn change_of(row: &store::Saved) -> Option<Change> {
 fn compare(held: Option<&store::Saved>, seen: &store::Saved) -> Option<Change> {
     let held = held?;
     // A version from anyone but the organizer says nothing about the event.
-    if !held.organizer.is_empty()
-        && !seen.organizer.is_empty()
-        && held.organizer != seen.organizer
+    if !held.organizer.is_empty() && !seen.organizer.is_empty() && held.organizer != seen.organizer
     {
         return None;
     }

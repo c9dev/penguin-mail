@@ -1950,7 +1950,11 @@ impl TimeGrid {
             drag::GridKey::Start(steps) => drag::stretch_start(span.0, span.1, steps),
             drag::GridKey::End(steps) => drag::stretch(span.0, span.1, steps),
             drag::GridKey::Days(steps) => {
-                let zone: Tz = o.event.zone.parse().unwrap_or_else(|_| super::draft::local_zone());
+                let zone: Tz = o
+                    .event
+                    .zone
+                    .parse()
+                    .unwrap_or_else(|_| super::draft::local_zone());
                 drag::nudge_days(span.0, span.1, steps, zone)
             }
         };
@@ -2491,7 +2495,11 @@ impl AllDayStrip {
                 let days = self.column_at(x) as i64 - press_column as i64;
                 // A timed entry that covers whole days sits here too, and
                 // moves as a timed one in its own zone.
-                let zone: Tz = o.event.zone.parse().unwrap_or_else(|_| super::draft::local_zone());
+                let zone: Tz = o
+                    .event
+                    .zone
+                    .parse()
+                    .unwrap_or_else(|_| super::draft::local_zone());
                 let landing =
                     drag::strip_landing(o.start, o.end, o.event.all_day, edge, days, zone);
                 let columns = strip_columns(

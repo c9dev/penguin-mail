@@ -471,7 +471,10 @@ mod tests {
     fn an_event_with_no_length_shows_in_the_day_that_holds_it() {
         let days = [(0, 24 * H), (24 * H, 48 * H)];
         assert_eq!(clip_to_days(5 * H, 5 * H, &days), vec![(0, 5 * H, 5 * H)]);
-        assert_eq!(clip_to_days(24 * H, 24 * H, &days), vec![(1, 24 * H, 24 * H)]);
+        assert_eq!(
+            clip_to_days(24 * H, 24 * H, &days),
+            vec![(1, 24 * H, 24 * H)]
+        );
         assert!(clip_to_days(48 * H, 48 * H, &days).is_empty());
     }
 

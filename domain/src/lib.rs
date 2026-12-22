@@ -709,6 +709,11 @@ pub struct Provenance {
     /// each header kind. None means an older cache has not read them yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivered_to: Option<Vec<String>>,
+    /// The addresses of the `Reply-To` header, which a reply goes to in
+    /// place of the sender. `None` means an older cache has not read it
+    /// yet; `Some` with nothing in it means the header named no address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Vec<Address>>,
     /// The domain that handed the message over, from the envelope sender
     /// or from SPF.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -762,12 +767,26 @@ impl Provenance {
         self.delivered_to.as_deref().unwrap_or_default()
     }
 
+    /// Whether the outer headers a cache may predate, the delivery
+    /// addresses and `Reply-To`, were read.
+    pub fn outer_headers_read(&self) -> bool {
+        self.delivered_to.is_some() && self.reply_to.is_some()
+    }
+
+    /// Takes those headers from `fresh`, which read them from the whole
+    /// message, and keeps the rest.
+    pub fn take_outer_headers(&mut self, fresh: &Provenance) {
+        self.delivered_to.clone_from(&fresh.delivered_to);
+        self.reply_to.clone_from(&fresh.reply_to);
+    }
+
     /// Whether there is no provenance or delivery-header cache state to store.
     pub fn is_empty(&self) -> bool {
         self.mailed_by.is_none()
             && self.signed_by.is_none()
             && self.encrypted.is_none()
             && self.delivered_to.is_none()
+            && self.reply_to.is_none()
             && self.authentication.is_none()
     }
 }
@@ -817,6 +836,30 @@ pub struct MessageBody {
     /// The receipt this message is, when it is one.
     #[serde(default)]
     pub read_report: Option<ReadReport>,
+}
+
+impl MessageBody {
+    /// The places in `attachments` of the files a forward or a reopened
+    /// draft sends on. A file inside an attached message (its part path
+    /// starts with that message's and a dot) travels in the message's own
+    /// file, so listing it again would send it twice.
+    pub fn files_to_carry(&self) -> Vec<usize> {
+        let messages: Vec<&str> = self
+            .attachments
+            .iter()
+            .filter(|a| a.mime_type == "message/rfc822")
+            .map(|a| a.part_id.as_str())
+            .collect();
+        (0..self.attachments.len())
+            .filter(|&i| {
+                let part = self.attachments[i].part_id.as_str();
+                !messages.iter().any(|m| {
+                    part.strip_prefix(m)
+                        .is_some_and(|rest| rest.starts_with('.'))
+                })
+            })
+            .collect()
+    }
 }
 
 /// What a message arrived wrapped in: a signature beside the message, or

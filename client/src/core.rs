@@ -102,6 +102,22 @@ impl RunningEngine {
     }
 }
 
+impl RunningEngine {
+    /// Starts the account in the engine that runs now.
+    pub fn start_account(&self, account_id: AccountId, services: AccountServices) {
+        if let Some(engine) = self.current() {
+            engine.start_account(account_id, services);
+        }
+    }
+
+    /// Stops the account in the engine that runs now.
+    pub fn stop_account(&self, account_id: AccountId) {
+        if let Some(engine) = self.current() {
+            engine.stop_account(account_id);
+        }
+    }
+}
+
 impl Accounts for RunningEngine {
     fn account(&self, account_id: AccountId) -> Option<Arc<Sync>> {
         self.current()?.account(account_id).ok()
@@ -297,6 +313,7 @@ impl Core {
         if demo {
             let photos = photo_dir.clone();
             runtime.block_on(db.write(move |c| demo::seed_contacts(c, &photos)))?;
+            runtime.block_on(db.write(|c| demo::seed_tasks(c, now_millis())))?;
             demo::seed_logos(&logo_dir(Some(&dir)));
         }
         let contacts = Arc::new(ContactBook::new(Arc::clone(&engine), db.clone(), photo_dir));
@@ -1104,10 +1121,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let mut connector = self.connector();
         connector.clients = connector.clients.with_chosen(chosen);
         let setup = connector.clients.chosen_google.is_some();
@@ -1177,10 +1191,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, secrets) = (self.db.clone(), self.secrets.clone());
         let reach = Reach {
             connector: self.connector(),
@@ -1253,10 +1264,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, passwords) = (self.db.clone(), Arc::clone(&self.secrets.passwords));
         let window_days = self.config.borrow().engine_config().window_days;
         self.call(async move {
@@ -1408,13 +1416,22 @@ impl Core {
 
     /// The engine a calendar sign-in starts its account in. The demo adds
     /// no real account.
-    fn calendar_engine(&self) -> Result<Arc<Engine>> {
+    fn calendar_engine(&self) -> Result<Arc<RunningEngine>> {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        self.engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))
+        self.running()
+    }
+
+    /// The engine a sign-in starts its account in, once its wait is over.
+    /// The sign-in holds this rather than the engine that runs now: a sync
+    /// setting changed during the wait replaces the engine, and an account
+    /// started in the one that was shut down has no loop.
+    fn running(&self) -> Result<Arc<RunningEngine>> {
+        match self.engine.current() {
+            Some(_) => Ok(Arc::clone(&self.engine)),
+            None => Err(anyhow!("sync is not running")),
+        }
     }
 
     /// Signs in to a POP3 account: signs in to the POP3 server, which
@@ -1426,10 +1443,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, passwords) = (self.db.clone(), Arc::clone(&self.secrets.passwords));
         self.call(async move {
             let Attempt {
@@ -1479,10 +1493,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, passwords) = (self.db.clone(), Arc::clone(&self.secrets.passwords));
         let window_days = self.config.borrow().engine_config().window_days;
         self.call(async move {
@@ -1534,10 +1545,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, secrets) = (self.db.clone(), self.secrets.clone());
         let window_days = self.config.borrow().engine_config().window_days;
         self.call(async move {
@@ -1633,10 +1641,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let connector = self.connector();
         self.call(async move {
             let open = move |url: &str| {
@@ -1667,7 +1672,11 @@ impl Core {
         if self.demo {
             return Ok(ServicesFound::default());
         }
-        let (db, secrets, engine) = (self.db.clone(), self.secrets.clone(), self.engine.current());
+        let (db, secrets, engine) = (
+            self.db.clone(),
+            self.secrets.clone(),
+            Arc::clone(&self.engine),
+        );
         let connector = self.connector();
         let account_id = account.id;
         let found = self
@@ -1801,7 +1810,11 @@ impl Core {
         url: String,
         login: (String, String),
     ) -> Result<()> {
-        let (db, secrets, engine) = (self.db.clone(), self.secrets.clone(), self.engine.current());
+        let (db, secrets, engine) = (
+            self.db.clone(),
+            self.secrets.clone(),
+            Arc::clone(&self.engine),
+        );
         let connector = self.connector();
         self.call(async move {
             let Some((_, user, password)) = dav_login(&db, &secrets, &account).await? else {
@@ -1827,7 +1840,11 @@ impl Core {
 
     /// The person said yes to a server found outside their domain.
     pub async fn confirm_server(&self, account: Account, kind: ServiceKind) -> Result<()> {
-        let (db, secrets, engine) = (self.db.clone(), self.secrets.clone(), self.engine.current());
+        let (db, secrets, engine) = (
+            self.db.clone(),
+            self.secrets.clone(),
+            Arc::clone(&self.engine),
+        );
         let connector = self.connector();
         self.call(async move {
             let Some((_, _, password)) = dav_login(&db, &secrets, &account).await? else {
@@ -1855,7 +1872,7 @@ impl Core {
     /// start again, the old setting goes back too, so the switch, the
     /// store and the running account agree.
     pub async fn set_all_folders(&self, account: Account, all: bool) -> Result<()> {
-        let (db, engine) = (self.db.clone(), self.engine.current());
+        let (db, engine) = (self.db.clone(), Arc::clone(&self.engine));
         let connector = self.connector();
         let id = account.id;
         self.call(async move {
@@ -1889,10 +1906,7 @@ impl Core {
         if self.demo {
             bail!(gettext("Demo mode cannot add real accounts."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let connector = self.connector();
         let events = self.events_tx.clone();
         self.call(async move {
@@ -2012,7 +2026,7 @@ fn pins_of(rows: Vec<(AccountId, mailrs_store::certificates::Saved)>) -> Vec<mai
 /// Starts services prepared for an attached mailbox after a network wait.
 async fn start_shared_mailbox(
     db: &Db,
-    engine: &SyncEngine,
+    engine: &RunningEngine,
     account: &Account,
     owner: AccountId,
     services: AccountServices,
@@ -2128,10 +2142,7 @@ impl Core {
         account: Account,
         how: mailrs_sync::switch::SwitchSignIn,
     ) -> Result<mailrs_sync::switch::Switched> {
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let (db, secrets, outbox, demo) = (
             self.db.clone(),
             self.secrets.clone(),
@@ -2150,7 +2161,7 @@ impl Core {
                 let _held = outbox.hold(id).await;
                 // Kept past the stop: it reads from the IMAP server the
                 // drafts Send Later messages name.
-                let imap = engine.account(id).ok();
+                let imap = engine.account(id);
                 engine.stop_account(id);
                 let switched = match demo {
                     true => Err(anyhow!(gettext("The demo cannot switch accounts."))),
@@ -2209,10 +2220,7 @@ impl Core {
         if self.demo {
             bail!(gettext("The demo cannot connect a calendar."));
         }
-        let engine = self
-            .engine
-            .current()
-            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let engine = self.running()?;
         let db = self.db.clone();
         let connector = self.connector();
         let reach = Reach {
@@ -2282,7 +2290,7 @@ pub struct BrowserTimedOut;
 /// script first, where the server runs one and takes them.
 async fn start_again(
     reach: &Reach,
-    engine: &SyncEngine,
+    engine: &RunningEngine,
     db: &Db,
     account: &Account,
     switched: bool,
@@ -2416,10 +2424,9 @@ pub async fn dav_login(
 /// loop on them, so a server found or typed serves at once.
 async fn restart_services(
     connector: &Connector,
-    engine: Option<Arc<SyncEngine>>,
+    engine: Arc<RunningEngine>,
     account: &Account,
 ) -> anyhow::Result<()> {
-    let Some(engine) = engine else { return Ok(()) };
     match connector.connect(account).await? {
         mailrs_sync::Connected::Ready(services) => engine.start_account(account.id, services),
         mailrs_sync::Connected::NeedsSignIn(_) => {
@@ -2696,6 +2703,41 @@ mod tests {
     /// in memory at a time.
     static DEMO: Mutex<()> = Mutex::new(());
 
+    /// A sign-in waits seconds or minutes for the server or the browser, and
+    /// a sync setting changed meanwhile replaces the engine. The account the
+    /// sign-in then starts must run in the engine that runs now.
+    #[test]
+    fn an_account_started_after_the_sync_settings_changed_runs_in_the_new_engine() {
+        let _demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
+        let core = Core::open(true).unwrap();
+        let held = core.running().unwrap();
+        let mut changed = core.config.borrow().sync.clone();
+        changed.window_days = Some(changed.window_days.unwrap_or(0) + 1);
+        core.update_sync(changed).unwrap();
+        core.runtime.block_on(async {
+            let id = core
+                .db
+                .write(|c| {
+                    Ok(accounts::insert_microsoft_account(
+                        c,
+                        "late@contoso.com",
+                        "Microsoft 365",
+                        0,
+                    )?
+                    .unwrap())
+                })
+                .await
+                .unwrap();
+            held.start_account(
+                id,
+                mailrs_sync::AccountServices::fake_microsoft(Arc::new(
+                    mailrs_sync::fake::FakeGraph::default(),
+                )),
+            );
+            assert!(core.account(id).is_some(), "the account has no loop");
+        });
+    }
+
     #[test]
     fn attaching_a_shared_mailbox_while_removal_waits_keeps_its_owner_running() {
         let _demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
@@ -2776,6 +2818,9 @@ mod tests {
             .unwrap();
         assert_eq!(replacement, old_id);
         let (engine, _) = mailrs_sync::SyncEngine::new(db.clone(), Default::default());
+        let running = super::RunningEngine::default();
+        running.replace(Some(Arc::new(engine)));
+        let engine = running.current().unwrap();
         engine.set_network(false);
         engine.start_account(
             replacement,
@@ -2786,7 +2831,7 @@ mod tests {
         let before = engine.account(replacement).unwrap();
         super::start_shared_mailbox(
             &db,
-            &engine,
+            &running,
             &shared,
             owner,
             mailrs_sync::AccountServices::fake_microsoft(Arc::new(
@@ -2821,6 +2866,9 @@ mod tests {
             .await
             .unwrap();
         let (engine, _) = mailrs_sync::SyncEngine::new(db.clone(), Default::default());
+        let running = super::RunningEngine::default();
+        running.replace(Some(Arc::new(engine)));
+        let engine = running.current().unwrap();
         engine.set_network(false);
         let id = shared.id;
         db.write(move |c| {
@@ -2835,7 +2883,7 @@ mod tests {
         assert!(
             !super::start_shared_mailbox(
                 &db,
-                &engine,
+                &running,
                 &shared,
                 owner,
                 mailrs_sync::AccountServices::fake_microsoft(Arc::new(
@@ -2857,7 +2905,7 @@ mod tests {
         assert!(
             super::start_shared_mailbox(
                 &db,
-                &engine,
+                &running,
                 &shared,
                 other,
                 mailrs_sync::AccountServices::fake_microsoft(Arc::new(
@@ -2883,7 +2931,7 @@ mod tests {
         assert!(
             !super::start_shared_mailbox(
                 &db,
-                &engine,
+                &running,
                 &shared,
                 other,
                 mailrs_sync::AccountServices::fake_microsoft(Arc::new(

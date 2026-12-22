@@ -527,7 +527,12 @@ mod tests {
             ..calendar(Vec::new())
         };
         let thursday: EpochMillis = 1_790_208_000_000;
-        let mut offsite = meeting("offsite", thursday, thursday + DAY, Some(vec![minutes(420)]));
+        let mut offsite = meeting(
+            "offsite",
+            thursday,
+            thursday + DAY,
+            Some(vec![minutes(420)]),
+        );
         offsite.event = Arc::new(Event {
             all_day: true,
             zone: "UTC".into(),
@@ -538,7 +543,12 @@ mod tests {
         let new_york = chrono_tz::America::New_York;
         let (before, due) = mailrs_domain::calendar::local::pinned(new_york, || {
             (
-                run(std::slice::from_ref(&offsite), &work, &nothing(), reminder - MIN),
+                run(
+                    std::slice::from_ref(&offsite),
+                    &work,
+                    &nothing(),
+                    reminder - MIN,
+                ),
                 run(std::slice::from_ref(&offsite), &work, &nothing(), reminder),
             )
         });

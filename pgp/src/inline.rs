@@ -32,6 +32,9 @@ pub struct Opened {
     pub text: Vec<u8>,
     /// The signatures the block carried, for either kind of armor.
     pub signatures: Vec<Signature>,
+    /// Whether gpg decrypted it. A `PGP MESSAGE` block can hold a message
+    /// that was only signed, which gpg opens the same way.
+    pub encrypted: bool,
 }
 
 /// Which kind of armor `body` carries, if any. A caller asks this before it
@@ -80,6 +83,7 @@ impl Pgp {
             return Err(failure(&run));
         }
         Ok(Opened {
+            encrypted: run.says("DECRYPTION_OKAY"),
             text: run.out,
             signatures,
         })

@@ -421,6 +421,8 @@ pub enum AddKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ListChange {
     Birthdays(bool),
+    /// Showed or hid the tasks with a date.
+    Tasks(bool),
     /// Ticked or unticked a calendar's check.
     Shown {
         account: AccountId,
@@ -522,6 +524,7 @@ pub struct CalendarSidebar {
     weekday_labels: Vec<gtk::Label>,
     calendar_list: gtk::Box,
     birthdays: gtk::CheckButton,
+    tasks: gtk::CheckButton,
     /// "Offline, last updated 14:32" under the mini month, hidden while
     /// nothing is wrong. Sits above `calendar_list`, not under it, so it
     /// stays on screen without scrolling whatever that list holds.
@@ -552,6 +555,10 @@ pub struct CalendarSidebar {
 impl CalendarSidebar {
     pub fn set_birthdays(&self, shown: bool) {
         self.birthdays.set_active(shown);
+    }
+
+    pub fn set_tasks(&self, shown: bool) {
+        self.tasks.set_active(shown);
     }
 
     /// `on_date` runs for a day cell, and for the mini month's own
@@ -752,6 +759,17 @@ impl CalendarSidebar {
             move |button| on_change(ListChange::Birthdays(button.is_active()))
         });
         content.append(&birthdays);
+        let tasks = gtk::CheckButton::builder()
+            .label(gettext("Tasks"))
+            .margin_start(8)
+            .margin_top(4)
+            .build();
+        crate::ui::name(&tasks, &gettext("Tasks"));
+        tasks.connect_toggled({
+            let on_change = Rc::clone(&on_change);
+            move |button| on_change(ListChange::Tasks(button.is_active()))
+        });
+        content.append(&tasks);
 
         let calendar_list = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -814,6 +832,7 @@ impl CalendarSidebar {
             weekday_labels,
             calendar_list,
             birthdays,
+            tasks,
             offline_line,
             listed: RefCell::new(Vec::new()),
             waiting_section,

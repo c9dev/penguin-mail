@@ -397,7 +397,11 @@ impl Draft {
     /// Moves the end, never before the start, and an all-day event's not
     /// before the end of its first day.
     pub fn set_end(&mut self, at: EpochMillis) {
-        let first = if self.all_day { self.start + DAY } else { self.start };
+        let first = if self.all_day {
+            self.start + DAY
+        } else {
+            self.start
+        };
         self.end = at.max(first);
     }
 
@@ -645,7 +649,10 @@ impl Draft {
         if carry {
             self.repeat = self.repeat.carried(day);
         }
-        (mailrs_domain::calendar::repeat::presets(day), self.repeat.clone())
+        (
+            mailrs_domain::calendar::repeat::presets(day),
+            self.repeat.clone(),
+        )
     }
 
     pub fn rule_changed(&self) -> bool {
@@ -1532,7 +1539,10 @@ mod tests {
         let mut draft = draft_in(Lisbon);
         draft.set_all_day(true);
         draft.pick_end_day(day(20));
-        assert_eq!((draft.start, draft.end), (utc_midnight(24), utc_midnight(25)));
+        assert_eq!(
+            (draft.start, draft.end),
+            (utc_midnight(24), utc_midnight(25))
+        );
     }
 
     #[test]
@@ -1561,7 +1571,10 @@ mod tests {
         let new_york = chrono_tz::America::New_York;
         let mut draft = fresh();
         draft.set_zone(new_york);
-        assert_eq!((draft.start_clock(), draft.end_clock()), (clock(15, 0), clock(16, 0)));
+        assert_eq!(
+            (draft.start_clock(), draft.end_clock()),
+            (clock(15, 0), clock(16, 0))
+        );
         let there = new_york
             .with_ymd_and_hms(2026, 9, 23, 15, 0, 0)
             .single()
@@ -1587,7 +1600,10 @@ mod tests {
         draft.repeat_choices(false);
         assert!(!draft.rule_changed());
         draft.repeat_choices(true);
-        assert!(draft.rule_changed(), "picking a start date does carry the choice");
+        assert!(
+            draft.rule_changed(),
+            "picking a start date does carry the choice"
+        );
     }
 
     #[test]

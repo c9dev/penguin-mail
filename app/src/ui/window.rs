@@ -40,7 +40,7 @@ use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
 use mailrs_client::offered::Filing;
-use mailrs_client::open_thread::OpenThread;
+use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, Effect, Settings};
 use mailrs_client::unread::Counted;
@@ -152,6 +152,7 @@ pub struct MainWindow {
     about: RefCell<Option<Rc<crate::ui::about::About>>>,
     /// The Contacts space.
     pub contacts: Rc<super::contacts::Contacts>,
+    pub tasks: Rc<super::tasks::Tasks>,
     /// Preferences while it is open, so another press brings it back
     /// rather than stacking a second one.
     preferences: RefCell<Option<Rc<super::preferences::dialog::Dialog>>>,
@@ -177,6 +178,9 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
+    /// A reply or forward is waiting for its message's body to arrive, so
+    /// pressing the button again does not open a second composer.
+    answer_waits: Cell<bool>,
     emptying: Cell<bool>,
     /// The folders being marked read, by account and folder, so a second
     /// click on one waits for the first run.
@@ -757,6 +761,22 @@ impl MainWindow {
                             }
                         }
                     }),
+                    open_task: Box::new({
+                        let win = weak.clone();
+                        move |id| {
+                            if let Some(win) = win.upgrade() {
+                                win.show_task_by_id(id);
+                            }
+                        }
+                    }),
+                    tick_task: Box::new({
+                        let win = weak.clone();
+                        move |id| {
+                            if let Some(win) = win.upgrade() {
+                                win.tick_task_from_calendar(id);
+                            }
+                        }
+                    }),
                 },
             );
             // Each space asks for its own width only, so the calendar's
@@ -804,6 +824,42 @@ impl MainWindow {
                 )
             };
             spaces.add_named(&contacts.page, Some("contacts"));
+            let tasks = {
+                let (open, due) = (weak.clone(), weak.clone());
+                super::tasks::Tasks::new(
+                    app,
+                    super::tasks::Hooks {
+                        open_thread: Box::new(move |account_id, thread_id, reply| {
+                            if let Some(win) = open.upgrade() {
+                                win.open_invitation_mail(account_id, thread_id.clone());
+                                if reply {
+                                    win.reply_when_ready(account_id, thread_id);
+                                }
+                            }
+                        }),
+                        due_changed: Box::new(move |count| {
+                            if let Some(win) = due.upgrade() {
+                                win.sidebar.set_due(count);
+                            }
+                        }),
+                        changed: Box::new({
+                            let weak = weak.clone();
+                            move || {
+                                if let Some(win) = weak.upgrade() {
+                                    win.refresh_task_strips();
+                                    win.refresh_task_marks();
+                                    win.calendar.reload();
+                                    // A change in a reminder's time moves the next wake.
+                                    if let Some(app) = win.app.upgrade() {
+                                        app.check_event_reminders();
+                                    }
+                                }
+                            }
+                        }),
+                    },
+                )
+            };
+            spaces.add_named(&tasks.page, Some("tasks"));
             let split = adw::OverlaySplitView::builder()
                 .sidebar_width_unit(adw::LengthUnit::Px)
                 .sidebar(&sidebar.page)
@@ -865,6 +921,15 @@ impl MainWindow {
                 .build();
             split
                 .bind_property("show-sidebar", &calendar.sidebar_button, "active")
+                .bidirectional()
+                .sync_create()
+                .build();
+            split
+                .bind_property("collapsed", &tasks.sidebar_button, "visible")
+                .sync_create()
+                .build();
+            split
+                .bind_property("show-sidebar", &tasks.sidebar_button, "active")
                 .bidirectional()
                 .sync_create()
                 .build();
@@ -991,6 +1056,7 @@ impl MainWindow {
                 // the widest seen stands for them wherever they are.
                 let buttons = Cell::new(0);
                 let contacts_on = Rc::downgrade(app);
+                let tasks_on = Rc::downgrade(app);
                 // The space needs the wider of the mail and the calendar,
                 // so switching between them leaves the panes where they
                 // are. The mail needs its list beside the conversation's
@@ -1018,6 +1084,7 @@ impl MainWindow {
                         space: match contacts_on
                             .upgrade()
                             .is_some_and(|a| a.contacts_visible.get())
+                            || tasks_on.upgrade().is_some_and(|a| a.tasks_visible.get())
                         {
                             true => 340,
                             false => mail.max(calendar),
@@ -1128,6 +1195,7 @@ impl MainWindow {
                 update_menu: gio::Menu::new(),
                 about: RefCell::new(None),
                 contacts,
+                tasks,
                 preferences: RefCell::new(None),
                 stack,
                 split,
@@ -1146,6 +1214,7 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
+                answer_waits: Cell::new(false),
                 emptying: Cell::new(false),
                 reading: RefCell::default(),
                 assistant,
@@ -2002,6 +2071,7 @@ impl MainWindow {
         }
         self.follow_sender_actions(summary.account_id);
         self.load_into(Rc::clone(&self.conversation), summary);
+        self.refresh_task_strips();
     }
 
     // ---- Actions on the selection or the open conversation -----------------
@@ -3006,7 +3076,7 @@ impl MainWindow {
     }
 
     /// Replies to or forwards the newest message in `view`.
-    pub(super) fn reply(self: &Rc<Self>, view: &ConversationView, kind: ReplyKind) {
+    pub(super) fn reply(self: &Rc<Self>, view: &Rc<ConversationView>, kind: ReplyKind) {
         self.reply_to(view, kind, None)
     }
 
@@ -3014,7 +3084,7 @@ impl MainWindow {
     /// when `only` names none.
     pub(super) fn reply_to(
         self: &Rc<Self>,
-        view: &ConversationView,
+        view: &Rc<ConversationView>,
         kind: ReplyKind,
         only: Option<&str>,
     ) {
@@ -3025,6 +3095,18 @@ impl MainWindow {
         if view.read(|open| open.loose.as_ref().is_some_and(|l| !l.has_account)) == Some(true) {
             return self.toast(&gettext("Add an account to reply or forward"));
         }
+        // A forward of a body that has not come would send the preview line
+        // and none of the files, and a reply would quote the same line.
+        match view.read(|open| open.body_state(only)).flatten() {
+            None => return,
+            Some(BodyState::Loading) => return self.answer_when_loaded(view, kind, only),
+            Some(BodyState::Failed) if kind == ReplyKind::Forward => {
+                return self.toast(&gettext(
+                    "Could not load the message, so it was not forwarded.",
+                ));
+            }
+            Some(_) => {}
+        }
         let Some(answering) = view.find(|open| open.answering(only, kind == ReplyKind::Forward))
         else {
             return;
@@ -3033,6 +3115,7 @@ impl MainWindow {
             account_id,
             target,
             delivered_to,
+            reply_to,
             text,
             html,
             thread,
@@ -3051,6 +3134,7 @@ impl MainWindow {
             &text,
             html.as_deref(),
             &thread,
+            &reply_to,
         );
         let task = if kind == ReplyKind::Forward {
             mailrs_client::settings::AccountUse::Forwards
@@ -3095,14 +3179,13 @@ impl MainWindow {
         let sync = self.core.account(account_id);
         let fetches = attachments
             .iter()
-            .enumerate()
-            .any(|(index, a)| held.get(index).is_none() && a.attachment_id.is_some());
+            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
         if fetches && sync.is_none() {
             return;
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments.into_iter().enumerate() {
+            for (index, attachment) in attachments {
                 if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
                     draft.attachments.push(compose::forwarded_file(
                         attachment,
@@ -3135,6 +3218,38 @@ impl MainWindow {
                 }
             }
             app.open_composer(draft, Signature::Add);
+        });
+    }
+
+    /// Waits for the body of the message to answer, then answers it. A reader
+    /// who opens another conversation meanwhile gets nothing.
+    fn answer_when_loaded(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        kind: ReplyKind,
+        only: Option<&str>,
+    ) {
+        let Some(target) = view.read(OpenThread::target) else {
+            return;
+        };
+        if self.answer_waits.replace(true) {
+            return;
+        }
+        if kind == ReplyKind::Forward {
+            self.toast(&gettext("Loading the message to forward…"));
+        }
+        let (this, view, only) = (Rc::clone(self), Rc::clone(view), only.map(str::to_string));
+        glib::spawn_future_local(async move {
+            while view.is_showing(&target)
+                && view.read(|open| open.body_state(only.as_deref()))
+                    == Some(Some(BodyState::Loading))
+            {
+                glib::timeout_future(reveal::REVEAL_STEP).await;
+            }
+            this.answer_waits.set(false);
+            if view.is_showing(&target) {
+                this.reply_to(&view, kind, only.as_deref());
+            }
         });
     }
 
@@ -3192,7 +3307,11 @@ impl MainWindow {
             // The row of a held message called back for this composer.
             let mut reopened = None;
             let send_at = waiting.as_ref().map(|row| row.send_at);
-            if let Some(row) = waiting.filter(|row| row.held.is_some()) {
+            // The row a composer holds open: the pass that sends what is due
+            // leaves it alone until the window closes.
+            let mut open_row = None;
+            if let Some(row) = waiting {
+                open_row = Some(row.id);
                 let (outbox, id) = (this.core.outbox(), row.id);
                 match this
                     .core
@@ -3282,6 +3401,15 @@ impl MainWindow {
                         win.hold_unchanged(id);
                     }
                 }));
+            }
+            if let Some(id) = open_row {
+                let outbox = this.core.outbox();
+                composer.on_destroy(Box::new(move || outbox.close_composer(id)));
+                if let Some(at) = send_at
+                    && locked.is_none()
+                {
+                    composer.watch_hour(at);
+                }
             }
             if let Some((notice, target)) = locked {
                 let cancel = target.map(|target| {
@@ -3769,8 +3897,33 @@ impl MainWindow {
                     ));
                 }
             };
+            // Every message of the account that has not gone out is deleted
+            // with it, so the count is not the held ones alone.
+            let outbox = this.core.outbox();
+            let unsent = match this
+                .core
+                .call(async move { outbox.unsent_count(account_id).await })
+                .await
+            {
+                Ok(unsent) => unsent,
+                Err(err) => {
+                    return this.toast(&with_reason(
+                        &gettext(
+                            "Could not check for unsent messages, so {account} stays: {reason}",
+                        ),
+                        &err,
+                        &[("account", &account.email)],
+                    ));
+                }
+            };
             let mut body = mailrs_client::offered::remove_account_body(&account, remove);
-            if let Some(line) = mailrs_client::offered::held_back_line(held) {
+            for line in [
+                mailrs_client::offered::unsent_line(unsent),
+                mailrs_client::offered::held_back_line(held),
+            ]
+            .into_iter()
+            .flatten()
+            {
                 body = format!("{body}\n\n{line}");
             }
             let title = fill(
@@ -3781,18 +3934,36 @@ impl MainWindow {
             if !question.ask(&this.window).await {
                 return;
             }
-            if held > 0 {
+            if unsent > 0 {
                 let outbox = this.core.outbox();
-                let left = this
+                let left = match this
                     .core
                     .call(async move { outbox.call_back_account(account_id).await })
                     .await
-                    .unwrap_or(held);
+                {
+                    Ok(left) => left,
+                    Err(err) => {
+                        return this.toast(&with_reason(
+                            &gettext(
+                                "Could not save its unsent messages, so {account} stays: {reason}",
+                            ),
+                            &err,
+                            &[("account", &account.email)],
+                        ));
+                    }
+                };
                 this.scheduled_changed();
-                if left > 0 {
+                let mut lines = Vec::new();
+                if left.held > 0 {
+                    lines.push(mailrs_client::offered::still_held_line(left.held));
+                }
+                if !left.unsaved.is_empty() {
+                    lines.push(mailrs_client::offered::unsaved_line(&left.unsaved));
+                }
+                if !lines.is_empty() {
                     let question = confirm(
                         &title,
-                        &mailrs_client::offered::still_held_line(left),
+                        &lines.join("\n\n"),
                         &gettext("Remove Anyway"),
                         Tone::Destructive,
                     );
@@ -4079,7 +4250,9 @@ impl MainWindow {
             .build();
         crate::ui::name(&button, &gettext("Main Menu"));
         crate::ui::name_menu_items_of(&button);
-        self.sidebar.header.pack_end(&button);
+        button.set_has_frame(false);
+        button.set_valign(gtk::Align::Center);
+        self.sidebar.header.append(&button);
     }
 
     fn install_keys(self: &Rc<Self>) {
@@ -4355,6 +4528,12 @@ impl MainWindow {
             if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
                 this.show_preferences_page(&page);
             }
+            if let Ok(mode) = std::env::var("MAILRS_DEMO_TASKS") {
+                let tasks = Rc::clone(&this.tasks);
+                glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
+                    tasks.demo_script(&mode);
+                });
+            }
             if let Ok(query) = std::env::var("MAILRS_DEMO_SEARCH") {
                 this.list.open_search();
                 this.list.search_entry.set_text(&query);
@@ -4501,6 +4680,239 @@ impl MainWindow {
 
     fn show_preferences(self: &Rc<Self>) {
         self.show_preferences_for(None);
+    }
+
+    /// Says which tasks a reply just finished, with Undo.
+    pub(super) fn tasks_answered(self: &Rc<Self>, done: Vec<mailrs_client::tasks::Done>) {
+        let Some((first, _)) = done.first() else {
+            return;
+        };
+        self.tasks.reload();
+        let words = match done.len() {
+            1 => fill(
+                &gettext("Sent. Task done: {task}"),
+                &[("task", &first.title)],
+            ),
+            n => fill_plural(
+                "Sent. {count} task done",
+                "Sent. {count} tasks done",
+                n,
+                &[("count", &n.to_string())],
+            ),
+        };
+        self.offer_task_undo(&words, done);
+    }
+
+    /// Says `words` in a toast with Undo, which opens each task of `done`
+    /// again and takes the copy a repeat made.
+    fn offer_task_undo(self: &Rc<Self>, words: &str, done: Vec<mailrs_client::tasks::Done>) {
+        let toast = adw::Toast::builder()
+            .title(toast_title(words))
+            .button_label(gettext("Undo"))
+            .timeout(8)
+            .build();
+        let weak = Rc::downgrade(self);
+        toast.connect_button_clicked(move |_| {
+            let Some(win) = weak.upgrade() else { return };
+            let done = done.clone();
+            let core = Rc::clone(&win.core);
+            glib::spawn_future_local(async move {
+                let _ = core
+                    .write(move |c| {
+                        done.iter().try_for_each(|(task, next)| {
+                            mailrs_store::tasks::untick(c, task.id, next.as_ref())
+                        })
+                    })
+                    .await;
+                win.tasks.reload();
+            });
+        });
+        self.toasts.add_toast(toast);
+    }
+
+    /// Ticks a task from its ring in the calendar's Tasks row, with Undo.
+    pub(super) fn tick_task_from_calendar(self: &Rc<Self>, id: i64) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let today = chrono::Local::now().date_naive();
+            let ticked = this
+                .core
+                .write(move |c| {
+                    let Some(task) = mailrs_store::tasks::tasks(c)?
+                        .into_iter()
+                        .find(|t| t.id == id && !t.is_done())
+                    else {
+                        return Ok(None);
+                    };
+                    let next = mailrs_client::tasks::repeat::next_copy(&task, today);
+                    let made = mailrs_store::tasks::tick(c, id, mailrs_sync::now_millis(), next)?;
+                    Ok(Some((task, made.next)))
+                })
+                .await;
+            let Ok(Some((task, next))) = ticked else {
+                return;
+            };
+            this.tasks.reload();
+            let words = fill(&gettext("Done: “{title}”"), &[("title", &task.title)]);
+            this.offer_task_undo(&words, vec![(task, next)]);
+        });
+    }
+
+    /// Shows one task on the Tasks page, from a reminder.
+    pub fn show_task_by_id(self: &Rc<Self>, id: i64) {
+        self.show_space(mailrs_client::settings::Space::Tasks);
+        self.tasks.show_task(id);
+    }
+
+    /// Draws the strip of each open task made from the open conversation
+    /// above its first message, and takes them away when there is none. An
+    /// answer for a conversation the person has left is dropped.
+    pub(super) fn refresh_task_strips(self: &Rc<Self>) {
+        let strips = self.conversation.task_strips.clone();
+        let Some((account_id, thread_id)) = self
+            .conversation
+            .read(|open| (open.account_id, open.thread_id.clone()))
+        else {
+            strips.set_visible(false);
+            self.conversation.set_task_added(false);
+            return;
+        };
+        let target = mailrs_domain::Target::thread(account_id, thread_id.clone());
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let key = thread_id.clone();
+            let found = this
+                .core
+                .read(move |c| {
+                    Ok((
+                        mailrs_store::tasks::for_thread(c, account_id, &key)?,
+                        mailrs_store::tasks::lists(c)?,
+                    ))
+                })
+                .await;
+            let Ok((tasks, lists)) = found else { return };
+            if !this.conversation.is_showing(&target) {
+                return;
+            }
+            while let Some(child) = strips.first_child() {
+                strips.remove(&child);
+            }
+            let today = chrono::Local::now().date_naive();
+            for task in tasks.into_iter().filter(|t| !t.is_done()) {
+                let list = lists.iter().find(|l| l.id == task.list_id);
+                strips.append(&crate::ui::tasks::strip(
+                    &this.tasks,
+                    &this,
+                    &task,
+                    list,
+                    today,
+                ));
+            }
+            let any = strips.first_child().is_some();
+            strips.set_visible(any);
+            this.conversation.set_task_added(any);
+        });
+    }
+
+    /// Marks the list rows of conversations that have a task still open.
+    pub(super) fn refresh_task_marks(self: &Rc<Self>) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let found = this.core.read(mailrs_store::tasks::open_threads).await;
+            if let Ok(found) = found {
+                this.list.set_tasked(found.into_iter().collect());
+            }
+        });
+    }
+
+    /// Opens the New Task popover for the newest message of `view`, filled
+    /// from what the message says. A bill or a deadline gives its date.
+    pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
+        use mailrs_domain::Role;
+        let Some((account_id, thread_id, meta)) = view
+            .read(|open| {
+                let meta = match &open.only_message {
+                    Some(id) => open.messages.iter().find(|m| &m.id == id),
+                    None => open.messages.last(),
+                };
+                meta.cloned()
+                    .map(|m| (open.account_id, open.thread_id.clone(), m))
+            })
+            .flatten()
+        else {
+            return;
+        };
+        let (this, view) = (Rc::clone(self), Rc::clone(view));
+        glib::spawn_future_local(async move {
+            let id = meta.id.clone();
+            let booking = this
+                .core
+                .read(move |c| mailrs_store::bookings::for_message(c, account_id, &id))
+                .await
+                .ok()
+                .and_then(|rows| rows.into_iter().next())
+                .map(|row| row.booking);
+            let suggested = mailrs_client::tasks::suggest::from_message(&meta, booking.as_ref());
+            let outgoing = meta.in_role(Role::Sent);
+            let party = match (outgoing, meta.to.first(), &meta.from) {
+                (true, Some(to), _) => to.clone(),
+                (_, _, Some(from)) => from.clone(),
+                _ => mailrs_domain::Address {
+                    name: None,
+                    email: String::new(),
+                },
+            };
+            let link = mailrs_store::tasks::Link {
+                account_id: Some(account_id),
+                thread_id,
+                message_id: meta.id.clone(),
+                from: party,
+                subject: meta.subject.clone(),
+                snippet: meta.snippet.clone(),
+                sent_at: Some(meta.date).filter(|d| *d > 0),
+                outgoing,
+            };
+            let anchor = view.add_task_anchor();
+            this.tasks.new_task_popover(&anchor, link, suggested);
+        });
+    }
+
+    /// Replies to the conversation just opened, once its bodies have
+    /// arrived: the reply needs the newest message's text. It answers
+    /// only the conversation it was asked for, and drops the reply when
+    /// the person moves to another one.
+    fn reply_when_ready(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
+        let target = mailrs_domain::Target::thread(account_id, thread_id);
+        let weak = Rc::downgrade(self);
+        let (looks, seen) = (std::cell::Cell::new(0), std::cell::Cell::new(false));
+        glib::timeout_add_local(std::time::Duration::from_millis(150), move || {
+            let Some(win) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            looks.set(looks.get() + 1);
+            let showing = win.conversation.is_showing(&target);
+            let ready = showing
+                && win
+                    .conversation
+                    .find(|open| open.answering(None, false))
+                    .is_some();
+            let next = reply_wait(looks.get(), showing, seen.get(), ready);
+            seen.set(seen.get() || showing);
+            match next {
+                ReplyWait::Keep => glib::ControlFlow::Continue,
+                ReplyWait::Stop => glib::ControlFlow::Break,
+                ReplyWait::Reply => {
+                    win.reply(&win.conversation, ReplyKind::Reply);
+                    glib::ControlFlow::Break
+                }
+                ReplyWait::GiveUp => {
+                    win.toast(&gettext(
+                        "The message did not load, so there is nothing to reply to yet",
+                    ));
+                    glib::ControlFlow::Break
+                }
+            }
+        });
     }
 
     /// Switches to Mail and opens thread `thread_id` wherever it is filed,
@@ -5388,9 +5800,39 @@ fn arranged_room(
     room::Room::new(assistant_split, decide, apply)
 }
 
+/// What a reply waiting for its conversation does at one look.
+#[derive(Debug, PartialEq, Eq)]
+enum ReplyWait {
+    Keep,
+    Reply,
+    /// The person moved to another conversation: the reply is not theirs to get.
+    Stop,
+    GiveUp,
+}
+
+/// `looks` counts looks so far; `seen` is whether the conversation was
+/// on screen at an earlier look.
+fn reply_wait(looks: u32, showing: bool, seen: bool, ready: bool) -> ReplyWait {
+    match (showing, seen) {
+        (false, true) => ReplyWait::Stop,
+        (true, _) if ready => ReplyWait::Reply,
+        _ if looks >= 20 => ReplyWait::GiveUp,
+        _ => ReplyWait::Keep,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reply_waits_for_its_own_conversation_and_drops_when_the_reader_leaves() {
+        // Another conversation is open and ready: this reply is not for it.
+        assert_eq!(reply_wait(1, false, false, false), ReplyWait::Keep);
+        assert_eq!(reply_wait(2, true, false, true), ReplyWait::Reply);
+        assert_eq!(reply_wait(3, false, true, false), ReplyWait::Stop);
+        assert_eq!(reply_wait(20, true, true, false), ReplyWait::GiveUp);
+    }
 
     #[cfg(not(windows))]
     #[test]

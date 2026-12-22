@@ -1214,7 +1214,12 @@ mod tests {
             end: lisbon(2026, 10, 1, 9, 15),
             ..standup(&["RRULE:FREQ=DAILY;UNTIL=20261030"])
         };
-        let got = expand_in(&event, lisbon(2026, 10, 28, 0, 0), lisbon(2026, 11, 3, 0, 0), Lisbon);
+        let got = expand_in(
+            &event,
+            lisbon(2026, 10, 28, 0, 0),
+            lisbon(2026, 11, 3, 0, 0),
+            Lisbon,
+        );
         assert_eq!(
             got.last().map(|(start, _)| *start),
             Some(lisbon(2026, 10, 30, 9, 0))
@@ -1226,11 +1231,14 @@ mod tests {
         let event = Event {
             start: lisbon(2026, 10, 1, 9, 0),
             end: lisbon(2026, 10, 1, 10, 0),
-            ..standup(&[
-                "RDATE;TZID=Europe/Lisbon:20261008T090000,20261020T090000,20261020T090000",
-            ])
+            ..standup(&["RDATE;TZID=Europe/Lisbon:20261008T090000,20261020T090000,20261020T090000"])
         };
-        let got = expand_in(&event, lisbon(2026, 9, 1, 0, 0), lisbon(2026, 12, 1, 0, 0), Lisbon);
+        let got = expand_in(
+            &event,
+            lisbon(2026, 9, 1, 0, 0),
+            lisbon(2026, 12, 1, 0, 0),
+            Lisbon,
+        );
         assert_eq!(
             got.iter().map(|(start, _)| *start).collect::<Vec<_>>(),
             vec![
@@ -1257,7 +1265,11 @@ mod tests {
                 Lisbon,
             ));
         });
-        assert!(answer.recv_timeout(std::time::Duration::from_secs(2)).is_ok());
+        assert!(
+            answer
+                .recv_timeout(std::time::Duration::from_secs(2))
+                .is_ok()
+        );
     }
 
     #[test]
@@ -1266,7 +1278,12 @@ mod tests {
             end: lisbon(2026, 10, 19, 9, 0),
             ..standup(&["RRULE:FREQ=DAILY;COUNT=3"])
         };
-        let got = expand_in(&event, lisbon(2026, 10, 19, 9, 0), lisbon(2026, 10, 20, 9, 0), Lisbon);
+        let got = expand_in(
+            &event,
+            lisbon(2026, 10, 19, 9, 0),
+            lisbon(2026, 10, 20, 9, 0),
+            Lisbon,
+        );
         assert_eq!(got.len(), 1);
     }
 

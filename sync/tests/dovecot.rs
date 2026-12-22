@@ -841,7 +841,10 @@ impl<'a> Run<'a> {
             .send_draft(&replaced.draft_id)
             .await
             .expect("send the draft");
-        assert!(sent.is_some(), "the draft was there to send");
+        assert!(
+            matches!(sent, mailrs_sync::DraftSent::Sent(_)),
+            "the draft was there to send"
+        );
         let caught = self
             .sink
             .find(&self.id("draft-2"))

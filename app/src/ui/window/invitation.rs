@@ -68,9 +68,14 @@ impl MainWindow {
             ),
             None => gettext("Decline every meeting of this series?"),
         };
-        crate::ui::confirm::confirm(&heading, "", &gettext("Decline"), crate::ui::confirm::Tone::Destructive)
-            .ask(&self.window)
-            .await
+        crate::ui::confirm::confirm(
+            &heading,
+            "",
+            &gettext("Decline"),
+            crate::ui::confirm::Tone::Destructive,
+        )
+        .ask(&self.window)
+        .await
     }
 
     /// Sends the answer and says where it went.

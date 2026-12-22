@@ -927,7 +927,15 @@ async fn an_answer_for_one_date_leaves_the_card_of_the_series_alone() {
         .await
         .unwrap();
     invitations
-        .answer(h.account_id, &series, &me(), Answer::Yes, Scope::Series, None, 1_000)
+        .answer(
+            h.account_id,
+            &series,
+            &me(),
+            Answer::Yes,
+            Scope::Series,
+            None,
+            1_000,
+        )
         .await
         .unwrap();
     h.fake.with(|s| s.sent.clear());
@@ -938,7 +946,15 @@ async fn an_answer_for_one_date_leaves_the_card_of_the_series_alone() {
         .await
         .unwrap();
     invitations
-        .answer(h.account_id, &date, &me(), Answer::No, Scope::Occurrence, None, 2_000)
+        .answer(
+            h.account_id,
+            &date,
+            &me(),
+            Answer::No,
+            Scope::Occurrence,
+            None,
+            2_000,
+        )
         .await
         .unwrap();
 
@@ -987,7 +1003,8 @@ async fn a_mail_from_another_sender_with_a_high_sequence_does_not_hide_the_real_
         .open(h.account_id, "m1", &invite(0, "20260310T090000Z"), 1_000)
         .await
         .unwrap();
-    let stranger = invite(9, "20260312T090000Z").replace("priya@example.com", "mallory@evil.example");
+    let stranger =
+        invite(9, "20260312T090000Z").replace("priya@example.com", "mallory@evil.example");
     invitations
         .open(h.account_id, "m2", &stranger, 2_000)
         .await
@@ -1027,12 +1044,11 @@ async fn a_proposal_of_another_time_changes_nothing_the_card_remembers() {
         .unwrap();
     assert_eq!(proposal.change, None);
     let account = h.account_id;
-    let saved = h
-        .db
-        .read(move |c| mailrs_store::invitations::saved(c, account, UID))
-        .await
-        .unwrap()
-        .unwrap();
+    let saved =
+        h.db.read(move |c| mailrs_store::invitations::saved(c, account, UID))
+            .await
+            .unwrap()
+            .unwrap();
     assert_eq!(saved.message_id, "m1", "the proposal is not the meeting");
 }
 

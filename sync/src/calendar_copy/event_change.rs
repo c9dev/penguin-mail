@@ -433,11 +433,7 @@ impl<A: Accounts> CalendarCopy<A> {
                     .await?,
             );
         }
-        let notify = forced(
-            occurrences.first().map(|o| &*o.event),
-            quiet,
-            choice.notify,
-        );
+        let notify = forced(occurrences.first().map(|o| &*o.event), quiet, choice.notify);
         self.write_steps(account_id, steps, notify, undo).await
     }
 

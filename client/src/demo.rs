@@ -3086,6 +3086,262 @@ impl SampleContact {
     }
 }
 
+/// One demo task, counted in days from today. `mail` names the subject of
+/// the message it came from.
+struct DemoTask {
+    title: &'static str,
+    day: Option<i64>,
+    list: usize,
+    mail: Option<&'static str>,
+    remind: Option<(u32, u32)>,
+    repeat: Option<mailrs_store::tasks::Repeat>,
+    steps: &'static [(&'static str, bool)],
+    notes: &'static str,
+    done: bool,
+}
+
+/// The demo's task lists, with their place in the calendar palette.
+const DEMO_LISTS: [(&str, usize); 5] = [
+    ("Personal", 5),
+    ("House", 9),
+    ("Work", 6),
+    ("Lisbon offsite", 2),
+    ("Allotment", 1),
+];
+
+const DEMO_TASKS: [DemoTask; 13] = [
+    DemoTask {
+        title: "Answer Harbor Lane about the lease",
+        day: Some(-1),
+        list: 0,
+        mail: Some("Question about the lease renewal"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Send Priya the offsite budget",
+        day: Some(0),
+        list: 2,
+        mail: Some("Offsite logistics"),
+        remind: Some((14, 0)),
+        repeat: None,
+        steps: &[
+            ("Get the hotel quote", true),
+            ("Add the train tickets", false),
+            ("Check the total with Jonas", false),
+        ],
+        notes: "Needed for the board pack. Last year's sheet is in the shared folder.",
+        done: false,
+    },
+    DemoTask {
+        title: "Pick a venue from Priya's shortlist",
+        day: Some(0),
+        list: 3,
+        mail: Some("Offsite logistics"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Water the greenhouse",
+        day: Some(0),
+        list: 4,
+        mail: None,
+        remind: Some((18, 0)),
+        repeat: Some(mailrs_store::tasks::Repeat::Weekly),
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Book the boiler service",
+        day: Some(0),
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Write the agenda for the client workshop",
+        day: Some(1),
+        list: 2,
+        mail: None,
+        remind: Some((9, 0)),
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Pack boots and layers for the hike",
+        day: Some(2),
+        list: 0,
+        mail: Some("Saturday hike?"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Print the offsite name badges",
+        day: Some(2),
+        list: 3,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[
+            ("Get the guest list", true),
+            ("Order the holders", true),
+            ("Print two spares", false),
+        ],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Order seed potatoes",
+        day: Some(5),
+        list: 4,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Renew the parking permit",
+        day: Some(8),
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Find a better desk lamp",
+        day: None,
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Read the new expenses policy",
+        day: None,
+        list: 2,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Confirm the train to Porto",
+        day: Some(0),
+        list: 0,
+        mail: Some("Your train to Porto"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: true,
+    },
+];
+
+/// Writes the demo's task lists and tasks, with the days counted from
+/// `today`. A task made from a message names a message the demo holds.
+pub fn seed_tasks(conn: &Connection, now: EpochMillis) -> Result<()> {
+    use mailrs_store::tasks::{self as store, Link, List, Step, Task};
+    let today = chrono::Local::now().date_naive();
+    let mut lists = Vec::new();
+    for (name, hue) in DEMO_LISTS {
+        let color = mailrs_domain::calendar::EVENT_COLORS[hue].1.to_string();
+        lists.push(store::save_list(
+            conn,
+            &List {
+                id: 0,
+                name: name.into(),
+                color,
+                position: 0,
+            },
+        )?);
+    }
+    for (at, demo) in DEMO_TASKS.iter().enumerate() {
+        let mut task = Task::new(
+            lists[demo.list],
+            demo.title,
+            now - ((DEMO_TASKS.len() - at) as i64) * 60_000,
+        );
+        task.due = demo.day.map(|d| today + chrono::Duration::days(d));
+        task.remind = demo
+            .remind
+            .and_then(|(h, m)| chrono::NaiveTime::from_hms_opt(h, m, 0));
+        task.repeat = demo.repeat;
+        task.notes = demo.notes.into();
+        task.steps = demo
+            .steps
+            .iter()
+            .map(|(t, d)| Step {
+                id: 0,
+                title: (*t).into(),
+                done: *d,
+            })
+            .collect();
+        task.done_at = demo.done.then_some(now - 3_600_000);
+        if let Some(subject) = demo.mail {
+            let found = conn
+                .query_row(
+                    "SELECT m.account_id, m.thread_id, m.id, m.from_name, m.from_addr, m.subject, m.snippet, m.date, \
+                            m.to_addrs, (m.from_addr = a.email) FROM messages m JOIN accounts a ON a.id = m.account_id \
+                     WHERE m.subject = ?1 ORDER BY m.date LIMIT 1",
+                    [subject],
+                    |row| {
+                        let outgoing: bool = row.get(9)?;
+                        let to: Vec<mailrs_domain::Address> =
+                            serde_json::from_str(&row.get::<_, String>(8)?).unwrap_or_default();
+                        let from = match (outgoing, to.into_iter().next()) {
+                            (true, Some(first)) => first,
+                            _ => mailrs_domain::Address {
+                                name: row.get(3)?,
+                                email: row.get::<_, Option<String>>(4)?.unwrap_or_default(),
+                            },
+                        };
+                        Ok(Link {
+                            account_id: row.get(0)?,
+                            thread_id: row.get(1)?,
+                            message_id: row.get(2)?,
+                            from,
+                            subject: row.get(5)?,
+                            snippet: row.get(6)?,
+                            sent_at: row.get(7)?,
+                            outgoing,
+                        })
+                    },
+                )
+                .ok();
+            task.done_on_reply = found.is_some();
+            task.link = found;
+        }
+        store::save(conn, &task)?;
+    }
+    Ok(())
+}
+
 /// Writes the demo address books, with a photo on disk for the contacts
 /// that have one. A photo that cannot be written leaves that contact with
 /// initials, which is what a real one with no photo shows.
@@ -3477,6 +3733,7 @@ impl Sample {
             calendar: self.invitation.as_ref().map(|invite| (invite.ics)(now)),
             provenance: Provenance {
                 delivered_to: None,
+                reply_to: None,
                 mailed_by: Some(sender_domain(self.from.1)),
                 signed_by: Some(sender_domain(self.from.1)),
                 encrypted: Some(!self.in_the_clear),

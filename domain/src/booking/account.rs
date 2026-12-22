@@ -938,7 +938,10 @@ mod tests {
         let july = NaiveDate::from_ymd_opt(2026, 7, 15);
         assert_eq!(find_date("avant le 15 juil. 2026", june), july);
         assert_eq!(find_date("15 juillet 2026", june), july);
-        assert_eq!(find_date("15 juin 2026", june), NaiveDate::from_ymd_opt(2026, 6, 15));
+        assert_eq!(
+            find_date("15 juin 2026", june),
+            NaiveDate::from_ymd_opt(2026, 6, 15)
+        );
         let from = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
         assert_eq!(
             find_date("15 de dezembro de 2026", from),
