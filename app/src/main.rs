@@ -84,7 +84,7 @@ fn usage() -> String {
 /// runtime's own table before main runs. `_wputenv_s` updates that table;
 /// `set_var` still runs so children see the variable too.
 #[cfg(target_os = "windows")]
-fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
+pub(crate) fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
     use std::os::windows::ffi::OsStrExt;
     unsafe { std::env::set_var(name, &value) };
     let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
@@ -650,6 +650,17 @@ mod tests {
     #[cfg(unix)]
     use super::path_from_variant;
     use super::{FileKind, NamedFile, file_kind, named_file};
+
+    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
+    /// language choice reaches gettext through it.
+    #[cfg(windows)]
+    #[test]
+    fn putenv_reaches_the_c_runtimes_getenv() {
+        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
+        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
+        assert!(!found.is_null());
+        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
+    }
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
