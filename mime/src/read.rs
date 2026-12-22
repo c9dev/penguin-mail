@@ -723,6 +723,107 @@ mod tests {
         String::from_utf8_lossy(raw).into_owned()
     }
 
+    const PICTURE: &str = "--b\r\nContent-Type: image/jpeg; name=p.jpg\r\n\
+        Content-Disposition: inline; filename=p.jpg\r\nContent-Transfer-Encoding: base64\r\n\r\n/9j/4AAQ\r\n";
+
+    fn mixed(parts: &[&str]) -> Vec<u8> {
+        format!(
+            "Content-Type: multipart/mixed; boundary=b\r\n\r\n{}--b--\r\n",
+            parts.concat()
+        )
+        .into_bytes()
+    }
+
+    #[test]
+    fn a_file_name_loses_the_characters_that_disguise_its_kind() {
+        let raw = mixed(&[
+            "--b\r\nContent-Type: text/plain\r\n\r\nSee attached.\r\n",
+            "--b\r\nContent-Type: application/octet-stream\r\n\
+             Content-Disposition: attachment; filename*=utf-8''invoice%E2%80%AEfdp.exe\r\n\r\nMZ\r\n",
+            "--b\r\nContent-Type: message/rfc822\r\n\
+             Content-Disposition: attachment; filename*=utf-8''bill%E2%80%AEfdp.eml\r\n\r\n\
+             Subject: inner\r\n\r\nHi\r\n",
+            "--b\r\nContent-Type: image/png\r\n\
+             Content-Disposition: attachment; filename*=utf-8''%E2%80%AE%E2%80%8B\r\n\r\nPNG\r\n",
+        ]);
+        let names: Vec<String> = read(&raw)
+            .attachments
+            .into_iter()
+            .map(|a| a.filename)
+            .collect();
+        assert_eq!(names[0], "invoicefdp.exe");
+        assert_eq!(names[1], "billfdp.eml");
+        assert_eq!(
+            names[2], "image.png",
+            "a name of nothing visible is no name"
+        );
+    }
+
+    #[test]
+    fn text_after_a_picture_joins_the_text_before_it() {
+        let raw = mixed(&[
+            "--b\r\nContent-Type: text/plain\r\n\r\nBefore\r\n",
+            PICTURE,
+            "--b\r\nContent-Type: text/plain\r\n\r\nAfter\r\n",
+        ]);
+        let body = read(&raw);
+        assert_eq!(body.text.as_deref(), Some("Before\n\nAfter"));
+        assert_eq!(body.attachments.len(), 1, "the picture alone is a file");
+    }
+
+    #[test]
+    fn html_after_a_picture_joins_the_html_before_it() {
+        let raw = format!(
+            "Content-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\nContent-Type: text/plain\r\n\r\nBefore\r\n\
+             --a\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n\
+             --b\r\nContent-Type: text/html\r\n\r\n<p>Before</p>\r\n{PICTURE}\
+             --b\r\nContent-Type: text/html\r\n\r\n<p>After</p>\r\n--b--\r\n--a--\r\n"
+        );
+        let html = read(raw.as_bytes()).html.unwrap();
+        assert!(
+            html.contains("<p>Before</p>") && html.contains("<p>After</p>"),
+            "{html}"
+        );
+        assert!(html.find("Before") < html.find("After"));
+    }
+
+    #[test]
+    fn a_footer_after_the_alternatives_shows_under_the_text_and_in_the_html() {
+        let raw: &str = "Content-Type: multipart/mixed; boundary=m\r\n\r\n--m\r\n\
+             Content-Type: multipart/alternative; boundary=a\r\n\r\n\
+             --a\r\nContent-Type: text/plain\r\n\r\nHello\r\n\
+             --a\r\nContent-Type: text/html\r\n\r\n<p>Hello</p>\r\n--a--\r\n\
+             --m\r\nContent-Type: text/plain\r\n\r\nTo leave <the> list, write us.\r\n--m--\r\n";
+        let body = read(raw.as_bytes());
+        assert_eq!(
+            body.text.as_deref(),
+            Some("Hello\n\nTo leave <the> list, write us.")
+        );
+        let html = body.html.unwrap();
+        assert!(
+            html.contains("To leave &lt;the&gt; list, write us."),
+            "{html}"
+        );
+    }
+
+    #[test]
+    fn the_two_alternatives_are_not_added_together() {
+        let raw = b"Content-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\nContent-Type: text/plain\r\n\r\nHello\r\n\
+            --a\r\nContent-Type: text/plain\r\n\r\nHello again\r\n--a--\r\n";
+        assert_eq!(read(raw).text.as_deref(), Some("Hello"));
+    }
+
+    #[test]
+    fn the_reply_to_header_reaches_the_body() {
+        let raw = b"From: noreply@shop.example\r\nReply-To: Sam <customer@example.org>, help@example.org\r\n\r\nHi";
+        let reply_to = read(raw).provenance.reply_to.expect("read");
+        let emails: Vec<&str> = reply_to.iter().map(|a| a.email.as_str()).collect();
+        assert_eq!(emails, ["customer@example.org", "help@example.org"]);
+        assert_eq!(reply_to[0].name.as_deref(), Some("Sam"));
+        let none = read(b"From: a@example.org\r\n\r\nHi").provenance.reply_to;
+        assert_eq!(none, Some(vec![]));
+    }
+
     /// One parse hands back what `read` and `files` give in two.
     #[test]
     fn opened_gives_the_body_and_files_of_a_full_read_in_one_parse() {

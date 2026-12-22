@@ -340,6 +340,19 @@ async fn metadata_carries_the_marks_the_headers_and_the_threading_links() {
 }
 
 #[tokio::test]
+async fn a_message_read_by_its_structure_keeps_its_reply_to() {
+    let (fake, ews) = adapter().await;
+    let with_reply_to = MIME.replace(
+        "RnJvbTogYW5uQGV4YW1wbGUuY29tDQpTdWJqZWN0OiBIaQ0KDQpIZWxsbw0K",
+        "RnJvbTogYW5uQGV4YW1wbGUuY29tDQpSZXBseS1UbzogZGVza0BleGFtcGxlLm9yZw0KU3ViamVjdDogSGkNCg0KSGVsbG8NCg==",
+    );
+    fake.respond("GetItem", &with_reply_to);
+    let parts = ews.fetch_structure("ID-A").await.unwrap();
+    let reply_to = mailrs_mime::body(&parts).provenance.reply_to.unwrap();
+    assert_eq!(reply_to[0].email, "desk@example.org");
+}
+
+#[tokio::test]
 async fn raw_messages_and_their_structure_come_from_the_mime() {
     let (fake, ews) = adapter().await;
     fake.respond("GetItem", MIME);

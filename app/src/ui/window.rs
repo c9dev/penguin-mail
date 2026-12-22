@@ -40,7 +40,7 @@ use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
 use mailrs_client::offered::Filing;
-use mailrs_client::open_thread::OpenThread;
+use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, Effect, Settings};
 use mailrs_client::unread::Counted;
@@ -177,6 +177,9 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
+    /// A reply or forward is waiting for its message's body to arrive, so
+    /// pressing the button again does not open a second composer.
+    answer_waits: Cell<bool>,
     emptying: Cell<bool>,
     /// The folders being marked read, by account and folder, so a second
     /// click on one waits for the first run.
@@ -1146,6 +1149,7 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
+                answer_waits: Cell::new(false),
                 emptying: Cell::new(false),
                 reading: RefCell::default(),
                 assistant,
@@ -3006,7 +3010,7 @@ impl MainWindow {
     }
 
     /// Replies to or forwards the newest message in `view`.
-    pub(super) fn reply(self: &Rc<Self>, view: &ConversationView, kind: ReplyKind) {
+    pub(super) fn reply(self: &Rc<Self>, view: &Rc<ConversationView>, kind: ReplyKind) {
         self.reply_to(view, kind, None)
     }
 
@@ -3014,7 +3018,7 @@ impl MainWindow {
     /// when `only` names none.
     pub(super) fn reply_to(
         self: &Rc<Self>,
-        view: &ConversationView,
+        view: &Rc<ConversationView>,
         kind: ReplyKind,
         only: Option<&str>,
     ) {
@@ -3025,6 +3029,18 @@ impl MainWindow {
         if view.read(|open| open.loose.as_ref().is_some_and(|l| !l.has_account)) == Some(true) {
             return self.toast(&gettext("Add an account to reply or forward"));
         }
+        // A forward of a body that has not come would send the preview line
+        // and none of the files, and a reply would quote the same line.
+        match view.read(|open| open.body_state(only)).flatten() {
+            None => return,
+            Some(BodyState::Loading) => return self.answer_when_loaded(view, kind, only),
+            Some(BodyState::Failed) if kind == ReplyKind::Forward => {
+                return self.toast(&gettext(
+                    "Could not load the message, so it was not forwarded.",
+                ));
+            }
+            Some(_) => {}
+        }
         let Some(answering) = view.find(|open| open.answering(only, kind == ReplyKind::Forward))
         else {
             return;
@@ -3033,6 +3049,7 @@ impl MainWindow {
             account_id,
             target,
             delivered_to,
+            reply_to,
             text,
             html,
             thread,
@@ -3051,6 +3068,7 @@ impl MainWindow {
             &text,
             html.as_deref(),
             &thread,
+            &reply_to,
         );
         let task = if kind == ReplyKind::Forward {
             mailrs_client::settings::AccountUse::Forwards
@@ -3095,14 +3113,13 @@ impl MainWindow {
         let sync = self.core.account(account_id);
         let fetches = attachments
             .iter()
-            .enumerate()
-            .any(|(index, a)| held.get(index).is_none() && a.attachment_id.is_some());
+            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
         if fetches && sync.is_none() {
             return;
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments.into_iter().enumerate() {
+            for (index, attachment) in attachments {
                 if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
                     draft.attachments.push(compose::forwarded_file(
                         attachment,
@@ -3135,6 +3152,38 @@ impl MainWindow {
                 }
             }
             app.open_composer(draft, Signature::Add);
+        });
+    }
+
+    /// Waits for the body of the message to answer, then answers it. A reader
+    /// who opens another conversation meanwhile gets nothing.
+    fn answer_when_loaded(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        kind: ReplyKind,
+        only: Option<&str>,
+    ) {
+        let Some(target) = view.read(OpenThread::target) else {
+            return;
+        };
+        if self.answer_waits.replace(true) {
+            return;
+        }
+        if kind == ReplyKind::Forward {
+            self.toast(&gettext("Loading the message to forward…"));
+        }
+        let (this, view, only) = (Rc::clone(self), Rc::clone(view), only.map(str::to_string));
+        glib::spawn_future_local(async move {
+            while view.is_showing(&target)
+                && view.read(|open| open.body_state(only.as_deref()))
+                    == Some(Some(BodyState::Loading))
+            {
+                glib::timeout_future(reveal::REVEAL_STEP).await;
+            }
+            this.answer_waits.set(false);
+            if view.is_showing(&target) {
+                this.reply_to(&view, kind, only.as_deref());
+            }
         });
     }
 

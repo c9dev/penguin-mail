@@ -382,8 +382,21 @@ impl<G: GraphApi> Microsoft<G> {
             });
         }
         self.remember(id, handles);
+        // Graph answers no headers, only the address `Reply-To` named.
+        let headers = match got.reply_to.is_empty() {
+            true => Vec::new(),
+            false => {
+                let list: Vec<String> = got
+                    .reply_to
+                    .iter()
+                    .filter_map(|r| r.email_address.address.as_deref())
+                    .map(str::to_string)
+                    .collect();
+                vec![("Reply-To".to_string(), list.join(", "))]
+            }
+        };
         Ok(Parts {
-            headers: Vec::new(),
+            headers,
             root: Part {
                 mime_type: "multipart/mixed".into(),
                 children,

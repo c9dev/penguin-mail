@@ -22,6 +22,13 @@ fn with_a_pdf() -> MessageBody {
             attachment_id: Some("h1".into()),
             content_id: None,
         }],
+        provenance: mailrs_domain::Provenance {
+            reply_to: Some(vec![mailrs_domain::Address {
+                name: None,
+                email: "desk@example.org".into(),
+            }]),
+            ..Default::default()
+        },
         ..MessageBody::default()
     }
 }
@@ -45,6 +52,8 @@ async fn the_structure_gives_the_body_the_raw_message_gives() {
         .remove(0)
         .bytes;
     assert_eq!(from_structure, mailrs_mime::read(&raw));
+    let reply_to = from_structure.provenance.reply_to.as_ref().unwrap();
+    assert_eq!(reply_to[0].email, "desk@example.org");
     assert_eq!(
         h.fake
             .with(|s| s.usage.calls_to("users.messages.attachments.get")),
@@ -599,11 +608,19 @@ async fn a_seeded_provenance_reads_back_on_the_raw_message() {
     let h = harness().await;
     let provenance = mailrs_domain::Provenance {
         delivered_to: Some(vec![]),
+        reply_to: Some(vec![mailrs_domain::Address {
+            name: Some("Sam".into()),
+            email: "sam@fernwood.example".into(),
+        }]),
         mailed_by: Some("fernwood.example".into()),
         signed_by: Some("fernwood.example".into()),
         encrypted: Some(false),
-        // Read from the message, so a message with no such header says so.
-        authentication: Some(Default::default()),
+        // Read from the message. Only a dkim=pass clause names a signer.
+        authentication: Some(mailrs_domain::Authentication {
+            server: Some("mx.fernwood.example".into()),
+            dkim: vec!["fernwood.example".into()],
+            ..Default::default()
+        }),
         hops: Vec::new(),
     };
     h.fake.with(|s| {
