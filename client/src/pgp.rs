@@ -74,7 +74,7 @@ pub fn open(pgp: &Pgp, opening: Opening, raw: &[u8], body: &MessageBody) -> Resu
             let (_, ciphertext) = protection::wrapper_parts(raw).ok_or(Refusal::Unreadable)?;
             let opened = pgp.decrypt(ciphertext).map_err(refusal)?;
             Ok(Found {
-                encrypted: true,
+                encrypted: opened.encrypted,
                 signatures: opened.signatures.iter().map(signed).collect(),
                 part: Part::Entity(opened.part),
             })
@@ -83,9 +83,9 @@ pub fn open(pgp: &Pgp, opening: Opening, raw: &[u8], body: &MessageBody) -> Resu
             let text = body.text.as_deref().unwrap_or_default();
             let opened = pgp.open_inline(text).map_err(refusal)?;
             Ok(Found {
-                // Clearsigned text carries a signature and was never
-                // encrypted; armor that opened without one was.
-                encrypted: !matches!(inline::armor(text), Some(inline::Armor::Clearsigned)),
+                // Only what gpg decrypted was encrypted: clearsigned text
+                // never was, and armor that holds a signed message was not.
+                encrypted: opened.encrypted,
                 signatures: opened.signatures.iter().map(signed).collect(),
                 // The armor said nothing about a character set, so these
                 // bytes are read the way a body with no charset is. Text
@@ -355,11 +355,21 @@ mod tests {
         /// `text` with the home's signature under it, as a mail client
         /// that writes inline PGP sends it.
         fn clearsign(&self, text: &str) -> String {
+            self.signed_with("--clearsign", text)
+        }
+
+        /// `text` signed and armored, with no encryption: its armor reads
+        /// `BEGIN PGP MESSAGE`, like an encrypted message's.
+        fn sign_only(&self, text: &str) -> String {
+            self.signed_with("--sign", text)
+        }
+
+        fn signed_with(&self, mode: &str, text: &str) -> String {
             use std::io::Write;
             let mut child = Command::new(self.pgp.program())
                 .args(["--batch", "--no-tty", "--homedir"])
                 .arg(self.dir.path())
-                .args(["--clearsign", "--local-user", &self.address])
+                .args([mode, "--armor", "--local-user", &self.address])
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
@@ -789,6 +799,41 @@ mod tests {
     }
 
     #[test]
+    fn signed_armor_in_the_text_is_not_called_encrypted() {
+        let Some(home) = Home::new() else { return };
+        let arrived = body(&home.sign_only("Meet at six.\n"));
+        assert_eq!(opening(&arrived), Some(Opening::Inline));
+
+        let read = read(&home.pgp, Opening::Inline, &home.message(b"\r\n"), &arrived);
+
+        assert_eq!(read.mark.title, "Signed by Ada Lovelace <ada@example.test>");
+        assert!(!read.sealed, "nothing was encrypted");
+    }
+
+    #[test]
+    fn a_signed_message_in_an_encrypted_wrapper_is_not_called_encrypted() {
+        let Some(home) = Home::new() else { return };
+        let armor = home.sign_only("Content-Type: text/plain\r\n\r\nMeet at six.\r\n");
+        let entity = format!(
+            "Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\"; boundary=\"e\"\r\n\r\n\
+             --e\r\nContent-Type: application/pgp-encrypted\r\n\r\nVersion: 1\r\n\
+             --e\r\nContent-Type: application/octet-stream\r\n\r\n{armor}\r\n--e--\r\n"
+        );
+
+        let read = read(
+            &home.pgp,
+            Opening::Decrypt,
+            &home.message(entity.as_bytes()),
+            &MessageBody::default(),
+        );
+
+        assert_eq!(read.mark.title, "Signed by Ada Lovelace <ada@example.test>");
+        assert!(!read.sealed, "nothing was encrypted");
+        let shown = read.body.expect("the text that was signed");
+        assert_eq!(shown.text.as_deref(), Some("Meet at six.\r\n"));
+    }
+
+    #[test]
     fn a_message_the_engine_encrypted_comes_back_readable() {
         let Some(home) = Home::new() else { return };
         let part = b"Content-Type: text/plain; charset=utf-8\r\n\r\nThe key is under the mat.\r\n";
@@ -809,6 +854,7 @@ mod tests {
             "Encrypted, and signed by Ada Lovelace <ada@example.test>"
         );
         assert_eq!(read.mark.tone, Tone::Good);
+        assert!(read.sealed);
         let inside = read.body.expect("the message that was inside");
         assert_eq!(
             inside.text.as_deref(),

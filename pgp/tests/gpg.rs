@@ -286,6 +286,55 @@ fn a_signature_from_a_key_we_do_not_hold_says_so() {
     assert!(found.key_id.is_some());
 }
 
+/// `data` signed and armored with no encryption, which gpg writes as a
+/// `PGP MESSAGE` block like an encrypted one.
+fn signed_only(home: &Home, data: &[u8]) -> Vec<u8> {
+    let file = home.dir.path().join("plain");
+    std::fs::write(&file, data).expect("write");
+    let out = Command::new(home.pgp.program())
+        .args(["--batch", "--no-tty", "--homedir"])
+        .arg(home.dir.path())
+        .args([
+            "--armor",
+            "--output",
+            "-",
+            "--sign",
+            "--local-user",
+            &home.address,
+        ])
+        .arg(&file)
+        .output()
+        .expect("gpg runs");
+    assert!(out.status.success(), "gpg could not sign");
+    out.stdout
+}
+
+#[test]
+fn only_what_gpg_decrypted_is_called_encrypted() {
+    let Some(home) = Home::new("Ada Lovelace", "ada@example.test") else {
+        return;
+    };
+    let part = b"Content-Type: text/plain\r\n\r\nSix.\r\n";
+    let signed = signed_only(&home, part);
+    let sealed = sealed(&home, part, true);
+
+    let opened = home.pgp.decrypt(&signed).expect("opens");
+    assert!(!opened.encrypted, "a signature is not encryption");
+    assert!(opened.signatures[0].is_good());
+    assert_eq!(opened.part, part);
+    assert!(home.pgp.decrypt(&sealed).expect("opens").encrypted);
+
+    let inline = |bytes: Vec<u8>| String::from_utf8(bytes).expect("armor is ascii");
+    let opened = home.pgp.open_inline(&inline(signed)).expect("opens");
+    assert!(!opened.encrypted && opened.signatures[0].is_good());
+    assert!(
+        home.pgp
+            .open_inline(&inline(sealed))
+            .expect("opens")
+            .encrypted
+    );
+}
+
 #[test]
 fn decrypting_gives_back_the_part_that_was_inside() {
     let Some(home) = Home::new("Ada Lovelace", "ada@example.test") else {
