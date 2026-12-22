@@ -753,9 +753,10 @@ pub fn renumber(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
     while line < count {
         looked += 1;
         if kind_at(buffer, line) != BlockKind::Numbered {
-            // Past the edit, a line out of the list ends the work: any
-            // list after it starts at one of its own accord.
-            if line >= last {
+            // Past the edit, a line out of the list ends the work. The
+            // edit's own last line does not: it may just have left the
+            // list, and the items after it now count from one.
+            if line > last {
                 break;
             }
             number = 0;
