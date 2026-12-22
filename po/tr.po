@@ -1316,19 +1316,19 @@ msgid "Manage in Preferences"
 msgstr "Tercihler'de Yönet"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:923
+#: app/src/ui/assistant_prefs.rs:935
 msgid "Search models"
 msgstr "Model ara"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:952
 msgid "Asking for the model list…"
 msgstr "Model listesi isteniyor…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:876
 msgid "Claude Code's own default"
 msgstr "Claude Code'un kendi varsayılanı"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:879
 msgid "{tool}'s own default"
 msgstr "{tool} varsayılanı"
 
@@ -1466,7 +1466,7 @@ msgstr "Bearer Belirteci (İsteğe Bağlı)"
 msgid "Test the Server"
 msgstr "Sunucuyu Sına"
 
-#: app/src/ui/assistant_mcp_prefs.rs:295 app/src/ui/assistant_prefs.rs:599
+#: app/src/ui/assistant_mcp_prefs.rs:295 app/src/ui/assistant_prefs.rs:611
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Sına"
@@ -1651,44 +1651,47 @@ msgstr "Sağlayıcı"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Claude aboneliğinizi {path} üzerinden kullanır"
 
-#: app/src/ui/assistant_prefs.rs:184
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Bulunamadı. Claude Code'u kurup bir kez claude çalıştırarak oturum açın."
+#: app/src/ui/assistant_prefs.rs:189
+msgid "Set Up Claude Code in the Snap"
+msgstr "Claude Code’u snap içinde kur"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
+#: app/src/ui/assistant_prefs.rs:193
+msgid "Open Guide"
+msgstr "Kılavuzu Aç"
+
+#: app/src/ui/assistant_prefs.rs:235 app/src/ui/assistant_prefs.rs:320
 msgid "Removed the key"
 msgstr "Anahtar kaldırıldı"
 
-#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
+#: app/src/ui/assistant_prefs.rs:237 app/src/ui/assistant_prefs.rs:322
 msgid "Saved in the keyring"
 msgstr "Anahtarlığa kaydedildi"
 
-#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:244 app/src/ui/assistant_prefs.rs:565
 msgid "Key saved in the keyring"
 msgstr "Anahtar, anahtarlığa kaydedildi"
 
-#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
+#: app/src/ui/assistant_prefs.rs:246 app/src/ui/assistant_prefs.rs:572
 msgid "No key saved"
 msgstr "Kayıtlı anahtar yok"
 
-#: app/src/ui/assistant_prefs.rs:248
+#: app/src/ui/assistant_prefs.rs:260
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API Anahtarı (Kayıtlı)"
 
-#: app/src/ui/assistant_prefs.rs:252
+#: app/src/ui/assistant_prefs.rs:264
 msgid "Used For"
 msgstr "Kullanım Amacı"
 
-#: app/src/ui/assistant_prefs.rs:254
+#: app/src/ui/assistant_prefs.rs:266
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Her özellik okuduğu bilgileri kendisi için seçilen modele gönderir."
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:339
 msgid "Reasoning"
 msgstr "Akıl yürütme"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:341
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1698,36 +1701,36 @@ msgstr ""
 "yanıtları hızlandırabilir. Açıkken Claude Code kendi ayarlarına göre "
 "düşünür. Diğer kodlama araçları her zaman kendi ayarlarını kullanır."
 
-#: app/src/ui/assistant_prefs.rs:336
+#: app/src/ui/assistant_prefs.rs:348
 msgid "Assistant Chats"
 msgstr "Asistan sohbetleri"
 
-#: app/src/ui/assistant_prefs.rs:341
+#: app/src/ui/assistant_prefs.rs:353
 msgid "Email Translations"
 msgstr "E-posta çevirileri"
 
-#: app/src/ui/assistant_prefs.rs:346
+#: app/src/ui/assistant_prefs.rs:358
 msgid "Reading Bookings"
 msgstr "Rezervasyonları Okuma"
 
-#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:934
+#: app/src/ui/assistant_prefs.rs:375 app/src/ui/conversation.rs:934
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Yazışma"
 
-#: app/src/ui/assistant_prefs.rs:366
+#: app/src/ui/assistant_prefs.rs:378
 msgid "Show Details Expanded"
 msgstr "Ayrıntıları Genişletilmiş Göster"
 
-#: app/src/ui/assistant_prefs.rs:368
+#: app/src/ui/assistant_prefs.rs:380
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "Modelin düşünmesini ve çalıştırdığı her aracı göründükçe aç"
 
-#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:395 app/src/ui/assistant_prefs.rs:401
 msgid "Model Requests per Answer"
 msgstr "Yanıt Başına Model İsteği"
 
-#: app/src/ui/assistant_prefs.rs:385
+#: app/src/ui/assistant_prefs.rs:397
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1735,11 +1738,11 @@ msgstr ""
 "Asistanın vazgeçmeden önce bir turda modele kaç kez sorabileceği. "
 "Çalıştırılan her araç bir istek sayılır."
 
-#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
+#: app/src/ui/assistant_prefs.rs:426 app/src/ui/assistant_prefs.rs:447
 msgid "AI Language"
 msgstr "Yapay Zekâ Dili"
 
-#: app/src/ui/assistant_prefs.rs:416
+#: app/src/ui/assistant_prefs.rs:428
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1748,19 +1751,19 @@ msgstr ""
 "Asistan yanıtları, özetler ve çeviriler için dil. Aksini istemedikçe e-posta "
 "yanıtları ve taslakları yazışmanın dilini izler."
 
-#: app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:433
 msgid "Same as Interface"
 msgstr "Arayüzle Aynı"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Other…"
 msgstr "Diğer…"
 
-#: app/src/ui/assistant_prefs.rs:440
+#: app/src/ui/assistant_prefs.rs:452
 msgid "Language Name"
 msgstr "Dil Adı"
 
-#: app/src/ui/assistant_prefs.rs:469
+#: app/src/ui/assistant_prefs.rs:481
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -1768,11 +1771,11 @@ msgstr ""
 "Harf, boşluk, kısa çizgi, kesme işareti veya parantez kullanarak en fazla 80 "
 "karakterlik bir dil adı girin."
 
-#: app/src/ui/assistant_prefs.rs:487
+#: app/src/ui/assistant_prefs.rs:499
 msgid "Always Allowed"
 msgstr "Her Zaman İzin Verilenler"
 
-#: app/src/ui/assistant_prefs.rs:489
+#: app/src/ui/assistant_prefs.rs:501
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1780,77 +1783,83 @@ msgstr ""
 "Dış kaynaklardan gelen ve sormadan çalışan araçlar. Birini kaldırırsanız "
 "sonraki sefer tekrar sorulur."
 
-#: app/src/ui/assistant_prefs.rs:505
+#: app/src/ui/assistant_prefs.rs:517
 msgid "Ask Again"
 msgstr "Tekrar Sor"
 
-#: app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:521
 msgid "Ask again before {tool}"
 msgstr "{tool} öncesinde tekrar sor"
 
-#: app/src/ui/assistant_prefs.rs:531
+#: app/src/ui/assistant_prefs.rs:543
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Bulunamadı. {tool} aracını kurun ve {command} komutunu çalıştırarak oturum "
 "açın."
 
-#: app/src/ui/assistant_prefs.rs:536
+#: app/src/ui/assistant_prefs.rs:548
 msgid "Uses your {tool} login through {path}"
 msgstr "{path} üzerinden {tool} oturumunuzu kullanır"
 
-#: app/src/ui/assistant_prefs.rs:556
+#: app/src/ui/assistant_prefs.rs:568
 msgid "Using the key in {variable}"
 msgstr "{variable} içindeki anahtar kullanılıyor"
 
-#: app/src/ui/assistant_prefs.rs:567
+#: app/src/ui/assistant_prefs.rs:579
 msgid "{provider} API Key"
 msgstr "{provider} API Anahtarı"
 
-#: app/src/ui/assistant_prefs.rs:572
+#: app/src/ui/assistant_prefs.rs:584
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API Anahtarı (Kayıtlı)"
 
-#: app/src/ui/assistant_prefs.rs:603
+#: app/src/ui/assistant_prefs.rs:615
 msgid "Test the Connection"
 msgstr "Bağlantıyı Sına"
 
-#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:642 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Yanıt yok: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:701
+#: app/src/ui/assistant_prefs.rs:713
 msgid "Connection"
 msgstr "Bağlantı"
 
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:891
 msgid "Model"
 msgstr "Model"
 
-#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
+#: app/src/ui/assistant_prefs.rs:910 app/src/ui/assistant_prefs.rs:914
 msgid "Models You Can Use"
 msgstr "Kullanabileceğiniz Modeller"
 
-#: app/src/ui/assistant_prefs.rs:1056
+#: app/src/ui/assistant_prefs.rs:1068
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Bu sağlayıcı model listelemiyor. Bunun yerine alana bir ad yazın."
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "alias"
 msgstr "takma ad"
 
-#: app/src/ui/assistant_prefs.rs:1133
+#: app/src/ui/assistant_prefs.rs:1145
 msgid "Found on This Computer"
 msgstr "Bu Bilgisayarda Bulunanlar"
 
-#: app/src/ui/assistant_prefs.rs:1137
+#: app/src/ui/assistant_prefs.rs:1149
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Yerel sunucular, kodlama aracısı araçları ve API anahtarları aranıyor…"
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1166
 msgid "Nothing found"
 msgstr "Hiçbir şey bulunamadı"
 
-#: app/src/ui/assistant_prefs.rs:1156
+#: app/src/ui/assistant_prefs.rs:1169
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Yerel bir model sunucusu başlatın veya snap kurulumu için Claude "
+"Aboneliği’ni açın."
+
+#: app/src/ui/assistant_prefs.rs:1173
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1860,24 +1869,24 @@ msgstr ""
 "da OpenCode'u kurun veya OPENAI_API_KEY gibi bir API anahtarı değişkeni "
 "ayarlayın, ardından Tercihler'i yeniden açın."
 
-#: app/src/ui/assistant_prefs.rs:1168
+#: app/src/ui/assistant_prefs.rs:1186
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Oturum açılmamış. Bir terminalde {command} komutunu çalıştırın, ardından "
 "Tercihler'i yeniden açın."
 
-#: app/src/ui/assistant_prefs.rs:1175
+#: app/src/ui/assistant_prefs.rs:1193
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} ve {count} model daha"
 msgstr[1] "{model} ve {count} model daha"
 
-#: app/src/ui/assistant_prefs.rs:1187
+#: app/src/ui/assistant_prefs.rs:1205
 msgid "Use"
 msgstr "Kullan"
 
-#: app/src/ui/assistant_prefs.rs:1192
+#: app/src/ui/assistant_prefs.rs:1210
 msgid "Use {provider}"
 msgstr "{provider} kullan"
 
@@ -11985,15 +11994,21 @@ msgstr "Tercihler'den bir {provider} API anahtarı ekleyin."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} kurulu değil. Kurun, oturum açın ve yeniden deneyin."
 
-#: client/src/assistant.rs:202
+#: client/src/assistant.rs:268
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Claude Code’u snap’in ortak klasörüne kopyalayın ve snap içinden oturum açın."
+
+#: client/src/assistant.rs:270
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code kurulu değil. Kurup oturum açın, ardından tekrar deneyin."
 
-#: client/src/assistant.rs:320
+#: client/src/assistant.rs:318
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Konuşmanın yüklenmesini bekleyip yeniden deneyin."
 
-#: client/src/assistant.rs:345
+#: client/src/assistant.rs:343
 msgid "This message's headers are too large to analyze."
 msgstr "Bu iletinin üstbilgileri analiz edilemeyecek kadar büyük."
 
@@ -18017,6 +18032,10 @@ msgstr "Gereksiz değil işaretle"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder} klasörüne taşı"
+
+#~ msgid "Not found. Install Claude Code and sign in by running claude once."
+#~ msgstr ""
+#~ "Bulunamadı. Claude Code'u kurup bir kez claude çalıştırarak oturum açın."
 
 #~ msgid ""
 #~ "Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
