@@ -149,6 +149,9 @@ pub(super) fn contact_extras(s: &mut GraphState, id: &str) -> Answer<Option<Stri
 
 pub(super) fn set_contact_photo(s: &mut GraphState, id: &str, bytes: Vec<u8>) -> Answer<()> {
     s.refuses(Area::Contacts)?;
+    if let Some(err) = s.photo_fails_once.take() {
+        return Err(err);
+    }
     if !s.contacts.contains_key(id) {
         return Err(GraphError::NotFound);
     }

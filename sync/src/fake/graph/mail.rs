@@ -772,6 +772,7 @@ pub(super) fn set_category_color(
 
 pub(super) fn send_mime(s: &mut GraphState, raw: &[u8]) -> Answer<()> {
     s.refuses(Area::Mail)?;
+    within_one_request(raw)?;
     let sent = s
         .well_known
         .get("sentitems")
@@ -792,8 +793,21 @@ fn draft_message(s: &mut GraphState, raw: Vec<u8>) -> Answer<Message> {
     Ok(held(s, &id)?.message.clone())
 }
 
+/// Graph's limit on one request: 3 MB of MIME is 4 MB as base64.
+fn within_one_request(raw: &[u8]) -> Answer<()> {
+    match raw.len() > 3 << 20 {
+        true => Err(GraphError::Http {
+            status: 413,
+            code: "ErrorMessageSizeExceeded".into(),
+            message: "The request is too large.".into(),
+        }),
+        false => Ok(()),
+    }
+}
+
 pub(super) fn create_draft_mime(s: &mut GraphState, raw: &[u8]) -> Answer<Message> {
     s.refuses(Area::Mail)?;
+    within_one_request(raw)?;
     draft_message(s, raw.to_vec())
 }
 
@@ -894,6 +908,11 @@ pub(super) fn send_draft(s: &mut GraphState, id: &str) -> Answer<()> {
         message.message.is_draft = Some(false);
     }
     s.sent.push(raw);
+    // The send went through and the answer is lost.
+    if s.send_answer_lost {
+        s.send_answer_lost = false;
+        return Err(GraphError::Network("connection reset".into()));
+    }
     Ok(())
 }
 

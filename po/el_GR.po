@@ -534,8 +534,8 @@ msgstr ""
 msgid "What's New"
 msgstr "Τι νέο υπάρχει"
 
-#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:357
-#: app/src/ui/contacts/ops.rs:165 app/src/ui/contacts/person.rs:1344
+#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:360
+#: app/src/ui/contacts/ops.rs:168 app/src/ui/contacts/person.rs:1344
 #: app/src/ui/contacts/person.rs:1354 app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "Ιστότοπος"
@@ -725,7 +725,7 @@ msgstr "Δοκιμή ξανά"
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
 #: app/src/ui/composer/mod.rs:2689 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1239
+#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
@@ -1414,7 +1414,7 @@ msgstr "Επεξεργασία του {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3979
 msgid "Remove"
 msgstr "Αφαίρεση"
@@ -1463,7 +1463,7 @@ msgstr ""
 "συνδέεται σε διακομιστή μέσω HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/smart_editor.rs:41 app/src/ui/tasks/menus.rs:154
 #: app/src/ui/templates.rs:191 app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1501,7 +1501,7 @@ msgstr "Δοκιμή"
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
-#: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
+#: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
@@ -2364,8 +2364,8 @@ msgid "Remove reminder"
 msgstr "Αφαίρεση υπενθύμισης"
 
 #: app/src/ui/calendar/editor.rs:1707 app/src/ui/calendar/editor.rs:1718
-#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/ops.rs:250
+#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:413
+#: app/src/ui/contacts/editor.rs:451 app/src/ui/contacts/ops.rs:253
 #: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1019
 #: app/src/ui/tasks/pane.rs:1027
 msgid "Notes"
@@ -2714,8 +2714,8 @@ msgstr "Βιετνάμ"
 msgid "Working location"
 msgstr "Τοποθεσία εργασίας"
 
-#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/ops.rs:243
+#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:396
+#: app/src/ui/contacts/editor.rs:449 app/src/ui/contacts/ops.rs:246
 #: app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "Γενέθλια"
@@ -4348,19 +4348,19 @@ msgstr "Παράβλεψη"
 msgid "Contact"
 msgstr "Επαφή"
 
-#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
-#: app/src/ui/contacts/ops.rs:154 app/src/ui/contacts/person.rs:397
+#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:322
+#: app/src/ui/contacts/ops.rs:157 app/src/ui/contacts/person.rs:397
 #: app/src/ui/contacts/person.rs:886
 msgid "Email"
 msgstr "Email"
 
-#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:320
+#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:323
 #: app/src/ui/contacts/person.rs:399
 msgid "Other email"
 msgstr "Άλλο email"
 
-#: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:333
-#: app/src/ui/contacts/ops.rs:196 app/src/ui/contacts/person.rs:424
+#: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:336
+#: app/src/ui/contacts/ops.rs:199 app/src/ui/contacts/person.rs:424
 #: app/src/ui/contacts/person.rs:892
 msgid "Phone"
 msgstr "Τηλέφωνο"
@@ -4383,125 +4383,125 @@ msgstr "Όλη η αλληλογραφία της επαφής"
 msgid "Remove Field"
 msgstr "Αφαίρεση πεδίου"
 
-#: app/src/ui/contacts/editor.rs:302
+#: app/src/ui/contacts/editor.rs:305
 msgid "Full name"
 msgstr "Πλήρες όνομα"
 
-#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/ops.rs:235
+#: app/src/ui/contacts/editor.rs:311 app/src/ui/contacts/ops.rs:238
 #: app/src/ui/contacts/person.rs:386 app/src/ui/contacts/person.rs:889
 msgid "Organization"
 msgstr "Οργανισμός"
 
-#: app/src/ui/contacts/editor.rs:310
+#: app/src/ui/contacts/editor.rs:313
 msgid "Add organization"
 msgstr "Προσθήκη οργανισμού"
 
-#: app/src/ui/contacts/editor.rs:318
+#: app/src/ui/contacts/editor.rs:321
 msgid "Add email"
 msgstr "Προσθήκη email"
 
-#: app/src/ui/contacts/editor.rs:327
+#: app/src/ui/contacts/editor.rs:330
 msgid "name@example.com"
 msgstr "onoma@paradeigma.gr"
 
-#: app/src/ui/contacts/editor.rs:331
+#: app/src/ui/contacts/editor.rs:334
 msgid "Add phone"
 msgstr "Προσθήκη τηλεφώνου"
 
-#: app/src/ui/contacts/editor.rs:339
+#: app/src/ui/contacts/editor.rs:342
 msgid "Add postal address"
 msgstr "Προσθήκη ταχυδρομικής διεύθυνσης"
 
-#: app/src/ui/contacts/editor.rs:342
+#: app/src/ui/contacts/editor.rs:345
 msgid "PO box"
 msgstr "Ταχυδρομική θυρίδα"
 
-#: app/src/ui/contacts/editor.rs:343
+#: app/src/ui/contacts/editor.rs:346
 msgid "Extended address"
 msgstr "Επιπλέον διεύθυνση"
 
-#: app/src/ui/contacts/editor.rs:344
+#: app/src/ui/contacts/editor.rs:347
 msgid "Street"
 msgstr "Οδός"
 
-#: app/src/ui/contacts/editor.rs:345
+#: app/src/ui/contacts/editor.rs:348
 msgid "City"
 msgstr "Πόλη"
 
-#: app/src/ui/contacts/editor.rs:346
+#: app/src/ui/contacts/editor.rs:349
 msgid "Region"
 msgstr "Περιοχή"
 
-#: app/src/ui/contacts/editor.rs:347
+#: app/src/ui/contacts/editor.rs:350
 msgid "Postal code"
 msgstr "Ταχυδρομικός κώδικας"
 
-#: app/src/ui/contacts/editor.rs:348
+#: app/src/ui/contacts/editor.rs:351
 msgid "Country"
 msgstr "Χώρα"
 
-#: app/src/ui/contacts/editor.rs:355
+#: app/src/ui/contacts/editor.rs:358
 msgid "Add website"
 msgstr "Προσθήκη ιστότοπου"
 
-#: app/src/ui/contacts/editor.rs:363
+#: app/src/ui/contacts/editor.rs:366
 msgid "Add group"
 msgstr "Προσθήκη ομάδας"
 
-#: app/src/ui/contacts/editor.rs:365
+#: app/src/ui/contacts/editor.rs:368
 msgid "Group"
 msgstr "Ομάδα"
 
-#: app/src/ui/contacts/editor.rs:371
+#: app/src/ui/contacts/editor.rs:374
 msgid "Add date"
 msgstr "Προσθήκη ημερομηνίας"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
 msgid "Date"
 msgstr "Ημερομηνία"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/contacts/editor.rs:387
 msgid "Label"
 msgstr "Ετικέτα"
 
-#: app/src/ui/contacts/editor.rs:382
+#: app/src/ui/contacts/editor.rs:385
 msgid "Add custom field"
 msgstr "Προσθήκη προσαρμοσμένου πεδίου"
 
-#: app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:387
 msgid "Value"
 msgstr "Τιμή"
 
-#: app/src/ui/contacts/editor.rs:395
+#: app/src/ui/contacts/editor.rs:398
 msgid "YYYY-MM-DD"
 msgstr "ΕΕΕΕ-ΜΜ-ΗΗ"
 
-#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:493
+#: app/src/ui/contacts/editor.rs:422 app/src/ui/contacts/person.rs:493
 msgid "Details"
 msgstr "Λεπτομέρειες"
 
-#: app/src/ui/contacts/editor.rs:437
+#: app/src/ui/contacts/editor.rs:440
 msgid "Postal addresses"
 msgstr "Ταχυδρομικές διευθύνσεις"
 
-#: app/src/ui/contacts/editor.rs:438
+#: app/src/ui/contacts/editor.rs:441
 msgid "Websites"
 msgstr "Ιστότοποι"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/ops.rs:258
+#: app/src/ui/contacts/editor.rs:442 app/src/ui/contacts/ops.rs:261
 #: app/src/ui/contacts/person.rs:489 app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "Ομάδες"
 
-#: app/src/ui/contacts/editor.rs:440
+#: app/src/ui/contacts/editor.rs:443
 msgid "Other dates"
 msgstr "Άλλες ημερομηνίες"
 
-#: app/src/ui/contacts/editor.rs:441
+#: app/src/ui/contacts/editor.rs:444
 msgid "Custom fields"
 msgstr "Προσαρμοσμένα πεδία"
 
-#: app/src/ui/contacts/editor.rs:510
+#: app/src/ui/contacts/editor.rs:514
 msgid ""
 "A new contact is saved into one account. The other accounts do not get a "
 "copy. Add a name or an email. Save stays off until one of those is filled in."
@@ -4510,71 +4510,71 @@ msgstr ""
 "παίρνουν αντίγραφο. Προσθέστε όνομα ή email. Η Αποθήκευση μένει ανενεργή "
 "μέχρι να συμπληρωθεί ένα από τα δύο."
 
-#: app/src/ui/contacts/editor.rs:536
+#: app/src/ui/contacts/editor.rs:540
 msgid "Unsaved changes"
 msgstr "Μη αποθηκευμένες αλλαγές"
 
-#: app/src/ui/contacts/editor.rs:570 app/src/ui/contacts/mod.rs:249
+#: app/src/ui/contacts/editor.rs:574 app/src/ui/contacts/mod.rs:249
 #: app/src/ui/contacts/person.rs:180 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Πίσω"
 
-#: app/src/ui/contacts/editor.rs:587 app/src/ui/contacts/mod.rs:1409
+#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1409
 msgid "New contact"
 msgstr "Νέα επαφή"
 
-#: app/src/ui/contacts/editor.rs:589
+#: app/src/ui/contacts/editor.rs:593
 msgid "Edit contact"
 msgstr "Επεξεργασία επαφής"
 
-#: app/src/ui/contacts/editor.rs:645 app/src/ui/contacts/mod.rs:1146
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1146
 #: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "Ενεργοποιήστε πρώτα τις επαφές για έναν λογαριασμό."
 
-#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/editor.rs:654
+#: app/src/ui/contacts/editor.rs:653 app/src/ui/contacts/editor.rs:658
 #: app/src/ui/contacts/person.rs:1249 app/src/ui/contacts/person.rs:1256
 msgid "Save to"
 msgstr "Αποθήκευση σε"
 
-#: app/src/ui/contacts/editor.rs:674
+#: app/src/ui/contacts/editor.rs:678
 msgid "Which account"
 msgstr "Ποιος λογαριασμός"
 
-#: app/src/ui/contacts/editor.rs:713
+#: app/src/ui/contacts/editor.rs:717
 msgid "Replace Photo"
 msgstr "Αντικατάσταση φωτογραφίας"
 
-#: app/src/ui/contacts/editor.rs:715
+#: app/src/ui/contacts/editor.rs:719
 msgid "Add Photo"
 msgstr "Προσθήκη φωτογραφίας"
 
-#: app/src/ui/contacts/editor.rs:719
+#: app/src/ui/contacts/editor.rs:723
 msgid "Remove Photo"
 msgstr "Αφαίρεση φωτογραφίας"
 
-#: app/src/ui/contacts/editor.rs:780 app/src/ui/contacts/person.rs:800
+#: app/src/ui/contacts/editor.rs:784 app/src/ui/contacts/person.rs:800
 msgid "Delete {name} from {account}"
 msgstr "Διαγραφή του {name} από το {account}"
 
-#: app/src/ui/contacts/editor.rs:837
+#: app/src/ui/contacts/editor.rs:841
 msgid "Enter a name or an email address."
 msgstr "Εισαγάγετε ένα όνομα ή μια διεύθυνση email."
 
-#: app/src/ui/contacts/editor.rs:843
+#: app/src/ui/contacts/editor.rs:847
 msgid "Enter a valid email address."
 msgstr "Εισαγάγετε μια έγκυρη διεύθυνση email."
 
-#: app/src/ui/contacts/editor.rs:846
+#: app/src/ui/contacts/editor.rs:850
 msgid "Contacts access for this account was turned off."
 msgstr "Η πρόσβαση στις επαφές αυτού του λογαριασμού απενεργοποιήθηκε."
 
-#: app/src/ui/contacts/editor.rs:901 app/src/ui/contacts/editor.rs:925
+#: app/src/ui/contacts/editor.rs:905 app/src/ui/contacts/editor.rs:929
 msgid "Could not save the contact: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της επαφής: {reason}"
 
-#: app/src/ui/contacts/editor.rs:970
+#: app/src/ui/contacts/editor.rs:974
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -4585,7 +4585,7 @@ msgstr ""
 "{other} και η σύνδεση δεν αλλάζει αυτή την εγγραφή. Τίποτα δεν γράφεται "
 "μέχρι να πατήσετε Αποθήκευση."
 
-#: app/src/ui/contacts/editor.rs:981
+#: app/src/ui/contacts/editor.rs:985
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -4593,13 +4593,13 @@ msgstr ""
 "Επεξεργάζεστε την επαφή του {account} για το {name}. Το {other_account} "
 "κρατά το {other}. Τίποτα δεν γράφεται μέχρι να πατήσετε Αποθήκευση."
 
-#: app/src/ui/contacts/editor.rs:1004
+#: app/src/ui/contacts/editor.rs:1008
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Επεξεργάζεστε την επαφή του {account}. Τίποτα δεν γράφεται μέχρι να πατήσετε "
 "Αποθήκευση."
 
-#: app/src/ui/contacts/editor.rs:1010
+#: app/src/ui/contacts/editor.rs:1014
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -4880,11 +4880,11 @@ msgstr "{name} από το {account}"
 msgid "Deleted {list}."
 msgstr "Διαγράφηκαν: {list}."
 
-#: app/src/ui/contacts/ops.rs:79
+#: app/src/ui/contacts/ops.rs:82
 msgid "Grant contacts permission in Preferences, then try again."
 msgstr "Δώστε άδεια για τις επαφές στις Προτιμήσεις και δοκιμάστε ξανά."
 
-#: app/src/ui/contacts/ops.rs:215 app/src/ui/contacts/person.rs:450
+#: app/src/ui/contacts/ops.rs:218 app/src/ui/contacts/person.rs:450
 #: app/src/ui/contacts/person.rs:1267
 msgid "Address"
 msgstr "Διεύθυνση"
@@ -17416,16 +17416,16 @@ msgstr ""
 "τα ημερολόγια αυτού του λογαριασμού μεταφέρθηκαν σε άλλο διακομιστή, ο "
 "οποίος δεν έχει αυτό το συμβάν"
 
-#: sync/src/calendar_copy.rs:1364 sync/src/calendar_copy.rs:1505
-#: sync/src/calendar_copy.rs:1562
+#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
+#: sync/src/calendar_copy.rs:1563
 msgid "deleted elsewhere"
 msgstr "διαγράφηκε από αλλού"
 
-#: sync/src/calendar_copy.rs:1372
+#: sync/src/calendar_copy.rs:1373
 msgid "the calendar is gone"
 msgstr "το ημερολόγιο δεν υπάρχει πια"
 
-#: sync/src/calendar_copy.rs:2399
+#: sync/src/calendar_copy.rs:2400
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17724,23 +17724,23 @@ msgstr ""
 "Ένας κανόνας σε αυτόν τον υπολογιστή προώθησε το συνημμένο μήνυμα από "
 "{address}."
 
-#: sync/src/services/caldav.rs:678
+#: sync/src/services/caldav.rs:684
 msgid "An event needs an ID to be imported."
 msgstr "Ένα συμβάν χρειάζεται αναγνωριστικό για να εισαχθεί."
 
-#: sync/src/services/caldav.rs:737
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Ένα ημερολόγιο CalDAV δεν μπορεί να αποθηκεύσει συνημμένα αρχεία."
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar has no files to share."
 msgstr "Ένα ημερολόγιο CalDAV δεν έχει αρχεία για κοινή χρήση."
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:805
 msgid "You are not a guest of this event."
 msgstr "Δεν είστε προσκεκλημένος σε αυτό το συμβάν."
 
-#: sync/src/services/caldav.rs:808
+#: sync/src/services/caldav.rs:814
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Το Penguin Mail δεν μπορεί να αλλάξει τη λίστα ημερολογίων ενός διακομιστή "
@@ -17911,7 +17911,7 @@ msgstr ""
 msgid "The server does not allow this."
 msgstr "Ο διακομιστής δεν το επιτρέπει αυτό."
 
-#: sync/src/services/jmap/errors.rs:34
+#: sync/src/services/jmap/errors.rs:42
 msgid "The server could not take this request."
 msgstr "Ο διακομιστής δεν μπόρεσε να δεχτεί αυτό το αίτημα."
 
@@ -17930,11 +17930,11 @@ msgstr ""
 "Το Penguin Mail δεν μπορεί να αποθηκεύσει αυτή την επανάληψη σε ημερολόγιο "
 "JMAP."
 
-#: sync/src/services/jmap/mod.rs:424
+#: sync/src/services/jmap/mod.rs:427
 msgid "This server files sent mail itself."
 msgstr "Αυτός ο διακομιστής αρχειοθετεί μόνος του τα απεσταλμένα μηνύματα."
 
-#: sync/src/services/jmap/mod.rs:635
+#: sync/src/services/jmap/mod.rs:638
 msgid "The server made an address Penguin Mail cannot read."
 msgstr ""
 "Ο διακομιστής δημιούργησε μια διεύθυνση που το Penguin Mail δεν μπορεί να "
@@ -18028,41 +18028,41 @@ msgstr ""
 "Αυτός ο κανόνας είναι μόνο για ανάγνωση, οπότε το Penguin Mail τον αφήνει ως "
 "έχει."
 
-#: sync/src/services/microsoft/calendar.rs:458
+#: sync/src/services/microsoft/calendar.rs:500
 msgid "Outlook cannot repeat an event that way."
 msgstr "Το Outlook δεν μπορεί να επαναλάβει ένα συμβάν με αυτόν τον τρόπο."
 
-#: sync/src/services/microsoft/calendar.rs:883
+#: sync/src/services/microsoft/calendar.rs:1020
 msgid "Outlook cannot attach a file to an event."
 msgstr "Το Outlook δεν μπορεί να επισυνάψει αρχείο σε συμβάν."
 
-#: sync/src/services/microsoft/calendar.rs:888
+#: sync/src/services/microsoft/calendar.rs:1025
 msgid "Outlook has no files to share."
 msgstr "Το Outlook δεν έχει αρχεία για κοινή χρήση."
 
-#: sync/src/services/microsoft/calendar.rs:898
+#: sync/src/services/microsoft/calendar.rs:1035
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Το Outlook δεν μπορεί να μετακινήσει ένα συμβάν σε άλλο ημερολόγιο."
 
-#: sync/src/services/microsoft/calendar.rs:962
+#: sync/src/services/microsoft/calendar.rs:1099
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Το Outlook δεν μπορεί να αφαιρέσει ένα ημερολόγιο από τη λίστα."
 
-#: sync/src/services/microsoft/calendar.rs:967
+#: sync/src/services/microsoft/calendar.rs:1104
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr ""
 "Το Outlook δεν μπορεί να αποκρύψει ένα ημερολόγιο σε όλες τις συσκευές σας."
 
-#: sync/src/services/microsoft/calendar.rs:972
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr ""
 "Το Outlook δεν μπορεί να εγγραφεί σε ένα ημερολόγιο μέσω της διεύθυνσής του."
 
-#: sync/src/services/microsoft/calendar.rs:976
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook has no other calendars to add."
 msgstr "Το Outlook δεν έχει άλλα ημερολόγια για προσθήκη."
 
-#: sync/src/services/microsoft/errors.rs:18
+#: sync/src/services/microsoft/errors.rs:23
 msgid ""
 "This mailbox is on your organization's own Exchange server, which Penguin "
 "Mail cannot reach."
@@ -18083,11 +18083,11 @@ msgstr ""
 "γραμματοκιβωτίου μεγαλύτερο από 3 MB. Μειώστε το μέγεθος των αρχείων ή "
 "στείλτε τα χωριστά."
 
-#: sync/src/services/microsoft/outgoing.rs:98
+#: sync/src/services/microsoft/outgoing.rs:125
 msgid "The message cannot be read."
 msgstr "Δεν είναι δυνατή η ανάγνωση του μηνύματος."
 
-#: sync/src/services/microsoft/outgoing.rs:101
+#: sync/src/services/microsoft/outgoing.rs:128
 msgid ""
 "Microsoft cannot send a signed or encrypted message larger than 3 MB. Make "
 "the files smaller or send them apart."

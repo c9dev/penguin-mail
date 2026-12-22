@@ -472,6 +472,18 @@ pub fn sweep(
         "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 0 AND seen_at < ?3",
         params![account_id, calendar, before],
     )?;
+    // A changed occurrence stored under an id made here, which the provider
+    // answered with an id of its own: the provider's row is its twin, so a
+    // waiting row that no queued change names is a leftover.
+    conn.execute(
+        "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 1 \
+         AND series IS NOT NULL AND original_start IS NOT NULL \
+         AND id NOT IN (SELECT event FROM calendar_changes WHERE account_id = ?1 AND calendar = ?2) \
+         AND EXISTS (SELECT 1 FROM events t WHERE t.account_id = events.account_id \
+            AND t.calendar = events.calendar AND t.series = events.series \
+            AND t.original_start = events.original_start AND t.pending = 0 AND t.id <> events.id)",
+        params![account_id, calendar],
+    )?;
     Ok(())
 }
 
@@ -3542,6 +3554,32 @@ mod tests {
         assert!(super::event(&conn, id, "primary", "old").unwrap().is_none());
         assert!(
             super::event(&conn, id, "primary", "kept")
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    /// An occurrence changed here and stored again under the provider's own
+    /// id left its first row waiting for good; a whole read drops it.
+    #[test]
+    fn sweep_drops_a_waiting_occurrence_the_provider_has_a_twin_for() {
+        let (conn, id) = store();
+        let occurrence = |row: &str, pending: bool| Event {
+            series: Some("m1".into()),
+            original_start: Some(MONDAY),
+            pending,
+            ..event("primary", row, MONDAY, 1)
+        };
+        save_events(&conn, id, &[occurrence("m1_20261019T000000Z", true)], 1).unwrap();
+        save_events(&conn, id, &[occurrence("graph-id", false)], 3).unwrap();
+        sweep(&conn, id, "primary", 2).unwrap();
+        assert!(
+            super::event(&conn, id, "primary", "m1_20261019T000000Z")
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            super::event(&conn, id, "primary", "graph-id")
                 .unwrap()
                 .is_some()
         );

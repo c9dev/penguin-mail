@@ -317,7 +317,7 @@ impl<G: GraphApi> Microsoft<G> {
             .graph
             .contact_name(id)
             .await
-            .map_err(|e| self.service_error(Service::Contacts, e))?;
+            .map_err(|e| self.item_error(Service::Contacts, e))?;
         Ok(read.etag.unwrap_or_default())
     }
 }
@@ -376,7 +376,7 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
             .map_err(|e| match e {
                 // A folder that went away takes its delta link with it.
                 mailrs_graph::GraphError::NotFound if link.is_some() => BackendError::StateLost,
-                e => self.service_error(Service::Contacts, e),
+                e => self.item_error(Service::Contacts, e),
             })?;
 
         let (mut people, mut deleted) = (Vec::new(), Vec::new());
@@ -393,7 +393,7 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
                         Ok(held) => held,
                         // Deleted since the delta named it; the next one says so.
                         Err(mailrs_graph::GraphError::NotFound) => continue,
-                        Err(e) => return Err(self.service_error(Service::Contacts, e)),
+                        Err(e) => return Err(self.item_error(Service::Contacts, e)),
                     };
                     Extras::read(held.as_deref()).join(&mut person.details);
                     people.push(person);
@@ -437,7 +437,7 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
             .graph
             .contact_photo(id, PHOTO_LIMIT)
             .await
-            .map_err(|e| self.service_error(Service::Contacts, e))?;
+            .map_err(|e| self.item_error(Service::Contacts, e))?;
         Ok(photo.unwrap_or_default())
     }
 
@@ -449,17 +449,33 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
         self.graph
             .delete_contact(resource, revision.filter(|r| !r.is_empty()))
             .await
-            .map_err(|e| self.service_error(Service::Contacts, e))
+            .map_err(|e| self.item_error(Service::Contacts, e))
     }
 
     async fn create_contact(&self, fields: &ContactFields) -> Result<Person, BackendError> {
-        let err = |e| self.service_error(Service::Contacts, e);
+        let err = |e| self.item_error(Service::Contacts, e);
+        // A Save pressed again after the photo failed: change the contact
+        // the first one made.
+        if let Some(id) = fields
+            .creation_key
+            .as_deref()
+            .and_then(|k| self.created.id_of(k))
+        {
+            let again = ContactFields {
+                creation_key: None,
+                ..fields.clone()
+            };
+            return self.update_contact(&id, &again).await;
+        }
         let mut body = body_of(fields, &[]);
         let extras = Extras::default().changed(&fields.details);
         if touches_extras(&fields.details) {
             body["singleValueExtendedProperties"] = extras_property(&extras);
         }
         let made = self.graph.create_contact(&body).await.map_err(err)?;
+        if let Some(key) = &fields.creation_key {
+            self.created.note(key, &made.id);
+        }
         if let Some(photo) = fields.photo.clone().filter(|p| !p.is_empty()) {
             self.graph
                 .set_contact_photo(&made.id, photo)
@@ -479,7 +495,7 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
         resource: &str,
         fields: &ContactFields,
     ) -> Result<Person, BackendError> {
-        let err = |e| self.service_error(Service::Contacts, e);
+        let err = |e| self.item_error(Service::Contacts, e);
         // Outlook.com rebuilds a display name a change leaves out, from the
         // name parts or else the company, so a new company would become the
         // contact's name. Graph's contact reference says to send the name
@@ -513,7 +529,7 @@ impl<G: GraphApi> ContactsService for Microsoft<G> {
                     .filter(|r| !r.is_empty()),
             )
             .await
-            .map_err(|e| self.service_error(Service::Contacts, e))?;
+            .map_err(|e| self.item_error(Service::Contacts, e))?;
         if let Some(photo) = fields.photo.clone().filter(|p| !p.is_empty()) {
             self.graph
                 .set_contact_photo(resource, photo)

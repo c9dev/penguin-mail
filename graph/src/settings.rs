@@ -106,6 +106,24 @@ impl Graph {
         .ok_or_else(|| GraphError::Decode("no rule in the answer".into()))
     }
 
+    /// Changes what rule `id` matches and does. The name and the place in
+    /// the run order are not sent, so they stay.
+    pub async fn update_rule(
+        &self,
+        id: &str,
+        rule: &MessageRule,
+    ) -> Result<MessageRule, GraphError> {
+        let body = serde_json::json!({ "conditions": rule.conditions, "actions": rule.actions });
+        self.send(
+            Method::Patch,
+            &format!("me/mailFolders/inbox/messageRules/{id}"),
+            Some(&body),
+            &[],
+        )
+        .await?
+        .ok_or_else(|| GraphError::Decode("no rule in the answer".into()))
+    }
+
     pub async fn delete_rule(&self, id: &str) -> Result<(), GraphError> {
         self.send::<Value>(
             Method::Delete,
