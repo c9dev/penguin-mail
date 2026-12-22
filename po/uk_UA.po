@@ -3774,8 +3774,6 @@ msgid "Follow System"
 msgstr "Як у системі"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Типовий"
 
@@ -4814,16 +4812,11 @@ msgstr "Перемістити {account} вгору"
 msgid "Move {account} Down"
 msgstr "Перемістити {account} вниз"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "Календар для запрошень"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4831,22 +4824,17 @@ msgstr ""
 "Куди зберігаються події, які ви приймаєте тут. Відповідь, як і раніше, "
 "надсилається через цей обліковий запис."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "Зберігати нові контакти в"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "Куди пропонується зберегти людей, яким ви пишете, коли надсилаєте з цього "
 "облікового запису."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "Цей обліковий запис"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11674,6 +11662,10 @@ msgstr "Відповідь надіслано листом до {organizer}"
 msgid "Replied by email"
 msgstr "Відповідь надіслано листом"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "На півгодини пізніше"
@@ -13308,19 +13300,19 @@ msgstr "Помилка gpg: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Виберіть зображення менше 16 МБ і не більше 32 мільйонів пікселів."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "Без підпису"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 листів"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 листів"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1000 листів"
 
@@ -13530,6 +13522,10 @@ msgstr "Використовувати типовий обліковий зап�
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (недоступний)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "Цей обліковий запис"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16767,7 +16763,7 @@ msgstr "Додати спільну поштову скриньку"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Сховати попередження про сховище до наступного запуску"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Підпис для {account}"

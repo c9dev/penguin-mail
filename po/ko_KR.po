@@ -3712,8 +3712,6 @@ msgid "Follow System"
 msgstr "시스템 설정 따르기"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "기본값"
 
@@ -4719,36 +4717,26 @@ msgstr "{account} 위로 이동"
 msgid "Move {account} Down"
 msgstr "{account} 아래로 이동"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "초대용 캘린더"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
 msgstr ""
 "여기서 수락한 일정을 저장할 곳입니다. 답장은 계속 이 계정으로 전송됩니다."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "새 연락처 저장 위치"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr "이 계정으로 보낼 때 메일을 쓴 사람을 저장하도록 제안하는 곳입니다."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "이 계정"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11319,6 +11307,10 @@ msgstr "{organizer}에게 이메일로 답장했습니다"
 msgid "Replied by email"
 msgstr "이메일로 답장했습니다"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "30분 후"
@@ -12877,19 +12869,19 @@ msgstr "gpg 실패: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16MB 미만이고 3200만 화소 이하인 이미지를 고르세요."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "서명 없음"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "메시지 100개"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "메시지 300개"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "메시지 1,000개"
 
@@ -13095,6 +13087,10 @@ msgstr "기본 계정 사용"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (사용할 수 없음)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "이 계정"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16189,7 +16185,7 @@ msgstr "공유 사서함 추가"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "다음 실행까지 저장 공간 경고 숨기기"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account}의 서명"

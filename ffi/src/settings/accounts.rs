@@ -233,6 +233,8 @@ pub struct AccountPane {
     pub gmail: Vec<GmailLineData>,
     pub shared: SharedData,
     pub missing: Option<MissingData>,
+    /// Calendar for Invitations, then Save New Contacts To.
+    pub destinations: Vec<PickerData>,
 }
 
 /// A sender's signature choice, as its sheet opens.
@@ -577,8 +579,49 @@ pub(crate) async fn read_account(owned: &Owned, id: AccountId) -> Option<Account
         gmail,
         shared: shared_data,
         missing,
+        destinations: destinations(owned, id)
+            .await
+            .map(|choices| {
+                [choices.invitations, choices.contacts]
+                    .into_iter()
+                    .map(|row| PickerData {
+                        title: row.title,
+                        explain: Some(row.subtitle),
+                        labels: row.labels,
+                        selected: row.selected,
+                        enabled: true,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
         email: account.email,
     })
+}
+
+/// The Calendar for Invitations and Save New Contacts To rows of `id`,
+/// from every account and what each offers.
+pub(crate) async fn destinations(
+    owned: &Owned,
+    id: AccountId,
+) -> Option<mailrs_client::preferences::destinations::Choices> {
+    let everyone: Vec<(Account, Offers)> = ordered(owned)
+        .await
+        .into_iter()
+        .map(|account| {
+            let (offers, _) = offers_of(owned, account.id);
+            (account, offers)
+        })
+        .collect();
+    let named: std::collections::HashMap<String, String> = owned
+        .settings
+        .settings()
+        .account_names
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    mailrs_client::preferences::destinations::read(&owned.core, id, &everyone, &named)
+        .await
+        .ok()
 }
 
 pub(crate) fn sender_signature(owned: &Owned, account: &str, email: &str) -> SenderSignatureData {

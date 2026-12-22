@@ -413,7 +413,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/contacts_prefs.rs"]
-why = "linux_only: the GNOME Online Accounts group and its Added/Not added rows; mac_has: Settings > Accounts (macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift) shows the calendar and contacts rows with Connect, Grant Access, the found servers with Use It, and Edit…; missing: Find Again, which searches for an account's calendar, contacts and rules servers once more, has no Mac button or ffi call."
+why = "linux_only: the GNOME Online Accounts group and its Added/Not added rows; mac_has: Settings > Accounts (macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift) shows the calendar and contacts rows with Connect, Grant Access, the found servers with Use It, Find Again and Edit…."
 linux_only = [
     "Add an account to GNOME Online Accounts to see its meetings in GNOME Calendar and the clock too.",
     "Add to Online Accounts…",
@@ -424,9 +424,6 @@ linux_only = [
 ]
 mac_has = [
     "Penguin Mail shows each account's meetings and reminds you before they start.",
-]
-missing = [
-    "Find Again",
 ]
 
 [files."app/src/ui/conversation.rs"]
@@ -583,16 +580,6 @@ missing = [
 why = "mac_has: defaults, defaults by task and account order in macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift from ffi/src/settings/accounts.rs; accounts reorder with Move Up/Down rather than dragging, as docs/macos-native.md notes."
 mac_has = [
     "Drag to Reorder Accounts",
-]
-
-[files."app/src/ui/preferences/destinations.rs"]
-why = "missing: the per-account Calendar for Invitations and Save New Contacts To choices (store accounts::invitation_calendar/contacts_account, read by sync) have no row in the Mac Accounts pane or ffi."
-missing = [
-    "Calendar for Invitations",
-    "Save New Contacts To",
-    "This Account",
-    "Where events you accept here are saved. Your reply still goes out through this account.",
-    "Where the people you write to are offered for saving when you send from this account.",
 ]
 
 [files."app/src/ui/preferences/dialog.rs"]

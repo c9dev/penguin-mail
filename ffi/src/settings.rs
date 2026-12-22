@@ -736,6 +736,57 @@ impl SettingsHandle {
         .await
     }
 
+    /// Find Again: looks for the account's calendar, contacts and rules
+    /// servers once more. Read the account again after; a search that
+    /// failed leaves its lines as they were.
+    pub async fn find_servers_again(&self, account: i64) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(found) = account_of(&owned, account).await else {
+                    return;
+                };
+                if let Err(err) = owned.core.find_services(found).await {
+                    tracing::info!(account, %err, "the search for servers failed");
+                }
+            })
+        })
+        .await
+    }
+
+    /// Calendar for Invitations: keeps the calendar its label `index`
+    /// names, Default for 0.
+    pub async fn set_invitation_calendar(&self, account: i64, index: u32) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(choices) = accounts::destinations(&owned, account).await else {
+                    return Err(FfiError::failed("the account is gone"));
+                };
+                choices
+                    .choose_calendar(&owned.core, index)
+                    .await
+                    .map_err(FfiError::failed)
+            })
+        })
+        .await?
+    }
+
+    /// Save New Contacts To: keeps the account its label `index` names,
+    /// This Account for 0.
+    pub async fn set_contacts_destination(&self, account: i64, index: u32) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(choices) = accounts::destinations(&owned, account).await else {
+                    return Err(FfiError::failed("the account is gone"));
+                };
+                choices
+                    .choose_contacts(&owned.core, index)
+                    .await
+                    .map_err(FfiError::failed)
+            })
+        })
+        .await?
+    }
+
     /// Use Default Account for All Tasks.
     pub async fn set_use_for_all(&self, on: bool) -> Result<(), FfiError> {
         self.ask(move |owned, _| {

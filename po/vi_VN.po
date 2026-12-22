@@ -3731,8 +3731,6 @@ msgid "Follow System"
 msgstr "Theo hệ thống"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Mặc định"
 
@@ -4744,16 +4742,11 @@ msgstr "Di chuyển {account} lên"
 msgid "Move {account} Down"
 msgstr "Di chuyển {account} xuống"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "Lịch cho lời mời"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4761,21 +4754,16 @@ msgstr ""
 "Nơi lưu các sự kiện bạn chấp nhận tại đây. Thư trả lời của bạn vẫn gửi qua "
 "tài khoản này."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "Lưu liên hệ mới vào"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "Nơi đề nghị lưu những người bạn viết thư cho khi bạn gửi từ tài khoản này."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "Tài khoản này"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11351,6 +11339,10 @@ msgstr "Đã trả lời qua email tới {organizer}"
 msgid "Replied by email"
 msgstr "Đã trả lời qua email"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "Muộn hơn nửa giờ"
@@ -12911,19 +12903,19 @@ msgstr "gpg thất bại: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Hãy chọn ảnh nhỏ hơn 16 MB và không quá 32 triệu điểm ảnh."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "Không có chữ ký"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 thư"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 thư"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1.000 thư"
 
@@ -13130,6 +13122,10 @@ msgstr "Dùng tài khoản mặc định"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (Không khả dụng)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "Tài khoản này"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16226,7 +16222,7 @@ msgstr "Thêm hộp thư dùng chung"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Chữ ký cho {account}"

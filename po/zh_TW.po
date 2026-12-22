@@ -3666,8 +3666,6 @@ msgid "Follow System"
 msgstr "跟隨系統"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "預設"
 
@@ -4654,35 +4652,25 @@ msgstr "將 {account} 上移"
 msgid "Move {account} Down"
 msgstr "將 {account} 下移"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar}（{account}）"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "邀請使用的行事曆"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
 msgstr "你在這裡接受的活動會儲存到哪裡。回覆仍會透過這個帳號寄出。"
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "新聯絡人儲存到"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr "從這個帳號寄信時，建議把收件人儲存到哪裡。"
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "這個帳號"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11110,6 +11098,10 @@ msgstr "已以電子郵件回覆 {organizer}"
 msgid "Replied by email"
 msgstr "已以電子郵件回覆"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar}（{account}）"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "半小時後"
@@ -12637,19 +12629,19 @@ msgstr "gpg 失敗：{reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "請選擇小於 16 MB 且不超過 3200 萬像素的圖片。"
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "無簽名"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 封郵件"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 封郵件"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1,000 封郵件"
 
@@ -12851,6 +12843,10 @@ msgstr "使用預設帳號"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account}（無法使用）"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "這個帳號"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -15904,7 +15900,7 @@ msgstr "新增共用信箱"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隱藏空間警告至下次啟動"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account} 的簽名"

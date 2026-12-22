@@ -430,8 +430,6 @@ the strings of each, from `macos/parity.toml`.
   empty page when no account reaches a calendar, the reason a link calendar
   failed, and moving or resizing an event with Shift and the arrow keys,
   which VoiceOver already announces. Small to medium.
-- **Per-account Calendar for Invitations and Save New Contacts To**, and
-  **Find Again** for an account's servers. Small.
 - **Tags** for Outlook accounts, and the "On the server" chip on a Send
   Later row. Small each, apart from Tags.
 - **Color themes** (the gallery, a light and a dark theme, Use the Theme's

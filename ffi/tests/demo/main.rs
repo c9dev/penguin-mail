@@ -27,6 +27,7 @@ mod calendar_next;
 mod commands;
 mod compose;
 mod contacts;
+mod destinations;
 mod drafts;
 mod faces;
 mod follow_up;

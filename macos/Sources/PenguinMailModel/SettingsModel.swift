@@ -448,6 +448,33 @@ public final class SettingsModel {
         await loadAccount(id)
     }
 
+    /// Calendar for Invitations (row 0) or Save New Contacts To (row 1):
+    /// Rust keeps the choice its label `index` names.
+    public func setDestination(_ id: Int64, row: Int, _ index: UInt32) async {
+        guard let handle else { return }
+        if row == 0 {
+            try? await handle.setInvitationCalendar(account: id, index: index)
+        } else {
+            try? await handle.setContactsDestination(account: id, index: index)
+        }
+        guard !closed else { return }
+        await loadAccount(id)
+    }
+
+    /// The accounts whose servers are being looked for again.
+    public private(set) var findingServers: Set<Int64> = []
+
+    /// Find Again: Rust looks for the account's calendar, contacts and
+    /// rules servers once more, and the page reads what it found.
+    public func findServersAgain(_ id: Int64) async {
+        guard let handle, !findingServers.contains(id) else { return }
+        findingServers.insert(id)
+        try? await handle.findServersAgain(account: id)
+        findingServers.remove(id)
+        guard !closed else { return }
+        await loadAccount(id)
+    }
+
     public func setTeams(_ id: Int64, _ on: Bool) async {
         guard let handle else { return }
         try? await handle.setTeams(account: id, on: on)

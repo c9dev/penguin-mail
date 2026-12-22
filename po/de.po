@@ -3783,8 +3783,6 @@ msgid "Follow System"
 msgstr "Systemeinstellung folgen"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Standard"
 
@@ -4832,16 +4830,11 @@ msgstr "{account} nach oben verschieben"
 msgid "Move {account} Down"
 msgstr "{account} nach unten verschieben"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "Kalender für Einladungen"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4849,22 +4842,17 @@ msgstr ""
 "Hier werden Termine gespeichert, die Sie hier annehmen. Ihre Antwort geht "
 "weiterhin über dieses Konto."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "Neue Kontakte speichern in"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "Hier werden die Personen, an die Sie schreiben, zum Speichern angeboten, "
 "wenn Sie von diesem Konto senden."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "Dieses Konto"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11723,6 +11711,10 @@ msgstr "Per E-Mail an {organizer} geantwortet"
 msgid "Replied by email"
 msgstr "Per E-Mail geantwortet"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "Eine halbe Stunde später"
@@ -13376,19 +13368,19 @@ msgstr "gpg ist fehlgeschlagen: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Wählen Sie ein Bild unter 16 MB mit höchstens 32 Millionen Pixeln."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "Keine Signatur"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 Nachrichten"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 Nachrichten"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1.000 Nachrichten"
 
@@ -13599,6 +13591,10 @@ msgstr "Standardkonto verwenden"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (Nicht verfügbar)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "Dieses Konto"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16814,7 +16810,7 @@ msgstr "Freigegebenes Postfach hinzufügen"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Speicherwarnung bis zum nächsten Start ausblenden"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Signatur für {account}"

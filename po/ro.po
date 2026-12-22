@@ -3784,8 +3784,6 @@ msgid "Follow System"
 msgstr "Ca sistemul"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "Implicit"
 
@@ -4828,16 +4826,11 @@ msgstr "Mută {account} în sus"
 msgid "Move {account} Down"
 msgstr "Mută {account} în jos"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "Calendar pentru invitații"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4845,22 +4838,17 @@ msgstr ""
 "Unde se salvează evenimentele pe care le acceptați aici. Răspunsul "
 "dumneavoastră pleacă în continuare prin acest cont."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "Salvează contactele noi în"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "Unde vi se oferă salvarea persoanelor cărora le scrieți când trimiteți din "
 "acest cont."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "Acest cont"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11724,6 +11712,10 @@ msgstr "Răspuns trimis prin e-mail către {organizer}"
 msgid "Replied by email"
 msgstr "Răspuns trimis prin e-mail"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "Peste o jumătate de oră"
@@ -13387,19 +13379,19 @@ msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr ""
 "Alege o imagine mai mică de 16 MB, cu cel mult 32 de milioane de pixeli."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "Fără semnătură"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 de mesaje"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 de mesaje"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1.000 de mesaje"
 
@@ -13609,6 +13601,10 @@ msgstr "Folosește contul implicit"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (indisponibil)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "Acest cont"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16856,7 +16852,7 @@ msgstr "Adaugă o cutie poștală partajată"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ascunde avertismentul de stocare până la următoarea pornire"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Semnătura pentru {account}"

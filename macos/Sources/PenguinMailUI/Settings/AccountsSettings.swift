@@ -176,6 +176,12 @@ private struct AccountDetails: View {
                 ServersSection(model: model, page: page, servers: servers)
             }
             ContactsSection(model: model, page: page)
+            // Calendar for Invitations and Save New Contacts To.
+            ForEach(Array(page.destinations.enumerated()), id: \.offset) { row, picker in
+                DefaultPicker(picker: picker) { index in
+                    Task { await model.setDestination(page.id, row: row, index) }
+                }
+            }
             if let space = model.spaces[page.id] {
                 HStack {
                     Text(page.spaceTitle)
@@ -307,9 +313,12 @@ private struct ServersSection: View {
                     }
                 }
             }
-            if servers.canEdit {
-                HStack {
-                    Spacer()
+            HStack {
+                Spacer()
+                // Looks for the calendar, contacts and rules servers once more.
+                Button(tr("Find Again")) { Task { await model.findServersAgain(page.id) } }
+                    .disabled(model.findingServers.contains(page.id))
+                if servers.canEdit {
                     Button(tr("Edit…")) { Task { await model.editServers(page.id) } }
                         .accessibilityLabel(fill(tr("Edit Servers for {account}"), page.email))
                 }

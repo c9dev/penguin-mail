@@ -3732,8 +3732,6 @@ msgid "Follow System"
 msgstr "システムに従う"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "標準"
 
@@ -4747,16 +4745,11 @@ msgstr "{account}を上に移動"
 msgid "Move {account} Down"
 msgstr "{account}を下に移動"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar}（{account}）"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "招待の保存先カレンダー"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4764,21 +4757,16 @@ msgstr ""
 "ここで承諾した予定の保存先です。返信は引き続きこのアカウントから送信されま"
 "す。"
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "新しい連絡先の保存先"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "このアカウントから送信するときに、宛先の人を保存するよう提案する先です。"
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "このアカウント"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11392,6 +11380,10 @@ msgstr "{organizer}にメールで返信しました"
 msgid "Replied by email"
 msgstr "メールで返信しました"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar}（{account}）"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "30分後"
@@ -12959,19 +12951,19 @@ msgstr "gpg が失敗しました: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16 MB 未満、3200 万画素以下の画像を選んでください。"
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "署名なし"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 件"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 件"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1,000 件"
 
@@ -13178,6 +13170,10 @@ msgstr "既定のアカウントを使う"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account}（利用不可）"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "このアカウント"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16297,7 +16293,7 @@ msgstr "共有メールボックスを追加"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "次回起動まで容量の警告を非表示"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account}の署名"

@@ -3776,8 +3776,6 @@ msgid "Follow System"
 msgstr "Как в системе"
 
 #: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
-#: app/src/ui/preferences/destinations.rs:95
-#: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -4818,16 +4816,11 @@ msgstr "Переместить {account} выше"
 msgid "Move {account} Down"
 msgstr "Переместить {account} ниже"
 
-#. Translators: {calendar} is a calendar's name and {account} the account that holds it.
-#: app/src/ui/preferences/destinations.rs:60
-msgid "{calendar} ({account})"
-msgstr "{calendar} ({account})"
-
-#: app/src/ui/preferences/destinations.rs:91
+#: app/src/ui/preferences/destinations.rs:28
 msgid "Calendar for Invitations"
 msgstr "Календарь для приглашений"
 
-#: app/src/ui/preferences/destinations.rs:93
+#: app/src/ui/preferences/destinations.rs:30
 msgid ""
 "Where events you accept here are saved. Your reply still goes out through "
 "this account."
@@ -4835,22 +4828,17 @@ msgstr ""
 "Куда сохраняются события, которые вы принимаете здесь. Ответ по-прежнему "
 "уходит через эту учётную запись."
 
-#: app/src/ui/preferences/destinations.rs:99
+#: app/src/ui/preferences/destinations.rs:34
 msgid "Save New Contacts To"
 msgstr "Сохранять новые контакты в"
 
-#: app/src/ui/preferences/destinations.rs:101
+#: app/src/ui/preferences/destinations.rs:36
 msgid ""
 "Where the people you write to are offered for saving when you send from this "
 "account."
 msgstr ""
 "Куда предлагается сохранить людей, которым вы пишете, когда отправляете "
 "письмо из этой учётной записи."
-
-#: app/src/ui/preferences/destinations.rs:103
-#: app/src/ui/preferences/destinations.rs:205
-msgid "This Account"
-msgstr "Эта учётная запись"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
@@ -11692,6 +11680,10 @@ msgstr "Ответ отправлен письмом: {organizer}"
 msgid "Replied by email"
 msgstr "Ответ отправлен письмом"
 
+#: client/src/invitation/card.rs:36
+msgid "{calendar} ({account})"
+msgstr "{calendar} ({account})"
+
 #: client/src/invitation/card.rs:125
 msgid "Half an Hour Later"
 msgstr "На полчаса позже"
@@ -13328,19 +13320,19 @@ msgstr "Ошибка gpg: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Выберите изображение меньше 16 МБ и не больше 32 миллионов пикселей."
 
-#: client/src/preferences.rs:30 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "Без подписи"
 
-#: client/src/preferences.rs:113
+#: client/src/preferences.rs:114
 msgid "100 messages"
 msgstr "100 писем"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "300 messages"
 msgstr "300 писем"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "1,000 messages"
 msgstr "1000 писем"
 
@@ -13550,6 +13542,10 @@ msgstr "Учётная запись по умолчанию"
 #: client/src/preferences/defaults.rs:89
 msgid "{account} (Not Available)"
 msgstr "{account} (недоступна)"
+
+#: client/src/preferences/destinations.rs:128
+msgid "This Account"
+msgstr "Эта учётная запись"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16782,7 +16778,7 @@ msgstr "Добавить общий почтовый ящик"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Скрыть предупреждение о хранилище до следующего запуска"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:314
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Подпись для {account}"

@@ -145,6 +145,30 @@ struct SettingsRenderTests {
         try render(SenderSheet(model: model, draft: try #require(model.sender)), named: "settings-sender", size: CGSize(width: 440, height: 420))
     }
 
+    @Test func anAccountKeepsWhereInvitationsAndNewContactsGo() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        let limit = ContinuousClock.now + .seconds(30)
+        while model.accountPages[id]?.destinations.first.map({ $0.labels.count > 1 }) != true {
+            try #require(ContinuousClock.now < limit, "the demo's calendars reach the row")
+            try await Task.sleep(for: .milliseconds(100))
+            await model.loadAccount(id)
+        }
+        let rows = try #require(model.accountPages[id]?.destinations)
+        #expect(rows.map(\.title) == [tr("Calendar for Invitations"), tr("Save New Contacts To")])
+        await model.setDestination(id, row: 0, 1)
+        await model.setDestination(id, row: 1, 1)
+        #expect(model.accountPages[id]?.destinations.map(\.selected) == [1, 1], "Rust keeps both")
+        await model.setDestination(id, row: 0, 0)
+        #expect(model.accountPages[id]?.destinations.first?.selected == 0, "Default again")
+        await model.findServersAgain(id)
+        #expect(model.findingServers.isEmpty, "Find Again ends")
+        try render(AccountsSettings(model: model), named: "settings-account-destinations", size: CGSize(width: 600, height: 1500))
+    }
+
     @Test func theRulesPaneTheFormAndTheReplySheetDraw() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

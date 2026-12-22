@@ -330,6 +330,7 @@ client/src/open_thread/menus.rs
 client/src/preferences.rs
 client/src/preferences/account.rs
 client/src/preferences/defaults.rs
+client/src/preferences/destinations.rs
 client/src/preferences/hours.rs
 client/src/preferences/keyboard.rs
 client/src/preferences/ai/connections.rs
