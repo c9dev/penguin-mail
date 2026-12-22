@@ -183,6 +183,9 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
+    /// The address the browser sign-in under way opened, so another press
+    /// of Sign In opens it again after the tab was closed.
+    sign_in_url: RefCell<Option<String>>,
     /// A reply or forward is waiting for its message's body to arrive, so
     /// pressing the button again does not open a second composer.
     answer_waits: Cell<bool>,
@@ -1220,6 +1223,7 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
+                sign_in_url: RefCell::new(None),
                 answer_waits: Cell::new(false),
                 emptying: Cell::new(false),
                 reading: RefCell::default(),
@@ -3714,12 +3718,25 @@ impl MainWindow {
             };
         }
         if self.authorizing.replace(true) {
-            return;
+            // The first wait goes on listening for the browser, so the
+            // same address works again once the tab is gone.
+            let url = self.sign_in_url.borrow().clone();
+            if let Some(url) = url {
+                gtk::UriLauncher::new(&url).launch(
+                    Some(&self.window),
+                    gio::Cancellable::NONE,
+                    |_| {},
+                );
+            }
+            return self.toast(&gettext("Continue in your browser"));
         }
         let (urls, opened) = async_channel::unbounded::<String>();
-        let window = self.window.clone();
+        let (window, this) = (self.window.clone(), Rc::downgrade(self));
         glib::spawn_future_local(async move {
             while let Ok(url) = opened.recv().await {
+                if let Some(this) = this.upgrade() {
+                    this.sign_in_url.replace(Some(url.clone()));
+                }
                 gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
             }
         });
@@ -3765,6 +3782,7 @@ impl MainWindow {
                 Err(err) => this.toast(&err.to_string()),
             }
             this.authorizing.set(false);
+            this.sign_in_url.replace(None);
         });
     }
 
