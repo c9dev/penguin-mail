@@ -685,8 +685,8 @@ msgstr "다시 시도"
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
-#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3185
-#: app/src/ui/composer/mod.rs:3677 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3191
+#: app/src/ui/composer/mod.rs:3683 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1264
 #: app/src/ui/contacts/mod.rs:1390 app/src/ui/contacts/person.rs:768
 #: app/src/ui/contacts/person.rs:955 app/src/ui/preferences/keyboard.rs:166
@@ -1314,7 +1314,7 @@ msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2859
+#: app/src/ui/composer/mod.rs:2840
 msgid "Remove {file}"
 msgstr "{file} 제거"
 
@@ -1358,7 +1358,7 @@ msgid "Edit {server}"
 msgstr "{server} 편집"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2855 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2836 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3867
 msgid "Remove"
@@ -1405,7 +1405,7 @@ msgstr ""
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3678 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:930
 msgid "Name"
@@ -1442,9 +1442,9 @@ msgstr "테스트"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3677
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3683
 #: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
-#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:693
+#: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -3449,17 +3449,17 @@ msgstr "불투명도"
 msgid "Hex color"
 msgstr "16진수 색상"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3925
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3931
 msgid "Red"
 msgstr "빨강"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3913
-#: app/src/ui/composer/mod.rs:3928
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3919
+#: app/src/ui/composer/mod.rs:3934
 msgid "Green"
 msgstr "초록"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3915
-#: app/src/ui/composer/mod.rs:3929
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3921
+#: app/src/ui/composer/mod.rs:3935
 msgid "Blue"
 msgstr "파랑"
 
@@ -3869,276 +3869,276 @@ msgstr "임시보관 메일 저장"
 msgid "Attach Files"
 msgstr "파일 첨부"
 
-#: app/src/ui/composer/mod.rs:2786
-msgid "Reading {file}"
-msgstr "{file} 읽는 중"
-
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2778
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2802
+#: app/src/ui/composer/mod.rs:2783
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "첨부 파일 {count}개"
 
-#: app/src/ui/composer/mod.rs:2843
+#: app/src/ui/composer/mod.rs:2824
 msgid "Open {file}"
 msgstr "{file} 열기"
 
-#: app/src/ui/composer/mod.rs:2896
+#: app/src/ui/composer/mod.rs:2877
+msgid "Reading {file}"
+msgstr "{file} 읽는 중"
+
+#: app/src/ui/composer/mod.rs:2902
 msgid "Default Font"
 msgstr "기본 글꼴"
 
-#: app/src/ui/composer/mod.rs:2903 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2909 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "글꼴"
 
-#: app/src/ui/composer/mod.rs:2915
+#: app/src/ui/composer/mod.rs:2921
 msgid "Default Size"
 msgstr "기본 크기"
 
-#: app/src/ui/composer/mod.rs:2918 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2924 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size}pt"
 
-#: app/src/ui/composer/mod.rs:2926 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2932 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "크기"
 
-#: app/src/ui/composer/mod.rs:2942 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2948 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "굵게(Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2949 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "기울임(Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2944
+#: app/src/ui/composer/mod.rs:2950
 msgid "Underline (Ctrl+U)"
 msgstr "밑줄(Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2947
+#: app/src/ui/composer/mod.rs:2953
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "취소선(Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2950
+#: app/src/ui/composer/mod.rs:2956
 msgid "Code (Ctrl+E)"
 msgstr "코드(Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2971 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2977 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "글자 색"
 
-#: app/src/ui/composer/mod.rs:2972
+#: app/src/ui/composer/mod.rs:2978
 msgid "Highlight Color"
 msgstr "강조 색"
 
-#: app/src/ui/composer/mod.rs:2996 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3002 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "링크(Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:3006
+#: app/src/ui/composer/mod.rs:3012
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "글머리 기호 목록(Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:3011
+#: app/src/ui/composer/mod.rs:3017
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "번호 목록(Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:3016
+#: app/src/ui/composer/mod.rs:3022
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "인용(Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3032
+#: app/src/ui/composer/mod.rs:3038
 msgid "Align Left"
 msgstr "왼쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3033
+#: app/src/ui/composer/mod.rs:3039
 msgid "Align Center"
 msgstr "가운데 정렬"
 
-#: app/src/ui/composer/mod.rs:3034
+#: app/src/ui/composer/mod.rs:3040
 msgid "Align Right"
 msgstr "오른쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3035
+#: app/src/ui/composer/mod.rs:3041
 msgid "Justify"
 msgstr "양쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3046 app/src/ui/composer/mod.rs:3050
+#: app/src/ui/composer/mod.rs:3052 app/src/ui/composer/mod.rs:3056
 msgid "Alignment"
 msgstr "정렬"
 
-#: app/src/ui/composer/mod.rs:3061
+#: app/src/ui/composer/mod.rs:3067
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "이미지 삽입(Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3071
+#: app/src/ui/composer/mod.rs:3077
 msgid "Paragraph"
 msgstr "문단"
 
-#: app/src/ui/composer/mod.rs:3072
+#: app/src/ui/composer/mod.rs:3078
 msgid "Heading 1"
 msgstr "제목 1"
 
-#: app/src/ui/composer/mod.rs:3073
+#: app/src/ui/composer/mod.rs:3079
 msgid "Heading 2"
 msgstr "제목 2"
 
-#: app/src/ui/composer/mod.rs:3074
+#: app/src/ui/composer/mod.rs:3080
 msgid "Heading 3"
 msgstr "제목 3"
 
-#: app/src/ui/composer/mod.rs:3075
+#: app/src/ui/composer/mod.rs:3081
 msgid "Code Block"
 msgstr "코드 블록"
 
-#: app/src/ui/composer/mod.rs:3089
+#: app/src/ui/composer/mod.rs:3095
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown을 서식으로 변환"
 
-#: app/src/ui/composer/mod.rs:3093
+#: app/src/ui/composer/mod.rs:3099
 msgid "Clear Formatting"
 msgstr "서식 지우기"
 
-#: app/src/ui/composer/mod.rs:3099
+#: app/src/ui/composer/mod.rs:3105
 msgid "Write in Markdown"
 msgstr "Markdown으로 작성"
 
-#: app/src/ui/composer/mod.rs:3106 app/src/ui/composer/mod.rs:3110
+#: app/src/ui/composer/mod.rs:3112 app/src/ui/composer/mod.rs:3116
 msgid "More Formatting"
 msgstr "서식 더 보기"
 
-#: app/src/ui/composer/mod.rs:3168
+#: app/src/ui/composer/mod.rs:3174
 msgid "Add a Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:3174 app/src/ui/theme_gallery.rs:736
+#: app/src/ui/composer/mod.rs:3180 app/src/ui/theme_gallery.rs:736
 msgid "Text"
 msgstr "텍스트"
 
-#: app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:3192
 msgid "Add Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:3222
+#: app/src/ui/composer/mod.rs:3228
 msgid "Markdown formatted"
 msgstr "Markdown 서식 적용됨"
 
-#: app/src/ui/composer/mod.rs:3361
+#: app/src/ui/composer/mod.rs:3367
 msgid "Pasted as rich text"
 msgstr "서식 있는 텍스트로 붙여넣음"
 
-#: app/src/ui/composer/mod.rs:3362
+#: app/src/ui/composer/mod.rs:3368
 msgid "Paste as Plain Text"
 msgstr "Markdown으로 편집 중"
 
-#: app/src/ui/composer/mod.rs:3396
+#: app/src/ui/composer/mod.rs:3402
 msgid "Editing as Markdown"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:3452
+#: app/src/ui/composer/mod.rs:3458
 msgid "Images"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:3457
+#: app/src/ui/composer/mod.rs:3463
 msgid "Insert Image"
 msgstr "이미지 삽입"
 
-#: app/src/ui/composer/mod.rs:3514 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3520 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "{file}을(를) 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3611
+#: app/src/ui/composer/mod.rs:3617
 msgid "No Templates Yet"
 msgstr "아직 템플릿 없음"
 
-#: app/src/ui/composer/mod.rs:3666
+#: app/src/ui/composer/mod.rs:3672
 msgid "Save as Template"
 msgstr "템플릿으로 저장"
 
-#: app/src/ui/composer/mod.rs:3668
+#: app/src/ui/composer/mod.rs:3674
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} 같은 자리표시자는 사용할 때마다 채워집니다."
 
-#: app/src/ui/composer/mod.rs:3696 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3702 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "템플릿 이름을 입력하세요"
 
-#: app/src/ui/composer/mod.rs:3705
+#: app/src/ui/composer/mod.rs:3711
 msgid "Template saved without its pictures"
 msgstr "그림 없이 템플릿을 저장했습니다"
 
-#: app/src/ui/composer/mod.rs:3706
+#: app/src/ui/composer/mod.rs:3712
 msgid "Template saved"
 msgstr "템플릿 저장됨"
 
-#: app/src/ui/composer/mod.rs:3710
+#: app/src/ui/composer/mod.rs:3716
 msgid "Template not saved: {reason}"
 msgstr "템플릿을 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3833
+#: app/src/ui/composer/mod.rs:3839
 msgid "This looks like Markdown"
 msgstr "Markdown으로 보입니다"
 
-#: app/src/ui/composer/mod.rs:3839
+#: app/src/ui/composer/mod.rs:3845
 msgid "Format"
 msgstr "서식 적용"
 
-#: app/src/ui/composer/mod.rs:3840
+#: app/src/ui/composer/mod.rs:3846
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown을 서식 있는 텍스트로 변환"
 
-#: app/src/ui/composer/mod.rs:3846 app/src/ui/composer/mod.rs:3850
+#: app/src/ui/composer/mod.rs:3852 app/src/ui/composer/mod.rs:3856
 msgid "Dismiss"
 msgstr "닫기"
 
-#: app/src/ui/composer/mod.rs:3912 app/src/ui/composer/mod.rs:3927
+#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3933
 msgid "Yellow"
 msgstr "노랑"
 
-#: app/src/ui/composer/mod.rs:3914
+#: app/src/ui/composer/mod.rs:3920
 msgid "Teal"
 msgstr "청록"
 
-#: app/src/ui/composer/mod.rs:3916
+#: app/src/ui/composer/mod.rs:3922
 msgid "Pink"
 msgstr "분홍"
 
-#: app/src/ui/composer/mod.rs:3917 app/src/ui/composer/mod.rs:3930
+#: app/src/ui/composer/mod.rs:3923 app/src/ui/composer/mod.rs:3936
 msgid "Purple"
 msgstr "보라"
 
-#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3926
+#: app/src/ui/composer/mod.rs:3924 app/src/ui/composer/mod.rs:3932
 msgid "Orange"
 msgstr "주황"
 
-#: app/src/ui/composer/mod.rs:3919 app/src/ui/composer/mod.rs:3924
+#: app/src/ui/composer/mod.rs:3925 app/src/ui/composer/mod.rs:3930
 msgid "Gray"
 msgstr "회색"
 
-#: app/src/ui/composer/mod.rs:3923
+#: app/src/ui/composer/mod.rs:3929
 msgid "Black"
 msgstr "검정"
 
-#: app/src/ui/composer/mod.rs:4022 app/src/ui/composer/mod.rs:4025
+#: app/src/ui/composer/mod.rs:4028 app/src/ui/composer/mod.rs:4031
 msgid "No Color"
 msgstr "색 없음"
 
-#: app/src/ui/composer/mod.rs:4154
+#: app/src/ui/composer/mod.rs:4160
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "임시보관 메일은 이 컴퓨터에 보관하므로 나중에 여기서 마저 작성할 수 있습니다."
 
-#: app/src/ui/composer/mod.rs:4158
+#: app/src/ui/composer/mod.rs:4164
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "임시보관 메일은 {provider}에 보관하므로 나중에 어떤 기기에서든 마저 작성할 "
 "수 있습니다."
 
-#: app/src/ui/composer/mod.rs:4162
+#: app/src/ui/composer/mod.rs:4168
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -5381,40 +5381,40 @@ msgstr "깃발 지우기"
 msgid "Copied"
 msgstr "복사됨"
 
-#: app/src/ui/dav_edit.rs:44
+#: app/src/ui/dav_edit.rs:47
 msgid "Calendar (CalDAV) URL"
 msgstr "캘린더(CalDAV) URL"
 
-#: app/src/ui/dav_edit.rs:45
+#: app/src/ui/dav_edit.rs:48
 msgid "Calendar User Name"
 msgstr "캘린더 사용자 이름"
 
-#: app/src/ui/dav_edit.rs:46
+#: app/src/ui/dav_edit.rs:49
 msgid "Calendar Password"
 msgstr "캘린더 비밀번호"
 
-#: app/src/ui/dav_edit.rs:51
+#: app/src/ui/dav_edit.rs:54
 msgid "Contacts (CardDAV) URL"
 msgstr "연락처(CardDAV) URL"
 
-#: app/src/ui/dav_edit.rs:52
+#: app/src/ui/dav_edit.rs:55
 msgid "Contacts User Name"
 msgstr "연락처 사용자 이름"
 
-#: app/src/ui/dav_edit.rs:53
+#: app/src/ui/dav_edit.rs:56
 msgid "Contacts Password"
 msgstr "연락처 비밀번호"
 
-#: app/src/ui/dav_edit.rs:63
+#: app/src/ui/dav_edit.rs:66
 msgid "Leave a user name and password empty to sign in with {account}'s login."
 msgstr ""
 "사용자 이름과 비밀번호를 비워 두면 {account}의 로그인 정보를 사용합니다."
 
-#: app/src/ui/dav_edit.rs:100
+#: app/src/ui/dav_edit.rs:103
 msgid "Calendar and Contacts Servers"
 msgstr "캘린더 및 연락처 서버"
 
-#: app/src/ui/dav_edit.rs:160
+#: app/src/ui/dav_edit.rs:163
 msgid "Could not use that server: {reason}"
 msgstr "해당 서버를 사용할 수 없습니다: {reason}"
 

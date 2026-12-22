@@ -708,8 +708,8 @@ msgstr "Erneut versuchen"
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
-#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3185
-#: app/src/ui/composer/mod.rs:3677 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3191
+#: app/src/ui/composer/mod.rs:3683 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1264
 #: app/src/ui/contacts/mod.rs:1390 app/src/ui/contacts/person.rs:768
 #: app/src/ui/contacts/person.rs:955 app/src/ui/preferences/keyboard.rs:166
@@ -1353,7 +1353,7 @@ msgid "No models found."
 msgstr "Keine Modelle gefunden."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2859
+#: app/src/ui/composer/mod.rs:2840
 msgid "Remove {file}"
 msgstr "{file} entfernen"
 
@@ -1399,7 +1399,7 @@ msgid "Edit {server}"
 msgstr "{server} bearbeiten"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2855 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2836 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3867
 msgid "Remove"
@@ -1448,7 +1448,7 @@ msgstr ""
 "über HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3678 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:930
 msgid "Name"
@@ -1485,9 +1485,9 @@ msgstr "Testen"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3677
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3683
 #: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
-#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:693
+#: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -3536,17 +3536,17 @@ msgstr "Deckkraft"
 msgid "Hex color"
 msgstr "Hex-Farbe"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3925
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3931
 msgid "Red"
 msgstr "Rot"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3913
-#: app/src/ui/composer/mod.rs:3928
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3919
+#: app/src/ui/composer/mod.rs:3934
 msgid "Green"
 msgstr "Grün"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3915
-#: app/src/ui/composer/mod.rs:3929
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3921
+#: app/src/ui/composer/mod.rs:3935
 msgid "Blue"
 msgstr "Blau"
 
@@ -3968,278 +3968,278 @@ msgstr "Entwurf speichern"
 msgid "Attach Files"
 msgstr "Dateien anhängen"
 
-#: app/src/ui/composer/mod.rs:2786
-msgid "Reading {file}"
-msgstr "{file} wird gelesen"
-
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2778
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2802
+#: app/src/ui/composer/mod.rs:2783
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} Anhang"
 msgstr[1] "{count} Anhänge"
 
-#: app/src/ui/composer/mod.rs:2843
+#: app/src/ui/composer/mod.rs:2824
 msgid "Open {file}"
 msgstr "{file} öffnen"
 
-#: app/src/ui/composer/mod.rs:2896
+#: app/src/ui/composer/mod.rs:2877
+msgid "Reading {file}"
+msgstr "{file} wird gelesen"
+
+#: app/src/ui/composer/mod.rs:2902
 msgid "Default Font"
 msgstr "Standardschriftart"
 
-#: app/src/ui/composer/mod.rs:2903 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2909 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "Schriftart"
 
-#: app/src/ui/composer/mod.rs:2915
+#: app/src/ui/composer/mod.rs:2921
 msgid "Default Size"
 msgstr "Standardgröße"
 
-#: app/src/ui/composer/mod.rs:2918 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2924 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2926 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2932 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "Größe"
 
-#: app/src/ui/composer/mod.rs:2942 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2948 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Fett (Strg+B)"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2949 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Kursiv (Strg+I)"
 
-#: app/src/ui/composer/mod.rs:2944
+#: app/src/ui/composer/mod.rs:2950
 msgid "Underline (Ctrl+U)"
 msgstr "Unterstrichen (Strg+U)"
 
-#: app/src/ui/composer/mod.rs:2947
+#: app/src/ui/composer/mod.rs:2953
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Durchgestrichen (Strg+Umschalt+X)"
 
-#: app/src/ui/composer/mod.rs:2950
+#: app/src/ui/composer/mod.rs:2956
 msgid "Code (Ctrl+E)"
 msgstr "Code (Strg+E)"
 
-#: app/src/ui/composer/mod.rs:2971 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2977 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "Textfarbe"
 
-#: app/src/ui/composer/mod.rs:2972
+#: app/src/ui/composer/mod.rs:2978
 msgid "Highlight Color"
 msgstr "Hervorhebungsfarbe"
 
-#: app/src/ui/composer/mod.rs:2996 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3002 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Link (Strg+K)"
 
-#: app/src/ui/composer/mod.rs:3006
+#: app/src/ui/composer/mod.rs:3012
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Aufzählung (Strg+Umschalt+8)"
 
-#: app/src/ui/composer/mod.rs:3011
+#: app/src/ui/composer/mod.rs:3017
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Nummerierte Liste (Strg+Umschalt+7)"
 
-#: app/src/ui/composer/mod.rs:3016
+#: app/src/ui/composer/mod.rs:3022
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Zitat (Strg+Umschalt+9)"
 
-#: app/src/ui/composer/mod.rs:3032
+#: app/src/ui/composer/mod.rs:3038
 msgid "Align Left"
 msgstr "Linksbündig"
 
-#: app/src/ui/composer/mod.rs:3033
+#: app/src/ui/composer/mod.rs:3039
 msgid "Align Center"
 msgstr "Zentriert"
 
-#: app/src/ui/composer/mod.rs:3034
+#: app/src/ui/composer/mod.rs:3040
 msgid "Align Right"
 msgstr "Rechtsbündig"
 
-#: app/src/ui/composer/mod.rs:3035
+#: app/src/ui/composer/mod.rs:3041
 msgid "Justify"
 msgstr "Blocksatz"
 
-#: app/src/ui/composer/mod.rs:3046 app/src/ui/composer/mod.rs:3050
+#: app/src/ui/composer/mod.rs:3052 app/src/ui/composer/mod.rs:3056
 msgid "Alignment"
 msgstr "Ausrichtung"
 
-#: app/src/ui/composer/mod.rs:3061
+#: app/src/ui/composer/mod.rs:3067
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Bild einfügen (Strg+Umschalt+P)"
 
-#: app/src/ui/composer/mod.rs:3071
+#: app/src/ui/composer/mod.rs:3077
 msgid "Paragraph"
 msgstr "Absatz"
 
-#: app/src/ui/composer/mod.rs:3072
+#: app/src/ui/composer/mod.rs:3078
 msgid "Heading 1"
 msgstr "Überschrift 1"
 
-#: app/src/ui/composer/mod.rs:3073
+#: app/src/ui/composer/mod.rs:3079
 msgid "Heading 2"
 msgstr "Überschrift 2"
 
-#: app/src/ui/composer/mod.rs:3074
+#: app/src/ui/composer/mod.rs:3080
 msgid "Heading 3"
 msgstr "Überschrift 3"
 
-#: app/src/ui/composer/mod.rs:3075
+#: app/src/ui/composer/mod.rs:3081
 msgid "Code Block"
 msgstr "Codeblock"
 
-#: app/src/ui/composer/mod.rs:3089
+#: app/src/ui/composer/mod.rs:3095
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown in Formatierung umwandeln"
 
-#: app/src/ui/composer/mod.rs:3093
+#: app/src/ui/composer/mod.rs:3099
 msgid "Clear Formatting"
 msgstr "Formatierung entfernen"
 
-#: app/src/ui/composer/mod.rs:3099
+#: app/src/ui/composer/mod.rs:3105
 msgid "Write in Markdown"
 msgstr "In Markdown schreiben"
 
-#: app/src/ui/composer/mod.rs:3106 app/src/ui/composer/mod.rs:3110
+#: app/src/ui/composer/mod.rs:3112 app/src/ui/composer/mod.rs:3116
 msgid "More Formatting"
 msgstr "Weitere Formatierung"
 
-#: app/src/ui/composer/mod.rs:3168
+#: app/src/ui/composer/mod.rs:3174
 msgid "Add a Link"
 msgstr "Einen Link hinzufügen"
 
-#: app/src/ui/composer/mod.rs:3174 app/src/ui/theme_gallery.rs:736
+#: app/src/ui/composer/mod.rs:3180 app/src/ui/theme_gallery.rs:736
 msgid "Text"
 msgstr "Text"
 
-#: app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:3192
 msgid "Add Link"
 msgstr "Link hinzufügen"
 
-#: app/src/ui/composer/mod.rs:3222
+#: app/src/ui/composer/mod.rs:3228
 msgid "Markdown formatted"
 msgstr "Markdown formatiert"
 
-#: app/src/ui/composer/mod.rs:3361
+#: app/src/ui/composer/mod.rs:3367
 msgid "Pasted as rich text"
 msgstr "Als formatierter Text eingefügt"
 
-#: app/src/ui/composer/mod.rs:3362
+#: app/src/ui/composer/mod.rs:3368
 msgid "Paste as Plain Text"
 msgstr "Als reinen Text einfügen"
 
-#: app/src/ui/composer/mod.rs:3396
+#: app/src/ui/composer/mod.rs:3402
 msgid "Editing as Markdown"
 msgstr "Bearbeitung als Markdown"
 
-#: app/src/ui/composer/mod.rs:3452
+#: app/src/ui/composer/mod.rs:3458
 msgid "Images"
 msgstr "Bilder"
 
-#: app/src/ui/composer/mod.rs:3457
+#: app/src/ui/composer/mod.rs:3463
 msgid "Insert Image"
 msgstr "Bild einfügen"
 
-#: app/src/ui/composer/mod.rs:3514 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3520 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "{file} konnte nicht gelesen werden: {reason}"
 
-#: app/src/ui/composer/mod.rs:3611
+#: app/src/ui/composer/mod.rs:3617
 msgid "No Templates Yet"
 msgstr "Noch keine Vorlagen"
 
-#: app/src/ui/composer/mod.rs:3666
+#: app/src/ui/composer/mod.rs:3672
 msgid "Save as Template"
 msgstr "Als Vorlage speichern"
 
-#: app/src/ui/composer/mod.rs:3668
+#: app/src/ui/composer/mod.rs:3674
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Platzhalter wie {{first_name}} werden bei jeder Verwendung ausgefüllt."
 
-#: app/src/ui/composer/mod.rs:3696 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3702 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "Geben Sie der Vorlage einen Namen"
 
-#: app/src/ui/composer/mod.rs:3705
+#: app/src/ui/composer/mod.rs:3711
 msgid "Template saved without its pictures"
 msgstr "Vorlage ohne ihre Bilder gespeichert"
 
-#: app/src/ui/composer/mod.rs:3706
+#: app/src/ui/composer/mod.rs:3712
 msgid "Template saved"
 msgstr "Vorlage gespeichert"
 
-#: app/src/ui/composer/mod.rs:3710
+#: app/src/ui/composer/mod.rs:3716
 msgid "Template not saved: {reason}"
 msgstr "Vorlage nicht gespeichert: {reason}"
 
-#: app/src/ui/composer/mod.rs:3833
+#: app/src/ui/composer/mod.rs:3839
 msgid "This looks like Markdown"
 msgstr "Das sieht nach Markdown aus"
 
-#: app/src/ui/composer/mod.rs:3839
+#: app/src/ui/composer/mod.rs:3845
 msgid "Format"
 msgstr "Formatieren"
 
-#: app/src/ui/composer/mod.rs:3840
+#: app/src/ui/composer/mod.rs:3846
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown in formatierten Text umwandeln"
 
-#: app/src/ui/composer/mod.rs:3846 app/src/ui/composer/mod.rs:3850
+#: app/src/ui/composer/mod.rs:3852 app/src/ui/composer/mod.rs:3856
 msgid "Dismiss"
 msgstr "Schließen"
 
-#: app/src/ui/composer/mod.rs:3912 app/src/ui/composer/mod.rs:3927
+#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3933
 msgid "Yellow"
 msgstr "Gelb"
 
-#: app/src/ui/composer/mod.rs:3914
+#: app/src/ui/composer/mod.rs:3920
 msgid "Teal"
 msgstr "Blaugrün"
 
-#: app/src/ui/composer/mod.rs:3916
+#: app/src/ui/composer/mod.rs:3922
 msgid "Pink"
 msgstr "Rosa"
 
-#: app/src/ui/composer/mod.rs:3917 app/src/ui/composer/mod.rs:3930
+#: app/src/ui/composer/mod.rs:3923 app/src/ui/composer/mod.rs:3936
 msgid "Purple"
 msgstr "Violett"
 
-#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3926
+#: app/src/ui/composer/mod.rs:3924 app/src/ui/composer/mod.rs:3932
 msgid "Orange"
 msgstr "Orange"
 
-#: app/src/ui/composer/mod.rs:3919 app/src/ui/composer/mod.rs:3924
+#: app/src/ui/composer/mod.rs:3925 app/src/ui/composer/mod.rs:3930
 msgid "Gray"
 msgstr "Grau"
 
-#: app/src/ui/composer/mod.rs:3923
+#: app/src/ui/composer/mod.rs:3929
 msgid "Black"
 msgstr "Schwarz"
 
-#: app/src/ui/composer/mod.rs:4022 app/src/ui/composer/mod.rs:4025
+#: app/src/ui/composer/mod.rs:4028 app/src/ui/composer/mod.rs:4031
 msgid "No Color"
 msgstr "Keine Farbe"
 
-#: app/src/ui/composer/mod.rs:4154
+#: app/src/ui/composer/mod.rs:4160
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Der Entwurf bleibt auf diesem Computer, sodass Sie ihn später hier "
 "fertigstellen können."
 
-#: app/src/ui/composer/mod.rs:4158
+#: app/src/ui/composer/mod.rs:4164
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Der Entwurf bleibt in {provider}, sodass Sie ihn später auf jedem Gerät "
 "fertigstellen können."
 
-#: app/src/ui/composer/mod.rs:4162
+#: app/src/ui/composer/mod.rs:4168
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -5518,41 +5518,41 @@ msgstr "Markierung entfernen"
 msgid "Copied"
 msgstr "Kopiert"
 
-#: app/src/ui/dav_edit.rs:44
+#: app/src/ui/dav_edit.rs:47
 msgid "Calendar (CalDAV) URL"
 msgstr "Kalender-URL (CalDAV)"
 
-#: app/src/ui/dav_edit.rs:45
+#: app/src/ui/dav_edit.rs:48
 msgid "Calendar User Name"
 msgstr "Kalender-Benutzername"
 
-#: app/src/ui/dav_edit.rs:46
+#: app/src/ui/dav_edit.rs:49
 msgid "Calendar Password"
 msgstr "Kalender-Passwort"
 
-#: app/src/ui/dav_edit.rs:51
+#: app/src/ui/dav_edit.rs:54
 msgid "Contacts (CardDAV) URL"
 msgstr "Kontakte-URL (CardDAV)"
 
-#: app/src/ui/dav_edit.rs:52
+#: app/src/ui/dav_edit.rs:55
 msgid "Contacts User Name"
 msgstr "Kontakte-Benutzername"
 
-#: app/src/ui/dav_edit.rs:53
+#: app/src/ui/dav_edit.rs:56
 msgid "Contacts Password"
 msgstr "Kontakte-Passwort"
 
-#: app/src/ui/dav_edit.rs:63
+#: app/src/ui/dav_edit.rs:66
 msgid "Leave a user name and password empty to sign in with {account}'s login."
 msgstr ""
 "Ohne Benutzername und Passwort erfolgt die Anmeldung mit dem Login von "
 "{account}."
 
-#: app/src/ui/dav_edit.rs:100
+#: app/src/ui/dav_edit.rs:103
 msgid "Calendar and Contacts Servers"
 msgstr "Kalender- und Kontakteserver"
 
-#: app/src/ui/dav_edit.rs:160
+#: app/src/ui/dav_edit.rs:163
 msgid "Could not use that server: {reason}"
 msgstr "Dieser Server kann nicht verwendet werden: {reason}"
 
