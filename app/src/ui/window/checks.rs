@@ -86,13 +86,20 @@ async fn a_click_on_mail_brings_the_mail_space_up(win: &std::rc::Rc<MainWindow>)
 /// it, opens all the same.
 async fn a_thread_no_row_holds_still_opens(win: &std::rc::Rc<MainWindow>) {
     let target = Target::thread(1, "no-such-row");
-    win.select_revealed(1, "no-such-row".to_string(), Reveal::Read);
+    // Through `reveal`, as a click goes: it takes the place of the check
+    // before's thread, which may still wait for the list and would open last.
+    win.reveal(1, "no-such-row".to_string(), Reveal::Read);
     let on_its_way = wait_for(|| {
         win.conversation.loading_target().as_ref() == Some(&target)
             || win.conversation.is_showing(&target)
     })
     .await;
-    assert!(on_its_way, "the click opened nothing");
+    assert!(
+        on_its_way,
+        "the click did not open its thread; loading {:?}, showing {:?}",
+        win.conversation.loading_target(),
+        win.conversation.read(|open| open.target())
+    );
 }
 
 /// The queue ending for a message the reader left does not close the one
