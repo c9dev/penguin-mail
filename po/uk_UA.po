@@ -172,11 +172,11 @@ msgstr "Відповідь зі згорнутою цитованою істор
 msgid "The assistant beside your mail"
 msgstr "Асистент поруч із вашою поштою"
 
-#: app/src/app.rs:563
+#: app/src/app.rs:573
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Не вдалося позначити всю пошту як прочитану: {reason}"
 
-#: app/src/app.rs:610
+#: app/src/app.rs:620
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -201,53 +201,61 @@ msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Цей обліковий запис не під'єднано. Перевірте його стан на бічній панелі."
 
-#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
-msgid "Could not build the message: {reason}"
-msgstr "Не вдалося створити повідомлення: {reason}"
-
-#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
-msgid "Not encrypted, so not sent: {reason}"
-msgstr "Не зашифровано, тому не надіслано: {reason}"
-
-#: app/src/app/sending.rs:240
-msgid "Not signed, so not sent: {reason}"
-msgstr "Не підписано, тому не надіслано: {reason}"
-
-#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
-#: app/src/app/sending.rs:297
+#: app/src/app/sending.rs:134 app/src/app/sending.rs:140
+#: app/src/app/sending.rs:393 app/src/app/sending.rs:398
 msgid "Not sent: {reason}"
 msgstr "Не надіслано: {reason}"
 
-#: app/src/app/sending.rs:279
+#: app/src/app/sending.rs:158
+msgid "Too late to undo. It is already being sent."
+msgstr "Скасувати вже пізно. Повідомлення вже надсилається."
+
+#: app/src/app/sending.rs:161
+msgid "Could not undo: {reason}"
+msgstr "Не вдалося скасувати: {reason}"
+
+#: app/src/app/sending.rs:204 app/src/app/sending.rs:242
+msgid "Could not build the message: {reason}"
+msgstr "Не вдалося створити повідомлення: {reason}"
+
+#: app/src/app/sending.rs:263 app/src/app/sending.rs:315
+msgid "Not encrypted, so not sent: {reason}"
+msgstr "Не зашифровано, тому не надіслано: {reason}"
+
+#: app/src/app/sending.rs:316
+msgid "Not signed, so not sent: {reason}"
+msgstr "Не підписано, тому не надіслано: {reason}"
+
+#: app/src/app/sending.rs:376
 msgid "Message sent"
 msgstr "Повідомлення надіслано"
 
-#: app/src/app/sending.rs:287
+#: app/src/app/sending.rs:385
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Очікує у «Вихідних». Буде надіслано, щойно це стане можливим."
 
-#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
-#: app/src/app/sending.rs:346
+#: app/src/app/sending.rs:449 app/src/app/sending.rs:460
+#: app/src/app/sending.rs:473
 msgid "Not scheduled: {reason}"
 msgstr "Не заплановано: {reason}"
 
-#: app/src/app/sending.rs:339
+#: app/src/app/sending.rs:466
 msgid "Will send {when}"
 msgstr "Буде надіслано {when}"
 
-#: app/src/app/sending.rs:397
+#: app/src/app/sending.rs:524
 msgid "Sent {message}"
 msgstr "Надіслано {message}"
 
-#: app/src/app/sending.rs:406
+#: app/src/app/sending.rs:533
 msgid "Still in the Outbox: {message}"
 msgstr "Досі у «Вихідних»: {message}"
 
-#: app/src/app/sending.rs:510
+#: app/src/app/sending.rs:670
 msgid "your message"
 msgstr "ваше повідомлення"
 
-#: app/src/app/sending.rs:512
+#: app/src/app/sending.rs:672
 msgid "“{subject}”"
 msgstr "«{subject}»"
 
@@ -456,7 +464,7 @@ msgstr "Відкрити Penguin Mail"
 msgid "New Message"
 msgstr "Нове повідомлення"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4099
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4155
 msgid "Check for Mail"
 msgstr "Перевірити пошту"
 
@@ -474,7 +482,7 @@ msgstr "Що нового у {version}"
 msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4121
+#: app/src/tray.rs:323 app/src/ui/window.rs:4177
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Вийти"
@@ -518,7 +526,7 @@ msgstr "Що нового"
 msgid "Website"
 msgstr "Вебсайт"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4120
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4176
 msgid "Donate"
 msgstr "Пожертвувати"
 
@@ -530,7 +538,7 @@ msgstr "Набори піктограм і їхні ліцензії"
 msgid "License"
 msgstr "Ліцензія"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4119
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4175
 msgid "About Penguin Mail"
 msgstr "Про Penguin Mail"
 
@@ -699,9 +707,9 @@ msgstr "Повторити спробу"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2322
-#: app/src/ui/composer/mod.rs:2546 app/src/ui/composer/mod.rs:3016
-#: app/src/ui/composer/mod.rs:3474 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2348
+#: app/src/ui/composer/mod.rs:2585 app/src/ui/composer/mod.rs:3055
+#: app/src/ui/composer/mod.rs:3513 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
@@ -1142,14 +1150,14 @@ msgstr "Пояснити це листування"
 msgid "Choose a Model"
 msgstr "Вибрати модель"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4238
-#: app/src/ui/window.rs:4239
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4294
+#: app/src/ui/window.rs:4295
 msgid "Detach"
 msgstr "Відкріпити"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5083 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5139 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Закрити"
 
@@ -1167,7 +1175,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2241
+#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2267
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Надіслати"
@@ -1335,7 +1343,7 @@ msgid "No models found."
 msgstr "Моделей не знайдено."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2729
 msgid "Remove {file}"
 msgstr "Прибрати {file}"
 
@@ -1382,9 +1390,9 @@ msgid "Edit {server}"
 msgstr "Змінити {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2686 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2725 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3867
 msgid "Remove"
 msgstr "Прибрати"
 
@@ -1432,7 +1440,7 @@ msgstr ""
 "з'єднується із сервером через HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3469 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -1469,7 +1477,7 @@ msgstr "Перевірити"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3474
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3513
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -3433,7 +3441,7 @@ msgstr "Вимкнути нагадування"
 msgid "Original Color"
 msgstr "Початковий колір"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4080
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4136
 msgid "Refresh"
 msgstr "Оновити"
 
@@ -3517,17 +3525,17 @@ msgstr "Непрозорість"
 msgid "Hex color"
 msgstr "Колір у форматі hex"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3719
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3758
 msgid "Red"
 msgstr "Червоний"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3707
-#: app/src/ui/composer/mod.rs:3722
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3746
+#: app/src/ui/composer/mod.rs:3761
 msgid "Green"
 msgstr "Зелений"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3709
-#: app/src/ui/composer/mod.rs:3723
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3748
+#: app/src/ui/composer/mod.rs:3762
 msgid "Blue"
 msgstr "Синій"
 
@@ -3630,8 +3638,8 @@ msgstr "Не вдалося створити пропозицію: {reason}"
 msgid "No suggestion was applied."
 msgstr "Пропозицію не застосовано."
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2529
-#: app/src/ui/composer/mod.rs:2532
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2571
 msgid "That account is not connected."
 msgstr "Цей обліковий запис не під'єднано."
 
@@ -3721,7 +3729,7 @@ msgstr "Запитати підтвердження прочитання"
 msgid "Choose a Time…"
 msgstr "Вибрати час…"
 
-#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2338
+#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2364
 #: app/src/ui/sidebar.rs:1772 app/src/ui/sidebar.rs:2329
 msgid "Send Later"
 msgstr "Надіслати пізніше"
@@ -3845,7 +3853,7 @@ msgstr "Не вдалося створити замасковану адресу
 msgid "Scheduled to send {when}"
 msgstr "Заплановано надсилання {when}"
 
-#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2360
+#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2386
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Виберіть відправника і введіть дозволений суфікс адреси."
 
@@ -3858,340 +3866,351 @@ msgstr "Відповіді на це повідомлення підуть на 
 msgid "Cancel Send"
 msgstr "Скасувати надсилання"
 
-#: app/src/ui/composer/mod.rs:2233 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2104
+msgid "Its time has passed. Send it now or pick a new time."
+msgstr "Час уже минув. Надішліть повідомлення зараз або виберіть новий час."
+
+#: app/src/ui/composer/mod.rs:2259 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: app/src/ui/composer/mod.rs:2285
+#: app/src/ui/composer/mod.rs:2311
 msgid "Attachment Missing?"
 msgstr "Забули вкладення?"
 
-#: app/src/ui/composer/mod.rs:2287
+#: app/src/ui/composer/mod.rs:2313
 msgid "The message says “{sentence}” and carries no file."
 msgstr "У повідомленні сказано «{sentence}», але файлу немає."
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2318
 msgid "Add Attachment"
 msgstr "Додати вкладення"
 
-#: app/src/ui/composer/mod.rs:2293
+#: app/src/ui/composer/mod.rs:2319
 msgid "Send Anyway"
 msgstr "Усе одно надіслати"
 
-#: app/src/ui/composer/mod.rs:2315
+#: app/src/ui/composer/mod.rs:2341
 msgid "Send Without Encryption?"
 msgstr "Надіслати без шифрування?"
 
-#: app/src/ui/composer/mod.rs:2317
+#: app/src/ui/composer/mod.rs:2343
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Це повідомлення мало бути надіслане зашифрованим, але це неможливо. {reason}"
 
-#: app/src/ui/composer/mod.rs:2323
+#: app/src/ui/composer/mod.rs:2349
 msgid "Send Readable"
 msgstr "Надіслати незашифрованим"
 
-#: app/src/ui/composer/mod.rs:2339
+#: app/src/ui/composer/mod.rs:2365
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail надішле його в цей час, якщо працюватиме, навіть у системному "
 "лотку."
 
-#: app/src/ui/composer/mod.rs:2340
+#: app/src/ui/composer/mod.rs:2366
 msgid "Schedule"
 msgstr "Запланувати"
 
-#: app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:2479
+msgid ""
+"Saved as a draft. Choose Send Later again to send it signed or encrypted."
+msgstr ""
+"Збережено як чернетку. Щоб надіслати його підписаним або зашифрованим, знову "
+"виберіть «Надіслати пізніше»."
+
+#: app/src/ui/composer/mod.rs:2484
 msgid "Draft saved, encrypted to your own key"
 msgstr "Чернетку збережено, зашифровано вашим власним ключем"
 
-#: app/src/ui/composer/mod.rs:2447
+#: app/src/ui/composer/mod.rs:2486
 msgid "Draft saved"
 msgstr "Чернетку збережено"
 
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2580
 msgid "Save as Draft?"
 msgstr "Зберегти як чернетку?"
 
-#: app/src/ui/composer/mod.rs:2545 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2584 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Відкинути"
 
-#: app/src/ui/composer/mod.rs:2547
+#: app/src/ui/composer/mod.rs:2586
 msgid "Save Draft"
 msgstr "Зберегти чернетку"
 
-#: app/src/ui/composer/mod.rs:2589
+#: app/src/ui/composer/mod.rs:2628
 msgid "Attach Files"
 msgstr "Вкласти файли"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2667
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2672
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} вкладення"
 msgstr[1] "{count} вкладення"
 msgstr[2] "{count} вкладень"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2713
 msgid "Open {file}"
 msgstr "Відкрити {file}"
 
-#: app/src/ui/composer/mod.rs:2727
+#: app/src/ui/composer/mod.rs:2766
 msgid "Default Font"
 msgstr "Типовий шрифт"
 
-#: app/src/ui/composer/mod.rs:2734 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2773 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "Шрифт"
 
-#: app/src/ui/composer/mod.rs:2746
+#: app/src/ui/composer/mod.rs:2785
 msgid "Default Size"
 msgstr "Типовий розмір"
 
-#: app/src/ui/composer/mod.rs:2749 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2788 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size} пт"
 
-#: app/src/ui/composer/mod.rs:2757 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2796 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "Розмір"
 
-#: app/src/ui/composer/mod.rs:2773 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2812 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Жирний (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2774 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2813 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2775
+#: app/src/ui/composer/mod.rs:2814
 msgid "Underline (Ctrl+U)"
 msgstr "Підкреслений (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2778
+#: app/src/ui/composer/mod.rs:2817
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Закреслений (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2781
+#: app/src/ui/composer/mod.rs:2820
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2802 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2841 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "Колір тексту"
 
-#: app/src/ui/composer/mod.rs:2803
+#: app/src/ui/composer/mod.rs:2842
 msgid "Highlight Color"
 msgstr "Колір виділення"
 
-#: app/src/ui/composer/mod.rs:2827 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2866 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Посилання (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2837
+#: app/src/ui/composer/mod.rs:2876
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркований список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2842
+#: app/src/ui/composer/mod.rs:2881
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерований список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2847
+#: app/src/ui/composer/mod.rs:2886
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2863
+#: app/src/ui/composer/mod.rs:2902
 msgid "Align Left"
 msgstr "За лівим краєм"
 
-#: app/src/ui/composer/mod.rs:2864
+#: app/src/ui/composer/mod.rs:2903
 msgid "Align Center"
 msgstr "По центру"
 
-#: app/src/ui/composer/mod.rs:2865
+#: app/src/ui/composer/mod.rs:2904
 msgid "Align Right"
 msgstr "За правим краєм"
 
-#: app/src/ui/composer/mod.rs:2866
+#: app/src/ui/composer/mod.rs:2905
 msgid "Justify"
 msgstr "За шириною"
 
-#: app/src/ui/composer/mod.rs:2877 app/src/ui/composer/mod.rs:2881
+#: app/src/ui/composer/mod.rs:2916 app/src/ui/composer/mod.rs:2920
 msgid "Alignment"
 msgstr "Вирівнювання"
 
-#: app/src/ui/composer/mod.rs:2892
+#: app/src/ui/composer/mod.rs:2931
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставити зображення (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:2941
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:2903
+#: app/src/ui/composer/mod.rs:2942
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:2904
+#: app/src/ui/composer/mod.rs:2943
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:2905
+#: app/src/ui/composer/mod.rs:2944
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:2906
+#: app/src/ui/composer/mod.rs:2945
 msgid "Code Block"
 msgstr "Блок коду"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2959
 msgid "Turn Markdown into Formatting"
 msgstr "Перетворити Markdown на форматування"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2963
 msgid "Clear Formatting"
 msgstr "Очистити форматування"
 
-#: app/src/ui/composer/mod.rs:2930
+#: app/src/ui/composer/mod.rs:2969
 msgid "Write in Markdown"
 msgstr "Писати в Markdown"
 
-#: app/src/ui/composer/mod.rs:2937 app/src/ui/composer/mod.rs:2941
+#: app/src/ui/composer/mod.rs:2976 app/src/ui/composer/mod.rs:2980
 msgid "More Formatting"
 msgstr "Інше форматування"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3038
 msgid "Add a Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:3005 app/src/ui/theme_gallery.rs:729
+#: app/src/ui/composer/mod.rs:3044 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:3017
+#: app/src/ui/composer/mod.rs:3056
 msgid "Add Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3092
 msgid "Markdown formatted"
 msgstr "Markdown відформатовано"
 
-#: app/src/ui/composer/mod.rs:3196
+#: app/src/ui/composer/mod.rs:3235
 msgid "Pasted as rich text"
 msgstr "Вставлено як форматований текст"
 
-#: app/src/ui/composer/mod.rs:3197
+#: app/src/ui/composer/mod.rs:3236
 msgid "Paste as Plain Text"
 msgstr "Вставити як звичайний текст"
 
-#: app/src/ui/composer/mod.rs:3231
+#: app/src/ui/composer/mod.rs:3270
 msgid "Editing as Markdown"
 msgstr "Редагування в Markdown"
 
-#: app/src/ui/composer/mod.rs:3287
+#: app/src/ui/composer/mod.rs:3326
 msgid "Images"
 msgstr "Зображення"
 
-#: app/src/ui/composer/mod.rs:3292
+#: app/src/ui/composer/mod.rs:3331
 msgid "Insert Image"
 msgstr "Вставити зображення"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3378
 msgid "Could not read the file: {reason}"
 msgstr "Не вдалося прочитати файл: {reason}"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3452
 msgid "No Templates Yet"
 msgstr "Шаблонів ще немає"
 
-#: app/src/ui/composer/mod.rs:3463
+#: app/src/ui/composer/mod.rs:3502
 msgid "Save as Template"
 msgstr "Зберегти як шаблон"
 
-#: app/src/ui/composer/mod.rs:3465
+#: app/src/ui/composer/mod.rs:3504
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заповнювачі на зразок {{first_name}} заповнюються щоразу, коли ви його "
 "використовуєте."
 
-#: app/src/ui/composer/mod.rs:3493 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3532 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Дайте шаблону назву"
 
-#: app/src/ui/composer/mod.rs:3501
+#: app/src/ui/composer/mod.rs:3540
 msgid "Template saved"
 msgstr "Шаблон збережено"
 
-#: app/src/ui/composer/mod.rs:3504
+#: app/src/ui/composer/mod.rs:3543
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не збережено: {reason}"
 
-#: app/src/ui/composer/mod.rs:3627
+#: app/src/ui/composer/mod.rs:3666
 msgid "This looks like Markdown"
 msgstr "Схоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3633
+#: app/src/ui/composer/mod.rs:3672
 msgid "Format"
 msgstr "Форматувати"
 
-#: app/src/ui/composer/mod.rs:3634
+#: app/src/ui/composer/mod.rs:3673
 msgid "Turn the Markdown into rich text"
 msgstr "Перетворити Markdown на форматований текст"
 
-#: app/src/ui/composer/mod.rs:3640 app/src/ui/composer/mod.rs:3644
+#: app/src/ui/composer/mod.rs:3679 app/src/ui/composer/mod.rs:3683
 msgid "Dismiss"
 msgstr "Закрити"
 
-#: app/src/ui/composer/mod.rs:3706 app/src/ui/composer/mod.rs:3721
+#: app/src/ui/composer/mod.rs:3745 app/src/ui/composer/mod.rs:3760
 msgid "Yellow"
 msgstr "Жовтий"
 
-#: app/src/ui/composer/mod.rs:3708
+#: app/src/ui/composer/mod.rs:3747
 msgid "Teal"
 msgstr "Бірюзовий"
 
-#: app/src/ui/composer/mod.rs:3710
+#: app/src/ui/composer/mod.rs:3749
 msgid "Pink"
 msgstr "Рожевий"
 
-#: app/src/ui/composer/mod.rs:3711 app/src/ui/composer/mod.rs:3724
+#: app/src/ui/composer/mod.rs:3750 app/src/ui/composer/mod.rs:3763
 msgid "Purple"
 msgstr "Фіолетовий"
 
-#: app/src/ui/composer/mod.rs:3712 app/src/ui/composer/mod.rs:3720
+#: app/src/ui/composer/mod.rs:3751 app/src/ui/composer/mod.rs:3759
 msgid "Orange"
 msgstr "Помаранчевий"
 
-#: app/src/ui/composer/mod.rs:3713 app/src/ui/composer/mod.rs:3718
+#: app/src/ui/composer/mod.rs:3752 app/src/ui/composer/mod.rs:3757
 msgid "Gray"
 msgstr "Сірий"
 
-#: app/src/ui/composer/mod.rs:3717
+#: app/src/ui/composer/mod.rs:3756
 msgid "Black"
 msgstr "Чорний"
 
-#: app/src/ui/composer/mod.rs:3814 app/src/ui/composer/mod.rs:3817
+#: app/src/ui/composer/mod.rs:3853 app/src/ui/composer/mod.rs:3856
 msgid "No Color"
 msgstr "Без кольору"
 
-#: app/src/ui/composer/mod.rs:3942
+#: app/src/ui/composer/mod.rs:3981
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Чернетка зберігається на цьому комп'ютері, тож ви зможете завершити її тут "
 "пізніше."
 
-#: app/src/ui/composer/mod.rs:3946
+#: app/src/ui/composer/mod.rs:3985
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Чернетка зберігається в {provider}, тож ви зможете завершити її пізніше на "
 "будь-якому пристрої."
 
-#: app/src/ui/composer/mod.rs:3950
+#: app/src/ui/composer/mod.rs:3989
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4512,7 +4531,7 @@ msgstr[2] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4100
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4156
 msgid "Contacts"
 msgstr "Контакти"
 
@@ -5207,7 +5226,7 @@ msgid "Export…"
 msgstr "Експортувати…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4110
+#: app/src/ui/window.rs:4166
 msgid "Customize Toolbar…"
 msgstr "Налаштувати панель інструментів…"
 
@@ -5847,7 +5866,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Дозволити «Сховати e-mail»"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4337
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4393
 msgid "Add an account first"
 msgstr "Спершу додайте обліковий запис"
 
@@ -6794,7 +6813,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Сповіщення перед кожною подією в час, заданий подією або її календарем"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4084
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4140
 msgid "Show Declined Events"
 msgstr "Показувати відхилені події"
 
@@ -7398,7 +7417,7 @@ msgstr "Цей обліковий запис"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4117 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4173 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -8257,7 +8276,7 @@ msgstr "Автовідповідь…"
 msgid "Rules…"
 msgstr "Правила…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4159
 msgid "Hide My Email…"
 msgstr "Сховати e-mail…"
 
@@ -9125,7 +9144,7 @@ msgstr "Не вдалося завантажити пошту: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "Додано {account}. Завантаження пошти…"
 
-#: app/src/ui/window.rs:389 app/src/ui/window.rs:3397
+#: app/src/ui/window.rs:389 app/src/ui/window.rs:3410
 msgid "{account} is signed in again."
 msgstr "Вхід до {account} виконано знову."
 
@@ -9328,42 +9347,42 @@ msgstr "Не вдалося додати {file}: {reason}"
 msgid "Loading the message to forward…"
 msgstr "Завантаження повідомлення для пересилання…"
 
-#: app/src/ui/window.rs:3261
+#: app/src/ui/window.rs:3265
 msgid "The server had already sent this message."
 msgstr "Сервер уже надіслав це повідомлення."
 
-#: app/src/ui/window.rs:3266
+#: app/src/ui/window.rs:3270
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Це повідомлення скасовано в іншій програмі, і його більше немає в "
 "«Чернетках»."
 
-#: app/src/ui/window.rs:3282 app/src/ui/window.rs:3305
+#: app/src/ui/window.rs:3286 app/src/ui/window.rs:3309
 msgid "Could not open the draft: {reason}"
 msgstr "Не вдалося відкрити чернетку: {reason}"
 
-#: app/src/ui/window.rs:3605
+#: app/src/ui/window.rs:3618
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Цю копію Penguin Mail зібрано без підтримки входу через Microsoft."
 
-#: app/src/ui/window.rs:3619
+#: app/src/ui/window.rs:3632
 msgid "Continue in your browser"
 msgstr "Продовжте в браузері"
 
-#: app/src/ui/window.rs:3669
+#: app/src/ui/window.rs:3682
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Цю копію Penguin Mail зібрано без входу через Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3685
 msgid "Set up your own Google project"
 msgstr "Налаштувати власний проєкт Google"
 
-#: app/src/ui/window.rs:3691
+#: app/src/ui/window.rs:3704
 msgid "Get a Release"
 msgstr "Отримати випуск"
 
-#: app/src/ui/window.rs:3815
+#: app/src/ui/window.rs:3828
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9371,84 +9390,96 @@ msgstr ""
 "Не вдалося перевірити, чи сервер зберігає повідомлення для пізнішого "
 "надсилання, тому {account} залишається: {reason}"
 
-#: app/src/ui/window.rs:3826
+#: app/src/ui/window.rs:3846
+msgid "Could not check for unsent messages, so {account} stays: {reason}"
+msgstr ""
+"Не вдалося перевірити ненадіслані повідомлення, тому {account} залишається: "
+"{reason}"
+
+#: app/src/ui/window.rs:3864
 msgid "Remove {account}?"
 msgstr "Прибрати {account}?"
 
-#: app/src/ui/window.rs:3845
+#: app/src/ui/window.rs:3882
+msgid "Could not save its unsent messages, so {account} stays: {reason}"
+msgstr ""
+"Не вдалося зберегти ненадіслані повідомлення, тому {account} залишається: "
+"{reason}"
+
+#: app/src/ui/window.rs:3901
 msgid "Remove Anyway"
 msgstr "Усе одно прибрати"
 
-#: app/src/ui/window.rs:3858
+#: app/src/ui/window.rs:3914
 msgid "Removed {account}"
 msgstr "{account} прибрано"
 
-#: app/src/ui/window.rs:3860
+#: app/src/ui/window.rs:3916
 msgid "Could not remove {account}: {reason}"
 msgstr "Не вдалося прибрати {account}: {reason}"
 
-#: app/src/ui/window.rs:4093 app/src/ui/window.rs:4191
+#: app/src/ui/window.rs:4149 app/src/ui/window.rs:4247
 msgid "Assistant"
 msgstr "Асистент"
 
-#: app/src/ui/window.rs:4101
+#: app/src/ui/window.rs:4157
 msgid "Add Account…"
 msgstr "Додати обліковий запис…"
 
-#: app/src/ui/window.rs:4102
+#: app/src/ui/window.rs:4158
 msgid "New Smart Mailbox…"
 msgstr "Нова розумна скринька…"
 
-#: app/src/ui/window.rs:4114
+#: app/src/ui/window.rs:4170
 msgid "Customize Mailboxes…"
 msgstr "Налаштувати скриньки…"
 
-#: app/src/ui/window.rs:4118 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4174 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Комбінації клавіш"
 
-#: app/src/ui/window.rs:4127 app/src/ui/window.rs:4129
+#: app/src/ui/window.rs:4183 app/src/ui/window.rs:4185
 msgid "Main Menu"
 msgstr "Головне меню"
 
-#: app/src/ui/window.rs:4203 app/src/ui/window.rs:4204
+#: app/src/ui/window.rs:4259 app/src/ui/window.rs:4260
 msgid "Dock"
 msgstr "Закріпити"
 
-#: app/src/ui/window.rs:4284
+#: app/src/ui/window.rs:4340
 msgid "Open a conversation first."
 msgstr "Спочатку відкрийте листування."
 
-#: app/src/ui/window.rs:4338
+#: app/src/ui/window.rs:4394
 msgid "Add a mail account first"
 msgstr "Спочатку додайте поштовий обліковий запис"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4659
+#: app/src/ui/window.rs:4715
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Календар і контакти {account} підключено."
 
-#: app/src/ui/window.rs:4775
+#: app/src/ui/window.rs:4831
 msgid "Open a message from the person first"
 msgstr "Спочатку відкрийте повідомлення від цієї людини"
 
-#: app/src/ui/window.rs:4965
+#: app/src/ui/window.rs:5021
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
-#: app/src/ui/window.rs:4967 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5023 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Перезапустити"
 
-#: app/src/ui/window.rs:5032
+#: app/src/ui/window.rs:5088
 msgid "Show Rules"
 msgstr "Показати правила"
 
-#: app/src/ui/window.rs:5058
+#: app/src/ui/window.rs:5114
 msgid "Messages That Will Not Download"
 msgstr "Повідомлення, які не завантажуються"
 
-#: app/src/ui/window.rs:5060
+#: app/src/ui/window.rs:5116
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9894,28 +9925,35 @@ msgstr "Лише там, де вона є"
 msgid "Still not sent. It stays in the Outbox."
 msgstr "Досі не надіслано. Повідомлення залишається у «Вихідних»."
 
-#: app/src/ui/window/outbox.rs:125
+#: app/src/ui/window/outbox.rs:104 app/src/ui/window/outbox.rs:127
 msgid "That message is no longer waiting."
 msgstr "Це повідомлення більше не очікує."
 
-#: app/src/ui/window/outbox.rs:129
+#: app/src/ui/window/outbox.rs:133
+msgid ""
+"This message is encrypted, so it can be sent or deleted, but not edited."
+msgstr ""
+"Це повідомлення зашифроване: його можна надіслати або видалити, але не "
+"редагувати."
+
+#: app/src/ui/window/outbox.rs:138
 msgid "Penguin Mail cannot reopen this message. Send it as it is."
 msgstr ""
 "Penguin Mail не може знову відкрити це повідомлення. Надішліть його як є."
 
-#: app/src/ui/window/outbox.rs:138
+#: app/src/ui/window/outbox.rs:147
 msgid "Could not open it: {reason}"
 msgstr "Не вдалося відкрити: {reason}"
 
-#: app/src/ui/window/outbox.rs:162
+#: app/src/ui/window/outbox.rs:171
 msgid "Could not delete: {reason}"
 msgstr "Не вдалося вилучити: {reason}"
 
-#: app/src/ui/window/outbox.rs:168
+#: app/src/ui/window/outbox.rs:177
 msgid "Deleted. It will not be sent."
 msgstr "Вилучено. Його не буде надіслано."
 
-#: app/src/ui/window/outbox.rs:170
+#: app/src/ui/window/outbox.rs:179
 msgid "Deleted. They will not be sent."
 msgstr "Вилучено. Їх не буде надіслано."
 
@@ -13787,7 +13825,38 @@ msgstr[2] ""
 "Penguin Mail не вдалося відкликати {count} повідомлень, що чекають на "
 "сервері. Сервер може все одно надіслати їх у призначений час."
 
-#: client/src/offered.rs:835
+#: client/src/offered.rs:833
+msgid "{count} message has not been sent. Removing the account deletes it."
+msgid_plural ""
+"{count} messages have not been sent. Removing the account deletes them."
+msgstr[0] ""
+"{count} повідомлення не надіслано. Під час видалення облікового запису його "
+"буде видалено."
+msgstr[1] ""
+"{count} повідомлення не надіслано. Під час видалення облікового запису їх "
+"буде видалено."
+msgstr[2] ""
+"{count} повідомлень не надіслано. Під час видалення облікового запису їх "
+"буде видалено."
+
+#: client/src/offered.rs:853
+msgid ""
+"Penguin Mail could not save {count} message to Drafts: {names}. Removing the "
+"account deletes it."
+msgid_plural ""
+"Penguin Mail could not save {count} messages to Drafts: {names}. Removing "
+"the account deletes them."
+msgstr[0] ""
+"Penguin Mail не вдалося зберегти {count} повідомлення в чернетках: {names}. "
+"Під час видалення облікового запису його буде видалено."
+msgstr[1] ""
+"Penguin Mail не вдалося зберегти {count} повідомлення в чернетках: {names}. "
+"Під час видалення облікового запису їх буде видалено."
+msgstr[2] ""
+"Penguin Mail не вдалося зберегти {count} повідомлень у чернетках: {names}. "
+"Під час видалення облікового запису їх буде видалено."
+
+#: client/src/offered.rs:868
 msgid ""
 "Mail from {address} is kept only on this computer. To keep a copy, quit "
 "Penguin Mail, then back up this file."
@@ -13795,21 +13864,21 @@ msgstr ""
 "Пошта з {address} зберігається лише на цьому комп'ютері. Щоб зберегти копію, "
 "закрийте Penguin Mail, а потім створіть резервну копію цього файла."
 
-#: client/src/offered.rs:886
+#: client/src/offered.rs:919
 msgid "New mail arrives as it is sent"
 msgstr "Нова пошта надходить одразу після надсилання"
 
-#: client/src/offered.rs:888
+#: client/src/offered.rs:921
 msgid "{provider} pushes it over JMAP, and you can send from your aliases."
 msgstr ""
 "{provider} доставляє її через JMAP, і ви можете надсилати зі своїх "
 "псевдонімів."
 
-#: client/src/offered.rs:894
+#: client/src/offered.rs:927
 msgid "Mail is matched over JMAP"
 msgstr "Пошта зіставляється через JMAP"
 
-#: client/src/offered.rs:896
+#: client/src/offered.rs:929
 msgid ""
 "Penguin Mail keeps the mail on this computer and downloads again only the "
 "messages it cannot match."
@@ -13817,109 +13886,109 @@ msgstr ""
 "Penguin Mail зберігає пошту на цьому комп'ютері й повторно завантажує лише "
 "ті повідомлення, які не вдається зіставити."
 
-#: client/src/offered.rs:903
+#: client/src/offered.rs:936
 msgid "Name, color and place"
 msgstr "Назва, колір і місце"
 
-#: client/src/offered.rs:905
+#: client/src/offered.rs:938
 msgid "{address} keeps its spot in the sidebar."
 msgstr "{address} залишається на своєму місці на бічній панелі."
 
-#: client/src/offered.rs:911
+#: client/src/offered.rs:944
 msgid "Your own data"
 msgstr "Ваші власні дані"
 
-#: client/src/offered.rs:912
+#: client/src/offered.rs:945
 msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
 msgstr ""
 "Нагадування, нагадування про відповідь, прапорці, правила, VIP-контакти, "
 "підписи та чернетки."
 
-#: client/src/offered.rs:918
+#: client/src/offered.rs:951
 msgid "Calendars are read again where JMAP serves them"
 msgstr "Календарі буде прочитано знову там, де їх надає JMAP"
 
-#: client/src/offered.rs:921
+#: client/src/offered.rs:954
 msgid ""
 "If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
 msgstr ""
 "Якщо {provider} надає календарі через JMAP, Penguin Mail читатиме їх звідти."
 
-#: client/src/offered.rs:930
+#: client/src/offered.rs:963
 msgid "Calendar sign-in"
 msgstr "Вхід до календаря"
 
-#: client/src/offered.rs:931
+#: client/src/offered.rs:964
 msgid "The app password you use for calendars stays as it is."
 msgstr "Пароль програми для календарів залишиться без змін."
 
-#: client/src/offered.rs:962
+#: client/src/offered.rs:995
 msgid "Could not switch to JMAP: {reason}"
 msgstr "Не вдалося перейти на JMAP: {reason}"
 
-#: client/src/offered.rs:963
+#: client/src/offered.rs:996
 msgid "Your IMAP account is unchanged."
 msgstr "Ваш обліковий запис IMAP не змінено."
 
-#: client/src/offered.rs:975
+#: client/src/offered.rs:1008
 msgid "Something unexpected stopped it."
 msgstr "Щось непередбачене завадило цьому."
 
-#: client/src/offered.rs:980
+#: client/src/offered.rs:1013
 msgid "{provider} does not answer."
 msgstr "{provider} не відповідає."
 
-#: client/src/offered.rs:1002
+#: client/src/offered.rs:1035
 msgid "This account uses JMAP already."
 msgstr "Цей обліковий запис уже використовує JMAP."
 
-#: client/src/offered.rs:1008
+#: client/src/offered.rs:1041
 msgid "{provider} did not accept the token."
 msgstr "{provider} не прийняв токен."
 
-#: client/src/offered.rs:1009
+#: client/src/offered.rs:1042
 msgid "{provider} did not accept the password."
 msgstr "{provider} не прийняв пароль."
 
-#: client/src/offered.rs:1014
+#: client/src/offered.rs:1047
 msgid "You can choose Sign In With Browser instead."
 msgstr "Натомість можна вибрати «Увійти через браузер»."
 
-#: client/src/offered.rs:1020
+#: client/src/offered.rs:1053
 msgid "{provider} signed in to another account, not {address}."
 msgstr "{provider} виконав вхід до іншого облікового запису, а не {address}."
 
-#: client/src/offered.rs:1024
+#: client/src/offered.rs:1057
 msgid "The token holds a character that cannot be sent."
 msgstr "Токен містить символ, який неможливо надіслати."
 
-#: client/src/offered.rs:1025
+#: client/src/offered.rs:1058
 msgid "The password holds a character that cannot be sent."
 msgstr "Пароль містить символ, який неможливо надіслати."
 
-#: client/src/offered.rs:1030
+#: client/src/offered.rs:1063
 msgid "{provider} did not give the draft of a message waiting in Send Later."
 msgstr ""
 "{provider} не надав чернетку повідомлення, що чекає в «Надіслати пізніше»."
 
-#: client/src/offered.rs:1036
+#: client/src/offered.rs:1069
 msgid "The mail on {provider} kept changing while Penguin Mail matched it."
 msgstr ""
 "Пошта на {provider} постійно змінювалася, поки Penguin Mail її зіставляв."
 
-#: client/src/offered.rs:1062
+#: client/src/offered.rs:1095
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} відхилив вхід у браузері."
 
-#: client/src/offered.rs:1066
+#: client/src/offered.rs:1099
 msgid "You did not allow Penguin Mail on {provider}'s page."
 msgstr "Ви не дозволили Penguin Mail на сторінці {provider}."
 
-#: client/src/offered.rs:1084
+#: client/src/offered.rs:1117
 msgid "{address} now uses JMAP"
 msgstr "{address} тепер використовує JMAP"
 
-#: client/src/offered.rs:1088
+#: client/src/offered.rs:1121
 msgid ""
 "{address} now uses JMAP. {count} rule is off because its folder is not on "
 "the server."
@@ -14797,7 +14866,7 @@ msgstr "{names} або {last}"
 msgid "{names} and {last}"
 msgstr "{names} і {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
 msgid "Draft not saved: {reason}"
 msgstr "Чернетку не збережено: {reason}"
 
@@ -14936,11 +15005,11 @@ msgstr[0] "{named} та ще {count}"
 msgstr[1] "{named} та ще {count}"
 msgstr[2] "{named} та ще {count}"
 
-#: client/src/render.rs:806
+#: client/src/render.rs:805
 msgid "me ({address})"
 msgstr "я ({address})"
 
-#: client/src/render.rs:810
+#: client/src/render.rs:807
 msgid "me"
 msgstr "я"
 
@@ -16581,13 +16650,13 @@ msgstr "Непрочитане"
 msgid "Is flagged"
 msgstr "З прапорцем"
 
-#: sync/src/account/outbox.rs:97
+#: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 "Повідомлення надіслано, але Penguin Mail не вдалося зберегти копію в "
 "«Надісланих»."
 
-#: sync/src/account/outbox.rs:218
+#: sync/src/account/outbox.rs:232
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."
@@ -16669,11 +16738,6 @@ msgstr "Не вдалося вилучити назавжди: {reason}"
 #: sync/src/actions.rs:776 sync/src/actions.rs:906
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr "Цю пошту відтоді перемістили, тому скасування залишило її на місці."
-
-#: sync/src/actions.rs:846 sync/src/actions.rs:873 sync/src/actions.rs:1029
-#: sync/src/actions/carry.rs:287
-msgid "Could not undo: {reason}"
-msgstr "Не вдалося скасувати: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
@@ -16767,19 +16831,19 @@ msgstr "Цей календар доступний лише для читанн�
 msgid "Message text could not be fetched completely"
 msgstr "Не вдалося повністю отримати текст листа"
 
-#: sync/src/error.rs:188
+#: sync/src/error.rs:194
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} попросив Penguin Mail зачекати"
 
-#: sync/src/error.rs:198
+#: sync/src/error.rs:204
 msgid "The server asked Penguin Mail to wait"
 msgstr "Сервер попросив Penguin Mail зачекати"
 
-#: sync/src/error.rs:220
+#: sync/src/error.rs:226
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail залишає назву «{name}» для власної мітки. Виберіть іншу назву."
 
-#: sync/src/error.rs:227
+#: sync/src/error.rs:233
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -16787,11 +16851,11 @@ msgstr ""
 "Google Calendar створює «{title}» сам, тому змінити це може лише Google "
 "Calendar."
 
-#: sync/src/error.rs:235
+#: sync/src/error.rs:241
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} відхилив запит на відписку (HTTP {status})"
 
-#: sync/src/error.rs:239
+#: sync/src/error.rs:245
 msgid "could not reach {host}"
 msgstr "не вдалося з'єднатися з {host}"
 
@@ -16968,7 +17032,7 @@ msgstr "{problem}. Повторна спроба {when}"
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail припинив спроби"
 
-#: sync/src/outbox.rs:110
+#: sync/src/outbox.rs:114
 msgid ""
 "The server still holds this message and sends it at its hour. Try again "
 "later, or use Cancel Send."
@@ -16976,7 +17040,17 @@ msgstr ""
 "Сервер досі тримає це повідомлення й надішле його у визначений час. "
 "Спробуйте пізніше або скористайтеся «Скасувати надсилання»."
 
-#: sync/src/outbox.rs:122
+#: sync/src/outbox.rs:126
+msgid "It is being sent right now, so it could not be deleted."
+msgstr "Повідомлення надсилається просто зараз, тому його не вдалося видалити."
+
+#: sync/src/outbox.rs:133
+msgid "It is being sent right now, so it could not be opened for editing."
+msgstr ""
+"Повідомлення надсилається просто зараз, тому його не вдалося відкрити для "
+"редагування."
+
+#: sync/src/outbox.rs:145
 msgid ""
 "The server still holds this message and could not be asked to let it go. Try "
 "again later."
@@ -16984,7 +17058,32 @@ msgstr ""
 "Сервер досі тримає це повідомлення, і його не вдалося попросити відпустити "
 "лист. Спробуйте пізніше."
 
-#: sync/src/outbox.rs:1677
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+msgid "It is being sent right now, so its time could not be changed."
+msgstr ""
+"Повідомлення надсилається просто зараз, тому його час не вдалося змінити."
+
+#: sync/src/outbox.rs:780
+msgid "It is already being sent."
+msgstr "Повідомлення вже надсилається."
+
+#: sync/src/outbox.rs:1359
+msgid ""
+"This message is no longer in Drafts. It may have been sent: check Sent "
+"before you send it again."
+msgstr ""
+"Цього повідомлення більше немає в чернетках. Можливо, його вже надіслано: "
+"перевірте «Надіслані», перш ніж надсилати знову."
+
+#: sync/src/outbox.rs:1363
+msgid ""
+"This message is no longer in Drafts, so Penguin Mail did not send it. Your "
+"changed copy may still be there."
+msgstr ""
+"Цього повідомлення більше немає в чернетках, тому Penguin Mail його не "
+"надіслав. Ваша змінена копія, можливо, досі там."
+
+#: sync/src/outbox.rs:2159
 msgid "The server could not be asked to let go of the message."
 msgstr "Не вдалося попросити сервер відпустити повідомлення."
 

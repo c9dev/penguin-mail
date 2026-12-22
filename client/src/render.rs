@@ -802,10 +802,7 @@ fn label(address: &Address, me: Me) -> String {
     {
         address.display().to_string()
     } else if me.several {
-        fill(
-            &gettext("me ({address})"),
-            &[("address", &address.email)],
-        )
+        fill(&gettext("me ({address})"), &[("address", &address.email)])
     } else {
         gettext("me")
     }

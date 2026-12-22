@@ -174,11 +174,11 @@ msgstr "Un răspuns în lucru, cu istoricul citat restrâns"
 msgid "The assistant beside your mail"
 msgstr "Asistentul lângă corespondență"
 
-#: app/src/app.rs:563
+#: app/src/app.rs:573
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Nu s-a putut marca toată corespondența ca citită: {reason}"
 
-#: app/src/app.rs:610
+#: app/src/app.rs:620
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -202,53 +202,61 @@ msgstr "Fișierul nu a putut fi citit."
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "Acel cont nu este conectat. Verificați-i starea în bara laterală."
 
-#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
-msgid "Could not build the message: {reason}"
-msgstr "Mesajul nu a putut fi construit: {reason}"
-
-#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
-msgid "Not encrypted, so not sent: {reason}"
-msgstr "Necriptat, deci netrimis: {reason}"
-
-#: app/src/app/sending.rs:240
-msgid "Not signed, so not sent: {reason}"
-msgstr "Nesemnat, deci netrimis: {reason}"
-
-#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
-#: app/src/app/sending.rs:297
+#: app/src/app/sending.rs:134 app/src/app/sending.rs:140
+#: app/src/app/sending.rs:393 app/src/app/sending.rs:398
 msgid "Not sent: {reason}"
 msgstr "Netrimis: {reason}"
 
-#: app/src/app/sending.rs:279
+#: app/src/app/sending.rs:158
+msgid "Too late to undo. It is already being sent."
+msgstr "Prea târziu pentru anulare. Mesajul se trimite deja."
+
+#: app/src/app/sending.rs:161
+msgid "Could not undo: {reason}"
+msgstr "Nu s-a putut anula: {reason}"
+
+#: app/src/app/sending.rs:204 app/src/app/sending.rs:242
+msgid "Could not build the message: {reason}"
+msgstr "Mesajul nu a putut fi construit: {reason}"
+
+#: app/src/app/sending.rs:263 app/src/app/sending.rs:315
+msgid "Not encrypted, so not sent: {reason}"
+msgstr "Necriptat, deci netrimis: {reason}"
+
+#: app/src/app/sending.rs:316
+msgid "Not signed, so not sent: {reason}"
+msgstr "Nesemnat, deci netrimis: {reason}"
+
+#: app/src/app/sending.rs:376
 msgid "Message sent"
 msgstr "Mesaj trimis"
 
-#: app/src/app/sending.rs:287
+#: app/src/app/sending.rs:385
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Așteaptă în „De trimis”. Va pleca imediat ce se poate."
 
-#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
-#: app/src/app/sending.rs:346
+#: app/src/app/sending.rs:449 app/src/app/sending.rs:460
+#: app/src/app/sending.rs:473
 msgid "Not scheduled: {reason}"
 msgstr "Neprogramat: {reason}"
 
-#: app/src/app/sending.rs:339
+#: app/src/app/sending.rs:466
 msgid "Will send {when}"
 msgstr "Se va trimite {when}"
 
-#: app/src/app/sending.rs:397
+#: app/src/app/sending.rs:524
 msgid "Sent {message}"
 msgstr "S-a trimis {message}"
 
-#: app/src/app/sending.rs:406
+#: app/src/app/sending.rs:533
 msgid "Still in the Outbox: {message}"
 msgstr "Încă în „De trimis”: {message}"
 
-#: app/src/app/sending.rs:510
+#: app/src/app/sending.rs:670
 msgid "your message"
 msgstr "mesajul dumneavoastră"
 
-#: app/src/app/sending.rs:512
+#: app/src/app/sending.rs:672
 msgid "“{subject}”"
 msgstr "„{subject}”"
 
@@ -459,7 +467,7 @@ msgstr "Deschide Penguin Mail"
 msgid "New Message"
 msgstr "Mesaj nou"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4099
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4155
 msgid "Check for Mail"
 msgstr "Verifică corespondența"
 
@@ -477,7 +485,7 @@ msgstr "Noutăți în {version}"
 msgid "Check for Updates"
 msgstr "Caută actualizări"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4121
+#: app/src/tray.rs:323 app/src/ui/window.rs:4177
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Ieșire"
@@ -522,7 +530,7 @@ msgstr "Noutăți"
 msgid "Website"
 msgstr "Site web"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4120
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4176
 msgid "Donate"
 msgstr "Donează"
 
@@ -534,7 +542,7 @@ msgstr "Seturi de pictograme și licențele lor"
 msgid "License"
 msgstr "Licență"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4119
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4175
 msgid "About Penguin Mail"
 msgstr "Despre Penguin Mail"
 
@@ -702,9 +710,9 @@ msgstr "Încearcă din nou"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2322
-#: app/src/ui/composer/mod.rs:2546 app/src/ui/composer/mod.rs:3016
-#: app/src/ui/composer/mod.rs:3474 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2348
+#: app/src/ui/composer/mod.rs:2585 app/src/ui/composer/mod.rs:3055
+#: app/src/ui/composer/mod.rs:3513 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
@@ -1149,14 +1157,14 @@ msgstr "Explică această conversație"
 msgid "Choose a Model"
 msgstr "Alege un model"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4238
-#: app/src/ui/window.rs:4239
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4294
+#: app/src/ui/window.rs:4295
 msgid "Detach"
 msgstr "Detașează"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5083 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5139 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "Închide"
 
@@ -1174,7 +1182,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2241
+#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2267
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Trimite"
@@ -1343,7 +1351,7 @@ msgid "No models found."
 msgstr "Nu s-a găsit niciun model."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2729
 msgid "Remove {file}"
 msgstr "Elimină {file}"
 
@@ -1390,9 +1398,9 @@ msgid "Edit {server}"
 msgstr "Editează {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2686 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2725 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3867
 msgid "Remove"
 msgstr "Elimină"
 
@@ -1439,7 +1447,7 @@ msgstr ""
 "NAME=value în față pentru mediu. Un URL accesează un server prin HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3469 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -1476,7 +1484,7 @@ msgstr "Testează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3474
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3513
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -3442,7 +3450,7 @@ msgstr "Dezactivează mementourile"
 msgid "Original Color"
 msgstr "Culoarea originală"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4080
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4136
 msgid "Refresh"
 msgstr "Reîmprospătează"
 
@@ -3526,17 +3534,17 @@ msgstr "Opacitate"
 msgid "Hex color"
 msgstr "Culoare hexazecimală"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3719
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3758
 msgid "Red"
 msgstr "Roșu"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3707
-#: app/src/ui/composer/mod.rs:3722
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3746
+#: app/src/ui/composer/mod.rs:3761
 msgid "Green"
 msgstr "Verde"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3709
-#: app/src/ui/composer/mod.rs:3723
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3748
+#: app/src/ui/composer/mod.rs:3762
 msgid "Blue"
 msgstr "Albastru"
 
@@ -3638,8 +3646,8 @@ msgstr "Nu s-a putut genera o sugestie: {reason}"
 msgid "No suggestion was applied."
 msgstr "Nu s-a aplicat nicio sugestie."
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2529
-#: app/src/ui/composer/mod.rs:2532
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2571
 msgid "That account is not connected."
 msgstr "Acel cont nu este conectat."
 
@@ -3729,7 +3737,7 @@ msgstr "Cere confirmare de citire"
 msgid "Choose a Time…"
 msgstr "Alegeți o oră…"
 
-#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2338
+#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2364
 #: app/src/ui/sidebar.rs:1772 app/src/ui/sidebar.rs:2329
 msgid "Send Later"
 msgstr "Trimite mai târziu"
@@ -3853,7 +3861,7 @@ msgstr "Nu s-a putut crea o adresă mascată: {reason}"
 msgid "Scheduled to send {when}"
 msgstr "Programat pentru trimitere {when}"
 
-#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2360
+#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2386
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Alegeți un expeditor și introduceți un sufix de adresă permis."
 
@@ -3866,339 +3874,350 @@ msgstr "Răspunsurile la acest mesaj merg la {address}, nu la {sender}."
 msgid "Cancel Send"
 msgstr "Anulează trimiterea"
 
-#: app/src/ui/composer/mod.rs:2233 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2104
+msgid "Its time has passed. Send it now or pick a new time."
+msgstr "Ora a trecut. Trimite-l acum sau alege o oră nouă."
+
+#: app/src/ui/composer/mod.rs:2259 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Se trimite…"
 
-#: app/src/ui/composer/mod.rs:2285
+#: app/src/ui/composer/mod.rs:2311
 msgid "Attachment Missing?"
 msgstr "Lipsește atașamentul?"
 
-#: app/src/ui/composer/mod.rs:2287
+#: app/src/ui/composer/mod.rs:2313
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Mesajul spune „{sentence}”, dar nu conține niciun fișier."
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2318
 msgid "Add Attachment"
 msgstr "Adaugă atașament"
 
-#: app/src/ui/composer/mod.rs:2293
+#: app/src/ui/composer/mod.rs:2319
 msgid "Send Anyway"
 msgstr "Trimite oricum"
 
-#: app/src/ui/composer/mod.rs:2315
+#: app/src/ui/composer/mod.rs:2341
 msgid "Send Without Encryption?"
 msgstr "Trimiteți fără criptare?"
 
-#: app/src/ui/composer/mod.rs:2317
+#: app/src/ui/composer/mod.rs:2343
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Acest mesaj trebuia trimis criptat, dar nu se poate. {reason}"
 
-#: app/src/ui/composer/mod.rs:2323
+#: app/src/ui/composer/mod.rs:2349
 msgid "Send Readable"
 msgstr "Trimite necriptat"
 
-#: app/src/ui/composer/mod.rs:2339
+#: app/src/ui/composer/mod.rs:2365
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail îl trimite la această oră cât timp rulează, chiar și în bara de "
 "sistem."
 
-#: app/src/ui/composer/mod.rs:2340
+#: app/src/ui/composer/mod.rs:2366
 msgid "Schedule"
 msgstr "Programează"
 
-#: app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:2479
+msgid ""
+"Saved as a draft. Choose Send Later again to send it signed or encrypted."
+msgstr ""
+"Salvat ca ciornă. Alege din nou Trimite mai târziu ca să-l trimiți semnat "
+"sau criptat."
+
+#: app/src/ui/composer/mod.rs:2484
 msgid "Draft saved, encrypted to your own key"
 msgstr "Ciorna a fost salvată, criptată cu propria cheie"
 
-#: app/src/ui/composer/mod.rs:2447
+#: app/src/ui/composer/mod.rs:2486
 msgid "Draft saved"
 msgstr "Ciorna a fost salvată"
 
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2580
 msgid "Save as Draft?"
 msgstr "Salvați ca ciornă?"
 
-#: app/src/ui/composer/mod.rs:2545 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2584 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Renunță"
 
-#: app/src/ui/composer/mod.rs:2547
+#: app/src/ui/composer/mod.rs:2586
 msgid "Save Draft"
 msgstr "Salvează ciorna"
 
-#: app/src/ui/composer/mod.rs:2589
+#: app/src/ui/composer/mod.rs:2628
 msgid "Attach Files"
 msgstr "Atașează fișiere"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2667
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2672
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} atașament"
 msgstr[1] "{count} atașamente"
 msgstr[2] "{count} de atașamente"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2713
 msgid "Open {file}"
 msgstr "Deschide {file}"
 
-#: app/src/ui/composer/mod.rs:2727
+#: app/src/ui/composer/mod.rs:2766
 msgid "Default Font"
 msgstr "Font implicit"
 
-#: app/src/ui/composer/mod.rs:2734 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2773 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "Font"
 
-#: app/src/ui/composer/mod.rs:2746
+#: app/src/ui/composer/mod.rs:2785
 msgid "Default Size"
 msgstr "Dimensiune implicită"
 
-#: app/src/ui/composer/mod.rs:2749 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2788 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2757 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2796 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "Dimensiune"
 
-#: app/src/ui/composer/mod.rs:2773 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2812 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Aldin (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2774 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2813 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Cursiv (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2775
+#: app/src/ui/composer/mod.rs:2814
 msgid "Underline (Ctrl+U)"
 msgstr "Subliniat (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2778
+#: app/src/ui/composer/mod.rs:2817
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Tăiat (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2781
+#: app/src/ui/composer/mod.rs:2820
 msgid "Code (Ctrl+E)"
 msgstr "Cod (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2802 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2841 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "Culoarea textului"
 
-#: app/src/ui/composer/mod.rs:2803
+#: app/src/ui/composer/mod.rs:2842
 msgid "Highlight Color"
 msgstr "Culoarea evidențierii"
 
-#: app/src/ui/composer/mod.rs:2827 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2866 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Legătură (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2837
+#: app/src/ui/composer/mod.rs:2876
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Listă cu buline (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2842
+#: app/src/ui/composer/mod.rs:2881
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Listă numerotată (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2847
+#: app/src/ui/composer/mod.rs:2886
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Citat (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2863
+#: app/src/ui/composer/mod.rs:2902
 msgid "Align Left"
 msgstr "Aliniază la stânga"
 
-#: app/src/ui/composer/mod.rs:2864
+#: app/src/ui/composer/mod.rs:2903
 msgid "Align Center"
 msgstr "Centrează"
 
-#: app/src/ui/composer/mod.rs:2865
+#: app/src/ui/composer/mod.rs:2904
 msgid "Align Right"
 msgstr "Aliniază la dreapta"
 
-#: app/src/ui/composer/mod.rs:2866
+#: app/src/ui/composer/mod.rs:2905
 msgid "Justify"
 msgstr "Aliniază stânga-dreapta"
 
-#: app/src/ui/composer/mod.rs:2877 app/src/ui/composer/mod.rs:2881
+#: app/src/ui/composer/mod.rs:2916 app/src/ui/composer/mod.rs:2920
 msgid "Alignment"
 msgstr "Aliniere"
 
-#: app/src/ui/composer/mod.rs:2892
+#: app/src/ui/composer/mod.rs:2931
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Inserează imagine (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:2941
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: app/src/ui/composer/mod.rs:2903
+#: app/src/ui/composer/mod.rs:2942
 msgid "Heading 1"
 msgstr "Titlu 1"
 
-#: app/src/ui/composer/mod.rs:2904
+#: app/src/ui/composer/mod.rs:2943
 msgid "Heading 2"
 msgstr "Titlu 2"
 
-#: app/src/ui/composer/mod.rs:2905
+#: app/src/ui/composer/mod.rs:2944
 msgid "Heading 3"
 msgstr "Titlu 3"
 
-#: app/src/ui/composer/mod.rs:2906
+#: app/src/ui/composer/mod.rs:2945
 msgid "Code Block"
 msgstr "Bloc de cod"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2959
 msgid "Turn Markdown into Formatting"
 msgstr "Transformă Markdown în formatare"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2963
 msgid "Clear Formatting"
 msgstr "Șterge formatarea"
 
-#: app/src/ui/composer/mod.rs:2930
+#: app/src/ui/composer/mod.rs:2969
 msgid "Write in Markdown"
 msgstr "Scrie în Markdown"
 
-#: app/src/ui/composer/mod.rs:2937 app/src/ui/composer/mod.rs:2941
+#: app/src/ui/composer/mod.rs:2976 app/src/ui/composer/mod.rs:2980
 msgid "More Formatting"
 msgstr "Mai multe formatări"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3038
 msgid "Add a Link"
 msgstr "Adăugați o legătură"
 
-#: app/src/ui/composer/mod.rs:3005 app/src/ui/theme_gallery.rs:729
+#: app/src/ui/composer/mod.rs:3044 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "Text"
 
-#: app/src/ui/composer/mod.rs:3017
+#: app/src/ui/composer/mod.rs:3056
 msgid "Add Link"
 msgstr "Adaugă legătura"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3092
 msgid "Markdown formatted"
 msgstr "Markdown formatat"
 
-#: app/src/ui/composer/mod.rs:3196
+#: app/src/ui/composer/mod.rs:3235
 msgid "Pasted as rich text"
 msgstr "Lipit ca text formatat"
 
-#: app/src/ui/composer/mod.rs:3197
+#: app/src/ui/composer/mod.rs:3236
 msgid "Paste as Plain Text"
 msgstr "Lipește ca text simplu"
 
-#: app/src/ui/composer/mod.rs:3231
+#: app/src/ui/composer/mod.rs:3270
 msgid "Editing as Markdown"
 msgstr "Editare ca Markdown"
 
-#: app/src/ui/composer/mod.rs:3287
+#: app/src/ui/composer/mod.rs:3326
 msgid "Images"
 msgstr "Imagini"
 
-#: app/src/ui/composer/mod.rs:3292
+#: app/src/ui/composer/mod.rs:3331
 msgid "Insert Image"
 msgstr "Inserează imagine"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3378
 msgid "Could not read the file: {reason}"
 msgstr "Nu s-a putut citi fișierul: {reason}"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3452
 msgid "No Templates Yet"
 msgstr "Niciun șablon încă"
 
-#: app/src/ui/composer/mod.rs:3463
+#: app/src/ui/composer/mod.rs:3502
 msgid "Save as Template"
 msgstr "Salvați ca șablon"
 
-#: app/src/ui/composer/mod.rs:3465
+#: app/src/ui/composer/mod.rs:3504
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Substituenții precum {{first_name}} se completează de fiecare dată când îl "
 "folosiți."
 
-#: app/src/ui/composer/mod.rs:3493 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3532 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Dați un nume șablonului"
 
-#: app/src/ui/composer/mod.rs:3501
+#: app/src/ui/composer/mod.rs:3540
 msgid "Template saved"
 msgstr "Șablonul a fost salvat"
 
-#: app/src/ui/composer/mod.rs:3504
+#: app/src/ui/composer/mod.rs:3543
 msgid "Template not saved: {reason}"
 msgstr "Șablonul nu a fost salvat: {reason}"
 
-#: app/src/ui/composer/mod.rs:3627
+#: app/src/ui/composer/mod.rs:3666
 msgid "This looks like Markdown"
 msgstr "Pare a fi Markdown"
 
-#: app/src/ui/composer/mod.rs:3633
+#: app/src/ui/composer/mod.rs:3672
 msgid "Format"
 msgstr "Formatează"
 
-#: app/src/ui/composer/mod.rs:3634
+#: app/src/ui/composer/mod.rs:3673
 msgid "Turn the Markdown into rich text"
 msgstr "Transformă Markdown în text formatat"
 
-#: app/src/ui/composer/mod.rs:3640 app/src/ui/composer/mod.rs:3644
+#: app/src/ui/composer/mod.rs:3679 app/src/ui/composer/mod.rs:3683
 msgid "Dismiss"
 msgstr "Închide"
 
-#: app/src/ui/composer/mod.rs:3706 app/src/ui/composer/mod.rs:3721
+#: app/src/ui/composer/mod.rs:3745 app/src/ui/composer/mod.rs:3760
 msgid "Yellow"
 msgstr "Galben"
 
-#: app/src/ui/composer/mod.rs:3708
+#: app/src/ui/composer/mod.rs:3747
 msgid "Teal"
 msgstr "Turcoaz"
 
-#: app/src/ui/composer/mod.rs:3710
+#: app/src/ui/composer/mod.rs:3749
 msgid "Pink"
 msgstr "Roz"
 
-#: app/src/ui/composer/mod.rs:3711 app/src/ui/composer/mod.rs:3724
+#: app/src/ui/composer/mod.rs:3750 app/src/ui/composer/mod.rs:3763
 msgid "Purple"
 msgstr "Mov"
 
-#: app/src/ui/composer/mod.rs:3712 app/src/ui/composer/mod.rs:3720
+#: app/src/ui/composer/mod.rs:3751 app/src/ui/composer/mod.rs:3759
 msgid "Orange"
 msgstr "Portocaliu"
 
-#: app/src/ui/composer/mod.rs:3713 app/src/ui/composer/mod.rs:3718
+#: app/src/ui/composer/mod.rs:3752 app/src/ui/composer/mod.rs:3757
 msgid "Gray"
 msgstr "Gri"
 
-#: app/src/ui/composer/mod.rs:3717
+#: app/src/ui/composer/mod.rs:3756
 msgid "Black"
 msgstr "Negru"
 
-#: app/src/ui/composer/mod.rs:3814 app/src/ui/composer/mod.rs:3817
+#: app/src/ui/composer/mod.rs:3853 app/src/ui/composer/mod.rs:3856
 msgid "No Color"
 msgstr "Fără culoare"
 
-#: app/src/ui/composer/mod.rs:3942
+#: app/src/ui/composer/mod.rs:3981
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Ciorna este păstrată pe acest calculator, așa că o puteți termina mai târziu "
 "aici."
 
-#: app/src/ui/composer/mod.rs:3946
+#: app/src/ui/composer/mod.rs:3985
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Ciorna este păstrată în {provider}, așa că o puteți termina mai târziu pe "
 "orice dispozitiv."
 
-#: app/src/ui/composer/mod.rs:3950
+#: app/src/ui/composer/mod.rs:3989
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4518,7 +4537,7 @@ msgstr[2] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4100
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4156
 msgid "Contacts"
 msgstr "Contacte"
 
@@ -5219,7 +5238,7 @@ msgid "Export…"
 msgstr "Exportă…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4110
+#: app/src/ui/window.rs:4166
 msgid "Customize Toolbar…"
 msgstr "Personalizează bara de instrumente…"
 
@@ -5865,7 +5884,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Permite Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4337
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4393
 msgid "Add an account first"
 msgstr "Adăugați mai întâi un cont"
 
@@ -6822,7 +6841,7 @@ msgstr ""
 "O notificare înaintea fiecărui eveniment, la orele stabilite de eveniment "
 "sau de calendarul său"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4084
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4140
 msgid "Show Declined Events"
 msgstr "Arată evenimentele refuzate"
 
@@ -7429,7 +7448,7 @@ msgstr "Acest cont"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4117 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4173 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Preferințe"
 
@@ -8291,7 +8310,7 @@ msgstr "Răspuns automat…"
 msgid "Rules…"
 msgstr "Reguli…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4159
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -9158,7 +9177,7 @@ msgstr "Corespondența nu a putut fi încărcată: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "S-a adăugat {account}. Se descarcă corespondența…"
 
-#: app/src/ui/window.rs:389 app/src/ui/window.rs:3397
+#: app/src/ui/window.rs:389 app/src/ui/window.rs:3410
 msgid "{account} is signed in again."
 msgstr "{account} este din nou conectat."
 
@@ -9362,41 +9381,41 @@ msgstr "{file} nu a putut fi inclus: {reason}"
 msgid "Loading the message to forward…"
 msgstr "Se încarcă mesajul de redirecționat…"
 
-#: app/src/ui/window.rs:3261
+#: app/src/ui/window.rs:3265
 msgid "The server had already sent this message."
 msgstr "Serverul trimisese deja acest mesaj."
 
-#: app/src/ui/window.rs:3266
+#: app/src/ui/window.rs:3270
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "Acest mesaj a fost anulat în altă aplicație și nu mai este în Ciorne."
 
-#: app/src/ui/window.rs:3282 app/src/ui/window.rs:3305
+#: app/src/ui/window.rs:3286 app/src/ui/window.rs:3309
 msgid "Could not open the draft: {reason}"
 msgstr "Nu s-a putut deschide ciorna: {reason}"
 
-#: app/src/ui/window.rs:3605
+#: app/src/ui/window.rs:3618
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Această copie a Penguin Mail a fost compilată fără conectare Microsoft."
 
-#: app/src/ui/window.rs:3619
+#: app/src/ui/window.rs:3632
 msgid "Continue in your browser"
 msgstr "Continuați în navigator"
 
-#: app/src/ui/window.rs:3669
+#: app/src/ui/window.rs:3682
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Această copie a Penguin Mail a fost compilată fără conectare Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3685
 msgid "Set up your own Google project"
 msgstr "Configurați propriul proiect Google"
 
-#: app/src/ui/window.rs:3691
+#: app/src/ui/window.rs:3704
 msgid "Get a Release"
 msgstr "Obține o versiune oficială"
 
-#: app/src/ui/window.rs:3815
+#: app/src/ui/window.rs:3828
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9404,84 +9423,95 @@ msgstr ""
 "Nu s-a putut verifica dacă serverul păstrează mesaje de trimis mai târziu, "
 "așa că {account} rămâne: {reason}"
 
-#: app/src/ui/window.rs:3826
+#: app/src/ui/window.rs:3846
+msgid "Could not check for unsent messages, so {account} stays: {reason}"
+msgstr ""
+"Mesajele netrimise nu au putut fi verificate, așa că {account} rămâne: "
+"{reason}"
+
+#: app/src/ui/window.rs:3864
 msgid "Remove {account}?"
 msgstr "Eliminați {account}?"
 
-#: app/src/ui/window.rs:3845
+#: app/src/ui/window.rs:3882
+msgid "Could not save its unsent messages, so {account} stays: {reason}"
+msgstr ""
+"Mesajele netrimise nu au putut fi salvate, așa că {account} rămâne: {reason}"
+
+#: app/src/ui/window.rs:3901
 msgid "Remove Anyway"
 msgstr "Elimină oricum"
 
-#: app/src/ui/window.rs:3858
+#: app/src/ui/window.rs:3914
 msgid "Removed {account}"
 msgstr "{account} a fost eliminat"
 
-#: app/src/ui/window.rs:3860
+#: app/src/ui/window.rs:3916
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} nu a putut fi eliminat: {reason}"
 
-#: app/src/ui/window.rs:4093 app/src/ui/window.rs:4191
+#: app/src/ui/window.rs:4149 app/src/ui/window.rs:4247
 msgid "Assistant"
 msgstr "Asistent"
 
-#: app/src/ui/window.rs:4101
+#: app/src/ui/window.rs:4157
 msgid "Add Account…"
 msgstr "Adaugă un cont…"
 
-#: app/src/ui/window.rs:4102
+#: app/src/ui/window.rs:4158
 msgid "New Smart Mailbox…"
 msgstr "Căsuță inteligentă nouă…"
 
-#: app/src/ui/window.rs:4114
+#: app/src/ui/window.rs:4170
 msgid "Customize Mailboxes…"
 msgstr "Personalizează căsuțele…"
 
-#: app/src/ui/window.rs:4118 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4174 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Scurtături de tastatură"
 
-#: app/src/ui/window.rs:4127 app/src/ui/window.rs:4129
+#: app/src/ui/window.rs:4183 app/src/ui/window.rs:4185
 msgid "Main Menu"
 msgstr "Meniu principal"
 
-#: app/src/ui/window.rs:4203 app/src/ui/window.rs:4204
+#: app/src/ui/window.rs:4259 app/src/ui/window.rs:4260
 msgid "Dock"
 msgstr "Andochează"
 
-#: app/src/ui/window.rs:4284
+#: app/src/ui/window.rs:4340
 msgid "Open a conversation first."
 msgstr "Deschide mai întâi o conversație."
 
-#: app/src/ui/window.rs:4338
+#: app/src/ui/window.rs:4394
 msgid "Add a mail account first"
 msgstr "Adăugați mai întâi un cont de e-mail"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4659
+#: app/src/ui/window.rs:4715
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Calendarul și contactele pentru {account} sunt conectate."
 
-#: app/src/ui/window.rs:4775
+#: app/src/ui/window.rs:4831
 msgid "Open a message from the person first"
 msgstr "Deschideți mai întâi un mesaj de la persoana respectivă"
 
-#: app/src/ui/window.rs:4965
+#: app/src/ui/window.rs:5021
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după o repornire"
 
-#: app/src/ui/window.rs:4967 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5023 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Repornește"
 
-#: app/src/ui/window.rs:5032
+#: app/src/ui/window.rs:5088
 msgid "Show Rules"
 msgstr "Arată regulile"
 
-#: app/src/ui/window.rs:5058
+#: app/src/ui/window.rs:5114
 msgid "Messages That Will Not Download"
 msgstr "Mesaje care nu se descarcă"
 
-#: app/src/ui/window.rs:5060
+#: app/src/ui/window.rs:5116
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9933,28 +9963,34 @@ msgstr "Doar unde există"
 msgid "Still not sent. It stays in the Outbox."
 msgstr "Încă netrimis. Rămâne în „De trimis”."
 
-#: app/src/ui/window/outbox.rs:125
+#: app/src/ui/window/outbox.rs:104 app/src/ui/window/outbox.rs:127
 msgid "That message is no longer waiting."
 msgstr "Mesajul respectiv nu mai este în așteptare."
 
-#: app/src/ui/window/outbox.rs:129
+#: app/src/ui/window/outbox.rs:133
+msgid ""
+"This message is encrypted, so it can be sent or deleted, but not edited."
+msgstr ""
+"Acest mesaj este criptat, deci poate fi trimis sau șters, dar nu editat."
+
+#: app/src/ui/window/outbox.rs:138
 msgid "Penguin Mail cannot reopen this message. Send it as it is."
 msgstr ""
 "Penguin Mail nu poate redeschide acest mesaj. Trimiteți-l așa cum este."
 
-#: app/src/ui/window/outbox.rs:138
+#: app/src/ui/window/outbox.rs:147
 msgid "Could not open it: {reason}"
 msgstr "Nu a putut fi deschis: {reason}"
 
-#: app/src/ui/window/outbox.rs:162
+#: app/src/ui/window/outbox.rs:171
 msgid "Could not delete: {reason}"
 msgstr "Nu s-a putut șterge: {reason}"
 
-#: app/src/ui/window/outbox.rs:168
+#: app/src/ui/window/outbox.rs:177
 msgid "Deleted. It will not be sent."
 msgstr "Șters. Nu va fi trimis."
 
-#: app/src/ui/window/outbox.rs:170
+#: app/src/ui/window/outbox.rs:179
 msgid "Deleted. They will not be sent."
 msgstr "Șterse. Nu vor fi trimise."
 
@@ -13864,7 +13900,33 @@ msgstr[2] ""
 "Penguin Mail nu a putut retrage {count} de mesaje care așteaptă pe server. "
 "Serverul le poate trimite totuși la ora stabilită."
 
-#: client/src/offered.rs:835
+#: client/src/offered.rs:833
+msgid "{count} message has not been sent. Removing the account deletes it."
+msgid_plural ""
+"{count} messages have not been sent. Removing the account deletes them."
+msgstr[0] "{count} mesaj nu a fost trimis. Eliminarea contului îl șterge."
+msgstr[1] "{count} mesaje nu au fost trimise. Eliminarea contului le șterge."
+msgstr[2] ""
+"{count} de mesaje nu au fost trimise. Eliminarea contului le șterge."
+
+#: client/src/offered.rs:853
+msgid ""
+"Penguin Mail could not save {count} message to Drafts: {names}. Removing the "
+"account deletes it."
+msgid_plural ""
+"Penguin Mail could not save {count} messages to Drafts: {names}. Removing "
+"the account deletes them."
+msgstr[0] ""
+"Penguin Mail nu a putut salva {count} mesaj în Ciorne: {names}. Eliminarea "
+"contului îl șterge."
+msgstr[1] ""
+"Penguin Mail nu a putut salva {count} mesaje în Ciorne: {names}. Eliminarea "
+"contului le șterge."
+msgstr[2] ""
+"Penguin Mail nu a putut salva {count} de mesaje în Ciorne: {names}. "
+"Eliminarea contului le șterge."
+
+#: client/src/offered.rs:868
 msgid ""
 "Mail from {address} is kept only on this computer. To keep a copy, quit "
 "Penguin Mail, then back up this file."
@@ -13873,21 +13935,21 @@ msgstr ""
 "a păstra o copie, închideți Penguin Mail, apoi faceți o copie de rezervă a "
 "acestui fișier."
 
-#: client/src/offered.rs:886
+#: client/src/offered.rs:919
 msgid "New mail arrives as it is sent"
 msgstr "Corespondența nouă sosește imediat ce este trimisă"
 
-#: client/src/offered.rs:888
+#: client/src/offered.rs:921
 msgid "{provider} pushes it over JMAP, and you can send from your aliases."
 msgstr ""
 "{provider} o livrează prin JMAP și puteți trimite de pe aliasurile "
 "dumneavoastră."
 
-#: client/src/offered.rs:894
+#: client/src/offered.rs:927
 msgid "Mail is matched over JMAP"
 msgstr "Corespondența este potrivită prin JMAP"
 
-#: client/src/offered.rs:896
+#: client/src/offered.rs:929
 msgid ""
 "Penguin Mail keeps the mail on this computer and downloads again only the "
 "messages it cannot match."
@@ -13895,110 +13957,110 @@ msgstr ""
 "Penguin Mail păstrează corespondența pe acest calculator și descarcă din nou "
 "doar mesajele pe care nu le poate potrivi."
 
-#: client/src/offered.rs:903
+#: client/src/offered.rs:936
 msgid "Name, color and place"
 msgstr "Nume, culoare și poziție"
 
-#: client/src/offered.rs:905
+#: client/src/offered.rs:938
 msgid "{address} keeps its spot in the sidebar."
 msgstr "{address} își păstrează locul în bara laterală."
 
-#: client/src/offered.rs:911
+#: client/src/offered.rs:944
 msgid "Your own data"
 msgstr "Datele dumneavoastră"
 
-#: client/src/offered.rs:912
+#: client/src/offered.rs:945
 msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
 msgstr ""
 "Mementouri, urmăriri, stegulețe, reguli, contacte VIP, semnături și ciorne."
 
-#: client/src/offered.rs:918
+#: client/src/offered.rs:951
 msgid "Calendars are read again where JMAP serves them"
 msgstr "Calendarele sunt citite din nou acolo unde JMAP le oferă"
 
-#: client/src/offered.rs:921
+#: client/src/offered.rs:954
 msgid ""
 "If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
 msgstr ""
 "Dacă {provider} oferă calendare prin JMAP, Penguin Mail le citește de acolo."
 
-#: client/src/offered.rs:930
+#: client/src/offered.rs:963
 msgid "Calendar sign-in"
 msgstr "Conectare la calendar"
 
-#: client/src/offered.rs:931
+#: client/src/offered.rs:964
 msgid "The app password you use for calendars stays as it is."
 msgstr "Parola de aplicație folosită pentru calendare rămâne neschimbată."
 
-#: client/src/offered.rs:962
+#: client/src/offered.rs:995
 msgid "Could not switch to JMAP: {reason}"
 msgstr "Nu s-a putut trece la JMAP: {reason}"
 
-#: client/src/offered.rs:963
+#: client/src/offered.rs:996
 msgid "Your IMAP account is unchanged."
 msgstr "Contul IMAP este neschimbat."
 
-#: client/src/offered.rs:975
+#: client/src/offered.rs:1008
 msgid "Something unexpected stopped it."
 msgstr "Ceva neașteptat a oprit operația."
 
-#: client/src/offered.rs:980
+#: client/src/offered.rs:1013
 msgid "{provider} does not answer."
 msgstr "{provider} nu răspunde."
 
-#: client/src/offered.rs:1002
+#: client/src/offered.rs:1035
 msgid "This account uses JMAP already."
 msgstr "Acest cont folosește deja JMAP."
 
-#: client/src/offered.rs:1008
+#: client/src/offered.rs:1041
 msgid "{provider} did not accept the token."
 msgstr "{provider} nu a acceptat tokenul."
 
-#: client/src/offered.rs:1009
+#: client/src/offered.rs:1042
 msgid "{provider} did not accept the password."
 msgstr "{provider} nu a acceptat parola."
 
-#: client/src/offered.rs:1014
+#: client/src/offered.rs:1047
 msgid "You can choose Sign In With Browser instead."
 msgstr "Puteți alege în schimb „Conectare prin navigator”."
 
-#: client/src/offered.rs:1020
+#: client/src/offered.rs:1053
 msgid "{provider} signed in to another account, not {address}."
 msgstr "{provider} s-a conectat la alt cont, nu la {address}."
 
-#: client/src/offered.rs:1024
+#: client/src/offered.rs:1057
 msgid "The token holds a character that cannot be sent."
 msgstr "Tokenul conține un caracter care nu poate fi trimis."
 
-#: client/src/offered.rs:1025
+#: client/src/offered.rs:1058
 msgid "The password holds a character that cannot be sent."
 msgstr "Parola conține un caracter care nu poate fi trimis."
 
-#: client/src/offered.rs:1030
+#: client/src/offered.rs:1063
 msgid "{provider} did not give the draft of a message waiting in Send Later."
 msgstr ""
 "{provider} nu a furnizat ciorna unui mesaj care așteaptă în „Trimite mai "
 "târziu”."
 
-#: client/src/offered.rs:1036
+#: client/src/offered.rs:1069
 msgid "The mail on {provider} kept changing while Penguin Mail matched it."
 msgstr ""
 "Corespondența de pe {provider} s-a tot schimbat în timp ce Penguin Mail o "
 "potrivea."
 
-#: client/src/offered.rs:1062
+#: client/src/offered.rs:1095
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} a refuzat conectarea în navigator."
 
-#: client/src/offered.rs:1066
+#: client/src/offered.rs:1099
 msgid "You did not allow Penguin Mail on {provider}'s page."
 msgstr "Nu ați permis accesul pentru Penguin Mail pe pagina {provider}."
 
-#: client/src/offered.rs:1084
+#: client/src/offered.rs:1117
 msgid "{address} now uses JMAP"
 msgstr "{address} folosește acum JMAP"
 
-#: client/src/offered.rs:1088
+#: client/src/offered.rs:1121
 msgid ""
 "{address} now uses JMAP. {count} rule is off because its folder is not on "
 "the server."
@@ -14877,7 +14939,7 @@ msgstr "{names} sau {last}"
 msgid "{names} and {last}"
 msgstr "{names} și {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
 msgid "Draft not saved: {reason}"
 msgstr "Ciorna nu a fost salvată: {reason}"
 
@@ -15016,11 +15078,11 @@ msgstr[0] "{named} și încă {count}"
 msgstr[1] "{named} și încă {count}"
 msgstr[2] "{named} și încă {count}"
 
-#: client/src/render.rs:806
+#: client/src/render.rs:805
 msgid "me ({address})"
 msgstr "eu ({address})"
 
-#: client/src/render.rs:810
+#: client/src/render.rs:807
 msgid "me"
 msgstr "eu"
 
@@ -16670,12 +16732,12 @@ msgstr "Este necitit"
 msgid "Is flagged"
 msgstr "Are steguleț"
 
-#: sync/src/account/outbox.rs:97
+#: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 "Mesajul a fost trimis, dar Penguin Mail nu a putut păstra o copie în Trimise."
 
-#: sync/src/account/outbox.rs:218
+#: sync/src/account/outbox.rs:232
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."
@@ -16758,11 +16820,6 @@ msgstr "Ștergerea definitivă a eșuat: {reason}"
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr ""
 "Acest mesaj a fost mutat între timp, așa că anularea l-a lăsat unde este."
-
-#: sync/src/actions.rs:846 sync/src/actions.rs:873 sync/src/actions.rs:1029
-#: sync/src/actions/carry.rs:287
-msgid "Could not undo: {reason}"
-msgstr "Nu s-a putut anula: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
@@ -16857,19 +16914,19 @@ msgstr "Acest calendar poate fi doar citit."
 msgid "Message text could not be fetched completely"
 msgstr "Textul mesajului nu a putut fi descărcat complet"
 
-#: sync/src/error.rs:188
+#: sync/src/error.rs:194
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} a cerut ca Penguin Mail să aștepte"
 
-#: sync/src/error.rs:198
+#: sync/src/error.rs:204
 msgid "The server asked Penguin Mail to wait"
 msgstr "Serverul a cerut ca Penguin Mail să aștepte"
 
-#: sync/src/error.rs:220
+#: sync/src/error.rs:226
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail rezervă „{name}” pentru propria etichetă. Alegeți alt nume."
 
-#: sync/src/error.rs:227
+#: sync/src/error.rs:233
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -16877,11 +16934,11 @@ msgstr ""
 "Google Calendar creează singur „{title}”, așa că doar Google Calendar îl "
 "poate modifica."
 
-#: sync/src/error.rs:235
+#: sync/src/error.rs:241
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} a refuzat cererea de dezabonare (HTTP {status})"
 
-#: sync/src/error.rs:239
+#: sync/src/error.rs:245
 msgid "could not reach {host}"
 msgstr "nu s-a putut contacta {host}"
 
@@ -17060,7 +17117,7 @@ msgstr "{problem}. Se încearcă din nou {when}"
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail nu mai încearcă"
 
-#: sync/src/outbox.rs:110
+#: sync/src/outbox.rs:114
 msgid ""
 "The server still holds this message and sends it at its hour. Try again "
 "later, or use Cancel Send."
@@ -17068,7 +17125,16 @@ msgstr ""
 "Serverul încă păstrează acest mesaj și îl trimite la ora stabilită. "
 "Încercați din nou mai târziu sau folosiți „Anulează trimiterea”."
 
-#: sync/src/outbox.rs:122
+#: sync/src/outbox.rs:126
+msgid "It is being sent right now, so it could not be deleted."
+msgstr "Mesajul se trimite chiar acum, așa că nu a putut fi șters."
+
+#: sync/src/outbox.rs:133
+msgid "It is being sent right now, so it could not be opened for editing."
+msgstr ""
+"Mesajul se trimite chiar acum, așa că nu a putut fi deschis pentru editare."
+
+#: sync/src/outbox.rs:145
 msgid ""
 "The server still holds this message and could not be asked to let it go. Try "
 "again later."
@@ -17076,7 +17142,31 @@ msgstr ""
 "Serverul încă păstrează acest mesaj și nu i s-a putut cere să-l elibereze. "
 "Încercați din nou mai târziu."
 
-#: sync/src/outbox.rs:1677
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+msgid "It is being sent right now, so its time could not be changed."
+msgstr "Mesajul se trimite chiar acum, așa că ora lui nu a putut fi schimbată."
+
+#: sync/src/outbox.rs:780
+msgid "It is already being sent."
+msgstr "Mesajul se trimite deja."
+
+#: sync/src/outbox.rs:1359
+msgid ""
+"This message is no longer in Drafts. It may have been sent: check Sent "
+"before you send it again."
+msgstr ""
+"Acest mesaj nu mai este în Ciorne. Poate că a fost trimis: verifică Trimise "
+"înainte să-l trimiți din nou."
+
+#: sync/src/outbox.rs:1363
+msgid ""
+"This message is no longer in Drafts, so Penguin Mail did not send it. Your "
+"changed copy may still be there."
+msgstr ""
+"Acest mesaj nu mai este în Ciorne, așa că Penguin Mail nu l-a trimis. Copia "
+"ta modificată ar putea fi încă acolo."
+
+#: sync/src/outbox.rs:2159
 msgid "The server could not be asked to let go of the message."
 msgstr "Serverului nu i s-a putut cere să elibereze mesajul."
 

@@ -160,11 +160,11 @@ msgstr "撰寫回覆，並收合先前郵件的引用內容"
 msgid "The assistant beside your mail"
 msgstr "郵件旁的助理"
 
-#: app/src/app.rs:563
+#: app/src/app.rs:573
 msgid "Could not mark all mail as read: {reason}"
 msgstr "無法將所有郵件標示為已讀：{reason}"
 
-#: app/src/app.rs:610
+#: app/src/app.rs:620
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -185,53 +185,61 @@ msgstr "無法讀取此檔案。"
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "此帳號尚未連線。請在側邊欄檢查狀態。"
 
-#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
-msgid "Could not build the message: {reason}"
-msgstr "無法組成郵件：{reason}"
-
-#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
-msgid "Not encrypted, so not sent: {reason}"
-msgstr "尚未加密，因此未傳送：{reason}"
-
-#: app/src/app/sending.rs:240
-msgid "Not signed, so not sent: {reason}"
-msgstr "尚未簽署，因此未傳送：{reason}"
-
-#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
-#: app/src/app/sending.rs:297
+#: app/src/app/sending.rs:134 app/src/app/sending.rs:140
+#: app/src/app/sending.rs:393 app/src/app/sending.rs:398
 msgid "Not sent: {reason}"
 msgstr "未傳送：{reason}"
 
-#: app/src/app/sending.rs:279
+#: app/src/app/sending.rs:158
+msgid "Too late to undo. It is already being sent."
+msgstr "已來不及復原，郵件正在傳送。"
+
+#: app/src/app/sending.rs:161
+msgid "Could not undo: {reason}"
+msgstr "無法復原：{reason}"
+
+#: app/src/app/sending.rs:204 app/src/app/sending.rs:242
+msgid "Could not build the message: {reason}"
+msgstr "無法組成郵件：{reason}"
+
+#: app/src/app/sending.rs:263 app/src/app/sending.rs:315
+msgid "Not encrypted, so not sent: {reason}"
+msgstr "尚未加密，因此未傳送：{reason}"
+
+#: app/src/app/sending.rs:316
+msgid "Not signed, so not sent: {reason}"
+msgstr "尚未簽署，因此未傳送：{reason}"
+
+#: app/src/app/sending.rs:376
 msgid "Message sent"
 msgstr "已傳送郵件"
 
-#: app/src/app/sending.rs:287
+#: app/src/app/sending.rs:385
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "正在 [寄件匣] 中等候，能傳送時就會送出。"
 
-#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
-#: app/src/app/sending.rs:346
+#: app/src/app/sending.rs:449 app/src/app/sending.rs:460
+#: app/src/app/sending.rs:473
 msgid "Not scheduled: {reason}"
 msgstr "未排程：{reason}"
 
-#: app/src/app/sending.rs:339
+#: app/src/app/sending.rs:466
 msgid "Will send {when}"
 msgstr "將於 {when} 傳送"
 
-#: app/src/app/sending.rs:397
+#: app/src/app/sending.rs:524
 msgid "Sent {message}"
 msgstr "已傳送 {message}"
 
-#: app/src/app/sending.rs:406
+#: app/src/app/sending.rs:533
 msgid "Still in the Outbox: {message}"
 msgstr "仍在 [寄件匣] 中：{message}"
 
-#: app/src/app/sending.rs:510
+#: app/src/app/sending.rs:670
 msgid "your message"
 msgstr "郵件"
 
-#: app/src/app/sending.rs:512
+#: app/src/app/sending.rs:672
 msgid "“{subject}”"
 msgstr "「{subject}」"
 
@@ -430,7 +438,7 @@ msgstr "開啟 Penguin Mail"
 msgid "New Message"
 msgstr "新增郵件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4099
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4155
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
@@ -448,7 +456,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "檢查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4121
+#: app/src/tray.rs:323 app/src/ui/window.rs:4177
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "結束"
@@ -490,7 +498,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "網站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4120
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4176
 msgid "Donate"
 msgstr "捐款"
 
@@ -502,7 +510,7 @@ msgstr "圖示集及其授權"
 msgid "License"
 msgstr "授權條款"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4119
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4175
 msgid "About Penguin Mail"
 msgstr "關於 Penguin Mail"
 
@@ -669,9 +677,9 @@ msgstr "重試"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2322
-#: app/src/ui/composer/mod.rs:2546 app/src/ui/composer/mod.rs:3016
-#: app/src/ui/composer/mod.rs:3474 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2348
+#: app/src/ui/composer/mod.rs:2585 app/src/ui/composer/mod.rs:3055
+#: app/src/ui/composer/mod.rs:3513 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
@@ -1101,14 +1109,14 @@ msgstr "解釋此對話"
 msgid "Choose a Model"
 msgstr "選擇模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4238
-#: app/src/ui/window.rs:4239
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4294
+#: app/src/ui/window.rs:4295
 msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5083 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5139 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "關閉"
 
@@ -1126,7 +1134,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2241
+#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2267
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "傳送"
@@ -1289,7 +1297,7 @@ msgid "No models found."
 msgstr "找不到模型。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2729
 msgid "Remove {file}"
 msgstr "移除 {file}"
 
@@ -1333,9 +1341,9 @@ msgid "Edit {server}"
 msgstr "編輯 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2686 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2725 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3829
+#: app/src/ui/window.rs:3867
 msgid "Remove"
 msgstr "移除"
 
@@ -1380,7 +1388,7 @@ msgstr ""
 "設定環境變數。URL 則透過 HTTP 連線至伺服器。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3469 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -1417,7 +1425,7 @@ msgstr "測試"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3474
+#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3513
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -3312,7 +3320,7 @@ msgstr "將提醒靜音"
 msgid "Original Color"
 msgstr "原始顏色"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4080
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4136
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -3392,17 +3400,17 @@ msgstr "不透明度"
 msgid "Hex color"
 msgstr "十六進位顏色"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3719
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3758
 msgid "Red"
 msgstr "紅色"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3707
-#: app/src/ui/composer/mod.rs:3722
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3746
+#: app/src/ui/composer/mod.rs:3761
 msgid "Green"
 msgstr "綠色"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3709
-#: app/src/ui/composer/mod.rs:3723
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3748
+#: app/src/ui/composer/mod.rs:3762
 msgid "Blue"
 msgstr "藍色"
 
@@ -3502,8 +3510,8 @@ msgstr "無法產生建議：{reason}"
 msgid "No suggestion was applied."
 msgstr "未套用任何建議。"
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2529
-#: app/src/ui/composer/mod.rs:2532
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2571
 msgid "That account is not connected."
 msgstr "此帳號尚未連線。"
 
@@ -3590,7 +3598,7 @@ msgstr "要求讀取回條"
 msgid "Choose a Time…"
 msgstr "選擇時間…"
 
-#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2338
+#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2364
 #: app/src/ui/sidebar.rs:1772 app/src/ui/sidebar.rs:2329
 msgid "Send Later"
 msgstr "排程傳送"
@@ -3714,7 +3722,7 @@ msgstr "無法建立遮罩地址：{reason}"
 msgid "Scheduled to send {when}"
 msgstr "已排程於 {when} 傳送"
 
-#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2360
+#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2386
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "請選擇寄件者，並輸入允許使用的地址字尾。"
 
@@ -3727,329 +3735,338 @@ msgstr "對此郵件的回覆會寄到 {address}，而不是 {sender}。"
 msgid "Cancel Send"
 msgstr "取消傳送"
 
-#: app/src/ui/composer/mod.rs:2233 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2104
+msgid "Its time has passed. Send it now or pick a new time."
+msgstr "預定時間已過。請立即傳送，或選擇新的時間。"
+
+#: app/src/ui/composer/mod.rs:2259 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "正在傳送…"
 
-#: app/src/ui/composer/mod.rs:2285
+#: app/src/ui/composer/mod.rs:2311
 msgid "Attachment Missing?"
 msgstr "忘記附件了嗎？"
 
-#: app/src/ui/composer/mod.rs:2287
+#: app/src/ui/composer/mod.rs:2313
 msgid "The message says “{sentence}” and carries no file."
 msgstr "郵件提到「{sentence}」，但沒有附上檔案。"
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2318
 msgid "Add Attachment"
 msgstr "新增附件"
 
-#: app/src/ui/composer/mod.rs:2293
+#: app/src/ui/composer/mod.rs:2319
 msgid "Send Anyway"
 msgstr "仍要傳送"
 
-#: app/src/ui/composer/mod.rs:2315
+#: app/src/ui/composer/mod.rs:2341
 msgid "Send Without Encryption?"
 msgstr "是否不加密傳送？"
 
-#: app/src/ui/composer/mod.rs:2317
+#: app/src/ui/composer/mod.rs:2343
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此郵件原定加密傳送，但無法加密。{reason}"
 
-#: app/src/ui/composer/mod.rs:2323
+#: app/src/ui/composer/mod.rs:2349
 msgid "Send Readable"
 msgstr "以明文傳送"
 
-#: app/src/ui/composer/mod.rs:2339
+#: app/src/ui/composer/mod.rs:2365
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr "Penguin Mail 執行時會在此時間傳送，即使只在系統匣中執行也一樣。"
 
-#: app/src/ui/composer/mod.rs:2340
+#: app/src/ui/composer/mod.rs:2366
 msgid "Schedule"
 msgstr "排程"
 
-#: app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:2479
+msgid ""
+"Saved as a draft. Choose Send Later again to send it signed or encrypted."
+msgstr "已存為草稿。若要簽署或加密後傳送，請再次選擇排程傳送。"
+
+#: app/src/ui/composer/mod.rs:2484
 msgid "Draft saved, encrypted to your own key"
 msgstr "已儲存草稿，並以自己的金鑰加密"
 
-#: app/src/ui/composer/mod.rs:2447
+#: app/src/ui/composer/mod.rs:2486
 msgid "Draft saved"
 msgstr "已儲存草稿"
 
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2580
 msgid "Save as Draft?"
 msgstr "是否儲存為草稿？"
 
-#: app/src/ui/composer/mod.rs:2545 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2584 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "捨棄"
 
-#: app/src/ui/composer/mod.rs:2547
+#: app/src/ui/composer/mod.rs:2586
 msgid "Save Draft"
 msgstr "儲存草稿"
 
-#: app/src/ui/composer/mod.rs:2589
+#: app/src/ui/composer/mod.rs:2628
 msgid "Attach Files"
 msgstr "附加檔案"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2667
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2672
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 個附件"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2713
 msgid "Open {file}"
 msgstr "開啟 {file}"
 
-#: app/src/ui/composer/mod.rs:2727
+#: app/src/ui/composer/mod.rs:2766
 msgid "Default Font"
 msgstr "預設字型"
 
-#: app/src/ui/composer/mod.rs:2734 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2773 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "字型"
 
-#: app/src/ui/composer/mod.rs:2746
+#: app/src/ui/composer/mod.rs:2785
 msgid "Default Size"
 msgstr "預設大小"
 
-#: app/src/ui/composer/mod.rs:2749 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2788 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2757 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2796 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "大小"
 
-#: app/src/ui/composer/mod.rs:2773 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2812 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "粗體（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2774 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2813 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "斜體（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2775
+#: app/src/ui/composer/mod.rs:2814
 msgid "Underline (Ctrl+U)"
 msgstr "底線（Ctrl+U）"
 
-#: app/src/ui/composer/mod.rs:2778
+#: app/src/ui/composer/mod.rs:2817
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "刪除線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2781
+#: app/src/ui/composer/mod.rs:2820
 msgid "Code (Ctrl+E)"
 msgstr "程式碼（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2802 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2841 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "文字顏色"
 
-#: app/src/ui/composer/mod.rs:2803
+#: app/src/ui/composer/mod.rs:2842
 msgid "Highlight Color"
 msgstr "螢光標示顏色"
 
-#: app/src/ui/composer/mod.rs:2827 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2866 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "連結（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2837
+#: app/src/ui/composer/mod.rs:2876
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "符號清單（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2842
+#: app/src/ui/composer/mod.rs:2881
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "編號清單（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2847
+#: app/src/ui/composer/mod.rs:2886
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2863
+#: app/src/ui/composer/mod.rs:2902
 msgid "Align Left"
 msgstr "靠左對齊"
 
-#: app/src/ui/composer/mod.rs:2864
+#: app/src/ui/composer/mod.rs:2903
 msgid "Align Center"
 msgstr "置中對齊"
 
-#: app/src/ui/composer/mod.rs:2865
+#: app/src/ui/composer/mod.rs:2904
 msgid "Align Right"
 msgstr "靠右對齊"
 
-#: app/src/ui/composer/mod.rs:2866
+#: app/src/ui/composer/mod.rs:2905
 msgid "Justify"
 msgstr "左右對齊"
 
-#: app/src/ui/composer/mod.rs:2877 app/src/ui/composer/mod.rs:2881
+#: app/src/ui/composer/mod.rs:2916 app/src/ui/composer/mod.rs:2920
 msgid "Alignment"
 msgstr "對齊方式"
 
-#: app/src/ui/composer/mod.rs:2892
+#: app/src/ui/composer/mod.rs:2931
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "插入圖片（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:2941
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2903
+#: app/src/ui/composer/mod.rs:2942
 msgid "Heading 1"
 msgstr "標題 1"
 
-#: app/src/ui/composer/mod.rs:2904
+#: app/src/ui/composer/mod.rs:2943
 msgid "Heading 2"
 msgstr "標題 2"
 
-#: app/src/ui/composer/mod.rs:2905
+#: app/src/ui/composer/mod.rs:2944
 msgid "Heading 3"
 msgstr "標題 3"
 
-#: app/src/ui/composer/mod.rs:2906
+#: app/src/ui/composer/mod.rs:2945
 msgid "Code Block"
 msgstr "程式碼區塊"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2959
 msgid "Turn Markdown into Formatting"
 msgstr "將 Markdown 轉為格式"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2963
 msgid "Clear Formatting"
 msgstr "清除格式"
 
-#: app/src/ui/composer/mod.rs:2930
+#: app/src/ui/composer/mod.rs:2969
 msgid "Write in Markdown"
 msgstr "以 Markdown 撰寫"
 
-#: app/src/ui/composer/mod.rs:2937 app/src/ui/composer/mod.rs:2941
+#: app/src/ui/composer/mod.rs:2976 app/src/ui/composer/mod.rs:2980
 msgid "More Formatting"
 msgstr "更多格式"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3038
 msgid "Add a Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:3005 app/src/ui/theme_gallery.rs:729
+#: app/src/ui/composer/mod.rs:3044 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "文字"
 
-#: app/src/ui/composer/mod.rs:3017
+#: app/src/ui/composer/mod.rs:3056
 msgid "Add Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3092
 msgid "Markdown formatted"
 msgstr "已套用 Markdown 格式"
 
-#: app/src/ui/composer/mod.rs:3196
+#: app/src/ui/composer/mod.rs:3235
 msgid "Pasted as rich text"
 msgstr "已貼上為富文字"
 
-#: app/src/ui/composer/mod.rs:3197
+#: app/src/ui/composer/mod.rs:3236
 msgid "Paste as Plain Text"
 msgstr "貼上為純文字"
 
-#: app/src/ui/composer/mod.rs:3231
+#: app/src/ui/composer/mod.rs:3270
 msgid "Editing as Markdown"
 msgstr "以 Markdown 編輯"
 
-#: app/src/ui/composer/mod.rs:3287
+#: app/src/ui/composer/mod.rs:3326
 msgid "Images"
 msgstr "圖片"
 
-#: app/src/ui/composer/mod.rs:3292
+#: app/src/ui/composer/mod.rs:3331
 msgid "Insert Image"
 msgstr "插入圖片"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3378
 msgid "Could not read the file: {reason}"
 msgstr "無法讀取檔案：{reason}"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3452
 msgid "No Templates Yet"
 msgstr "尚無範本"
 
-#: app/src/ui/composer/mod.rs:3463
+#: app/src/ui/composer/mod.rs:3502
 msgid "Save as Template"
 msgstr "儲存為範本"
 
-#: app/src/ui/composer/mod.rs:3465
+#: app/src/ui/composer/mod.rs:3504
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "每次使用時，會填入 {{first_name}} 等預留位置。"
 
-#: app/src/ui/composer/mod.rs:3493 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3532 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "請為範本命名"
 
-#: app/src/ui/composer/mod.rs:3501
+#: app/src/ui/composer/mod.rs:3540
 msgid "Template saved"
 msgstr "已儲存範本"
 
-#: app/src/ui/composer/mod.rs:3504
+#: app/src/ui/composer/mod.rs:3543
 msgid "Template not saved: {reason}"
 msgstr "未儲存範本：{reason}"
 
-#: app/src/ui/composer/mod.rs:3627
+#: app/src/ui/composer/mod.rs:3666
 msgid "This looks like Markdown"
 msgstr "內容看起來像 Markdown"
 
-#: app/src/ui/composer/mod.rs:3633
+#: app/src/ui/composer/mod.rs:3672
 msgid "Format"
 msgstr "套用格式"
 
-#: app/src/ui/composer/mod.rs:3634
+#: app/src/ui/composer/mod.rs:3673
 msgid "Turn the Markdown into rich text"
 msgstr "將 Markdown 轉為富文字"
 
-#: app/src/ui/composer/mod.rs:3640 app/src/ui/composer/mod.rs:3644
+#: app/src/ui/composer/mod.rs:3679 app/src/ui/composer/mod.rs:3683
 msgid "Dismiss"
 msgstr "關閉"
 
-#: app/src/ui/composer/mod.rs:3706 app/src/ui/composer/mod.rs:3721
+#: app/src/ui/composer/mod.rs:3745 app/src/ui/composer/mod.rs:3760
 msgid "Yellow"
 msgstr "黃色"
 
-#: app/src/ui/composer/mod.rs:3708
+#: app/src/ui/composer/mod.rs:3747
 msgid "Teal"
 msgstr "藍綠色"
 
-#: app/src/ui/composer/mod.rs:3710
+#: app/src/ui/composer/mod.rs:3749
 msgid "Pink"
 msgstr "粉紅色"
 
-#: app/src/ui/composer/mod.rs:3711 app/src/ui/composer/mod.rs:3724
+#: app/src/ui/composer/mod.rs:3750 app/src/ui/composer/mod.rs:3763
 msgid "Purple"
 msgstr "紫色"
 
-#: app/src/ui/composer/mod.rs:3712 app/src/ui/composer/mod.rs:3720
+#: app/src/ui/composer/mod.rs:3751 app/src/ui/composer/mod.rs:3759
 msgid "Orange"
 msgstr "橙色"
 
-#: app/src/ui/composer/mod.rs:3713 app/src/ui/composer/mod.rs:3718
+#: app/src/ui/composer/mod.rs:3752 app/src/ui/composer/mod.rs:3757
 msgid "Gray"
 msgstr "灰色"
 
-#: app/src/ui/composer/mod.rs:3717
+#: app/src/ui/composer/mod.rs:3756
 msgid "Black"
 msgstr "黑色"
 
-#: app/src/ui/composer/mod.rs:3814 app/src/ui/composer/mod.rs:3817
+#: app/src/ui/composer/mod.rs:3853 app/src/ui/composer/mod.rs:3856
 msgid "No Color"
 msgstr "無顏色"
 
-#: app/src/ui/composer/mod.rs:3942
+#: app/src/ui/composer/mod.rs:3981
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "草稿會留在此電腦上，稍後可在這裡繼續撰寫。"
 
-#: app/src/ui/composer/mod.rs:3946
+#: app/src/ui/composer/mod.rs:3985
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "草稿會保留在 {provider} 中，稍後可在任何裝置上繼續撰寫。"
 
-#: app/src/ui/composer/mod.rs:3950
+#: app/src/ui/composer/mod.rs:3989
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "草稿會保存在您的帳號中，方便您稍後在任何裝置上完成。"
@@ -4359,7 +4376,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4100
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4156
 msgid "Contacts"
 msgstr "聯絡人"
 
@@ -5007,7 +5024,7 @@ msgid "Export…"
 msgstr "匯出…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4110
+#: app/src/ui/window.rs:4166
 msgid "Customize Toolbar…"
 msgstr "自訂工具列…"
 
@@ -5625,7 +5642,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允許隱藏電子郵件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4337
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4393
 msgid "Add an account first"
 msgstr "請先新增帳號"
 
@@ -6509,7 +6526,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活動或行事曆設定的時間，在每個活動開始前通知"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4084
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4140
 msgid "Show Declined Events"
 msgstr "顯示已婉拒的活動"
 
@@ -7079,7 +7096,7 @@ msgstr "這個帳號"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4117 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4173 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "偏好設定"
 
@@ -7890,7 +7907,7 @@ msgstr "自動回覆…"
 msgid "Rules…"
 msgstr "規則…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4103
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4159
 msgid "Hide My Email…"
 msgstr "隱藏電子郵件地址…"
 
@@ -8730,7 +8747,7 @@ msgstr "無法載入郵件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已新增 {account}。正在下載郵件…"
 
-#: app/src/ui/window.rs:389 app/src/ui/window.rs:3397
+#: app/src/ui/window.rs:389 app/src/ui/window.rs:3410
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登入。"
 
@@ -8907,123 +8924,131 @@ msgstr "無法加入 {file}：{reason}"
 msgid "Loading the message to forward…"
 msgstr "正在載入要轉寄的郵件…"
 
-#: app/src/ui/window.rs:3261
+#: app/src/ui/window.rs:3265
 msgid "The server had already sent this message."
 msgstr "伺服器已經寄出這封郵件。"
 
-#: app/src/ui/window.rs:3266
+#: app/src/ui/window.rs:3270
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "這封郵件已在其他應用程式中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3282 app/src/ui/window.rs:3305
+#: app/src/ui/window.rs:3286 app/src/ui/window.rs:3309
 msgid "Could not open the draft: {reason}"
 msgstr "無法開啟草稿：{reason}"
 
-#: app/src/ui/window.rs:3605
+#: app/src/ui/window.rs:3618
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登入功能。"
 
-#: app/src/ui/window.rs:3619
+#: app/src/ui/window.rs:3632
 msgid "Continue in your browser"
 msgstr "請在瀏覽器中繼續"
 
-#: app/src/ui/window.rs:3669
+#: app/src/ui/window.rs:3682
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登入功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3685
 msgid "Set up your own Google project"
 msgstr "設定您自己的 Google 專案"
 
-#: app/src/ui/window.rs:3691
+#: app/src/ui/window.rs:3704
 msgid "Get a Release"
 msgstr "取得發行版本"
 
-#: app/src/ui/window.rs:3815
+#: app/src/ui/window.rs:3828
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "無法檢查伺服器保留待稍後寄出的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3826
+#: app/src/ui/window.rs:3846
+msgid "Could not check for unsent messages, so {account} stays: {reason}"
+msgstr "無法檢查未傳送的郵件，因此保留 {account}：{reason}"
+
+#: app/src/ui/window.rs:3864
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3845
+#: app/src/ui/window.rs:3882
+msgid "Could not save its unsent messages, so {account} stays: {reason}"
+msgstr "無法儲存其未傳送的郵件，因此保留 {account}：{reason}"
+
+#: app/src/ui/window.rs:3901
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3858
+#: app/src/ui/window.rs:3914
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3860
+#: app/src/ui/window.rs:3916
 msgid "Could not remove {account}: {reason}"
 msgstr "無法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4093 app/src/ui/window.rs:4191
+#: app/src/ui/window.rs:4149 app/src/ui/window.rs:4247
 msgid "Assistant"
 msgstr "助理"
 
-#: app/src/ui/window.rs:4101
+#: app/src/ui/window.rs:4157
 msgid "Add Account…"
 msgstr "新增帳號…"
 
-#: app/src/ui/window.rs:4102
+#: app/src/ui/window.rs:4158
 msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
-#: app/src/ui/window.rs:4114
+#: app/src/ui/window.rs:4170
 msgid "Customize Mailboxes…"
 msgstr "自訂信箱…"
 
-#: app/src/ui/window.rs:4118 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4174 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
-#: app/src/ui/window.rs:4127 app/src/ui/window.rs:4129
+#: app/src/ui/window.rs:4183 app/src/ui/window.rs:4185
 msgid "Main Menu"
 msgstr "主選單"
 
-#: app/src/ui/window.rs:4203 app/src/ui/window.rs:4204
+#: app/src/ui/window.rs:4259 app/src/ui/window.rs:4260
 msgid "Dock"
 msgstr "停駐"
 
-#: app/src/ui/window.rs:4284
+#: app/src/ui/window.rs:4340
 msgid "Open a conversation first."
 msgstr "請先開啟一段對話。"
 
-#: app/src/ui/window.rs:4338
+#: app/src/ui/window.rs:4394
 msgid "Add a mail account first"
 msgstr "請先新增郵件帳號"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4659
+#: app/src/ui/window.rs:4715
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的行事曆和聯絡人已連接。"
 
-#: app/src/ui/window.rs:4775
+#: app/src/ui/window.rs:4831
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:4965
+#: app/src/ui/window.rs:5021
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:4967 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5023 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:5032
+#: app/src/ui/window.rs:5088
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:5058
+#: app/src/ui/window.rs:5114
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:5060
+#: app/src/ui/window.rs:5116
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9453,27 +9478,32 @@ msgstr "僅套用至已有此標籤的帳號"
 msgid "Still not sent. It stays in the Outbox."
 msgstr "仍未傳送。郵件會留在寄件匣中。"
 
-#: app/src/ui/window/outbox.rs:125
+#: app/src/ui/window/outbox.rs:104 app/src/ui/window/outbox.rs:127
 msgid "That message is no longer waiting."
 msgstr "此郵件已不在等候中。"
 
-#: app/src/ui/window/outbox.rs:129
+#: app/src/ui/window/outbox.rs:133
+msgid ""
+"This message is encrypted, so it can be sent or deleted, but not edited."
+msgstr "這封郵件已加密，只能傳送或刪除，不能編輯。"
+
+#: app/src/ui/window/outbox.rs:138
 msgid "Penguin Mail cannot reopen this message. Send it as it is."
 msgstr "Penguin Mail 無法重新開啟此郵件。請依原樣傳送。"
 
-#: app/src/ui/window/outbox.rs:138
+#: app/src/ui/window/outbox.rs:147
 msgid "Could not open it: {reason}"
 msgstr "無法開啟：{reason}"
 
-#: app/src/ui/window/outbox.rs:162
+#: app/src/ui/window/outbox.rs:171
 msgid "Could not delete: {reason}"
 msgstr "無法刪除：{reason}"
 
-#: app/src/ui/window/outbox.rs:168
+#: app/src/ui/window/outbox.rs:177
 msgid "Deleted. It will not be sent."
 msgstr "已刪除。郵件將不會傳送。"
 
-#: app/src/ui/window/outbox.rs:170
+#: app/src/ui/window/outbox.rs:179
 msgid "Deleted. They will not be sent."
 msgstr "已刪除。這些郵件將不會傳送。"
 
@@ -13060,7 +13090,23 @@ msgstr[0] ""
 "Penguin Mail 無法收回伺服器上等待中的 {count} 封郵件。伺服器仍可能在排定時間"
 "寄出。"
 
-#: client/src/offered.rs:835
+#: client/src/offered.rs:833
+msgid "{count} message has not been sent. Removing the account deletes it."
+msgid_plural ""
+"{count} messages have not been sent. Removing the account deletes them."
+msgstr[0] "有 {count} 封郵件尚未傳送。移除帳號會將其刪除。"
+
+#: client/src/offered.rs:853
+msgid ""
+"Penguin Mail could not save {count} message to Drafts: {names}. Removing the "
+"account deletes it."
+msgid_plural ""
+"Penguin Mail could not save {count} messages to Drafts: {names}. Removing "
+"the account deletes them."
+msgstr[0] ""
+"Penguin Mail 無法將 {count} 封郵件存入草稿：{names}。移除帳號會將其刪除。"
+
+#: client/src/offered.rs:868
 msgid ""
 "Mail from {address} is kept only on this computer. To keep a copy, quit "
 "Penguin Mail, then back up this file."
@@ -13068,122 +13114,122 @@ msgstr ""
 "{address} 的郵件僅儲存在此電腦上。若要保留副本，請結束 Penguin Mail，再備份此"
 "檔案。"
 
-#: client/src/offered.rs:886
+#: client/src/offered.rs:919
 msgid "New mail arrives as it is sent"
 msgstr "新郵件一寄出就會送達"
 
-#: client/src/offered.rs:888
+#: client/src/offered.rs:921
 msgid "{provider} pushes it over JMAP, and you can send from your aliases."
 msgstr "{provider} 會透過 JMAP 即時推送，您也可以用別名寄信。"
 
-#: client/src/offered.rs:894
+#: client/src/offered.rs:927
 msgid "Mail is matched over JMAP"
 msgstr "郵件透過 JMAP 比對"
 
-#: client/src/offered.rs:896
+#: client/src/offered.rs:929
 msgid ""
 "Penguin Mail keeps the mail on this computer and downloads again only the "
 "messages it cannot match."
 msgstr "Penguin Mail 會保留這台電腦上的郵件，只重新下載無法比對的訊息。"
 
-#: client/src/offered.rs:903
+#: client/src/offered.rs:936
 msgid "Name, color and place"
 msgstr "名稱、顏色與位置"
 
-#: client/src/offered.rs:905
+#: client/src/offered.rs:938
 msgid "{address} keeps its spot in the sidebar."
 msgstr "{address} 在側邊欄的位置不變。"
 
-#: client/src/offered.rs:911
+#: client/src/offered.rs:944
 msgid "Your own data"
 msgstr "您自己的資料"
 
-#: client/src/offered.rs:912
+#: client/src/offered.rs:945
 msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
 msgstr "提醒、待追蹤、旗標、規則、VIP、簽名與草稿。"
 
-#: client/src/offered.rs:918
+#: client/src/offered.rs:951
 msgid "Calendars are read again where JMAP serves them"
 msgstr "若 JMAP 提供行事曆，將重新讀取"
 
-#: client/src/offered.rs:921
+#: client/src/offered.rs:954
 msgid ""
 "If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
 msgstr "如果 {provider} 透過 JMAP 提供行事曆，Penguin Mail 會從那裡讀取。"
 
-#: client/src/offered.rs:930
+#: client/src/offered.rs:963
 msgid "Calendar sign-in"
 msgstr "行事曆登入"
 
-#: client/src/offered.rs:931
+#: client/src/offered.rs:964
 msgid "The app password you use for calendars stays as it is."
 msgstr "行事曆使用的應用程式密碼維持不變。"
 
-#: client/src/offered.rs:962
+#: client/src/offered.rs:995
 msgid "Could not switch to JMAP: {reason}"
 msgstr "無法切換至 JMAP：{reason}"
 
-#: client/src/offered.rs:963
+#: client/src/offered.rs:996
 msgid "Your IMAP account is unchanged."
 msgstr "您的 IMAP 帳號維持不變。"
 
-#: client/src/offered.rs:975
+#: client/src/offered.rs:1008
 msgid "Something unexpected stopped it."
 msgstr "發生了意外的問題。"
 
-#: client/src/offered.rs:980
+#: client/src/offered.rs:1013
 msgid "{provider} does not answer."
 msgstr "{provider} 沒有回應。"
 
-#: client/src/offered.rs:1002
+#: client/src/offered.rs:1035
 msgid "This account uses JMAP already."
 msgstr "此帳號已在使用 JMAP。"
 
-#: client/src/offered.rs:1008
+#: client/src/offered.rs:1041
 msgid "{provider} did not accept the token."
 msgstr "{provider} 不接受此權杖。"
 
-#: client/src/offered.rs:1009
+#: client/src/offered.rs:1042
 msgid "{provider} did not accept the password."
 msgstr "{provider} 不接受此密碼。"
 
-#: client/src/offered.rs:1014
+#: client/src/offered.rs:1047
 msgid "You can choose Sign In With Browser instead."
 msgstr "您也可以改選 [使用瀏覽器登入]。"
 
-#: client/src/offered.rs:1020
+#: client/src/offered.rs:1053
 msgid "{provider} signed in to another account, not {address}."
 msgstr "{provider} 登入的是另一個帳號，而不是 {address}。"
 
-#: client/src/offered.rs:1024
+#: client/src/offered.rs:1057
 msgid "The token holds a character that cannot be sent."
 msgstr "權杖含有無法傳送的字元。"
 
-#: client/src/offered.rs:1025
+#: client/src/offered.rs:1058
 msgid "The password holds a character that cannot be sent."
 msgstr "密碼含有無法傳送的字元。"
 
-#: client/src/offered.rs:1030
+#: client/src/offered.rs:1063
 msgid "{provider} did not give the draft of a message waiting in Send Later."
 msgstr "{provider} 未提供一封等待排程傳送的郵件草稿。"
 
-#: client/src/offered.rs:1036
+#: client/src/offered.rs:1069
 msgid "The mail on {provider} kept changing while Penguin Mail matched it."
 msgstr "Penguin Mail 比對期間，{provider} 上的郵件持續變動。"
 
-#: client/src/offered.rs:1062
+#: client/src/offered.rs:1095
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} 拒絕了在瀏覽器中的登入。"
 
-#: client/src/offered.rs:1066
+#: client/src/offered.rs:1099
 msgid "You did not allow Penguin Mail on {provider}'s page."
 msgstr "您沒有在 {provider} 的頁面上允許 Penguin Mail。"
 
-#: client/src/offered.rs:1084
+#: client/src/offered.rs:1117
 msgid "{address} now uses JMAP"
 msgstr "{address} 現在使用 JMAP"
 
-#: client/src/offered.rs:1088
+#: client/src/offered.rs:1121
 msgid ""
 "{address} now uses JMAP. {count} rule is off because its folder is not on "
 "the server."
@@ -14000,7 +14046,7 @@ msgstr "{names} 或 {last}"
 msgid "{names} and {last}"
 msgstr "{names} 和 {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
 msgid "Draft not saved: {reason}"
 msgstr "未儲存草稿：{reason}"
 
@@ -14132,11 +14178,11 @@ msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} 與其他 {count} 位"
 
-#: client/src/render.rs:806
+#: client/src/render.rs:805
 msgid "me ({address})"
 msgstr "我 ({address})"
 
-#: client/src/render.rs:810
+#: client/src/render.rs:807
 msgid "me"
 msgstr "我"
 
@@ -15722,11 +15768,11 @@ msgstr "未讀"
 msgid "Is flagged"
 msgstr "有旗標"
 
-#: sync/src/account/outbox.rs:97
+#: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr "郵件已寄出，但 Penguin Mail 無法在寄件備份中保留副本。"
 
-#: sync/src/account/outbox.rs:218
+#: sync/src/account/outbox.rs:232
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."
@@ -15800,11 +15846,6 @@ msgstr "[永久刪除] 失敗：{reason}"
 #: sync/src/actions.rs:776 sync/src/actions.rs:906
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr "此郵件之後已移動，因此 [復原] 將郵件留在原處。"
-
-#: sync/src/actions.rs:846 sync/src/actions.rs:873 sync/src/actions.rs:1029
-#: sync/src/actions/carry.rs:287
-msgid "Could not undo: {reason}"
-msgstr "無法復原：{reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
@@ -15888,29 +15929,29 @@ msgstr "此日曆只能閱讀。"
 msgid "Message text could not be fetched completely"
 msgstr "無法完整取得郵件內文"
 
-#: sync/src/error.rs:188
+#: sync/src/error.rs:194
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} 要求 Penguin Mail 稍候"
 
-#: sync/src/error.rs:198
+#: sync/src/error.rs:204
 msgid "The server asked Penguin Mail to wait"
 msgstr "伺服器要求 Penguin Mail 稍候"
 
-#: sync/src/error.rs:220
+#: sync/src/error.rs:226
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail 保留「{name}」作為自己的標籤。請選擇其他名稱。"
 
-#: sync/src/error.rs:227
+#: sync/src/error.rs:233
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
 msgstr "Google 日曆會自行建立「{title}」，因此僅能由 Google 日曆變更。"
 
-#: sync/src/error.rs:235
+#: sync/src/error.rs:241
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} 拒絕取消訂閱請求（HTTP {status}）"
 
-#: sync/src/error.rs:239
+#: sync/src/error.rs:245
 msgid "could not reach {host}"
 msgstr "無法連線至 {host}"
 
@@ -16077,19 +16118,49 @@ msgstr "{problem}。將於 {when} 重試"
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}。Penguin Mail 已停止重試"
 
-#: sync/src/outbox.rs:110
+#: sync/src/outbox.rs:114
 msgid ""
 "The server still holds this message and sends it at its hour. Try again "
 "later, or use Cancel Send."
 msgstr "伺服器仍保留這封郵件，並將於排定時間寄出。請稍後再試，或取消傳送。"
 
-#: sync/src/outbox.rs:122
+#: sync/src/outbox.rs:126
+msgid "It is being sent right now, so it could not be deleted."
+msgstr "這封郵件正在傳送，因此無法刪除。"
+
+#: sync/src/outbox.rs:133
+msgid "It is being sent right now, so it could not be opened for editing."
+msgstr "這封郵件正在傳送，因此無法開啟編輯。"
+
+#: sync/src/outbox.rs:145
 msgid ""
 "The server still holds this message and could not be asked to let it go. Try "
 "again later."
 msgstr "伺服器仍保留這封郵件，且無法要求它釋出。請稍後再試。"
 
-#: sync/src/outbox.rs:1677
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+msgid "It is being sent right now, so its time could not be changed."
+msgstr "這封郵件正在傳送，因此無法變更時間。"
+
+#: sync/src/outbox.rs:780
+msgid "It is already being sent."
+msgstr "郵件已在傳送。"
+
+#: sync/src/outbox.rs:1359
+msgid ""
+"This message is no longer in Drafts. It may have been sent: check Sent "
+"before you send it again."
+msgstr "這封郵件已不在草稿中，可能已經寄出：再次傳送前，請先查看寄件備份。"
+
+#: sync/src/outbox.rs:1363
+msgid ""
+"This message is no longer in Drafts, so Penguin Mail did not send it. Your "
+"changed copy may still be there."
+msgstr ""
+"這封郵件已不在草稿中，所以 Penguin Mail 沒有傳送它。您修改後的副本可能仍在草"
+"稿中。"
+
+#: sync/src/outbox.rs:2159
 msgid "The server could not be asked to let go of the message."
 msgstr "無法要求伺服器釋出這封郵件。"
 

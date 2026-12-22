@@ -13,7 +13,7 @@ use mailrs_store::outbox::{self, Queued};
 use super::{Harness, beside, over};
 use crate::fake::FakeJmap;
 use crate::tests::Connected;
-use crate::{Outbox, Posted, Reheld, Reopened, now_millis, server_holds};
+use crate::{Kept, Outbox, Posted, Reheld, Reopened, now_millis, server_holds};
 
 const HOUR: EpochMillis = 3_600_000;
 const MINUTE: EpochMillis = 60_000;
@@ -694,7 +694,7 @@ async fn cancel_after_a_new_hour_whose_hold_was_never_found_keeps_the_bcc() {
         let mark = row.held.take().unwrap();
         let id_part = mark.splitn(3, ':').nth(2).unwrap().to_string();
         row.held = Some(format!("unconfirmed:0:{id_part}"));
-        outbox::put(c, &row)?;
+        outbox::update(c, &row)?;
         Ok(())
     })
     .await
@@ -759,7 +759,7 @@ async fn a_row_asking_to_check_sent_can_be_dismissed_in_any_language() {
     h.db.write(move |c| {
         let mut row = outbox::find(c, id)?.unwrap();
         row.problem = Some("O Penguin Mail não conseguiu confirmar se esta mensagem foi enviada. Verifique as Enviadas.".into());
-        outbox::put(c, &row)?;
+        outbox::update(c, &row)?;
         Ok(())
     })
     .await
@@ -797,6 +797,30 @@ fn sent_text(h: &Harness) -> Vec<String> {
 
 async fn copy_of(h: &Harness, id: i64) -> String {
     row(h, id).await.unwrap().draft_id.unwrap()
+}
+
+/// Send, with an Undo delay, from a composer on a message the server holds.
+#[tokio::test]
+async fn send_with_an_undo_delay_from_a_held_copy_calls_the_hold_back() {
+    let h = holding().await;
+    let id = scheduled(&h, now_millis() + HOUR).await;
+    let copy = copy_of(&h, id).await;
+    let outbox = queue(&h);
+    let kept = outbox
+        .keep_for_undo(from_copy(&h, &copy, now_millis()))
+        .await
+        .unwrap();
+    let Kept::SendNow(message) = kept else {
+        panic!("expected SendNow, got {kept:?}");
+    };
+    assert!(matches!(
+        outbox.post(*message).await.unwrap(),
+        Posted::Sent(_)
+    ));
+    h.fake.release_due(i64::MAX);
+    assert_eq!(sent(&h), 1, "{:?}", sent_text(&h));
+    assert!(sent_text(&h)[0].contains("Changed"));
+    assert!(row(&h, id).await.is_none());
 }
 
 #[tokio::test]
@@ -867,7 +891,10 @@ async fn an_edit_of_a_held_copy_sends_once_in_all() {
         .save_draft(changed(), open.thread_id.clone(), old.clone())
         .await
         .unwrap();
-    outbox.draft_saved(h.account_id, old, saved).await.unwrap();
+    outbox
+        .draft_saved(h.account_id, old, saved, false)
+        .await
+        .unwrap();
     h.fake.release_due(i64::MAX);
     let drained = queue(&h).send_due(at + MINUTE).await.unwrap();
     assert_eq!(drained.sent.len(), 1);
@@ -1063,7 +1090,7 @@ async fn removing_an_account_calls_its_holds_back_to_drafts() {
     );
     assert_eq!(
         outbox.call_back_account(h.account_id).await.unwrap(),
-        0,
+        crate::Left::default(),
         "every hold came back"
     );
     assert_eq!(pending(&h), 0);
@@ -1086,7 +1113,10 @@ async fn removing_an_account_whose_server_cannot_hear_counts_what_may_still_go()
     h.fake.with(|s| s.submission_get = false);
     assert_eq!(
         queue(&h).call_back_account(h.account_id).await.unwrap(),
-        1,
+        crate::Left {
+            held: 1,
+            unsaved: Vec::new()
+        },
         "the server may still send it"
     );
     assert_eq!(pending(&h), 1);

@@ -147,7 +147,7 @@ impl<A: Accounts> Tools<A> {
             for message in waiting {
                 let (outbox, id) = (self.outbox(), message.id);
                 match self.call(async move { outbox.send_one(id).await }).await {
-                    Ok(Posted::Sent(_)) => sent += 1,
+                    Ok(Posted::Sent(_) | Posted::Gone) => sent += 1,
                     Ok(Posted::Waiting(_)) => still.push(message.subject),
                     Ok(Posted::Refused(error)) | Err(error) => {
                         refused.push(json!({"subject": message.subject, "error": error}))
