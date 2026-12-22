@@ -4103,6 +4103,18 @@ impl MainWindow {
 
         let weak = Rc::downgrade(self);
         self.window.connect_close_request(move |_| {
+            // A contact form with unsaved changes asks before the window
+            // takes it along, as it does for each other way out of it.
+            if let Some(win) = weak.upgrade()
+                && win.contacts.form_dirty.get()
+            {
+                let window = win.window.clone();
+                win.contacts.leave_form(move |contacts| {
+                    contacts.form_dirty.set(false);
+                    glib::idle_add_local_once(move || window.close());
+                });
+                return glib::Propagation::Stop;
+            }
             if let (Some(win), Some(app)) =
                 (weak.upgrade(), weak.upgrade().and_then(|w| w.app.upgrade()))
             {

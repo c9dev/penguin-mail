@@ -12,6 +12,8 @@ mod body_view;
 mod clipboard;
 mod editor;
 mod files;
+#[cfg(test)]
+pub(crate) mod fixes;
 mod pictures;
 mod recipients;
 mod removals;
@@ -42,7 +44,7 @@ use mailrs_client::compose::{
     off_thread, opening_identity,
 };
 use mailrs_client::core::Core;
-use mailrs_client::format::{future_date, human_size, send_later_presets};
+use mailrs_client::format::{future_date, human_size, send_later_at, send_later_presets};
 use mailrs_client::protection::{self, Held, Standard};
 use mailrs_client::richtext::{Align, BlockKind, Font, RichBody, SIZES, TypeDefaults, hex_color};
 use mailrs_client::settings::ComposeFormat;
@@ -359,6 +361,17 @@ pub struct Composer {
     remember: Rc<dyn Fn(Remembered)>,
     base: RefCell<Draft>,
     attachments: RefCell<Vec<OutgoingAttachment>>,
+    /// See [`Composer::stays`].
+    stays: Cell<u32>,
+    /// An input method is composing a word in the body.
+    composing: Rc<Cell<bool>>,
+    /// The files being read, by number and name, until their bytes are in.
+    reading: RefCell<Vec<(u32, String)>>,
+    read_ids: Cell<u32>,
+    /// Set when a read fails, so a send that waited for it does not go.
+    read_failed: Cell<bool>,
+    /// The widget that had the focus when the window stopped taking input.
+    focused: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
     /// Whether a message that promises a file is worth asking about.
     check_attachments: bool,
     /// Set once Send Anyway answered the missing attachment dialog, so the
@@ -446,9 +459,9 @@ impl Composer {
         let has_engine = core.has_gpg() || core.has_gpgsm();
         let title = adw::WindowTitle::new(&gettext("New Message"), "");
         let later = gio::Menu::new();
-        for (label, at) in send_later_presets(chrono::Local::now()) {
+        for (key, label) in send_later_presets(chrono::Local::now()) {
             let item = gio::MenuItem::new(Some(&label), None);
-            item.set_action_and_target_value(Some("composer.send-at"), Some(&at.to_variant()));
+            item.set_action_and_target_value(Some("composer.send-at"), Some(&key.to_variant()));
             later.append_item(&item);
         }
         let custom = gio::Menu::new();
@@ -914,6 +927,12 @@ impl Composer {
             remember,
             base: RefCell::new(draft),
             attachments: RefCell::new(attachments),
+            focused: RefCell::new(None),
+            stays: Cell::new(0),
+            composing: Rc::new(Cell::new(false)),
+            reading: RefCell::new(Vec::new()),
+            read_ids: Cell::new(0),
+            read_failed: Cell::new(false),
             check_attachments,
             asked: Cell::new(false),
             dirty: Cell::new(false),
@@ -1118,6 +1137,7 @@ impl Composer {
         self.plain.connect_toggled(move |_| {
             if let Some(c) = weak.upgrade() {
                 c.mark_unsaved();
+                c.refresh_files();
             }
         });
         let weak = Rc::downgrade(self);
@@ -1135,11 +1155,17 @@ impl Composer {
         });
 
         let actions = gio::SimpleActionGroup::new();
-        let send_at = gio::SimpleAction::new("send-at", Some(glib::VariantTy::INT64));
+        // The menu was built when the window opened. The time is worked out
+        // now, so "Tomorrow at 08:00" chosen the next day means that day's
+        // tomorrow.
+        let send_at = gio::SimpleAction::new("send-at", Some(glib::VariantTy::STRING));
         let weak = Rc::downgrade(self);
-        send_at.connect_activate(move |_, at| {
-            if let (Some(c), Some(at)) = (weak.upgrade(), at.and_then(|v| v.get::<i64>())) {
-                c.hand_over(SendWhen::At(at));
+        send_at.connect_activate(move |_, key| {
+            let Some(c) = weak.upgrade() else { return };
+            let key = key.and_then(|v| v.get::<String>()).unwrap_or_default();
+            match send_later_at(&key, chrono::Local::now()) {
+                Some(at) => c.hand_over(SendWhen::At(at)),
+                None => c.toast(&gettext("Choose a time in the future")),
             }
         });
         actions.add_action(&send_at);
@@ -1282,16 +1308,25 @@ impl Composer {
         add("<Primary><Shift>a", Box::new(|c| c.pick_files()));
         add("<Primary><Shift>p", Box::new(|c| c.pick_images()));
         add("<Primary>s", Box::new(|c| c.save_draft(false)));
-        add(
-            "Escape",
-            Box::new(|c| {
-                // Escape ends a chip's throw first, and closes only when none is going.
-                if !c.to.cancel_throw() {
-                    c.window.close();
-                }
-            }),
-        );
         self.window.add_controller(shortcuts);
+        // Bubble phase, so a widget that uses Escape gets it first: the
+        // list of suggestions puts itself away, and an input method cancels
+        // the word it is composing. Only an Escape nobody took closes.
+        let escape = gtk::ShortcutController::new();
+        let weak = Rc::downgrade(self);
+        escape.add_shortcut(gtk::Shortcut::new(
+            crate::ui::primary_trigger("Escape"),
+            Some(gtk::CallbackAction::new(move |_, _| {
+                if let Some(c) = weak.upgrade() {
+                    // Escape ends a chip's throw first, and closes only when none is going.
+                    if !c.to.cancel_throw() {
+                        c.window.close();
+                    }
+                }
+                glib::Propagation::Stop
+            })),
+        ));
+        self.window.add_controller(escape);
 
         // Formatting keys run before the text view's own bindings.
         let formatting = gtk::ShortcutController::new();
@@ -1342,7 +1377,9 @@ impl Composer {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
+            // Enter accepts the candidate an input method is composing.
             if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter)
+                || c.composing.get()
                 || modifiers.contains(crate::ui::PRIMARY)
                 || !c.editor.enter()
             {
@@ -1353,15 +1390,15 @@ impl Composer {
         });
         self.body.add_controller(keys);
 
+        let composing = Rc::clone(&self.composing);
+        self.body
+            .connect_preedit_changed(move |_, preedit| composing.set(!preedit.is_empty()));
         let weak = Rc::downgrade(self);
         self.window.connect_close_request(move |_| {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            // A send or save still running counts as unsaved work: closing
-            // asks, and Discard cancels it.
-            let idle = !c.work.is_busy();
-            if c.closing.get() || (idle && (!c.dirty.get() || c.is_blank())) {
+            if !c.would_ask() {
                 return glib::Propagation::Proceed;
             }
             c.confirm_close();
@@ -1404,8 +1441,12 @@ impl Composer {
 
     /// Shows or hides the Cc and Bcc rows.
     fn show_more(self: &Rc<Self>, show: bool) {
-        for widget in &self.more {
-            widget.set_visible(show);
+        // A row that holds a recipient stays, since the message goes to
+        // them whether the row shows or not.
+        for (field, widgets) in [(&self.cc, &self.more[0..2]), (&self.bcc, &self.more[2..4])] {
+            for widget in widgets {
+                widget.set_visible(show || !field.is_empty());
+            }
         }
         self.more_button.set_tooltip_text(Some(&if show {
             gettext("Hide Cc and Bcc")
@@ -1561,16 +1602,20 @@ impl Composer {
         let Some(present) = self.editor.history_present() else {
             return;
         };
+        // A quote the writer deleted by hand reads as gone before and after
+        // an Undo of something else, and must stay gone. Only a step that
+        // moved the answer took the quote out or put it back.
+        let was = self.editor.history_was();
         let quote = self.unfolded.borrow().clone();
         let Some(quote) = quote else { return };
         let changed = {
             let mut base = self.base.borrow_mut();
-            match (present, base.quoted.is_some()) {
-                (false, false) => {
+            match (was, present) {
+                (Some(true), false) if base.quoted.is_none() => {
                     base.quoted = Some(quote);
                     true
                 }
-                (true, true) => {
+                (Some(false), true) if base.quoted.is_some() => {
                     base.quoted = None;
                     true
                 }
@@ -1708,7 +1753,13 @@ impl Composer {
         };
         let site = masked_site(&self.to.addresses());
         let note = self.subject.text().trim().to_string();
+        // Send waits for the answer: until it comes, the message would go
+        // out from the address the writer is hiding.
+        let Some(ticket) = self.work.begin() else {
+            return;
+        };
         self.mask.set_sensitive(false);
+        self.check_send();
         let this = Rc::clone(self);
         let settings = self.core.gmail_settings();
         glib::spawn_future_local(async move {
@@ -1722,6 +1773,8 @@ impl Composer {
                 })
                 .await;
             this.mask.set_sensitive(true);
+            this.work.finish(ticket);
+            this.check_send();
             // The writer moved the From row to another account meanwhile:
             // the address belongs to the one it was made for.
             let still = this.identities.get(this.from.selected() as usize);
@@ -2173,12 +2226,23 @@ impl Composer {
         glib::spawn_future_local(async move {
             // A save is running: the press waits for it to land, so the
             // message that goes is the one the save left, and the draft it
-            // made goes with it.
-            if let Some(running) = running {
+            // made goes with it. Files still being read are waited for too,
+            // since a message must never go without one the writer attached.
+            if running.is_some() || !this.reading.borrow().is_empty() {
                 this.send_queued.set(true);
-                let _ = running.await;
+                this.read_failed.set(false);
+                if let Some(running) = running {
+                    let _ = running.await;
+                }
+                while !this.reading.borrow().is_empty() {
+                    glib::timeout_future(std::time::Duration::from_millis(25)).await;
+                }
                 this.send_queued.set(false);
-                if this.closing.get() || this.locked.get() || this.work.is_busy() {
+                if this.closing.get()
+                    || this.locked.get()
+                    || this.work.is_busy()
+                    || this.read_failed.replace(false)
+                {
                     return;
                 }
             }
@@ -2233,7 +2297,7 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return;
         };
-        self.show_busy(true);
+        self.show_busy(true, true);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let built = built_off_thread(&draft).await;
@@ -2253,13 +2317,19 @@ impl Composer {
     /// Shows that the message is being sent or saved: the Send button
     /// reads "Sending…" for a send, and the fields and editor stop taking
     /// edits, which the finished message would not hold.
-    fn show_busy(&self, sending: bool) {
+    fn show_busy(&self, dim: bool, sending: bool) {
         self.send.set_sensitive(false);
         if sending {
             self.send_content.set_label(&gettext("Sending…"));
             self.send_content.set_icon_name("content-loading-symbolic");
         }
-        self.set_content_sensitive(false);
+        if dim {
+            // A widget that turns insensitive loses the focus, and nothing
+            // gives it back, so keep it for `show_idle`.
+            self.focused
+                .replace(GtkWindowExt::focus(&self.window).map(|w| w.downgrade()));
+            self.set_content_sensitive(false);
+        }
     }
 
     /// Undoes [`Composer::show_busy`] once the send or save came back.
@@ -2267,6 +2337,10 @@ impl Composer {
         self.send_content.set_label(&gettext("Send"));
         self.send_content.set_icon_name("mail-send-symbolic");
         self.set_content_sensitive(true);
+        let focused = self.focused.take().and_then(|w| w.upgrade());
+        if let Some(widget) = focused {
+            widget.grab_focus();
+        }
         self.check_send();
     }
 
@@ -2418,8 +2492,10 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return;
         };
+        // Typing during a save is safe: `edits` tells the answer the text
+        // changed. Only a save that closes the window stops it.
         if !quiet {
-            self.show_busy(false);
+            self.show_busy(then_close, false);
         }
         self.saving.began(draft.account_id);
         self.last_try.set(std::time::Instant::now());
@@ -2487,6 +2563,9 @@ impl Composer {
                     }
                 }
                 Err(problem) => {
+                    if then_close {
+                        this.stays.set(this.stays.get() + 1);
+                    }
                     this.fails.set(this.fails.get() + 1);
                     if !quiet || !this.fail_told.get() {
                         this.fail_told.set(true);
@@ -2575,6 +2654,26 @@ impl Composer {
         draft_kept(Some(&provider), mail.capabilities().local_mailboxes)
     }
 
+    /// Whether closing the window asks "Save as Draft?". A send or save
+    /// still running counts as unsaved work: closing asks, and Discard
+    /// cancels it.
+    pub fn would_ask(&self) -> bool {
+        let idle = !self.work.is_busy();
+        !(self.closing.get() || (idle && (!self.dirty.get() || self.is_blank())))
+    }
+
+    /// True once the window is on its way out.
+    pub fn is_closing(&self) -> bool {
+        self.closing.get()
+    }
+
+    /// How many times the writer kept the message open when it asked to
+    /// close, by Cancel or by a save that failed. A quit waiting on the
+    /// question compares it before and after.
+    pub fn stays(&self) -> u32 {
+        self.stays.get()
+    }
+
     fn confirm_close(self: &Rc<Self>) {
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Save as Draft?")),
@@ -2615,7 +2714,7 @@ impl Composer {
                     }
                     this.save_draft(true);
                 }
-                _ => {}
+                _ => this.stays.set(this.stays.get() + 1),
             }
         });
     }
@@ -2650,12 +2749,43 @@ impl Composer {
             self.files.remove(&child);
         }
         let attachments = self.attachments.borrow();
+        let body = match self.plain.is_active() {
+            true => self.editor.markdown(),
+            false => String::new(),
+        };
         let listed: Vec<(usize, &OutgoingAttachment)> = attachments
             .iter()
             .enumerate()
-            .filter(|(_, a)| a.content_id.is_none())
+            .filter(|(_, a)| {
+                a.content_id.as_deref().is_none_or(|cid| {
+                    // Plain text has no place for a picture, so one the text
+                    // still shows goes as a file and is listed as one.
+                    self.plain.is_active() && body.contains(&format!("cid:{cid}"))
+                })
+            })
             .collect();
-        self.files.set_visible(!listed.is_empty());
+        let reading = self.reading.borrow();
+        self.files.set_visible(!listed.is_empty() || !reading.is_empty());
+        // A file shows from the moment it is picked, so a slow read is
+        // seen and Send knows to wait for it.
+        for (_, file) in reading.iter() {
+            let row = gtk::Box::builder()
+                .spacing(8)
+                .css_classes(["attachment-row"])
+                .build();
+            row.append(&adw::Spinner::new());
+            row.append(
+                &gtk::Label::builder()
+                    .label(file)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
+            name(&row, &fill(&gettext("Reading {file}"), &[("file", file)]));
+            self.files.append(&row);
+        }
         if listed.is_empty() {
             return;
         }
@@ -3138,11 +3268,7 @@ impl Composer {
                         .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
                         .await;
                     match read.map(|value| value.get::<gdk::FileList>()) {
-                        Ok(Ok(list)) => {
-                            for file in list.files() {
-                                c.add_file(&file, true).await;
-                            }
-                        }
+                        Ok(Ok(list)) => c.add_dropped(&list.files()).await,
                         _ => tracing::warn!("could not read the copied files"),
                     }
                 });
@@ -3350,12 +3476,19 @@ impl Composer {
     /// Reads `file` in. Images go into the text when `inline` allows it;
     /// everything else becomes an attachment.
     async fn add_file(self: &Rc<Self>, file: &gio::File, inline: bool) {
-        match file.load_contents_future().await {
+        let filename = file
+            .basename()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "attachment".into());
+        let id = self.read_ids.get() + 1;
+        self.read_ids.set(id);
+        self.reading.borrow_mut().push((id, filename.clone()));
+        self.refresh_files();
+        let read = file.load_contents_future().await;
+        self.reading.borrow_mut().retain(|(one, _)| *one != id);
+        self.refresh_files();
+        match read {
             Ok((bytes, _)) => {
-                let filename = file
-                    .basename()
-                    .map(|p| p.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| "attachment".into());
                 let (guess, _) = gio::content_type_guess(Some(&filename), &bytes[..]);
                 let mime_type = gio::content_type_get_mime_type(&guess)
                     .map(|m| m.to_string())
@@ -3375,8 +3508,38 @@ impl Composer {
                     self.check_send();
                 }
             }
-            Err(err) => self.failed(&gettext("Could not read the file: {reason}"), &err),
+            Err(err) => {
+                self.read_failed.set(true);
+                self.toast(&with_reason(
+                    &gettext("Could not read {file}: {reason}"),
+                    &err,
+                    &[("file", &filename)],
+                ));
+            }
         }
+    }
+
+    /// Files dropped or pasted. A web or mail address is no file: WebKitGTK
+    /// offers a copied link as a list of one, and reading it would download
+    /// the page and attach it. Such an address goes into the text as a link.
+    pub(super) async fn add_dropped(self: &Rc<Self>, files: &[gio::File]) {
+        for file in files {
+            match file.uri_scheme().as_deref() {
+                Some("http" | "https" | "mailto") => self.insert_address(&file.uri()),
+                _ => self.add_file(file, true).await,
+            }
+        }
+    }
+
+    fn insert_address(&self, address: &str) {
+        match self.editor.format() {
+            ComposeFormat::Rich => {
+                let pasted = self.editor.paste_markdown(&format!("<{address}>"));
+                self.editor.let_go(pasted);
+            }
+            ComposeFormat::Markdown => self.body.buffer().insert_at_cursor(address),
+        }
+        self.touch();
     }
 
     /// Adds an image and shows it at the cursor, or names it there while
@@ -3417,11 +3580,7 @@ impl Composer {
                 return false;
             };
             // macOS ends its temporary drop context before file reads finish.
-            context.spawn_local(async move {
-                for file in list.files() {
-                    c.add_file(&file, true).await;
-                }
-            });
+            context.spawn_local(async move { c.add_dropped(&list.files()).await });
             true
         });
         self.window.add_controller(drop);
@@ -3492,11 +3651,16 @@ impl Composer {
     /// it. The body is saved as written, so its placeholders fill in again
     /// the next time it goes into a message.
     fn save_as_template(self: &Rc<Self>) {
+        // The writer's words only: the signature belongs to the message it
+        // is in, and the quote and the pictures do not travel.
+        let (markdown, left_pictures) = self
+            .editor
+            .template_text(&self.signature.borrow(), self.base.borrow().signature_separator);
         let written = Template {
             id: 0,
             name: String::new(),
             subject: self.subject.text().trim().to_string(),
-            markdown: self.editor.markdown(),
+            markdown,
         };
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Save as Template")),
@@ -3537,7 +3701,10 @@ impl Composer {
                 .await
             {
                 Ok(_) => {
-                    this.toast(&gettext("Template saved"));
+                    this.toast(&match left_pictures {
+                        true => gettext("Template saved without its pictures"),
+                        false => gettext("Template saved"),
+                    });
                     this.load_templates();
                 }
                 Err(err) => this.failed(&gettext("Template not saved: {reason}"), &err),
@@ -3838,9 +4005,11 @@ fn color_picker(
             .build();
         name(&swatch, &color_name);
         let weak = Rc::downgrade(composer);
-        let pop = popover.clone();
+        let pop = popover.downgrade();
         swatch.connect_clicked(move |_| {
-            pop.popdown();
+            if let Some(pop) = pop.upgrade() {
+                pop.popdown();
+            }
             if let Some(c) = weak.upgrade() {
                 c.paint(Some(color), background);
             }
@@ -3855,9 +4024,11 @@ fn color_picker(
         .build();
     name(&clear, &gettext("No Color"));
     let weak = Rc::downgrade(composer);
-    let pop = popover.clone();
+    let pop = popover.downgrade();
     clear.connect_clicked(move |_| {
-        pop.popdown();
+        if let Some(pop) = pop.upgrade() {
+            pop.popdown();
+        }
         if let Some(c) = weak.upgrade() {
             c.paint(None, background);
         }
@@ -3903,10 +4074,12 @@ fn choice_picker<T: Copy + 'static>(
         }
         row.set_child(Some(&shown));
         name(&row, &text);
-        let pop = popover.clone();
+        let pop = popover.downgrade();
         let pick = pick.clone();
         row.connect_clicked(move |_| {
-            pop.popdown();
+            if let Some(pop) = pop.upgrade() {
+                pop.popdown();
+            }
             pick(value);
         });
         list.append(&row);

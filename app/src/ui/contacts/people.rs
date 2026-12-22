@@ -241,22 +241,41 @@ pub fn same_person(contacts: &[Contact], links: &[Link]) -> Vec<Pair> {
             .iter()
             .any(|p| p.members.contains(&a) && p.members.contains(&b))
     };
+    // Close names share their first name, so only contacts that do are
+    // compared. Comparing every pair split and lower-cased both names each
+    // time, which stopped the window for seconds on two large books.
+    let mut by_first: HashMap<String, Vec<usize>> = HashMap::new();
+    for (index, contact) in contacts.iter().enumerate() {
+        let first = contact
+            .display()
+            .split_whitespace()
+            .map(|w| w.trim_matches('.').to_lowercase())
+            .find(|w| !w.is_empty());
+        if let Some(first) = first {
+            by_first.entry(first).or_default().push(index);
+        }
+    }
+    let mut candidates: Vec<(usize, usize)> = Vec::new();
+    for same in by_first.values() {
+        for (at, &a) in same.iter().enumerate() {
+            candidates.extend(same[at + 1..].iter().map(|&b| (a, b)));
+        }
+    }
+    candidates.sort_unstable();
     let mut pairs = Vec::new();
-    for a in 0..contacts.len() {
-        for b in a + 1..contacts.len() {
-            let (x, y) = (&contacts[a], &contacts[b]);
-            if x.account_id != y.account_id
-                && close_names(x.display(), y.display())
-                && !together(a, b)
-            {
-                // The fuller name leads, so it is the one the row shows first.
-                let (a, b) = if y.display().len() > x.display().len() {
-                    (b, a)
-                } else {
-                    (a, b)
-                };
-                pairs.push(Pair { a, b });
-            }
+    for (a, b) in candidates {
+        let (x, y) = (&contacts[a], &contacts[b]);
+        if x.account_id != y.account_id
+            && close_names(x.display(), y.display())
+            && !together(a, b)
+        {
+            // The fuller name leads, so it is the one the row shows first.
+            let (a, b) = if y.display().len() > x.display().len() {
+                (b, a)
+            } else {
+                (a, b)
+            };
+            pairs.push(Pair { a, b });
         }
     }
     pairs.sort_by_cached_key(|p| contacts[p.a].display().to_lowercase());
@@ -387,6 +406,30 @@ mod tests {
             emails: emails.iter().map(|e| e.to_string()).collect(),
             ..Contact::default()
         }
+    }
+
+    #[test]
+    fn two_large_books_pair_close_names_in_a_moment() {
+        let book = |account: AccountId, last: &dyn Fn(usize) -> String| -> Vec<Contact> {
+            (0..2500)
+                .map(|i| {
+                    let name = format!("First{} {}", i % 500, last(i));
+                    contact(account, &format!("r{i}"), &name, &[&format!("x{i}@a{account}.example")])
+                })
+                .collect()
+        };
+        let mut all = book(1, &|i| format!("Surname{i}"));
+        all.extend(book(2, &|i| format!("Surname{i}")));
+        let start = std::time::Instant::now();
+        let pairs = same_person(&all, &[]);
+        // Every contact has its twin in the other account, and a few close
+        // names besides; the pairing must find them and not take seconds.
+        assert!(pairs.len() >= 2500, "{}", pairs.len());
+        assert!(
+            start.elapsed() < std::time::Duration::from_secs(2),
+            "{:?}",
+            start.elapsed()
+        );
     }
 
     #[test]

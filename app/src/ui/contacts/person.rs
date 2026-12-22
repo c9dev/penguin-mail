@@ -716,10 +716,6 @@ impl Contacts {
 
     /// Deletes `contact` from its account and offers Undo.
     pub(super) fn delete_contact(self: &Rc<Self>, contact: Contact, still: Option<String>) {
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
-        let weak = Rc::downgrade(self);
         let words = {
             let base = fill(
                 &gettext("Deleted {name} from {account}."),
@@ -736,33 +732,13 @@ impl Contacts {
                 None => base,
             }
         };
-        let shown = self.state.borrow().selected.clone();
-        let links = self.state.borrow().data.links.clone();
-        glib::spawn_future_local(async move {
-            let gone = ops::gone(&app, contact.clone(), &links);
-            let result = ops::delete(&app, contact).await;
-            let Some(this) = weak.upgrade() else { return };
-            match result {
-                Ok(()) => {
-                    app.contacts_added();
-                    // The person may have opened someone else meanwhile.
-                    let still_here = this.state.borrow().selected == shown;
-                    if still_here {
-                        let mut state = this.state.borrow_mut();
-                        state.pane = Some(Pane::View);
-                        state.selected = None;
-                        drop(state);
-                        this.nav.set_show_content(false);
-                    }
-                    this.reload();
-                    this.tell(
-                        &words,
-                        Some(Box::new(move |this| this.restore_all(vec![gone]))),
-                    );
-                }
-                Err(err) => this.say_error(&err),
-            }
-        });
+        {
+            let mut state = self.state.borrow_mut();
+            state.pane = Some(Pane::View);
+            state.selected = None;
+        }
+        self.nav.set_show_content(false);
+        self.hold_delete(vec![contact], &words);
     }
 
     // Merge
@@ -885,6 +861,33 @@ impl Contacts {
             card.push(parts::line(Some("phone"), &p, &gettext("Phone"), None).upcast());
         }
         right.append(&parts::group(&card));
+        // What the delete would otherwise take along is said before the
+        // button: what moves to the kept contact, and what stays behind.
+        let merged = ops::merge_into(&keep, &drop);
+        if !merged.added.is_empty() {
+            right.append(&parts::sec(&fill(
+                &gettext("Added from {name}"),
+                &[("name", drop.display())],
+            )));
+            let lines: Vec<gtk::Widget> = merged
+                .added
+                .iter()
+                .map(|(label, value)| parts::line(None, value, label, None).upcast())
+                .collect();
+            right.append(&parts::group(&lines));
+        }
+        if !merged.left_out.is_empty() {
+            right.append(&parts::sec(&fill(
+                &gettext("Not kept from {name}"),
+                &[("name", drop.display())],
+            )));
+            let lines: Vec<gtk::Widget> = merged
+                .left_out
+                .iter()
+                .map(|(label, value)| parts::line(None, value, label, None).upcast())
+                .collect();
+            right.append(&parts::group(&lines));
+        }
         decide.append(&right);
         body.append(&decide);
         self.pane.append(&scrolled(&body));
@@ -894,6 +897,7 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return;
         };
+        let merged = ops::merge_into(&keep, &drop);
         let words = fill(
             &gettext("Deleted {name} from {account}. {kept} is the contact {account} keeps."),
             &[
@@ -904,29 +908,30 @@ impl Contacts {
         );
         let weak = Rc::downgrade(self);
         let shown = self.state.borrow().selected.clone();
-        let links = self.state.borrow().data.links.clone();
         glib::spawn_future_local(async move {
-            let gone = ops::gone(&app, drop.clone(), &links);
-            let result = ops::delete(&app, drop.clone()).await;
-            let Some(this) = weak.upgrade() else { return };
-            match result {
-                Ok(()) => {
-                    app.contacts_added();
-                    let mut state = this.state.borrow_mut();
-                    // The person may have opened someone else meanwhile.
-                    if state.selected == shown {
-                        state.selected = None;
-                        state.list = Some(List::Account(drop.account_id));
+            // The kept contact takes what it lacks first. When that write
+            // fails nothing is deleted.
+            if merged.changes_anything() {
+                let account = keep.account_id;
+                let saved =
+                    ops::save(&app, account, Some(keep), merged.fields, merged.contact).await;
+                if let Err(err) = saved {
+                    if let Some(this) = weak.upgrade() {
+                        this.say_error(&err);
                     }
-                    std::mem::drop(state);
-                    this.reload();
-                    this.tell(
-                        &words,
-                        Some(Box::new(move |this| this.restore_all(vec![gone]))),
-                    );
+                    return;
                 }
-                Err(err) => this.say_error(&err),
             }
+            let Some(this) = weak.upgrade() else { return };
+            {
+                let mut state = this.state.borrow_mut();
+                // The person may have opened someone else meanwhile.
+                if state.selected == shown {
+                    state.selected = None;
+                    state.list = Some(List::Account(drop.account_id));
+                }
+            }
+            this.hold_delete(vec![drop], &words);
         });
     }
 
@@ -1146,7 +1151,15 @@ impl Contacts {
             });
         }
         actions.append(&their);
-        let chosen = std::rc::Rc::new(std::cell::Cell::new(0usize));
+        // The choice lives in the state, since the pane is drawn again when
+        // the person's latest message arrives or the contacts load.
+        let chosen = std::rc::Rc::new(std::cell::Cell::new(
+            self.state
+                .borrow()
+                .save_to
+                .and_then(|id| targets.iter().position(|a| a.id == id))
+                .unwrap_or(0),
+        ));
         let save = parts::button(&gettext("Save to Contacts"), &["yes"]);
         save.set_sensitive(!targets.is_empty());
         {
@@ -1210,9 +1223,15 @@ impl Contacts {
             )));
         } else {
             let names: Vec<String> = targets.iter().map(|a| short(a.id)).collect();
-            body.append(&parts::seg(&gettext("Save to"), &names, 0, {
-                let chosen = chosen.clone();
-                move |at| chosen.set(at)
+            body.append(&parts::seg(&gettext("Save to"), &names, chosen.get(), {
+                let (chosen, weak) = (chosen.clone(), Rc::downgrade(self));
+                let ids: Vec<AccountId> = targets.iter().map(|a| a.id).collect();
+                move |at| {
+                    chosen.set(at);
+                    if let Some(this) = weak.upgrade() {
+                        this.state.borrow_mut().save_to = ids.get(at).copied();
+                    }
+                }
             }));
         }
         body.append(&parts::sec(&gettext("Address")));

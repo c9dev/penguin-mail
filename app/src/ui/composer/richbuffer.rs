@@ -520,7 +520,26 @@ pub fn style_before(iter: &gtk::TextIter) -> (Style, Option<String>) {
     {
         return (Style::default(), None);
     }
-    style_at(&probe)
+    let (style, link) = style_at(&probe);
+    // Typing at either edge of a link leaves it: the link goes on only
+    // where the characters on both sides carry it.
+    let link = link.filter(|url| {
+        let mut before = *iter;
+        before.backward_char()
+            && style_at(&before).1.as_deref() == Some(url.as_str())
+            && style_at(iter).1.as_deref() == Some(url.as_str())
+    });
+    (style, link)
+}
+
+/// Takes the line's kind tags off, leaving its text alone: a bullet or
+/// number whose marker an Undo took out is a plain line again.
+pub fn clear_kind(buffer: &gtk::TextBuffer, line: i32) {
+    if let Some((start, end)) = line_bounds(buffer, line) {
+        for tag in BLOCKS {
+            buffer.remove_tag_by_name(tag, &start, &end);
+        }
+    }
 }
 
 /// The kind of line `line`.
@@ -1401,6 +1420,11 @@ mod tests {
         a_quoted_picture_keeps_its_words();
         a_picture_gdk_cannot_read_itself_waits_in_a_placeholder();
         super::super::editor::checks::run();
+        super::super::fixes::run();
+        crate::app::checks::run();
+        crate::ui::theme_gallery::checks::run();
+        crate::ui::contacts::checks::run();
+        crate::ui::autocomplete::checks::run();
         super::super::clipboard::checks::run();
         super::super::spell::checks::run();
         super::super::recipients::checks::run();
@@ -1421,6 +1445,7 @@ mod tests {
         crate::ui::gmail_password_page::checks::run();
         crate::ui::goa_page::checks::run();
         crate::ui::preferences::google_route::checks::run();
+        super::super::fixes::finish();
         // The extraction script needs a real engine to run in, and this
         // is the one test binary that starts one.
         an_unsubscribe_page_reads_back_as_its_fixture();

@@ -610,10 +610,10 @@ fn prepared(
 
 /// Counts a message being built or written to the outbox, which a quit
 /// waits for.
-struct Storing(Rc<App>);
+pub(crate) struct Storing(Rc<App>);
 
 impl Storing {
-    fn begin(app: &Rc<App>) -> Storing {
+    pub(crate) fn begin(app: &Rc<App>) -> Storing {
         app.storing.set(app.storing.get() + 1);
         Storing(Rc::clone(app))
     }
