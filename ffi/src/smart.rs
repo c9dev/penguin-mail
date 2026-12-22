@@ -255,6 +255,7 @@ impl PenguinMail {
                         verb: gettext("Delete"),
                         destructive: true,
                         token: 0,
+                        remember: None,
                     })
                 })
             },

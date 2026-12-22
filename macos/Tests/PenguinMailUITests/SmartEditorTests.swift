@@ -59,6 +59,33 @@ struct SmartEditorTests {
         if case .smart = model.mailbox {} else { Issue.record("the new smart mailbox is shown: \(String(describing: model.mailbox))") }
     }
 
+    @Test func trashingFromASmartMailboxAsksAboutItsSentMessages() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        await model.beginSmartEditor()
+        let editor = try #require(model.smartEditor)
+        try await until("the form") { editor.form != nil }
+        let subject = try #require(editor.data?.choices.fields.firstIndex { $0.title == tr("Subject contains") })
+        editor.form?.name = "Butts"
+        editor.form?.conditions[0].field = UInt32(subject)
+        editor.form?.conditions[0].text = "Water butts"
+        await editor.save()
+        try await until("the smart mailbox") {
+            if case .smart = model.mailbox { return model.rows.contains { $0.subject == "Water butts" } }
+            return false
+        }
+        let row = try #require(model.rows.first { $0.subject == "Water butts" })
+        await model.perform(.trash, on: row.key)
+        let asked = try #require(model.question, "the Sent message keeps it here, so Rust asks")
+        #expect(asked.remember == tr("Don't Ask Again for This Smart Mailbox"))
+        #expect(model.row(row.key) != nil, "nothing moved before the answer")
+        model.rememberAnswer = true
+        await model.answer(true)
+        try await until("the row to go") { model.row(row.key) == nil }
+        #expect(model.undoToken != nil, "the trash has its Undo")
+        #expect(model.question == nil && !model.rememberAnswer)
+    }
+
     @Test func addingAVipShowsTheirRow() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

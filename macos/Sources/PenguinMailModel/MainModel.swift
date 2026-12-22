@@ -172,6 +172,9 @@ public final class MainModel {
     /// The question Rust put before a step nothing brings back, which the
     /// window shows until the person answers.
     public private(set) var question: QuestionData?
+    /// Whether the person ticked the question's check box, such as Don't
+    /// Ask Again for This Smart Mailbox.
+    public var rememberAnswer = false
     /// Remind Me's sheet, while it is open, and the conversation it is for.
     public var reminding: RemindAsk?
 
@@ -1161,6 +1164,7 @@ public final class MainModel {
             guard !closed else { return }
             if let text = outcome.toast { toast = text }
             undoToken = outcome.undo
+            rememberAnswer = false
             question = outcome.question
             refreshCommands()
             // Rust says where to land. The reader may have moved on while it
@@ -1179,10 +1183,19 @@ public final class MainModel {
     public func answer(_ yes: Bool) async {
         guard let asked = question else { return }
         question = nil
+        let remember = rememberAnswer
+        rememberAnswer = false
+        let shown = selection
         do {
-            let outcome = try await mail.answer(token: asked.token, yes: yes)
+            let outcome = try await mail.answerRemembering(token: asked.token, yes: yes, remember: remember)
             guard !closed else { return }
             if let text = outcome.toast { toast = text }
+            // A trash that waited on the question has its Undo, and steps
+            // past the conversation, as any other.
+            if let undo = outcome.undo { undoToken = undo }
+            if outcome.moveOn, let shown, selection == shown {
+                if let next = outcome.next { select(thread: next, byReader: false) } else { deselect() }
+            }
         } catch {
             guard !closed else { return }
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription

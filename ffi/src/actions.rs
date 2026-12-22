@@ -26,6 +26,7 @@ use mailrs_client::core::Core;
 use mailrs_client::press::aftermath::{Aftermath, Cause, leaves, some_stayed};
 use mailrs_client::press::in_flight::{InFlight, Retitle, TOAST_SECONDS, press_undo};
 use mailrs_client::press::reach::Reach;
+use mailrs_client::press::smart_trash::{self, Sent};
 use mailrs_client::press::triage::Cancel;
 use mailrs_client::press::undo::Run;
 use mailrs_client::press::{
@@ -35,7 +36,7 @@ use mailrs_client::wanted::Answer;
 use mailrs_domain::mailbox::keyword;
 use mailrs_domain::{Target, ThreadSummary};
 use mailrs_sync::mailbox::Standard;
-use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome, Permitted};
+use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome, Permitted, TriageAction};
 
 use crate::GrantData;
 use crate::PenguinMail;
@@ -166,6 +167,10 @@ pub struct QuestionData {
     pub destructive: bool,
     /// The token `answer` takes.
     pub token: u64,
+    /// A check box that keeps the yes from now on, such as Don't Ask Again
+    /// for This Smart Mailbox; `answer_remembering` takes whether it was
+    /// ticked. None for a question without one.
+    pub remember: Option<String>,
 }
 
 /// One time Remind Me offers, in words, and its moment.
@@ -411,10 +416,21 @@ impl PenguinMail {
     /// which is the answer's own outcome; a no drops it. Fails for a token
     /// that names no question, or one answered already.
     pub async fn answer(&self, token: u64, yes: bool) -> Result<ActOutcome, FfiError> {
+        self.answer_remembering(token, yes, false).await
+    }
+
+    /// [`PenguinMail::answer`] for a question with a check box:
+    /// `remember` says it was ticked, which keeps a yes from now on.
+    pub async fn answer_remembering(
+        &self,
+        token: u64,
+        yes: bool,
+        remember: bool,
+    ) -> Result<ActOutcome, FfiError> {
         let listener = Arc::clone(&self.listener);
         self.run(
             move |owned| -> LocalBoxFuture<'static, Result<ActOutcome, FfiError>> {
-                Box::pin(answer(owned, listener, token, yes))
+                Box::pin(answer(owned, listener, token, yes, remember))
             },
         )
         .await?
@@ -491,6 +507,7 @@ pub(crate) fn acting(
         threads,
         threaded: prepared.settings.threading,
         outcome: RefCell::default(),
+        sent: RefCell::default(),
     })
 }
 
@@ -584,7 +601,7 @@ pub(crate) async fn act_do(
     };
     // Delete Forever asks first, and Swift answers with `answer`.
     if let Step::Erase(question) = plan.step {
-        let token = owned.asked.keep(plan.targets);
+        let token = owned.asked.keep(Held::Erase(plan.targets));
         return Ok(ActOutcome {
             question: Some(QuestionData {
                 heading: question.heading,
@@ -592,9 +609,50 @@ pub(crate) async fn act_do(
                 verb: question.verb,
                 destructive: true,
                 token,
+                remember: None,
             }),
             ..ActOutcome::default()
         });
+    }
+    // Trash in a smart mailbox may take Sent messages too, and may ask
+    // first; Swift answers with `answer_remembering`.
+    let mut sent = None;
+    if trashes(&plan.step) {
+        match smart_trash::check(&owned.core, &mailbox, &plan.targets, &settings).await {
+            Sent::Plain => {}
+            Sent::Include(found) => sent = Some(found),
+            Sent::Failed(line) => {
+                return Ok(ActOutcome {
+                    toast: Some(line),
+                    ..ActOutcome::default()
+                });
+            }
+            Sent::Ask {
+                sent,
+                question,
+                smart,
+            } => {
+                let token = owned.asked.keep(Held::SmartTrash(Box::new(Waiting {
+                    plan,
+                    mailbox,
+                    threads: named,
+                    threaded,
+                    sent,
+                    smart,
+                })));
+                return Ok(ActOutcome {
+                    question: Some(QuestionData {
+                        heading: question.heading,
+                        body: question.body,
+                        verb: question.verb,
+                        destructive: true,
+                        token,
+                        remember: Some(question.remember),
+                    }),
+                    ..ActOutcome::default()
+                });
+            }
+        }
     }
     let acting = Acting {
         owned,
@@ -603,9 +661,21 @@ pub(crate) async fn act_do(
         threads: named,
         threaded,
         outcome: RefCell::default(),
+        sent: RefCell::new(sent),
     };
     press::carry_out(plan, &acting).await;
     Ok(acting.outcome.into_inner())
+}
+
+/// Whether `step` moves mail to the Trash.
+fn trashes(step: &Step) -> bool {
+    matches!(
+        step,
+        Step::Act {
+            action: MailAction::Triage(TriageAction::Trash),
+            ..
+        }
+    )
 }
 
 /// The rows `threads` stand for, with the marks the store keeps for each,
@@ -665,6 +735,9 @@ struct Acting {
     threads: Vec<ThreadKey>,
     threaded: bool,
     outcome: RefCell<ActOutcome>,
+    /// The Sent messages a trash from a smart mailbox takes too, checked
+    /// and agreed to before the plan runs.
+    sent: RefCell<Option<Vec<Target>>>,
 }
 
 impl PressEffects for Acting {
@@ -673,9 +746,12 @@ impl PressEffects for Acting {
         _targets: Vec<Target>,
         from: MovedFrom,
     ) -> Answer<'_, Option<MovedFrom>> {
-        // Only a smart mailbox asks before trashing. Swift can name one
-        // now, but the question is not built on the Mac yet, so the Sent
-        // copies stay where they are.
+        // `act_do` checked a smart mailbox's Sent messages, and asked,
+        // before the plan ran.
+        let from = match self.sent.take() {
+            Some(sent) => from.including_sent(sent),
+            None => from,
+        };
         Box::pin(async move { Some(from) })
     }
 
@@ -828,17 +904,25 @@ async fn undo(
     Ok(words::undone(said.as_ref()))
 }
 
-/// Goes on with the Delete Forever the question `token` named, on a yes.
+/// Goes on with what the question `token` named, on a yes: the Delete
+/// Forever, or the trash from a smart mailbox with its Sent messages.
 async fn answer(
     owned: Rc<Owned>,
     listener: Arc<dyn EngineListener>,
     token: u64,
     yes: bool,
+    remember: bool,
 ) -> Result<ActOutcome, FfiError> {
-    let Some(targets) = owned.asked.take(token) else {
-        return Err(FfiError::Failed {
-            reason: format!("no question under token {token}"),
-        });
+    let targets = match owned.asked.take(token) {
+        Some(Held::Erase(targets)) => targets,
+        Some(Held::SmartTrash(waiting)) => {
+            return Ok(trash_with_sent(owned, listener, *waiting, yes, remember).await);
+        }
+        None => {
+            return Err(FfiError::Failed {
+                reason: format!("no question under token {token}"),
+            });
+        }
     };
     let Some(account_id) = targets.first().map(|target| target.account_id) else {
         return Ok(ActOutcome::default());
@@ -871,6 +955,36 @@ async fn answer(
         }),
         Err(err) => Err(FfiError::failed(err)),
     }
+}
+
+/// Runs the trash a smart mailbox asked about, with its Sent messages, on a
+/// yes; a ticked box keeps the yes for that smart mailbox.
+async fn trash_with_sent(
+    owned: Rc<Owned>,
+    listener: Arc<dyn EngineListener>,
+    waiting: Waiting,
+    yes: bool,
+    remember: bool,
+) -> ActOutcome {
+    if !yes {
+        return ActOutcome::default();
+    }
+    if remember
+        && let Some(change) = smart_trash::remembered(&owned.settings.settings(), &waiting.smart)
+    {
+        owned.change_settings(change);
+    }
+    let acting = Acting {
+        owned,
+        listener,
+        mailbox: waiting.mailbox,
+        threads: waiting.threads,
+        threaded: waiting.threaded,
+        outcome: RefCell::default(),
+        sent: RefCell::new(Some(waiting.sent)),
+    };
+    press::carry_out(waiting.plan, &acting).await;
+    acting.outcome.into_inner()
 }
 
 /// Brings every open list and conversation in line after `cause`, as the
@@ -907,25 +1021,46 @@ fn next_token() -> u64 {
     TOKENS.fetch_add(1, Ordering::Relaxed) + 1
 }
 
-/// The erasures Swift has asked about and not heard an answer to.
+/// What a question holds until its answer.
+enum Held {
+    /// Delete Forever on these.
+    Erase(Vec<Target>),
+    /// A trash from a smart mailbox, waiting on whether its Sent messages
+    /// go too.
+    SmartTrash(Box<Waiting>),
+}
+
+/// A trash from a smart mailbox, as it was planned when the question went
+/// up.
+struct Waiting {
+    plan: press::Plan,
+    mailbox: Mailbox,
+    threads: Vec<ThreadKey>,
+    threaded: bool,
+    sent: Vec<Target>,
+    /// The smart mailbox's id.
+    smart: String,
+}
+
+/// The questions Swift has asked and not heard an answer to.
 #[derive(Default)]
 pub(crate) struct Asked {
-    questions: RefCell<BTreeMap<u64, Vec<Target>>>,
+    questions: RefCell<BTreeMap<u64, Held>>,
 }
 
 impl Asked {
-    /// Keeps `targets` until the answer, under a new token.
-    fn keep(&self, targets: Vec<Target>) -> u64 {
+    /// Keeps what `held` names until the answer, under a new token.
+    fn keep(&self, held: Held) -> u64 {
         let token = next_token();
         let mut questions = self.questions.borrow_mut();
-        questions.insert(token, targets);
+        questions.insert(token, held);
         while questions.len() > KEPT {
             questions.pop_first();
         }
         token
     }
 
-    fn take(&self, token: u64) -> Option<Vec<Target>> {
+    fn take(&self, token: u64) -> Option<Held> {
         self.questions.borrow_mut().remove(&token)
     }
 }

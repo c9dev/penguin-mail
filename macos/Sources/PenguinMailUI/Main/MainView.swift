@@ -193,22 +193,50 @@ private struct MainHosts: ViewModifier {
         .modifier(SidebarMenuAlerts(model: model))
         .modifier(FolderAlerts(model: model))
         .sheet(item: Bindable(model).reminding) { ask in RemindSheet(model: model, ask: ask) }
-        // Rust's question before Delete Forever: the verb destroys, so the
-        // button says so, and Cancel is the default.
-        .alert(
-            model.question?.heading ?? "",
-            isPresented: Binding(get: { model.question != nil }, set: { _ in }),
-            presenting: model.question
-        ) { question in
-            Button(tr("Cancel"), role: .cancel) { Task { await model.answer(false) } }
-            Button(question.verb, role: question.destructive ? .destructive : nil) {
-                Task { await model.answer(true) }
-            }
-        } message: { question in
-            Text(question.body)
+        // Rust's question before Delete Forever, or before a trash from a
+        // smart mailbox takes its Sent messages too.
+        .background {
+            QuestionAlert(
+                question: model.question, remember: Bindable(model).rememberAnswer,
+                answer: { yes in await model.answer(yes) })
         }
         .sheet(item: Bindable(model.accountSheets).naming) { sheet in AccountNamingSheet(sheets: model.accountSheets, sheet: sheet) }
         .sheet(item: Bindable(model.accountSheets).removing) { sheet in AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet) }
         .focusedSceneValue(\.menuTarget, model)
+    }
+}
+
+/// Rust's question before a step that goes further than the press: the
+/// verb may destroy, so the button says so, and Cancel is the default. A
+/// question with a check box, such as Don't Ask Again for This Smart
+/// Mailbox, carries it as the system's suppression box. It hangs off a
+/// view of its own, so the box reaches no other alert of the window.
+struct QuestionAlert: View {
+    let question: QuestionData?
+    @Binding var remember: Bool
+    let answer: @MainActor (Bool) async -> Void
+
+    var body: some View {
+        if let label = question?.remember {
+            alert.dialogSuppressionToggle(Text(label), isSuppressed: $remember)
+        } else {
+            alert
+        }
+    }
+
+    private var alert: some View {
+        Color.clear
+            .alert(
+                question?.heading ?? "",
+                isPresented: Binding(get: { question != nil }, set: { _ in }),
+                presenting: question
+            ) { question in
+                Button(tr("Cancel"), role: .cancel) { Task { await answer(false) } }
+                Button(question.verb, role: question.destructive ? .destructive : nil) {
+                    Task { await answer(true) }
+                }
+            } message: { question in
+                Text(question.body)
+            }
     }
 }

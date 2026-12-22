@@ -920,15 +920,6 @@ mac_has = [
     "Link copied without trackers",
 ]
 
-[files."app/src/ui/window/smart_trash.rs"]
-why = "missing: the 'Also Move Sent Messages to Trash?' question when trashing from a smart mailbox (follow-up J20)."
-missing = [
-    "Also Move Sent Messages to Trash?",
-    "Could not check sent messages: {reason}",
-    "Don't Ask Again for This Smart Mailbox",
-    "Sent messages keep these conversations in “{mailbox}”. Move the matching sent messages to Trash too? You can undo this action.",
-]
-
 [files."app/src/update/mod.rs"]
 why = "linux_only: the AppImage updater, listed as Linux only in docs/macos-native.md."
 linux_only = [

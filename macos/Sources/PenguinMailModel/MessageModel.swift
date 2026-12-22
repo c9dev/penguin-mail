@@ -20,6 +20,11 @@ public final class MessageModel {
     public private(set) var toast: String?
     /// The token that takes back the last action, while it can be.
     public private(set) var undoToken: UInt64?
+    /// The question Rust put before the action went on, such as whether
+    /// a trash from a smart mailbox takes its Sent messages too.
+    public private(set) var question: QuestionData?
+    /// Whether the person ticked the question's check box.
+    public var rememberAnswer = false
 
     /// Where a draft goes once Rust has made one.
     public var compose: (DraftData) -> Void = { _ in }
@@ -106,17 +111,42 @@ public final class MessageModel {
         let wasFlagged = flagged
         do {
             let outcome = try await mail.act(command: command, threads: [key], from: mailbox)
-            if outcome.moveOn {
-                handOff(outcome.toast, outcome.undo)
-                closeWindow()
+            if let asked = outcome.question {
+                rememberAnswer = false
+                question = asked
                 return
             }
-            if let text = outcome.toast { toast = text }
-            undoToken = outcome.undo
+            settle(outcome)
             // One conversation's flag only turns over.
             if command == .toggleFlag { flaggedHere = !wasFlagged }
             if case .flagColor = command { flaggedHere = true }
             if command == .clearFlag { flaggedHere = false }
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// What an action came to: the window closes after one that took the
+    /// mail out of the mailbox, and otherwise says it here.
+    private func settle(_ outcome: ActOutcome) {
+        if outcome.moveOn {
+            handOff(outcome.toast, outcome.undo)
+            closeWindow()
+            return
+        }
+        if let text = outcome.toast { toast = text }
+        undoToken = outcome.undo
+    }
+
+    /// The person's answer to Rust's question, with the check box if it
+    /// had one. A yes goes on with the action.
+    public func answer(_ yes: Bool) async {
+        guard let asked = question else { return }
+        question = nil
+        let remember = rememberAnswer
+        rememberAnswer = false
+        do {
+            settle(try await mail.answerRemembering(token: asked.token, yes: yes, remember: remember))
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }

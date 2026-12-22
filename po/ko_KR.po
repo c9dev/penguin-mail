@@ -464,7 +464,7 @@ msgstr "다시 시도"
 #: app/src/ui/window/arrange.rs:166 app/src/ui/window/cards.rs:280
 #: app/src/ui/window/images.rs:60 app/src/ui/window/images.rs:119
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
-#: app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
 msgstr "취소"
 
@@ -3182,7 +3182,7 @@ msgid "Junk"
 msgstr "스팸"
 
 #: app/src/ui/conversation.rs:368 app/src/ui/conversation.rs:524
-#: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/smart_trash.rs:82
+#: app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "휴지통으로 이동"
 
@@ -6641,26 +6641,6 @@ msgstr "페이지 열기"
 #: app/src/ui/window/shortcuts.rs:411
 msgid "Link copied without trackers"
 msgstr "추적 코드 없이 링크를 복사함"
-
-#: app/src/ui/window/smart_trash.rs:56
-msgid "Could not check sent messages: {reason}"
-msgstr "보낸 메시지를 확인할 수 없습니다: {reason}"
-
-#: app/src/ui/window/smart_trash.rs:69
-msgid "Don't Ask Again for This Smart Mailbox"
-msgstr "이 스마트 메일함에서는 다시 묻지 않기"
-
-#: app/src/ui/window/smart_trash.rs:71
-msgid "Also Move Sent Messages to Trash?"
-msgstr "보낸 메시지도 휴지통으로 이동할까요?"
-
-#: app/src/ui/window/smart_trash.rs:74
-msgid ""
-"Sent messages keep these conversations in “{mailbox}”. Move the matching "
-"sent messages to Trash too? You can undo this action."
-msgstr ""
-"보낸 메시지 때문에 이 대화가 “{mailbox}”에 남아 있습니다. 일치하는 보낸 메시"
-"지도 휴지통으로 이동할까요? 이 작업은 실행 취소할 수 있습니다."
 
 #: app/src/ui/window/spaces.rs:243
 msgid "Show Event"
@@ -13216,55 +13196,55 @@ msgstr "연락처 비밀번호"
 msgid "Could not use that server: {reason}"
 msgstr "해당 서버를 사용할 수 없습니다: {reason}"
 
-#: client/src/press.rs:324
+#: client/src/press.rs:325
 msgid "Back in the Inbox"
 msgstr "받은편지함으로 돌아왔습니다"
 
-#: client/src/press.rs:343
+#: client/src/press.rs:344
 msgid "Will remind you {when}"
 msgstr "{when}에 알려드립니다"
 
-#: client/src/press.rs:450
+#: client/src/press.rs:451
 msgid "Moved to {mailbox}"
 msgstr "{mailbox}(으)로 이동했습니다"
 
-#: client/src/press.rs:463
+#: client/src/press.rs:464
 msgid "Delete This Conversation Forever?"
 msgstr "이 대화를 영구 삭제할까요?"
 
-#: client/src/press.rs:465
+#: client/src/press.rs:466
 msgid "Delete {count} Conversation Forever?"
 msgid_plural "Delete {count} Conversations Forever?"
 msgstr[0] "대화 {count}개를 영구 삭제할까요?"
 
-#: client/src/press.rs:470
+#: client/src/press.rs:471
 msgid "Delete This Message Forever?"
 msgstr "이 메시지를 영구 삭제할까요?"
 
-#: client/src/press.rs:472
+#: client/src/press.rs:473
 msgid "Delete {count} Message Forever?"
 msgid_plural "Delete {count} Messages Forever?"
 msgstr[0] "메시지 {count}개를 영구 삭제할까요?"
 
-#: client/src/press.rs:480
+#: client/src/press.rs:481
 msgid "{provider} deletes it from every device and cannot bring it back."
 msgstr "{provider}이(가) 모든 기기에서 삭제하며 복원할 수 없습니다."
 
-#: client/src/press.rs:484
+#: client/src/press.rs:485
 msgid "{provider} deletes them from every device and cannot bring them back."
 msgstr "{provider}이(가) 모든 기기에서 삭제하며 복원할 수 없습니다."
 
-#: client/src/press.rs:487
+#: client/src/press.rs:488
 msgid "The server deletes it from every device and cannot bring it back."
 msgstr "서버가 모든 기기에서 삭제하며 복원할 수 없습니다."
 
-#: client/src/press.rs:489
+#: client/src/press.rs:490
 msgid ""
 "Each account's server deletes them from every device and cannot bring them "
 "back."
 msgstr "각 계정의 서버가 모든 기기에서 삭제하며 복원할 수 없습니다."
 
-#: client/src/press.rs:497
+#: client/src/press.rs:498
 msgid ""
 "Mail in {accounts} stays in the Trash, since its server cannot delete mail "
 "for good."
@@ -13274,37 +13254,57 @@ msgid_plural ""
 msgstr[0] ""
 "{accounts}의 서버가 메일을 영구 삭제할 수 없어 해당 메일은 휴지통에 남습니다."
 
-#: client/src/press.rs:522
+#: client/src/press.rs:523
 msgid "Cancel Send (Delete)"
 msgstr "전송 취소 (Delete)"
 
-#: client/src/press.rs:524
+#: client/src/press.rs:525
 msgid "Delete from Outbox"
 msgstr "보낼편지함에서 삭제"
 
-#: client/src/press.rs:525
+#: client/src/press.rs:526
 msgid "Delete from Outbox (Delete)"
 msgstr "보낼편지함에서 삭제 (Delete)"
 
-#: client/src/press.rs:528
+#: client/src/press.rs:529
 msgid "Cancel Reminder"
 msgstr "알림 취소"
 
-#: client/src/press.rs:529
+#: client/src/press.rs:530
 msgid "Cancel Reminder (Delete)"
 msgstr "알림 취소 (Delete)"
 
-#: client/src/press.rs:532
+#: client/src/press.rs:533
 msgid "Dismiss Follow-Up"
 msgstr "후속 조치 해제"
 
-#: client/src/press.rs:533
+#: client/src/press.rs:534
 msgid "Dismiss Follow-Up (Delete)"
 msgstr "후속 조치 해제 (Delete)"
 
 #: client/src/press/gates.rs:126
 msgid "Not Junk"
 msgstr "스팸 아님"
+
+#: client/src/press/smart_trash.rs:57
+msgid "Also Move Sent Messages to Trash?"
+msgstr "보낸 메시지도 휴지통으로 이동할까요?"
+
+#: client/src/press/smart_trash.rs:60
+msgid ""
+"Sent messages keep these conversations in “{mailbox}”. Move the matching "
+"sent messages to Trash too? You can undo this action."
+msgstr ""
+"보낸 메시지 때문에 이 대화가 “{mailbox}”에 남아 있습니다. 일치하는 보낸 메시"
+"지도 휴지통으로 이동할까요? 이 작업은 실행 취소할 수 있습니다."
+
+#: client/src/press/smart_trash.rs:65
+msgid "Don't Ask Again for This Smart Mailbox"
+msgstr "이 스마트 메일함에서는 다시 묻지 않기"
+
+#: client/src/press/smart_trash.rs:101
+msgid "Could not check sent messages: {reason}"
+msgstr "보낸 메시지를 확인할 수 없습니다: {reason}"
 
 #: client/src/press/words.rs:13
 msgid "Flagged red"

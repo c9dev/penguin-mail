@@ -51,6 +51,7 @@ mod setup;
 mod shared;
 mod sidebar;
 mod smart;
+mod smart_trash;
 mod space;
 mod storage_bands;
 mod spelling;

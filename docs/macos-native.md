@@ -392,9 +392,6 @@ with what it costs, so the owner can order it. Each has a task in
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **The Sent question when trashing from a smart mailbox.** "Also Move Sent
-  Messages to Trash?" is not asked on the Mac, so the Sent copies stay and the
-  conversation can stay in the smart mailbox. (J20)
 - **Import a signature from Gmail.** The Mac has the signature editor and no
   import button. (J21)
 - **Alt text for an inline picture, and the folded reply quote.** The Mac

@@ -482,7 +482,7 @@ msgstr "Încearcă din nou"
 #: app/src/ui/window/arrange.rs:166 app/src/ui/window/cards.rs:280
 #: app/src/ui/window/images.rs:60 app/src/ui/window/images.rs:119
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
-#: app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
 msgstr "Anulează"
 
@@ -3246,7 +3246,7 @@ msgid "Junk"
 msgstr "Spam"
 
 #: app/src/ui/conversation.rs:368 app/src/ui/conversation.rs:524
-#: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/smart_trash.rs:82
+#: app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "Mută în Coșul de gunoi"
 
@@ -6802,26 +6802,6 @@ msgstr "Deschide pagina"
 #: app/src/ui/window/shortcuts.rs:411
 msgid "Link copied without trackers"
 msgstr "Link copiat fără urmăritoare"
-
-#: app/src/ui/window/smart_trash.rs:56
-msgid "Could not check sent messages: {reason}"
-msgstr "Mesajele trimise nu au putut fi verificate: {reason}"
-
-#: app/src/ui/window/smart_trash.rs:69
-msgid "Don't Ask Again for This Smart Mailbox"
-msgstr "Nu mai întreba pentru această căsuță inteligentă"
-
-#: app/src/ui/window/smart_trash.rs:71
-msgid "Also Move Sent Messages to Trash?"
-msgstr "Mutați și mesajele trimise în coșul de gunoi?"
-
-#: app/src/ui/window/smart_trash.rs:74
-msgid ""
-"Sent messages keep these conversations in “{mailbox}”. Move the matching "
-"sent messages to Trash too? You can undo this action."
-msgstr ""
-"Mesajele trimise păstrează aceste conversații în „{mailbox}”. Mutați în "
-"coșul de gunoi și mesajele trimise potrivite? Puteți anula această acțiune."
 
 #: app/src/ui/window/spaces.rs:243
 msgid "Show Event"
@@ -13739,56 +13719,56 @@ msgstr "Parolă contacte"
 msgid "Could not use that server: {reason}"
 msgstr "Nu s-a putut folosi acel server: {reason}"
 
-#: client/src/press.rs:324
+#: client/src/press.rs:325
 msgid "Back in the Inbox"
 msgstr "Din nou în Mesaje primite"
 
-#: client/src/press.rs:343
+#: client/src/press.rs:344
 msgid "Will remind you {when}"
 msgstr "Vă va reaminti {when}"
 
-#: client/src/press.rs:450
+#: client/src/press.rs:451
 msgid "Moved to {mailbox}"
 msgstr "Mutat în {mailbox}"
 
-#: client/src/press.rs:463
+#: client/src/press.rs:464
 msgid "Delete This Conversation Forever?"
 msgstr "Ștergeți definitiv această conversație?"
 
-#: client/src/press.rs:465
+#: client/src/press.rs:466
 msgid "Delete {count} Conversation Forever?"
 msgid_plural "Delete {count} Conversations Forever?"
 msgstr[0] "Ștergeți definitiv {count} conversație?"
 msgstr[1] "Ștergeți definitiv {count} conversații?"
 msgstr[2] "Ștergeți definitiv {count} de conversații?"
 
-#: client/src/press.rs:470
+#: client/src/press.rs:471
 msgid "Delete This Message Forever?"
 msgstr "Ștergeți definitiv acest mesaj?"
 
-#: client/src/press.rs:472
+#: client/src/press.rs:473
 msgid "Delete {count} Message Forever?"
 msgid_plural "Delete {count} Messages Forever?"
 msgstr[0] "Ștergeți definitiv {count} mesaj?"
 msgstr[1] "Ștergeți definitiv {count} mesaje?"
 msgstr[2] "Ștergeți definitiv {count} de mesaje?"
 
-#: client/src/press.rs:480
+#: client/src/press.rs:481
 msgid "{provider} deletes it from every device and cannot bring it back."
 msgstr ""
 "{provider} îl șterge de pe toate dispozitivele și nu îl mai poate recupera."
 
-#: client/src/press.rs:484
+#: client/src/press.rs:485
 msgid "{provider} deletes them from every device and cannot bring them back."
 msgstr ""
 "{provider} le șterge de pe toate dispozitivele și nu le mai poate recupera."
 
-#: client/src/press.rs:487
+#: client/src/press.rs:488
 msgid "The server deletes it from every device and cannot bring it back."
 msgstr ""
 "Serverul îl șterge de pe toate dispozitivele și nu îl mai poate recupera."
 
-#: client/src/press.rs:489
+#: client/src/press.rs:490
 msgid ""
 "Each account's server deletes them from every device and cannot bring them "
 "back."
@@ -13796,7 +13776,7 @@ msgstr ""
 "Serverul fiecărui cont le șterge de pe toate dispozitivele și nu le mai "
 "poate recupera."
 
-#: client/src/press.rs:497
+#: client/src/press.rs:498
 msgid ""
 "Mail in {accounts} stays in the Trash, since its server cannot delete mail "
 "for good."
@@ -13813,37 +13793,57 @@ msgstr[2] ""
 "Corespondența din {accounts} rămâne în Coșul de gunoi, deoarece serverele "
 "lor nu pot șterge definitiv mesajele."
 
-#: client/src/press.rs:522
+#: client/src/press.rs:523
 msgid "Cancel Send (Delete)"
 msgstr "Anulează trimiterea (Delete)"
 
-#: client/src/press.rs:524
+#: client/src/press.rs:525
 msgid "Delete from Outbox"
 msgstr "Șterge din „De trimis”"
 
-#: client/src/press.rs:525
+#: client/src/press.rs:526
 msgid "Delete from Outbox (Delete)"
 msgstr "Șterge din „De trimis” (Delete)"
 
-#: client/src/press.rs:528
+#: client/src/press.rs:529
 msgid "Cancel Reminder"
 msgstr "Anulează mementoul"
 
-#: client/src/press.rs:529
+#: client/src/press.rs:530
 msgid "Cancel Reminder (Delete)"
 msgstr "Anulează mementoul (Delete)"
 
-#: client/src/press.rs:532
+#: client/src/press.rs:533
 msgid "Dismiss Follow-Up"
 msgstr "Închide urmărirea"
 
-#: client/src/press.rs:533
+#: client/src/press.rs:534
 msgid "Dismiss Follow-Up (Delete)"
 msgstr "Închide urmărirea (Delete)"
 
 #: client/src/press/gates.rs:126
 msgid "Not Junk"
 msgstr "Nu este spam"
+
+#: client/src/press/smart_trash.rs:57
+msgid "Also Move Sent Messages to Trash?"
+msgstr "Mutați și mesajele trimise în coșul de gunoi?"
+
+#: client/src/press/smart_trash.rs:60
+msgid ""
+"Sent messages keep these conversations in “{mailbox}”. Move the matching "
+"sent messages to Trash too? You can undo this action."
+msgstr ""
+"Mesajele trimise păstrează aceste conversații în „{mailbox}”. Mutați în "
+"coșul de gunoi și mesajele trimise potrivite? Puteți anula această acțiune."
+
+#: client/src/press/smart_trash.rs:65
+msgid "Don't Ask Again for This Smart Mailbox"
+msgstr "Nu mai întreba pentru această căsuță inteligentă"
+
+#: client/src/press/smart_trash.rs:101
+msgid "Could not check sent messages: {reason}"
+msgstr "Mesajele trimise nu au putut fi verificate: {reason}"
 
 #: client/src/press/words.rs:13
 msgid "Flagged red"

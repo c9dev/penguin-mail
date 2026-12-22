@@ -480,7 +480,7 @@ msgstr "Повторить"
 #: app/src/ui/window/arrange.rs:166 app/src/ui/window/cards.rs:280
 #: app/src/ui/window/images.rs:60 app/src/ui/window/images.rs:119
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
-#: app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -3242,7 +3242,7 @@ msgid "Junk"
 msgstr "Спам"
 
 #: app/src/ui/conversation.rs:368 app/src/ui/conversation.rs:524
-#: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/smart_trash.rs:82
+#: app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "Переместить в корзину"
 
@@ -6791,27 +6791,6 @@ msgstr "Открыть страницу"
 #: app/src/ui/window/shortcuts.rs:411
 msgid "Link copied without trackers"
 msgstr "Ссылка скопирована без трекеров"
-
-#: app/src/ui/window/smart_trash.rs:56
-msgid "Could not check sent messages: {reason}"
-msgstr "Не удалось проверить отправленные сообщения: {reason}"
-
-#: app/src/ui/window/smart_trash.rs:69
-msgid "Don't Ask Again for This Smart Mailbox"
-msgstr "Больше не спрашивать для этого умного ящика"
-
-#: app/src/ui/window/smart_trash.rs:71
-msgid "Also Move Sent Messages to Trash?"
-msgstr "Также переместить отправленные сообщения в корзину?"
-
-#: app/src/ui/window/smart_trash.rs:74
-msgid ""
-"Sent messages keep these conversations in “{mailbox}”. Move the matching "
-"sent messages to Trash too? You can undo this action."
-msgstr ""
-"Отправленные сообщения удерживают эти переписки в «{mailbox}». Переместить "
-"подходящие отправленные сообщения в корзину тоже? Это действие можно "
-"отменить."
 
 #: app/src/ui/window/spaces.rs:243
 msgid "Show Event"
@@ -13679,54 +13658,54 @@ msgstr "Пароль контактов"
 msgid "Could not use that server: {reason}"
 msgstr "Не удалось использовать этот сервер: {reason}"
 
-#: client/src/press.rs:324
+#: client/src/press.rs:325
 msgid "Back in the Inbox"
 msgstr "Снова во «Входящих»"
 
-#: client/src/press.rs:343
+#: client/src/press.rs:344
 msgid "Will remind you {when}"
 msgstr "Напомнит {when}"
 
-#: client/src/press.rs:450
+#: client/src/press.rs:451
 msgid "Moved to {mailbox}"
 msgstr "Перемещено в «{mailbox}»"
 
-#: client/src/press.rs:463
+#: client/src/press.rs:464
 msgid "Delete This Conversation Forever?"
 msgstr "Удалить эту цепочку навсегда?"
 
-#: client/src/press.rs:465
+#: client/src/press.rs:466
 msgid "Delete {count} Conversation Forever?"
 msgid_plural "Delete {count} Conversations Forever?"
 msgstr[0] "Удалить {count} цепочку навсегда?"
 msgstr[1] "Удалить {count} цепочки навсегда?"
 msgstr[2] "Удалить {count} цепочек навсегда?"
 
-#: client/src/press.rs:470
+#: client/src/press.rs:471
 msgid "Delete This Message Forever?"
 msgstr "Удалить это сообщение навсегда?"
 
-#: client/src/press.rs:472
+#: client/src/press.rs:473
 msgid "Delete {count} Message Forever?"
 msgid_plural "Delete {count} Messages Forever?"
 msgstr[0] "Удалить {count} сообщение навсегда?"
 msgstr[1] "Удалить {count} сообщения навсегда?"
 msgstr[2] "Удалить {count} сообщений навсегда?"
 
-#: client/src/press.rs:480
+#: client/src/press.rs:481
 msgid "{provider} deletes it from every device and cannot bring it back."
 msgstr ""
 "{provider} удалит его со всех устройств без возможности восстановления."
 
-#: client/src/press.rs:484
+#: client/src/press.rs:485
 msgid "{provider} deletes them from every device and cannot bring them back."
 msgstr "{provider} удалит их со всех устройств без возможности восстановления."
 
-#: client/src/press.rs:487
+#: client/src/press.rs:488
 msgid "The server deletes it from every device and cannot bring it back."
 msgstr "Сервер удалит его со всех устройств без возможности восстановления."
 
-#: client/src/press.rs:489
+#: client/src/press.rs:490
 msgid ""
 "Each account's server deletes them from every device and cannot bring them "
 "back."
@@ -13734,7 +13713,7 @@ msgstr ""
 "Сервер каждой учётной записи удалит их со всех устройств без возможности "
 "восстановления."
 
-#: client/src/press.rs:497
+#: client/src/press.rs:498
 msgid ""
 "Mail in {accounts} stays in the Trash, since its server cannot delete mail "
 "for good."
@@ -13751,37 +13730,58 @@ msgstr[2] ""
 "Почта в {accounts} останется в корзине, так как их серверы не умеют удалять "
 "почту навсегда."
 
-#: client/src/press.rs:522
+#: client/src/press.rs:523
 msgid "Cancel Send (Delete)"
 msgstr "Отменить отправку (Delete)"
 
-#: client/src/press.rs:524
+#: client/src/press.rs:525
 msgid "Delete from Outbox"
 msgstr "Удалить из «Исходящих»"
 
-#: client/src/press.rs:525
+#: client/src/press.rs:526
 msgid "Delete from Outbox (Delete)"
 msgstr "Удалить из «Исходящих» (Delete)"
 
-#: client/src/press.rs:528
+#: client/src/press.rs:529
 msgid "Cancel Reminder"
 msgstr "Отменить напоминание"
 
-#: client/src/press.rs:529
+#: client/src/press.rs:530
 msgid "Cancel Reminder (Delete)"
 msgstr "Отменить напоминание (Delete)"
 
-#: client/src/press.rs:532
+#: client/src/press.rs:533
 msgid "Dismiss Follow-Up"
 msgstr "Скрыть напоминание об ответе"
 
-#: client/src/press.rs:533
+#: client/src/press.rs:534
 msgid "Dismiss Follow-Up (Delete)"
 msgstr "Скрыть напоминание об ответе (Delete)"
 
 #: client/src/press/gates.rs:126
 msgid "Not Junk"
 msgstr "Не спам"
+
+#: client/src/press/smart_trash.rs:57
+msgid "Also Move Sent Messages to Trash?"
+msgstr "Также переместить отправленные сообщения в корзину?"
+
+#: client/src/press/smart_trash.rs:60
+msgid ""
+"Sent messages keep these conversations in “{mailbox}”. Move the matching "
+"sent messages to Trash too? You can undo this action."
+msgstr ""
+"Отправленные сообщения удерживают эти переписки в «{mailbox}». Переместить "
+"подходящие отправленные сообщения в корзину тоже? Это действие можно "
+"отменить."
+
+#: client/src/press/smart_trash.rs:65
+msgid "Don't Ask Again for This Smart Mailbox"
+msgstr "Больше не спрашивать для этого умного ящика"
+
+#: client/src/press/smart_trash.rs:101
+msgid "Could not check sent messages: {reason}"
+msgstr "Не удалось проверить отправленные сообщения: {reason}"
 
 #: client/src/press/words.rs:13
 msgid "Flagged red"

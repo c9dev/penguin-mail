@@ -27,6 +27,11 @@ public struct MessageView: View {
                 text: model.toast, canUndo: model.undoToken != nil,
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
+        .background {
+            QuestionAlert(
+                question: model.question, remember: Bindable(model).rememberAnswer,
+                answer: { yes in await model.answer(yes) })
+        }
         .toolbar { MessageToolbar(model: model) }
         .focusedSceneValue(\.menuTarget, model)
         .navigationTitle(model.title)

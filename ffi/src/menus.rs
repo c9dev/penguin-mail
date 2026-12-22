@@ -302,6 +302,7 @@ impl PenguinMail {
                         verb: words.verb.clone(),
                         destructive: true,
                         token: 0,
+                        remember: None,
                     }))
                 })
             },

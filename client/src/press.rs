@@ -19,6 +19,7 @@ pub mod aftermath;
 pub mod gates;
 pub mod in_flight;
 pub mod reach;
+pub mod smart_trash;
 pub mod triage;
 pub mod undo;
 pub mod words;

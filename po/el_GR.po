@@ -481,7 +481,7 @@ msgstr "Δοκιμή ξανά"
 #: app/src/ui/window/arrange.rs:166 app/src/ui/window/cards.rs:280
 #: app/src/ui/window/images.rs:60 app/src/ui/window/images.rs:119
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
-#: app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
 msgstr "Ακύρωση"
 
@@ -3259,7 +3259,7 @@ msgid "Junk"
 msgstr "Ανεπιθύμητα"
 
 #: app/src/ui/conversation.rs:368 app/src/ui/conversation.rs:524
-#: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/smart_trash.rs:82
+#: app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "Μετακίνηση στον Κάδο"
 
@@ -6843,27 +6843,6 @@ msgstr "Άνοιγμα σελίδας"
 #: app/src/ui/window/shortcuts.rs:411
 msgid "Link copied without trackers"
 msgstr "Ο σύνδεσμος αντιγράφηκε χωρίς ιχνηλάτες"
-
-#: app/src/ui/window/smart_trash.rs:56
-msgid "Could not check sent messages: {reason}"
-msgstr "Δεν ήταν δυνατός ο έλεγχος των απεσταλμένων μηνυμάτων: {reason}"
-
-#: app/src/ui/window/smart_trash.rs:69
-msgid "Don't Ask Again for This Smart Mailbox"
-msgstr "Να μην ερωτηθώ ξανά για αυτό το έξυπνο γραμματοκιβώτιο"
-
-#: app/src/ui/window/smart_trash.rs:71
-msgid "Also Move Sent Messages to Trash?"
-msgstr "Μετακίνηση και των απεσταλμένων μηνυμάτων στον Κάδο απορριμμάτων;"
-
-#: app/src/ui/window/smart_trash.rs:74
-msgid ""
-"Sent messages keep these conversations in “{mailbox}”. Move the matching "
-"sent messages to Trash too? You can undo this action."
-msgstr ""
-"Τα απεσταλμένα μηνύματα κρατούν αυτές τις συνομιλίες στο «{mailbox}». Να "
-"μετακινηθούν και τα αντίστοιχα απεσταλμένα μηνύματα στον Κάδο απορριμμάτων; "
-"Μπορείτε να αναιρέσετε αυτή την ενέργεια."
 
 #: app/src/ui/window/spaces.rs:243
 msgid "Show Event"
@@ -13810,54 +13789,54 @@ msgstr "Κωδικός πρόσβασης επαφών"
 msgid "Could not use that server: {reason}"
 msgstr "Δεν ήταν δυνατή η χρήση αυτού του διακομιστή: {reason}"
 
-#: client/src/press.rs:324
+#: client/src/press.rs:325
 msgid "Back in the Inbox"
 msgstr "Ξανά στα Εισερχόμενα"
 
-#: client/src/press.rs:343
+#: client/src/press.rs:344
 msgid "Will remind you {when}"
 msgstr "Θα σας υπενθυμίσει {when}"
 
-#: client/src/press.rs:450
+#: client/src/press.rs:451
 msgid "Moved to {mailbox}"
 msgstr "Μετακινήθηκε στο {mailbox}"
 
-#: client/src/press.rs:463
+#: client/src/press.rs:464
 msgid "Delete This Conversation Forever?"
 msgstr "Οριστική διαγραφή αυτής της συζήτησης;"
 
-#: client/src/press.rs:465
+#: client/src/press.rs:466
 msgid "Delete {count} Conversation Forever?"
 msgid_plural "Delete {count} Conversations Forever?"
 msgstr[0] "Οριστική διαγραφή {count} συζήτησης;"
 msgstr[1] "Οριστική διαγραφή {count} συζητήσεων;"
 
-#: client/src/press.rs:470
+#: client/src/press.rs:471
 msgid "Delete This Message Forever?"
 msgstr "Οριστική διαγραφή αυτού του μηνύματος;"
 
-#: client/src/press.rs:472
+#: client/src/press.rs:473
 msgid "Delete {count} Message Forever?"
 msgid_plural "Delete {count} Messages Forever?"
 msgstr[0] "Οριστική διαγραφή {count} μηνύματος;"
 msgstr[1] "Οριστική διαγραφή {count} μηνυμάτων;"
 
-#: client/src/press.rs:480
+#: client/src/press.rs:481
 msgid "{provider} deletes it from every device and cannot bring it back."
 msgstr ""
 "Το {provider} το διαγράφει από κάθε συσκευή και δεν μπορεί να το επαναφέρει."
 
-#: client/src/press.rs:484
+#: client/src/press.rs:485
 msgid "{provider} deletes them from every device and cannot bring them back."
 msgstr ""
 "Το {provider} τα διαγράφει από κάθε συσκευή και δεν μπορεί να τα επαναφέρει."
 
-#: client/src/press.rs:487
+#: client/src/press.rs:488
 msgid "The server deletes it from every device and cannot bring it back."
 msgstr ""
 "Ο διακομιστής το διαγράφει από κάθε συσκευή και δεν μπορεί να το επαναφέρει."
 
-#: client/src/press.rs:489
+#: client/src/press.rs:490
 msgid ""
 "Each account's server deletes them from every device and cannot bring them "
 "back."
@@ -13865,7 +13844,7 @@ msgstr ""
 "Ο διακομιστής κάθε λογαριασμού τα διαγράφει από κάθε συσκευή και δεν μπορεί "
 "να τα επαναφέρει."
 
-#: client/src/press.rs:497
+#: client/src/press.rs:498
 msgid ""
 "Mail in {accounts} stays in the Trash, since its server cannot delete mail "
 "for good."
@@ -13879,37 +13858,58 @@ msgstr[1] ""
 "Η αλληλογραφία στα {accounts} παραμένει στον Κάδο απορριμμάτων, καθώς οι "
 "διακομιστές τους δεν μπορούν να διαγράψουν οριστικά αλληλογραφία."
 
-#: client/src/press.rs:522
+#: client/src/press.rs:523
 msgid "Cancel Send (Delete)"
 msgstr "Ακύρωση αποστολής (Delete)"
 
-#: client/src/press.rs:524
+#: client/src/press.rs:525
 msgid "Delete from Outbox"
 msgstr "Διαγραφή από τα Εξερχόμενα"
 
-#: client/src/press.rs:525
+#: client/src/press.rs:526
 msgid "Delete from Outbox (Delete)"
 msgstr "Διαγραφή από τα Εξερχόμενα (Delete)"
 
-#: client/src/press.rs:528
+#: client/src/press.rs:529
 msgid "Cancel Reminder"
 msgstr "Ακύρωση υπενθύμισης"
 
-#: client/src/press.rs:529
+#: client/src/press.rs:530
 msgid "Cancel Reminder (Delete)"
 msgstr "Ακύρωση υπενθύμισης (Delete)"
 
-#: client/src/press.rs:532
+#: client/src/press.rs:533
 msgid "Dismiss Follow-Up"
 msgstr "Απόρριψη παρακολούθησης"
 
-#: client/src/press.rs:533
+#: client/src/press.rs:534
 msgid "Dismiss Follow-Up (Delete)"
 msgstr "Απόρριψη παρακολούθησης (Delete)"
 
 #: client/src/press/gates.rs:126
 msgid "Not Junk"
 msgstr "Όχι ανεπιθύμητο"
+
+#: client/src/press/smart_trash.rs:57
+msgid "Also Move Sent Messages to Trash?"
+msgstr "Μετακίνηση και των απεσταλμένων μηνυμάτων στον Κάδο απορριμμάτων;"
+
+#: client/src/press/smart_trash.rs:60
+msgid ""
+"Sent messages keep these conversations in “{mailbox}”. Move the matching "
+"sent messages to Trash too? You can undo this action."
+msgstr ""
+"Τα απεσταλμένα μηνύματα κρατούν αυτές τις συνομιλίες στο «{mailbox}». Να "
+"μετακινηθούν και τα αντίστοιχα απεσταλμένα μηνύματα στον Κάδο απορριμμάτων; "
+"Μπορείτε να αναιρέσετε αυτή την ενέργεια."
+
+#: client/src/press/smart_trash.rs:65
+msgid "Don't Ask Again for This Smart Mailbox"
+msgstr "Να μην ερωτηθώ ξανά για αυτό το έξυπνο γραμματοκιβώτιο"
+
+#: client/src/press/smart_trash.rs:101
+msgid "Could not check sent messages: {reason}"
+msgstr "Δεν ήταν δυνατός ο έλεγχος των απεσταλμένων μηνυμάτων: {reason}"
 
 #: client/src/press/words.rs:13
 msgid "Flagged red"

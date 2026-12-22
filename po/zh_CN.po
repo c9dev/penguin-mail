@@ -460,7 +460,7 @@ msgstr "重试"
 #: app/src/ui/window/arrange.rs:166 app/src/ui/window/cards.rs:280
 #: app/src/ui/window/images.rs:60 app/src/ui/window/images.rs:119
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
-#: app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
 msgstr "取消"
 
@@ -3147,7 +3147,7 @@ msgid "Junk"
 msgstr "垃圾邮件"
 
 #: app/src/ui/conversation.rs:368 app/src/ui/conversation.rs:524
-#: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/smart_trash.rs:82
+#: app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "移至回收站"
 
@@ -6547,26 +6547,6 @@ msgstr "打开页面"
 #: app/src/ui/window/shortcuts.rs:411
 msgid "Link copied without trackers"
 msgstr "已复制不带跟踪参数的链接"
-
-#: app/src/ui/window/smart_trash.rs:56
-msgid "Could not check sent messages: {reason}"
-msgstr "无法检查已发送邮件：{reason}"
-
-#: app/src/ui/window/smart_trash.rs:69
-msgid "Don't Ask Again for This Smart Mailbox"
-msgstr "不再为此智能邮箱询问"
-
-#: app/src/ui/window/smart_trash.rs:71
-msgid "Also Move Sent Messages to Trash?"
-msgstr "同时将已发送邮件移至回收站？"
-
-#: app/src/ui/window/smart_trash.rs:74
-msgid ""
-"Sent messages keep these conversations in “{mailbox}”. Move the matching "
-"sent messages to Trash too? You can undo this action."
-msgstr ""
-"已发送邮件使这些会话保留在“{mailbox}”中。是否同时将匹配的已发送邮件移至回收"
-"站？此操作可以撤销。"
 
 #: app/src/ui/window/spaces.rs:243
 msgid "Show Event"
@@ -12965,55 +12945,55 @@ msgstr "联系人密码"
 msgid "Could not use that server: {reason}"
 msgstr "无法使用该服务器：{reason}"
 
-#: client/src/press.rs:324
+#: client/src/press.rs:325
 msgid "Back in the Inbox"
 msgstr "已移回收件箱"
 
-#: client/src/press.rs:343
+#: client/src/press.rs:344
 msgid "Will remind you {when}"
 msgstr "将于 {when} 提醒"
 
-#: client/src/press.rs:450
+#: client/src/press.rs:451
 msgid "Moved to {mailbox}"
 msgstr "已移至 {mailbox}"
 
-#: client/src/press.rs:463
+#: client/src/press.rs:464
 msgid "Delete This Conversation Forever?"
 msgstr "是否永久删除此对话？"
 
-#: client/src/press.rs:465
+#: client/src/press.rs:466
 msgid "Delete {count} Conversation Forever?"
 msgid_plural "Delete {count} Conversations Forever?"
 msgstr[0] "是否永久删除 {count} 个对话？"
 
-#: client/src/press.rs:470
+#: client/src/press.rs:471
 msgid "Delete This Message Forever?"
 msgstr "是否永久删除此邮件？"
 
-#: client/src/press.rs:472
+#: client/src/press.rs:473
 msgid "Delete {count} Message Forever?"
 msgid_plural "Delete {count} Messages Forever?"
 msgstr[0] "是否永久删除 {count} 封邮件？"
 
-#: client/src/press.rs:480
+#: client/src/press.rs:481
 msgid "{provider} deletes it from every device and cannot bring it back."
 msgstr "{provider} 会从所有设备删除邮件，且无法还原。"
 
-#: client/src/press.rs:484
+#: client/src/press.rs:485
 msgid "{provider} deletes them from every device and cannot bring them back."
 msgstr "{provider} 会从所有设备删除这些邮件，且无法还原。"
 
-#: client/src/press.rs:487
+#: client/src/press.rs:488
 msgid "The server deletes it from every device and cannot bring it back."
 msgstr "服务器会从所有设备删除邮件，且无法还原。"
 
-#: client/src/press.rs:489
+#: client/src/press.rs:490
 msgid ""
 "Each account's server deletes them from every device and cannot bring them "
 "back."
 msgstr "各账号的服务器会从所有设备删除这些邮件，且无法还原。"
 
-#: client/src/press.rs:497
+#: client/src/press.rs:498
 msgid ""
 "Mail in {accounts} stays in the Trash, since its server cannot delete mail "
 "for good."
@@ -13022,37 +13002,57 @@ msgid_plural ""
 "mail for good."
 msgstr[0] "{accounts} 的邮件会留在回收站中，因为服务器无法永久删除邮件。"
 
-#: client/src/press.rs:522
+#: client/src/press.rs:523
 msgid "Cancel Send (Delete)"
 msgstr "取消发送（Delete）"
 
-#: client/src/press.rs:524
+#: client/src/press.rs:525
 msgid "Delete from Outbox"
 msgstr "从发件箱删除"
 
-#: client/src/press.rs:525
+#: client/src/press.rs:526
 msgid "Delete from Outbox (Delete)"
 msgstr "从发件箱删除（Delete）"
 
-#: client/src/press.rs:528
+#: client/src/press.rs:529
 msgid "Cancel Reminder"
 msgstr "取消提醒"
 
-#: client/src/press.rs:529
+#: client/src/press.rs:530
 msgid "Cancel Reminder (Delete)"
 msgstr "取消提醒（Delete）"
 
-#: client/src/press.rs:532
+#: client/src/press.rs:533
 msgid "Dismiss Follow-Up"
 msgstr "取消跟进"
 
-#: client/src/press.rs:533
+#: client/src/press.rs:534
 msgid "Dismiss Follow-Up (Delete)"
 msgstr "取消跟进（Delete）"
 
 #: client/src/press/gates.rs:126
 msgid "Not Junk"
 msgstr "非垃圾邮件"
+
+#: client/src/press/smart_trash.rs:57
+msgid "Also Move Sent Messages to Trash?"
+msgstr "同时将已发送邮件移至回收站？"
+
+#: client/src/press/smart_trash.rs:60
+msgid ""
+"Sent messages keep these conversations in “{mailbox}”. Move the matching "
+"sent messages to Trash too? You can undo this action."
+msgstr ""
+"已发送邮件使这些会话保留在“{mailbox}”中。是否同时将匹配的已发送邮件移至回收"
+"站？此操作可以撤销。"
+
+#: client/src/press/smart_trash.rs:65
+msgid "Don't Ask Again for This Smart Mailbox"
+msgstr "不再为此智能邮箱询问"
+
+#: client/src/press/smart_trash.rs:101
+msgid "Could not check sent messages: {reason}"
+msgstr "无法检查已发送邮件：{reason}"
 
 #: client/src/press/words.rs:13
 msgid "Flagged red"

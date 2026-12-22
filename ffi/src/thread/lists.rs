@@ -527,6 +527,7 @@ impl OpenConversation {
             verb: words.verb,
             destructive: true,
             token: 0,
+            remember: None,
         })
     }
 

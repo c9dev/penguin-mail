@@ -471,6 +471,7 @@ impl OrganizeHandle {
                     verb: question.verb,
                     destructive: true,
                     token: 0,
+                    remember: None,
                 })
             })
         })
