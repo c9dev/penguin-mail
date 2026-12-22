@@ -280,7 +280,9 @@ impl Rules {
             return;
         }
         self.list
-            .set_description(Some(&place_line(list.place, &provider)));
+            .set_description(Some(&glib::markup_escape_text(&place_line(
+                list.place, &provider,
+            ))));
         if list.waiting {
             let row = adw::ActionRow::builder()
                 .title(glib::markup_escape_text(&waiting_line(&provider)))

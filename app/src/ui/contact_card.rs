@@ -124,9 +124,11 @@ pub fn present(parent: &impl IsA<gtk::Widget>, person: Person, chose: impl Fn(Ch
             label.set_tooltip_text(Some(address));
         }
         let (chosen, address) = (Rc::clone(&chose), address.clone());
-        let closing = dialog.clone();
+        let closing = dialog.downgrade();
         row.connect_activated(move |_| {
-            closing.close();
+            if let Some(closing) = closing.upgrade() {
+                closing.close();
+            }
             chosen(Choice::Write(address.clone()));
         });
         details.add(&row);
@@ -166,9 +168,15 @@ pub fn present(parent: &impl IsA<gtk::Widget>, person: Person, chose: impl Fn(Ch
     };
 
     let write = button(&gettext("New Message"), "mail-message-new-symbolic");
-    let (chosen, address, closing) = (Rc::clone(&chose), person.email.clone(), dialog.clone());
+    let (chosen, address, closing) = (
+        Rc::clone(&chose),
+        person.email.clone(),
+        dialog.downgrade(),
+    );
     write.connect_clicked(move |_| {
-        closing.close();
+        if let Some(closing) = closing.upgrade() {
+            closing.close();
+        }
         chosen(Choice::Write(address.clone()));
     });
     actions.append(&write);
@@ -181,17 +189,21 @@ pub fn present(parent: &impl IsA<gtk::Widget>, person: Person, chose: impl Fn(Ch
         },
         "starred-symbolic",
     );
-    let (chosen, closing) = (Rc::clone(&chose), dialog.clone());
+    let (chosen, closing) = (Rc::clone(&chose), dialog.downgrade());
     vip.connect_clicked(move |_| {
-        closing.close();
+        if let Some(closing) = closing.upgrade() {
+            closing.close();
+        }
         chosen(Choice::ToggleVip);
     });
     actions.append(&vip);
 
     let mail = button(&gettext("All Their Mail"), "system-search-symbolic");
-    let (chosen, closing) = (Rc::clone(&chose), dialog.clone());
+    let (chosen, closing) = (Rc::clone(&chose), dialog.downgrade());
     mail.connect_clicked(move |_| {
-        closing.close();
+        if let Some(closing) = closing.upgrade() {
+            closing.close();
+        }
         chosen(Choice::AllMail);
     });
     actions.append(&mail);

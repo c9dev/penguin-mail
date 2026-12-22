@@ -283,6 +283,55 @@ pub fn toast(text: &str) -> adw::Toast {
     adw::Toast::new(&window::toast_title(text))
 }
 
+/// Follows the input method's unfinished word in `entry`. While it is
+/// there, a key belongs to the input method: Enter accepts a candidate,
+/// Backspace corrects it and Escape cancels it. A handler in the capture
+/// phase runs ahead of the text widget that asks the input method, so it
+/// must let such a key through.
+pub fn track_preedit(entry: &gtk::Entry) -> std::rc::Rc<std::cell::Cell<bool>> {
+    use adw::prelude::*;
+    let composing = std::rc::Rc::new(std::cell::Cell::new(false));
+    if let Some(text) = entry.delegate().and_downcast::<gtk::Text>() {
+        let flag = std::rc::Rc::clone(&composing);
+        text.connect_preedit_changed(move |_, preedit| flag.set(!preedit.is_empty()));
+    }
+    composing
+}
+
+/// Makes `dialog` ask "Discard Changes?" before it goes while `changed`
+/// says there is something to lose. A plain dialog closes on Escape, and
+/// the words of a template or an automatic reply went with it. Close the
+/// dialog with `force_close` once what it holds is saved.
+pub fn confirm_discard(dialog: &adw::Dialog, changed: impl Fn() -> bool + 'static) {
+    use adw::prelude::*;
+    use mailrs_domain::translate::gettext;
+    dialog.set_can_close(false);
+    dialog.connect_close_attempt(move |dialog| {
+        if !changed() {
+            dialog.force_close();
+            return;
+        }
+        let ask = adw::AlertDialog::new(
+            Some(&gettext("Discard Changes?")),
+            Some(&gettext("What you wrote has not been saved.")),
+        );
+        ask.add_responses(&[
+            ("keep", &gettext("Keep Editing")),
+            ("discard", &gettext("Discard")),
+        ]);
+        ask.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
+        ask.set_default_response(Some("keep"));
+        ask.set_close_response("keep");
+        let held = dialog.downgrade();
+        ask.connect_response(Some("discard"), move |_, _| {
+            if let Some(dialog) = held.upgrade() {
+                dialog.force_close();
+            }
+        });
+        ask.present(Some(dialog));
+    });
+}
+
 /// An action row that shows its title and subtitle as written. A row
 /// reads both as Pango markup by default, so a name from a server, such
 /// as a guest called "R&D Team" or a file "Q&A.pdf", failed to parse and

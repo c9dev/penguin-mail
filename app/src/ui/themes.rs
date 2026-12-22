@@ -101,6 +101,8 @@ pub fn group(app: &Rc<App>, settings: &Settings) -> adw::PreferencesGroup {
                 gettext("Light Theme")
             })
             .subtitle(theme::pick(&dir, id, dark).name)
+            // A theme's name may hold an ampersand.
+            .use_markup(false)
             .activatable(true)
             .build();
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));

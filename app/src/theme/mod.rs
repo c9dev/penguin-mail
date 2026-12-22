@@ -445,23 +445,42 @@ pub fn is_default(id: &str) -> bool {
 
 /// The text of a theme file.
 pub fn to_toml(theme: &Theme) -> String {
+    // The serializer escapes a name the way TOML reads it back. Rust's
+    // debug format writes an emoji's variation selector as `\u{fe0f}`,
+    // which TOML calls an error, and the saved theme vanished.
+    #[derive(serde::Serialize)]
+    struct Colors<'a> {
+        window_bg: &'a str,
+        sidebar_bg: &'a str,
+        view_bg: &'a str,
+        card_bg: &'a str,
+        window_fg: &'a str,
+        dim_fg: &'a str,
+        accent_color: &'a str,
+    }
+    #[derive(serde::Serialize)]
+    struct File<'a> {
+        name: &'a str,
+        style: &'a str,
+        tags: &'a [String],
+        colors: Colors<'a>,
+    }
     let c = &theme.colors;
-    let tags: Vec<String> = theme.tags.iter().map(|t| format!("{t:?}")).collect();
-    format!(
-        "name = {name:?}\nstyle = \"{style}\"\ntags = [{tags}]\n\n[colors]\n\
-         window_bg = \"{}\"\nsidebar_bg = \"{}\"\nview_bg = \"{}\"\ncard_bg = \"{}\"\n\
-         window_fg = \"{}\"\ndim_fg = \"{}\"\naccent_color = \"{}\"\n",
-        c.window_bg,
-        c.sidebar_bg,
-        c.view_bg,
-        c.card_bg,
-        c.window_fg,
-        c.dim_fg,
-        c.accent_color,
-        name = theme.name,
-        style = if theme.dark { "dark" } else { "light" },
-        tags = tags.join(", "),
-    )
+    toml::to_string(&File {
+        name: &theme.name,
+        style: if theme.dark { "dark" } else { "light" },
+        tags: &theme.tags,
+        colors: Colors {
+            window_bg: &c.window_bg,
+            sidebar_bg: &c.sidebar_bg,
+            view_bg: &c.view_bg,
+            card_bg: &c.card_bg,
+            window_fg: &c.window_fg,
+            dim_fg: &c.dim_fg,
+            accent_color: &c.accent_color,
+        },
+    })
+    .expect("a theme is plain strings")
 }
 
 /// Deletes the user theme `id` from `dir` and returns its text, so a
@@ -648,6 +667,20 @@ mod tests {
         assert!(lib.notes[0].starts_with("bad.toml"));
         assert_eq!(theme.id, DEFAULT_DARK, "the default comes back");
         assert!(!lib.themes.iter().any(|t| t.id == "bad"));
+    }
+
+    #[test]
+    fn a_theme_named_with_an_emoji_or_a_combining_accent_is_listed_after_it_is_saved() {
+        let dir = temp_dir("emoji");
+        for name in ["Sunny \u{2600}\u{fe0f}", "Cafe\u{301} \"quoted\" \\ slash"] {
+            let mut theme = builtin().into_iter().find(|t| t.id == "nord").expect("nord");
+            theme.name = name.into();
+            save(&dir, &theme).expect("save");
+            let lib = library(&dir);
+            assert!(lib.notes.is_empty(), "{:?}", lib.notes);
+            assert!(lib.themes.iter().any(|t| t.user && t.name == name), "{name}");
+        }
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
