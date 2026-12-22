@@ -68,8 +68,11 @@ window.accent-orange { --accent-fill: #c64b00; }
 
 /* The reading pane's toolbar sits on the view colour, as the pane under
    it does in the mockup, not on the window colour of a header bar. */
-headerbar.conversation-header { background: var(--view-bg-color); box-shadow: none; }
-toolbarview.conversation-toolbar > .top-bar { background: var(--view-bg-color); }
+/* The bars and cards around the conversation page take the colour the page
+   asks for by name (`ui::theme_page_colors`). A theme from outside the app may
+   set the name and not the variable, and the two would part. */
+headerbar.conversation-header { background: @view_bg_color; box-shadow: none; }
+toolbarview.conversation-toolbar > .top-bar { background: @view_bg_color; }
 
 /* The composer's shield, shown while the message goes out signed or
    encrypted. Its icon carries the accent so the state reads at a glance. */
@@ -871,11 +874,13 @@ button.invitation-pill buttoncontent > box { border-spacing: 8px; }
 .strip-block.unanswered { background: var(--view-bg-color); padding: 0; }
 .strip-block.unanswered label { margin: 0 8px; }
 
-/* The cards above the page (translation, queued, gpg) sit in the page's
-   own column (`ui::page_column`), which gives their sides; they used to
-   reach 20 px past the text on each side. They belong to the page, so
+/* The cards above the page (translation, queued, gpg, tasks) sit in the
+   page's own column (`ui::page_column`). The sides are render.rs's PAGE_SIDE
+   and PAGE_NARROW_SIDE, and the page keeps 20 px above its first line. They belong to the page, so
    they take the card border and no shadow (DESIGN.md: shadows only for
    what floats); the shadow was also cut flat at their foot. */
+.page-column { padding: 12px 36px 0; background: @view_bg_color; }
+.narrow > .page-column { padding-left: 14px; padding-right: 14px; }
 .translation-card,
 .queued-card,
 .pgp-card { box-shadow: none; border: 1px solid var(--line2-color); }
@@ -885,10 +890,6 @@ button.invitation-pill buttoncontent > box { border-spacing: 8px; }
 
 /* The message is in another language: which one, where its words would go
    to be translated, and the button that sends them. */
-.translation-area {
-  padding-top: 12px;
-  background: var(--view-bg-color);
-}
 .translation-card { padding: 10px 14px; border-radius: 12px; }
 .translation-card > image { color: var(--accent-color); }
 
@@ -935,18 +936,10 @@ levelbar.server-space.full block.filled { background-color: #a51d2d; }
 
 /* A queued message: when it goes, or why it has not gone, and the buttons
    that act on it. */
-.queued-area {
-  padding-top: 12px;
-  background: var(--view-bg-color);
-}
 .queued-card { padding: 10px 14px; border-radius: 12px; }
 .queued-card > image { color: var(--warning-color); }
 
 /* What gpg made of a message, above it and above the event card. */
-.pgp-area {
-  padding-top: 12px;
-  background: var(--view-bg-color);
-}
 .pgp-card { padding: 10px 14px; border-radius: 12px; }
 /* The icon carries the verdict, so a card nobody could check does not
    read as one that failed. */
@@ -2801,8 +2794,8 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
 .tk-make-foot { margin-top: 14px; }
 .tk-make .tk-pill { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 0.89em; font-weight: 600; background: var(--pill-bg); box-shadow: none; }
 .tk-make .tk-pill:checked { background: color-mix(in srgb, var(--accent-bg-color) 24%, var(--view-bg-color)); color: var(--accent-color); }
-.tk-strips { padding: 8px 36px 0; border-spacing: 6px; background: var(--view-bg-color); }
-.tk-strips.narrow { padding-left: 14px; padding-right: 14px; }
+.task-area { padding-top: 8px; }
+.tk-strips { border-spacing: 6px; }
 .tk-strip button.tk-ck { margin: 0 -6px; }
 .tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--tk-c) 16%, var(--view-bg-color)); }
 .app-dark .tk-strip { background: color-mix(in srgb, var(--tk-c) 26%, var(--view-bg-color)); }

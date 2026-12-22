@@ -509,6 +509,8 @@ pub struct ConversationView {
     card_host: Rc<CardHost>,
     /// One strip for each open task made from this conversation.
     pub task_strips: gtk::Box,
+    /// The band [`Self::task_strips`] sits in, shown while it holds one.
+    pub task_band: adw::Clamp,
     /// The card above that, shown when gpg has something to say about the
     /// message.
     seal: Rc<PgpCard>,
@@ -697,6 +699,7 @@ impl ConversationView {
         };
         let queued = QueuedCard::new();
         let web_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        super::narrow_with_page(&web_box);
         web_box.append(&queued.widget);
         web_box.append(&list_banner);
         web_box.append(&banner);
@@ -705,9 +708,9 @@ impl ConversationView {
         let task_strips = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["tk-strips"])
-            .visible(false)
             .build();
-        web_box.append(&task_strips);
+        let task_band = super::page_column(&task_strips, "task-area");
+        web_box.append(&task_band);
         // The event card sits inside the message that carries the
         // invitation, laid over the place the page keeps for it.
         let card_host = CardHost::new(&webview, &card.widget);
@@ -993,6 +996,7 @@ impl ConversationView {
             card,
             card_host,
             task_strips,
+            task_band,
             seal,
             translate,
             queued,
@@ -2292,11 +2296,6 @@ impl ConversationView {
     /// On phone widths, secondary actions move into the "more" menu.
     pub fn set_compact(&self, compact: bool) {
         self.compact.set(compact);
-        if compact {
-            self.task_strips.add_css_class("narrow");
-        } else {
-            self.task_strips.remove_css_class("narrow");
-        }
         self.follow_holds();
     }
 

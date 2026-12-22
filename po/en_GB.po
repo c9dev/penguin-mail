@@ -1026,7 +1026,7 @@ msgstr "Detach"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5517 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5518 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "Close"
 
@@ -1510,7 +1510,7 @@ msgstr "Email Translations"
 msgid "Reading Bookings"
 msgstr "Reading Bookings"
 
-#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:931
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:934
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Conversation"
@@ -2502,7 +2502,7 @@ msgstr "Delete “{calendar}”?"
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/contacts/person.rs:821
-#: app/src/ui/conversation.rs:812 app/src/ui/hide_my_email.rs:577
+#: app/src/ui/conversation.rs:815 app/src/ui/hide_my_email.rs:577
 #: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
 #: app/src/ui/tasks/side.rs:240 app/src/ui/tasks/side.rs:391
 #: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:130
@@ -2526,7 +2526,7 @@ msgstr "Unsubscribe from “{calendar}”?"
 msgid "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 msgstr "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 
-#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2519
+#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2518
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Unsubscribe"
@@ -2642,7 +2642,7 @@ msgid "Show Calendars"
 msgstr "Show Calendars"
 
 #: app/src/ui/calendar/mod.rs:431 app/src/ui/calendar/mod.rs:435
-#: app/src/ui/conversation.rs:800 app/src/ui/conversation.rs:804
+#: app/src/ui/conversation.rs:803 app/src/ui/conversation.rs:807
 msgid "Assistant (Ctrl+J)"
 msgstr "Assistant (Ctrl+J)"
 
@@ -3164,7 +3164,7 @@ msgstr "Rename…"
 msgid "Delete…"
 msgstr "Delete…"
 
-#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:867
+#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:870
 msgid "Unsubscribe…"
 msgstr "Unsubscribe…"
 
@@ -3428,7 +3428,7 @@ msgstr "Encrypt"
 msgid "Request Read Receipt"
 msgstr "Request Read Receipt"
 
-#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2152
+#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2156
 msgid "Choose a Time…"
 msgstr "Choose a Time…"
 
@@ -3634,7 +3634,7 @@ msgid "Save as Draft?"
 msgstr "Save as Draft?"
 
 #: app/src/ui/composer/mod.rs:2688 app/src/ui/contacts/mod.rs:1692
-#: app/src/ui/mod.rs:324
+#: app/src/ui/mod.rs:337
 msgid "Discard"
 msgstr "Discard"
 
@@ -4422,7 +4422,7 @@ msgstr "Discard Contact Changes?"
 msgid "Your changes have not been saved to the account."
 msgstr "Your changes have not been saved to the account."
 
-#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:323
+#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:336
 msgid "Keep Editing"
 msgstr "Keep Editing"
 
@@ -4742,7 +4742,7 @@ msgstr "Use {host} for {account}"
 msgid "Find Again"
 msgstr "Find Again"
 
-#: app/src/ui/contacts_prefs.rs:195 app/src/ui/conversation.rs:810
+#: app/src/ui/contacts_prefs.rs:195 app/src/ui/conversation.rs:813
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2495
 msgid "Edit…"
 msgstr "Edit…"
@@ -4789,292 +4789,292 @@ msgstr "Add {account} to GNOME Online Accounts"
 msgid "Not allowed when you signed in"
 msgstr "Not allowed when you signed in"
 
-#: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:820
+#: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:823
 #: app/src/ui/tasks/pane.rs:791 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "Reply"
 
-#: app/src/ui/conversation.rs:441 app/src/ui/conversation.rs:821
+#: app/src/ui/conversation.rs:441 app/src/ui/conversation.rs:824
 #: app/src/ui/toolbar/customize.rs:17 app/src/ui/window/message_menu.rs:131
 msgid "Reply All"
 msgstr "Reply All"
 
-#: app/src/ui/conversation.rs:442 app/src/ui/conversation.rs:822
+#: app/src/ui/conversation.rs:442 app/src/ui/conversation.rs:825
 #: app/src/ui/toolbar/customize.rs:18 app/src/ui/window/message_menu.rs:132
 #: app/src/ui/window/shortcuts.rs:584
 msgid "Forward"
 msgstr "Forward"
 
-#: app/src/ui/conversation.rs:445 app/src/ui/conversation.rs:733
-#: app/src/ui/conversation.rs:853 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:445 app/src/ui/conversation.rs:736
+#: app/src/ui/conversation.rs:856 app/src/ui/toolbar/customize.rs:27
 msgid "Print…"
 msgstr "Print…"
 
-#: app/src/ui/conversation.rs:446 app/src/ui/conversation.rs:734
-#: app/src/ui/conversation.rs:854 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:446 app/src/ui/conversation.rs:737
+#: app/src/ui/conversation.rs:857 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "View Source"
 
-#: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:855
+#: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:858
 #: app/src/ui/window/message_menu.rs:144
 msgid "Export…"
 msgstr "Export…"
 
-#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:862
+#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:865
 #: app/src/ui/window.rs:4292
 msgid "Customize Toolbar…"
 msgstr "Customise Toolbar…"
 
-#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:869
+#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:872
 msgid "Always Load Images…"
 msgstr "Always Load Images…"
 
-#: app/src/ui/conversation.rs:628
+#: app/src/ui/conversation.rs:630
 msgid "No Conversation Selected"
 msgstr "No Conversation Selected"
 
-#: app/src/ui/conversation.rs:634
+#: app/src/ui/conversation.rs:636
 msgid "Remote images are hidden to protect your privacy"
 msgstr "Remote images are hidden to protect your privacy"
 
-#: app/src/ui/conversation.rs:635 app/src/ui/window/images.rs:88
+#: app/src/ui/conversation.rs:637 app/src/ui/window/images.rs:88
 msgid "Load Images"
 msgstr "Load Images"
 
-#: app/src/ui/conversation.rs:647 app/src/ui/conversation.rs:826
-#: app/src/ui/conversation.rs:1370 app/src/ui/smart_editor.rs:122
+#: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:829
+#: app/src/ui/conversation.rs:1374 app/src/ui/smart_editor.rs:122
 #: app/src/ui/toolbar/customize.rs:20 app/src/ui/window/message_menu.rs:133
 #: app/src/ui/window/shortcuts.rs:492
 msgid "Archive"
 msgstr "Archive"
 
-#: app/src/ui/conversation.rs:648 app/src/ui/conversation.rs:1414
+#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:1418
 #: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:600
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Mark as Read"
 
-#: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:1421
+#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1425
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Flag"
 
-#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:836
-#: app/src/ui/conversation.rs:1187 app/src/ui/conversation.rs:1426
+#: app/src/ui/conversation.rs:652 app/src/ui/conversation.rs:839
+#: app/src/ui/conversation.rs:1191 app/src/ui/conversation.rs:1430
 msgid "Mute"
 msgstr "Mute"
 
-#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:828
-#: app/src/ui/conversation.rs:1363 app/src/ui/smart_editor.rs:123
+#: app/src/ui/conversation.rs:653 app/src/ui/conversation.rs:831
+#: app/src/ui/conversation.rs:1367 app/src/ui/smart_editor.rs:123
 #: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:511
 msgid "Junk"
 msgstr "Junk"
 
-#: app/src/ui/conversation.rs:652 app/src/ui/conversation.rs:827
-#: app/src/ui/conversation.rs:1358 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
+#: app/src/ui/conversation.rs:1362 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Move to Trash"
 
-#: app/src/ui/conversation.rs:679
+#: app/src/ui/conversation.rs:681
 msgid "Several Conversations Selected"
 msgstr "Several Conversations Selected"
 
-#: app/src/ui/conversation.rs:681
+#: app/src/ui/conversation.rs:683
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Actions and shortcuts apply to all of them. Esc clears the selection."
 
-#: app/src/ui/conversation.rs:740 app/src/ui/conversation.rs:745
-#: app/src/ui/conversation.rs:2254 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:743 app/src/ui/conversation.rs:748
+#: app/src/ui/conversation.rs:2258 app/src/ui/tasks/make.rs:127
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Add Task"
 
-#: app/src/ui/conversation.rs:743
+#: app/src/ui/conversation.rs:746
 msgid "Add a task for this message"
 msgstr "Add a task for this message"
 
-#: app/src/ui/conversation.rs:750
+#: app/src/ui/conversation.rs:753
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Archive (E or Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:752 app/src/ui/conversation.rs:1341
+#: app/src/ui/conversation.rs:755 app/src/ui/conversation.rs:1345
 msgid "Move to Trash (Delete)"
 msgstr "Move to Trash (Delete)"
 
-#: app/src/ui/conversation.rs:753 app/src/ui/conversation.rs:1351
+#: app/src/ui/conversation.rs:756 app/src/ui/conversation.rs:1355
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Junk (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:756
+#: app/src/ui/conversation.rs:759
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Mark as Unread (Ctrl+Shift+U)"
 
-#: app/src/ui/conversation.rs:761 app/src/ui/conversation.rs:765
-#: app/src/ui/conversation.rs:2198
+#: app/src/ui/conversation.rs:764 app/src/ui/conversation.rs:768
+#: app/src/ui/conversation.rs:2202
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Flag (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:762 app/src/ui/conversation.rs:768
+#: app/src/ui/conversation.rs:765 app/src/ui/conversation.rs:771
 msgid "Choose Flag Color"
 msgstr "Choose Flag Colour"
 
-#: app/src/ui/conversation.rs:769
+#: app/src/ui/conversation.rs:772
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "Flags it in the colour you chose last, or takes the flag off"
 
-#: app/src/ui/conversation.rs:773
+#: app/src/ui/conversation.rs:776
 msgid "Reply (Ctrl+R)"
 msgstr "Reply (Ctrl+R)"
 
-#: app/src/ui/conversation.rs:776
+#: app/src/ui/conversation.rs:779
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "Reply All (Ctrl+Shift+R)"
 
-#: app/src/ui/conversation.rs:778
+#: app/src/ui/conversation.rs:781
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "Forward (Ctrl+Shift+F)"
 
-#: app/src/ui/conversation.rs:780 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:783 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "Edit Draft"
 
-#: app/src/ui/conversation.rs:787 app/src/ui/conversation.rs:790
+#: app/src/ui/conversation.rs:790 app/src/ui/conversation.rs:793
 msgid "More Actions"
 msgstr "More Actions"
 
-#: app/src/ui/conversation.rs:811 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:814 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "Send Now"
 
-#: app/src/ui/conversation.rs:831
+#: app/src/ui/conversation.rs:834
 msgid "Flag or Unflag"
 msgstr "Flag or Unflag"
 
-#: app/src/ui/conversation.rs:833 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:836 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "Mark Read or Unread"
 
-#: app/src/ui/conversation.rs:841 app/src/ui/window/message_menu.rs:143
+#: app/src/ui/conversation.rs:844 app/src/ui/window/message_menu.rs:143
 msgid "Tags…"
 msgstr "Tags…"
 
-#: app/src/ui/conversation.rs:844
+#: app/src/ui/conversation.rs:847
 msgid "Add Task…"
 msgstr "Add Task…"
 
-#: app/src/ui/conversation.rs:846 app/src/ui/sidebar.rs:1810
+#: app/src/ui/conversation.rs:849 app/src/ui/sidebar.rs:1810
 #: app/src/ui/sidebar.rs:2387 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "Remind Me"
 
-#: app/src/ui/conversation.rs:850
+#: app/src/ui/conversation.rs:853
 msgid "Open in New Window"
 msgstr "Open in New Window"
 
-#: app/src/ui/conversation.rs:857 app/src/ui/window/message_menu.rs:146
+#: app/src/ui/conversation.rs:860 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
 msgstr "Create Rule from This Message…"
 
-#: app/src/ui/conversation.rs:866 app/src/ui/conversation.rs:1154
+#: app/src/ui/conversation.rs:869 app/src/ui/conversation.rs:1158
 msgid "Add Sender to VIPs"
 msgstr "Add Sender to VIPs"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:874
+#: app/src/ui/conversation.rs:877
 msgid "Block Sender…"
 msgstr "Block Sender…"
 
-#: app/src/ui/conversation.rs:882 app/src/ui/conversation.rs:1174
+#: app/src/ui/conversation.rs:885 app/src/ui/conversation.rs:1178
 msgid "Categorize Sender"
 msgstr "Categorise Sender"
 
-#: app/src/ui/conversation.rs:914 app/src/ui/conversation.rs:916
+#: app/src/ui/conversation.rs:917 app/src/ui/conversation.rs:919
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "Tags"
 
-#: app/src/ui/conversation.rs:1152
+#: app/src/ui/conversation.rs:1156
 msgid "Remove Sender from VIPs"
 msgstr "Remove Sender from VIPs"
 
-#: app/src/ui/conversation.rs:1185 app/src/ui/conversation.rs:1424
+#: app/src/ui/conversation.rs:1189 app/src/ui/conversation.rs:1428
 msgid "Unmute"
 msgstr "Unmute"
 
-#: app/src/ui/conversation.rs:1340
+#: app/src/ui/conversation.rs:1344
 msgid "Delete Forever (Delete)"
 msgstr "Delete Forever (Delete)"
 
-#: app/src/ui/conversation.rs:1349
+#: app/src/ui/conversation.rs:1353
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Not Junk (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1357 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1361 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Delete Forever"
 
-#: app/src/ui/conversation.rs:1362
+#: app/src/ui/conversation.rs:1366
 msgid "Not Junk"
 msgstr "Not Junk"
 
-#: app/src/ui/conversation.rs:1416 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1420 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "Mark as Unread"
 
-#: app/src/ui/conversation.rs:1419 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1423 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Unflag"
 
-#: app/src/ui/conversation.rs:1435
+#: app/src/ui/conversation.rs:1439
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "{count} Conversation Selected"
 msgstr[1] "{count} Conversations Selected"
 
-#: app/src/ui/conversation.rs:1441
+#: app/src/ui/conversation.rs:1445
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} Message Selected"
 msgstr[1] "{count} Messages Selected"
 
-#: app/src/ui/conversation.rs:2197
+#: app/src/ui/conversation.rs:2201
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Unflag (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2210
+#: app/src/ui/conversation.rs:2214
 msgid "Mark as Read (U)"
 msgstr "Mark as Read (U)"
 
-#: app/src/ui/conversation.rs:2211
+#: app/src/ui/conversation.rs:2215
 msgid "Mark as Unread (U)"
 msgstr "Mark as Unread (U)"
 
-#: app/src/ui/conversation.rs:2252
+#: app/src/ui/conversation.rs:2256
 msgid "Task Added"
 msgstr "Task Added"
 
-#: app/src/ui/conversation.rs:2514
+#: app/src/ui/conversation.rs:2513
 msgid "This message is from a mailing list"
 msgstr "This message is from a mailing list"
 
-#: app/src/ui/conversation.rs:2524
+#: app/src/ui/conversation.rs:2523
 msgid "Hide for This Sender"
 msgstr "Hide for This Sender"
 
-#: app/src/ui/conversation.rs:2530
+#: app/src/ui/conversation.rs:2529
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Hide the Mailing List Notice for This Sender"
 
-#: app/src/ui/conversation.rs:2592
+#: app/src/ui/conversation.rs:2591
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2609 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2608 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Clear Flag"
 
@@ -5873,11 +5873,11 @@ msgstr "This account is not syncing yet"
 msgid "Could not change the subscription: {reason}"
 msgstr "Could not change the subscription: {reason}"
 
-#: app/src/ui/mod.rs:319
+#: app/src/ui/mod.rs:332
 msgid "Discard Changes?"
 msgstr "Discard Changes?"
 
-#: app/src/ui/mod.rs:320
+#: app/src/ui/mod.rs:333
 msgid "What you wrote has not been saved."
 msgstr "What you wrote has not been saved."
 
@@ -8572,48 +8572,48 @@ msgstr "Restore Defaults"
 msgid "Customize Toolbar"
 msgstr "Customise Toolbar"
 
-#: app/src/ui/translation.rs:60 app/src/ui/translation.rs:123
-#: app/src/ui/translation.rs:165
+#: app/src/ui/translation.rs:60 app/src/ui/translation.rs:136
+#: app/src/ui/translation.rs:178
 msgid "Translate"
 msgstr "Translate"
 
-#: app/src/ui/translation.rs:103
+#: app/src/ui/translation.rs:116
 msgid "Never Translate {language}"
 msgstr "Never Translate {language}"
 
-#: app/src/ui/translation.rs:116
+#: app/src/ui/translation.rs:129
 msgid "This message is in {language}"
 msgstr "This message is in {language}"
 
-#: app/src/ui/translation.rs:119
+#: app/src/ui/translation.rs:132
 msgid "This message is in another language"
 msgstr "This message is in another language"
 
-#: app/src/ui/translation.rs:130
+#: app/src/ui/translation.rs:143
 msgid "Translating…"
 msgstr "Translating…"
 
-#: app/src/ui/translation.rs:140
+#: app/src/ui/translation.rs:153
 msgid "Showing the message as it arrived"
 msgstr "Showing the message as it arrived"
 
-#: app/src/ui/translation.rs:142
+#: app/src/ui/translation.rs:155
 msgid "Translated from {language}"
 msgstr "Translated from {language}"
 
-#: app/src/ui/translation.rs:145
+#: app/src/ui/translation.rs:158
 msgid "Translated"
 msgstr "Translated"
 
-#: app/src/ui/translation.rs:148
+#: app/src/ui/translation.rs:161
 msgid "The message was long, so only the start of it was translated."
 msgstr "The message was long, so only the start of it was translated."
 
-#: app/src/ui/translation.rs:154
+#: app/src/ui/translation.rs:167
 msgid "Show Original"
 msgstr "Show Original"
 
-#: app/src/ui/translation.rs:155
+#: app/src/ui/translation.rs:168
 msgid "Show Translation"
 msgstr "Show Translation"
 
@@ -9034,36 +9034,36 @@ msgid_plural "Sent. {count} tasks done"
 msgstr[0] "Sent. {count} task done"
 msgstr[1] "Sent. {count} tasks done"
 
-#: app/src/ui/window.rs:4981
+#: app/src/ui/window.rs:4982
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "The message did not load, so there is nothing to reply to yet"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5093
+#: app/src/ui/window.rs:5094
 msgid "The calendar and contacts of {account} are connected."
 msgstr "The calendar and contacts of {account} are connected."
 
-#: app/src/ui/window.rs:5209
+#: app/src/ui/window.rs:5210
 msgid "Open a message from the person first"
 msgstr "Open a message from the person first"
 
-#: app/src/ui/window.rs:5399
+#: app/src/ui/window.rs:5400
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail shows the new language after a restart"
 
-#: app/src/ui/window.rs:5401 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5402 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Restart"
 
-#: app/src/ui/window.rs:5466
+#: app/src/ui/window.rs:5467
 msgid "Show Rules"
 msgstr "Show Rules"
 
-#: app/src/ui/window.rs:5492
+#: app/src/ui/window.rs:5493
 msgid "Messages That Will Not Download"
 msgstr "Messages That Will Not Download"
 
-#: app/src/ui/window.rs:5494
+#: app/src/ui/window.rs:5495
 msgid "Penguin Mail could not download these from {address}'s server. It tries again at each check, except for a message too large to download."
 msgstr "Penguin Mail could not download these from {address}'s server. It tries again at each check, except for a message too large to download."
 

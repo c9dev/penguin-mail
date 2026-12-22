@@ -193,6 +193,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, messages draw again after WebView2 ends its browser process, and a middle click or Ctrl+click on a link opens it in your browser.
 - On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
 - The message list no longer wakes the computer at every frame while the window sits idle.
+- The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
 
 ## 1.1.2 (2026-12-20)
 
