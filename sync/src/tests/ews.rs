@@ -522,6 +522,36 @@ async fn the_window_is_listed_folder_by_folder_in_pages() {
     assert_eq!(seen, 10);
 }
 
+/// Exchange's feed reads the role folders and the ones a person opened, so
+/// the engine must tell the adapter which folder was opened, though the
+/// account has no remote refs.
+#[tokio::test]
+async fn an_exchange_account_follows_the_folder_a_person_opens() {
+    let (_fake, ews) = adapter().await;
+    assert!(ews.follows_mailboxes());
+    assert!(ews.follow("F-WORK"));
+    assert!(!ews.follow("F-WORK"), "asked once");
+    ews.reset_follow("F-WORK");
+    assert!(ews.follow("F-WORK"), "a load that failed may start again");
+}
+
+/// Empty Trash and Mark All as Read page a folder outside the window.
+#[tokio::test]
+async fn a_folder_pages_outside_the_window_and_its_unread_mail_alone() {
+    let (fake, ews) = adapter().await;
+    fake.respond("FindItem", FOUND);
+
+    let all = ews.mailbox_page("F-TRASH", None, 100).await.unwrap();
+    let unread = ews.unread_page("F-INBOX", None, 100).await.unwrap();
+
+    assert_eq!(all.refs.len(), 2);
+    assert_eq!(all.next, None);
+    assert_eq!(unread.refs.len(), 2);
+    let asked = fake.requests_for("FindItem");
+    assert!(!asked[0].contains("message:IsRead"), "{}", asked[0]);
+    assert!(asked[1].contains("message:IsRead"), "{}", asked[1]);
+}
+
 #[tokio::test]
 async fn a_search_asks_the_inbox_in_the_servers_query_syntax() {
     let (fake, ews) = adapter().await;

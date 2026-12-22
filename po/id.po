@@ -17056,29 +17056,29 @@ msgstr ""
 msgid "That account has no Inbox."
 msgstr "Akun itu tidak punya Kotak Masuk."
 
-#: sync/src/actions/carry.rs:204
+#: sync/src/actions/carry.rs:208
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
 "Akun itu tidak dapat mengambil kembali suratnya, sehingga pemindahan ini "
 "tidak dapat diurungkan."
 
-#: sync/src/actions/carry.rs:224
+#: sync/src/actions/carry.rs:231
 msgid "The server did not send the message."
 msgstr "Server tidak mengirim pesan itu."
 
-#: sync/src/actions/carry.rs:251
+#: sync/src/actions/carry.rs:258
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Dipindahkan ke {mailbox}, tetapi satu salinan tertinggal: {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:301
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr "Salah satu akun sudah tidak ada, jadi surat ini tetap di tempatnya."
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:360
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Tidak ada yang dikembalikan: salinan di {mailbox} sudah dipindahkan"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:380
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr ""
@@ -17259,81 +17259,81 @@ msgstr "Ubah filter atau muat lebih banyak pesan jika ada."
 msgid "This smart mailbox has no conditions"
 msgstr "Kotak surat cerdas ini tidak memiliki kondisi"
 
-#: sync/src/mailbox.rs:1818
+#: sync/src/mailbox.rs:1828
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "Hasil untuk {account} hanya berasal dari email di komputer ini"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2036
 msgid "Returns {when}"
 msgstr "Kembali {when}"
 
-#: sync/src/mailbox.rs:2069 sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
 msgid "No recipients"
 msgstr "Tidak ada penerima"
 
-#: sync/src/mailbox.rs:2072 sync/src/mailbox.rs:2175 sync/src/mailbox.rs:2310
+#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
 msgid "To {recipients}"
 msgstr "Kepada {recipients}"
 
-#: sync/src/mailbox.rs:2115
+#: sync/src/mailbox.rs:2125
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} belum dibaca · {category}"
 msgstr[1] "{count} belum dibaca · {category}"
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2130
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} belum dibaca"
 msgstr[1] "{count} belum dibaca"
 
-#: sync/src/mailbox.rs:2127
+#: sync/src/mailbox.rs:2137
 msgid "Sent yesterday, no reply yet"
 msgstr "Dikirim kemarin, belum ada balasan"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2139
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Dikirim {days} hari lalu, belum ada balasan"
 msgstr[1] "Dikirim {days} hari lalu, belum ada balasan"
 
-#: sync/src/mailbox.rs:2213
+#: sync/src/mailbox.rs:2223
 msgid "The server has not sent this message yet."
 msgstr "Server belum mengirim pesan ini."
 
-#: sync/src/mailbox.rs:2214
+#: sync/src/mailbox.rs:2224
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail belum memastikan bahwa server menerima pesan ini."
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2234
 msgid "Sends {when}."
 msgstr "Dikirim {when}."
 
-#: sync/src/mailbox.rs:2225
+#: sync/src/mailbox.rs:2235
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Server tetap mengirimnya meskipun Penguin Mail ditutup."
 
-#: sync/src/mailbox.rs:2227
+#: sync/src/mailbox.rs:2237
 msgid "Sends {when}"
 msgstr "Dikirim {when}"
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2244
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "Periksa Terkirim. Penguin Mail tidak dapat memastikan pesan terkirim."
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2247
 msgid "Canceled in another app."
 msgstr "Dibatalkan di aplikasi lain."
 
-#: sync/src/mailbox.rs:2239
+#: sync/src/mailbox.rs:2249
 msgid "Not sent"
 msgstr "Tidak dikirim"
 
-#: sync/src/mailbox.rs:2246
+#: sync/src/mailbox.rs:2256
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Mencoba lagi {when}"
 
-#: sync/src/mailbox.rs:2253
+#: sync/src/mailbox.rs:2263
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail berhenti mencoba"
 

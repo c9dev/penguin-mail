@@ -16739,27 +16739,27 @@ msgstr "このメールは移動済みのため、元に戻さず現在の場所
 msgid "That account has no Inbox."
 msgstr "そのアカウントには受信トレイがありません。"
 
-#: sync/src/actions/carry.rs:204
+#: sync/src/actions/carry.rs:208
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr "そのアカウントはメールを戻せないため、この移動は元に戻せません。"
 
-#: sync/src/actions/carry.rs:224
+#: sync/src/actions/carry.rs:231
 msgid "The server did not send the message."
 msgstr "サーバーがメッセージを送信しませんでした。"
 
-#: sync/src/actions/carry.rs:251
+#: sync/src/actions/carry.rs:258
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "{mailbox}に移動しましたが、コピーが残っています: {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:301
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr "アカウントの1つが存在しないため、このメールは元の場所に残りました。"
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:360
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "何も戻していません: {mailbox}のコピーは移動済みです"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:380
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr "元の場所に戻しましたが、{mailbox}のコピーが残っています: {reason}"
@@ -16937,78 +16937,78 @@ msgstr "フィルターを変更するか、さらにメッセージがあれば
 msgid "This smart mailbox has no conditions"
 msgstr "このスマートメールボックスには条件がありません"
 
-#: sync/src/mailbox.rs:1818
+#: sync/src/mailbox.rs:1828
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "{account}の検索結果は、このコンピューター上のメールだけが対象です"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2036
 msgid "Returns {when}"
 msgstr "{when}に戻ります"
 
-#: sync/src/mailbox.rs:2069 sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
 msgid "No recipients"
 msgstr "宛先なし"
 
-#: sync/src/mailbox.rs:2072 sync/src/mailbox.rs:2175 sync/src/mailbox.rs:2310
+#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
 msgid "To {recipients}"
 msgstr "宛先: {recipients}"
 
-#: sync/src/mailbox.rs:2115
+#: sync/src/mailbox.rs:2125
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "未読{count}件 · {category}"
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2130
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "未読{count}件"
 
-#: sync/src/mailbox.rs:2127
+#: sync/src/mailbox.rs:2137
 msgid "Sent yesterday, no reply yet"
 msgstr "昨日送信、返信なし"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2139
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "{days}日前に送信、返信なし"
 
-#: sync/src/mailbox.rs:2213
+#: sync/src/mailbox.rs:2223
 msgid "The server has not sent this message yet."
 msgstr "サーバーはまだこのメッセージを送信していません。"
 
-#: sync/src/mailbox.rs:2214
+#: sync/src/mailbox.rs:2224
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "サーバーがこのメッセージを受け取ったか確認できていません。"
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2234
 msgid "Sends {when}."
 msgstr "{when}に送信します。"
 
-#: sync/src/mailbox.rs:2225
+#: sync/src/mailbox.rs:2235
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Penguin Mailを閉じていても、サーバーが送信します。"
 
-#: sync/src/mailbox.rs:2227
+#: sync/src/mailbox.rs:2237
 msgid "Sends {when}"
 msgstr "{when}に送信"
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2244
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "送信済みを確認してください。送信したか確認できませんでした。"
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2247
 msgid "Canceled in another app."
 msgstr "別のアプリでキャンセルされました。"
 
-#: sync/src/mailbox.rs:2239
+#: sync/src/mailbox.rs:2249
 msgid "Not sent"
 msgstr "未送信"
 
-#: sync/src/mailbox.rs:2246
+#: sync/src/mailbox.rs:2256
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}。{when}に再試行します"
 
-#: sync/src/mailbox.rs:2253
+#: sync/src/mailbox.rs:2263
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}。再試行を停止しました"
 

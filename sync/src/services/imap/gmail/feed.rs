@@ -35,6 +35,19 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         &self,
         since: Option<&SyncState>,
     ) -> Result<Changes, BackendError> {
+        match self.gm_changes_in(since).await {
+            // Gmail renames All Mail, Trash and Spam when the account's
+            // language changes. The names come from the listing, so it is
+            // read again, and the engine starts over under the new names.
+            Err(BackendError::NotFound) if since.is_some() => {
+                self.list_mailboxes().await?;
+                Err(BackendError::StateLost)
+            }
+            other => other,
+        }
+    }
+
+    async fn gm_changes_in(&self, since: Option<&SyncState>) -> Result<Changes, BackendError> {
         let boxes = self.gm_synced().await?;
         let order = boxes.look_order();
         let Some(since) = since else {

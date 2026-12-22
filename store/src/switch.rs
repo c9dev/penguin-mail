@@ -329,12 +329,20 @@ pub fn adopt_jmap(
         crate::messages::refresh_thread(conn, account_id, thread)?;
     }
     if adoption.contacts_from_jmap {
-        for table in ["contact_addresses", "contacts", "contact_books"] {
+        // Contacts kept on this computer alone (`local/...`) stay beside
+        // the server's.
+        for table in ["contact_addresses", "contacts"] {
             conn.execute(
-                &format!("DELETE FROM {table} WHERE account_id = ?1"),
+                &format!(
+                    "DELETE FROM {table} WHERE account_id = ?1 AND resource NOT LIKE 'local/%'"
+                ),
                 params![account_id],
             )?;
         }
+        conn.execute(
+            "DELETE FROM contact_books WHERE account_id = ?1",
+            params![account_id],
+        )?;
         conn.execute(
             "DELETE FROM account_services WHERE account_id = ?1 AND service = 'carddav'",
             params![account_id],

@@ -22,7 +22,9 @@ pub fn prune_window(
             "SELECT t.id FROM threads t WHERE t.account_id = ?1 AND t.last_message_at < ?2 \
              AND NOT EXISTS (SELECT 1 FROM thread_mailboxes tl WHERE tl.account_id = t.account_id \
              AND tl.thread_id = t.id AND tl.mailbox IN (SELECT key FROM mailboxes \
-             WHERE account_id = ?1 AND role = 'inbox')) ORDER BY t.id",
+             WHERE account_id = ?1 AND role = 'inbox')) \
+             AND NOT EXISTS (SELECT 1 FROM reminders r WHERE r.account_id = t.account_id \
+             AND r.thread_id = t.id) ORDER BY t.id",
         )?;
         stmt.query_map(params![account_id, cutoff], |row| row.get(0))?
             .collect::<rusqlite::Result<_>>()?
