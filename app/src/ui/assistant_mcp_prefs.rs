@@ -316,25 +316,6 @@ fn editor(
             McpTransport::Http { url: u } => {
                 kind.set_selected(1);
                 url.set_text(u);
-                // The keyring can keep the GTK thread waiting, so the
-                // saved token arrives when it arrives.
-                let (key, token) = (server.token_key(), token.clone());
-                let app = Rc::clone(app);
-                glib::spawn_future_local(async move {
-                    let found = app
-                        .core
-                        .call(async move {
-                            tokio::task::spawn_blocking(move || assistant::read_key(&key))
-                                .await
-                                .map_err(anyhow::Error::from)
-                        })
-                        .await;
-                    if let Ok(Some(saved)) = found
-                        && token.text().is_empty()
-                    {
-                        token.set_text(&saved);
-                    }
-                });
             }
         }
     }
@@ -370,6 +351,30 @@ fn editor(
         .build();
     header.pack_start(&cancel);
     header.pack_end(&save);
+    // The keyring can keep the GTK thread waiting, so the saved token
+    // arrives when it arrives. Save stays off until it has, since an empty
+    // field saves as "no token" and would erase the one kept.
+    if let Some(server) = saved.as_ref().filter(|s| matches!(s.transport, McpTransport::Http { .. })) {
+        save.set_sensitive(false);
+        let (key, token, save) = (server.token_key(), token.clone(), save.clone());
+        let app = Rc::clone(app);
+        glib::spawn_future_local(async move {
+            let found = app
+                .core
+                .call(async move {
+                    tokio::task::spawn_blocking(move || assistant::read_key(&key))
+                        .await
+                        .map_err(anyhow::Error::from)
+                })
+                .await;
+            if let Ok(Some(saved)) = found
+                && token.text().is_empty()
+            {
+                token.set_text(&saved);
+            }
+            save.set_sensitive(true);
+        });
+    }
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&toasts));

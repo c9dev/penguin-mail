@@ -137,6 +137,11 @@ fn attach_parent_console() {
     }
 }
 
+/// What the log keeps without `RUST_LOG`. The guard's lines are the only
+/// record of what another AI app did through the tools, which run with no
+/// question, so they stay on.
+const DEFAULT_LOG_FILTER: &str = "warn,penguin_mail=info,mailrs_client=info,mailrs_sync=info,mailrs_ai::guard=info,zbus::proxy=error";
+
 fn main() -> glib::ExitCode {
     // glibc gives each thread that allocates its own arena and keeps what a
     // burst of work freed in it. Two arenas hold about 35 MB less after a
@@ -223,9 +228,7 @@ fn main() -> glib::ExitCode {
                     // before its property cache fills, which is every
                     // request that answers quickly; the call itself
                     // still succeeds.
-                    tracing_subscriber::EnvFilter::new(
-                        "warn,penguin_mail=info,mailrs_client=info,mailrs_sync=info,zbus::proxy=error",
-                    )
+                    tracing_subscriber::EnvFilter::new(DEFAULT_LOG_FILTER)
                 }),
             )
             .finish(),
@@ -644,6 +647,33 @@ mod tests {
     #[cfg(unix)]
     use super::path_from_variant;
     use super::{FileKind, NamedFile, file_kind, named_file};
+    use tracing_subscriber::Layer as _;
+
+    #[test]
+    fn the_default_log_filter_keeps_the_outside_tool_lines() {
+        use tracing_subscriber::layer::SubscriberExt;
+        let lines = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        struct Count(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+        impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Count {
+            fn on_event(
+                &self,
+                _: &tracing::Event<'_>,
+                _: tracing_subscriber::layer::Context<'_, S>,
+            ) {
+                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            }
+        }
+        let subscriber = tracing_subscriber::registry().with(
+            Count(lines.clone()).with_filter(tracing_subscriber::EnvFilter::new(
+                super::DEFAULT_LOG_FILTER,
+            )),
+        );
+        tracing::subscriber::with_default(subscriber, || {
+            tracing::info!(target: "mailrs_ai::guard", "outside tool call");
+            tracing::info!(target: "mailrs_ai::other", "left out");
+        });
+        assert_eq!(lines.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
