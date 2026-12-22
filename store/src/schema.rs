@@ -1406,6 +1406,11 @@ CREATE TABLE task_steps (
 );
 CREATE INDEX task_steps_by_task ON task_steps(task_id, position);
 "#,
+    // Who organized the event a stored invitation row is about, so a mail
+    // about the same UID from anyone else cannot take the row over.
+    r#"
+ALTER TABLE invitations ADD COLUMN organizer TEXT NOT NULL DEFAULT '';
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

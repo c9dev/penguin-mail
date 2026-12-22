@@ -23,7 +23,7 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return true;
         };
-        self.show_busy(false);
+        self.show_busy(false, false);
         let buffer = view.buffer();
         let mark = buffer.create_mark(None, &buffer.iter_at_mark(&buffer.get_insert()), true);
         let weak = Rc::downgrade(self);

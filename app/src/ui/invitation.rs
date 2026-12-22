@@ -163,6 +163,8 @@ pub struct EventCard {
     /// series. It appears for an invitation to one occurrence of a
     /// repeating event and stays hidden for every other.
     reach: gtk::Box,
+    /// The This Event button, which each new invitation sets again.
+    this_one: gtk::ToggleButton,
     /// Which of the two the answer buttons will send. It opens on this
     /// occurrence, which is what the organizer asked about.
     scope: Cell<Scope>,
@@ -558,6 +560,7 @@ impl EventCard {
             act: Rc::clone(&on_action),
             access,
             reach,
+            this_one: this_one.clone(),
             scope: Cell::new(Scope::Occurrence),
             went,
             showing: RefCell::new(None),
@@ -641,10 +644,19 @@ impl EventCard {
             .borrow()
             .as_ref()
             .is_some_and(|shown| shown.invitation.uid == showing.invitation.uid);
+        let same_date = self.showing.borrow().as_ref().is_some_and(|shown| {
+            shown.invitation.occurrence.as_ref().map(|o| &o.written)
+                == showing.invitation.occurrence.as_ref().map(|o| &o.written)
+        });
         if !same {
             self.note.set_text("");
             self.note_opened.set(false);
             self.targets.borrow_mut().clear();
+        }
+        // The chooser opens on this occurrence, which is what the
+        // organizer asked about, for each invitation the card shows.
+        if !same || !same_date {
+            self.this_one.set_active(true);
         }
         self.draw(&showing);
         *self.showing.borrow_mut() = Some(showing);
@@ -1461,6 +1473,14 @@ fn news(showing: &Showing, now: chrono::DateTime<Local>) -> Option<String> {
         Some(Change::Updated) => Some(gettext("The organizer changed this meeting")),
         Some(Change::Cancelled) => Some(gettext("The organizer canceled this meeting")),
         None if showing.invitation.cancelled() => Some(gettext("This meeting is canceled")),
+        None if showing.invitation.method == Method::Counter => {
+            showing.invitation.guests.first().map(|guest| {
+                fill(
+                    &gettext("{name} proposed this time"),
+                    &[("name", guest.who.display())],
+                )
+            })
+        }
         None if showing.invitation.method == Method::Reply => None,
         None => None,
     }
@@ -1809,5 +1829,49 @@ mod tests {
         assert!(offered[2].1 > offered[1].1);
         assert!(offered[3].1 > offered[2].1);
         assert!(nearby(EpochMillis::MAX).is_empty());
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+
+    pub fn run() {
+        the_chooser_starts_on_this_event_for_each_invitation();
+    }
+
+    fn one_date_of(uid: &str) -> Showing {
+        let ics = format!(
+            "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:{uid}\r\n\
+             RECURRENCE-ID:20260310T090000Z\r\nSUMMARY:Stand-up\r\nDTSTART:20260310T090000Z\r\n\
+             ORGANIZER:mailto:priya@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        );
+        Showing {
+            message_id: uid.to_string(),
+            invitation: mailrs_domain::invitation::read(&ics).expect("an invitation"),
+            also: Vec::new(),
+            change: None,
+            answer: None,
+            me: Vec::new(),
+            on_calendar: None,
+        }
+    }
+
+    /// The card is kept for the next invitation of a conversation, and
+    /// All Events from the last one would let a No decline a whole series
+    /// the person never chose.
+    fn the_chooser_starts_on_this_event_for_each_invitation() {
+        let card = EventCard::new(|_| {});
+        card.show(one_date_of("first@example.com"));
+        let every = card
+            .reach
+            .last_child()
+            .and_downcast::<gtk::ToggleButton>()
+            .expect("the All Events button");
+        every.set_active(true);
+        assert_eq!(card.scope(), Scope::Series);
+        card.show(one_date_of("second@example.com"));
+        assert_eq!(card.scope(), Scope::Occurrence);
+        assert!(!every.is_active());
     }
 }
