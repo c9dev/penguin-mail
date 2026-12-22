@@ -6,19 +6,22 @@ use gtk::glib;
 
 use super::MainWindow;
 use super::press::Press;
+use crate::ui::conversation::ConversationView;
 use mailrs_client::format::future_date;
 use mailrs_domain::translate::gettext;
 
 impl MainWindow {
-    /// Archives the targets and brings them back to the inbox at `at`.
-    pub(super) fn remind(self: &Rc<Self>, at: i64) {
+    /// Archives what `view` reaches and brings it back to the inbox at `at`.
+    pub(super) fn remind(self: &Rc<Self>, view: &Rc<ConversationView>, at: i64) {
         let when = future_date(at, chrono::Local::now());
-        let view = Rc::clone(&self.conversation);
-        self.press(&view, Press::Remind { at, when });
+        self.press(view, Press::Remind { at, when });
     }
 
     pub(super) fn remind_custom(self: &Rc<Self>) {
         let this = Rc::clone(self);
+        // The question waits for the person; the mail it was asked for
+        // is the one to remind, not whatever is open when they answer.
+        let asked = self.conversation.read(|open| open.target());
         glib::spawn_future_local(async move {
             if let Some(at) = crate::ui::when::pick_time(
                 &this.window,
@@ -30,8 +33,12 @@ impl MainWindow {
                 &gettext("Remind Me"),
             )
             .await
+                && asked
+                    .as_ref()
+                    .is_none_or(|target| this.conversation.is_showing(target))
             {
-                this.remind(at);
+                let view = Rc::clone(&this.conversation);
+                this.remind(&view, at);
             }
         });
     }

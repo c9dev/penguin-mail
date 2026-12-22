@@ -4019,7 +4019,8 @@ impl MainWindow {
             if let (Some(win), Some(at)) = (weak.upgrade(), parameter.and_then(|p| p.get::<i64>()))
                 && win.runs_here("remind-at")
             {
-                win.remind(at);
+                let view = Rc::clone(&win.conversation);
+                win.remind(&view, at);
             }
         });
         self.actions.add_action(&remind_at);
