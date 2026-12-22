@@ -48,7 +48,7 @@ const EXCHANGE: MailCapabilities = MailCapabilities {
     keywords: &[SEEN, FLAGGED],
     native_search: false,
     paged_mailboxes: false,
-    renames: false,
+    renames: true,
     restates: true,
     tags: false,
     focus: false,

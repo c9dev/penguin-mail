@@ -36,7 +36,37 @@ pub fn locate(
     message_id: &str,
     at: &Location,
 ) -> Result<()> {
-    let remote = at.to_string();
+    put(
+        conn,
+        account_id,
+        message_id,
+        &at.to_string(),
+        &at.mailbox,
+        Some((at.uidvalidity, at.uid)),
+    )
+}
+
+/// [`locate`] for a server that names a message by a plain item id, as
+/// Exchange does: `remote` is the id, `mailbox` the folder holding it. The
+/// ref has no UIDVALIDITY or UID, so the IMAP lookups by UID skip it.
+pub fn locate_item(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+    remote: &str,
+    mailbox: &str,
+) -> Result<()> {
+    put(conn, account_id, message_id, remote, mailbox, None)
+}
+
+fn put(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+    remote: &str,
+    mailbox: &str,
+    uid: Option<(u32, u32)>,
+) -> Result<()> {
     conn.prepare_cached(
         "DELETE FROM remote_refs WHERE account_id = ?1 AND remote = ?2 AND message_id <> ?3",
     )?
@@ -52,9 +82,9 @@ pub fn locate(
         account_id,
         message_id,
         remote,
-        at.mailbox,
-        at.uidvalidity,
-        at.uid
+        mailbox,
+        uid.map(|(validity, _)| validity),
+        uid.map(|(_, uid)| uid)
     ])?;
     Ok(())
 }
@@ -82,15 +112,20 @@ pub fn resolve(
     }
     // A stored id no ref names any more belongs to a message that moved.
     // An id that is no location (a Gmail message's hex id) never went by
-    // a place, so it stands for itself wherever its ref points.
+    // a place, so it stands for itself wherever its ref points, unless the
+    // ref holds another plain id: an Exchange item that moved took a new one.
     let mut by_id = conn.prepare_cached(
-        "SELECT message_id FROM remote_refs \
+        "SELECT message_id, remote FROM remote_refs \
          WHERE account_id = ?1 AND message_id IN (SELECT value FROM json_each(?2))",
     )?;
-    let rows = by_id.query_map(params![account_id, list], |row| row.get::<_, String>(0))?;
+    let rows = by_id.query_map(params![account_id, list], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
     for row in rows {
-        let id = row?;
-        if Location::parse(&id).is_some() {
+        let (id, remote) = row?;
+        if Location::parse(&id).is_some()
+            || (remote != id && Location::parse(&remote).is_none())
+        {
             found.entry(id).or_insert(Resolved::Stale);
         }
     }
@@ -244,7 +279,7 @@ mod tests {
     use rusqlite::Connection;
 
     use super::{
-        Resolved, in_mailbox_where, keywords_in, locate, remotes_of, rename_mailbox,
+        Resolved, in_mailbox_where, keywords_in, locate, locate_item, remotes_of, rename_mailbox,
         renumbered_by_message_id, resolve,
     };
     use crate::accounts;
@@ -530,6 +565,59 @@ mod tests {
         assert_eq!(
             resolve(&conn, account_id, &names(&["18c2a4f0"])).unwrap(),
             HashMap::from([("18c2a4f0".to_string(), Resolved::Stored("18c2a4f0".into()))])
+        );
+    }
+
+    #[test]
+    fn an_exchange_item_that_moved_goes_by_its_new_id_and_the_old_one_is_stale() {
+        let (conn, account_id) = store(&["EID-A"]);
+        locate_item(&conn, account_id, "EID-A", "EID-B", "F-ARCHIVE").unwrap();
+        assert_eq!(
+            resolve(&conn, account_id, &names(&["EID-B", "EID-A", "EID-C"])).unwrap(),
+            HashMap::from([
+                ("EID-B".to_string(), Resolved::Stored("EID-A".into())),
+                ("EID-A".to_string(), Resolved::Stale),
+            ])
+        );
+        assert_eq!(
+            remotes_of(&conn, account_id, &names(&["EID-A"])).unwrap()["EID-A"],
+            "EID-B"
+        );
+        assert!(
+            in_mailbox_where(&conn, account_id, "F-ARCHIVE", |_, _| true)
+                .unwrap()
+                .is_empty(),
+            "an item ref has no UID, so the IMAP lookups by UID skip it"
+        );
+    }
+
+    #[test]
+    fn an_exchange_item_that_never_moved_stands_for_itself() {
+        let (conn, account_id) = store(&["EID-A"]);
+        assert_eq!(
+            resolve(&conn, account_id, &names(&["EID-A"])).unwrap(),
+            HashMap::from([("EID-A".to_string(), Resolved::Stored("EID-A".into()))])
+        );
+    }
+
+    /// A Gmail message read over IMAP goes by its hex id, with a location
+    /// as its ref. That hex id is never stale, wherever the message sits.
+    #[test]
+    fn a_gmail_message_over_imap_keeps_its_hex_id_when_it_moves() {
+        let (conn, account_id) = store(&["18c0ffee"]);
+        locate(&conn, account_id, "18c0ffee", &at("INBOX", 7, 42)).unwrap();
+        locate(&conn, account_id, "18c0ffee", &at("Archive", 3, 10)).unwrap();
+        assert_eq!(
+            resolve(
+                &conn,
+                account_id,
+                &names(&["18c0ffee", "Archive/3/10", "INBOX/7/42"])
+            )
+            .unwrap(),
+            HashMap::from([(
+                "Archive/3/10".to_string(),
+                Resolved::Stored("18c0ffee".into())
+            )])
         );
     }
 }
