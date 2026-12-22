@@ -2772,6 +2772,20 @@ pub(crate) mod checks {
         ]);
     }
 
+    fn a_mailto_link_waits_for_the_accounts_to_load() {
+        let app = app_for(Some("ana@example.com".into()));
+        app.activate();
+        // The accounts load a moment after the app starts, the demo's well
+        // within a second; a link that gave up before they did found no
+        // account to write from and was lost.
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.composers.borrow().is_empty() && std::time::Instant::now() < end {
+            fixes::spin(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(app.composers.borrow().len(), 1, "the link was lost");
+        assert!(app.accounts_read.get(), "it opened before the accounts");
+    }
+
     fn a_new_message_starts_from_the_address_last_sent_from() {
         use mailrs_client::compose::SendAsAddress;
         let app = app();
