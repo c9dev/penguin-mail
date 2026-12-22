@@ -183,6 +183,7 @@ pub struct Jmap<J> {
     settings: Arc<JmapSettings>,
     known: Arc<Mutex<Known>>,
     handles: Arc<Mutex<Handles>>,
+    created: Arc<super::created::Created>,
 }
 
 // By hand: a derive would ask for `J: Clone`, and the client is shared.
@@ -194,6 +195,7 @@ impl<J> Clone for Jmap<J> {
             settings: Arc::clone(&self.settings),
             known: Arc::clone(&self.known),
             handles: Arc::clone(&self.handles),
+            created: Arc::clone(&self.created),
         }
     }
 }
@@ -206,6 +208,7 @@ impl<J: JmapApi> Jmap<J> {
             settings: Arc::new(settings),
             known: Arc::new(Mutex::new(Known::default())),
             handles: Arc::new(Mutex::new(Handles::default())),
+            created: Arc::default(),
         }
     }
 

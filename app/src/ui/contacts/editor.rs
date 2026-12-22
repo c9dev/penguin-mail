@@ -204,6 +204,9 @@ struct Form {
     custom: Rc<Rows>,
     /// `Some(empty)` removes the photo, `Some(bytes)` replaces it.
     photo: Rc<RefCell<Option<Vec<u8>>>>,
+    /// Made when the editor opens and sent at every Save, so a Save pressed
+    /// again after a failure finishes the contact the first one made.
+    creation_key: String,
 }
 
 impl Form {
@@ -259,7 +262,7 @@ impl Form {
             },
             expected_revision: (!before.revision.is_empty()).then(|| before.revision.clone()),
             expected_groups: None,
-            creation_key: None,
+            creation_key: Some(self.creation_key.clone()),
             address_book: None,
         }
     }
@@ -462,6 +465,7 @@ fn build(this: &Rc<Contacts>, original: &Contact, dirty: Rc<dyn Fn()>, new: bool
             dates,
             custom,
             photo,
+            creation_key: glib::uuid_string_random().to_string(),
         }),
         body,
         photo_box,

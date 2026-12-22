@@ -447,9 +447,8 @@ fn patch_entries(
 
 /// What turns `card` into the card `fields` asks for, touching only the
 /// fields and entries the person changed. The editor shows every address
-/// but only the first phone and organization, so the phones and
-/// organizations it never showed stay, and a renamed organization keeps
-/// its departments.
+/// and phone but only the first organization, so the organizations it never
+/// showed stay, and a renamed organization keeps its departments.
 fn patch_of(card: &Value, fields: &ContactFields) -> Map<String, Value> {
     let shown = person_of(card);
     let mut patch = Map::new();
@@ -472,7 +471,6 @@ fn patch_of(card: &Value, fields: &ContactFields) -> Map<String, Value> {
     if let Some(phones) = &fields.phones {
         let seen: Vec<&str> = entries(card, "phones", "number")
             .into_iter()
-            .take(1)
             .map(|(k, _)| k)
             .collect();
         patch_entries(&mut patch, card, ("phones", "number", "p"), phones, &seen);
@@ -544,8 +542,10 @@ impl<J: JmapApi> Jmap<J> {
             .filter(|p| seen.insert(p.resource.clone()))
             .collect();
         let state = first.unwrap_or(page.state);
-        let more =
-            read == CARDS_PER_PAGE as u64 && page.total.is_none_or(|total| position + read < total);
+        // A server may hand out fewer cards than asked for (its
+        // `maxObjectsInGet`), so a short page is no last page: go on while
+        // cards came and the total says there are more.
+        let more = read > 0 && page.total.is_none_or(|total| position + read < total);
         let (next_page_token, next_sync_token) = match more {
             true => (
                 Some(
@@ -659,6 +659,18 @@ impl<J: JmapApi> ContactsService for Jmap<J> {
     }
 
     async fn create_contact(&self, fields: &ContactFields) -> Result<Person, BackendError> {
+        // A Save pressed again: change the card the first one made.
+        if let Some(id) = fields
+            .creation_key
+            .as_deref()
+            .and_then(|k| self.created.id_of(k))
+        {
+            let again = ContactFields {
+                creation_key: None,
+                ..fields.clone()
+            };
+            return self.update_contact(&id, &again).await;
+        }
         let books = self.api().address_books().await.map_err(backend)?;
         let book = books
             .iter()
@@ -670,6 +682,9 @@ impl<J: JmapApi> ContactsService for Jmap<J> {
             .set_card(&CardWrite::Create(card_of(fields, book.as_deref())))
             .await
             .map_err(backend)?;
+        if let (Some(key), Some(id)) = (&fields.creation_key, card["id"].as_str()) {
+            self.created.note(key, id);
+        }
         Ok(person_of(&card))
     }
 

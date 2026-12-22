@@ -75,7 +75,10 @@ pub async fn save(
     }
     let book = app.core.contacts();
     if original.is_none() {
-        fields.creation_key = Some(glib::uuid_string_random().to_string());
+        // The editor sends its own key; a contact put back after a delete has none.
+        fields
+            .creation_key
+            .get_or_insert_with(|| glib::uuid_string_random().to_string());
         if fields.address_book.is_none() {
             let books = {
                 let service = app.core.contacts();
