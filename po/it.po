@@ -1164,7 +1164,7 @@ msgstr ""
 "riassumere, ordinare, preparare bozze e cambiare le impostazioni."
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
-#: app/src/ui/assistant.rs:613 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/assistant.rs:615 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2267
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
@@ -1196,7 +1196,7 @@ msgstr "Questa conversazione"
 msgid "Your mail"
 msgstr "La tua posta"
 
-#: app/src/ui/assistant.rs:511
+#: app/src/ui/assistant.rs:513
 msgid ""
 "Some conversation text was left out because it is too long. This answer "
 "covers only the included text."
@@ -1204,7 +1204,7 @@ msgstr ""
 "Parte del testo della conversazione è stata omessa perché troppo lunga. "
 "Questa risposta riguarda solo il testo incluso."
 
-#: app/src/ui/assistant.rs:514
+#: app/src/ui/assistant.rs:516
 msgid ""
 "Tools are off for this conversation and its follow-up questions. Choose New "
 "Chat to use tools again."
@@ -1212,70 +1212,70 @@ msgstr ""
 "Gli strumenti sono disattivati per questa conversazione e le domande "
 "successive. Scegli Nuova chat per usarli di nuovo."
 
-#: app/src/ui/assistant.rs:612 app/src/ui/composer/ai.rs:125
+#: app/src/ui/assistant.rs:614 app/src/ui/composer/ai.rs:125
 #: app/src/ui/composer/ai.rs:134 app/src/ui/composer/ai.rs:135
 msgid "Stop"
 msgstr "Interrompi"
 
-#: app/src/ui/assistant.rs:633 app/src/ui/assistant.rs:634
+#: app/src/ui/assistant.rs:635 app/src/ui/assistant.rs:636
 msgid "What it did"
 msgstr "Operazioni svolte"
 
-#: app/src/ui/assistant.rs:706 app/src/ui/invitation.rs:1384
+#: app/src/ui/assistant.rs:708 app/src/ui/invitation.rs:1384
 msgid "You"
 msgstr "Tu"
 
-#: app/src/ui/assistant.rs:772
+#: app/src/ui/assistant.rs:775
 msgid "Don't Allow"
 msgstr "Non consentire"
 
-#: app/src/ui/assistant.rs:774
+#: app/src/ui/assistant.rs:777
 msgid "Allow"
 msgstr "Consenti"
 
-#: app/src/ui/assistant.rs:778
+#: app/src/ui/assistant.rs:781
 msgid "Always Allow"
 msgstr "Consenti sempre"
 
-#: app/src/ui/assistant.rs:818
+#: app/src/ui/assistant.rs:821
 msgid "Allowed"
 msgstr "Consentito"
 
-#: app/src/ui/assistant.rs:819
+#: app/src/ui/assistant.rs:822
 msgid "Always allowed"
 msgstr "Sempre consentito"
 
-#: app/src/ui/assistant.rs:820
+#: app/src/ui/assistant.rs:823
 msgid "Not allowed"
 msgstr "Non consentito"
 
-#: app/src/ui/assistant.rs:905
+#: app/src/ui/assistant.rs:908
 msgid "Ask Penguin Mail…"
 msgstr "Chiedi a Penguin Mail…"
 
-#: app/src/ui/assistant.rs:914
+#: app/src/ui/assistant.rs:917
 msgid "Ask Penguin Mail"
 msgstr "Chiedi a Penguin Mail"
 
-#: app/src/ui/assistant.rs:1128 app/src/ui/assistant.rs:1291
+#: app/src/ui/assistant.rs:1131 app/src/ui/assistant.rs:1294
 msgid "Running"
 msgstr "In esecuzione"
 
-#: app/src/ui/assistant.rs:1129 app/src/ui/assistant.rs:1292
+#: app/src/ui/assistant.rs:1132 app/src/ui/assistant.rs:1295
 #: app/src/ui/calendar/editor.rs:286 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "Completato"
 
-#: app/src/ui/assistant.rs:1130 app/src/ui/assistant.rs:1293
+#: app/src/ui/assistant.rs:1133 app/src/ui/assistant.rs:1296
 #: app/src/ui/security_marks.rs:49
 msgid "Failed"
 msgstr "Non riuscito"
 
-#: app/src/ui/assistant.rs:1199
+#: app/src/ui/assistant.rs:1202
 msgid "Result"
 msgstr "Risultato"
 
-#: app/src/ui/assistant.rs:1208
+#: app/src/ui/assistant.rs:1211
 msgid "Input"
 msgstr "Input"
 
