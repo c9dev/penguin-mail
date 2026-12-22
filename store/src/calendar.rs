@@ -666,33 +666,46 @@ pub fn rename_event(
         )
         .optional()?;
     if let Some((steps, before)) = held {
-        let rename = |event: &mut Event| {
-            if event.calendar == calendar && event.id == from {
-                event.id = to.to_string();
-            }
-            if event.calendar == calendar && event.series.as_deref() == Some(from) {
-                event.series = Some(to.to_string());
-            }
-        };
         let mut steps: Vec<Step> = parse(&steps);
-        for step in &mut steps {
-            match step {
-                Step::Save(event) | Step::Cancel(event) => rename(event),
-                Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
-                    if on == calendar && id == from {
-                        *id = to.to_string();
-                    }
-                }
-            }
-        }
         let mut before: Vec<Event> = before.as_deref().map(parse).unwrap_or_default();
-        before.iter_mut().for_each(rename);
+        rename_in_hold(&mut steps, &mut before, calendar, from, to);
         conn.execute(
             "UPDATE calendar_holds SET steps = ?2, before = ?3 WHERE account_id = ?1",
             params![account_id, json(&steps), json(&before)],
         )?;
     }
     Ok(())
+}
+
+/// Follows the rename of event `from` to `to` through a held change's
+/// steps and the rows it saved to put back. The copy keeps the change in
+/// memory too, so it calls this on that copy as well.
+pub fn rename_in_hold(
+    steps: &mut [Step],
+    before: &mut [Event],
+    calendar: &str,
+    from: &str,
+    to: &str,
+) {
+    let rename = |event: &mut Event| {
+        if event.calendar == calendar && event.id == from {
+            event.id = to.to_string();
+        }
+        if event.calendar == calendar && event.series.as_deref() == Some(from) {
+            event.series = Some(to.to_string());
+        }
+    };
+    for step in steps {
+        match step {
+            Step::Save(event) | Step::Cancel(event) => rename(event),
+            Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
+                if on == calendar && id == from {
+                    *id = to.to_string();
+                }
+            }
+        }
+    }
+    before.iter_mut().for_each(rename);
 }
 
 /// Finds an event by its id alone, when which calendar holds it is not

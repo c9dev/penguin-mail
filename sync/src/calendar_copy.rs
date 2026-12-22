@@ -1270,6 +1270,14 @@ impl<A: Accounts> CalendarCopy<A> {
                         attempted.id = sent.id.clone();
                     }
                     let (held, landed) = (Arc::clone(&self.held), Arc::clone(&self.landed));
+                    let (local, provider_id) = (renamed.clone(), attempted.id.clone());
+                    // The held change, which `commit` and `revert` read, has
+                    // to follow the rename together with the rows, so none
+                    // of them runs between the two.
+                    let mut waiting_change = match &local {
+                        Some(_) => Some(self.waiting.lock().await),
+                        None => None,
+                    };
                     let waiting = self
                         .db
                         .write(move |c| {
@@ -1291,7 +1299,11 @@ impl<A: Accounts> CalendarCopy<A> {
                             if store::finish_change(c, account_id, seq, &attempted, &new_etag)? {
                                 // A held change owns the row, and its commit
                                 // or revert settles it with this answer.
-                                if owns(&held, account_id, &sent.calendar, &sent.id) {
+                                let owned = owns(&held, account_id, &sent.calendar, &sent.id)
+                                    || renamed.as_deref().is_some_and(|local| {
+                                        owns(&held, account_id, &sent.calendar, local)
+                                    });
+                                if owned {
                                     keep_landed(&landed, account_id, sent);
                                 } else {
                                     store::save_events(
@@ -1305,6 +1317,29 @@ impl<A: Accounts> CalendarCopy<A> {
                             store::first_waiting_on(c, seq)
                         })
                         .await?;
+                    if let Some(local) = &local {
+                        let calendar = &change.calendar;
+                        for key in self.held.lock().expect("copy poisoned").iter_mut() {
+                            if key.account_id == account_id
+                                && key.calendar == *calendar
+                                && key.id == *local
+                            {
+                                key.id.clone_from(&provider_id);
+                            }
+                        }
+                        if let Some(Some(held)) = waiting_change.as_deref_mut()
+                            && held.account_id == account_id
+                        {
+                            store::rename_in_hold(
+                                &mut held.steps,
+                                &mut held.before,
+                                calendar,
+                                local,
+                                &provider_id,
+                            );
+                        }
+                    }
+                    drop(waiting_change);
                     // A change waiting on this one that the send already
                     // walked past, because it sat earlier in the queue,
                     // goes out now.
