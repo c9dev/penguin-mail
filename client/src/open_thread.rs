@@ -165,6 +165,10 @@ pub struct OpenThread {
     cleaned: HashMap<String, page::Cleaned>,
     /// The articles last built, and what the page on screen holds.
     drawn: page::Drawn,
+    /// Whether the newest body offers a way off the list, kept with the
+    /// body it was read from, since the header asks on every draw and a
+    /// link in the body takes a search of it to find.
+    unsubscribe_offered: std::cell::RefCell<Option<(std::sync::Weak<MessageBody>, bool)>>,
 }
 
 impl OpenThread {
@@ -222,6 +226,7 @@ impl OpenThread {
             reports: HashMap::new(),
             cleaned: HashMap::new(),
             drawn: page::Drawn::default(),
+            unsubscribe_offered: Default::default(),
         }
     }
 
@@ -472,12 +477,21 @@ impl OpenThread {
     pub fn list_unsubscribe(&self) -> Option<(&MessageMeta, &MessageBody)> {
         let target = self.reply_target()?;
         let body = self.bodies.get(&target.id)?.as_ref().ok()?;
-        mailrs_sync::unsubscribe::choose_with_body(
-            body.list_unsubscribe.as_deref(),
-            body.one_click_unsubscribe,
-            body.html.as_deref(),
-        )
-        .map(|_| (target, &**body))
+        let mut seen = self.unsubscribe_offered.borrow_mut();
+        let offered = match &*seen {
+            Some((from, offered)) if from.ptr_eq(&Arc::downgrade(body)) => *offered,
+            _ => {
+                let offered = mailrs_sync::unsubscribe::choose_with_body(
+                    body.list_unsubscribe.as_deref(),
+                    body.one_click_unsubscribe,
+                    body.html.as_deref(),
+                )
+                .is_some();
+                *seen = Some((Arc::downgrade(body), offered));
+                offered
+            }
+        };
+        offered.then_some((target, &**body))
     }
 
     /// The lower-case address of the sender the list band speaks for,
@@ -760,6 +774,7 @@ mod tests {
             reports: HashMap::new(),
             cleaned: HashMap::new(),
             drawn: super::page::Drawn::default(),
+            unsubscribe_offered: Default::default(),
         }
     }
 
