@@ -160,11 +160,11 @@ msgstr "撰写回复，并折叠先前邮件的引用内容"
 msgid "The assistant beside your mail"
 msgstr "邮件旁的助手"
 
-#: app/src/app.rs:573
+#: app/src/app.rs:577
 msgid "Could not mark all mail as read: {reason}"
 msgstr "无法将所有邮件标记为已读：{reason}"
 
-#: app/src/app.rs:620
+#: app/src/app.rs:624
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -397,7 +397,7 @@ msgstr "Penguin Mail 无法启动"
 msgid "Report a Problem"
 msgstr "报告问题"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:653
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:660
 msgid "This is not a theme file"
 msgstr "这不是主题文件"
 
@@ -409,7 +409,7 @@ msgstr "有颜色不是 #1a2b3c 这样的写法"
 msgid "Imported Theme"
 msgstr "已导入的主题"
 
-#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:650
+#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:657
 msgid "The file is too large"
 msgstr "文件太大"
 
@@ -430,15 +430,15 @@ msgstr "全部标记为已读"
 msgid "Open Penguin Mail"
 msgstr "打开 Penguin Mail"
 
-#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:447
-#: app/src/ui/composer/mod.rs:808 app/src/ui/composer/mod.rs:1807
-#: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:460
+#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1860
+#: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:648
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4155
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4167
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -456,7 +456,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4177
+#: app/src/tray.rs:323 app/src/ui/window.rs:4189
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "退出"
@@ -493,12 +493,12 @@ msgid "What's New"
 msgstr "新功能"
 
 #: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:357
-#: app/src/ui/contacts/person.rs:1295 app/src/ui/contacts/person.rs:1305
+#: app/src/ui/contacts/person.rs:1314 app/src/ui/contacts/person.rs:1324
 #: app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4176
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4188
 msgid "Donate"
 msgstr "捐款"
 
@@ -510,7 +510,7 @@ msgstr "图标集及其许可证"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4175
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4187
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -666,7 +666,7 @@ msgid "Copy Link"
 msgstr "复制链接"
 
 #: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
-#: app/src/ui/contacts/mod.rs:612 app/src/ui/hide_my_email.rs:379
+#: app/src/ui/contacts/mod.rs:620 app/src/ui/hide_my_email.rs:379
 #: app/src/ui/hide_my_email.rs:383 app/src/ui/key_import.rs:213
 #: app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
@@ -677,13 +677,13 @@ msgstr "重试"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:309
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2348
-#: app/src/ui/composer/mod.rs:2585 app/src/ui/composer/mod.rs:3055
-#: app/src/ui/composer/mod.rs:3513 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
-#: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
-#: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
-#: app/src/ui/rules.rs:698 app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
+#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3185
+#: app/src/ui/composer/mod.rs:3677 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1264
+#: app/src/ui/contacts/mod.rs:1390 app/src/ui/contacts/person.rs:768
+#: app/src/ui/contacts/person.rs:955 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
@@ -1013,8 +1013,8 @@ msgstr "重新登录"
 msgid "Use your Google project again"
 msgstr "再次使用你的 Google 项目"
 
-#: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:309
-#: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
+#: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:317
+#: app/src/ui/contacts/mod.rs:609 app/src/ui/own_project.rs:761
 #: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2450
 msgid "Open Google Cloud"
 msgstr "打开 Google Cloud"
@@ -1109,14 +1109,14 @@ msgstr "解释此会话"
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4294
-#: app/src/ui/window.rs:4295
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4306
+#: app/src/ui/window.rs:4307
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5139 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5151 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "关闭"
 
@@ -1134,7 +1134,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:462 app/src/ui/composer/mod.rs:2267
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2337
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "发送"
@@ -1297,7 +1297,7 @@ msgid "No models found."
 msgstr "找不到模型。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2729
+#: app/src/ui/composer/mod.rs:2859
 msgid "Remove {file}"
 msgstr "移除 {file}"
 
@@ -1341,8 +1341,8 @@ msgid "Edit {server}"
 msgstr "编辑 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2725 app/src/ui/composer/recipients.rs:603
-#: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
+#: app/src/ui/composer/mod.rs:2855 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3867
 msgid "Remove"
 msgstr "移除"
@@ -1388,9 +1388,9 @@ msgstr ""
 "设置环境变量。URL 则通过 HTTP 连接至服务器。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:923
+#: app/src/ui/theme_gallery.rs:930
 msgid "Name"
 msgstr "名称"
 
@@ -1425,9 +1425,9 @@ msgstr "测试"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3513
-#: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
-#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3677
+#: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
+#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -1938,12 +1938,12 @@ msgstr "Keenable API 密钥（已保存）"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 密钥（选填）"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2533
-#: app/src/ui/composer/recipients.rs:212
+#: app/src/ui/autocomplete.rs:326 app/src/ui/calendar/editor.rs:2533
+#: app/src/ui/composer/recipients.rs:221
 msgid "{name}, {address}"
 msgstr "{name}，{address}"
 
-#: app/src/ui/autocomplete.rs:319
+#: app/src/ui/autocomplete.rs:334
 msgid "{person}, {source}"
 msgstr "{person}，{source}"
 
@@ -2087,8 +2087,8 @@ msgstr "会议"
 msgid "Decline"
 msgstr "拒绝"
 
-#: app/src/ui/calendar/editor.rs:647 app/src/ui/contacts/mod.rs:1474
-#: app/src/ui/contacts/mod.rs:1487
+#: app/src/ui/calendar/editor.rs:647 app/src/ui/contacts/mod.rs:1492
+#: app/src/ui/contacts/mod.rs:1505
 msgid "None"
 msgstr "无"
 
@@ -2100,9 +2100,9 @@ msgstr "仅新会议"
 msgid "New and existing"
 msgstr "新旧会议"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:697
-#: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
-#: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:710
+#: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:296
+#: app/src/ui/vacation.rs:324 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
 msgid "Message"
 msgstr "消息"
@@ -2243,7 +2243,8 @@ msgstr "移除提醒"
 
 #: app/src/ui/calendar/editor.rs:1742 app/src/ui/calendar/editor.rs:1753
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:503
+#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/ops.rs:201
+#: app/src/ui/contacts/person.rs:503
 msgid "Notes"
 msgstr "备注"
 
@@ -2295,7 +2296,7 @@ msgstr "无法附加 {file}：{reason}"
 msgid "Time zone"
 msgstr "时区"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:492
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:505
 #: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:484
 #: app/src/ui/thread_list.rs:490 app/src/ui/thread_list.rs:1521
 msgid "More"
@@ -2582,7 +2583,8 @@ msgid "Working location"
 msgstr "工作地点"
 
 #: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/person.rs:465
+#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/ops.rs:194
+#: app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "生日"
 
@@ -2712,7 +2714,7 @@ msgid "New Calendar"
 msgstr "新建日历"
 
 #: app/src/ui/calendar/manage.rs:464 app/src/ui/hide_my_email.rs:704
-#: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:325
+#: app/src/ui/rules.rs:694 app/src/ui/smart_editor.rs:325
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:392
 msgid "Create"
@@ -2899,9 +2901,9 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "已从日历中移除 {count} 个活动"
 
-#: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1636
-#: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1681
+#: app/src/ui/contacts/mod.rs:295 app/src/ui/contacts/mod.rs:1545
+#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:468
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3319,7 +3321,7 @@ msgstr "静音提醒"
 msgid "Original Color"
 msgstr "原始颜色"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4136
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4148
 msgid "Refresh"
 msgstr "刷新"
 
@@ -3399,17 +3401,17 @@ msgstr "不透明度"
 msgid "Hex color"
 msgstr "十六进制颜色"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3758
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3925
 msgid "Red"
 msgstr "红色"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3746
-#: app/src/ui/composer/mod.rs:3761
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3913
+#: app/src/ui/composer/mod.rs:3928
 msgid "Green"
 msgstr "绿色"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3748
-#: app/src/ui/composer/mod.rs:3762
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3915
+#: app/src/ui/composer/mod.rs:3929
 msgid "Blue"
 msgstr "蓝色"
 
@@ -3509,8 +3511,8 @@ msgstr "无法生成建议：{reason}"
 msgid "No suggestion was applied."
 msgstr "未应用任何建议。"
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2568
-#: app/src/ui/composer/mod.rs:2571
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2647
+#: app/src/ui/composer/mod.rs:2650
 msgid "That account is not connected."
 msgstr "此账号尚未连接。"
 
@@ -3522,29 +3524,29 @@ msgstr "原始会话已不可用。"
 msgid "Could not paste the image"
 msgstr "无法粘贴图片"
 
-#: app/src/ui/composer/editor.rs:319
+#: app/src/ui/composer/editor.rs:359
 msgid "Describe Picture…"
 msgstr "描述图片…"
 
-#: app/src/ui/composer/editor.rs:350
+#: app/src/ui/composer/editor.rs:390
 msgid "Describe Picture"
 msgstr "描述图片"
 
-#: app/src/ui/composer/editor.rs:352
+#: app/src/ui/composer/editor.rs:392
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
 msgstr "屏幕阅读器会读出这些文本以代替图片；图片未加载时，也会显示这些文本。"
 
-#: app/src/ui/composer/editor.rs:356 app/src/ui/composer/editor.rs:360
+#: app/src/ui/composer/editor.rs:396 app/src/ui/composer/editor.rs:400
 msgid "Description"
 msgstr "说明"
 
-#: app/src/ui/composer/editor.rs:877
+#: app/src/ui/composer/editor.rs:916
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "签名已更改。请选择希望 AI 编辑的文字。"
 
-#: app/src/ui/composer/editor.rs:888
+#: app/src/ui/composer/editor.rs:967
 msgid "Select text without inline images to edit with AI."
 msgstr "请选择不含内嵌图片的文字以使用 AI 编辑。"
 
@@ -3564,533 +3566,546 @@ msgstr "无法打开 {file}：{reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:159
+#: app/src/ui/composer/mod.rs:161
 msgid "Attach Files…"
 msgstr "附加文件…"
 
-#: app/src/ui/composer/mod.rs:162 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:164 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "模板"
 
-#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1223
+#: app/src/ui/composer/mod.rs:165 app/src/ui/composer/mod.rs:1249
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "预览"
 
-#: app/src/ui/composer/mod.rs:164
+#: app/src/ui/composer/mod.rs:166
 msgid "Send as Plain Text"
 msgstr "以纯文本发送"
 
-#: app/src/ui/composer/mod.rs:168
+#: app/src/ui/composer/mod.rs:170
 msgid "Sign"
 msgstr "签名"
 
-#: app/src/ui/composer/mod.rs:169
+#: app/src/ui/composer/mod.rs:171
 msgid "Encrypt"
 msgstr "加密"
 
-#: app/src/ui/composer/mod.rs:177
+#: app/src/ui/composer/mod.rs:179
 msgid "Request Read Receipt"
 msgstr "要求已读回执"
 
-#: app/src/ui/composer/mod.rs:456 app/src/ui/conversation.rs:2103
+#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2103
 msgid "Choose a Time…"
 msgstr "选择时间…"
 
-#: app/src/ui/composer/mod.rs:467 app/src/ui/composer/mod.rs:2364
+#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2438
 #: app/src/ui/sidebar.rs:1772 app/src/ui/sidebar.rs:2329
 msgid "Send Later"
 msgstr "定时发送"
 
-#: app/src/ui/composer/mod.rs:469 app/src/ui/composer/mod.rs:1851
+#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1904
 msgid "Send (Ctrl+Enter)"
 msgstr "发送（Ctrl+Enter）"
 
-#: app/src/ui/composer/mod.rs:473
+#: app/src/ui/composer/mod.rs:486
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "附加文件（Ctrl+Shift+A）"
 
-#: app/src/ui/composer/mod.rs:480
+#: app/src/ui/composer/mod.rs:493
 msgid "Save as Template…"
 msgstr "保存为模板…"
 
-#: app/src/ui/composer/mod.rs:498
+#: app/src/ui/composer/mod.rs:511
 msgid "Add a recipient this computer can encrypt to."
 msgstr "请添加此电脑可为其加密的收件人。"
 
-#: app/src/ui/composer/mod.rs:543
+#: app/src/ui/composer/mod.rs:556
 msgid "Recipients"
 msgstr "收件人"
 
-#: app/src/ui/composer/mod.rs:544
+#: app/src/ui/composer/mod.rs:557
 msgid "Carbon copy"
 msgstr "抄送"
 
-#: app/src/ui/composer/mod.rs:545
+#: app/src/ui/composer/mod.rs:558
 msgid "Blind carbon copy"
 msgstr "密送"
 
-#: app/src/ui/composer/mod.rs:564
+#: app/src/ui/composer/mod.rs:577
 msgid "Cc/Bcc"
 msgstr "抄送／密送"
 
-#: app/src/ui/composer/mod.rs:565 app/src/ui/composer/mod.rs:1413
+#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1454
 msgid "Show Cc and Bcc"
 msgstr "显示抄送与密送"
 
-#: app/src/ui/composer/mod.rs:579
+#: app/src/ui/composer/mod.rs:592
 msgid "+suffix or .suffix"
 msgstr "+suffix 或 .suffix"
 
-#: app/src/ui/composer/mod.rs:582
+#: app/src/ui/composer/mod.rs:595
 msgid "Address Suffix"
 msgstr "地址后缀"
 
-#: app/src/ui/composer/mod.rs:594 app/src/ui/composer/mod.rs:599
+#: app/src/ui/composer/mod.rs:607 app/src/ui/composer/mod.rs:612
 msgid "New Masked Address"
 msgstr "新建隐藏地址"
 
-#: app/src/ui/composer/mod.rs:616
+#: app/src/ui/composer/mod.rs:629
 msgid "Masked"
 msgstr "隐藏"
 
-#: app/src/ui/composer/mod.rs:644 app/src/ui/composer/mod.rs:645
-#: app/src/ui/rules.rs:490 app/src/ui/rules.rs:519
+#: app/src/ui/composer/mod.rs:657 app/src/ui/composer/mod.rs:658
+#: app/src/ui/rules.rs:492 app/src/ui/rules.rs:521
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "发件人"
 
-#: app/src/ui/composer/mod.rs:650 app/src/ui/rules.rs:491
+#: app/src/ui/composer/mod.rs:663 app/src/ui/rules.rs:493
 msgid "To"
 msgstr "收件人"
 
-#: app/src/ui/composer/mod.rs:673
+#: app/src/ui/composer/mod.rs:686
 msgid "Cc"
 msgstr "抄送"
 
-#: app/src/ui/composer/mod.rs:675
+#: app/src/ui/composer/mod.rs:688
 msgid "Bcc"
 msgstr "密送"
 
-#: app/src/ui/composer/mod.rs:685 app/src/ui/templates.rs:193
-#: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
+#: app/src/ui/composer/mod.rs:698 app/src/ui/templates.rs:193
+#: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:285
 msgid "Subject"
 msgstr "主题"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:729
+#: app/src/ui/composer/mod.rs:738 app/src/ui/composer/mod.rs:742
 msgid "Show trimmed content"
 msgstr "显示省略的内容"
 
-#: app/src/ui/composer/mod.rs:750
+#: app/src/ui/composer/mod.rs:763
 msgid "Formatting"
 msgstr "格式"
 
-#: app/src/ui/composer/mod.rs:779 app/src/ui/composer/mod.rs:1602
+#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1647
 msgid "Forwarded Message"
 msgstr "转发的邮件"
 
-#: app/src/ui/composer/mod.rs:1411
+#: app/src/ui/composer/mod.rs:1168
+msgid "Choose a time in the future"
+msgstr "请选择未来的时间"
+
+#: app/src/ui/composer/mod.rs:1452
 msgid "Hide Cc and Bcc"
 msgstr "隐藏抄送与密送"
 
-#: app/src/ui/composer/mod.rs:1520
+#: app/src/ui/composer/mod.rs:1561
 msgid "Remove Quoted Text"
 msgstr "移除引用文本"
 
-#: app/src/ui/composer/mod.rs:1521
+#: app/src/ui/composer/mod.rs:1562
 msgid "Do Not Forward the Original"
 msgstr "不转发原始邮件"
 
-#: app/src/ui/composer/mod.rs:1631
+#: app/src/ui/composer/mod.rs:1676
 msgid "Quoted text removed"
 msgstr "已移除引用文本"
 
-#: app/src/ui/composer/mod.rs:1632
+#: app/src/ui/composer/mod.rs:1677
 msgid "Forwarded message removed"
 msgstr "已移除转发的邮件"
 
-#: app/src/ui/composer/mod.rs:1740
+#: app/src/ui/composer/mod.rs:1793
 msgid "Sending from {address}"
 msgstr "将从 {address} 发送"
 
-#: app/src/ui/composer/mod.rs:1746
+#: app/src/ui/composer/mod.rs:1799
 msgid "Could not make a masked address: {reason}"
 msgstr "无法创建隐藏地址：{reason}"
 
-#: app/src/ui/composer/mod.rs:1815
+#: app/src/ui/composer/mod.rs:1868
 msgid "Scheduled to send {when}"
 msgstr "已定于 {when} 发送"
 
-#: app/src/ui/composer/mod.rs:1839 app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:1892 app/src/ui/composer/mod.rs:2460
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "请选择发件人，并输入允许使用的地址后缀。"
 
-#: app/src/ui/composer/mod.rs:1977
+#: app/src/ui/composer/mod.rs:2030
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "对此邮件的回复将发送到 {address}，而不是 {sender}。"
 
-#: app/src/ui/composer/mod.rs:2034 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2087 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "取消发送"
 
-#: app/src/ui/composer/mod.rs:2104
+#: app/src/ui/composer/mod.rs:2157
 msgid "Its time has passed. Send it now or pick a new time."
 msgstr "预定时间已过。请立即发送，或选择新的时间。"
 
-#: app/src/ui/composer/mod.rs:2259 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2323 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "正在发送…"
 
-#: app/src/ui/composer/mod.rs:2311
+#: app/src/ui/composer/mod.rs:2385
 msgid "Attachment Missing?"
 msgstr "忘记附件了吗？"
 
-#: app/src/ui/composer/mod.rs:2313
+#: app/src/ui/composer/mod.rs:2387
 msgid "The message says “{sentence}” and carries no file."
 msgstr "邮件提到「{sentence}」，但没有附上文件。"
 
-#: app/src/ui/composer/mod.rs:2318
+#: app/src/ui/composer/mod.rs:2392
 msgid "Add Attachment"
 msgstr "添加附件"
 
-#: app/src/ui/composer/mod.rs:2319
+#: app/src/ui/composer/mod.rs:2393
 msgid "Send Anyway"
 msgstr "仍要发送"
 
-#: app/src/ui/composer/mod.rs:2341
+#: app/src/ui/composer/mod.rs:2415
 msgid "Send Without Encryption?"
 msgstr "是否不加密发送？"
 
-#: app/src/ui/composer/mod.rs:2343
+#: app/src/ui/composer/mod.rs:2417
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此邮件原定加密发送，但无法加密。{reason}"
 
-#: app/src/ui/composer/mod.rs:2349
+#: app/src/ui/composer/mod.rs:2423
 msgid "Send Readable"
 msgstr "以明文发送"
 
-#: app/src/ui/composer/mod.rs:2365
+#: app/src/ui/composer/mod.rs:2439
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr "Penguin Mail 运行时会在此时间发送，即使只在系统托盘中运行也一样。"
 
-#: app/src/ui/composer/mod.rs:2366
+#: app/src/ui/composer/mod.rs:2440
 msgid "Schedule"
 msgstr "定时发送"
 
-#: app/src/ui/composer/mod.rs:2479
+#: app/src/ui/composer/mod.rs:2555
 msgid ""
 "Saved as a draft. Choose Send Later again to send it signed or encrypted."
 msgstr "已存为草稿。若要签名或加密后发送，请再次选择定时发送。"
 
-#: app/src/ui/composer/mod.rs:2484
+#: app/src/ui/composer/mod.rs:2560
 msgid "Draft saved, encrypted to your own key"
 msgstr "已保存草稿，并以自己的密钥加密"
 
-#: app/src/ui/composer/mod.rs:2486
+#: app/src/ui/composer/mod.rs:2562
 msgid "Draft saved"
 msgstr "已保存草稿"
 
-#: app/src/ui/composer/mod.rs:2580
+#: app/src/ui/composer/mod.rs:2679
 msgid "Save as Draft?"
 msgstr "是否保存为草稿？"
 
-#: app/src/ui/composer/mod.rs:2584 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2683 app/src/ui/contacts/mod.rs:1739
+#: app/src/ui/mod.rs:320
 msgid "Discard"
 msgstr "舍弃"
 
-#: app/src/ui/composer/mod.rs:2586
+#: app/src/ui/composer/mod.rs:2685
 msgid "Save Draft"
 msgstr "保存草稿"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2727
 msgid "Attach Files"
 msgstr "附加文件"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2786
+msgid "Reading {file}"
+msgstr "正在读取 {file}"
+
+#: app/src/ui/composer/mod.rs:2797
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2802
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 个附件"
 
-#: app/src/ui/composer/mod.rs:2713
+#: app/src/ui/composer/mod.rs:2843
 msgid "Open {file}"
 msgstr "打开 {file}"
 
-#: app/src/ui/composer/mod.rs:2766
+#: app/src/ui/composer/mod.rs:2896
 msgid "Default Font"
 msgstr "默认字体"
 
-#: app/src/ui/composer/mod.rs:2773 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2903 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "字体"
 
-#: app/src/ui/composer/mod.rs:2785
+#: app/src/ui/composer/mod.rs:2915
 msgid "Default Size"
 msgstr "默认字号"
 
-#: app/src/ui/composer/mod.rs:2788 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2918 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2796 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2926 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "字号"
 
-#: app/src/ui/composer/mod.rs:2812 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2942 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "粗体（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2813 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2943 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2814
+#: app/src/ui/composer/mod.rs:2944
 msgid "Underline (Ctrl+U)"
 msgstr "下划线（Ctrl+U）"
 
-#: app/src/ui/composer/mod.rs:2817
+#: app/src/ui/composer/mod.rs:2947
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "删除线（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2820
+#: app/src/ui/composer/mod.rs:2950
 msgid "Code (Ctrl+E)"
 msgstr "代码（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2841 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2971 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "文字颜色"
 
-#: app/src/ui/composer/mod.rs:2842
+#: app/src/ui/composer/mod.rs:2972
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
-#: app/src/ui/composer/mod.rs:2866 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2996 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "链接（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2876
+#: app/src/ui/composer/mod.rs:3006
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "无序列表（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2881
+#: app/src/ui/composer/mod.rs:3011
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "有序列表（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2886
+#: app/src/ui/composer/mod.rs:3016
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:3032
 msgid "Align Left"
 msgstr "左对齐"
 
-#: app/src/ui/composer/mod.rs:2903
+#: app/src/ui/composer/mod.rs:3033
 msgid "Align Center"
 msgstr "居中对齐"
 
-#: app/src/ui/composer/mod.rs:2904
+#: app/src/ui/composer/mod.rs:3034
 msgid "Align Right"
 msgstr "右对齐"
 
-#: app/src/ui/composer/mod.rs:2905
+#: app/src/ui/composer/mod.rs:3035
 msgid "Justify"
 msgstr "两端对齐"
 
-#: app/src/ui/composer/mod.rs:2916 app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:3046 app/src/ui/composer/mod.rs:3050
 msgid "Alignment"
 msgstr "对齐方式"
 
-#: app/src/ui/composer/mod.rs:2931
+#: app/src/ui/composer/mod.rs:3061
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "插入图片（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2941
+#: app/src/ui/composer/mod.rs:3071
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2942
+#: app/src/ui/composer/mod.rs:3072
 msgid "Heading 1"
 msgstr "标题 1"
 
-#: app/src/ui/composer/mod.rs:2943
+#: app/src/ui/composer/mod.rs:3073
 msgid "Heading 2"
 msgstr "标题 2"
 
-#: app/src/ui/composer/mod.rs:2944
+#: app/src/ui/composer/mod.rs:3074
 msgid "Heading 3"
 msgstr "标题 3"
 
-#: app/src/ui/composer/mod.rs:2945
+#: app/src/ui/composer/mod.rs:3075
 msgid "Code Block"
 msgstr "代码块"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:3089
 msgid "Turn Markdown into Formatting"
 msgstr "将 Markdown 转为格式"
 
-#: app/src/ui/composer/mod.rs:2963
+#: app/src/ui/composer/mod.rs:3093
 msgid "Clear Formatting"
 msgstr "清除格式"
 
-#: app/src/ui/composer/mod.rs:2969
+#: app/src/ui/composer/mod.rs:3099
 msgid "Write in Markdown"
 msgstr "以 Markdown 撰写"
 
-#: app/src/ui/composer/mod.rs:2976 app/src/ui/composer/mod.rs:2980
+#: app/src/ui/composer/mod.rs:3106 app/src/ui/composer/mod.rs:3110
 msgid "More Formatting"
 msgstr "更多格式"
 
-#: app/src/ui/composer/mod.rs:3038
+#: app/src/ui/composer/mod.rs:3168
 msgid "Add a Link"
 msgstr "添加链接"
 
-#: app/src/ui/composer/mod.rs:3044 app/src/ui/theme_gallery.rs:729
+#: app/src/ui/composer/mod.rs:3174 app/src/ui/theme_gallery.rs:736
 msgid "Text"
 msgstr "文本"
 
-#: app/src/ui/composer/mod.rs:3056
+#: app/src/ui/composer/mod.rs:3186
 msgid "Add Link"
 msgstr "添加链接"
 
-#: app/src/ui/composer/mod.rs:3092
+#: app/src/ui/composer/mod.rs:3222
 msgid "Markdown formatted"
 msgstr "已应用 Markdown 格式"
 
-#: app/src/ui/composer/mod.rs:3235
+#: app/src/ui/composer/mod.rs:3361
 msgid "Pasted as rich text"
 msgstr "已粘贴为富文本"
 
-#: app/src/ui/composer/mod.rs:3236
+#: app/src/ui/composer/mod.rs:3362
 msgid "Paste as Plain Text"
 msgstr "粘贴为纯文本"
 
-#: app/src/ui/composer/mod.rs:3270
+#: app/src/ui/composer/mod.rs:3396
 msgid "Editing as Markdown"
 msgstr "以 Markdown 编辑"
 
-#: app/src/ui/composer/mod.rs:3326
+#: app/src/ui/composer/mod.rs:3452
 msgid "Images"
 msgstr "图片"
 
-#: app/src/ui/composer/mod.rs:3331
+#: app/src/ui/composer/mod.rs:3457
 msgid "Insert Image"
 msgstr "插入图片"
 
-#: app/src/ui/composer/mod.rs:3378
-msgid "Could not read the file: {reason}"
-msgstr "无法读取文件：{reason}"
+#: app/src/ui/composer/mod.rs:3514 app/src/ui/key_import.rs:388
+msgid "Could not read {file}: {reason}"
+msgstr "无法读取 {file}：{reason}"
 
-#: app/src/ui/composer/mod.rs:3452
+#: app/src/ui/composer/mod.rs:3611
 msgid "No Templates Yet"
 msgstr "尚无模板"
 
-#: app/src/ui/composer/mod.rs:3502
+#: app/src/ui/composer/mod.rs:3666
 msgid "Save as Template"
 msgstr "保存为模板"
 
-#: app/src/ui/composer/mod.rs:3504
+#: app/src/ui/composer/mod.rs:3668
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "每次使用时，会填入 {{first_name}} 等占位符。"
 
-#: app/src/ui/composer/mod.rs:3532 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3696 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "请为模板命名"
 
-#: app/src/ui/composer/mod.rs:3540
+#: app/src/ui/composer/mod.rs:3705
+msgid "Template saved without its pictures"
+msgstr "模板已保存，但不含图片"
+
+#: app/src/ui/composer/mod.rs:3706
 msgid "Template saved"
 msgstr "已保存模板"
 
-#: app/src/ui/composer/mod.rs:3543
+#: app/src/ui/composer/mod.rs:3710
 msgid "Template not saved: {reason}"
 msgstr "未保存模板：{reason}"
 
-#: app/src/ui/composer/mod.rs:3666
+#: app/src/ui/composer/mod.rs:3833
 msgid "This looks like Markdown"
 msgstr "内容看起来像 Markdown"
 
-#: app/src/ui/composer/mod.rs:3672
+#: app/src/ui/composer/mod.rs:3839
 msgid "Format"
 msgstr "应用格式"
 
-#: app/src/ui/composer/mod.rs:3673
+#: app/src/ui/composer/mod.rs:3840
 msgid "Turn the Markdown into rich text"
 msgstr "将 Markdown 转为富文本"
 
-#: app/src/ui/composer/mod.rs:3679 app/src/ui/composer/mod.rs:3683
+#: app/src/ui/composer/mod.rs:3846 app/src/ui/composer/mod.rs:3850
 msgid "Dismiss"
 msgstr "关闭"
 
-#: app/src/ui/composer/mod.rs:3745 app/src/ui/composer/mod.rs:3760
+#: app/src/ui/composer/mod.rs:3912 app/src/ui/composer/mod.rs:3927
 msgid "Yellow"
 msgstr "黄色"
 
-#: app/src/ui/composer/mod.rs:3747
+#: app/src/ui/composer/mod.rs:3914
 msgid "Teal"
 msgstr "蓝绿色"
 
-#: app/src/ui/composer/mod.rs:3749
+#: app/src/ui/composer/mod.rs:3916
 msgid "Pink"
 msgstr "粉红色"
 
-#: app/src/ui/composer/mod.rs:3750 app/src/ui/composer/mod.rs:3763
+#: app/src/ui/composer/mod.rs:3917 app/src/ui/composer/mod.rs:3930
 msgid "Purple"
 msgstr "紫色"
 
-#: app/src/ui/composer/mod.rs:3751 app/src/ui/composer/mod.rs:3759
+#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3926
 msgid "Orange"
 msgstr "橙色"
 
-#: app/src/ui/composer/mod.rs:3752 app/src/ui/composer/mod.rs:3757
+#: app/src/ui/composer/mod.rs:3919 app/src/ui/composer/mod.rs:3924
 msgid "Gray"
 msgstr "灰色"
 
-#: app/src/ui/composer/mod.rs:3756
+#: app/src/ui/composer/mod.rs:3923
 msgid "Black"
 msgstr "黑色"
 
-#: app/src/ui/composer/mod.rs:3853 app/src/ui/composer/mod.rs:3856
+#: app/src/ui/composer/mod.rs:4022 app/src/ui/composer/mod.rs:4025
 msgid "No Color"
 msgstr "无颜色"
 
-#: app/src/ui/composer/mod.rs:3981
+#: app/src/ui/composer/mod.rs:4154
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "草稿会留在此电脑上，稍后可在这里继续撰写。"
 
-#: app/src/ui/composer/mod.rs:3985
+#: app/src/ui/composer/mod.rs:4158
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "草稿会保留在 {provider} 中，稍后可在任何设备上继续撰写。"
 
-#: app/src/ui/composer/mod.rs:3989
+#: app/src/ui/composer/mod.rs:4162
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "草稿会保存在您的账号中，方便您稍后在任何设备上完成。"
 
-#: app/src/ui/composer/recipients.rs:219
+#: app/src/ui/composer/recipients.rs:228
 msgid "{recipient}, not an address"
 msgstr "{recipient}，不是地址"
 
-#: app/src/ui/composer/recipients.rs:390
+#: app/src/ui/composer/recipients.rs:400
 msgid "Move to To"
 msgstr "移到收件人"
 
-#: app/src/ui/composer/recipients.rs:391
+#: app/src/ui/composer/recipients.rs:401
 msgid "Move to Cc"
 msgstr "移到抄送"
 
-#: app/src/ui/composer/recipients.rs:392
+#: app/src/ui/composer/recipients.rs:402
 msgid "Move to Bcc"
 msgstr "移到密送"
 
-#: app/src/ui/composer/recipients.rs:608
+#: app/src/ui/composer/recipients.rs:614
 msgid "Remove {recipient}"
 msgstr "移除 {recipient}"
 
-#: app/src/ui/composer/recipients.rs:622
+#: app/src/ui/composer/recipients.rs:628
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "按 Delete 移除，按菜单键移动"
 
@@ -4098,24 +4113,24 @@ msgstr "按 Delete 移除，按菜单键移动"
 msgid "Picture"
 msgstr "图片"
 
-#: app/src/ui/composer/spell.rs:669
+#: app/src/ui/composer/spell.rs:670
 msgid "No Suggestions"
 msgstr "没有建议"
 
-#: app/src/ui/composer/spell.rs:681
+#: app/src/ui/composer/spell.rs:682
 msgid "Add to Dictionary"
 msgstr "加入词典"
 
-#: app/src/ui/composer/spell.rs:682
+#: app/src/ui/composer/spell.rs:683
 msgid "Ignore"
 msgstr "忽略"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:258
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:266
 msgid "Contact"
 msgstr "联系人"
 
 #: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
-#: app/src/ui/contacts/person.rs:397 app/src/ui/contacts/person.rs:879
+#: app/src/ui/contacts/person.rs:397 app/src/ui/contacts/person.rs:855
 msgid "Email"
 msgstr "电子邮件"
 
@@ -4124,22 +4139,23 @@ msgstr "电子邮件"
 msgid "Other email"
 msgstr "其他电子邮件"
 
-#: app/src/ui/contact_card.rs:138 app/src/ui/contacts/editor.rs:333
-#: app/src/ui/contacts/person.rs:424 app/src/ui/contacts/person.rs:885
+#: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:333
+#: app/src/ui/contacts/ops.rs:155 app/src/ui/contacts/person.rs:424
+#: app/src/ui/contacts/person.rs:861
 msgid "Phone"
 msgstr "电话"
 
-#: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:270
+#: app/src/ui/contact_card.rs:186 app/src/ui/contacts/person.rs:270
 #: app/src/ui/sidebar.rs:1735
 msgid "Remove from VIPs"
 msgstr "从 VIP 移除"
 
-#: app/src/ui/contact_card.rs:180 app/src/ui/contacts/person.rs:272
+#: app/src/ui/contact_card.rs:188 app/src/ui/contacts/person.rs:272
 msgid "Add to VIPs"
 msgstr "加入 VIP"
 
-#: app/src/ui/contact_card.rs:191 app/src/ui/contacts/person.rs:310
-#: app/src/ui/contacts/person.rs:1137
+#: app/src/ui/contact_card.rs:201 app/src/ui/contacts/person.rs:310
+#: app/src/ui/contacts/person.rs:1142
 msgid "All Their Mail"
 msgstr "此发件人的所有邮件"
 
@@ -4152,7 +4168,7 @@ msgid "Full name"
 msgstr "全名"
 
 #: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/person.rs:386
-#: app/src/ui/contacts/person.rs:882
+#: app/src/ui/contacts/person.rs:858
 msgid "Organization"
 msgstr "组织"
 
@@ -4252,8 +4268,8 @@ msgstr "邮政地址"
 msgid "Websites"
 msgstr "网站"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/person.rs:489
-#: app/src/ui/contacts/side.rs:121
+#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/ops.rs:209
+#: app/src/ui/contacts/person.rs:489 app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "分组"
 
@@ -4273,71 +4289,71 @@ msgstr ""
 "新联系人会保存到一个账户。其他账户不会得到副本。请添加姓名或电子邮件。填写其"
 "中一项之前，保存保持关闭。"
 
-#: app/src/ui/contacts/editor.rs:530
+#: app/src/ui/contacts/editor.rs:536
 msgid "Unsaved changes"
 msgstr "有未保存的更改"
 
-#: app/src/ui/contacts/editor.rs:564 app/src/ui/contacts/mod.rs:243
+#: app/src/ui/contacts/editor.rs:570 app/src/ui/contacts/mod.rs:251
 #: app/src/ui/contacts/person.rs:180 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "返回"
 
-#: app/src/ui/contacts/editor.rs:581 app/src/ui/contacts/mod.rs:1416
+#: app/src/ui/contacts/editor.rs:587 app/src/ui/contacts/mod.rs:1434
 msgid "New contact"
 msgstr "新建联系人"
 
-#: app/src/ui/contacts/editor.rs:583
+#: app/src/ui/contacts/editor.rs:589
 msgid "Edit contact"
 msgstr "编辑联系人"
 
-#: app/src/ui/contacts/editor.rs:639 app/src/ui/contacts/mod.rs:1153
-#: app/src/ui/contacts/person.rs:1209
+#: app/src/ui/contacts/editor.rs:645 app/src/ui/contacts/mod.rs:1171
+#: app/src/ui/contacts/person.rs:1222
 msgid "Turn contacts on for an account first."
 msgstr "请先为一个账户开启联系人。"
 
-#: app/src/ui/contacts/editor.rs:643 app/src/ui/contacts/editor.rs:648
-#: app/src/ui/contacts/person.rs:1206 app/src/ui/contacts/person.rs:1213
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/editor.rs:654
+#: app/src/ui/contacts/person.rs:1219 app/src/ui/contacts/person.rs:1226
 msgid "Save to"
 msgstr "保存到"
 
-#: app/src/ui/contacts/editor.rs:668
+#: app/src/ui/contacts/editor.rs:674
 msgid "Which account"
 msgstr "哪个账户"
 
-#: app/src/ui/contacts/editor.rs:707
+#: app/src/ui/contacts/editor.rs:713
 msgid "Replace Photo"
 msgstr "更换照片"
 
-#: app/src/ui/contacts/editor.rs:709
+#: app/src/ui/contacts/editor.rs:715
 msgid "Add Photo"
 msgstr "添加照片"
 
-#: app/src/ui/contacts/editor.rs:713
+#: app/src/ui/contacts/editor.rs:719
 msgid "Remove Photo"
 msgstr "移除照片"
 
-#: app/src/ui/contacts/editor.rs:774 app/src/ui/contacts/person.rs:803
+#: app/src/ui/contacts/editor.rs:780 app/src/ui/contacts/person.rs:779
 msgid "Delete {name} from {account}"
 msgstr "从 {account} 删除 {name}"
 
-#: app/src/ui/contacts/editor.rs:830
+#: app/src/ui/contacts/editor.rs:837
 msgid "Enter a name or an email address."
 msgstr "请输入姓名或电子邮件地址。"
 
-#: app/src/ui/contacts/editor.rs:836
+#: app/src/ui/contacts/editor.rs:843
 msgid "Enter a valid email address."
 msgstr "请输入有效的电子邮件地址。"
 
-#: app/src/ui/contacts/editor.rs:839
+#: app/src/ui/contacts/editor.rs:846
 msgid "Contacts access for this account was turned off."
 msgstr "此账号的联系人访问已关闭。"
 
-#: app/src/ui/contacts/editor.rs:903
+#: app/src/ui/contacts/editor.rs:901 app/src/ui/contacts/editor.rs:925
 msgid "Could not save the contact: {reason}"
 msgstr "无法保存联系人：{reason}"
 
-#: app/src/ui/contacts/editor.rs:948
+#: app/src/ui/contacts/editor.rs:970
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -4347,7 +4363,7 @@ msgstr ""
 "{other_account} 仍有 {other}，关联不会更改那条记录。点按“保存”之前不会写入任"
 "何内容。"
 
-#: app/src/ui/contacts/editor.rs:959
+#: app/src/ui/contacts/editor.rs:981
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -4355,11 +4371,11 @@ msgstr ""
 "正在编辑 {account} 中 {name} 的联系人。{other_account} 保留 {other}。点按“保"
 "存”之前不会写入任何内容。"
 
-#: app/src/ui/contacts/editor.rs:982
+#: app/src/ui/contacts/editor.rs:1004
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr "正在编辑 {account} 中的联系人。点按“保存”之前不会写入任何内容。"
 
-#: app/src/ui/contacts/editor.rs:988
+#: app/src/ui/contacts/editor.rs:1010
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -4370,59 +4386,59 @@ msgstr[0] ""
 "正在编辑 {account} 中的联系人。{others} 保留自己的联系人。点按“保存”之前不会"
 "写入任何内容。"
 
-#: app/src/ui/contacts/mod.rs:196 app/src/ui/contacts/mod.rs:252
+#: app/src/ui/contacts/mod.rs:204 app/src/ui/contacts/mod.rs:260
 #: app/src/ui/contacts_prefs.rs:277 app/src/ui/contacts_prefs.rs:292
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4156
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4168
 msgid "Contacts"
 msgstr "联系人"
 
-#: app/src/ui/contacts/mod.rs:232 app/src/ui/contacts/side.rs:193
+#: app/src/ui/contacts/mod.rs:240 app/src/ui/contacts/side.rs:193
 msgid "Turn Off Contacts"
 msgstr "关闭联系人"
 
-#: app/src/ui/contacts/mod.rs:308
+#: app/src/ui/contacts/mod.rs:316
 msgid "Turn on Contacts for your Google project"
 msgstr "为您的 Google 项目开启联系人"
 
-#: app/src/ui/contacts/mod.rs:326 app/src/ui/contacts/mod.rs:331
+#: app/src/ui/contacts/mod.rs:334 app/src/ui/contacts/mod.rs:339
 msgid "Show Lists"
 msgstr "显示列表"
 
-#: app/src/ui/contacts/mod.rs:495
+#: app/src/ui/contacts/mod.rs:503
 msgid "Selected"
 msgstr "已选择"
 
-#: app/src/ui/contacts/mod.rs:770
+#: app/src/ui/contacts/mod.rs:788
 msgid "Could not load contacts: {reason}"
 msgstr "无法加载联系人：{reason}"
 
-#: app/src/ui/contacts/mod.rs:915
+#: app/src/ui/contacts/mod.rs:933
 msgid "Deletes {name} in {account}"
 msgstr "删除 {account} 中的 {name}"
 
-#: app/src/ui/contacts/mod.rs:941
+#: app/src/ui/contacts/mod.rs:959
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "保留两个联系人。不会删除任何内容。"
 
-#: app/src/ui/contacts/mod.rs:974
+#: app/src/ui/contacts/mod.rs:992
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "在 {count} 封邮件中出现"
 
-#: app/src/ui/contacts/mod.rs:1100 app/src/ui/contacts/mod.rs:1152
+#: app/src/ui/contacts/mod.rs:1118 app/src/ui/contacts/mod.rs:1170
 msgid "Contacts are off"
 msgstr "联系人已关闭"
 
-#: app/src/ui/contacts/mod.rs:1104
+#: app/src/ui/contacts/mod.rs:1122
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
 msgstr "{account} 将通讯录保存在这台电脑上。开启联系人即可在此显示。"
 
-#: app/src/ui/contacts/mod.rs:1108
+#: app/src/ui/contacts/mod.rs:1126
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -4431,187 +4447,197 @@ msgstr ""
 "{account} 可以保存通讯录。该通讯录在服务器上，不在这台电脑上。开启联系人即可"
 "复制到这里。之后关闭联系人会删除该副本。"
 
-#: app/src/ui/contacts/mod.rs:1121
+#: app/src/ui/contacts/mod.rs:1139
 msgid "No matching contacts"
 msgstr "没有匹配的联系人"
 
-#: app/src/ui/contacts/mod.rs:1122
+#: app/src/ui/contacts/mod.rs:1140
 msgid "Nothing matches that search."
 msgstr "没有符合搜索的内容。"
 
-#: app/src/ui/contacts/mod.rs:1128
+#: app/src/ui/contacts/mod.rs:1146
 msgid "No shared addresses"
 msgstr "没有共用的地址"
 
-#: app/src/ui/contacts/mod.rs:1130
+#: app/src/ui/contacts/mod.rs:1148
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
 msgstr "同一账户中没有两个联系人共用地址。没有等待删除的内容。"
 
-#: app/src/ui/contacts/mod.rs:1135
+#: app/src/ui/contacts/mod.rs:1153
 msgid "No close names"
 msgstr "没有相近的名称"
 
-#: app/src/ui/contacts/mod.rs:1136
+#: app/src/ui/contacts/mod.rs:1154
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr "没有两个账户含有尚未关联的相近名称。"
 
-#: app/src/ui/contacts/mod.rs:1140
+#: app/src/ui/contacts/mod.rs:1158
 msgid "Everyone is a contact"
 msgstr "所有人都已是联系人"
 
-#: app/src/ui/contacts/mod.rs:1141
+#: app/src/ui/contacts/mod.rs:1159
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr "邮箱见过的所有人都已保存为联系人。"
 
-#: app/src/ui/contacts/mod.rs:1145
+#: app/src/ui/contacts/mod.rs:1163
 msgid "No VIPs yet"
 msgstr "还没有 VIP"
 
-#: app/src/ui/contacts/mod.rs:1147
+#: app/src/ui/contacts/mod.rs:1165
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr "在某人的页面把他加入 VIP，即可从此列表打开。"
 
-#: app/src/ui/contacts/mod.rs:1157
+#: app/src/ui/contacts/mod.rs:1175
 msgid "No contacts yet"
 msgstr "还没有联系人"
 
-#: app/src/ui/contacts/mod.rs:1159
+#: app/src/ui/contacts/mod.rs:1177
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr "此账户的联系人已开启。尚未向这台电脑复制任何内容。"
 
-#: app/src/ui/contacts/mod.rs:1184
+#: app/src/ui/contacts/mod.rs:1202
 msgid "Turn On"
 msgstr "开启"
 
-#: app/src/ui/contacts/mod.rs:1212
+#: app/src/ui/contacts/mod.rs:1230
 msgid "Contacts are on for {account}."
 msgstr "{account} 的联系人已开启。"
 
-#: app/src/ui/contacts/mod.rs:1213
+#: app/src/ui/contacts/mod.rs:1231
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr "已为 {account} 开启联系人。这台电脑上的通讯录为空。"
 
-#: app/src/ui/contacts/mod.rs:1235
+#: app/src/ui/contacts/mod.rs:1253
 msgid "Turn Off Contacts?"
 msgstr "关闭联系人？"
 
-#: app/src/ui/contacts/mod.rs:1238
+#: app/src/ui/contacts/mod.rs:1256
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
 msgstr "关闭 {account} 的联系人？联系人仍保存在这台电脑上，重新开启后会恢复。"
 
-#: app/src/ui/contacts/mod.rs:1240
+#: app/src/ui/contacts/mod.rs:1258
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
 msgstr "关闭 {account} 的联系人？联系人将从这台电脑上移除；服务器会保留它们。"
 
-#: app/src/ui/contacts/mod.rs:1247 app/src/ui/seasonal/mod.rs:394
+#: app/src/ui/contacts/mod.rs:1265 app/src/ui/seasonal/mod.rs:394
 msgid "Turn Off"
 msgstr "关闭"
 
-#: app/src/ui/contacts/mod.rs:1274
+#: app/src/ui/contacts/mod.rs:1292
 msgid "Contacts are off for {account}."
 msgstr "已关闭 {account} 的联系人。"
 
-#: app/src/ui/contacts/mod.rs:1351
+#: app/src/ui/contacts/mod.rs:1369
 msgid "Search same address"
 msgstr "搜索相同地址"
 
-#: app/src/ui/contacts/mod.rs:1352
+#: app/src/ui/contacts/mod.rs:1370
 msgid "Search same person"
 msgstr "搜索同一个人"
 
-#: app/src/ui/contacts/mod.rs:1353
+#: app/src/ui/contacts/mod.rs:1371
 msgid "Search correspondents"
 msgstr "搜索通信联系人"
 
-#: app/src/ui/contacts/mod.rs:1354
+#: app/src/ui/contacts/mod.rs:1372
 msgid "Search contacts"
 msgstr "搜索联系人"
 
-#: app/src/ui/contacts/mod.rs:1363
+#: app/src/ui/contacts/mod.rs:1381
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "已选择 {count} 个"
 
-#: app/src/ui/contacts/mod.rs:1380
+#: app/src/ui/contacts/mod.rs:1398
 msgid "Delete {count}"
 msgstr "删除 {count} 项"
 
-#: app/src/ui/contacts/mod.rs:1403
+#: app/src/ui/contacts/mod.rs:1421
 msgid "Select several contacts"
 msgstr "选择多个联系人"
 
-#: app/src/ui/contacts/mod.rs:1440 app/src/ui/contacts/mod.rs:1464
+#: app/src/ui/contacts/mod.rs:1458 app/src/ui/contacts/mod.rs:1482
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} 人"
 
-#: app/src/ui/contacts/mod.rs:1451
+#: app/src/ui/contacts/mod.rs:1469
 msgid "{count} of {total}"
 msgstr "{total} 人中的 {count} 人"
 
-#: app/src/ui/contacts/mod.rs:1460 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1478 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "所有联系人"
 
-#: app/src/ui/contacts/mod.rs:1462 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1480 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1722 app/src/ui/sidebar.rs:1724
 #: app/src/ui/sidebar.rs:2352 app/src/ui/sidebar.rs:2354
 msgid "VIPs"
 msgstr "VIP"
 
-#: app/src/ui/contacts/mod.rs:1470 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1488 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "来自邮件"
 
-#: app/src/ui/contacts/mod.rs:1470
+#: app/src/ui/contacts/mod.rs:1488
 msgid "Not contacts yet"
 msgstr "尚未成为联系人"
 
-#: app/src/ui/contacts/mod.rs:1472 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1490 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "相同地址"
 
-#: app/src/ui/contacts/mod.rs:1477 app/src/ui/contacts/mod.rs:1490
+#: app/src/ui/contacts/mod.rs:1495 app/src/ui/contacts/mod.rs:1508
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} 对"
 
-#: app/src/ui/contacts/mod.rs:1485 app/src/ui/contacts/person.rs:948
+#: app/src/ui/contacts/mod.rs:1503 app/src/ui/contacts/person.rs:953
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "同一个人"
 
-#: app/src/ui/contacts/mod.rs:1700
+#: app/src/ui/contacts/mod.rs:1624
+msgid "{count} contact could not be deleted: {reason}"
+msgid_plural "{count} contacts could not be deleted: {reason}"
+msgstr[0] "无法删除 {count} 个联系人：{reason}"
+
+#: app/src/ui/contacts/mod.rs:1734
 msgid "Discard Contact Changes?"
 msgstr "舍弃对联系人的更改？"
 
-#: app/src/ui/contacts/mod.rs:1701
+#: app/src/ui/contacts/mod.rs:1735
 msgid "Your changes have not been saved to the account."
 msgstr "您的更改尚未保存到账号。"
 
-#: app/src/ui/contacts/mod.rs:1704
+#: app/src/ui/contacts/mod.rs:1738 app/src/ui/mod.rs:319
 msgid "Keep Editing"
 msgstr "继续编辑"
 
-#: app/src/ui/contacts/mod.rs:1768
+#: app/src/ui/contacts/mod.rs:1802
 msgid "{name} from {account}"
 msgstr "{account} 中的 {name}"
 
-#: app/src/ui/contacts/mod.rs:1777
+#: app/src/ui/contacts/mod.rs:1811
 msgid "Deleted {list}."
 msgstr "已删除{list}。"
 
-#: app/src/ui/contacts/ops.rs:105
+#: app/src/ui/contacts/ops.rs:78
 msgid "Grant contacts permission in Preferences, then try again."
 msgstr "请在首选项中授予联系人权限，然后重试。"
+
+#: app/src/ui/contacts/ops.rs:174 app/src/ui/contacts/person.rs:450
+#: app/src/ui/contacts/person.rs:1237
+msgid "Address"
+msgstr "地址"
 
 #: app/src/ui/contacts/person.rs:74
 msgid "View Photo"
@@ -4625,7 +4651,7 @@ msgstr "{name} 在 VIP 中。将其从该列表移除。"
 msgid "Add {name} to VIPs"
 msgstr "将 {name} 加入 VIP"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/contacts/person.rs:1138
+#: app/src/ui/contacts/person.rs:311 app/src/ui/contacts/person.rs:1143
 msgid "Every conversation with this person"
 msgstr "与此人的所有会话"
 
@@ -4636,10 +4662,6 @@ msgstr "新建邮件（C）"
 #: app/src/ui/contacts/person.rs:371
 msgid "Reach"
 msgstr "联系方式"
-
-#: app/src/ui/contacts/person.rs:450 app/src/ui/contacts/person.rs:1218
-msgid "Address"
-msgstr "地址"
 
 #: app/src/ui/contacts/person.rs:522
 msgid "You wrote {date}. Waiting on a reply."
@@ -4712,42 +4734,50 @@ msgstr "远程图片，已允许此发件人"
 msgid "Remote images, blocked until you allow them"
 msgstr "远程图片，在您允许之前会被阻止"
 
-#: app/src/ui/contacts/person.rs:725
+#: app/src/ui/contacts/person.rs:721
 msgid "Deleted {name} from {account}."
 msgstr "已从 {account} 删除 {name}。"
 
-#: app/src/ui/contacts/person.rs:733
+#: app/src/ui/contacts/person.rs:729
 msgid "{base} {other} still has this person."
 msgstr "{base} {other} 仍有此人。"
 
-#: app/src/ui/contacts/person.rs:787
+#: app/src/ui/contacts/person.rs:763
 msgid "Merge in {account}"
 msgstr "在 {account} 中合并"
 
-#: app/src/ui/contacts/person.rs:837
+#: app/src/ui/contacts/person.rs:813
 msgid ""
 "Both contacts use {email}. {account} keeps one contact and deletes the "
 "other. Other accounts are not changed."
 msgstr ""
 "两个联系人都使用 {email}。{account} 保留一个并删除另一个。其他账户不会更改。"
 
-#: app/src/ui/contacts/person.rs:840
+#: app/src/ui/contacts/person.rs:816
 msgid "Which contact"
 msgstr "哪个联系人"
 
-#: app/src/ui/contacts/person.rs:868
+#: app/src/ui/contacts/person.rs:844
 msgid "{account} keeps"
 msgstr "{account} 保留"
 
-#: app/src/ui/contacts/person.rs:898
+#: app/src/ui/contacts/person.rs:869
+msgid "Added from {name}"
+msgstr "来自 {name} 的新增内容"
+
+#: app/src/ui/contacts/person.rs:881
+msgid "Not kept from {name}"
+msgstr "{name} 中未保留的内容"
+
+#: app/src/ui/contacts/person.rs:902
 msgid "Deleted {name} from {account}. {kept} is the contact {account} keeps."
 msgstr "已从 {account} 删除 {name}。{account} 保留的联系人是 {kept}。"
 
-#: app/src/ui/contacts/person.rs:959
+#: app/src/ui/contacts/person.rs:964
 msgid "Link"
 msgstr "关联"
 
-#: app/src/ui/contacts/person.rs:982
+#: app/src/ui/contacts/person.rs:987
 msgid ""
 "{a} is in {account_a}. {b} is in {account_b}. The names differ, and the "
 "addresses differ. Linking keeps both contacts. All contacts shows one row."
@@ -4755,35 +4785,35 @@ msgstr ""
 "{a} 在 {account_a}。{b} 在 {account_b}。名称不同，地址也不同。关联会保留两个"
 "联系人，“所有联系人”只显示一行。"
 
-#: app/src/ui/contacts/person.rs:990
+#: app/src/ui/contacts/person.rs:995
 msgid "The two contacts"
 msgstr "两个联系人"
 
-#: app/src/ui/contacts/person.rs:1005
+#: app/src/ui/contacts/person.rs:1010
 msgid "Name in All contacts"
 msgstr "“所有联系人”中的名称"
 
-#: app/src/ui/contacts/person.rs:1029
+#: app/src/ui/contacts/person.rs:1034
 msgid "All contacts will show"
 msgstr "“所有联系人”将显示"
 
-#: app/src/ui/contacts/person.rs:1041
+#: app/src/ui/contacts/person.rs:1046
 msgid "One row, two accounts"
 msgstr "一行，两个账户"
 
-#: app/src/ui/contacts/person.rs:1104
+#: app/src/ui/contacts/person.rs:1109
 msgid "All contacts now shows one row for {name}. Nothing was deleted."
 msgstr "“所有联系人”现在为 {name} 显示一行。没有删除任何内容。"
 
-#: app/src/ui/contacts/person.rs:1150
+#: app/src/ui/contacts/person.rs:1163
 msgid "Save to Contacts"
 msgstr "保存到联系人"
 
-#: app/src/ui/contacts/person.rs:1168
+#: app/src/ui/contacts/person.rs:1181
 msgid "Not a contact"
 msgstr "不是联系人"
 
-#: app/src/ui/contacts/person.rs:1172
+#: app/src/ui/contacts/person.rs:1185
 msgid ""
 "From mail lists people the mailbox has seen who are not saved as contacts. "
 "Seen in {count} message. Saving writes a contact into the account you pick."
@@ -4794,31 +4824,31 @@ msgstr[0] ""
 "“来自邮件”列出邮箱见过但尚未保存为联系人的人。在 {count} 封邮件中出现。保存会"
 "在您选择的账户中创建联系人。"
 
-#: app/src/ui/contacts/person.rs:1190
+#: app/src/ui/contacts/person.rs:1203
 msgid "Latest message"
 msgstr "最新邮件"
 
-#: app/src/ui/contacts/person.rs:1222
+#: app/src/ui/contacts/person.rs:1241
 msgid "From the messages"
 msgstr "来自邮件"
 
-#: app/src/ui/contacts/person.rs:1253
+#: app/src/ui/contacts/person.rs:1272
 msgid "Saved {name} to {account}."
 msgstr "已将 {name} 保存到 {account}。"
 
-#: app/src/ui/contacts/person.rs:1329
+#: app/src/ui/contacts/person.rs:1348
 msgid "No organization, no phone"
 msgstr "无单位，无电话"
 
-#: app/src/ui/contacts/person.rs:1331
+#: app/src/ui/contacts/person.rs:1350
 msgid "Organization {value}"
 msgstr "单位 {value}"
 
-#: app/src/ui/contacts/person.rs:1332
+#: app/src/ui/contacts/person.rs:1351
 msgid "Phone {value}"
 msgstr "电话 {value}"
 
-#: app/src/ui/contacts/person.rs:1397
+#: app/src/ui/contacts/person.rs:1416
 msgid ""
 "All contacts uses the name {name}. {account_a} still has its contact, and "
 "{account_b} still has {other}."
@@ -4826,23 +4856,23 @@ msgstr ""
 "“所有联系人”使用名称 {name}。{account_a} 仍有自己的联系人，{account_b} 仍有 "
 "{other}。"
 
-#: app/src/ui/contacts/person.rs:1428
+#: app/src/ui/contacts/person.rs:1447
 msgid ""
 "The chip is the account. {others} has its own contact for this person, and "
 "editing here changes {account}."
 msgstr "标签是账户。{others} 有此人的独立联系人，在这里编辑会更改 {account}。"
 
-#: app/src/ui/contacts/person.rs:1436
+#: app/src/ui/contacts/person.rs:1455
 msgid ""
 "VIPs are people you mark, so you can open them from this list. {name} is "
 "also stored in {accounts}."
 msgstr "VIP 是您标记的人，方便从此列表打开。{name} 也保存在 {accounts} 中。"
 
-#: app/src/ui/contacts/person.rs:1444
+#: app/src/ui/contacts/person.rs:1463
 msgid "VIPs are people you mark, so you can open them from this list."
 msgstr "VIP 是您标记的人，方便从此列表打开。"
 
-#: app/src/ui/contacts/person.rs:1447
+#: app/src/ui/contacts/person.rs:1466
 msgid "One person, stored in {accounts}. Each account keeps its own contact."
 msgstr "一个人，保存在 {accounts} 中。每个账户保留自己的联系人。"
 
@@ -5023,7 +5053,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4166
+#: app/src/ui/window.rs:4178
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -5051,7 +5081,7 @@ msgid "Archive"
 msgstr "归档"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:1377
-#: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:598
+#: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:600
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "标记为已读"
@@ -5296,7 +5326,7 @@ msgstr "用户名和密码留空时，将使用 {account} 的登录信息。"
 msgid "Calendar and Contacts Servers"
 msgstr "日历与联系人服务器"
 
-#: app/src/ui/dav_edit.rs:152
+#: app/src/ui/dav_edit.rs:160
 msgid "Could not use that server: {reason}"
 msgstr "无法使用该服务器：{reason}"
 
@@ -5643,7 +5673,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4393
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4405
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -6035,10 +6065,6 @@ msgid "And {count} more"
 msgid_plural "And {count} more"
 msgstr[0] "以及其他 {count} 个"
 
-#: app/src/ui/key_import.rs:388
-msgid "Could not read {file}: {reason}"
-msgstr "无法读取 {file}：{reason}"
-
 #: app/src/ui/link_preview.rs:29
 msgid "The displayed address points to a different site."
 msgstr "显示的网址指向另一个网站。"
@@ -6093,6 +6119,14 @@ msgstr "此账号尚未开始同步"
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
 msgstr "无法更改订阅：{reason}"
+
+#: app/src/ui/mod.rs:315
+msgid "Discard Changes?"
+msgstr "放弃更改？"
+
+#: app/src/ui/mod.rs:316
+msgid "What you wrote has not been saved."
+msgstr "你所写的内容尚未保存。"
 
 #: app/src/ui/moving.rs:40
 msgid "The mail is already there"
@@ -6526,7 +6560,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4140
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4152
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -7096,7 +7130,7 @@ msgstr "此账号"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4173 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4185 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "首选项"
 
@@ -7308,7 +7342,7 @@ msgid "Run All Rules Now"
 msgstr "立即运行所有规则"
 
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
-#: app/src/ui/rules.rs:692
+#: app/src/ui/rules.rs:694
 msgid "New Rule"
 msgstr "新建规则"
 
@@ -7320,200 +7354,200 @@ msgstr "没有规则"
 msgid "Rules for {account}"
 msgstr "{account} 的规则"
 
-#: app/src/ui/rules.rs:235 app/src/ui/vacation.rs:100
+#: app/src/ui/rules.rs:235 app/src/ui/vacation.rs:102
 msgid "This account is not syncing yet."
 msgstr "此账号尚未开始同步。"
 
-#: app/src/ui/rules.rs:297
+#: app/src/ui/rules.rs:299
 msgid "Add Rule"
 msgstr "添加规则"
 
-#: app/src/ui/rules.rs:325
+#: app/src/ui/rules.rs:327
 msgid "Made elsewhere. Change it where you made it."
 msgstr "在其他程序创建。请至原处更改。"
 
-#: app/src/ui/rules.rs:348
+#: app/src/ui/rules.rs:350
 msgid "On this computer, while Penguin Mail is open"
 msgstr "在此电脑上，Penguin Mail 打开时"
 
-#: app/src/ui/rules.rs:358
+#: app/src/ui/rules.rs:360
 msgid "Off: its folder is not on this server"
 msgstr "已停用：此服务器上没有其文件夹"
 
-#: app/src/ui/rules.rs:368
+#: app/src/ui/rules.rs:370
 msgid "Edit the rule for {mail}"
 msgstr "编辑 {mail} 的规则"
 
-#: app/src/ui/rules.rs:379
+#: app/src/ui/rules.rs:381
 msgid "Delete Rule"
 msgstr "删除规则"
 
-#: app/src/ui/rules.rs:386
+#: app/src/ui/rules.rs:388
 msgid "Delete the rule for {mail}"
 msgstr "删除 {mail} 的规则"
 
-#: app/src/ui/rules.rs:404
+#: app/src/ui/rules.rs:406
 msgid "Rules Written Elsewhere"
 msgstr "在其他程序撰写的规则"
 
-#: app/src/ui/rules.rs:406
+#: app/src/ui/rules.rs:408
 msgid ""
 "Penguin Mail keeps these as they are. Change them where they were written."
 msgstr "Penguin Mail 会保留这些规则。请至原先撰写规则的程序更改。"
 
-#: app/src/ui/rules.rs:437
+#: app/src/ui/rules.rs:439
 msgid "Rule deleted"
 msgstr "已删除规则"
 
-#: app/src/ui/rules.rs:441
+#: app/src/ui/rules.rs:443
 msgid "Could not delete the rule: {reason}"
 msgstr "无法删除规则：{reason}"
 
-#: app/src/ui/rules.rs:449
+#: app/src/ui/rules.rs:451
 msgid "Could Not Load the Rules"
 msgstr "无法加载规则"
 
-#: app/src/ui/rules.rs:458
+#: app/src/ui/rules.rs:460
 msgid "Allow Rules"
 msgstr "允许规则"
 
-#: app/src/ui/rules.rs:492
+#: app/src/ui/rules.rs:494
 msgid "Subject Contains"
 msgstr "主题包含"
 
-#: app/src/ui/rules.rs:493
+#: app/src/ui/rules.rs:495
 msgid "Has the Words"
 msgstr "包含文本"
 
-#: app/src/ui/rules.rs:494
+#: app/src/ui/rules.rs:496
 msgid "Doesn't Have"
 msgstr "不包含"
 
-#: app/src/ui/rules.rs:496
+#: app/src/ui/rules.rs:498
 msgid "Any Sender"
 msgstr "任何发件人"
 
-#: app/src/ui/rules.rs:496
+#: app/src/ui/rules.rs:498
 msgid "Sender Contains"
 msgstr "发件人包含"
 
-#: app/src/ui/rules.rs:498 app/src/ui/rules.rs:517
+#: app/src/ui/rules.rs:500 app/src/ui/rules.rs:519
 msgid "Sender Domain"
 msgstr "发件人域名"
 
-#: app/src/ui/rules.rs:501
+#: app/src/ui/rules.rs:503
 msgid "Match Sender"
 msgstr "匹配发件人"
 
-#: app/src/ui/rules.rs:507
+#: app/src/ui/rules.rs:509
 msgid "Include Subdomains"
 msgstr "包含子域名"
 
-#: app/src/ui/rules.rs:509
+#: app/src/ui/rules.rs:511
 msgid "For example, example.com also matches lists.example.com."
 msgstr "例如，example.com 也匹配 lists.example.com。"
 
-#: app/src/ui/rules.rs:524
+#: app/src/ui/rules.rs:526
 msgid "Has an Attachment"
 msgstr "有附件"
 
-#: app/src/ui/rules.rs:526
+#: app/src/ui/rules.rs:528
 msgid "When Mail Matches"
 msgstr "邮件符合条件时"
 
-#: app/src/ui/rules.rs:527
+#: app/src/ui/rules.rs:529
 msgid "All selected conditions must match."
 msgstr "所选条件必须全部满足。"
 
-#: app/src/ui/rules.rs:532
+#: app/src/ui/rules.rs:534
 msgid "Use This Subject"
 msgstr "使用此主题"
 
-#: app/src/ui/rules.rs:561
+#: app/src/ui/rules.rs:563
 msgid "Any Recipient"
 msgstr "任何收件人"
 
-#: app/src/ui/rules.rs:564
+#: app/src/ui/rules.rs:566
 msgid "Use Recipient from Message"
 msgstr "使用邮件中的收件人"
 
-#: app/src/ui/rules.rs:597
+#: app/src/ui/rules.rs:599
 msgid "Skip the Inbox"
 msgstr "跳过收件箱"
 
-#: app/src/ui/rules.rs:599
+#: app/src/ui/rules.rs:601
 msgid "Star It"
 msgstr "加星标"
 
-#: app/src/ui/rules.rs:600
+#: app/src/ui/rules.rs:602
 msgid "Never Send to Spam"
 msgstr "始终不移至垃圾邮件"
 
-#: app/src/ui/rules.rs:601
+#: app/src/ui/rules.rs:603
 msgid "Delete It"
 msgstr "删除邮件"
 
-#: app/src/ui/rules.rs:604
+#: app/src/ui/rules.rs:606
 msgid "Apply Label"
 msgstr "应用标签"
 
-#: app/src/ui/rules.rs:604
+#: app/src/ui/rules.rs:606
 msgid "Don't Apply a Label"
 msgstr "不应用标签"
 
-#: app/src/ui/rules.rs:605
+#: app/src/ui/rules.rs:607
 msgid "Don't Move"
 msgstr "不移动"
 
-#: app/src/ui/rules.rs:605
+#: app/src/ui/rules.rs:607
 msgid "Move to Folder"
 msgstr "移至文件夹"
 
-#: app/src/ui/rules.rs:616
+#: app/src/ui/rules.rs:618
 msgid "Do This"
 msgstr "运行此操作"
 
-#: app/src/ui/rules.rs:631
+#: app/src/ui/rules.rs:633
 msgid "Based on This Message"
 msgstr "基于此邮件"
 
-#: app/src/ui/rules.rs:680
+#: app/src/ui/rules.rs:682
 msgid "This rule also does things this form can't show. Saving keeps them."
 msgstr "此规则还有此表单无法显示的操作。保存时会保留。"
 
-#: app/src/ui/rules.rs:691
+#: app/src/ui/rules.rs:693
 msgid "Edit Rule"
 msgstr "编辑规则"
 
-#: app/src/ui/rules.rs:759
+#: app/src/ui/rules.rs:761
 msgid "Enter a domain such as example.com, without @ or wildcards"
 msgstr "输入域名，如 example.com，不要带 @ 或通配符"
 
-#: app/src/ui/rules.rs:787
+#: app/src/ui/rules.rs:789
 msgid "Rule added"
 msgstr "已添加规则"
 
-#: app/src/ui/rules.rs:802 app/src/ui/rules.rs:878
+#: app/src/ui/rules.rs:804 app/src/ui/rules.rs:880
 msgid "Could not add the rule: {reason}"
 msgstr "无法添加规则：{reason}"
 
-#: app/src/ui/rules.rs:820
+#: app/src/ui/rules.rs:822
 msgid "Rule saved"
 msgstr "已保存规则"
 
-#: app/src/ui/rules.rs:825
+#: app/src/ui/rules.rs:827
 msgid "Saved, but Gmail kept the old rule too, so both run now: {reason}"
 msgstr "已保存，但 Gmail 也保留了旧规则，因此两项规则都会运行：{reason}"
 
-#: app/src/ui/rules.rs:849
+#: app/src/ui/rules.rs:851
 msgid "Could not save the rule: {reason}"
 msgstr "无法保存规则：{reason}"
 
-#: app/src/ui/rules.rs:899
+#: app/src/ui/rules.rs:901
 msgid "Replace “{script}”?"
 msgstr "是否替换「{script}」？"
 
-#: app/src/ui/rules.rs:901
+#: app/src/ui/rules.rs:903
 msgid ""
 "{provider} runs one set of rules at a time, and it runs “{script}” now. "
 "Penguin Mail's rules would take its place; “{script}” stays on the server, "
@@ -7522,7 +7556,7 @@ msgstr ""
 "{provider} 一次只运行一组规则，目前运行的是「{script}」。Penguin Mail 的规则"
 "将替换它；「{script}」会保留在服务器上，但处于停用状态。"
 
-#: app/src/ui/rules.rs:907
+#: app/src/ui/rules.rs:909
 msgid "Replace"
 msgstr "替换"
 
@@ -7907,7 +7941,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4159
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4171
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -8077,11 +8111,11 @@ msgstr "编辑智能邮箱"
 msgid "New Smart Mailbox"
 msgstr "新建智能邮箱"
 
-#: app/src/ui/smart_editor.rs:378
+#: app/src/ui/smart_editor.rs:380
 msgid "Give the mailbox a name"
 msgstr "请为邮箱命名"
 
-#: app/src/ui/smart_editor.rs:382
+#: app/src/ui/smart_editor.rs:384
 msgid "Add a condition with a value"
 msgstr "请添加条件并填入值"
 
@@ -8168,6 +8202,10 @@ msgstr "正文"
 msgid "New Template"
 msgstr "新建模板"
 
+#: app/src/ui/templates.rs:327
+msgid "Could not save the template: {reason}"
+msgstr "无法保存模板：{reason}"
+
 #: app/src/ui/theme_gallery.rs:35
 msgid "All"
 msgstr "全部"
@@ -8236,157 +8274,157 @@ msgstr "侧边栏上的文字"
 msgid "Text on cards"
 msgstr "卡片上的文字"
 
-#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:673
+#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:680
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "深色主题"
 
-#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:675
+#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:682
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "浅色主题"
 
-#: app/src/ui/theme_gallery.rs:247
+#: app/src/ui/theme_gallery.rs:253
 msgid "Import"
 msgstr "导入"
 
-#: app/src/ui/theme_gallery.rs:248
+#: app/src/ui/theme_gallery.rs:254
 msgid "Import a theme from a file"
 msgstr "从文件导入主题"
 
-#: app/src/ui/theme_gallery.rs:258
+#: app/src/ui/theme_gallery.rs:264
 msgid "Customize"
 msgstr "自定义"
 
-#: app/src/ui/theme_gallery.rs:259
+#: app/src/ui/theme_gallery.rs:265
 msgid "Change the colors of the chosen theme"
 msgstr "更改所选主题的颜色"
 
-#: app/src/ui/theme_gallery.rs:269 app/src/ui/theme_gallery.rs:274
+#: app/src/ui/theme_gallery.rs:275 app/src/ui/theme_gallery.rs:280
 msgid "Search themes"
 msgstr "搜索主题"
 
-#: app/src/ui/theme_gallery.rs:362
+#: app/src/ui/theme_gallery.rs:368
 msgid "{shown} of {total}"
 msgstr "{shown} / {total}"
 
-#: app/src/ui/theme_gallery.rs:383
+#: app/src/ui/theme_gallery.rs:389
 msgid "Skipped theme files: {files}"
 msgstr "已跳过的主题文件：{files}"
 
-#: app/src/ui/theme_gallery.rs:419 app/src/ui/theme_gallery.rs:426
+#: app/src/ui/theme_gallery.rs:425 app/src/ui/theme_gallery.rs:432
 msgid "Delete this theme"
 msgstr "删除此主题"
 
-#: app/src/ui/theme_gallery.rs:443
+#: app/src/ui/theme_gallery.rs:449
 msgid "Could not delete the theme: {reason}"
 msgstr "无法删除主题：{reason}"
 
-#: app/src/ui/theme_gallery.rs:459
+#: app/src/ui/theme_gallery.rs:465
 msgid "Deleted {name}"
 msgstr "已删除 {name}"
 
-#: app/src/ui/theme_gallery.rs:474
+#: app/src/ui/theme_gallery.rs:481
 msgid "A theme with that file name was saved since, so it was not brought back"
 msgstr "之后已保存了同名文件的主题，因此没有恢复"
 
-#: app/src/ui/theme_gallery.rs:478
+#: app/src/ui/theme_gallery.rs:485
 msgid "Could not bring the theme back: {reason}"
 msgstr "无法恢复主题：{reason}"
 
-#: app/src/ui/theme_gallery.rs:533
+#: app/src/ui/theme_gallery.rs:540
 msgid "Adjusted"
 msgstr "已调整"
 
-#: app/src/ui/theme_gallery.rs:537
+#: app/src/ui/theme_gallery.rs:544
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "Penguin Mail 更改了一种颜色，让文字保持易读"
 
-#: app/src/ui/theme_gallery.rs:545
+#: app/src/ui/theme_gallery.rs:552
 msgid "Every text color reads clearly"
 msgstr "所有文字颜色都清晰易读"
 
-#: app/src/ui/theme_gallery.rs:632
+#: app/src/ui/theme_gallery.rs:639
 msgid "Import Theme"
 msgstr "导入主题"
 
-#: app/src/ui/theme_gallery.rs:670
+#: app/src/ui/theme_gallery.rs:677
 msgid "Imported {name}"
 msgstr "已导入 {name}"
 
-#: app/src/ui/theme_gallery.rs:678
+#: app/src/ui/theme_gallery.rs:685
 msgid "Imported {name}. Find it under {slot}."
 msgstr "已导入 {name}。可在“{slot}”中找到。"
 
-#: app/src/ui/theme_gallery.rs:685
+#: app/src/ui/theme_gallery.rs:692
 msgid "Could not import {file}: {reason}"
 msgstr "无法导入 {file}：{reason}"
 
-#: app/src/ui/theme_gallery.rs:725
+#: app/src/ui/theme_gallery.rs:732
 msgid "Window"
 msgstr "窗口"
 
-#: app/src/ui/theme_gallery.rs:726
+#: app/src/ui/theme_gallery.rs:733
 msgid "Sidebar"
 msgstr "侧边栏"
 
-#: app/src/ui/theme_gallery.rs:727
+#: app/src/ui/theme_gallery.rs:734
 msgid "Page"
 msgstr "页面"
 
-#: app/src/ui/theme_gallery.rs:728
+#: app/src/ui/theme_gallery.rs:735
 msgid "Cards"
 msgstr "卡片"
 
-#: app/src/ui/theme_gallery.rs:730
+#: app/src/ui/theme_gallery.rs:737
 msgid "Secondary Text"
 msgstr "次要文字"
 
-#: app/src/ui/theme_gallery.rs:731
+#: app/src/ui/theme_gallery.rs:738
 msgid "Accent"
 msgstr "强调色"
 
-#: app/src/ui/theme_gallery.rs:833
+#: app/src/ui/theme_gallery.rs:840
 msgid "Adjusted from {ratio}:1"
 msgstr "已从 {ratio}:1 调整"
 
-#: app/src/ui/theme_gallery.rs:924
+#: app/src/ui/theme_gallery.rs:931
 msgid "{name} Copy"
 msgstr "{name} 副本"
 
-#: app/src/ui/theme_gallery.rs:932
+#: app/src/ui/theme_gallery.rs:939
 msgid "Save as New Theme"
 msgstr "另存为新主题"
 
-#: app/src/ui/theme_gallery.rs:936
+#: app/src/ui/theme_gallery.rs:943
 msgid "Export"
 msgstr "导出"
 
-#: app/src/ui/theme_gallery.rs:941
+#: app/src/ui/theme_gallery.rs:948
 msgid "Reset"
 msgstr "重置"
 
-#: app/src/ui/theme_gallery.rs:982
+#: app/src/ui/theme_gallery.rs:989
 msgid "Export Theme"
 msgstr "导出主题"
 
-#: app/src/ui/theme_gallery.rs:997
+#: app/src/ui/theme_gallery.rs:1004
 msgid "Theme exported"
 msgstr "主题已导出"
 
-#: app/src/ui/theme_gallery.rs:999
+#: app/src/ui/theme_gallery.rs:1006
 msgid "Could not export the theme: {reason}"
 msgstr "无法导出主题：{reason}"
 
-#: app/src/ui/theme_gallery.rs:1021
+#: app/src/ui/theme_gallery.rs:1028
 msgid "Theme saved"
 msgstr "主题已保存"
 
-#: app/src/ui/theme_gallery.rs:1024
+#: app/src/ui/theme_gallery.rs:1031
 msgid "Could not save the theme: {reason}"
 msgstr "无法保存主题：{reason}"
 
-#: app/src/ui/theme_gallery.rs:1079
+#: app/src/ui/theme_gallery.rs:1086
 msgid "Customize {name}"
 msgstr "自定义 {name}"
 
@@ -8394,11 +8432,11 @@ msgstr "自定义 {name}"
 msgid "Colors"
 msgstr "颜色"
 
-#: app/src/ui/themes.rs:115
+#: app/src/ui/themes.rs:117
 msgid "Off keeps your desktop's accent color, or the season's"
 msgstr "关闭后保留桌面或季节的强调色"
 
-#: app/src/ui/themes.rs:117
+#: app/src/ui/themes.rs:119
 msgid "Use the Theme's Accent"
 msgstr "使用主题的强调色"
 
@@ -8642,65 +8680,65 @@ msgstr "加载页面"
 msgid "Automatic Reply"
 msgstr "自动回复"
 
-#: app/src/ui/vacation.rs:125
+#: app/src/ui/vacation.rs:127
 msgid "Allow Automatic Replies"
 msgstr "允许自动回复"
 
-#: app/src/ui/vacation.rs:169
+#: app/src/ui/vacation.rs:176
 msgid "Automatic reply is on"
 msgstr "已启用自动回复"
 
-#: app/src/ui/vacation.rs:171
+#: app/src/ui/vacation.rs:178
 msgid "Automatic reply is off"
 msgstr "已停用自动回复"
 
-#: app/src/ui/vacation.rs:182
+#: app/src/ui/vacation.rs:189
 msgid "Could not save: {reason}"
 msgstr "无法保存：{reason}"
 
-#: app/src/ui/vacation.rs:194
+#: app/src/ui/vacation.rs:201
 msgid "Could Not Load the Automatic Reply"
 msgstr "无法加载自动回复"
 
-#: app/src/ui/vacation.rs:204
+#: app/src/ui/vacation.rs:211
 msgid "Your mail server"
 msgstr "邮件服务器"
 
-#: app/src/ui/vacation.rs:209
+#: app/src/ui/vacation.rs:216
 msgid ""
 "{provider} answers new mail while you are away, even when this computer is "
 "off"
 msgstr "外出时，{provider} 会回复新邮件，即使此电脑已关机也一样"
 
-#: app/src/ui/vacation.rs:244
+#: app/src/ui/vacation.rs:251
 msgid "Send Automatic Replies"
 msgstr "发送自动回复"
 
-#: app/src/ui/vacation.rs:259
+#: app/src/ui/vacation.rs:266
 msgid "Only Between These Dates"
 msgstr "仅在这些日期之间"
 
-#: app/src/ui/vacation.rs:262
+#: app/src/ui/vacation.rs:269
 msgid "First Day"
 msgstr "开始日期"
 
-#: app/src/ui/vacation.rs:263
+#: app/src/ui/vacation.rs:270
 msgid "Last Day"
 msgstr "结束日期"
 
-#: app/src/ui/vacation.rs:271
+#: app/src/ui/vacation.rs:278
 msgid "Dates"
 msgstr "日期"
 
-#: app/src/ui/vacation.rs:290
+#: app/src/ui/vacation.rs:297
 msgid "The reply people get while you are away"
 msgstr "您不在时，对方会收到的回复"
 
-#: app/src/ui/vacation.rs:324
+#: app/src/ui/vacation.rs:331
 msgid "The same reply goes to people inside and outside your organization."
 msgstr "组织内外的人都会收到相同回复。"
 
-#: app/src/ui/vacation.rs:331
+#: app/src/ui/vacation.rs:338
 msgid "Only Reply to My Contacts"
 msgstr "仅回复联系人"
 
@@ -8987,68 +9025,68 @@ msgstr "已移除 {account}"
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4149 app/src/ui/window.rs:4247
+#: app/src/ui/window.rs:4161 app/src/ui/window.rs:4259
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/ui/window.rs:4157
+#: app/src/ui/window.rs:4169
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4158
+#: app/src/ui/window.rs:4170
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4170
+#: app/src/ui/window.rs:4182
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4174 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4186 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4183 app/src/ui/window.rs:4185
+#: app/src/ui/window.rs:4195 app/src/ui/window.rs:4197
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4259 app/src/ui/window.rs:4260
+#: app/src/ui/window.rs:4271 app/src/ui/window.rs:4272
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4340
+#: app/src/ui/window.rs:4352
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/ui/window.rs:4394
+#: app/src/ui/window.rs:4406
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4715
+#: app/src/ui/window.rs:4727
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:4831
+#: app/src/ui/window.rs:4843
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:5021
+#: app/src/ui/window.rs:5033
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:5023 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5035 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:5088
+#: app/src/ui/window.rs:5100
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5114
+#: app/src/ui/window.rs:5126
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5128
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12285,17 +12323,13 @@ msgstr "尚未回复"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4281
+#: client/src/compose.rs:718 client/src/compose.rs:4349
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
 #: client/src/compose.rs:727
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
-
-#: client/src/compose.rs:959 client/src/compose.rs:4287
-msgid "Choose a time in the future"
-msgstr "请选择未来的时间"
 
 #: client/src/compose.rs:1393
 msgid "On {date}, {sender} wrote:"
@@ -12305,11 +12339,11 @@ msgstr "{date}，{sender} 写道："
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:1753
+#: client/src/compose.rs:1777
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:1777
+#: client/src/compose.rs:1801
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 
@@ -12371,28 +12405,28 @@ msgstr "Penguin Mail 无法更新邮件数据库，已保留旧数据库。"
 
 #: client/src/core.rs:1121 client/src/core.rs:1191 client/src/core.rs:1264
 #: client/src/core.rs:1420 client/src/core.rs:1443 client/src/core.rs:1493
-#: client/src/core.rs:1545 client/src/core.rs:1641 client/src/core.rs:1906
+#: client/src/core.rs:1545 client/src/core.rs:1641 client/src/core.rs:1919
 msgid "Demo mode cannot add real accounts."
 msgstr "演示模式无法添加真实账号。"
 
-#: client/src/core.rs:1821 client/src/core.rs:1851
+#: client/src/core.rs:1821 client/src/core.rs:1864
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此账号没有保存日历或联系人服务器接受的密码。"
 
-#: client/src/core.rs:1972
+#: client/src/core.rs:1985
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "请先移除此账户的共享邮箱，再移除用于登录的账户。"
 
-#: client/src/core.rs:2166 client/src/core.rs:2263
+#: client/src/core.rs:2179 client/src/core.rs:2276
 msgid "The demo cannot switch accounts."
 msgstr "演示模式无法切换账号。"
 
-#: client/src/core.rs:2220
+#: client/src/core.rs:2233
 msgid "The demo cannot connect a calendar."
 msgstr "演示模式下无法连接日历。"
 
-#: client/src/core.rs:2283
+#: client/src/core.rs:2296
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等待浏览器五分钟，停止等待。"
 
@@ -12447,7 +12481,7 @@ msgstr "明天"
 msgid "%H:%M"
 msgstr "%H:%M"
 
-#: client/src/format.rs:41 client/src/format.rs:232
+#: client/src/format.rs:41 client/src/format.rs:244
 msgid "Yesterday"
 msgstr "昨天"
 
@@ -12491,7 +12525,7 @@ msgstr "%b %-d 日（周%a）"
 msgid "%a, %-d %b %Y"
 msgstr "%Y 年 %b %-d 日（周%a）"
 
-#: client/src/format.rs:95 client/src/format.rs:235
+#: client/src/format.rs:95 client/src/format.rs:247
 msgid "%A, %-d %B %Y"
 msgstr "%Y 年 %B %-d 日（%A）"
 
@@ -12511,39 +12545,39 @@ msgstr "明天 %H:%M"
 msgid "%A at %H:%M"
 msgstr "%A %H:%M"
 
-#: client/src/format.rs:138
+#: client/src/format.rs:141
 msgid "Send {when}"
 msgstr "于 {when} 发送"
 
-#: client/src/format.rs:145
+#: client/src/format.rs:157
 msgid "In 1 Hour"
 msgstr "1 小时后"
 
-#: client/src/format.rs:165
+#: client/src/format.rs:177
 msgid "Tonight at 21:00"
 msgstr "今晚 21:00"
 
-#: client/src/format.rs:169
+#: client/src/format.rs:181
 msgid "Tomorrow at 08:00"
 msgstr "明天 08:00"
 
-#: client/src/format.rs:176
+#: client/src/format.rs:188
 msgid "Monday at 08:00"
 msgstr "星期一 08:00"
 
-#: client/src/format.rs:202
+#: client/src/format.rs:214
 msgid "{date} · {start}"
 msgstr "{date} · {start}"
 
-#: client/src/format.rs:234
+#: client/src/format.rs:246
 msgid "%A, %-d %B"
 msgstr "%B %-d 日（%A）"
 
-#: client/src/format.rs:251
+#: client/src/format.rs:263
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
-#: client/src/format.rs:330
+#: client/src/format.rs:342
 msgid "Slate"
 msgstr "石板灰色"
 
@@ -16755,6 +16789,9 @@ msgstr "标记为非垃圾邮件"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
+
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "无法读取文件：{reason}"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "隐藏空间警告至下次启动"

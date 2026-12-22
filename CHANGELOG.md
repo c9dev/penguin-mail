@@ -21,6 +21,40 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
+- A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
+- Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
+- After a Redo or a pasted picture, words you wrote between the lines of a quote no longer turn into part of the quote.
+- A quote you deleted by hand stays deleted when you undo something else.
+- Write in Markdown keeps the place of an unfolded quote, so Improve Writing sees your words and a Redo leaves them alone.
+- Undo after deleting contacts brings every one of them back with its photo, labels, job title and other details. The delete waits for the Undo bar to go away, and is sent then or when you close the window or quit.
+- Merging two contacts adds the numbers, addresses, birthday, notes and groups the deleted one had to the one that stays, and the page lists them first, with anything it cannot keep.
+- Closing the window with an unsaved contact asks before it throws the form away.
+- Saving a contact no longer throws away what you typed in the form while the save was still running.
+- Saving a person from mail puts the contact in the account you picked, not the first one.
+- A new message starts from the address the account last sent from, not always the default one.
+- A message no longer leaves from your real address when you asked for a masked one and sent before it was made. Send waits for it.
+- Send Later's "Tomorrow at 08:00" means the day you choose it, also in a window that stayed open overnight.
+- Hiding Cc and Bcc keeps the rows that hold people visible, since the message still goes to them.
+- A picture you took out of a message is no longer sent as a file when the message goes as plain text.
+- Text you type after a link is no longer part of the link.
+- Undo after making a list takes the bullet or number off the words and the sent message.
+- Enter in a list replaces the words you selected, as it does everywhere else.
+- Correcting a misspelled word keeps its bold, link or heading, and a quoted line loses its red underline.
+- Messages in Arabic, Hebrew and Persian arrive reading from right to left, with the full stop on the correct side.
+- Enter in To takes the address you typed in full, not a longer one that starts with it.
+- A sender name made to look like another address can no longer add a second recipient, and a chip shows the real address when the name looks like a different one.
+- Escape closes the list of suggestions and leaves the message open.
+- Enter, Backspace and Escape belong to an input method while it composes a word, as for Japanese, Chinese or Korean, instead of starting a bullet, removing a recipient or closing the message.
+- Copying a link from a web page and pasting it into a message inserts the link instead of attaching the page.
+- A template saved from a message keeps only your words, not the signature, the quote or the pictures.
+- Escape in the template, automatic reply and signature windows asks before it throws away a long text, and a template that cannot be saved stays open.
+- A message to an address at a domain with letters such as "ü" is sent, even on servers that do not support international addresses.
+- A theme with an emoji or an accent in its name stays in the gallery after it is saved.
+- A name or an error with "&" no longer leaves a toast, a row or a dialog line empty.
+- Emptying a calendar or contacts server address in Calendar and Contacts Servers now stops using that server.
+- Opening a large address book on two accounts no longer freezes the window for seconds.
+- Ctrl+K and Ctrl+T on a Mac no longer delete or swap the wrong letters after a picture in a message.
 - An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
 - Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
 - Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
