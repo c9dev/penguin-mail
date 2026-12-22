@@ -16,6 +16,7 @@ pub mod web_picture;
 pub mod writing;
 pub mod saving;
 mod senders;
+pub mod signature_marks;
 
 pub use html_signature::{
     HtmlSignature, expand as expand_html_signature, is_html as is_html_signature,

@@ -165,10 +165,7 @@ private struct AccountDetails: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(page.signatureTitle).font(.headline)
-                TextEditor(text: $signature)
-                    .frame(minHeight: 70)
-                    .border(.separator)
-                    .accessibilityLabel(fill(tr("Signature for {account}"), page.email))
+                SignatureEditor(text: $signature, label: fill(tr("Signature for {account}"), page.email))
                 Text(page.signatureHelp).font(.callout).foregroundStyle(.secondary)
             }
             SendersSection(model: model, page: page)

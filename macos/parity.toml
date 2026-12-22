@@ -671,8 +671,8 @@ mac_has = [
 ]
 
 [files."app/src/ui/signature_format.rs"]
-why = "missing: the signature boxes on the Mac are plain TextEditors with no Bold, Italic and Link buttons or Command-B/I/K that write the Markdown or HTML marks (Settings/AccountsSettings.swift, SenderSheets.swift)."
-missing = [
+why = "mac_has: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift has Bold, Italic and Link with Command-B/I/K over both signature boxes, the marks from client::compose::signature_marks; its buttons say Bold, Italic and Link, as the Mac composer's do."
+mac_has = [
     "Bold (Ctrl+B)",
     "Italic (Ctrl+I)",
     "Link (Ctrl+K)",

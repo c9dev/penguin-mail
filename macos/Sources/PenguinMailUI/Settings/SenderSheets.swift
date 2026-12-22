@@ -66,10 +66,7 @@ struct SenderSignatureSheet: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             if draft.mode == 1 {
-                TextEditor(text: $draft.text)
-                    .frame(minHeight: 120)
-                    .border(.separator)
-                    .accessibilityLabel(draft.title)
+                SignatureEditor(text: $draft.text, label: draft.title, minHeight: 120)
                 Text(draft.help).font(.callout).foregroundStyle(.secondary)
             }
             HStack {

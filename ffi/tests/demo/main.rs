@@ -50,6 +50,7 @@ mod rules;
 mod settings;
 mod setup;
 mod shared;
+mod signature;
 mod sidebar;
 mod smart;
 mod smart_trash;

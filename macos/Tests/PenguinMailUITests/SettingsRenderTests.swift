@@ -131,6 +131,12 @@ struct SettingsRenderTests {
         #expect(press.command && press.shift && !press.option && !press.control)
     }
 
+    @Test func theSignatureBoxDrawsItsButtons() throws {
+        try render(
+            SignatureEditor(text: .constant("**Dana** Scully"), label: "Signature").padding(),
+            named: "settings-signature", size: CGSize(width: 420, height: 160))
+    }
+
     @Test func theAccountsPaneDraws() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

@@ -2583,11 +2583,11 @@ msgstr "{size}pt"
 msgid "Size"
 msgstr "크기"
 
-#: app/src/ui/composer/mod.rs:2685 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2685 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "굵게(Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2686 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2686 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "기울임(Ctrl+I)"
 
@@ -2611,7 +2611,7 @@ msgstr "글자 색"
 msgid "Highlight Color"
 msgstr "강조 색"
 
-#: app/src/ui/composer/mod.rs:2739 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2739 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "링크(Ctrl+K)"
 
@@ -10008,60 +10008,60 @@ msgstr "참조(으)로 이동"
 msgid "Move to Bcc"
 msgstr "숨은참조(으)로 이동"
 
-#: client/src/compose.rs:713 client/src/compose.rs:4079
+#: client/src/compose.rs:714 client/src/compose.rs:4080
 msgid "Add at least one recipient."
 msgstr "받는 사람을 한 명 이상 추가하세요."
 
-#: client/src/compose.rs:722
+#: client/src/compose.rs:723
 msgid "“{address}” is not an email address."
 msgstr "\"{address}\"는 이메일 주소가 아닙니다."
 
-#: client/src/compose.rs:948 client/src/compose.rs:4085
+#: client/src/compose.rs:949 client/src/compose.rs:4086
 msgid "Choose a time in the future"
 msgstr "미래 시간을 선택하세요"
 
-#: client/src/compose.rs:989
+#: client/src/compose.rs:990
 msgid "Attachment Missing?"
 msgstr "첨부 파일이 빠졌나요?"
 
-#: client/src/compose.rs:991
+#: client/src/compose.rs:992
 msgid "The message says “{sentence}” and carries no file."
 msgstr "메시지에 \"{sentence}\" 문구가 있지만 첨부 파일이 없습니다."
 
-#: client/src/compose.rs:994
+#: client/src/compose.rs:995
 msgid "Add Attachment"
 msgstr "첨부 파일 추가"
 
-#: client/src/compose.rs:995
+#: client/src/compose.rs:996
 msgid "Send Anyway"
 msgstr "그대로 보내기"
 
-#: client/src/compose.rs:1003
+#: client/src/compose.rs:1004
 msgid "Send Without Encryption?"
 msgstr "암호화 없이 보낼까요?"
 
-#: client/src/compose.rs:1005
+#: client/src/compose.rs:1006
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "이 메시지는 암호화하여 보내도록 설정했으나 암호화할 수 없습니다. {reason}"
 
-#: client/src/compose.rs:1009
+#: client/src/compose.rs:1010
 msgid "Send Readable"
 msgstr "암호화 없이 보내기"
 
-#: client/src/compose.rs:1357
+#: client/src/compose.rs:1358
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}에 {sender}님이 작성:"
 
-#: client/src/compose.rs:1363
+#: client/src/compose.rs:1364
 msgid "{sender} wrote:"
 msgstr "{sender}님이 작성:"
 
-#: client/src/compose.rs:1754
+#: client/src/compose.rs:1755
 msgid "Penguin Mail could not put the message together."
 msgstr "메시지를 구성할 수 없습니다."
 
-#: client/src/compose.rs:1778
+#: client/src/compose.rs:1779
 msgid "The list did not give one address to write to."
 msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다."
 
@@ -16063,11 +16063,13 @@ msgstr "항목 제거"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
 #, fuzzy
 msgid "Italic"
 msgstr "이탈리아어"
@@ -16185,7 +16187,7 @@ msgstr "공유 사서함 추가"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "다음 실행까지 저장 공간 경고 숨기기"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account}의 서명"

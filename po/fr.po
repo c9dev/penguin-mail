@@ -2637,11 +2637,11 @@ msgstr "{size} pt"
 msgid "Size"
 msgstr "Taille"
 
-#: app/src/ui/composer/mod.rs:2685 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2685 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "Gras (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2686 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2686 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "Italique (Ctrl+I)"
 
@@ -2665,7 +2665,7 @@ msgstr "Couleur du texte"
 msgid "Highlight Color"
 msgstr "Couleur de surlignage"
 
-#: app/src/ui/composer/mod.rs:2739 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:2739 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "Lien (Ctrl+K)"
 
@@ -10331,59 +10331,59 @@ msgstr "Déplacer vers Cc"
 msgid "Move to Bcc"
 msgstr "Déplacer vers Cci"
 
-#: client/src/compose.rs:713 client/src/compose.rs:4079
+#: client/src/compose.rs:714 client/src/compose.rs:4080
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
-#: client/src/compose.rs:722
+#: client/src/compose.rs:723
 msgid "“{address}” is not an email address."
 msgstr "« {address} » n’est pas une adresse électronique."
 
-#: client/src/compose.rs:948 client/src/compose.rs:4085
+#: client/src/compose.rs:949 client/src/compose.rs:4086
 msgid "Choose a time in the future"
 msgstr "Choisissez une heure dans le futur"
 
-#: client/src/compose.rs:989
+#: client/src/compose.rs:990
 msgid "Attachment Missing?"
 msgstr "Pièce jointe manquante ?"
 
-#: client/src/compose.rs:991
+#: client/src/compose.rs:992
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Le message dit « {sentence} » et ne contient aucun fichier."
 
-#: client/src/compose.rs:994
+#: client/src/compose.rs:995
 msgid "Add Attachment"
 msgstr "Ajouter une pièce jointe"
 
-#: client/src/compose.rs:995
+#: client/src/compose.rs:996
 msgid "Send Anyway"
 msgstr "Envoyer quand même"
 
-#: client/src/compose.rs:1003
+#: client/src/compose.rs:1004
 msgid "Send Without Encryption?"
 msgstr "Envoyer sans chiffrement ?"
 
-#: client/src/compose.rs:1005
+#: client/src/compose.rs:1006
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Ce message devait partir chiffré, et ce n’est pas possible. {reason}"
 
-#: client/src/compose.rs:1009
+#: client/src/compose.rs:1010
 msgid "Send Readable"
 msgstr "Envoyer en clair"
 
-#: client/src/compose.rs:1357
+#: client/src/compose.rs:1358
 msgid "On {date}, {sender} wrote:"
 msgstr "Le {date}, {sender} a écrit :"
 
-#: client/src/compose.rs:1363
+#: client/src/compose.rs:1364
 msgid "{sender} wrote:"
 msgstr "{sender} a écrit :"
 
-#: client/src/compose.rs:1754
+#: client/src/compose.rs:1755
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail n’a pas pu assembler le message."
 
-#: client/src/compose.rs:1778
+#: client/src/compose.rs:1779
 msgid "The list did not give one address to write to."
 msgstr "La liste n’a pas fourni d’adresse à laquelle écrire."
 
@@ -16637,11 +16637,13 @@ msgstr "Retirer le champ"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
 #, fuzzy
 msgid "Italic"
 msgstr "Italien"
@@ -16761,7 +16763,7 @@ msgstr "Ajouter une boîte partagée"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Masquer l’alerte d’espace jusqu’au prochain lancement"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:323
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Signature pour {account}"
