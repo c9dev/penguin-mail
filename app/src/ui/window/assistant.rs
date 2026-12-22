@@ -213,6 +213,7 @@ impl Effects for Ports {
     }
 
     fn show_thread(&self, summary: ThreadSummary) {
+        self.0.show_mail();
         self.0.open_thread(summary);
     }
 

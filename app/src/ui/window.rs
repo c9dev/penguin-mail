@@ -1982,6 +1982,7 @@ impl MainWindow {
 
     /// Puts one account's inbox on screen and selects its sidebar row.
     pub fn show_inbox_of(self: &Rc<Self>, account_id: AccountId) {
+        self.show_mail();
         let inbox = Mailbox::Standard {
             account_id,
             which: crate::ui::Standard::Inbox,
@@ -4493,6 +4494,10 @@ impl MainWindow {
     /// Opens a thread from outside the window, such as a notification, and
     /// answers it when `then` asks for that.
     pub fn reveal(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
+        self.show_mail();
+        // The click names a thread; the Startup account must not pull the
+        // window to another inbox after it.
+        self.startup_account_applied.set(true);
         self.list.filters.clear();
         // Selecting a row before the list's rows land finds nothing, so
         // the feed holds the thread until the first page is on screen.
@@ -4503,6 +4508,16 @@ impl MainWindow {
     /// list holds its row, and answers it when `then` asks for that.
     fn select_revealed(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
         self.list.select(account_id, &thread_id, None);
+        let listed = self
+            .list
+            .selected_rows()
+            .iter()
+            .any(|row| row.account_id == account_id && row.id == thread_id);
+        if !listed {
+            // The chosen category or a filter hides the mail the click is
+            // about, so no row holds it: open it without one.
+            self.open_invitation_mail(account_id, thread_id.clone());
+        }
         if then == Reveal::Reply {
             let this = Rc::clone(self);
             glib::spawn_future_local(async move {
