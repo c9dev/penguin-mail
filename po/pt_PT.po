@@ -17042,11 +17042,11 @@ msgstr "Esta mensagem não pede recibo de leitura."
 msgid "The server refused this request."
 msgstr "O servidor recusou este pedido."
 
-#: sync/src/account/writes.rs:825
+#: sync/src/account/writes.rs:830
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} está ocupado. Ainda a trabalhar em {conversations}."
 
-#: sync/src/account/writes.rs:848
+#: sync/src/account/writes.rs:853
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -17054,7 +17054,7 @@ msgstr ""
 "{provider} está ocupado, por isso “{action}” não chegou a acontecer em "
 "{conversations}. Tente de novo daqui a pouco."
 
-#: sync/src/account/writes.rs:857
+#: sync/src/account/writes.rs:862
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -17062,21 +17062,21 @@ msgstr ""
 "{provider} esteve ocupado durante {waited}, por isso “{action}” não chegou a "
 "acontecer em {conversations}."
 
-#: sync/src/account/writes.rs:864
+#: sync/src/account/writes.rs:869
 msgid "{action} failed: {reason}"
 msgstr "{action} falhou: {reason}"
 
-#: sync/src/account/writes.rs:882
+#: sync/src/account/writes.rs:887
 msgid "a moment"
 msgstr "um momento"
 
-#: sync/src/account/writes.rs:884
+#: sync/src/account/writes.rs:889
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} segundo"
 msgstr[1] "{count} segundos"
 
-#: sync/src/account/writes.rs:889
+#: sync/src/account/writes.rs:894
 msgid "a minute"
 msgstr "um minuto"
 
@@ -17141,7 +17141,7 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "Etiqueta nova em: {accounts}."
 msgstr[1] "Etiquetas novas em: {accounts}."
 
-#: sync/src/calendar_copy.rs:1179
+#: sync/src/calendar_copy.rs:1202
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17149,16 +17149,16 @@ msgstr ""
 "os calendários desta conta passaram para outro servidor, que não tem este "
 "evento"
 
-#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
-#: sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "eliminado noutro lado"
 
-#: sync/src/calendar_copy.rs:1373
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "o calendário já não existe"
 
-#: sync/src/calendar_copy.rs:2400
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17462,11 +17462,11 @@ msgstr "Um calendário CalDAV não pode guardar ficheiros anexados."
 msgid "A CalDAV calendar has no files to share."
 msgstr "Um calendário CalDAV não tem ficheiros para partilhar."
 
-#: sync/src/services/caldav.rs:805
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "Não é convidado deste evento."
 
-#: sync/src/services/caldav.rs:814
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "O Penguin Mail não pode alterar a lista de calendários de um servidor CalDAV."
@@ -17548,7 +17548,7 @@ msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "O Penguin Mail só acede a servidores de calendário e contactos por HTTPS."
 
-#: sync/src/services/google/mod.rs:914
+#: sync/src/services/google/mod.rs:918
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "As regras do Gmail não suportam esta condição de domínio do remetente."
 
@@ -17621,7 +17621,7 @@ msgstr ""
 msgid "This JMAP calendar has no files to share."
 msgstr "Este calendário JMAP não tem ficheiros para partilhar."
 
-#: sync/src/services/jmap/calendar.rs:1269
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr ""
 "O Penguin Mail não consegue alterar a lista de calendários de um servidor "
@@ -17748,24 +17748,24 @@ msgstr "O Outlook não consegue anexar um ficheiro a um evento."
 msgid "Outlook has no files to share."
 msgstr "O Outlook não tem ficheiros para partilhar."
 
-#: sync/src/services/microsoft/calendar.rs:1035
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "O Outlook não consegue mover um evento para outro calendário."
 
-#: sync/src/services/microsoft/calendar.rs:1099
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "O Outlook não consegue retirar um calendário da lista."
 
-#: sync/src/services/microsoft/calendar.rs:1104
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr ""
 "O Outlook não consegue ocultar um calendário em todos os seus dispositivos."
 
-#: sync/src/services/microsoft/calendar.rs:1109
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "O Outlook não consegue subscrever um calendário pelo endereço."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "O Outlook não tem outros calendários para adicionar."
 

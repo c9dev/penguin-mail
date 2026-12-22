@@ -17202,11 +17202,11 @@ msgstr "В этом сообщении не запрашивается увед�
 msgid "The server refused this request."
 msgstr "Сервер отклонил этот запрос."
 
-#: sync/src/account/writes.rs:825
+#: sync/src/account/writes.rs:830
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} занят. Обработка продолжается: {conversations}."
 
-#: sync/src/account/writes.rs:848
+#: sync/src/account/writes.rs:853
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -17214,7 +17214,7 @@ msgstr ""
 "{provider} занят, поэтому действие «{action}» не выполнено "
 "({conversations}). Попробуйте ещё раз чуть позже."
 
-#: sync/src/account/writes.rs:857
+#: sync/src/account/writes.rs:862
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -17222,22 +17222,22 @@ msgstr ""
 "{provider} оставался занят ({waited}), поэтому действие «{action}» не "
 "выполнено ({conversations})."
 
-#: sync/src/account/writes.rs:864
+#: sync/src/account/writes.rs:869
 msgid "{action} failed: {reason}"
 msgstr "Не удалось выполнить «{action}»: {reason}"
 
-#: sync/src/account/writes.rs:882
+#: sync/src/account/writes.rs:887
 msgid "a moment"
 msgstr "мгновение"
 
-#: sync/src/account/writes.rs:884
+#: sync/src/account/writes.rs:889
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} секунда"
 msgstr[1] "{count} секунды"
 msgstr[2] "{count} секунд"
 
-#: sync/src/account/writes.rs:889
+#: sync/src/account/writes.rs:894
 msgid "a minute"
 msgstr "минута"
 
@@ -17303,7 +17303,7 @@ msgstr[0] "{accounts}: появится новый ярлык."
 msgstr[1] "{accounts}: появятся новые ярлыки."
 msgstr[2] "{accounts}: появятся новые ярлыки."
 
-#: sync/src/calendar_copy.rs:1179
+#: sync/src/calendar_copy.rs:1202
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17311,16 +17311,16 @@ msgstr ""
 "календари этой учётной записи переехали на другой сервер, где этого события "
 "нет"
 
-#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
-#: sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "удалено в другом месте"
 
-#: sync/src/calendar_copy.rs:1373
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "календарь больше не существует"
 
-#: sync/src/calendar_copy.rs:2400
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17626,11 +17626,11 @@ msgstr "Календарь CalDAV не может хранить вложенн�
 msgid "A CalDAV calendar has no files to share."
 msgstr "В календаре CalDAV нет файлов для общего доступа."
 
-#: sync/src/services/caldav.rs:805
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "Вы не являетесь гостем этого события."
 
-#: sync/src/services/caldav.rs:814
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail не может изменить список календарей на сервере CalDAV."
 
@@ -17711,7 +17711,7 @@ msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail подключается к серверам календарей и контактов только по HTTPS."
 
-#: sync/src/services/google/mod.rs:914
+#: sync/src/services/google/mod.rs:918
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Правила Gmail не поддерживают это условие по домену отправителя."
 
@@ -17784,7 +17784,7 @@ msgstr ""
 msgid "This JMAP calendar has no files to share."
 msgstr "В этом календаре JMAP нет файлов для общего доступа."
 
-#: sync/src/services/jmap/calendar.rs:1269
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail не может изменить список календарей на сервере JMAP."
 
@@ -17911,23 +17911,23 @@ msgstr "Outlook не может прикрепить файл к событию.
 msgid "Outlook has no files to share."
 msgstr "В Outlook нет файлов для общего доступа."
 
-#: sync/src/services/microsoft/calendar.rs:1035
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook не может переместить событие в другой календарь."
 
-#: sync/src/services/microsoft/calendar.rs:1099
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook не может убрать календарь из списка."
 
-#: sync/src/services/microsoft/calendar.rs:1104
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook не может скрыть календарь на всех ваших устройствах."
 
-#: sync/src/services/microsoft/calendar.rs:1109
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook не может подписаться на календарь по его адресу."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "В Outlook нет других календарей для добавления."
 

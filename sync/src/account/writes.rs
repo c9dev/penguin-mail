@@ -17,7 +17,7 @@ use crate::ops::{
     Roles, Tags, drop_protected, local_changes, moved_out_of, ops_for, reverse_changes,
     source_mailbox, split_keywords,
 };
-use crate::services::{Relocated, Unapplied};
+use crate::services::{Landed, Relocated, Unapplied};
 use crate::{BackendError, MailOp, SyncError, TriageAction, backoff_delay, with_jitter};
 
 /// Attempts per write before a triage gives up.
@@ -615,7 +615,7 @@ impl AccountSync {
         if moved.is_empty() {
             return Ok(());
         }
-        let placed: Vec<(String, Location)> = moved.into_iter().map(|r| (r.from, r.to)).collect();
+        let placed: Vec<(String, Landed)> = moved.into_iter().map(|r| (r.from, r.to)).collect();
         let account_id = self.account_id;
         let tags = self.tags().await?;
         let (touched, unknown) = self
@@ -631,20 +631,25 @@ impl AccountSync {
                 let mut changes = Vec::new();
                 let mut unknown = BTreeSet::new();
                 for (id, at) in &placed {
-                    if !known.contains(&at.mailbox) {
-                        unknown.insert(at.mailbox.clone());
+                    if !known.contains(at.mailbox()) {
+                        unknown.insert(at.mailbox().to_string());
                     }
                     changes.extend(local_changes(
                         id,
                         held.get(id).unwrap_or(&none),
-                        &[MailOp::MoveToMailbox(at.mailbox.clone())],
+                        &[MailOp::MoveToMailbox(at.mailbox().to_string())],
                         &Roles::new(),
                         &tags,
                     ));
                 }
                 let touched = messages::apply(c, account_id, &changes)?.threads;
                 for (id, at) in &placed {
-                    remote_refs::locate(c, account_id, id, at)?;
+                    match at {
+                        Landed::At(at) => remote_refs::locate(c, account_id, id, at)?,
+                        Landed::Item { id: item, mailbox } => {
+                            remote_refs::locate_item(c, account_id, id, item, mailbox)?
+                        }
+                    }
                 }
                 Ok((touched, unknown))
             })

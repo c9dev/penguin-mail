@@ -17268,11 +17268,11 @@ msgstr "Acest mesaj nu cere confirmare de citire."
 msgid "The server refused this request."
 msgstr "Serverul a refuzat această cerere."
 
-#: sync/src/account/writes.rs:825
+#: sync/src/account/writes.rs:830
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} este ocupat. Se lucrează încă la {conversations}."
 
-#: sync/src/account/writes.rs:848
+#: sync/src/account/writes.rs:853
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -17280,7 +17280,7 @@ msgstr ""
 "{provider} este ocupat, așa că „{action}” nu s-a aplicat pentru "
 "{conversations}. Încercați din nou peste câteva clipe."
 
-#: sync/src/account/writes.rs:857
+#: sync/src/account/writes.rs:862
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -17288,22 +17288,22 @@ msgstr ""
 "{provider} a rămas ocupat timp de {waited}, așa că „{action}” nu s-a aplicat "
 "pentru {conversations}."
 
-#: sync/src/account/writes.rs:864
+#: sync/src/account/writes.rs:869
 msgid "{action} failed: {reason}"
 msgstr "{action} a eșuat: {reason}"
 
-#: sync/src/account/writes.rs:882
+#: sync/src/account/writes.rs:887
 msgid "a moment"
 msgstr "câteva clipe"
 
-#: sync/src/account/writes.rs:884
+#: sync/src/account/writes.rs:889
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} secundă"
 msgstr[1] "{count} secunde"
 msgstr[2] "{count} de secunde"
 
-#: sync/src/account/writes.rs:889
+#: sync/src/account/writes.rs:894
 msgid "a minute"
 msgstr "un minut"
 
@@ -17370,7 +17370,7 @@ msgstr[0] "{accounts} va primi o etichetă nouă."
 msgstr[1] "{accounts} va primi etichete noi."
 msgstr[2] "{accounts} va primi etichete noi."
 
-#: sync/src/calendar_copy.rs:1179
+#: sync/src/calendar_copy.rs:1202
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17378,16 +17378,16 @@ msgstr ""
 "calendarele acestui cont s-au mutat pe alt server, care nu are acest "
 "eveniment"
 
-#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
-#: sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "șters în altă parte"
 
-#: sync/src/calendar_copy.rs:1373
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "calendarul nu mai există"
 
-#: sync/src/calendar_copy.rs:2400
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17695,11 +17695,11 @@ msgstr "Un calendar CalDAV nu poate stoca fișiere atașate."
 msgid "A CalDAV calendar has no files to share."
 msgstr "Un calendar CalDAV nu are fișiere de partajat."
 
-#: sync/src/services/caldav.rs:805
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "Nu sunteți invitat la acest eveniment."
 
-#: sync/src/services/caldav.rs:814
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Penguin Mail nu poate modifica lista de calendare a unui server CalDAV."
@@ -17782,7 +17782,7 @@ msgstr ""
 "Penguin Mail se conectează la serverele de calendar și de contacte doar prin "
 "HTTPS."
 
-#: sync/src/services/google/mod.rs:914
+#: sync/src/services/google/mod.rs:918
 msgid "Gmail rules do not support this sender domain condition."
 msgstr ""
 "Regulile Gmail nu acceptă această condiție de domeniu al expeditorului."
@@ -17856,7 +17856,7 @@ msgstr ""
 msgid "This JMAP calendar has no files to share."
 msgstr "Acest calendar JMAP nu are fișiere de partajat."
 
-#: sync/src/services/jmap/calendar.rs:1269
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail nu poate modifica lista de calendare a unui server JMAP."
 
@@ -17982,24 +17982,24 @@ msgstr "Outlook nu poate atașa un fișier la un eveniment."
 msgid "Outlook has no files to share."
 msgstr "Outlook nu are fișiere de partajat."
 
-#: sync/src/services/microsoft/calendar.rs:1035
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook nu poate muta un eveniment în alt calendar."
 
-#: sync/src/services/microsoft/calendar.rs:1099
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook nu poate scoate un calendar din listă."
 
-#: sync/src/services/microsoft/calendar.rs:1104
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr ""
 "Outlook nu poate ascunde un calendar pe toate dispozitivele dumneavoastră."
 
-#: sync/src/services/microsoft/calendar.rs:1109
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook nu se poate abona la un calendar după adresa lui."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook nu are alte calendare de adăugat."
 

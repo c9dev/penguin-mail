@@ -330,8 +330,8 @@ impl<A: Accounts> CalendarCopy<A> {
         &self,
         calendar: &AnyCalendar,
         account_id: AccountId,
-    ) -> Result<Vec<TurnedDown>, SyncError> {
-        let mut turned_down = Vec::new();
+        turned_down: &mut Vec<TurnedDown>,
+    ) -> Result<(), SyncError> {
         while let Some(queued) = self
             .db
             .read(move |c| store_list::next_edit(c, account_id))
@@ -402,7 +402,7 @@ impl<A: Accounts> CalendarCopy<A> {
                 }
             }
         }
-        Ok(turned_down)
+        Ok(())
     }
 
     /// The calendar `calendar` when the account's service has one and

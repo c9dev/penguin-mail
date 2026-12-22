@@ -588,3 +588,180 @@ async fn a_wrong_password_needs_a_new_sign_in() {
     );
     assert!(matches!(ews.probe().await, Err(BackendError::NeedsReauth)));
 }
+
+/// An engine over the fake server with one stored message, `ID-A`, in the
+/// inbox. `MoveItem` answers `ID-NEW`, as Exchange gives a moved item a new id.
+async fn engine_with_a_stored_message() -> (FakeServer, Arc<crate::AccountSync>, mailrs_store::Db) {
+    use mailrs_domain::{MailboxKind, Memberships, MessageMeta, RemoteMailbox};
+    use mailrs_store::messages::{self, Change};
+    use mailrs_store::{Db, accounts, mailboxes};
+
+    let (fake, _) = adapter().await;
+    fake.respond("MoveItem", MOVED);
+    let opts = Options::default();
+    let client = EwsClient::new(
+        Endpoint::from_input(&fake.url()).unwrap(),
+        Credentials {
+            user_name: opts.login.into(),
+            password: opts.password.into(),
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::open(&dir.path().join("mail.db")).unwrap();
+    // The folder lives as long as the test process: the store is small.
+    std::mem::forget(dir);
+    let account_id = db
+        .write(|c| accounts::insert_account(c, "test@example.com", 0))
+        .await
+        .unwrap();
+    let services = crate::AccountServices::ews(
+        db.clone(),
+        account_id,
+        Arc::new(client),
+        EwsSettings {
+            address: "test@example.com".into(),
+            window_days: crate::DEFAULT_WINDOW_DAYS,
+        },
+    );
+    let (sender, events) = async_channel::unbounded();
+    std::mem::forget(events);
+    let sync = Arc::new(crate::AccountSync::new(
+        account_id,
+        services,
+        db.clone(),
+        sender,
+    ));
+    let listed = sync.services().mail.mailboxes().await.unwrap();
+    db.write(move |c| {
+        for m in listed {
+            mailboxes::upsert(
+                c,
+                account_id,
+                &RemoteMailbox {
+                    kind: MailboxKind::System,
+                    ..m
+                },
+            )?;
+        }
+        let meta = MessageMeta {
+            account_id,
+            id: "ID-A".into(),
+            thread_id: "ID-A".into(),
+            rfc822_msgid: None,
+            from: None,
+            to: vec![],
+            cc: vec![],
+            subject: "Lunch".into(),
+            date: 0,
+            snippet: String::new(),
+            size: 0,
+            has_attachments: false,
+            held: Memberships {
+                mailboxes: vec!["F-INBOX".into()],
+                ..Memberships::default()
+            },
+            roles: vec![],
+            list_unsubscribe: None,
+            one_click: false,
+        };
+        messages::apply(
+            c,
+            account_id,
+            &[Change::Upsert {
+                meta: Box::new(meta),
+                generation: 1,
+            }],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    (fake, sync, db)
+}
+
+#[tokio::test]
+async fn an_archived_message_keeps_its_id_and_undo_names_the_new_item() {
+    use mailrs_domain::Target;
+    use mailrs_store::{messages, remote_refs};
+
+    let (fake, sync, db) = engine_with_a_stored_message().await;
+    let account_id = sync.account_id();
+    let target = [Target::thread(account_id, "ID-A")];
+    sync.change_all(
+        &target,
+        &[MailOp::MoveToRole(Role::Archive)],
+        "Archive",
+        None,
+    )
+    .await
+    .unwrap();
+    let remote = db
+        .read(move |c| remote_refs::remotes_of(c, account_id, &["ID-A".to_string()]))
+        .await
+        .unwrap();
+    assert_eq!(remote["ID-A"], "ID-NEW", "the ref follows the item");
+    // Undo: back to the inbox, away from the archive.
+    sync.change_all(
+        &target,
+        &[
+            MailOp::AddToMailbox("F-INBOX".into()),
+            MailOp::RemoveFromMailbox("F-ARCHIVE".into()),
+        ],
+        "Undo",
+        None,
+    )
+    .await
+    .unwrap();
+    let undo = fake.requests_for("MoveItem").remove(1);
+    assert!(undo.contains(r#"Id="ID-NEW""#), "{undo}");
+    // The next look: the old id goes, the new one arrives in its folder.
+    let moves = sync.mail().hold_moves().await;
+    let looked = moves
+        .translate_changes(crate::Changes {
+            changes: vec![
+                RemoteChange::Deleted { id: "ID-A".into() },
+                RemoteChange::Gained {
+                    id: "ID-NEW".into(),
+                    thread_id: "ID-NEW".into(),
+                    memberships: vec![Membership::Mailbox("F-ARCHIVE".into())],
+                },
+            ],
+            state: SyncState::new("{}"),
+        })
+        .await
+        .unwrap();
+    assert!(
+        looked
+            .changes
+            .iter()
+            .all(|c| !matches!(c, RemoteChange::Deleted { .. }))
+    );
+    let ids = db
+        .read(move |c| {
+            messages::existing_ids(c, account_id, &["ID-A".to_string(), "ID-NEW".to_string()])
+        })
+        .await
+        .unwrap();
+    assert!(ids.contains("ID-A") && !ids.contains("ID-NEW"));
+}
+
+#[tokio::test]
+async fn a_move_answer_with_the_wrong_number_of_ids_records_nothing() {
+    let (fake, ews) = adapter().await;
+    ews.mailboxes().await.unwrap();
+    // Two items answered for the one message sent.
+    let two = MOVED.replace(
+        r#"<t:ItemId Id="ID-NEW" ChangeKey="FwAAABY" />
+            </t:Message>"#,
+        r#"<t:ItemId Id="ID-NEW" ChangeKey="FwAAABY" />
+            </t:Message>
+            <t:Message><t:ItemId Id="ID-EXTRA" ChangeKey="FwAAABY" /></t:Message>"#,
+    );
+    assert_ne!(two, MOVED, "the fixture changed");
+    fake.respond("MoveItem", two);
+    let moved = ews
+        .apply(&ids(&["ID-A"]), &[MailOp::MoveToRole(Role::Archive)])
+        .await
+        .unwrap();
+    assert!(moved.is_empty(), "{moved:?}");
+}

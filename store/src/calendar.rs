@@ -558,18 +558,46 @@ fn kept_attachments(
     Ok(Some(fresh))
 }
 
-/// Writes `list` as the event's attachments in queued change `seq`'s body
-/// and in the copy's row: the queue's uploads and shares, recorded before
-/// the write goes out, so a write that fails after them does not repeat
-/// them.
+/// The attachments queued change `seq` holds now, as the person last left
+/// them. `None` when the change is gone or carries no list.
+pub fn queued_attachments(conn: &Connection, seq: i64) -> Result<Option<Vec<model::Attachment>>> {
+    let body: Option<Option<String>> = conn
+        .query_row(
+            "SELECT body FROM calendar_changes WHERE seq = ?1",
+            params![seq],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(body
+        .flatten()
+        .and_then(|body| parse::<Event>(&body).attachments))
+}
+
+/// Puts each of `uploaded`, a file the queue handled keyed by the path it
+/// waited at, in the place of the entry that still waits at that path, in
+/// queued change `seq`'s body and in the copy's row. The queue's uploads
+/// and shares are recorded before the write goes out, so a write that
+/// fails after them does not repeat them. An entry the person added or
+/// took off meanwhile is left as it stands.
 pub fn replace_attachments(
     conn: &Connection,
     account_id: AccountId,
     seq: i64,
     calendar: &str,
     id: &str,
-    list: &[model::Attachment],
+    uploaded: &[(String, model::Attachment)],
 ) -> Result<()> {
+    let follow = |list: &mut [model::Attachment]| {
+        for file in list {
+            let done = file
+                .waiting
+                .as_deref()
+                .and_then(|path| uploaded.iter().find(|(from, _)| from == path));
+            if let Some((_, done)) = done {
+                *file = done.clone();
+            }
+        }
+    };
     let body: Option<Option<String>> = conn
         .query_row(
             "SELECT body FROM calendar_changes WHERE seq = ?1",
@@ -579,19 +607,30 @@ pub fn replace_attachments(
         .optional()?;
     if let Some(body) = body.flatten() {
         let mut event: Event = parse(&body);
-        if event.attachments.is_some() {
-            event.attachments = Some(list.to_vec());
+        if let Some(list) = &mut event.attachments {
+            follow(list);
             conn.execute(
                 "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
                 params![seq, json(&event)],
             )?;
         }
     }
-    conn.execute(
-        "UPDATE events SET attachments = ?4 WHERE account_id = ?1 AND calendar = ?2 AND id = ?3 \
-         AND attachments IS NOT NULL",
-        params![account_id, calendar, id, json(list)],
-    )?;
+    let row: Option<String> = conn
+        .query_row(
+            "SELECT attachments FROM events WHERE account_id = ?1 AND calendar = ?2 AND id = ?3 \
+             AND attachments IS NOT NULL",
+            params![account_id, calendar, id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(row) = row {
+        let mut list: Vec<model::Attachment> = parse(&row);
+        follow(&mut list);
+        conn.execute(
+            "UPDATE events SET attachments = ?4 WHERE account_id = ?1 AND calendar = ?2 AND id = ?3",
+            params![account_id, calendar, id, json(&list)],
+        )?;
+    }
     Ok(())
 }
 
@@ -678,33 +717,46 @@ pub fn rename_event(
         )
         .optional()?;
     if let Some((steps, before)) = held {
-        let rename = |event: &mut Event| {
-            if event.calendar == calendar && event.id == from {
-                event.id = to.to_string();
-            }
-            if event.calendar == calendar && event.series.as_deref() == Some(from) {
-                event.series = Some(to.to_string());
-            }
-        };
         let mut steps: Vec<Step> = parse(&steps);
-        for step in &mut steps {
-            match step {
-                Step::Save(event) | Step::Cancel(event) => rename(event),
-                Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
-                    if on == calendar && id == from {
-                        *id = to.to_string();
-                    }
-                }
-            }
-        }
         let mut before: Vec<Event> = before.as_deref().map(parse).unwrap_or_default();
-        before.iter_mut().for_each(rename);
+        rename_in_hold(&mut steps, &mut before, calendar, from, to);
         conn.execute(
             "UPDATE calendar_holds SET steps = ?2, before = ?3 WHERE account_id = ?1",
             params![account_id, json(&steps), json(&before)],
         )?;
     }
     Ok(())
+}
+
+/// Follows the rename of event `from` to `to` through a held change's
+/// steps and the rows it saved to put back. The copy keeps the change in
+/// memory too, so it calls this on that copy as well.
+pub fn rename_in_hold(
+    steps: &mut [Step],
+    before: &mut [Event],
+    calendar: &str,
+    from: &str,
+    to: &str,
+) {
+    let rename = |event: &mut Event| {
+        if event.calendar == calendar && event.id == from {
+            event.id = to.to_string();
+        }
+        if event.calendar == calendar && event.series.as_deref() == Some(from) {
+            event.series = Some(to.to_string());
+        }
+    };
+    for step in steps {
+        match step {
+            Step::Save(event) | Step::Cancel(event) => rename(event),
+            Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
+                if on == calendar && id == from {
+                    *id = to.to_string();
+                }
+            }
+        }
+    }
+    before.iter_mut().for_each(rename);
 }
 
 /// Finds an event by its id alone, when which calendar holds it is not
@@ -2558,7 +2610,8 @@ mod tests {
         enqueue(&conn, account, ChangeKind::Create, &with).unwrap();
         let seq = queued(&conn, account).unwrap()[0].seq;
         let list = vec![uploaded("1abc", true)];
-        replace_attachments(&conn, account, seq, "primary", "a", &list).unwrap();
+        let done = [("/home/me/Notes.txt".to_string(), uploaded("1abc", true))];
+        replace_attachments(&conn, account, seq, "primary", "a", &done).unwrap();
         assert_eq!(
             queued(&conn, account).unwrap()[0]
                 .body
@@ -2573,6 +2626,38 @@ mod tests {
                 .unwrap()
                 .attachments,
             Some(list)
+        );
+    }
+
+    #[test]
+    fn an_upload_leaves_alone_a_file_the_person_took_off_meanwhile() {
+        let (conn, account) = store();
+        let with = Event {
+            pending: true,
+            attachments: Some(vec![waiting_file(None)]),
+            ..event("primary", "a", 0, 1)
+        };
+        save_events(&conn, account, std::slice::from_ref(&with), 0).unwrap();
+        enqueue(&conn, account, ChangeKind::Create, &with).unwrap();
+        let seq = queued(&conn, account).unwrap()[0].seq;
+        // The person removes the file and saves while it uploads.
+        let without = Event {
+            attachments: Some(Vec::new()),
+            ..with.clone()
+        };
+        save_events(&conn, account, std::slice::from_ref(&without), 1).unwrap();
+        enqueue(&conn, account, ChangeKind::Save, &without).unwrap();
+        assert_eq!(queued_attachments(&conn, seq).unwrap(), Some(Vec::new()));
+
+        let done = [("/home/me/Notes.txt".to_string(), uploaded("1abc", true))];
+        replace_attachments(&conn, account, seq, "primary", "a", &done).unwrap();
+        assert_eq!(queued_attachments(&conn, seq).unwrap(), Some(Vec::new()));
+        assert_eq!(
+            super::event(&conn, account, "primary", "a")
+                .unwrap()
+                .unwrap()
+                .attachments,
+            Some(Vec::new())
         );
     }
 

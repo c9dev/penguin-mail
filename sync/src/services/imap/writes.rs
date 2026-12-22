@@ -116,7 +116,8 @@ fn relocations(run: &[Location], copy: &CopyUid, to: &str) -> Vec<Relocated> {
                     mailbox: to.to_string(),
                     uidvalidity: copy.uidvalidity,
                     uid,
-                },
+                }
+                .into(),
             })
         })
         .collect()
@@ -420,7 +421,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                         mailbox: to.to_string(),
                         uidvalidity,
                         uid,
-                    },
+                    }
+                    .into(),
                 });
             }
         }
