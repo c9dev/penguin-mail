@@ -424,37 +424,80 @@ impl Loopback {
         })
     }
 
-    /// Answers requests until one carries the code or an error.
+    /// Answers requests until one carries the code or an error under this
+    /// sign-in's `state`. Connections are read side by side, each for at
+    /// most [`REQUEST_WAIT`], so a browser's spare connection that sends
+    /// nothing holds nobody up.
     pub async fn wait_for_code(self, state: &str) -> Result<String, GraphError> {
+        let mut reading = tokio::task::JoinSet::new();
         loop {
-            let accepted = match &self.v6 {
-                Some(v6) => tokio::select! {
-                    a = self.v4.accept() => a,
-                    b = v6.accept() => b,
-                },
-                None => self.v4.accept().await,
-            };
-            let (mut stream, _) = accepted.map_err(io)?;
-            let mut buf = vec![0u8; 8192];
-            let n = stream.read(&mut buf).await.map_err(io)?;
-            let outcome = parse_redirect(&String::from_utf8_lossy(&buf[..n]), state);
-            let finished = match &outcome {
-                Some(Ok(_)) => Finished::Signed,
-                Some(Err(GraphError::AdminApproval | GraphError::Declined)) => Finished::Denied,
-                Some(Err(_)) => Finished::Failed,
-                None => Finished::Nothing,
-            };
-            let (status, body) = sign_in_page::page(finished);
-            let reply = format!(
-                "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            );
-            let _ = stream.write_all(reply.as_bytes()).await;
-            if let Some(result) = outcome {
-                return result;
+            tokio::select! {
+                accepted = self.accept(), if reading.len() < MOST_CONNECTIONS => {
+                    match accepted {
+                        Ok(stream) => { reading.spawn(read_request(stream)); }
+                        // A connection aborted before it was taken ends no sign-in.
+                        Err(_) => tokio::time::sleep(Duration::from_millis(50)).await,
+                    }
+                }
+                Some(read) = reading.join_next() => {
+                    let Ok(Some((mut stream, request))) = read else { continue };
+                    let outcome = parse_redirect(&String::from_utf8_lossy(&request), state);
+                    let finished = match &outcome {
+                        Some(Ok(_)) => Finished::Signed,
+                        Some(Err(GraphError::AdminApproval | GraphError::Declined)) => Finished::Denied,
+                        Some(Err(_)) => Finished::Failed,
+                        None => Finished::Nothing,
+                    };
+                    let (status, body) = sign_in_page::page(finished);
+                    let reply = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = stream.write_all(reply.as_bytes()).await;
+                    if let Some(result) = outcome {
+                        return result;
+                    }
+                }
             }
         }
     }
+
+    async fn accept(&self) -> std::io::Result<tokio::net::TcpStream> {
+        let accepted = match &self.v6 {
+            Some(v6) => tokio::select! {
+                a = self.v4.accept() => a,
+                b = v6.accept() => b,
+            },
+            None => self.v4.accept().await,
+        };
+        accepted.map(|(stream, _)| stream)
+    }
+}
+
+/// How long a connection may take to send its request, and how many are
+/// read at once.
+const REQUEST_WAIT: Duration = Duration::from_secs(10);
+const MOST_CONNECTIONS: usize = 16;
+const REQUEST_LIMIT: usize = 8192;
+
+/// The request head from one connection, up to the blank line that ends
+/// the headers. `None` when the connection sends nothing in time or fails.
+async fn read_request(
+    mut stream: tokio::net::TcpStream,
+) -> Option<(tokio::net::TcpStream, Vec<u8>)> {
+    let mut request = Vec::with_capacity(1024);
+    let mut chunk = [0u8; 1024];
+    let reading = async {
+        while request.len() < REQUEST_LIMIT && !request.windows(4).any(|w| w == b"\r\n\r\n") {
+            let room = (REQUEST_LIMIT - request.len()).min(chunk.len());
+            match stream.read(&mut chunk[..room]).await {
+                Ok(0) | Err(_) => break,
+                Ok(n) => request.extend_from_slice(&chunk[..n]),
+            }
+        }
+    };
+    tokio::time::timeout(REQUEST_WAIT, reading).await.ok()?;
+    (!request.is_empty()).then_some((stream, request))
 }
 
 fn io(err: std::io::Error) -> GraphError {
@@ -469,6 +512,11 @@ pub fn parse_redirect(request: &str, state: &str) -> Option<Result<String, Graph
     let target = request.lines().next()?.split_whitespace().nth(1)?;
     let url = Url::parse(&format!("http://localhost{target}")).ok()?;
     let params: HashMap<String, String> = url.query_pairs().into_owned().collect();
+    // A request under another state, or none, is not this sign-in's: any page
+    // or program on the computer may ask for the port.
+    if params.get("state").map(String::as_str) != Some(state) {
+        return None;
+    }
     if let Some(error) = params.get("error") {
         let described = params
             .get("error_description")
@@ -483,13 +531,7 @@ pub fn parse_redirect(request: &str, state: &str) -> Option<Result<String, Graph
             other => GraphError::OAuth(format!("Microsoft returned {other}")),
         }));
     }
-    let code = params.get("code")?;
-    if params.get("state").map(String::as_str) != Some(state) {
-        return Some(Err(GraphError::OAuth(
-            "the redirect's state did not match; try again".into(),
-        )));
-    }
-    Some(Ok(code.clone()))
+    Some(Ok(params.get("code")?.clone()))
 }
 
 type Rotated = Box<dyn Fn(String) + Send + Sync>;

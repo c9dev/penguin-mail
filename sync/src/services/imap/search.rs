@@ -290,7 +290,18 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 if !split && gathered >= limit {
                     break;
                 }
-                let selected = self.select(&mailbox, None).await?;
+                let selected = match self.select(&mailbox, None).await {
+                    // A folder the account may see and not read must not end
+                    // a search of the others. A query that names one folder
+                    // still says so.
+                    Err(err @ (BackendError::NotFound | BackendError::Refused(_)))
+                        if part.within.is_none() =>
+                    {
+                        tracing::warn!(%mailbox, %err, "a search passes over a folder the server will not open");
+                        continue;
+                    }
+                    other => other?,
+                };
                 let top = self.top_uid(&mailbox, &selected).await?;
                 let uids = self
                     .newest_matching(

@@ -142,6 +142,33 @@ async fn all_mail_is_never_pruned() {
     assert_eq!(h.all_threads().await, ["ta", "tb", "tc"]);
 }
 
+/// Remind Me keeps the thread's place, and the refs that say where its
+/// mail sits now, until the reminder is due.
+#[tokio::test]
+async fn a_conversation_waiting_on_a_reminder_stays_when_the_window_prunes() {
+    let h = gmail().await;
+    let sync = h.sync_for(30);
+    load(&h.sync_for(ALL_MAIL), &h.db).await;
+    let account_id = h.account_id;
+    h.db.write(move |c| {
+        mailrs_store::reminders::set(
+            c,
+            &mailrs_store::reminders::Reminder {
+                account_id,
+                thread_id: "tb".into(),
+                subject: "Subject b".into(),
+                remind_at: now_millis() + DAY,
+            },
+        )
+    })
+    .await
+    .unwrap();
+
+    sync.prune(now_millis()).await.unwrap();
+
+    assert_eq!(h.all_threads().await, ["ta", "tb"]);
+}
+
 /// An account from before the window was recorded keeps its mail as it is
 /// and only notes the window it runs under now.
 #[tokio::test]

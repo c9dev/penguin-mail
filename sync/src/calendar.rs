@@ -216,16 +216,43 @@ impl<A: Accounts> Calendar<A> {
             return Ok(Permitted::NeedsPermission);
         }
         let target = self.target(account_id, calendar).await?;
-        let mut saved = Vec::new();
+        let mut saved: Vec<model::Event> = Vec::new();
         let mut skipped = 0;
         let mut seen = std::collections::HashSet::new();
+        let mut made = Vec::new();
         for invitation in events {
-            let Some(event) = invitation.to_event(&target.id, &target.zone) else {
-                skipped += 1;
-                continue;
-            };
+            match invitation.to_event(&target.id, &target.zone) {
+                Some(event) => made.push(event),
+                None => skipped += 1,
+            }
+        }
+        // A series goes on first, and then each date of it the file
+        // changed, whichever the file lists first.
+        made.sort_by_key(|event| event.original_start.is_some());
+        for event in made {
             // Identical events share an id and would be one event on the calendar.
-            if !seen.insert(event.uid.clone()) {
+            if !seen.insert((event.uid.clone(), event.original_start)) {
+                continue;
+            }
+            // A changed date is saved against the series this file put on.
+            if let Some(original) = event.original_start
+                && let Some(series) = saved
+                    .iter()
+                    .find(|s| s.uid == event.uid && s.original_start.is_none())
+            {
+                let one = model::Event {
+                    id: model::occurrence_id(series, original),
+                    series: Some(series.id.clone()),
+                    ..event
+                };
+                match service
+                    .put_event(&one, None, false, model::Notify::Nobody)
+                    .await
+                {
+                    Ok(made) => saved.push(made),
+                    Err(BackendError::NeedsPermission) => return Ok(Permitted::NeedsPermission),
+                    Err(err) => return Err(err.into()),
+                }
                 continue;
             }
             if only_new {

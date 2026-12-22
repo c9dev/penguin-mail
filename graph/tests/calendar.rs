@@ -225,7 +225,13 @@ async fn whole_events_come_in_batches_in_utc() {
                             && prefer.contains("outlook.timezone=\"UTC\""),
                         "{prefer}"
                     );
-                    let id = r["url"].as_str().unwrap().trim_start_matches("/me/events/");
+                    let id = r["url"]
+                        .as_str()
+                        .unwrap()
+                        .trim_start_matches("/me/events/")
+                        .split('?')
+                        .next()
+                        .unwrap();
                     json!({"id": r["id"], "status": 200, "body": {"id": id, "subject": "Standup"}})
                 })
                 .collect();
@@ -313,4 +319,54 @@ async fn instances_ask_for_their_original_start() {
         found[0].original_start.as_deref(),
         Some("2026-10-05T08:00:00Z")
     );
+}
+
+/// Graph leaves `cancelledOccurrences` out of a GET unless `$select` names it,
+/// so a series' deleted days only arrive when a read asks for them.
+#[tokio::test]
+async fn a_series_is_read_with_its_cancelled_occurrences_selected() {
+    let server = MockServer::start().await;
+    common::token_endpoint(&server, "r").await;
+    Mock::given(method("GET"))
+        .and(path("/v1.0/me/events/m1"))
+        .respond_with(|request: &wiremock::Request| {
+            let select = request
+                .url
+                .query_pairs()
+                .find(|(k, _)| k == "$select")
+                .map(|(_, v)| v.into_owned())
+                .unwrap_or_default();
+            let cancelled = select.split(',').any(|f| f == "cancelledOccurrences");
+            ResponseTemplate::new(200).set_body_json(json!({
+                "id": "m1",
+                "cancelledOccurrences": if cancelled { json!(["OID.m1.2026-10-12"]) } else { json!([]) },
+            }))
+        })
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/v1.0/$batch"))
+        .respond_with(|request: &wiremock::Request| {
+            let body: serde_json::Value = serde_json::from_slice(&request.body).unwrap();
+            let answers: Vec<serde_json::Value> = body["requests"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|r| {
+                    let cancelled = r["url"].as_str().unwrap().contains("cancelledOccurrences");
+                    json!({"id": r["id"], "status": 200, "body": {"id": "m1",
+                        "cancelledOccurrences": if cancelled { json!(["OID.m1.2026-10-12"]) } else { json!([]) }}})
+                })
+                .collect();
+            ResponseTemplate::new(200).set_body_json(json!({"responses": answers}))
+        })
+        .mount(&server)
+        .await;
+    let graph = common::graph(&server);
+    assert_eq!(
+        graph.event("m1").await.unwrap().cancelled_occurrences.len(),
+        1
+    );
+    let batch = graph.events(&["m1".to_string()]).await.unwrap();
+    assert_eq!(batch[0].as_ref().unwrap().cancelled_occurrences.len(), 1);
 }

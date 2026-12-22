@@ -94,7 +94,10 @@ impl Aftermath {
         match cause {
             Cause::Did(action, history) => Aftermath {
                 prune: history == History::Record,
-                relist_remote: history == History::Skip
+                // A read mark taken on the reader's behalf changes one row,
+                // which the store's change event redraws in place; listing
+                // the folder again would drop the pages scrolled to.
+                relist_remote: (history == History::Skip && !is_read_mark(action))
                     || (history == History::Record && relists(action, mailbox)),
                 refresh: matches!(action, MailAction::Flag(_)),
                 flag: match action {
@@ -128,6 +131,10 @@ impl Aftermath {
             },
         }
     }
+}
+
+fn is_read_mark(action: &MailAction) -> bool {
+    *action == MailAction::Triage(TriageAction::MarkRead)
 }
 
 /// Whether `mailbox`, which lists through a server search, has to search
@@ -286,6 +293,7 @@ impl MainWindow {
     /// Redraws what a mail action from the assistant or a notification
     /// changed.
     pub(super) fn mail_changed(self: &Rc<Self>, action: &MailAction, outcome: &Outcome) {
+        self.in_flight.forget_newest();
         self.after_mail(Cause::Did(action, History::Record), outcome, None);
     }
 
@@ -442,6 +450,13 @@ mod tests {
         // Marks and a store mailbox cost no search.
         let read = did(&triage(TriageAction::MarkRead), folder(Folder::Trash));
         assert!(!read.relist_remote);
+        // Nor does the read mark made on the reader's behalf.
+        let shown = Aftermath::of(
+            Cause::Did(&triage(TriageAction::MarkRead), History::Skip),
+            &folder(Folder::Trash),
+            &done(),
+        );
+        assert!(!shown.relist_remote);
         assert!(!did(&triage(TriageAction::Trash), inbox()).relist_remote);
     }
 

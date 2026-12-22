@@ -326,3 +326,44 @@ async fn an_organization_that_blocks_rules_turns_them_off() {
     ));
     assert!(!h.sync.services().offers().rules);
 }
+
+/// Editing the first of two rules keeps its turn and the name the person
+/// gave it: Outlook runs rules in order and `stop processing` depends on it.
+#[tokio::test]
+async fn editing_a_rule_keeps_its_place_and_its_name() {
+    let h = outlook().await;
+    h.sync.services().mail.mailboxes().await.unwrap();
+    h.fake.with(|s| {
+        for (id, sequence, name, who) in [
+            ("r1", 1, "From my boss", "boss@example.com"),
+            ("r2", 2, "Reports", "reports@example.com"),
+        ] {
+            s.rules.push(MessageRule {
+                id: id.into(),
+                display_name: name.into(),
+                sequence,
+                is_enabled: true,
+                conditions: Some(from(who)),
+                actions: Some(RuleActions {
+                    delete: Some(true),
+                    ..RuleActions::default()
+                }),
+                ..MessageRule::default()
+            });
+        }
+    });
+    let rules = h.sync.services().rules.clone().unwrap();
+    let edited = Filter::block("chief@example.com");
+    rules.replace_filter("r1", &edited).await.unwrap();
+    let held = h.fake.with(|s| s.rules.clone());
+    assert_eq!(held.len(), 2);
+    assert_eq!((held[0].id.as_str(), held[0].sequence), ("r1", 1));
+    assert_eq!(held[0].display_name, "From my boss");
+    assert_eq!(
+        held[0].conditions.as_ref().unwrap().from_addresses[0]
+            .email_address
+            .address
+            .as_deref(),
+        Some("chief@example.com")
+    );
+}

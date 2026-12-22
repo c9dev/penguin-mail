@@ -539,6 +539,10 @@ impl MailBackend for AnyMail {
         forward_all_now!(AnyMail, self, reset_follow(mailbox))
     }
 
+    fn follows_mailboxes(&self) -> bool {
+        forward_all_now!(AnyMail, self, follows_mailboxes())
+    }
+
     fn set_window_open(&self, open: bool) {
         forward_all_now!(AnyMail, self, set_window_open(open))
     }
@@ -651,6 +655,10 @@ impl CalendarService for AnyCalendar {
 
     async fn share_file(&self, file_id: &str, email: &str) -> Result<(), BackendError> {
         forward_dav!(AnyCalendar, self, share_file(file_id, email))
+    }
+
+    async fn delete_file(&self, file_id: &str) -> Result<(), BackendError> {
+        forward_dav!(AnyCalendar, self, delete_file(file_id))
     }
 
     async fn move_event(

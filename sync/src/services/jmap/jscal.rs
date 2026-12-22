@@ -1692,13 +1692,13 @@ pub(crate) fn patch_of(
     if before.unread_rule && want.iter().any(|at| !had.contains(at)) {
         return Err(unreadable_repeat());
     }
-    let delta = event.start - before.start;
+    let shift = model::series::Shift::between(&before, before.start, event, event.start);
     let changed_held = fields.map("recurrenceOverrides").is_some_and(|o| {
         o.values()
             .any(|v| v.get("excluded").and_then(Value::as_bool) != Some(true))
     });
-    if delta != 0 && changed_held {
-        let moved = moved_overrides(&fields, clock, clock_for(event), delta, &had, &want);
+    if !shift.is_none() && changed_held {
+        let moved = moved_overrides(&fields, clock, clock_for(event), shift, &had, &want);
         patch.insert("recurrenceOverrides".into(), Value::Object(moved));
     } else {
         let mut overrides = Entries {
@@ -1722,7 +1722,7 @@ pub(crate) fn patch_of(
     Ok(patch)
 }
 
-/// The series' `recurrenceOverrides` for a series moved by `delta`: every
+/// The series' `recurrenceOverrides` for a series moved by `shift`: every
 /// key, read on `was` and written on `now`, moves by the same amount, as
 /// the copy moves its `EXDATE` lines. A changed occurrence left under its
 /// old key would be an occurrence of its own (RFC 8984 4.3.5), shown
@@ -1734,7 +1734,7 @@ fn moved_overrides(
     fields: &Fields,
     was: Clock,
     now: Clock,
-    delta: EpochMillis,
+    shift: model::series::Shift,
     had: &[EpochMillis],
     want: &[EpochMillis],
 ) -> Map<String, Value> {
@@ -1742,16 +1742,16 @@ fn moved_overrides(
     for (key, value) in fields.map("recurrenceOverrides").into_iter().flatten() {
         let excluded = value.get("excluded").and_then(Value::as_bool) == Some(true);
         match was.parse(key) {
-            Some(at) if excluded && !want.contains(&(at + delta)) && had.contains(&at) => {}
+            Some(at) if excluded && !want.contains(&shift.apply(at)) && had.contains(&at) => {}
             Some(at) => {
-                moved.insert(now.text(at + delta), value.clone());
+                moved.insert(now.text(shift.apply(at)), value.clone());
             }
             None => {
                 moved.insert(key.clone(), value.clone());
             }
         }
     }
-    let shifted: Vec<EpochMillis> = had.iter().map(|at| at + delta).collect();
+    let shifted: Vec<EpochMillis> = had.iter().map(|at| shift.apply(*at)).collect();
     for at in want.iter().filter(|at| !shifted.contains(at)) {
         moved.insert(now.text(*at), json!({ "excluded": true }));
     }

@@ -125,3 +125,71 @@ async fn attachments_are_decoded() {
         vec![0xff, 0x00, 0x7f]
     );
 }
+
+/// A server on this runtime, so the paused clock can run its delay: the
+/// token endpoint answers at once, every other path after `delay`.
+async fn slow_server(delay: std::time::Duration, body: &'static str) -> String {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        loop {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            tokio::spawn(async move {
+                let mut head = Vec::new();
+                let mut byte = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") {
+                    if stream.read(&mut byte).await.unwrap_or(0) == 0 {
+                        return;
+                    }
+                    head.push(byte[0]);
+                }
+                let text = String::from_utf8_lossy(&head).to_ascii_lowercase();
+                let length: usize = text
+                    .lines()
+                    .find_map(|l| l.strip_prefix("content-length: "))
+                    .and_then(|n| n.trim().parse().ok())
+                    .unwrap_or(0);
+                let mut rest = vec![0u8; length];
+                let _ = stream.read_exact(&mut rest).await;
+                let answer = match text.contains(" /token ") {
+                    true => r#"{"access_token":"at","expires_in":3600}"#,
+                    false => {
+                        tokio::time::sleep(delay).await;
+                        body
+                    }
+                };
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                    answer.len()
+                );
+                let _ = stream.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    base
+}
+
+/// A photo on a slow uplink takes longer than 30 seconds to send. The
+/// call carries its own limit of minutes, not the client's 30 seconds.
+#[tokio::test(start_paused = true)]
+async fn a_send_that_takes_longer_than_thirty_seconds_still_succeeds() {
+    let base = slow_server(
+        std::time::Duration::from_secs(31),
+        r#"{"id":"m9","threadId":"t1"}"#,
+    )
+    .await;
+    let oauth = OAuthClient::new("cid", "secret")
+        .with_endpoints(format!("{base}/auth"), format!("{base}/token"));
+    let client = GmailClient::new(oauth, "rt".into()).with_base_url(format!("{base}{API}"));
+    assert_eq!(
+        client
+            .send(b"Subject: hi\r\n\r\nbody", None)
+            .await
+            .unwrap()
+            .id,
+        "m9"
+    );
+}

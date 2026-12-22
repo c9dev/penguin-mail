@@ -220,6 +220,31 @@ async fn a_moved_occurrence_is_held_and_goes_out_once_committed() {
 }
 
 #[tokio::test]
+async fn two_removals_held_together_come_back_with_one_undo() {
+    let h = harness().await;
+    let copy = read(&h, vec![meeting("outbound"), meeting("return")]).await;
+    let both = on_day(&h, 0).await;
+    assert_eq!(both.len(), 2);
+    let choice = Choice {
+        scope: None,
+        notify: Notify::Nobody,
+    };
+    let Changed::Held(held) = done(
+        copy.remove_all(h.account_id, &both, choice, Undo::Offer)
+            .await
+            .unwrap(),
+    ) else {
+        panic!("Undo was offered, so the removals wait on it");
+    };
+    assert!(on_day(&h, 0).await.is_empty());
+    assert!(copy.still_waiting(&held));
+
+    copy.revert(held).await.unwrap();
+    assert_eq!(on_day(&h, 0).await.len(), 2, "both events are back");
+    assert!(queue(&h).await.is_empty(), "nothing went to the queue");
+}
+
+#[tokio::test]
 async fn undo_of_a_moved_occurrence_puts_it_back_and_queues_nothing() {
     let h = harness().await;
     let copy = read(&h, vec![standup()]).await;

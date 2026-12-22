@@ -19,10 +19,11 @@ pub enum Slot {
     Tags,
     Print,
     Source,
+    AddTask,
 }
 
 impl Slot {
-    pub const ALL: [Slot; 13] = [
+    pub const ALL: [Slot; 14] = [
         Slot::Reply,
         Slot::ReplyAll,
         Slot::Forward,
@@ -36,6 +37,7 @@ impl Slot {
         Slot::Tags,
         Slot::Print,
         Slot::Source,
+        Slot::AddTask,
     ];
 }
 
@@ -71,12 +73,13 @@ pub struct On {
 /// The capsules from the start of the header bar, in the mockup's order:
 /// replying, filing, Move, then the flag. Edit Draft has one of its own,
 /// which shows only where the replies do not.
-pub const CAPSULES: [&[Slot]; 5] = [
+pub const CAPSULES: [&[Slot]; 6] = [
     &[Slot::Reply, Slot::ReplyAll, Slot::Forward],
     &[Slot::Edit],
     &[Slot::Archive, Slot::Trash, Slot::Junk],
     &[Slot::Labels, Slot::Tags],
     &[Slot::Flag],
+    &[Slot::AddTask],
 ];
 
 /// Whether the header shows `slot`.
@@ -98,6 +101,8 @@ pub fn shows(slot: Slot, on: On) -> bool {
             )
         }
         Slot::Flag => any && wide,
+        // Tasks keep a link to one message, so a draft has nothing to link.
+        Slot::AddTask => wide && on.holds == Holds::Message,
         Slot::Labels => any && wide && !on.detached,
         // Tags sit with the Labels button, in the same window, and show
         // only where the account keeps tags.
@@ -133,6 +138,7 @@ pub const DEFAULT: &[Slot] = &[
     Slot::Labels,
     Slot::Tags,
     Slot::Flag,
+    Slot::AddTask,
 ];
 
 /// Adjacent buttons from the same family share a capsule.
@@ -189,6 +195,7 @@ mod tests {
                 vec![Archive, Trash, Junk],
                 vec![Labels],
                 vec![Flag],
+                vec![AddTask],
             ]
         );
         assert!(more_shows(on(Holds::Message)));
@@ -234,7 +241,7 @@ mod tests {
             ..on(Holds::Message)
         };
         assert!(!shows(Labels, apart));
-        assert_eq!(groups(apart).last(), Some(&vec![Flag]));
+        assert_eq!(groups(apart).iter().rev().nth(1), Some(&vec![Flag]));
     }
 
     #[test]

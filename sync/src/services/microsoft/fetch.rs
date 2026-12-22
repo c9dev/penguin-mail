@@ -314,6 +314,9 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     pub(super) async fn sent_with(&self, message_id: &str) -> Result<Option<String>, BackendError> {
+        // Without the folders listed there is no Sent folder to look in, and
+        // "not there" would send the message a second time.
+        self.synced().await?;
         let Some(sent) = self.known().roles.get(&Role::Sent).cloned() else {
             return Ok(None);
         };

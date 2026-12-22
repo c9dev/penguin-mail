@@ -3,11 +3,14 @@
 //! trusted to keep it: each account owns its connection and nothing else
 //! uses it.
 
-use std::sync::Arc;
+use std::convert::Infallible;
+use std::pin::Pin;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
 use std::time::Duration;
 
-use http_body_util::{BodyExt, Full, Limited};
-use hyper::body::Bytes;
+use http_body_util::{BodyExt, Limited};
+use hyper::body::{Body, Bytes, Frame, SizeHint};
 use hyper::client::conn::http1::SendRequest;
 use hyper::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, HOST, WWW_AUTHENTICATE};
 use hyper::{HeaderMap, Request, StatusCode};
@@ -15,6 +18,7 @@ use hyper_util::rt::TokioIo;
 use rustls::pki_types::ServerName;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
+use tokio::time::Instant;
 use tokio_rustls::TlsConnector;
 use url::Url;
 
@@ -22,7 +26,16 @@ use crate::auth::{self, Scheme};
 use crate::{Credentials, EwsError, ntlm};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(90);
+/// A call fails when the upload of its body, or the answer's next frame,
+/// makes no progress for this long. A slow line that keeps moving is not
+/// cut off, however long the whole call takes.
+const IDLE_LIMIT: Duration = Duration::from_secs(60);
+/// The wait between the end of the upload and the first byte of the
+/// answer, while the server works on the request.
+const ANSWER_WAIT: Duration = Duration::from_secs(120);
+/// The size of the pieces a request body goes out in. hyper asks for the
+/// next piece once the socket took the last, so each ask shows progress.
+const CHUNK: usize = 64 * 1024;
 /// A mailbox item as MIME in base64 inside SOAP; larger answers are refused.
 const MAX_ANSWER: usize = 128 * 1024 * 1024;
 
@@ -87,7 +100,75 @@ impl Endpoint {
 trait Io: AsyncRead + AsyncWrite + Send + Unpin {}
 impl<T: AsyncRead + AsyncWrite + Send + Unpin> Io for T {}
 
-type Sender = SendRequest<Full<Bytes>>;
+type Sender = SendRequest<Upload>;
+
+/// How far the server has taken a request's body.
+struct Progress {
+    /// When hyper last asked for a piece.
+    last: Instant,
+    /// Whether the whole body has been handed to hyper.
+    done: bool,
+}
+
+/// A request body that goes out in pieces and notes when each is asked for.
+struct Upload {
+    data: Bytes,
+    progress: Arc<Mutex<Progress>>,
+}
+
+impl Body for Upload {
+    type Data = Bytes;
+    type Error = Infallible;
+
+    fn poll_frame(
+        self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Infallible>>> {
+        let this = self.get_mut();
+        if this.data.is_empty() {
+            return Poll::Ready(None);
+        }
+        let piece = this.data.split_to(this.data.len().min(CHUNK));
+        let mut progress = this.progress.lock().unwrap_or_else(PoisonError::into_inner);
+        progress.last = Instant::now();
+        progress.done = this.data.is_empty();
+        Poll::Ready(Some(Ok(Frame::data(piece))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.data.is_empty()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        SizeHint::with_exact(self.data.len() as u64)
+    }
+}
+
+/// Waits for `answer` while the request's `progress` shows the upload
+/// moving, or, once the body is out, for the server to begin its answer.
+/// `None` when either wait runs out.
+async fn watching<T>(answer: impl Future<Output = T>, progress: &Mutex<Progress>) -> Option<T> {
+    let due = || {
+        let progress = progress.lock().unwrap_or_else(PoisonError::into_inner);
+        progress.last
+            + if progress.done {
+                ANSWER_WAIT
+            } else {
+                IDLE_LIMIT
+            }
+    };
+    tokio::pin!(answer);
+    loop {
+        tokio::select! {
+            out = &mut answer => return Some(out),
+            () = tokio::time::sleep_until(due()) => {
+                if Instant::now() >= due() {
+                    return None;
+                }
+            }
+        }
+    }
+}
 
 pub struct Connection {
     endpoint: Endpoint,
@@ -184,39 +265,51 @@ async fn exchange(
     if let Some(value) = authorization {
         request = request.header(AUTHORIZATION, value);
     }
+    let progress = Arc::new(Mutex::new(Progress {
+        last: Instant::now(),
+        done: body.is_empty(),
+    }));
     let request = request
-        .body(Full::new(body))
-        .map_err(|e| Attempt::Fail(network(e)))?;
-    let work = async {
-        sender
-            .ready()
-            .await
-            .map_err(|e| Attempt::Retry(network(e)))?;
-        let response = match sender.try_send_request(request).await {
-            Ok(response) => response,
-            // `message` comes back only when the request never left.
-            Err(e) if e.message().is_some() => return Err(Attempt::Retry(network(e.error()))),
-            Err(e) => return Err(Attempt::Fail(network(e.error()))),
-        };
-        let (parts, body) = response.into_parts();
-        let body = Limited::new(body, MAX_ANSWER)
-            .collect()
-            .await
-            .map_err(|e| Attempt::Fail(network(e)))?
-            .to_bytes();
-        Ok(Answer {
-            status: parts.status,
-            headers: parts.headers,
-            body,
+        .body(Upload {
+            data: body,
+            progress: Arc::clone(&progress),
         })
+        .map_err(|e| Attempt::Fail(network(e)))?;
+    let timed_out = || {
+        Attempt::Fail(EwsError::Network(
+            "the server did not answer in time".into(),
+        ))
     };
-    tokio::time::timeout(REQUEST_TIMEOUT, work)
+    tokio::time::timeout(IDLE_LIMIT, sender.ready())
         .await
-        .map_err(|_| {
-            Attempt::Fail(EwsError::Network(
-                "the server did not answer in time".into(),
-            ))
-        })?
+        .map_err(|_| timed_out())?
+        .map_err(|e| Attempt::Retry(network(e)))?;
+    let response = watching(sender.try_send_request(request), &progress)
+        .await
+        .ok_or_else(timed_out)?;
+    let response = match response {
+        Ok(response) => response,
+        // `message` comes back only when the request never left.
+        Err(e) if e.message().is_some() => return Err(Attempt::Retry(network(e.error()))),
+        Err(e) => return Err(Attempt::Fail(network(e.error()))),
+    };
+    let (parts, body) = response.into_parts();
+    let mut answer = Limited::new(body, MAX_ANSWER);
+    let mut bytes = Vec::new();
+    while let Some(frame) = tokio::time::timeout(IDLE_LIMIT, answer.frame())
+        .await
+        .map_err(|_| timed_out())?
+    {
+        let frame = frame.map_err(|e| Attempt::Fail(network(e)))?;
+        if let Some(data) = frame.data_ref() {
+            bytes.extend_from_slice(data);
+        }
+    }
+    Ok(Answer {
+        status: parts.status,
+        headers: parts.headers,
+        body: Bytes::from(bytes),
+    })
 }
 
 fn offered(headers: &HeaderMap) -> Vec<String> {
@@ -341,5 +434,78 @@ impl Connection {
             }
             other => other.map_err(into_error),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn upload() -> Mutex<Progress> {
+        Mutex::new(Progress {
+            last: Instant::now(),
+            done: false,
+        })
+    }
+
+    fn moved(progress: &Mutex<Progress>, done: bool) {
+        let mut progress = progress.lock().unwrap();
+        progress.last = Instant::now();
+        progress.done = done;
+    }
+
+    /// Five minutes of upload, a piece every ten seconds, and the answer
+    /// ten seconds after the last. One limit on the whole call cut this off.
+    #[tokio::test(start_paused = true)]
+    async fn an_upload_that_keeps_moving_is_never_cut_off() {
+        let progress = upload();
+        let sending = async {
+            for _ in 0..30 {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                moved(&progress, false);
+            }
+            moved(&progress, true);
+        };
+        let answer = async {
+            tokio::time::sleep(Duration::from_secs(310)).await;
+            "answered"
+        };
+        let (got, ()) = tokio::join!(watching(answer, &progress), sending);
+        assert_eq!(got, Some("answered"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_upload_that_stops_moving_ends_after_the_idle_limit() {
+        let progress = upload();
+        let started = Instant::now();
+        let sending = async {
+            for _ in 0..3 {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                moved(&progress, false);
+            }
+        };
+        let (got, ()) = tokio::join!(watching(std::future::pending::<()>(), &progress), sending);
+        assert_eq!(got, None);
+        assert_eq!(started.elapsed(), Duration::from_secs(30) + IDLE_LIMIT);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_server_that_never_answers_ends_after_the_answer_wait() {
+        let progress = upload();
+        let started = Instant::now();
+        moved(&progress, true);
+        let got = watching(std::future::pending::<()>(), &progress).await;
+        assert_eq!(got, None);
+        assert_eq!(started.elapsed(), ANSWER_WAIT);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_answer_within_the_wait_after_the_upload_is_taken() {
+        let progress = upload();
+        moved(&progress, true);
+        let answer = async {
+            tokio::time::sleep(ANSWER_WAIT - Duration::from_secs(1)).await;
+        };
+        assert_eq!(watching(answer, &progress).await, Some(()));
     }
 }

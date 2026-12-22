@@ -62,6 +62,7 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSUserNotificationAlertStyle</key><string>banner</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>LSFileQuarantineEnabled</key><true/>
 </dict>
 </plist>
 PLIST

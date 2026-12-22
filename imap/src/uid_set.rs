@@ -117,6 +117,26 @@ impl UidSet {
         UidSet::from(both)
     }
 
+    /// The set cut into sets that each print to `limit` bytes or less
+    /// (one range prints to 21 at most). A server refuses a command with a
+    /// word past a few thousand bytes: RFC 7162 section 4 advises 8,000.
+    pub fn split(&self, limit: usize) -> Vec<UidSet> {
+        let mut parts = vec![UidSet::new()];
+        let mut printed = 0;
+        for range in &self.ranges {
+            let own = UidSet::from(vec![range.clone()]).to_string().len() + 1;
+            if printed > 0 && printed + own > limit {
+                parts.push(UidSet::new());
+                printed = 0;
+            }
+            if let Some(part) = parts.last_mut() {
+                part.ranges.push(range.clone());
+            }
+            printed += own;
+        }
+        parts
+    }
+
     /// Every UID in the set, lowest first. One range can hold four
     /// billion UIDs, and a server can name such a range in a line of 20
     /// bytes, so call it only on sets whose size the caller controls: the

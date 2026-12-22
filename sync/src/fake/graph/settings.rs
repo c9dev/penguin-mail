@@ -19,6 +19,18 @@ pub(super) fn create_rule(s: &mut GraphState, rule: &MessageRule) -> Answer<Mess
     Ok(made)
 }
 
+pub(super) fn update_rule(s: &mut GraphState, id: &str, rule: &MessageRule) -> Answer<MessageRule> {
+    s.refuses(Area::Rules)?;
+    let held = s
+        .rules
+        .iter_mut()
+        .find(|r| r.id == id)
+        .ok_or(GraphError::NotFound)?;
+    held.conditions.clone_from(&rule.conditions);
+    held.actions.clone_from(&rule.actions);
+    Ok(held.clone())
+}
+
 pub(super) fn delete_rule(s: &mut GraphState, id: &str) -> Answer<()> {
     s.refuses(Area::Rules)?;
     let at = s

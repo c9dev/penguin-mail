@@ -151,6 +151,7 @@ pub(super) fn calendar_view_delta(
     if !s.calendars.iter().any(|c| c.id == calendar) {
         return Err(GraphError::NotFound);
     }
+    s.view_asks.push((start.to_string(), end.to_string()));
     let s = &*s;
     Round {
         log: &s.event_log,
@@ -283,11 +284,16 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         return Err(err.clone());
     }
     let transaction = body["transactionId"].as_str();
-    if let Some(made) = transaction
+    // Graph refuses a second create under the same `transactionId`.
+    if transaction
         .and_then(|t| s.transactions.get(t))
-        .and_then(|id| s.events.get(id))
+        .is_some_and(|id| s.events.contains_key(id))
     {
-        return Ok(made.1.clone());
+        return Err(GraphError::Http {
+            status: 400,
+            code: "ErrorDuplicateTransactionId".into(),
+            message: "A transaction with this id already ran.".into(),
+        });
     }
     let id = s.new_id("event");
     let mut event = GraphEvent {
@@ -435,6 +441,7 @@ pub(super) fn calendar_view_of(
     if !s.calendars.iter().any(|c| c.id == calendar) {
         return Err(GraphError::NotFound);
     }
+    s.view_asks.push((start.clone(), end.clone()));
     let mut found: Vec<&GraphEvent> = s
         .events
         .values()
@@ -534,14 +541,17 @@ mod tests {
     use crate::services::microsoft::GraphApi;
 
     #[tokio::test]
-    async fn a_create_retried_with_its_transaction_makes_one_event() {
+    async fn a_create_retried_with_its_transaction_is_refused_as_graph_does() {
         let fake = FakeGraph::new();
         let body = serde_json::json!({"subject": "Dentist", "transactionId": "pm123",
             "start": {"dateTime": "2026-10-01T09:00:00", "timeZone": "UTC"},
             "end": {"dateTime": "2026-10-01T10:00:00", "timeZone": "UTC"}});
-        let first = fake.create_event("cal-1", &body).await.unwrap();
-        let again = fake.create_event("cal-1", &body).await.unwrap();
-        assert_eq!(first.id, again.id);
+        fake.create_event("cal-1", &body).await.unwrap();
+        let again = fake.create_event("cal-1", &body).await;
+        assert!(
+            matches!(again, Err(GraphError::Http { status: 400, .. })),
+            "{again:?}"
+        );
         assert_eq!(fake.with(|s| s.events.len()), 1);
     }
 

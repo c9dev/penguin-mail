@@ -208,6 +208,32 @@ async fn a_followed_mailbox_deleted_elsewhere_is_let_go() {
     h.sync.incremental().await.unwrap();
 }
 
+/// hMailServer, Courier and Dovecot refuse a SELECT in words the client
+/// does not read as "no such mailbox". One such folder must not stop the
+/// Inbox's new mail.
+#[tokio::test]
+async fn a_followed_mailbox_the_server_will_not_open_leaves_the_rest_of_the_look_alone() {
+    let h = imap_harness().await;
+    h.imap.add_mailbox("Work", None);
+    h.bootstrap().await;
+    h.sync.follow_mailbox("Work").await.unwrap();
+    h.sync.incremental().await.unwrap();
+    h.imap
+        .deliver("INBOX", message("n", "New", ""), days_ago(0));
+    h.imap.fail_on(
+        "select Work",
+        ImapError::Refused("NO Unable to open this mailbox.".into()),
+    );
+
+    h.sync.incremental().await.unwrap();
+
+    assert_eq!(h.ids().await.len(), 1, "the Inbox's new mail arrived");
+    assert!(
+        h.is_followed("Work"),
+        "the folder is still listed, so it is tried again later"
+    );
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_watch_that_keeps_failing_waits_longer_each_time() {
     let h = imap_harness().await;

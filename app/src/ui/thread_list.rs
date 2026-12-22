@@ -166,6 +166,8 @@ pub struct ThreadList {
     day: Cell<chrono::NaiveDate>,
     /// Lower-case VIP addresses; their rows get a star.
     vips: Rc<RefCell<HashSet<String>>>,
+    /// Conversations with a task still open, which get the task mark.
+    tasked: Rc<RefCell<HashSet<(AccountId, String)>>>,
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
@@ -266,6 +268,8 @@ impl ThreadList {
         let shown = Rc::clone(&show_accounts);
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
+        let tasked: Rc<RefCell<HashSet<(AccountId, String)>>> = Rc::default();
+        let with_tasks = Rc::clone(&tasked);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
         let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
@@ -319,7 +323,11 @@ impl ThreadList {
                 (true, Some(photo)) => Avatar::Photo(photo),
                 (true, None) => Avatar::Initials,
             };
+            let task = with_tasks
+                .borrow()
+                .contains(&(thread.account_id, thread.id.clone()));
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
+            row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
@@ -341,28 +349,27 @@ impl ThreadList {
             .tab_behavior(gtk::ListTabBehavior::Item)
             .build();
         view.add_controller(menu_keys());
-        // A compact row sizes its sender from the list's width, one width
-        // for every row, so the rows tell the list's width to the rows made.
-        let (watched, shared, rows_made) =
-            (view.downgrade(), Rc::clone(&list_width), Rc::clone(&made));
-        view.add_tick_callback(move |view, _| {
-            let width = view.width();
-            if width != shared.replace(width) {
-                for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
-                    row.set_list_width(width);
-                }
-            }
-            match watched.upgrade() {
-                Some(_) => glib::ControlFlow::Continue,
-                None => glib::ControlFlow::Break,
-            }
-        });
         land_on_selection(&view, &selection);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
             .child(&view)
             .build();
+        // A compact row sizes its sender from the list's width, one width
+        // for every row, so the rows tell the list's width to the rows made.
+        // The scroller's adjustment says when that width changes, which a
+        // tick callback would ask the frame clock for at every frame.
+        if let Some(adjustment) = view.hadjustment() {
+            let (shared, rows_made) = (Rc::clone(&list_width), Rc::clone(&made));
+            adjustment.connect_page_size_notify(move |adjustment| {
+                let width = adjustment.page_size() as i32;
+                if width != shared.replace(width) {
+                    for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
+                        row.set_list_width(width);
+                    }
+                }
+            });
+        }
         row_popover.set_parent(&scroller);
         let popover = row_popover.clone();
         scroller.connect_destroy(move |_| popover.unparent());
@@ -543,6 +550,7 @@ impl ThreadList {
             appearance,
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
+            tasked,
             photos,
             logos,
             made,
@@ -895,6 +903,14 @@ impl ThreadList {
             {
                 *object.borrow_mut::<Row>() = Rc::clone(row);
             }
+        }
+    }
+
+    /// Marks the rows of these conversations as having an open task.
+    pub fn set_tasked(&self, tasked: HashSet<(AccountId, String)>) {
+        if *self.tasked.borrow() != tasked {
+            *self.tasked.borrow_mut() = tasked;
+            self.rebind();
         }
     }
 
@@ -1507,7 +1523,43 @@ fn subtitle_shows(room: bool, subtitle: &str, searching: Option<&str>) -> bool {
 pub(crate) mod checks {
     use super::*;
 
+    /// An open list on a quiet window asks the frame clock for nothing, so
+    /// the app does not wake at every frame while nobody uses it.
+    fn an_idle_list_does_not_wake_the_frame_clock() {
+        let list = ThreadList::new(|_| {}, |_| {});
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .default_height(500)
+            .child(&list.page)
+            .build();
+        window.present();
+        let context = glib::MainContext::default();
+        let spin = |millis: u64| {
+            let end = std::time::Instant::now() + std::time::Duration::from_millis(millis);
+            while std::time::Instant::now() < end {
+                while context.iteration(false) {}
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        spin(700);
+        let clock = window
+            .frame_clock()
+            .expect("a presented window has a clock");
+        let frames = Rc::new(Cell::new(0));
+        let counted = Rc::clone(&frames);
+        let handler = clock.connect_update(move |_| counted.set(counted.get() + 1));
+        spin(1000);
+        clock.disconnect(handler);
+        assert!(
+            frames.get() < 10,
+            "an idle list ran {} frames in a second",
+            frames.get()
+        );
+        window.close();
+    }
+
     pub(crate) fn run() {
+        an_idle_list_does_not_wake_the_frame_clock();
         super::pull::checks::run();
         crate::ui::thread_row::check_appearance();
         filters::check();

@@ -4,12 +4,15 @@
 //! first and erase after, belongs to the action that runs it; nothing
 //! here removes a message from anywhere.
 
-use mailrs_domain::Target;
+use std::collections::{HashMap, HashSet};
+
+use mailrs_domain::{MailSet, Target};
 use mailrs_store::messages;
 
 use super::AccountSync;
+use crate::ops::{drop_protected, source_mailbox};
 use crate::services::{Landing, MailBackend};
-use crate::{BackendError, RawMessage, SyncError};
+use crate::{BackendError, MailOp, RawMessage, SyncError};
 
 /// One message read out to be carried, and where it sat: enough to
 /// file it back through the same door. The bytes ride separately, read
@@ -32,16 +35,40 @@ impl AccountSync {
     /// The store must know them; a conversation the person only ever
     /// saw listed has to be fetched before a message can be read out
     /// of it, which a carry will not do silently.
-    pub(crate) async fn copies_to_carry(&self, target: &Target) -> Result<Vec<CopyOut>, SyncError> {
+    pub(crate) async fn copies_to_carry(
+        &self,
+        target: &Target,
+        from: Option<&MailSet>,
+    ) -> Result<Vec<CopyOut>, SyncError> {
         let account_id = self.account_id;
         let thread = target.thread_id.clone();
         let only = target.message_id.clone();
+        // A whole conversation moves as an ordinary move does: what sits
+        // in the mailbox it was moved from, and no draft, sent reply or
+        // trashed message beside it.
+        let (roles, tags) = (self.roles(), self.tags().await?);
+        let from = from.and_then(|set| source_mailbox(set, &roles, &tags));
         let read = self
             .db
             .read(move |c| {
-                Ok(messages::thread_messages(c, account_id, &thread)?
+                let found: Vec<_> = messages::thread_messages(c, account_id, &thread)?
                     .into_iter()
                     .filter(|m| only.as_ref().is_none_or(|id| *id == m.id))
+                    .collect();
+                let ids: Vec<String> = found.iter().map(|m| m.id.clone()).collect();
+                let whole: HashMap<String, String> = match only {
+                    Some(_) => HashMap::new(),
+                    None => ids.iter().map(|id| (id.clone(), thread.clone())).collect(),
+                };
+                let held = messages::memberships_of(c, account_id, &ids)?;
+                let moves = [MailOp::MoveToMailbox(String::new())];
+                let kept: HashSet<String> =
+                    drop_protected(ids, &whole, &held, &moves, &roles, &tags, from.as_deref())
+                        .into_iter()
+                        .collect();
+                Ok(found
+                    .into_iter()
+                    .filter(|m| kept.contains(&m.id))
                     .map(|m| CopyOut {
                         id: m.id,
                         mailboxes: m.held.mailboxes,

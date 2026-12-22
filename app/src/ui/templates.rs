@@ -12,7 +12,7 @@ use mailrs_store::templates::Template;
 
 use crate::app::App;
 use crate::ui::confirm::{Tone, confirm};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, gettext, with_reason};
 
 /// The rows on show, so a change can take them off again.
 type Rows = Rc<RefCell<Vec<adw::ActionRow>>>;
@@ -257,13 +257,29 @@ fn edit(
         .content_height(520)
         .child(&toolbar)
         .build();
-    let closer = dialog.clone();
+    let closer = dialog.downgrade();
     cancel.connect_clicked(move |_| {
-        closer.close();
+        if let Some(closer) = closer.upgrade() {
+            closer.close();
+        }
     });
+    let was = (
+        template.name.clone(),
+        template.subject.clone(),
+        template.markdown.clone(),
+    );
+    {
+        let (name, subject, view) = (name.clone(), subject.clone(), view.clone());
+        crate::ui::confirm_discard(&dialog, move || {
+            let buffer = view.buffer();
+            let body = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+            (name.text().trim(), subject.text().trim(), body.as_str())
+                != (was.0.trim(), was.1.trim(), was.2.as_str())
+        });
+    }
     let (this, closer, group, rows) = (
         Rc::clone(app),
-        dialog.clone(),
+        dialog.downgrade(),
         group.clone(),
         Rc::clone(rows),
     );
@@ -281,8 +297,13 @@ fn edit(
             toasts.add_toast(crate::ui::toast(&gettext("Give the template a name")));
             return;
         }
-        closer.close();
-        let (this, group, rows) = (Rc::clone(&this), group.clone(), Rc::clone(&rows));
+        let (this, group, rows, closer, toasts) = (
+            Rc::clone(&this),
+            group.clone(),
+            Rc::clone(&rows),
+            closer.clone(),
+            toasts.clone(),
+        );
         glib::spawn_future_local(async move {
             let saved = this
                 .core
@@ -291,9 +312,23 @@ fn edit(
                     false => mailrs_store::templates::add(c, &written).map(|_| ()),
                 })
                 .await;
+            // The editor stays until the store took the text, so a refusal
+            // loses nothing.
             match saved {
-                Ok(()) => refresh(&this, &group, &rows),
-                Err(err) => tracing::warn!(error = %err, "could not save the template"),
+                Ok(()) => {
+                    if let Some(closer) = closer.upgrade() {
+                        closer.force_close();
+                    }
+                    refresh(&this, &group, &rows);
+                }
+                Err(err) => {
+                    tracing::warn!(error = %err, "could not save the template");
+                    toasts.add_toast(crate::ui::toast(&with_reason(
+                        &gettext("Could not save the template: {reason}"),
+                        &err,
+                        &[],
+                    )));
+                }
             }
         });
     });

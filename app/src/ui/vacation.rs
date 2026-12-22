@@ -61,9 +61,11 @@ pub fn present(
         .content_height(640)
         .child(&toolbar)
         .build();
-    let closer = dialog.clone();
+    let closer = dialog.downgrade();
     cancel.connect_clicked(move |_| {
-        closer.close();
+        if let Some(closer) = closer.upgrade() {
+            closer.close();
+        }
     });
     dialog.present(Some(parent));
 
@@ -141,10 +143,15 @@ pub fn present(
                 return;
             }
         };
-        let form = Form::new(&reply, offers, &provider_name);
+        let form = Rc::new(Form::new(&reply, offers, &provider_name));
         stack.add_named(&form.page, Some("form"));
         stack.set_visible_child_name("form");
         save.set_sensitive(true);
+        {
+            // Escape on a long reply asks first, as the composer does.
+            let (form, base) = (Rc::clone(&form), reply.clone());
+            crate::ui::confirm_discard(&dialog, move || form.reply(&base) != base);
+        }
         let saved = Rc::new(saved);
         save.connect_clicked(move |button| {
             let saved = Rc::clone(&saved);
@@ -164,7 +171,7 @@ pub fn present(
                     .await;
                 match stored {
                     Ok(Permitted::Done(())) => {
-                        dialog.close();
+                        dialog.force_close();
                         saved(&if enabled {
                             gettext("Automatic reply is on")
                         } else {

@@ -971,6 +971,60 @@ async fn a_file_added_twice_is_one_event() {
     assert_eq!(first.spots[0].start, NINE);
 }
 
+/// What Google and Apple export for a weekly series with one date moved:
+/// two blocks with one UID, the second with a RECURRENCE-ID.
+fn series_with_a_moved_date() -> Vec<mailrs_domain::invitation::Invitation> {
+    let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nMETHOD:PUBLISH\r\n\
+        BEGIN:VEVENT\r\nUID:wk@x\r\nDTSTART:20260310T090000Z\r\nDTEND:20260310T093000Z\r\n\
+        RRULE:FREQ=WEEKLY;COUNT=4\r\nSUMMARY:Stand-up\r\nEND:VEVENT\r\n\
+        BEGIN:VEVENT\r\nUID:wk@x\r\nRECURRENCE-ID:20260317T090000Z\r\n\
+        DTSTART:20260317T100000Z\r\nDTEND:20260317T103000Z\r\nSUMMARY:Stand-up\r\nEND:VEVENT\r\n\
+        END:VCALENDAR\r\n";
+    mailrs_domain::invitation::read_all(text)
+}
+
+/// The series goes on the calendar with its moved date, whichever the file
+/// lists first.
+#[tokio::test]
+async fn a_series_and_its_moved_date_are_added_in_either_order() {
+    for reversed in [false, true] {
+        let h = harness().await;
+        h.fake
+            .with(|s| s.calendars = vec![cal("primary", "Personal", Access::Owner)]);
+        let (calendar, copy) = calendar_with_copy(&h);
+        copy.refresh(h.account_id, NINE).await.unwrap();
+        let mut file = series_with_a_moved_date();
+        assert_eq!(file.len(), 2);
+        if reversed {
+            file.reverse();
+        }
+
+        let added = calendar
+            .import(h.account_id, None, &file)
+            .await
+            .unwrap()
+            .done()
+            .unwrap();
+
+        assert_eq!(added.skipped, 0);
+        let events = held(&h, "wk@x");
+        let series = events
+            .iter()
+            .find(|e| e.series.is_none())
+            .expect("the series");
+        assert_eq!(
+            series.rules,
+            ["RRULE:FREQ=WEEKLY;COUNT=4"],
+            "reversed: {reversed}"
+        );
+        let moved = events
+            .iter()
+            .find(|e| e.series.is_some())
+            .unwrap_or_else(|| panic!("the moved date, reversed: {reversed}"));
+        assert_eq!(moved.start, series.start + 7 * 24 * HOUR + HOUR);
+    }
+}
+
 /// A booking tool's file names no id for its events; the import makes one
 /// from each event's own details, so the file added twice is still one
 /// event, without the copy the file never asked for.

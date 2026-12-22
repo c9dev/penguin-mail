@@ -581,3 +581,22 @@ async fn a_failed_folder_listing_does_not_stop_the_inbox() {
     h.look().await;
     assert!(h.stored(&id).await);
 }
+
+/// A flag set elsewhere on a message in a folder of your own arrives once
+/// the folder is open, though no message came or went and no count moved.
+#[tokio::test]
+async fn a_flag_set_elsewhere_in_an_opened_own_folder_arrives() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    let projects = h.fake.add_folder("Projects", None);
+    let id = h.fake.deliver(&projects, fresh());
+    h.bootstrap_all().await;
+    h.look().await;
+    h.sync.follow_mailbox(&projects).await.unwrap();
+    assert!(h.stored(&id).await);
+    assert!(!h.held(&id).await.keywords.contains(&FLAGGED.to_string()));
+    h.fake.mark(&id, None, Some(true));
+    h.sync.services().mail.check_now();
+    h.look().await;
+    assert!(h.held(&id).await.keywords.contains(&FLAGGED.to_string()));
+}

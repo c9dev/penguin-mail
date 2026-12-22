@@ -1,12 +1,12 @@
 //! Moving, marking and erasing mail. A message sits in one folder, so
-//! filing is a move, and a move gives the message a new id that the next
-//! look at the folders reports as a new message.
+//! filing is a move, and a move gives the message a new id. The answer
+//! names the new ids, which the engine keeps as the message's remote ref.
 
 use mailrs_domain::Role;
 use mailrs_domain::mailbox::keyword::{FLAGGED, SEEN};
 
 use super::{EXCHANGE, Ews, backend};
-use crate::services::{Relocated, Unapplied};
+use crate::services::{Landed, Relocated, Unapplied};
 use crate::{BackendError, MailOp};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,18 +58,33 @@ impl Ews {
         let plan = plan(ops).map_err(|e| refuse(0, e))?;
         let batch = EXCHANGE.batch_limit;
         let mut taken = 0;
+        let mut relocated = Vec::new();
         for chunk in messages.chunks(batch) {
-            self.write_chunk(chunk, &plan)
-                .await
-                .map_err(|e| refuse(taken, e))?;
+            match self.write_chunk(chunk, &plan).await {
+                Ok(moved) => relocated.extend(moved),
+                Err(error) => {
+                    return Err(Unapplied {
+                        taken,
+                        error,
+                        relocated,
+                    });
+                }
+            }
             taken += chunk.len();
         }
-        Ok(Vec::new())
+        Ok(relocated)
     }
 
-    async fn write_chunk(&self, ids: &[String], plan: &Plan) -> Result<(), BackendError> {
+    /// Writes one chunk and answers where the server put each message it
+    /// moved, under the id it gave it.
+    async fn write_chunk(
+        &self,
+        ids: &[String],
+        plan: &Plan,
+    ) -> Result<Vec<Relocated>, BackendError> {
         if plan.destroy {
-            return self.client().delete(ids, true).await.map_err(backend);
+            self.client().delete(ids, true).await.map_err(backend)?;
+            return Ok(Vec::new());
         }
         // Marks go before the move, which gives each message a new id.
         if let Some(read) = plan.read {
@@ -91,11 +106,34 @@ impl Ews {
                     .cloned()
                     .ok_or(BackendError::Unsupported)?,
             };
-            self.client()
+            let new = self
+                .client()
                 .move_items(ids, &folder)
                 .await
                 .map_err(backend)?;
+            // The answer lists the new ids in the order sent. Any other
+            // count cannot be matched to the messages, so the next look
+            // finds them where they are.
+            if new.len() != ids.len() {
+                tracing::warn!(
+                    sent = ids.len(),
+                    answered = new.len(),
+                    "a move answered another number of ids"
+                );
+                return Ok(Vec::new());
+            }
+            return Ok(ids
+                .iter()
+                .zip(new)
+                .map(|(from, id)| Relocated {
+                    from: from.clone(),
+                    to: Landed::Item {
+                        id,
+                        mailbox: folder.clone(),
+                    },
+                })
+                .collect());
         }
-        Ok(())
+        Ok(Vec::new())
     }
 }

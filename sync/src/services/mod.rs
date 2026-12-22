@@ -20,6 +20,7 @@ pub mod finding;
 mod google;
 
 pub use google::withheld as withheld_by_grant;
+mod created;
 pub mod ews;
 pub mod imap;
 pub mod jmap;
@@ -166,7 +167,33 @@ pub struct Unapplied {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relocated {
     pub from: String,
-    pub to: Location,
+    pub to: Landed,
+}
+
+/// A moved message's place, in the words of the server that moved it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Landed {
+    /// An IMAP mailbox, UIDVALIDITY and UID.
+    At(Location),
+    /// An item id the server gave the message, as Exchange does, and the
+    /// folder that holds it. The id is the remote ref's text as it is.
+    Item { id: String, mailbox: String },
+}
+
+impl Landed {
+    /// The mailbox that holds the message.
+    pub fn mailbox(&self) -> &str {
+        match self {
+            Landed::At(at) => &at.mailbox,
+            Landed::Item { mailbox, .. } => mailbox,
+        }
+    }
+}
+
+impl From<Location> for Landed {
+    fn from(at: Location) -> Landed {
+        Landed::At(at)
+    }
 }
 
 /// Where a mail backend's feed of changes stands, in that backend's own
@@ -1299,6 +1326,15 @@ pub trait MailBackend: Send + Sync + 'static {
     /// asked once does no work a second time.
     fn follow(&self, mailbox: &str) -> bool;
 
+    /// Whether a mailbox a person opens is kept in step from then on,
+    /// which [`Self::follow`] starts. A folder server that renames what it
+    /// moves does, by polling it. So does one that restates each changed
+    /// message, as Exchange and Outlook do, by reading it in its feed.
+    fn follows_mailboxes(&self) -> bool {
+        let capabilities = self.capabilities();
+        (capabilities.renames || capabilities.restates) && !capabilities.labels
+    }
+
     /// Forgets a first follow whose initial load failed or was canceled,
     /// including the listing's starting point for the feed. The caller
     /// keeps polls out until that load commits or this reset runs.
@@ -1773,6 +1809,9 @@ pub trait CalendarService: Send + Sync + 'static {
         file_id: &str,
         email: &str,
     ) -> impl Future<Output = Result<(), BackendError>> + Send;
+
+    /// Deletes the file `file_id` the app uploaded.
+    fn delete_file(&self, file_id: &str) -> impl Future<Output = Result<(), BackendError>> + Send;
 
     /// Moves `event` from its calendar to `destination` on the same
     /// account, a series with its changed occurrences, and mails its

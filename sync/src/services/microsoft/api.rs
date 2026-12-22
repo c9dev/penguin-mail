@@ -187,6 +187,11 @@ pub trait GraphApi: Send + Sync + 'static {
 
     fn rules(&self) -> impl Future<Output = Answer<Vec<MessageRule>>> + Send;
     fn create_rule(&self, rule: &MessageRule) -> impl Future<Output = Answer<MessageRule>> + Send;
+    fn update_rule(
+        &self,
+        id: &str,
+        rule: &MessageRule,
+    ) -> impl Future<Output = Answer<MessageRule>> + Send;
     fn delete_rule(&self, id: &str) -> impl Future<Output = Answer<()>> + Send;
     fn automatic_replies(&self) -> impl Future<Output = Answer<AutomaticReplies>> + Send;
     /// Writes the reply and answers what the mailbox kept, which may differ.
@@ -435,6 +440,10 @@ impl GraphApi for Graph {
 
     async fn create_rule(&self, rule: &MessageRule) -> Answer<MessageRule> {
         Graph::create_rule(self, rule).await
+    }
+
+    async fn update_rule(&self, id: &str, rule: &MessageRule) -> Answer<MessageRule> {
+        Graph::update_rule(self, id, rule).await
     }
 
     async fn delete_rule(&self, id: &str) -> Answer<()> {
