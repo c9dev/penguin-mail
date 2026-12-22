@@ -58,7 +58,15 @@ impl MainWindow {
     /// whatever the caller does next.
     pub(super) fn load_into(self: &Rc<Self>, view: Rc<ConversationView>, summary: ThreadSummary) {
         let run = self.thread_run(&view);
-        glib::spawn_future_local(async move { run.open(summary).await });
+        let (this, main) = (Rc::clone(self), Rc::ptr_eq(&view, &self.conversation));
+        glib::spawn_future_local(async move {
+            run.open(summary).await;
+            // The strips need the thread to be open, which it is only now:
+            // asked sooner, they found nothing to read and never came back.
+            if main {
+                this.refresh_task_strips();
+            }
+        });
     }
 
     /// Picks up label changes and new messages in every conversation on
