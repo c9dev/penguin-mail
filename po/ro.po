@@ -714,7 +714,7 @@ msgstr "Încearcă din nou"
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
-#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:347
 #: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
 #: app/src/ui/window/smart_trash.rs:81
@@ -1156,7 +1156,7 @@ msgstr "Detașează"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:494
 msgid "Close"
 msgstr "Închide"
 
@@ -1487,7 +1487,7 @@ msgid "Save"
 msgstr "Salvează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
-#: app/src/ui/window/cards.rs:345
+#: app/src/ui/window/cards.rs:348
 msgid "Add"
 msgstr "Adaugă"
 
@@ -2413,7 +2413,7 @@ msgstr "Culoare"
 msgid "Calendar color"
 msgstr "Culoarea calendarului"
 
-#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2655
+#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2691
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Eveniment"
@@ -2919,7 +2919,7 @@ msgid "View"
 msgstr "Vizualizare"
 
 #: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:403
-#: app/src/ui/calendar/mod.rs:2640
+#: app/src/ui/calendar/mod.rs:2676
 msgid "New Event (N)"
 msgstr "Eveniment nou (N)"
 
@@ -2993,32 +2993,32 @@ msgstr "Evenimente de o zi întreagă"
 msgid "All-day"
 msgstr "Toată ziua"
 
-#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3347
+#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3383
 #: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1687
 #: app/src/ui/preferences.rs:1878
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2267
+#: app/src/ui/calendar/mod.rs:2267 app/src/ui/calendar/mod.rs:2325
 msgid "Removed “{title}” from your calendar"
 msgstr "„{title}” a fost eliminat din calendarul dumneavoastră"
 
-#: app/src/ui/calendar/mod.rs:2268
+#: app/src/ui/calendar/mod.rs:2268 app/src/ui/calendar/mod.rs:2326
 msgid "Deleted “{title}”"
 msgstr "„{title}” a fost șters"
 
-#: app/src/ui/calendar/mod.rs:2281
+#: app/src/ui/calendar/mod.rs:2281 app/src/ui/calendar/mod.rs:2370
 msgid "Could not delete the event: {reason}"
 msgstr "Nu s-a putut șterge evenimentul: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2332
+#: app/src/ui/calendar/mod.rs:2331
 msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "S-a eliminat {count} eveniment din calendar"
 msgstr[1] "S-au eliminat {count} evenimente din calendar"
 msgstr[2] "S-au eliminat {count} de evenimente din calendar"
 
-#: app/src/ui/calendar/mod.rs:2399 app/src/ui/composer/mod.rs:1609
+#: app/src/ui/calendar/mod.rs:2435 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
@@ -3026,23 +3026,23 @@ msgstr[2] "S-au eliminat {count} de evenimente din calendar"
 msgid "Undo"
 msgstr "Anulează"
 
-#: app/src/ui/calendar/mod.rs:2581
+#: app/src/ui/calendar/mod.rs:2617
 msgid "Could not send your answer: {reason}"
 msgstr "Nu s-a putut trimite răspunsul: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2644
+#: app/src/ui/calendar/mod.rs:2680
 msgid "None of your calendars take new events"
 msgstr "Niciunul dintre calendarele dumneavoastră nu acceptă evenimente noi"
 
-#: app/src/ui/calendar/mod.rs:2656 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2692 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Timp de concentrare"
 
-#: app/src/ui/calendar/mod.rs:2657 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2693 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Absent de la birou"
 
-#: app/src/ui/calendar/mod.rs:3036
+#: app/src/ui/calendar/mod.rs:3072
 msgid "Could not save the event: {reason}"
 msgstr "Nu s-a putut salva evenimentul: {reason}"
 
@@ -5998,7 +5998,7 @@ msgstr ""
 "Penguin Mail nu are permisiunea de a folosi acest calendar. Permiteți-o în "
 "Preferințe."
 
-#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:425
+#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:428
 msgid "Could not add to your calendar: {reason}"
 msgstr "Nu s-a putut adăuga în calendar: {reason}"
 
@@ -6027,7 +6027,7 @@ msgid "More Answers"
 msgstr "Mai multe răspunsuri"
 
 #: app/src/ui/invitation.rs:377 app/src/ui/invitation.rs:382
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:344
 msgid "Add to Calendar"
 msgstr "Adaugă în calendar"
 
@@ -6065,11 +6065,11 @@ msgstr[0] "S-a adăugat {count} eveniment în calendar"
 msgstr[1] "S-au adăugat {count} evenimente în calendar"
 msgstr[2] "S-au adăugat {count} de evenimente în calendar"
 
-#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:412
+#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:415
 msgid "Added to {calendar}"
 msgstr "Adăugat în {calendar}"
 
-#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:414
+#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:417
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "S-a adăugat {count} eveniment în {calendar}"
@@ -9561,31 +9561,31 @@ msgstr "Cardul nu a putut fi raportat. Încercați din nou."
 msgid "Card reported"
 msgstr "Card raportat"
 
-#: app/src/ui/window/cards.rs:376
+#: app/src/ui/window/cards.rs:379
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Nu se poate adăuga nimic, deoarece nu are oră de început"
 
-#: app/src/ui/window/cards.rs:411
+#: app/src/ui/window/cards.rs:414
 msgid "Updated {calendar}"
 msgstr "{calendar} actualizat"
 
-#: app/src/ui/window/cards.rs:435
+#: app/src/ui/window/cards.rs:438
 msgid "Could not save the invitation: {reason}"
 msgstr "Invitația nu a putut fi salvată: {reason}"
 
-#: app/src/ui/window/cards.rs:444
+#: app/src/ui/window/cards.rs:447
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Nicio aplicație de pe acest desktop nu deschide invitații: {reason}"
 
-#: app/src/ui/window/cards.rs:485
+#: app/src/ui/window/cards.rs:488
 msgid "This boarding pass cannot be shown"
 msgstr "Acest cartonaș de îmbarcare nu poate fi afișat"
 
-#: app/src/ui/window/cards.rs:488
+#: app/src/ui/window/cards.rs:491
 msgid "Boarding Pass"
 msgstr "Cartonaș de îmbarcare"
 
-#: app/src/ui/window/cards.rs:536
+#: app/src/ui/window/cards.rs:539
 msgid "Boarding pass code for {flight}"
 msgstr "Codul cartonașului de îmbarcare pentru {flight}"
 
@@ -9807,84 +9807,84 @@ msgstr[2] "Refuzați toate cele {count} de întâlniri din această serie?"
 msgid "Decline every meeting of this series?"
 msgstr "Refuzați fiecare întâlnire din această serie?"
 
-#: app/src/ui/window/invitation.rs:98
+#: app/src/ui/window/invitation.rs:92
 msgid "This invitation names no event, so there is nothing to answer"
 msgstr ""
 "Această invitație nu numește niciun eveniment, așa că nu aveți la ce răspunde"
 
-#: app/src/ui/window/invitation.rs:154
+#: app/src/ui/window/invitation.rs:148
 msgid "This invitation names no organizer, so there is nobody to reply to"
 msgstr ""
 "Această invitație nu numește niciun organizator, așa că nu aveți cui să "
 "răspundeți"
 
-#: app/src/ui/window/invitation.rs:183
+#: app/src/ui/window/invitation.rs:177
 msgid "Could not send your reply: {reason}"
 msgstr "Răspunsul nu a putut fi trimis: {reason}"
 
-#: app/src/ui/window/invitation.rs:226 app/src/ui/window/invitation.rs:294
+#: app/src/ui/window/invitation.rs:220 app/src/ui/window/invitation.rs:288
 msgid "Could not send your proposal: {reason}"
 msgstr "Propunerea nu a putut fi trimisă: {reason}"
 
-#: app/src/ui/window/invitation.rs:255
+#: app/src/ui/window/invitation.rs:249
 msgid "Nobody"
 msgstr "Nimeni"
 
-#: app/src/ui/window/invitation.rs:261
+#: app/src/ui/window/invitation.rs:255
 msgid "The organizer decides. {organizer} hears what you suggest."
 msgstr "Organizatorul decide. {organizer} va afla ce propuneți."
 
-#: app/src/ui/window/invitation.rs:264
+#: app/src/ui/window/invitation.rs:258
 msgid "Propose"
 msgstr "Propune"
 
-#: app/src/ui/window/invitation.rs:282
+#: app/src/ui/window/invitation.rs:276
 msgid "This invitation names no organizer, so there is nobody to ask"
 msgstr ""
 "Această invitație nu numește niciun organizator, așa că nu aveți pe cine "
 "întreba"
 
-#: app/src/ui/window/invitation.rs:287
+#: app/src/ui/window/invitation.rs:281
 msgid "Proposed a new time to {organizer}"
 msgstr "I-ați propus o nouă oră lui {organizer}"
 
-#: app/src/ui/window/invitation.rs:290
+#: app/src/ui/window/invitation.rs:284
 msgid "Proposed a new time"
 msgstr "Ați propus o nouă oră"
 
-#: app/src/ui/window/invitation.rs:292
+#: app/src/ui/window/invitation.rs:286
 msgid "New time proposed. The organizer decides."
 msgstr "Oră nouă propusă. Organizatorul decide."
 
-#: app/src/ui/window/invitation.rs:436
+#: app/src/ui/window/invitation.rs:430
 msgid "Replied Yes"
 msgstr "Ați răspuns Da"
 
-#: app/src/ui/window/invitation.rs:437
+#: app/src/ui/window/invitation.rs:431
 msgid "Replied No"
 msgstr "Ați răspuns Nu"
 
-#: app/src/ui/window/invitation.rs:438
+#: app/src/ui/window/invitation.rs:432
 msgid "Replied Maybe"
 msgstr "Ați răspuns Poate"
 
-#: app/src/ui/window/invitation.rs:441
+#: app/src/ui/window/invitation.rs:435
 msgid "{answer}. The organizer has been told."
 msgstr "{answer}. Organizatorul a fost anunțat."
 
-#: app/src/ui/window/invitation.rs:442
+#: app/src/ui/window/invitation.rs:436
 msgid "{answer}. Your reply is on its way to the organizer."
 msgstr "{answer}. Răspunsul este în drum spre organizator."
 
-#: app/src/ui/window/invitation.rs:452
+#: app/src/ui/window/invitation.rs:446
 msgid "Answered on your calendar"
 msgstr "Răspuns dat în calendar"
 
-#: app/src/ui/window/invitation.rs:454
+#: app/src/ui/window/invitation.rs:448
 msgid "Replied by email to {organizer}"
 msgstr "Răspuns trimis prin e-mail către {organizer}"
 
-#: app/src/ui/window/invitation.rs:457
+#: app/src/ui/window/invitation.rs:451
 msgid "Replied by email"
 msgstr "Răspuns trimis prin e-mail"
 

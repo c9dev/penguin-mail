@@ -704,7 +704,7 @@ msgstr "Riprova"
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
-#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:347
 #: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
 #: app/src/ui/window/smart_trash.rs:81
@@ -1142,7 +1142,7 @@ msgstr "Sgancia"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:494
 msgid "Close"
 msgstr "Chiudi"
 
@@ -1471,7 +1471,7 @@ msgid "Save"
 msgstr "Salva"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
-#: app/src/ui/window/cards.rs:345
+#: app/src/ui/window/cards.rs:348
 msgid "Add"
 msgstr "Aggiungi"
 
@@ -2392,7 +2392,7 @@ msgstr "Colore"
 msgid "Calendar color"
 msgstr "Colore del calendario"
 
-#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2655
+#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2691
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Evento"
@@ -2892,7 +2892,7 @@ msgid "View"
 msgstr "Vista"
 
 #: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:403
-#: app/src/ui/calendar/mod.rs:2640
+#: app/src/ui/calendar/mod.rs:2676
 msgid "New Event (N)"
 msgstr "Nuovo evento (N)"
 
@@ -2967,31 +2967,31 @@ msgstr "Eventi di tutto il giorno"
 msgid "All-day"
 msgstr "Tutto il giorno"
 
-#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3347
+#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3383
 #: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1687
 #: app/src/ui/preferences.rs:1878
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2267
+#: app/src/ui/calendar/mod.rs:2267 app/src/ui/calendar/mod.rs:2325
 msgid "Removed “{title}” from your calendar"
 msgstr "«{title}» rimosso dal tuo calendario"
 
-#: app/src/ui/calendar/mod.rs:2268
+#: app/src/ui/calendar/mod.rs:2268 app/src/ui/calendar/mod.rs:2326
 msgid "Deleted “{title}”"
 msgstr "«{title}» eliminato"
 
-#: app/src/ui/calendar/mod.rs:2281
+#: app/src/ui/calendar/mod.rs:2281 app/src/ui/calendar/mod.rs:2370
 msgid "Could not delete the event: {reason}"
 msgstr "Impossibile eliminare l'evento: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2332
+#: app/src/ui/calendar/mod.rs:2331
 msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "{count} evento rimosso dal tuo calendario"
 msgstr[1] "{count} eventi rimossi dal tuo calendario"
 
-#: app/src/ui/calendar/mod.rs:2399 app/src/ui/composer/mod.rs:1609
+#: app/src/ui/calendar/mod.rs:2435 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
@@ -2999,23 +2999,23 @@ msgstr[1] "{count} eventi rimossi dal tuo calendario"
 msgid "Undo"
 msgstr "Annulla"
 
-#: app/src/ui/calendar/mod.rs:2581
+#: app/src/ui/calendar/mod.rs:2617
 msgid "Could not send your answer: {reason}"
 msgstr "Impossibile inviare la tua risposta: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2644
+#: app/src/ui/calendar/mod.rs:2680
 msgid "None of your calendars take new events"
 msgstr "Nessuno dei tuoi calendari accetta nuovi eventi"
 
-#: app/src/ui/calendar/mod.rs:2656 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2692 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Tempo di concentrazione"
 
-#: app/src/ui/calendar/mod.rs:2657 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2693 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Fuori sede"
 
-#: app/src/ui/calendar/mod.rs:3036
+#: app/src/ui/calendar/mod.rs:3072
 msgid "Could not save the event: {reason}"
 msgstr "Impossibile salvare l'evento: {reason}"
 
@@ -5948,7 +5948,7 @@ msgstr ""
 "Penguin Mail non ha l'autorizzazione a usare questo calendario. Concedila "
 "nelle Preferenze."
 
-#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:425
+#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:428
 msgid "Could not add to your calendar: {reason}"
 msgstr "Impossibile aggiungere al calendario: {reason}"
 
@@ -5977,7 +5977,7 @@ msgid "More Answers"
 msgstr "Altre risposte"
 
 #: app/src/ui/invitation.rs:377 app/src/ui/invitation.rs:382
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:344
 msgid "Add to Calendar"
 msgstr "Aggiungi al calendario"
 
@@ -6014,11 +6014,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} evento aggiunto al tuo calendario"
 msgstr[1] "{count} eventi aggiunti al tuo calendario"
 
-#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:412
+#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:415
 msgid "Added to {calendar}"
 msgstr "Aggiunto a {calendar}"
 
-#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:414
+#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:417
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} evento aggiunto a {calendar}"
@@ -9463,31 +9463,31 @@ msgstr "Impossibile segnalare la carta. Riprova."
 msgid "Card reported"
 msgstr "Carta segnalata"
 
-#: app/src/ui/window/cards.rs:376
+#: app/src/ui/window/cards.rs:379
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Non si può aggiungere nulla, perché manca l’ora di inizio"
 
-#: app/src/ui/window/cards.rs:411
+#: app/src/ui/window/cards.rs:414
 msgid "Updated {calendar}"
 msgstr "{calendar} aggiornato"
 
-#: app/src/ui/window/cards.rs:435
+#: app/src/ui/window/cards.rs:438
 msgid "Could not save the invitation: {reason}"
 msgstr "Impossibile salvare l'invito: {reason}"
 
-#: app/src/ui/window/cards.rs:444
+#: app/src/ui/window/cards.rs:447
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Nessuna app di questo desktop apre inviti: {reason}"
 
-#: app/src/ui/window/cards.rs:485
+#: app/src/ui/window/cards.rs:488
 msgid "This boarding pass cannot be shown"
 msgstr "Questa carta d’imbarco non può essere mostrata"
 
-#: app/src/ui/window/cards.rs:488
+#: app/src/ui/window/cards.rs:491
 msgid "Boarding Pass"
 msgstr "Carta d’imbarco"
 
-#: app/src/ui/window/cards.rs:536
+#: app/src/ui/window/cards.rs:539
 msgid "Boarding pass code for {flight}"
 msgstr "Codice della carta d’imbarco per {flight}"
 
@@ -9707,84 +9707,84 @@ msgstr[1] "Rifiutare tutte le {count} riunioni di questa serie?"
 msgid "Decline every meeting of this series?"
 msgstr "Rifiutare ogni riunione di questa serie?"
 
-#: app/src/ui/window/invitation.rs:98
+#: app/src/ui/window/invitation.rs:92
 msgid "This invitation names no event, so there is nothing to answer"
 msgstr ""
 "Questo invito non indica un evento, quindi non c'è nulla a cui rispondere"
 
-#: app/src/ui/window/invitation.rs:154
+#: app/src/ui/window/invitation.rs:148
 msgid "This invitation names no organizer, so there is nobody to reply to"
 msgstr ""
 "Questo invito non indica un organizzatore, quindi non c'è nessuno a cui "
 "rispondere"
 
-#: app/src/ui/window/invitation.rs:183
+#: app/src/ui/window/invitation.rs:177
 msgid "Could not send your reply: {reason}"
 msgstr "Impossibile inviare la risposta: {reason}"
 
-#: app/src/ui/window/invitation.rs:226 app/src/ui/window/invitation.rs:294
+#: app/src/ui/window/invitation.rs:220 app/src/ui/window/invitation.rs:288
 msgid "Could not send your proposal: {reason}"
 msgstr "Impossibile inviare la proposta: {reason}"
 
-#: app/src/ui/window/invitation.rs:255
+#: app/src/ui/window/invitation.rs:249
 msgid "Nobody"
 msgstr "Nessuno"
 
-#: app/src/ui/window/invitation.rs:261
+#: app/src/ui/window/invitation.rs:255
 msgid "The organizer decides. {organizer} hears what you suggest."
 msgstr "Decide l'organizzatore. {organizer} riceve il tuo suggerimento."
 
-#: app/src/ui/window/invitation.rs:264
+#: app/src/ui/window/invitation.rs:258
 msgid "Propose"
 msgstr "Proponi"
 
-#: app/src/ui/window/invitation.rs:282
+#: app/src/ui/window/invitation.rs:276
 msgid "This invitation names no organizer, so there is nobody to ask"
 msgstr ""
 "Questo invito non indica un organizzatore, quindi non c'è nessuno a cui "
 "chiedere"
 
-#: app/src/ui/window/invitation.rs:287
+#: app/src/ui/window/invitation.rs:281
 msgid "Proposed a new time to {organizer}"
 msgstr "Nuovo orario proposto a {organizer}"
 
-#: app/src/ui/window/invitation.rs:290
+#: app/src/ui/window/invitation.rs:284
 msgid "Proposed a new time"
 msgstr "Nuovo orario proposto"
 
-#: app/src/ui/window/invitation.rs:292
+#: app/src/ui/window/invitation.rs:286
 msgid "New time proposed. The organizer decides."
 msgstr "Nuovo orario proposto. Decide l'organizzatore."
 
-#: app/src/ui/window/invitation.rs:436
+#: app/src/ui/window/invitation.rs:430
 msgid "Replied Yes"
 msgstr "Risposto Sì"
 
-#: app/src/ui/window/invitation.rs:437
+#: app/src/ui/window/invitation.rs:431
 msgid "Replied No"
 msgstr "Risposto No"
 
-#: app/src/ui/window/invitation.rs:438
+#: app/src/ui/window/invitation.rs:432
 msgid "Replied Maybe"
 msgstr "Risposto Forse"
 
-#: app/src/ui/window/invitation.rs:441
+#: app/src/ui/window/invitation.rs:435
 msgid "{answer}. The organizer has been told."
 msgstr "{answer}. L'organizzatore è stato informato."
 
-#: app/src/ui/window/invitation.rs:442
+#: app/src/ui/window/invitation.rs:436
 msgid "{answer}. Your reply is on its way to the organizer."
 msgstr "{answer}. La tua risposta è in viaggio verso l'organizzatore."
 
-#: app/src/ui/window/invitation.rs:452
+#: app/src/ui/window/invitation.rs:446
 msgid "Answered on your calendar"
 msgstr "Risposta registrata nel tuo calendario"
 
-#: app/src/ui/window/invitation.rs:454
+#: app/src/ui/window/invitation.rs:448
 msgid "Replied by email to {organizer}"
 msgstr "Risposta inviata via email a {organizer}"
 
-#: app/src/ui/window/invitation.rs:457
+#: app/src/ui/window/invitation.rs:451
 msgid "Replied by email"
 msgstr "Risposta inviata via email"
 

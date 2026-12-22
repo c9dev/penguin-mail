@@ -699,7 +699,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
-#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:344
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/cards.rs:347
 #: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
 #: app/src/ui/window/organize.rs:79 app/src/ui/window/organize.rs:128
 #: app/src/ui/window/smart_trash.rs:81
@@ -1135,7 +1135,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5034 app/src/ui/window/cards.rs:494
 msgid "Close"
 msgstr "Tutup"
 
@@ -1467,7 +1467,7 @@ msgid "Save"
 msgstr "Simpan"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:664
-#: app/src/ui/window/cards.rs:345
+#: app/src/ui/window/cards.rs:348
 msgid "Add"
 msgstr "Tambahkan"
 
@@ -2387,7 +2387,7 @@ msgstr "Warna"
 msgid "Calendar color"
 msgstr "Warna kalender"
 
-#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2655
+#: app/src/ui/calendar/editor.rs:2185 app/src/ui/calendar/mod.rs:2691
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Acara"
@@ -2887,7 +2887,7 @@ msgid "View"
 msgstr "Tampilan"
 
 #: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:403
-#: app/src/ui/calendar/mod.rs:2640
+#: app/src/ui/calendar/mod.rs:2676
 msgid "New Event (N)"
 msgstr "Acara Baru (N)"
 
@@ -2961,31 +2961,31 @@ msgstr "Acara sepanjang hari"
 msgid "All-day"
 msgstr "Sepanjang Hari"
 
-#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3347
+#: app/src/ui/calendar/mod.rs:1939 app/src/ui/calendar/mod.rs:3383
 #: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1687
 #: app/src/ui/preferences.rs:1878
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2267
+#: app/src/ui/calendar/mod.rs:2267 app/src/ui/calendar/mod.rs:2325
 msgid "Removed “{title}” from your calendar"
 msgstr "“{title}” dihapus dari kalender Anda"
 
-#: app/src/ui/calendar/mod.rs:2268
+#: app/src/ui/calendar/mod.rs:2268 app/src/ui/calendar/mod.rs:2326
 msgid "Deleted “{title}”"
 msgstr "“{title}” dihapus"
 
-#: app/src/ui/calendar/mod.rs:2281
+#: app/src/ui/calendar/mod.rs:2281 app/src/ui/calendar/mod.rs:2370
 msgid "Could not delete the event: {reason}"
 msgstr "Tidak dapat menghapus acara: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2332
+#: app/src/ui/calendar/mod.rs:2331
 msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "{count} acara dihapus dari kalender Anda"
 msgstr[1] "{count} acara dihapus dari kalender Anda"
 
-#: app/src/ui/calendar/mod.rs:2399 app/src/ui/composer/mod.rs:1609
+#: app/src/ui/calendar/mod.rs:2435 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
@@ -2993,23 +2993,23 @@ msgstr[1] "{count} acara dihapus dari kalender Anda"
 msgid "Undo"
 msgstr "Urungkan"
 
-#: app/src/ui/calendar/mod.rs:2581
+#: app/src/ui/calendar/mod.rs:2617
 msgid "Could not send your answer: {reason}"
 msgstr "Tidak dapat mengirim jawaban Anda: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2644
+#: app/src/ui/calendar/mod.rs:2680
 msgid "None of your calendars take new events"
 msgstr "Tidak ada kalender Anda yang menerima acara baru"
 
-#: app/src/ui/calendar/mod.rs:2656 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2692 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Waktu Fokus"
 
-#: app/src/ui/calendar/mod.rs:2657 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2693 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Di Luar Kantor"
 
-#: app/src/ui/calendar/mod.rs:3036
+#: app/src/ui/calendar/mod.rs:3072
 msgid "Could not save the event: {reason}"
 msgstr "Tidak dapat menyimpan acara: {reason}"
 
@@ -5933,7 +5933,7 @@ msgstr ""
 "Penguin Mail tidak memiliki izin menggunakan kalender ini. Izinkan di "
 "Preferensi."
 
-#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:425
+#: app/src/ui/ics_file.rs:282 app/src/ui/window/cards.rs:428
 msgid "Could not add to your calendar: {reason}"
 msgstr "Tidak dapat menambahkan ke kalender Anda: {reason}"
 
@@ -5962,7 +5962,7 @@ msgid "More Answers"
 msgstr "Jawaban Lainnya"
 
 #: app/src/ui/invitation.rs:377 app/src/ui/invitation.rs:382
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:344
 msgid "Add to Calendar"
 msgstr "Tambahkan ke Kalender"
 
@@ -5997,11 +5997,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} acara ditambahkan ke kalender Anda"
 msgstr[1] "{count} acara ditambahkan ke kalender Anda"
 
-#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:412
+#: app/src/ui/invitation.rs:963 app/src/ui/window/cards.rs:415
 msgid "Added to {calendar}"
 msgstr "Ditambahkan ke {calendar}"
 
-#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:414
+#: app/src/ui/invitation.rs:965 app/src/ui/window/cards.rs:417
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} acara ditambahkan ke {calendar}"
@@ -9428,31 +9428,31 @@ msgstr "Kartu tidak dapat dilaporkan. Coba lagi."
 msgid "Card reported"
 msgstr "Kartu dilaporkan"
 
-#: app/src/ui/window/cards.rs:376
+#: app/src/ui/window/cards.rs:379
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Tidak ada yang bisa ditambahkan karena tidak punya waktu mulai"
 
-#: app/src/ui/window/cards.rs:411
+#: app/src/ui/window/cards.rs:414
 msgid "Updated {calendar}"
 msgstr "{calendar} diperbarui"
 
-#: app/src/ui/window/cards.rs:435
+#: app/src/ui/window/cards.rs:438
 msgid "Could not save the invitation: {reason}"
 msgstr "Tidak dapat menyimpan undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:444
+#: app/src/ui/window/cards.rs:447
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Tidak ada aplikasi di desktop ini yang membuka undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:485
+#: app/src/ui/window/cards.rs:488
 msgid "This boarding pass cannot be shown"
 msgstr "Boarding pass ini tidak bisa ditampilkan"
 
-#: app/src/ui/window/cards.rs:488
+#: app/src/ui/window/cards.rs:491
 msgid "Boarding Pass"
 msgstr "Boarding Pass"
 
-#: app/src/ui/window/cards.rs:536
+#: app/src/ui/window/cards.rs:539
 msgid "Boarding pass code for {flight}"
 msgstr "Kode boarding pass untuk {flight}"
 
@@ -9671,83 +9671,83 @@ msgstr[1] "Tolak semua {count} rapat dalam seri ini?"
 msgid "Decline every meeting of this series?"
 msgstr "Tolak setiap rapat dalam seri ini?"
 
-#: app/src/ui/window/invitation.rs:98
+#: app/src/ui/window/invitation.rs:92
 msgid "This invitation names no event, so there is nothing to answer"
 msgstr ""
 "Undangan ini tidak menyebut acara, sehingga tidak ada yang dapat dijawab"
 
-#: app/src/ui/window/invitation.rs:154
+#: app/src/ui/window/invitation.rs:148
 msgid "This invitation names no organizer, so there is nobody to reply to"
 msgstr ""
 "Undangan ini tidak menyebut penyelenggara, sehingga tidak ada tujuan balasan"
 
-#: app/src/ui/window/invitation.rs:183
+#: app/src/ui/window/invitation.rs:177
 msgid "Could not send your reply: {reason}"
 msgstr "Tidak dapat mengirim balasan Anda: {reason}"
 
-#: app/src/ui/window/invitation.rs:226 app/src/ui/window/invitation.rs:294
+#: app/src/ui/window/invitation.rs:220 app/src/ui/window/invitation.rs:288
 msgid "Could not send your proposal: {reason}"
 msgstr "Tidak dapat mengirim usulan Anda: {reason}"
 
-#: app/src/ui/window/invitation.rs:255
+#: app/src/ui/window/invitation.rs:249
 msgid "Nobody"
 msgstr "Tidak Ada"
 
-#: app/src/ui/window/invitation.rs:261
+#: app/src/ui/window/invitation.rs:255
 msgid "The organizer decides. {organizer} hears what you suggest."
 msgstr "Penyelenggara yang memutuskan. {organizer} menerima usulan Anda."
 
-#: app/src/ui/window/invitation.rs:264
+#: app/src/ui/window/invitation.rs:258
 msgid "Propose"
 msgstr "Usulkan"
 
-#: app/src/ui/window/invitation.rs:282
+#: app/src/ui/window/invitation.rs:276
 msgid "This invitation names no organizer, so there is nobody to ask"
 msgstr ""
 "Undangan ini tidak menyebut penyelenggara, sehingga tidak ada pihak untuk "
 "ditanya"
 
-#: app/src/ui/window/invitation.rs:287
+#: app/src/ui/window/invitation.rs:281
 msgid "Proposed a new time to {organizer}"
 msgstr "Waktu baru diusulkan kepada {organizer}"
 
-#: app/src/ui/window/invitation.rs:290
+#: app/src/ui/window/invitation.rs:284
 msgid "Proposed a new time"
 msgstr "Waktu baru diusulkan"
 
-#: app/src/ui/window/invitation.rs:292
+#: app/src/ui/window/invitation.rs:286
 msgid "New time proposed. The organizer decides."
 msgstr "Waktu baru diusulkan. Penyelenggara yang memutuskan."
 
-#: app/src/ui/window/invitation.rs:436
+#: app/src/ui/window/invitation.rs:430
 msgid "Replied Yes"
 msgstr "Menjawab Ya"
 
-#: app/src/ui/window/invitation.rs:437
+#: app/src/ui/window/invitation.rs:431
 msgid "Replied No"
 msgstr "Menjawab Tidak"
 
-#: app/src/ui/window/invitation.rs:438
+#: app/src/ui/window/invitation.rs:432
 msgid "Replied Maybe"
 msgstr "Menjawab Mungkin"
 
-#: app/src/ui/window/invitation.rs:441
+#: app/src/ui/window/invitation.rs:435
 msgid "{answer}. The organizer has been told."
 msgstr "{answer}. Penyelenggara telah diberi tahu."
 
-#: app/src/ui/window/invitation.rs:442
+#: app/src/ui/window/invitation.rs:436
 msgid "{answer}. Your reply is on its way to the organizer."
 msgstr "{answer}. Balasan Anda sedang dikirim ke penyelenggara."
 
-#: app/src/ui/window/invitation.rs:452
+#: app/src/ui/window/invitation.rs:446
 msgid "Answered on your calendar"
 msgstr "Dijawab di kalender Anda"
 
-#: app/src/ui/window/invitation.rs:454
+#: app/src/ui/window/invitation.rs:448
 msgid "Replied by email to {organizer}"
 msgstr "Dibalas melalui email kepada {organizer}"
 
-#: app/src/ui/window/invitation.rs:457
+#: app/src/ui/window/invitation.rs:451
 msgid "Replied by email"
 msgstr "Dibalas melalui email"
 
