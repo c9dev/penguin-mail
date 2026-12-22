@@ -30,6 +30,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
 - Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
 - Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
+- In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.
+- Changing the time zone of an event in the editor keeps the clock times on screen and moves the event, as Google Calendar does: 10:00 in Lisbon becomes 10:00 in New York, and your guests get that hour.
+- In the event editor, picking an end time earlier than the start means the next day, and the end date changes at once. An overnight event no longer saves as a day long.
 
 ## 1.1.2 (2026-12-20)
 
