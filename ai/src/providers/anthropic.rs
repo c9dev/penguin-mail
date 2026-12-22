@@ -137,10 +137,19 @@ impl AnthropicChat {
                         "the reply hit the {MAX_TOKENS}-token limit before it finished"
                     )));
                 }
+                "model_context_window_exceeded" => {
+                    return Err(AiError::Api(
+                        "the conversation no longer fits the model's context window".to_string(),
+                    ));
+                }
                 _ => {}
             }
-            self.history
-                .push(json!({"role": "assistant", "content": reply.content}));
+            // The API refuses an empty assistant message that is not the
+            // last, so a turn that ended with no content leaves none behind.
+            if !reply.content.is_empty() {
+                self.history
+                    .push(json!({"role": "assistant", "content": reply.content}));
+            }
             match reply.stop_reason.as_str() {
                 "tool_use" => {
                     let results = run_tools(host, events, &reply).await;

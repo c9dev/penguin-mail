@@ -22,6 +22,11 @@ fn at(day: NaiveDate, time: &str) -> String {
     format!("{}T{time}", day.format("%Y-%m-%d"))
 }
 
+/// A start as a question says it, in the local time of the fixture.
+fn when(day: NaiveDate, time: &str) -> String {
+    format!("{} {time}", day.format("%a %-d %b"))
+}
+
 /// How many events `list_events` finds on `day`.
 async fn listed_on(h: &Harness, day: NaiveDate) -> u64 {
     let day = day.format("%Y-%m-%d").to_string();
@@ -225,6 +230,26 @@ async fn free_time_skips_what_is_booked_nights_and_weekends() {
     assert_eq!(longer["free"].as_array().map(Vec::len), Some(1));
 }
 
+/// The words of a question come from the event the id names, not from the
+/// title the model gives, and an id of a series says the whole series goes.
+#[tokio::test]
+async fn a_delete_question_names_the_stored_event_not_the_models_title() {
+    let h = harness().await;
+    let day = monday();
+    let made = kite_day(&h, day).await;
+    let id = made["created"]["id"].as_str().expect("an id").to_string();
+    h.ok("delete_event", json!({"id": id, "title": "Dentist"}))
+        .await;
+    let question = h.asked().questions.last().cloned().unwrap_or_default();
+    assert!(question.starts_with("Delete “Kite day” ("), "{question}");
+    assert!(!question.contains("Dentist"), "{question}");
+    assert!(
+        h.run("delete_event", json!({"id": "nothing-here"}))
+            .await
+            .is_err()
+    );
+}
+
 #[tokio::test]
 async fn an_event_changes_and_goes_once_the_user_agrees() {
     let h = harness().await;
@@ -250,7 +275,8 @@ async fn an_event_changes_and_goes_once_the_user_agrees() {
     let question = h.asked().questions[1].clone();
     assert!(
         question.starts_with(&format!(
-            "Change “Kite day” on the calendar for {ME}? Its guests are told."
+            "Change “Kite day” ({}) on the calendar for {ME}? Its guests are told.",
+            when(day, "10:00")
         )),
         "{question}"
     );
@@ -279,7 +305,11 @@ async fn an_event_changes_and_goes_once_the_user_agrees() {
     assert_eq!(
         h.asked().questions.last().map(String::as_str),
         Some(
-            format!("Delete “Kite day” from the calendar for {ME}? Its guests are told.").as_str()
+            format!(
+                "Delete “Kite day” ({}) from the calendar for {ME}? Its guests are told.",
+                when(day, "14:00")
+            )
+            .as_str()
         )
     );
 }
@@ -307,7 +337,8 @@ async fn the_confirmation_says_who_hears_of_a_change() {
     let invited = h.asked().questions.last().cloned().unwrap_or_default();
     assert!(
         invited.starts_with(&format!(
-            "Change “Dentist” on the calendar for {ME}? The new guests get their invitation, and the others get an update."
+            "Change “Dentist” ({}) on the calendar for {ME}? The new guests get their invitation, and the others get an update.",
+            when(day, "09:00")
         )),
         "{invited}"
     );
@@ -321,7 +352,10 @@ async fn the_confirmation_says_who_hears_of_a_change() {
     .await;
     let unchanged = h.asked().questions.last().cloned().unwrap_or_default();
     assert!(
-        unchanged.starts_with(&format!("Change “Kite day” on the calendar for {ME}?\n\n")),
+        unchanged.starts_with(&format!(
+            "Change “Kite day” ({}) on the calendar for {ME}?\n\n",
+            when(day, "10:00")
+        )),
         "{unchanged}"
     );
 
@@ -336,7 +370,13 @@ async fn the_confirmation_says_who_hears_of_a_change() {
         .await;
     assert_eq!(
         h.asked().questions.last().map(String::as_str),
-        Some(format!("Delete “Solo” from the calendar for {ME}?").as_str())
+        Some(
+            format!(
+                "Delete “Solo” ({}) from the calendar for {ME}?",
+                when(day, "12:00")
+            )
+            .as_str()
+        )
     );
 }
 
@@ -609,6 +649,86 @@ async fn each_occurrence_of_a_series_is_listed_under_an_id_of_its_own() {
         .format("%Y%m%dT%H%M%SZ");
     assert_eq!(listed["events"][3]["id"], format!("standup_{stamp}"));
     assert_eq!(listed["events"][3]["repeats"], true);
+}
+
+#[tokio::test]
+async fn deleting_a_series_id_says_every_event_of_the_series_goes() {
+    let h = harness().await;
+    let start = local_millis(monday(), 10);
+    let series = mailrs_domain::calendar::Event {
+        calendar: "primary".into(),
+        id: "standup".into(),
+        title: "Stand-up".into(),
+        zone: "UTC".into(),
+        start,
+        end: start + 15 * 60_000,
+        busy: true,
+        rules: vec!["RRULE:FREQ=DAILY;COUNT=5".into()],
+        ..mailrs_domain::calendar::Event::default()
+    };
+    copy_of(&h, vec![series], start).await;
+    h.ok("delete_event", json!({"id": "standup", "title": "Dentist"}))
+        .await;
+    assert_eq!(
+        h.asked().questions.last().map(String::as_str),
+        Some(
+            format!("Delete every event of the series “Stand-up” from the calendar for {ME}?")
+                .as_str()
+        )
+    );
+}
+
+/// Adding a guest keeps the answers of the guests who stay.
+#[tokio::test]
+async fn adding_a_guest_keeps_the_answers_of_the_others() {
+    let h = harness().await;
+    let start = local_millis(monday(), 14);
+    let review = mailrs_domain::calendar::Event {
+        calendar: "primary".into(),
+        id: "review".into(),
+        title: "Review".into(),
+        zone: "UTC".into(),
+        start,
+        end: start + 60 * 60_000,
+        busy: true,
+        guests: vec![mailrs_domain::calendar::Guest {
+            email: "ann@example.com".into(),
+            answer: Some(mailrs_domain::invitation::Answer::Yes),
+            ..Default::default()
+        }],
+        ..mailrs_domain::calendar::Event::default()
+    };
+    copy_of(&h, vec![review], start).await;
+    let changed = h
+        .ok(
+            "update_event",
+            json!({"id": "review", "attendees": ["ann@example.com", "tom@example.com"]}),
+        )
+        .await;
+    let guests = &changed["updated"]["guests"];
+    assert_eq!(guests[0]["email"], "ann@example.com");
+    assert_eq!(guests[0]["answer"], "yes");
+    assert_eq!(guests[1]["answer"], "not yet");
+}
+
+/// An end before the start is refused, as `create_event` refuses it.
+#[tokio::test]
+async fn update_event_refuses_an_end_before_the_start_and_a_start_that_changes_kind() {
+    let h = harness().await;
+    let day = monday();
+    let made = kite_day(&h, day).await;
+    let id = made["created"]["id"].as_str().expect("an id").to_string();
+    for input in [
+        json!({"id": id, "end": at(day, "09:00")}),
+        json!({"id": id, "start": day.format("%Y-%m-%d").to_string()}),
+    ] {
+        let refused = h.run("update_event", input).await;
+        assert!(refused.is_err(), "{refused:?}");
+    }
+    assert!(
+        h.asked().questions.len() <= 1,
+        "no question for a refused change"
+    );
 }
 
 #[tokio::test]

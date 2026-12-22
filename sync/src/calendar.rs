@@ -93,6 +93,19 @@ pub struct Added {
     pub skipped: usize,
 }
 
+/// What [`Calendar::question`] reads: the window's question, and the event
+/// it will hit as the copy holds it, for the confirmation to name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Asked {
+    pub question: Question,
+    pub title: String,
+    pub start: EpochMillis,
+    pub end: EpochMillis,
+    pub all_day: bool,
+    /// The id names a whole repeating series, not one occurrence.
+    pub series: bool,
+}
+
 pub struct Calendar<A: Accounts> {
     accounts: Arc<A>,
     db: Db,
@@ -378,19 +391,28 @@ impl<A: Accounts> Calendar<A> {
 
     /// What the window would ask before changing event `id` by `edit`, or
     /// deleting it when `edit` is `None`, for the assistant to say in its
-    /// confirmation who hears of it. Read from the copy as it stands, with
-    /// no wait for a first read.
+    /// confirmation who hears of it, and which event it is. Read from the
+    /// copy as it stands, with no wait for a first read.
     pub async fn question(
         &self,
         account_id: AccountId,
         id: &str,
         edit: Option<&EventEdit>,
-    ) -> Result<Question, SyncError> {
-        let (change, _) = self.change_of(account_id, id, edit).await?;
-        Ok(event_change::confirmation(
-            &change,
-            self.always_mails(account_id)?,
-        ))
+    ) -> Result<Asked, SyncError> {
+        let (change, scope) = self.change_of(account_id, id, edit).await?;
+        let question = event_change::confirmation(&change, self.always_mails(account_id)?);
+        let (EventChange::Remove(occurrence) | EventChange::Edit { occurrence, .. }) = &change
+        else {
+            return Err(SyncError::Backend(BackendError::NotFound));
+        };
+        Ok(Asked {
+            question,
+            title: occurrence.event.title.clone(),
+            start: occurrence.start,
+            end: occurrence.end,
+            all_day: occurrence.event.all_day,
+            series: scope.is_none() && !occurrence.event.rules.is_empty(),
+        })
     }
 
     /// Writes the assistant's change of event `id` and starts a send. The
@@ -463,6 +485,17 @@ impl<A: Accounts> Calendar<A> {
         };
         let mut edited = before.clone();
         edit.apply(&mut edited);
+        // A guest who stays keeps the answer and the details the event
+        // holds; only an address new to the list starts blank.
+        for guest in &mut edited.guests {
+            if let Some(kept) = before
+                .guests
+                .iter()
+                .find(|b| b.email.eq_ignore_ascii_case(&guest.email))
+            {
+                *guest = kept.clone();
+            }
+        }
         let how = seen_by_guests(&before, &edited);
         Ok((
             EventChange::Edit {

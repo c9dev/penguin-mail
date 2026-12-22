@@ -179,7 +179,7 @@ mod tests {
     async fn model_saying(reply: &str) -> MockServer {
         let server = MockServer::start().await;
         let chunk: Value = json!({"choices": [
-            {"index": 0, "delta": {"role": "assistant", "content": reply}, "finish_reason": null}
+            {"index": 0, "delta": {"role": "assistant", "content": reply}, "finish_reason": "stop"}
         ]});
         let body = format!("data: {chunk}\n\ndata: [DONE]\n\n");
         Mock::given(method("POST"))

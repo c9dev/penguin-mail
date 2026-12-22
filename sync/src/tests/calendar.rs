@@ -1290,7 +1290,7 @@ async fn the_assistants_confirmation_hears_who_gets_mail_from_the_same_rule() {
         .question(h.account_id, "review", None)
         .await
         .unwrap();
-    assert!(removal.ask_guests, "{removal:?}");
+    assert!(removal.question.ask_guests, "{removal:?}");
     let invite = EventEdit {
         guests: Some(vec!["ann@example.com".into(), "bo@example.com".into()]),
         ..EventEdit::default()
@@ -1299,12 +1299,18 @@ async fn the_assistants_confirmation_hears_who_gets_mail_from_the_same_rule() {
         .question(h.account_id, "review", Some(&invite))
         .await
         .unwrap();
-    assert!(adding.told && !adding.ask_guests, "{adding:?}");
+    assert!(
+        adding.question.told && !adding.question.ask_guests,
+        "{adding:?}"
+    );
     let same = calendar
         .question(h.account_id, "review", Some(&titled("Review")))
         .await
         .unwrap();
-    assert!(!same.ask_guests && !same.told && !same.mailed, "{same:?}");
+    assert!(
+        !same.question.ask_guests && !same.question.told && !same.question.mailed,
+        "{same:?}"
+    );
 }
 
 #[tokio::test]
@@ -1320,6 +1326,9 @@ async fn the_assistants_confirmation_promises_no_mail_for_a_guests_own_copy() {
         .await
         .unwrap();
     for q in [removal, renamed] {
-        assert!(!q.ask_guests && !q.told && !q.mailed, "{q:?}");
+        assert!(
+            !q.question.ask_guests && !q.question.told && !q.question.mailed,
+            "{q:?}"
+        );
     }
 }

@@ -189,6 +189,7 @@ async fn read_stream(
         items: Vec::new(),
         calls: Vec::new(),
     };
+    let mut completed = false;
     while let Some(event) = sse.next().await? {
         let Ok(chunk) = serde_json::from_str::<Value>(&event.data) else {
             continue;
@@ -214,6 +215,7 @@ async fn read_stream(
                 }
                 reply.items.push(item);
             }
+            "response.completed" => completed = true,
             "response.failed" => {
                 let message = chunk["response"]["error"]["message"]
                     .as_str()
@@ -232,6 +234,13 @@ async fn read_stream(
             }
             _ => {}
         }
+    }
+    // A proxy that closes the stream cleanly would otherwise pass half a
+    // reply for a whole one.
+    if !completed {
+        return Err(AiError::Api(
+            "the connection closed before the reply finished".to_string(),
+        ));
     }
     Ok(reply)
 }

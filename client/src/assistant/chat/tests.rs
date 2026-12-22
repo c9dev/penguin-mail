@@ -23,7 +23,7 @@ async fn reply(server: &MockServer) {
     Mock::given(method("POST")).and(path("/v1/chat/completions"))
         .respond_with(ResponseTemplate::new(200)
             .insert_header("content-type", "text/event-stream")
-            .set_body_string("data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Kept the context.\"},\"finish_reason\":null}]}\n\ndata: [DONE]\n\n"))
+            .set_body_string("data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Kept the context.\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"))
         .mount(server).await;
 }
 
@@ -361,7 +361,7 @@ async fn analysis_and_followups_cannot_gain_tools_or_previous_mail() {
     .answer
     .await
     .unwrap();
-    assert!(chat.sources.is_empty());
+    assert!(chat.sources.lock().unwrap().is_none());
     settings.ai.analysis_tools = true;
     chat.ask(
         settings.clone(),

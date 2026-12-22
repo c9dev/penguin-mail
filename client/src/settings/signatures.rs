@@ -66,6 +66,24 @@ mod tests {
     use crate::compose::{SendAsAddress, Suffixes};
 
     #[test]
+    fn removing_a_signature_the_server_also_has_keeps_it_removed() {
+        let mut settings = Settings::default();
+        let account = "me@example.com";
+        settings.send_as.insert(
+            account.into(),
+            vec![SendAsAddress {
+                email: account.into(),
+                signature: "From Gmail".into(),
+                ..SendAsAddress::default()
+            }],
+        );
+        assert_eq!(settings.signature_for(account, account), "From Gmail");
+        settings.set_signature(account, "");
+        assert_eq!(settings.signature_for(account, account), "");
+        assert_eq!(settings.signature_text(account, account), "");
+    }
+
+    #[test]
     fn signatures_follow_exact_addresses_suffixes_and_explicit_choices() {
         let mut settings = Settings::default();
         let account = "me@example.com";

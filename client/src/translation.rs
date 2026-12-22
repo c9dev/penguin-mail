@@ -1016,7 +1016,7 @@ mod tests {
         Mock::given(method("POST"))
             .respond_with(ResponseTemplate::new(200)
                 .insert_header("content-type", "text/event-stream")
-                .set_body_string("data: {\"choices\":[{\"delta\":{\"content\":\"[[1]] Hola\"}}]}\n\ndata: [DONE]\n\n"))
+                .set_body_string("data: {\"choices\":[{\"delta\":{\"content\":\"[[1]] Hola\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"))
             .mount(&server).await;
         for enabled in [false, true] {
             let config = ProviderConfig::OpenAiCompatible {

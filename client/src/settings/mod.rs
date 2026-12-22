@@ -1574,7 +1574,18 @@ impl Settings {
     pub fn set_signature(&mut self, email: &str, signature: &str) {
         let key = email.to_lowercase();
         if signature.trim().is_empty() {
-            self.signatures.remove(&key);
+            // Removing the local text would bring the server's back, so
+            // an empty text stays when the server has a signature.
+            let theirs = self
+                .send_as
+                .values()
+                .flatten()
+                .any(|s| s.email.eq_ignore_ascii_case(email) && !s.signature.is_empty());
+            if theirs {
+                self.signatures.insert(key, String::new());
+            } else {
+                self.signatures.remove(&key);
+            }
         } else {
             self.signatures
                 .insert(key, signature.trim_end().to_string());

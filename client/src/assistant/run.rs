@@ -247,6 +247,9 @@ pub struct Tools<A: Accounts> {
     /// server on knowing it acts without asking, so no question is put,
     /// and nothing on this computer's disk is read for it.
     external: bool,
+    /// Where the answer to this call goes. Once its receiver is gone, such
+    /// as after Stop, nobody waits for the call any more.
+    caller: Option<async_channel::Sender<ToolOutcome>>,
 }
 
 fn text(input: &Value, key: &str) -> Option<String> {
@@ -515,6 +518,7 @@ impl<A: Accounts> Tools<A> {
             desk,
             effects,
             picked_files: Arc::default(),
+            caller: None,
             external: false,
         }
     }
@@ -529,6 +533,18 @@ impl<A: Accounts> Tools<A> {
     /// while Ask Before Acting is on, an outside client never does.
     fn asks(&self) -> bool {
         !self.external && self.desk.settings().ai.confirm_actions
+    }
+
+    /// Ties the call to `reply`, the channel its answer goes back on: a
+    /// call whose caller has gone is given up before it changes anything.
+    pub fn with_caller(mut self, reply: async_channel::Sender<ToolOutcome>) -> Self {
+        self.caller = Some(reply);
+        self
+    }
+
+    /// Whether anyone still waits for this call's answer.
+    fn caller_waits(&self) -> bool {
+        self.caller.as_ref().is_none_or(|reply| !reply.is_closed())
     }
 
     /// Files selected by the user for this request, independent of model input.
@@ -1481,7 +1497,6 @@ impl<A: Accounts> Tools<A> {
                 (Some(first), None) => fill(&gettext(" from {first}"), &[("first", &first)]),
                 (None, None) => String::new(),
             };
-            let preview: String = reply.body.chars().take(160).collect();
             fill(
                 &gettext(
                     "Turn on the automatic reply for {account}{dates}?\n\n“{subject}”\n{body}",
@@ -1490,7 +1505,7 @@ impl<A: Accounts> Tools<A> {
                     ("account", &account.email),
                     ("dates", &dates),
                     ("subject", &reply.subject),
-                    ("body", &preview),
+                    ("body", &reply.body),
                 ],
             )
         } else {
@@ -1640,9 +1655,33 @@ impl<A: Accounts> Tools<A> {
             return Ok(Plan::without_asking(async move { Ok(answer) }));
         }
         let id = required(input, "id")?;
+        // The question names the rule the id stands for, as the list does.
+        let labels = self.labels_of(account.id);
+        let (list_account, lister) = (account.id, Arc::clone(&settings));
+        let rules = match self
+            .call(async move { lister.rule_list(list_account).await })
+            .await?
+        {
+            Permitted::Done(list) => list.rules,
+            Permitted::NeedsPermission => return Err(self.needs_permission(&account)),
+        };
+        let rule = rules
+            .iter()
+            .find(|rule| rule.id.as_deref() == Some(id.as_str()))
+            .ok_or("There is no rule with that id. list_rules gives the ids.")?;
         let question = fill(
-            &gettext("Delete a rule from {account}?"),
-            &[("account", &account.email)],
+            &gettext("Delete the rule for {account}: {when} → {then}?"),
+            &[
+                ("account", &account.email),
+                ("when", &describe_criteria(&rule.criteria)),
+                (
+                    "then",
+                    &describe_action(&rule.action, |id| {
+                        labels.iter().find(|l| l.id == id).map(|l| l.name.clone())
+                    })
+                    .to_lowercase(),
+                ),
+            ],
         );
         Ok(Plan::ask(question, async move {
             let account_id = account.id;
@@ -1813,8 +1852,7 @@ impl<A: Accounts> Tools<A> {
         let email = required(input, "email")?;
         let key = required(input, "category")?;
         let category = named_category(&key)?;
-        let who = text(input, "name").unwrap_or_else(|| email.clone());
-        let question = categorize_question(&who, &category.name(), &account);
+        let question = categorize_question(&email, &category.name(), &account);
         Ok(Plan::ask(question, async move {
             let mail = Arc::clone(&self.modules.mail);
             let (account_id, asked) = (account.id, email.clone());

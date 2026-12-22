@@ -138,6 +138,37 @@ async fn a_copy_goes_out_and_the_question_names_it() {
 }
 
 #[tokio::test]
+async fn a_zero_character_in_the_subject_is_refused_before_a_question() {
+    let h = harness().await;
+    let result = h
+        .run(
+            "send_email",
+            json!({"to": ["ann@example.com"], "subject": "Minutes\u{0}", "body": "Hi"}),
+        )
+        .await;
+    assert!(result.is_err(), "{result:?}");
+    assert!(h.asked().questions.is_empty());
+}
+
+/// A call whose caller has gone, as after Stop or a timeout, must not send
+/// when the person finally presses Allow.
+#[tokio::test]
+async fn a_yes_after_the_caller_gave_up_sends_nothing() {
+    let mut h = harness().await;
+    let (reply, answer) = async_channel::bounded(1);
+    h.tools = h.tools.with_caller(reply);
+    drop(answer);
+    let result = h
+        .run(
+            "send_email",
+            json!({"to": ["ann@example.com"], "subject": "Kites", "body": "Hi"}),
+        )
+        .await;
+    assert_eq!(result, Err("The call was given up.".into()));
+    assert!(h.asked().sent.is_empty());
+}
+
+#[tokio::test]
 async fn a_blind_copy_goes_out_and_the_question_names_it() {
     let h = harness().await;
     h.ok(

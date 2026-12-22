@@ -424,8 +424,8 @@ async fn list_threads(db: &Db, account: Option<&str>, label: String, limit: i64)
             if t.unread { '*' } else { ' ' },
             t.account_id,
             t.id,
-            truncate(&t.from, 22),
-            truncate(&t.subject, 48),
+            truncate(&plain(&t.from), 22),
+            truncate(&plain(&t.subject), 48),
             format_date(t.last_message_at)
         );
     }
@@ -448,19 +448,24 @@ async fn show_thread(db: &Db, config: &Config, email: &str, thread_id: &str) -> 
     for message in messages {
         println!(
             "From:    {}",
-            message
-                .from
-                .as_ref()
-                .map(|a| a.display())
-                .unwrap_or("(unknown)")
+            plain(
+                message
+                    .from
+                    .as_ref()
+                    .map(|a| a.display())
+                    .unwrap_or("(unknown)")
+            )
         );
         println!("Date:    {}", format_date(message.date));
-        println!("Subject: {}\n", message.subject);
+        println!("Subject: {}\n", plain(&message.subject));
         let body = match bodies.next() {
             Some((_, body)) => body?,
             None => sync.body(&message.id).await?,
         };
-        println!("{}", body.text.or(body.html).unwrap_or_default().trim_end());
+        println!(
+            "{}",
+            plain(body.text.or(body.html).unwrap_or_default().trim_end())
+        );
         println!("{}", "-".repeat(72));
     }
     Ok(())
@@ -661,6 +666,18 @@ async fn find_account(db: &Db, email: &str) -> Result<Account> {
         .with_context(|| format!("no account {email}; `penguin-mail-cli account list` shows them"))
 }
 
+/// `text` without the control characters a terminal would act on, such as
+/// an escape sequence that clears the screen, sets the window title or
+/// draws over the list. Line breaks and tabs stay.
+fn plain(text: &str) -> String {
+    text.chars()
+        .map(|c| match c.is_control() && !matches!(c, '\n' | '\t') {
+            true => '\u{FFFD}',
+            false => c,
+        })
+        .collect()
+}
+
 fn truncate(s: &str, width: usize) -> String {
     if s.chars().count() <= width {
         return s.to_string();
@@ -684,7 +701,14 @@ fn format_date(millis: EpochMillis) -> String {
 mod tests {
     use mailrs_domain::{MailSet, Role};
 
-    use super::set_named;
+    use super::{plain, set_named};
+
+    #[test]
+    fn a_terminal_code_in_mail_text_prints_without_its_escape_character() {
+        let shown = plain("Hi\x1b[2J\x1b]0;owned\x07 there\n\tok\r");
+        assert!(!shown.contains('\x1b') && !shown.contains('\x07') && !shown.contains('\r'));
+        assert!(shown.contains("\n\tok"));
+    }
 
     #[test]
     fn a_label_names_the_mail_set_gmail_gives_it() {

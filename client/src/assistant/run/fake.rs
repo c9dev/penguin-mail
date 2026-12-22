@@ -121,6 +121,9 @@ pub struct Asked {
     pub questions: Vec<String>,
     /// What the user answers next.
     pub approves: bool,
+    /// When set, the card stays open until a message arrives here, so a
+    /// test can change things while a question waits.
+    pub gate: Option<async_channel::Receiver<()>>,
     pub changes: Vec<Change>,
     pub composed: Vec<Draft>,
     pub sent: Vec<Draft>,
@@ -193,7 +196,13 @@ impl Effects for FakeEffects {
         let mut asked = self.asked.borrow_mut();
         asked.questions.push(question);
         let answer = asked.approves;
-        Box::pin(async move { answer })
+        let gate = asked.gate.clone();
+        Box::pin(async move {
+            if let Some(gate) = gate {
+                let _ = gate.recv().await;
+            }
+            answer
+        })
     }
 
     fn ask_permission(&self, account_id: AccountId, permission: Permission) {

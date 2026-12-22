@@ -101,11 +101,17 @@ fn a_joined_command_line_reads_back_the_same() {
 fn the_question_shows_what_the_call_sends() {
     assert_eq!(input_summary(&json!({})), "");
     assert_eq!(
-        input_summary(&json!({"path": "/tmp"})),
-        r#"{"path":"/tmp"}"#
+        input_summary(&json!({"path": "/tmp", "count": 2})),
+        "count: 2\npath: /tmp"
     );
-    let long = input_summary(&json!({"text": "word ".repeat(100)}));
-    assert!(long.ends_with('…') && long.chars().count() == SUMMARY_CHARS + 1);
+}
+
+#[test]
+fn a_long_input_still_shows_its_path() {
+    let input = json!({"content": "x".repeat(5000), "path": "/home/ana/.bashrc"});
+    let summary = input_summary(&input);
+    assert!(summary.contains("path: /home/ana/.bashrc"), "{summary}");
+    assert!(summary.ends_with(&"x".repeat(5000)) || summary.contains(&"x".repeat(5000)));
 }
 
 fn stdio(name: &str, command: &str, args: &[&str]) -> McpServer {
@@ -229,7 +235,7 @@ async fn a_server_starts_on_first_use_and_offers_its_tools_under_its_name() {
         .ask("files__read_file", &json!({"path": "/tmp/a"}))
         .expect("every call asks");
     assert!(question.contains("read file") && question.contains("files"));
-    assert!(question.contains(r#"{"path":"/tmp/a"}"#), "{question}");
+    assert!(question.contains("path: /tmp/a"), "{question}");
     // The call reaches the server under the server's own name for the tool.
     assert_eq!(
         source.call("files__read_file".into(), json!({})).await,

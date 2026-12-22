@@ -1468,6 +1468,15 @@ fn ready_lede(done: bool) -> String {
     }
 }
 
+/// `lede` followed by the sentence an Online Accounts sign-in adds: it has
+/// no filters, aliases or automatic reply.
+pub fn with_limits(lede: &str) -> String {
+    format!(
+        "{lede} {}",
+        gettext("Filters, aliases and the automatic reply aren't available this way.")
+    )
+}
+
 /// The lede of the page that offers Grant Access: how the first download
 /// stands, then which boxes the person left unticked on Google's page, or
 /// for Microsoft, which permissions the organization refused: Microsoft's
@@ -2293,6 +2302,15 @@ mod tests {
 
     use mailrs_sync::sign_in::{CalDavSignInError, EwsEndpoint, EwsError};
     use mailrs_sync::{BackendError, SyncError};
+
+    #[test]
+    fn the_limits_sentence_survives_the_next_line_of_words() {
+        let progress = with_limits(&grant_lede(Provider::Gmail, 1, false));
+        assert!(
+            progress.ends_with("aren't available this way."),
+            "{progress}"
+        );
+    }
 
     #[test]
     fn the_exchange_page_suggests_a_server_from_the_email_domain() {

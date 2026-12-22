@@ -194,7 +194,7 @@ async fn delete_forever_asks_then_erases() {
     assert_eq!(done["deleted"], 1);
     assert_eq!(
         h.asked().questions,
-        ["Delete 1 conversation forever? Gmail cannot bring it back."]
+        ["Delete 1 conversation forever? Gmail cannot bring it back.\n“Half price kites”"]
     );
     assert!(
         h.gmail
@@ -835,6 +835,22 @@ async fn a_pdf_reads_through_pdftotext_when_there_is_one() {
         Ok(None) => {}
         Err(err) => panic!("pdftotext failed: {err}"),
     }
+}
+
+/// `yes` stands in for a `pdftotext` that never stops writing.
+#[cfg(unix)]
+#[tokio::test]
+async fn the_text_of_a_pdf_is_cut_where_the_limit_says() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let program = dir.path().join("pdftotext");
+    std::fs::write(&program, "#!/bin/sh\nexec yes text\n").unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let text = super::super::mail::run_pdftotext(&program, Vec::new(), 10_000)
+        .await
+        .unwrap()
+        .expect("yes runs");
+    assert_eq!(text.len(), 10_000);
 }
 
 #[tokio::test]

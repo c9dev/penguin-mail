@@ -388,20 +388,20 @@ msgstr ""
 "  mailto:...     等同于 --compose mailto:...\n"
 "  FILE.ics       打开日历文件，将其中活动加入日历"
 
-#: app/src/main.rs:317
+#: app/src/main.rs:320
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知选项 {option}"
 
-#: app/src/main.rs:345 app/src/main.rs:616 app/src/ui/about.rs:128
+#: app/src/main.rs:348 app/src/main.rs:619 app/src/ui/about.rs:128
 #: app/src/ui/window.rs:1128
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:601
+#: app/src/main.rs:604
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail 无法启动"
 
-#: app/src/main.rs:606 app/src/ui/about.rs:265
+#: app/src/main.rs:609 app/src/ui/about.rs:265
 msgid "Report a Problem"
 msgstr "报告问题"
 
@@ -446,7 +446,7 @@ msgstr "打开 Penguin Mail"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4303
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4314
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -460,11 +460,11 @@ msgstr "{version} 的新功能"
 
 #: app/src/tray.rs:318 app/src/ui/about.rs:201 app/src/ui/about.rs:325
 #: app/src/ui/about.rs:333 app/src/ui/about.rs:340
-#: app/src/ui/preferences.rs:1501 app/src/update/mod.rs:121
+#: app/src/ui/preferences.rs:1505 app/src/update/mod.rs:121
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4325
+#: app/src/tray.rs:323 app/src/ui/window.rs:4336
 #: app/src/ui/window/shortcuts.rs:761
 msgid "Quit"
 msgstr "退出"
@@ -506,7 +506,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4324
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4335
 msgid "Donate"
 msgstr "捐款"
 
@@ -518,7 +518,7 @@ msgstr "图标集及其许可证"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4323
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4334
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -598,7 +598,7 @@ msgstr "使用服务器地址的公司 Exchange"
 msgid "Add a calendar without mail"
 msgstr "添加不含邮件的日历"
 
-#: app/src/ui/add_account.rs:706 app/src/ui/add_account.rs:2144
+#: app/src/ui/add_account.rs:706 app/src/ui/add_account.rs:2147
 msgid "Add Account"
 msgstr "添加账号"
 
@@ -661,7 +661,7 @@ msgstr "正在等待浏览器"
 msgid "Time left"
 msgstr "剩余时间"
 
-#: app/src/ui/add_account.rs:939 app/src/ui/add_account.rs:4240
+#: app/src/ui/add_account.rs:939 app/src/ui/add_account.rs:4244
 msgid "Penguin Mail stops waiting after five minutes."
 msgstr "Penguin Mail 会在五分钟后停止等待。"
 
@@ -680,8 +680,8 @@ msgstr "复制链接"
 msgid "Try Again"
 msgstr "重试"
 
-#: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4557
-#: app/src/ui/add_account.rs:4628 app/src/ui/assistant_mcp_prefs.rs:366
+#: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4561
+#: app/src/ui/add_account.rs:4632 app/src/ui/assistant_mcp_prefs.rs:351
 #: app/src/ui/calendar/editor.rs:201 app/src/ui/calendar/manage.rs:311
 #: app/src/ui/calendar/manage.rs:465 app/src/ui/calendar/manage.rs:519
 #: app/src/ui/calendar/manage.rs:579 app/src/ui/calendar/scope.rs:113
@@ -706,9 +706,9 @@ msgid "Cancel"
 msgstr "取消"
 
 #: app/src/ui/add_account.rs:1106 app/src/ui/add_account.rs:1261
-#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3277
-#: app/src/ui/add_account.rs:3385 app/src/ui/add_account.rs:3842
-#: app/src/ui/add_account.rs:4017 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3281
+#: app/src/ui/add_account.rs:3389 app/src/ui/add_account.rs:3846
+#: app/src/ui/add_account.rs:4021 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
@@ -755,7 +755,7 @@ msgstr "服务器设置"
 msgid "Incoming"
 msgstr "收件"
 
-#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:3442
+#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:3446
 msgid "Outgoing"
 msgstr "发件"
 
@@ -768,11 +768,11 @@ msgid "Servers"
 msgstr "服务器"
 
 #: app/src/ui/add_account.rs:1214 app/src/ui/add_account.rs:1216
-#: app/src/ui/add_account.rs:2916 app/src/ui/add_account.rs:2920
+#: app/src/ui/add_account.rs:2920 app/src/ui/add_account.rs:2924
 msgid "Use these servers"
 msgstr "使用这些服务器"
 
-#: app/src/ui/add_account.rs:1218 app/src/ui/add_account.rs:2918
+#: app/src/ui/add_account.rs:1218 app/src/ui/add_account.rs:2922
 msgid ""
 "Penguin Mail guessed these servers. Your password goes to them only after "
 "you check the box."
@@ -861,7 +861,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail 会在此电脑上保留下载的每封邮件。"
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1871
+#: app/src/ui/preferences.rs:1875
 msgid "Days"
 msgstr "天数"
 
@@ -922,7 +922,7 @@ msgstr "用户名"
 msgid "Leave the user name empty to sign in with your address."
 msgstr "用户名留空即以电子邮件地址登录。"
 
-#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3755
+#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3759
 msgid "Use These Settings"
 msgstr "使用这些设置"
 
@@ -962,27 +962,27 @@ msgstr ""
 "Exchange.asmx。如果贵公司以这种方式登录，请将用户名输入为 DOMAIN\\user；留空"
 "则使用您的电子邮件地址。"
 
-#: app/src/ui/add_account.rs:2678 app/src/ui/add_account.rs:4973
+#: app/src/ui/add_account.rs:2682 app/src/ui/add_account.rs:4992
 msgid "Looking up {domain}"
 msgstr "正在查找 {domain}"
 
-#: app/src/ui/add_account.rs:2944
+#: app/src/ui/add_account.rs:2948
 msgid "Sign in to {domain}"
 msgstr "登录 {domain}"
 
-#: app/src/ui/add_account.rs:2947
+#: app/src/ui/add_account.rs:2951
 msgid "{domain} uses {provider}"
 msgstr "{domain} 使用 {provider}"
 
-#: app/src/ui/add_account.rs:2962
+#: app/src/ui/add_account.rs:2966
 msgid "Open {provider}'s Settings"
 msgstr "打开 {provider} 的设置"
 
-#: app/src/ui/add_account.rs:2968
+#: app/src/ui/add_account.rs:2972
 msgid "{provider} needs an app password"
 msgstr "{provider} 需要应用密码"
 
-#: app/src/ui/add_account.rs:2971
+#: app/src/ui/add_account.rs:2975
 msgid ""
 "Not your {provider} website password. Make one with mail access in "
 "{provider}'s settings and paste it here."
@@ -990,56 +990,58 @@ msgstr ""
 "请勿使用 {provider} 网站密码。请在 {provider} 设置中创建具有邮件访问权限的应"
 "用密码，再粘贴至此处。"
 
-#: app/src/ui/add_account.rs:3269 app/src/ui/add_account.rs:3380
-#: app/src/ui/add_account.rs:3900 app/src/ui/add_account.rs:4011
-#: app/src/ui/add_account.rs:5044 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3273 app/src/ui/add_account.rs:3384
+#: app/src/ui/add_account.rs:3904 app/src/ui/add_account.rs:4015
+#: app/src/ui/add_account.rs:5063 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "正在登录…"
 
-#: app/src/ui/add_account.rs:3461
+#: app/src/ui/add_account.rs:3465
 msgid "Could not reach {host}"
 msgstr "无法连接至 {host}"
 
-#: app/src/ui/add_account.rs:3463
+#: app/src/ui/add_account.rs:3467
 msgid "Your password was not sent."
 msgstr "未发送密码。"
 
-#: app/src/ui/add_account.rs:3733
+#. The folder scan and the sandbox test read the disk and start a
+#. program, so they run off the window's thread.
+#: app/src/ui/add_account.rs:3737 app/src/ui/assistant_skills_prefs.rs:47
 msgid "Looking Up…"
 msgstr "正在查找…"
 
-#: app/src/ui/add_account.rs:3819 app/src/ui/add_account.rs:4196
-#: app/src/ui/add_account.rs:4379
+#: app/src/ui/add_account.rs:3823 app/src/ui/add_account.rs:4200
+#: app/src/ui/add_account.rs:4383
 msgid "Could not sign in"
 msgstr "无法登录"
 
-#: app/src/ui/add_account.rs:3841 app/src/ui/add_account.rs:3952
+#: app/src/ui/add_account.rs:3845 app/src/ui/add_account.rs:3956
 #: app/src/ui/calendar/sidebar.rs:1431 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "重新登录"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/add_account.rs:4155
+#: app/src/ui/add_account.rs:4159
 msgid "Use your Google project again"
 msgstr "再次使用你的 Google 项目"
 
-#: app/src/ui/add_account.rs:4174 app/src/ui/contacts/mod.rs:295
+#: app/src/ui/add_account.rs:4178 app/src/ui/contacts/mod.rs:295
 #: app/src/ui/contacts/mod.rs:585 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2544
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2555
 msgid "Open Google Cloud"
 msgstr "打开 Google Cloud"
 
-#: app/src/ui/add_account.rs:4228 app/src/ui/add_account.rs:4609
+#: app/src/ui/add_account.rs:4232 app/src/ui/add_account.rs:4613
 msgid "Sign in with {provider} in your browser"
 msgstr "在浏览器中以 {provider} 登录"
 
-#: app/src/ui/add_account.rs:4233 app/src/ui/add_account.rs:4614
+#: app/src/ui/add_account.rs:4237 app/src/ui/add_account.rs:4618
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
 msgstr "已在浏览器中打开 {provider} 登录页面。完成登录后，此窗口会继续下一步。"
 
-#: app/src/ui/add_account.rs:4260
+#: app/src/ui/add_account.rs:4264
 msgid ""
 "This copy of Penguin Mail was built without Microsoft sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -1047,7 +1049,7 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Microsoft 登录功能。请从 github.com/c9dev/"
 "penguin-mail/releases 取得发行版本。"
 
-#: app/src/ui/add_account.rs:4273
+#: app/src/ui/add_account.rs:4277
 msgid ""
 "Signing in with your own Google client. Google's sign-in page is open in "
 "your browser. When you finish there, this window moves on."
@@ -1055,40 +1057,36 @@ msgstr ""
 "正在使用自己的 Google 客户端登录。Google 登录页面已在浏览器中打开，在该处完成"
 "后，此窗口会继续下一步。"
 
-#: app/src/ui/add_account.rs:4492 app/src/ui/window/shortcuts.rs:1257
+#: app/src/ui/add_account.rs:4496 app/src/ui/window/shortcuts.rs:1257
 msgid "Link copied"
 msgstr "已复制链接"
 
-#: app/src/ui/add_account.rs:4621
+#: app/src/ui/add_account.rs:4625
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "Penguin Mail 会在十分钟后停止等待。"
 
-#: app/src/ui/add_account.rs:4644
+#: app/src/ui/add_account.rs:4648
 msgid "Canceling…"
 msgstr "正在取消…"
 
-#: app/src/ui/add_account.rs:4708
+#: app/src/ui/add_account.rs:4713
 msgid "{account} is added"
 msgstr "已添加 {account}"
 
-#: app/src/ui/add_account.rs:4728
+#: app/src/ui/add_account.rs:4733
 msgid "{account} is ready"
 msgstr "{account} 已准备就绪"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4886
+#: app/src/ui/add_account.rs:4905
 msgid "Go to Step {number}"
 msgstr "前往第 {number} 步"
 
-#: app/src/ui/add_account.rs:5047
+#: app/src/ui/add_account.rs:5066
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
 msgstr "此服务器无法区分邮件，因此 Penguin Mail 无法安全下载。"
-
-#: app/src/ui/add_account/routes.rs:352
-msgid "Filters, aliases and the automatic reply aren't available this way."
-msgstr "用这种方式无法使用过滤器、别名和自动回复。"
 
 #: app/src/ui/assistant.rs:39
 msgid "Summarize this conversation"
@@ -1115,18 +1113,18 @@ msgid "Explain this conversation"
 msgstr "解释此会话"
 
 #: app/src/ui/assistant.rs:111 app/src/ui/assistant.rs:114
-#: app/src/ui/assistant.rs:221 app/src/ui/assistant.rs:431
+#: app/src/ui/assistant.rs:221 app/src/ui/assistant.rs:436
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4444
-#: app/src/ui/window.rs:4445
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4455
+#: app/src/ui/window.rs:4456
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5541 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5556 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "关闭"
 
@@ -1143,7 +1141,7 @@ msgstr ""
 "稿及更改设置。"
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
-#: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/assistant.rs:615 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2343
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
@@ -1166,92 +1164,92 @@ msgstr ""
 "可使用 LM Studio、Ollama 或任何提供 OpenAI API 的服务器上的本地模型。也可使"
 "用 Anthropic API 密钥或 Claude 订阅。"
 
-#: app/src/ui/assistant.rs:317
+#: app/src/ui/assistant.rs:322
 msgid "This conversation"
 msgstr "这个对话"
 
-#: app/src/ui/assistant.rs:319
+#: app/src/ui/assistant.rs:324
 msgid "Your mail"
 msgstr "您的邮件"
 
-#: app/src/ui/assistant.rs:494
+#: app/src/ui/assistant.rs:513
 msgid ""
 "Some conversation text was left out because it is too long. This answer "
 "covers only the included text."
 msgstr "部分会话文本过长，已被省略。此回答仅涵盖已包含的文本。"
 
-#: app/src/ui/assistant.rs:497
+#: app/src/ui/assistant.rs:516
 msgid ""
 "Tools are off for this conversation and its follow-up questions. Choose New "
 "Chat to use tools again."
 msgstr "此会话及其后续问题已禁用工具。选择“新建聊天”以重新使用工具。"
 
-#: app/src/ui/assistant.rs:595 app/src/ui/composer/ai.rs:125
+#: app/src/ui/assistant.rs:614 app/src/ui/composer/ai.rs:125
 #: app/src/ui/composer/ai.rs:134 app/src/ui/composer/ai.rs:135
 msgid "Stop"
 msgstr "停止"
 
-#: app/src/ui/assistant.rs:616 app/src/ui/assistant.rs:617
+#: app/src/ui/assistant.rs:635 app/src/ui/assistant.rs:636
 msgid "What it did"
 msgstr "已运行的操作"
 
-#: app/src/ui/assistant.rs:689 app/src/ui/invitation.rs:1396
+#: app/src/ui/assistant.rs:708 app/src/ui/invitation.rs:1396
 msgid "You"
 msgstr "您"
 
-#: app/src/ui/assistant.rs:749
+#: app/src/ui/assistant.rs:777
 msgid "Don't Allow"
 msgstr "不允许"
 
-#: app/src/ui/assistant.rs:751
+#: app/src/ui/assistant.rs:779
 msgid "Allow"
 msgstr "允许"
 
-#: app/src/ui/assistant.rs:755
+#: app/src/ui/assistant.rs:783
 msgid "Always Allow"
 msgstr "始终允许"
 
-#: app/src/ui/assistant.rs:795
+#: app/src/ui/assistant.rs:823
 msgid "Allowed"
 msgstr "已允许"
 
-#: app/src/ui/assistant.rs:796
+#: app/src/ui/assistant.rs:824
 msgid "Always allowed"
 msgstr "已设为始终允许"
 
-#: app/src/ui/assistant.rs:797
+#: app/src/ui/assistant.rs:825
 msgid "Not allowed"
 msgstr "未允许"
 
-#: app/src/ui/assistant.rs:882
+#: app/src/ui/assistant.rs:910
 msgid "Ask Penguin Mail…"
 msgstr "询问 Penguin Mail…"
 
-#: app/src/ui/assistant.rs:891
+#: app/src/ui/assistant.rs:919
 msgid "Ask Penguin Mail"
 msgstr "询问 Penguin Mail"
 
-#: app/src/ui/assistant.rs:1105 app/src/ui/assistant.rs:1268
+#: app/src/ui/assistant.rs:1133 app/src/ui/assistant.rs:1296
 msgid "Running"
 msgstr "运行中"
 
-#: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
+#: app/src/ui/assistant.rs:1134 app/src/ui/assistant.rs:1297
 #: app/src/ui/calendar/editor.rs:285 app/src/ui/hide_my_email.rs:854
 #: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "完成"
 
-#: app/src/ui/assistant.rs:1107 app/src/ui/assistant.rs:1270
+#: app/src/ui/assistant.rs:1135 app/src/ui/assistant.rs:1298
 #: app/src/ui/security_marks.rs:49
 msgid "Failed"
 msgstr "失败"
 
-#: app/src/ui/assistant.rs:1176
+#: app/src/ui/assistant.rs:1204
 msgid "Result"
 msgstr "结果"
 
-#: app/src/ui/assistant.rs:1185
+#: app/src/ui/assistant.rs:1213
 msgid "Input"
 msgstr "输入"
 
@@ -1330,7 +1328,7 @@ msgstr ""
 "务器会收到助手发送的内容。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:46 app/src/ui/assistant_mcp_prefs.rs:48
-#: app/src/ui/assistant_mcp_prefs.rs:380
+#: app/src/ui/assistant_mcp_prefs.rs:394
 msgid "Add Server"
 msgstr "添加服务器"
 
@@ -1356,7 +1354,7 @@ msgstr "编辑 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
-#: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:3999
+#: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:4010
 msgid "Remove"
 msgstr "移除"
 
@@ -1369,29 +1367,29 @@ msgid "Removed {server}"
 msgstr "已移除 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1429 app/src/ui/tasks/pane.rs:453
+#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:453
 #: app/src/ui/tasks/pane.rs:609
 msgid "Off"
 msgstr "关闭"
 
-#: app/src/ui/assistant_mcp_prefs.rs:241
+#: app/src/ui/assistant_mcp_prefs.rs:244
 msgid "Starts when the assistant needs it"
 msgstr "助手需要时启动"
 
-#: app/src/ui/assistant_mcp_prefs.rs:242
+#: app/src/ui/assistant_mcp_prefs.rs:245
 msgid "Starting…"
 msgstr "正在启动…"
 
-#: app/src/ui/assistant_mcp_prefs.rs:244
+#: app/src/ui/assistant_mcp_prefs.rs:247
 msgid "Connected, {count} tool"
 msgid_plural "Connected, {count} tools"
 msgstr[0] "已连接，{count} 个工具"
 
-#: app/src/ui/assistant_mcp_prefs.rs:250
+#: app/src/ui/assistant_mcp_prefs.rs:253
 msgid "Could not connect: {reason}"
 msgstr "无法连接：{reason}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:267
+#: app/src/ui/assistant_mcp_prefs.rs:271
 msgid ""
 "A command runs on this computer and talks over its input and output, as in "
 "npx -y @modelcontextprotocol/server-filesystem ~/Documents. Put NAME=value "
@@ -1401,7 +1399,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents。可在前方加上 NAME=value "
 "设置环境变量。URL 则通过 HTTP 连接至服务器。"
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
+#: app/src/ui/assistant_mcp_prefs.rs:276 app/src/ui/calendar/manage.rs:432
 #: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
@@ -1409,36 +1407,36 @@ msgstr ""
 msgid "Name"
 msgstr "名称"
 
-#: app/src/ui/assistant_mcp_prefs.rs:273 app/src/ui/sandbox_setup.rs:125
+#: app/src/ui/assistant_mcp_prefs.rs:277 app/src/ui/sandbox_setup.rs:125
 msgid "Command"
 msgstr "命令"
 
-#: app/src/ui/assistant_mcp_prefs.rs:273 app/src/ui/assistant_mcp_prefs.rs:282
+#: app/src/ui/assistant_mcp_prefs.rs:277 app/src/ui/assistant_mcp_prefs.rs:286
 msgid "URL"
 msgstr "URL"
 
-#: app/src/ui/assistant_mcp_prefs.rs:275
+#: app/src/ui/assistant_mcp_prefs.rs:279
 msgid "Connect With"
 msgstr "连接方式"
 
-#: app/src/ui/assistant_mcp_prefs.rs:280 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:284 app/src/ui/message_actions.rs:429
 msgid "Command Line"
 msgstr "命令行"
 
-#: app/src/ui/assistant_mcp_prefs.rs:284
+#: app/src/ui/assistant_mcp_prefs.rs:288
 msgid "Bearer Token (Optional)"
 msgstr "Bearer 令牌（可选）"
 
-#: app/src/ui/assistant_mcp_prefs.rs:287
+#: app/src/ui/assistant_mcp_prefs.rs:291
 msgid "Test the Server"
 msgstr "测试服务器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:611
+#: app/src/ui/assistant_mcp_prefs.rs:295 app/src/ui/assistant_prefs.rs:611
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "测试"
 
-#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:197
+#: app/src/ui/assistant_mcp_prefs.rs:345 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
@@ -1450,33 +1448,33 @@ msgstr "测试"
 msgid "Save"
 msgstr "保存"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:666
+#: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
 #: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "添加"
 
-#: app/src/ui/assistant_mcp_prefs.rs:378
+#: app/src/ui/assistant_mcp_prefs.rs:392
 msgid "Edit Server"
 msgstr "编辑服务器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:401
+#: app/src/ui/assistant_mcp_prefs.rs:416
 msgid "Give the server a short name of letters, digits, - and _"
 msgstr "请以字母、数字、- 和 _ 为服务器取一个简短名称"
 
-#: app/src/ui/assistant_mcp_prefs.rs:410
+#: app/src/ui/assistant_mcp_prefs.rs:425
 msgid "Another server has that name"
 msgstr "已有其他服务器使用此名称"
 
-#: app/src/ui/assistant_mcp_prefs.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:430
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "请输入以 http:// 或 https:// 开头的 URL"
 
-#: app/src/ui/assistant_mcp_prefs.rs:421 app/src/ui/message_actions.rs:521
+#: app/src/ui/assistant_mcp_prefs.rs:436 app/src/ui/message_actions.rs:521
 msgid "The command line does not read: {problem}"
 msgstr "无法解析命令行：{problem}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:455
+#: app/src/ui/assistant_mcp_prefs.rs:471
 msgid "Connecting…"
 msgstr "正在连接…"
 
@@ -1850,7 +1848,7 @@ msgstr ""
 "各技能必须手动启用。技能中的脚本会在沙箱中运行，无法访问邮件、密钥或主目录，"
 "且助手会在每次运行命令前询问。"
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:710
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:712
 msgid "Not Available"
 msgstr "无法使用"
 
@@ -1862,28 +1860,28 @@ msgstr "打开文件夹"
 msgid "Open Penguin Mail's skills folder"
 msgstr "打开 Penguin Mail 技能文件夹"
 
-#: app/src/ui/assistant_skills_prefs.rs:47
+#: app/src/ui/assistant_skills_prefs.rs:64
 msgid "{count} skill"
 msgid_plural "{count} skills"
 msgstr[0] "{count} 项技能"
 
-#: app/src/ui/assistant_skills_prefs.rs:56
+#: app/src/ui/assistant_skills_prefs.rs:71
 msgid "Scripts Cannot Run"
 msgstr "无法运行脚本"
 
-#: app/src/ui/assistant_skills_prefs.rs:65
+#: app/src/ui/assistant_skills_prefs.rs:80
 msgid "No Skills Found"
 msgstr "找不到技能"
 
-#: app/src/ui/assistant_skills_prefs.rs:67
+#: app/src/ui/assistant_skills_prefs.rs:82
 msgid "Put a folder holding a SKILL.md file in {folder}."
 msgstr "请将含有 SKILL.md 文件的文件夹放入 {folder}。"
 
-#: app/src/ui/assistant_skills_prefs.rs:83
+#: app/src/ui/assistant_skills_prefs.rs:99
 msgid "Skills Are Off in This Version"
 msgstr "此版本未启用技能"
 
-#: app/src/ui/assistant_skills_prefs.rs:86
+#: app/src/ui/assistant_skills_prefs.rs:102
 msgid ""
 "Skill scripts run in a sandbox of their own, which cannot start inside the "
 "{sandbox} sandbox Penguin Mail runs in. The .deb and the rpm have skills."
@@ -1891,19 +1889,19 @@ msgstr ""
 "技能脚本会在独立沙箱中运行，但无法在 Penguin Mail 所在的 {sandbox} 沙箱内启"
 "动。.deb 与 rpm 版本提供技能。"
 
-#: app/src/ui/assistant_skills_prefs.rs:100
+#: app/src/ui/assistant_skills_prefs.rs:116
 msgid "{origin}: {description}"
 msgstr "{origin}：{description}"
 
-#: app/src/ui/assistant_skills_prefs.rs:144
+#: app/src/ui/assistant_skills_prefs.rs:160
 msgid "Use the skill {skill}"
 msgstr "使用 {skill} 技能"
 
-#: app/src/ui/assistant_skills_prefs.rs:157
+#: app/src/ui/assistant_skills_prefs.rs:173
 msgid "Allow Network"
 msgstr "允许网络"
 
-#: app/src/ui/assistant_skills_prefs.rs:159
+#: app/src/ui/assistant_skills_prefs.rs:175
 msgid ""
 "Let this skill's scripts reach the internet. Without it they can only use "
 "what is on this computer."
@@ -2039,7 +2037,7 @@ msgstr "已取消"
 msgid "Tentative"
 msgstr "暂定"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1668
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1672
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2151,11 +2149,11 @@ msgstr "结束日期"
 msgid "End time"
 msgstr "结束时间"
 
-#: app/src/ui/calendar/editor.rs:767 app/src/ui/preferences.rs:1823
+#: app/src/ui/calendar/editor.rs:767 app/src/ui/preferences.rs:1827
 msgid "Starts"
 msgstr "开始"
 
-#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1825
+#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1829
 msgid "Ends"
 msgstr "结束"
 
@@ -2911,8 +2909,8 @@ msgid "All-day"
 msgstr "全天"
 
 #: app/src/ui/calendar/mod.rs:1986 app/src/ui/calendar/mod.rs:3443
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1688
-#: app/src/ui/preferences.rs:1879
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1692
+#: app/src/ui/preferences.rs:1883
 msgid "%a"
 msgstr "%a"
 
@@ -2937,7 +2935,7 @@ msgstr[0] "已从日历中移除 {count} 个活动"
 #: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4804 app/src/ui/window/cards.rs:151
+#: app/src/ui/window.rs:4819 app/src/ui/window/cards.rs:151
 #: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3363,7 +3361,7 @@ msgstr "静音提醒"
 msgid "Original Color"
 msgstr "原始颜色"
 
-#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4284
+#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4295
 msgid "Refresh"
 msgstr "刷新"
 
@@ -3890,7 +3888,7 @@ msgstr "正在读取 {file}"
 msgid "Default Font"
 msgstr "默认字体"
 
-#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1006
+#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1010
 msgid "Font"
 msgstr "字体"
 
@@ -3898,11 +3896,11 @@ msgstr "字体"
 msgid "Default Size"
 msgstr "默认字号"
 
-#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:983
+#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:987
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1023
+#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1027
 msgid "Size"
 msgstr "字号"
 
@@ -3926,7 +3924,7 @@ msgstr "删除线（Ctrl+Shift+X）"
 msgid "Code (Ctrl+E)"
 msgstr "代码（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1040
+#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1044
 msgid "Text Color"
 msgstr "文字颜色"
 
@@ -4447,7 +4445,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:486
 #: app/src/ui/sidebar.rs:958 app/src/ui/sidebar.rs:2269
-#: app/src/ui/window.rs:4304
+#: app/src/ui/window.rs:4315
 msgid "Contacts"
 msgstr "联系人"
 
@@ -5023,7 +5021,7 @@ msgstr "再次寻找"
 msgid "Edit…"
 msgstr "编辑…"
 
-#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:680
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:682
 msgid "Shared mailboxes support mail only."
 msgstr "共享邮箱仅支持邮件功能。"
 
@@ -5109,7 +5107,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:868
-#: app/src/ui/window.rs:4314
+#: app/src/ui/window.rs:4325
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -5747,7 +5745,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4540
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4551
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -5802,11 +5800,11 @@ msgid "Icon Style"
 msgstr "图标样式"
 
 #: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
-#: app/src/ui/preferences.rs:2045
+#: app/src/ui/preferences.rs:2049
 msgid "Follow System"
 msgstr "跟随系统"
 
-#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:975
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:979
 #: app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
@@ -6190,7 +6188,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}，始终显示"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:830
+#: app/src/ui/preferences.rs:834
 msgid "This account is not syncing yet"
 msgstr "此账号尚未开始同步"
 
@@ -6820,7 +6818,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:554 app/src/ui/window.rs:4288
+#: app/src/ui/preferences.rs:554 app/src/ui/window.rs:4299
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -6836,43 +6834,43 @@ msgid ""
 "server reports."
 msgstr "签名、发件地址、服务器、联系人，以及服务器报告的存储空间。"
 
-#: app/src/ui/preferences.rs:601 app/src/ui/preferences.rs:893
+#: app/src/ui/preferences.rs:601 app/src/ui/preferences.rs:897
 msgid "No Accounts Yet"
 msgstr "尚无账号"
 
-#: app/src/ui/preferences.rs:603 app/src/ui/preferences.rs:895
+#: app/src/ui/preferences.rs:603 app/src/ui/preferences.rs:899
 msgid "Add an account to choose a sender and write signatures."
 msgstr "请添加账号以选择发件人及撰写签名。"
 
-#: app/src/ui/preferences.rs:653
+#: app/src/ui/preferences.rs:655
 msgid "Mailbox storage is not available through this connection."
 msgstr "此连接无法提供邮箱存储空间信息。"
 
-#: app/src/ui/preferences.rs:655
+#: app/src/ui/preferences.rs:657
 msgid "The server has not reported its storage usage."
 msgstr "服务器尚未回报存储空间用量。"
 
-#: app/src/ui/preferences.rs:658
+#: app/src/ui/preferences.rs:660
 msgid "Space on the Server"
 msgstr "服务器上的空间"
 
-#: app/src/ui/preferences.rs:673
+#: app/src/ui/preferences.rs:675
 msgid "Shared Mailbox"
 msgstr "共享邮箱"
 
-#: app/src/ui/preferences.rs:677
+#: app/src/ui/preferences.rs:679
 msgid "Signed in through {account}"
 msgstr "通过 {account} 登录"
 
-#: app/src/ui/preferences.rs:690
+#: app/src/ui/preferences.rs:692
 msgid "Add Microsoft Teams to New Calendar Invitations"
 msgstr "向新的日历邀请添加 Microsoft Teams"
 
-#: app/src/ui/preferences.rs:768 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:772 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "签名"
 
-#: app/src/ui/preferences.rs:782
+#: app/src/ui/preferences.rs:786
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -6881,85 +6879,85 @@ msgstr ""
 "用于此账号以及没有自己签名的地址。支持 Markdown 和 HTML。<email> 会替换为发件"
 "地址（含后缀），<domain> 会替换为其域名。"
 
-#: app/src/ui/preferences.rs:791 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:795 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "{account} 的签名"
 
-#: app/src/ui/preferences.rs:810
+#: app/src/ui/preferences.rs:814
 msgid "Import from Gmail"
 msgstr "从 Gmail 导入"
 
-#: app/src/ui/preferences.rs:846
+#: app/src/ui/preferences.rs:850
 msgid "Imported the signature from Gmail"
 msgstr "已从 Gmail 导入签名"
 
-#: app/src/ui/preferences.rs:850
+#: app/src/ui/preferences.rs:854
 msgid "Gmail has no signature for this account"
 msgstr "此账号在 Gmail 中没有签名"
 
-#: app/src/ui/preferences.rs:853
+#: app/src/ui/preferences.rs:857
 msgid "Could not import: {reason}"
 msgstr "无法导入：{reason}"
 
-#: app/src/ui/preferences.rs:888 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:892 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "撰写"
 
-#: app/src/ui/preferences.rs:904 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:908 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "新邮件"
 
-#: app/src/ui/preferences.rs:908
+#: app/src/ui/preferences.rs:912
 msgid "New Messages Start As"
 msgstr "新邮件初始格式"
 
-#: app/src/ui/preferences.rs:910
+#: app/src/ui/preferences.rs:914
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr "富文本直接呈现文本样式；Markdown 则显示标记"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:917 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:921 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "取消发送"
 
-#: app/src/ui/preferences.rs:919
+#: app/src/ui/preferences.rs:923
 msgid "How long you can take a message back after sending it"
 msgstr "发送后可取消的时间"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:930
 msgid "Check for Missing Attachments"
 msgstr "检查遗漏的附件"
 
-#: app/src/ui/preferences.rs:928
+#: app/src/ui/preferences.rs:932
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr "邮件提到文件却没有附件时，发送前询问"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:939
 msgid "Save Drafts While Writing"
 msgstr "书写时保存草稿"
 
-#: app/src/ui/preferences.rs:937
+#: app/src/ui/preferences.rs:941
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr "在撰写时将打开的邮件保存在草稿中，提前关闭也不会丢失任何内容"
 
-#: app/src/ui/preferences.rs:944
+#: app/src/ui/preferences.rs:948
 msgid "Signature Separator"
 msgstr "签名分隔线"
 
-#: app/src/ui/preferences.rs:946
+#: app/src/ui/preferences.rs:950
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "在签名上方加一行“-- ”，邮件程序一直都这样做"
 
-#: app/src/ui/preferences.rs:968
+#: app/src/ui/preferences.rs:972
 msgid "Default Text Style"
 msgstr "默认文字样式"
 
-#: app/src/ui/preferences.rs:970
+#: app/src/ui/preferences.rs:974
 msgid ""
 "Used for what you type in new messages, replies and forwards. Rich text "
 "only; quoted text keeps its own look."
@@ -6967,60 +6965,60 @@ msgstr ""
 "用于您在新邮件、回复和转发中键入的内容。仅适用于富文本；引用的文字保持其原有"
 "外观。"
 
-#: app/src/ui/preferences.rs:1077
+#: app/src/ui/preferences.rs:1081
 msgid "Signing and Encryption"
 msgstr "签名与加密"
 
-#: app/src/ui/preferences.rs:1079
+#: app/src/ui/preferences.rs:1083
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
 msgstr ""
 "Penguin Mail 通过 GnuPG 签名与加密。GnuPG 会保管密钥，并自行要求输入密语。"
 
-#: app/src/ui/preferences.rs:1084
+#: app/src/ui/preferences.rs:1088
 msgid "Your OpenPGP Keys"
 msgstr "OpenPGP 密钥"
 
-#: app/src/ui/preferences.rs:1085
+#: app/src/ui/preferences.rs:1089
 msgid "Asking gpg…"
 msgstr "正在查询 gpg…"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "Your S/MIME Certificates"
 msgstr "S/MIME 证书"
 
-#: app/src/ui/preferences.rs:1090
+#: app/src/ui/preferences.rs:1094
 msgid "Asking gpgsm…"
 msgstr "正在查询 gpgsm…"
 
-#: app/src/ui/preferences.rs:1097
+#: app/src/ui/preferences.rs:1101
 msgid "Sign My Messages by Default"
 msgstr "默认对邮件签名"
 
-#: app/src/ui/preferences.rs:1098
+#: app/src/ui/preferences.rs:1102
 msgid "New messages open with Sign turned on"
 msgstr "打开新邮件时，自动启用 [签名]"
 
-#: app/src/ui/preferences.rs:1104
+#: app/src/ui/preferences.rs:1108
 msgid "Encrypt When I Can"
 msgstr "可加密时加密"
 
-#: app/src/ui/preferences.rs:1106
+#: app/src/ui/preferences.rs:1110
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "每位收件人都有密钥或证书时，立即启用 [加密]"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "gpg could not be asked: {reason}"
 msgstr "无法查询 gpg：{reason}"
 
-#: app/src/ui/preferences.rs:1217
+#: app/src/ui/preferences.rs:1221
 msgid "gpgsm could not be asked: {reason}"
 msgstr "无法查询 gpgsm：{reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1227
+#: app/src/ui/preferences.rs:1231
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -7031,7 +7029,7 @@ msgstr[0] ""
 "Penguin Mail 通过 {programs} 签名与加密。这些程序会保管密钥，并自行要求输入密"
 "语。"
 
-#: app/src/ui/preferences.rs:1251
+#: app/src/ui/preferences.rs:1255
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -7040,7 +7038,7 @@ msgstr ""
 "尚未安装词典，因此 Penguin Mail 不会检查拼写。请安装 hunspell-en-us 或 "
 "hunspell-pt-pt 等 Hunspell 词典，再重新打开邮件编辑器。"
 
-#: app/src/ui/preferences.rs:1264
+#: app/src/ui/preferences.rs:1268
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -7048,227 +7046,227 @@ msgstr ""
 "尚未安装词典，因此 Penguin Mail 不会检查拼写。请把词典的 .aff 和 .dic 文件放"
 "入 {folder}，再重新打开邮件编辑器。"
 
-#: app/src/ui/preferences.rs:1285 app/src/ui/preferences.rs:1294
+#: app/src/ui/preferences.rs:1289 app/src/ui/preferences.rs:1298
 msgid "Spelling"
 msgstr "拼写检查"
 
-#: app/src/ui/preferences.rs:1296
+#: app/src/ui/preferences.rs:1300
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "各账号的拼写检查语言。已安装的词典：{languages}。"
 
-#: app/src/ui/preferences.rs:1308
+#: app/src/ui/preferences.rs:1312
 msgid "System: {language}"
 msgstr "系统：{language}"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "All Installed Languages"
 msgstr "所有已安装的语言"
 
-#: app/src/ui/preferences.rs:1366
+#: app/src/ui/preferences.rs:1370
 msgid "Sync"
 msgstr "同步"
 
-#: app/src/ui/preferences.rs:1374
+#: app/src/ui/preferences.rs:1378
 msgid "Checking"
 msgstr "检查"
 
-#: app/src/ui/preferences.rs:1380
+#: app/src/ui/preferences.rs:1384
 msgid "Check for New Mail"
 msgstr "检查新邮件"
 
-#: app/src/ui/preferences.rs:1389
+#: app/src/ui/preferences.rs:1393
 msgid "Storage"
 msgstr "存储空间"
 
-#: app/src/ui/preferences.rs:1397
+#: app/src/ui/preferences.rs:1401
 msgid "Keep Mail on This Computer For"
 msgstr "此电脑上的邮件保留期间"
 
-#: app/src/ui/preferences.rs:1418
+#: app/src/ui/preferences.rs:1422
 msgid "Message text kept for opening offline"
 msgstr "为离线打开而保存的邮件正文"
 
-#: app/src/ui/preferences.rs:1421
+#: app/src/ui/preferences.rs:1425
 msgid "Message Cache"
 msgstr "邮件缓存"
 
-#: app/src/ui/preferences.rs:1430
+#: app/src/ui/preferences.rs:1434
 msgid "100 messages"
 msgstr "100 封邮件"
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1435
 msgid "300 messages"
 msgstr "300 封邮件"
 
-#: app/src/ui/preferences.rs:1432
+#: app/src/ui/preferences.rs:1436
 msgid "1,000 messages"
 msgstr "1,000 封邮件"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Download Recent Inbox Messages"
 msgstr "下载收件箱中的近期邮件"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
 msgstr ""
 "下载每个账户的邮件正文，以便更快打开并离线阅读。不会下载附件和远程图片。"
 
-#: app/src/ui/preferences.rs:1464
+#: app/src/ui/preferences.rs:1468
 msgid "Startup"
 msgstr "启动"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1471
 msgid "Start in the Tray at Login"
 msgstr "登录时在系统托盘中启动"
 
-#: app/src/ui/preferences.rs:1482
+#: app/src/ui/preferences.rs:1486
 msgid "Not available in demo mode"
 msgstr "示范模式无法使用"
 
-#: app/src/ui/preferences.rs:1490
+#: app/src/ui/preferences.rs:1494
 msgid "Top Bar Icon"
 msgstr "顶栏图标"
 
-#: app/src/ui/preferences.rs:1492
+#: app/src/ui/preferences.rs:1496
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "“隐藏”会移除图标；Penguin Mail 会继续同步"
 
-#: app/src/ui/preferences.rs:1502
+#: app/src/ui/preferences.rs:1506
 msgid "Look for a new release once a day"
 msgstr "每天检查一次新版本"
 
-#: app/src/ui/preferences.rs:1509
+#: app/src/ui/preferences.rs:1513
 msgid "Updates"
 msgstr "更新"
 
-#: app/src/ui/preferences.rs:1543
+#: app/src/ui/preferences.rs:1547
 msgid "{used} of {limit}"
 msgstr "{used} / {limit}"
 
-#: app/src/ui/preferences.rs:1555
+#: app/src/ui/preferences.rs:1559
 msgid "{amount} · Full"
 msgstr "{amount} · 已满"
 
-#: app/src/ui/preferences.rs:1557
+#: app/src/ui/preferences.rs:1561
 msgid "{amount} · Nearly full"
 msgstr "{amount} · 快满了"
 
-#: app/src/ui/preferences.rs:1569
+#: app/src/ui/preferences.rs:1573
 msgid "Senders Who May Load Images"
 msgstr "允许加载图片的发件人"
 
-#: app/src/ui/preferences.rs:1570 app/src/ui/preferences.rs:1579
+#: app/src/ui/preferences.rs:1574 app/src/ui/preferences.rs:1583
 msgid "Nobody yet"
 msgstr "尚无发件人"
 
-#: app/src/ui/preferences.rs:1581
+#: app/src/ui/preferences.rs:1585
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} 位发件人"
 
-#: app/src/ui/preferences.rs:1591
+#: app/src/ui/preferences.rs:1595
 msgid "Anyone at this domain"
 msgstr "此域名的所有人"
 
-#: app/src/ui/preferences.rs:1593
+#: app/src/ui/preferences.rs:1597
 msgid "This address"
 msgstr "此地址"
 
-#: app/src/ui/preferences.rs:1598
+#: app/src/ui/preferences.rs:1602
 msgid "Stop Loading Images from This Sender"
 msgstr "停止加载此发件人的图片"
 
-#: app/src/ui/preferences.rs:1605
+#: app/src/ui/preferences.rs:1609
 msgid "Stop loading images from {sender}"
 msgstr "停止加载 {sender} 的图片"
 
-#: app/src/ui/preferences.rs:1681
+#: app/src/ui/preferences.rs:1685
 msgid "Monday to Friday"
 msgstr "星期一至星期五"
 
-#: app/src/ui/preferences.rs:1682
+#: app/src/ui/preferences.rs:1686
 msgid "Every day of the week"
 msgstr "每一天"
 
-#: app/src/ui/preferences.rs:1683
+#: app/src/ui/preferences.rs:1687
 msgid "No days"
 msgstr "未选择工作日"
 
-#: app/src/ui/preferences.rs:1690
+#: app/src/ui/preferences.rs:1694
 msgid ", "
 msgstr "、"
 
-#: app/src/ui/preferences.rs:1693
+#: app/src/ui/preferences.rs:1697
 msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
-#: app/src/ui/preferences.rs:1759
+#: app/src/ui/preferences.rs:1763
 msgid "Time Format"
 msgstr "时间格式"
 
-#: app/src/ui/preferences.rs:1763
+#: app/src/ui/preferences.rs:1767
 msgid "Automatic follows the system clock format"
 msgstr "自动使用系统时钟格式"
 
-#: app/src/ui/preferences.rs:1777
+#: app/src/ui/preferences.rs:1781
 msgid "Week Starts On"
 msgstr "每周起始日"
 
-#: app/src/ui/preferences.rs:1782
+#: app/src/ui/preferences.rs:1786
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "[自动] 会使用区域设置的每周起始日"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Working Hours"
 msgstr "工作时间"
 
-#: app/src/ui/preferences.rs:1815
+#: app/src/ui/preferences.rs:1819
 msgid "Hours"
 msgstr "时段"
 
-#: app/src/ui/preferences.rs:1866
+#: app/src/ui/preferences.rs:1870
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1889
+#: app/src/ui/preferences.rs:1893
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1924
+#: app/src/ui/preferences.rs:1928
 msgid "Show Only Subscribed Folders"
 msgstr "仅显示已订阅的文件夹"
 
-#: app/src/ui/preferences.rs:1926
+#: app/src/ui/preferences.rs:1930
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr "未订阅的文件夹不会显示在侧边栏中。请在账号菜单的“管理文件夹”中选择。"
 
-#: app/src/ui/preferences.rs:1970
+#: app/src/ui/preferences.rs:1974
 msgid "Could not change the folders: {reason}"
 msgstr "无法更改文件夹：{reason}"
 
-#: app/src/ui/preferences.rs:2014
+#: app/src/ui/preferences.rs:2018
 msgid "Never Translate"
 msgstr "不翻译"
 
-#: app/src/ui/preferences.rs:2016
+#: app/src/ui/preferences.rs:2020
 msgid "Messages in these languages get no offer to translate them"
 msgstr "不提供翻译这些语言邮件的选项"
 
-#: app/src/ui/preferences.rs:2049
+#: app/src/ui/preferences.rs:2053
 msgid "Language"
 msgstr "语言"
 
-#: app/src/ui/preferences.rs:2050
+#: app/src/ui/preferences.rs:2054
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/preferences.rs:2131 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2135 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "无签名"
 
@@ -7390,7 +7388,7 @@ msgstr "此账号"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4321 app/src/ui/window/shortcuts.rs:733
+#: app/src/ui/window.rs:4332 app/src/ui/window/shortcuts.rs:733
 msgid "Preferences"
 msgstr "首选项"
 
@@ -7915,13 +7913,14 @@ msgstr ""
 
 #: app/src/ui/sandbox_setup.rs:62
 msgid ""
-"Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
-"io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://"
-"snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup."
+"Or install the Flatpak from the <a href=\"https://github.com/c9dev/penguin-"
+"mail#install\">Penguin Mail install page</a> or the app from the <a "
+"href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no "
+"setup."
 msgstr ""
-"或从 <a href=\"https://flathub.org/apps/io.github.c9dev.penguin-"
-"mail\">Flathub</a> 或 <a href=\"https://snapcraft.io/penguin-mail\">Snap "
-"Store</a> 安装 Penguin Mail，不需任何设置。"
+"或从 <a href=\"https://github.com/c9dev/penguin-mail#install\">Penguin Mail "
+"安装页面</a>安装 Flatpak，或从 <a href=\"https://snapcraft.io/penguin-"
+"mail\">Snap Store</a> 安装应用，无需设置。"
 
 #: app/src/ui/sandbox_setup.rs:94
 msgid "The sandbox still cannot start"
@@ -8206,7 +8205,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4307
+#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4318
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -8530,7 +8529,7 @@ msgstr "无法保存任务：{reason}"
 msgid "Added “{title}”"
 msgstr "已添加「{title}」"
 
-#: app/src/ui/tasks/mod.rs:1174 app/src/ui/window.rs:4849
+#: app/src/ui/tasks/mod.rs:1174 app/src/ui/window.rs:4864
 msgid "Done: “{title}”"
 msgstr "已完成：「{title}」"
 
@@ -9377,7 +9376,7 @@ msgstr "无法加载邮件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已添加 {account}。正在下载邮件…"
 
-#: app/src/ui/window.rs:399 app/src/ui/window.rs:3528
+#: app/src/ui/window.rs:399 app/src/ui/window.rs:3539
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登录。"
 
@@ -9506,192 +9505,192 @@ msgstr[0] "已将 {count} 封邮件移至收件箱"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（演示）"
 
-#: app/src/ui/window.rs:1620
+#: app/src/ui/window.rs:1631
 msgid "Could not read accounts: {reason}"
 msgstr "无法读取账号：{reason}"
 
-#: app/src/ui/window.rs:1874
+#: app/src/ui/window.rs:1885
 msgid "Could not keep the certificate"
 msgstr "无法保存证书"
 
-#: app/src/ui/window.rs:2429
+#: app/src/ui/window.rs:2440
 msgid "Could not delete the mail: {reason}"
 msgstr "无法删除邮件：{reason}"
 
-#: app/src/ui/window.rs:2542
+#: app/src/ui/window.rs:2553
 msgid "Turn On the {service}"
 msgstr "启用 {service}"
 
-#: app/src/ui/window.rs:2747 app/src/ui/window.rs:2750
+#: app/src/ui/window.rs:2758 app/src/ui/window.rs:2761
 msgid "Move to Inbox"
 msgstr "移至收件箱"
 
-#: app/src/ui/window.rs:2927
+#: app/src/ui/window.rs:2938
 msgid "Search all folders"
 msgstr "搜索所有文件夹"
 
-#: app/src/ui/window.rs:2991
+#: app/src/ui/window.rs:3002
 msgid "Select mail from one account to tag it."
 msgstr "请选择同一账号中的邮件以添加类别。"
 
-#: app/src/ui/window.rs:3003
+#: app/src/ui/window.rs:3014
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此账号尚无类别。请在 Outlook 中创建。"
 
-#: app/src/ui/window.rs:3124
+#: app/src/ui/window.rs:3135
 msgid "Add an account to reply or forward"
 msgstr "添加账号后即可回复或转发"
 
-#: app/src/ui/window.rs:3133
+#: app/src/ui/window.rs:3144
 msgid "Could not load the message, so it was not forwarded."
 msgstr "无法加载邮件，因此没有转发。"
 
-#: app/src/ui/window.rs:3260
+#: app/src/ui/window.rs:3271
 msgid "Could not include {file}: {reason}"
 msgstr "无法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3285
+#: app/src/ui/window.rs:3296
 msgid "Loading the message to forward…"
 msgstr "正在加载要转发的邮件…"
 
-#: app/src/ui/window.rs:3382
+#: app/src/ui/window.rs:3393
 msgid "The server had already sent this message."
 msgstr "服务器已经发送这封邮件。"
 
-#: app/src/ui/window.rs:3387
+#: app/src/ui/window.rs:3398
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "这封邮件已在其他应用中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3403 app/src/ui/window.rs:3426
+#: app/src/ui/window.rs:3414 app/src/ui/window.rs:3437
 msgid "Could not open the draft: {reason}"
 msgstr "无法打开草稿：{reason}"
 
-#: app/src/ui/window.rs:3736
+#: app/src/ui/window.rs:3747
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登录功能。"
 
-#: app/src/ui/window.rs:3751 app/src/ui/window.rs:3763
+#: app/src/ui/window.rs:3762 app/src/ui/window.rs:3774
 msgid "Continue in your browser"
 msgstr "请在浏览器中继续"
 
-#: app/src/ui/window.rs:3814
+#: app/src/ui/window.rs:3825
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登录功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3817
+#: app/src/ui/window.rs:3828
 msgid "Set up your own Google project"
 msgstr "设置您自己的 Google 项目"
 
-#: app/src/ui/window.rs:3836
+#: app/src/ui/window.rs:3847
 msgid "Get a Release"
 msgstr "取得发行版本"
 
-#: app/src/ui/window.rs:3960
+#: app/src/ui/window.rs:3971
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "无法检查服务器保留待稍后发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3978
+#: app/src/ui/window.rs:3989
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr "无法检查未发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3996
+#: app/src/ui/window.rs:4007
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:4014
+#: app/src/ui/window.rs:4025
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr "无法保存其未发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:4033
+#: app/src/ui/window.rs:4044
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:4046
+#: app/src/ui/window.rs:4057
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:4048
+#: app/src/ui/window.rs:4059
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4297 app/src/ui/window.rs:4397
+#: app/src/ui/window.rs:4308 app/src/ui/window.rs:4408
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/ui/window.rs:4305
+#: app/src/ui/window.rs:4316
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4306
+#: app/src/ui/window.rs:4317
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4318
+#: app/src/ui/window.rs:4329
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4322 app/src/ui/window/shortcuts.rs:1078
+#: app/src/ui/window.rs:4333 app/src/ui/window/shortcuts.rs:1078
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4331 app/src/ui/window.rs:4333
+#: app/src/ui/window.rs:4342 app/src/ui/window.rs:4344
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4409 app/src/ui/window.rs:4410
+#: app/src/ui/window.rs:4420 app/src/ui/window.rs:4421
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4490
+#: app/src/ui/window.rs:4501
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/ui/window.rs:4541
+#: app/src/ui/window.rs:4552
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
-#: app/src/ui/window.rs:4786
+#: app/src/ui/window.rs:4801
 msgid "Sent. Task done: {task}"
 msgstr "已发送。任务已完成：{task}"
 
-#: app/src/ui/window.rs:4790
+#: app/src/ui/window.rs:4805
 msgid "Sent. {count} task done"
 msgid_plural "Sent. {count} tasks done"
 msgstr[0] "已发送。{count} 项任务已完成"
 
-#: app/src/ui/window.rs:5004
+#: app/src/ui/window.rs:5019
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "邮件未能加载，所以暂时没有可回复的内容"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5131
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:5232
+#: app/src/ui/window.rs:5247
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:5423
+#: app/src/ui/window.rs:5438
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:5425 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5440 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:5490
+#: app/src/ui/window.rs:5505
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5516
+#: app/src/ui/window.rs:5531
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5518
+#: app/src/ui/window.rs:5533
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11173,7 +11172,7 @@ msgstr ""
 msgid "Connect Your Keyring"
 msgstr "连接密钥环"
 
-#: client/src/add_account.rs:1052 client/src/add_account.rs:2115
+#: client/src/add_account.rs:1052 client/src/add_account.rs:2124
 msgid "{provider} refused the password"
 msgstr "{provider} 拒绝此密码"
 
@@ -11185,7 +11184,7 @@ msgstr ""
 "{provider} 在此需要应用密码，而非网站密码。请创建一个应用密码，粘贴到上方，再"
 "选择 [登录]。"
 
-#: client/src/add_account.rs:1067 client/src/add_account.rs:2116
+#: client/src/add_account.rs:1067 client/src/add_account.rs:2125
 msgid "Check the password, then choose Sign In."
 msgstr "请检查密码，再选择 [登录]。"
 
@@ -11246,11 +11245,15 @@ msgstr "在该地址找不到日历。"
 msgid "Mail is downloading. You can close this window."
 msgstr "正在下载邮件。可以关闭此窗口。"
 
-#: client/src/add_account.rs:1467 client/src/add_account.rs:1496
+#: client/src/add_account.rs:1467 client/src/add_account.rs:1505
 msgid "Your mail is here."
 msgstr "邮件已下载。"
 
-#: client/src/add_account.rs:1481
+#: client/src/add_account.rs:1476
+msgid "Filters, aliases and the automatic reply aren't available this way."
+msgstr "用这种方式无法使用过滤器、别名和自动回复。"
+
+#: client/src/add_account.rs:1490
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -11260,27 +11263,27 @@ msgid_plural ""
 msgstr[0] ""
 "所属组织未允许 Penguin Mail 要求的 {count} 项权限，因此下列功能仍未启用："
 
-#: client/src/add_account.rs:1488
+#: client/src/add_account.rs:1497
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
 msgstr[0] "Google 页面上有 {count} 个复选框未勾选，因此下列功能仍未启用："
 
-#: client/src/add_account.rs:1495
+#: client/src/add_account.rs:1504
 msgid "Mail is downloading."
 msgstr "正在下载邮件。"
 
-#: client/src/add_account.rs:1515
+#: client/src/add_account.rs:1524
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
 msgstr "先下载最新的邮件。即使关闭窗口，也会继续在后台下载较旧的邮件。"
 
-#: client/src/add_account.rs:1518
+#: client/src/add_account.rs:1527
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr "即使关闭窗口，Penguin Mail 也会继续检查新邮件。"
 
-#: client/src/add_account.rs:1529
+#: client/src/add_account.rs:1538
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -11288,7 +11291,7 @@ msgstr ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。邮件会保留在服务器上。"
 
-#: client/src/add_account.rs:1532
+#: client/src/add_account.rs:1541
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -11297,7 +11300,7 @@ msgstr ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。每封邮件下载后，就会从服务器移除。"
 
-#: client/src/add_account.rs:1535
+#: client/src/add_account.rs:1544
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -11310,27 +11313,27 @@ msgstr[0] ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。每封邮件下载 {days} 天后，就会从服务器移除。"
 
-#: client/src/add_account.rs:1551
+#: client/src/add_account.rs:1560
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "Penguin Mail 需要重新取得 {address} 的密码。"
 
-#: client/src/add_account.rs:1560
+#: client/src/add_account.rs:1569
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr "请选择 [使用浏览器登录]，重新登录 {address}。"
 
-#: client/src/add_account.rs:1569
+#: client/src/add_account.rs:1578
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr "请通过浏览器重新登录以继续同步 {account}"
 
-#: client/src/add_account.rs:1570
+#: client/src/add_account.rs:1579
 msgid "Sign in again to keep {account} syncing"
 msgstr "请重新登录以继续同步 {account}"
 
-#: client/src/add_account.rs:1700
+#: client/src/add_account.rs:1709
 msgid "API Token"
 msgstr "API 令牌"
 
-#: client/src/add_account.rs:1719
+#: client/src/add_account.rs:1728
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
@@ -11338,167 +11341,167 @@ msgstr ""
 "请在 {provider} 的设置中创建具有以下访问权限的 API 令牌：{access}。再粘贴到这"
 "里。"
 
-#: client/src/add_account.rs:1724
+#: client/src/add_account.rs:1733
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr "请在 {provider} 的设置中创建 API 令牌，再粘贴到这里。"
 
-#: client/src/add_account.rs:1731
+#: client/src/add_account.rs:1740
 msgid "Tokens need a plan above {plan}."
 msgstr "使用令牌需要高于 {plan} 的套餐。"
 
-#: client/src/add_account.rs:1737 client/src/add_account/post.rs:447
+#: client/src/add_account.rs:1746 client/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "{provider} 使用 API 令牌登录"
 
-#: client/src/add_account.rs:1747 client/src/add_account/post.rs:455
+#: client/src/add_account.rs:1756 client/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "如何创建令牌"
 
-#: client/src/add_account.rs:1757
+#: client/src/add_account.rs:1766
 msgid "Sign in to {provider}"
 msgstr "登录 {provider}"
 
-#: client/src/add_account.rs:1770
+#: client/src/add_account.rs:1779
 msgid "The JMAP server you gave."
 msgstr "指定的 JMAP 服务器。"
 
-#: client/src/add_account.rs:1774
+#: client/src/add_account.rs:1783
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "Penguin Mail 找到了 {provider} 的 JMAP 服务器。"
 
-#: client/src/add_account.rs:1778
+#: client/src/add_account.rs:1787
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "Penguin Mail 找到了 {domain} 的 JMAP 服务器。"
 
-#: client/src/add_account.rs:1797
+#: client/src/add_account.rs:1806
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
 msgstr "{host} 不属于 {domain}。勾选此复选框后，令牌才会发送到该处。"
 
-#: client/src/add_account.rs:1800
+#: client/src/add_account.rs:1809
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
 msgstr "{host} 不属于 {domain}。勾选此复选框后，密码才会发送到该处。"
 
-#: client/src/add_account.rs:1803
+#: client/src/add_account.rs:1812
 msgid "Use {host}"
 msgstr "使用 {host}"
 
-#: client/src/add_account.rs:1812
+#: client/src/add_account.rs:1821
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "通过 IMAP 和 SMTP 以应用密码登录"
 
-#: client/src/add_account.rs:1814
+#: client/src/add_account.rs:1823
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "通过 IMAP 和 SMTP 以您的密码登录"
 
-#: client/src/add_account.rs:1842
+#: client/src/add_account.rs:1851
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "请输入服务器地址或其 JMAP 会话网址。"
 
-#: client/src/add_account.rs:1854
+#: client/src/add_account.rs:1863
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Penguin Mail 只通过 HTTPS 访问 JMAP 服务器。"
 
-#: client/src/add_account.rs:1999
+#: client/src/add_account.rs:2008
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr "直接在 {provider} 的页面登录，不必创建令牌。"
 
-#: client/src/add_account.rs:2007
+#: client/src/add_account.rs:2016
 msgid "Masked Email needs an API token."
 msgstr "Masked Email 需要 API 令牌。"
 
-#: client/src/add_account.rs:2024
+#: client/src/add_account.rs:2033
 msgid "Sign in to {provider} if it asks."
 msgstr "若有要求，请登录 {provider}。"
 
-#: client/src/add_account.rs:2027
+#: client/src/add_account.rs:2036
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "请阅读 Penguin Mail 要求的权限，然后允许。"
 
-#: client/src/add_account.rs:2052
+#: client/src/add_account.rs:2061
 msgid "{provider} refused the sign-in"
 msgstr "{provider} 拒绝此登录"
 
-#: client/src/add_account.rs:2053
+#: client/src/add_account.rs:2062
 msgid "Choose Sign In With Browser to try again."
 msgstr "请选择 [使用浏览器登录] 再试一次。"
 
-#: client/src/add_account.rs:2056
+#: client/src/add_account.rs:2065
 msgid "The sign-in was declined"
 msgstr "登录遭到拒绝"
 
-#: client/src/add_account.rs:2058
+#: client/src/add_account.rs:2067
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr "请选择 [使用浏览器登录]，并在 {provider} 的页面上允许访问。"
 
-#: client/src/add_account.rs:2063 client/src/add_account.rs:2159
+#: client/src/add_account.rs:2072 client/src/add_account.rs:2168
 msgid "{provider} does not answer"
 msgstr "{provider} 没有响应"
 
-#: client/src/add_account.rs:2064
+#: client/src/add_account.rs:2073
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr "请检查网络连接，再选择 [使用浏览器登录]。"
 
-#: client/src/add_account.rs:2068
+#: client/src/add_account.rs:2077
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr "请等待一分钟，再选择 [使用浏览器登录]。"
 
-#: client/src/add_account.rs:2075 client/src/add_account.rs:2176
+#: client/src/add_account.rs:2084 client/src/add_account.rs:2185
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr "{provider} 的响应无法供 Penguin Mail 使用。请稍后再试。"
 
-#: client/src/add_account.rs:2111
+#: client/src/add_account.rs:2120
 msgid "{provider} refused the token"
 msgstr "{provider} 拒绝此令牌"
 
-#: client/src/add_account.rs:2112
+#: client/src/add_account.rs:2121
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr "请检查令牌及创建时设置的访问权限，再选择 [登录]。"
 
-#: client/src/add_account.rs:2121
+#: client/src/add_account.rs:2130
 msgid "The token holds a character that cannot be sent"
 msgstr "令牌含有无法发送的字符"
 
-#: client/src/add_account.rs:2122
+#: client/src/add_account.rs:2131
 msgid "The password holds a character that cannot be sent"
 msgstr "密码含有无法发送的字符"
 
-#: client/src/add_account.rs:2124
+#: client/src/add_account.rs:2133
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr "请去掉换行后重新粘贴，再选择 [登录]。"
 
-#: client/src/add_account.rs:2128
+#: client/src/add_account.rs:2137
 msgid "No JMAP server at {host}"
 msgstr "{host} 没有 JMAP 服务器"
 
-#: client/src/add_account.rs:2132
+#: client/src/add_account.rs:2141
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr "请在 [服务器设置] 中检查会话网址，或改用 IMAP。"
 
-#: client/src/add_account.rs:2133
+#: client/src/add_account.rs:2142
 msgid "Check the session URL in Server Settings."
 msgstr "请在 [服务器设置] 中检查会话网址。"
 
-#: client/src/add_account.rs:2137
+#: client/src/add_account.rs:2146
 msgid "{provider} offers no mail over JMAP"
 msgstr "{provider} 未通过 JMAP 提供邮件"
 
-#: client/src/add_account.rs:2139
+#: client/src/add_account.rs:2148
 msgid "Use IMAP for this account instead."
 msgstr "请改用 IMAP 设置此账号。"
 
-#: client/src/add_account.rs:2140
+#: client/src/add_account.rs:2149
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr "请在 [服务器设置] 中选择 IMAP 以添加此账号。"
 
-#: client/src/add_account.rs:2147
+#: client/src/add_account.rs:2156
 msgid "{host} sends the sign-in elsewhere"
 msgstr "{host} 将登录转往他处"
 
-#: client/src/add_account.rs:2152
+#: client/src/add_account.rs:2161
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -11506,15 +11509,15 @@ msgstr ""
 "它试图将您的登录转交给 {other}，Penguin Mail 已拒绝。若您信任 {other}，请在 "
 "[服务器设置] 中输入其会话网址。"
 
-#: client/src/add_account.rs:2160
+#: client/src/add_account.rs:2169
 msgid "Check your connection, then choose Sign In."
 msgstr "请检查网络连接，再选择 [登录]。"
 
-#: client/src/add_account.rs:2164
+#: client/src/add_account.rs:2173
 msgid "Wait a minute, then choose Sign In."
 msgstr "请等待一分钟，再选择 [登录]。"
 
-#: client/src/add_account.rs:2173
+#: client/src/add_account.rs:2182
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -11739,55 +11742,55 @@ msgstr "请在首选项中添加 {provider} API 密钥。"
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "未安装 {tool}。请安装并登录，然后重试。"
 
-#: client/src/assistant.rs:250
+#: client/src/assistant.rs:268
 msgid ""
 "Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr "将 Claude Code 复制到 snap 的共用文件夹，然后在 snap 内登录。"
 
-#: client/src/assistant.rs:252
+#: client/src/assistant.rs:270
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安装 Claude Code。请安装并登录后重试。"
 
-#: client/src/assistant.rs:300
+#: client/src/assistant.rs:318
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "请等待会话加载完成，然后重试。"
 
-#: client/src/assistant.rs:325
+#: client/src/assistant.rs:343
 msgid "This message's headers are too large to analyze."
 msgstr "此邮件的标头过大，无法分析。"
 
-#: client/src/assistant/run.rs:1182
+#: client/src/assistant/run.rs:1198
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否将 {count} 个对话移至 [回收站]？"
 
-#: client/src/assistant/run.rs:1352
+#: client/src/assistant/run.rs:1368
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "选择 [不允许] 时，只会在已有该标签的账号中为邮件加上标签。"
 
-#: client/src/assistant/run.rs:1389
+#: client/src/assistant/run.rs:1405
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否阻止 {address}？日后收到的邮件会直接移至 [回收站]。"
 
-#: client/src/assistant/run.rs:1471 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:852
+#: client/src/assistant/run.rs:1487 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%b %-d 日（周%a）"
 
-#: client/src/assistant/run.rs:1477
+#: client/src/assistant/run.rs:1493
 msgid " from {first} to {last}"
 msgstr " 从 {first} 到 {last}"
 
-#: client/src/assistant/run.rs:1480
+#: client/src/assistant/run.rs:1496
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: client/src/assistant/run.rs:1481
+#: client/src/assistant/run.rs:1497
 msgid " from {first}"
 msgstr " 从 {first} 起"
 
-#: client/src/assistant/run.rs:1487
+#: client/src/assistant/run.rs:1502
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -11799,31 +11802,31 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1498
+#: client/src/assistant/run.rs:1513
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否为 {account} 停用自动回复？"
 
-#: client/src/assistant/run.rs:1601
+#: client/src/assistant/run.rs:1616
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否为 {account} 创建规则：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1644
-msgid "Delete a rule from {account}?"
-msgstr "是否从 {account} 删除规则？"
+#: client/src/assistant/run.rs:1673
+msgid "Delete the rule for {account}: {when} → {then}?"
+msgstr "是否删除 {account} 的规则：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1695
+#: client/src/assistant/run.rs:1734
 msgid "Load remote images from every sender?"
 msgstr "是否加载所有发件人的远程图片？"
 
-#: client/src/assistant/run.rs:1703
+#: client/src/assistant/run.rs:1742
 msgid "Change the setting {name} to {value}?"
 msgstr "是否将设置 {name} 改为 {value}？"
 
-#: client/src/assistant/run.rs:1732
+#: client/src/assistant/run.rs:1771
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的签名？"
 
-#: client/src/assistant/run.rs:1736
+#: client/src/assistant/run.rs:1775
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -11833,22 +11836,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1883
+#: client/src/assistant/run.rs:1921
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隐藏电子邮件地址需要隐藏地址或标签，而 {provider} 在这个账号上两者皆未提供。"
 
-#: client/src/assistant/run.rs:1951
+#: client/src/assistant/run.rs:1989
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至该地址的邮件会移至 [回收站]。"
 
-#: client/src/assistant/run.rs:1955
+#: client/src/assistant/run.rs:1993
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新启用 {address}？寄至该地址的邮件会再次送达。"
 
-#: client/src/assistant/run.rs:2064
+#: client/src/assistant/run.rs:2102
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -11856,7 +11859,7 @@ msgstr ""
 "是否将 {sender} 的邮件移至 {category}（账号：{account}），并将该发件人日后寄"
 "来的邮件也移至此处？"
 
-#: client/src/assistant/run.rs:2076
+#: client/src/assistant/run.rs:2114
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -11865,7 +11868,7 @@ msgstr ""
 "规则，以处理该发件人日后寄来的邮件？"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:856
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%b %-d 日（周%a）%H:%M"
 
@@ -11884,332 +11887,335 @@ msgstr ""
 msgid "Add “{title}” to the calendar for {account}, {when}?"
 msgstr "是否将「{title}」加入 {account} 的日历，时间为 {when}？"
 
-#: client/src/assistant/run/calendar.rs:614
-msgid "Guests get an invitation: {guests}."
-msgstr "参与者会收到邀请：{guests}。"
-
-#: client/src/assistant/run/calendar.rs:668
-msgid "Title: {value}"
-msgstr "标题：{value}"
-
-#: client/src/assistant/run/calendar.rs:671
-msgid "Starts: {value}"
-msgstr "开始：{value}"
-
-#: client/src/assistant/run/calendar.rs:674
-msgid "Ends: {value}"
-msgstr "结束：{value}"
-
-#: client/src/assistant/run/calendar.rs:677
+#: client/src/assistant/run/calendar.rs:612
+#: client/src/assistant/run/calendar.rs:686
 msgid "Where: {value}"
 msgstr "地点：{value}"
 
-#: client/src/assistant/run/calendar.rs:680
-msgid "Guests: {value}"
-msgstr "参与者：{value}"
-
-#: client/src/assistant/run/calendar.rs:684
+#: client/src/assistant/run/calendar.rs:613
+#: client/src/assistant/run/calendar.rs:692
 msgid "Description: {value}"
 msgstr "说明：{value}"
 
+#: client/src/assistant/run/calendar.rs:623
+msgid "Guests get an invitation: {guests}."
+msgstr "参与者会收到邀请：{guests}。"
+
+#: client/src/assistant/run/calendar.rs:677
+msgid "Title: {value}"
+msgstr "标题：{value}"
+
+#: client/src/assistant/run/calendar.rs:680
+msgid "Starts: {value}"
+msgstr "开始：{value}"
+
+#: client/src/assistant/run/calendar.rs:683
+msgid "Ends: {value}"
+msgstr "结束：{value}"
+
 #: client/src/assistant/run/calendar.rs:689
-msgid "Change “{title}” on the calendar for {account}?"
-msgstr "是否更改「{title}」（{account} 日历中的活动）？"
+msgid "Guests: {value}"
+msgstr "参与者：{value}"
 
-#: client/src/assistant/run/calendar.rs:693
-msgid "Change an event on the calendar for {account}?"
-msgstr "是否更改 {account} 日历中的活动？"
+#: client/src/assistant/run/calendar.rs:699
+msgid "Change “{title}” ({when}) on the calendar for {account}?"
+msgstr "是否更改 {account} 日历中的「{title}」（{when}）？"
 
-#: client/src/assistant/run/calendar.rs:722
-msgid "Delete “{title}” from the calendar for {account}?"
-msgstr "是否删除「{title}」（{account} 日历中的活动）？"
+#: client/src/assistant/run/calendar.rs:701
+msgid ""
+"Change every event of the series “{title}” on the calendar for {account}?"
+msgstr "是否更改 {account} 日历中系列「{title}」的所有活动？"
 
-#: client/src/assistant/run/calendar.rs:726
-msgid "Delete an event from the calendar for {account}?"
-msgstr "是否从 {account} 的日历删除活动？"
+#: client/src/assistant/run/calendar.rs:750
+msgid "Delete “{title}” ({when}) from the calendar for {account}?"
+msgstr "是否从 {account} 的日历中删除「{title}」（{when}）？"
 
-#: client/src/assistant/run/calendar.rs:758
-#: client/src/assistant/run/calendar.rs:760
+#: client/src/assistant/run/calendar.rs:752
+msgid ""
+"Delete every event of the series “{title}” from the calendar for {account}?"
+msgstr "是否从 {account} 的日历中删除系列「{title}」的所有活动？"
+
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "将通知参与者。"
 
-#: client/src/assistant/run/calendar.rs:789
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "是否以 {answer} 回复「{title}」？"
 
-#: client/src/assistant/run/catalog.rs:263
+#: client/src/assistant/run/catalog.rs:266
 msgid "Looking at the screen"
 msgstr "正在查看画面"
 
-#: client/src/assistant/run/catalog.rs:271
+#: client/src/assistant/run/catalog.rs:274
 msgid "Listing the accounts"
 msgstr "正在列出账户"
 
-#: client/src/assistant/run/catalog.rs:279
+#: client/src/assistant/run/catalog.rs:282
 msgid "Reading a mailbox"
 msgstr "正在读取邮箱"
 
-#: client/src/assistant/run/catalog.rs:297
+#: client/src/assistant/run/catalog.rs:300
 msgid "Searching mail"
 msgstr "正在搜索邮件"
 
-#: client/src/assistant/run/catalog.rs:311
+#: client/src/assistant/run/catalog.rs:314
 msgid "Reading a conversation"
 msgstr "正在读取对话"
 
-#: client/src/assistant/run/catalog.rs:328
+#: client/src/assistant/run/catalog.rs:331
 msgid "Organizing mail"
 msgstr "正在整理邮件"
 
-#: client/src/assistant/run/catalog.rs:343
+#: client/src/assistant/run/catalog.rs:346
 msgid "Changing labels"
 msgstr "正在更改标签"
 
-#: client/src/assistant/run/catalog.rs:358
+#: client/src/assistant/run/catalog.rs:361
 msgid "Setting reminders"
 msgstr "正在设置提醒"
 
-#: client/src/assistant/run/catalog.rs:372
+#: client/src/assistant/run/catalog.rs:375
 msgid "Writing a draft"
 msgstr "正在撰写草稿"
 
-#: client/src/assistant/run/catalog.rs:380
+#: client/src/assistant/run/catalog.rs:383
 msgid "Sending mail"
 msgstr "正在发送邮件"
 
-#: client/src/assistant/run/catalog.rs:388
+#: client/src/assistant/run/catalog.rs:391
 msgid "Reading drafts"
 msgstr "正在读取草稿"
 
-#: client/src/assistant/run/catalog.rs:396
+#: client/src/assistant/run/catalog.rs:399
 msgid "Changing a draft"
 msgstr "正在更改草稿"
 
-#: client/src/assistant/run/catalog.rs:418
+#: client/src/assistant/run/catalog.rs:421
 msgid "Deleting a draft"
 msgstr "正在删除草稿"
 
-#: client/src/assistant/run/catalog.rs:431
+#: client/src/assistant/run/catalog.rs:434
 msgid "Blocking a sender"
 msgstr "正在阻止发件人"
 
-#: client/src/assistant/run/catalog.rs:444
+#: client/src/assistant/run/catalog.rs:447
 msgid "Checking the automatic reply"
 msgstr "正在检查自动回复"
 
-#: client/src/assistant/run/catalog.rs:452
+#: client/src/assistant/run/catalog.rs:455
 msgid "Setting the automatic reply"
 msgstr "正在设置自动回复"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:473
 msgid "Reading rules"
 msgstr "正在读取规则"
 
-#: client/src/assistant/run/catalog.rs:478
+#: client/src/assistant/run/catalog.rs:481
 msgid "Creating a rule"
 msgstr "正在创建规则"
 
-#: client/src/assistant/run/catalog.rs:502
+#: client/src/assistant/run/catalog.rs:505
 msgid "Deleting a rule"
 msgstr "正在删除规则"
 
-#: client/src/assistant/run/catalog.rs:510
+#: client/src/assistant/run/catalog.rs:513
 msgid "Creating a label"
 msgstr "正在创建标签"
 
-#: client/src/assistant/run/catalog.rs:518
+#: client/src/assistant/run/catalog.rs:521
 msgid "Renaming a label"
 msgstr "正在重命名标签"
 
-#: client/src/assistant/run/catalog.rs:532
+#: client/src/assistant/run/catalog.rs:535
 msgid "Coloring a label"
 msgstr "正在设置标签颜色"
 
-#: client/src/assistant/run/catalog.rs:546
+#: client/src/assistant/run/catalog.rs:549
 msgid "Deleting a label"
 msgstr "正在删除标签"
 
-#: client/src/assistant/run/catalog.rs:554
+#: client/src/assistant/run/catalog.rs:557
 msgid "Reading smart mailboxes"
 msgstr "正在读取智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:562
+#: client/src/assistant/run/catalog.rs:565
 msgid "Changing a smart mailbox"
 msgstr "正在更改智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:590
+#: client/src/assistant/run/catalog.rs:593
 msgid "Deleting a smart mailbox"
 msgstr "正在删除智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:598
+#: client/src/assistant/run/catalog.rs:601
 msgid "Saving a template"
 msgstr "正在保存模板"
 
-#: client/src/assistant/run/catalog.rs:612
+#: client/src/assistant/run/catalog.rs:615
 msgid "Deleting a template"
 msgstr "正在删除模板"
 
-#: client/src/assistant/run/catalog.rs:620
+#: client/src/assistant/run/catalog.rs:623
 msgid "Adding a contact"
 msgstr "正在添加联系人"
 
-#: client/src/assistant/run/catalog.rs:636
+#: client/src/assistant/run/catalog.rs:639
 msgid "Changing a contact"
 msgstr "正在更改联系人"
 
-#: client/src/assistant/run/catalog.rs:653
+#: client/src/assistant/run/catalog.rs:656
 msgid "Deleting a contact"
 msgstr "正在删除联系人"
 
-#: client/src/assistant/run/catalog.rs:666
+#: client/src/assistant/run/catalog.rs:669
 msgid "Reading who may load images"
 msgstr "正在读取允许加载图片的发件人"
 
-#: client/src/assistant/run/catalog.rs:674
+#: client/src/assistant/run/catalog.rs:677
 msgid "Allowing remote images"
 msgstr "正在允许远程图片"
 
-#: client/src/assistant/run/catalog.rs:687
+#: client/src/assistant/run/catalog.rs:690
 msgid "Blocking remote images"
 msgstr "正在阻止远程图片"
 
-#: client/src/assistant/run/catalog.rs:695
+#: client/src/assistant/run/catalog.rs:698
 msgid "Exporting mail"
 msgstr "正在导出邮件"
 
-#: client/src/assistant/run/catalog.rs:709
+#: client/src/assistant/run/catalog.rs:711
 msgid "Reading settings"
 msgstr "正在读取设置"
 
-#: client/src/assistant/run/catalog.rs:717
+#: client/src/assistant/run/catalog.rs:719
 msgid "Changing a setting"
 msgstr "正在更改设置"
 
-#: client/src/assistant/run/catalog.rs:730
+#: client/src/assistant/run/catalog.rs:732
 msgid "Setting a signature"
 msgstr "正在设置签名"
 
-#: client/src/assistant/run/catalog.rs:738
+#: client/src/assistant/run/catalog.rs:740
 msgid "Updating VIPs"
 msgstr "正在更新 VIP"
 
-#: client/src/assistant/run/catalog.rs:752
+#: client/src/assistant/run/catalog.rs:754
 msgid "Creating a smart mailbox"
 msgstr "正在创建智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:778
+#: client/src/assistant/run/catalog.rs:780
 msgid "Sorting a sender"
 msgstr "正在设置发件人分类"
 
-#: client/src/assistant/run/catalog.rs:793
+#: client/src/assistant/run/catalog.rs:794
 msgid "Dismissing a follow-up"
 msgstr "正在取消跟进"
 
-#: client/src/assistant/run/catalog.rs:801
+#: client/src/assistant/run/catalog.rs:802
 msgid "Reading hidden addresses"
 msgstr "正在读取隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:809
+#: client/src/assistant/run/catalog.rs:810
 msgid "Making a hidden address"
 msgstr "正在创建隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:823
+#: client/src/assistant/run/catalog.rs:824
 msgid "Changing a hidden address"
 msgstr "正在更改隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:831
+#: client/src/assistant/run/catalog.rs:832
 msgid "Opening a conversation"
 msgstr "正在打开对话"
 
-#: client/src/assistant/run/catalog.rs:839
+#: client/src/assistant/run/catalog.rs:840
 msgid "Muting conversations"
 msgstr "正在静音对话"
 
-#: client/src/assistant/run/catalog.rs:853
+#: client/src/assistant/run/catalog.rs:854
 msgid "Deleting mail forever"
 msgstr "正在永久删除邮件"
 
-#: client/src/assistant/run/catalog.rs:861
+#: client/src/assistant/run/catalog.rs:862
 msgid "Scheduling a message"
 msgstr "正在设置定时发送"
 
-#: client/src/assistant/run/catalog.rs:883
+#: client/src/assistant/run/catalog.rs:884
 msgid "Sending a waiting message"
 msgstr "正在发送等待中的邮件"
 
-#: client/src/assistant/run/catalog.rs:891
+#: client/src/assistant/run/catalog.rs:892
 msgid "Canceling a scheduled message"
 msgstr "正在取消定时发送"
 
-#: client/src/assistant/run/catalog.rs:899
+#: client/src/assistant/run/catalog.rs:900
 msgid "Deleting from the Outbox"
 msgstr "正在从发件箱删除邮件"
 
-#: client/src/assistant/run/catalog.rs:907
+#: client/src/assistant/run/catalog.rs:908
 msgid "Changing when a message goes"
 msgstr "正在更改邮件发送时间"
 
-#: client/src/assistant/run/catalog.rs:920
+#: client/src/assistant/run/catalog.rs:921
 msgid "Reading reminders"
 msgstr "正在读取提醒"
 
-#: client/src/assistant/run/catalog.rs:928
+#: client/src/assistant/run/catalog.rs:929
 msgid "Canceling a reminder"
 msgstr "正在取消提醒"
 
-#: client/src/assistant/run/catalog.rs:936
+#: client/src/assistant/run/catalog.rs:937
 msgid "Changing a reminder"
 msgstr "正在更改提醒"
 
-#: client/src/assistant/run/catalog.rs:949
+#: client/src/assistant/run/catalog.rs:950
 msgid "Unmuting conversations"
 msgstr "正在取消对话静音"
 
-#: client/src/assistant/run/catalog.rs:957
+#: client/src/assistant/run/catalog.rs:958
 msgid "Undoing the last change"
 msgstr "正在撤销上次更改"
 
-#: client/src/assistant/run/catalog.rs:965
+#: client/src/assistant/run/catalog.rs:966
 msgid "Reading templates"
 msgstr "正在读取模板"
 
-#: client/src/assistant/run/catalog.rs:973
+#: client/src/assistant/run/catalog.rs:974
 msgid "Writing from a template"
 msgstr "正在使用模板撰写"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:989
 msgid "Finding your newsletters"
 msgstr "正在寻找邮件简报"
 
-#: client/src/assistant/run/catalog.rs:1001
+#: client/src/assistant/run/catalog.rs:1002
 msgid "Unsubscribing"
 msgstr "正在取消订阅"
 
-#: client/src/assistant/run/catalog.rs:1032 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1033 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "正在读取附件"
 
-#: client/src/assistant/run/catalog.rs:1048
+#: client/src/assistant/run/catalog.rs:1049
 msgid "Looking up a contact"
 msgstr "正在查找联系人"
 
-#: client/src/assistant/run/catalog.rs:1056
+#: client/src/assistant/run/catalog.rs:1057
 msgid "Reading the calendar"
 msgstr "正在读取日历"
 
-#: client/src/assistant/run/catalog.rs:1070
+#: client/src/assistant/run/catalog.rs:1071
 msgid "Finding free time"
 msgstr "正在寻找空闲时间"
 
-#: client/src/assistant/run/catalog.rs:1088
+#: client/src/assistant/run/catalog.rs:1089
 msgid "Listing the calendars"
 msgstr "正在列出日历"
 
-#: client/src/assistant/run/catalog.rs:1096
+#: client/src/assistant/run/catalog.rs:1097
 msgid "Adding an event"
 msgstr "正在添加活动"
 
-#: client/src/assistant/run/catalog.rs:1115
+#: client/src/assistant/run/catalog.rs:1116
 msgid "Changing an event"
 msgstr "正在更改活动"
 
@@ -12217,45 +12223,50 @@ msgstr "正在更改活动"
 msgid "Deleting an event"
 msgstr "正在删除活动"
 
-#: client/src/assistant/run/catalog.rs:1149
+#: client/src/assistant/run/catalog.rs:1148
 msgid "Answering an invitation"
 msgstr "正在回复邀请"
 
-#: client/src/assistant/run/catalog.rs:1195 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1194 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "处理中"
 
-#: client/src/assistant/run/mail.rs:269
+#: client/src/assistant/run/mail.rs:276
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "以及其他 {count} 位"
+
+#: client/src/assistant/run/mail.rs:327
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "是否发送「{subject}」给 {recipients}，时间为 {when}？"
 
-#: client/src/assistant/run/mail.rs:418
+#: client/src/assistant/run/mail.rs:479
 msgid "Each account's server"
 msgstr "各账号的服务器"
 
-#: client/src/assistant/run/mail.rs:421
+#: client/src/assistant/run/mail.rs:482
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
 msgstr[0] "是否永久删除 {count} 个对话？{provider} 无法还原。"
 
-#: client/src/assistant/run/manage.rs:127
+#: client/src/assistant/run/manage.rs:58
 msgid "Name: {name}"
 msgstr "名称：{name}"
 
-#: client/src/assistant/run/manage.rs:131
+#: client/src/assistant/run/manage.rs:62
 msgid "Addresses: {addresses}"
 msgstr "地址：{addresses}"
 
-#: client/src/assistant/run/manage.rs:137
+#: client/src/assistant/run/manage.rs:68
 msgid "Phones: {phones}"
 msgstr "电话：{phones}"
 
-#: client/src/assistant/run/manage.rs:143
+#: client/src/assistant/run/manage.rs:74
 msgid "Organization: {organisation}"
 msgstr "组织：{organisation}"
 
-#: client/src/assistant/run/manage.rs:234
+#: client/src/assistant/run/manage.rs:165
 msgid ""
 "Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
 "move along."
@@ -12263,11 +12274,11 @@ msgstr ""
 "是否将「{label}」标签（账号：{account}）重命名为「{name}」？其下的嵌套标签也"
 "会一起移动。"
 
-#: client/src/assistant/run/manage.rs:269
+#: client/src/assistant/run/manage.rs:200
 msgid "Color the label “{label}” in {account} {color}?"
 msgstr "是否将「{label}」标签（账号：{account}）设为 {color}？"
 
-#: client/src/assistant/run/manage.rs:309
+#: client/src/assistant/run/manage.rs:240
 msgid ""
 "Delete the label “{label}” from {account}? {count} conversation carries it. "
 "The mail stays in the account, without the label."
@@ -12278,7 +12289,7 @@ msgstr[0] ""
 "是否删除「{label}」标签（账号：{account}）？有 {count} 个对话带有此标签。邮件"
 "会保留在账号中，但不再带有此标签。"
 
-#: client/src/assistant/run/manage.rs:320
+#: client/src/assistant/run/manage.rs:251
 msgid ""
 "Delete the label “{label}” from {account}? {count} conversation carries it. "
 "The mail stays in {provider}, without the label."
@@ -12289,7 +12300,7 @@ msgstr[0] ""
 "是否删除「{label}」标签（账号：{account}）？有 {count} 个对话带有此标签。邮件"
 "会保留在 {provider} 中，但不再带有此标签。"
 
-#: client/src/assistant/run/manage.rs:333
+#: client/src/assistant/run/manage.rs:264
 msgid ""
 "Delete the folder “{label}” from {account}? {count} conversation is in it. "
 "The mail in the folder is deleted with it."
@@ -12300,55 +12311,51 @@ msgstr[0] ""
 "是否删除「{label}」文件夹（账号：{account}）？有 {count} 个对话在其中。文件夹"
 "中的邮件也会一并删除。"
 
-#: client/src/assistant/run/manage.rs:407
+#: client/src/assistant/run/manage.rs:338
 msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
 msgstr "是否删除「{name}」智能邮箱？列出的邮件会留在原处。"
 
-#: client/src/assistant/run/manage.rs:468
+#: client/src/assistant/run/manage.rs:399
 msgid "Replace the template “{name}” with this one? The saved one is lost."
 msgstr "是否以此模板替换「{name}」模板？原先保存的模板会消失。"
 
-#: client/src/assistant/run/manage.rs:472
+#: client/src/assistant/run/manage.rs:403
 msgid "Save a template called “{name}”?"
 msgstr "是否保存名称为「{name}」的模板？"
 
-#: client/src/assistant/run/manage.rs:510
+#: client/src/assistant/run/manage.rs:443
 msgid "Delete the template “{name}”?"
 msgstr "是否删除「{name}」模板？"
 
-#: client/src/assistant/run/manage.rs:541
+#: client/src/assistant/run/manage.rs:474
 msgid "Add {contact} to the contacts of {account}?"
 msgstr "是否将 {contact} 加入 {account} 的联系人？"
 
-#: client/src/assistant/run/manage.rs:585
+#: client/src/assistant/run/manage.rs:518
 msgid "this contact"
 msgstr "此联系人"
 
-#: client/src/assistant/run/manage.rs:597
+#: client/src/assistant/run/manage.rs:530
 msgid "Change {contact} in the contacts of {account}?"
 msgstr "是否更改 {contact}（{account} 的联系人）？"
 
-#: client/src/assistant/run/manage.rs:637
+#: client/src/assistant/run/manage.rs:570
 msgid "Delete {contact} from the contacts of {account}?"
 msgstr "要从 {account} 的联系人中删除 {contact} 吗？"
 
-#: client/src/assistant/run/manage.rs:689
+#: client/src/assistant/run/manage.rs:622
 msgid "Always load images from anyone at {domain}?"
 msgstr "是否始终加载来自 {domain} 域名的图片？"
 
-#: client/src/assistant/run/manage.rs:724
+#: client/src/assistant/run/manage.rs:657
 msgid "Stop loading images from {sender}?"
 msgstr "是否停止加载 {sender} 的图片？"
 
-#: client/src/assistant/run/manage.rs:759
+#: client/src/assistant/run/manage.rs:689
 msgid "Export {what} to {file}?"
 msgstr "是否将 {what} 导出至 {file}？"
 
-#: client/src/assistant/run/manage.rs:765
-msgid "A file with that name is there already, and exporting replaces it."
-msgstr "已有同名文件，导出会替换原文件。"
-
-#: client/src/assistant/run/manage.rs:845
+#: client/src/assistant/run/manage.rs:776
 msgid "the message “{subject}”"
 msgstr "「{subject}」邮件"
 
@@ -12407,7 +12414,7 @@ msgid "Bring {count} conversation back {when} instead?"
 msgid_plural "Bring {count} conversations back {when} instead?"
 msgstr[0] "是否将 {count} 个对话改于 {when} 移回？"
 
-#: client/src/assistant/run/queue.rs:458
+#: client/src/assistant/run/queue.rs:459
 msgid "Undo “{action}”?"
 msgstr "是否撤销「{action}」？"
 
@@ -12448,59 +12455,63 @@ msgstr[0] "是否将此电脑的 {count} 个文件加入草稿？"
 msgid "Send “{subject}” to {recipients}?"
 msgstr "是否发送「{subject}」给 {recipients}？"
 
-#: client/src/assistant/run/writing.rs:870
+#: client/src/assistant/run/writing.rs:881
 msgid "Change the draft “{subject}”?"
 msgstr "是否更改「{subject}」草稿？"
 
-#: client/src/assistant/run/writing.rs:1025
+#: client/src/assistant/run/writing.rs:1036
 msgid "nobody"
 msgstr "无人"
 
-#: client/src/assistant/run/writing.rs:1031
+#: client/src/assistant/run/writing.rs:1042
 msgid "To: {recipients}"
 msgstr "收件人：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1034
+#: client/src/assistant/run/writing.rs:1045
 msgid "Cc: {recipients}"
 msgstr "抄送：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1037
+#: client/src/assistant/run/writing.rs:1048
 msgid "Bcc: {recipients}"
 msgstr "密送：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1041
+#: client/src/assistant/run/writing.rs:1052
 msgid "Subject: {subject}"
 msgstr "主题：{subject}"
 
-#: client/src/assistant/run/writing.rs:1046
-msgid "New text in place of the old"
-msgstr "以新文本替换原文"
+#: client/src/assistant/run/writing.rs:1058
+msgid ""
+"New text in place of the old:\n"
+"{body}"
+msgstr ""
+"以新文本替换原文：\n"
+"{body}"
 
-#: client/src/assistant/run/writing.rs:1050
+#: client/src/assistant/run/writing.rs:1064
 msgid "Takes out: {files}"
 msgstr "移除：{files}"
 
-#: client/src/assistant/run/writing.rs:1065
+#: client/src/assistant/run/writing.rs:1079
 msgid "Goes out encrypted"
 msgstr "加密后发送"
 
-#: client/src/assistant/run/writing.rs:1066
+#: client/src/assistant/run/writing.rs:1080
 msgid "Goes out unencrypted"
 msgstr "不加密发送"
 
-#: client/src/assistant/run/writing.rs:1070
+#: client/src/assistant/run/writing.rs:1084
 msgid "Goes out signed"
 msgstr "签名后发送"
 
-#: client/src/assistant/run/writing.rs:1071
+#: client/src/assistant/run/writing.rs:1085
 msgid "Goes out unsigned"
 msgstr "不签名发送"
 
-#: client/src/assistant/run/writing.rs:1081
+#: client/src/assistant/run/writing.rs:1095
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "是否删除「{subject}」草稿？{provider} 无法还原。"
 
-#: client/src/assistant/sources/mcp/mod.rs:154
+#: client/src/assistant/sources/mcp/mod.rs:156
 msgid "Run {tool} on the MCP server {server}?"
 msgstr "是否运行 {tool}（MCP 服务器：{server}）？"
 
@@ -12508,14 +12519,14 @@ msgstr "是否运行 {tool}（MCP 服务器：{server}）？"
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: client/src/assistant/sources/skills/sandbox/unix.rs:185
+#: client/src/assistant/sources/skills/sandbox/unix.rs:268
 msgid ""
 "Skill scripts need bubblewrap, which is not installed. Install the "
 "bubblewrap package to run them."
 msgstr "技能脚本需要 bubblewrap，但尚未安装。请安装 bubblewrap 软件包以运行。"
 
-#: client/src/assistant/sources/skills/sandbox/unix.rs:204
-#: client/src/assistant/sources/skills/sandbox/unix.rs:210
+#: client/src/assistant/sources/skills/sandbox/unix.rs:287
+#: client/src/assistant/sources/skills/sandbox/unix.rs:293
 msgid ""
 "Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
 msgstr "无法运行技能脚本：bubblewrap 无法启动沙箱（{reason}）。"
@@ -12847,11 +12858,6 @@ msgstr "{organizer} · {answers}"
 #: client/src/calendar_words.rs:300
 msgid "Could not undo, so the change stays: {reason}"
 msgstr "无法撤销，更改仍会保留：{reason}"
-
-#: client/src/calendar_words.rs:309
-msgid "and {count} more"
-msgid_plural "and {count} more"
-msgstr[0] "以及其他 {count} 位"
 
 #: client/src/calendar_words.rs:355
 msgid "Google Meet"
@@ -14178,8 +14184,8 @@ msgid "Updates come from pacman"
 msgstr "由 pacman 提供更新"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "由 Flathub 提供更新"
+msgid "Updates come from Flatpak"
+msgstr "由 Flatpak 提供更新"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"
@@ -16521,7 +16527,7 @@ msgstr[0] "{count} 秒"
 msgid "a minute"
 msgstr "一分钟"
 
-#: sync/src/actions.rs:136 sync/src/actions.rs:915 sync/src/actions.rs:1022
+#: sync/src/actions.rs:136 sync/src/actions.rs:926 sync/src/actions.rs:1033
 msgid "Change labels"
 msgstr "更改标签"
 
@@ -16533,7 +16539,7 @@ msgstr "移至 {mailbox}"
 msgid "Delete Forever failed: {reason}"
 msgstr "[永久删除] 失败：{reason}"
 
-#: sync/src/actions.rs:776 sync/src/actions.rs:906
+#: sync/src/actions.rs:787 sync/src/actions.rs:917
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr "此邮件之后已移动，因此 [撤销] 将邮件留在原处。"
 
@@ -17459,6 +17465,44 @@ msgstr "移至 {folder}"
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "无法读取文件：{reason}"
+
+#~ msgid ""
+#~ "Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
+#~ "io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://"
+#~ "snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup."
+#~ msgstr ""
+#~ "或从 <a href=\"https://flathub.org/apps/io.github.c9dev.penguin-"
+#~ "mail\">Flathub</a> 或 <a href=\"https://snapcraft.io/penguin-mail\">Snap "
+#~ "Store</a> 安装 Penguin Mail，不需任何设置。"
+
+#~ msgid "Change “{title}” on the calendar for {account}?"
+#~ msgstr "是否更改「{title}」（{account} 日历中的活动）？"
+
+#~ msgid "Delete “{title}” from the calendar for {account}?"
+#~ msgstr "是否删除「{title}」（{account} 日历中的活动）？"
+
+#~ msgid "New text in place of the old"
+#~ msgstr "以新文本替换原文"
+
+#~ msgid "Updates come from Flathub"
+#~ msgstr "由 Flathub 提供更新"
+
+#, fuzzy
+#~| msgid "Looking Up…"
+#~ msgid "Looking…"
+#~ msgstr "正在查找…"
+
+#~ msgid "Delete a rule from {account}?"
+#~ msgstr "是否从 {account} 删除规则？"
+
+#~ msgid "Change an event on the calendar for {account}?"
+#~ msgstr "是否更改 {account} 日历中的活动？"
+
+#~ msgid "Delete an event from the calendar for {account}?"
+#~ msgstr "是否从 {account} 的日历删除活动？"
+
+#~ msgid "A file with that name is there already, and exporting replaces it."
+#~ msgstr "已有同名文件，导出会替换原文件。"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "隐藏空间警告至下次启动"

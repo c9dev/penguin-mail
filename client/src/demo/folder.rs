@@ -75,10 +75,24 @@ fn sweep(base: &Path) {
     }
 }
 
-/// Whether a process with `pid` is running now.
+/// Whether a process with `pid` is running now: signal 0 checks that the
+/// process exists without sending anything, which also works where there
+/// is no `/proc`, as on macOS. A process of another user answers "not
+/// permitted", which still means it runs.
 #[cfg(unix)]
 pub fn alive(pid: u32) -> bool {
-    Path::new("/proc").join(pid.to_string()).exists()
+    unsafe extern "C" {
+        fn kill(pid: i32, signal: i32) -> i32;
+    }
+    const ESRCH: i32 = 3;
+    let Ok(pid) = i32::try_from(pid) else {
+        return false;
+    };
+    // SAFETY: signal 0 only tests whether the process exists.
+    if unsafe { kill(pid, 0) } == 0 {
+        return true;
+    }
+    std::io::Error::last_os_error().raw_os_error() != Some(ESRCH)
 }
 
 /// Whether a process with `pid` is running now: `OpenProcess` fails for

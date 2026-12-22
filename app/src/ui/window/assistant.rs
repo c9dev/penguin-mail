@@ -36,8 +36,12 @@ impl MainWindow {
         input: Value,
         picked_files: std::sync::Arc<[PathBuf]>,
         external: bool,
+        reply: Option<&async_channel::Sender<ToolOutcome>>,
     ) -> ToolOutcome {
-        let tools = self.tools().with_picked_files(picked_files);
+        let mut tools = self.tools().with_picked_files(picked_files);
+        if let Some(reply) = reply {
+            tools = tools.with_caller(reply.clone());
+        }
         match external {
             true => tools.external().run(name, input).await,
             false => tools.run(name, input).await,

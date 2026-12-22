@@ -97,6 +97,26 @@ impl CliTool {
 /// model's context is shared with the mail the turn reads.
 const HANDOFF_CHARS: usize = 60_000;
 
+/// Cuts the text of `message` so that its JSON takes at most `room` bytes,
+/// keeping the start and ending it with a mark. False when its content is not
+/// text or too little room is left to be worth sending.
+fn cut_to(message: &mut Value, room: usize) -> bool {
+    const MARK: &str = "\n[The rest of this message was left out.]";
+    let Some(text) = message["content"].as_str().map(str::to_string) else {
+        return false;
+    };
+    let mut keep = room;
+    while keep > 1_000 {
+        let kept: String = text.chars().take(keep).collect();
+        message["content"] = Value::String(format!("{kept}{MARK}"));
+        if message.to_string().len() <= room {
+            return true;
+        }
+        keep = keep * 3 / 4;
+    }
+    false
+}
+
 /// What one run needs to know.
 pub(crate) struct Ctx<'a> {
     pub bridge_command: &'a Path,
@@ -403,11 +423,18 @@ impl CliChat {
         let mut input = String::new();
         let mut earlier: Vec<Value> = Vec::new();
         let mut size = 0;
-        for message in self.history.messages().into_iter().rev() {
-            size += message.to_string().len();
-            if size > HANDOFF_CHARS {
+        for mut message in self.history.messages().into_iter().rev() {
+            let length = message.to_string().len();
+            if size + length > HANDOFF_CHARS {
+                // The oldest message may be the mail itself, as in a summary
+                // chat; its start still goes, with a mark, so the model does
+                // not answer as if the conversation were not there.
+                if cut_to(&mut message, HANDOFF_CHARS.saturating_sub(size)) {
+                    earlier.push(message);
+                }
                 break;
             }
+            size += length;
             earlier.push(message);
         }
         earlier.reverse();

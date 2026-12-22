@@ -24,13 +24,26 @@ pub struct Opened {
 /// `settings.toml.broken-<seconds>` so the next save cannot overwrite what
 /// the person had. A missing file gives the defaults.
 pub fn open(path: &Path) -> Opened {
+    let defaults = |broken| Opened {
+        settings: Settings::default(),
+        broken,
+    };
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
-        Err(_) => {
-            return Opened {
-                settings: Settings::default(),
-                broken: None,
-            };
+        // Only a file that is not there is a first run.
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return defaults(None),
+        // Text that is not UTF-8 is as damaged as text that does not parse.
+        Err(err) if err.kind() == std::io::ErrorKind::InvalidData => {
+            return defaults(move_aside(path, &err));
+        }
+        // Any other failure may pass, as on a home folder over the network,
+        // and the file may be fine. It stays where it is, with a copy
+        // beside it, since the first change saves the defaults over it.
+        Err(err) => {
+            let aside = aside_name(path, now_seconds());
+            tracing::warn!(path = %path.display(), error = %err,
+                "could not read the settings; keeping a copy and starting from the defaults");
+            return defaults(std::fs::copy(path, &aside).ok().map(|_| aside));
         }
     };
     match parse(&text) {
@@ -38,24 +51,27 @@ pub fn open(path: &Path) -> Opened {
             settings,
             broken: None,
         },
+        Err(err) => defaults(move_aside(path, &err)),
+    }
+}
+
+fn now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// Moves a settings file that cannot be read as settings out of the way of
+/// the next save, and says where it went.
+fn move_aside(path: &Path, err: &dyn std::fmt::Display) -> Option<PathBuf> {
+    let aside = aside_name(path, now_seconds());
+    tracing::warn!(path = %path.display(), aside = %aside.display(), error = %err,
+        "settings do not parse; keeping them aside and starting from the defaults");
+    match std::fs::rename(path, &aside) {
+        Ok(()) => Some(aside),
         Err(err) => {
-            let seconds = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map_or(0, |d| d.as_secs());
-            let aside = aside_name(path, seconds);
-            tracing::warn!(path = %path.display(), aside = %aside.display(), error = %err,
-                "settings do not parse; keeping them aside and starting from the defaults");
-            let broken = match std::fs::rename(path, &aside) {
-                Ok(()) => Some(aside),
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not move the unreadable settings aside");
-                    None
-                }
-            };
-            Opened {
-                settings: Settings::default(),
-                broken,
-            }
+            tracing::warn!(error = %err, "could not move the unreadable settings aside");
+            None
         }
     }
 }
@@ -305,6 +321,32 @@ mod tests {
         let opened = open(&path);
         assert!(opened.broken.is_none());
         assert_eq!(files_in(dir.path()), ["settings.toml"]);
+    }
+
+    #[test]
+    fn a_file_that_is_not_utf8_is_kept_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        std::fs::write(&path, b"threading = true\n# \xff\n").unwrap();
+        let opened = open(&path);
+        let aside = opened.broken.expect("the file moved aside");
+        assert_eq!(
+            std::fs::read(&aside).unwrap(),
+            b"threading = true\n# \xff\n"
+        );
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_read_is_copied_aside_and_left_in_place() {
+        // A folder where the file should be: reading fails, and it is no
+        // missing file.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        std::fs::create_dir(&path).unwrap();
+        let opened = open(&path);
+        assert_eq!(opened.settings, Settings::default());
+        assert!(path.is_dir(), "the original stays");
     }
 
     #[test]
