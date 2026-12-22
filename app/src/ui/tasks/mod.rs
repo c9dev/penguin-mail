@@ -1069,18 +1069,7 @@ impl Tasks {
                 let mut task = task;
                 // The first list is made when the first task is saved.
                 if task.list_id == 0 || !store::lists(c)?.iter().any(|l| l.id == task.list_id) {
-                    task.list_id = match store::lists(c)?.first() {
-                        Some(list) => list.id,
-                        None => store::save_list(
-                            c,
-                            &List {
-                                id: 0,
-                                name: first,
-                                color: hue_color(0).to_string(),
-                                position: 0,
-                            },
-                        )?,
-                    };
+                    task.list_id = mailrs_client::tasks::list_for(c, None, &first)?;
                 }
                 store::save(c, &task)
             },

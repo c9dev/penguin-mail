@@ -4795,7 +4795,6 @@ impl MainWindow {
         let Some((first, _)) = done.first() else {
             return;
         };
-        self.tasks.reload();
         let words = match done.len() {
             1 => fill(
                 &gettext("Sent. Task done: {task}"),
@@ -4808,12 +4807,21 @@ impl MainWindow {
                 &[("count", &n.to_string())],
             ),
         };
-        self.offer_task_undo(&words, done);
+        let undo = done
+            .into_iter()
+            .map(|(task, next)| mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new)))
+            .collect();
+        self.offer_task_undo(&words, undo);
     }
 
-    /// Says `words` in a toast with Undo, which opens each task of `done`
-    /// again and takes the copy a repeat made.
-    fn offer_task_undo(self: &Rc<Self>, words: &str, done: Vec<mailrs_client::tasks::Done>) {
+    /// Reads the tasks again and says `words` in a toast with Undo, which
+    /// runs `undo` in order.
+    pub(super) fn offer_task_undo(
+        self: &Rc<Self>,
+        words: &str,
+        undo: Vec<mailrs_client::tasks::Undo>,
+    ) {
+        self.tasks.reload();
         let toast = adw::Toast::builder()
             .title(toast_title(words))
             .button_label(gettext("Undo"))
@@ -4822,15 +4830,11 @@ impl MainWindow {
         let weak = Rc::downgrade(self);
         toast.connect_button_clicked(move |_| {
             let Some(win) = weak.upgrade() else { return };
-            let done = done.clone();
+            let undo = undo.clone();
             let core = Rc::clone(&win.core);
             glib::spawn_future_local(async move {
                 let _ = core
-                    .write(move |c| {
-                        done.iter().try_for_each(|(task, next)| {
-                            mailrs_store::tasks::untick(c, task.id, next.as_ref())
-                        })
-                    })
+                    .write(move |c| undo.into_iter().try_for_each(|step| step.run(c)))
                     .await;
                 win.tasks.reload();
             });
@@ -4860,9 +4864,9 @@ impl MainWindow {
             let Ok(Some((task, next))) = ticked else {
                 return;
             };
-            this.tasks.reload();
             let words = fill(&gettext("Done: “{title}”"), &[("title", &task.title)]);
-            this.offer_task_undo(&words, vec![(task, next)]);
+            let undo = mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new));
+            this.offer_task_undo(&words, vec![undo]);
         });
     }
 
@@ -4937,7 +4941,6 @@ impl MainWindow {
     /// Opens the New Task popover for the newest message of `view`, filled
     /// from what the message says. A bill or a deadline gives its date.
     pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
-        use mailrs_domain::Role;
         let Some((account_id, thread_id, meta)) = view
             .read(|open| {
                 let meta = match &open.only_message {
@@ -4962,24 +4965,10 @@ impl MainWindow {
                 .and_then(|rows| rows.into_iter().next())
                 .map(|row| row.booking);
             let suggested = mailrs_client::tasks::suggest::from_message(&meta, booking.as_ref());
-            let outgoing = meta.in_role(Role::Sent);
-            let party = match (outgoing, meta.to.first(), &meta.from) {
-                (true, Some(to), _) => to.clone(),
-                (_, _, Some(from)) => from.clone(),
-                _ => mailrs_domain::Address {
-                    name: None,
-                    email: String::new(),
-                },
-            };
             let link = mailrs_store::tasks::Link {
                 account_id: Some(account_id),
                 thread_id,
-                message_id: meta.id.clone(),
-                from: party,
-                subject: meta.subject.clone(),
-                snippet: meta.snippet.clone(),
-                sent_at: Some(meta.date).filter(|d| *d > 0),
-                outgoing,
+                ..mailrs_client::tasks::link_to(&meta)
             };
             let anchor = view.add_task_anchor();
             this.tasks.new_task_popover(&anchor, link, suggested);

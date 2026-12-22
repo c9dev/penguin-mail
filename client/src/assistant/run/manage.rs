@@ -137,7 +137,7 @@ pub(super) fn query_words(query: &Query, native_search: bool) -> String {
 
 impl<A: Accounts> Tools<A> {
     /// Runs a write on the store's writer.
-    async fn write<T, F>(&self, change: F) -> Result<T, String>
+    pub(super) async fn write<T, F>(&self, change: F) -> Result<T, String>
     where
         F: FnOnce(&rusqlite::Connection) -> mailrs_store::Result<T> + Send + 'static,
         T: Send + 'static,

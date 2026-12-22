@@ -1175,7 +1175,7 @@ msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5556 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5545 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "Κλείσιμο"
 
@@ -1546,16 +1546,16 @@ msgstr "Άλλες εφαρμογές ΤΝ"
 #: app/src/ui/assistant_outside_prefs.rs:66
 msgid ""
 "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, "
-"search, send, move and delete your mail, and change your calendar events and "
-"contacts. Nothing asks first. Only programs you run can reach it, and only "
-"while Penguin Mail is open."
+"search, send, move and delete your mail, and change your calendar events, "
+"contacts and tasks. Nothing asks first. Only programs you run can reach it, "
+"and only while Penguin Mail is open."
 msgstr ""
 "Επιτρέπει στο Claude Desktop, στο Claude Code και σε άλλες εφαρμογές MCP σε "
 "αυτόν τον υπολογιστή να διαβάζουν, να αναζητούν, να στέλνουν, να μετακινούν "
 "και να διαγράφουν την αλληλογραφία σας και να αλλάζουν τα συμβάντα του "
-"ημερολογίου και τις επαφές σας. Δεν ρωτά τίποτα εκ των προτέρων. Το φτάνουν "
-"μόνο προγράμματα που εκτελείτε εσείς και μόνο όσο το Penguin Mail είναι "
-"ανοιχτό."
+"ημερολογίου, τις επαφές και τις εργασίες σας. Δεν ρωτά τίποτα εκ των "
+"προτέρων. Το φτάνουν μόνο προγράμματα που εκτελείτε εσείς και μόνο όσο το "
+"Penguin Mail είναι ανοιχτό."
 
 #: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
@@ -2959,7 +2959,7 @@ msgid "Could not add the holidays: {reason}"
 msgstr "Αδυναμία προσθήκης των αργιών: {reason}"
 
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1488
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1477
 #: app/src/ui/tasks/pane.rs:570 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Σήμερα"
@@ -3056,7 +3056,7 @@ msgid "Removed “{title}” from your calendar"
 msgstr "Το «{title}» αφαιρέθηκε από το ημερολόγιό σας"
 
 #: app/src/ui/calendar/mod.rs:2323 app/src/ui/calendar/mod.rs:2381
-#: app/src/ui/tasks/mod.rs:1337
+#: app/src/ui/tasks/mod.rs:1326
 msgid "Deleted “{title}”"
 msgstr "Το «{title}» διαγράφηκε"
 
@@ -3073,7 +3073,7 @@ msgstr[1] "Αφαιρέθηκαν {count} συμβάντα από το ημερ�
 #: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4819 app/src/ui/window/cards.rs:151
+#: app/src/ui/window.rs:4827 app/src/ui/window/cards.rs:151
 #: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -8872,13 +8872,13 @@ msgstr "Εργασία"
 msgid "Due"
 msgstr "Λήξη"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1489
+#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1478
 #: app/src/ui/tasks/pane.rs:576
 msgid "Tomorrow"
 msgstr "Αύριο"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1492
-#: app/src/ui/tasks/mod.rs:1573 app/src/ui/tasks/pane.rs:588
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1481
+#: app/src/ui/tasks/mod.rs:1562 app/src/ui/tasks/pane.rs:588
 msgid "No date"
 msgstr "Χωρίς ημερομηνία"
 
@@ -8976,37 +8976,37 @@ msgstr "Νέα λίστα"
 msgid "Could not save the task: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της εργασίας: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1090
+#: app/src/ui/tasks/mod.rs:1079
 msgid "Added “{title}”"
 msgstr "Προστέθηκε η «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1174 app/src/ui/window.rs:4864
+#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4867
 msgid "Done: “{title}”"
 msgstr "Ολοκληρώθηκε: «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1314
+#: app/src/ui/tasks/mod.rs:1303
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "Μετακινήθηκε {count} εργασία στη σημερινή ημέρα"
 msgstr[1] "Μετακινήθηκαν {count} εργασίες στη σημερινή ημέρα"
 
-#: app/src/ui/tasks/mod.rs:1487
+#: app/src/ui/tasks/mod.rs:1476
 msgid "Overdue"
 msgstr "Εκπρόθεσμο"
 
-#: app/src/ui/tasks/mod.rs:1490
+#: app/src/ui/tasks/mod.rs:1479
 msgid "This week"
 msgstr "Αυτή την εβδομάδα"
 
-#: app/src/ui/tasks/mod.rs:1491
+#: app/src/ui/tasks/mod.rs:1480
 msgid "Later"
 msgstr "Αργότερα"
 
-#: app/src/ui/tasks/mod.rs:1570
+#: app/src/ui/tasks/mod.rs:1559
 msgid "Due {day}"
 msgstr "Προθεσμία {day}"
 
-#: app/src/ui/tasks/mod.rs:1588
+#: app/src/ui/tasks/mod.rs:1577
 msgid "Show Task"
 msgstr "Εμφάνιση εργασίας"
 
@@ -10155,46 +10155,46 @@ msgstr "Ανοίξτε πρώτα μια συνομιλία."
 msgid "Add a mail account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό αλληλογραφίας"
 
-#: app/src/ui/window.rs:4801
+#: app/src/ui/window.rs:4800
 msgid "Sent. Task done: {task}"
 msgstr "Στάλθηκε. Ολοκληρώθηκε η εργασία: {task}"
 
-#: app/src/ui/window.rs:4805
+#: app/src/ui/window.rs:4804
 msgid "Sent. {count} task done"
 msgid_plural "Sent. {count} tasks done"
 msgstr[0] "Στάλθηκε. Ολοκληρώθηκε {count} εργασία"
 msgstr[1] "Στάλθηκε. Ολοκληρώθηκαν {count} εργασίες"
 
-#: app/src/ui/window.rs:5019
+#: app/src/ui/window.rs:5008
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "Το μήνυμα δεν φορτώθηκε, οπότε δεν υπάρχει ακόμη κάτι να απαντήσετε"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5131
+#: app/src/ui/window.rs:5120
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Το ημερολόγιο και οι επαφές του {account} είναι συνδεδεμένα."
 
-#: app/src/ui/window.rs:5247
+#: app/src/ui/window.rs:5236
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:5438
+#: app/src/ui/window.rs:5427
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:5440 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5429 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:5505
+#: app/src/ui/window.rs:5494
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:5531
+#: app/src/ui/window.rs:5520
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:5533
+#: app/src/ui/window.rs:5522
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12460,43 +12460,43 @@ msgstr "Περιμένετε να ολοκληρωθεί η φόρτωση τη�
 msgid "This message's headers are too large to analyze."
 msgstr "Οι κεφαλίδες αυτού του μηνύματος είναι πολύ μεγάλες για ανάλυση."
 
-#: client/src/assistant/run.rs:1198
+#: client/src/assistant/run.rs:1215
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Μετακίνηση {count} συζήτησης στον Κάδο απορριμμάτων;"
 msgstr[1] "Μετακίνηση {count} συζητήσεων στον Κάδο απορριμμάτων;"
 
-#: client/src/assistant/run.rs:1368
+#: client/src/assistant/run.rs:1385
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "Με το «Να μην επιτραπεί» μπαίνει ετικέτα μόνο στην αλληλογραφία των "
 "λογαριασμών που έχουν ήδη την ετικέτα."
 
-#: client/src/assistant/run.rs:1405
+#: client/src/assistant/run.rs:1422
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Αποκλεισμός του {address}; Η μελλοντική αλληλογραφία του θα πηγαίνει "
 "κατευθείαν στον Κάδο απορριμμάτων."
 
-#: client/src/assistant/run.rs:1487 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1493
+#: client/src/assistant/run.rs:1510
 msgid " from {first} to {last}"
 msgstr " από {first} έως {last}"
 
-#: client/src/assistant/run.rs:1496
+#: client/src/assistant/run.rs:1513
 msgid " until {last}"
 msgstr " έως {last}"
 
-#: client/src/assistant/run.rs:1497
+#: client/src/assistant/run.rs:1514
 msgid " from {first}"
 msgstr " από {first}"
 
-#: client/src/assistant/run.rs:1502
+#: client/src/assistant/run.rs:1519
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -12508,31 +12508,41 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1513
+#: client/src/assistant/run.rs:1530
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Απενεργοποίηση της αυτόματης απάντησης για το {account};"
 
-#: client/src/assistant/run.rs:1616
+#: client/src/assistant/run.rs:1634
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Δημιουργία κανόνα για το {account}: {when} → {then};"
 
-#: client/src/assistant/run.rs:1673
+#: client/src/assistant/run.rs:1757
+msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
+msgid_plural ""
+"Run rules on {mailbox} in {account}? {count} messages change: {rules}"
+msgstr[0] ""
+"Εκτέλεση κανόνων στο {mailbox} του {account}; Αλλάζει {count} μήνυμα: {rules}"
+msgstr[1] ""
+"Εκτέλεση κανόνων στο {mailbox} του {account}; Αλλάζουν {count} μηνύματα: "
+"{rules}"
+
+#: client/src/assistant/run.rs:1814
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Διαγραφή κανόνα για το {account}: {when} → {then};"
 
-#: client/src/assistant/run.rs:1734
+#: client/src/assistant/run.rs:1875
 msgid "Load remote images from every sender?"
 msgstr "Φόρτωση απομακρυσμένων εικόνων από κάθε αποστολέα;"
 
-#: client/src/assistant/run.rs:1742
+#: client/src/assistant/run.rs:1883
 msgid "Change the setting {name} to {value}?"
 msgstr "Αλλαγή της ρύθμισης {name} σε {value};"
 
-#: client/src/assistant/run.rs:1771
+#: client/src/assistant/run.rs:1912
 msgid "Remove your signature for {account}?"
 msgstr "Αφαίρεση της υπογραφής σας για το {account};"
 
-#: client/src/assistant/run.rs:1775
+#: client/src/assistant/run.rs:1916
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -12542,7 +12552,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1921
+#: client/src/assistant/run.rs:2062
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -12550,18 +12560,18 @@ msgstr ""
 "Το Hide My Email χρειάζεται καλυμμένες διευθύνσεις ή ετικέτες, και το "
 "{provider} δεν προσφέρει κανένα από τα δύο σε αυτόν τον λογαριασμό."
 
-#: client/src/assistant/run.rs:1989
+#: client/src/assistant/run.rs:2130
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Απενεργοποίηση του {address}; Η αλληλογραφία προς αυτό θα πηγαίνει στον Κάδο "
 "απορριμμάτων."
 
-#: client/src/assistant/run.rs:1993
+#: client/src/assistant/run.rs:2134
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Επανενεργοποίηση του {address}; Η αλληλογραφία προς αυτό θα φτάνει ξανά."
 
-#: client/src/assistant/run.rs:2102
+#: client/src/assistant/run.rs:2243
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -12569,7 +12579,7 @@ msgstr ""
 "Μετακίνηση της αλληλογραφίας από {sender} στην κατηγορία {category} στο "
 "{account}, και αποστολή εκεί και της μελλοντικής αλληλογραφίας του;"
 
-#: client/src/assistant/run.rs:2114
+#: client/src/assistant/run.rs:2255
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -12657,291 +12667,311 @@ msgstr "Οι προσκεκλημένοι του ενημερώνονται."
 msgid "Answer {answer} to “{title}”?"
 msgstr "Απάντηση «{answer}» στο «{title}»;"
 
-#: client/src/assistant/run/catalog.rs:266
+#: client/src/assistant/run/catalog.rs:288
 msgid "Looking at the screen"
 msgstr "Εξέταση της οθόνης"
 
-#: client/src/assistant/run/catalog.rs:274
+#: client/src/assistant/run/catalog.rs:296
 msgid "Listing the accounts"
 msgstr "Εμφάνιση των λογαριασμών"
 
-#: client/src/assistant/run/catalog.rs:282
+#: client/src/assistant/run/catalog.rs:304
 msgid "Reading a mailbox"
 msgstr "Ανάγνωση γραμματοκιβωτίου"
 
-#: client/src/assistant/run/catalog.rs:300
+#: client/src/assistant/run/catalog.rs:323
 msgid "Searching mail"
 msgstr "Αναζήτηση στην αλληλογραφία"
 
-#: client/src/assistant/run/catalog.rs:314
+#: client/src/assistant/run/catalog.rs:337
 msgid "Reading a conversation"
 msgstr "Ανάγνωση συζήτησης"
 
-#: client/src/assistant/run/catalog.rs:331
+#: client/src/assistant/run/catalog.rs:354
 msgid "Organizing mail"
 msgstr "Οργάνωση αλληλογραφίας"
 
-#: client/src/assistant/run/catalog.rs:346
+#: client/src/assistant/run/catalog.rs:369
 msgid "Changing labels"
 msgstr "Αλλαγή ετικετών"
 
-#: client/src/assistant/run/catalog.rs:361
+#: client/src/assistant/run/catalog.rs:384
 msgid "Setting reminders"
 msgstr "Ορισμός υπενθυμίσεων"
 
-#: client/src/assistant/run/catalog.rs:375
+#: client/src/assistant/run/catalog.rs:398
 msgid "Writing a draft"
 msgstr "Σύνταξη πρόχειρου"
 
-#: client/src/assistant/run/catalog.rs:383
+#: client/src/assistant/run/catalog.rs:406
 msgid "Sending mail"
 msgstr "Αποστολή αλληλογραφίας"
 
-#: client/src/assistant/run/catalog.rs:391
+#: client/src/assistant/run/catalog.rs:414
 msgid "Reading drafts"
 msgstr "Ανάγνωση πρόχειρων"
 
-#: client/src/assistant/run/catalog.rs:399
+#: client/src/assistant/run/catalog.rs:422
 msgid "Changing a draft"
 msgstr "Αλλαγή πρόχειρου"
 
-#: client/src/assistant/run/catalog.rs:421
+#: client/src/assistant/run/catalog.rs:444
 msgid "Deleting a draft"
 msgstr "Διαγραφή πρόχειρου"
 
-#: client/src/assistant/run/catalog.rs:434
+#: client/src/assistant/run/catalog.rs:457
 msgid "Blocking a sender"
 msgstr "Αποκλεισμός αποστολέα"
 
-#: client/src/assistant/run/catalog.rs:447
+#: client/src/assistant/run/catalog.rs:470
 msgid "Checking the automatic reply"
 msgstr "Έλεγχος της αυτόματης απάντησης"
 
-#: client/src/assistant/run/catalog.rs:455
+#: client/src/assistant/run/catalog.rs:478
 msgid "Setting the automatic reply"
 msgstr "Ορισμός της αυτόματης απάντησης"
 
-#: client/src/assistant/run/catalog.rs:473
+#: client/src/assistant/run/catalog.rs:496
 msgid "Reading rules"
 msgstr "Ανάγνωση κανόνων"
 
-#: client/src/assistant/run/catalog.rs:481
+#: client/src/assistant/run/catalog.rs:504
 msgid "Creating a rule"
 msgstr "Δημιουργία κανόνα"
 
-#: client/src/assistant/run/catalog.rs:505
+#: client/src/assistant/run/catalog.rs:528
+msgid "Running rules"
+msgstr "Εκτέλεση κανόνων"
+
+#: client/src/assistant/run/catalog.rs:543
 msgid "Deleting a rule"
 msgstr "Διαγραφή κανόνα"
 
-#: client/src/assistant/run/catalog.rs:513
+#: client/src/assistant/run/catalog.rs:551
 msgid "Creating a label"
 msgstr "Δημιουργία ετικέτας"
 
-#: client/src/assistant/run/catalog.rs:521
+#: client/src/assistant/run/catalog.rs:559
 msgid "Renaming a label"
 msgstr "Μετονομασία ετικέτας"
 
-#: client/src/assistant/run/catalog.rs:535
+#: client/src/assistant/run/catalog.rs:573
 msgid "Coloring a label"
 msgstr "Χρωματισμός ετικέτας"
 
-#: client/src/assistant/run/catalog.rs:549
+#: client/src/assistant/run/catalog.rs:587
 msgid "Deleting a label"
 msgstr "Διαγραφή ετικέτας"
 
-#: client/src/assistant/run/catalog.rs:557
+#: client/src/assistant/run/catalog.rs:595
 msgid "Reading smart mailboxes"
 msgstr "Ανάγνωση έξυπνων γραμματοκιβωτίων"
 
-#: client/src/assistant/run/catalog.rs:565
+#: client/src/assistant/run/catalog.rs:603
 msgid "Changing a smart mailbox"
 msgstr "Αλλαγή έξυπνου γραμματοκιβωτίου"
 
-#: client/src/assistant/run/catalog.rs:593
+#: client/src/assistant/run/catalog.rs:631
 msgid "Deleting a smart mailbox"
 msgstr "Διαγραφή έξυπνου γραμματοκιβωτίου"
 
-#: client/src/assistant/run/catalog.rs:601
+#: client/src/assistant/run/catalog.rs:639
 msgid "Saving a template"
 msgstr "Αποθήκευση προτύπου"
 
-#: client/src/assistant/run/catalog.rs:615
+#: client/src/assistant/run/catalog.rs:653
 msgid "Deleting a template"
 msgstr "Διαγραφή προτύπου"
 
-#: client/src/assistant/run/catalog.rs:623
+#: client/src/assistant/run/catalog.rs:661
 msgid "Adding a contact"
 msgstr "Προσθήκη επαφής"
 
-#: client/src/assistant/run/catalog.rs:639
+#: client/src/assistant/run/catalog.rs:677
 msgid "Changing a contact"
 msgstr "Αλλαγή επαφής"
 
-#: client/src/assistant/run/catalog.rs:656
+#: client/src/assistant/run/catalog.rs:694
 msgid "Deleting a contact"
 msgstr "Διαγραφή επαφής"
 
-#: client/src/assistant/run/catalog.rs:669
+#: client/src/assistant/run/catalog.rs:707
 msgid "Reading who may load images"
 msgstr "Ανάγνωση του ποιος μπορεί να φορτώνει εικόνες"
 
-#: client/src/assistant/run/catalog.rs:677
+#: client/src/assistant/run/catalog.rs:715
 msgid "Allowing remote images"
 msgstr "Άδεια για απομακρυσμένες εικόνες"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:728
 msgid "Blocking remote images"
 msgstr "Αποκλεισμός απομακρυσμένων εικόνων"
 
-#: client/src/assistant/run/catalog.rs:698
+#: client/src/assistant/run/catalog.rs:736
 msgid "Exporting mail"
 msgstr "Εξαγωγή αλληλογραφίας"
 
-#: client/src/assistant/run/catalog.rs:711
+#: client/src/assistant/run/catalog.rs:749
 msgid "Reading settings"
 msgstr "Ανάγνωση ρυθμίσεων"
 
-#: client/src/assistant/run/catalog.rs:719
+#: client/src/assistant/run/catalog.rs:757
 msgid "Changing a setting"
 msgstr "Αλλαγή ρύθμισης"
 
-#: client/src/assistant/run/catalog.rs:732
+#: client/src/assistant/run/catalog.rs:770
 msgid "Setting a signature"
 msgstr "Ορισμός υπογραφής"
 
-#: client/src/assistant/run/catalog.rs:740
+#: client/src/assistant/run/catalog.rs:778
 msgid "Updating VIPs"
 msgstr "Ενημέρωση επαφών VIP"
 
-#: client/src/assistant/run/catalog.rs:754
+#: client/src/assistant/run/catalog.rs:792
 msgid "Creating a smart mailbox"
 msgstr "Δημιουργία έξυπνου γραμματοκιβωτίου"
 
-#: client/src/assistant/run/catalog.rs:780
+#: client/src/assistant/run/catalog.rs:818
 msgid "Sorting a sender"
 msgstr "Ταξινόμηση αποστολέα"
 
-#: client/src/assistant/run/catalog.rs:794
+#: client/src/assistant/run/catalog.rs:832
 msgid "Dismissing a follow-up"
 msgstr "Απόρριψη παρακολούθησης"
 
-#: client/src/assistant/run/catalog.rs:802
+#: client/src/assistant/run/catalog.rs:840
 msgid "Reading hidden addresses"
 msgstr "Ανάγνωση κρυφών διευθύνσεων"
 
-#: client/src/assistant/run/catalog.rs:810
+#: client/src/assistant/run/catalog.rs:848
 msgid "Making a hidden address"
 msgstr "Δημιουργία κρυφής διεύθυνσης"
 
-#: client/src/assistant/run/catalog.rs:824
+#: client/src/assistant/run/catalog.rs:862
 msgid "Changing a hidden address"
 msgstr "Αλλαγή κρυφής διεύθυνσης"
 
-#: client/src/assistant/run/catalog.rs:832
+#: client/src/assistant/run/catalog.rs:870
 msgid "Opening a conversation"
 msgstr "Άνοιγμα συζήτησης"
 
-#: client/src/assistant/run/catalog.rs:840
+#: client/src/assistant/run/catalog.rs:878
 msgid "Muting conversations"
 msgstr "Σίγαση συζητήσεων"
 
-#: client/src/assistant/run/catalog.rs:854
+#: client/src/assistant/run/catalog.rs:892
 msgid "Deleting mail forever"
 msgstr "Οριστική διαγραφή αλληλογραφίας"
 
-#: client/src/assistant/run/catalog.rs:862
+#: client/src/assistant/run/catalog.rs:900
 msgid "Scheduling a message"
 msgstr "Προγραμματισμός μηνύματος"
 
-#: client/src/assistant/run/catalog.rs:884
+#: client/src/assistant/run/catalog.rs:922
 msgid "Sending a waiting message"
 msgstr "Αποστολή μηνύματος σε αναμονή"
 
-#: client/src/assistant/run/catalog.rs:892
+#: client/src/assistant/run/catalog.rs:930
 msgid "Canceling a scheduled message"
 msgstr "Ακύρωση προγραμματισμένου μηνύματος"
 
-#: client/src/assistant/run/catalog.rs:900
+#: client/src/assistant/run/catalog.rs:938
 msgid "Deleting from the Outbox"
 msgstr "Διαγραφή από τα Εξερχόμενα"
 
-#: client/src/assistant/run/catalog.rs:908
+#: client/src/assistant/run/catalog.rs:946
 msgid "Changing when a message goes"
 msgstr "Αλλαγή ώρας αποστολής μηνύματος"
 
-#: client/src/assistant/run/catalog.rs:921
+#: client/src/assistant/run/catalog.rs:959
 msgid "Reading reminders"
 msgstr "Ανάγνωση υπενθυμίσεων"
 
-#: client/src/assistant/run/catalog.rs:929
+#: client/src/assistant/run/catalog.rs:967
 msgid "Canceling a reminder"
 msgstr "Ακύρωση υπενθύμισης"
 
-#: client/src/assistant/run/catalog.rs:937
+#: client/src/assistant/run/catalog.rs:975
 msgid "Changing a reminder"
 msgstr "Αλλαγή υπενθύμισης"
 
-#: client/src/assistant/run/catalog.rs:950
+#: client/src/assistant/run/catalog.rs:988
 msgid "Unmuting conversations"
 msgstr "Κατάργηση σίγασης συζητήσεων"
 
-#: client/src/assistant/run/catalog.rs:958
+#: client/src/assistant/run/catalog.rs:996
 msgid "Undoing the last change"
 msgstr "Αναίρεση της τελευταίας αλλαγής"
 
-#: client/src/assistant/run/catalog.rs:966
+#: client/src/assistant/run/catalog.rs:1004
 msgid "Reading templates"
 msgstr "Ανάγνωση προτύπων"
 
-#: client/src/assistant/run/catalog.rs:974
+#: client/src/assistant/run/catalog.rs:1012
 msgid "Writing from a template"
 msgstr "Σύνταξη από πρότυπο"
 
-#: client/src/assistant/run/catalog.rs:989
+#: client/src/assistant/run/catalog.rs:1027
 msgid "Finding your newsletters"
 msgstr "Εύρεση των ενημερωτικών σας δελτίων"
 
-#: client/src/assistant/run/catalog.rs:1002
+#: client/src/assistant/run/catalog.rs:1040
 msgid "Unsubscribing"
 msgstr "Κατάργηση εγγραφής"
 
-#: client/src/assistant/run/catalog.rs:1033 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1071 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Ανάγνωση συνημμένου"
 
-#: client/src/assistant/run/catalog.rs:1049
+#: client/src/assistant/run/catalog.rs:1087
 msgid "Looking up a contact"
 msgstr "Αναζήτηση επαφής"
 
-#: client/src/assistant/run/catalog.rs:1057
+#: client/src/assistant/run/catalog.rs:1095
 msgid "Reading the calendar"
 msgstr "Ανάγνωση του ημερολογίου"
 
-#: client/src/assistant/run/catalog.rs:1071
+#: client/src/assistant/run/catalog.rs:1109
 msgid "Finding free time"
 msgstr "Εύρεση ελεύθερου χρόνου"
 
-#: client/src/assistant/run/catalog.rs:1089
+#: client/src/assistant/run/catalog.rs:1127
 msgid "Listing the calendars"
 msgstr "Εμφάνιση των ημερολογίων"
 
-#: client/src/assistant/run/catalog.rs:1097
+#: client/src/assistant/run/catalog.rs:1135
 msgid "Adding an event"
 msgstr "Προσθήκη συμβάντος"
 
-#: client/src/assistant/run/catalog.rs:1116
+#: client/src/assistant/run/catalog.rs:1154
 msgid "Changing an event"
 msgstr "Αλλαγή συμβάντος"
 
-#: client/src/assistant/run/catalog.rs:1135
+#: client/src/assistant/run/catalog.rs:1173
 msgid "Deleting an event"
 msgstr "Διαγραφή συμβάντος"
 
-#: client/src/assistant/run/catalog.rs:1148
+#: client/src/assistant/run/catalog.rs:1186
 msgid "Answering an invitation"
 msgstr "Απάντηση σε πρόσκληση"
 
-#: client/src/assistant/run/catalog.rs:1194 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1200
+msgid "Reading tasks"
+msgstr "Ανάγνωση εργασιών"
+
+#: client/src/assistant/run/catalog.rs:1215
+msgid "Adding a task"
+msgstr "Προσθήκη εργασίας"
+
+#: client/src/assistant/run/catalog.rs:1237
+msgid "Changing a task"
+msgstr "Αλλαγή εργασίας"
+
+#: client/src/assistant/run/catalog.rs:1251
+msgid "Deleting a task"
+msgstr "Διαγραφή εργασίας"
+
+#: client/src/assistant/run/catalog.rs:1291 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Σε εξέλιξη"
 
@@ -13166,6 +13196,14 @@ msgstr[1] "Να επιστρέψουν {count} συζητήσεις {when} αν�
 #: client/src/assistant/run/queue.rs:459
 msgid "Undo “{action}”?"
 msgstr "Αναίρεση της ενέργειας «{action}»;"
+
+#: client/src/assistant/run/tasks.rs:278
+msgid "Changed “{title}”"
+msgstr "Η «{title}» άλλαξε"
+
+#: client/src/assistant/run/tasks.rs:293
+msgid "Delete the task “{title}”?"
+msgstr "Διαγραφή της εργασίας «{title}»;"
 
 #: client/src/assistant/run/writing.rs:279
 msgid "Signed with {standard}"
@@ -13826,35 +13864,35 @@ msgstr ""
 "Το Penguin Mail δεν μπόρεσε να ενημερώσει τον χώρο αποθήκευσης αλληλογραφίας "
 "και κράτησε τον παλιό."
 
-#: client/src/core.rs:1122 client/src/core.rs:1192 client/src/core.rs:1265
-#: client/src/core.rs:1421 client/src/core.rs:1444 client/src/core.rs:1494
-#: client/src/core.rs:1546 client/src/core.rs:1642 client/src/core.rs:1920
+#: client/src/core.rs:1123 client/src/core.rs:1193 client/src/core.rs:1266
+#: client/src/core.rs:1422 client/src/core.rs:1445 client/src/core.rs:1495
+#: client/src/core.rs:1547 client/src/core.rs:1643 client/src/core.rs:1921
 msgid "Demo mode cannot add real accounts."
 msgstr ""
 "Η λειτουργία επίδειξης δεν μπορεί να προσθέσει πραγματικούς λογαριασμούς."
 
-#: client/src/core.rs:1822 client/src/core.rs:1865
+#: client/src/core.rs:1823 client/src/core.rs:1866
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Αυτός ο λογαριασμός δεν διατηρεί κωδικό πρόσβασης που να δέχεται ένας "
 "διακομιστής ημερολογίου ή επαφών."
 
-#: client/src/core.rs:1986
+#: client/src/core.rs:1987
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Αφαιρέστε τα κοινόχρηστα γραμματοκιβώτια αυτού του λογαριασμού πριν "
 "αφαιρέσετε τον λογαριασμό σύνδεσής του."
 
-#: client/src/core.rs:2180 client/src/core.rs:2277
+#: client/src/core.rs:2181 client/src/core.rs:2278
 msgid "The demo cannot switch accounts."
 msgstr "Η επίδειξη δεν μπορεί να αλλάξει λογαριασμούς."
 
-#: client/src/core.rs:2234
+#: client/src/core.rs:2235
 msgid "The demo cannot connect a calendar."
 msgstr "Η επίδειξη δεν μπορεί να συνδέσει ημερολόγιο."
 
-#: client/src/core.rs:2297
+#: client/src/core.rs:2298
 msgid "Gave up waiting for the browser after five minutes."
 msgstr ""
 "Η αναμονή για το πρόγραμμα περιήγησης εγκαταλείφθηκε μετά από πέντε λεπτά."
@@ -18651,9 +18689,6 @@ msgstr "Μετακίνηση σε {folder}"
 #~ "Δεν βρέθηκε. Εγκαταστήστε το Claude Code και συνδεθείτε εκτελώντας μία "
 #~ "φορά την εντολή claude."
 
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {reason}"
-
 #~ msgid ""
 #~ "Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
 #~ "io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://"
@@ -18663,28 +18698,17 @@ msgstr "Μετακίνηση σε {folder}"
 #~ "io.github.c9dev.penguin-mail\">Flathub</a> ή το <a href=\"https://"
 #~ "snapcraft.io/penguin-mail\">Snap Store</a>, που δεν χρειάζονται ρύθμιση."
 
-#~ msgid "Change “{title}” on the calendar for {account}?"
-#~ msgstr "Αλλαγή του «{title}» στο ημερολόγιο για το {account};"
-
-#~ msgid "Delete “{title}” from the calendar for {account}?"
-#~ msgstr "Διαγραφή του «{title}» από το ημερολόγιο για το {account};"
-
-#~ msgid "New text in place of the old"
-#~ msgstr "Νέο κείμενο στη θέση του παλιού"
-
-#~ msgid "Updates come from Flathub"
-#~ msgstr "Οι ενημερώσεις έρχονται από το Flathub"
-
-#, fuzzy
-#~| msgid "Looking Up…"
-#~ msgid "Looking…"
-#~ msgstr "Αναζήτηση…"
-
 #~ msgid "Delete a rule from {account}?"
 #~ msgstr "Διαγραφή κανόνα από το {account};"
 
+#~ msgid "Change “{title}” on the calendar for {account}?"
+#~ msgstr "Αλλαγή του «{title}» στο ημερολόγιο για το {account};"
+
 #~ msgid "Change an event on the calendar for {account}?"
 #~ msgstr "Αλλαγή συμβάντος στο ημερολόγιο για το {account};"
+
+#~ msgid "Delete “{title}” from the calendar for {account}?"
+#~ msgstr "Διαγραφή του «{title}» από το ημερολόγιο για το {account};"
 
 #~ msgid "Delete an event from the calendar for {account}?"
 #~ msgstr "Διαγραφή συμβάντος από το ημερολόγιο για το {account};"
@@ -18692,6 +18716,28 @@ msgstr "Μετακίνηση σε {folder}"
 #~ msgid "A file with that name is there already, and exporting replaces it."
 #~ msgstr ""
 #~ "Υπάρχει ήδη αρχείο με αυτό το όνομα και η εξαγωγή θα το αντικαταστήσει."
+
+#~ msgid "New text in place of the old"
+#~ msgstr "Νέο κείμενο στη θέση του παλιού"
+
+#~ msgid "Updates come from Flathub"
+#~ msgstr "Οι ενημερώσεις έρχονται από το Flathub"
+
+#~ msgid ""
+#~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
+#~ "read, search, send, move and delete your mail, and change your calendar "
+#~ "events and contacts. Nothing asks first. Only programs you run can reach "
+#~ "it, and only while Penguin Mail is open."
+#~ msgstr ""
+#~ "Επιτρέπει στο Claude Desktop, στο Claude Code και σε άλλες εφαρμογές MCP "
+#~ "σε αυτόν τον υπολογιστή να διαβάζουν, να αναζητούν, να στέλνουν, να "
+#~ "μετακινούν και να διαγράφουν την αλληλογραφία σας και να αλλάζουν τα "
+#~ "συμβάντα του ημερολογίου και τις επαφές σας. Δεν ρωτά τίποτα εκ των "
+#~ "προτέρων. Το φτάνουν μόνο προγράμματα που εκτελείτε εσείς και μόνο όσο το "
+#~ "Penguin Mail είναι ανοιχτό."
+
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {reason}"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Απόκρυψη προειδοποίησης χώρου έως την επόμενη εκκίνηση"
@@ -19006,3 +19052,8 @@ msgstr "Μετακίνηση σε {folder}"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~| msgid "Looking Up…"
+#~ msgid "Looking…"
+#~ msgstr "Αναζήτηση…"

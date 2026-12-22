@@ -52,6 +52,16 @@ delete a stuck message from the Outbox. It lists your reminders, moves
 one to a new time, or cancels it and puts the conversation back in the
 inbox. It lists muted mail and your smart mailboxes, and unmutes.
 
+It works with your tasks: it lists them, adds one on its own or from a
+message, changes its day, reminder, repeat, notes, checklist or list, and
+ticks it. "What do I need to do this week?" and "Remind me to pay this
+bill" both work. A change shows the same Undo as on the Tasks page.
+
+It can run your rules on mail you already have, as Run Rule Now does. It
+counts first, and the question names each rule and how many messages it
+would change. It can also list mail by the last message you received, so
+your own replies do not move a conversation up.
+
 It looks after what you keep, too: it renames, recolours and deletes
 labels, changes and deletes smart mailboxes, saves and deletes templates,
 adds and changes Google contacts, and keeps the list of senders whose
@@ -570,17 +580,19 @@ too.
 ## Other AI apps
 
 Claude Desktop, Claude Code and other MCP apps on your computer can use
-your mail, calendar and contacts through Penguin Mail. It is off until you
+your mail, calendar, contacts and tasks through Penguin Mail. It is off until you
 turn on **Let Other AI Apps Use Penguin Mail** on the AI page, which then
 shows the settings to paste into the app, with a copy button.
 
 With it on, such an app can list your accounts, list and search mail, read
 conversations and attachments, send mail (a reply or a forward too), archive,
 trash, flag, mark read or unread, label, mute and delete mail forever,
-read and change calendar events, answer invitations, and search, add, change
-and delete contacts. **Nothing asks first**, whatever Ask Before Acting says,
+read and change calendar events, answer invitations, search, add, change
+and delete contacts, list, add, change, tick and delete tasks, and list your
+rules and run them on mail you already have. **Nothing asks first**, whatever Ask Before Acting says,
 and it acts as you. A message it sends can be undone for the Undo Send delay.
-It cannot attach a file from your disk, change settings, or reach anything
+It cannot attach a file from your disk, change settings, make or delete a
+rule, or reach anything
 outside those tools.
 
 The app starts `penguin-mail --mcp`, which relays to the running Penguin
@@ -599,7 +611,8 @@ By default, the assistant asks you before it:
 
 - sends mail, now or later,
 - turns an automatic reply on or off,
-- creates or deletes a rule,
+- creates or deletes a rule, or runs rules on mail you already have,
+- deletes a task,
 - blocks a sender or sorts one into a category,
 - creates a label that an account lacks, when it labels mail by name
   (say no, and it labels only the mail in accounts that have the label),

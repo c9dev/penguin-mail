@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The assistant can list, add, change, tick and delete your tasks, make a task from a message, and run your rules on mail you already have. Before it runs rules it counts the messages and asks. Other AI apps you let use Penguin Mail can do all of this too and, as with their other tools, nothing asks first.
 - The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
@@ -25,6 +26,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - The assistant's questions show everything they are about. A long question scrolls instead of stopping after a few lines, a tool from another program shows each of its fields in full, and an automatic reply, a template, a calendar event, a new draft text and the conversations you are about to delete forever show their whole text or their subjects. A character that cannot be seen, such as a zero byte, shows as a mark instead of hiding the rest.
 - Before the assistant changes or deletes a calendar event, the question names the event as your calendar holds it, with its day and time, and says when it is a whole series. A sender it sorts shows the address, and a rule it deletes shows what it does.
 - Allow on the assistant's Undo undoes the action the question named, even when something else happened while it waited.
@@ -49,7 +51,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, Claude Subscription finds Claude Code when it is installed as claude.exe or claude.cmd. On macOS a second demo no longer deletes the first one's folder.
 - A PDF that holds a huge amount of text no longer fills the memory when the assistant reads it.
 
-- The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - Verification codes are offered for mail on Outlook.com and Microsoft 365 accounts. Penguin Mail fetched these messages without the result of the sender checks, so it did not trust the code.
 - On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
 - A reply the assistant writes goes to the address the message asks for, such as a help desk's.

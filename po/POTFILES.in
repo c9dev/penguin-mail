@@ -16,6 +16,7 @@ client/src/assistant/run/catalog.rs
 client/src/assistant/run/mail.rs
 client/src/assistant/run/manage.rs
 client/src/assistant/run/queue.rs
+client/src/assistant/run/tasks.rs
 client/src/assistant/run.rs
 client/src/assistant/run/unsubscribe.rs
 client/src/assistant/run/writing.rs

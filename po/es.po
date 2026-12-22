@@ -1161,7 +1161,7 @@ msgstr "Separar"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5556 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5545 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1534,14 +1534,15 @@ msgstr "Otras apps de IA"
 #: app/src/ui/assistant_outside_prefs.rs:66
 msgid ""
 "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, "
-"search, send, move and delete your mail, and change your calendar events and "
-"contacts. Nothing asks first. Only programs you run can reach it, and only "
-"while Penguin Mail is open."
+"search, send, move and delete your mail, and change your calendar events, "
+"contacts and tasks. Nothing asks first. Only programs you run can reach it, "
+"and only while Penguin Mail is open."
 msgstr ""
 "Permite que Claude Desktop, Claude Code y otras apps MCP de este equipo "
 "lean, busquen, envíen, muevan y eliminen tu correo, y cambien los eventos de "
-"tu calendario y tus contactos. No pregunta nada antes. Solo los programas "
-"que ejecutas tú pueden acceder, y solo mientras Penguin Mail esté abierto."
+"tu calendario, tus contactos y tus tareas. No pregunta nada antes. Solo los "
+"programas que ejecutas tú pueden acceder, y solo mientras Penguin Mail esté "
+"abierto."
 
 #: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
@@ -2932,7 +2933,7 @@ msgid "Could not add the holidays: {reason}"
 msgstr "No se han podido añadir los festivos: {reason}"
 
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1488
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1477
 #: app/src/ui/tasks/pane.rs:570 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Hoy"
@@ -3028,7 +3029,7 @@ msgid "Removed “{title}” from your calendar"
 msgstr "Se ha quitado «{title}» de tu calendario"
 
 #: app/src/ui/calendar/mod.rs:2323 app/src/ui/calendar/mod.rs:2381
-#: app/src/ui/tasks/mod.rs:1337
+#: app/src/ui/tasks/mod.rs:1326
 msgid "Deleted “{title}”"
 msgstr "Se ha eliminado «{title}»"
 
@@ -3045,7 +3046,7 @@ msgstr[1] "Se han quitado {count} eventos de tu calendario"
 #: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4819 app/src/ui/window/cards.rs:151
+#: app/src/ui/window.rs:4827 app/src/ui/window/cards.rs:151
 #: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -8775,13 +8776,13 @@ msgstr "Tarea"
 msgid "Due"
 msgstr "Vence"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1489
+#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1478
 #: app/src/ui/tasks/pane.rs:576
 msgid "Tomorrow"
 msgstr "Mañana"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1492
-#: app/src/ui/tasks/mod.rs:1573 app/src/ui/tasks/pane.rs:588
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1481
+#: app/src/ui/tasks/mod.rs:1562 app/src/ui/tasks/pane.rs:588
 msgid "No date"
 msgstr "Sin fecha"
 
@@ -8878,37 +8879,37 @@ msgstr "Lista nueva"
 msgid "Could not save the task: {reason}"
 msgstr "No se ha podido guardar la tarea: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1090
+#: app/src/ui/tasks/mod.rs:1079
 msgid "Added “{title}”"
 msgstr "Se ha añadido «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1174 app/src/ui/window.rs:4864
+#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4867
 msgid "Done: “{title}”"
 msgstr "Hecha: «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1314
+#: app/src/ui/tasks/mod.rs:1303
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "Se ha movido {count} tarea a hoy"
 msgstr[1] "Se han movido {count} tareas a hoy"
 
-#: app/src/ui/tasks/mod.rs:1487
+#: app/src/ui/tasks/mod.rs:1476
 msgid "Overdue"
 msgstr "Vencida"
 
-#: app/src/ui/tasks/mod.rs:1490
+#: app/src/ui/tasks/mod.rs:1479
 msgid "This week"
 msgstr "Esta semana"
 
-#: app/src/ui/tasks/mod.rs:1491
+#: app/src/ui/tasks/mod.rs:1480
 msgid "Later"
 msgstr "Más tarde"
 
-#: app/src/ui/tasks/mod.rs:1570
+#: app/src/ui/tasks/mod.rs:1559
 msgid "Due {day}"
 msgstr "Vence {day}"
 
-#: app/src/ui/tasks/mod.rs:1588
+#: app/src/ui/tasks/mod.rs:1577
 msgid "Show Task"
 msgstr "Mostrar tarea"
 
@@ -10053,46 +10054,46 @@ msgstr "Abre una conversación primero."
 msgid "Add a mail account first"
 msgstr "Añade primero una cuenta de correo"
 
-#: app/src/ui/window.rs:4801
+#: app/src/ui/window.rs:4800
 msgid "Sent. Task done: {task}"
 msgstr "Enviado. Tarea hecha: {task}"
 
-#: app/src/ui/window.rs:4805
+#: app/src/ui/window.rs:4804
 msgid "Sent. {count} task done"
 msgid_plural "Sent. {count} tasks done"
 msgstr[0] "Enviado. {count} tarea hecha"
 msgstr[1] "Enviado. {count} tareas hechas"
 
-#: app/src/ui/window.rs:5019
+#: app/src/ui/window.rs:5008
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "El mensaje no se ha cargado, así que todavía no hay nada que responder"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5131
+#: app/src/ui/window.rs:5120
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Se han conectado el calendario y los contactos de {account}."
 
-#: app/src/ui/window.rs:5247
+#: app/src/ui/window.rs:5236
 msgid "Open a message from the person first"
 msgstr "Abre primero un mensaje de esa persona"
 
-#: app/src/ui/window.rs:5438
+#: app/src/ui/window.rs:5427
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail muestra el idioma nuevo tras reiniciarse"
 
-#: app/src/ui/window.rs:5440 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5429 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Reiniciar"
 
-#: app/src/ui/window.rs:5505
+#: app/src/ui/window.rs:5494
 msgid "Show Rules"
 msgstr "Mostrar reglas"
 
-#: app/src/ui/window.rs:5531
+#: app/src/ui/window.rs:5520
 msgid "Messages That Will Not Download"
 msgstr "Mensajes que no se descargan"
 
-#: app/src/ui/window.rs:5533
+#: app/src/ui/window.rs:5522
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12328,42 +12329,42 @@ msgstr ""
 msgid "This message's headers are too large to analyze."
 msgstr "Las cabeceras de este mensaje son demasiado grandes para analizarlas."
 
-#: client/src/assistant/run.rs:1198
+#: client/src/assistant/run.rs:1215
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "¿Mover {count} conversación a la papelera?"
 msgstr[1] "¿Mover {count} conversaciones a la papelera?"
 
-#: client/src/assistant/run.rs:1368
+#: client/src/assistant/run.rs:1385
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«No permitir» solo etiqueta el correo de las cuentas que ya tienen la "
 "etiqueta."
 
-#: client/src/assistant/run.rs:1405
+#: client/src/assistant/run.rs:1422
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "¿Bloquear a {address}? Su correo futuro irá directamente a la papelera."
 
-#: client/src/assistant/run.rs:1487 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1493
+#: client/src/assistant/run.rs:1510
 msgid " from {first} to {last}"
 msgstr " del {first} al {last}"
 
-#: client/src/assistant/run.rs:1496
+#: client/src/assistant/run.rs:1513
 msgid " until {last}"
 msgstr " hasta el {last}"
 
-#: client/src/assistant/run.rs:1497
+#: client/src/assistant/run.rs:1514
 msgid " from {first}"
 msgstr " desde el {first}"
 
-#: client/src/assistant/run.rs:1502
+#: client/src/assistant/run.rs:1519
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -12375,31 +12376,40 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1513
+#: client/src/assistant/run.rs:1530
 msgid "Turn off the automatic reply for {account}?"
 msgstr "¿Desactivar la respuesta automática de {account}?"
 
-#: client/src/assistant/run.rs:1616
+#: client/src/assistant/run.rs:1634
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "¿Crear una regla para {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1673
+#: client/src/assistant/run.rs:1757
+msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
+msgid_plural ""
+"Run rules on {mailbox} in {account}? {count} messages change: {rules}"
+msgstr[0] ""
+"¿Ejecutar reglas en {mailbox} de {account}? Cambia {count} mensaje: {rules}"
+msgstr[1] ""
+"¿Ejecutar reglas en {mailbox} de {account}? Cambian {count} mensajes: {rules}"
+
+#: client/src/assistant/run.rs:1814
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "¿Eliminar la regla de {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1734
+#: client/src/assistant/run.rs:1875
 msgid "Load remote images from every sender?"
 msgstr "¿Cargar imágenes remotas de todos los remitentes?"
 
-#: client/src/assistant/run.rs:1742
+#: client/src/assistant/run.rs:1883
 msgid "Change the setting {name} to {value}?"
 msgstr "¿Cambiar el ajuste {name} a {value}?"
 
-#: client/src/assistant/run.rs:1771
+#: client/src/assistant/run.rs:1912
 msgid "Remove your signature for {account}?"
 msgstr "¿Quitar tu firma de {account}?"
 
-#: client/src/assistant/run.rs:1775
+#: client/src/assistant/run.rs:1916
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -12409,7 +12419,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1921
+#: client/src/assistant/run.rs:2062
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -12417,16 +12427,16 @@ msgstr ""
 "Ocultar mi correo necesita direcciones enmascaradas o etiquetas, y "
 "{provider} no ofrece ninguna de las dos en esta cuenta."
 
-#: client/src/assistant/run.rs:1989
+#: client/src/assistant/run.rs:2130
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "¿Desactivar {address}? El correo enviado a ella irá a la papelera."
 
-#: client/src/assistant/run.rs:1993
+#: client/src/assistant/run.rs:2134
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "¿Volver a activar {address}? El correo enviado a ella volverá a llegar."
 
-#: client/src/assistant/run.rs:2102
+#: client/src/assistant/run.rs:2243
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -12434,7 +12444,7 @@ msgstr ""
 "¿Mover el correo de {sender} a {category} en {account} y enviar allí también "
 "su correo futuro?"
 
-#: client/src/assistant/run.rs:2114
+#: client/src/assistant/run.rs:2255
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -12521,291 +12531,311 @@ msgstr "Se avisa a sus invitados."
 msgid "Answer {answer} to “{title}”?"
 msgstr "¿Responder {answer} a «{title}»?"
 
-#: client/src/assistant/run/catalog.rs:266
+#: client/src/assistant/run/catalog.rs:288
 msgid "Looking at the screen"
 msgstr "Mirando la pantalla"
 
-#: client/src/assistant/run/catalog.rs:274
+#: client/src/assistant/run/catalog.rs:296
 msgid "Listing the accounts"
 msgstr "Listando las cuentas"
 
-#: client/src/assistant/run/catalog.rs:282
+#: client/src/assistant/run/catalog.rs:304
 msgid "Reading a mailbox"
 msgstr "Leyendo un buzón"
 
-#: client/src/assistant/run/catalog.rs:300
+#: client/src/assistant/run/catalog.rs:323
 msgid "Searching mail"
 msgstr "Buscando correo"
 
-#: client/src/assistant/run/catalog.rs:314
+#: client/src/assistant/run/catalog.rs:337
 msgid "Reading a conversation"
 msgstr "Leyendo una conversación"
 
-#: client/src/assistant/run/catalog.rs:331
+#: client/src/assistant/run/catalog.rs:354
 msgid "Organizing mail"
 msgstr "Organizando el correo"
 
-#: client/src/assistant/run/catalog.rs:346
+#: client/src/assistant/run/catalog.rs:369
 msgid "Changing labels"
 msgstr "Cambiando etiquetas"
 
-#: client/src/assistant/run/catalog.rs:361
+#: client/src/assistant/run/catalog.rs:384
 msgid "Setting reminders"
 msgstr "Configurando recordatorios"
 
-#: client/src/assistant/run/catalog.rs:375
+#: client/src/assistant/run/catalog.rs:398
 msgid "Writing a draft"
 msgstr "Escribiendo un borrador"
 
-#: client/src/assistant/run/catalog.rs:383
+#: client/src/assistant/run/catalog.rs:406
 msgid "Sending mail"
 msgstr "Enviando correo"
 
-#: client/src/assistant/run/catalog.rs:391
+#: client/src/assistant/run/catalog.rs:414
 msgid "Reading drafts"
 msgstr "Leyendo borradores"
 
-#: client/src/assistant/run/catalog.rs:399
+#: client/src/assistant/run/catalog.rs:422
 msgid "Changing a draft"
 msgstr "Cambiando un borrador"
 
-#: client/src/assistant/run/catalog.rs:421
+#: client/src/assistant/run/catalog.rs:444
 msgid "Deleting a draft"
 msgstr "Eliminando un borrador"
 
-#: client/src/assistant/run/catalog.rs:434
+#: client/src/assistant/run/catalog.rs:457
 msgid "Blocking a sender"
 msgstr "Bloqueando a un remitente"
 
-#: client/src/assistant/run/catalog.rs:447
+#: client/src/assistant/run/catalog.rs:470
 msgid "Checking the automatic reply"
 msgstr "Comprobando la respuesta automática"
 
-#: client/src/assistant/run/catalog.rs:455
+#: client/src/assistant/run/catalog.rs:478
 msgid "Setting the automatic reply"
 msgstr "Configurando la respuesta automática"
 
-#: client/src/assistant/run/catalog.rs:473
+#: client/src/assistant/run/catalog.rs:496
 msgid "Reading rules"
 msgstr "Leyendo reglas"
 
-#: client/src/assistant/run/catalog.rs:481
+#: client/src/assistant/run/catalog.rs:504
 msgid "Creating a rule"
 msgstr "Creando una regla"
 
-#: client/src/assistant/run/catalog.rs:505
+#: client/src/assistant/run/catalog.rs:528
+msgid "Running rules"
+msgstr "Ejecutando reglas"
+
+#: client/src/assistant/run/catalog.rs:543
 msgid "Deleting a rule"
 msgstr "Eliminando una regla"
 
-#: client/src/assistant/run/catalog.rs:513
+#: client/src/assistant/run/catalog.rs:551
 msgid "Creating a label"
 msgstr "Creando una etiqueta"
 
-#: client/src/assistant/run/catalog.rs:521
+#: client/src/assistant/run/catalog.rs:559
 msgid "Renaming a label"
 msgstr "Renombrando una etiqueta"
 
-#: client/src/assistant/run/catalog.rs:535
+#: client/src/assistant/run/catalog.rs:573
 msgid "Coloring a label"
 msgstr "Coloreando una etiqueta"
 
-#: client/src/assistant/run/catalog.rs:549
+#: client/src/assistant/run/catalog.rs:587
 msgid "Deleting a label"
 msgstr "Eliminando una etiqueta"
 
-#: client/src/assistant/run/catalog.rs:557
+#: client/src/assistant/run/catalog.rs:595
 msgid "Reading smart mailboxes"
 msgstr "Leyendo buzones inteligentes"
 
-#: client/src/assistant/run/catalog.rs:565
+#: client/src/assistant/run/catalog.rs:603
 msgid "Changing a smart mailbox"
 msgstr "Cambiando un buzón inteligente"
 
-#: client/src/assistant/run/catalog.rs:593
+#: client/src/assistant/run/catalog.rs:631
 msgid "Deleting a smart mailbox"
 msgstr "Eliminando un buzón inteligente"
 
-#: client/src/assistant/run/catalog.rs:601
+#: client/src/assistant/run/catalog.rs:639
 msgid "Saving a template"
 msgstr "Guardando una plantilla"
 
-#: client/src/assistant/run/catalog.rs:615
+#: client/src/assistant/run/catalog.rs:653
 msgid "Deleting a template"
 msgstr "Eliminando una plantilla"
 
-#: client/src/assistant/run/catalog.rs:623
+#: client/src/assistant/run/catalog.rs:661
 msgid "Adding a contact"
 msgstr "Añadiendo un contacto"
 
-#: client/src/assistant/run/catalog.rs:639
+#: client/src/assistant/run/catalog.rs:677
 msgid "Changing a contact"
 msgstr "Cambiando un contacto"
 
-#: client/src/assistant/run/catalog.rs:656
+#: client/src/assistant/run/catalog.rs:694
 msgid "Deleting a contact"
 msgstr "Eliminando un contacto"
 
-#: client/src/assistant/run/catalog.rs:669
+#: client/src/assistant/run/catalog.rs:707
 msgid "Reading who may load images"
 msgstr "Leyendo quién puede cargar imágenes"
 
-#: client/src/assistant/run/catalog.rs:677
+#: client/src/assistant/run/catalog.rs:715
 msgid "Allowing remote images"
 msgstr "Permitiendo imágenes remotas"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:728
 msgid "Blocking remote images"
 msgstr "Bloqueando imágenes remotas"
 
-#: client/src/assistant/run/catalog.rs:698
+#: client/src/assistant/run/catalog.rs:736
 msgid "Exporting mail"
 msgstr "Exportando correo"
 
-#: client/src/assistant/run/catalog.rs:711
+#: client/src/assistant/run/catalog.rs:749
 msgid "Reading settings"
 msgstr "Leyendo la configuración"
 
-#: client/src/assistant/run/catalog.rs:719
+#: client/src/assistant/run/catalog.rs:757
 msgid "Changing a setting"
 msgstr "Cambiando un ajuste"
 
-#: client/src/assistant/run/catalog.rs:732
+#: client/src/assistant/run/catalog.rs:770
 msgid "Setting a signature"
 msgstr "Configurando una firma"
 
-#: client/src/assistant/run/catalog.rs:740
+#: client/src/assistant/run/catalog.rs:778
 msgid "Updating VIPs"
 msgstr "Actualizando los VIP"
 
-#: client/src/assistant/run/catalog.rs:754
+#: client/src/assistant/run/catalog.rs:792
 msgid "Creating a smart mailbox"
 msgstr "Creando un buzón inteligente"
 
-#: client/src/assistant/run/catalog.rs:780
+#: client/src/assistant/run/catalog.rs:818
 msgid "Sorting a sender"
 msgstr "Clasificando a un remitente"
 
-#: client/src/assistant/run/catalog.rs:794
+#: client/src/assistant/run/catalog.rs:832
 msgid "Dismissing a follow-up"
 msgstr "Descartando un seguimiento"
 
-#: client/src/assistant/run/catalog.rs:802
+#: client/src/assistant/run/catalog.rs:840
 msgid "Reading hidden addresses"
 msgstr "Leyendo direcciones ocultas"
 
-#: client/src/assistant/run/catalog.rs:810
+#: client/src/assistant/run/catalog.rs:848
 msgid "Making a hidden address"
 msgstr "Creando una dirección oculta"
 
-#: client/src/assistant/run/catalog.rs:824
+#: client/src/assistant/run/catalog.rs:862
 msgid "Changing a hidden address"
 msgstr "Cambiando una dirección oculta"
 
-#: client/src/assistant/run/catalog.rs:832
+#: client/src/assistant/run/catalog.rs:870
 msgid "Opening a conversation"
 msgstr "Abriendo una conversación"
 
-#: client/src/assistant/run/catalog.rs:840
+#: client/src/assistant/run/catalog.rs:878
 msgid "Muting conversations"
 msgstr "Silenciando conversaciones"
 
-#: client/src/assistant/run/catalog.rs:854
+#: client/src/assistant/run/catalog.rs:892
 msgid "Deleting mail forever"
 msgstr "Eliminando correo para siempre"
 
-#: client/src/assistant/run/catalog.rs:862
+#: client/src/assistant/run/catalog.rs:900
 msgid "Scheduling a message"
 msgstr "Programando un mensaje"
 
-#: client/src/assistant/run/catalog.rs:884
+#: client/src/assistant/run/catalog.rs:922
 msgid "Sending a waiting message"
 msgstr "Enviando un mensaje en espera"
 
-#: client/src/assistant/run/catalog.rs:892
+#: client/src/assistant/run/catalog.rs:930
 msgid "Canceling a scheduled message"
 msgstr "Cancelando un mensaje programado"
 
-#: client/src/assistant/run/catalog.rs:900
+#: client/src/assistant/run/catalog.rs:938
 msgid "Deleting from the Outbox"
 msgstr "Eliminando de la bandeja de salida"
 
-#: client/src/assistant/run/catalog.rs:908
+#: client/src/assistant/run/catalog.rs:946
 msgid "Changing when a message goes"
 msgstr "Cambiando cuándo sale un mensaje"
 
-#: client/src/assistant/run/catalog.rs:921
+#: client/src/assistant/run/catalog.rs:959
 msgid "Reading reminders"
 msgstr "Leyendo recordatorios"
 
-#: client/src/assistant/run/catalog.rs:929
+#: client/src/assistant/run/catalog.rs:967
 msgid "Canceling a reminder"
 msgstr "Cancelando un recordatorio"
 
-#: client/src/assistant/run/catalog.rs:937
+#: client/src/assistant/run/catalog.rs:975
 msgid "Changing a reminder"
 msgstr "Cambiando un recordatorio"
 
-#: client/src/assistant/run/catalog.rs:950
+#: client/src/assistant/run/catalog.rs:988
 msgid "Unmuting conversations"
 msgstr "Dejando de silenciar conversaciones"
 
-#: client/src/assistant/run/catalog.rs:958
+#: client/src/assistant/run/catalog.rs:996
 msgid "Undoing the last change"
 msgstr "Deshaciendo el último cambio"
 
-#: client/src/assistant/run/catalog.rs:966
+#: client/src/assistant/run/catalog.rs:1004
 msgid "Reading templates"
 msgstr "Leyendo plantillas"
 
-#: client/src/assistant/run/catalog.rs:974
+#: client/src/assistant/run/catalog.rs:1012
 msgid "Writing from a template"
 msgstr "Escribiendo a partir de una plantilla"
 
-#: client/src/assistant/run/catalog.rs:989
+#: client/src/assistant/run/catalog.rs:1027
 msgid "Finding your newsletters"
 msgstr "Buscando tus boletines"
 
-#: client/src/assistant/run/catalog.rs:1002
+#: client/src/assistant/run/catalog.rs:1040
 msgid "Unsubscribing"
 msgstr "Cancelando la suscripción"
 
-#: client/src/assistant/run/catalog.rs:1033 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1071 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Leyendo un adjunto"
 
-#: client/src/assistant/run/catalog.rs:1049
+#: client/src/assistant/run/catalog.rs:1087
 msgid "Looking up a contact"
 msgstr "Buscando un contacto"
 
-#: client/src/assistant/run/catalog.rs:1057
+#: client/src/assistant/run/catalog.rs:1095
 msgid "Reading the calendar"
 msgstr "Leyendo el calendario"
 
-#: client/src/assistant/run/catalog.rs:1071
+#: client/src/assistant/run/catalog.rs:1109
 msgid "Finding free time"
 msgstr "Buscando tiempo libre"
 
-#: client/src/assistant/run/catalog.rs:1089
+#: client/src/assistant/run/catalog.rs:1127
 msgid "Listing the calendars"
 msgstr "Listando los calendarios"
 
-#: client/src/assistant/run/catalog.rs:1097
+#: client/src/assistant/run/catalog.rs:1135
 msgid "Adding an event"
 msgstr "Añadiendo un evento"
 
-#: client/src/assistant/run/catalog.rs:1116
+#: client/src/assistant/run/catalog.rs:1154
 msgid "Changing an event"
 msgstr "Cambiando un evento"
 
-#: client/src/assistant/run/catalog.rs:1135
+#: client/src/assistant/run/catalog.rs:1173
 msgid "Deleting an event"
 msgstr "Eliminando un evento"
 
-#: client/src/assistant/run/catalog.rs:1148
+#: client/src/assistant/run/catalog.rs:1186
 msgid "Answering an invitation"
 msgstr "Respondiendo a una invitación"
 
-#: client/src/assistant/run/catalog.rs:1194 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1200
+msgid "Reading tasks"
+msgstr "Leyendo tareas"
+
+#: client/src/assistant/run/catalog.rs:1215
+msgid "Adding a task"
+msgstr "Añadiendo una tarea"
+
+#: client/src/assistant/run/catalog.rs:1237
+msgid "Changing a task"
+msgstr "Cambiando una tarea"
+
+#: client/src/assistant/run/catalog.rs:1251
+msgid "Deleting a task"
+msgstr "Eliminando una tarea"
+
+#: client/src/assistant/run/catalog.rs:1291 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Trabajando"
 
@@ -13023,6 +13053,14 @@ msgstr[1] "¿Traer de vuelta {count} conversaciones {when} en su lugar?"
 #: client/src/assistant/run/queue.rs:459
 msgid "Undo “{action}”?"
 msgstr "¿Deshacer «{action}»?"
+
+#: client/src/assistant/run/tasks.rs:278
+msgid "Changed “{title}”"
+msgstr "Se ha cambiado «{title}»"
+
+#: client/src/assistant/run/tasks.rs:293
+msgid "Delete the task “{title}”?"
+msgstr "¿Eliminar la tarea «{title}»?"
 
 #: client/src/assistant/run/writing.rs:279
 msgid "Signed with {standard}"
@@ -13675,34 +13713,34 @@ msgstr ""
 "Penguin Mail no ha podido actualizar su almacén de correo y ha conservado el "
 "anterior."
 
-#: client/src/core.rs:1122 client/src/core.rs:1192 client/src/core.rs:1265
-#: client/src/core.rs:1421 client/src/core.rs:1444 client/src/core.rs:1494
-#: client/src/core.rs:1546 client/src/core.rs:1642 client/src/core.rs:1920
+#: client/src/core.rs:1123 client/src/core.rs:1193 client/src/core.rs:1266
+#: client/src/core.rs:1422 client/src/core.rs:1445 client/src/core.rs:1495
+#: client/src/core.rs:1547 client/src/core.rs:1643 client/src/core.rs:1921
 msgid "Demo mode cannot add real accounts."
 msgstr "El modo de demostración no puede añadir cuentas reales."
 
-#: client/src/core.rs:1822 client/src/core.rs:1865
+#: client/src/core.rs:1823 client/src/core.rs:1866
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Esta cuenta no guarda ninguna contraseña que acepte un servidor de "
 "calendario o de contactos."
 
-#: client/src/core.rs:1986
+#: client/src/core.rs:1987
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Elimina los buzones compartidos de esta cuenta antes de eliminar su cuenta "
 "de inicio de sesión."
 
-#: client/src/core.rs:2180 client/src/core.rs:2277
+#: client/src/core.rs:2181 client/src/core.rs:2278
 msgid "The demo cannot switch accounts."
 msgstr "El modo de demostración no puede cambiar cuentas."
 
-#: client/src/core.rs:2234
+#: client/src/core.rs:2235
 msgid "The demo cannot connect a calendar."
 msgstr "La demostración no puede conectar un calendario."
 
-#: client/src/core.rs:2297
+#: client/src/core.rs:2298
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Se ha dejado de esperar al navegador tras cinco minutos."
 
@@ -18370,9 +18408,6 @@ msgstr "Mover a {folder}"
 #~ "No encontrado. Instala Claude Code e inicia sesión ejecutando claude una "
 #~ "vez."
 
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "No se ha podido leer el archivo: {reason}"
-
 #~ msgid ""
 #~ "Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
 #~ "io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://"
@@ -18383,11 +18418,23 @@ msgstr "Mover a {folder}"
 #~ "snapcraft.io/penguin-mail\">Snap Store</a>, que no necesitan "
 #~ "configuración."
 
+#~ msgid "Delete a rule from {account}?"
+#~ msgstr "¿Eliminar una regla de {account}?"
+
 #~ msgid "Change “{title}” on the calendar for {account}?"
 #~ msgstr "¿Cambiar «{title}» en el calendario de {account}?"
 
+#~ msgid "Change an event on the calendar for {account}?"
+#~ msgstr "¿Cambiar un evento en el calendario de {account}?"
+
 #~ msgid "Delete “{title}” from the calendar for {account}?"
 #~ msgstr "¿Eliminar «{title}» del calendario de {account}?"
+
+#~ msgid "Delete an event from the calendar for {account}?"
+#~ msgstr "¿Eliminar un evento del calendario de {account}?"
+
+#~ msgid "A file with that name is there already, and exporting replaces it."
+#~ msgstr "Ya hay un archivo con ese nombre y al exportar se sustituirá."
 
 #~ msgid "New text in place of the old"
 #~ msgstr "Texto nuevo en lugar del anterior"
@@ -18395,22 +18442,20 @@ msgstr "Mover a {folder}"
 #~ msgid "Updates come from Flathub"
 #~ msgstr "Las actualizaciones llegan por Flathub"
 
-#, fuzzy
-#~| msgid "Looking Up…"
-#~ msgid "Looking…"
-#~ msgstr "Buscando…"
+#~ msgid ""
+#~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
+#~ "read, search, send, move and delete your mail, and change your calendar "
+#~ "events and contacts. Nothing asks first. Only programs you run can reach "
+#~ "it, and only while Penguin Mail is open."
+#~ msgstr ""
+#~ "Permite que Claude Desktop, Claude Code y otras apps MCP de este equipo "
+#~ "lean, busquen, envíen, muevan y eliminen tu correo, y cambien los eventos "
+#~ "de tu calendario y tus contactos. No pregunta nada antes. Solo los "
+#~ "programas que ejecutas tú pueden acceder, y solo mientras Penguin Mail "
+#~ "esté abierto."
 
-#~ msgid "Delete a rule from {account}?"
-#~ msgstr "¿Eliminar una regla de {account}?"
-
-#~ msgid "Change an event on the calendar for {account}?"
-#~ msgstr "¿Cambiar un evento en el calendario de {account}?"
-
-#~ msgid "Delete an event from the calendar for {account}?"
-#~ msgstr "¿Eliminar un evento del calendario de {account}?"
-
-#~ msgid "A file with that name is there already, and exporting replaces it."
-#~ msgstr "Ya hay un archivo con ese nombre y al exportar se sustituirá."
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "No se ha podido leer el archivo: {reason}"
 
 #~ msgid "Hide Storage Warning Until Next Launch"
 #~ msgstr "Ocultar el aviso de espacio hasta el próximo inicio"
@@ -18769,3 +18814,8 @@ msgstr "Mover a {folder}"
 #, fuzzy
 #~ msgid "{calendar} in {account}"
 #~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~| msgid "Looking Up…"
+#~ msgid "Looking…"
+#~ msgstr "Buscando…"
