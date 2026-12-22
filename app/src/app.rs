@@ -1793,6 +1793,19 @@ impl App {
                 .is_some_and(|window| window.contacts.form_dirty.get())
     }
 
+    /// Whether the person has anything unfinished open: what quitting asks
+    /// about, and in the main window a dialog or a task's text. An update
+    /// restarts the app with no one to ask, so it waits for all of them. A
+    /// quit does not ask about the window's, which it never has.
+    pub(crate) fn unfinished_work(&self) -> bool {
+        self.has_open_work()
+            || self
+                .window
+                .borrow()
+                .as_ref()
+                .is_some_and(|window| window.unfinished())
+    }
+
     /// Asks about each open message and the open contact form, one at a
     /// time. False when the person kept one of them open.
     async fn settle_open_work(self: &Rc<Self>) -> bool {

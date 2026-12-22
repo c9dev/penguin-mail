@@ -2258,6 +2258,21 @@ impl MainWindow {
         });
     }
 
+    /// Whether the window holds something the person has not finished:
+    /// a dialog is up, such as the editor of an event, a rule or a
+    /// signature, or a task's text is open in its pane.
+    pub fn unfinished(&self) -> bool {
+        self.window.visible_dialog().is_some() || self.tasks.text_open()
+    }
+
+    /// The window a question about `view` comes up over: the one the view
+    /// is in, which for a conversation in a window of its own is not the
+    /// main one.
+    pub(in crate::ui::window) fn parent_of(&self, view: &ConversationView) -> gtk::Window {
+        view.window()
+            .unwrap_or_else(|| self.window.clone().upcast())
+    }
+
     /// The account the reader is looking at: the open conversation's, else
     /// the mailbox's. A new message comes from it unless Preferences names
     /// another.
@@ -4454,13 +4469,10 @@ impl MainWindow {
         GtkWindowExt::focus(&self.window).is_some_and(|focus| crate::web::holds_focus(&focus))
     }
 
+    /// Whether a letter key may not act on the page: a dialog is up, or the
+    /// focus is in a text field or a popover.
     fn typing(&self) -> bool {
-        let Some(focus) = GtkWindowExt::focus(&self.window) else {
-            return false;
-        };
-        focus.is::<gtk::Text>()
-            || focus.is::<gtk::TextView>()
-            || focus.dynamic_cast_ref::<gtk::Editable>().is_some()
+        !super::letters_free(Some(self.window.clone().upcast()))
     }
 
     fn compose_new(self: &Rc<Self>) {
@@ -5521,10 +5533,7 @@ impl PressEffects for Pressing {
         );
         // The question belongs over the window it was asked in, which for
         // a detached conversation is not the main one.
-        let parent = self
-            .view
-            .window()
-            .unwrap_or_else(|| self.window.window.clone().upcast());
+        let parent = self.window.parent_of(&self.view);
         Box::pin(async move { asked.ask(&parent).await })
     }
 

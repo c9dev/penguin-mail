@@ -257,6 +257,11 @@ impl Tasks {
     }
 
     /// Saves the name and the notes as typed.
+    /// Whether a task's title or notes are open in the pane.
+    pub(crate) fn text_open(&self) -> bool {
+        self.pane.editing.borrow().is_some()
+    }
+
     pub(crate) fn commit_pane(self: &Rc<Self>) {
         let (id, title, notes) = {
             let editing = self.pane.editing.borrow();

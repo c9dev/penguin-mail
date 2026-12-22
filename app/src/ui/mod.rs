@@ -655,6 +655,27 @@ pub fn passing_popover(
     popover
 }
 
+/// Whether a single-letter key may act on the page behind `root`: no dialog
+/// is up, and the focus is neither in a text field nor in a popover. The
+/// mail, calendar, contacts and tasks pages all ask this, since a dialog
+/// sits inside the window and the window's keys run before it.
+pub fn letters_free(root: Option<gtk::Root>) -> bool {
+    use adw::prelude::AdwWindowExt;
+    let Some(root) = root else {
+        return true;
+    };
+    if root
+        .downcast_ref::<adw::Window>()
+        .is_some_and(|window| window.visible_dialog().is_some())
+    {
+        return false;
+    }
+    root.focus().is_none_or(|focus| {
+        !(focus.is::<gtk::Text>() || focus.is::<gtk::TextView>() || focus.is::<gtk::Editable>())
+            && focus.ancestor(gtk::Popover::static_type()).is_none()
+    })
+}
+
 /// Widget checks, run from the one GTK test (`composer::richbuffer`).
 #[cfg(test)]
 pub(crate) mod checks {

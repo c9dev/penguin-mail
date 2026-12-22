@@ -616,9 +616,7 @@ impl Contacts {
     /// Whether a key in the page was used.
     fn key(self: &Rc<Self>, key: gtk::gdk::Key, modifiers: gtk::gdk::ModifierType) -> bool {
         use gtk::gdk::{Key, ModifierType};
-        let typing = self.page.root().and_then(|r| r.focus()).is_some_and(|w| {
-            w.is::<gtk::Text>() || w.is::<gtk::TextView>() || w.is::<gtk::Editable>()
-        });
+        let typing = !crate::ui::letters_free(self.page.root());
         let plain = !modifiers.intersects(
             ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::META_MASK,
         );
