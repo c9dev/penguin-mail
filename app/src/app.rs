@@ -450,10 +450,13 @@ impl App {
     pub fn activate(self: &Rc<Self>) {
         if let Some(to) = self.pending_compose.borrow_mut().take() {
             self.skip_first_window.set(false);
-            // Accounts load asynchronously; give them a moment first.
-            let this = Rc::clone(self);
-            glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || {
-                this.compose_to(&to)
+            // The link needs an account to write from, and accounts load
+            // asynchronously, so it waits for the load, not for a timer.
+            let (this, hold) = (Rc::clone(self), self.gio.hold());
+            glib::spawn_future_local(async move {
+                this.accounts_loaded().await;
+                this.compose_to(&to);
+                drop(hold);
             });
             return;
         }
@@ -2735,6 +2738,11 @@ pub(crate) mod checks {
     /// An app over a throwaway demo core, never run, for checks that need
     /// one to quit.
     pub(crate) fn app() -> Rc<App> {
+        app_for(None)
+    }
+
+    /// The same, started with a `mailto:` link to open.
+    fn app_for(link: Option<String>) -> Rc<App> {
         thread_local! {
             static GIO: gio::Application = {
                 let app = gio::Application::new(
@@ -2747,11 +2755,15 @@ pub(crate) mod checks {
         }
         let gio_app = GIO.with(Clone::clone);
         let core = Core::open(true).expect("isolated demo core");
-        App::new(&gio_app, core, true, None, None)
+        App::new(&gio_app, core, true, link, None)
     }
 
     pub fn run() {
         fixes::each(&[
+            (
+                "a mailto link waits for the accounts to load",
+                a_mailto_link_waits_for_the_accounts_to_load,
+            ),
             (
                 "quitting asks about an open message first",
                 quitting_asks_about_an_open_message_first,
