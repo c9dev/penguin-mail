@@ -31,6 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
 - A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
 - Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
+- On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
