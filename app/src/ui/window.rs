@@ -3053,7 +3053,7 @@ impl MainWindow {
     fn go_to_mailbox(self: &Rc<Self>, position: usize) {
         let Some(mailbox) = self
             .sidebar
-            .mailboxes()
+            .shown_mailboxes()
             .get(position.saturating_sub(1))
             .cloned()
         else {
