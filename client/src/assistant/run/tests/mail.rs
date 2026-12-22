@@ -43,6 +43,7 @@ async fn an_assistant_reply_uses_the_recipient_suffix_and_excludes_our_addresses
                     &MessageBody {
                         provenance: mailrs_domain::Provenance {
                             delivered_to: Some(vec![alias.into()]),
+                            reply_to: Some(vec![]),
                             ..Default::default()
                         },
                         ..Default::default()

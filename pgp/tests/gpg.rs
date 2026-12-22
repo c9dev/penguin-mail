@@ -286,6 +286,55 @@ fn a_signature_from_a_key_we_do_not_hold_says_so() {
     assert!(found.key_id.is_some());
 }
 
+/// `data` signed and armored with no encryption, which gpg writes as a
+/// `PGP MESSAGE` block like an encrypted one.
+fn signed_only(home: &Home, data: &[u8]) -> Vec<u8> {
+    let file = home.dir.path().join("plain");
+    std::fs::write(&file, data).expect("write");
+    let out = Command::new(home.pgp.program())
+        .args(["--batch", "--no-tty", "--homedir"])
+        .arg(home.dir.path())
+        .args([
+            "--armor",
+            "--output",
+            "-",
+            "--sign",
+            "--local-user",
+            &home.address,
+        ])
+        .arg(&file)
+        .output()
+        .expect("gpg runs");
+    assert!(out.status.success(), "gpg could not sign");
+    out.stdout
+}
+
+#[test]
+fn only_what_gpg_decrypted_is_called_encrypted() {
+    let Some(home) = Home::new("Ada Lovelace", "ada@example.test") else {
+        return;
+    };
+    let part = b"Content-Type: text/plain\r\n\r\nSix.\r\n";
+    let signed = signed_only(&home, part);
+    let sealed = sealed(&home, part, true);
+
+    let opened = home.pgp.decrypt(&signed).expect("opens");
+    assert!(!opened.encrypted, "a signature is not encryption");
+    assert!(opened.signatures[0].is_good());
+    assert_eq!(opened.part, part);
+    assert!(home.pgp.decrypt(&sealed).expect("opens").encrypted);
+
+    let inline = |bytes: Vec<u8>| String::from_utf8(bytes).expect("armor is ascii");
+    let opened = home.pgp.open_inline(&inline(signed)).expect("opens");
+    assert!(!opened.encrypted && opened.signatures[0].is_good());
+    assert!(
+        home.pgp
+            .open_inline(&inline(sealed))
+            .expect("opens")
+            .encrypted
+    );
+}
+
 #[test]
 fn decrypting_gives_back_the_part_that_was_inside() {
     let Some(home) = Home::new("Ada Lovelace", "ada@example.test") else {
@@ -789,6 +838,72 @@ fn packets(home: &Home, ciphertext: &[u8]) -> String {
         .output()
         .expect("gpg runs");
     String::from_utf8_lossy(&out.stdout).to_uppercase()
+}
+
+/// Signs `fingerprint` with the key of `home`, so the keyring vouches for it.
+fn vouch(home: &Home, fingerprint: &str) {
+    let signed = Command::new(home.pgp.program())
+        .args(["--batch", "--no-tty", "--homedir"])
+        .arg(home.dir.path())
+        .args(["--quick-sign-key", fingerprint])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .expect("gpg runs");
+    assert!(signed.success(), "gpg could not sign a key");
+}
+
+#[test]
+fn a_message_goes_to_the_key_that_was_vouched_for_not_to_another_with_the_same_address() {
+    let Some(ada) = Home::new("Ada Lovelace", "ada@example.test") else {
+        return;
+    };
+    let Some(vouched) = Home::new("Ann Lee", "ann@example.com") else {
+        return;
+    };
+    let Some(stranger) = Home::new("Ann Lee", "ann@example.com") else {
+        return;
+    };
+    // The key from a file comes first in the listing, the way a key
+    // imported earlier would.
+    import(&ada, &public_key(&stranger));
+    import(&ada, &public_key(&vouched));
+    let fingerprint = vouched
+        .pgp
+        .keys_for(&["ann@example.com".into()])
+        .expect("a listing")[0]
+        .key
+        .clone()
+        .expect("ann has a key here")
+        .fingerprint;
+    vouch(&ada, &fingerprint);
+    let checked = ada
+        .pgp
+        .keys_for(&["ann@example.com".into()])
+        .expect("a listing");
+    assert_eq!(
+        checked[0].key.as_ref().map(|k| k.fingerprint.as_str()),
+        Some(fingerprint.as_str())
+    );
+
+    let part = b"Content-Type: text/plain\r\n\r\nFor the vouched key only.\r\n";
+    let body = ada
+        .pgp
+        .encrypt(part, &Readers::named(["ann@example.com"]), None)
+        .expect("an encrypted body");
+    let ciphertext = body_of(&parts(&body)[1]);
+
+    let listed = packets(&ada, &ciphertext);
+    let theirs = encryption_key_ids(&vouched)
+        .pop()
+        .expect("a subkey")
+        .to_uppercase();
+    let other = encryption_key_ids(&stranger)
+        .pop()
+        .expect("a subkey")
+        .to_uppercase();
+    assert!(listed.contains(&theirs), "{listed}");
+    assert!(!listed.contains(&other), "{listed}");
 }
 
 #[test]

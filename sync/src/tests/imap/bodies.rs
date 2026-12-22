@@ -17,6 +17,7 @@ fn with_file(size: usize) -> Vec<u8> {
         .collect();
     format!(
         "From: Ann <ann@example.com>\r\nTo: me@example.com\r\nSubject: Plans\r\n\
+         Reply-To: Help Desk <help@example.org>\r\n\
          Message-ID: <plans@example.com>\r\nMIME-Version: 1.0\r\n\
          Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\
          --b\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nThe plans are attached.\r\n\
@@ -159,6 +160,24 @@ async fn a_large_message_is_read_by_its_structure_and_its_file_comes_alone() {
         h.sync.cached_raw("INBOX/1001/1").is_none(),
         "the whole message never came down"
     );
+}
+
+/// A small message is read whole and a large one by its structure; both
+/// keep the header that says where replies go.
+#[tokio::test]
+async fn both_ways_of_reading_a_body_keep_its_reply_to() {
+    for size in [100, RAW_LIMIT as usize] {
+        let h = imap_harness().await;
+        h.imap
+            .deliver_flagged("INBOX", &with_file(size), &[], days_ago(1));
+        h.bootstrap().await;
+
+        let body = h.sync.body("INBOX/1001/1").await.unwrap();
+
+        let reply_to = body.provenance.reply_to.expect("read");
+        assert_eq!(reply_to[0].email, "help@example.org", "{size}");
+        assert_eq!(reply_to[0].name.as_deref(), Some("Help Desk"), "{size}");
+    }
 }
 
 /// Local threading made the conversation, so the store says which

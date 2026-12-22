@@ -38,6 +38,12 @@ pub enum BackendError {
     Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     #[error("not found")]
     NotFound,
+    /// A draft's send found the message already in Sent, so nothing went
+    /// out from this try and no second copy is filed. Only a draft's send
+    /// answers this, and `AccountSync::send_draft` turns it into
+    /// [`DraftSent::AlreadySent`](crate::DraftSent).
+    #[error("it was already sent")]
+    AlreadySent,
     /// The server no longer knows the sync state it was handed, and the
     /// caller reads everything again. Only the call that reads changes can
     /// say this, since elsewhere a 404 means a message or a label is gone.

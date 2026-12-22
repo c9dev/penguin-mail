@@ -100,6 +100,8 @@ impl MainWindow {
                     Ok(Posted::Waiting(_)) => {
                         this.toast(&gettext("Still not sent. It stays in the Outbox."))
                     }
+                    // Another try sent it first.
+                    Ok(Posted::Gone) => this.toast(&gettext("That message is no longer waiting.")),
                     Ok(Posted::Refused(problem)) => {
                         this.failed(&gettext("Not sent: {reason}"), &problem)
                     }
@@ -124,6 +126,13 @@ impl MainWindow {
             let Ok(Some(message)) = found else {
                 return this.toast(&gettext("That message is no longer waiting."));
             };
+            // An encrypted message is stored without its text, which stays
+            // out of the file in the clear, so it cannot be opened again.
+            if message.composer.is_empty() {
+                return this.toast(&gettext(
+                    "This message is encrypted, so it can be sent or deleted, but not edited.",
+                ));
+            }
             let Ok(draft) = serde_json::from_str::<Draft>(&message.composer) else {
                 return this.toast(&gettext(
                     "Penguin Mail cannot reopen this message. Send it as it is.",
@@ -132,7 +141,7 @@ impl MainWindow {
             let outbox = this.core.outbox();
             if let Err(err) = this
                 .core
-                .call(async move { outbox.drop_one(id).await })
+                .call(async move { outbox.take_for_edit(id).await })
                 .await
             {
                 return this.failed(&gettext("Could not open it: {reason}"), &err);

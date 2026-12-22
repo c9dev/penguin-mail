@@ -148,6 +148,12 @@ pub fn body(parts: &Parts) -> MessageBody {
         ..MessageBody::default()
     };
     body.provenance.delivered_to = Some(crate::delivery::addresses(&parts.headers));
+    body.provenance.reply_to = Some(
+        parts
+            .header("Reply-To")
+            .map(crate::address::parse_address_list)
+            .unwrap_or_default(),
+    );
     body.provenance.hops = crate::provenance::hops(&parts.headers);
     let start = match body.protection {
         // What the signature covers is the first part; the second is the
@@ -157,7 +163,7 @@ pub fn body(parts: &Parts) -> MessageBody {
     };
     let mut markdown = None;
     if let Some(start) = start {
-        walk(start, &mut body, false, &mut markdown);
+        walk(start, &mut body, false, false, &mut markdown);
     }
     if let Some(source) = markdown {
         // An HTML part the sender chose wins; otherwise the Markdown is the
@@ -190,11 +196,21 @@ pub fn body(parts: &Parts) -> MessageBody {
 /// Reads `part` into `body`. Inside a forwarded message (`nested`) only
 /// files are collected: its text and HTML are not this message's body,
 /// and an invitation it carries was sent to somebody else, so it draws
-/// no card to answer.
-fn walk(part: &Part, body: &mut MessageBody, nested: bool, markdown: &mut Option<String>) {
+/// no card to answer. `alternative` says the part is one of the choices of a
+/// `multipart/alternative`, which says the same thing again rather than
+/// continuing it: text that follows a picture in a `multipart/mixed` is
+/// more of the message and joins the text already read.
+fn walk(
+    part: &Part,
+    body: &mut MessageBody,
+    nested: bool,
+    alternative: bool,
+    markdown: &mut Option<String>,
+) {
     if part.mime_type.starts_with("multipart/") {
+        let alternative = part.mime_type == "multipart/alternative";
         for child in &part.children {
-            walk(child, body, nested, markdown);
+            walk(child, body, nested, alternative, markdown);
         }
         return;
     }
@@ -210,7 +226,7 @@ fn walk(part: &Part, body: &mut MessageBody, nested: bool, markdown: &mut Option
             content_id: part.content_id.clone(),
         });
         for child in &part.children {
-            walk(child, body, true, markdown);
+            walk(child, body, true, false, markdown);
         }
         return;
     }
@@ -231,19 +247,63 @@ fn walk(part: &Part, body: &mut MessageBody, nested: bool, markdown: &mut Option
     }
     match part.mime_type.as_str() {
         _ if nested => {}
-        "text/html" if body.html.is_none() => body.html = text(part),
-        "text/plain" if body.text.is_none() => body.text = text(part),
+        "text/html" => match &mut body.html {
+            None => body.html = text(part),
+            Some(html) if !alternative => html.extend(text(part).map(|t| format!("\n{t}"))),
+            Some(_) => {}
+        },
+        // Plain text after HTML goes into the HTML, which is what the page
+        // draws; the text part keeps the words for a reply's quote.
+        "text/plain" if !alternative && body.html.is_some() => {
+            let added = text(part).unwrap_or_default();
+            if let Some(html) = &mut body.html {
+                html.push_str(&format!(
+                    "\n<div style=\"white-space:pre-wrap\">{}</div>",
+                    escape_html(&added)
+                ));
+            }
+            if let Some(kept) = &mut body.text {
+                kept.push_str(&format!("\n\n{added}"));
+            }
+        }
+        "text/plain" => match &mut body.text {
+            None => body.text = text(part),
+            Some(kept) if !alternative => kept.extend(text(part).map(|t| format!("\n\n{t}"))),
+            Some(_) => {}
+        },
         "text/markdown" if markdown.is_none() => *markdown = text(part),
         _ => {}
     }
+}
+
+fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// Whether `c` draws nothing or changes how the text around it is drawn:
+/// a control character, a soft hyphen, a zero-width or direction mark. In a
+/// link they hide where it goes (`mailrs_client::link_safety`), and in a
+/// file name they hide what kind of file it is: `invoice` + U+202E +
+/// `fdp.exe` reads as `invoiceexe.pdf`.
+pub fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{00ad}' | '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+}
+
+/// A file name as the row, the save dialog and the disk all show it.
+fn visible_name(name: &str) -> String {
+    name.chars().filter(|c| !is_hidden(*c)).collect()
 }
 
 /// The file name of a forwarded message: the name its sender gave it,
 /// or else its subject with what a file name cannot hold taken out, or
 /// "message.eml" when that leaves nothing.
 fn message_file_name(part: &Part) -> String {
-    if let Some(name) = part.filename.as_deref().filter(|n| !n.trim().is_empty()) {
-        return name.to_string();
+    let named = part.filename.as_deref().map(visible_name);
+    if let Some(name) = named.filter(|n| !n.trim().is_empty()) {
+        return name;
     }
     let subject: String = part
         .subject
@@ -309,8 +369,9 @@ pub(crate) fn is_attachment(part: &Part) -> bool {
 /// the media type, so a saved file opens in the right program and the
 /// attachment row reads as something rather than as a blank.
 fn attachment_name(name: &str, mime: &str, content_id: Option<&str>) -> String {
+    let name = visible_name(name);
     if !name.is_empty() {
-        return name.to_string();
+        return name;
     }
     let mime = mime.split([';', ' ']).next().unwrap_or("").trim();
     let (kind, subtype) = mime.split_once('/').unwrap_or(("application", "dat"));

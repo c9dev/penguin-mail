@@ -146,11 +146,14 @@ fn take_saved(raw: &[u8], body: &MessageBody, files: Vec<Vec<u8>>, draft: &mut D
         .map(|ids| ids.split_whitespace().map(str::to_string).collect())
         .unwrap_or_default();
     draft.take_body(body);
+    let carried = body.files_to_carry();
     draft.attachments = body
         .attachments
         .iter()
         .zip(files)
-        .map(|(found, data)| OutgoingAttachment {
+        .enumerate()
+        .filter(|(i, _)| carried.contains(i))
+        .map(|(_, (found, data))| OutgoingAttachment {
             filename: found.filename.clone(),
             mime_type: found.mime_type.clone(),
             data: data.into(),
@@ -221,6 +224,29 @@ mod tests {
         assert_eq!(reopened.references, written.references);
         assert_eq!(reopened.attachments, written.attachments);
         assert!(!reopened.encrypt);
+    }
+
+    /// An `.eml` that holds a PDF, attached to a draft.
+    #[test]
+    fn an_attached_message_reopens_as_one_file_without_its_own_files_beside_it() {
+        let raw = "From: Ann <ann@example.test>\r\nTo: bo@example.test\r\nSubject: Report\r\n\
+            MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n\
+            --b\r\nContent-Type: text/plain\r\n\r\nSee attached.\r\n\
+            --b\r\nContent-Type: message/rfc822\r\nContent-Disposition: attachment; filename=report.eml\r\n\r\n\
+            Subject: inner\r\nContent-Type: multipart/mixed; boundary=g\r\n\r\n\
+            --g\r\nContent-Type: text/plain\r\n\r\nInner.\r\n\
+            --g\r\nContent-Type: application/pdf; name=a.pdf\r\nContent-Disposition: attachment; filename=a.pdf\r\n\
+            Content-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjcK\r\n--g--\r\n--b--\r\n";
+        let mut reopened = Draft::new(1, address(Some("Ann"), "ann@example.test"));
+
+        reopen_plain(raw.as_bytes(), &mut reopened);
+
+        let names: Vec<&str> = reopened
+            .attachments
+            .iter()
+            .map(|a| a.filename.as_str())
+            .collect();
+        assert_eq!(names, ["report.eml"]);
     }
 
     fn saved_with_receipt() -> Vec<u8> {

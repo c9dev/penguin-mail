@@ -23,6 +23,38 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
 - Before the assistant sends a message, its question names everyone who gets a copy. For Send Later it also names blind copies, attached files and a forwarded message.
+- Reply goes to the address a message asks for in its Reply-To header, such as a help desk or a contact form, and the composer says where it goes. It went to the sender before, which for these messages is an address nobody reads.
+- Text that comes after a picture in a message shows in the same order, and a reply or a forward quotes it. Only the text before the first picture showed before.
+- Details no longer says a message was signed by a domain whose signature failed or was never checked.
+- Forward waits until the message and its files have loaded, and says so when they cannot. Pressed too early, it forwarded one line of the message and none of its files.
+- A signed message no longer shows the card and the text of another account's message that has the same id.
+- A message that was only signed no longer says it arrived encrypted.
+- A saved reply that quotes a forwarded message reopens whole instead of cut at the forward.
+- Forwarding a message that has another message attached, or reopening a draft with one, no longer attaches the files inside that message a second time.
+- A message made of thousands of unclosed links no longer freezes the window while Penguin Mail looks for an unsubscribe link.
+- A message with many inline pictures no longer freezes the window each time it draws.
+- A reply that arrives while you have its conversation open opens, and a Mark as Read delay no longer marks it read before you see it.
+- A reply quotes the words it answers exactly. Numbers such as "15. März", asterisks, underscores, backslashes and angle brackets stay as written.
+- The order card shows the order number in Portuguese, Spanish, French, German, Italian, Polish, Romanian, Russian, Turkish and Ukrainian.
+- A file name no longer hides its kind with direction marks and other invisible characters. The row, the save dialog and the saved file show the same name.
+- Changing a sync setting while an account is being added no longer leaves it without mail sync, calendar or contacts until you restart.
+- A short Chinese message in GB2312 or GB18030, such as 谢谢, reads as Chinese instead of Cyrillic letters.
+- A message that was signed and then encrypted names its signer.
+- A translation made before the signature check no longer stays on the page beside a signature that covers only part of the message.
+- A reply to an HTML message with no closing head tag quotes its text.
+- A message made of thousands of quotes opens instead of staying on Loading for minutes.
+- A trip with several flights no longer says "1 passenger".
+- An encrypted message goes to the key the composer checked. A key you vouched for wins over another key with the same address.
+- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
+- Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
+- Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
+- Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.
+- A power cut just after a message goes out no longer sends it a second time at the next start.
+- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
+- A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
+- A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
+- A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
+- Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
 - On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.

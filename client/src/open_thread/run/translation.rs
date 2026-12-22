@@ -141,6 +141,7 @@ impl ThreadRun {
         let Some((arrived, pictures)) = self.find(|open| open.arrived(&message_id)) else {
             return;
         };
+        let translated_from = Arc::clone(&arrived);
         wanted.on_screen(|effects| effects.translation_card(Card::Working));
         // A failure is told whatever the reader has opened since; the card
         // only hears about it while it still belongs to this thread.
@@ -208,6 +209,7 @@ impl ThreadRun {
             into,
             from,
             body,
+            arrived: translated_from,
             clean,
             cut,
             shown: true,

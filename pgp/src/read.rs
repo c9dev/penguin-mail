@@ -18,6 +18,9 @@ pub struct Decrypted {
     /// trusting on an encrypted message, since anyone can wrap a new outer
     /// one.
     pub signatures: Vec<Signature>,
+    /// Whether gpg decrypted anything. gpg opens a message that was only
+    /// signed the same way, and says nothing of decryption.
+    pub encrypted: bool,
 }
 
 impl Pgp {
@@ -71,6 +74,7 @@ impl Pgp {
             return Err(failure(&run));
         }
         Ok(Decrypted {
+            encrypted: run.says("DECRYPTION_OKAY"),
             part: run.out,
             signatures: status::signatures(&run.status)
                 .into_iter()
