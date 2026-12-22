@@ -61,6 +61,31 @@ struct ThreadRowRenderTests {
         }
     }
 
+    @Test func aRowTheServerHoldsCarriesItsChip() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        defer { model.stop(); mail.close() }
+        await model.start()
+        let limit = ContinuousClock.now + .seconds(60)
+        while model.rows.isEmpty {
+            if ContinuousClock.now > limit { Issue.record("no rows"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        var held = model.rows[0]
+        held.held = true
+        held.scheduled = true
+        held.snippet = "Sends Mon 19 Oct at 08:30"
+        held.note = "The server sends it."
+        held.snippetLines = 2
+        let plain = try render(
+            ThreadRowView(row: model.rows[0], look: model.listLook, faces: model.faces, showsFace: false),
+            named: "row-plain", dark: false, size: CGSize(width: 420, height: 90))
+        let chip = try render(
+            ThreadRowView(row: held, look: model.listLook, faces: model.faces, showsFace: false),
+            named: "row-held", dark: false, size: CGSize(width: 420, height: 90))
+        #expect(chip > 0 && plain > 0)
+    }
+
     @Test func theManySelectedPageAndTheEmptyListDraw() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         let model = MainModel(mail: mail)

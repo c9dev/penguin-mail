@@ -76,7 +76,17 @@ struct ThreadRowView: View {
                     if compact { Text(row.subject).font(.subheadline).lineLimit(1) }
                     Spacer(minLength: 6)
                     marks
-                    if !row.scheduled {
+                    if row.held {
+                        // A Send Later message the server holds and sends:
+                        // the chip stands where the date would.
+                        Label(tr("On the server"), systemImage: "icloud")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(.quaternary, in: Capsule())
+                            .lineLimit(1)
+                    } else if !row.scheduled {
                         Text(row.dateWords)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

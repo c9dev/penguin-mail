@@ -420,8 +420,7 @@ the strings of each, from `macos/parity.toml`.
   empty page when no account reaches a calendar, the reason a link calendar
   failed, and moving or resizing an event with Shift and the arrow keys,
   which VoiceOver already announces. Small to medium.
-- **Tags** for Outlook accounts, and the "On the server" chip on a Send
-  Later row. Small each, apart from Tags.
+- **Tags** for Outlook accounts. Medium.
 - **Color themes** (the gallery, a light and a dark theme, Use the Theme's
   Accent, theme import) and **Seasonal Touches**. Large, and each could be
   ruled a difference: the Mac follows the system's appearance. Until the
