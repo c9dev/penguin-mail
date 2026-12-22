@@ -13,7 +13,7 @@ use std::rc::Rc;
 use gtk::glib;
 use mailrs_domain::AccountId;
 use mailrs_store::outbox::Queued;
-use mailrs_sync::{Posted, now_millis};
+use mailrs_sync::{Kept, Posted, now_millis};
 
 use super::{App, Signature};
 use crate::ui::window::Notice;
@@ -73,10 +73,24 @@ impl App {
         }
         self.pending_sends.set(self.pending_sends.get() + 1);
         let this = Rc::clone(self);
+        let storing = Storing::begin(self);
         glib::spawn_future_local(async move {
             let stored = this.store_for_undo(&draft, built, delay).await;
+            drop(storing);
             let id = match stored {
-                Ok(id) => id,
+                Ok(Kept::Stored(id)) => id,
+                // The message names a copy the server holds, which goes
+                // through the path that calls the hold back, now.
+                Ok(Kept::SendNow(item)) => {
+                    this.pending_sends
+                        .set(this.pending_sends.get().saturating_sub(1));
+                    let outbox = this.core.outbox();
+                    let posted = this
+                        .core
+                        .call(async move { outbox.post(*item).await })
+                        .await;
+                    return this.sent_or_waiting(draft, posted);
+                }
                 Err(problem) => {
                     this.pending_sends
                         .set(this.pending_sends.get().saturating_sub(1));
@@ -116,11 +130,11 @@ impl App {
         draft: &Draft,
         built: Option<Built>,
         delay: u32,
-    ) -> Result<i64, String> {
+    ) -> Result<Kept, String> {
         let raw = self.raw_for(draft, built).await?;
         let (outbox, kept) = (self.core.outbox(), draft.clone());
         let due = now_millis() + i64::from(delay) * 1000;
-        let item = off_thread(move || queued(&kept, raw, due))
+        let item = off_thread(move || queued_to_send(&kept, raw, due))
             .await
             .map_err(|problem| fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]))?;
         self.core
@@ -212,6 +226,9 @@ impl App {
                 self.scheduled_changed();
                 Ok(RequestSent::Waiting)
             }
+            // A request has no Undo delay, so its row is not there only
+            // when something else sent it.
+            Ok(Posted::Gone) => Ok(RequestSent::Sent),
             Ok(Posted::Refused(problem)) => Err(problem),
             Err(err) => Err(err.to_string()),
         }
@@ -318,6 +335,7 @@ impl App {
             return self.reopen(draft, &not_connected());
         }
         let this = Rc::clone(self);
+        let storing = Storing::begin(self);
         glib::spawn_future_local(async move {
             let raw = match this.raw_for(&draft, built).await {
                 Ok(raw) => raw,
@@ -326,7 +344,9 @@ impl App {
             let (outbox, kept, at) = (this.core.outbox(), draft.clone(), now_millis());
             // Writing the draft down encodes its files, so it happens on a
             // thread of its own, not the GTK thread or the runtime.
-            let item = match off_thread(move || queued(&kept, raw, at)).await {
+            let item = off_thread(move || queued_to_send(&kept, raw, at)).await;
+            drop(storing);
+            let item = match item {
                 Ok(item) => item,
                 Err(problem) => {
                     let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
@@ -364,12 +384,16 @@ impl App {
                     recipients: mailrs_client::contacts::recipients_of(&draft),
                 });
             }
-            Ok(Posted::Waiting(_)) => {
+            Ok(Posted::Waiting(id)) => {
+                self.remember_encrypted(&draft, id);
                 self.scheduled_changed();
                 self.tell_window(Notice::Toast(gettext(
                     "Waiting in the Outbox. It goes out as soon as it can.",
                 )));
             }
+            // The row is gone: the message went out, or the pass sent it.
+            // Nothing is left to reopen.
+            Ok(Posted::Gone) => self.scheduled_changed(),
             Ok(Posted::Refused(problem)) => self.reopen(
                 draft,
                 &fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]),
@@ -384,12 +408,37 @@ impl App {
         }
     }
 
+    /// Writes what the composer reopens into the row of an encrypted message
+    /// that now waits in the Outbox. It was left out while the message was on
+    /// its way, so its text is not on disk in the clear, and the Outbox needs
+    /// it to edit the message. A crash before this leaves the row without it.
+    fn remember_encrypted(self: &Rc<Self>, draft: &Draft, id: i64) {
+        if !draft.encrypt {
+            return;
+        }
+        let (this, kept) = (Rc::clone(self), draft.clone());
+        glib::spawn_future_local(async move {
+            let Ok(composer) = off_thread(move || composer_of(&kept)).await else {
+                return;
+            };
+            let outbox = this.core.outbox();
+            if let Err(err) = this
+                .core
+                .call(async move { outbox.set_composer(id, composer).await })
+                .await
+            {
+                tracing::warn!(error = %err, "could not keep an encrypted draft for editing");
+            }
+        });
+    }
+
     /// Saves `draft` to Gmail and records when to send it.
     fn schedule(self: &Rc<Self>, draft: Draft, built: Option<Built>, at: i64) {
         if self.core.account(draft.account_id).is_none() {
             return self.reopen(draft, &not_connected());
         }
         let this = Rc::clone(self);
+        let storing = Storing::begin(self);
         glib::spawn_future_local(async move {
             // A scheduled message is signed now rather than at its hour,
             // since the person is here to answer the pinentry now.
@@ -398,7 +447,9 @@ impl App {
                 Err(problem) => return this.reopen(draft, &problem),
             };
             let (outbox, kept) = (this.core.outbox(), draft.clone());
-            let item = match off_thread(move || queued(&kept, raw, at)).await {
+            let item = off_thread(move || queued(&kept, raw, at)).await;
+            drop(storing);
+            let item = match item {
                 Ok(item) => item,
                 Err(problem) => {
                     let said = fill(&gettext("Not scheduled: {reason}"), &[("reason", &problem)]);
@@ -563,6 +614,39 @@ fn prepared(
     }
 }
 
+/// Counts a message being built or written to the outbox, which a quit
+/// waits for.
+struct Storing(Rc<App>);
+
+impl Storing {
+    fn begin(app: &Rc<App>) -> Storing {
+        app.storing.set(app.storing.get() + 1);
+        Storing(Rc::clone(app))
+    }
+}
+
+impl Drop for Storing {
+    fn drop(&mut self) {
+        self.0.storing.set(self.0.storing.get().saturating_sub(1));
+    }
+}
+
+/// What the composer reopens, as the draft written down.
+fn composer_of(draft: &Draft) -> String {
+    serde_json::to_string(draft).unwrap_or_default()
+}
+
+/// [`queued`] for a message that goes out now or after its Undo delay. An
+/// encrypted one leaves what the composer reopens empty, so the text the
+/// person asked to encrypt is not on disk in the clear while it waits.
+fn queued_to_send(draft: &Draft, raw: Vec<u8>, send_at: i64) -> Queued {
+    let mut item = queued(draft, raw, send_at);
+    if draft.encrypt {
+        item.composer = String::new();
+    }
+    item
+}
+
 /// A message for the outbox: the bytes that go out, and the draft the
 /// composer reopens if the person wants to change it before it does.
 fn queued(draft: &Draft, raw: Vec<u8>, send_at: i64) -> Queued {
@@ -620,6 +704,19 @@ mod tests {
         assert_eq!(
             prepared(&draft(), Some(handed.clone()), 0, "id@example.com"),
             Ok(handed)
+        );
+    }
+
+    #[test]
+    fn an_encrypted_message_on_its_way_leaves_its_text_off_the_row() {
+        let mut encrypted = draft();
+        encrypted.subject = "Secret".into();
+        encrypted.encrypt = true;
+        assert_eq!(queued_to_send(&encrypted, Vec::new(), 0).composer, "");
+        assert!(
+            queued_to_send(&draft(), Vec::new(), 0)
+                .composer
+                .contains("dana@example.com")
         );
     }
 

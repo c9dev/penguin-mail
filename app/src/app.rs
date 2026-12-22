@@ -168,6 +168,9 @@ pub struct App {
     logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
+    /// Messages whose bytes are being built or written to the outbox, which
+    /// a quit waits for.
+    storing: Cell<usize>,
     /// Quit has begun: the windows are hidden and what waits is going out.
     quitting: Cell<bool>,
     /// Hunspell dictionaries already read, by the languages they cover.
@@ -282,6 +285,7 @@ impl App {
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
             pending_sends: Cell::new(0),
+            storing: Cell::new(0),
             quitting: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
@@ -1680,29 +1684,55 @@ impl App {
         add("quit", Box::new(|app| app.quit()));
     }
 
-    /// Quits the whole process, tray included. The windows go at once.
-    /// What waits out its Undo delay or is on its way goes now, and the
-    /// app leaves when that is done or after [`QUIT_WAIT`]. What is not
-    /// out by then keeps its row and goes at the next start, which looks
-    /// in Sent before it sends. A second call leaves at once.
+    /// Quits the whole process, tray included. See [`App::quit_with`].
     pub fn quit(self: &Rc<Self>) {
+        self.quit_with(|_| true);
+    }
+
+    /// Quits, after `next` runs. The windows go at once. A message being
+    /// built or stored is waited for, and what waits out its Undo delay or
+    /// is on its way goes now. The app leaves when that is done or after
+    /// [`QUIT_WAIT`], except that it still waits for a message to be stored,
+    /// since that is local and losing the message is worse than a slow quit.
+    /// What is not out by then keeps its row and goes at the next start,
+    /// which looks in Sent before it sends. `next` starts the copy that
+    /// replaces this one, so it runs only once this one has let go of the
+    /// work, and answers whether to leave. A second call leaves at once.
+    pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
         if self.quitting.replace(true) {
-            return self.gio.quit();
+            if next(self) {
+                self.gio.quit();
+            }
+            return;
         }
         for window in gtk::Window::list_toplevels() {
             window.set_visible(false);
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let outbox = this.core.outbox();
-            let sending = this
-                .core
-                .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await });
+            let sending = async {
+                this.stored().await;
+                let outbox = this.core.outbox();
+                this.core
+                    .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
+                    .await
+            };
             if glib::future_with_timeout(QUIT_WAIT, sending).await.is_err() {
                 tracing::info!("a message is still on its way; it goes at the next start");
+                this.stored().await;
             }
-            this.gio.quit();
+            match next(&this) {
+                true => this.gio.quit(),
+                false => this.quitting.set(false),
+            }
         });
+    }
+
+    /// Resolves once no message is being built or written to the outbox.
+    async fn stored(&self) {
+        while self.storing.get() > 0 {
+            glib::timeout_future(std::time::Duration::from_millis(50)).await;
+        }
     }
 
     /// Starts Penguin Mail again the way it was started, and quits this
@@ -1715,15 +1745,23 @@ impl App {
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
-        if mailrs_client::exe::restarts_in_place() {
-            let err = self.exec_into(command);
-            tracing::warn!(error = %err, "could not restart in place");
-            return;
-        }
-        match command.spawn() {
-            Ok(_) => self.quit(),
-            Err(err) => tracing::warn!(error = %err, "could not start the new copy"),
-        }
+        // The new copy starts only once this one has sent what waits and
+        // let go of it: a copy that starts earlier finds the bus name taken,
+        // hands its start to this one and exits.
+        self.quit_with(move |app| {
+            if mailrs_client::exe::restarts_in_place() {
+                let err = app.exec_into(command);
+                tracing::warn!(error = %err, "could not restart in place");
+                return false;
+            }
+            match command.spawn() {
+                Ok(_) => true,
+                Err(err) => {
+                    tracing::warn!(error = %err, "could not start the new copy");
+                    false
+                }
+            }
+        });
     }
 
     fn compile_filter(self: &Rc<Self>) {
