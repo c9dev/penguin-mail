@@ -300,10 +300,16 @@ fn protected_line(draft: &Draft) -> Option<String> {
 }
 
 /// The lines under a question about a message that say what else it
-/// carries: who gets a blind copy, what it forwards, its files, the files
-/// it reads from this computer, and how it is protected.
-fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
+/// carries: who gets a copy or a blind copy, what it forwards, its files,
+/// the files it reads from this computer, and how it is protected.
+pub(super) fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
     let mut lines = Vec::new();
+    if !draft.cc.is_empty() {
+        lines.push(fill(
+            &gettext("Copy to {recipients}"),
+            &[("recipients", &compose::format_recipients(&draft.cc))],
+        ));
+    }
     if !draft.bcc.is_empty() {
         lines.push(fill(
             &gettext("Blind copy to {recipients}"),
@@ -344,7 +350,7 @@ fn from_this_computer(local: &[LocalFile]) -> String {
 }
 
 /// A question with its lines under it.
-fn with_lines(question: String, lines: &[String]) -> String {
+pub(super) fn with_lines(question: String, lines: &[String]) -> String {
     match lines.is_empty() {
         true => question,
         false => format!("{question}\n\n{}", lines.join("\n")),
@@ -503,6 +509,17 @@ impl<A: Accounts> Tools<A> {
         draft.cc = addresses(input, "cc").unwrap_or_default();
         draft.bcc = addresses(input, "bcc").unwrap_or_default();
         draft.subject = text(input, "subject").unwrap_or_default();
+        let odd = |s: &str| s.chars().any(char::is_control);
+        if odd(&draft.subject)
+            || [&draft.to, &draft.cc, &draft.bcc]
+                .into_iter()
+                .flatten()
+                .any(|a| odd(&a.email) || a.name.as_deref().is_some_and(odd))
+        {
+            return Err(
+                "A subject or a name holds a control character. Write it as plain text.".into(),
+            );
+        }
         draft.markdown = input
             .get("body")
             .and_then(Value::as_str)
@@ -1052,8 +1069,11 @@ fn edit_lines(edits: &Edits) -> Vec<String> {
             &[("subject", &subject_of(subject))],
         ));
     }
-    if edits.body.is_some() {
-        lines.push(gettext("New text in place of the old"));
+    if let Some(body) = &edits.body {
+        lines.push(fill(
+            &gettext("New text in place of the old:\n{body}"),
+            &[("body", body)],
+        ));
     }
     if !edits.remove.is_empty() {
         lines.push(fill(

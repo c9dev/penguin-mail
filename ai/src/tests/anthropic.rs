@@ -315,6 +315,55 @@ async fn max_tokens_and_stream_errors_are_reported() {
 }
 
 #[tokio::test]
+async fn a_reply_cut_by_the_context_window_is_an_error() {
+    let server = MockServer::start().await;
+    let mut cut = vec![
+        message_start(),
+        start(0, json!({"type": "text", "text": ""})),
+        delta(0, json!({"type": "text_delta", "text": "Half an"})),
+        stop(0),
+    ];
+    cut.extend(message_end("model_context_window_exceeded"));
+    Mock::given(method("POST"))
+        .and(path("/v1/messages"))
+        .respond_with(sse(&cut))
+        .mount(&server)
+        .await;
+    let (tx, _rx) = async_channel::unbounded();
+    let err = chat(&server)
+        .send("1".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("context window"), "{err}");
+}
+
+/// The API answers HTTP 400 to an empty assistant message that is not the
+/// last one, so an empty turn must leave none in the history.
+#[tokio::test]
+async fn an_empty_reply_leaves_no_empty_message_for_the_next_question() {
+    let server = MockServer::start().await;
+    let mut empty = vec![message_start()];
+    empty.extend(message_end("end_turn"));
+    Mock::given(method("POST"))
+        .and(path("/v1/messages"))
+        .respond_with(Sequence::new(vec![sse(&empty), text_reply("Fine.")]))
+        .mount(&server)
+        .await;
+    let host = Arc::new(FakeHost::default());
+    let (tx, _rx) = async_channel::unbounded();
+    let mut chat = chat(&server);
+    chat.send("1".into(), host.clone(), &tx).await.unwrap();
+    chat.send("2".into(), host, &tx).await.unwrap();
+    let requests = server.received_requests().await.unwrap();
+    let sent = messages_of(&requests[1]);
+    assert!(
+        sent.iter()
+            .all(|m| m["content"].as_array().is_none_or(|c| !c.is_empty())),
+        "{sent:?}"
+    );
+}
+
+#[tokio::test]
 async fn lists_models_across_pages_with_their_names() {
     let server = MockServer::start().await;
     // Recorded from GET /v1/models, cut to two models a page.

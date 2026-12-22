@@ -249,20 +249,28 @@ pub fn assistant_toggle(ai: &AiSettings, panel_open: bool) -> AssistantToggle {
     }
 }
 
-/// The `claude` command, from `PATH` or its usual install places.
+/// `text` with every character a label would hide or misread swapped for a
+/// visible `⟨U+XXXX⟩` mark: control characters (GTK stops reading at a zero
+/// byte) and the invisible and direction-changing ones. Line breaks and tabs
+/// stay. Every approval question goes through this before it is shown.
+pub fn show_marks(text: &str) -> String {
+    let mut shown = String::with_capacity(text.len());
+    for c in text.chars() {
+        let hidden = matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}');
+        if (c.is_control() && !matches!(c, '\n' | '\r' | '\t')) || hidden {
+            shown.push_str(&format!("⟨U+{:04X}⟩", c as u32));
+        } else {
+            shown.push(c);
+        }
+    }
+    shown
+}
+
+/// The `claude` command, from `PATH` or its usual install places, under any
+/// name the system gives it (`claude.exe` or `claude.cmd` on Windows).
 pub fn find_claude() -> Option<PathBuf> {
-    let on_path = std::env::var_os("PATH").and_then(|paths| {
-        std::env::split_paths(&paths)
-            .map(|dir| dir.join("claude"))
-            .find(|p| p.is_file())
-    });
-    on_path.or_else(|| {
-        let home = PathBuf::from(std::env::var_os("HOME")?);
-        [".local/bin/claude", ".claude/local/claude"]
-            .iter()
-            .map(|p| home.join(p))
-            .find(|p| p.is_file())
-    })
+    mailrs_ai::find_program("claude")
 }
 
 /// An explicit request about the conversation on screen.
@@ -356,6 +364,13 @@ pub fn analysis_context(
 mod tests {
     use super::*;
     use crate::settings::Use;
+
+    #[test]
+    fn a_question_shows_control_and_hidden_characters_as_marks() {
+        assert_eq!(show_marks("Minutes\u{0}x"), "Minutes⟨U+0000⟩x");
+        assert_eq!(show_marks("a\u{202E}b\u{200B}"), "a⟨U+202E⟩b⟨U+200B⟩");
+        assert_eq!(show_marks("one\n\ttwo é"), "one\n\ttwo é");
+    }
 
     #[test]
     fn with_no_model_a_feature_says_so_rather_than_failing() {

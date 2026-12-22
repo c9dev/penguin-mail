@@ -25,6 +25,33 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
+- The assistant's questions show everything they are about. A long question scrolls instead of stopping after a few lines, a tool from another program shows each of its fields in full, and an automatic reply, a template, a calendar event, a new draft text and the conversations you are about to delete forever show their whole text or their subjects. A character that cannot be seen, such as a zero byte, shows as a mark instead of hiding the rest.
+- Before the assistant changes or deletes a calendar event, the question names the event as your calendar holds it, with its day and time, and says when it is a whole series. A sender it sorts shows the address, and a rule it deletes shows what it does.
+- Allow on the assistant's Undo undoes the action the question named, even when something else happened while it waited.
+- After the assistant's question times out or you press Stop, pressing Allow does nothing, and a call still waiting in the queue no longer runs.
+- A reply from DeepSeek or Gemini 3 no longer fails with an error after the first mail lookup.
+- When a model stops mid-answer, because of a length limit, a content filter or a dropped connection, the assistant says so. Apply no longer puts half a draft over yours.
+- A Claude reply with no text no longer stops the next questions in that chat.
+- The assistant saves a mail export in your Downloads folder under a new name, and never over a file you have.
+- A link in an assistant answer opens only if it is a web or mail address that passes the same checks as links in a message. Its tooltip and the text after it show where it goes. Other addresses show as text.
+- If Penguin Mail cannot read its settings file for a reason other than a missing file, it keeps a copy of it before anything saves over it, and tells you.
+- Preferences shows the signature Gmail sends when you have none of your own, and removing a signature that Gmail also holds keeps it removed.
+- An MCP server on the web that forgets its session starts a new one instead of failing every call.
+- An MCP program that stops reading no longer hangs a call for good, and saving an MCP server before its token has loaded no longer erases the token.
+- Changing the guests of an event with the assistant keeps the answers of the guests who stay, and the assistant refuses an end before the start.
+- The skills list and the sandbox test no longer freeze the window, and a skill allowed to use the network can no longer reach the display.
+- A follow-up question in a Summarize chat with Grok, Copilot or OpenCode still sees the start of the conversation.
+- Add Another Account clears the Exchange form, and the note that an Online Accounts sign-in has no filters or aliases stays on the last page.
+- The sandbox window points to Penguin Mail's own install page instead of a Flathub page that does not exist.
+- Calls from other AI apps reach the log without setting RUST_LOG.
+- The command line tool no longer prints terminal codes that a sender put in a subject or text.
+- A brief problem with the accept of outside tools no longer turns them off until the next restart.
+- On Windows, Claude Subscription finds Claude Code when it is installed as claude.exe or claude.cmd. On macOS a second demo no longer deletes the first one's folder.
+- A PDF that holds a huge amount of text no longer fills the memory when the assistant reads it.
+
+- On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
+- A reply the assistant writes goes to the address the message asks for, such as a help desk's.
+- Before the assistant sends a message, its question names everyone who gets a copy. For Send Later it also names blind copies, attached files and a forwarded message.
 - Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
 - Taking an item out of the middle of a numbered list now numbers the items after it from one again.
 - Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.

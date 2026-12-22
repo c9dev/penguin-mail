@@ -694,12 +694,23 @@ impl<A: Accounts> MailActions<A> {
     /// The action the next undo reverses, in words, with each mailbox it
     /// names given by its name. `None` when the stack is empty.
     pub async fn newest_words(&self) -> Option<String> {
-        let (action, accounts) = {
+        self.newest_recorded().await.map(|(_, words)| words)
+    }
+
+    /// As [`Self::newest_words`], with the record to pass to
+    /// [`Self::undo_this`], so an undo that waited for an answer reverses
+    /// the action the question named and not whatever is newest by then.
+    pub async fn newest_recorded(&self) -> Option<(Recorded, String)> {
+        let (recorded, action, accounts) = {
             let stack = self.lock();
             let undo = stack.back()?;
-            (undo.action.clone(), accounts_in(&undo.relabel))
+            (
+                Recorded(undo.id),
+                undo.action.clone(),
+                accounts_in(&undo.relabel),
+            )
         };
-        Some(self.words_for(&action, accounts).await)
+        Some((recorded, self.words_for(&action, accounts).await))
     }
 
     /// `action` in words, each server mailbox it names given by the name

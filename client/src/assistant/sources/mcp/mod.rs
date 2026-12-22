@@ -25,8 +25,6 @@ use mailrs_domain::translate::{fill, gettext};
 
 /// The longest tool name the models take: Anthropic's and OpenAI's limit.
 const NAME_LIMIT: usize = 64;
-/// How much of a call's input the question shows.
-const SUMMARY_CHARS: usize = 240;
 
 /// One line saying how the app reaches `server`: its command line or its
 /// URL.
@@ -96,16 +94,20 @@ fn cut(name: &str, limit: usize) -> String {
     name[..name.len().min(limit)].to_string()
 }
 
-/// What the question shows of a call's input: the JSON as sent, cut short.
+/// What the question shows of a call's input: one line per top-level field,
+/// whole. The card scrolls, so nothing is cut.
 pub fn input_summary(input: &Value) -> String {
-    let text = match input {
-        Value::Object(fields) if fields.is_empty() => return String::new(),
-        Value::Null => return String::new(),
+    match input {
+        Value::Null => String::new(),
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(key, value)| match value {
+                Value::String(text) => format!("{key}: {text}"),
+                other => format!("{key}: {other}"),
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
         other => other.to_string(),
-    };
-    match text.char_indices().nth(SUMMARY_CHARS) {
-        Some((end, _)) => format!("{}…", &text[..end]),
-        None => text,
     }
 }
 

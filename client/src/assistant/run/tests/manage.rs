@@ -314,7 +314,7 @@ async fn save_template_says_when_it_replaces_one_and_delete_removes_it() {
     assert_eq!(saved, json!({"saved": "Thanks", "replaced": false}));
     assert_eq!(
         h.asked().questions[0],
-        "Save a template called “Thanks”?\n\nThank you, {{first_name}}."
+        "Save a template called “Thanks”?\n\nThanks\nThank you, {{first_name}}."
     );
 
     let saved = h
@@ -581,31 +581,28 @@ async fn export_mail_writes_an_mbox_to_downloads_and_never_over_an_earlier_one()
             .display()
             .to_string()
     );
-    assert_eq!(again["replaced"], false);
 }
 
+/// A path the model names changes nothing: the export goes to Downloads
+/// under a new name, so no file the person has is written over.
 #[tokio::test]
-async fn export_mail_says_when_it_replaces_a_file_the_user_named() {
+async fn export_mail_ignores_a_named_path_and_never_replaces() {
     let h = harness().await;
     let downloads = h.desk.0.borrow().downloads.clone();
     let named = downloads.join("backup.mbox");
-    std::fs::write(&named, b"old").expect("a file to replace");
-    h.effects.asked.borrow_mut().approves = false;
-    assert!(
-        h.run(
+    std::fs::write(&named, b"old").expect("a file to keep");
+    let done = h
+        .ok(
             "export_mail",
-            json!({"targets": [target("t1"), target("t2")], "path": "backup.mbox"}),
+            json!({"targets": [target("t1")], "path": named.display().to_string()}),
         )
-        .await
-        .is_err()
-    );
-    assert_eq!(
-        h.asked().questions,
-        [format!(
-            "Export 2 conversations to {}? A file with that name is there already, and \
-             exporting replaces it.",
-            named.display()
-        )]
+        .await;
+    assert_ne!(done["file"], named.display().to_string());
+    assert!(
+        done["file"]
+            .as_str()
+            .unwrap()
+            .starts_with(&downloads.display().to_string())
     );
     assert_eq!(std::fs::read(&named).expect("the file"), b"old");
 }

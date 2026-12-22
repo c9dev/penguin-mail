@@ -433,7 +433,7 @@ impl App {
                     match window {
                         Some(window) => {
                             window
-                                .run_tool(&name, input, std::sync::Arc::default(), true)
+                                .run_tool(&name, input, std::sync::Arc::default(), true, None)
                                 .await
                         }
                         None => mailrs_ai::ToolOutcome::Err(

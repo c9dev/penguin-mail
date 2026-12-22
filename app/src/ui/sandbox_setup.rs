@@ -59,8 +59,8 @@ pub fn present(gio_app: &gio::Application, sandbox: &Sandbox) {
         .justify(gtk::Justification::Center)
         .css_classes(["dim-label"])
         .label(gettext(
-            "Or install Penguin Mail from <a href=\"https://flathub.org/apps/io.github.c9dev.penguin-mail\">Flathub</a> \
-             or the <a href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup.",
+            "Or install the Flatpak from the <a href=\"https://github.com/c9dev/penguin-mail#install\">Penguin Mail install page</a> \
+             or the app from the <a href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup.",
         ))
         .build();
     content.append(&packages);

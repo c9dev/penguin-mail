@@ -17,7 +17,7 @@ const SESSION: &str = "mcp-session-id";
 const VERSION: &str = "mcp-protocol-version";
 
 /// What a POST mirrors into headers besides the version.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(super) struct Mirrored {
     /// The tool, for `Mcp-Name`.
     pub name: Option<String>,
@@ -71,6 +71,15 @@ impl Http {
             .lock()
             .expect("the session lock is never poisoned")
             .clone()
+    }
+
+    /// Drops the session id, as the specification asks of a client the
+    /// server answered 404 for a request that carried one.
+    pub(super) fn forget_session(&self) {
+        *self
+            .session
+            .lock()
+            .expect("the session lock is never poisoned") = None;
     }
 
     fn headers(&self, method: Option<&str>, mirrored: &Mirrored) -> HeaderMap {

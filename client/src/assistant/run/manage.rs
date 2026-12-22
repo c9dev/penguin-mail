@@ -33,75 +33,6 @@ enum Format {
     Eml,
 }
 
-impl Format {
-    fn extension(self) -> &'static str {
-        match self {
-            Format::Mbox => "mbox",
-            Format::Eml => "eml",
-        }
-    }
-}
-
-/// Where an export goes, and whether a file is there already.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Destination {
-    path: PathBuf,
-    replaces: bool,
-}
-
-/// The file an export writes to. With no place named, the file goes in
-/// `downloads` under `name`, numbered past any file already there, and a
-/// folder the user named gets it the same way. A file the user named is
-/// taken as given: a relative path counts from `downloads`, and a file
-/// already there is replaced, which the question says.
-fn destination(
-    downloads: &Path,
-    named: Option<&str>,
-    name: &str,
-    extension: &str,
-) -> Result<Destination, String> {
-    let Some(named) = named else {
-        return Ok(Destination {
-            path: free_name(downloads, name),
-            replaces: false,
-        });
-    };
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    let mut path = match (named.strip_prefix("~/"), home) {
-        (Some(rest), Some(home)) => home.join(rest),
-        _ => PathBuf::from(named),
-    };
-    if path.is_relative() {
-        path = downloads.join(path);
-    }
-    if path.is_dir() {
-        return Ok(Destination {
-            path: free_name(&path, name),
-            replaces: false,
-        });
-    }
-    if named.ends_with('/') {
-        return Err(format!("There is no folder {}.", path.display()));
-    }
-    if path.extension().is_none() {
-        path.set_extension(extension);
-    }
-    let folder = path.parent().filter(|p| !p.as_os_str().is_empty());
-    if folder.is_some_and(|folder| !folder.is_dir()) {
-        return Err(format!(
-            "There is no folder {}.",
-            folder.unwrap_or(Path::new("")).display()
-        ));
-    }
-    if path.is_dir() {
-        return Err(format!("{} is a folder.", path.display()));
-    }
-    Ok(Destination {
-        replaces: path.exists(),
-        path,
-    })
-}
-
 /// `name` in `folder`, or the first of `name 2`, `name 3` and on that no
 /// file holds yet, so an export never lands on an earlier one.
 fn free_name(folder: &Path, name: &str) -> PathBuf {
@@ -473,8 +404,10 @@ impl<A: Accounts> Tools<A> {
                 &[("name", &name)],
             ),
         };
-        let preview: String = markdown.chars().take(160).collect();
-        let question = format!("{question}\n\n{preview}");
+        let question = match subject.is_empty() {
+            true => format!("{question}\n\n{markdown}"),
+            false => format!("{question}\n\n{subject}\n{markdown}"),
+        };
         Ok(Plan::ask(question, async move {
             let replaced = existing.is_some();
             // A replaced template keeps the name it was saved under, so
@@ -748,26 +681,16 @@ impl<A: Accounts> Tools<A> {
             Format::Mbox => self.mbox_name(&targets).await?,
             Format::Eml => self.eml_name(&targets).await?,
         };
-        let place = destination(
-            &self.desk.downloads(),
-            text(input, "path").as_deref(),
-            &name,
-            format.extension(),
-        )?;
-        let file = place.path.display().to_string();
-        let mut question = fill(
+        // Always the Downloads folder, under a name no file has: a model
+        // that names a place could write over any file the person can.
+        let path = free_name(&self.desk.downloads(), &name);
+        let file = path.display().to_string();
+        let question = fill(
             &gettext("Export {what} to {file}?"),
             &[("what", &what), ("file", &file)],
         );
-        if place.replaces {
-            question.push(' ');
-            question.push_str(&gettext(
-                "A file with that name is there already, and exporting replaces it.",
-            ));
-        }
         Ok(Plan::ask(question, async move {
             let mail = Arc::clone(&self.modules.mail);
-            let path = place.path.clone();
             let bytes = self
                 .call(async move {
                     let bytes = match format {
@@ -776,14 +699,22 @@ impl<A: Accounts> Tools<A> {
                             let target = &targets[0];
                             let id = target.message_id.clone().unwrap_or_default();
                             let raw = mail.export_message(target.account_id, &id).await?;
-                            tokio::fs::write(&path, raw.as_slice()).await?;
+                            let mut out = tokio::fs::OpenOptions::new()
+                                .write(true)
+                                .create_new(true)
+                                .open(&path)
+                                .await?;
+                            tokio::io::AsyncWriteExt::write_all(&mut out, raw.as_slice()).await?;
+                            // A tokio file writes in the background, so
+                            // flush before it drops.
+                            tokio::io::AsyncWriteExt::flush(&mut out).await?;
                             raw.len() as u64
                         }
                     };
                     Ok::<u64, anyhow::Error>(bytes)
                 })
                 .await?;
-            Ok(json!({"file": file, "bytes": bytes, "replaced": place.replaces}))
+            Ok(json!({"file": file, "bytes": bytes}))
         }))
     }
 
@@ -864,38 +795,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_export_with_no_place_named_never_lands_on_an_earlier_one() {
+    fn an_export_never_lands_on_an_earlier_one() {
         let dir = tempfile::tempdir().unwrap();
-        let first = destination(dir.path(), None, "Kites 2026-01-01.mbox", "mbox").unwrap();
-        assert_eq!(first.path, dir.path().join("Kites 2026-01-01.mbox"));
-        assert!(!first.replaces);
-        std::fs::write(&first.path, b"x").unwrap();
-        let second = destination(dir.path(), None, "Kites 2026-01-01.mbox", "mbox").unwrap();
-        assert_eq!(second.path, dir.path().join("Kites 2026-01-01 2.mbox"));
-        assert!(!second.replaces);
-    }
-
-    #[test]
-    fn a_named_place_is_taken_as_given_and_says_when_it_replaces() {
-        let dir = tempfile::tempdir().unwrap();
-        let folder = dir.path().join("mail");
-        std::fs::create_dir(&folder).unwrap();
-        let inside = destination(dir.path(), Some("mail"), "Kites.mbox", "mbox").unwrap();
-        assert_eq!(inside.path, folder.join("Kites.mbox"));
-
-        let file = folder.join("backup.mbox");
-        std::fs::write(&file, b"x").unwrap();
-        let named = destination(dir.path(), file.to_str(), "Kites.mbox", "mbox").unwrap();
-        assert_eq!(
-            named,
-            Destination {
-                path: file,
-                replaces: true
-            }
-        );
-
-        let bare = destination(dir.path(), Some("mail/backup-2"), "Kites.mbox", "mbox").unwrap();
-        assert_eq!(bare.path, folder.join("backup-2.mbox"));
-        assert!(destination(dir.path(), Some("nowhere/x.mbox"), "K.mbox", "mbox").is_err());
+        let first = free_name(dir.path(), "Kites 2026-01-01.mbox");
+        assert_eq!(first, dir.path().join("Kites 2026-01-01.mbox"));
+        std::fs::write(&first, b"x").unwrap();
+        let second = free_name(dir.path(), "Kites 2026-01-01.mbox");
+        assert_eq!(second, dir.path().join("Kites 2026-01-01 2.mbox"));
     }
 }

@@ -48,10 +48,16 @@ struct PendingCall {
     id: String,
     name: String,
     arguments: String,
+    /// Gemini 3 puts a `thought_signature` here and wants it back with the
+    /// call. Kept whole, so whatever a provider adds travels back as sent.
+    extra_content: Option<Value>,
 }
 
 struct Reply {
     content: String,
+    /// The `reasoning_content` of the reply. DeepSeek wants it back after
+    /// a tool call: https://api-docs.deepseek.com/guides/thinking_mode
+    reasoning: String,
     calls: Vec<PendingCall>,
 }
 
@@ -134,7 +140,8 @@ impl OpenAiChat {
                     call.id = format!("call_{round}_{index}");
                 }
             }
-            self.history.push(assistant_message(&reply));
+            self.history
+                .push(assistant_message(&reply, self.profile.is_some()));
             if reply.calls.is_empty() {
                 return Ok(reply.content);
             }
@@ -269,18 +276,28 @@ fn mentions_tools(message: &str) -> bool {
     message.contains("tool") || message.contains("function")
 }
 
-fn assistant_message(reply: &Reply) -> Value {
+/// The assistant's turn as the history keeps it. `named` is a hosted API,
+/// which may insist on getting its reasoning back with a tool call; a local
+/// server has no use for the reasoning, which would only fill the request.
+fn assistant_message(reply: &Reply, named: bool) -> Value {
     let mut message = json!({"role": "assistant", "content": reply.content});
+    if named && !reply.calls.is_empty() && !reply.reasoning.is_empty() {
+        message["reasoning_content"] = json!(reply.reasoning);
+    }
     if !reply.calls.is_empty() {
         message["tool_calls"] = reply
             .calls
             .iter()
             .map(|call| {
-                json!({
+                let mut json = json!({
                     "id": call.id,
                     "type": "function",
                     "function": {"name": call.name, "arguments": call.arguments},
-                })
+                });
+                if let Some(extra) = &call.extra_content {
+                    json["extra_content"] = extra.clone();
+                }
+                json
             })
             .collect();
     }
@@ -292,10 +309,14 @@ async fn read_stream(
     events: &async_channel::Sender<AgentEvent>,
 ) -> Result<Reply, AiError> {
     let mut content = String::new();
+    let mut reasoning_content = String::new();
+    let mut finish: Option<String> = None;
+    let mut done = false;
     let mut tags = ThinkTags::default();
     let mut calls: BTreeMap<u64, PendingCall> = BTreeMap::new();
     while let Some(event) = sse.next().await? {
         if event.data.trim() == "[DONE]" {
+            done = true;
             break;
         }
         let chunk: Value = serde_json::from_str(&event.data)
@@ -307,7 +328,13 @@ async fn read_stream(
         let Some(choice) = chunk["choices"].get(0) else {
             continue;
         };
+        if let Some(reason) = choice["finish_reason"].as_str() {
+            finish = Some(reason.to_string());
+        }
         let delta = &choice["delta"];
+        if let Some(text) = delta["reasoning_content"].as_str() {
+            reasoning_content.push_str(text);
+        }
         // LM Studio, vLLM and DeepSeek name the field `reasoning_content`;
         // Ollama and OpenRouter name it `reasoning`.
         let reasoning = delta["reasoning_content"]
@@ -337,11 +364,36 @@ async fn read_stream(
             if let Some(arguments) = fragment["function"]["arguments"].as_str() {
                 call.arguments.push_str(arguments);
             }
+            if !fragment["extra_content"].is_null() {
+                call.extra_content = Some(fragment["extra_content"].clone());
+            }
         }
     }
     give(tags.finish(), &mut content, events).await;
+    // A reply the server cut short must not pass for a whole one: Apply
+    // would put half a draft over the person's text.
+    match finish.as_deref() {
+        Some("length") => {
+            return Err(AiError::Api(
+                "the reply hit the model's length limit before it finished".to_string(),
+            ));
+        }
+        Some("content_filter") => {
+            return Err(AiError::Api(
+                "the provider's content filter stopped the reply before it finished".to_string(),
+            ));
+        }
+        // Some local servers end with `[DONE]` and give no reason.
+        None if !done => {
+            return Err(AiError::Api(
+                "the connection closed before the reply finished".to_string(),
+            ));
+        }
+        _ => {}
+    }
     Ok(Reply {
         content,
+        reasoning: reasoning_content,
         calls: calls.into_values().collect(),
     })
 }

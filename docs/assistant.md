@@ -25,7 +25,7 @@ assistant on the right. Ask it about your mail in plain words:
 - "Rename my Receipts label to Money/Receipts and make it green."
 - "Add Priya Shah, priya@fernwood.example, to my contacts."
 - "Always load images from Trail Notes."
-- "Save this thread as an mbox in my Documents folder."
+- "Save this thread as an mbox."
 
 Choose the assistant's default account under **Preferences > Accounts > Defaults by Task**. New drafts follow **Assistant Actions**, replies follow **Replies**, forwards follow **Forwards**, and new events follow **Calendar Events**. Naming an account in your request takes precedence. Existing drafts and events keep their accounts.
 
@@ -70,9 +70,8 @@ permission, which Penguin Mail asks for the first time.
 
 It exports mail as a file: conversations as one mbox file, which other
 mail programs import, or one message as an .eml file. The file goes in
-your Downloads folder unless you name another place. A file already in
-Downloads keeps its name and the new one gets a number; a file you named
-is replaced only after the question says so.
+your Downloads folder. A file already there keeps its name and the new
+one gets a number; an export never replaces a file.
 
 It reads an attachment as text when the file is plain text, a web page or
 a PDF. PDFs need `pdftotext`, which the `poppler-utils` package installs;
@@ -685,7 +684,8 @@ installed (`sudo apt install bubblewrap`). Inside the sandbox, the command:
 - cannot see your home folder, so it has no access to your mail, your
   keys, your settings or any of your files;
 - cannot reach the internet unless you turn on **Allow Network** for that
-  skill;
+  skill, and even then cannot make a Unix socket, so it cannot reach the
+  display or the programs that listen on abstract sockets (Linux);
 - is stopped after 60 seconds, and the assistant reads at most 1 MB of
   what it prints.
 

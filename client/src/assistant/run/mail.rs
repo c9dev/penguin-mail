@@ -4,11 +4,13 @@
 //! same thing, so the assistant cannot do what the user could not.
 //! Leaving a mailing list is next door, in [`super::unsubscribe`].
 
+use std::path::Path;
 use std::time::Duration;
 
 use mailrs_store::{address_book, contacts, templates};
 use tokio::io::AsyncWriteExt;
 
+use super::writing::{extras, with_lines};
 use super::*;
 use crate::templates::{Filling, expand, today};
 
@@ -66,7 +68,22 @@ pub(crate) async fn pdf_text(bytes: Vec<u8>) -> Result<Option<String>, String> {
         .filter(|path| path.is_file())
         .unwrap_or_else(|| "pdftotext".into());
     #[cfg(not(windows))]
-    let program = "pdftotext";
+    let program = std::path::PathBuf::from("pdftotext");
+    run_pdftotext(&program, bytes, PDF_TEXT_BYTES).await
+}
+
+/// The most text of a PDF the assistant reads. A PDF can hold far more
+/// text than its size says, so the output is cut where this ends.
+const PDF_TEXT_BYTES: usize = 4 * 1024 * 1024;
+
+/// Runs `program` as `pdftotext` on `bytes` and reads at most `most` bytes
+/// of what it prints, then stops it.
+pub(super) async fn run_pdftotext(
+    program: &Path,
+    bytes: Vec<u8>,
+    most: usize,
+) -> Result<Option<String>, String> {
+    use tokio::io::AsyncReadExt;
     let mut command = tokio::process::Command::new(program);
     #[cfg(windows)]
     command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
@@ -88,15 +105,31 @@ pub(crate) async fn pdf_text(bytes: Vec<u8>) -> Result<Option<String>, String> {
     let feeding = tokio::spawn(async move {
         let _ = stdin.write_all(&bytes).await;
     });
-    let output = tokio::time::timeout(Duration::from_secs(PDF_SECONDS), child.wait_with_output())
+    let mut stdout = child.stdout.take().ok_or("pdftotext gave no output.")?;
+    let reading = async {
+        let mut text = Vec::new();
+        (&mut stdout)
+            .take(most as u64)
+            .read_to_end(&mut text)
+            .await?;
+        // More waiting past the limit: stop the program rather than let it
+        // write on, and keep what came.
+        let cut = stdout.read(&mut [0u8]).await? > 0;
+        if cut {
+            child.kill().await?;
+        }
+        let status = child.wait().await?;
+        Ok::<_, std::io::Error>((text, cut, status))
+    };
+    let (text, cut, status) = tokio::time::timeout(Duration::from_secs(PDF_SECONDS), reading)
         .await
         .map_err(|_| "pdftotext took too long over that PDF.".to_string())?
         .map_err(|err| format!("pdftotext failed: {err}"))?;
     let _ = feeding.await;
-    if !output.status.success() {
+    if !cut && !status.success() {
         return Err("pdftotext could not read that PDF.".into());
     }
-    Ok(Some(String::from_utf8_lossy(&output.stdout).into_owned()))
+    Ok(Some(String::from_utf8_lossy(&text).into_owned()))
 }
 
 /// The attachment `wanted` names among `files`: by its file name, or by
@@ -220,7 +253,33 @@ impl<A: Accounts> Tools<A> {
             .find(|a| a.id == leader)
             .ok_or("That account is gone.")?;
         let refs: Vec<&str> = erasers.iter().map(String::as_str).collect();
-        let question = erase_question(erasing.len(), &refs);
+        let mut question = erase_question(erasing.len(), &refs);
+        // Nobody can bring these back, so the question names them.
+        for target in erasing.iter().take(MOST_NAMED) {
+            let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
+            let found = self
+                .read(move |c| mailrs_store::messages::thread_messages(c, account_id, &thread_id))
+                .await?;
+            let subject = found.first().map_or("", |m| m.subject.trim());
+            question.push_str(&format!(
+                "\n“{}”",
+                match subject {
+                    "" => gettext("(no subject)"),
+                    subject => subject.to_string(),
+                }
+            ));
+        }
+        if erasing.len() > MOST_NAMED {
+            question.push_str(&format!(
+                "\n{}",
+                fill_plural(
+                    "and {count} more",
+                    "and {count} more",
+                    erasing.len() - MOST_NAMED,
+                    &[("count", &(erasing.len() - MOST_NAMED).to_string())]
+                )
+            ));
+        }
         Ok(Plan::ask(question, self.erase(account, erasing, left)))
     }
 
@@ -272,6 +331,7 @@ impl<A: Accounts> Tools<A> {
                 ("when", &when),
             ],
         );
+        let question = with_lines(question, &extras(&draft, &[]));
         Ok(Plan::ask(question, async move {
             self.effects.send_later(draft, at)?;
             Ok(json!({
@@ -410,6 +470,9 @@ impl<A: Accounts> Tools<A> {
 /// accounts on `erasers`' servers: one provider's name when every
 /// account shares it, as `press::erase_question` words it, or "Each
 /// account's server" when they differ.
+/// The most conversations an erase question names by subject.
+const MOST_NAMED: usize = 10;
+
 pub(super) fn erase_question(count: usize, erasers: &[&str]) -> String {
     let who = match erasers {
         [provider] => (*provider).to_string(),
