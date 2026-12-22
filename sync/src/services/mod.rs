@@ -1809,6 +1809,9 @@ pub trait CalendarService: Send + Sync + 'static {
         email: &str,
     ) -> impl Future<Output = Result<(), BackendError>> + Send;
 
+    /// Deletes the file `file_id` the app uploaded.
+    fn delete_file(&self, file_id: &str) -> impl Future<Output = Result<(), BackendError>> + Send;
+
     /// Moves `event` from its calendar to `destination` on the same
     /// account, a series with its changed occurrences, and mails its
     /// guests when `notify` says so. Answers the event on `destination`.

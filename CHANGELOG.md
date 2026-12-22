@@ -88,6 +88,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A large message sent or opened over a slow line on an Exchange account no longer fails after 90 seconds. The call fails only when the line stops moving for a minute, or when the server takes two minutes to start its answer.
 - Changing a new event while it is still being created on Outlook no longer jumps it back to its old time, and Undo no longer leaves a second copy of it in your calendar.
 - A calendar change the server turned down is always reported, also when a later change in the same send fails. You were not told before, and the event went back to the server's version without a word.
+- A file you take off an event while it is still uploading is no longer attached or shared with the guests, and its copy in Drive is deleted.
 
 ## 1.1.2 (2026-12-20)
 

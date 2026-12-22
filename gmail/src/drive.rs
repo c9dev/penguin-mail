@@ -120,6 +120,17 @@ impl GmailClient {
         Ok(())
     }
 
+    /// Deletes the Drive file `file_id`, one the app uploaded.
+    pub async fn delete_drive_file(&self, file_id: &str) -> Result<(), GmailError> {
+        let url = format!(
+            "{}/files/{}",
+            self.drive_base_url,
+            crate::calendar::encode(file_id)
+        );
+        self.call_at_empty(&url, |url| self.http().delete(url))
+            .await
+    }
+
     /// `about.get` for `storageQuota`, which the `drive.file` scope
     /// reaches. Drive writes its 64-bit numbers as strings.
     pub async fn drive_storage(&self) -> Result<DriveStorage, GmailError> {

@@ -129,6 +129,8 @@ impl<A: Accounts> CalendarCopy<A> {
         let Some(mut files) = body.attachments.clone() else {
             return Ok(Ok((body, Vec::new())));
         };
+        // The path each file waited at, which names it after the upload.
+        let mut paths: Vec<Option<String>> = files.iter().map(|f| f.waiting.clone()).collect();
         let withheld = self.drive_withheld(change.account_id)?;
         let mut left_out = Vec::new();
         let mut failed = None;
@@ -161,14 +163,44 @@ impl<A: Accounts> CalendarCopy<A> {
                 Err(err) => file.problem = Some(UploadProblem::Refused(err.to_string())),
             }
         }
+        // The upload can take minutes, and the person may have taken a file
+        // off the event meanwhile. Such a file is neither attached nor
+        // shared, and its copy in Drive goes if this pass made it.
+        let seq = change.seq;
+        if let Some(now) = self.db.read(move |c| store::queued_attachments(c, seq)).await? {
+            let wanted: Vec<&str> = now.iter().filter_map(|f| f.waiting.as_deref()).collect();
+            let (mut kept, mut kept_paths) = (Vec::new(), Vec::new());
+            for (file, path) in files.into_iter().zip(paths) {
+                match &path {
+                    Some(at) if !wanted.contains(&at.as_str()) => {
+                        if file.waiting.is_none()
+                            && let Err(err) = calendar.delete_file(&file.file_id).await
+                        {
+                            tracing::warn!(error = %err, "could not delete the file uploaded for an attachment taken off");
+                        }
+                    }
+                    _ => {
+                        kept.push(file);
+                        kept_paths.push(path);
+                    }
+                }
+            }
+            (files, paths) = (kept, kept_paths);
+        }
         if failed.is_none() && !withheld {
             self.share(calendar, &mut files, &body.guests).await;
         }
         if Some(&files) != body.attachments.as_ref() {
-            let (account_id, seq) = (change.account_id, change.seq);
-            let (cal, id, list) = (change.calendar.clone(), change.event.clone(), files.clone());
+            let account_id = change.account_id;
+            let (cal, id) = (change.calendar.clone(), change.event.clone());
+            // What the pass did to each file that waited, by its path.
+            let done: Vec<(String, Attachment)> = paths
+                .into_iter()
+                .zip(&files)
+                .filter_map(|(path, file)| Some((path?, file.clone())))
+                .collect();
             self.db
-                .write(move |c| store::replace_attachments(c, account_id, seq, &cal, &id, &list))
+                .write(move |c| store::replace_attachments(c, account_id, seq, &cal, &id, &done))
                 .await?;
             body.attachments = Some(files);
         }

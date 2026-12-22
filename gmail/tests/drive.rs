@@ -482,3 +482,16 @@ async fn an_account_with_no_limit_says_so() {
         .await;
     assert_eq!(client(&server).drive_storage().await.unwrap().limit, None);
 }
+
+#[tokio::test]
+async fn a_file_the_app_uploaded_can_be_deleted_from_drive() {
+    let server = MockServer::start().await;
+    mount_token(&server).await;
+    Mock::given(method("DELETE"))
+        .and(path(format!("{DRIVE}/files/1abc")))
+        .respond_with(ResponseTemplate::new(204))
+        .expect(1)
+        .mount(&server)
+        .await;
+    client(&server).delete_drive_file("1abc").await.unwrap();
+}

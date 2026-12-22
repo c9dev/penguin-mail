@@ -888,6 +888,10 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
         Err(refused(gettext("Outlook has no files to share.")))
     }
 
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
+    }
+
     async fn move_event(
         &self,
         _event: &model::Event,
