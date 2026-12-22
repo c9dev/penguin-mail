@@ -4840,11 +4840,12 @@ impl MainWindow {
     /// answer for a conversation the person has left is dropped.
     pub(super) fn refresh_task_strips(self: &Rc<Self>) {
         let strips = self.conversation.task_strips.clone();
+        let band = self.conversation.task_band.clone();
         let Some((account_id, thread_id)) = self
             .conversation
             .read(|open| (open.account_id, open.thread_id.clone()))
         else {
-            strips.set_visible(false);
+            band.set_visible(false);
             self.conversation.set_task_added(false);
             return;
         };
@@ -4880,7 +4881,7 @@ impl MainWindow {
                 ));
             }
             let any = strips.first_child().is_some();
-            strips.set_visible(any);
+            band.set_visible(any);
             this.conversation.set_task_added(any);
         });
     }

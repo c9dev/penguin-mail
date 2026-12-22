@@ -1396,6 +1396,7 @@ mod tests {
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         crate::web::check_scheme_after_last_view_closes();
         crate::ui::conversation::check_custom_theme_accent();
+        crate::ui::translation::check_height_follows_width();
         let context = gtk::glib::MainContext::default();
         context.block_on(async {
             let other = context.spawn_local(async {});
