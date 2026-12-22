@@ -2766,27 +2766,8 @@ impl Composer {
             .collect();
         let reading = self.reading.borrow();
         self.files.set_visible(!listed.is_empty() || !reading.is_empty());
-        // A file shows from the moment it is picked, so a slow read is
-        // seen and Send knows to wait for it.
-        for (_, file) in reading.iter() {
-            let row = gtk::Box::builder()
-                .spacing(8)
-                .css_classes(["attachment-row"])
-                .build();
-            row.append(&adw::Spinner::new());
-            row.append(
-                &gtk::Label::builder()
-                    .label(file)
-                    .xalign(0.0)
-                    .hexpand(true)
-                    .ellipsize(gtk::pango::EllipsizeMode::Middle)
-                    .css_classes(["dim-label"])
-                    .build(),
-            );
-            name(&row, &fill(&gettext("Reading {file}"), &[("file", file)]));
-            self.files.append(&row);
-        }
         if listed.is_empty() {
+            self.append_reading(&reading);
             return;
         }
         let total: i64 = listed.iter().map(|(_, a)| a.data.len() as i64).sum();
@@ -2869,10 +2850,35 @@ impl Composer {
             row.append(&remove);
             self.files.append(&row);
         }
+        self.append_reading(&reading);
     }
 }
 
 impl Composer {
+    /// A row with a spinner for each file still being read, under the loaded ones.
+    fn append_reading(&self, reading: &[(u32, String)]) {
+        // A file shows from the moment it is picked, so a slow read is
+        // seen and Send knows to wait for it.
+        for (_, file) in reading {
+            let row = gtk::Box::builder()
+                .spacing(8)
+                .css_classes(["attachment-row"])
+                .build();
+            row.append(&adw::Spinner::new());
+            row.append(
+                &gtk::Label::builder()
+                    .label(file)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
+            name(&row, &fill(&gettext("Reading {file}"), &[("file", file)]));
+            self.files.append(&row);
+        }
+    }
+
     fn fill_format_bar(self: &Rc<Self>, bar: &gtk::Box) {
         let members: RefCell<Vec<gtk::Widget>> = RefCell::new(Vec::new());
         let group = || {
