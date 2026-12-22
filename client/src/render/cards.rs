@@ -805,12 +805,7 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 .map(|n| short_day(n.date()))
                 .unwrap_or_default()
         );
-        let sub = [
-            gettext("Trip"),
-            dates,
-            plural("{count} passenger", "{count} passengers", 1),
-        ]
-        .join(" · ");
+        let sub = [gettext("Trip"), dates].join(" · ");
         let right = match &code {
             Some(code) => format!(
                 "<div class=\"bcode\"><span class=\"bl\">{}</span><span class=\"num\">{}</span>{}</div>",
@@ -2738,6 +2733,18 @@ mod tests {
         card.reader = Some("Claude".into());
         let html = card_html(&card, &ctx());
         assert!(html.contains("Read by the assistant with Claude.</b>"));
+    }
+
+    #[test]
+    fn a_trip_of_several_flights_makes_no_claim_about_how_many_travel() {
+        let mut card = flight_card(None, None);
+        if let Kind::Flight(trip) = &mut card.booking.kind {
+            let back = trip.legs[0].clone();
+            trip.legs.push(back);
+        }
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("Trip"), "this is the trip card");
+        assert!(!html.to_lowercase().contains("passenger"), "{html}");
     }
 
     #[test]
