@@ -16743,29 +16743,29 @@ msgstr "Цю пошту відтоді перемістили, тому скас
 msgid "That account has no Inbox."
 msgstr "Цей обліковий запис не має теки «Вхідні»."
 
-#: sync/src/actions/carry.rs:204
+#: sync/src/actions/carry.rs:208
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
 "Цей обліковий запис не може прийняти пошту назад, тому це переміщення не "
 "можна скасувати."
 
-#: sync/src/actions/carry.rs:224
+#: sync/src/actions/carry.rs:228
 msgid "The server did not send the message."
 msgstr "Сервер не надіслав повідомлення."
 
-#: sync/src/actions/carry.rs:251
+#: sync/src/actions/carry.rs:255
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Переміщено до {mailbox}, але копія залишилася: {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:298
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr "Один з облікових записів вилучено, тому цей лист залишився на місці."
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Нічого не повернуто: копію в {mailbox} уже переміщено"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr "Повернуто на місце, але копія в {mailbox} залишилася: {reason}"
@@ -16948,87 +16948,87 @@ msgstr "Змініть фільтри або завантажте ще пові�
 msgid "This smart mailbox has no conditions"
 msgstr "Ця розумна скринька не має умов"
 
-#: sync/src/mailbox.rs:1818
+#: sync/src/mailbox.rs:1828
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "Результати для {account} знайдено лише в пошті на цьому комп'ютері"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2036
 msgid "Returns {when}"
 msgstr "Повернеться {when}"
 
-#: sync/src/mailbox.rs:2069 sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
 msgid "No recipients"
 msgstr "Немає отримувачів"
 
-#: sync/src/mailbox.rs:2072 sync/src/mailbox.rs:2175 sync/src/mailbox.rs:2310
+#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
 msgid "To {recipients}"
 msgstr "Кому: {recipients}"
 
-#: sync/src/mailbox.rs:2115
+#: sync/src/mailbox.rs:2125
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} непрочитане · {category}"
 msgstr[1] "{count} непрочитані · {category}"
 msgstr[2] "{count} непрочитаних · {category}"
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2130
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} непрочитане"
 msgstr[1] "{count} непрочитані"
 msgstr[2] "{count} непрочитаних"
 
-#: sync/src/mailbox.rs:2127
+#: sync/src/mailbox.rs:2137
 msgid "Sent yesterday, no reply yet"
 msgstr "Надіслано вчора, відповіді ще немає"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2139
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Надіслано {days} день тому, відповіді ще немає"
 msgstr[1] "Надіслано {days} дні тому, відповіді ще немає"
 msgstr[2] "Надіслано {days} днів тому, відповіді ще немає"
 
-#: sync/src/mailbox.rs:2213
+#: sync/src/mailbox.rs:2223
 msgid "The server has not sent this message yet."
 msgstr "Сервер ще не надіслав це повідомлення."
 
-#: sync/src/mailbox.rs:2214
+#: sync/src/mailbox.rs:2224
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr ""
 "Penguin Mail не отримав підтвердження, що сервер прийняв це повідомлення."
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2234
 msgid "Sends {when}."
 msgstr "Буде надіслано {when}."
 
-#: sync/src/mailbox.rs:2225
+#: sync/src/mailbox.rs:2235
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Сервер надішле його, навіть якщо Penguin Mail закрито."
 
-#: sync/src/mailbox.rs:2227
+#: sync/src/mailbox.rs:2237
 msgid "Sends {when}"
 msgstr "Буде надіслано {when}"
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2244
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "Перевірте «Надіслані». Penguin Mail не вдалося підтвердити, що лист "
 "надіслано."
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2247
 msgid "Canceled in another app."
 msgstr "Скасовано в іншій програмі."
 
-#: sync/src/mailbox.rs:2239
+#: sync/src/mailbox.rs:2249
 msgid "Not sent"
 msgstr "Не надіслано"
 
-#: sync/src/mailbox.rs:2246
+#: sync/src/mailbox.rs:2256
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Повторна спроба {when}"
 
-#: sync/src/mailbox.rs:2253
+#: sync/src/mailbox.rs:2263
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail припинив спроби"
 

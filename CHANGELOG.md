@@ -60,6 +60,29 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 - On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- A folder the mail server will not open, such as one taken away from you, no longer stops new mail from arriving in the other folders.
+- Mail on servers without change tracking, such as Exchange over IMAP and Courier, keeps syncing when an Inbox has many gaps in its numbering.
+- Archiving or moving mail over a bad connection no longer leaves two or three copies in the new folder on servers that copy and then delete.
+- Folders with a quotation mark or a backslash in their name open, sync and move mail again.
+- Two copies of one message that you archive together each keep their own place on the server.
+- Archive and New Folder work on servers that keep every folder under INBOX, such as Courier.
+- Search finds mail in the other folders when one folder will not open.
+- A draft saved over a bad connection no longer leaves a second copy in Drafts.
+- Removing an old Gmail draft over IMAP no longer risks deleting another message after Gmail renumbers its mail.
+- Gmail over IMAP keeps working after you change the language of the account, which renames All Mail.
+- Deleting a folder on Courier works even if it was the last one you opened.
+- A rule you add after months with no rules runs on new mail only, not on everything that arrived while you had none.
+- If Penguin Mail stops while rules forward mail, it no longer forwards the same messages again at the next start.
+- Removing a Gmail account that used an app password removes the app password from the keyring too.
+- A calendar change that waited in the queue while Penguin Mail updated no longer goes out again every few seconds.
+- Contacts kept only on this computer stay when the account gets a contacts server.
+- Remind Me still brings a conversation back after its mail has aged out of the sync window.
+- Dragging a conversation to another account takes the mail from the folder you dragged it from, and leaves its drafts, sent replies and trashed messages.
+- Deleting a folder on an IMAP account removes its mail from search, Flagged and the counts.
+- Scrolling Junk, Trash or Archive for several accounts shows every message once.
+- If a power cut empties the mail store while an update is put back, Penguin Mail says where the copy is instead of starting empty.
+- Exchange accounts open folders that have no special role with their mail, empty Trash and Junk, mark all as read, wake up quickly after sleep, and wait out a refused sign-in a few times before asking again.
+- An automatic reply written with Windows line endings is found again, and rules or text added by hand to the Sieve script stay when you change a rule.
 
 ## 1.1.2 (2026-12-20)
 
