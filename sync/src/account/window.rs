@@ -332,7 +332,7 @@ impl AccountSync {
     /// asked nothing; a mailbox already followed is asked nothing either,
     /// since the slow poll covers it after its first successful load.
     pub async fn follow_mailbox(&self, mailbox: &str) -> Result<(), SyncError> {
-        if !self.renames() || self.mail.capabilities().labels {
+        if !self.mail.follows_mailboxes() {
             return Ok(());
         }
         if !self.network_available() {

@@ -193,6 +193,18 @@ impl MailBackend for Ews {
         self.known().followed.insert(mailbox.to_string())
     }
 
+    fn reset_follow(&self, mailbox: &str) {
+        self.known().followed.remove(mailbox);
+    }
+
+    fn reset_connections(&self) {
+        self.client.reset();
+    }
+
+    fn follows_mailboxes(&self) -> bool {
+        true
+    }
+
     fn set_window_open(&self, open: bool) {
         self.known().window_open = open;
     }
@@ -238,6 +250,24 @@ impl MailBackend for Ews {
         mailbox: Option<&str>,
     ) -> Result<Vec<RemoteRef>, BackendError> {
         self.ids_in(Some(days), mailbox.map(str::to_string)).await
+    }
+
+    async fn mailbox_page(
+        &self,
+        mailbox: &str,
+        cursor: Option<&str>,
+        limit: usize,
+    ) -> Result<Backfill, BackendError> {
+        self.folder_page(mailbox, cursor, limit, false).await
+    }
+
+    async fn unread_page(
+        &self,
+        mailbox: &str,
+        cursor: Option<&str>,
+        limit: usize,
+    ) -> Result<Backfill, BackendError> {
+        self.folder_page(mailbox, cursor, limit, true).await
     }
 
     async fn inbox_ids(&self) -> Result<Vec<RemoteRef>, BackendError> {
