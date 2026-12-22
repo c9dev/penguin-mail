@@ -1429,8 +1429,8 @@ fn api_disabled(body: &str) -> Option<GmailError> {
 /// unsubscribe link. It is not a Gmail call, so it carries no token, and
 /// a failure names the list's server rather than Gmail.
 pub async fn one_click_unsubscribe(url: &str) -> Result<(), OneClickError> {
-    // A redirect would let the sender send the post to an address on the
-    // person's own network; the answer to the first link is the answer.
+    // A redirect would let the sender point the app at an address on the
+    // person's own network, so none is followed.
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
         .redirect(reqwest::redirect::Policy::none())
@@ -1443,10 +1443,13 @@ pub async fn one_click_unsubscribe(url: &str) -> Result<(), OneClickError> {
         .send()
         .await
         .map_err(|e| OneClickError::unreachable(url, e))?;
-    if response.status().is_success() {
+    let status = response.status();
+    // 301 to 303 answer a post that was taken by naming a page to show, as
+    // many lists do. 307 and 308 ask for the post again somewhere else.
+    if status.is_success() || matches!(status.as_u16(), 301..=303) {
         Ok(())
     } else {
-        Err(OneClickError::refused(url, response.status().as_u16()))
+        Err(OneClickError::refused(url, status.as_u16()))
     }
 }
 
