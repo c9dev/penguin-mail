@@ -51,6 +51,8 @@ async fn demo_view() -> (Rc<CalendarView>, Vec<Occurrence>) {
         propose: Box::new(|_, _| {}),
         next_event: Box::new(|| {}),
         waiting: Box::new(|_| {}),
+        open_task: Box::new(|_| {}),
+        tick_task: Box::new(|_| {}),
     };
     let view = CalendarView::new(Rc::clone(&core), |read| read(&Settings::default()), hooks);
     view.set_accounts(shown);
