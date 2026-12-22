@@ -351,7 +351,8 @@ public final class MainModel {
         self.mail = mail
         menu = MenuModel(
             source: { mail.menuCommands() }, calendar: { mail.calendarCommands() },
-            assistant: { mail.assistantMenu() }, textSize: { mail.textSizeCommands() })
+            assistant: { mail.assistantMenu() }, textSize: { mail.textSizeCommands() },
+            flagColors: { mail.flagColorCommands() })
         assistant = AssistantModel(mail: mail)
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)

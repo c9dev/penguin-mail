@@ -115,6 +115,7 @@ struct MenuBar: Commands {
         }
         CommandMenu(tr("Message")) {
             items(.message)
+            flagColorItems()
         }
         CommandGroup(after: .newItem) {
             Button(tr("Check for Mail")) { core?.mail.checkMail(account: nil) }
@@ -140,6 +141,28 @@ struct MenuBar: Commands {
                 .optionalShortcut(keyboardShortcut(command.key))
                 .disabled(!(target?.menuIsOn(command.id) ?? false))
             }
+        }
+    }
+
+    /// Flag Color: the seven colors with Rust's names and chords
+    /// (Option-Command-1 to 7, as in Mail), then Clear Flag.
+    @ViewBuilder private func flagColorItems() -> some View {
+        if let model = core?.main.menu, !model.flagColorCommands.isEmpty {
+            Menu(tr("Flag Color")) {
+                ForEach(model.flagColorCommands, id: \.title) { command in
+                    Button(command.title) {
+                        guard let target else { return }
+                        Task { await target.menuFlagColor(command.color) }
+                    }
+                    .optionalShortcut(keyboardShortcut(command.key))
+                }
+                Divider()
+                Button(tr("Clear Flag")) {
+                    guard let target else { return }
+                    Task { await target.menuFlagColor(nil) }
+                }
+            }
+            .disabled(!(target?.menuFlagColorIsOn ?? false))
         }
     }
 

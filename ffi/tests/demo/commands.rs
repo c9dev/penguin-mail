@@ -5,7 +5,8 @@ use std::sync::Arc;
 
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
-    CommandId, DockRowKind, KeyPlanData, KeyPressData, LetterAction, MenuCommandData, MenuKind,
+    CommandId, DockRowKind, FlagColorKind, KeyPlanData, KeyPressData, LetterAction, MenuCommandData,
+    MenuKind,
 };
 
 fn press(key_code: u16, characters: &str, command: bool, shift: bool) -> KeyPressData {
@@ -265,6 +266,36 @@ fn the_text_size_commands_carry_the_tables_keys() {
             ],
             "{mode:?}"
         );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn flag_color_carries_option_command_one_to_seven() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let running = Running::open(mode);
+        let commands = running.mail.flag_color_commands();
+        let colors: Vec<_> = commands.iter().map(|c| c.color).collect();
+        assert_eq!(
+            colors,
+            [
+                FlagColorKind::Red,
+                FlagColorKind::Orange,
+                FlagColorKind::Yellow,
+                FlagColorKind::Green,
+                FlagColorKind::Blue,
+                FlagColorKind::Purple,
+                FlagColorKind::Gray,
+            ],
+            "{mode:?}"
+        );
+        assert_eq!(commands[0].title, "Red", "{mode:?}");
+        for (number, command) in commands.iter().enumerate() {
+            let key = command.key.clone().expect("every color has a chord");
+            assert_eq!(key.key, (number + 1).to_string(), "{mode:?}: {}", command.title);
+            assert!(key.command && key.option && !key.shift, "{mode:?}: {key:?}");
+        }
         running.mail.close();
     }
 }

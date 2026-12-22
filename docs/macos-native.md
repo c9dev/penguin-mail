@@ -389,9 +389,9 @@ Parity means what works in the GTK app on macOS today. What is missing,
 with what it costs, so the owner can order it. Each has a task in
 `docs/superpowers/plans/2026-12-15-macos-full-swiftui.md` (J19 onward).
 
-- **Go to Mailbox 1 to 9 and the Flag Color keys.** The GTK app binds
-  Alt+1..9 and Control+Alt+1..7. The Mac has Flag Color in the row menu and
-  no numbered mailboxes. (J19)
+- **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
+  numbered mailboxes. Flag Color is in the Message menu with
+  Option-Command-1 to 7, as in Mail. (J19)
 - **The Sent question when trashing from a smart mailbox.** "Also Move Sent
   Messages to Trash?" is not asked on the Mac, so the Sent copies stay and the
   conversation can stay in the smart mailbox. (J20)

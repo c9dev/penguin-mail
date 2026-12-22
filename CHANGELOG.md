@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Mac app's Message menu has Flag Color, with Option-Command-1 to 7 for the seven colors, as in Mail.
 - In the Mac app, a banner over All Inboxes says how many sent messages have had no reply, with Review to see them and a button that hides it until the next launch.
 - The Mac app now says what the Linux app says on its own: that archiving made an Archive folder on the server, that Gmail is holding an action up, that a server refused a rule that waited (and asks before such a rule replaces your own server rules), and that your preferences could not be read. Changing the language offers a Restart button.
 - In the Mac app's Settings > AI, a model that is only another name for a model, such as a "latest" name, carries an "alias" mark, as in the Linux app.

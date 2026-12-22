@@ -430,7 +430,7 @@ missing = [
 ]
 
 [files."app/src/ui/conversation.rs"]
-why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift; linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag, and the Control+Alt+1..7 flag color keys (follow-up J19)."
+why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
 linux_only = [
     "Customize Toolbar…",
 ]
@@ -458,8 +458,6 @@ mac_has = [
     "Reply All (Ctrl+Shift+R)",
     "Several Conversations Selected",
     "Unflag (Ctrl+Shift+L)",
-]
-missing = [
     "{color} (Ctrl+Alt+{number})",
 ]
 

@@ -17,6 +17,9 @@ public final class MenuModel {
     public private(set) var assistant: AssistantMenuData
     /// What Rust offers the View menu's text size items now.
     public private(set) var textSizeCommands: [TextSizeCommandData] = []
+    /// The Message menu's Flag Color items, with Rust's names and keys.
+    public private(set) var flagColorCommands: [FlagColorCommandData] = []
+    @ObservationIgnored private let flagColorSource: () -> [FlagColorCommandData]
     @ObservationIgnored private let textSizeSource: () -> [TextSizeCommandData]
     @ObservationIgnored private let assistantSource: () -> AssistantMenuData
     @ObservationIgnored private let source: () -> [MenuCommandData]
@@ -35,9 +38,11 @@ public final class MenuModel {
         source: @escaping () -> [MenuCommandData],
         calendar: @escaping () -> [CalendarCommandData] = { [] },
         assistant: @escaping () -> AssistantMenuData = { AssistantMenuData(title: "Assistant", key: nil) },
-        textSize: @escaping () -> [TextSizeCommandData] = { [] }
+        textSize: @escaping () -> [TextSizeCommandData] = { [] },
+        flagColors: @escaping () -> [FlagColorCommandData] = { [] }
     ) {
         self.source = source
+        self.flagColorSource = flagColors
         self.calendarSource = calendar
         self.assistantSource = assistant
         self.textSizeSource = textSize
@@ -51,6 +56,7 @@ public final class MenuModel {
         calendarCommands = calendarSource()
         assistant = assistantSource()
         textSizeCommands = textSizeSource()
+        flagColorCommands = flagColorSource()
         reads += 1
     }
 
@@ -238,6 +244,16 @@ public protocol MenuTarget: AnyObject {
     /// Makes the text of the conversation shown bigger (1), smaller (-1)
     /// or normal (0).
     func menuStepTextSize(_ step: Int32) async
+    /// Flags the selection, or the conversation shown, in `color`; nil
+    /// clears the flag.
+    func menuFlagColor(_ color: FlagColorKind?) async
+    /// Whether Flag Color applies to what the window shows.
+    var menuFlagColorIsOn: Bool { get }
+}
+
+extension MenuTarget {
+    public func menuFlagColor(_ color: FlagColorKind?) async {}
+    public var menuFlagColorIsOn: Bool { false }
 }
 
 public enum FindStep: Sendable {
@@ -267,6 +283,14 @@ extension MainModel: MenuTarget {
 
     public func menuStepTextSize(_ step: Int32) async {
         await conversation.stepTextSize(step)
+    }
+
+    public func menuFlagColor(_ color: FlagColorKind?) async {
+        if let color { await perform(.flagColor(color: color)) } else { await perform(.clearFlag) }
+    }
+
+    public var menuFlagColorIsOn: Bool {
+        commands.states.isEmpty ? hasTarget : commands.isOn(.flagColor)
     }
 }
 
@@ -301,6 +325,12 @@ extension MessageModel: MenuTarget {
     public func menuTitle(_ id: CommandId, or fallback: String) -> String {
         id == .toggleFlag ? (flagged ? tr("Unflag") : tr("Flag")) : fallback
     }
+
+    public func menuFlagColor(_ color: FlagColorKind?) async {
+        if let color { await perform(.flagColor(color: color)) } else { await perform(.clearFlag) }
+    }
+
+    public var menuFlagColorIsOn: Bool { true }
 
     public func menuFind(_ step: FindStep) async {
         await conversation.menuFind(step)

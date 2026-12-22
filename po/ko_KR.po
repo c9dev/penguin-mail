@@ -15998,15 +15998,15 @@ msgstr "날짜로 이동"
 msgid "Allow Categorize Sender"
 msgstr "발신자 분류"
 
-#: ffi/src/commands.rs:153
+#: ffi/src/commands.rs:155
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:154
+#: ffi/src/commands.rs:156
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:157
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "기본 글자 크기"

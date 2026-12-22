@@ -14934,15 +14934,15 @@ msgstr "Go to Date…"
 msgid "Allow Categorize Sender"
 msgstr "Allow Categorise Sender"
 
-#: ffi/src/commands.rs:153
+#: ffi/src/commands.rs:155
 msgid "Make Text Bigger"
 msgstr "Make Text Bigger"
 
-#: ffi/src/commands.rs:154
+#: ffi/src/commands.rs:156
 msgid "Make Text Smaller"
 msgstr "Make Text Smaller"
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:157
 msgid "Normal Text Size"
 msgstr "Normal Text Size"
 

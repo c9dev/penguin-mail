@@ -115,6 +115,8 @@ public final class MessageModel {
             undoToken = outcome.undo
             // One conversation's flag only turns over.
             if command == .toggleFlag { flaggedHere = !wasFlagged }
+            if case .flagColor = command { flaggedHere = true }
+            if command == .clearFlag { flaggedHere = false }
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }

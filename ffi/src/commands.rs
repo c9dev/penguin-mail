@@ -14,9 +14,11 @@ use mailrs_client::shortcuts::letters::{self, Letter};
 use mailrs_client::shortcuts::mac::Press;
 use mailrs_client::shortcuts::{Argument, Place, lines_for, names};
 use mailrs_client::tray_menu::{DockKind, dock_rows};
+use mailrs_domain::FlagColor;
 use mailrs_domain::translate::gettext;
 
 use crate::actions::CommandId;
+use crate::listing::FlagColorKind;
 use crate::settings::KeyPressData;
 use crate::{FfiError, PenguinMail};
 
@@ -187,12 +189,18 @@ fn title(id: CommandId) -> String {
 /// the action with Command in it, which a menu can carry. Single letters
 /// and sequences are keys of the main window's own.
 fn key_for(map: &Keymap, action: &str) -> Option<KeyEquivalentData> {
+    key_with(map, action, None)
+}
+
+/// [`key_for`], for the key that hands `action` this `argument`, such as
+/// the color of Flag Color.
+fn key_with(map: &Keymap, action: &str, argument: Option<Argument>) -> Option<KeyEquivalentData> {
     lines_for(map.preset())
         .flat_map(|line| line.keys)
         .filter(|k| {
             k.action == action
                 && !k.letter
-                && k.argument.is_none()
+                && k.argument == argument
                 && matches!(k.place, Place::Main | Place::Both)
         })
         .find_map(|k| {
@@ -288,8 +296,34 @@ fn letter_in(
     (action, pending)
 }
 
+/// One color of the Message menu's Flag Color, with its name and the key
+/// Rust's table gives it (Option-Command-1 to 7, as in Mail).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FlagColorCommandData {
+    pub color: FlagColorKind,
+    pub title: String,
+    pub key: Option<KeyEquivalentData>,
+}
+
+fn flag_color_commands_in(map: &Keymap) -> Vec<FlagColorCommandData> {
+    FlagColor::ALL
+        .into_iter()
+        .map(|color| FlagColorCommandData {
+            color: color.into(),
+            title: color.name(),
+            key: key_with(map, "win.flag-color", Some(Argument::Text(color.as_str()))),
+        })
+        .collect()
+}
+
 #[uniffi::export]
 impl PenguinMail {
+    /// The seven colors of Flag Color, with the key each shows, read again
+    /// after a `SettingsChanged` that names the shortcuts.
+    pub fn flag_color_commands(&self) -> Vec<FlagColorCommandData> {
+        flag_color_commands_in(&KEYMAP.read().unwrap_or_else(|e| e.into_inner()))
+    }
+
     /// Every command of the menu bar, with the key each shows, read again
     /// after a `SettingsChanged` that names the shortcuts.
     pub fn menu_commands(&self) -> Vec<MenuCommandData> {

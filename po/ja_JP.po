@@ -16105,15 +16105,15 @@ msgstr "日付へ移動"
 msgid "Allow Categorize Sender"
 msgstr "差出人のカテゴリを設定"
 
-#: ffi/src/commands.rs:153
+#: ffi/src/commands.rs:155
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:154
+#: ffi/src/commands.rs:156
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:157
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "標準の文字サイズ"

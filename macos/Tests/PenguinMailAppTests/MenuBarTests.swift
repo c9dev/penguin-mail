@@ -66,6 +66,32 @@ struct MenuBarTests {
         #expect(commands.map { $0.key?.key } == ["+", "-", "0"])
     }
 
+    @Test func flagColorHasRustsColorsAndKeys() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let commands = model.menu.flagColorCommands
+        #expect(commands.map(\.color) == [.red, .orange, .yellow, .green, .blue, .purple, .gray])
+        #expect(commands.map(\.title) == mail.flagColorCommands().map(\.title), "Rust's words")
+        #expect(
+            commands.allSatisfy { $0.key?.command == true && $0.key?.option == true },
+            "Option-Command, as in Mail")
+        #expect(commands.map { $0.key?.key } == ["1", "2", "3", "4", "5", "6", "7"])
+    }
+
+    @Test func flagColorFlagsTheSelectionAndClearFlagTakesItOff() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await until("the rows") { !model.rows.isEmpty }
+        #expect(!model.menuFlagColorIsOn, "nothing selected")
+        let key = model.rows[0].key
+        model.select(thread: key, byReader: true)
+        try await until("a target") { model.menuFlagColorIsOn }
+        await model.menuFlagColor(.green)
+        try await until("a green flag") { model.row(key)?.flag == .green }
+        await model.menuFlagColor(nil)
+        try await until("no flag") { model.row(key)?.flag == nil }
+    }
+
     @Test func aTextSizeCommandSizesTheConversationShown() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
