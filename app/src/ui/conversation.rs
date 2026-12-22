@@ -509,6 +509,8 @@ pub struct ConversationView {
     card_host: Rc<CardHost>,
     /// One strip for each open task made from this conversation.
     pub task_strips: gtk::Box,
+    /// The band [`Self::task_strips`] sits in, shown while it holds one.
+    pub task_band: adw::Clamp,
     /// The card above that, shown when gpg has something to say about the
     /// message.
     seal: Rc<PgpCard>,
@@ -561,6 +563,11 @@ pub struct ConversationView {
     /// Counts the threads asked for, so a store read that answers after a
     /// later click can tell it lost.
     loading: Cell<u64>,
+    /// The thread on its way into this view, until it shows or the view
+    /// clears. Keys and buttons act on it, not on the thread being left.
+    loading_for: RefCell<Option<Target>>,
+    /// When the page was last drawn again after a crash.
+    crash_redraw: Cell<Option<std::time::Instant>>,
     scroll_to: RefCell<Option<String>>,
     /// The message the page scrolled to once parsed. Pictures arriving
     /// later can push it down, so it is scrolled to again when the load
@@ -692,6 +699,7 @@ impl ConversationView {
         };
         let queued = QueuedCard::new();
         let web_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        super::narrow_with_page(&web_box);
         web_box.append(&queued.widget);
         web_box.append(&list_banner);
         web_box.append(&banner);
@@ -700,9 +708,9 @@ impl ConversationView {
         let task_strips = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["tk-strips"])
-            .visible(false)
             .build();
-        web_box.append(&task_strips);
+        let task_band = super::page_column(&task_strips, "task-area");
+        web_box.append(&task_band);
         // The event card sits inside the message that carries the
         // invitation, laid over the place the page keeps for it.
         let card_host = CardHost::new(&webview, &card.widget);
@@ -991,6 +999,7 @@ impl ConversationView {
             card,
             card_host,
             task_strips,
+            task_band,
             seal,
             translate,
             queued,
@@ -1013,6 +1022,8 @@ impl ConversationView {
             filter: RefCell::new(None),
             open: RefCell::new(None),
             loading: Cell::new(0),
+            loading_for: RefCell::new(None),
+            crash_redraw: Cell::new(None),
             scroll_to: RefCell::new(None),
             scrolled: RefCell::new(None),
             loads: Cell::new(0),
@@ -1080,7 +1091,11 @@ impl ConversationView {
                 // conversation as it was. A page that went before it was
                 // parsed is not drawn again, or it would end the process
                 // in a loop.
-                if parsed {
+                // A page that crashes again soon after its redraw is drawing
+                // the crash itself, a broken image for one, and stays blank.
+                let now = std::time::Instant::now();
+                if parsed && may_redraw_after_crash(view.crash_redraw.get(), now) {
+                    view.crash_redraw.set(Some(now));
                     view.render(false);
                 }
             }
@@ -1505,6 +1520,7 @@ impl ConversationView {
     pub fn clear(&self) {
         super::link_preview::clear(&self.webview);
         self.find.close();
+        *self.loading_for.borrow_mut() = None;
         *self.open.borrow_mut() = None;
         self.refuse_held();
         self.stack.set_visible_child_name(self.empty_page());
@@ -1612,6 +1628,16 @@ impl ConversationView {
         let ticket = self.loading.get() + 1;
         self.loading.set(ticket);
         ticket
+    }
+
+    /// Notes the thread now on its way into this view.
+    pub fn loading_thread(&self, target: Target) {
+        *self.loading_for.borrow_mut() = Some(target);
+    }
+
+    /// The thread on its way into this view, if one is.
+    pub fn loading_target(&self) -> Option<Target> {
+        self.loading_for.borrow().clone()
     }
 
     /// Whether `ticket` is still the latest thread asked for.
@@ -1892,6 +1918,7 @@ impl ConversationView {
         self.find.close();
         // The card belongs to the thread that is leaving.
         self.translate.hide();
+        *self.loading_for.borrow_mut() = None;
         *self.open.borrow_mut() = Some(thread);
         // What the page before asked for belongs to the thread before.
         self.refuse_held();
@@ -2272,11 +2299,6 @@ impl ConversationView {
     /// On phone widths, secondary actions move into the "more" menu.
     pub fn set_compact(&self, compact: bool) {
         self.compact.set(compact);
-        if compact {
-            self.task_strips.add_css_class("narrow");
-        } else {
-            self.task_strips.remove_css_class("narrow");
-        }
         self.follow_holds();
     }
 
@@ -2680,6 +2702,15 @@ pub(crate) fn check_custom_theme_accent() {
     );
 }
 
+/// How soon after a redraw a page that crashes again stays as it is.
+const CRASH_REDRAW_GAP: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Whether a page that crashed at `now` is drawn again, given when it was
+/// last drawn after a crash.
+fn may_redraw_after_crash(last: Option<std::time::Instant>, now: std::time::Instant) -> bool {
+    last.is_none_or(|last| now.saturating_duration_since(last) >= CRASH_REDRAW_GAP)
+}
+
 /// Which way a menu opened at `x` grows: rightwards from a point in the
 /// left half of a view `width` wide, leftwards from one in the right half,
 /// so it stays inside a narrow window instead of running past its edge.
@@ -2693,7 +2724,21 @@ fn opens_towards(x: i32, width: i32) -> gtk::Align {
 
 #[cfg(test)]
 mod tests {
-    use super::{opens_towards, parse_link_uri, parse_menu_uri, script_id};
+    use super::{
+        CRASH_REDRAW_GAP, may_redraw_after_crash, opens_towards, parse_link_uri, parse_menu_uri,
+        script_id,
+    };
+
+    #[test]
+    fn a_page_that_crashes_again_at_once_is_not_drawn_again() {
+        let first = std::time::Instant::now();
+        assert!(may_redraw_after_crash(None, first));
+        assert!(!may_redraw_after_crash(Some(first), first));
+        assert!(may_redraw_after_crash(
+            Some(first),
+            first + CRASH_REDRAW_GAP
+        ));
+    }
 
     #[test]
     fn menu_and_link_uris_decode_imap_pop3_and_microsoft_ids() {

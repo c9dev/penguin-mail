@@ -11,6 +11,8 @@ use mailrs_client::notify;
 mod macos;
 #[cfg(target_os = "macos")]
 use macos::Desktop;
+#[cfg(any(windows, test))]
+mod toast_text;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]

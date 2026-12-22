@@ -222,7 +222,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             // left `mailbox` whatever happens to their labels.
             relocated.extend(landed.iter().map(|(from, to)| Relocated {
                 from: from.clone(),
-                to: to.clone(),
+                to: to.clone().into(),
             }));
             if to == boxes.all {
                 // Back in All Mail, the message takes the labels the ops

@@ -657,6 +657,10 @@ impl CalendarService for AnyCalendar {
         forward_dav!(AnyCalendar, self, share_file(file_id, email))
     }
 
+    async fn delete_file(&self, file_id: &str) -> Result<(), BackendError> {
+        forward_dav!(AnyCalendar, self, delete_file(file_id))
+    }
+
     async fn move_event(
         &self,
         event: &model::Event,

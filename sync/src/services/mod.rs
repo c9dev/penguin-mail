@@ -167,7 +167,33 @@ pub struct Unapplied {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relocated {
     pub from: String,
-    pub to: Location,
+    pub to: Landed,
+}
+
+/// A moved message's place, in the words of the server that moved it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Landed {
+    /// An IMAP mailbox, UIDVALIDITY and UID.
+    At(Location),
+    /// An item id the server gave the message, as Exchange does, and the
+    /// folder that holds it. The id is the remote ref's text as it is.
+    Item { id: String, mailbox: String },
+}
+
+impl Landed {
+    /// The mailbox that holds the message.
+    pub fn mailbox(&self) -> &str {
+        match self {
+            Landed::At(at) => &at.mailbox,
+            Landed::Item { mailbox, .. } => mailbox,
+        }
+    }
+}
+
+impl From<Location> for Landed {
+    fn from(at: Location) -> Landed {
+        Landed::At(at)
+    }
 }
 
 /// Where a mail backend's feed of changes stands, in that backend's own
@@ -1783,6 +1809,9 @@ pub trait CalendarService: Send + Sync + 'static {
         file_id: &str,
         email: &str,
     ) -> impl Future<Output = Result<(), BackendError>> + Send;
+
+    /// Deletes the file `file_id` the app uploaded.
+    fn delete_file(&self, file_id: &str) -> impl Future<Output = Result<(), BackendError>> + Send;
 
     /// Moves `event` from its calendar to `destination` on the same
     /// account, a series with its changed occurrences, and mails its

@@ -306,6 +306,8 @@ pub trait GmailApi: Send + Sync + 'static {
         file_id: &str,
         email: &str,
     ) -> impl Future<Output = Result<(), GmailError>> + Send;
+    /// Deletes the Drive file `file_id`, one the app uploaded.
+    fn delete_file(&self, file_id: &str) -> impl Future<Output = Result<(), GmailError>> + Send;
     /// How full the Google account's storage is. Needs `drive.file`.
     fn drive_storage(
         &self,
@@ -618,6 +620,10 @@ impl GmailApi for AccountClient {
 
     async fn share_file(&self, file_id: &str, email: &str) -> Result<(), GmailError> {
         self.client.share_file(file_id, email).await
+    }
+
+    async fn delete_file(&self, file_id: &str) -> Result<(), GmailError> {
+        self.client.delete_drive_file(file_id).await
     }
 
     async fn drive_storage(&self) -> Result<mailrs_gmail::DriveStorage, GmailError> {

@@ -55,12 +55,15 @@ mod assistant;
 mod attachments;
 mod cards;
 mod categories;
+#[cfg(test)]
+pub(crate) mod checks;
 mod column_width;
 mod customize_mailboxes;
 #[cfg(test)]
 pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
+mod editing;
 mod export;
 mod flags;
 mod followup;
@@ -169,6 +172,8 @@ pub struct MainWindow {
     /// back to the space it showed last.
     space_restored: Cell<bool>,
     startup_account_applied: Cell<bool>,
+    /// The drafts being opened or open in a composer.
+    editing: editing::Editing<crate::ui::composer::Composer>,
     sidebar: Rc<Sidebar>,
     list: Rc<ThreadList>,
     conversation: Rc<ConversationView>,
@@ -179,6 +184,9 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
+    /// The address the browser sign-in under way opened, so another press
+    /// of Sign In opens it again after the tab was closed.
+    sign_in_url: RefCell<Option<String>>,
     /// A reply or forward is waiting for its message's body to arrive, so
     /// pressing the button again does not open a second composer.
     answer_waits: Cell<bool>,
@@ -1206,6 +1214,7 @@ impl MainWindow {
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
+                editing: editing::Editing::default(),
                 sidebar,
                 list,
                 conversation,
@@ -1216,6 +1225,7 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
+                sign_in_url: RefCell::new(None),
                 answer_waits: Cell::new(false),
                 emptying: Cell::new(false),
                 reading: RefCell::default(),
@@ -1984,6 +1994,7 @@ impl MainWindow {
 
     /// Puts one account's inbox on screen and selects its sidebar row.
     pub fn show_inbox_of(self: &Rc<Self>, account_id: AccountId) {
+        self.show_mail();
         let inbox = Mailbox::Standard {
             account_id,
             which: crate::ui::Standard::Inbox,
@@ -2258,6 +2269,21 @@ impl MainWindow {
                 }
             });
         });
+    }
+
+    /// Whether the window holds something the person has not finished:
+    /// a dialog is up, such as the editor of an event, a rule or a
+    /// signature, or a task's text is open in its pane.
+    pub fn unfinished(&self) -> bool {
+        self.window.visible_dialog().is_some() || self.tasks.text_open()
+    }
+
+    /// The window a question about `view` comes up over: the one the view
+    /// is in, which for a conversation in a window of its own is not the
+    /// main one.
+    pub(in crate::ui::window) fn parent_of(&self, view: &ConversationView) -> gtk::Window {
+        view.window()
+            .unwrap_or_else(|| self.window.clone().upcast())
     }
 
     /// The account the reader is looking at: the open conversation's, else
@@ -3039,7 +3065,7 @@ impl MainWindow {
     fn go_to_mailbox(self: &Rc<Self>, position: usize) {
         let Some(mailbox) = self
             .sidebar
-            .mailboxes()
+            .shown_mailboxes()
             .get(position.saturating_sub(1))
             .cloned()
         else {
@@ -3298,6 +3324,11 @@ impl MainWindow {
         let Some(sync) = self.core.account(account_id) else {
             return;
         };
+        let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
+            editing::Ask::Free(claim) => claim,
+            editing::Ask::Open(composer) => return composer.window().present(),
+            editing::Ask::Loading => return,
+        };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let (s, m) = (sync.clone(), message.id.clone());
@@ -3412,6 +3443,7 @@ impl MainWindow {
             let Some(composer) = app.open_composer(draft, Signature::AsWritten) else {
                 return;
             };
+            claim.keep(&composer);
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
             if let Some(id) = reopened {
@@ -3706,12 +3738,25 @@ impl MainWindow {
             };
         }
         if self.authorizing.replace(true) {
-            return;
+            // The first wait goes on listening for the browser, so the
+            // same address works again once the tab is gone.
+            let url = self.sign_in_url.borrow().clone();
+            if let Some(url) = url {
+                gtk::UriLauncher::new(&url).launch(
+                    Some(&self.window),
+                    gio::Cancellable::NONE,
+                    |_| {},
+                );
+            }
+            return self.toast(&gettext("Continue in your browser"));
         }
         let (urls, opened) = async_channel::unbounded::<String>();
-        let window = self.window.clone();
+        let (window, this) = (self.window.clone(), Rc::downgrade(self));
         glib::spawn_future_local(async move {
             while let Ok(url) = opened.recv().await {
+                if let Some(this) = this.upgrade() {
+                    this.sign_in_url.replace(Some(url.clone()));
+                }
                 gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
             }
         });
@@ -3757,6 +3802,7 @@ impl MainWindow {
                 Err(err) => this.toast(&err.to_string()),
             }
             this.authorizing.set(false);
+            this.sign_in_url.replace(None);
         });
     }
 
@@ -4023,7 +4069,8 @@ impl MainWindow {
             if let (Some(win), Some(at)) = (weak.upgrade(), parameter.and_then(|p| p.get::<i64>()))
                 && win.runs_here("remind-at")
             {
-                win.remind(at);
+                let view = Rc::clone(&win.conversation);
+                win.remind(&view, at);
             }
         });
         self.actions.add_action(&remind_at);
@@ -4476,13 +4523,10 @@ impl MainWindow {
         GtkWindowExt::focus(&self.window).is_some_and(|focus| crate::web::holds_focus(&focus))
     }
 
+    /// Whether a letter key may not act on the page: a dialog is up, or the
+    /// focus is in a text field or a popover.
     fn typing(&self) -> bool {
-        let Some(focus) = GtkWindowExt::focus(&self.window) else {
-            return false;
-        };
-        focus.is::<gtk::Text>()
-            || focus.is::<gtk::TextView>()
-            || focus.dynamic_cast_ref::<gtk::Editable>().is_some()
+        !super::letters_free(Some(self.window.clone().upcast()))
     }
 
     fn compose_new(self: &Rc<Self>) {
@@ -4503,6 +4547,10 @@ impl MainWindow {
     /// Opens a thread from outside the window, such as a notification, and
     /// answers it when `then` asks for that.
     pub fn reveal(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
+        self.show_mail();
+        // The click names a thread; the Startup account must not pull the
+        // window to another inbox after it.
+        self.startup_account_applied.set(true);
         self.list.filters.clear();
         // Selecting a row before the list's rows land finds nothing, so
         // the feed holds the thread until the first page is on screen.
@@ -4513,6 +4561,16 @@ impl MainWindow {
     /// list holds its row, and answers it when `then` asks for that.
     fn select_revealed(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
         self.list.select(account_id, &thread_id, None);
+        let listed = self
+            .list
+            .selected_rows()
+            .iter()
+            .any(|row| row.account_id == account_id && row.id == thread_id);
+        if !listed {
+            // The chosen category or a filter hides the mail the click is
+            // about, so no row holds it: open it without one.
+            self.open_invitation_mail(account_id, thread_id.clone());
+        }
         if then == Reveal::Reply {
             let this = Rc::clone(self);
             glib::spawn_future_local(async move {
@@ -4804,11 +4862,12 @@ impl MainWindow {
     /// answer for a conversation the person has left is dropped.
     pub(super) fn refresh_task_strips(self: &Rc<Self>) {
         let strips = self.conversation.task_strips.clone();
+        let band = self.conversation.task_band.clone();
         let Some((account_id, thread_id)) = self
             .conversation
             .read(|open| (open.account_id, open.thread_id.clone()))
         else {
-            strips.set_visible(false);
+            band.set_visible(false);
             self.conversation.set_task_added(false);
             return;
         };
@@ -4844,7 +4903,7 @@ impl MainWindow {
                 ));
             }
             let any = strips.first_child().is_some();
-            strips.set_visible(any);
+            band.set_visible(any);
             this.conversation.set_task_added(any);
         });
     }
@@ -5544,10 +5603,7 @@ impl PressEffects for Pressing {
         );
         // The question belongs over the window it was asked in, which for
         // a detached conversation is not the main one.
-        let parent = self
-            .view
-            .window()
-            .unwrap_or_else(|| self.window.window.clone().upcast());
+        let parent = self.window.parent_of(&self.view);
         Box::pin(async move { asked.ask(&parent).await })
     }
 
@@ -5664,6 +5720,31 @@ fn sender_is_vip(view: &ConversationView, settings: &Settings) -> bool {
 /// file name cannot hold becomes `_`, a reserved device name such as
 /// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
 fn attachment_name(name: &str) -> String {
+    shortened(sanitized_name(name))
+}
+
+/// Longest attachment name kept, in bytes: file systems take 255, and
+/// `unique_path` may add " (2)" to it.
+const NAME_BYTES: usize = 240;
+
+/// Cuts `name` to [`NAME_BYTES`] at a character boundary of its stem and
+/// keeps its extension, so a long name still opens with the right program.
+fn shortened(name: String) -> String {
+    if name.len() <= NAME_BYTES {
+        return name;
+    }
+    let (stem, ext) = match name.rfind('.') {
+        Some(at) if at > 0 && name.len() - at <= 32 => name.split_at(at),
+        _ => (name.as_str(), ""),
+    };
+    let mut end = NAME_BYTES - ext.len();
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}{ext}", stem[..end].trim_end_matches([' ', '.']))
+}
+
+fn sanitized_name(name: &str) -> String {
     if !cfg!(windows) {
         let clean: String = name
             .chars()
@@ -5868,6 +5949,16 @@ mod tests {
         assert_eq!(reply_wait(2, true, false, true), ReplyWait::Reply);
         assert_eq!(reply_wait(3, false, true, false), ReplyWait::Stop);
         assert_eq!(reply_wait(20, true, true, false), ReplyWait::GiveUp);
+    }
+
+    #[test]
+    fn a_long_attachment_name_is_cut_in_its_stem_and_keeps_its_extension() {
+        let name = format!("{}.pdf", "文".repeat(100));
+        let kept = attachment_name(&name);
+        assert!(kept.len() <= 240, "{} bytes", kept.len());
+        assert!(kept.ends_with(".pdf"));
+        assert!(kept.starts_with('文'));
+        assert_eq!(attachment_name("short.pdf"), "short.pdf");
     }
 
     #[cfg(not(windows))]

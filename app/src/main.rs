@@ -84,7 +84,7 @@ fn usage() -> String {
 /// runtime's own table before main runs. `_wputenv_s` updates that table;
 /// `set_var` still runs so children see the variable too.
 #[cfg(target_os = "windows")]
-fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
+pub(crate) fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
     use std::os::windows::ffi::OsStrExt;
     unsafe { std::env::set_var(name, &value) };
     let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
@@ -426,6 +426,12 @@ fn main() -> glib::ExitCode {
         && gio_app.is_remote()
     {
         gio_app.activate_action(action, Some(parameter));
+        // The call only queues for the bus thread. Without the flush the
+        // process can end first and the running copy never hears of the
+        // file or link.
+        if let Some(bus) = gio_app.dbus_connection() {
+            let _ = bus.flush_sync(gio::Cancellable::NONE);
+        }
         return glib::ExitCode::SUCCESS;
     }
     let code = gio_app.run_with_args(&args[..1]);
@@ -644,6 +650,17 @@ mod tests {
     #[cfg(unix)]
     use super::path_from_variant;
     use super::{FileKind, NamedFile, file_kind, named_file};
+
+    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
+    /// language choice reaches gettext through it.
+    #[cfg(windows)]
+    #[test]
+    fn putenv_reaches_the_c_runtimes_getenv() {
+        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
+        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
+        assert!(!found.is_null());
+        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
+    }
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")

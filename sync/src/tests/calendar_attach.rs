@@ -443,3 +443,51 @@ async fn a_file_the_person_keeps_to_themselves_is_not_shared() {
         1
     );
 }
+
+#[tokio::test]
+async fn a_file_taken_off_while_it_uploads_is_neither_attached_nor_shared() {
+    let h = harness().await;
+    h.fake.with(|s| s.calendars = vec![primary()]);
+    let dir = tempfile::tempdir().unwrap();
+    let path = file(dir.path(), "Notes.txt", "bring the slides");
+    let copy = copy(&h);
+    copy.refresh(h.account_id, NOW).await.unwrap();
+    let with_file = Event {
+        guests: vec![guest("ann@example.com", false)],
+        ..review(vec![waiting(&path)])
+    };
+    copy.save(h.account_id, with_file.clone()).await.unwrap();
+
+    let mut upload = h.fake.hold("drive.files.create");
+    let account_id = h.account_id;
+    let send = copy.send(account_id);
+    let take_off = async {
+        upload.entered().await;
+        // The person opens the event, removes the file and saves.
+        copy.save(
+            account_id,
+            Event {
+                attachments: Some(Vec::new()),
+                ..with_file.clone()
+            },
+        )
+        .await
+        .unwrap();
+        upload.release();
+    };
+    let (sent, ()) = tokio::join!(send, take_off);
+    sent.unwrap();
+    copy.send(account_id).await.unwrap();
+
+    let shares = h.fake.with(|s| s.drive_shares.clone());
+    assert!(
+        shares.is_empty(),
+        "shared a file the person took off: {shares:?}"
+    );
+    let on_google = on_google(&h, "pmreview0123").unwrap();
+    assert!(on_google.attachments.unwrap_or_default().is_empty());
+    let kept = stored(&h, "pmreview0123").await.unwrap();
+    assert!(kept.attachments.unwrap_or_default().is_empty());
+    assert_eq!(queued(&h).await, 0);
+    assert_eq!(h.fake.with(|s| s.drive_deleted.clone()), ["drive1"]);
+}
