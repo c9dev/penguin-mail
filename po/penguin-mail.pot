@@ -228,11 +228,11 @@ msgstr ""
 msgid "Task: {title}"
 msgstr ""
 
-#: app/src/app/updates.rs:143
+#: app/src/app/updates.rs:142
 msgid "Penguin Mail {version} is up to date"
 msgstr ""
 
-#: app/src/app/updates.rs:153
+#: app/src/app/updates.rs:152
 msgid "Could not reach GitHub to check for updates"
 msgstr ""
 
@@ -2849,7 +2849,7 @@ msgstr[1] ""
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4782 app/src/ui/window/cards.rs:151
-#: app/src/ui/window/in_flight.rs:253 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
 msgstr ""
@@ -9678,15 +9678,15 @@ msgstr ""
 msgid "Could not remember that sender: {reason}"
 msgstr ""
 
-#: app/src/ui/window/in_flight.rs:316 app/src/ui/window/in_flight.rs:337
+#: app/src/ui/window/in_flight.rs:322 app/src/ui/window/in_flight.rs:343
 msgid "Undo will run when this finishes"
 msgstr ""
 
-#: app/src/ui/window/in_flight.rs:366
+#: app/src/ui/window/in_flight.rs:372
 msgid "Nothing to undo"
 msgstr ""
 
-#: app/src/ui/window/in_flight.rs:371
+#: app/src/ui/window/in_flight.rs:377
 msgid "{action} undone"
 msgstr ""
 
