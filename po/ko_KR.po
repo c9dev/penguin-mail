@@ -16067,13 +16067,13 @@ msgid "Header Fields"
 msgstr "항목 제거"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
@@ -16082,7 +16082,7 @@ msgstr "이탈리아어"
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
 #, fuzzy
 msgid "Bulleted List"
 msgstr "{list}을(를) 삭제했습니다."
@@ -16090,7 +16090,7 @@ msgstr "{list}을(를) 삭제했습니다."
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
 #, fuzzy
 msgid "Numbered List"
 msgstr "반복 횟수"
@@ -16124,25 +16124,25 @@ msgstr "보낸 사람"
 msgid "Remove Link"
 msgstr "제거"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #, fuzzy
 msgid "Strikethrough"
 msgstr "취소선(Ctrl+Shift+X)"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:23
 #, fuzzy
 msgid "Code"
 msgstr "코드 복사"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
 msgid "Increase Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:33
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:148
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "문단"

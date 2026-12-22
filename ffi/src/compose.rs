@@ -110,6 +110,8 @@ pub struct DraftData {
     pub sign: bool,
     pub encrypt: bool,
     pub receipt: bool,
+    /// Send as Plain Text: one text part, no HTML.
+    pub plain_only: bool,
     /// When a scheduled message goes out, as milliseconds since 1970.
     pub send_at: Option<i64>,
     /// Set while the message shows read-only.
@@ -505,6 +507,7 @@ impl Composing {
             sign: draft.sign,
             encrypt: draft.encrypt,
             receipt: draft.receipt,
+            plain_only: draft.plain_only,
             send_at: draft.send_at,
             locked: None,
             attachments: files
@@ -864,6 +867,7 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     draft.sign = data.sign;
     draft.encrypt = data.encrypt;
     draft.receipt = data.receipt;
+    draft.plain_only = data.plain_only;
     // The recipients choose the standard of an encrypted message, and the
     // sender's own holdings that of one only signed.
     draft.standard = composer.keys.standard(draft.encrypt);
@@ -1953,10 +1957,11 @@ mod tests {
         draft.sign = true;
         draft.encrypt = true;
         draft.receipt = true;
+        draft.plain_only = true;
         draft.send_at = Some(1_900_000_000_000);
         draft.markdown = "**hi**".into();
         let data = Composing::default().open_in(draft, None, ComposeFormat::Markdown);
-        assert!(data.sign && data.encrypt && data.receipt);
+        assert!(data.sign && data.encrypt && data.receipt && data.plain_only);
         assert_eq!(data.send_at, Some(1_900_000_000_000));
         assert_eq!(data.format, WritingFormat::Markdown);
         assert_eq!(data.markdown, "**hi**");

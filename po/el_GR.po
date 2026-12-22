@@ -16772,13 +16772,13 @@ msgid "Header Fields"
 msgstr "Αφαίρεση πεδίου"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
@@ -16787,7 +16787,7 @@ msgstr "Ιταλικά"
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
 #, fuzzy
 msgid "Bulleted List"
 msgstr "Διαγράφηκαν: {list}."
@@ -16795,7 +16795,7 @@ msgstr "Διαγράφηκαν: {list}."
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
 #, fuzzy
 msgid "Numbered List"
 msgstr "Αριθμός επαναλήψεων"
@@ -16829,25 +16829,25 @@ msgstr "Από"
 msgid "Remove Link"
 msgstr "Αφαίρεση"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #, fuzzy
 msgid "Strikethrough"
 msgstr "Διακριτή διαγραφή (Ctrl+Shift+X)"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:23
 #, fuzzy
 msgid "Code"
 msgstr "Αντιγραφή κωδικού"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
 msgid "Increase Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:33
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:144
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:148
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "Παράγραφος"

@@ -10,11 +10,13 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
     case increaseQuote, decreaseQuote
     case clear
     case writeInMarkdown, turnMarkdownIntoFormatting
+    case sendAsPlainText
 
     public var title: String {
         switch self {
         case .writeInMarkdown: tr("Write in Markdown")
         case .turnMarkdownIntoFormatting: tr("Turn Markdown into Formatting")
+        case .sendAsPlainText: tr("Send as Plain Text")
         case .bold: tr("Bold")
         case .italic: tr("Italic")
         case .strikethrough: tr("Strikethrough")
@@ -77,6 +79,7 @@ extension ComposeModel {
         case .clear: clearFormatting()
         case .writeInMarkdown: Task { await switchFormat(to: .markdown) }
         case .turnMarkdownIntoFormatting: Task { await formatMarkdown() }
+        case .sendAsPlainText: setPlainOnly(!plainOnly)
         default: break
         }
     }
@@ -93,6 +96,7 @@ extension ComposeModel {
         case .bulletedList: return body.paragraphKind == .bullet
         case .numberedList: return body.paragraphKind == .numbered
         case .writeInMarkdown: return format == .markdown
+        case .sendAsPlainText: return plainOnly
         default: return false
         }
     }
@@ -106,7 +110,7 @@ extension ComposeModel {
     public func canRun(_ command: FormatCommand) -> Bool {
         switch command {
         case .writeInMarkdown: phase == .editing && format == .rich
-        case .turnMarkdownIntoFormatting: phase == .editing
+        case .turnMarkdownIntoFormatting, .sendAsPlainText: phase == .editing
         default: canFormat
         }
     }
@@ -156,6 +160,8 @@ public struct FormatItems: View {
         Divider()
         item(.turnMarkdownIntoFormatting)
         item(.writeInMarkdown)
+        Divider()
+        item(.sendAsPlainText)
     }
 
     @ViewBuilder private func item(_ command: FormatCommand) -> some View {

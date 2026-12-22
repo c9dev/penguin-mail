@@ -163,4 +163,23 @@ struct SecurityTests {
         #expect(sent?.receipt == true)
         #expect(model.draftData().receipt)
     }
+
+    @Test func sendAsPlainTextReachesTheSendCallFromTheFormatMenu() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.to.typing = "ann@example.org"
+        model.to.commit()
+        #expect(!model.isOn(.sendAsPlainText), "off unless asked for")
+        #expect(model.canRun(.sendAsPlainText))
+        model.run(.sendAsPlainText)
+        #expect(model.isOn(.sendAsPlainText))
+        model.subject = "Plain"
+        var sent: DraftData?
+        model.sender = { draft, _, _ in
+            sent = draft
+            return .handed
+        }
+        await model.send()
+        #expect(sent?.plainOnly == true)
+    }
 }

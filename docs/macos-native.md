@@ -412,8 +412,8 @@ the strings of each, from `macos/parity.toml`.
 - **Composer formatting:** font, size, text and highlight color, underline
   and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
   them. Default Text Style in Settings goes with it. Medium to large.
-- **Send as Plain Text, Describe Picture, opening an attached file, and the
-  words of a link** in the composer. Small each; Describe Picture is J22.
+- **Describe Picture, opening an attached file, and the words of a link**
+  in the composer. Small each; Describe Picture is J22.
 - **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
   token choice, the calendar app password and Use IMAP Instead; the POP3
   offer when a server has one; and "Could not reach {host}". ffi has most of

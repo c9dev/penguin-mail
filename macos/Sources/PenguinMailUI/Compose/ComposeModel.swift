@@ -62,6 +62,8 @@ public final class ComposeModel {
     public var sign = false
     public var encrypt = false
     public var receipt = false
+    /// Send as Plain Text: the message goes out as one text part.
+    public private(set) var plainOnly = false
     public private(set) var protection: ProtectionData?
     /// How the key check reaches Rust, and the writer's choice of Encrypt
     /// when `choosing` says one. A test holds an answer here.
@@ -227,6 +229,7 @@ public final class ComposeModel {
         sign = draft.sign
         encrypt = draft.encrypt
         receipt = draft.receipt
+        plainOnly = draft.plainOnly
         savedDraftId = nil
         let html = body.snapshot()
         lastBodyHTML = html
@@ -463,6 +466,12 @@ public final class ComposeModel {
         if encrypt != answer.encrypt { encrypt = answer.encrypt }
     }
 
+    public func setPlainOnly(_ on: Bool) {
+        guard phase == .editing, plainOnly != on else { return }
+        plainOnly = on
+        edited()
+    }
+
     public func setReceipt(_ on: Bool) {
         guard phase == .editing, receipt != on else { return }
         receipt = on
@@ -566,6 +575,7 @@ public final class ComposeModel {
         data.sign = sign
         data.encrypt = encrypt
         data.receipt = receipt
+        data.plainOnly = plainOnly
         data.draftId = savedDraftId ?? base.draftId
         return data
     }

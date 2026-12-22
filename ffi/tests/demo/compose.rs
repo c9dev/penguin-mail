@@ -873,6 +873,53 @@ fn a_markdown_draft_keeps_its_source_through_a_save() {
     }
 }
 
+/// The bytes of the last message the demo's Gmail took to send.
+fn last_sent(running: &mut Running, account: AccountId) -> String {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            core.demo_gmail(account)
+                .expect("a demo Gmail account")
+                .with(|gmail| gmail.sent.last().map(|(raw, _)| raw.clone()))
+                .map(|raw| String::from_utf8_lossy(&raw).into_owned())
+                .unwrap_or_default()
+        })
+    })
+}
+
+#[test]
+fn send_as_plain_text_sends_no_html() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.accounts_changed();
+        let (account, _) = account(&mut running);
+        for plain_only in [false, true] {
+            let mut draft = blank(&mut running, account);
+            assert!(!draft.plain_only, "{mode:?}: off unless asked for");
+            draft.to = vec!["ann@example.com".into()];
+            draft.subject = format!("Plain {plain_only}");
+            draft.html = "<p>Only <strong>words</strong>.</p>".into();
+            draft.plain_only = plain_only;
+            let mail = Arc::clone(&running.mail);
+            let outcome = running
+                .wait(30, mail.send(draft, SendWhenData::Now, None))
+                .expect("the send answers");
+            assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
+            let heard = next(&mut running, &hearing);
+            assert!(matches!(heard, Heard::Sent(_)), "{mode:?}: {heard:?}");
+            let raw = last_sent(&mut running, account);
+            assert!(raw.contains(&format!("Plain {plain_only}")), "{mode:?}: {raw}");
+            assert_eq!(
+                raw.contains("text/html"),
+                !plain_only,
+                "{mode:?} plain_only={plain_only}: {raw}"
+            );
+        }
+    }
+}
+
 #[test]
 fn a_read_receipt_reaches_the_saved_draft() {
     for mode in BOTH {
