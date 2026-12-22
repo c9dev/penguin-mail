@@ -73,10 +73,24 @@ pub fn open(pgp: &Pgp, opening: Opening, raw: &[u8], body: &MessageBody) -> Resu
         Opening::Decrypt => {
             let (_, ciphertext) = protection::wrapper_parts(raw).ok_or(Refusal::Unreadable)?;
             let opened = pgp.decrypt(ciphertext).map_err(refusal)?;
+            // RFC 3156 section 6.1 signs first and encrypts after, so what
+            // came out is a `multipart/signed` entity of its own, and its
+            // signature is the one inside the encryption.
+            let inside = signed_inside(&opened.part)
+                .then(|| protection::wrapper_parts(&opened.part))
+                .flatten()
+                .and_then(|(covered, signature)| {
+                    let found = pgp.verify(covered, signature).ok()?;
+                    Some((covered.to_vec(), found))
+                });
+            let (part, signatures) = match inside {
+                Some((covered, found)) => (covered, found),
+                None => (opened.part, opened.signatures),
+            };
             Ok(Found {
                 encrypted: opened.encrypted,
-                signatures: opened.signatures.iter().map(signed).collect(),
-                part: Part::Entity(opened.part),
+                signatures: signatures.iter().map(signed).collect(),
+                part: Part::Entity(part),
             })
         }
         Opening::Inline => {
@@ -97,6 +111,22 @@ pub fn open(pgp: &Pgp, opening: Opening, raw: &[u8], body: &MessageBody) -> Resu
             })
         }
     }
+}
+
+/// Whether `part` is a `multipart/signed` entity under OpenPGP.
+fn signed_inside(part: &[u8]) -> bool {
+    let Some(blank) = protection::find(part, b"\r\n\r\n") else {
+        return false;
+    };
+    let Some(content_type) = protection::unfolded(&part[..blank], "content-type") else {
+        return false;
+    };
+    content_type
+        .split(';')
+        .next()
+        .is_some_and(|media| media.trim().eq_ignore_ascii_case("multipart/signed"))
+        && protection::param(&content_type, "protocol")
+            .is_some_and(|protocol| protocol.eq_ignore_ascii_case("application/pgp-signature"))
 }
 
 /// What gpg says it is, for Preferences. The version is the last word of
@@ -796,6 +826,38 @@ mod tests {
                 .is_some_and(|text| !text.contains("Mallory")),
             "{shown:?}"
         );
+    }
+
+    #[test]
+    fn a_message_signed_and_then_encrypted_names_its_signer() {
+        let Some(home) = Home::new() else { return };
+        let part = b"Content-Type: text/plain; charset=utf-8\r\n\r\nMeet at six.\r\n";
+        let signed = home.pgp.sign(part, &home.address).expect("a signed body");
+        // RFC 3156 section 6.1: the signed entity, then encrypted with no
+        // signature of the encryption's own.
+        let entity = home
+            .pgp
+            .encrypt(
+                &signed,
+                &mailrs_pgp::Readers::named([home.address.clone()]),
+                None,
+            )
+            .expect("an encrypted body");
+
+        let read = read(
+            &home.pgp,
+            Opening::Decrypt,
+            &home.message(&entity),
+            &MessageBody::default(),
+        );
+
+        assert_eq!(
+            read.mark.title,
+            "Encrypted, and signed by Ada Lovelace <ada@example.test>"
+        );
+        assert_eq!(read.mark.tone, Tone::Good);
+        let shown = read.body.expect("the part the signature covers");
+        assert_eq!(shown.text.as_deref(), Some("Meet at six."));
     }
 
     #[test]
