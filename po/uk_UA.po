@@ -1327,19 +1327,19 @@ msgid "Manage in Preferences"
 msgstr "Керувати в «Параметрах»"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:923
+#: app/src/ui/assistant_prefs.rs:935
 msgid "Search models"
 msgstr "Шукати моделі"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:952
 msgid "Asking for the model list…"
 msgstr "Отримання списку моделей…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:876
 msgid "Claude Code's own default"
 msgstr "Типова модель Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:879
 msgid "{tool}'s own default"
 msgstr "Типова модель {tool}"
 
@@ -1480,7 +1480,7 @@ msgstr "Токен Bearer (необов'язково)"
 msgid "Test the Server"
 msgstr "Перевірити сервер"
 
-#: app/src/ui/assistant_mcp_prefs.rs:295 app/src/ui/assistant_prefs.rs:599
+#: app/src/ui/assistant_mcp_prefs.rs:295 app/src/ui/assistant_prefs.rs:611
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Перевірити"
@@ -1664,44 +1664,47 @@ msgstr "Постачальник"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Використовує вашу передплату Claude через {path}"
 
-#: app/src/ui/assistant_prefs.rs:184
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Не знайдено. Встановіть Claude Code і увійдіть, один раз запустивши claude."
+#: app/src/ui/assistant_prefs.rs:189
+msgid "Set Up Claude Code in the Snap"
+msgstr "Налаштувати Claude Code у пакунку snap"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
+#: app/src/ui/assistant_prefs.rs:193
+msgid "Open Guide"
+msgstr "Відкрити посібник"
+
+#: app/src/ui/assistant_prefs.rs:235 app/src/ui/assistant_prefs.rs:320
 msgid "Removed the key"
 msgstr "Ключ вилучено"
 
-#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
+#: app/src/ui/assistant_prefs.rs:237 app/src/ui/assistant_prefs.rs:322
 msgid "Saved in the keyring"
 msgstr "Збережено у в'язці ключів"
 
-#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:244 app/src/ui/assistant_prefs.rs:565
 msgid "Key saved in the keyring"
 msgstr "Ключ збережено у в'язці ключів"
 
-#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
+#: app/src/ui/assistant_prefs.rs:246 app/src/ui/assistant_prefs.rs:572
 msgid "No key saved"
 msgstr "Ключ не збережено"
 
-#: app/src/ui/assistant_prefs.rs:248
+#: app/src/ui/assistant_prefs.rs:260
 msgid "Anthropic API Key (Saved)"
 msgstr "Ключ API Anthropic (збережено)"
 
-#: app/src/ui/assistant_prefs.rs:252
+#: app/src/ui/assistant_prefs.rs:264
 msgid "Used For"
 msgstr "Використання"
 
-#: app/src/ui/assistant_prefs.rs:254
+#: app/src/ui/assistant_prefs.rs:266
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Кожна функція надсилає те, що читає, до вибраної для неї моделі."
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:339
 msgid "Reasoning"
 msgstr "Міркування"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:341
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1712,38 +1715,38 @@ msgstr ""
 "власними налаштуваннями. Інші інструменти для програмування завжди "
 "використовують власні налаштування."
 
-#: app/src/ui/assistant_prefs.rs:336
+#: app/src/ui/assistant_prefs.rs:348
 msgid "Assistant Chats"
 msgstr "Чати з асистентом"
 
-#: app/src/ui/assistant_prefs.rs:341
+#: app/src/ui/assistant_prefs.rs:353
 msgid "Email Translations"
 msgstr "Переклад листів"
 
-#: app/src/ui/assistant_prefs.rs:346
+#: app/src/ui/assistant_prefs.rs:358
 msgid "Reading Bookings"
 msgstr "Читання бронювань"
 
-#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:934
+#: app/src/ui/assistant_prefs.rs:375 app/src/ui/conversation.rs:934
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Розмова"
 
-#: app/src/ui/assistant_prefs.rs:366
+#: app/src/ui/assistant_prefs.rs:378
 msgid "Show Details Expanded"
 msgstr "Показувати подробиці розгорнутими"
 
-#: app/src/ui/assistant_prefs.rs:368
+#: app/src/ui/assistant_prefs.rs:380
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Розгортати міркування моделі й кожен запущений інструмент, щойно вони "
 "з'являються"
 
-#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:395 app/src/ui/assistant_prefs.rs:401
 msgid "Model Requests per Answer"
 msgstr "Запитів до моделі на відповідь"
 
-#: app/src/ui/assistant_prefs.rs:385
+#: app/src/ui/assistant_prefs.rs:397
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1751,11 +1754,11 @@ msgstr ""
 "Скільки разів за хід можна звернутися до моделі, перш ніж помічник "
 "зупиниться. Кожен запуск інструмента рахується як один запит."
 
-#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
+#: app/src/ui/assistant_prefs.rs:426 app/src/ui/assistant_prefs.rs:447
 msgid "AI Language"
 msgstr "Мова ШІ"
 
-#: app/src/ui/assistant_prefs.rs:416
+#: app/src/ui/assistant_prefs.rs:428
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1764,19 +1767,19 @@ msgstr ""
 "Мова відповідей асистента, підсумків і перекладів. Відповіді на листи й "
 "чернетки пишуться мовою листування, якщо ви не попросите інакше."
 
-#: app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:433
 msgid "Same as Interface"
 msgstr "Як в інтерфейсі"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Other…"
 msgstr "Інша…"
 
-#: app/src/ui/assistant_prefs.rs:440
+#: app/src/ui/assistant_prefs.rs:452
 msgid "Language Name"
 msgstr "Назва мови"
 
-#: app/src/ui/assistant_prefs.rs:469
+#: app/src/ui/assistant_prefs.rs:481
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -1784,11 +1787,11 @@ msgstr ""
 "Введіть назву мови до 80 символів, використовуючи літери, пробіли, дефіси, "
 "апострофи або дужки."
 
-#: app/src/ui/assistant_prefs.rs:487
+#: app/src/ui/assistant_prefs.rs:499
 msgid "Always Allowed"
 msgstr "Завжди дозволені"
 
-#: app/src/ui/assistant_prefs.rs:489
+#: app/src/ui/assistant_prefs.rs:501
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1796,76 +1799,82 @@ msgstr ""
 "Інструменти із зовнішніх джерел, які запускаються без запиту. Приберіть "
 "інструмент, щоб наступного разу знову отримати запит."
 
-#: app/src/ui/assistant_prefs.rs:505
+#: app/src/ui/assistant_prefs.rs:517
 msgid "Ask Again"
 msgstr "Питати знову"
 
-#: app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:521
 msgid "Ask again before {tool}"
 msgstr "Знову питати перед {tool}"
 
-#: app/src/ui/assistant_prefs.rs:531
+#: app/src/ui/assistant_prefs.rs:543
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr "Не знайдено. Встановіть {tool} і увійдіть, виконавши {command}."
 
-#: app/src/ui/assistant_prefs.rs:536
+#: app/src/ui/assistant_prefs.rs:548
 msgid "Uses your {tool} login through {path}"
 msgstr "Використовує ваш вхід у {tool} через {path}"
 
-#: app/src/ui/assistant_prefs.rs:556
+#: app/src/ui/assistant_prefs.rs:568
 msgid "Using the key in {variable}"
 msgstr "Використовується ключ із {variable}"
 
-#: app/src/ui/assistant_prefs.rs:567
+#: app/src/ui/assistant_prefs.rs:579
 msgid "{provider} API Key"
 msgstr "Ключ API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:572
+#: app/src/ui/assistant_prefs.rs:584
 msgid "{provider} API Key (Saved)"
 msgstr "Ключ API {provider} (збережено)"
 
-#: app/src/ui/assistant_prefs.rs:603
+#: app/src/ui/assistant_prefs.rs:615
 msgid "Test the Connection"
 msgstr "Перевірити з'єднання"
 
-#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:642 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Немає відповіді: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:701
+#: app/src/ui/assistant_prefs.rs:713
 msgid "Connection"
 msgstr "З'єднання"
 
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:891
 msgid "Model"
 msgstr "Модель"
 
-#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
+#: app/src/ui/assistant_prefs.rs:910 app/src/ui/assistant_prefs.rs:914
 msgid "Models You Can Use"
 msgstr "Доступні моделі"
 
-#: app/src/ui/assistant_prefs.rs:1056
+#: app/src/ui/assistant_prefs.rs:1068
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Цей постачальник не надає списку моделей. Введіть назву в поле."
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "alias"
 msgstr "псевдонім"
 
-#: app/src/ui/assistant_prefs.rs:1133
+#: app/src/ui/assistant_prefs.rs:1145
 msgid "Found on This Computer"
 msgstr "Знайдено на цьому комп'ютері"
 
-#: app/src/ui/assistant_prefs.rs:1137
+#: app/src/ui/assistant_prefs.rs:1149
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 "Пошук локальних серверів, інструментів для програмування та ключів API…"
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1166
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
 
-#: app/src/ui/assistant_prefs.rs:1156
+#: app/src/ui/assistant_prefs.rs:1169
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Запустіть локальний сервер моделей або відкрийте «Передплата Claude» для "
+"налаштування в пакунку snap."
+
+#: app/src/ui/assistant_prefs.rs:1173
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1875,25 +1884,25 @@ msgstr ""
 "чи OpenCode або задайте змінну з ключем API, наприклад OPENAI_API_KEY, і "
 "знову відкрийте налаштування."
 
-#: app/src/ui/assistant_prefs.rs:1168
+#: app/src/ui/assistant_prefs.rs:1186
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Вхід не виконано. Виконайте {command} у терміналі й знову відкрийте "
 "налаштування."
 
-#: app/src/ui/assistant_prefs.rs:1175
+#: app/src/ui/assistant_prefs.rs:1193
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} і ще {count}"
 msgstr[1] "{model} і ще {count}"
 msgstr[2] "{model} і ще {count}"
 
-#: app/src/ui/assistant_prefs.rs:1187
+#: app/src/ui/assistant_prefs.rs:1205
 msgid "Use"
 msgstr "Використати"
 
-#: app/src/ui/assistant_prefs.rs:1192
+#: app/src/ui/assistant_prefs.rs:1210
 msgid "Use {provider}"
 msgstr "Використати {provider}"
 
@@ -3833,7 +3842,7 @@ msgstr "Замаскована"
 
 #: app/src/ui/composer/mod.rs:657 app/src/ui/composer/mod.rs:658
 #: app/src/ui/rules.rs:492 app/src/ui/rules.rs:521
-#: app/src/ui/thread_list/sort.rs:55
+#: app/src/ui/thread_list/sort.rs:57
 msgid "From"
 msgstr "Від"
 
@@ -3850,7 +3859,7 @@ msgid "Bcc"
 msgstr "Прихована копія"
 
 #: app/src/ui/composer/mod.rs:698 app/src/ui/templates.rs:193
-#: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:285
+#: app/src/ui/thread_list/sort.rs:58 app/src/ui/vacation.rs:285
 msgid "Subject"
 msgstr "Тема"
 
@@ -4427,7 +4436,7 @@ msgstr "Група"
 msgid "Add date"
 msgstr "Додати дату"
 
-#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:55
 msgid "Date"
 msgstr "Дата"
 
@@ -9316,20 +9325,24 @@ msgstr "Від А до Я"
 msgid "Z to A"
 msgstr "Від Я до А"
 
-#: app/src/ui/thread_list/sort.rs:64
+#: app/src/ui/thread_list/sort.rs:56
+msgid "Last Received"
+msgstr "Останнє отримане"
+
+#: app/src/ui/thread_list/sort.rs:66
 msgid "Sort By"
 msgstr "Сортувати за"
 
-#: app/src/ui/thread_list/sort.rs:65
+#: app/src/ui/thread_list/sort.rs:67
 msgid "Order"
 msgstr "Порядок"
 
-#: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
-#: app/src/ui/thread_list/sort.rs:126
+#: app/src/ui/thread_list/sort.rs:71 app/src/ui/thread_list/sort.rs:75
+#: app/src/ui/thread_list/sort.rs:129
 msgid "Sort Messages"
 msgstr "Сортування повідомлень"
 
-#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+#: app/src/ui/thread_list/sort.rs:131 app/src/ui/thread_list/sort.rs:132
 msgid "This list can't be sorted"
 msgstr "Цей список не можна сортувати"
 
@@ -12152,17 +12165,24 @@ msgstr "Додайте ключ API {provider} у налаштуваннях."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} не встановлено. Встановіть його, увійдіть і повторіть спробу."
 
-#: client/src/assistant.rs:202
+#: client/src/assistant.rs:268
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Скопіюйте Claude Code до спільної теки пакунка snap і ввійдіть зсередини "
+"пакунка."
+
+#: client/src/assistant.rs:270
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code не встановлено. Встановіть його й увійдіть, потім спробуйте "
 "знову."
 
-#: client/src/assistant.rs:320
+#: client/src/assistant.rs:318
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Дочекайтеся завершення завантаження листування та повторіть спробу."
 
-#: client/src/assistant.rs:345
+#: client/src/assistant.rs:343
 msgid "This message's headers are too large to analyze."
 msgstr "Заголовки цього повідомлення завеликі для аналізу."
 
@@ -18254,6 +18274,11 @@ msgstr "Позначити як не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
+
+#~ msgid "Not found. Install Claude Code and sign in by running claude once."
+#~ msgstr ""
+#~ "Не знайдено. Встановіть Claude Code і увійдіть, один раз запустивши "
+#~ "claude."
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "Не вдалося прочитати файл: {reason}"

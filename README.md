@@ -90,7 +90,7 @@ and an IMAP account its rules over ManageSieve.
 - **Security marks**, if you turn them on: a lock or seal for mail that
   arrived encrypted or signed, and a shield that sums what your mail server
   checked (TLS, DKIM, SPF and DMARC).
-- **A list your way.** Sort by date, sender or subject, show each message on
+- **A list your way.** Sort by date, last received, sender or subject, show each message on
   one line with Compact density, or let the list fill the window and open a
   conversation at full width.
 - **Links without trackers.** Penguin Mail strips the tracking codes senders
@@ -352,14 +352,14 @@ StatusNotifier host, which Ubuntu's AppIndicator extension provides.
 | Updates | Install in the app, or `apt upgrade` | `dnf upgrade` | Download the new `.pkg.tar.zst` | `flatpak update` | Snap Store | Install in the app, or `scoop update` |
 | GnuPG | the system's | the system's | the system's | the runtime's, on your `~/.gnupg` | the snap's, on your `~/.gnupg` | Gpg4win's, optional |
 | Assistant skills | yes | yes | yes | no | no | yes |
-| Claude Code, and MCP servers you run as a command | yes | yes | yes | no | no | yes |
+| Claude Code | yes | yes | yes | no | [separate setup](docs/assistant.md#claude-code-in-the-snap) | yes |
+| MCP servers you run as a command | yes | yes | yes | no | no | yes |
 | Tray icon | yes | yes | yes | yes | yes | yes |
 
 Skills are off in the Flatpak and snap because a skill's scripts run in a
 sandbox of their own, which cannot start inside either package's sandbox.
-Those sandboxes also keep the app from starting programs installed on your
-system, such as Claude Code. [docs/setup.md](docs/setup.md#which-package)
-has the details.
+The snap can run a copy of Claude Code from its common data folder.
+[docs/setup.md](docs/setup.md#which-package) has the package details.
 
 ### With Homebrew, on macOS
 

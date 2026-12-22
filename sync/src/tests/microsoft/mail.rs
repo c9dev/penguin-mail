@@ -434,6 +434,52 @@ async fn a_large_message_keeps_the_address_its_sender_asked_replies_to_go_to() {
     assert_eq!(reply_to[0].email, "customer@example.org");
 }
 
+/// A body read by its structure, as the prefetch and the code reader ask
+/// for it, still says which checks the message passed and how to leave
+/// its list.
+#[tokio::test]
+async fn a_message_read_by_its_structure_keeps_what_its_headers_say() {
+    let h = outlook().await;
+    let id = h.fake.deliver(
+        &h.fake.folder_id("inbox"),
+        FakeMail {
+            reply_to: Some("customer@example.org"),
+            ..fresh()
+        },
+    );
+    let header = |name: &str, value: &str| mailrs_graph::Header {
+        name: name.into(),
+        value: value.into(),
+    };
+    h.fake.with(|s| {
+        s.messages
+            .get_mut(&id)
+            .unwrap()
+            .message
+            .internet_message_headers = Some(vec![
+            header(
+                "Authentication-Results",
+                "spf=pass (sender IP is 192.0.2.1)\r\n smtp.mailfrom=example.com; dkim=pass\r\n (signature was verified) header.d=example.com;dmarc=pass",
+            ),
+            header("List-Unsubscribe", "<https://news.example/u>"),
+            header("List-Unsubscribe-Post", "List-Unsubscribe=One-Click"),
+            header("Reply-To", "=?utf-8?q?Someone?= <written@example.org>"),
+        ]);
+    });
+    let parts = h.sync.services().mail.fetch_structure(&id).await.unwrap();
+    let body = mailrs_mime::body(&parts);
+    let checks = body.provenance.authentication.unwrap();
+    assert_eq!(checks.dkim, ["example.com"]);
+    assert_eq!(
+        body.list_unsubscribe.as_deref(),
+        Some("<https://news.example/u>")
+    );
+    assert!(body.one_click_unsubscribe);
+    let reply_to = body.provenance.reply_to.unwrap();
+    assert_eq!(reply_to.len(), 1);
+    assert_eq!(reply_to[0].email, "customer@example.org");
+}
+
 #[tokio::test]
 async fn the_grant_decides_what_is_withheld() {
     let h = outlook().await;

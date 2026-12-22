@@ -454,7 +454,8 @@ it with `scoop update penguin-mail`.
 | Updates | Install in the app, or the apt repository | the dnf repository | pacman, by hand | the Flatpak remote | Snap Store | `brew upgrade`, or replace the app from a release zip | Install in the app, or `scoop update` |
 | GnuPG | system | system | system | runtime's `gpg`, on `~/.gnupg` | snap's `gpg`, on a keyring inside the snap | install separately | Gpg4win's, optional |
 | Assistant skills | yes | yes | yes | no | no | no | yes |
-| Claude Code, MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH | yes |
+| Claude Code | yes | yes | yes | no | [separate setup](assistant.md#claude-code-in-the-snap) | if available on the app's PATH | yes |
+| MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH | yes |
 | Tray icon | yes | yes | yes | yes | yes | no | yes |
 | Start at login | autostart file | autostart file | autostart file | Background portal | snapd autostart | no | a registry entry the app writes |
 
@@ -501,11 +502,12 @@ it with `scoop update penguin-mail`.
   Running scripts without it would hand a skill your mail and keys, so
   Flatpak and snap turn skills off. On macOS, the sandbox check refuses to
   run a script.
-- **Programs on your system.** Claude Code, and an MCP server you add as a
-  command, run as programs on your computer. The Flatpak and the snap
-  cannot see those programs. A local model, the Anthropic API and MCP
-  servers you reach by address work in every package. On macOS, install
-  command-line programs separately and make them available on the app's PATH.
+- **Programs on your system.** Flatpak and snap have their own view of
+  the system. The snap can run [Claude Code from its common data
+  folder](assistant.md#claude-code-in-the-snap). A local model, the
+  Anthropic API, and MCP servers you reach by address work in every
+  package. On macOS, install command-line programs separately and make
+  them available on the app's PATH.
 - **AppImage.** The AppImage, for x86_64 and arm64 (aarch64), carries the current app and its runtime
   for Ubuntu 22.04 and newer, and Debian 13. It keeps WebKit and image-loader
   sandboxes enabled and uses your desktop's services and GnuPG. On Ubuntu

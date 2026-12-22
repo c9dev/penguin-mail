@@ -196,15 +196,11 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
             })
         }
         AiProvider::ClaudeCode => {
-            let command = if ai.claude_command.trim().is_empty() {
-                find_claude().ok_or_else(|| {
-                    gettext(
-                        "Claude Code is not installed. Install it and sign in, then try \
-                         again.",
-                    )
-                })?
+            let saved = ai.claude_command.trim();
+            let command = if saved.is_empty() {
+                mailrs_ai::find_program("claude").ok_or_else(missing_claude)?
             } else {
-                PathBuf::from(ai.claude_command.trim())
+                PathBuf::from(saved)
             };
             Ok(ProviderConfig::ClaudeCode {
                 command,
@@ -267,10 +263,12 @@ pub fn show_marks(text: &str) -> String {
     shown
 }
 
-/// The `claude` command, from `PATH` or its usual install places, under any
-/// name the system gives it (`claude.exe` or `claude.cmd` on Windows).
-pub fn find_claude() -> Option<PathBuf> {
-    mailrs_ai::find_program("claude")
+pub fn missing_claude() -> String {
+    if cfg!(feature = "packaging-snap") {
+        gettext("Copy Claude Code into the snap's common folder and sign in inside the snap.")
+    } else {
+        gettext("Claude Code is not installed. Install it and sign in, then try again.")
+    }
 }
 
 /// An explicit request about the conversation on screen.

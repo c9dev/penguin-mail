@@ -188,6 +188,14 @@ pub fn find_program(program: &str) -> Option<PathBuf> {
         .into_iter()
         .flat_map(|path| std::env::split_paths(&path).collect::<Vec<_>>())
         .flat_map(|dir| names.iter().map(move |name| dir.join(name)));
+    // A strict snap can run programs from its own common data across revisions.
+    let snap_common = std::env::var_os("SNAP_USER_COMMON")
+        .filter(|dir| !dir.is_empty())
+        .into_iter()
+        .flat_map(|dir| {
+            let bin = PathBuf::from(dir).join(".local/bin");
+            names.iter().map(move |name| bin.join(name))
+        });
     let installed = std::env::home_dir().into_iter().flat_map(|home| {
         [
             home.join(".local/bin"),
@@ -198,7 +206,10 @@ pub fn find_program(program: &str) -> Option<PathBuf> {
         .into_iter()
         .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
     });
-    on_path.chain(installed).find(|p| is_executable(p))
+    on_path
+        .chain(snap_common)
+        .chain(installed)
+        .find(|p| is_executable(p))
 }
 
 fn is_executable(path: &Path) -> bool {

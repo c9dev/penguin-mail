@@ -1411,6 +1411,42 @@ CREATE INDEX task_steps_by_task ON task_steps(task_id, position);
     r#"
 ALTER TABLE invitations ADD COLUMN organizer TEXT NOT NULL DEFAULT '';
 "#,
+    // The date of the newest draft of a thread, 0 for one with none, which
+    // the Drafts list sorts by, and of the newest message received, for the
+    // Last Received order. A thread with no mail received keeps the date of
+    // its newest message there. A draft no longer counts as the newest
+    // message of a thread that holds others, so writing a reply does not
+    // move the conversation.
+    r#"
+ALTER TABLE threads ADD COLUMN draft_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE threads ADD COLUMN received_at INTEGER NOT NULL DEFAULT 0;
+UPDATE threads SET draft_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+    JOIN mailboxes b ON b.key = l.mailbox
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'drafts'), 0);
+UPDATE threads SET (last_message_at, snippet, from_display, from_email) = (
+    SELECT m.date, m.snippet, COALESCE(m.from_name, m.from_addr, ''), COALESCE(m.from_addr, '')
+    FROM messages m WHERE m.account_id = threads.account_id AND m.thread_id = threads.id
+    ORDER BY EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                     WHERE l.account_id = m.account_id AND l.message_id = m.id
+                     AND b.role = 'drafts'), m.date DESC, m.id DESC LIMIT 1)
+WHERE draft_at > 0 AND EXISTS (SELECT 1 FROM messages m
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id);
+UPDATE threads SET received_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id
+    AND (EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                 WHERE l.account_id = m.account_id AND l.message_id = m.id AND b.role = 'inbox')
+         OR NOT (EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                         WHERE l.account_id = m.account_id AND l.message_id = m.id
+                         AND b.role IN ('sent', 'drafts'))
+                 OR COALESCE(lower(m.from_addr) = (SELECT lower(email) FROM accounts
+                                                   WHERE id = m.account_id), 0)))),
+    last_message_at);
+CREATE INDEX threads_by_draft_order ON threads(draft_at DESC, account_id, id) WHERE draft_at > 0;
+CREATE INDEX threads_by_received_order ON threads(received_at DESC, account_id, id);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
@@ -1423,7 +1459,7 @@ const KEEP_COPY_FOR: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// itself, and puts the copy back if the migration fails.
 pub fn open_connection(path: &Path) -> Result<Connection> {
     let conn = open_with(path, MIGRATIONS)?;
-    repair_sent_at(&conn)?;
+    repair_dates(&conn)?;
     Ok(conn)
 }
 
@@ -1471,23 +1507,31 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
 }
 
 /// Gives a thread its `sent_at` when it has mail in a Sent mailbox and 0
-/// there. Version 1.1.1 knows no such column, so threads it synced while
-/// the store was downgraded carry 0, and the Sent list would never show
-/// them. The same backfill as the migration, for those threads only. The
-/// search starts at the Sent mailboxes, so a store with nothing to repair
-/// reads only its sent mail's index entries.
-fn repair_sent_at(conn: &Connection) -> Result<()> {
+/// there, and its `draft_at` and `received_at` the same way. An older
+/// version knows no such columns, so threads it synced while the store was
+/// downgraded carry 0, and the Sent and Drafts lists would never show them.
+/// Each search starts at the role's mailboxes or at the index, so a store
+/// with nothing to repair reads only those entries.
+fn repair_dates(conn: &Connection) -> Result<()> {
+    for (column, role) in [("sent_at", "sent"), ("draft_at", "drafts")] {
+        conn.execute(
+            &format!(
+                "UPDATE threads SET {column} = COALESCE((
+                     SELECT MAX(m.date) FROM messages m
+                     JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+                     JOIN mailboxes b ON b.key = l.mailbox
+                     WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = '{role}'), 0)
+                 WHERE {column} = 0 AND (account_id, id) IN (
+                     SELECT m.account_id, m.thread_id FROM mailboxes b
+                     CROSS JOIN message_mailboxes l ON l.mailbox = b.key
+                     CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
+                     WHERE b.role = '{role}')"
+            ),
+            [],
+        )?;
+    }
     conn.execute(
-        "UPDATE threads SET sent_at = COALESCE((
-             SELECT MAX(m.date) FROM messages m
-             JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
-             JOIN mailboxes b ON b.key = l.mailbox
-             WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0)
-         WHERE sent_at = 0 AND (account_id, id) IN (
-             SELECT m.account_id, m.thread_id FROM mailboxes b
-             CROSS JOIN message_mailboxes l ON l.mailbox = b.key
-             CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
-             WHERE b.role = 'sent')",
+        "UPDATE threads SET received_at = last_message_at WHERE received_at = 0 AND last_message_at != 0",
         [],
     )?;
     Ok(())
