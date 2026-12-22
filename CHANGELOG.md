@@ -22,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.
 - Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
 - A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
 - Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
