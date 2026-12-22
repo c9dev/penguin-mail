@@ -451,9 +451,9 @@ msgstr "Thử lại"
 
 #: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
 #: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
-#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
-#: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
+#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
 #: app/src/ui/composer/mod.rs:2458 app/src/ui/composer/mod.rs:2928
 #: app/src/ui/composer/mod.rs:3373 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
@@ -715,7 +715,7 @@ msgstr ""
 "bước, hãy tạo mật khẩu ứng dụng cho Penguin Mail."
 
 #: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1170 app/src/ui/calendar/sidebar.rs:1181
+#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Thêm lịch"
 
@@ -753,7 +753,7 @@ msgid "Could not sign in"
 msgstr "Không thể đăng nhập"
 
 #: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
-#: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
+#: app/src/ui/calendar/sidebar.rs:973 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Đăng nhập lại"
 
@@ -976,7 +976,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents. Đặt NAME=value ở đầu để "
 "thiết lập môi trường. URL kết nối tới máy chủ qua HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:330
+#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:326
 #: app/src/ui/composer/mod.rs:3368 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
@@ -1023,7 +1023,7 @@ msgstr "Thử"
 msgid "Save"
 msgstr "Lưu"
 
-#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:541
 #: app/src/ui/window/cards.rs:281
 msgid "Add"
 msgstr "Thêm"
@@ -1777,8 +1777,8 @@ msgstr "Riêng tư"
 msgid "Only people who can change this calendar see the details"
 msgstr "Chỉ người có quyền sửa lịch này mới thấy chi tiết"
 
-#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:338
-#: app/src/ui/calendar/sidebar.rs:1234 app/src/ui/sidebar.rs:2516
+#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:334
+#: app/src/ui/calendar/sidebar.rs:1223 app/src/ui/sidebar.rs:2516
 #: app/src/ui/sidebar.rs:2892
 msgid "Color"
 msgstr "Màu"
@@ -1795,91 +1795,71 @@ msgstr "Không thể đổi danh sách lịch: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "Không thể đổi màu: {reason}"
 
-#: app/src/ui/calendar/manage.rs:109
-msgid "Could not refresh the calendar: {reason}"
-msgstr "Không thể làm mới lịch: {reason}"
-
-#: app/src/ui/calendar/manage.rs:228 app/src/ui/calendar/manage.rs:333
-#: app/src/ui/calendar/manage.rs:460
+#: app/src/ui/calendar/manage.rs:224 app/src/ui/calendar/manage.rs:329
+#: app/src/ui/calendar/manage.rs:452
 msgid "Calendar name"
 msgstr "Tên lịch"
 
-#: app/src/ui/calendar/manage.rs:232 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:228 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Đổi tên"
 
-#: app/src/ui/calendar/manage.rs:253
+#: app/src/ui/calendar/manage.rs:249
 msgid "Could not rename the calendar: {reason}"
 msgstr "Không thể đổi tên lịch: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:282
 msgid "Could not delete the calendar: {reason}"
 msgstr "Không thể xóa lịch: {reason}"
 
-#: app/src/ui/calendar/manage.rs:311
+#: app/src/ui/calendar/manage.rs:307
 msgid "Could not unsubscribe: {reason}"
 msgstr "Không thể hủy đăng ký: {reason}"
 
-#: app/src/ui/calendar/manage.rs:364 app/src/ui/hide_my_email.rs:641
+#: app/src/ui/calendar/manage.rs:360 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:312
 #: app/src/ui/templates.rs:222 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "Tạo"
 
-#: app/src/ui/calendar/manage.rs:391
+#: app/src/ui/calendar/manage.rs:387
 msgid "Could not make the calendar: {reason}"
 msgstr "Không thể tạo lịch: {reason}"
 
-#: app/src/ui/calendar/manage.rs:408
+#: app/src/ui/calendar/manage.rs:404
 msgid "Calendar address"
 msgstr "Địa chỉ lịch"
 
-#: app/src/ui/calendar/manage.rs:412 app/src/ui/calendar/manage.rs:470
+#: app/src/ui/calendar/manage.rs:408 app/src/ui/calendar/manage.rs:462
 msgid "Subscribe"
 msgstr "Đăng ký"
 
-#: app/src/ui/calendar/manage.rs:435 app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:431
 msgid "Could not subscribe: {reason}"
 msgstr "Không thể đăng ký: {reason}"
 
-#: app/src/ui/calendar/manage.rs:445
-msgid "Subscribe to Calendar Link"
-msgstr "Đăng ký liên kết lịch"
-
 #: app/src/ui/calendar/manage.rs:447
-msgid ""
-"Paste the link of a public calendar, starting with https or webcal. No sign-"
-"in is needed. You can read it but not change it."
-msgstr ""
-"Dán liên kết của một lịch công khai bắt đầu bằng https hoặc webcal. Không "
-"cần đăng nhập. Bạn có thể đọc nhưng không thể thay đổi."
-
-#: app/src/ui/calendar/manage.rs:455
 msgid "Calendar link"
 msgstr "Liên kết lịch"
 
-#: app/src/ui/calendar/manage.rs:457
+#: app/src/ui/calendar/manage.rs:449
 msgid "Name (optional)"
 msgstr "Tên (không bắt buộc)"
 
-#: app/src/ui/calendar/manage.rs:492
-msgid "Subscribed. The events arrive in a moment."
-msgstr "Đã đăng ký. Các sự kiện sẽ xuất hiện trong giây lát."
-
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:509
 msgid "Holiday Calendars"
 msgstr "Lịch ngày lễ"
 
-#: app/src/ui/calendar/manage.rs:536
+#: app/src/ui/calendar/manage.rs:524
 msgid "Added"
 msgstr "Đã thêm"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:547
 msgid "Add holidays in {region}"
 msgstr "Thêm ngày lễ ở {region}"
 
-#: app/src/ui/calendar/manage.rs:577
+#: app/src/ui/calendar/manage.rs:565
 msgid "Could not add the holidays: {reason}"
 msgstr "Không thể thêm ngày lễ: {reason}"
 
@@ -1946,7 +1926,7 @@ msgstr "Trình duyệt sẽ mở một lần để bạn cho phép."
 msgid "Connect {account}"
 msgstr "Kết nối {account}"
 
-#: app/src/ui/calendar/mod.rs:1178 app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/mod.rs:1178
 msgid "Subscribe to Calendar Link…"
 msgstr "Đăng ký liên kết lịch…"
 
@@ -2097,119 +2077,107 @@ msgstr "Máy chủ từ chối mật khẩu"
 msgid "Show or hide this account's calendars"
 msgstr "Hiện hoặc ẩn lịch của tài khoản này"
 
-#: app/src/ui/calendar/sidebar.rs:834
-msgid "Subscription. You can only read this calendar. {reason}"
-msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này. {reason}"
-
-#: app/src/ui/calendar/sidebar.rs:837
-msgid "Subscription. You can only read this calendar"
-msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này"
-
-#: app/src/ui/calendar/sidebar.rs:881
+#: app/src/ui/calendar/sidebar.rs:874
 msgid "Calendar options"
 msgstr "Tùy chọn lịch"
 
-#: app/src/ui/calendar/sidebar.rs:886
+#: app/src/ui/calendar/sidebar.rs:879
 msgid "Options for {calendar}"
 msgstr "Tùy chọn cho {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:341
+#: app/src/ui/calendar/sidebar.rs:922 app/src/ui/contacts_prefs.rs:341
 #: app/src/ui/preferences/google_route.rs:345
 msgid "Connect"
 msgstr "Kết nối"
 
-#: app/src/ui/calendar/sidebar.rs:936 app/src/ui/contacts_prefs.rs:347
+#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:347
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Kết nối lịch cho {account}"
 
-#: app/src/ui/calendar/sidebar.rs:958 app/src/ui/contacts_prefs.rs:434
+#: app/src/ui/calendar/sidebar.rs:951 app/src/ui/contacts_prefs.rs:434
 msgid "Grant Access for {account}"
 msgstr "Cấp quyền cho {account}"
 
-#: app/src/ui/calendar/sidebar.rs:989
+#: app/src/ui/calendar/sidebar.rs:982
 msgid "Sign in again to {account}"
 msgstr "Đăng nhập lại vào {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/sidebar.rs:2897
+#: app/src/ui/calendar/sidebar.rs:995 app/src/ui/sidebar.rs:2897
 msgid "Sign In Again…"
 msgstr "Đăng nhập lại…"
 
-#: app/src/ui/calendar/sidebar.rs:1003
+#: app/src/ui/calendar/sidebar.rs:996
 msgid "Contacts Server…"
 msgstr "Máy chủ danh bạ…"
 
-#: app/src/ui/calendar/sidebar.rs:1004 app/src/ui/sidebar.rs:2905
+#: app/src/ui/calendar/sidebar.rs:997 app/src/ui/sidebar.rs:2905
 msgid "Remove Account…"
 msgstr "Xóa tài khoản…"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:2912
+#: app/src/ui/calendar/sidebar.rs:1011 app/src/ui/sidebar.rs:2912
 msgid "Account options"
 msgstr "Tùy chọn tài khoản"
 
-#: app/src/ui/calendar/sidebar.rs:1023 app/src/ui/sidebar.rs:2917
+#: app/src/ui/calendar/sidebar.rs:1016 app/src/ui/sidebar.rs:2917
 msgid "Options for {account}"
 msgstr "Tùy chọn cho {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1142
+#: app/src/ui/calendar/sidebar.rs:1135
 msgid "New Calendar…"
 msgstr "Lịch mới…"
 
-#: app/src/ui/calendar/sidebar.rs:1143
+#: app/src/ui/calendar/sidebar.rs:1136
 msgid "Subscribe to Calendar…"
 msgstr "Đăng ký lịch…"
 
-#: app/src/ui/calendar/sidebar.rs:1144
+#: app/src/ui/calendar/sidebar.rs:1137
 msgid "Holiday Calendars…"
 msgstr "Lịch ngày lễ…"
 
-#: app/src/ui/calendar/sidebar.rs:1159
-msgid "Without an Account"
-msgstr "Không có tài khoản"
-
-#: app/src/ui/calendar/sidebar.rs:1201
+#: app/src/ui/calendar/sidebar.rs:1190
 msgid "Hide from the List"
 msgstr "Ẩn khỏi danh sách"
 
-#: app/src/ui/calendar/sidebar.rs:1206
+#: app/src/ui/calendar/sidebar.rs:1195
 msgid "Unmute Reminders"
 msgstr "Bật lại lời nhắc"
 
-#: app/src/ui/calendar/sidebar.rs:1207
+#: app/src/ui/calendar/sidebar.rs:1196
 msgid "Mute Reminders"
 msgstr "Tắt lời nhắc"
 
-#: app/src/ui/calendar/sidebar.rs:1226
+#: app/src/ui/calendar/sidebar.rs:1215
 msgid "Original Color"
 msgstr "Màu ban đầu"
 
-#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3623
+#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3623
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: app/src/ui/calendar/sidebar.rs:1239 app/src/ui/sidebar.rs:2504
+#: app/src/ui/calendar/sidebar.rs:1228 app/src/ui/sidebar.rs:2504
 #: app/src/ui/sidebar.rs:2882
 msgid "Rename…"
 msgstr "Đổi tên…"
 
-#: app/src/ui/calendar/sidebar.rs:1240 app/src/ui/sidebar.rs:2396
+#: app/src/ui/calendar/sidebar.rs:1229 app/src/ui/sidebar.rs:2396
 #: app/src/ui/sidebar.rs:2532
 msgid "Delete…"
 msgstr "Xóa…"
 
-#: app/src/ui/calendar/sidebar.rs:1243 app/src/ui/conversation.rs:563
+#: app/src/ui/calendar/sidebar.rs:1232 app/src/ui/conversation.rs:563
 msgid "Unsubscribe…"
 msgstr "Hủy đăng ký…"
 
-#: app/src/ui/calendar/sidebar.rs:1270
+#: app/src/ui/calendar/sidebar.rs:1259
 msgid "Show {calendar}"
 msgstr "Hiện {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1289
+#: app/src/ui/calendar/sidebar.rs:1278
 msgid "Hidden Calendars"
 msgstr "Lịch đã ẩn"
 
-#: app/src/ui/calendar/sidebar.rs:1309
+#: app/src/ui/calendar/sidebar.rs:1298
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} lịch đã ẩn"
@@ -9435,9 +9403,21 @@ msgstr "Nơi làm việc. Google Calendar thiết lập nên bạn chỉ có th�
 msgid "Subscriptions"
 msgstr "Đăng ký"
 
-#: client/src/calendar/list.rs:450
+#: client/src/calendar/list.rs:462
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Bạn chỉ có thể đọc lịch này"
+
+#: client/src/calendar/list.rs:474
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này. {reason}"
+
+#: client/src/calendar/list.rs:477
+msgid "Subscription. You can only read this calendar"
+msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này"
+
+#: client/src/calendar/list.rs:490
+msgid "Without an Account"
+msgstr "Không có tài khoản"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."
@@ -9480,15 +9460,35 @@ msgstr ""
 "sẽ tải lịch từ đó và hiển thị trên mọi thiết bị. Bạn có thể đọc nhưng không "
 "thể sửa."
 
-#: client/src/calendar/manage.rs:152
+#: client/src/calendar/manage.rs:153
+msgid "Subscribe to Calendar Link"
+msgstr "Đăng ký liên kết lịch"
+
+#: client/src/calendar/manage.rs:155
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"Dán liên kết của một lịch công khai bắt đầu bằng https hoặc webcal. Không "
+"cần đăng nhập. Bạn có thể đọc nhưng không thể thay đổi."
+
+#: client/src/calendar/manage.rs:165
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Đã đăng ký. Các sự kiện sẽ xuất hiện trong giây lát."
+
+#: client/src/calendar/manage.rs:176
+msgid "Could not refresh the calendar: {reason}"
+msgstr "Không thể làm mới lịch: {reason}"
+
+#: client/src/calendar/manage.rs:185
 msgid "Delete “{calendar}”?"
 msgstr "Xóa “{calendar}”?"
 
-#: client/src/calendar/manage.rs:163
+#: client/src/calendar/manage.rs:196
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Hủy đăng ký “{calendar}”?"
 
-#: client/src/calendar/manage.rs:167
+#: client/src/calendar/manage.rs:200
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -9496,15 +9496,15 @@ msgstr ""
 "Lịch sẽ rời khỏi danh sách lịch trong Google Calendar trên mọi thiết bị. Bạn "
 "có thể đăng ký lại sau."
 
-#: client/src/calendar/manage.rs:177
+#: client/src/calendar/manage.rs:210
 msgid "Deleted “{calendar}”"
 msgstr "Đã xóa “{calendar}”"
 
-#: client/src/calendar/manage.rs:182
+#: client/src/calendar/manage.rs:215
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "Đã đăng ký. Sự kiện sẽ xuất hiện khi Google Calendar đọc địa chỉ."
 
-#: client/src/calendar/manage.rs:188
+#: client/src/calendar/manage.rs:221
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Ngày lễ từ Google Calendar, được thêm vào {account}."
 

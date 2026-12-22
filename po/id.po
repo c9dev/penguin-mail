@@ -454,9 +454,9 @@ msgstr "Coba Lagi"
 
 #: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
 #: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
-#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
-#: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
+#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
 #: app/src/ui/composer/mod.rs:2458 app/src/ui/composer/mod.rs:2928
 #: app/src/ui/composer/mod.rs:3373 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
@@ -717,7 +717,7 @@ msgstr ""
 "buat sandi aplikasi untuk Penguin Mail."
 
 #: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1170 app/src/ui/calendar/sidebar.rs:1181
+#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Tambahkan Kalender"
 
@@ -755,7 +755,7 @@ msgid "Could not sign in"
 msgstr "Tidak dapat masuk"
 
 #: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
-#: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
+#: app/src/ui/calendar/sidebar.rs:973 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Masuk Lagi"
 
@@ -981,7 +981,7 @@ msgstr ""
 "Documents. Letakkan NAME=value di depannya untuk variabel lingkungan. URL "
 "mengakses server melalui HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:330
+#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:326
 #: app/src/ui/composer/mod.rs:3368 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
@@ -1028,7 +1028,7 @@ msgstr "Uji"
 msgid "Save"
 msgstr "Simpan"
 
-#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:541
 #: app/src/ui/window/cards.rs:281
 msgid "Add"
 msgstr "Tambahkan"
@@ -1792,8 +1792,8 @@ msgid "Only people who can change this calendar see the details"
 msgstr ""
 "Hanya orang yang dapat mengubah kalender ini yang dapat melihat detailnya"
 
-#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:338
-#: app/src/ui/calendar/sidebar.rs:1234 app/src/ui/sidebar.rs:2516
+#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:334
+#: app/src/ui/calendar/sidebar.rs:1223 app/src/ui/sidebar.rs:2516
 #: app/src/ui/sidebar.rs:2892
 msgid "Color"
 msgstr "Warna"
@@ -1810,91 +1810,71 @@ msgstr "Tidak dapat mengubah daftar kalender: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "Tidak dapat mengubah warna: {reason}"
 
-#: app/src/ui/calendar/manage.rs:109
-msgid "Could not refresh the calendar: {reason}"
-msgstr "Tidak dapat menyegarkan kalender: {reason}"
-
-#: app/src/ui/calendar/manage.rs:228 app/src/ui/calendar/manage.rs:333
-#: app/src/ui/calendar/manage.rs:460
+#: app/src/ui/calendar/manage.rs:224 app/src/ui/calendar/manage.rs:329
+#: app/src/ui/calendar/manage.rs:452
 msgid "Calendar name"
 msgstr "Nama kalender"
 
-#: app/src/ui/calendar/manage.rs:232 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:228 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Ganti Nama"
 
-#: app/src/ui/calendar/manage.rs:253
+#: app/src/ui/calendar/manage.rs:249
 msgid "Could not rename the calendar: {reason}"
 msgstr "Tidak dapat mengganti nama kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:282
 msgid "Could not delete the calendar: {reason}"
 msgstr "Tidak dapat menghapus kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:311
+#: app/src/ui/calendar/manage.rs:307
 msgid "Could not unsubscribe: {reason}"
 msgstr "Tidak dapat berhenti berlangganan: {reason}"
 
-#: app/src/ui/calendar/manage.rs:364 app/src/ui/hide_my_email.rs:641
+#: app/src/ui/calendar/manage.rs:360 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:312
 #: app/src/ui/templates.rs:222 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "Buat"
 
-#: app/src/ui/calendar/manage.rs:391
+#: app/src/ui/calendar/manage.rs:387
 msgid "Could not make the calendar: {reason}"
 msgstr "Tidak dapat membuat kalender: {reason}"
 
-#: app/src/ui/calendar/manage.rs:408
+#: app/src/ui/calendar/manage.rs:404
 msgid "Calendar address"
 msgstr "Alamat kalender"
 
-#: app/src/ui/calendar/manage.rs:412 app/src/ui/calendar/manage.rs:470
+#: app/src/ui/calendar/manage.rs:408 app/src/ui/calendar/manage.rs:462
 msgid "Subscribe"
 msgstr "Berlangganan"
 
-#: app/src/ui/calendar/manage.rs:435 app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:431
 msgid "Could not subscribe: {reason}"
 msgstr "Tidak dapat berlangganan: {reason}"
 
-#: app/src/ui/calendar/manage.rs:445
-msgid "Subscribe to Calendar Link"
-msgstr "Berlangganan Tautan Kalender"
-
 #: app/src/ui/calendar/manage.rs:447
-msgid ""
-"Paste the link of a public calendar, starting with https or webcal. No sign-"
-"in is needed. You can read it but not change it."
-msgstr ""
-"Tempel tautan kalender publik yang diawali https atau webcal. Tidak perlu "
-"masuk. Anda bisa membacanya, tetapi tidak mengubahnya."
-
-#: app/src/ui/calendar/manage.rs:455
 msgid "Calendar link"
 msgstr "Tautan kalender"
 
-#: app/src/ui/calendar/manage.rs:457
+#: app/src/ui/calendar/manage.rs:449
 msgid "Name (optional)"
 msgstr "Nama (opsional)"
 
-#: app/src/ui/calendar/manage.rs:492
-msgid "Subscribed. The events arrive in a moment."
-msgstr "Berlangganan berhasil. Acara akan muncul sebentar lagi."
-
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:509
 msgid "Holiday Calendars"
 msgstr "Kalender Hari Libur"
 
-#: app/src/ui/calendar/manage.rs:536
+#: app/src/ui/calendar/manage.rs:524
 msgid "Added"
 msgstr "Ditambahkan"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:547
 msgid "Add holidays in {region}"
 msgstr "Tambahkan hari libur di {region}"
 
-#: app/src/ui/calendar/manage.rs:577
+#: app/src/ui/calendar/manage.rs:565
 msgid "Could not add the holidays: {reason}"
 msgstr "Tidak dapat menambahkan hari libur: {reason}"
 
@@ -1960,7 +1940,7 @@ msgstr "Peramban Anda terbuka satu kali agar Anda dapat mengizinkannya."
 msgid "Connect {account}"
 msgstr "Hubungkan {account}"
 
-#: app/src/ui/calendar/mod.rs:1178 app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/mod.rs:1178
 msgid "Subscribe to Calendar Link…"
 msgstr "Berlangganan Tautan Kalender…"
 
@@ -2111,119 +2091,107 @@ msgstr "Server menolak sandi"
 msgid "Show or hide this account's calendars"
 msgstr "Tampilkan atau sembunyikan kalender akun ini"
 
-#: app/src/ui/calendar/sidebar.rs:834
-msgid "Subscription. You can only read this calendar. {reason}"
-msgstr "Langganan. Anda hanya bisa membaca kalender ini. {reason}"
-
-#: app/src/ui/calendar/sidebar.rs:837
-msgid "Subscription. You can only read this calendar"
-msgstr "Langganan. Anda hanya bisa membaca kalender ini"
-
-#: app/src/ui/calendar/sidebar.rs:881
+#: app/src/ui/calendar/sidebar.rs:874
 msgid "Calendar options"
 msgstr "Opsi kalender"
 
-#: app/src/ui/calendar/sidebar.rs:886
+#: app/src/ui/calendar/sidebar.rs:879
 msgid "Options for {calendar}"
 msgstr "Opsi untuk {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:341
+#: app/src/ui/calendar/sidebar.rs:922 app/src/ui/contacts_prefs.rs:341
 #: app/src/ui/preferences/google_route.rs:345
 msgid "Connect"
 msgstr "Hubungkan"
 
-#: app/src/ui/calendar/sidebar.rs:936 app/src/ui/contacts_prefs.rs:347
+#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:347
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Hubungkan kalender untuk {account}"
 
-#: app/src/ui/calendar/sidebar.rs:958 app/src/ui/contacts_prefs.rs:434
+#: app/src/ui/calendar/sidebar.rs:951 app/src/ui/contacts_prefs.rs:434
 msgid "Grant Access for {account}"
 msgstr "Berikan Akses untuk {account}"
 
-#: app/src/ui/calendar/sidebar.rs:989
+#: app/src/ui/calendar/sidebar.rs:982
 msgid "Sign in again to {account}"
 msgstr "Masuk kembali ke {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/sidebar.rs:2897
+#: app/src/ui/calendar/sidebar.rs:995 app/src/ui/sidebar.rs:2897
 msgid "Sign In Again…"
 msgstr "Masuk Lagi…"
 
-#: app/src/ui/calendar/sidebar.rs:1003
+#: app/src/ui/calendar/sidebar.rs:996
 msgid "Contacts Server…"
 msgstr "Server Kontak…"
 
-#: app/src/ui/calendar/sidebar.rs:1004 app/src/ui/sidebar.rs:2905
+#: app/src/ui/calendar/sidebar.rs:997 app/src/ui/sidebar.rs:2905
 msgid "Remove Account…"
 msgstr "Hapus Akun…"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:2912
+#: app/src/ui/calendar/sidebar.rs:1011 app/src/ui/sidebar.rs:2912
 msgid "Account options"
 msgstr "Opsi akun"
 
-#: app/src/ui/calendar/sidebar.rs:1023 app/src/ui/sidebar.rs:2917
+#: app/src/ui/calendar/sidebar.rs:1016 app/src/ui/sidebar.rs:2917
 msgid "Options for {account}"
 msgstr "Opsi untuk {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1142
+#: app/src/ui/calendar/sidebar.rs:1135
 msgid "New Calendar…"
 msgstr "Kalender Baru…"
 
-#: app/src/ui/calendar/sidebar.rs:1143
+#: app/src/ui/calendar/sidebar.rs:1136
 msgid "Subscribe to Calendar…"
 msgstr "Berlangganan Kalender…"
 
-#: app/src/ui/calendar/sidebar.rs:1144
+#: app/src/ui/calendar/sidebar.rs:1137
 msgid "Holiday Calendars…"
 msgstr "Kalender Hari Libur…"
 
-#: app/src/ui/calendar/sidebar.rs:1159
-msgid "Without an Account"
-msgstr "Tanpa Akun"
-
-#: app/src/ui/calendar/sidebar.rs:1201
+#: app/src/ui/calendar/sidebar.rs:1190
 msgid "Hide from the List"
 msgstr "Sembunyikan dari Daftar"
 
-#: app/src/ui/calendar/sidebar.rs:1206
+#: app/src/ui/calendar/sidebar.rs:1195
 msgid "Unmute Reminders"
 msgstr "Bunyikan Kembali Pengingat"
 
-#: app/src/ui/calendar/sidebar.rs:1207
+#: app/src/ui/calendar/sidebar.rs:1196
 msgid "Mute Reminders"
 msgstr "Bisukan Pengingat"
 
-#: app/src/ui/calendar/sidebar.rs:1226
+#: app/src/ui/calendar/sidebar.rs:1215
 msgid "Original Color"
 msgstr "Warna Asli"
 
-#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3623
+#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3623
 msgid "Refresh"
 msgstr "Segarkan"
 
-#: app/src/ui/calendar/sidebar.rs:1239 app/src/ui/sidebar.rs:2504
+#: app/src/ui/calendar/sidebar.rs:1228 app/src/ui/sidebar.rs:2504
 #: app/src/ui/sidebar.rs:2882
 msgid "Rename…"
 msgstr "Ganti Nama…"
 
-#: app/src/ui/calendar/sidebar.rs:1240 app/src/ui/sidebar.rs:2396
+#: app/src/ui/calendar/sidebar.rs:1229 app/src/ui/sidebar.rs:2396
 #: app/src/ui/sidebar.rs:2532
 msgid "Delete…"
 msgstr "Hapus…"
 
-#: app/src/ui/calendar/sidebar.rs:1243 app/src/ui/conversation.rs:563
+#: app/src/ui/calendar/sidebar.rs:1232 app/src/ui/conversation.rs:563
 msgid "Unsubscribe…"
 msgstr "Berhenti Berlangganan…"
 
-#: app/src/ui/calendar/sidebar.rs:1270
+#: app/src/ui/calendar/sidebar.rs:1259
 msgid "Show {calendar}"
 msgstr "Tampilkan {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1289
+#: app/src/ui/calendar/sidebar.rs:1278
 msgid "Hidden Calendars"
 msgstr "Kalender Tersembunyi"
 
-#: app/src/ui/calendar/sidebar.rs:1309
+#: app/src/ui/calendar/sidebar.rs:1298
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} kalender tersembunyi"
@@ -9592,9 +9560,21 @@ msgstr ""
 msgid "Subscriptions"
 msgstr "Langganan"
 
-#: client/src/calendar/list.rs:450
+#: client/src/calendar/list.rs:462
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Anda hanya dapat membaca kalender ini"
+
+#: client/src/calendar/list.rs:474
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Langganan. Anda hanya bisa membaca kalender ini. {reason}"
+
+#: client/src/calendar/list.rs:477
+msgid "Subscription. You can only read this calendar"
+msgstr "Langganan. Anda hanya bisa membaca kalender ini"
+
+#: client/src/calendar/list.rs:490
+msgid "Without an Account"
+msgstr "Tanpa Akun"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."
@@ -9641,15 +9621,35 @@ msgstr ""
 "Google Calendar akan mengambilnya dan menampilkannya di semua perangkat. "
 "Anda dapat membacanya tetapi tidak dapat mengubahnya."
 
-#: client/src/calendar/manage.rs:152
+#: client/src/calendar/manage.rs:153
+msgid "Subscribe to Calendar Link"
+msgstr "Berlangganan Tautan Kalender"
+
+#: client/src/calendar/manage.rs:155
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"Tempel tautan kalender publik yang diawali https atau webcal. Tidak perlu "
+"masuk. Anda bisa membacanya, tetapi tidak mengubahnya."
+
+#: client/src/calendar/manage.rs:165
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Berlangganan berhasil. Acara akan muncul sebentar lagi."
+
+#: client/src/calendar/manage.rs:176
+msgid "Could not refresh the calendar: {reason}"
+msgstr "Tidak dapat menyegarkan kalender: {reason}"
+
+#: client/src/calendar/manage.rs:185
 msgid "Delete “{calendar}”?"
 msgstr "Hapus “{calendar}”?"
 
-#: client/src/calendar/manage.rs:163
+#: client/src/calendar/manage.rs:196
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Berhenti berlangganan “{calendar}”?"
 
-#: client/src/calendar/manage.rs:167
+#: client/src/calendar/manage.rs:200
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -9657,17 +9657,17 @@ msgstr ""
 "Kalender ini dihapus dari daftar kalender Google Calendar di semua "
 "perangkat. Anda dapat berlangganan lagi nanti."
 
-#: client/src/calendar/manage.rs:177
+#: client/src/calendar/manage.rs:210
 msgid "Deleted “{calendar}”"
 msgstr "“{calendar}” dihapus"
 
-#: client/src/calendar/manage.rs:182
+#: client/src/calendar/manage.rs:215
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Berhasil berlangganan. Acara akan muncul setelah Google Calendar membaca "
 "alamatnya."
 
-#: client/src/calendar/manage.rs:188
+#: client/src/calendar/manage.rs:221
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Hari libur nasional dari Google Calendar, ditambahkan ke {account}."
 

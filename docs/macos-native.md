@@ -415,11 +415,9 @@ the strings of each, from `macos/parity.toml`.
 - **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
   token choice, the calendar app password and Use IMAP Instead; and the
   POP3 offer when a server has one. ffi has most of the parts. Medium.
-- **Calendar:** Subscribe to Calendar Link with no account and Refresh on
-  such a calendar (`Core::subscribe_to_link`, `Core::refresh_link`), the
-  empty page when no account reaches a calendar, the reason a link calendar
-  failed, and moving or resizing an event with Shift and the arrow keys,
-  which VoiceOver already announces. Small to medium.
+- **Calendar:** the empty page when no account reaches a calendar, and
+  moving or resizing an event with Shift and the arrow keys, which
+  VoiceOver already announces. Small to medium.
 - **Tags** for Outlook accounts. Medium.
 - **Color themes** (the gallery, a light and a dark theme, Use the Theme's
   Accent, theme import) and **Seasonal Touches**. Large, and each could be

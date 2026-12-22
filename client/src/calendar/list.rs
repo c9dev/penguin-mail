@@ -139,6 +139,18 @@ pub fn sidebar_accounts(
         .collect()
 }
 
+/// Puts on each account why its subscriptions' last reads failed, from
+/// the copy's `problems` by account and calendar.
+pub fn with_problems(
+    mut rows: Vec<SidebarAccount>,
+    problems: &HashMap<AccountId, HashMap<String, String>>,
+) -> Vec<SidebarAccount> {
+    for row in &mut rows {
+        row.problems = problems.get(&row.id).cloned().unwrap_or_default();
+    }
+    rows
+}
+
 /// Moves each calendar in `unlisted`, by account, from the list to the
 /// account's hidden calendars. The list stays in its own order.
 pub fn take_off_the_list(
@@ -453,6 +465,31 @@ pub fn calendar_detail(address: &str, writable: bool) -> String {
     }
 }
 
+/// What a screen reader hears after the name of `calendar` in `account`'s
+/// list. A subscription by link says it is one, and why its last read
+/// failed when it did.
+pub fn row_detail(account: &SidebarAccount, calendar: &Calendar) -> String {
+    match (calendar.access, account.problems.get(&calendar.id)) {
+        (Access::Feed, Some(why)) => fill(
+            &gettext("Subscription. You can only read this calendar. {reason}"),
+            &[("reason", why)],
+        ),
+        (Access::Feed, None) => gettext("Subscription. You can only read this calendar"),
+        _ => calendar_detail(&account.address, calendar.access.can_write()),
+    }
+}
+
+/// What Add Calendar's item for a calendar link says.
+pub fn link_title() -> String {
+    gettext("Subscribe to Calendar Link…")
+}
+
+/// The heading over the calendar link in Add Calendar: a link belongs to
+/// no account, and says so once accounts' own items stand above it.
+pub fn link_heading(adding: usize) -> Option<String> {
+    (adding > 0).then(|| gettext("Without an Account"))
+}
+
 /// What Add Calendar offers an account: a new calendar, and a
 /// subscription and the holiday calendars where the provider takes them.
 pub fn add_items(subscribes: bool) -> Vec<AddKind> {
@@ -554,6 +591,8 @@ pub enum ItemKind {
     Rename,
     Delete,
     Unsubscribe,
+    /// Read a subscription by link again now.
+    Refresh,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -575,6 +614,8 @@ pub struct CalendarRow {
     pub color: String,
     pub shown: bool,
     pub muted: bool,
+    /// Why a subscription's last read failed: a quiet mark on the row.
+    pub problem: Option<String>,
     pub menu: Vec<MenuItem>,
 }
 
@@ -583,6 +624,9 @@ pub struct CalendarRow {
 pub struct AccountList {
     pub account: AccountId,
     pub address: String,
+    /// What the heading says: the address, or "Subscriptions" for the
+    /// calendars subscribed to by link.
+    pub title: String,
     /// Whether the account has a heading: not once every calendar is off
     /// the list.
     pub heading: bool,
@@ -626,6 +670,10 @@ pub struct Sidebar {
     pub hidden_title: Option<String>,
     pub hidden: Vec<HiddenCalendar>,
     pub add: Vec<AddAccount>,
+    /// Add Calendar's item for a calendar link, which needs no account.
+    pub link_title: String,
+    /// The heading over it, when accounts' own items stand above it.
+    pub link_heading: Option<String>,
     pub colors: Vec<ColorChoice>,
     pub original_color: String,
 }
@@ -650,6 +698,7 @@ fn menu_items(calendar: &Calendar, account: &SidebarAccount, muted: bool) -> Vec
     ];
     for (item, kind, title) in [
         (RowItem::Color, ItemKind::Color, gettext("Color")),
+        (RowItem::Refresh, ItemKind::Refresh, gettext("Refresh")),
         (RowItem::Rename, ItemKind::Rename, gettext("Rename…")),
         (RowItem::Delete, ItemKind::Delete, gettext("Delete…")),
         (
@@ -701,8 +750,12 @@ pub fn sidebar(
     muted: &HashSet<String>,
     birthdays: bool,
 ) -> Sidebar {
-    let lists = accounts
+    // The subscriptions are no account's, so their group closes the list.
+    let ordered = accounts
         .iter()
+        .filter(|a| !a.is_feeds())
+        .chain(accounts.iter().filter(|a| a.is_feeds()));
+    let lists = ordered
         .map(|account| {
             let (calendars, line, mut fix) = match &account.reach {
                 CalendarReach::Calendars(list) => (list.as_slice(), None, None),
@@ -753,10 +806,11 @@ pub fn sidebar(
                         account: account.id,
                         calendar: calendar.id.clone(),
                         name: calendar.name.clone(),
-                        detail: calendar_detail(&account.address, calendar.access.can_write()),
+                        detail: row_detail(account, calendar),
                         color: calendar.color.clone(),
                         shown: calendar.shown,
                         muted: is_muted,
+                        problem: account.problems.get(&calendar.id).cloned(),
                         menu: menu_items(calendar, account, is_muted),
                     }
                 })
@@ -764,11 +818,14 @@ pub fn sidebar(
             AccountList {
                 account: account.id,
                 address: account.address.clone(),
+                title: account.title(),
                 heading: shows_heading(account),
                 folded: folded.contains(&account.address.to_lowercase()),
                 line,
                 fix,
-                calendar_only: account.calendar_only(),
+                // The subscriptions' group has no account to sign in to
+                // or remove.
+                calendar_only: account.calendar_only() && !account.is_feeds(),
                 rows,
             }
         })
@@ -783,7 +840,9 @@ pub fn sidebar(
             })
         })
         .collect();
-    let add = adding_accounts(accounts)
+    let adding = adding_accounts(accounts);
+    let link_heading = link_heading(adding.len());
+    let add = adding
         .into_iter()
         .map(|(account, address)| AddAccount {
             kinds: add_items(accounts.iter().any(|a| a.id == account && a.subscribes)),
@@ -798,6 +857,8 @@ pub fn sidebar(
         hidden_title: (!hidden.is_empty()).then(|| gettext("Hidden Calendars")),
         hidden,
         add,
+        link_title: link_title(),
+        link_heading,
         colors: crate::format::LABEL_COLORS
             .iter()
             .enumerate()
@@ -1673,6 +1734,70 @@ mod tests {
         );
         assert!(bar.birthdays);
         assert_eq!(bar.colors.len(), crate::format::LABEL_COLORS.len());
+    }
+
+    #[test]
+    fn subscriptions_by_link_close_the_list_and_say_why_a_read_failed() {
+        let mut feed = calendar("feed:team");
+        feed.name = "Team".into();
+        feed.access = Access::Feed;
+        let mut quiet = calendar("feed:quiet");
+        quiet.access = Access::Feed;
+        let holder = SidebarAccount {
+            id: 9,
+            address: "subscriptions".into(),
+            reach: CalendarReach::Calendars(vec![feed, quiet]),
+            hidden: Vec::new(),
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Feeds,
+            mail_off: false,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        let gmail = SidebarAccount {
+            id: 1,
+            provider: Provider::Gmail,
+            address: "a@example.com".into(),
+            reach: CalendarReach::Calendars(vec![calendar("work")]),
+            ..holder.clone()
+        };
+        let problems = HashMap::from([(
+            9,
+            HashMap::from([("feed:team".to_string(), "The server said 404".to_string())]),
+        )]);
+        let accounts = with_problems(vec![holder, gmail], &problems);
+        let day = d2(2026, 12, 18);
+        let bar = sidebar(
+            &accounts,
+            mini_month(day, day, None, day, &HashSet::new()),
+            &HashSet::new(),
+            &HashSet::new(),
+            false,
+        );
+        assert_eq!(bar.accounts[0].title, "a@example.com");
+        let group = &bar.accounts[1];
+        assert_eq!(group.title, "Subscriptions", "the group closes the list");
+        assert!(!group.calendar_only, "no account to sign in to or remove");
+        let team = &group.rows[0];
+        assert_eq!(team.problem.as_deref(), Some("The server said 404"));
+        assert_eq!(
+            team.detail,
+            "Subscription. You can only read this calendar. The server said 404"
+        );
+        assert!(
+            team.menu
+                .iter()
+                .any(|i| i.kind == ItemKind::Refresh && i.title == "Refresh")
+        );
+        assert_eq!(group.rows[1].problem, None);
+        assert_eq!(
+            group.rows[1].detail,
+            "Subscription. You can only read this calendar"
+        );
+        assert_eq!(bar.link_title, "Subscribe to Calendar Link…");
+        assert_eq!(bar.link_heading.as_deref(), Some("Without an Account"));
+        assert_eq!(link_heading(0), None, "alone, the link needs no heading");
     }
 
     #[test]

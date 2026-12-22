@@ -23,6 +23,7 @@ mod calendar;
 mod calendar_changes;
 mod calendar_editor;
 mod calendar_file;
+mod calendar_link;
 mod calendar_next;
 mod commands;
 mod compose;

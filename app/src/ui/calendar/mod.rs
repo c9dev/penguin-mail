@@ -3069,12 +3069,12 @@ impl CalendarView {
             .into_iter()
             .map(|one| (one.account_id, one.unlisted.into_iter().collect()))
             .collect();
-        let mut accounts = sidebar::sidebar_accounts(&rows, |id| {
-            self.core.missed(id, mailrs_sync::Missing::Calendar)
-        });
-        for account in &mut accounts {
-            account.problems = problems.get(&account.id).cloned().unwrap_or_default();
-        }
+        let accounts = sidebar::with_problems(
+            sidebar::sidebar_accounts(&rows, |id| {
+                self.core.missed(id, mailrs_sync::Missing::Calendar)
+            }),
+            &problems,
+        );
         let accounts = sidebar::take_off_the_list(accounts, &unlisted);
         self.hidden.replace(
             accounts

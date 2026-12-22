@@ -10,7 +10,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{Datelike, Days, NaiveDate};
 use gtk::{gdk, gio, glib};
-use mailrs_domain::calendar::{Access, Calendar};
+use mailrs_domain::calendar::Calendar;
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::Waiting;
@@ -817,7 +817,7 @@ impl CalendarSidebar {
     }
 
     fn calendar_row(&self, account: &SidebarAccount, calendar: &Calendar) -> gtk::Box {
-        let (account_id, address) = (account.id, account.address.as_str());
+        let account_id = account.id;
         let row = gtk::Box::builder()
             .spacing(8)
             .css_classes(["calendar-row"])
@@ -829,14 +829,7 @@ impl CalendarSidebar {
         // Two accounts can each have a calendar called Personal; the
         // account address tells them apart.
         let problem = account.problems.get(&calendar.id);
-        let detail = match (calendar.access, problem) {
-            (Access::Feed, Some(why)) => fill(
-                &gettext("Subscription. You can only read this calendar. {reason}"),
-                &[("reason", why)],
-            ),
-            (Access::Feed, None) => gettext("Subscription. You can only read this calendar"),
-            _ => calendar_detail(address, calendar.access.can_write()),
-        };
+        let detail = row_detail(account, calendar);
         crate::ui::describe(&check, &calendar.name, &detail);
         let label = gtk::Label::builder()
             .label(&calendar.name)
@@ -1152,12 +1145,8 @@ fn add_menu(accounts: &[(AccountId, String, bool)]) -> gtk::MenuButton {
     }
     // A link belongs to no account, and says so beside accounts' own.
     let link = gio::Menu::new();
-    link.append(
-        Some(&gettext("Subscribe to Calendar Link…")),
-        Some("calendars.link"),
-    );
-    let heading = (!accounts.is_empty()).then(|| gettext("Without an Account"));
-    menu.append_section(heading.as_deref(), &link);
+    link.append(Some(&link_title()), Some("calendars.link"));
+    menu.append_section(link_heading(accounts.len()).as_deref(), &link);
     let content = gtk::Box::builder().spacing(6).build();
     content.append(
         &gtk::Image::builder()

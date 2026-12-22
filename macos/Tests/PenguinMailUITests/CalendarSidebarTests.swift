@@ -82,6 +82,39 @@ struct CalendarSidebarTests {
         #expect(model.side.sheet == nil)
     }
 
+    @Test func addCalendarOffersALinkWithoutAnAccount() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        let bar = try #require(model.sidebar)
+        #expect(bar.linkTitle == "Subscribe to Calendar Link…")
+        #expect(bar.linkHeading == "Without an Account")
+        await model.side.beginLink()
+        let sheet = try #require(model.side.sheet)
+        #expect(sheet.kind == .link)
+        #expect(sheet.data.heading == "Subscribe to Calendar Link")
+        sheet.text = "team calendar"
+        model.side.typed(sheet)
+        #expect(!sheet.canSave, "Rust takes no such link")
+        sheet.text = "webcal://example.com/team.ics"
+        model.side.typed(sheet)
+        #expect(sheet.canSave)
+        model.side.cancelSheet()
+    }
+
+    @Test func aSubscriptionByLinkClosesTheListAndOffersRefresh() async throws {
+        setenv("MAILRS_DEMO_SUBSCRIPTION", "1", 1)
+        defer { unsetenv("MAILRS_DEMO_SUBSCRIPTION") }
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await until("the subscription") { row(model, named: "Feriados em Portugal") != nil }
+        let group = try #require(model.sidebar?.accounts.last)
+        #expect(group.title == "Subscriptions")
+        #expect(!group.calendarOnly, "no account to sign in to or remove")
+        let feed = try #require(row(model, named: "Feriados em Portugal"))
+        #expect(feed.menu.contains { $0.kind == .refresh && $0.title == "Refresh" })
+        #expect(feed.detail.hasPrefix("Subscription. You can only read this calendar"))
+    }
+
     @Test func aNewCalendarIsSavedAndItsSheetCloses() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

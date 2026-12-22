@@ -39,7 +39,7 @@ struct CalendarSidebar: View {
                 if let bar = calendar.sidebar {
                     MiniMonthView(mini: bar.mini, step: { side.stepMonth($0) }, pick: { side.go(to: $0) })
                     Divider()
-                    AddCalendarMenu(add: bar.add, side: side)
+                    AddCalendarMenu(bar: bar, side: side)
                 }
                 SidebarFoot(model: model)
             }
@@ -81,11 +81,11 @@ struct CalendarAccountSection: View {
                     HStack(spacing: 4) {
                         Image(systemName: account.folded ? "chevron.right" : "chevron.down")
                             .font(.caption2)
-                        Text(account.address)
+                        Text(account.title)
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(account.address)
+                .accessibilityLabel(account.title)
                 .accessibilityHint(tr("Show or hide this account's calendars"))
                 Spacer()
                 if account.calendarOnly {
@@ -126,6 +126,12 @@ struct CalendarRowView: View {
             .accessibilityLabel(row.name)
             .accessibilityHint(row.detail)
             Spacer(minLength: 0)
+            // A read that failed keeps the events and says so, quietly.
+            if let problem = row.problem {
+                Image(systemName: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary)
+                    .help(problem)
+                    .accessibilityLabel(problem)
+            }
             if row.muted {
                 Image(systemName: "bell.slash").font(.caption).foregroundStyle(.secondary)
                     .accessibilityLabel(row.menu.first { $0.kind == .muteReminders }?.title ?? "")
@@ -168,27 +174,31 @@ struct HiddenCalendarsMenu: View {
     }
 }
 
+/// Add Calendar at the foot: each account's items, then a calendar link,
+/// which needs no account, so the menu is always there.
 struct AddCalendarMenu: View {
-    let add: [AddCalendarData]
+    let bar: CalendarSidebarData
     let side: CalendarSidebarModel
 
     var body: some View {
-        if !add.isEmpty {
-            Menu {
-                ForEach(Array(add.enumerated()), id: \.offset) { _, account in
-                    Section(add.count > 1 ? account.address : "") {
-                        ForEach(Array(account.kinds.enumerated()), id: \.offset) { _, kind in
-                            Button(Self.title(kind)) { Task { await side.add(kind, to: account) } }
-                        }
+        let add = bar.add
+        Menu {
+            ForEach(Array(add.enumerated()), id: \.offset) { _, account in
+                Section(add.count > 1 ? account.address : "") {
+                    ForEach(Array(account.kinds.enumerated()), id: \.offset) { _, kind in
+                        Button(Self.title(kind)) { Task { await side.add(kind, to: account) } }
                     }
                 }
-            } label: {
-                Label(tr("Add Calendar"), systemImage: "plus")
             }
-            .menuStyle(.borderlessButton)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .accessibilityLabel(tr("Add Calendar"))
+            Section(bar.linkHeading ?? "") {
+                Button(bar.linkTitle) { Task { await side.beginLink() } }
+            }
+        } label: {
+            Label(tr("Add Calendar"), systemImage: "plus")
         }
+        .menuStyle(.borderlessButton)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .accessibilityLabel(tr("Add Calendar"))
     }
 
     static func title(_ kind: AddCalendarKind) -> String {

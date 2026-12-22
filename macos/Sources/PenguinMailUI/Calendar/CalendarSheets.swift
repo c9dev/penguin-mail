@@ -2,8 +2,9 @@ import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
 
-/// The sheet of New Calendar, Rename and Subscribe: Rust's heading and
-/// words over a field, with swatches for the color of a new calendar.
+/// The sheet of New Calendar, Rename, Subscribe and Subscribe to Calendar
+/// Link: Rust's heading and words over a field, with swatches for the color
+/// of a new calendar and a name for a link.
 struct CalendarSheetView: View {
     let side: CalendarSidebarModel
     @Bindable var state: CalendarSheetState
@@ -20,6 +21,12 @@ struct CalendarSheetView: View {
                 .accessibilityLabel(fieldName)
                 .onSubmit { save() }
                 .onChange(of: state.text) { side.typed(state) }
+            if case .link = state.kind {
+                TextField(tr("Name (optional)"), text: $state.name)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel(tr("Calendar name"))
+                    .onSubmit { save() }
+            }
             if case .new = state.kind {
                 HStack(spacing: 8) {
                     ForEach(Array(side.colors.enumerated()), id: \.offset) { index, color in
@@ -59,20 +66,23 @@ struct CalendarSheetView: View {
         switch state.kind {
         case .new: tr("Name")
         case .rename: ""
-        case .subscribe: "https://example.com/calendar.ics"
+        case .subscribe, .link: "https://example.com/calendar.ics"
         }
     }
 
     private var fieldName: String {
-        if case .subscribe = state.kind { return tr("Calendar address") }
-        return tr("Calendar name")
+        switch state.kind {
+        case .subscribe: return tr("Calendar address")
+        case .link: return tr("Calendar link")
+        default: return tr("Calendar name")
+        }
     }
 
     private var verb: String {
         switch state.kind {
         case .new: tr("Create")
         case .rename: tr("Rename")
-        case .subscribe: tr("Subscribe")
+        case .subscribe, .link: tr("Subscribe")
         }
     }
 

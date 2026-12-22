@@ -210,17 +210,9 @@ mac_has = [
 ]
 
 [files."app/src/ui/calendar/manage.rs"]
-why = "mac_has: CalendarSheets.swift and CalendarSidebarModel.swift make, rename, recolor, delete, list, subscribe by address and add holidays; missing: Subscribe to Calendar Link (a public https/webcal .ics with no account, Core::subscribe_to_link) and Refresh on such a calendar (Core::refresh_link), which ffi does not expose."
+why = "mac_has: CalendarSheets.swift and CalendarSidebarModel.swift make, rename, recolor, delete, list, subscribe by address or by link, refresh a link and add holidays."
 mac_has = [
     "Added",
-]
-missing = [
-    "Calendar link",
-    "Could not refresh the calendar: {reason}",
-    "Name (optional)",
-    "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it.",
-    "Subscribe to Calendar Link",
-    "Subscribed. The events arrive in a moment.",
 ]
 
 [files."app/src/ui/calendar/mod.rs"]
@@ -239,7 +231,6 @@ missing = [
     "Connect {account}",
     "New Focus Time or Out of Office",
     "No Calendars Yet",
-    "Subscribe to Calendar Link…",
     "Subscribe to a public calendar by its link, or add a calendar account.",
     "Your browser opens once so you can allow it.",
 ]
@@ -252,18 +243,12 @@ mac_has = [
 ]
 
 [files."app/src/ui/calendar/sidebar.rs"]
-why = "mac_has: the calendar sidebar, its account and row menus (a context menu in place of the options button), hidden calendars, mute, colors, fixes and the mini month come from client::calendar::list (Calendar/CalendarSidebar.swift, CalendarSidebarModel.swift); Contacts Server is in Settings > Accounts > Servers (TypedServersSheet.swift); missing: Subscribe to Calendar Link with no account (core.subscribe_to_link has no ffi call) and a link calendar's read-only line with the reason its last read failed."
+why = "mac_has: the calendar sidebar, its account and row menus (a context menu in place of the options button), hidden calendars, mute, colors, fixes, the subscriptions by link with Refresh and the mini month come from client::calendar::list (Calendar/CalendarSidebar.swift, CalendarSidebarModel.swift); Contacts Server is in Settings > Accounts > Servers (TypedServersSheet.swift)."
 mac_has = [
     "Calendar options",
     "Contacts Server…",
     "Options for {calendar}",
     "{count} hidden calendar",
-]
-missing = [
-    "Subscribe to Calendar Link…",
-    "Subscription. You can only read this calendar",
-    "Subscription. You can only read this calendar. {reason}",
-    "Without an Account",
 ]
 
 [files."app/src/ui/color_picker.rs"]

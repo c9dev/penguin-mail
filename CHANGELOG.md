@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app, Add Calendar has Subscribe to Calendar Link, for a public calendar that needs no account, and such a calendar's menu has Refresh. A calendar whose last read failed carries a mark that says why.
 - In the Mac app, a Send Later message the server holds and sends carries an "On the server" chip in its row, as in the Linux app.
 - When a server does not answer while you add an account in the Mac app, the page names the server it could not reach and says when your password was not sent.
 - In the Mac app's composer, Add Link has a Text field for the words the link shows, and an address typed without https:// or mailto: gets it, as in the Linux app.

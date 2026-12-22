@@ -394,9 +394,9 @@ msgstr "Try Again"
 
 #: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
 #: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
-#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
-#: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
+#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
 #: app/src/ui/composer/mod.rs:2458 app/src/ui/composer/mod.rs:2928
 #: app/src/ui/composer/mod.rs:3373 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
@@ -642,7 +642,7 @@ msgid "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make 
 msgstr "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an app password for Penguin Mail."
 
 #: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1170 app/src/ui/calendar/sidebar.rs:1181
+#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Add Calendar"
 
@@ -673,7 +673,7 @@ msgid "Could not sign in"
 msgstr "Could not sign in"
 
 #: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
-#: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
+#: app/src/ui/calendar/sidebar.rs:973 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Sign In Again"
 
@@ -879,7 +879,7 @@ msgstr "Off"
 msgid "A command runs on this computer and talks over its input and output, as in npx -y @modelcontextprotocol/server-filesystem ~/Documents. Put NAME=value in front for the environment. A URL reaches a server over HTTP."
 msgstr "A command runs on this computer and talks over its input and output, as in npx -y @modelcontextprotocol/server-filesystem ~/Documents. Put NAME=value in front for the environment. A URL reaches a server over HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:330
+#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:326
 #: app/src/ui/composer/mod.rs:3368 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
@@ -926,7 +926,7 @@ msgstr "Test"
 msgid "Save"
 msgstr "Save"
 
-#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:541
 #: app/src/ui/window/cards.rs:281
 msgid "Add"
 msgstr "Add"
@@ -1597,8 +1597,8 @@ msgstr "Private"
 msgid "Only people who can change this calendar see the details"
 msgstr "Only people who can change this calendar see the details"
 
-#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:338
-#: app/src/ui/calendar/sidebar.rs:1234 app/src/ui/sidebar.rs:2516
+#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:334
+#: app/src/ui/calendar/sidebar.rs:1223 app/src/ui/sidebar.rs:2516
 #: app/src/ui/sidebar.rs:2892
 msgid "Color"
 msgstr "Colour"
@@ -1615,87 +1615,71 @@ msgstr "Could not change the calendar list: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "Could not change the colour: {reason}"
 
-#: app/src/ui/calendar/manage.rs:109
-msgid "Could not refresh the calendar: {reason}"
-msgstr "Could not refresh the calendar: {reason}"
-
-#: app/src/ui/calendar/manage.rs:228 app/src/ui/calendar/manage.rs:333
-#: app/src/ui/calendar/manage.rs:460
+#: app/src/ui/calendar/manage.rs:224 app/src/ui/calendar/manage.rs:329
+#: app/src/ui/calendar/manage.rs:452
 msgid "Calendar name"
 msgstr "Calendar name"
 
-#: app/src/ui/calendar/manage.rs:232 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:228 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Rename"
 
-#: app/src/ui/calendar/manage.rs:253
+#: app/src/ui/calendar/manage.rs:249
 msgid "Could not rename the calendar: {reason}"
 msgstr "Could not rename the calendar: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:282
 msgid "Could not delete the calendar: {reason}"
 msgstr "Could not delete the calendar: {reason}"
 
-#: app/src/ui/calendar/manage.rs:311
+#: app/src/ui/calendar/manage.rs:307
 msgid "Could not unsubscribe: {reason}"
 msgstr "Could not unsubscribe: {reason}"
 
-#: app/src/ui/calendar/manage.rs:364 app/src/ui/hide_my_email.rs:641
+#: app/src/ui/calendar/manage.rs:360 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:312
 #: app/src/ui/templates.rs:222 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "Create"
 
-#: app/src/ui/calendar/manage.rs:391
+#: app/src/ui/calendar/manage.rs:387
 msgid "Could not make the calendar: {reason}"
 msgstr "Could not make the calendar: {reason}"
 
-#: app/src/ui/calendar/manage.rs:408
+#: app/src/ui/calendar/manage.rs:404
 msgid "Calendar address"
 msgstr "Calendar address"
 
-#: app/src/ui/calendar/manage.rs:412 app/src/ui/calendar/manage.rs:470
+#: app/src/ui/calendar/manage.rs:408 app/src/ui/calendar/manage.rs:462
 msgid "Subscribe"
 msgstr "Subscribe"
 
-#: app/src/ui/calendar/manage.rs:435 app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:431
 msgid "Could not subscribe: {reason}"
 msgstr "Could not subscribe: {reason}"
 
-#: app/src/ui/calendar/manage.rs:445
-msgid "Subscribe to Calendar Link"
-msgstr "Subscribe to Calendar Link"
-
 #: app/src/ui/calendar/manage.rs:447
-msgid "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it."
-msgstr "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it."
-
-#: app/src/ui/calendar/manage.rs:455
 msgid "Calendar link"
 msgstr "Calendar link"
 
-#: app/src/ui/calendar/manage.rs:457
+#: app/src/ui/calendar/manage.rs:449
 msgid "Name (optional)"
 msgstr "Name (optional)"
 
-#: app/src/ui/calendar/manage.rs:492
-msgid "Subscribed. The events arrive in a moment."
-msgstr "Subscribed. The events arrive in a moment."
-
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:509
 msgid "Holiday Calendars"
 msgstr "Holiday Calendars"
 
-#: app/src/ui/calendar/manage.rs:536
+#: app/src/ui/calendar/manage.rs:524
 msgid "Added"
 msgstr "Added"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:547
 msgid "Add holidays in {region}"
 msgstr "Add holidays in {region}"
 
-#: app/src/ui/calendar/manage.rs:577
+#: app/src/ui/calendar/manage.rs:565
 msgid "Could not add the holidays: {reason}"
 msgstr "Could not add the holidays: {reason}"
 
@@ -1760,7 +1744,7 @@ msgstr "Your browser opens once so you can allow it."
 msgid "Connect {account}"
 msgstr "Connect {account}"
 
-#: app/src/ui/calendar/mod.rs:1178 app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/mod.rs:1178
 msgid "Subscribe to Calendar Link…"
 msgstr "Subscribe to Calendar Link…"
 
@@ -1907,119 +1891,107 @@ msgstr "The server refused the password"
 msgid "Show or hide this account's calendars"
 msgstr "Show or hide this account's calendars"
 
-#: app/src/ui/calendar/sidebar.rs:834
-msgid "Subscription. You can only read this calendar. {reason}"
-msgstr "Subscription. You can only read this calendar. {reason}"
-
-#: app/src/ui/calendar/sidebar.rs:837
-msgid "Subscription. You can only read this calendar"
-msgstr "Subscription. You can only read this calendar"
-
-#: app/src/ui/calendar/sidebar.rs:881
+#: app/src/ui/calendar/sidebar.rs:874
 msgid "Calendar options"
 msgstr "Calendar options"
 
-#: app/src/ui/calendar/sidebar.rs:886
+#: app/src/ui/calendar/sidebar.rs:879
 msgid "Options for {calendar}"
 msgstr "Options for {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:341
+#: app/src/ui/calendar/sidebar.rs:922 app/src/ui/contacts_prefs.rs:341
 #: app/src/ui/preferences/google_route.rs:345
 msgid "Connect"
 msgstr "Connect"
 
-#: app/src/ui/calendar/sidebar.rs:936 app/src/ui/contacts_prefs.rs:347
+#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:347
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Connect the calendar for {account}"
 
-#: app/src/ui/calendar/sidebar.rs:958 app/src/ui/contacts_prefs.rs:434
+#: app/src/ui/calendar/sidebar.rs:951 app/src/ui/contacts_prefs.rs:434
 msgid "Grant Access for {account}"
 msgstr "Grant Access for {account}"
 
-#: app/src/ui/calendar/sidebar.rs:989
+#: app/src/ui/calendar/sidebar.rs:982
 msgid "Sign in again to {account}"
 msgstr "Sign in again to {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/sidebar.rs:2897
+#: app/src/ui/calendar/sidebar.rs:995 app/src/ui/sidebar.rs:2897
 msgid "Sign In Again…"
 msgstr "Sign In Again…"
 
-#: app/src/ui/calendar/sidebar.rs:1003
+#: app/src/ui/calendar/sidebar.rs:996
 msgid "Contacts Server…"
 msgstr "Contacts Server…"
 
-#: app/src/ui/calendar/sidebar.rs:1004 app/src/ui/sidebar.rs:2905
+#: app/src/ui/calendar/sidebar.rs:997 app/src/ui/sidebar.rs:2905
 msgid "Remove Account…"
 msgstr "Remove Account…"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:2912
+#: app/src/ui/calendar/sidebar.rs:1011 app/src/ui/sidebar.rs:2912
 msgid "Account options"
 msgstr "Account options"
 
-#: app/src/ui/calendar/sidebar.rs:1023 app/src/ui/sidebar.rs:2917
+#: app/src/ui/calendar/sidebar.rs:1016 app/src/ui/sidebar.rs:2917
 msgid "Options for {account}"
 msgstr "Options for {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1142
+#: app/src/ui/calendar/sidebar.rs:1135
 msgid "New Calendar…"
 msgstr "New Calendar…"
 
-#: app/src/ui/calendar/sidebar.rs:1143
+#: app/src/ui/calendar/sidebar.rs:1136
 msgid "Subscribe to Calendar…"
 msgstr "Subscribe to Calendar…"
 
-#: app/src/ui/calendar/sidebar.rs:1144
+#: app/src/ui/calendar/sidebar.rs:1137
 msgid "Holiday Calendars…"
 msgstr "Holiday Calendars…"
 
-#: app/src/ui/calendar/sidebar.rs:1159
-msgid "Without an Account"
-msgstr "Without an Account"
-
-#: app/src/ui/calendar/sidebar.rs:1201
+#: app/src/ui/calendar/sidebar.rs:1190
 msgid "Hide from the List"
 msgstr "Hide from the List"
 
-#: app/src/ui/calendar/sidebar.rs:1206
+#: app/src/ui/calendar/sidebar.rs:1195
 msgid "Unmute Reminders"
 msgstr "Unmute Reminders"
 
-#: app/src/ui/calendar/sidebar.rs:1207
+#: app/src/ui/calendar/sidebar.rs:1196
 msgid "Mute Reminders"
 msgstr "Mute Reminders"
 
-#: app/src/ui/calendar/sidebar.rs:1226
+#: app/src/ui/calendar/sidebar.rs:1215
 msgid "Original Color"
 msgstr "Original Colour"
 
-#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3623
+#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3623
 msgid "Refresh"
 msgstr "Refresh"
 
-#: app/src/ui/calendar/sidebar.rs:1239 app/src/ui/sidebar.rs:2504
+#: app/src/ui/calendar/sidebar.rs:1228 app/src/ui/sidebar.rs:2504
 #: app/src/ui/sidebar.rs:2882
 msgid "Rename…"
 msgstr "Rename…"
 
-#: app/src/ui/calendar/sidebar.rs:1240 app/src/ui/sidebar.rs:2396
+#: app/src/ui/calendar/sidebar.rs:1229 app/src/ui/sidebar.rs:2396
 #: app/src/ui/sidebar.rs:2532
 msgid "Delete…"
 msgstr "Delete…"
 
-#: app/src/ui/calendar/sidebar.rs:1243 app/src/ui/conversation.rs:563
+#: app/src/ui/calendar/sidebar.rs:1232 app/src/ui/conversation.rs:563
 msgid "Unsubscribe…"
 msgstr "Unsubscribe…"
 
-#: app/src/ui/calendar/sidebar.rs:1270
+#: app/src/ui/calendar/sidebar.rs:1259
 msgid "Show {calendar}"
 msgstr "Show {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1289
+#: app/src/ui/calendar/sidebar.rs:1278
 msgid "Hidden Calendars"
 msgstr "Hidden Calendars"
 
-#: app/src/ui/calendar/sidebar.rs:1309
+#: app/src/ui/calendar/sidebar.rs:1298
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} hidden calendar"
@@ -8773,9 +8745,21 @@ msgstr "Working location. Google Calendar sets it, so you can only change it the
 msgid "Subscriptions"
 msgstr "Subscriptions"
 
-#: client/src/calendar/list.rs:450
+#: client/src/calendar/list.rs:462
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. You can only read this calendar"
+
+#: client/src/calendar/list.rs:474
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "Subscription. You can only read this calendar. {reason}"
+
+#: client/src/calendar/list.rs:477
+msgid "Subscription. You can only read this calendar"
+msgstr "Subscription. You can only read this calendar"
+
+#: client/src/calendar/list.rs:490
+msgid "Without an Account"
+msgstr "Without an Account"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."
@@ -8807,27 +8791,43 @@ msgstr "Subscribe to Calendar"
 msgid "Enter the address of a published calendar, starting with https or webcal. Google Calendar fetches it from then on and shows it on every device. You can read it but not change it."
 msgstr "Enter the address of a published calendar, starting with https or webcal. Google Calendar fetches it from then on and shows it on every device. You can read it but not change it."
 
-#: client/src/calendar/manage.rs:152
+#: client/src/calendar/manage.rs:153
+msgid "Subscribe to Calendar Link"
+msgstr "Subscribe to Calendar Link"
+
+#: client/src/calendar/manage.rs:155
+msgid "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it."
+msgstr "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it."
+
+#: client/src/calendar/manage.rs:165
+msgid "Subscribed. The events arrive in a moment."
+msgstr "Subscribed. The events arrive in a moment."
+
+#: client/src/calendar/manage.rs:176
+msgid "Could not refresh the calendar: {reason}"
+msgstr "Could not refresh the calendar: {reason}"
+
+#: client/src/calendar/manage.rs:185
 msgid "Delete “{calendar}”?"
 msgstr "Delete “{calendar}”?"
 
-#: client/src/calendar/manage.rs:163
+#: client/src/calendar/manage.rs:196
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "Unsubscribe from “{calendar}”?"
 
-#: client/src/calendar/manage.rs:167
+#: client/src/calendar/manage.rs:200
 msgid "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 msgstr "It leaves your calendar list in Google Calendar on every device. You can subscribe to it again later."
 
-#: client/src/calendar/manage.rs:177
+#: client/src/calendar/manage.rs:210
 msgid "Deleted “{calendar}”"
 msgstr "Deleted “{calendar}”"
 
-#: client/src/calendar/manage.rs:182
+#: client/src/calendar/manage.rs:215
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "Subscribed. The events arrive once Google Calendar reads the address."
 
-#: client/src/calendar/manage.rs:188
+#: client/src/calendar/manage.rs:221
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Public holidays from Google Calendar, added to {account}."
 

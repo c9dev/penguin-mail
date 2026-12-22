@@ -266,10 +266,17 @@ impl OpenCalendar {
             .iter()
             .map(|one| (one.account_id, one.unlisted.iter().cloned().collect()))
             .collect();
+        let problems = listed
+            .iter()
+            .map(|one| (one.account_id, one.problems.clone()))
+            .collect();
         let accounts = list::take_off_the_list(
-            list::sidebar_accounts(&rows, |id| {
-                owned.core.missed(id, mailrs_sync::Missing::Calendar)
-            }),
+            list::with_problems(
+                list::sidebar_accounts(&rows, |id| {
+                    owned.core.missed(id, mailrs_sync::Missing::Calendar)
+                }),
+                &problems,
+            ),
             &unlisted,
         );
         let day = self.day.get();

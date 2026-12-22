@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import PenguinMailFFI
 
-/// A sheet that asks for a name, a color or an address: New Calendar, Rename
-/// and Subscribe. Rust says its heading, its words and what the field
+/// A sheet that asks for a name, a color or an address: New Calendar, Rename,
+/// Subscribe and Subscribe to Calendar Link. Rust says its heading, its words and what the field
 /// starts with; the sheet keeps what the person types.
 @MainActor @Observable
 public final class CalendarSheetState: Identifiable {
@@ -11,12 +11,16 @@ public final class CalendarSheetState: Identifiable {
         case new(account: Int64)
         case rename(account: Int64, calendar: String)
         case subscribe(account: Int64)
+        /// A public calendar's link, which belongs to no account.
+        case link
     }
 
     public let id = UUID()
     public let kind: Kind
     public let data: CalendarSheetData
     public var text: String
+    /// The optional name a calendar link takes.
+    public var name = ""
     public var color: UInt32
     /// Rust is making the change.
     public internal(set) var saving = false
@@ -38,7 +42,7 @@ public final class CalendarSheetState: Identifiable {
         switch kind {
         case .new: return !typed.isEmpty
         case .rename: return !typed.isEmpty && typed != data.text
-        case .subscribe: return addressOK
+        case .subscribe, .link: return addressOK
         }
     }
 }
@@ -161,6 +165,7 @@ public final class CalendarSidebarModel {
         case .rename: await beginRename(row)
         case .delete: await beginDelete(row)
         case .unsubscribe: await beginUnsubscribe(row)
+        case .refresh: await refresh(row)
         case .color: break
         }
     }
@@ -200,9 +205,27 @@ public final class CalendarSidebarModel {
         sheet = CalendarSheetState(kind: .subscribe(account: account), data: page)
     }
 
+    /// Add Calendar's Subscribe to Calendar Link, which needs no account.
+    public func beginLink() async {
+        guard let handle else { return }
+        let page = try? await handle.linkPage()
+        guard !calendar.closed, let page else { return }
+        sheet = CalendarSheetState(kind: .link, data: page)
+    }
+
+    /// Reads a subscription by link again now; a failure says why.
+    public func refresh(_ row: CalendarListRowData) async {
+        guard let handle else { return }
+        let outcome = try? await handle.refreshLink(account: row.account, calendar: row.calendar)
+        finished(outcome, account: row.account)
+    }
+
     /// The address typed in the Subscribe sheet changed.
     public func typed(_ state: CalendarSheetState) {
-        guard case .subscribe = state.kind else { return }
+        switch state.kind {
+        case .subscribe, .link: break
+        default: return
+        }
         state.addressOK = calendar.mail.canSubscribe(address: state.text)
     }
 
@@ -223,6 +246,10 @@ public final class CalendarSidebarModel {
         case .subscribe(let id):
             account = id
             outcome = try? await handle.subscribe(account: id, address: state.text)
+        case .link:
+            // A link belongs to no account, so no permission is asked for.
+            account = 0
+            outcome = try? await handle.subscribeToLink(link: state.text, name: state.name)
         }
         state.saving = false
         // The sheet was closed while Rust worked: the change stands and the

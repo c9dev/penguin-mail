@@ -447,9 +447,9 @@ msgstr "다시 시도"
 
 #: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
 #: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
-#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:231
-#: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
+#: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
+#: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
 #: app/src/ui/composer/mod.rs:2458 app/src/ui/composer/mod.rs:2928
 #: app/src/ui/composer/mod.rs:3373 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
@@ -710,7 +710,7 @@ msgstr ""
 "앱 비밀번호를 만드세요."
 
 #: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1170 app/src/ui/calendar/sidebar.rs:1181
+#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "캘린더 추가"
 
@@ -747,7 +747,7 @@ msgid "Could not sign in"
 msgstr "로그인할 수 없습니다"
 
 #: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
-#: app/src/ui/calendar/sidebar.rs:980 app/src/ui/notices.rs:140
+#: app/src/ui/calendar/sidebar.rs:973 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "다시 로그인"
 
@@ -968,7 +968,7 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents. 환경 변수는 앞에 "
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
-#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:330
+#: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:326
 #: app/src/ui/composer/mod.rs:3368 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
@@ -1015,7 +1015,7 @@ msgstr "테스트"
 msgid "Save"
 msgstr "저장"
 
-#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:339 app/src/ui/calendar/manage.rs:541
 #: app/src/ui/window/cards.rs:281
 msgid "Add"
 msgstr "추가"
@@ -1768,8 +1768,8 @@ msgstr "비공개"
 msgid "Only people who can change this calendar see the details"
 msgstr "이 캘린더를 변경할 수 있는 사람만 세부 정보를 봅니다"
 
-#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:338
-#: app/src/ui/calendar/sidebar.rs:1234 app/src/ui/sidebar.rs:2516
+#: app/src/ui/calendar/editor.rs:2167 app/src/ui/calendar/manage.rs:334
+#: app/src/ui/calendar/sidebar.rs:1223 app/src/ui/sidebar.rs:2516
 #: app/src/ui/sidebar.rs:2892
 msgid "Color"
 msgstr "색"
@@ -1786,91 +1786,71 @@ msgstr "캘린더 목록을 변경할 수 없습니다: {reason}"
 msgid "Could not change the color: {reason}"
 msgstr "색을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:109
-msgid "Could not refresh the calendar: {reason}"
-msgstr "캘린더를 새로 고칠 수 없습니다: {reason}"
-
-#: app/src/ui/calendar/manage.rs:228 app/src/ui/calendar/manage.rs:333
-#: app/src/ui/calendar/manage.rs:460
+#: app/src/ui/calendar/manage.rs:224 app/src/ui/calendar/manage.rs:329
+#: app/src/ui/calendar/manage.rs:452
 msgid "Calendar name"
 msgstr "캘린더 이름"
 
-#: app/src/ui/calendar/manage.rs:232 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:228 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "이름 변경"
 
-#: app/src/ui/calendar/manage.rs:253
+#: app/src/ui/calendar/manage.rs:249
 msgid "Could not rename the calendar: {reason}"
 msgstr "캘린더 이름을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:286
+#: app/src/ui/calendar/manage.rs:282
 msgid "Could not delete the calendar: {reason}"
 msgstr "캘린더를 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:311
+#: app/src/ui/calendar/manage.rs:307
 msgid "Could not unsubscribe: {reason}"
 msgstr "구독을 해지할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:364 app/src/ui/hide_my_email.rs:641
+#: app/src/ui/calendar/manage.rs:360 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:692 app/src/ui/smart_editor.rs:312
 #: app/src/ui/templates.rs:222 app/src/ui/window/organize.rs:80
 #: app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "만들기"
 
-#: app/src/ui/calendar/manage.rs:391
+#: app/src/ui/calendar/manage.rs:387
 msgid "Could not make the calendar: {reason}"
 msgstr "캘린더를 만들 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:408
+#: app/src/ui/calendar/manage.rs:404
 msgid "Calendar address"
 msgstr "캘린더 주소"
 
-#: app/src/ui/calendar/manage.rs:412 app/src/ui/calendar/manage.rs:470
+#: app/src/ui/calendar/manage.rs:408 app/src/ui/calendar/manage.rs:462
 msgid "Subscribe"
 msgstr "구독"
 
-#: app/src/ui/calendar/manage.rs:435 app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:431
 msgid "Could not subscribe: {reason}"
 msgstr "구독할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/manage.rs:445
-msgid "Subscribe to Calendar Link"
-msgstr "캘린더 링크 구독"
-
 #: app/src/ui/calendar/manage.rs:447
-msgid ""
-"Paste the link of a public calendar, starting with https or webcal. No sign-"
-"in is needed. You can read it but not change it."
-msgstr ""
-"https 또는 webcal로 시작하는 공개 캘린더의 링크를 붙여 넣으세요. 로그인은 필"
-"요 없습니다. 읽을 수만 있고 변경할 수는 없습니다."
-
-#: app/src/ui/calendar/manage.rs:455
 msgid "Calendar link"
 msgstr "캘린더 링크"
 
-#: app/src/ui/calendar/manage.rs:457
+#: app/src/ui/calendar/manage.rs:449
 msgid "Name (optional)"
 msgstr "이름(선택 사항)"
 
-#: app/src/ui/calendar/manage.rs:492
-msgid "Subscribed. The events arrive in a moment."
-msgstr "구독했습니다. 일정이 곧 나타납니다."
-
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:509
 msgid "Holiday Calendars"
 msgstr "공휴일 캘린더"
 
-#: app/src/ui/calendar/manage.rs:536
+#: app/src/ui/calendar/manage.rs:524
 msgid "Added"
 msgstr "추가됨"
 
-#: app/src/ui/calendar/manage.rs:559
+#: app/src/ui/calendar/manage.rs:547
 msgid "Add holidays in {region}"
 msgstr "{region} 공휴일 추가"
 
-#: app/src/ui/calendar/manage.rs:577
+#: app/src/ui/calendar/manage.rs:565
 msgid "Could not add the holidays: {reason}"
 msgstr "공휴일을 추가할 수 없습니다: {reason}"
 
@@ -1935,7 +1915,7 @@ msgstr "허용할 수 있도록 브라우저가 한 번 열립니다."
 msgid "Connect {account}"
 msgstr "{account} 연결"
 
-#: app/src/ui/calendar/mod.rs:1178 app/src/ui/calendar/sidebar.rs:1156
+#: app/src/ui/calendar/mod.rs:1178
 msgid "Subscribe to Calendar Link…"
 msgstr "캘린더 링크 구독…"
 
@@ -2084,119 +2064,107 @@ msgstr "서버에서 비밀번호를 거부했습니다"
 msgid "Show or hide this account's calendars"
 msgstr "이 계정의 캘린더 표시 또는 숨기기"
 
-#: app/src/ui/calendar/sidebar.rs:834
-msgid "Subscription. You can only read this calendar. {reason}"
-msgstr "구독 중입니다. 이 캘린더는 읽기만 할 수 있습니다. {reason}"
-
-#: app/src/ui/calendar/sidebar.rs:837
-msgid "Subscription. You can only read this calendar"
-msgstr "구독 중입니다. 이 캘린더는 읽기만 할 수 있습니다"
-
-#: app/src/ui/calendar/sidebar.rs:881
+#: app/src/ui/calendar/sidebar.rs:874
 msgid "Calendar options"
 msgstr "캘린더 옵션"
 
-#: app/src/ui/calendar/sidebar.rs:886
+#: app/src/ui/calendar/sidebar.rs:879
 msgid "Options for {calendar}"
 msgstr "{calendar} 옵션"
 
-#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:341
+#: app/src/ui/calendar/sidebar.rs:922 app/src/ui/contacts_prefs.rs:341
 #: app/src/ui/preferences/google_route.rs:345
 msgid "Connect"
 msgstr "연결"
 
-#: app/src/ui/calendar/sidebar.rs:936 app/src/ui/contacts_prefs.rs:347
+#: app/src/ui/calendar/sidebar.rs:929 app/src/ui/contacts_prefs.rs:347
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "{account}의 캘린더 연결"
 
-#: app/src/ui/calendar/sidebar.rs:958 app/src/ui/contacts_prefs.rs:434
+#: app/src/ui/calendar/sidebar.rs:951 app/src/ui/contacts_prefs.rs:434
 msgid "Grant Access for {account}"
 msgstr "{account}에 접근 권한 부여"
 
-#: app/src/ui/calendar/sidebar.rs:989
+#: app/src/ui/calendar/sidebar.rs:982
 msgid "Sign in again to {account}"
 msgstr "{account}에 다시 로그인"
 
-#: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/sidebar.rs:2897
+#: app/src/ui/calendar/sidebar.rs:995 app/src/ui/sidebar.rs:2897
 msgid "Sign In Again…"
 msgstr "다시 로그인…"
 
-#: app/src/ui/calendar/sidebar.rs:1003
+#: app/src/ui/calendar/sidebar.rs:996
 msgid "Contacts Server…"
 msgstr "연락처 서버…"
 
-#: app/src/ui/calendar/sidebar.rs:1004 app/src/ui/sidebar.rs:2905
+#: app/src/ui/calendar/sidebar.rs:997 app/src/ui/sidebar.rs:2905
 msgid "Remove Account…"
 msgstr "계정 제거…"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:2912
+#: app/src/ui/calendar/sidebar.rs:1011 app/src/ui/sidebar.rs:2912
 msgid "Account options"
 msgstr "계정 옵션"
 
-#: app/src/ui/calendar/sidebar.rs:1023 app/src/ui/sidebar.rs:2917
+#: app/src/ui/calendar/sidebar.rs:1016 app/src/ui/sidebar.rs:2917
 msgid "Options for {account}"
 msgstr "{account} 옵션"
 
-#: app/src/ui/calendar/sidebar.rs:1142
+#: app/src/ui/calendar/sidebar.rs:1135
 msgid "New Calendar…"
 msgstr "새 캘린더…"
 
-#: app/src/ui/calendar/sidebar.rs:1143
+#: app/src/ui/calendar/sidebar.rs:1136
 msgid "Subscribe to Calendar…"
 msgstr "캘린더 구독…"
 
-#: app/src/ui/calendar/sidebar.rs:1144
+#: app/src/ui/calendar/sidebar.rs:1137
 msgid "Holiday Calendars…"
 msgstr "공휴일 캘린더…"
 
-#: app/src/ui/calendar/sidebar.rs:1159
-msgid "Without an Account"
-msgstr "계정 없음"
-
-#: app/src/ui/calendar/sidebar.rs:1201
+#: app/src/ui/calendar/sidebar.rs:1190
 msgid "Hide from the List"
 msgstr "목록에서 숨기기"
 
-#: app/src/ui/calendar/sidebar.rs:1206
+#: app/src/ui/calendar/sidebar.rs:1195
 msgid "Unmute Reminders"
 msgstr "일정 알림 켜기"
 
-#: app/src/ui/calendar/sidebar.rs:1207
+#: app/src/ui/calendar/sidebar.rs:1196
 msgid "Mute Reminders"
 msgstr "일정 알림 끄기"
 
-#: app/src/ui/calendar/sidebar.rs:1226
+#: app/src/ui/calendar/sidebar.rs:1215
 msgid "Original Color"
 msgstr "원래 색"
 
-#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3623
+#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3623
 msgid "Refresh"
 msgstr "새로 고침"
 
-#: app/src/ui/calendar/sidebar.rs:1239 app/src/ui/sidebar.rs:2504
+#: app/src/ui/calendar/sidebar.rs:1228 app/src/ui/sidebar.rs:2504
 #: app/src/ui/sidebar.rs:2882
 msgid "Rename…"
 msgstr "이름 변경…"
 
-#: app/src/ui/calendar/sidebar.rs:1240 app/src/ui/sidebar.rs:2396
+#: app/src/ui/calendar/sidebar.rs:1229 app/src/ui/sidebar.rs:2396
 #: app/src/ui/sidebar.rs:2532
 msgid "Delete…"
 msgstr "삭제…"
 
-#: app/src/ui/calendar/sidebar.rs:1243 app/src/ui/conversation.rs:563
+#: app/src/ui/calendar/sidebar.rs:1232 app/src/ui/conversation.rs:563
 msgid "Unsubscribe…"
 msgstr "구독 해지…"
 
-#: app/src/ui/calendar/sidebar.rs:1270
+#: app/src/ui/calendar/sidebar.rs:1259
 msgid "Show {calendar}"
 msgstr "{calendar} 표시"
 
-#: app/src/ui/calendar/sidebar.rs:1289
+#: app/src/ui/calendar/sidebar.rs:1278
 msgid "Hidden Calendars"
 msgstr "숨긴 캘린더"
 
-#: app/src/ui/calendar/sidebar.rs:1309
+#: app/src/ui/calendar/sidebar.rs:1298
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "숨긴 캘린더 {count}개"
@@ -9410,9 +9378,21 @@ msgstr ""
 msgid "Subscriptions"
 msgstr "구독"
 
-#: client/src/calendar/list.rs:450
+#: client/src/calendar/list.rs:462
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. 읽기 전용 캘린더입니다"
+
+#: client/src/calendar/list.rs:474
+msgid "Subscription. You can only read this calendar. {reason}"
+msgstr "구독 중입니다. 이 캘린더는 읽기만 할 수 있습니다. {reason}"
+
+#: client/src/calendar/list.rs:477
+msgid "Subscription. You can only read this calendar"
+msgstr "구독 중입니다. 이 캘린더는 읽기만 할 수 있습니다"
+
+#: client/src/calendar/list.rs:490
+msgid "Without an Account"
+msgstr "계정 없음"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."
@@ -9453,15 +9433,35 @@ msgstr ""
 "https 또는 webcal로 시작하는 공개 캘린더 주소를 입력하세요. Google Calendar에"
 "서 내용을 가져와 모든 기기에 표시합니다. 읽을 수 있지만 변경할 수는 없습니다."
 
-#: client/src/calendar/manage.rs:152
+#: client/src/calendar/manage.rs:153
+msgid "Subscribe to Calendar Link"
+msgstr "캘린더 링크 구독"
+
+#: client/src/calendar/manage.rs:155
+msgid ""
+"Paste the link of a public calendar, starting with https or webcal. No sign-"
+"in is needed. You can read it but not change it."
+msgstr ""
+"https 또는 webcal로 시작하는 공개 캘린더의 링크를 붙여 넣으세요. 로그인은 필"
+"요 없습니다. 읽을 수만 있고 변경할 수는 없습니다."
+
+#: client/src/calendar/manage.rs:165
+msgid "Subscribed. The events arrive in a moment."
+msgstr "구독했습니다. 일정이 곧 나타납니다."
+
+#: client/src/calendar/manage.rs:176
+msgid "Could not refresh the calendar: {reason}"
+msgstr "캘린더를 새로 고칠 수 없습니다: {reason}"
+
+#: client/src/calendar/manage.rs:185
 msgid "Delete “{calendar}”?"
 msgstr "\"{calendar}\"을(를) 삭제할까요?"
 
-#: client/src/calendar/manage.rs:163
+#: client/src/calendar/manage.rs:196
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "\"{calendar}\" 구독을 해지할까요?"
 
-#: client/src/calendar/manage.rs:167
+#: client/src/calendar/manage.rs:200
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -9469,15 +9469,15 @@ msgstr ""
 "모든 기기의 Google Calendar 목록에서 제거합니다. 나중에 다시 구독할 수 있습니"
 "다."
 
-#: client/src/calendar/manage.rs:177
+#: client/src/calendar/manage.rs:210
 msgid "Deleted “{calendar}”"
 msgstr "\"{calendar}\" 삭제됨"
 
-#: client/src/calendar/manage.rs:182
+#: client/src/calendar/manage.rs:215
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "구독했습니다. Google Calendar에서 주소를 읽으면 일정이 표시됩니다."
 
-#: client/src/calendar/manage.rs:188
+#: client/src/calendar/manage.rs:221
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "{account}에 추가하는 Google Calendar 공휴일입니다."
 

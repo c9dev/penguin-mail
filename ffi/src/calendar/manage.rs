@@ -94,6 +94,27 @@ async fn edit<T: Send + 'static>(
     }
 }
 
+/// How a subscription by link went. The list reads again either way: a
+/// first read that failed still leaves the subscription on it.
+fn linked(
+    owned: &Rc<Owned>,
+    open: &Rc<OpenCalendar>,
+    done: Result<Option<String>, String>,
+) -> CalendarEditOutcome {
+    if !open.live() {
+        return CalendarEditOutcome::Closed;
+    }
+    if let Some(run) = open.run() {
+        run.reload();
+    }
+    owned.calendars_now();
+    owned.refresh_next_event();
+    match done {
+        Ok(line) => CalendarEditOutcome::Done { line },
+        Err(line) => CalendarEditOutcome::Failed { line },
+    }
+}
+
 fn sheet_of(sheet: manage::Sheet) -> CalendarSheetData {
     CalendarSheetData {
         heading: sheet.heading,
@@ -369,6 +390,56 @@ impl CalendarHandle {
                     async move { copy.subscribe(account, &address).await },
                 )
                 .await
+            })
+        })
+        .await
+    }
+
+    /// The Subscribe to Calendar Link sheet. A link needs no account, so
+    /// it always opens; `can_subscribe` says when the link will do.
+    pub async fn link_page(&self) -> Result<Option<CalendarSheetData>, FfiError> {
+        self.on_open(move |_, _| Box::pin(async move { Some(sheet_of(manage::link_sheet())) }))
+            .await
+    }
+
+    /// Subscribes to the public calendar at `link`, named `name` or, when
+    /// that is blank, by the calendar itself. Penguin Mail reads it at
+    /// once. A first read that fails keeps the subscription, which the
+    /// list shows with the reason; the line says it too.
+    pub async fn subscribe_to_link(
+        &self,
+        link: String,
+        name: String,
+    ) -> Result<CalendarEditOutcome, FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                let done = owned.core.subscribe_to_link(link, name).await;
+                linked(
+                    &owned,
+                    &open,
+                    done.map(|_| Some(manage::link_said()))
+                        .map_err(|err| manage::subscribe_failed(&err)),
+                )
+            })
+        })
+        .await
+    }
+
+    /// Reads a subscription by link again now.
+    pub async fn refresh_link(
+        &self,
+        account: i64,
+        calendar: String,
+    ) -> Result<CalendarEditOutcome, FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                let done = owned.core.refresh_link(account, calendar).await;
+                linked(
+                    &owned,
+                    &open,
+                    done.map(|()| None)
+                        .map_err(|err| manage::refresh_failed(&err)),
+                )
             })
         })
         .await

@@ -533,6 +533,8 @@ pub enum CalendarRowItemKind {
     Rename,
     Delete,
     Unsubscribe,
+    /// Read a subscription by link again now.
+    Refresh,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -553,6 +555,8 @@ pub struct CalendarListRowData {
     pub color: String,
     pub shown: bool,
     pub muted: bool,
+    /// Why a subscription's last read failed: a quiet mark on the row.
+    pub problem: Option<String>,
     pub menu: Vec<CalendarRowItemData>,
 }
 
@@ -561,6 +565,8 @@ pub struct CalendarListRowData {
 pub struct CalendarAccountData {
     pub account: i64,
     pub address: String,
+    /// What the heading says: the address, or "Subscriptions".
+    pub title: String,
     pub heading: bool,
     pub folded: bool,
     pub line: Option<String>,
@@ -609,6 +615,10 @@ pub struct CalendarSidebarData {
     pub hidden_title: Option<String>,
     pub hidden: Vec<HiddenCalendarData>,
     pub add: Vec<AddCalendarData>,
+    /// Add Calendar's item for a calendar link, which needs no account.
+    pub link_title: String,
+    /// The heading over it, when accounts' own items stand above it.
+    pub link_heading: Option<String>,
     pub colors: Vec<CalendarColorData>,
     pub original_color: String,
 }
@@ -680,6 +690,7 @@ impl CalendarSidebarData {
                 .map(|a| CalendarAccountData {
                     account: a.account,
                     address: a.address.clone(),
+                    title: a.title.clone(),
                     heading: a.heading,
                     folded: a.folded,
                     line: a.line.clone(),
@@ -704,6 +715,7 @@ impl CalendarSidebarData {
                             color: r.color.clone(),
                             shown: r.shown,
                             muted: r.muted,
+                            problem: r.problem.clone(),
                             menu: r
                                 .menu
                                 .iter()
@@ -717,6 +729,7 @@ impl CalendarSidebarData {
                                         ItemKind::Rename => CalendarRowItemKind::Rename,
                                         ItemKind::Delete => CalendarRowItemKind::Delete,
                                         ItemKind::Unsubscribe => CalendarRowItemKind::Unsubscribe,
+                                        ItemKind::Refresh => CalendarRowItemKind::Refresh,
                                     },
                                     title: i.title.clone(),
                                     checked: i.checked,
@@ -754,6 +767,8 @@ impl CalendarSidebarData {
                         .collect(),
                 })
                 .collect(),
+            link_title: side.link_title.clone(),
+            link_heading: side.link_heading.clone(),
             colors: side
                 .colors
                 .iter()

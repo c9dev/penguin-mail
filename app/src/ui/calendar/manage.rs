@@ -16,7 +16,7 @@ use gtk::glib;
 use mailrs_domain::AccountId;
 use mailrs_domain::calendar::Calendar;
 use mailrs_domain::calendar::list;
-use mailrs_domain::translate::{fill, gettext, with_reason};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::{Permitted, SyncError, Withheld};
 
 use super::CalendarView;
@@ -105,11 +105,7 @@ impl CalendarView {
                 let this = Rc::clone(self);
                 glib::spawn_future_local(async move {
                     if let Err(err) = this.core.refresh_link(account, calendar).await {
-                        this.say(&with_reason(
-                            &gettext("Could not refresh the calendar: {reason}"),
-                            &err,
-                            &[],
-                        ));
+                        this.say(&manage::refresh_failed(&err));
                     }
                 });
             }
@@ -441,12 +437,8 @@ impl CalendarView {
 
     /// Subscribe to Calendar Link: a link and a name, no account.
     fn ask_link(self: &Rc<Self>) {
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Subscribe to Calendar Link")),
-            Some(&gettext(
-                "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it.",
-            )),
-        );
+        let sheet = manage::link_sheet();
+        let dialog = adw::AlertDialog::new(Some(&sheet.heading), sheet.body.as_deref());
         let link = gtk::Entry::builder()
             .placeholder_text("https://example.com/calendar.ics")
             .input_purpose(gtk::InputPurpose::Url)
@@ -489,14 +481,10 @@ impl CalendarView {
                 match this.core.subscribe_to_link(typed, named).await {
                     Ok(_) => {
                         this.reload();
-                        this.say(&gettext("Subscribed. The events arrive in a moment."));
+                        this.say(&manage::link_said());
                         return;
                     }
-                    Err(err) => dialog.set_body(&with_reason(
-                        &gettext("Could not subscribe: {reason}"),
-                        &err,
-                        &[],
-                    )),
+                    Err(err) => dialog.set_body(&manage::subscribe_failed(&err)),
                 }
             }
         });

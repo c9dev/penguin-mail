@@ -146,6 +146,39 @@ pub fn subscribe_sheet() -> Sheet {
     }
 }
 
+/// Subscribe to Calendar Link: a public calendar's link, which needs no
+/// account. The name is a second, optional field.
+pub fn link_sheet() -> Sheet {
+    Sheet {
+        heading: gettext("Subscribe to Calendar Link"),
+        body: Some(gettext(
+            "Paste the link of a public calendar, starting with https or webcal. No sign-in is needed. You can read it but not change it.",
+        )),
+        text: String::new(),
+        color: FIRST_COLOR,
+    }
+}
+
+/// What the list says once a calendar link went in: Penguin Mail reads it
+/// itself, so the events arrive at once.
+pub fn link_said() -> String {
+    gettext("Subscribed. The events arrive in a moment.")
+}
+
+/// Why subscribing to a link or to an address failed.
+pub fn subscribe_failed(err: &impl std::fmt::Display) -> String {
+    with_reason(&gettext("Could not subscribe: {reason}"), err, &[])
+}
+
+/// Why reading a subscription by link again failed.
+pub fn refresh_failed(err: &impl std::fmt::Display) -> String {
+    with_reason(
+        &gettext("Could not refresh the calendar: {reason}"),
+        err,
+        &[],
+    )
+}
+
 /// "Delete “Work”?", with what goes with it.
 pub fn delete_ask(name: &str, events: usize) -> Ask {
     Ask {
