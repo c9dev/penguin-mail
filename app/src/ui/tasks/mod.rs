@@ -19,6 +19,8 @@ use super::contacts::parts;
 use crate::app::App;
 use crate::ui::undo_lane::Lane;
 
+#[cfg(test)]
+pub(crate) mod checks;
 mod layout;
 mod make;
 mod menus;
@@ -144,6 +146,12 @@ pub(crate) fn hue_of(color: &str) -> usize {
 
 impl Tasks {
     pub fn new(app: &Rc<App>, hooks: Hooks) -> Rc<Self> {
+        Self::build(Rc::downgrade(app), hooks)
+    }
+
+    /// The page with no window around it. A page built with a dangling `app`
+    /// reads and writes nothing, which the layout check relies on.
+    pub(super) fn build(app: Weak<App>, hooks: Hooks) -> Rc<Self> {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let factory = gtk::SignalListItemFactory::new();
         let view = gtk::ListView::builder()
@@ -331,7 +339,7 @@ impl Tasks {
 
         let today = Local::now().date_naive();
         let this = Rc::new(Self {
-            app: Rc::downgrade(app),
+            app,
             hooks,
             page: page.upcast(),
             sidebar: sidebar.upcast(),
@@ -679,6 +687,19 @@ impl Tasks {
         (self.hooks.due_changed)(self.due_count());
         (self.hooks.changed)();
         self.read_free_time();
+    }
+
+    /// Fills the page as a load would, for the layout check.
+    #[cfg(test)]
+    pub(super) fn fill_for_check(self: &Rc<Self>, lists: Vec<List>, tasks: Vec<Task>) {
+        {
+            let mut state = self.state.borrow_mut();
+            state.lists = lists;
+            state.tasks = tasks;
+            state.today = Local::now().date_naive();
+            state.loaded = true;
+        }
+        self.after_load();
     }
 
     /// Called when the timer wakes, which it does at midnight: Today, the
