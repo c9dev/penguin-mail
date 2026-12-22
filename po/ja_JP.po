@@ -714,8 +714,8 @@ msgstr ""
 "Nextcloud などの CalDAV サーバー。2 段階認証を使用している場合は、Penguin "
 "Mail 用のアプリパスワードを作成してください。"
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
+#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "カレンダーを追加"
 
@@ -1907,45 +1907,20 @@ msgstr "古い予定を読み込み中"
 msgid "Go to date"
 msgstr "日付へ移動"
 
-#: app/src/ui/calendar/mod.rs:1141
-msgid "No Calendars Yet"
-msgstr "カレンダーはまだありません"
-
-#: app/src/ui/calendar/mod.rs:1142
-msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr ""
-"公開カレンダーのリンクで購読するか、カレンダーアカウントを追加してください。"
-
-#: app/src/ui/calendar/mod.rs:1145
-msgid "Connect your Google calendar"
-msgstr "Google カレンダーを接続"
-
-#: app/src/ui/calendar/mod.rs:1146
-msgid "Your browser opens once so you can allow it."
-msgstr "許可するために、ブラウザーが一度開きます。"
-
-#: app/src/ui/calendar/mod.rs:1169
-msgid "Connect {account}"
-msgstr "{account} を接続"
-
-#: app/src/ui/calendar/mod.rs:1178
-msgid "Subscribe to Calendar Link…"
-msgstr "カレンダーのリンクを購読…"
-
-#: app/src/ui/calendar/mod.rs:1584
+#: app/src/ui/calendar/mod.rs:1572
 msgid "All-day events"
 msgstr "終日の予定"
 
-#: app/src/ui/calendar/mod.rs:1586
+#: app/src/ui/calendar/mod.rs:1574
 msgid "All-day"
 msgstr "終日"
 
-#: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
+#: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
 #: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2342 app/src/ui/composer/mod.rs:1599
+#: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1599
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
@@ -9455,9 +9430,34 @@ msgstr "購読中です。このカレンダーは読むだけです。{reason}"
 msgid "Subscription. You can only read this calendar"
 msgstr "購読中です。このカレンダーは読むだけです"
 
+#: client/src/calendar/list.rs:484
+msgid "Subscribe to Calendar Link…"
+msgstr "カレンダーのリンクを購読…"
+
 #: client/src/calendar/list.rs:490
 msgid "Without an Account"
 msgstr "アカウントなし"
+
+#: client/src/calendar/list.rs:523
+msgid "No Calendars Yet"
+msgstr "カレンダーはまだありません"
+
+#: client/src/calendar/list.rs:524
+msgid "Subscribe to a public calendar by its link, or add a calendar account."
+msgstr ""
+"公開カレンダーのリンクで購読するか、カレンダーアカウントを追加してください。"
+
+#: client/src/calendar/list.rs:527
+msgid "Connect your Google calendar"
+msgstr "Google カレンダーを接続"
+
+#: client/src/calendar/list.rs:528
+msgid "Your browser opens once so you can allow it."
+msgstr "許可するために、ブラウザーが一度開きます。"
+
+#: client/src/calendar/list.rs:539
+msgid "Connect {account}"
+msgstr "{account} を接続"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."

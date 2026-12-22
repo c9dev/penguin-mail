@@ -13,13 +13,18 @@ fn an_account_is_named_and_colored_and_the_look_says_so() {
         let mail = Arc::clone(&running.mail);
         let id = running.wait(30, mail.accounts()).unwrap()[0].id;
         let m = Arc::clone(&running.mail);
-        let look = running.wait(30, m.account_look(id)).unwrap().expect("a look");
+        let look = running
+            .wait(30, m.account_look(id))
+            .unwrap()
+            .expect("a look");
         assert_eq!(look.rename_title, "Name This Account");
         assert_eq!(look.colors.len(), 9);
         assert_eq!(look.colors[0].name, "Blue");
         assert!(look.name.is_empty());
         let m = Arc::clone(&running.mail);
-        running.wait(30, m.rename_account(id, "  Work  ".into())).unwrap();
+        running
+            .wait(30, m.rename_account(id, "  Work  ".into()))
+            .unwrap();
         let m = Arc::clone(&running.mail);
         running.wait(30, m.set_account_color(id, 5)).unwrap();
         let m = Arc::clone(&running.mail);
@@ -27,7 +32,11 @@ fn an_account_is_named_and_colored_and_the_look_says_so() {
         let m = Arc::clone(&running.mail);
         let look = running.wait(30, m.account_look(id)).unwrap().unwrap();
         assert_eq!(look.name, "Work");
-        assert_eq!(look.selected_color, Some(5), "a color outside the palette changes nothing");
+        assert_eq!(
+            look.selected_color,
+            Some(5),
+            "a color outside the palette changes nothing"
+        );
         let m = Arc::clone(&running.mail);
         assert_eq!(running.wait(30, m.accounts()).unwrap()[0].name, "Work");
         let m = Arc::clone(&running.mail);
@@ -66,7 +75,10 @@ fn removing_an_account_asks_in_words_then_removes_it() {
                     }
                 });
                 let m = Arc::clone(&running.mail);
-                assert_eq!(running.wait(30, m.accounts()).unwrap().len(), before.len() - 1);
+                assert_eq!(
+                    running.wait(30, m.accounts()).unwrap().len(),
+                    before.len() - 1
+                );
             }
             // The demo may refuse to touch its own accounts, in words.
             RemoveAnswer::Failed { line } => assert!(line.contains(&last.email), "{line}"),

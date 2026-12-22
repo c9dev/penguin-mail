@@ -403,6 +403,9 @@ impl Owned {
         for thread in self.open_threads() {
             thread.accounts_changed();
         }
+        // An open calendar reads its accounts again: a removed account's
+        // calendars leave the list, and with none left the empty page shows.
+        self.reload_calendars();
         self.spaces_changed();
     }
 
@@ -454,17 +457,19 @@ impl Owned {
         let me = self.me.borrow().clone();
         let core = Rc::clone(&self.core);
         let settle = self.settle.get();
-        self.tasks.spawner().spawn(Box::pin(mailrs_client::wake::stir(
-            Rc::clone(&self.wake),
-            settle,
-            move |time| mailrs_client::sending::Clock::sleep(&clock, time),
-            move || {
-                if let Some(owned) = me.upgrade() {
-                    owned.resets.set(owned.resets.get() + 1);
-                }
-                core.reconnect_all();
-            },
-        )));
+        self.tasks
+            .spawner()
+            .spawn(Box::pin(mailrs_client::wake::stir(
+                Rc::clone(&self.wake),
+                settle,
+                move |time| mailrs_client::sending::Clock::sleep(&clock, time),
+                move || {
+                    if let Some(owned) = me.upgrade() {
+                        owned.resets.set(owned.resets.get() + 1);
+                    }
+                    core.reconnect_all();
+                },
+            )));
     }
 
     #[cfg(feature = "fake")]
@@ -541,7 +546,8 @@ impl Owned {
                     if !asked.insert(id) {
                         continue;
                     }
-                    let (heading, body) = mailrs_client::rules::run::replace_question(account, &script);
+                    let (heading, body) =
+                        mailrs_client::rules::run::replace_question(account, &script);
                     listener.changed(EngineEvent::RulesWouldReplace {
                         account: id,
                         heading,

@@ -121,6 +121,51 @@ pub struct CalendarBarData {
     pub older: Option<String>,
     /// Something is loading, so a spinner turns beside the note.
     pub older_busy: bool,
+    /// The page that stands in for the grid while no account reaches a
+    /// calendar; none otherwise.
+    pub empty: Option<CalendarEmptyData>,
+}
+
+/// One Connect button on the empty calendar page.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CalendarConnectData {
+    pub account: i64,
+    pub title: String,
+}
+
+/// The page that stands in for the grid while no account reaches a
+/// calendar: Connect for each Gmail account that waits, then Subscribe to
+/// Calendar Link and Add Calendar.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CalendarEmptyData {
+    pub title: String,
+    pub body: String,
+    pub connect: Vec<CalendarConnectData>,
+    pub link: String,
+    /// With nothing to connect, the link is the button to press.
+    pub link_suggested: bool,
+    /// Adds a calendar account.
+    pub add: String,
+}
+
+impl CalendarEmptyData {
+    pub(crate) fn of(page: mailrs_client::calendar::list::EmptyCalendar) -> Self {
+        Self {
+            title: page.title,
+            body: page.body,
+            connect: page
+                .connect
+                .into_iter()
+                .map(|offer| CalendarConnectData {
+                    account: offer.account,
+                    title: offer.title,
+                })
+                .collect(),
+            link: page.link,
+            link_suggested: page.link_suggested,
+            add: page.add,
+        }
+    }
 }
 
 impl CalendarBarData {
@@ -151,6 +196,7 @@ impl CalendarBarData {
             offline,
             older: older.map(|note| note.line.clone()),
             older_busy: older.is_some_and(|note| note.busy),
+            empty: None,
         }
     }
 }

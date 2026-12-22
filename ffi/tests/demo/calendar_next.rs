@@ -36,8 +36,9 @@ fn card_until(
 fn off(account: i64, calendar: &str) -> impl Fn(&Option<NextEventData>) -> bool {
     let calendar = calendar.to_string();
     move |card| {
-        card.as_ref()
-            .is_none_or(|card| (card.spot.account, card.spot.calendar.as_str()) != (account, calendar.as_str()))
+        card.as_ref().is_none_or(|card| {
+            (card.spot.account, card.spot.calendar.as_str()) != (account, calendar.as_str())
+        })
     }
 }
 
@@ -139,7 +140,11 @@ fn an_older_read_that_lands_late_is_dropped() {
         w.running
             .wait(30, w.calendar.set_shown(account, calendar, false))
             .unwrap();
-        card_until(&mut w, "no card of that calendar", off(account, &calendar_name));
+        card_until(
+            &mut w,
+            "no card of that calendar",
+            off(account, &calendar_name),
+        );
         let_go.close();
         std::thread::sleep(std::time::Duration::from_millis(600));
         assert!(
@@ -162,9 +167,13 @@ fn a_calendar_setting_redraws_an_open_calendar() {
             .wait(30, async move { mail.open_settings().await })
             .expect("settings open");
         w.running
-            .wait(30, async move { settings.set_choice("week-start".into(), 1).await })
+            .wait(30, async move {
+                settings.set_choice("week-start".into(), 1).await
+            })
             .expect("the week start changes");
-        until("the page drawn again", &w.sink, |h| h.pages.lock().unwrap().len() > before);
+        until("the page drawn again", &w.sink, |h| {
+            h.pages.lock().unwrap().len() > before
+        });
         w.running.mail.close();
     }
 }
@@ -176,7 +185,8 @@ fn a_refresh_ends_when_its_pass_ended() {
         let mut w = ready(mode);
         let mail = Arc::clone(&w.running.mail);
         // The call comes back only once the pass has run.
-        w.running.wait(30, async move { mail.refresh_calendars().await });
+        w.running
+            .wait(30, async move { mail.refresh_calendars().await });
         w.running.mail.close();
     }
 }

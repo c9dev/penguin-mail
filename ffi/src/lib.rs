@@ -39,13 +39,14 @@ mod listing;
 mod loose;
 mod menus;
 mod message_menus;
+mod notify;
 mod organize;
 mod owner;
 mod protection;
 mod protection_settings;
 mod queued;
-mod relay;
 mod recipients;
+mod relay;
 mod rules;
 mod settings;
 mod setup;
@@ -54,14 +55,14 @@ mod signature;
 mod smart;
 mod spelling;
 mod storage_bands;
-mod unsubscribe_page;
 mod switch;
 mod templates;
-mod notify;
 mod thread;
 mod unread;
+mod unsubscribe_page;
 mod words;
 
+pub use about::{AboutData, AboutLinkData};
 pub use account_menu::{AccountLook, ColorChoice, RemoveAnswer, RemoveQuestion};
 pub use accounts::{
     AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData,
@@ -72,97 +73,78 @@ pub use accounts::{
     StandardBox, StatusKindData,
 };
 pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData};
-#[cfg(feature = "fake")]
-pub use contacts::ContactsHold;
-pub use contacts::{
-    AccountChipData, ContactAccountLineData, ContactAskData, ContactsBannerData, ContactsCommandData, ContactsCommandKind, ContactsKeyKind, ContactManyData, SenderAddressData, SenderContactData, PhotoChangeData, PhotoRefusalData, SaveOutcome, SquareData, ContactAccountState, ContactActionsData,
-    ContactCardData, ContactChoiceData, ContactFieldData, ContactFormData, ContactGroupLineData,
-    ContactIconKind, ContactKeyData, ContactLaneData, ContactLineData, ContactLinkData,
-    ContactListData, ContactListLineData, ContactLocalData, ContactPageData, ContactRowData,
-    ContactRowKind, ContactSectionData, ContactStatusData, ContactSwitchData, ContactValuesData,
-    ContactVipData, ContactsHandle, ContactsQuestionData, ContactsSidebarData, ContactsSink,
-    ContactFaceData, FormSectionData, FormSectionKind, FormShapeKind, FromPageData, LinkPageData,
-    MergePageData, PersonPageData, TextSpan,
-};
-pub use relay::{is_mcp_relay, run_mcp_relay};
 pub use assistant::{
-    AssistantMenuData,
-    AnalysisKind, AssistantChange, AssistantHandle, AssistantSink, AssistantState, AssistantWords,
-    AttachmentChipData, BlockData, CardData, ItemData, ModelMenuData, ModelRowData, OnScreenData,
-    OpenConversationData, RowData, SpanData, StarterData, StarterKind, ToolStateData,
-    ToolSwitchData, TurnData, TurnMarkData, VerdictData,
+    AnalysisKind, AssistantChange, AssistantHandle, AssistantMenuData, AssistantSink,
+    AssistantState, AssistantWords, AttachmentChipData, BlockData, CardData, ItemData,
+    ModelMenuData, ModelRowData, OnScreenData, OpenConversationData, RowData, SpanData,
+    StarterData, StarterKind, ToolStateData, ToolSwitchData, TurnData, TurnMarkData, VerdictData,
 };
 #[cfg(feature = "fake")]
 pub use auto_reply::AutoReplyHold;
+pub use auto_reply::{
+    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
+};
+pub use autosave::{AutosaveState, CloseQuestionData};
+pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
 #[cfg(feature = "fake")]
 pub use calendar::EventEditorHold;
 pub use calendar::{
-    NextEventData, ReminderButtonData, ReminderButtonKind, ReminderNoticeData, ReminderOutcome,
-    ReminderPoster,
-    CustomRepeatData, EventEditorHandle, EventFormData, EventPartKind, FormCalendarData,
-    FormColorData, FormDayData, FormDeclinesData, FormGuestData, FormReminderData, FormTimeData,
-    FormFileData, FormVideoData, FormZoneData, GuestsAnswer, UploadStateKind, RepeatEndKind, RepeatUnitKind, custom_repeat_units,
-    custom_repeat_words,
-    DragEdgeKind, DragGrabData, DragHandleKind, EventSpanData, QuickCalendarData,
-    QuickEventData, QuickWhenData, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot,
-    drag_edge_at, drag_follow, drag_grab, drag_handle_at, drag_instant, drag_is_click,
-    drag_month_day_at, drag_resize_days, drag_selection, drag_settle, drag_strip_landing,
-    drag_timed_at,
-    CalendarListener, CalendarUndoData, EventChangeOutcome, EventQuestionData, EventResponseData,
-    EventResponseLook, EventScopeData,
-    CalendarAskData, CalendarSheetData, DetailsFocusKind, DetailsGuestData, DetailsLinkData,
-    EventAnswerData, EventAnswersData, EventDetailsData, EventFileData, HolidayRegionData,
-    NoteRunData,
-    AddCalendarData, AddCalendarKind, CalendarAccountData, CalendarColorData, CalendarEditOutcome,
-    CalendarFixData, CalendarFixKind, CalendarListRowData, CalendarRowItemData,
-    CalendarRowItemKind, CalendarSidebarData, HiddenCalendarData, MiniDayData, MiniMonthData,
-    WaitingCardData,
-    CalendarCommandData, CalendarCommandKind, CalendarKeyKind, GridKeyKind, SpaceKind,
-    SpaceSwitchData, SpaceToggleData,
-    AgendaChange, AgendaDayData, AgendaRowData,
-    CalendarBarData, CalendarHandle, CalendarMetricsData, CalendarPageData, CalendarSink,
-    CalendarViewKind, DayHeadingData, EventBlockData, EventLookKind, EventSpotData,
-    EventStateKind, EventTypeData, EventTypeKind, MoreCardData, MonthBarData, MonthDayData,
-    MonthWeekData, NewEventData, NowLineData, StripCardData, TimedBlockData, ViewChoiceData,
-    WorkingBandData,
+    AddCalendarData, AddCalendarKind, AgendaChange, AgendaDayData, AgendaRowData,
+    CalendarAccountData, CalendarAskData, CalendarBarData, CalendarColorData, CalendarCommandData,
+    CalendarCommandKind, CalendarConnectData, CalendarEditOutcome, CalendarEmptyData,
+    CalendarFixData, CalendarFixKind, CalendarHandle, CalendarKeyKind, CalendarListRowData,
+    CalendarListener, CalendarMetricsData, CalendarPageData, CalendarRowItemData,
+    CalendarRowItemKind, CalendarSheetData, CalendarSidebarData, CalendarSink, CalendarUndoData,
+    CalendarViewKind, CustomRepeatData, DayHeadingData, DetailsFocusKind, DetailsGuestData,
+    DetailsLinkData, DragEdgeKind, DragGrabData, DragHandleKind, EventAnswerData, EventAnswersData,
+    EventBlockData, EventChangeOutcome, EventDetailsData, EventEditorHandle, EventFileData,
+    EventFormData, EventLookKind, EventPartKind, EventQuestionData, EventResponseData,
+    EventResponseLook, EventScopeData, EventSpanData, EventSpotData, EventStateKind, EventTypeData,
+    EventTypeKind, FormCalendarData, FormColorData, FormDayData, FormDeclinesData, FormFileData,
+    FormGuestData, FormReminderData, FormTimeData, FormVideoData, FormZoneData, GridKeyKind,
+    GuestsAnswer, HiddenCalendarData, HolidayRegionData, MiniDayData, MiniMonthData, MonthBarData,
+    MonthDayData, MonthWeekData, MoreCardData, NewEventData, NextEventData, NoteRunData,
+    NowLineData, QuickCalendarData, QuickEventData, QuickWhenData, ReminderButtonData,
+    ReminderButtonKind, ReminderNoticeData, ReminderOutcome, ReminderPoster, RepeatEndKind,
+    RepeatUnitKind, SpaceKind, SpaceSwitchData, SpaceToggleData, StripCardData, TimedBlockData,
+    UploadStateKind, ViewChoiceData, WaitingCardData, WorkingBandData, custom_repeat_units,
+    custom_repeat_words, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot, drag_edge_at,
+    drag_follow, drag_grab, drag_handle_at, drag_instant, drag_is_click, drag_month_day_at,
+    drag_resize_days, drag_selection, drag_settle, drag_strip_landing, drag_timed_at,
 };
-pub use auto_reply::{
-    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
+pub use calendar_file::{
+    CalendarFileHandle, CalendarFilePlan, CalendarFileSink, FileStampData, ReopenKind,
+    calendar_file_plan,
 };
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
 pub use commands::{
     DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuCommandData, MenuKind,
 };
-pub use notify::{
-    NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
-};
-pub use signature::{MarkedSignature, SignatureMark, mark_signature, signature_preview_page};
-pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
-pub use autosave::{AutosaveState, CloseQuestionData};
-pub use protection::{ProtectionData, ProtectionShield};
-pub use protection_settings::ProtectionSettingsData;
-pub use templates::ComposerTemplate;
-#[cfg(feature = "fake")]
-pub use templates::TemplatesHold;
-#[cfg(feature = "fake")]
-pub use protection::KeysHold;
-pub use keys::{ImportLineData, ImportPickerData, ImportReportData, KeyKind};
-pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
-pub use recipients::{
-    ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion, SaveOfferData,
-    SavedData,
+pub use compose::{
+    AttachmentFile, BodyLinkData, DraftData, FromRowData, Identity, LaterChoice, LockedData,
+    QuitOutcome, ReplyKindData, SendAnswer, SendListener, SendOutcome, SendQuestion,
+    SendQuestionKind, SendWhenData, WritingFormat, new_body_link, quit_patience_seconds,
+    scheduled_line,
 };
 pub use compose::{
-    AttachmentFile, BodyLinkData, DraftData, Identity, FromRowData, LaterChoice, LockedData, QuitOutcome, ReplyKindData,
-    SendAnswer, SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData,
-    WritingFormat, new_body_link, quit_patience_seconds, scheduled_line,
-
-
+    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,
+    writing_held_problem,
 };
-pub use compose::{
-    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem, writing_held_problem,
+#[cfg(feature = "fake")]
+pub use contacts::ContactsHold;
+pub use contacts::{
+    AccountChipData, ContactAccountLineData, ContactAccountState, ContactActionsData,
+    ContactAskData, ContactCardData, ContactChoiceData, ContactFaceData, ContactFieldData,
+    ContactFormData, ContactGroupLineData, ContactIconKind, ContactKeyData, ContactLaneData,
+    ContactLineData, ContactLinkData, ContactListData, ContactListLineData, ContactLocalData,
+    ContactManyData, ContactPageData, ContactRowData, ContactRowKind, ContactSectionData,
+    ContactStatusData, ContactSwitchData, ContactValuesData, ContactVipData, ContactsBannerData,
+    ContactsCommandData, ContactsCommandKind, ContactsHandle, ContactsKeyKind,
+    ContactsQuestionData, ContactsSidebarData, ContactsSink, FormSectionData, FormSectionKind,
+    FormShapeKind, FromPageData, LinkPageData, MergePageData, PersonPageData, PhotoChangeData,
+    PhotoRefusalData, SaveOutcome, SenderAddressData, SenderContactData, SquareData, TextSpan,
 };
 pub use customize::{
     CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData,
@@ -179,33 +161,37 @@ pub use filing::{
 pub use hidden::{
     AccountChoice, HiddenOutcome, HiddenRow, HideMyEmailList, MaskedRow, MaskedStateKind, UnreadRow,
 };
+pub use keys::{ImportLineData, ImportPickerData, ImportReportData, KeyKind};
 #[cfg(feature = "fake")]
 pub use listing::Hold;
-pub use calendar_file::{
-    CalendarFileHandle, CalendarFilePlan, CalendarFileSink, FileStampData, ReopenKind,
-    calendar_file_plan,
-};
-pub use about::{AboutData, AboutLinkData};
-pub use loose::{LooseFileData, TitleData};
-pub use storage_bands::StorageBandData;
-pub use unsubscribe_page::{UnsubscribeHost, UnsubscribePage};
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
     ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
     SortByKind, SortData, SortField, SuggestionData, ThreadKey, ThreadRow,
 };
+pub use loose::{LooseFileData, TitleData};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use message_menus::{
     LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind,
     MessageMenuData, PageRequestData, PageScriptsData,
 };
+pub use notify::{NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier};
 pub use organize::{
     DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData,
     OrganizeAnswer, OrganizeHandle, SubscriptionAnswer,
 };
 #[cfg(feature = "fake")]
 pub use organize::{ManageFoldersHold, OrganizeHold};
+#[cfg(feature = "fake")]
+pub use protection::KeysHold;
+pub use protection::{ProtectionData, ProtectionShield};
+pub use protection_settings::ProtectionSettingsData;
 pub use queued::{CancelData, QueuedButtonData, QueuedButtonKind, QueuedCardData};
+pub use recipients::{
+    ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion,
+    SaveOfferData, SavedData,
+};
+pub use relay::{is_mcp_relay, run_mcp_relay};
 #[cfg(feature = "fake")]
 pub use rules::RulesHold;
 pub use rules::{
@@ -215,20 +201,20 @@ pub use rules::{
 #[cfg(feature = "fake")]
 pub use settings::SettingsHold;
 pub use settings::{
-    AddressFieldData, AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData,
-    AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
-    KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
-    UsedForData, WebData, WebKeyData, WebShowsData, McpData, McpEditorData, McpInputData,
-    McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, OutsideData, SkillNetworkData,
-    SkillRowData, SkillsData,
-    AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
-    DayData, GmailLineData, GmailSignatureImport, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
-    KeyPressData, KeyRowData, KeySectionData, KeyboardPane, MissingData, NeverRowData, PaneGroup,
-    PaneKind, PaneRow, PickerData, ReadMoreLink, SchemeKind, SenderData, SenderListRow,
-    SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SettingsHandle,
-    SettingsHit, SharedData, SpaceData, SubscribedData, TemplateData, TemplateRow, TemplateSaved,
-    TemplatesWords, TypedServerGroupData, TypedServerInput, TypedServersData,
-    TypedServersOutcome, WorkingHoursData,
+    AccountListRow, AccountPane, AccountsPane, AddressFieldData, AiConversationData,
+    AiLanguageData, AiNoteData, AiPageData, AiValue, AllowedData, AllowedToolData, AppearanceData,
+    CalendarRowData, ConnectionRowData, ConnectionsData, ContactsData, DayData, EnteredData,
+    FoundData, FoundRowData, GmailLineData, GmailSignatureImport, GrantData, HourData,
+    ImageSenderRow, ImageSenders, KeyFieldData, KeyPlanData, KeyPressData, KeyRowData,
+    KeySectionData, KeyboardPane, McpData, McpEditorData, McpInputData, McpKindData, McpRowData,
+    McpTokenData, McpValuesData, MissingData, ModelPickerData, NeverRowData, OutsideData,
+    PaneGroup, PaneKind, PaneRow, PickRowData, PickerData, ProviderFieldData, ReadMoreLink,
+    RoundsData, SchemeKind, SenderData, SenderListRow, SenderSignatureData, SendersData,
+    ServerLineData, ServersData, ServiceKindData, SettingsHandle, SettingsHit, SharedData,
+    SkillNetworkData, SkillRowData, SkillsData, SpaceData, SubscribedData, TemplateData,
+    TemplateRow, TemplateSaved, TemplatesWords, TypedServerGroupData, TypedServerInput,
+    TypedServersData, TypedServersOutcome, UseRowData, UsedForData, WebData, WebKeyData,
+    WebShowsData, WorkingHoursData,
 };
 #[cfg(feature = "fake")]
 pub use setup::SetupHold;
@@ -245,15 +231,21 @@ pub use setup::{
 #[cfg(feature = "fake")]
 pub use shared::SharedHold;
 pub use shared::{SharedHandle, SharedResult, SharedSink};
+pub use signature::{MarkedSignature, SignatureMark, mark_signature, signature_preview_page};
 #[cfg(feature = "fake")]
 pub use smart::SmartEditorHold;
 pub use smart::{
     SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle,
     SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData,
 };
+pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
+pub use storage_bands::StorageBandData;
 #[cfg(feature = "fake")]
 pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
+pub use templates::ComposerTemplate;
+#[cfg(feature = "fake")]
+pub use templates::TemplatesHold;
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
@@ -265,6 +257,7 @@ pub use thread::{
     SealData, SealTone, SourceData, StripBlockData, StripHourData, ThemeKind, ThreadHandle,
     ThreadSink, TranslationCardData, UnsubscribeLineData, UnsubscribeStep,
 };
+pub use unsubscribe_page::{UnsubscribeHost, UnsubscribePage};
 pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};

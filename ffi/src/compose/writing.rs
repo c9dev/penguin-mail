@@ -107,10 +107,11 @@ impl PenguinMail {
     pub async fn writing_review(&self, key: String) -> Result<WritingReview, FfiError> {
         self.run(move |owned| -> Answer<WritingReview> {
             Box::pin(async move {
-                let action = Action::from_key(&key).ok_or_else(|| FfiError::failed("no such item"))?;
+                let action =
+                    Action::from_key(&key).ok_or_else(|| FfiError::failed("no such item"))?;
                 let ai = owned.settings.settings().ai;
-                let disclosure =
-                    writing::disclosure(&ai, action).map_err(|reason| FfiError::Failed { reason })?;
+                let disclosure = writing::disclosure(&ai, action)
+                    .map_err(|reason| FfiError::Failed { reason })?;
                 Ok(WritingReview {
                     disclosure,
                     generating: writing::generating(),
@@ -132,9 +133,10 @@ impl PenguinMail {
                 owned.composing.composer(&draft)?;
                 let settings = owned.settings.settings();
                 let known = accounts(&owned, &settings).await?;
-                let signature = with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
-                    o.signature(draft.account, &draft.from)
-                });
+                let signature =
+                    with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
+                        o.signature(draft.account, &draft.from)
+                    });
                 let separator = settings.signature_separator;
                 let held = match draft.format {
                     WritingFormat::Rich => writing::rich_writing_lines(
@@ -169,7 +171,8 @@ impl PenguinMail {
     ) -> Result<String, FfiError> {
         self.run(move |owned| -> Answer<String> {
             Box::pin(async move {
-                let action = Action::from_key(&key).ok_or_else(|| FfiError::failed("no such item"))?;
+                let action =
+                    Action::from_key(&key).ok_or_else(|| FfiError::failed("no such item"))?;
                 let composer = owned.composing.composer(&draft)?;
                 let settings = owned.settings.settings();
                 let known = accounts(&owned, &settings).await?;
@@ -181,7 +184,10 @@ impl PenguinMail {
                     reason: writing::failed(&format!("{error:#}")),
                 };
                 let reader = if action.reads_conversation() {
-                    let thread = draft.thread_id.clone().filter(|_| draft.in_reply_to.is_some());
+                    let thread = draft
+                        .thread_id
+                        .clone()
+                        .filter(|_| draft.in_reply_to.is_some());
                     let loading = writing::reply_reader(&owned.core, draft.account_id, thread, &ai);
                     match select(Box::pin(loading), Box::pin(stop.heard.recv())).await {
                         Either::Left((reader, _)) => reader.map_err(words)?,

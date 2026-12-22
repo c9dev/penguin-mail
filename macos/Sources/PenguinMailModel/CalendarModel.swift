@@ -76,6 +76,9 @@ public final class CalendarModel {
     @ObservationIgnored public var openURL: (String) -> Void = { _ in }
     /// Shows the conversation an invitation came in. The host sets it.
     @ObservationIgnored public var openMail: (ThreadKey) -> Void = { _ in }
+    /// Opens Add Account on its calendar page, from the empty page's Add
+    /// Calendar.
+    @ObservationIgnored public var addCalendarAccount: () -> Void = {}
     /// The words in the search field.
     public var searchText = ""
     /// A search is on: the page gives way to its results.

@@ -26,9 +26,15 @@ fn typing_offers_a_person_with_the_cue_of_where_they_come_from() {
         let found = suggest(&mut running, "mara", Vec::new(), None);
         assert_eq!(found.len(), 1, "{mode:?}: {found:?}");
         assert_eq!(found[0].email, "mara.okafor@example.org", "{mode:?}");
-        assert_eq!(found[0].text, "Mara Okafor <mara.okafor@example.org>", "{mode:?}");
+        assert_eq!(
+            found[0].text, "Mara Okafor <mara.okafor@example.org>",
+            "{mode:?}"
+        );
         assert!(!found[0].cue.is_empty(), "{mode:?}");
-        assert!(!found[0].accounts.is_empty(), "{mode:?}: a contact is held by an account");
+        assert!(
+            !found[0].accounts.is_empty(),
+            "{mode:?}: a contact is held by an account"
+        );
     }
 }
 
@@ -41,10 +47,7 @@ fn the_sending_accounts_contacts_come_first() {
         assert!(all.len() >= 2, "{mode:?}: {all:?}");
         let theirs = all[1].accounts[0];
         let first = suggest(&mut running, "fern", Vec::new(), Some(theirs));
-        assert!(
-            first[0].accounts.contains(&theirs),
-            "{mode:?}: {first:?}"
-        );
+        assert!(first[0].accounts.contains(&theirs), "{mode:?}: {first:?}");
     }
 }
 
@@ -86,7 +89,11 @@ fn the_move_menu_names_the_other_two_fields() {
         let running = Running::open(mode);
         let moves = running.mail.recipient_moves(RecipientField::To);
         let fields: Vec<RecipientField> = moves.iter().map(|m| m.field).collect();
-        assert_eq!(fields, [RecipientField::Cc, RecipientField::Bcc], "{mode:?}");
+        assert_eq!(
+            fields,
+            [RecipientField::Cc, RecipientField::Bcc],
+            "{mode:?}"
+        );
         assert_eq!(moves[0].title, "Move to Cc", "{mode:?}");
     }
 }
@@ -140,15 +147,26 @@ fn a_send_to_a_new_person_offers_to_save_them_and_saving_says_so() {
         let hearing = listen(&running);
         let (id, email) = account(&mut running);
         contacts_on(&mut running, email);
-        let Heard::Offered(said, offer) =
-            send_to(&mut running, &hearing, id, "Nina New <nina@newplace.example>")
-        else {
+        let Heard::Offered(said, offer) = send_to(
+            &mut running,
+            &hearing,
+            id,
+            "Nina New <nina@newplace.example>",
+        ) else {
             panic!("{mode:?}: a person the book lacks is offered");
         };
         assert!(!said.is_empty(), "{mode:?}");
         assert_eq!(offer.account, id, "{mode:?}");
-        assert_eq!(offer.people, ["Nina New <nina@newplace.example>"], "{mode:?}");
-        assert!(offer.title.contains("Nina New"), "{mode:?}: {}", offer.title);
+        assert_eq!(
+            offer.people,
+            ["Nina New <nina@newplace.example>"],
+            "{mode:?}"
+        );
+        assert!(
+            offer.title.contains("Nina New"),
+            "{mode:?}: {}",
+            offer.title
+        );
         let mail = Arc::clone(&running.mail);
         let saved = running
             .wait(30, mail.save_offered(offer))
@@ -156,9 +174,12 @@ fn a_send_to_a_new_person_offers_to_save_them_and_saving_says_so() {
         assert!(saved.saved, "{mode:?}: {}", saved.line);
         assert!(saved.line.contains("Nina New"), "{mode:?}: {}", saved.line);
         // Saved, so not offered again.
-        let Heard::Sent(_) =
-            send_to(&mut running, &hearing, id, "Nina New <nina@newplace.example>")
-        else {
+        let Heard::Sent(_) = send_to(
+            &mut running,
+            &hearing,
+            id,
+            "Nina New <nina@newplace.example>",
+        ) else {
             panic!("{mode:?}: no second offer");
         };
     }
@@ -201,8 +222,7 @@ fn closing_the_offer_declines_it_and_timing_out_does_not() {
         let Heard::Sent(_) = send_to(&mut running, &hearing, id, "carl@newplace.example") else {
             panic!("{mode:?}: a closed offer is not made again");
         };
-        let Heard::Offered(_, timed) =
-            send_to(&mut running, &hearing, id, "dora@newplace.example")
+        let Heard::Offered(_, timed) = send_to(&mut running, &hearing, id, "dora@newplace.example")
         else {
             panic!("{mode:?}");
         };

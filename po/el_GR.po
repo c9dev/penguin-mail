@@ -730,8 +730,8 @@ msgstr ""
 "Ένας διακομιστής CalDAV, όπως το Nextcloud. Αν χρησιμοποιεί σύνδεση δύο "
 "βημάτων, δημιουργήστε έναν κωδικό εφαρμογής για το Penguin Mail."
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
+#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Προσθήκη ημερολογίου"
 
@@ -1951,47 +1951,20 @@ msgstr "Φόρτωση παλαιότερων συμβάντων"
 msgid "Go to date"
 msgstr "Μετάβαση σε ημερομηνία"
 
-#: app/src/ui/calendar/mod.rs:1141
-msgid "No Calendars Yet"
-msgstr "Δεν υπάρχουν ακόμη ημερολόγια"
-
-#: app/src/ui/calendar/mod.rs:1142
-msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr ""
-"Εγγραφείτε σε ένα δημόσιο ημερολόγιο μέσω του συνδέσμου του ή προσθέστε έναν "
-"λογαριασμό ημερολογίου."
-
-#: app/src/ui/calendar/mod.rs:1145
-msgid "Connect your Google calendar"
-msgstr "Συνδέστε το ημερολόγιό σας Google"
-
-#: app/src/ui/calendar/mod.rs:1146
-msgid "Your browser opens once so you can allow it."
-msgstr ""
-"Το πρόγραμμα περιήγησης ανοίγει μία φορά για να επιτρέψετε την πρόσβαση."
-
-#: app/src/ui/calendar/mod.rs:1169
-msgid "Connect {account}"
-msgstr "Σύνδεση του {account}"
-
-#: app/src/ui/calendar/mod.rs:1178
-msgid "Subscribe to Calendar Link…"
-msgstr "Συνδρομή σε σύνδεσμο ημερολογίου…"
-
-#: app/src/ui/calendar/mod.rs:1584
+#: app/src/ui/calendar/mod.rs:1572
 msgid "All-day events"
 msgstr "Ολοήμερα συμβάντα"
 
-#: app/src/ui/calendar/mod.rs:1586
+#: app/src/ui/calendar/mod.rs:1574
 msgid "All-day"
 msgstr "Ολοήμερα"
 
-#: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
+#: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
 #: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2342 app/src/ui/composer/mod.rs:1599
+#: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1599
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
@@ -9735,9 +9708,36 @@ msgstr "Συνδρομή. Μπορείτε μόνο να διαβάσετε αυ
 msgid "Subscription. You can only read this calendar"
 msgstr "Συνδρομή. Μπορείτε μόνο να διαβάσετε αυτό το ημερολόγιο"
 
+#: client/src/calendar/list.rs:484
+msgid "Subscribe to Calendar Link…"
+msgstr "Συνδρομή σε σύνδεσμο ημερολογίου…"
+
 #: client/src/calendar/list.rs:490
 msgid "Without an Account"
 msgstr "Χωρίς λογαριασμό"
+
+#: client/src/calendar/list.rs:523
+msgid "No Calendars Yet"
+msgstr "Δεν υπάρχουν ακόμη ημερολόγια"
+
+#: client/src/calendar/list.rs:524
+msgid "Subscribe to a public calendar by its link, or add a calendar account."
+msgstr ""
+"Εγγραφείτε σε ένα δημόσιο ημερολόγιο μέσω του συνδέσμου του ή προσθέστε έναν "
+"λογαριασμό ημερολογίου."
+
+#: client/src/calendar/list.rs:527
+msgid "Connect your Google calendar"
+msgstr "Συνδέστε το ημερολόγιό σας Google"
+
+#: client/src/calendar/list.rs:528
+msgid "Your browser opens once so you can allow it."
+msgstr ""
+"Το πρόγραμμα περιήγησης ανοίγει μία φορά για να επιτρέψετε την πρόσβαση."
+
+#: client/src/calendar/list.rs:539
+msgid "Connect {account}"
+msgstr "Σύνδεση του {account}"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."

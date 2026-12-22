@@ -21,8 +21,7 @@ fn act(running: &mut Running, threads: Vec<ThreadKey>, from: MailboxKey) -> ActO
 
 fn answer(running: &mut Running, token: u64, yes: bool, remember: bool) -> ActOutcome {
     let mail = Arc::clone(&running.mail);
-    let answer =
-        running.call(async move { mail.answer_remembering(token, yes, remember).await });
+    let answer = running.call(async move { mail.answer_remembering(token, yes, remember).await });
     running
         .wait(30, async move { answer.recv().await.unwrap() })
         .expect("the answer is taken")
@@ -71,16 +70,29 @@ fn trashing_from_a_smart_mailbox_asks_about_its_sent_messages() {
         let butts = key(&row);
 
         let asked = act(&mut running, vec![butts.clone()], smart.clone());
-        let question = asked.question.clone().expect("the Sent message is asked about");
-        assert_eq!(question.heading, "Also Move Sent Messages to Trash?", "{mode:?}");
-        assert!(question.body.contains("“Butts”"), "{mode:?}: {}", question.body);
+        let question = asked
+            .question
+            .clone()
+            .expect("the Sent message is asked about");
+        assert_eq!(
+            question.heading, "Also Move Sent Messages to Trash?",
+            "{mode:?}"
+        );
+        assert!(
+            question.body.contains("“Butts”"),
+            "{mode:?}: {}",
+            question.body
+        );
         assert_eq!(question.verb, "Move to Trash", "{mode:?}");
         assert_eq!(
             question.remember.as_deref(),
             Some("Don't Ask Again for This Smart Mailbox"),
             "{mode:?}"
         );
-        assert!(asked.toast.is_none() && asked.undo.is_none(), "{mode:?}: nothing moved yet");
+        assert!(
+            asked.toast.is_none() && asked.undo.is_none(),
+            "{mode:?}: nothing moved yet"
+        );
 
         // Cancel trashes nothing.
         let no = answer(&mut running, question.token, false, false);
@@ -91,7 +103,10 @@ fn trashing_from_a_smart_mailbox_asks_about_its_sent_messages() {
         let again = act(&mut running, vec![butts.clone()], smart.clone());
         let token = again.question.expect("asked again").token;
         let yes = answer(&mut running, token, true, true);
-        assert!(yes.toast.is_some() && yes.undo.is_some(), "{mode:?}: {yes:?}");
+        assert!(
+            yes.toast.is_some() && yes.undo.is_some(),
+            "{mode:?}: {yes:?}"
+        );
         shown.until(&mut running, "the row to leave", |s| {
             !s.rows.iter().any(|row| key(row) == butts)
         });

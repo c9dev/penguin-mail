@@ -46,7 +46,8 @@ use crate::{FfiError, PenguinMail};
 
 mod writing;
 pub use writing::{
-    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem, writing_held_problem,
+    WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,
+    writing_held_problem,
 };
 
 /// Composers and Undo tokens kept at most, the oldest let go first. A
@@ -120,7 +121,6 @@ pub struct DraftData {
     pub locked: Option<LockedData>,
     pub attachments: Vec<AttachmentFile>,
     /// The conversation it answers or forwards, and the message.
-
     pub reply_to: Option<ThreadKey>,
     /// The saved draft it writes over, once there is one.
     pub draft_id: Option<String>,
@@ -505,9 +505,11 @@ impl Composing {
         // With an engine to sign with, a message starts signed when the
         // person asked for that.
         if !draft.sign
-            && self.desk.borrow().as_ref().is_some_and(|desk| {
-                desk.core.has_gpg() || desk.core.has_gpgsm()
-            })
+            && self
+                .desk
+                .borrow()
+                .as_ref()
+                .is_some_and(|desk| desk.core.has_gpg() || desk.core.has_gpgsm())
             && self
                 .preferences
                 .borrow()
@@ -572,11 +574,15 @@ impl Composing {
     /// Send Later row it was called back from, and a message the server still
     /// holds is read-only.
     pub(crate) fn open_reopened(&self, reopening: mailrs_client::drafts::Reopening) -> DraftData {
-        let reply_to = reopening.draft.thread_id.clone().map(|thread_id| ThreadKey {
-            account: reopening.draft.account_id,
-            thread_id,
-            message_id: None,
-        });
+        let reply_to = reopening
+            .draft
+            .thread_id
+            .clone()
+            .map(|thread_id| ThreadKey {
+                account: reopening.draft.account_id,
+                thread_id,
+                message_id: None,
+            });
         let mut data = self.open(reopening.draft, reply_to);
         let Some(composer) = self.composers.borrow().get(&data.composer).cloned() else {
             return data;
@@ -697,9 +703,9 @@ impl SendNotices for Composing {
         let preferences = self.preferences.borrow().clone();
         let accounts = self.accounts.borrow().clone();
         let account = accounts.iter().find(|a| a.id == account_id);
-        let reads = account.zip(preferences.as_ref()).is_some_and(|(account, p)| {
-            p.settings().reads_contacts(&account.email)
-        });
+        let reads = account
+            .zip(preferences.as_ref())
+            .is_some_and(|(account, p)| p.settings().reads_contacts(&account.email));
         let desk = self.desk.borrow();
         let (Some(desk), Some(preferences), true) = (desk.as_ref(), preferences, reads) else {
             return listener.sent(said);
@@ -732,7 +738,10 @@ impl SendNotices for Composing {
                 crate::recipients::SaveOfferData {
                     account: account_id,
                     title,
-                    people: people.iter().map(|p| format_recipients(std::slice::from_ref(p))).collect(),
+                    people: people
+                        .iter()
+                        .map(|p| format_recipients(std::slice::from_ref(p)))
+                        .collect(),
                 },
             );
         }));
@@ -1051,9 +1060,9 @@ fn open_from(
             })
         })
         .flatten();
-    let Some(at) = fresh_choice.or_else(|| {
-        compose::opening_identity(&identities, draft.account_id, &draft.from, last)
-    }) else {
+    let Some(at) = fresh_choice
+        .or_else(|| compose::opening_identity(&identities, draft.account_id, &draft.from, last))
+    else {
         return;
     };
     let chosen = &identities[at];
@@ -1653,7 +1662,12 @@ impl PenguinMail {
                     }
                     WritingFormat::Markdown => (
                         draft.html.clone(),
-                        compose::restyle_signature(&draft.markdown, &old, &new, settings.signature_separator),
+                        compose::restyle_signature(
+                            &draft.markdown,
+                            &old,
+                            &new,
+                            settings.signature_separator,
+                        ),
                     ),
                 };
                 Ok(DraftData {
@@ -1663,7 +1677,6 @@ impl PenguinMail {
                     markdown,
                     ..draft
                 })
-
             })
         })
         .await?
@@ -1713,11 +1726,20 @@ impl PenguinMail {
                     &accounts,
                     |outgoing| outgoing.identities(),
                 );
-                let (base, _) = base_of(&identities, draft.account, &draft.from)
-                    .ok_or_else(|| FfiError::failed(gettext("Choose a sender and enter a permitted address suffix.")))?;
-                let address = base.suffixes.address(&base.address, suffix.trim()).ok_or_else(|| {
-                    FfiError::failed(gettext("Choose a sender and enter a permitted address suffix."))
-                })?;
+                let (base, _) =
+                    base_of(&identities, draft.account, &draft.from).ok_or_else(|| {
+                        FfiError::failed(gettext(
+                            "Choose a sender and enter a permitted address suffix.",
+                        ))
+                    })?;
+                let address = base
+                    .suffixes
+                    .address(&base.address, suffix.trim())
+                    .ok_or_else(|| {
+                        FfiError::failed(gettext(
+                            "Choose a sender and enter a permitted address suffix.",
+                        ))
+                    })?;
                 Ok(moved_to(
                     draft,
                     &address.email,
@@ -1747,7 +1769,11 @@ impl PenguinMail {
                 );
                 let chosen = base_of(&identities, draft.account, &draft.from)
                     .map(|(identity, _)| identity)
-                    .or_else(|| identities.iter().find(|i| i.account_id == draft.account && i.masks))
+                    .or_else(|| {
+                        identities
+                            .iter()
+                            .find(|i| i.account_id == draft.account && i.masks)
+                    })
                     .filter(|identity| identity.masks)
                     .cloned()
                     .ok_or_else(|| {
@@ -1756,7 +1782,11 @@ impl PenguinMail {
                             &[("reason", &gettext("this account makes none"))],
                         ))
                     })?;
-                let to: Vec<Address> = draft.to.iter().flat_map(|one| parse_recipients(one)).collect();
+                let to: Vec<Address> = draft
+                    .to
+                    .iter()
+                    .flat_map(|one| parse_recipients(one))
+                    .collect();
                 let (site, note) = (compose::masked_site(&to), draft.subject.trim().to_string());
                 let gmail = owned.core.gmail_settings();
                 let account = chosen.account_id;
@@ -1934,9 +1964,10 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let known = accounts(&owned, &settings).await?;
-                let mut draft = with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
-                    o.blank(account)
-                });
+                let mut draft =
+                    with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
+                        o.blank(account)
+                    });
                 draft.subject = subject;
                 draft.markdown = "Hello".into();
                 if saved {
@@ -1966,15 +1997,22 @@ mod tests {
         composing.people.found_for_test();
         assert!(!composing.people.is_stale());
         composing.open(a_ready_draft(), None);
-        assert!(composing.people.is_stale(), "a new composer reads the list again");
+        assert!(
+            composing.people.is_stale(),
+            "a new composer reads the list again"
+        );
         composing.people.found_for_test();
-        composing.people.heard(&mailrs_domain::ChangeEvent::NewMail {
-            account_id: 1,
-            message_ids: Vec::new(),
-        });
+        composing
+            .people
+            .heard(&mailrs_domain::ChangeEvent::NewMail {
+                account_id: 1,
+                message_ids: Vec::new(),
+            });
         assert!(composing.people.is_stale(), "new mail brings new people");
         composing.people.found_for_test();
-        composing.people.heard(&mailrs_domain::ChangeEvent::LabelsChanged { account_id: 1 });
+        composing
+            .people
+            .heard(&mailrs_domain::ChangeEvent::LabelsChanged { account_id: 1 });
         assert!(!composing.people.is_stale(), "other news leaves the list");
     }
 
@@ -1991,7 +2029,11 @@ mod tests {
         held.saving.landed(2, None, Some("b1"));
         assert_eq!(draft_to_replace(&held, 2).as_deref(), Some("b1"));
         assert_eq!(draft_to_replace(&held, 1).as_deref(), Some("a0"));
-        assert_eq!(draft_to_replace(&held, 3), None, "a third account holds none");
+        assert_eq!(
+            draft_to_replace(&held, 3),
+            None,
+            "a third account holds none"
+        );
     }
 
     #[test]

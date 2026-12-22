@@ -749,21 +749,35 @@ fn mail_commands_are_off_while_the_calendar_shows() {
                 .wait(30, async move { mail.commands(keys, from).await })
                 .unwrap()
         };
-        assert!(command(&ask(&mut running), Archive).on, "{mode:?}: mail shows");
+        assert!(
+            command(&ask(&mut running), Archive).on,
+            "{mode:?}: mail shows"
+        );
         for _ in 0..300 {
             let mail = Arc::clone(&running.mail);
-            let now = running.wait(30, async move { mail.spaces().await }).unwrap();
-            if now.toggles.iter().any(|t| t.kind == mailrs_ffi::SpaceKind::Calendar) {
+            let now = running
+                .wait(30, async move { mail.spaces().await })
+                .unwrap();
+            if now
+                .toggles
+                .iter()
+                .any(|t| t.kind == mailrs_ffi::SpaceKind::Calendar)
+            {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
         let mail = Arc::clone(&running.mail);
         running
-            .wait(30, async move { mail.show_space(mailrs_ffi::SpaceKind::Calendar).await })
+            .wait(30, async move {
+                mail.show_space(mailrs_ffi::SpaceKind::Calendar).await
+            })
             .unwrap();
         let states = ask(&mut running);
-        assert!(!command(&states, Archive).on, "{mode:?}: the calendar hides the list");
+        assert!(
+            !command(&states, Archive).on,
+            "{mode:?}: the calendar hides the list"
+        );
         assert!(!command(&states, Reply).on, "{mode:?}");
     }
 }

@@ -664,8 +664,8 @@ msgid ""
 "app password for Penguin Mail."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
+#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr ""
 
@@ -1801,44 +1801,20 @@ msgstr ""
 msgid "Go to date"
 msgstr ""
 
-#: app/src/ui/calendar/mod.rs:1141
-msgid "No Calendars Yet"
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1142
-msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1145
-msgid "Connect your Google calendar"
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1146
-msgid "Your browser opens once so you can allow it."
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1169
-msgid "Connect {account}"
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1178
-msgid "Subscribe to Calendar Link…"
-msgstr ""
-
-#: app/src/ui/calendar/mod.rs:1584
+#: app/src/ui/calendar/mod.rs:1572
 msgid "All-day events"
 msgstr ""
 
-#: app/src/ui/calendar/mod.rs:1586
+#: app/src/ui/calendar/mod.rs:1574
 msgid "All-day"
 msgstr ""
 
-#: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
+#: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
 #: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr ""
 
-#: app/src/ui/calendar/mod.rs:2342 app/src/ui/composer/mod.rs:1599
+#: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1599
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
@@ -9076,8 +9052,32 @@ msgstr ""
 msgid "Subscription. You can only read this calendar"
 msgstr ""
 
+#: client/src/calendar/list.rs:484
+msgid "Subscribe to Calendar Link…"
+msgstr ""
+
 #: client/src/calendar/list.rs:490
 msgid "Without an Account"
+msgstr ""
+
+#: client/src/calendar/list.rs:523
+msgid "No Calendars Yet"
+msgstr ""
+
+#: client/src/calendar/list.rs:524
+msgid "Subscribe to a public calendar by its link, or add a calendar account."
+msgstr ""
+
+#: client/src/calendar/list.rs:527
+msgid "Connect your Google calendar"
+msgstr ""
+
+#: client/src/calendar/list.rs:528
+msgid "Your browser opens once so you can allow it."
+msgstr ""
+
+#: client/src/calendar/list.rs:539
+msgid "Connect {account}"
 msgstr ""
 
 #: client/src/calendar/manage.rs:19

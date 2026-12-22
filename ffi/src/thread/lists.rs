@@ -18,8 +18,8 @@ use mailrs_client::unsubscribe::run::{self, Blocked, Left, Mailer, Offer};
 use mailrs_client::unsubscribe::{
     RequestSent, Way, anyone_reading, body, heading, line_text, request_text,
 };
-use mailrs_client::unsubscribe_page::{Adviser, Outcome, Prepared, Step, finish, model_adviser};
 use mailrs_client::unsubscribe_page::prepare as read_page;
+use mailrs_client::unsubscribe_page::{Adviser, Outcome, Prepared, Step, finish, model_adviser};
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Target};
 use mailrs_store::unsubscribes::How;
@@ -288,7 +288,10 @@ impl OpenConversation {
             _ => None,
         };
         if let Some(url) = page
-            && self.ports.owner().is_some_and(|o| o.hidden_page().is_some())
+            && self
+                .ports
+                .owner()
+                .is_some_and(|o| o.hidden_page().is_some())
         {
             let (heading, body) = run::pages_question();
             let step = UnsubscribeStep::LoadPage {

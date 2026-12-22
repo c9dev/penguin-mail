@@ -35,8 +35,15 @@ fn the_menu_offers_suggest_a_reply_only_on_a_reply() {
         let menu = running.wait(30, mail.writing_menu(draft)).unwrap();
         assert!(menu.offered, "{mode:?}: a model is set up");
         let keys: Vec<&str> = menu.items.iter().map(|i| i.key.as_str()).collect();
-        assert_eq!(keys, ["write", "improve", "correct", "translate"], "{mode:?}");
-        assert!(menu.items[0].request.ends_with('\n'), "{mode:?}: room for notes");
+        assert_eq!(
+            keys,
+            ["write", "improve", "correct", "translate"],
+            "{mode:?}"
+        );
+        assert!(
+            menu.items[0].request.ends_with('\n'),
+            "{mode:?}: room for notes"
+        );
 
         let mine = mine(&mut running, &email);
         let original = written_to_me_and_others(&mut running, account, mine);
@@ -44,7 +51,11 @@ fn the_menu_offers_suggest_a_reply_only_on_a_reply() {
         let reply = running
             .wait(
                 30,
-                mail.respond(ReplyKindData::Reply, key(&original, account), Some(original.id.clone())),
+                mail.respond(
+                    ReplyKindData::Reply,
+                    key(&original, account),
+                    Some(original.id.clone()),
+                ),
             )
             .unwrap();
         let mail = Arc::clone(&running.mail);
@@ -72,7 +83,9 @@ fn a_suggestion_replaces_the_words_above_the_signature() {
     assert!(held <= blocks, "{held} of {blocks} lines");
 
     let mail = Arc::clone(&running.mail);
-    let review = running.wait(30, mail.writing_review("improve".into())).unwrap();
+    let review = running
+        .wait(30, mail.writing_review("improve".into()))
+        .unwrap();
     assert!(!review.disclosure.is_empty() && !review.ready.is_empty());
 
     let mail = Arc::clone(&running.mail);
@@ -90,7 +103,10 @@ fn a_suggestion_replaces_the_words_above_the_signature() {
         .unwrap();
     assert_eq!(answer, "Better words.");
     let asked = model.requests().join("\n");
-    assert!(asked.contains("Hi Ann, see you thursday"), "the held words went to the model");
+    assert!(
+        asked.contains("Hi Ann, see you thursday"),
+        "the held words went to the model"
+    );
 }
 
 #[test]
@@ -105,8 +121,14 @@ fn stop_ends_a_suggestion_with_nothing() {
     let mail = Arc::clone(&running.mail);
     let asking = Arc::clone(&stop);
     let suggestion = async move {
-        mail.suggest_writing(draft, "correct".into(), "Fix it.".into(), "teh words".into(), asking)
-            .await
+        mail.suggest_writing(
+            draft,
+            "correct".into(),
+            "Fix it.".into(),
+            "teh words".into(),
+            asking,
+        )
+        .await
     };
     let stopping = async move {
         // Long enough for the request to be on its way.

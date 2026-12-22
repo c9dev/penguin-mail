@@ -7,7 +7,9 @@ use crate::compose::account;
 
 fn spelling(running: &mut Running) -> mailrs_ffi::SpellingData {
     let mail = Arc::clone(&running.mail);
-    running.wait(30, mail.spelling()).expect("the settings read")
+    running
+        .wait(30, mail.spelling())
+        .expect("the settings read")
 }
 
 #[test]
@@ -17,7 +19,10 @@ fn an_account_with_no_language_follows_the_system() {
         let mut running = Running::open(mode);
         let data = spelling(&mut running);
         assert!(data.accounts.len() >= 2, "{mode:?}");
-        assert!(data.accounts.iter().all(|a| a.languages.is_empty()), "{mode:?}");
+        assert!(
+            data.accounts.iter().all(|a| a.languages.is_empty()),
+            "{mode:?}"
+        );
         let (id, _) = account(&mut running);
         let mail = Arc::clone(&running.mail);
         let one = running.wait(30, mail.spelling_for(id)).unwrap();
@@ -34,7 +39,10 @@ fn languages_are_kept_per_account() {
         let (first, second) = (data.accounts[0].id, data.accounts[1].id);
         let mail = Arc::clone(&running.mail);
         running
-            .wait(30, mail.set_spell_languages(first, vec!["pt_PT".into(), "en_GB".into()]))
+            .wait(
+                30,
+                mail.set_spell_languages(first, vec!["pt_PT".into(), "en_GB".into()]),
+            )
             .unwrap();
         let data = spelling(&mut running);
         assert_eq!(data.accounts[0].languages, ["pt_PT", "en_GB"], "{mode:?}");
@@ -47,10 +55,20 @@ fn languages_are_kept_per_account() {
         assert!(other.languages.is_empty(), "{mode:?}");
         // Back to the system.
         let mail = Arc::clone(&running.mail);
-        running.wait(30, mail.set_spell_languages(first, Vec::new())).unwrap();
-        assert!(spelling(&mut running).accounts[0].languages.is_empty(), "{mode:?}");
+        running
+            .wait(30, mail.set_spell_languages(first, Vec::new()))
+            .unwrap();
+        assert!(
+            spelling(&mut running).accounts[0].languages.is_empty(),
+            "{mode:?}"
+        );
         let mail = Arc::clone(&running.mail);
-        assert!(running.wait(30, mail.set_spell_languages(9999, Vec::new())).is_err(), "{mode:?}");
+        assert!(
+            running
+                .wait(30, mail.set_spell_languages(9999, Vec::new()))
+                .is_err(),
+            "{mode:?}"
+        );
     }
 }
 

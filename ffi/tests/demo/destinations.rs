@@ -20,7 +20,11 @@ fn page(running: &mut Running, settings: &Arc<SettingsHandle>, id: i64) -> Accou
 fn with_calendars(running: &mut Running, settings: &Arc<SettingsHandle>, id: i64) -> AccountPane {
     for _ in 0..100 {
         let page = page(running, settings, id);
-        if page.destinations.first().is_some_and(|row| row.labels.len() > 1) {
+        if page
+            .destinations
+            .first()
+            .is_some_and(|row| row.labels.len() > 1)
+        {
             return page;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
@@ -45,32 +49,49 @@ fn an_account_keeps_where_invitations_and_new_contacts_go() {
         assert_eq!(contacts.title, "Save New Contacts To", "{mode:?}");
         assert_eq!(contacts.labels[0], "This Account", "{mode:?}");
         assert_eq!(contacts.selected, 0, "{mode:?}");
-        assert!(contacts.labels.len() > 1, "{mode:?}: the other demo accounts keep contacts");
+        assert!(
+            contacts.labels.len() > 1,
+            "{mode:?}: the other demo accounts keep contacts"
+        );
 
         let (calendar, other) = (invitations.labels[1].clone(), contacts.labels[1].clone());
         let kept = Arc::clone(&settings);
         let wrong = contacts.labels[1].clone();
         assert!(
             running
-                .wait(30, async move { kept.set_invitation_calendar(1, 1, wrong).await })
+                .wait(30, async move {
+                    kept.set_invitation_calendar(1, 1, wrong).await
+                })
                 .is_err(),
             "{mode:?}: a label from another list is refused"
         );
         let kept = Arc::clone(&settings);
         running
-            .wait(30, async move { kept.set_invitation_calendar(1, 1, calendar).await })
+            .wait(30, async move {
+                kept.set_invitation_calendar(1, 1, calendar).await
+            })
             .unwrap();
         let kept = Arc::clone(&settings);
         running
-            .wait(30, async move { kept.set_contacts_destination(1, 1, other).await })
+            .wait(30, async move {
+                kept.set_contacts_destination(1, 1, other).await
+            })
             .unwrap();
         let after = page(&mut running, &settings, 1);
-        assert_eq!(after.destinations[0].selected, 1, "{mode:?}: the calendar is kept");
-        assert_eq!(after.destinations[1].selected, 1, "{mode:?}: the contacts account is kept");
+        assert_eq!(
+            after.destinations[0].selected, 1,
+            "{mode:?}: the calendar is kept"
+        );
+        assert_eq!(
+            after.destinations[1].selected, 1,
+            "{mode:?}: the contacts account is kept"
+        );
 
         let kept = Arc::clone(&settings);
         running
-            .wait(30, async move { kept.set_invitation_calendar(1, 0, "Default".into()).await })
+            .wait(30, async move {
+                kept.set_invitation_calendar(1, 0, "Default".into()).await
+            })
             .unwrap();
         assert_eq!(
             page(&mut running, &settings, 1).destinations[0].selected,

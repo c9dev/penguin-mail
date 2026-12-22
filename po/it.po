@@ -721,8 +721,8 @@ msgstr ""
 "Un server CalDAV, come Nextcloud. Se usa la verifica in due passaggi, crea "
 "una password per l'app per Penguin Mail."
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
+#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Aggiungi calendario"
 
@@ -1925,46 +1925,20 @@ msgstr "Caricamento degli eventi precedenti"
 msgid "Go to date"
 msgstr "Vai alla data"
 
-#: app/src/ui/calendar/mod.rs:1141
-msgid "No Calendars Yet"
-msgstr "Nessun calendario per ora"
-
-#: app/src/ui/calendar/mod.rs:1142
-msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr ""
-"Iscriviti a un calendario pubblico con il suo link oppure aggiungi un "
-"account calendario."
-
-#: app/src/ui/calendar/mod.rs:1145
-msgid "Connect your Google calendar"
-msgstr "Collega il tuo calendario Google"
-
-#: app/src/ui/calendar/mod.rs:1146
-msgid "Your browser opens once so you can allow it."
-msgstr "Il browser si apre una volta per consentirti di autorizzare l'accesso."
-
-#: app/src/ui/calendar/mod.rs:1169
-msgid "Connect {account}"
-msgstr "Collega {account}"
-
-#: app/src/ui/calendar/mod.rs:1178
-msgid "Subscribe to Calendar Link…"
-msgstr "Iscriviti a un link di calendario…"
-
-#: app/src/ui/calendar/mod.rs:1584
+#: app/src/ui/calendar/mod.rs:1572
 msgid "All-day events"
 msgstr "Eventi di tutto il giorno"
 
-#: app/src/ui/calendar/mod.rs:1586
+#: app/src/ui/calendar/mod.rs:1574
 msgid "All-day"
 msgstr "Tutto il giorno"
 
-#: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
+#: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
 #: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2342 app/src/ui/composer/mod.rs:1599
+#: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1599
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
@@ -9608,9 +9582,35 @@ msgstr "Iscrizione. Puoi solo leggere questo calendario. {reason}"
 msgid "Subscription. You can only read this calendar"
 msgstr "Iscrizione. Puoi solo leggere questo calendario"
 
+#: client/src/calendar/list.rs:484
+msgid "Subscribe to Calendar Link…"
+msgstr "Iscriviti a un link di calendario…"
+
 #: client/src/calendar/list.rs:490
 msgid "Without an Account"
 msgstr "Senza account"
+
+#: client/src/calendar/list.rs:523
+msgid "No Calendars Yet"
+msgstr "Nessun calendario per ora"
+
+#: client/src/calendar/list.rs:524
+msgid "Subscribe to a public calendar by its link, or add a calendar account."
+msgstr ""
+"Iscriviti a un calendario pubblico con il suo link oppure aggiungi un "
+"account calendario."
+
+#: client/src/calendar/list.rs:527
+msgid "Connect your Google calendar"
+msgstr "Collega il tuo calendario Google"
+
+#: client/src/calendar/list.rs:528
+msgid "Your browser opens once so you can allow it."
+msgstr "Il browser si apre una volta per consentirti di autorizzare l'accesso."
+
+#: client/src/calendar/list.rs:539
+msgid "Connect {account}"
+msgstr "Collega {account}"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."

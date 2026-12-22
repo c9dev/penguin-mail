@@ -1109,7 +1109,9 @@ fn a_color_chosen_now_reaches_the_rows_of_the_open_list() {
     let id = dana(&mut running);
     assert!(dots_of(&shown, id).iter().all(|dot| *dot != Some(7)));
     crate::common::change_settings(&mut running, |settings| {
-        settings.account_colors.insert("dana@fernwood.example".into(), 7);
+        settings
+            .account_colors
+            .insert("dana@fernwood.example".into(), 7);
     });
     running.mail.accounts_changed();
     shown.until(&mut running, "the list again", |s| s.set_rows() > before);

@@ -15,7 +15,9 @@ use crate::{FfiError, PenguinMail};
 pub enum BodyKind {
     Paragraph,
     /// Level 1 to 3.
-    Heading { level: u8 },
+    Heading {
+        level: u8,
+    },
     Bullet,
     Numbered,
     /// A line of a code block.
@@ -224,7 +226,11 @@ impl PenguinMail {
     /// the picture sits in a quote, which came in with someone else's mail
     /// and would tell its host that this message was read, or when what
     /// comes back is not a picture or is too big.
-    pub async fn web_picture(&self, src: String, in_quote: bool) -> Result<Option<Vec<u8>>, FfiError> {
+    pub async fn web_picture(
+        &self,
+        src: String,
+        in_quote: bool,
+    ) -> Result<Option<Vec<u8>>, FfiError> {
         if in_quote || !web_picture::drawable(&src) {
             return Ok(None);
         }
@@ -233,7 +239,9 @@ impl PenguinMail {
                 let ask = src.clone();
                 Ok(owned
                     .core
-                    .call(async move { Ok::<_, std::convert::Infallible>(web_picture::fetch(&ask).await) })
+                    .call(async move {
+                        Ok::<_, std::convert::Infallible>(web_picture::fetch(&ask).await)
+                    })
                     .await
                     .ok()
                     .flatten())

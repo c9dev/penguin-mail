@@ -29,7 +29,9 @@ fn the_demo_reports_its_space_after_the_first_look() {
             gauges.push(running.wait(30, mail.space(account.id)).unwrap());
         }
         assert!(
-            gauges.iter().any(|g| g.fraction.is_some() && g.end.is_some()),
+            gauges
+                .iter()
+                .any(|g| g.fraction.is_some() && g.end.is_some()),
             "an account has a gauge: {gauges:?}"
         );
         assert!(gauges.iter().all(|g| !g.line.is_empty()));

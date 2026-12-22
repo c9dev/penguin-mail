@@ -34,6 +34,28 @@ struct CalendarRenderTests {
         }
     }
 
+    @Test func withNoAccountLeftTheEmptyPageStandsInForTheGrid() async throws {
+        let (model, mail) = try await page(.week)
+        defer { model.close(); mail.close() }
+        try await until("the sidebar") { model.sidebar != nil }
+        #expect(model.bar?.empty == nil, "the demo reaches calendars")
+        for account in model.sidebar?.accounts ?? [] {
+            _ = try await mail.removeAccount(account: account.account, anyway: true)
+        }
+        try await until("the empty page") { model.bar?.empty != nil }
+        let empty = try #require(model.bar?.empty)
+        #expect(empty.title == "No Calendars Yet")
+        #expect(empty.linkSuggested)
+        let pictures = ThreadRowRenderTests()
+        for dark in [false, true] {
+            let drawn = try pictures.render(
+                CalendarContent(model: model).background(Color(nsColor: .windowBackgroundColor)),
+                named: "calendar-empty-\(dark ? "dark" : "light")", dark: dark,
+                size: CGSize(width: 700, height: 500))
+            #expect(drawn > 300, "the page draws its words and buttons: \(drawn) inked pixels")
+        }
+    }
+
     @Test func theDemoWeekRenders() async throws {
         let (model, mail) = try await page(.week)
         defer { model.close(); mail.close() }

@@ -889,7 +889,11 @@ impl FakeHost {
     }
 
     fn page(&self) -> Arc<mailrs_ffi::UnsubscribePage> {
-        self.page.lock().unwrap().clone().expect("the page was given")
+        self.page
+            .lock()
+            .unwrap()
+            .clone()
+            .expect("the page was given")
     }
 }
 
@@ -988,7 +992,10 @@ fn a_page_is_read_out_of_sight_and_its_button_pressed_after_two_yeses() {
             lines[0].text
         );
         assert_eq!(host.loads.lock().unwrap().len(), 1, "{mode:?}");
-        assert!(!*host.pressed.lock().unwrap(), "{mode:?}: nothing pressed yet");
+        assert!(
+            !*host.pressed.lock().unwrap(),
+            "{mode:?}: nothing pressed yet"
+        );
         let thread = Arc::clone(&open.thread);
         let said = running
             .wait(60, async move { thread.confirm_unsubscribe(true).await })
@@ -1015,7 +1022,11 @@ fn a_page_is_read_out_of_sight_and_its_button_pressed_after_two_yeses() {
             calls.iter().position(|c| *c == "load").unwrap() > 0,
             "{mode:?}: {calls:?}"
         );
-        assert_eq!(calls.last(), Some(&"reset"), "{mode:?}: reset after the press: {calls:?}");
+        assert_eq!(
+            calls.last(),
+            Some(&"reset"),
+            "{mode:?}: reset after the press: {calls:?}"
+        );
     }
 }
 
@@ -1069,7 +1080,9 @@ fn saying_no_to_loading_the_page_contacts_nothing() {
             .expect("the answer");
         assert_eq!(
             said,
-            mailrs_ffi::UnsubscribeStep::Said { line: String::new() },
+            mailrs_ffi::UnsubscribeStep::Said {
+                line: String::new()
+            },
             "{mode:?}"
         );
         assert!(host.loads.lock().unwrap().is_empty(), "{mode:?}");
@@ -3637,14 +3650,29 @@ fn one_run_does_not_spoil_the_page_another_run_holds() {
             matches!(read, mailrs_ffi::UnsubscribeStep::Confirm { .. }),
             "{mode:?}: {read:?}"
         );
-        let resets = host.calls.lock().unwrap().iter().filter(|c| **c == "reset").count();
+        let resets = host
+            .calls
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|c| **c == "reset")
+            .count();
         // The first run says no: that must not throw the second's page away.
         let thread = Arc::clone(&first.thread);
         running
             .wait(30, async move { thread.confirm_unsubscribe(false).await })
             .expect("the first run's no");
-        let after = host.calls.lock().unwrap().iter().filter(|c| **c == "reset").count();
-        assert_eq!(after, resets, "{mode:?}: the first run reset the second's page");
+        let after = host
+            .calls
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|c| **c == "reset")
+            .count();
+        assert_eq!(
+            after, resets,
+            "{mode:?}: the first run reset the second's page"
+        );
         // The second run's yes presses its own page.
         let thread = Arc::clone(&second.thread);
         let said = running

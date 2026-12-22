@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
-    CommandId, DockRowKind, FlagColorKind, KeyPlanData, KeyPressData, LetterAction, MenuCommandData,
-    MenuKind,
+    CommandId, DockRowKind, FlagColorKind, KeyPlanData, KeyPressData, LetterAction,
+    MenuCommandData, MenuKind,
 };
 
 fn press(key_code: u16, characters: &str, command: bool, shift: bool) -> KeyPressData {
@@ -225,7 +225,11 @@ fn a_mail_letter_does_nothing_while_the_calendar_shows() {
             let now = running
                 .wait(30, async move { mail.spaces().await })
                 .unwrap();
-            if now.toggles.iter().any(|t| t.kind == mailrs_ffi::SpaceKind::Calendar) {
+            if now
+                .toggles
+                .iter()
+                .any(|t| t.kind == mailrs_ffi::SpaceKind::Calendar)
+            {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(100));
@@ -293,7 +297,12 @@ fn flag_color_carries_option_command_one_to_seven() {
         assert_eq!(commands[0].title, "Red", "{mode:?}");
         for (number, command) in commands.iter().enumerate() {
             let key = command.key.clone().expect("every color has a chord");
-            assert_eq!(key.key, (number + 1).to_string(), "{mode:?}: {}", command.title);
+            assert_eq!(
+                key.key,
+                (number + 1).to_string(),
+                "{mode:?}: {}",
+                command.title
+            );
             assert!(key.command && key.option && !key.shift, "{mode:?}: {key:?}");
         }
         running.mail.close();

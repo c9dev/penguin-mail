@@ -490,6 +490,60 @@ pub fn link_heading(adding: usize) -> Option<String> {
     (adding > 0).then(|| gettext("Without an Account"))
 }
 
+/// One Connect button on the empty calendar page.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConnectOffer {
+    pub account: AccountId,
+    /// "Connect dana@example.com".
+    pub title: String,
+}
+
+/// The page that stands in for the grid while no account reaches a
+/// calendar: a Connect button for each Gmail account whose calendar waits
+/// for the person, then a calendar link and Add Calendar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmptyCalendar {
+    pub title: String,
+    pub body: String,
+    pub connect: Vec<ConnectOffer>,
+    /// "Subscribe to Calendar Link…".
+    pub link: String,
+    /// With nothing to connect, the link is the button to press.
+    pub link_suggested: bool,
+    /// "Add Calendar", which adds a calendar account.
+    pub add: String,
+}
+
+/// The empty page for `accounts`, or none while any account reaches a
+/// calendar.
+pub fn empty_page(accounts: &[(Account, Offers, Withheld)]) -> Option<EmptyCalendar> {
+    let connect = crate::offered::no_calendar(accounts)?;
+    let (title, body) = match connect.is_empty() {
+        true => (
+            gettext("No Calendars Yet"),
+            gettext("Subscribe to a public calendar by its link, or add a calendar account."),
+        ),
+        false => (
+            gettext("Connect your Google calendar"),
+            gettext("Your browser opens once so you can allow it."),
+        ),
+    };
+    Some(EmptyCalendar {
+        title,
+        body,
+        link_suggested: connect.is_empty(),
+        connect: connect
+            .into_iter()
+            .map(|(account, address)| ConnectOffer {
+                account,
+                title: fill(&gettext("Connect {account}"), &[("account", &address)]),
+            })
+            .collect(),
+        link: link_title(),
+        add: gettext("Add Calendar"),
+    })
+}
+
 /// What Add Calendar offers an account: a new calendar, and a
 /// subscription and the holiday calendars where the provider takes them.
 pub fn add_items(subscribes: bool) -> Vec<AddKind> {
@@ -1734,6 +1788,34 @@ mod tests {
         );
         assert!(bar.birthdays);
         assert_eq!(bar.colors.len(), crate::format::LABEL_COLORS.len());
+    }
+
+    #[test]
+    fn the_empty_page_offers_connect_for_each_waiting_gmail_account_then_a_link() {
+        let gmail = account(1, "dana@example.com");
+        let no_calendar = Offers {
+            calendar: false,
+            ..Offers::EVERYTHING
+        };
+        let reaching = [(gmail.clone(), Offers::EVERYTHING, Withheld::NONE)];
+        assert_eq!(empty_page(&reaching), None, "a calendar is reached");
+        let waiting = empty_page(&[(gmail, no_calendar, Withheld::NONE)]).unwrap();
+        assert_eq!(waiting.title, "Connect your Google calendar");
+        assert_eq!(
+            waiting.connect,
+            [ConnectOffer {
+                account: 1,
+                title: "Connect dana@example.com".into()
+            }]
+        );
+        assert!(!waiting.link_suggested, "Connect is the button to press");
+        let none = empty_page(&[(imap(2, "robin@example.org"), no_calendar, Withheld::NONE)])
+            .unwrap();
+        assert_eq!(none.title, "No Calendars Yet");
+        assert!(none.connect.is_empty() && none.link_suggested);
+        assert_eq!(none.link, "Subscribe to Calendar Link…");
+        assert_eq!(none.add, "Add Calendar");
+        assert!(empty_page(&[]).is_some(), "no account at all");
     }
 
     #[test]

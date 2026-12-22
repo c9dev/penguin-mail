@@ -50,7 +50,7 @@ use gtk::{gdk, gio, glib};
 use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{date_locale, fill, gettext, with_reason};
+use mailrs_domain::translate::{date_locale, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Held;
@@ -1133,21 +1133,11 @@ impl CalendarView {
     /// Fills the page that stands in for the grid while no account
     /// reaches a calendar, or hides it.
     fn show_empty(self: &Rc<Self>) {
-        let missing = mailrs_client::offered::no_calendar(&self.accounts.borrow());
-        self.empty.set_visible(missing.is_some());
-        let Some(connect) = missing else { return };
-        let (title, body) = match connect.is_empty() {
-            true => (
-                gettext("No Calendars Yet"),
-                gettext("Subscribe to a public calendar by its link, or add a calendar account."),
-            ),
-            false => (
-                gettext("Connect your Google calendar"),
-                gettext("Your browser opens once so you can allow it."),
-            ),
-        };
-        self.empty.set_title(&title);
-        self.empty.set_description(Some(&body));
+        let page = sidebar::empty_page(&self.accounts.borrow());
+        self.empty.set_visible(page.is_some());
+        let Some(page) = page else { return };
+        self.empty.set_title(&page.title);
+        self.empty.set_description(Some(&page.body));
         let buttons = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -1164,24 +1154,22 @@ impl CalendarView {
             buttons.append(&button);
             button
         };
-        let first = connect.is_empty();
-        for (account, address) in connect {
-            let label = fill(&gettext("Connect {account}"), &[("account", &address)]);
+        for offer in page.connect {
             let hooks = Rc::downgrade(self);
-            button(label, true).connect_clicked(move |_| {
+            button(offer.title, true).connect_clicked(move |_| {
                 if let Some(view) = hooks.upgrade() {
-                    (view.hooks.grant)(account);
+                    (view.hooks.grant)(offer.account);
                 }
             });
         }
         let weak = Rc::downgrade(self);
-        button(gettext("Subscribe to Calendar Link…"), first).connect_clicked(move |_| {
+        button(page.link, page.link_suggested).connect_clicked(move |_| {
             if let Some(view) = weak.upgrade() {
                 view.list_changed(ListChange::Link);
             }
         });
         let weak = Rc::downgrade(self);
-        button(gettext("Add Calendar"), false).connect_clicked(move |_| {
+        button(page.add, false).connect_clicked(move |_| {
             if let Some(view) = weak.upgrade() {
                 (view.hooks.add_calendar)();
             }

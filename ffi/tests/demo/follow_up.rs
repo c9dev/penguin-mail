@@ -43,14 +43,22 @@ fn the_banner_shows_over_all_inboxes_until_it_is_hidden() {
         let sent = MailboxKey::Unified {
             standard: StandardBox::Sent,
         };
-        assert_eq!(banner(&mut running, sent), None, "{mode:?}: only over All Inboxes");
+        assert_eq!(
+            banner(&mut running, sent),
+            None,
+            "{mode:?}: only over All Inboxes"
+        );
         assert_eq!(
             banner(&mut running, MailboxKey::FollowUp),
             None,
             "{mode:?}: not over Follow Up itself"
         );
         running.mail.hide_follow_up_banner();
-        assert_eq!(banner(&mut running, inbox()), None, "{mode:?}: hidden for this run");
+        assert_eq!(
+            banner(&mut running, inbox()),
+            None,
+            "{mode:?}: hidden for this run"
+        );
     }
 }
 

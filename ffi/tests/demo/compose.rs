@@ -910,7 +910,10 @@ fn send_as_plain_text_sends_no_html() {
             let heard = next(&mut running, &hearing);
             assert!(matches!(heard, Heard::Sent(_)), "{mode:?}: {heard:?}");
             let raw = last_sent(&mut running, account);
-            assert!(raw.contains(&format!("Plain {plain_only}")), "{mode:?}: {raw}");
+            assert!(
+                raw.contains(&format!("Plain {plain_only}")),
+                "{mode:?}: {raw}"
+            );
             assert_eq!(
                 raw.contains("text/html"),
                 !plain_only,
@@ -941,8 +944,18 @@ fn a_draft_file_previews_from_its_own_bytes_and_the_copy_goes_after() {
             }
         };
         let path = preview(&mut running, draft.composer).expect("a copy is written");
-        assert_eq!(std::fs::read(&path).unwrap(), b"the plan as attached", "{mode:?}");
-        assert!(path.file_name().unwrap().to_string_lossy().starts_with("plan"), "{mode:?}");
+        assert_eq!(
+            std::fs::read(&path).unwrap(),
+            b"the plan as attached",
+            "{mode:?}"
+        );
+        assert!(
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("plan"),
+            "{mode:?}"
+        );
         let mail = Arc::clone(&running.mail);
         let forgotten = path.to_string_lossy().into_owned();
         running
@@ -952,10 +965,18 @@ fn a_draft_file_previews_from_its_own_bytes_and_the_copy_goes_after() {
 
         let kept = preview(&mut running, draft.composer).expect("a second copy");
         let mail = Arc::clone(&running.mail);
-        running.wait(30, mail.close_composer(draft.clone())).unwrap();
-        assert!(!kept.exists(), "{mode:?}: the composer closed, its copies go");
+        running
+            .wait(30, mail.close_composer(draft.clone()))
+            .unwrap();
         assert!(
-            matches!(preview(&mut running, draft.composer), Err(Err(FfiError::Closed))),
+            !kept.exists(),
+            "{mode:?}: the composer closed, its copies go"
+        );
+        assert!(
+            matches!(
+                preview(&mut running, draft.composer),
+                Err(Err(FfiError::Closed))
+            ),
             "{mode:?}: a closed composer previews nothing"
         );
     }

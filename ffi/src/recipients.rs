@@ -190,7 +190,10 @@ impl People {
 impl PenguinMail {
     /// The chips typed text makes: one for each address in it.
     pub fn commit_recipients(&self, text: String) -> Vec<ChipData> {
-        chips::chips(&text).into_iter().map(ChipData::from).collect()
+        chips::chips(&text)
+            .into_iter()
+            .map(ChipData::from)
+            .collect()
     }
 
     /// The fields a chip in `here` may be moved to.
@@ -269,9 +272,11 @@ impl PenguinMail {
         entered: Vec<String>,
         from: Option<i64>,
     ) -> Result<Vec<RecipientSuggestion>, FfiError> {
-        self.run(move |owned| -> crate::compose::Answer<Vec<RecipientSuggestion>> {
-            Box::pin(async move { suggestions(&owned, &query, &entered, from).await })
-        })
+        self.run(
+            move |owned| -> crate::compose::Answer<Vec<RecipientSuggestion>> {
+                Box::pin(async move { suggestions(&owned, &query, &entered, from).await })
+            },
+        )
         .await?
     }
 }

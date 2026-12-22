@@ -8,9 +8,9 @@ pub(crate) mod keep;
 mod records;
 mod writes;
 
+pub use commands::{ContactsBannerData, ContactsCommandData, ContactsCommandKind, ContactsKeyKind};
 #[cfg(feature = "fake")]
 pub use handle::ContactsHold;
-pub use handle::{ContactsHandle, ContactsSink};
 pub(crate) use handle::OpenContacts;
-pub use commands::{ContactsBannerData, ContactsCommandData, ContactsCommandKind, ContactsKeyKind};
+pub use handle::{ContactsHandle, ContactsSink};
 pub use records::*;

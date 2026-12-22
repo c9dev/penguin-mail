@@ -49,7 +49,8 @@ fn a_new_archive_folder_and_a_waiting_gmail_are_said() {
         );
         let line = next_notice(&mut running, "the Archive line");
         assert!(
-            line.starts_with("Made a folder called “Archive” on ") && line.ends_with(" for archived mail"),
+            line.starts_with("Made a folder called “Archive” on ")
+                && line.ends_with(" for archived mail"),
             "{mode:?}: {line}"
         );
         tell(
@@ -79,7 +80,11 @@ fn a_new_archive_folder_and_a_waiting_gmail_are_said() {
                 message: "after".into(),
             },
         );
-        assert_eq!(next_notice(&mut running, "the next line"), "after", "{mode:?}");
+        assert_eq!(
+            next_notice(&mut running, "the next line"),
+            "after",
+            "{mode:?}"
+        );
     }
 }
 
@@ -95,7 +100,10 @@ fn unreadable_preferences_are_said_once() {
         let mail = Arc::clone(&running.mail);
         let first = running.wait(30, mail.settings_notice()).unwrap();
         let line = first.expect("the first window hears it");
-        assert!(line.starts_with("Your preferences could not be read"), "{mode:?}: {line}");
+        assert!(
+            line.starts_with("Your preferences could not be read"),
+            "{mode:?}: {line}"
+        );
         assert!(line.contains("settings.toml.broken-"), "{mode:?}: {line}");
         assert_eq!(
             running.wait(30, mail.settings_notice()).unwrap(),
@@ -111,6 +119,10 @@ fn readable_preferences_say_nothing() {
     for mode in BOTH {
         let mut running = Running::open(mode);
         let mail = Arc::clone(&running.mail);
-        assert_eq!(running.wait(30, mail.settings_notice()).unwrap(), None, "{mode:?}");
+        assert_eq!(
+            running.wait(30, mail.settings_notice()).unwrap(),
+            None,
+            "{mode:?}"
+        );
     }
 }

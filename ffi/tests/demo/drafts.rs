@@ -31,29 +31,39 @@ fn editing_a_demo_draft_gives_its_draft_with_the_bcc() {
         running
             .wait(
                 30,
-                mail.on_owner(move |core| -> futures::future::LocalBoxFuture<'static, ()> {
-                    Box::pin(async move {
-                        core.demo_gmail(account).unwrap().with(|gmail| {
-                            gmail.raws.insert(
-                                "draft-1".into(),
-                                b"From: Dana <dana@fernwood.example>\r\n\
+                mail.on_owner(
+                    move |core| -> futures::future::LocalBoxFuture<'static, ()> {
+                        Box::pin(async move {
+                            core.demo_gmail(account).unwrap().with(|gmail| {
+                                gmail.raws.insert(
+                                    "draft-1".into(),
+                                    b"From: Dana <dana@fernwood.example>\r\n\
                                   To: Priya Raman <priya@fernwood.example>\r\n\
                                   Bcc: Grace <grace@example.com>\r\n\
                                   Subject: Estimate check\r\n\
                                   MIME-Version: 1.0\r\n\
                                   Content-Type: text/plain; charset=utf-8\r\n\r\n\
                                   Priya,\r\n\r\nOctober holds if we move fast.\r\n"
-                                    .to_vec(),
-                            );
-                        });
-                    })
-                }),
+                                        .to_vec(),
+                                );
+                            });
+                        })
+                    },
+                ),
             )
             .unwrap();
         let got = edit(&mut running, sample(account)).expect("the draft opens");
         assert_eq!(got.subject, "Estimate check", "{mode:?}");
-        assert!(got.to.iter().any(|a| a.contains("priya@fernwood.example")), "{mode:?}: {:?}", got.to);
-        assert!(got.bcc.iter().any(|a| a.contains("grace@example.com")), "{mode:?}: {:?}", got.bcc);
+        assert!(
+            got.to.iter().any(|a| a.contains("priya@fernwood.example")),
+            "{mode:?}: {:?}",
+            got.to
+        );
+        assert!(
+            got.bcc.iter().any(|a| a.contains("grace@example.com")),
+            "{mode:?}: {:?}",
+            got.bcc
+        );
         assert!(got.html.contains("October holds"), "{mode:?}: {}", got.html);
         assert!(got.locked.is_none(), "{mode:?}");
         // Saved again, it writes over the draft it opened.
@@ -92,7 +102,10 @@ fn a_locked_draft_cannot_be_saved_or_sent() {
         let mail = Arc::clone(&running.mail);
         let notice = "The server still holds this message.".to_string();
         running
-            .wait(30, mail.pretend_reopened(got.clone(), Some(notice.clone()), None))
+            .wait(
+                30,
+                mail.pretend_reopened(got.clone(), Some(notice.clone()), None),
+            )
             .unwrap();
         let mail = Arc::clone(&running.mail);
         let saved = running.wait(30, mail.save(got.clone()));
@@ -101,7 +114,10 @@ fn a_locked_draft_cannot_be_saved_or_sent() {
             "{mode:?}: {saved:?}"
         );
         let mail = Arc::clone(&running.mail);
-        let sent = running.wait(30, mail.send(got.clone(), mailrs_ffi::SendWhenData::Now, None));
+        let sent = running.wait(
+            30,
+            mail.send(got.clone(), mailrs_ffi::SendWhenData::Now, None),
+        );
         assert!(
             matches!(&sent, Err(FfiError::Failed { reason }) if *reason == notice),
             "{mode:?}: {sent:?}"
@@ -121,27 +137,33 @@ fn closing_a_reopened_draft_untouched_holds_it_again() {
         let got = edit(&mut running, sample(account)).expect("the draft opens");
         // A draft nothing was called back for has nothing to hold.
         let mail = Arc::clone(&running.mail);
-        assert_eq!(running.wait(30, mail.hold_unchanged(got.clone())).unwrap(), None, "{mode:?}");
+        assert_eq!(
+            running.wait(30, mail.hold_unchanged(got.clone())).unwrap(),
+            None,
+            "{mode:?}"
+        );
         // A Send Later row the demo's Gmail cannot hold: the words say it
         // goes from this computer.
         let mail = Arc::clone(&running.mail);
         let row = running
             .wait(
                 30,
-                mail.on_owner(move |core| -> futures::future::LocalBoxFuture<'static, i64> {
-                    Box::pin(async move {
-                        let queued = mailrs_store::outbox::Queued {
-                            account_id: account,
-                            subject: "Estimate check".into(),
-                            send_at: i64::MAX / 2,
-                            raw: Some(b"To: a@example.com\r\n\r\nhi".to_vec()),
-                            ..Default::default()
-                        };
-                        core.write(move |c| mailrs_store::outbox::put(c, &queued))
-                            .await
-                            .unwrap()
-                    })
-                }),
+                mail.on_owner(
+                    move |core| -> futures::future::LocalBoxFuture<'static, i64> {
+                        Box::pin(async move {
+                            let queued = mailrs_store::outbox::Queued {
+                                account_id: account,
+                                subject: "Estimate check".into(),
+                                send_at: i64::MAX / 2,
+                                raw: Some(b"To: a@example.com\r\n\r\nhi".to_vec()),
+                                ..Default::default()
+                            };
+                            core.write(move |c| mailrs_store::outbox::put(c, &queued))
+                                .await
+                                .unwrap()
+                        })
+                    },
+                ),
             )
             .unwrap();
         let mail = Arc::clone(&running.mail);
@@ -151,11 +173,17 @@ fn closing_a_reopened_draft_untouched_holds_it_again() {
         let mail = Arc::clone(&running.mail);
         let words = running.wait(30, mail.hold_unchanged(got.clone())).unwrap();
         assert!(
-            words.as_deref().is_some_and(|w| w.contains("sends it at its hour")),
+            words
+                .as_deref()
+                .is_some_and(|w| w.contains("sends it at its hour")),
             "{mode:?}: {words:?}"
         );
         // Once only.
         let mail = Arc::clone(&running.mail);
-        assert_eq!(running.wait(30, mail.hold_unchanged(got)).unwrap(), None, "{mode:?}");
+        assert_eq!(
+            running.wait(30, mail.hold_unchanged(got)).unwrap(),
+            None,
+            "{mode:?}"
+        );
     }
 }

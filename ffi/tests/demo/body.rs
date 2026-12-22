@@ -52,13 +52,31 @@ fn format_turns_markdown_back_into_styles_and_keeps_picture_order() {
                       <p>- <img src=\"cid:b\" alt=\"b\">salad</p>"
             .into();
         let formatted = switch(&mut running, draft, WritingFormat::Rich);
-        assert!(formatted.html.contains("<h1"), "{mode:?}: {:?}", formatted.html);
-        assert!(formatted.html.contains("<li"), "{mode:?}: {:?}", formatted.html);
-        let (a, b) = (
-            formatted.html.find("cid:a").expect("the first picture stays"),
-            formatted.html.find("cid:b").expect("the second picture stays"),
+        assert!(
+            formatted.html.contains("<h1"),
+            "{mode:?}: {:?}",
+            formatted.html
         );
-        assert!(a < b, "{mode:?}: the pictures keep their order: {:?}", formatted.html);
+        assert!(
+            formatted.html.contains("<li"),
+            "{mode:?}: {:?}",
+            formatted.html
+        );
+        let (a, b) = (
+            formatted
+                .html
+                .find("cid:a")
+                .expect("the first picture stays"),
+            formatted
+                .html
+                .find("cid:b")
+                .expect("the second picture stays"),
+        );
+        assert!(
+            a < b,
+            "{mode:?}: the pictures keep their order: {:?}",
+            formatted.html
+        );
     }
 }
 
@@ -76,8 +94,15 @@ fn typed_markdown_in_a_rich_body_is_found() {
             .wait(30, mail.format_stray_markdown(draft.clone()))
             .expect("formats")
             .unwrap_or_else(|| panic!("{mode:?}: there was Markdown to format"));
-        assert!(formatted.html.contains("<h2"), "{mode:?}: {:?}", formatted.html);
-        assert!(!running.mail.markdown_left(formatted.html.clone()), "{mode:?}");
+        assert!(
+            formatted.html.contains("<h2"),
+            "{mode:?}: {:?}",
+            formatted.html
+        );
+        assert!(
+            !running.mail.markdown_left(formatted.html.clone()),
+            "{mode:?}"
+        );
         // Prose has nothing to format, and a draft already formatted none.
         let mail = Arc::clone(&running.mail);
         let again = running
@@ -100,7 +125,9 @@ fn plain_text_that_reads_as_markdown_pastes_as_rich_and_prose_does_not() {
         .expect("Markdown pastes styled");
     assert!(html.contains("<h1") && html.contains("<li"), "{html}");
     assert_eq!(
-        running.mail.paste_as_rich("Thanks, see you soon.".into(), plain),
+        running
+            .mail
+            .paste_as_rich("Thanks, see you soon.".into(), plain),
         None
     );
 }
@@ -111,7 +138,9 @@ fn a_copy_from_another_app_with_styles_is_left_alone() {
     let running = Running::open(BOTH[0]);
     let styled = vec!["text/html".to_string(), "text/plain".to_string()];
     assert_eq!(
-        running.mail.paste_as_rich("# Notes\n\n- one".into(), styled),
+        running
+            .mail
+            .paste_as_rich("# Notes\n\n- one".into(), styled),
         None
     );
 }
@@ -126,9 +155,18 @@ fn the_preview_matches_what_goes_out() {
         draft.html = "<p>Hello <strong>Ann</strong><script>alert(1)</script></p>".into();
         let page = running.mail.preview_page(draft.clone(), false);
         assert!(page.contains("<strong>Ann</strong>"), "{mode:?}: {page}");
-        assert!(!page.contains("<script>alert"), "{mode:?}: scripts never run in a preview");
+        assert!(
+            !page.contains("<script>alert"),
+            "{mode:?}: scripts never run in a preview"
+        );
         assert!(page.contains("script-src 'none'"), "{mode:?}");
-        assert!(running.mail.preview_page(draft.clone(), true).contains("invert"), "{mode:?}");
+        assert!(
+            running
+                .mail
+                .preview_page(draft.clone(), true)
+                .contains("invert"),
+            "{mode:?}"
+        );
         // A Markdown draft is shown as the message it becomes.
         let markdown = switch(&mut running, draft, WritingFormat::Markdown);
         let page = running.mail.preview_page(markdown, false);
@@ -140,7 +178,8 @@ fn the_preview_matches_what_goes_out() {
 /// says where.
 fn serve_once(content_type: &'static str, body: Vec<u8>, claimed: Option<usize>) -> String {
     // This computer is where the test's picture lives.
-    mailrs_client::compose::web_picture::ALLOW_PRIVATE.store(true, std::sync::atomic::Ordering::SeqCst);
+    mailrs_client::compose::web_picture::ALLOW_PRIVATE
+        .store(true, std::sync::atomic::Ordering::SeqCst);
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
     let address = listener.local_addr().unwrap();
@@ -177,8 +216,18 @@ fn a_picture_from_a_file_is_described_by_its_name() {
     assert_eq!(renamed.mime_type, "image/png");
     // A name with no picture bytes still counts by its extension, and a
     // document is no picture.
-    assert!(running.mail.inline_picture("a.jpg".into(), vec![1, 2, 3]).is_some());
-    assert!(running.mail.inline_picture("plan.pdf".into(), b"%PDF-1.7".to_vec()).is_none());
+    assert!(
+        running
+            .mail
+            .inline_picture("a.jpg".into(), vec![1, 2, 3])
+            .is_some()
+    );
+    assert!(
+        running
+            .mail
+            .inline_picture("plan.pdf".into(), b"%PDF-1.7".to_vec())
+            .is_none()
+    );
 }
 
 #[test]
@@ -187,7 +236,9 @@ fn a_quoted_picture_is_never_fetched() {
     let mut running = Running::open(BOTH[0]);
     let url = serve_once("image/png", b"\x89PNG\r\n\x1a\nrest".to_vec(), None);
     let mail = Arc::clone(&running.mail);
-    let asked = running.wait(30, mail.web_picture(url.clone(), true)).unwrap();
+    let asked = running
+        .wait(30, mail.web_picture(url.clone(), true))
+        .unwrap();
     assert_eq!(asked, None, "a quote came in with someone else's mail");
     // The writer's own line is asked, which shows the server was never touched.
     let mail = Arc::clone(&running.mail);
@@ -205,16 +256,26 @@ fn a_picture_on_the_writers_own_network_is_never_asked_for() {
     mailrs_client::compose::web_picture::ALLOW_PRIVATE
         .store(false, std::sync::atomic::Ordering::SeqCst);
     let mail = Arc::clone(&running.mail);
-    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
+    assert_eq!(
+        running.wait(30, mail.web_picture(url, false)).unwrap(),
+        None
+    );
 }
 
 #[test]
 fn only_http_addresses_are_asked_for() {
     let _demo = demo_lock();
     let mut running = Running::open(BOTH[0]);
-    for src in ["cid:logo@mailrs", "file:///etc/hosts", "data:image/png;base64,AAAA", ""] {
+    for src in [
+        "cid:logo@mailrs",
+        "file:///etc/hosts",
+        "data:image/png;base64,AAAA",
+        "",
+    ] {
         let mail = Arc::clone(&running.mail);
-        let asked = running.wait(30, mail.web_picture(src.into(), false)).unwrap();
+        let asked = running
+            .wait(30, mail.web_picture(src.into(), false))
+            .unwrap();
         assert_eq!(asked, None, "{src}");
     }
 }
@@ -226,11 +287,17 @@ fn a_big_picture_is_left_out() {
     // The host says how big it is before it sends.
     let url = serve_once("image/png", vec![0; 16], Some(9 << 20));
     let mail = Arc::clone(&running.mail);
-    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
+    assert_eq!(
+        running.wait(30, mail.web_picture(url, false)).unwrap(),
+        None
+    );
     // And a host that is not a picture is never drawn.
     let url = serve_once("text/html", b"<html></html>".to_vec(), None);
     let mail = Arc::clone(&running.mail);
-    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
+    assert_eq!(
+        running.wait(30, mail.web_picture(url, false)).unwrap(),
+        None
+    );
 }
 
 #[test]

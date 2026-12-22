@@ -34,10 +34,10 @@ use mailrs_sync::{Offers, Permitted, Waiting, Withheld};
 use super::details::EventDetailsData;
 use super::records::{
     AgendaChange, AgendaDayData, AgendaRowData, CalendarAskData, CalendarBarData,
-    CalendarEditOutcome, CalendarMetricsData, CalendarPageData, CalendarSheetData,
-    CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData, EventSpotData,
-    HolidayRegionData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData, NowLineData,
-    StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
+    CalendarEditOutcome, CalendarEmptyData, CalendarMetricsData, CalendarPageData,
+    CalendarSheetData, CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData,
+    EventSpotData, HolidayRegionData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData,
+    NowLineData, StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -329,13 +329,15 @@ impl OpenCalendar {
             owned.calendar_sync_failed.get(),
             last.as_deref(),
         );
-        self.sink.bar(CalendarBarData::of(
+        let mut data = CalendarBarData::of(
             &header,
             &new_event,
             show_declined,
             offline,
             self.older.borrow().as_ref(),
-        ));
+        );
+        data.empty = list::empty_page(&accounts).map(CalendarEmptyData::of);
+        self.sink.bar(data);
     }
 
     /// The color and name of the calendar `o` is on, empty when the
@@ -1205,7 +1207,9 @@ impl Changes for Ports {
         else {
             return Box::pin(async { closed() });
         };
-        Box::pin(async move { super::changes::choose(&owned, key, account_id, &change, shown, when).await })
+        Box::pin(async move {
+            super::changes::choose(&owned, key, account_id, &change, shown, when).await
+        })
     }
 
     fn write(
@@ -1218,7 +1222,9 @@ impl Changes for Ports {
         let Some(owned) = self.open().and_then(|open| open.owned.upgrade()) else {
             return Box::pin(async { closed() });
         };
-        Box::pin(async move { super::changes::write(&owned, account_id, change, answer, undo).await })
+        Box::pin(
+            async move { super::changes::write(&owned, account_id, change, answer, undo).await },
+        )
     }
 
     fn offer_undo(&self, said: String, held: u64) {

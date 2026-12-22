@@ -166,6 +166,7 @@ final class AppCore {
         }
         side.openMail = openMail
         main.calendar.openMail = openMail
+        main.calendar.addCalendarAccount = { [unowned self] in addAccount(.byHand(.calendar)) }
         main.calendar.chooseAttachments = { await FilePanels.attach() }
         // A contact's site may be a plain http one; nothing else opens.
         main.contacts.openURL = { address in

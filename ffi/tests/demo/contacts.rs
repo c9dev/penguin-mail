@@ -1808,7 +1808,10 @@ fn press(characters: &str, command: bool) -> mailrs_ffi::KeyPressData {
 /// Puts Contacts on screen and opens its space on the demo.
 fn contacts_showing(running: &mut Running) -> (Arc<Heard>, Arc<ContactsHandle>) {
     started_switch(running);
-    assert_eq!(show(running, SpaceKind::Contacts).shown, SpaceKind::Contacts);
+    assert_eq!(
+        show(running, SpaceKind::Contacts).shown,
+        SpaceKind::Contacts
+    );
     space(running)
 }
 
@@ -1827,7 +1830,10 @@ fn contacts_commands_are_off_while_mail_shows() {
         assert_eq!(all.len(), 7, "{mode:?}");
         assert!(all.iter().all(|c| !c.enabled), "{mode:?}: {all:?}");
         assert!(
-            running.mail.contacts_key(press("/", false), false, 0).is_none(),
+            running
+                .mail
+                .contacts_key(press("/", false), false, 0)
+                .is_none(),
             "{mode:?}: the slash is the mail's"
         );
         running.mail.close();
@@ -1864,10 +1870,16 @@ fn edit_card_is_off_with_no_selection_or_a_read_only_person() {
         // Nothing is selected yet, or a person is: wait for the first draw.
         running.wait(30, space.select(None)).unwrap();
         until("no page", &heard, |h| {
-            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+            matches!(
+                h.pages.lock().unwrap().last(),
+                Some(ContactPageData::Empty { .. })
+            )
         });
         let all = commands(&mut running, 0);
-        assert!(!command_of(&all, K::EditCard).enabled, "{mode:?}: nobody is selected");
+        assert!(
+            !command_of(&all, K::EditCard).enabled,
+            "{mode:?}: nobody is selected"
+        );
         assert!(!command_of(&all, K::Delete).enabled);
         // A person whose card can be edited turns it on.
         let page = show_person(&mut running, &heard, &space, "Priya");
@@ -1879,7 +1891,10 @@ fn edit_card_is_off_with_no_selection_or_a_read_only_person() {
         // Rows picked together can be deleted even with nobody on screen.
         running.wait(30, space.select(None)).unwrap();
         until("no page again", &heard, |h| {
-            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+            matches!(
+                h.pages.lock().unwrap().last(),
+                Some(ContactPageData::Empty { .. })
+            )
         });
         assert!(command_of(&commands(&mut running, 2), K::Delete).enabled);
         // The form takes the person commands away.
@@ -1905,14 +1920,30 @@ fn the_vip_command_reads_add_or_remove() {
         let page = show_person(&mut running, &heard, &space, "Priya");
         let was = page.actions.vip.on;
         let title = command_of(&commands(&mut running, 0), K::ToggleVip).title;
-        assert_eq!(title, if was { "Remove from VIPs" } else { "Add to VIPs" }, "{mode:?}");
+        assert_eq!(
+            title,
+            if was {
+                "Remove from VIPs"
+            } else {
+                "Add to VIPs"
+            },
+            "{mode:?}"
+        );
         // Rust carries the command out, and the title turns over.
         assert!(running.wait(30, space.command(K::ToggleVip)).unwrap());
         until("the page again", &heard, |h| {
             person_now(h).is_some_and(|p| p.actions.vip.on != was)
         });
         let title = command_of(&commands(&mut running, 0), K::ToggleVip).title;
-        assert_eq!(title, if was { "Add to VIPs" } else { "Remove from VIPs" }, "{mode:?}");
+        assert_eq!(
+            title,
+            if was {
+                "Add to VIPs"
+            } else {
+                "Remove from VIPs"
+            },
+            "{mode:?}"
+        );
         drop(space);
         back_to_mail(&mut running);
         running.mail.close();
@@ -1927,7 +1958,10 @@ fn a_setting_turned_in_preferences_redraws_an_open_contacts() {
         contacts_on(&mut running);
         let (heard, _space) = contacts_showing(&mut running);
         let account = account_of(&heard, "dana@fastmail.example");
-        let before = (heard.sidebars.lock().unwrap().len(), heard.lists.lock().unwrap().len());
+        let before = (
+            heard.sidebars.lock().unwrap().len(),
+            heard.lists.lock().unwrap().len(),
+        );
         let mail = Arc::clone(&running.mail);
         let settings = running.wait(30, mail.open_settings()).unwrap();
         let s = Arc::clone(&settings);
@@ -1955,8 +1989,16 @@ fn the_slash_key_and_command_f_focus_the_search() {
             running.mail.contacts_key(press(chars, command), typing, 0)
         };
         assert_eq!(key("/", false, false), Some(K::FocusSearch), "{mode:?}");
-        assert_eq!(key("/", false, true), None, "a slash typed in a field is text");
-        assert_eq!(key("f", true, true), Some(K::FocusSearch), "Command-F works from the field");
+        assert_eq!(
+            key("/", false, true),
+            None,
+            "a slash typed in a field is text"
+        );
+        assert_eq!(
+            key("f", true, true),
+            Some(K::FocusSearch),
+            "Command-F works from the field"
+        );
         assert_eq!(key("x", false, false), None);
         drop(space);
         back_to_mail(&mut running);
@@ -1973,16 +2015,27 @@ fn c_asks_for_a_new_message_only_on_a_person() {
         let (heard, space) = contacts_showing(&mut running);
         running.wait(30, space.select(None)).unwrap();
         until("no page", &heard, |h| {
-            matches!(h.pages.lock().unwrap().last(), Some(ContactPageData::Empty { .. }))
+            matches!(
+                h.pages.lock().unwrap().last(),
+                Some(ContactPageData::Empty { .. })
+            )
         });
-        assert_eq!(running.mail.contacts_key(press("c", false), false, 0), None, "{mode:?}");
+        assert_eq!(
+            running.mail.contacts_key(press("c", false), false, 0),
+            None,
+            "{mode:?}"
+        );
         show_person(&mut running, &heard, &space, "Priya");
         assert_eq!(
             running.mail.contacts_key(press("c", false), false, 0),
             Some(K::NewMessage),
             "{mode:?}"
         );
-        assert_eq!(running.mail.contacts_key(press("c", false), true, 0), None, "typing is typing");
+        assert_eq!(
+            running.mail.contacts_key(press("c", false), true, 0),
+            None,
+            "typing is typing"
+        );
         drop(space);
         back_to_mail(&mut running);
         running.mail.close();
@@ -2006,7 +2059,9 @@ fn a_contacts_command_pressed_with_the_form_open_asks_first() {
         // Typing in it makes the next command ask first, and nothing moves.
         running.wait(30, space.form_changed(true)).unwrap();
         assert!(running.wait(30, space.command(K::NewContact)).unwrap());
-        until("the question", &heard, |h| !h.questions.lock().unwrap().is_empty());
+        until("the question", &heard, |h| {
+            !h.questions.lock().unwrap().is_empty()
+        });
         assert_eq!(
             heard.questions.lock().unwrap()[0].heading,
             "Discard Contact Changes?",
@@ -2028,7 +2083,10 @@ fn the_api_off_banner_has_rusts_words_and_a_google_account_gets_the_permission_q
     for mode in BOTH {
         let mut running = Running::open(mode);
         let words = running.mail.contacts_banner_words();
-        assert_eq!(words.title, "Turn on Contacts for your Google project", "{mode:?}");
+        assert_eq!(
+            words.title, "Turn on Contacts for your Google project",
+            "{mode:?}"
+        );
         assert_eq!(words.open, "Open Google Cloud");
         assert_eq!(words.again, "Try Again");
         let mail = Arc::clone(&running.mail);
@@ -2039,7 +2097,11 @@ fn the_api_off_banner_has_rusts_words_and_a_google_account_gets_the_permission_q
             .unwrap()
             .expect("the demo's Gmail account is known");
         assert_eq!(ask.account, gmail);
-        assert!(ask.heading.to_lowercase().contains("contacts"), "{mode:?}: {}", ask.heading);
+        assert!(
+            ask.heading.to_lowercase().contains("contacts"),
+            "{mode:?}: {}",
+            ask.heading
+        );
         let mail = Arc::clone(&running.mail);
         assert!(
             running

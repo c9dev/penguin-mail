@@ -1724,11 +1724,23 @@ mod tests {
     #[test]
     fn a_server_out_of_reach_names_itself_over_the_page() {
         let card = FailureCard::from(unreachable(false));
-        assert_eq!(card.page_title.as_deref(), Some("Could not reach imap.example.org"));
-        assert_eq!(card.page_lede.as_deref(), Some("Your password was not sent."));
+        assert_eq!(
+            card.page_title.as_deref(),
+            Some("Could not reach imap.example.org")
+        );
+        assert_eq!(
+            card.page_lede.as_deref(),
+            Some("Your password was not sent.")
+        );
         let after = FailureCard::from(unreachable(true));
-        assert_eq!(after.page_title.as_deref(), Some("Could not reach imap.example.org"));
-        assert_eq!(after.page_lede, None, "the password went to the first server");
+        assert_eq!(
+            after.page_title.as_deref(),
+            Some("Could not reach imap.example.org")
+        );
+        assert_eq!(
+            after.page_lede, None,
+            "the password went to the first server"
+        );
         let refused = Failure {
             kind: FailureKind::Refused,
             ..unreachable(false)

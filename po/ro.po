@@ -732,8 +732,8 @@ msgstr ""
 "Un server CalDAV, cum ar fi Nextcloud. Dacă folosește verificarea în doi "
 "pași, creați o parolă de aplicație pentru Penguin Mail."
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/mod.rs:1184
-#: app/src/ui/calendar/sidebar.rs:1159 app/src/ui/calendar/sidebar.rs:1170
+#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr "Adaugă calendar"
 
@@ -1942,45 +1942,20 @@ msgstr "Se încarcă evenimentele mai vechi"
 msgid "Go to date"
 msgstr "Mergi la dată"
 
-#: app/src/ui/calendar/mod.rs:1141
-msgid "No Calendars Yet"
-msgstr "Încă nu există calendare"
-
-#: app/src/ui/calendar/mod.rs:1142
-msgid "Subscribe to a public calendar by its link, or add a calendar account."
-msgstr ""
-"Abonează-te la un calendar public prin link sau adaugă un cont de calendar."
-
-#: app/src/ui/calendar/mod.rs:1145
-msgid "Connect your Google calendar"
-msgstr "Conectează-ți calendarul Google"
-
-#: app/src/ui/calendar/mod.rs:1146
-msgid "Your browser opens once so you can allow it."
-msgstr "Browserul se deschide o singură dată, ca să poți permite accesul."
-
-#: app/src/ui/calendar/mod.rs:1169
-msgid "Connect {account}"
-msgstr "Conectează {account}"
-
-#: app/src/ui/calendar/mod.rs:1178
-msgid "Subscribe to Calendar Link…"
-msgstr "Abonează-te la un link de calendar…"
-
-#: app/src/ui/calendar/mod.rs:1584
+#: app/src/ui/calendar/mod.rs:1572
 msgid "All-day events"
 msgstr "Evenimente de o zi întreagă"
 
-#: app/src/ui/calendar/mod.rs:1586
+#: app/src/ui/calendar/mod.rs:1574
 msgid "All-day"
 msgstr "Toată ziua"
 
-#: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
+#: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
 #: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2342 app/src/ui/composer/mod.rs:1599
+#: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1599
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
@@ -9689,9 +9664,34 @@ msgstr "Abonament. Poți doar citi acest calendar. {reason}"
 msgid "Subscription. You can only read this calendar"
 msgstr "Abonament. Poți doar citi acest calendar"
 
+#: client/src/calendar/list.rs:484
+msgid "Subscribe to Calendar Link…"
+msgstr "Abonează-te la un link de calendar…"
+
 #: client/src/calendar/list.rs:490
 msgid "Without an Account"
 msgstr "Fără cont"
+
+#: client/src/calendar/list.rs:523
+msgid "No Calendars Yet"
+msgstr "Încă nu există calendare"
+
+#: client/src/calendar/list.rs:524
+msgid "Subscribe to a public calendar by its link, or add a calendar account."
+msgstr ""
+"Abonează-te la un calendar public prin link sau adaugă un cont de calendar."
+
+#: client/src/calendar/list.rs:527
+msgid "Connect your Google calendar"
+msgstr "Conectează-ți calendarul Google"
+
+#: client/src/calendar/list.rs:528
+msgid "Your browser opens once so you can allow it."
+msgstr "Browserul se deschide o singură dată, ca să poți permite accesul."
+
+#: client/src/calendar/list.rs:539
+msgid "Connect {account}"
+msgstr "Conectează {account}"
 
 #: client/src/calendar/manage.rs:19
 msgid "The calendar is deleted on every device. This cannot be undone."

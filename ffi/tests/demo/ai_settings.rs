@@ -73,7 +73,11 @@ fn a_switch_changes_what_the_page_reads_back() {
         PaneRow::Switch { key, enabled, .. } if key == "image-attachments" => Some(*enabled),
         _ => None,
     });
-    assert_eq!(images_enabled, Some(false), "held on by Allow Any Attachment");
+    assert_eq!(
+        images_enabled,
+        Some(false),
+        "held on by Allow Any Attachment"
+    );
     let expanded = change(
         &mut running,
         &settings,
@@ -1300,7 +1304,9 @@ fn the_found_group_has_its_title_while_loading() {
         .unwrap();
     assert_eq!(connections.found_title, "Found on This Computer");
     assert!(
-        connections.found_looking.starts_with("Looking for local servers"),
+        connections
+            .found_looking
+            .starts_with("Looking for local servers"),
         "{}",
         connections.found_looking
     );

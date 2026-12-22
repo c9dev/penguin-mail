@@ -51,9 +51,15 @@ fn a_gmail_account_offers_the_import_and_it_brings_the_signature() {
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
         let imported = imported.expect("the Gmail account starts");
-        assert_eq!(imported.line, "Imported the signature from Gmail", "{mode:?}");
+        assert_eq!(
+            imported.line, "Imported the signature from Gmail",
+            "{mode:?}"
+        );
         assert!(
-            imported.text.as_deref().is_some_and(|text| text.contains("Penguin Mail")),
+            imported
+                .text
+                .as_deref()
+                .is_some_and(|text| text.contains("Penguin Mail")),
             "{mode:?}: {imported:?}"
         );
 

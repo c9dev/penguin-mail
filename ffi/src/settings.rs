@@ -24,26 +24,24 @@ mod servers;
 
 pub use accounts::{
     AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
-    GmailSignatureImport, GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
-    SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SharedData,
-    SubscribedData,
+    GmailSignatureImport, GrantData, MissingData, PickerData, ReadMoreLink, SenderData,
+    SenderListRow, SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData,
+    SharedData, SubscribedData,
 };
 pub use ai::{
-    AddressFieldData, AiConversationData, AiLanguageData, AiPageData, AiValue, AllowedData,
-    AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData, FoundRowData,
-    KeyFieldData, ModelPickerData, PickRowData, ProviderFieldData, RoundsData, UseRowData,
-    UsedForData, WebData, WebKeyData, WebShowsData, McpData, McpEditorData, McpInputData,
-    McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, OutsideData, SkillNetworkData,
-    SkillRowData, SkillsData,
-};
-pub use servers::{
-    TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome,
+    AddressFieldData, AiConversationData, AiLanguageData, AiNoteData, AiPageData, AiValue,
+    AllowedData, AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData,
+    FoundRowData, KeyFieldData, McpData, McpEditorData, McpInputData, McpKindData, McpRowData,
+    McpTokenData, McpValuesData, ModelPickerData, OutsideData, PickRowData, ProviderFieldData,
+    RoundsData, SkillNetworkData, SkillRowData, SkillsData, UseRowData, UsedForData, WebData,
+    WebKeyData, WebShowsData,
 };
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
     KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SettingsHit,
     TemplateData, TemplateRow, TemplateSaved, TemplatesWords, WorkingHoursData,
 };
+pub use servers::{TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome};
 
 /// Lets this crate's tests hold an answer back until the handle closed.
 #[cfg(feature = "fake")]

@@ -152,11 +152,7 @@ fn written_markdown(draft: &DraftData) -> String {
 
 fn put_in(mut draft: DraftData, template: &mailrs_store::templates::Template) -> DraftData {
     let mut filling = Filling {
-        recipient: draft
-            .to
-            .iter()
-            .flat_map(|one| parse_recipients(one))
-            .next(),
+        recipient: draft.to.iter().flat_map(|one| parse_recipients(one)).next(),
         subject: draft.subject.trim().to_string(),
         date: templates::today(chrono::Local::now()),
     };

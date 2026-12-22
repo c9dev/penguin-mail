@@ -64,6 +64,8 @@ struct CalendarContent: View {
             }
             if model.searching {
                 CalendarResults(model: model)
+            } else if let empty = model.bar?.empty {
+                CalendarEmptyPage(empty: empty, model: model)
             } else if let page = model.page, let metrics = model.metrics {
                 switch page.view {
                 case .day, .week:
@@ -88,5 +90,40 @@ struct CalendarContent: View {
             }
         }
         .environment(model)
+    }
+}
+
+/// What stands in for the grid while no account reaches a calendar: Rust's
+/// title and words, Connect for each Gmail account whose calendar waits,
+/// then a calendar link and a calendar account.
+struct CalendarEmptyPage: View {
+    let empty: CalendarEmptyData
+    let model: CalendarModel
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(empty.title, systemImage: "calendar")
+        } description: {
+            Text(empty.body)
+        } actions: {
+            VStack(spacing: 12) {
+                ForEach(empty.connect, id: \.account) { offer in
+                    Button(offer.title) { model.side.fix(offer.account, .connect) }
+                        .buttonStyle(.borderedProminent)
+                }
+                if empty.linkSuggested {
+                    Button(empty.link, action: link).buttonStyle(.borderedProminent)
+                } else {
+                    Button(empty.link, action: link).buttonStyle(.bordered)
+                }
+                Button(empty.add) { model.addCalendarAccount() }
+                    .buttonStyle(.bordered)
+            }
+            .controlSize(.large)
+        }
+    }
+
+    private func link() {
+        Task { await model.side.beginLink() }
     }
 }

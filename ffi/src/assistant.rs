@@ -727,9 +727,9 @@ impl AssistantHandle {
                                     Instant::now(),
                                     move || {
                                         async move {
-                                            core.call(async move {
-                                                models::list(&query_config).await
-                                            })
+                                            core.call(
+                                                async move { models::list(&query_config).await },
+                                            )
                                             .await
                                             .map_err(|err| err.to_string())
                                         }
