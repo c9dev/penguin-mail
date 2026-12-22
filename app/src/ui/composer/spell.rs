@@ -704,10 +704,7 @@ impl SpellCheck {
         for tag in old_tags.iter().filter(|t| t.name().as_deref() != Some(TAG)) {
             buffer.apply_tag(tag, &new_start, &new_end);
         }
-        let (mut from, mut old_end) = (
-            buffer.iter_at_offset(start),
-            buffer.iter_at_offset(end),
-        );
+        let (mut from, mut old_end) = (buffer.iter_at_offset(start), buffer.iter_at_offset(end));
         buffer.delete(&mut from, &mut old_end);
         buffer.end_user_action();
     }
@@ -876,7 +873,11 @@ pub(super) mod checks {
         let spell = SpellCheck::attach(&view, dictionaries(), |_| {}).expect("a dictionary");
         assert!(marked(&buffer, 0));
         let quote = richbuffer::quote_tag(&buffer, 1).expect("a quote tag");
-        buffer.apply_tag(&quote, &buffer.start_iter(), &buffer.iter_at_line(1).unwrap());
+        buffer.apply_tag(
+            &quote,
+            &buffer.start_iter(),
+            &buffer.iter_at_line(1).unwrap(),
+        );
         spell.settle();
         assert!(!marked(&buffer, 0), "a quoted line is not checked");
     }
@@ -892,8 +893,16 @@ pub(super) mod checks {
         spell.replace_word("world");
         let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
         assert_eq!(text, "a world");
-        assert!(buffer.iter_at_offset(2).has_tag(&buffer.tag_table().lookup("bold").unwrap()));
-        assert!(buffer.iter_at_offset(6).has_tag(&buffer.tag_table().lookup("bold").unwrap()));
+        assert!(
+            buffer
+                .iter_at_offset(2)
+                .has_tag(&buffer.tag_table().lookup("bold").unwrap())
+        );
+        assert!(
+            buffer
+                .iter_at_offset(6)
+                .has_tag(&buffer.tag_table().lookup("bold").unwrap())
+        );
     }
 
     /// A dictionary of a few words, so the check runs on any machine.

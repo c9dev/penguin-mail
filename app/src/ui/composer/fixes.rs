@@ -164,7 +164,10 @@ fn escape_reaches_the_widget_that_uses_it_before_the_window() {
     let controllers = c.window().observe_controllers();
     let mut found = false;
     for at in 0..controllers.n_items() {
-        let Some(shortcuts) = controllers.item(at).and_downcast::<gtk::ShortcutController>() else {
+        let Some(shortcuts) = controllers
+            .item(at)
+            .and_downcast::<gtk::ShortcutController>()
+        else {
             continue;
         };
         for one in 0..shortcuts.n_items() {
@@ -200,13 +203,37 @@ fn a_dialog_with_unsaved_words_asks_before_it_goes() {
     dialog.close();
     spin(std::time::Duration::from_millis(200));
     let question = window.visible_dialog().expect("a question is up");
-    assert!(question.is::<adw::AlertDialog>(), "the dialog went without asking");
+    assert!(
+        question.is::<adw::AlertDialog>(),
+        "the dialog went without asking"
+    );
     question.close();
     spin(std::time::Duration::from_millis(200));
     changed.set(false);
     dialog.close();
     spin(std::time::Duration::from_millis(200));
-    assert!(window.visible_dialog().is_none(), "nothing to lose, so it closes");
+    assert!(
+        window.visible_dialog().is_none(),
+        "nothing to lose, so it closes"
+    );
+    // An alert dialog answers Escape with its own close response, which took
+    // the words along behind the question.
+    let alert = adw::AlertDialog::new(Some("Signature"), None);
+    alert.add_responses(&[("cancel", "Cancel"), ("save", "Save")]);
+    alert.set_close_response("cancel");
+    let answered = Rc::new(Cell::new(false));
+    let heard = Rc::clone(&answered);
+    alert.connect_response(None, move |_, _| heard.set(true));
+    alert.present(Some(&window));
+    crate::ui::confirm_discard(alert.upcast_ref(), || true);
+    spin(std::time::Duration::from_millis(200));
+    alert.close();
+    spin(std::time::Duration::from_millis(300));
+    assert!(
+        !answered.get(),
+        "the signature dialog closed behind the question"
+    );
+    assert!(alert.is_mapped(), "the signature dialog went");
     window.destroy();
 }
 
@@ -281,10 +308,20 @@ fn a_send_waits_for_a_file_still_being_read() {
     c.body.buffer().set_text("here it is");
     let file = gio::File::for_path(&fifo);
     let adding = Rc::clone(&c);
-    glib::spawn_future_local(async move { adding.add_file(&file, false).await });
-    spin(std::time::Duration::from_millis(100));
+    let quick = std::env::temp_dir().join(format!("penguin-quick-{}.txt", std::process::id()));
+    std::fs::write(&quick, b"a quick file").expect("a file to attach");
+    let files = [gio::File::for_path(&quick), file];
+    glib::spawn_future_local(async move { adding.add_files(&files, false).await });
+    while c.reading.borrow().is_empty() {
+        glib::MainContext::default().iteration(true);
+    }
+    assert_eq!(
+        c.reading.borrow().len(),
+        2,
+        "both files count from the start"
+    );
     c.send();
-    spin(std::time::Duration::from_millis(200));
+    spin(std::time::Duration::from_millis(300));
     assert!(
         sent.borrow().is_empty(),
         "the message went before the file was read"
@@ -297,7 +334,8 @@ fn a_send_waits_for_a_file_still_being_read() {
     spin_until("the message goes", || !sent.borrow().is_empty());
     let draft = sent.borrow()[0].clone();
     let _ = std::fs::remove_file(&fifo);
-    assert_eq!(draft.attachments.len(), 1, "the file is on the message");
+    let _ = std::fs::remove_file(&quick);
+    assert_eq!(draft.attachments.len(), 2, "both files are on the message");
 }
 
 fn an_undo_does_not_bring_back_a_quote_the_writer_deleted() {
@@ -337,7 +375,9 @@ pub(crate) fn press(root: &gtk::Widget, label: &str) {
             stack.push(one);
         }
     }
-    found.unwrap_or_else(|| panic!("no button {label}")).emit_clicked();
+    found
+        .unwrap_or_else(|| panic!("no button {label}"))
+        .emit_clicked();
 }
 
 /// Types `text` into the body and counts it as unsaved.
@@ -363,12 +403,22 @@ pub(crate) fn descendants(root: &gtk::Widget) -> Vec<gtk::Widget> {
 
 fn keys_wait_while_an_input_method_composes_a_word() {
     let c = composer(a_draft_to_someone(), Rc::default());
-    let text = c.to.entry.delegate().and_downcast::<gtk::Text>().expect("the entry's text");
+    let text =
+        c.to.entry
+            .delegate()
+            .and_downcast::<gtk::Text>()
+            .expect("the entry's text");
     text.emit_by_name::<()>("preedit-changed", &[&"\u{3042}"]);
-    assert!(c.to.composing.get(), "the To field does not know a word is being composed");
+    assert!(
+        c.to.composing.get(),
+        "the To field does not know a word is being composed"
+    );
     text.emit_by_name::<()>("preedit-changed", &[&""]);
     assert!(!c.to.composing.get());
     c.body.emit_by_name::<()>("preedit-changed", &[&"\u{3042}"]);
-    assert!(c.composing.get(), "the body does not know a word is being composed");
+    assert!(
+        c.composing.get(),
+        "the body does not know a word is being composed"
+    );
     c.window().destroy();
 }

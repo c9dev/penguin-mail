@@ -28,7 +28,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A quote you deleted by hand stays deleted when you undo something else.
 - Write in Markdown keeps the place of an unfolded quote, so Improve Writing sees your words and a Redo leaves them alone.
 - Undo after deleting contacts brings every one of them back with its photo, labels, job title and other details. The delete waits for the Undo bar to go away, and is sent then or when you close the window or quit.
-- Merging two contacts adds the numbers, addresses, birthday, notes and groups the deleted one had to the one that stays, and the page lists them first, with anything it cannot keep.
+- Merging two contacts adds to the one that stays whatever only the deleted one had, such as an address, a number or a birthday. The page lists it first, with anything it cannot keep, and fits a narrow window.
 - Closing the window with an unsaved contact asks before it throws the form away.
 - Saving a contact no longer throws away what you typed in the form while the save was still running.
 - Saving a person from mail puts the contact in the account you picked, not the first one.

@@ -1728,6 +1728,11 @@ impl App {
             }
             return;
         }
+        // A deleted contact whose Undo is still up goes now, and the quit
+        // waits for it as it does for a message being stored.
+        if let Some(window) = self.window() {
+            window.contacts.send_held_deletes();
+        }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
         let hidden: Vec<gtk::Widget> = match gtk::is_initialized_main_thread() {
@@ -1788,6 +1793,15 @@ impl App {
             .cloned()
             .collect();
         for composer in asking {
+            // A message on its way out, or a save about to land, settles by
+            // itself; only what is still open after that is asked about.
+            let end = std::time::Instant::now() + QUIT_WAIT;
+            while composer.is_busy() && std::time::Instant::now() < end {
+                glib::timeout_future(std::time::Duration::from_millis(50)).await;
+            }
+            if !composer.would_ask() {
+                continue;
+            }
             let stays = composer.stays();
             composer.window().present();
             composer.window().close();
@@ -1800,7 +1814,11 @@ impl App {
                 return false;
             }
         }
-        let form = self.window.borrow().as_ref().map(|w| Rc::clone(&w.contacts));
+        let form = self
+            .window
+            .borrow()
+            .as_ref()
+            .map(|w| Rc::clone(&w.contacts));
         match form {
             Some(contacts) if contacts.form_dirty.get() => {
                 self.show_window();

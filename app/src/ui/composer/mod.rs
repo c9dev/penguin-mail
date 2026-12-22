@@ -2662,6 +2662,11 @@ impl Composer {
         !(self.closing.get() || (idle && (!self.dirty.get() || self.is_blank())))
     }
 
+    /// Whether a send or a save is under way.
+    pub fn is_busy(&self) -> bool {
+        self.work.is_busy()
+    }
+
     /// True once the window is on its way out.
     pub fn is_closing(&self) -> bool {
         self.closing.get()
@@ -2735,11 +2740,10 @@ impl Composer {
             else {
                 return;
             };
-            for index in 0..files.n_items() {
-                if let Some(file) = files.item(index).and_downcast::<gio::File>() {
-                    this.add_file(&file, false).await;
-                }
-            }
+            let files: Vec<gio::File> = (0..files.n_items())
+                .filter_map(|index| files.item(index).and_downcast())
+                .collect();
+            this.add_files(&files, false).await;
         });
     }
 
@@ -2765,7 +2769,8 @@ impl Composer {
             })
             .collect();
         let reading = self.reading.borrow();
-        self.files.set_visible(!listed.is_empty() || !reading.is_empty());
+        self.files
+            .set_visible(!listed.is_empty() || !reading.is_empty());
         if listed.is_empty() {
             self.append_reading(&reading);
             return;
@@ -3470,26 +3475,40 @@ impl Composer {
                 .asking(dialog.open_multiple_future(Some(&this.window)))
                 .await
             {
-                for index in 0..files.n_items() {
-                    if let Some(file) = files.item(index).and_downcast::<gio::File>() {
-                        this.add_file(&file, true).await;
-                    }
-                }
+                let files: Vec<gio::File> = (0..files.n_items())
+                    .filter_map(|index| files.item(index).and_downcast())
+                    .collect();
+                this.add_files(&files, true).await;
             }
         });
     }
 
     /// Reads `file` in. Images go into the text when `inline` allows it;
     /// everything else becomes an attachment.
-    async fn add_file(self: &Rc<Self>, file: &gio::File, inline: bool) {
-        let filename = file
-            .basename()
-            .map(|p| p.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "attachment".into());
-        let id = self.read_ids.get() + 1;
-        self.read_ids.set(id);
-        self.reading.borrow_mut().push((id, filename.clone()));
+    ///
+    /// All of them count as being read from the start, so a send waits for
+    /// the last one and not only for the one it finds under way.
+    async fn add_files(self: &Rc<Self>, files: &[gio::File], inline: bool) {
+        let named: Vec<(u32, String)> = files
+            .iter()
+            .map(|file| {
+                let id = self.read_ids.get() + 1;
+                self.read_ids.set(id);
+                let filename = file
+                    .basename()
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "attachment".into());
+                (id, filename)
+            })
+            .collect();
+        self.reading.borrow_mut().extend(named.iter().cloned());
         self.refresh_files();
+        for (file, (id, filename)) in files.iter().zip(named) {
+            self.read_file(file, id, filename, inline).await;
+        }
+    }
+
+    async fn read_file(self: &Rc<Self>, file: &gio::File, id: u32, filename: String, inline: bool) {
         let read = file.load_contents_future().await;
         self.reading.borrow_mut().retain(|(one, _)| *one != id);
         self.refresh_files();
@@ -3529,12 +3548,17 @@ impl Composer {
     /// offers a copied link as a list of one, and reading it would download
     /// the page and attach it. Such an address goes into the text as a link.
     pub(super) async fn add_dropped(self: &Rc<Self>, files: &[gio::File]) {
-        for file in files {
-            match file.uri_scheme().as_deref() {
-                Some("http" | "https" | "mailto") => self.insert_address(&file.uri()),
-                _ => self.add_file(file, true).await,
-            }
+        let (addresses, files): (Vec<gio::File>, Vec<gio::File>) =
+            files.iter().cloned().partition(|file| {
+                matches!(
+                    file.uri_scheme().as_deref(),
+                    Some("http" | "https" | "mailto")
+                )
+            });
+        for address in addresses {
+            self.insert_address(&address.uri());
         }
+        self.add_files(&files, true).await;
     }
 
     fn insert_address(&self, address: &str) {
@@ -3659,9 +3683,10 @@ impl Composer {
     fn save_as_template(self: &Rc<Self>) {
         // The writer's words only: the signature belongs to the message it
         // is in, and the quote and the pictures do not travel.
-        let (markdown, left_pictures) = self
-            .editor
-            .template_text(&self.signature.borrow(), self.base.borrow().signature_separator);
+        let (markdown, left_pictures) = self.editor.template_text(
+            &self.signature.borrow(),
+            self.base.borrow().signature_separator,
+        );
         let written = Template {
             id: 0,
             name: String::new(),

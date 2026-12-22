@@ -193,8 +193,11 @@ impl Completion {
                 .position(|s| s.email.eq_ignore_ascii_case(token.trim())),
             false => Some(0),
         };
-        self.list
-            .select_row(first.and_then(|at| self.list.row_at_index(at as i32)).as_ref());
+        self.list.select_row(
+            first
+                .and_then(|at| self.list.row_at_index(at as i32))
+                .as_ref(),
+        );
         *self.shown.borrow_mut() = found;
         self.list
             .set_size_request(self.entry.width().clamp(360, 460), -1);
@@ -398,7 +401,10 @@ pub(crate) mod checks {
             .filter_map(|widget| widget.downcast::<gtk::ListBox>().ok())
             .collect();
         let list = lists.first().expect("the list of suggestions");
-        assert!(list.row_at_index(0).is_some(), "the longer address is listed");
+        assert!(
+            list.row_at_index(0).is_some(),
+            "the longer address is listed"
+        );
         assert!(
             list.selected_row().is_none(),
             "Enter would take the longer address"

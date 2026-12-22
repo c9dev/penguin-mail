@@ -60,8 +60,7 @@ impl App {
         choose_account(&accounts, preferred, hint)
     }
 
-    /// A blank message from the account, carrying its identity.
-    /// A new message starts from the address the account last sent from,
+    /// A blank message from the account. It starts from the address the account last sent from,
     /// while it is still one of its addresses, else from its default.
     pub fn blank_draft(&self, account_id: AccountId) -> Draft {
         let last = self
@@ -73,10 +72,15 @@ impl App {
         let from = last.and_then(|email| {
             self.identities()
                 .into_iter()
-                .find(|i| i.account_id == account_id && i.address.email.eq_ignore_ascii_case(&email))
+                .find(|i| {
+                    i.account_id == account_id && i.address.email.eq_ignore_ascii_case(&email)
+                })
                 .map(|i| i.address)
         });
-        Draft::new(account_id, from.unwrap_or_else(|| self.identity(account_id)))
+        Draft::new(
+            account_id,
+            from.unwrap_or_else(|| self.identity(account_id)),
+        )
     }
 
     /// Opens a composer on a new, signed message to `to`, which may be

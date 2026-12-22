@@ -157,7 +157,11 @@ pub fn remind_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
         gettext("In 1 Hour"),
         now.timestamp_millis() + 60 * 60 * 1000,
     )];
-    presets.extend(later_presets(now).into_iter().map(|(_, label, at)| (label, at)));
+    presets.extend(
+        later_presets(now)
+            .into_iter()
+            .map(|(_, label, at)| (label, at)),
+    );
     presets
 }
 
@@ -504,7 +508,13 @@ mod tests {
             send_later_at("tomorrow", tuesday_early),
             Some(at(2026, 9, 16, 8, 0))
         );
-        assert_eq!(send_later_at("tonight", Local.with_ymd_and_hms(2026, 9, 15, 21, 0, 0).unwrap()), None);
+        assert_eq!(
+            send_later_at(
+                "tonight",
+                Local.with_ymd_and_hms(2026, 9, 15, 21, 0, 0).unwrap()
+            ),
+            None
+        );
     }
 
     #[test]

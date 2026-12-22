@@ -91,7 +91,10 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
     {
         // Escape on a long signature asks before the words go.
         let (text, choice) = (text.clone(), choice.clone());
-        let was = (selected, settings.signature_text(account, email).to_string());
+        let was = (
+            selected,
+            settings.signature_text(account, email).to_string(),
+        );
         crate::ui::confirm_discard(dialog.upcast_ref(), move || {
             let buffer = text.buffer();
             let now = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);

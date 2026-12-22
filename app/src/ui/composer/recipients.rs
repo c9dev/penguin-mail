@@ -136,10 +136,6 @@ pub struct Moving {
     from: Rc<Recipients>,
 }
 
-/// The pill that rides under the pointer while a chip is thrown. The
-/// Remove button stays home with the chip: its action would not resolve
-/// out here, and a second unnamed button is noise on the accessibility
-/// bus.
 /// What a recipient's chip says: the name, unless it is blank or holds an
 /// "@" without being the address, which would show one person as another.
 pub(super) fn chip_label(address: &Address) -> String {
@@ -152,6 +148,10 @@ pub(super) fn chip_label(address: &Address) -> String {
         .map_or_else(|| address.email.clone(), str::to_string)
 }
 
+/// The pill that rides under the pointer while a chip is thrown. The
+/// Remove button stays home with the chip: its action would not resolve
+/// out here, and a second unnamed button is noise on the accessibility
+/// bus.
 fn ghost_pill(address: &Address) -> gtk::Box {
     let shown = &chip_label(address);
     let pill = gtk::Box::builder()

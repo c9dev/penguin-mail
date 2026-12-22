@@ -673,12 +673,18 @@ mod tests {
     fn a_theme_named_with_an_emoji_or_a_combining_accent_is_listed_after_it_is_saved() {
         let dir = temp_dir("emoji");
         for name in ["Sunny \u{2600}\u{fe0f}", "Cafe\u{301} \"quoted\" \\ slash"] {
-            let mut theme = builtin().into_iter().find(|t| t.id == "nord").expect("nord");
+            let mut theme = builtin()
+                .into_iter()
+                .find(|t| t.id == "nord")
+                .expect("nord");
             theme.name = name.into();
             save(&dir, &theme).expect("save");
             let lib = library(&dir);
             assert!(lib.notes.is_empty(), "{:?}", lib.notes);
-            assert!(lib.themes.iter().any(|t| t.user && t.name == name), "{name}");
+            assert!(
+                lib.themes.iter().any(|t| t.user && t.name == name),
+                "{name}"
+            );
         }
         std::fs::remove_dir_all(&dir).ok();
     }

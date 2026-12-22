@@ -743,6 +743,25 @@ impl Contacts {
 
     // Merge
 
+    /// The choice beside its outcome, or above it in a narrow window.
+    fn two_columns(&self) -> gtk::Box {
+        let columns = gtk::Box::builder()
+            .spacing(24)
+            .css_classes(["cts-decide"])
+            .build();
+        self.nav
+            .bind_property("collapsed", &columns, "orientation")
+            .transform_to(|_, narrow: bool| {
+                Some(match narrow {
+                    true => gtk::Orientation::Vertical,
+                    false => gtk::Orientation::Horizontal,
+                })
+            })
+            .sync_create()
+            .build();
+        columns
+    }
+
     fn merge_pane(self: &Rc<Self>, index: usize, id: &str) {
         let (merge, contacts) = {
             let state = self.state.borrow();
@@ -759,10 +778,12 @@ impl Contacts {
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(
+        let title = parts::label(
             &fill(&gettext("Merge in {account}"), &[("account", &account)]),
             &["cts-h2"],
-        ));
+        );
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        phead.append(&title);
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let weak = Rc::downgrade(self);
         let cancel = parts::button(&gettext("Cancel"), &[]);
@@ -789,16 +810,26 @@ impl Contacts {
                 }
             });
         }
+        // A narrow window has no room for the whole sentence on the button;
+        // the page under it says who goes.
+        let whole = delete.label().unwrap_or_default();
+        crate::ui::name(&delete, &whole);
+        self.nav
+            .bind_property("collapsed", &delete, "label")
+            .transform_to(move |_, narrow: bool| {
+                Some(match narrow {
+                    true => gettext("Delete"),
+                    false => whole.to_string(),
+                })
+            })
+            .sync_create()
+            .build();
         phead.append(&cancel);
         phead.append(&delete);
         phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
-        let decide = gtk::Box::builder()
-            .spacing(24)
-            .css_classes(["cts-decide"])
-            .homogeneous(false)
-            .build();
+        let decide = self.two_columns();
         let left = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
@@ -950,7 +981,9 @@ impl Contacts {
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(&gettext("Same person"), &["cts-h2"]));
+        let title = parts::label(&gettext("Same person"), &["cts-h2"]);
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        phead.append(&title);
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let cancel = parts::button(&gettext("Cancel"), &[]);
         {
@@ -975,10 +1008,7 @@ impl Contacts {
         phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
-        let decide = gtk::Box::builder()
-            .spacing(24)
-            .css_classes(["cts-decide"])
-            .build();
+        let decide = self.two_columns();
         let left = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)

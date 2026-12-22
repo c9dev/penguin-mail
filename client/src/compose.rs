@@ -3623,7 +3623,10 @@ mod tests {
         assert!(sent.contains("# Not a heading"), "{sent}");
         assert!(sent.contains("* Not a bullet"), "{sent}");
         assert!(!sent.contains("<h1>"), "a hash in mail is a hash");
-        assert!(!sent.contains("<li dir=\"auto\">"), "an asterisk in mail is an asterisk");
+        assert!(
+            !sent.contains("<li dir=\"auto\">"),
+            "an asterisk in mail is an asterisk"
+        );
     }
 
     #[test]
@@ -4025,12 +4028,20 @@ mod tests {
         draft.markdown = "See ![](cid:gone@mailrs)".into();
         let raw = build_mime(&draft, 0, "id@example.com").unwrap();
         let parsed = MessageParser::default().parse(&raw).unwrap();
-        assert_eq!(parsed.attachments().len(), 1, "a shown picture goes as a file");
+        assert_eq!(
+            parsed.attachments().len(),
+            1,
+            "a shown picture goes as a file"
+        );
     }
 
     #[test]
     fn a_name_with_a_backslash_cannot_add_a_recipient() {
-        for name in ["Boss\\\" <eve@evil.example>, \"", "DOMAIN\\user", "Ann, Lee"] {
+        for name in [
+            "Boss\\\" <eve@evil.example>, \"",
+            "DOMAIN\\user",
+            "Ann, Lee",
+        ] {
             let one = addr(Some(name), "boss@company.example");
             let text = format_recipients(std::slice::from_ref(&one));
             assert_eq!(parse_recipients(&text), vec![one], "{text}");

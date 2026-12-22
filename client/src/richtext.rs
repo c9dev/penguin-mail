@@ -662,12 +662,10 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 ));
                 for block in group {
                     match block.align {
-                        Align::Left => {
-                            out.push_str(&format!(
+                        Align::Left => out.push_str(&format!(
                             "<li dir=\"auto\">{}</li>",
                             spans_to_html(&block.spans)
-                        ))
-                        }
+                        )),
                         align => out.push_str(&format!(
                             "<li dir=\"auto\" style=\"text-align:{}\">{}</li>",
                             align.css(),
@@ -1666,10 +1664,21 @@ impl HtmlBuilder {
 mod tests {
     #[test]
     fn every_block_names_its_direction_for_readers_that_default_to_left() {
-        let html = RichBody::from_markdown("\u{5e9}\u{5dc}\u{5d5}\u{5dd}.\n\n- one\n\n# Head\n\n> quoted").to_html();
+        let html =
+            RichBody::from_markdown("\u{5e9}\u{5dc}\u{5d5}\u{5dd}.\n\n- one\n\n# Head\n\n> quoted")
+                .to_html();
         for tag in ["<p ", "<li", "<h1 ", "<blockquote "] {
-            let at = html.find(tag).unwrap_or_else(|| panic!("no {tag} in {html}"));
-            assert!(html[at..].split('>').next().unwrap().contains("dir=\"auto\""), "{tag}: {html}");
+            let at = html
+                .find(tag)
+                .unwrap_or_else(|| panic!("no {tag} in {html}"));
+            assert!(
+                html[at..]
+                    .split('>')
+                    .next()
+                    .unwrap()
+                    .contains("dir=\"auto\""),
+                "{tag}: {html}"
+            );
         }
         // Read back for display, the sanitizer keeps the direction.
         let shown = crate::sanitize::sanitize_html(&html, None);
@@ -2051,7 +2060,10 @@ mod tests {
             html.contains("<h2 dir=\"auto\" style=\"margin:0 0 0.5em\">Order</h2>"),
             "{html}"
         );
-        assert!(html.contains("<li dir=\"auto\">milk</li><li dir=\"auto\">eggs</li></ul>"), "{html}");
+        assert!(
+            html.contains("<li dir=\"auto\">milk</li><li dir=\"auto\">eggs</li></ul>"),
+            "{html}"
+        );
         assert!(
             html.contains("<li dir=\"auto\">first</li><li dir=\"auto\">second</li></ol>"),
             "{html}"

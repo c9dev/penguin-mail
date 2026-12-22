@@ -265,9 +265,7 @@ pub fn same_person(contacts: &[Contact], links: &[Link]) -> Vec<Pair> {
     let mut pairs = Vec::new();
     for (a, b) in candidates {
         let (x, y) = (&contacts[a], &contacts[b]);
-        if x.account_id != y.account_id
-            && close_names(x.display(), y.display())
-            && !together(a, b)
+        if x.account_id != y.account_id && close_names(x.display(), y.display()) && !together(a, b)
         {
             // The fuller name leads, so it is the one the row shows first.
             let (a, b) = if y.display().len() > x.display().len() {
@@ -414,7 +412,12 @@ mod tests {
             (0..2500)
                 .map(|i| {
                     let name = format!("First{} {}", i % 500, last(i));
-                    contact(account, &format!("r{i}"), &name, &[&format!("x{i}@a{account}.example")])
+                    contact(
+                        account,
+                        &format!("r{i}"),
+                        &name,
+                        &[&format!("x{i}@a{account}.example")],
+                    )
                 })
                 .collect()
         };

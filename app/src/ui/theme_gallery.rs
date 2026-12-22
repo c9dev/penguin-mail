@@ -461,10 +461,7 @@ impl Gallery {
             });
         }
         self.fill();
-        let toast = crate::ui::toast(&fill(
-            &gettext("Deleted {name}"),
-            &[("name", &theme.name)],
-        ));
+        let toast = crate::ui::toast(&fill(&gettext("Deleted {name}"), &[("name", &theme.name)]));
         toast.set_button_label(Some(&gettext("Undo")));
         let (this, id) = (Rc::downgrade(self), theme.id.clone());
         toast.connect_button_clicked(move |_| {

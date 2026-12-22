@@ -311,6 +311,8 @@ pub fn confirm_discard(dialog: &adw::Dialog, changed: impl Fn() -> bool + 'stati
             dialog.force_close();
             return;
         }
+        // An alert dialog closes itself in its own handler, which runs next.
+        glib::signal::signal_stop_emission_by_name(dialog, "close-attempt");
         let ask = adw::AlertDialog::new(
             Some(&gettext("Discard Changes?")),
             Some(&gettext("What you wrote has not been saved.")),

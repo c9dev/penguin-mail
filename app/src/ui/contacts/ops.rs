@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use anyhow::{Result, anyhow};
 use gtk::glib;
+use mailrs_domain::contact::Field;
 use mailrs_domain::translate::gettext;
 use mailrs_gmail::ContactFields;
 use mailrs_store::address_book::{self, Contact};
@@ -140,14 +141,54 @@ fn numbers_of(contact: &Contact) -> Vec<String> {
     }
 }
 
-/// Adds to `keep` the numbers, addresses, notes, birthday and groups it
-/// lacks from `drop`, which the merge then deletes. A field that holds one
+/// Adds to `keep` whatever it lacks from `drop`, which the merge then deletes. A field that holds one
 /// value keeps `keep`'s, and `drop`'s goes on `left_out` to show.
 pub fn merge_into(keep: &Contact, drop: &Contact) -> Merged {
     let mut contact = keep.clone();
     let mut fields = ContactFields::default();
     let mut added = Vec::new();
     let mut left_out = Vec::new();
+    let mut emails = keep.emails.clone();
+    for email in &drop.emails {
+        if !emails.iter().any(|e| e.eq_ignore_ascii_case(email)) {
+            added.push((gettext("Email"), email.clone()));
+            emails.push(email.clone());
+        }
+    }
+    if emails.len() > keep.emails.len() {
+        contact.emails = emails.clone();
+        fields.emails = Some(emails);
+    }
+    let mut urls = keep.details.urls.clone();
+    for url in &drop.details.urls {
+        if !urls.contains(url) {
+            added.push((gettext("Website"), url.clone()));
+            urls.push(url.clone());
+        }
+    }
+    if urls.len() > keep.details.urls.len() {
+        contact.details.urls = urls.clone();
+        fields.details.urls = Some(urls);
+    }
+    // The dates and the fields the person named themselves.
+    let mut labelled = |mine: &[Field], theirs: &[Field]| -> Option<Vec<Field>> {
+        let mut all = mine.to_vec();
+        for field in theirs {
+            if !all.contains(field) {
+                added.push((field.label.clone(), field.value.clone()));
+                all.push(field.clone());
+            }
+        }
+        (all.len() > mine.len()).then_some(all)
+    };
+    if let Some(dates) = labelled(&keep.details.dates, &drop.details.dates) {
+        contact.details.dates = dates.clone();
+        fields.details.dates = Some(dates);
+    }
+    if let Some(custom) = labelled(&keep.details.custom, &drop.details.custom) {
+        contact.details.custom = custom.clone();
+        fields.details.custom = Some(custom);
+    }
     let mut phones = numbers_of(keep);
     let before = phones.len();
     for number in numbers_of(drop) {
@@ -190,6 +231,14 @@ pub fn merge_into(keep: &Contact, drop: &Contact) -> Merged {
             None
         }
     };
+    if let Some(organization) = one(
+        gettext("Organization"),
+        keep.organization.as_deref().unwrap_or_default(),
+        drop.organization.as_deref().unwrap_or_default(),
+    ) {
+        contact.organization = Some(organization.clone());
+        fields.organization = Some(organization);
+    }
     if let Some(birthday) = one(
         gettext("Birthday"),
         &keep.details.birthday,
@@ -249,12 +298,40 @@ mod tests {
         drop.details.groups = vec!["Family".into()];
         let merged = merge_into(&keep, &drop);
         assert_eq!(merged.contact.details.birthday, "1990-04-12");
-        assert_eq!(merged.contact.details.phones.len(), 2, "a number is added once");
+        assert_eq!(
+            merged.contact.details.phones.len(),
+            2,
+            "a number is added once"
+        );
         assert_eq!(merged.contact.details.groups, ["Family"]);
         assert_eq!(merged.contact.details.notes, "Keep's note");
-        assert_eq!(merged.left_out, [("Notes".to_string(), "Drop's note".to_string())]);
-        assert_eq!(merged.fields.details.birthday.as_deref(), Some("1990-04-12"));
+        assert_eq!(
+            merged.left_out,
+            [("Notes".to_string(), "Drop's note".to_string())]
+        );
+        assert_eq!(
+            merged.fields.details.birthday.as_deref(),
+            Some("1990-04-12")
+        );
         assert!(merge_into(&keep, &keep).added.is_empty());
+
+        let mut drop = card("drop");
+        drop.emails = vec!["ANN@example.com".into(), "ann@home.example".into()];
+        drop.organization = Some("Harbor Lane".into());
+        drop.details.urls = vec!["https://ann.example".into()];
+        drop.details.dates = vec![Field {
+            label: "Anniversary".into(),
+            value: "2015-06-01".into(),
+        }];
+        let merged = merge_into(&keep, &drop);
+        assert_eq!(
+            merged.fields.emails.as_deref(),
+            Some(&["ann@example.com".to_string(), "ann@home.example".into()][..])
+        );
+        assert_eq!(merged.fields.organization.as_deref(), Some("Harbor Lane"));
+        assert_eq!(merged.contact.details.urls, ["https://ann.example"]);
+        assert_eq!(merged.contact.details.dates.len(), 1);
+        assert_eq!(merged.added.len(), 4, "each one shows on the page");
     }
     #[test]
     fn a_whole_href_and_a_path_compare_by_path() {

@@ -750,9 +750,10 @@ impl Contacts {
                     {
                         let state = this.state.borrow();
                         contacts.retain(|c| {
-                            !state.deleting.iter().any(|d| {
-                                (d.account_id, &d.resource) == (c.account_id, &c.resource)
-                            })
+                            !state
+                                .deleting
+                                .iter()
+                                .any(|d| (d.account_id, &d.resource) == (c.account_id, &c.resource))
                         });
                     }
                     let birthdays = birthdays_of(&contacts);
@@ -1900,7 +1901,10 @@ pub(crate) mod checks {
         };
         win.contacts.delete_contact(contact.clone(), None);
         fixes::spin(std::time::Duration::from_millis(300));
-        assert!(kept(&app), "the contact left the account before Undo had its time");
+        assert!(
+            kept(&app),
+            "the contact left the account before Undo had its time"
+        );
         win.contacts.undo();
         fixes::spin(std::time::Duration::from_millis(300));
         assert!(kept(&app), "Undo did not keep the contact");

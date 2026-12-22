@@ -403,7 +403,7 @@ msgstr "Penguin Mail을 시작할 수 없습니다"
 msgid "Report a Problem"
 msgstr "문제 보고"
 
-#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:660
+#: app/src/theme/import.rs:13 app/src/ui/theme_gallery.rs:657
 msgid "This is not a theme file"
 msgstr "테마 파일이 아닙니다"
 
@@ -415,7 +415,7 @@ msgstr "색상이 #1a2b3c 형식이 아닙니다"
 msgid "Imported Theme"
 msgstr "가져온 테마"
 
-#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:657
+#: app/src/theme/mod.rs:394 app/src/ui/theme_gallery.rs:654
 msgid "The file is too large"
 msgstr "파일이 너무 큽니다"
 
@@ -444,7 +444,7 @@ msgstr "Penguin Mail 열기"
 msgid "New Message"
 msgstr "새 메시지"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4167
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2927 app/src/ui/window.rs:4168
 msgid "Check for Mail"
 msgstr "메일 확인"
 
@@ -462,7 +462,7 @@ msgstr "{version}의 새로운 기능"
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4189
+#: app/src/tray.rs:323 app/src/ui/window.rs:4190
 #: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "종료"
@@ -500,12 +500,12 @@ msgid "What's New"
 msgstr "새로운 기능"
 
 #: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:357
-#: app/src/ui/contacts/person.rs:1314 app/src/ui/contacts/person.rs:1324
-#: app/src/ui/hide_my_email.rs:671
+#: app/src/ui/contacts/ops.rs:165 app/src/ui/contacts/person.rs:1344
+#: app/src/ui/contacts/person.rs:1354 app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "웹사이트"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4188
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4189
 msgid "Donate"
 msgstr "기부"
 
@@ -517,7 +517,7 @@ msgstr "아이콘 세트와 라이선스"
 msgid "License"
 msgstr "라이선스"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4187
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4188
 msgid "About Penguin Mail"
 msgstr "Penguin Mail 정보"
 
@@ -685,11 +685,11 @@ msgstr "다시 시도"
 #: app/src/ui/calendar/manage.rs:463 app/src/ui/calendar/manage.rs:517
 #: app/src/ui/calendar/manage.rs:577 app/src/ui/calendar/scope.rs:113
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
-#: app/src/ui/composer/mod.rs:2684 app/src/ui/composer/mod.rs:3191
-#: app/src/ui/composer/mod.rs:3683 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1264
-#: app/src/ui/contacts/mod.rs:1390 app/src/ui/contacts/person.rs:768
-#: app/src/ui/contacts/person.rs:955 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/composer/mod.rs:2689 app/src/ui/composer/mod.rs:3196
+#: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
+#: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1265
+#: app/src/ui/contacts/mod.rs:1391 app/src/ui/contacts/person.rs:789
+#: app/src/ui/contacts/person.rs:988 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
@@ -1122,14 +1122,14 @@ msgstr "이 대화 설명"
 msgid "Choose a Model"
 msgstr "모델 선택"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4306
-#: app/src/ui/window.rs:4307
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4307
+#: app/src/ui/window.rs:4308
 msgid "Detach"
 msgstr "분리"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5151 app/src/ui/window/cards.rs:491
+#: app/src/ui/window.rs:5152 app/src/ui/window/cards.rs:491
 msgid "Close"
 msgstr "닫기"
 
@@ -1314,7 +1314,7 @@ msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2840
+#: app/src/ui/composer/mod.rs:2845
 msgid "Remove {file}"
 msgstr "{file} 제거"
 
@@ -1358,7 +1358,7 @@ msgid "Edit {server}"
 msgstr "{server} 편집"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2836 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3867
 msgid "Remove"
@@ -1405,9 +1405,9 @@ msgstr ""
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3678 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
-#: app/src/ui/theme_gallery.rs:930
+#: app/src/ui/theme_gallery.rs:927
 msgid "Name"
 msgstr "이름"
 
@@ -1442,7 +1442,7 @@ msgstr "테스트"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3683
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
 #: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
 #: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -1975,12 +1975,12 @@ msgstr "Keenable API 키(저장됨)"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 키(선택 사항)"
 
-#: app/src/ui/autocomplete.rs:326 app/src/ui/calendar/editor.rs:2533
+#: app/src/ui/autocomplete.rs:329 app/src/ui/calendar/editor.rs:2533
 #: app/src/ui/composer/recipients.rs:221
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
 
-#: app/src/ui/autocomplete.rs:334
+#: app/src/ui/autocomplete.rs:337
 msgid "{person}, {source}"
 msgstr "{person}, {source}"
 
@@ -2126,8 +2126,8 @@ msgstr "회의"
 msgid "Decline"
 msgstr "거절"
 
-#: app/src/ui/calendar/editor.rs:647 app/src/ui/contacts/mod.rs:1492
-#: app/src/ui/contacts/mod.rs:1505
+#: app/src/ui/calendar/editor.rs:647 app/src/ui/contacts/mod.rs:1493
+#: app/src/ui/contacts/mod.rs:1506
 msgid "None"
 msgstr "없음"
 
@@ -2282,7 +2282,7 @@ msgstr "알림 제거"
 
 #: app/src/ui/calendar/editor.rs:1742 app/src/ui/calendar/editor.rs:1753
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/ops.rs:201
+#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/ops.rs:250
 #: app/src/ui/contacts/person.rs:503
 msgid "Notes"
 msgstr "메모"
@@ -2622,7 +2622,7 @@ msgid "Working location"
 msgstr "근무 장소"
 
 #: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/ops.rs:194
+#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/ops.rs:243
 #: app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "생일"
@@ -2719,10 +2719,11 @@ msgstr "\"{calendar}\"을(를) 삭제할까요?"
 
 #: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
-#: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:784
-#: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
-#: app/src/ui/queued.rs:58 app/src/ui/templates.rs:150
-#: app/src/ui/window/arrange.rs:130 app/src/ui/window/organize.rs:218
+#: app/src/ui/calendar/scope.rs:151 app/src/ui/contacts/person.rs:821
+#: app/src/ui/conversation.rs:784 app/src/ui/hide_my_email.rs:577
+#: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
+#: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:130
+#: app/src/ui/window/organize.rs:218
 msgid "Delete"
 msgstr "삭제"
 
@@ -2949,8 +2950,8 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "캘린더에서 일정 {count}개 제거됨"
 
 #: app/src/ui/calendar/mod.rs:2394 app/src/ui/composer/mod.rs:1681
-#: app/src/ui/contacts/mod.rs:295 app/src/ui/contacts/mod.rs:1545
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:468
+#: app/src/ui/contacts/mod.rs:295 app/src/ui/contacts/mod.rs:1546
+#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3369,7 +3370,7 @@ msgstr "일정 알림 끄기"
 msgid "Original Color"
 msgstr "원래 색"
 
-#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4148
+#: app/src/ui/calendar/sidebar.rs:1686 app/src/ui/window.rs:4149
 msgid "Refresh"
 msgstr "새로 고침"
 
@@ -3449,17 +3450,17 @@ msgstr "불투명도"
 msgid "Hex color"
 msgstr "16진수 색상"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3931
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3956
 msgid "Red"
 msgstr "빨강"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3919
-#: app/src/ui/composer/mod.rs:3934
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3944
+#: app/src/ui/composer/mod.rs:3959
 msgid "Green"
 msgstr "초록"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3921
-#: app/src/ui/composer/mod.rs:3935
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3946
+#: app/src/ui/composer/mod.rs:3960
 msgid "Blue"
 msgstr "파랑"
 
@@ -3593,7 +3594,7 @@ msgstr ""
 msgid "Description"
 msgstr "설명"
 
-#: app/src/ui/composer/editor.rs:916
+#: app/src/ui/composer/editor.rs:915
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "서명이 변경되었습니다. AI가 편집할 텍스트를 선택하세요."
 
@@ -3852,293 +3853,293 @@ msgstr "내 키로 암호화하여 임시보관 메일 저장됨"
 msgid "Draft saved"
 msgstr "임시보관 메일 저장됨"
 
-#: app/src/ui/composer/mod.rs:2679
+#: app/src/ui/composer/mod.rs:2684
 msgid "Save as Draft?"
 msgstr "임시보관 메일로 저장할까요?"
 
-#: app/src/ui/composer/mod.rs:2683 app/src/ui/contacts/mod.rs:1739
-#: app/src/ui/mod.rs:320
+#: app/src/ui/composer/mod.rs:2688 app/src/ui/contacts/mod.rs:1740
+#: app/src/ui/mod.rs:322
 msgid "Discard"
 msgstr "버리기"
 
-#: app/src/ui/composer/mod.rs:2685
+#: app/src/ui/composer/mod.rs:2690
 msgid "Save Draft"
 msgstr "임시보관 메일 저장"
 
-#: app/src/ui/composer/mod.rs:2727
+#: app/src/ui/composer/mod.rs:2732
 msgid "Attach Files"
 msgstr "파일 첨부"
 
-#: app/src/ui/composer/mod.rs:2778
+#: app/src/ui/composer/mod.rs:2783
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2783
+#: app/src/ui/composer/mod.rs:2788
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "첨부 파일 {count}개"
 
-#: app/src/ui/composer/mod.rs:2824
+#: app/src/ui/composer/mod.rs:2829
 msgid "Open {file}"
 msgstr "{file} 열기"
 
-#: app/src/ui/composer/mod.rs:2877
+#: app/src/ui/composer/mod.rs:2882
 msgid "Reading {file}"
 msgstr "{file} 읽는 중"
 
-#: app/src/ui/composer/mod.rs:2902
+#: app/src/ui/composer/mod.rs:2907
 msgid "Default Font"
 msgstr "기본 글꼴"
 
-#: app/src/ui/composer/mod.rs:2909 app/src/ui/preferences.rs:1005
+#: app/src/ui/composer/mod.rs:2914 app/src/ui/preferences.rs:1005
 msgid "Font"
 msgstr "글꼴"
 
-#: app/src/ui/composer/mod.rs:2921
+#: app/src/ui/composer/mod.rs:2926
 msgid "Default Size"
 msgstr "기본 크기"
 
-#: app/src/ui/composer/mod.rs:2924 app/src/ui/preferences.rs:982
+#: app/src/ui/composer/mod.rs:2929 app/src/ui/preferences.rs:982
 msgid "{size} pt"
 msgstr "{size}pt"
 
-#: app/src/ui/composer/mod.rs:2932 app/src/ui/preferences.rs:1022
+#: app/src/ui/composer/mod.rs:2937 app/src/ui/preferences.rs:1022
 msgid "Size"
 msgstr "크기"
 
-#: app/src/ui/composer/mod.rs:2948 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2953 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "굵게(Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2949 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2954 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "기울임(Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2950
+#: app/src/ui/composer/mod.rs:2955
 msgid "Underline (Ctrl+U)"
 msgstr "밑줄(Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2953
+#: app/src/ui/composer/mod.rs:2958
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "취소선(Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2956
+#: app/src/ui/composer/mod.rs:2961
 msgid "Code (Ctrl+E)"
 msgstr "코드(Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2977 app/src/ui/preferences.rs:1039
+#: app/src/ui/composer/mod.rs:2982 app/src/ui/preferences.rs:1039
 msgid "Text Color"
 msgstr "글자 색"
 
-#: app/src/ui/composer/mod.rs:2978
+#: app/src/ui/composer/mod.rs:2983
 msgid "Highlight Color"
 msgstr "강조 색"
 
-#: app/src/ui/composer/mod.rs:3002 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3007 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "링크(Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:3012
+#: app/src/ui/composer/mod.rs:3017
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "글머리 기호 목록(Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:3017
+#: app/src/ui/composer/mod.rs:3022
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "번호 목록(Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:3022
+#: app/src/ui/composer/mod.rs:3027
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "인용(Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3038
+#: app/src/ui/composer/mod.rs:3043
 msgid "Align Left"
 msgstr "왼쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3044
 msgid "Align Center"
 msgstr "가운데 정렬"
 
-#: app/src/ui/composer/mod.rs:3040
+#: app/src/ui/composer/mod.rs:3045
 msgid "Align Right"
 msgstr "오른쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3041
+#: app/src/ui/composer/mod.rs:3046
 msgid "Justify"
 msgstr "양쪽 정렬"
 
-#: app/src/ui/composer/mod.rs:3052 app/src/ui/composer/mod.rs:3056
+#: app/src/ui/composer/mod.rs:3057 app/src/ui/composer/mod.rs:3061
 msgid "Alignment"
 msgstr "정렬"
 
-#: app/src/ui/composer/mod.rs:3067
+#: app/src/ui/composer/mod.rs:3072
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "이미지 삽입(Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3077
+#: app/src/ui/composer/mod.rs:3082
 msgid "Paragraph"
 msgstr "문단"
 
-#: app/src/ui/composer/mod.rs:3078
+#: app/src/ui/composer/mod.rs:3083
 msgid "Heading 1"
 msgstr "제목 1"
 
-#: app/src/ui/composer/mod.rs:3079
+#: app/src/ui/composer/mod.rs:3084
 msgid "Heading 2"
 msgstr "제목 2"
 
-#: app/src/ui/composer/mod.rs:3080
+#: app/src/ui/composer/mod.rs:3085
 msgid "Heading 3"
 msgstr "제목 3"
 
-#: app/src/ui/composer/mod.rs:3081
+#: app/src/ui/composer/mod.rs:3086
 msgid "Code Block"
 msgstr "코드 블록"
 
-#: app/src/ui/composer/mod.rs:3095
+#: app/src/ui/composer/mod.rs:3100
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown을 서식으로 변환"
 
-#: app/src/ui/composer/mod.rs:3099
+#: app/src/ui/composer/mod.rs:3104
 msgid "Clear Formatting"
 msgstr "서식 지우기"
 
-#: app/src/ui/composer/mod.rs:3105
+#: app/src/ui/composer/mod.rs:3110
 msgid "Write in Markdown"
 msgstr "Markdown으로 작성"
 
-#: app/src/ui/composer/mod.rs:3112 app/src/ui/composer/mod.rs:3116
+#: app/src/ui/composer/mod.rs:3117 app/src/ui/composer/mod.rs:3121
 msgid "More Formatting"
 msgstr "서식 더 보기"
 
-#: app/src/ui/composer/mod.rs:3174
+#: app/src/ui/composer/mod.rs:3179
 msgid "Add a Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:3180 app/src/ui/theme_gallery.rs:736
+#: app/src/ui/composer/mod.rs:3185 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "텍스트"
 
-#: app/src/ui/composer/mod.rs:3192
+#: app/src/ui/composer/mod.rs:3197
 msgid "Add Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:3228
+#: app/src/ui/composer/mod.rs:3233
 msgid "Markdown formatted"
 msgstr "Markdown 서식 적용됨"
 
-#: app/src/ui/composer/mod.rs:3367
+#: app/src/ui/composer/mod.rs:3372
 msgid "Pasted as rich text"
 msgstr "서식 있는 텍스트로 붙여넣음"
 
-#: app/src/ui/composer/mod.rs:3368
+#: app/src/ui/composer/mod.rs:3373
 msgid "Paste as Plain Text"
 msgstr "Markdown으로 편집 중"
 
-#: app/src/ui/composer/mod.rs:3402
+#: app/src/ui/composer/mod.rs:3407
 msgid "Editing as Markdown"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:3458
+#: app/src/ui/composer/mod.rs:3463
 msgid "Images"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:3463
+#: app/src/ui/composer/mod.rs:3468
 msgid "Insert Image"
 msgstr "이미지 삽입"
 
-#: app/src/ui/composer/mod.rs:3520 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3539 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "{file}을(를) 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3617
+#: app/src/ui/composer/mod.rs:3641
 msgid "No Templates Yet"
 msgstr "아직 템플릿 없음"
 
-#: app/src/ui/composer/mod.rs:3672
+#: app/src/ui/composer/mod.rs:3697
 msgid "Save as Template"
 msgstr "템플릿으로 저장"
 
-#: app/src/ui/composer/mod.rs:3674
+#: app/src/ui/composer/mod.rs:3699
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} 같은 자리표시자는 사용할 때마다 채워집니다."
 
-#: app/src/ui/composer/mod.rs:3702 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3727 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "템플릿 이름을 입력하세요"
 
-#: app/src/ui/composer/mod.rs:3711
+#: app/src/ui/composer/mod.rs:3736
 msgid "Template saved without its pictures"
 msgstr "그림 없이 템플릿을 저장했습니다"
 
-#: app/src/ui/composer/mod.rs:3712
+#: app/src/ui/composer/mod.rs:3737
 msgid "Template saved"
 msgstr "템플릿 저장됨"
 
-#: app/src/ui/composer/mod.rs:3716
+#: app/src/ui/composer/mod.rs:3741
 msgid "Template not saved: {reason}"
 msgstr "템플릿을 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3839
+#: app/src/ui/composer/mod.rs:3864
 msgid "This looks like Markdown"
 msgstr "Markdown으로 보입니다"
 
-#: app/src/ui/composer/mod.rs:3845
+#: app/src/ui/composer/mod.rs:3870
 msgid "Format"
 msgstr "서식 적용"
 
-#: app/src/ui/composer/mod.rs:3846
+#: app/src/ui/composer/mod.rs:3871
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown을 서식 있는 텍스트로 변환"
 
-#: app/src/ui/composer/mod.rs:3852 app/src/ui/composer/mod.rs:3856
+#: app/src/ui/composer/mod.rs:3877 app/src/ui/composer/mod.rs:3881
 msgid "Dismiss"
 msgstr "닫기"
 
-#: app/src/ui/composer/mod.rs:3918 app/src/ui/composer/mod.rs:3933
+#: app/src/ui/composer/mod.rs:3943 app/src/ui/composer/mod.rs:3958
 msgid "Yellow"
 msgstr "노랑"
 
-#: app/src/ui/composer/mod.rs:3920
+#: app/src/ui/composer/mod.rs:3945
 msgid "Teal"
 msgstr "청록"
 
-#: app/src/ui/composer/mod.rs:3922
+#: app/src/ui/composer/mod.rs:3947
 msgid "Pink"
 msgstr "분홍"
 
-#: app/src/ui/composer/mod.rs:3923 app/src/ui/composer/mod.rs:3936
+#: app/src/ui/composer/mod.rs:3948 app/src/ui/composer/mod.rs:3961
 msgid "Purple"
 msgstr "보라"
 
-#: app/src/ui/composer/mod.rs:3924 app/src/ui/composer/mod.rs:3932
+#: app/src/ui/composer/mod.rs:3949 app/src/ui/composer/mod.rs:3957
 msgid "Orange"
 msgstr "주황"
 
-#: app/src/ui/composer/mod.rs:3925 app/src/ui/composer/mod.rs:3930
+#: app/src/ui/composer/mod.rs:3950 app/src/ui/composer/mod.rs:3955
 msgid "Gray"
 msgstr "회색"
 
-#: app/src/ui/composer/mod.rs:3929
+#: app/src/ui/composer/mod.rs:3954
 msgid "Black"
 msgstr "검정"
 
-#: app/src/ui/composer/mod.rs:4028 app/src/ui/composer/mod.rs:4031
+#: app/src/ui/composer/mod.rs:4053 app/src/ui/composer/mod.rs:4056
 msgid "No Color"
 msgstr "색 없음"
 
-#: app/src/ui/composer/mod.rs:4160
+#: app/src/ui/composer/mod.rs:4185
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "임시보관 메일은 이 컴퓨터에 보관하므로 나중에 여기서 마저 작성할 수 있습니다."
 
-#: app/src/ui/composer/mod.rs:4164
+#: app/src/ui/composer/mod.rs:4189
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "임시보관 메일은 {provider}에 보관하므로 나중에 어떤 기기에서든 마저 작성할 "
 "수 있습니다."
 
-#: app/src/ui/composer/mod.rs:4168
+#: app/src/ui/composer/mod.rs:4193
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4190,7 +4191,8 @@ msgid "Contact"
 msgstr "연락처"
 
 #: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
-#: app/src/ui/contacts/person.rs:397 app/src/ui/contacts/person.rs:855
+#: app/src/ui/contacts/ops.rs:154 app/src/ui/contacts/person.rs:397
+#: app/src/ui/contacts/person.rs:886
 msgid "Email"
 msgstr "이메일"
 
@@ -4200,22 +4202,22 @@ msgid "Other email"
 msgstr "다른 이메일"
 
 #: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:333
-#: app/src/ui/contacts/ops.rs:155 app/src/ui/contacts/person.rs:424
-#: app/src/ui/contacts/person.rs:861
+#: app/src/ui/contacts/ops.rs:196 app/src/ui/contacts/person.rs:424
+#: app/src/ui/contacts/person.rs:892
 msgid "Phone"
 msgstr "전화"
 
-#: app/src/ui/contact_card.rs:186 app/src/ui/contacts/person.rs:270
+#: app/src/ui/contact_card.rs:182 app/src/ui/contacts/person.rs:270
 #: app/src/ui/sidebar.rs:1735
 msgid "Remove from VIPs"
 msgstr "VIP에서 제거"
 
-#: app/src/ui/contact_card.rs:188 app/src/ui/contacts/person.rs:272
+#: app/src/ui/contact_card.rs:184 app/src/ui/contacts/person.rs:272
 msgid "Add to VIPs"
 msgstr "VIP에 추가"
 
-#: app/src/ui/contact_card.rs:201 app/src/ui/contacts/person.rs:310
-#: app/src/ui/contacts/person.rs:1142
+#: app/src/ui/contact_card.rs:197 app/src/ui/contacts/person.rs:310
+#: app/src/ui/contacts/person.rs:1172
 msgid "All Their Mail"
 msgstr "이 사람이 보낸 모든 메일"
 
@@ -4227,8 +4229,8 @@ msgstr "항목 제거"
 msgid "Full name"
 msgstr "전체 이름"
 
-#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/person.rs:386
-#: app/src/ui/contacts/person.rs:858
+#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/ops.rs:235
+#: app/src/ui/contacts/person.rs:386 app/src/ui/contacts/person.rs:889
 msgid "Organization"
 msgstr "조직"
 
@@ -4328,7 +4330,7 @@ msgstr "우편 주소"
 msgid "Websites"
 msgstr "웹사이트"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/ops.rs:209
+#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/ops.rs:258
 #: app/src/ui/contacts/person.rs:489 app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "그룹"
@@ -4359,7 +4361,7 @@ msgstr "저장하지 않은 변경 사항"
 msgid "Back"
 msgstr "뒤로"
 
-#: app/src/ui/contacts/editor.rs:587 app/src/ui/contacts/mod.rs:1434
+#: app/src/ui/contacts/editor.rs:587 app/src/ui/contacts/mod.rs:1435
 msgid "New contact"
 msgstr "새 연락처"
 
@@ -4367,13 +4369,13 @@ msgstr "새 연락처"
 msgid "Edit contact"
 msgstr "연락처 편집"
 
-#: app/src/ui/contacts/editor.rs:645 app/src/ui/contacts/mod.rs:1171
-#: app/src/ui/contacts/person.rs:1222
+#: app/src/ui/contacts/editor.rs:645 app/src/ui/contacts/mod.rs:1172
+#: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "먼저 계정의 연락처를 켜세요."
 
 #: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/editor.rs:654
-#: app/src/ui/contacts/person.rs:1219 app/src/ui/contacts/person.rs:1226
+#: app/src/ui/contacts/person.rs:1249 app/src/ui/contacts/person.rs:1256
 msgid "Save to"
 msgstr "저장할 계정"
 
@@ -4393,7 +4395,7 @@ msgstr "사진 추가"
 msgid "Remove Photo"
 msgstr "사진 제거"
 
-#: app/src/ui/contacts/editor.rs:780 app/src/ui/contacts/person.rs:779
+#: app/src/ui/contacts/editor.rs:780 app/src/ui/contacts/person.rs:800
 msgid "Delete {name} from {account}"
 msgstr "{account}에서 {name} 삭제"
 
@@ -4453,7 +4455,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:536
 #: app/src/ui/sidebar.rs:598 app/src/ui/sidebar.rs:958
-#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4168
+#: app/src/ui/sidebar.rs:2224 app/src/ui/window.rs:4169
 msgid "Contacts"
 msgstr "연락처"
 
@@ -4473,28 +4475,28 @@ msgstr "목록 표시"
 msgid "Selected"
 msgstr "선택됨"
 
-#: app/src/ui/contacts/mod.rs:788
+#: app/src/ui/contacts/mod.rs:789
 msgid "Could not load contacts: {reason}"
 msgstr "연락처를 불러올 수 없습니다: {reason}"
 
-#: app/src/ui/contacts/mod.rs:933
+#: app/src/ui/contacts/mod.rs:934
 msgid "Deletes {name} in {account}"
 msgstr "{account}에서 {name}을(를) 삭제합니다"
 
-#: app/src/ui/contacts/mod.rs:959
+#: app/src/ui/contacts/mod.rs:960
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "두 연락처를 모두 유지합니다. 아무것도 삭제되지 않습니다."
 
-#: app/src/ui/contacts/mod.rs:992
+#: app/src/ui/contacts/mod.rs:993
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "메시지 {count}개에서 발견"
 
-#: app/src/ui/contacts/mod.rs:1118 app/src/ui/contacts/mod.rs:1170
+#: app/src/ui/contacts/mod.rs:1119 app/src/ui/contacts/mod.rs:1171
 msgid "Contacts are off"
 msgstr "연락처가 꺼져 있습니다"
 
-#: app/src/ui/contacts/mod.rs:1122
+#: app/src/ui/contacts/mod.rs:1123
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
@@ -4502,7 +4504,7 @@ msgstr ""
 "{account}은(는) 주소록을 이 컴퓨터에 보관합니다. 여기에 표시하려면 연락처를 "
 "켜세요."
 
-#: app/src/ui/contacts/mod.rs:1126
+#: app/src/ui/contacts/mod.rs:1127
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -4512,19 +4514,19 @@ msgstr ""
 "서버에 있습니다. 연락처를 켜면 여기로 복사합니다. 나중에 끄면 그 복사본이 삭"
 "제됩니다."
 
-#: app/src/ui/contacts/mod.rs:1139
+#: app/src/ui/contacts/mod.rs:1140
 msgid "No matching contacts"
 msgstr "일치하는 연락처 없음"
 
-#: app/src/ui/contacts/mod.rs:1140
+#: app/src/ui/contacts/mod.rs:1141
 msgid "Nothing matches that search."
 msgstr "검색과 일치하는 항목이 없습니다."
 
-#: app/src/ui/contacts/mod.rs:1146
+#: app/src/ui/contacts/mod.rs:1147
 msgid "No shared addresses"
 msgstr "공유하는 주소 없음"
 
-#: app/src/ui/contacts/mod.rs:1148
+#: app/src/ui/contacts/mod.rs:1149
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
@@ -4532,58 +4534,58 @@ msgstr ""
 "한 계정에서 주소를 공유하는 연락처가 없습니다. 삭제를 기다리는 항목이 없습니"
 "다."
 
-#: app/src/ui/contacts/mod.rs:1153
+#: app/src/ui/contacts/mod.rs:1154
 msgid "No close names"
 msgstr "비슷한 이름 없음"
 
-#: app/src/ui/contacts/mod.rs:1154
+#: app/src/ui/contacts/mod.rs:1155
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr "아직 연결되지 않은 비슷한 이름이 있는 계정이 없습니다."
 
-#: app/src/ui/contacts/mod.rs:1158
+#: app/src/ui/contacts/mod.rs:1159
 msgid "Everyone is a contact"
 msgstr "모두 연락처입니다"
 
-#: app/src/ui/contacts/mod.rs:1159
+#: app/src/ui/contacts/mod.rs:1160
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr "받은편지함에서 본 사람은 모두 이미 연락처로 저장되어 있습니다."
 
-#: app/src/ui/contacts/mod.rs:1163
+#: app/src/ui/contacts/mod.rs:1164
 msgid "No VIPs yet"
 msgstr "아직 VIP가 없습니다"
 
-#: app/src/ui/contacts/mod.rs:1165
+#: app/src/ui/contacts/mod.rs:1166
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr "그 사람의 페이지에서 VIP에 추가하면 이 목록에서 열 수 있습니다."
 
-#: app/src/ui/contacts/mod.rs:1175
+#: app/src/ui/contacts/mod.rs:1176
 msgid "No contacts yet"
 msgstr "아직 연락처가 없습니다"
 
-#: app/src/ui/contacts/mod.rs:1177
+#: app/src/ui/contacts/mod.rs:1178
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr ""
 "이 계정의 연락처가 켜져 있습니다. 이 컴퓨터로 복사된 항목이 아직 없습니다."
 
-#: app/src/ui/contacts/mod.rs:1202
+#: app/src/ui/contacts/mod.rs:1203
 msgid "Turn On"
 msgstr "켜기"
 
-#: app/src/ui/contacts/mod.rs:1230
+#: app/src/ui/contacts/mod.rs:1231
 msgid "Contacts are on for {account}."
 msgstr "{account}의 연락처가 켜져 있습니다."
 
-#: app/src/ui/contacts/mod.rs:1231
+#: app/src/ui/contacts/mod.rs:1232
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr "{account}의 연락처를 켰습니다. 이 컴퓨터의 주소록은 비어 있습니다."
 
-#: app/src/ui/contacts/mod.rs:1253
+#: app/src/ui/contacts/mod.rs:1254
 msgid "Turn Off Contacts?"
 msgstr "연락처를 끌까요?"
 
-#: app/src/ui/contacts/mod.rs:1256
+#: app/src/ui/contacts/mod.rs:1257
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
@@ -4591,7 +4593,7 @@ msgstr ""
 "{account}의 연락처를 끌까요? 연락처는 이 컴퓨터에 저장된 채로 남고 다시 켜면 "
 "돌아옵니다."
 
-#: app/src/ui/contacts/mod.rs:1258
+#: app/src/ui/contacts/mod.rs:1259
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
@@ -4599,115 +4601,115 @@ msgstr ""
 "{account}의 연락처를 끌까요? 연락처는 이 컴퓨터에서 삭제되며 서버에는 그대로 "
 "남습니다."
 
-#: app/src/ui/contacts/mod.rs:1265 app/src/ui/seasonal/mod.rs:394
+#: app/src/ui/contacts/mod.rs:1266 app/src/ui/seasonal/mod.rs:394
 msgid "Turn Off"
 msgstr "끄기"
 
-#: app/src/ui/contacts/mod.rs:1292
+#: app/src/ui/contacts/mod.rs:1293
 msgid "Contacts are off for {account}."
 msgstr "{account}의 연락처가 꺼졌습니다."
 
-#: app/src/ui/contacts/mod.rs:1369
+#: app/src/ui/contacts/mod.rs:1370
 msgid "Search same address"
 msgstr "같은 주소 검색"
 
-#: app/src/ui/contacts/mod.rs:1370
+#: app/src/ui/contacts/mod.rs:1371
 msgid "Search same person"
 msgstr "같은 사람 검색"
 
-#: app/src/ui/contacts/mod.rs:1371
+#: app/src/ui/contacts/mod.rs:1372
 msgid "Search correspondents"
 msgstr "주고받은 사람 검색"
 
-#: app/src/ui/contacts/mod.rs:1372
+#: app/src/ui/contacts/mod.rs:1373
 msgid "Search contacts"
 msgstr "연락처 검색"
 
-#: app/src/ui/contacts/mod.rs:1381
+#: app/src/ui/contacts/mod.rs:1382
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count}개 선택됨"
 
-#: app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/contacts/mod.rs:1399
 msgid "Delete {count}"
 msgstr "{count}개 삭제"
 
-#: app/src/ui/contacts/mod.rs:1421
+#: app/src/ui/contacts/mod.rs:1422
 msgid "Select several contacts"
 msgstr "연락처 여러 개 선택"
 
-#: app/src/ui/contacts/mod.rs:1458 app/src/ui/contacts/mod.rs:1482
+#: app/src/ui/contacts/mod.rs:1459 app/src/ui/contacts/mod.rs:1483
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count}명"
 
-#: app/src/ui/contacts/mod.rs:1469
+#: app/src/ui/contacts/mod.rs:1470
 msgid "{count} of {total}"
 msgstr "{total}개 중 {count}개"
 
-#: app/src/ui/contacts/mod.rs:1478 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1479 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "모든 연락처"
 
-#: app/src/ui/contacts/mod.rs:1480 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1481 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1722 app/src/ui/sidebar.rs:1724
 #: app/src/ui/sidebar.rs:2352 app/src/ui/sidebar.rs:2354
 msgid "VIPs"
 msgstr "VIP"
 
-#: app/src/ui/contacts/mod.rs:1488 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1489 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "메일에서"
 
-#: app/src/ui/contacts/mod.rs:1488
+#: app/src/ui/contacts/mod.rs:1489
 msgid "Not contacts yet"
 msgstr "아직 연락처가 아님"
 
-#: app/src/ui/contacts/mod.rs:1490 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1491 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "같은 주소"
 
-#: app/src/ui/contacts/mod.rs:1495 app/src/ui/contacts/mod.rs:1508
+#: app/src/ui/contacts/mod.rs:1496 app/src/ui/contacts/mod.rs:1509
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count}쌍"
 
-#: app/src/ui/contacts/mod.rs:1503 app/src/ui/contacts/person.rs:953
+#: app/src/ui/contacts/mod.rs:1504 app/src/ui/contacts/person.rs:984
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "같은 사람"
 
-#: app/src/ui/contacts/mod.rs:1624
+#: app/src/ui/contacts/mod.rs:1625
 msgid "{count} contact could not be deleted: {reason}"
 msgid_plural "{count} contacts could not be deleted: {reason}"
 msgstr[0] "연락처 {count}개를 삭제하지 못했습니다: {reason}"
 
-#: app/src/ui/contacts/mod.rs:1734
+#: app/src/ui/contacts/mod.rs:1735
 msgid "Discard Contact Changes?"
 msgstr "연락처 변경 사항을 버릴까요?"
 
-#: app/src/ui/contacts/mod.rs:1735
+#: app/src/ui/contacts/mod.rs:1736
 msgid "Your changes have not been saved to the account."
 msgstr "변경 사항이 계정에 저장되지 않았습니다."
 
-#: app/src/ui/contacts/mod.rs:1738 app/src/ui/mod.rs:319
+#: app/src/ui/contacts/mod.rs:1739 app/src/ui/mod.rs:321
 msgid "Keep Editing"
 msgstr "계속 편집"
 
-#: app/src/ui/contacts/mod.rs:1802
+#: app/src/ui/contacts/mod.rs:1803
 msgid "{name} from {account}"
 msgstr "{account}의 {name}"
 
-#: app/src/ui/contacts/mod.rs:1811
+#: app/src/ui/contacts/mod.rs:1812
 msgid "Deleted {list}."
 msgstr "{list}을(를) 삭제했습니다."
 
-#: app/src/ui/contacts/ops.rs:78
+#: app/src/ui/contacts/ops.rs:79
 msgid "Grant contacts permission in Preferences, then try again."
 msgstr "환경설정에서 연락처 권한을 허용한 다음 다시 시도하세요."
 
-#: app/src/ui/contacts/ops.rs:174 app/src/ui/contacts/person.rs:450
-#: app/src/ui/contacts/person.rs:1237
+#: app/src/ui/contacts/ops.rs:215 app/src/ui/contacts/person.rs:450
+#: app/src/ui/contacts/person.rs:1267
 msgid "Address"
 msgstr "주소"
 
@@ -4723,7 +4725,7 @@ msgstr "{name}은(는) VIP입니다. 그 목록에서 제거합니다."
 msgid "Add {name} to VIPs"
 msgstr "{name}을(를) VIP에 추가"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/contacts/person.rs:1143
+#: app/src/ui/contacts/person.rs:311 app/src/ui/contacts/person.rs:1173
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
@@ -4814,11 +4816,11 @@ msgstr "{account}에서 {name}을(를) 삭제했습니다."
 msgid "{base} {other} still has this person."
 msgstr "{base} {other}에는 이 사람이 남아 있습니다."
 
-#: app/src/ui/contacts/person.rs:763
+#: app/src/ui/contacts/person.rs:782
 msgid "Merge in {account}"
 msgstr "{account}에서 병합"
 
-#: app/src/ui/contacts/person.rs:813
+#: app/src/ui/contacts/person.rs:844
 msgid ""
 "Both contacts use {email}. {account} keeps one contact and deletes the "
 "other. Other accounts are not changed."
@@ -4826,33 +4828,33 @@ msgstr ""
 "두 연락처가 {email}을(를) 씁니다. {account}은(는) 하나를 유지하고 다른 하나"
 "를 삭제합니다. 다른 계정은 바뀌지 않습니다."
 
-#: app/src/ui/contacts/person.rs:816
+#: app/src/ui/contacts/person.rs:847
 msgid "Which contact"
 msgstr "어느 연락처"
 
-#: app/src/ui/contacts/person.rs:844
+#: app/src/ui/contacts/person.rs:875
 msgid "{account} keeps"
 msgstr "{account}이(가) 유지할 연락처"
 
-#: app/src/ui/contacts/person.rs:869
+#: app/src/ui/contacts/person.rs:900
 msgid "Added from {name}"
 msgstr "{name}에서 추가됨"
 
-#: app/src/ui/contacts/person.rs:881
+#: app/src/ui/contacts/person.rs:912
 msgid "Not kept from {name}"
 msgstr "{name}에서 가져오지 않음"
 
-#: app/src/ui/contacts/person.rs:902
+#: app/src/ui/contacts/person.rs:933
 msgid "Deleted {name} from {account}. {kept} is the contact {account} keeps."
 msgstr ""
 "{account}에서 {name}을(를) 삭제했습니다. {account}이(가) 유지하는 연락처는 "
 "{kept}입니다."
 
-#: app/src/ui/contacts/person.rs:964
+#: app/src/ui/contacts/person.rs:997
 msgid "Link"
 msgstr "연결"
 
-#: app/src/ui/contacts/person.rs:987
+#: app/src/ui/contacts/person.rs:1017
 msgid ""
 "{a} is in {account_a}. {b} is in {account_b}. The names differ, and the "
 "addresses differ. Linking keeps both contacts. All contacts shows one row."
@@ -4861,37 +4863,37 @@ msgstr ""
 "소도 다릅니다. 연결해도 두 연락처가 모두 유지되며, 모든 연락처에는 한 행으로 "
 "표시됩니다."
 
-#: app/src/ui/contacts/person.rs:995
+#: app/src/ui/contacts/person.rs:1025
 msgid "The two contacts"
 msgstr "두 연락처"
 
-#: app/src/ui/contacts/person.rs:1010
+#: app/src/ui/contacts/person.rs:1040
 msgid "Name in All contacts"
 msgstr "모든 연락처에서의 이름"
 
-#: app/src/ui/contacts/person.rs:1034
+#: app/src/ui/contacts/person.rs:1064
 msgid "All contacts will show"
 msgstr "모든 연락처에 표시될 내용"
 
-#: app/src/ui/contacts/person.rs:1046
+#: app/src/ui/contacts/person.rs:1076
 msgid "One row, two accounts"
 msgstr "한 행, 계정 두 개"
 
-#: app/src/ui/contacts/person.rs:1109
+#: app/src/ui/contacts/person.rs:1139
 msgid "All contacts now shows one row for {name}. Nothing was deleted."
 msgstr ""
 "모든 연락처에서 {name}을(를) 한 행으로 표시합니다. 아무것도 삭제되지 않았습니"
 "다."
 
-#: app/src/ui/contacts/person.rs:1163
+#: app/src/ui/contacts/person.rs:1193
 msgid "Save to Contacts"
 msgstr "연락처에 저장"
 
-#: app/src/ui/contacts/person.rs:1181
+#: app/src/ui/contacts/person.rs:1211
 msgid "Not a contact"
 msgstr "연락처가 아님"
 
-#: app/src/ui/contacts/person.rs:1185
+#: app/src/ui/contacts/person.rs:1215
 msgid ""
 "From mail lists people the mailbox has seen who are not saved as contacts. "
 "Seen in {count} message. Saving writes a contact into the account you pick."
@@ -4902,31 +4904,31 @@ msgstr[0] ""
 "메일에서에는 받은편지함에서 본 사람 중 연락처로 저장되지 않은 사람이 나열됩니"
 "다. 메시지 {count}개에서 발견. 저장하면 선택한 계정에 연락처가 만들어집니다."
 
-#: app/src/ui/contacts/person.rs:1203
+#: app/src/ui/contacts/person.rs:1233
 msgid "Latest message"
 msgstr "최근 메시지"
 
-#: app/src/ui/contacts/person.rs:1241
+#: app/src/ui/contacts/person.rs:1271
 msgid "From the messages"
 msgstr "메시지에서"
 
-#: app/src/ui/contacts/person.rs:1272
+#: app/src/ui/contacts/person.rs:1302
 msgid "Saved {name} to {account}."
 msgstr "{name}을(를) {account}에 저장했습니다."
 
-#: app/src/ui/contacts/person.rs:1348
+#: app/src/ui/contacts/person.rs:1378
 msgid "No organization, no phone"
 msgstr "조직 없음, 전화 없음"
 
-#: app/src/ui/contacts/person.rs:1350
+#: app/src/ui/contacts/person.rs:1380
 msgid "Organization {value}"
 msgstr "조직 {value}"
 
-#: app/src/ui/contacts/person.rs:1351
+#: app/src/ui/contacts/person.rs:1381
 msgid "Phone {value}"
 msgstr "전화 {value}"
 
-#: app/src/ui/contacts/person.rs:1416
+#: app/src/ui/contacts/person.rs:1446
 msgid ""
 "All contacts uses the name {name}. {account_a} still has its contact, and "
 "{account_b} still has {other}."
@@ -4934,7 +4936,7 @@ msgstr ""
 "모든 연락처는 {name} 이름을 씁니다. {account_a}에는 연락처가 그대로 있고 "
 "{account_b}에는 {other}이(가) 그대로 있습니다."
 
-#: app/src/ui/contacts/person.rs:1447
+#: app/src/ui/contacts/person.rs:1477
 msgid ""
 "The chip is the account. {others} has its own contact for this person, and "
 "editing here changes {account}."
@@ -4942,7 +4944,7 @@ msgstr ""
 "칩은 계정입니다. {others}에는 이 사람의 별도 연락처가 있으며, 여기서 편집하"
 "면 {account}이(가) 바뀝니다."
 
-#: app/src/ui/contacts/person.rs:1455
+#: app/src/ui/contacts/person.rs:1485
 msgid ""
 "VIPs are people you mark, so you can open them from this list. {name} is "
 "also stored in {accounts}."
@@ -4950,11 +4952,11 @@ msgstr ""
 "VIP는 이 목록에서 열 수 있도록 표시한 사람입니다. {name}은(는) {accounts}에"
 "도 저장되어 있습니다."
 
-#: app/src/ui/contacts/person.rs:1463
+#: app/src/ui/contacts/person.rs:1493
 msgid "VIPs are people you mark, so you can open them from this list."
 msgstr "VIP는 이 목록에서 열 수 있도록 표시한 사람입니다."
 
-#: app/src/ui/contacts/person.rs:1466
+#: app/src/ui/contacts/person.rs:1496
 msgid "One person, stored in {accounts}. Each account keeps its own contact."
 msgstr "한 사람, {accounts}에 저장됨. 각 계정은 자체 연락처를 유지합니다."
 
@@ -5139,7 +5141,7 @@ msgid "Export…"
 msgstr "내보내기…"
 
 #: app/src/ui/conversation.rs:448 app/src/ui/conversation.rs:833
-#: app/src/ui/window.rs:4178
+#: app/src/ui/window.rs:4179
 msgid "Customize Toolbar…"
 msgstr "도구 모음 사용자 지정…"
 
@@ -5769,7 +5771,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "이메일 가리기 허용"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4405
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4406
 msgid "Add an account first"
 msgstr "먼저 계정을 추가하세요"
 
@@ -6223,11 +6225,11 @@ msgstr "이 계정은 아직 동기화 중이 아닙니다"
 msgid "Could not change the subscription: {reason}"
 msgstr "구독을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/mod.rs:315
+#: app/src/ui/mod.rs:317
 msgid "Discard Changes?"
 msgstr "변경 사항을 버릴까요?"
 
-#: app/src/ui/mod.rs:316
+#: app/src/ui/mod.rs:318
 msgid "What you wrote has not been saved."
 msgstr "작성한 내용이 저장되지 않았습니다."
 
@@ -6670,7 +6672,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "일정 또는 캘린더에 설정된 시간에 일정 시작을 알립니다"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4152
+#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4153
 msgid "Show Declined Events"
 msgstr "거절한 일정 표시"
 
@@ -7252,7 +7254,7 @@ msgstr "이 계정"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4185 app/src/ui/window/shortcuts.rs:728
+#: app/src/ui/window.rs:4186 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "환경설정"
 
@@ -8078,7 +8080,7 @@ msgstr "자동 회신…"
 msgid "Rules…"
 msgstr "규칙…"
 
-#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4171
+#: app/src/ui/sidebar.rs:2838 app/src/ui/window.rs:4172
 msgid "Hide My Email…"
 msgstr "이메일 가리기…"
 
@@ -8419,12 +8421,12 @@ msgstr "사이드바의 텍스트"
 msgid "Text on cards"
 msgstr "카드의 텍스트"
 
-#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:680
+#: app/src/ui/theme_gallery.rs:185 app/src/ui/theme_gallery.rs:677
 #: app/src/ui/themes.rs:99
 msgid "Dark Theme"
 msgstr "어두운 테마"
 
-#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:682
+#: app/src/ui/theme_gallery.rs:187 app/src/ui/theme_gallery.rs:679
 #: app/src/ui/themes.rs:101
 msgid "Light Theme"
 msgstr "밝은 테마"
@@ -8465,111 +8467,111 @@ msgstr "이 테마 삭제"
 msgid "Could not delete the theme: {reason}"
 msgstr "테마를 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/theme_gallery.rs:465
+#: app/src/ui/theme_gallery.rs:464
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
 
-#: app/src/ui/theme_gallery.rs:481
+#: app/src/ui/theme_gallery.rs:478
 msgid "A theme with that file name was saved since, so it was not brought back"
 msgstr "그 뒤에 같은 파일 이름의 테마가 저장되어 되돌리지 않았습니다"
 
-#: app/src/ui/theme_gallery.rs:485
+#: app/src/ui/theme_gallery.rs:482
 msgid "Could not bring the theme back: {reason}"
 msgstr "테마를 되돌릴 수 없습니다: {reason}"
 
-#: app/src/ui/theme_gallery.rs:540
+#: app/src/ui/theme_gallery.rs:537
 msgid "Adjusted"
 msgstr "조정됨"
 
-#: app/src/ui/theme_gallery.rs:544
+#: app/src/ui/theme_gallery.rs:541
 msgid "Penguin Mail changed a color so the text stays easy to read"
 msgstr "텍스트를 읽기 쉽게 Penguin Mail이 색상을 바꿨습니다"
 
-#: app/src/ui/theme_gallery.rs:552
+#: app/src/ui/theme_gallery.rs:549
 msgid "Every text color reads clearly"
 msgstr "모든 텍스트 색상이 또렷하게 읽힙니다"
 
-#: app/src/ui/theme_gallery.rs:639
+#: app/src/ui/theme_gallery.rs:636
 msgid "Import Theme"
 msgstr "테마 가져오기"
 
-#: app/src/ui/theme_gallery.rs:677
+#: app/src/ui/theme_gallery.rs:674
 msgid "Imported {name}"
 msgstr "{name}을(를) 가져왔습니다"
 
-#: app/src/ui/theme_gallery.rs:685
+#: app/src/ui/theme_gallery.rs:682
 msgid "Imported {name}. Find it under {slot}."
 msgstr "{name}을(를) 가져왔습니다. {slot}에서 찾을 수 있습니다."
 
-#: app/src/ui/theme_gallery.rs:692
+#: app/src/ui/theme_gallery.rs:689
 msgid "Could not import {file}: {reason}"
 msgstr "{file}을(를) 가져올 수 없습니다: {reason}"
 
-#: app/src/ui/theme_gallery.rs:732
+#: app/src/ui/theme_gallery.rs:729
 msgid "Window"
 msgstr "창"
 
-#: app/src/ui/theme_gallery.rs:733
+#: app/src/ui/theme_gallery.rs:730
 msgid "Sidebar"
 msgstr "사이드바"
 
-#: app/src/ui/theme_gallery.rs:734
+#: app/src/ui/theme_gallery.rs:731
 msgid "Page"
 msgstr "페이지"
 
-#: app/src/ui/theme_gallery.rs:735
+#: app/src/ui/theme_gallery.rs:732
 msgid "Cards"
 msgstr "카드"
 
-#: app/src/ui/theme_gallery.rs:737
+#: app/src/ui/theme_gallery.rs:734
 msgid "Secondary Text"
 msgstr "보조 텍스트"
 
-#: app/src/ui/theme_gallery.rs:738
+#: app/src/ui/theme_gallery.rs:735
 msgid "Accent"
 msgstr "강조색"
 
-#: app/src/ui/theme_gallery.rs:840
+#: app/src/ui/theme_gallery.rs:837
 msgid "Adjusted from {ratio}:1"
 msgstr "{ratio}:1에서 조정됨"
 
-#: app/src/ui/theme_gallery.rs:931
+#: app/src/ui/theme_gallery.rs:928
 msgid "{name} Copy"
 msgstr "{name} 복사본"
 
-#: app/src/ui/theme_gallery.rs:939
+#: app/src/ui/theme_gallery.rs:936
 msgid "Save as New Theme"
 msgstr "새 테마로 저장"
 
-#: app/src/ui/theme_gallery.rs:943
+#: app/src/ui/theme_gallery.rs:940
 msgid "Export"
 msgstr "내보내기"
 
-#: app/src/ui/theme_gallery.rs:948
+#: app/src/ui/theme_gallery.rs:945
 msgid "Reset"
 msgstr "초기화"
 
-#: app/src/ui/theme_gallery.rs:989
+#: app/src/ui/theme_gallery.rs:986
 msgid "Export Theme"
 msgstr "테마 내보내기"
 
-#: app/src/ui/theme_gallery.rs:1004
+#: app/src/ui/theme_gallery.rs:1001
 msgid "Theme exported"
 msgstr "테마를 내보냈습니다"
 
-#: app/src/ui/theme_gallery.rs:1006
+#: app/src/ui/theme_gallery.rs:1003
 msgid "Could not export the theme: {reason}"
 msgstr "테마를 내보낼 수 없습니다: {reason}"
 
-#: app/src/ui/theme_gallery.rs:1028
+#: app/src/ui/theme_gallery.rs:1025
 msgid "Theme saved"
 msgstr "테마를 저장했습니다"
 
-#: app/src/ui/theme_gallery.rs:1031
+#: app/src/ui/theme_gallery.rs:1028
 msgid "Could not save the theme: {reason}"
 msgstr "테마를 저장할 수 없습니다: {reason}"
 
-#: app/src/ui/theme_gallery.rs:1086
+#: app/src/ui/theme_gallery.rs:1083
 msgid "Customize {name}"
 msgstr "{name} 사용자 지정"
 
@@ -9177,68 +9179,68 @@ msgstr "{account}을(를) 제거했습니다"
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}을(를) 제거할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:4161 app/src/ui/window.rs:4259
+#: app/src/ui/window.rs:4162 app/src/ui/window.rs:4260
 msgid "Assistant"
 msgstr "도우미"
 
-#: app/src/ui/window.rs:4169
+#: app/src/ui/window.rs:4170
 msgid "Add Account…"
 msgstr "계정 추가…"
 
-#: app/src/ui/window.rs:4170
+#: app/src/ui/window.rs:4171
 msgid "New Smart Mailbox…"
 msgstr "새 스마트 메일함…"
 
-#: app/src/ui/window.rs:4182
+#: app/src/ui/window.rs:4183
 msgid "Customize Mailboxes…"
 msgstr "메일함 사용자 지정…"
 
-#: app/src/ui/window.rs:4186 app/src/ui/window/shortcuts.rs:1062
+#: app/src/ui/window.rs:4187 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
-#: app/src/ui/window.rs:4195 app/src/ui/window.rs:4197
+#: app/src/ui/window.rs:4196 app/src/ui/window.rs:4198
 msgid "Main Menu"
 msgstr "기본 메뉴"
 
-#: app/src/ui/window.rs:4271 app/src/ui/window.rs:4272
+#: app/src/ui/window.rs:4272 app/src/ui/window.rs:4273
 msgid "Dock"
 msgstr "독"
 
-#: app/src/ui/window.rs:4352
+#: app/src/ui/window.rs:4353
 msgid "Open a conversation first."
 msgstr "먼저 대화를 여세요."
 
-#: app/src/ui/window.rs:4406
+#: app/src/ui/window.rs:4407
 msgid "Add a mail account first"
 msgstr "먼저 메일 계정을 추가하세요"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4727
+#: app/src/ui/window.rs:4728
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account}의 캘린더와 연락처가 연결되었습니다."
 
-#: app/src/ui/window.rs:4843
+#: app/src/ui/window.rs:4844
 msgid "Open a message from the person first"
 msgstr "먼저 해당 사람의 메시지를 여세요"
 
-#: app/src/ui/window.rs:5033
+#: app/src/ui/window.rs:5034
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:5035 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:5036 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "다시 시작"
 
-#: app/src/ui/window.rs:5100
+#: app/src/ui/window.rs:5101
 msgid "Show Rules"
 msgstr "규칙 표시"
 
-#: app/src/ui/window.rs:5126
+#: app/src/ui/window.rs:5127
 msgid "Messages That Will Not Download"
 msgstr "다운로드할 수 없는 메시지"
 
-#: app/src/ui/window.rs:5128
+#: app/src/ui/window.rs:5129
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12553,7 +12555,7 @@ msgstr "아직 응답 없음"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4349
+#: client/src/compose.rs:718 client/src/compose.rs:4360
 msgid "Add at least one recipient."
 msgstr "받는 사람을 한 명 이상 추가하세요."
 
@@ -12713,7 +12715,7 @@ msgstr "내일"
 msgid "%H:%M"
 msgstr "%H:%M"
 
-#: client/src/format.rs:41 client/src/format.rs:244
+#: client/src/format.rs:41 client/src/format.rs:248
 msgid "Yesterday"
 msgstr "어제"
 
@@ -12757,7 +12759,7 @@ msgstr "%-m월 %-d일 %a"
 msgid "%a, %-d %b %Y"
 msgstr "%Y년 %-m월 %-d일 %a"
 
-#: client/src/format.rs:95 client/src/format.rs:247
+#: client/src/format.rs:95 client/src/format.rs:251
 msgid "%A, %-d %B %Y"
 msgstr "%Y년 %-m월 %-d일 %A"
 
@@ -12785,31 +12787,31 @@ msgstr "{when}에 보내기"
 msgid "In 1 Hour"
 msgstr "1시간 후"
 
-#: client/src/format.rs:177
+#: client/src/format.rs:181
 msgid "Tonight at 21:00"
 msgstr "오늘 밤 21:00"
 
-#: client/src/format.rs:181
+#: client/src/format.rs:185
 msgid "Tomorrow at 08:00"
 msgstr "내일 08:00"
 
-#: client/src/format.rs:188
+#: client/src/format.rs:192
 msgid "Monday at 08:00"
 msgstr "월요일 08:00"
 
-#: client/src/format.rs:214
+#: client/src/format.rs:218
 msgid "{date} · {start}"
 msgstr "{date} · {start}"
 
-#: client/src/format.rs:246
+#: client/src/format.rs:250
 msgid "%A, %-d %B"
 msgstr "%-m월 %-d일 %A"
 
-#: client/src/format.rs:263
+#: client/src/format.rs:267
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
-#: client/src/format.rs:342
+#: client/src/format.rs:346
 msgid "Slate"
 msgstr "청회색"
 

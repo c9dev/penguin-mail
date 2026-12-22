@@ -882,7 +882,6 @@ impl Editor {
         }
     }
 
-    /// Holds the selection, or the writer's words above the signature and history.
     /// Where the writer's own words end: above the signature and the history
     /// they unfolded.
     fn writing_end(&self, signature: &str, separator: bool) -> Result<gtk::TextIter, String> {
@@ -954,6 +953,7 @@ impl Editor {
         }
     }
 
+    /// Holds the selection, or the writer's words above the signature and history.
     pub fn hold_writing(&self, signature: &str, separator: bool) -> Result<Held, String> {
         let buffer = &self.buffer;
         let (start, end) = if let Some(bounds) = buffer.selection_bounds() {
@@ -1443,7 +1443,10 @@ impl Editor {
                 richbuffer::read_until(&self.buffer, &self.anchors.borrow(), at.line() + 1)
                     .to_markdown()
             }
-            ComposeFormat::Markdown => self.buffer.text(&self.buffer.start_iter(), &at, false).into(),
+            ComposeFormat::Markdown => self
+                .buffer
+                .text(&self.buffer.start_iter(), &at, false)
+                .into(),
         };
         Some(words.trim_end().to_string())
     }
@@ -1465,7 +1468,9 @@ impl Editor {
             }
             ComposeFormat::Rich => {
                 let blocks = RichBody::from_markdown(&words).blocks.len() as i32;
-                let mut at = buffer.iter_at_line(blocks.saturating_sub(1)).unwrap_or(buffer.start_iter());
+                let mut at = buffer
+                    .iter_at_line(blocks.saturating_sub(1))
+                    .unwrap_or(buffer.start_iter());
                 if blocks > 0 {
                     at.forward_to_line_end();
                 }

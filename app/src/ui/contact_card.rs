@@ -168,11 +168,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, person: Person, chose: impl Fn(Ch
     };
 
     let write = button(&gettext("New Message"), "mail-message-new-symbolic");
-    let (chosen, address, closing) = (
-        Rc::clone(&chose),
-        person.email.clone(),
-        dialog.downgrade(),
-    );
+    let (chosen, address, closing) = (Rc::clone(&chose), person.email.clone(), dialog.downgrade());
     write.connect_clicked(move |_| {
         if let Some(closing) = closing.upgrade() {
             closing.close();

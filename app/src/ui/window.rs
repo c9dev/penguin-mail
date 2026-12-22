@@ -4135,6 +4135,7 @@ impl MainWindow {
                 // must not vanish with the window: nothing else would
                 // queue it (AGENTS.md "Late answers", carried from Task 4).
                 win.calendar.commit_all_now();
+                win.contacts.send_held_deletes();
                 app.forget_window(&win);
             }
             glib::Propagation::Proceed
