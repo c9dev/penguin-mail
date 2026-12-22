@@ -33,6 +33,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A message with many inline pictures no longer freezes the window each time it draws.
 - A reply that arrives while you have its conversation open opens, and a Mark as Read delay no longer marks it read before you see it.
 - A reply quotes the words it answers exactly. Numbers such as "15. März", asterisks, underscores, backslashes and angle brackets stay as written.
+- The order card shows the order number in Portuguese, Spanish, French, German, Italian, Polish, Romanian, Russian, Turkish and Ukrainian.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
