@@ -171,6 +171,7 @@ struct ComposerWindow: View {
             made.reopen = { core.openComposer($0, unsaved: true) }
             made.chooseFiles = { await FilePanels.attach() }
             made.choosePictures = { await FilePanels.pictures() }
+            made.quickLook = { url, closed in QuickLook.shared.show(url, closed: closed) }
             core.composers.add(made, reveal: {
                 NSApp.activate()
                 window?.makeKeyAndOrderFront(nil)

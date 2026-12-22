@@ -287,14 +287,8 @@ mac_has = [
     "Could not paste the image",
 ]
 
-[files."app/src/ui/composer/files.rs"]
-why = "missing: the Mac composer cannot open or preview a file attached to the message being written; its chips only remove."
-missing = [
-    "{file}, preview",
-]
-
 [files."app/src/ui/composer/mod.rs"]
-why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), with GTK tooltip/key wording differing; missing: the Mac body (BodyStyle.swift, ffi BodySpan) has no font, size, text or highlight color, underline or alignment, no folded quote or forwarded original with its remove button (docs follow-up J22), no attachment count/size summary or click-to-open of an attached file, and the Add Link popover takes only the URL, not the link's words."
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), with GTK tooltip/key wording differing; missing: the Mac body (BodyStyle.swift, ffi BodySpan) has no font, size, text or highlight color, underline or alignment, no folded quote or forwarded original with its remove button (docs follow-up J22), no attachment count/size summary, and the Add Link popover takes only the URL, not the link's words."
 mac_has = [
     "Add a Link",
     "Add a recipient this computer can encrypt to.",
@@ -787,7 +781,6 @@ missing = [
 why = "mac_has: attachments open in Quick Look (which offers Open With and drag out), save singly or Save Attachments, through AttachmentFiles.swift and QuickLook.swift."
 mac_has = [
     "Open in Another Program",
-    "{file}, preview",
 ]
 
 [files."app/src/ui/window/attention.rs"]

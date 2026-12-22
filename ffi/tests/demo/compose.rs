@@ -921,6 +921,47 @@ fn send_as_plain_text_sends_no_html() {
 }
 
 #[test]
+fn a_draft_file_previews_from_its_own_bytes_and_the_copy_goes_after() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let draft = blank(&mut running, account);
+        let file = mailrs_ffi::AttachmentFile {
+            filename: "plan.txt".into(),
+            mime_type: "text/plain".into(),
+            data: b"the plan as attached".to_vec(),
+            content_id: None,
+        };
+        let preview = |running: &mut Running, composer: u64| {
+            let (mail, file) = (Arc::clone(&running.mail), file.clone());
+            match running.wait(30, mail.preview_draft_file(composer, file)) {
+                Ok(mailrs_ffi::PreviewData::File { path }) => Ok(std::path::PathBuf::from(path)),
+                other => Err(other),
+            }
+        };
+        let path = preview(&mut running, draft.composer).expect("a copy is written");
+        assert_eq!(std::fs::read(&path).unwrap(), b"the plan as attached", "{mode:?}");
+        assert!(path.file_name().unwrap().to_string_lossy().starts_with("plan"), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let forgotten = path.to_string_lossy().into_owned();
+        running
+            .wait(30, mail.forget_draft_preview(draft.composer, forgotten))
+            .unwrap();
+        assert!(!path.exists(), "{mode:?}: Quick Look closed, the copy goes");
+
+        let kept = preview(&mut running, draft.composer).expect("a second copy");
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.close_composer(draft.clone())).unwrap();
+        assert!(!kept.exists(), "{mode:?}: the composer closed, its copies go");
+        assert!(
+            matches!(preview(&mut running, draft.composer), Err(Err(FfiError::Closed))),
+            "{mode:?}: a closed composer previews nothing"
+        );
+    }
+}
+
+#[test]
 fn a_read_receipt_reaches_the_saved_draft() {
     for mode in BOTH {
         let _demo = demo_lock();

@@ -1021,6 +1021,31 @@ public final class ComposeModel {
         }
     }
 
+    /// Shows a scratch copy in Quick Look and calls `closed` once its panel
+    /// closes. The host sets it.
+    public var quickLook: (URL, @escaping @MainActor () -> Void) -> Void = { _, _ in }
+
+    /// Opens the file at `index` in Quick Look, from the bytes the draft
+    /// carries, so what shows is what goes out even when the file on disk
+    /// changed since. Rust writes the copy and deletes it after.
+    public func previewAttachment(at index: Int) async {
+        guard attachments.indices.contains(index) else { return }
+        let (file, composer, mail) = (attachments[index], base.composer, mail)
+        guard let shown = try? await mail.previewDraftFile(composer: composer, file: file), !stopped else {
+            return
+        }
+        switch shown {
+        case .file(let path):
+            quickLook(URL(fileURLWithPath: path)) {
+                Task { try? await mail.forgetDraftPreview(composer: composer, path: path) }
+            }
+        case .failed(let line):
+            notice = line
+        case .message:
+            break
+        }
+    }
+
     public func removeAttachment(at index: Int) {
         guard attachments.indices.contains(index) else { return }
         let removed = attachments.remove(at: index)

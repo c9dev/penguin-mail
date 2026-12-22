@@ -348,8 +348,19 @@ public struct ComposeView: View {
             HStack {
                 ForEach(Array(model.attachments.enumerated()), id: \.offset) { index, file in
                     HStack(spacing: 4) {
-                        Image(systemName: "doc")
-                        Text(file.filename).lineLimit(1)
+                        // The file's name opens it in Quick Look, as a
+                        // file in a received message does.
+                        Button {
+                            Task { await model.previewAttachment(at: index) }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "doc")
+                                Text(file.filename).lineLimit(1)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .help(fill(tr("{file}, preview"), ["file": file.filename]))
+                        .accessibilityLabel(fill(tr("{file}, preview"), ["file": file.filename]))
                         Button {
                             model.removeAttachment(at: index)
                         } label: {

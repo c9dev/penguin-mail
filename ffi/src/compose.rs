@@ -35,7 +35,9 @@ use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::richtext::RichBody;
 use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature, Unkept};
 use mailrs_client::settings::{AccountUse, ComposeFormat, Settings};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, gettext, with_reason};
+
+use crate::PreviewData;
 use mailrs_domain::{Account, AccountId, Address, MessageMeta};
 
 use crate::listing::ThreadKey;
@@ -376,6 +378,10 @@ pub(crate) struct Composer {
     /// The Send Later row a held message was called back from, for this
     /// composer. Closed unchanged, the message goes back to the server.
     reopened: Cell<Option<i64>>,
+    /// Scratch copies of the draft's files that Quick Look shows. A draft
+    /// may hold private files not yet sent, so they go when the composer
+    /// closes.
+    scratch: mailrs_client::attachments::scratch::Scratch,
 }
 
 /// The composers Swift has open, the messages inside their Undo delay, and
@@ -534,6 +540,7 @@ impl Composing {
             keys: crate::protection::Keys::default(),
             locked: RefCell::default(),
             reopened: Cell::new(None),
+            scratch: Default::default(),
         });
         let mut composers = self.composers.borrow_mut();
         composers.insert(data.composer, composer);
@@ -610,7 +617,11 @@ impl Composing {
     }
 
     fn close(&self, composer: u64) -> Option<Rc<Composer>> {
-        self.composers.borrow_mut().remove(&composer)
+        let closed = self.composers.borrow_mut().remove(&composer);
+        if let Some(closed) = &closed {
+            closed.scratch.forget_all();
+        }
+        closed
     }
 }
 
@@ -1498,6 +1509,72 @@ impl PenguinMail {
             Box::pin(async move {
                 if let Some(composer) = owned.composing.close(draft.composer) {
                     saving::delete(&owned.core, composer.saving.discard());
+                }
+                Ok(())
+            })
+        })
+        .await?
+    }
+
+    /// Writes `file`, attached to the draft of `composer`, to a scratch
+    /// copy for Quick Look: its path, or why it cannot be shown. The copy
+    /// holds the bytes the draft carries, even when the file on disk
+    /// changed since. It goes when Swift forgets it or the composer closes.
+    pub async fn preview_draft_file(
+        &self,
+        composer: u64,
+        file: AttachmentFile,
+    ) -> Result<PreviewData, FfiError> {
+        self.run(move |owned| -> Answer<PreviewData> {
+            Box::pin(async move {
+                let open = owned.composing.composers.borrow().get(&composer).cloned();
+                let open = open.ok_or(FfiError::Closed)?;
+                let (dir, name) = (owned.previews.clone(), file.filename.clone());
+                let written = owned
+                    .core
+                    .call(async move {
+                        Ok::<_, anyhow::Error>(
+                            tokio::task::spawn_blocking(move || {
+                                mailrs_client::attachments::scratch::write(&dir, &name, &file.data)
+                            })
+                            .await??,
+                        )
+                    })
+                    .await;
+                let path = match written {
+                    Ok(path) => path,
+                    Err(err) => {
+                        return Ok(PreviewData::Failed {
+                            line: with_reason(
+                                &gettext("Could not open {file}: {reason}"),
+                                &err,
+                                &[("file", &file.filename)],
+                            ),
+                        });
+                    }
+                };
+                // A composer closed while the copy was written takes it along.
+                if !owned.composing.composers.borrow().contains_key(&composer) {
+                    let _ = std::fs::remove_file(&path);
+                    return Err(FfiError::Closed);
+                }
+                open.scratch.kept(path.clone(), false);
+                Ok(PreviewData::File {
+                    path: path.to_string_lossy().into_owned(),
+                })
+            })
+        })
+        .await?
+    }
+
+    /// Deletes the scratch copy at `path` once Quick Look closed. Only a
+    /// copy this composer wrote goes.
+    pub async fn forget_draft_preview(&self, composer: u64, path: String) -> Result<(), FfiError> {
+        self.run(move |owned| -> Answer<()> {
+            Box::pin(async move {
+                let open = owned.composing.composers.borrow().get(&composer).cloned();
+                if let Some(open) = open {
+                    open.scratch.forget(std::path::Path::new(&path));
                 }
                 Ok(())
             })

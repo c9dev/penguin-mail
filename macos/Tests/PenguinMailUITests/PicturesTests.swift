@@ -136,6 +136,29 @@ struct PicturesTests {
         #expect(plain.items.isEmpty, "no picture there")
     }
 
+    @Test func anAttachedFileOpensInQuickLookFromTheDraftsBytes() async throws {
+        let url = try file("plan.txt", Data("as attached".utf8))
+        let (mail, model) = try await opened(html: "")
+        defer { model.stop(); mail.close() }
+        await model.attach([url], inline: false)
+        // The file on disk changes; the draft keeps what was attached.
+        try Data("changed since".utf8).write(to: url)
+        var shown: URL?
+        var closed: (@MainActor () -> Void)?
+        model.quickLook = { url, done in
+            shown = url
+            closed = done
+        }
+        await model.previewAttachment(at: 0)
+        let copy = try #require(shown)
+        #expect(copy != url, "a copy, not the file the writer picked")
+        #expect(try String(contentsOf: copy, encoding: .utf8) == "as attached")
+        closed?()
+        try await until("the copy goes") { !FileManager.default.fileExists(atPath: copy.path) }
+        await model.previewAttachment(at: 5)
+        #expect(shown == copy, "no file there, nothing shows")
+    }
+
     @Test func aDroppedNonPictureAttaches() async throws {
         let (mail, model) = try await opened(html: "")
         defer { model.stop(); mail.close() }
