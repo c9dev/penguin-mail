@@ -224,12 +224,22 @@ pub fn ics(b: &Booking, now: EpochMillis) -> Option<String> {
     );
     let created = DateTime::from_timestamp(now / 1000, 0)?.format("%Y%m%dT%H%M%SZ");
     for event in events {
-        let (start, day) = stamp(&event.start);
+        // A stay with an hour on one end and none on the other is all day.
+        let dated = |z: &Zoned| Zoned {
+            date_only: true,
+            ..z.clone()
+        };
+        let all_day = event.start.date_only || event.end.as_ref().is_some_and(|e| e.date_only);
+        let (start, end) = match all_day {
+            true => (dated(&event.start), event.end.as_ref().map(dated)),
+            false => (event.start.clone(), event.end.clone()),
+        };
+        let (start, day) = stamp(&start);
         out.push_str("BEGIN:VEVENT\r\n");
         out.push_str(&format!("UID:{}\r\nDTSTAMP:{created}\r\n", event.uid));
         let value = if day { ";VALUE=DATE" } else { "" };
         out.push_str(&format!("DTSTART{value}:{start}\r\n"));
-        match (&event.end, day) {
+        match (&end, day) {
             (Some(end), _) => out.push_str(&format!("DTEND{value}:{}\r\n", stamp(end).0)),
             (None, true) => {}
             // A visit with no end lasts an hour.
@@ -267,7 +277,8 @@ pub fn remind_at(b: &Booking, now: EpochMillis) -> Option<EpochMillis> {
         _ => return None,
     };
     let day: NaiveDate = DateTime::from_timestamp(date.local, 0)?.date_naive();
-    let at = (day - chrono::Days::new(before))
+    let at = day
+        .checked_sub_days(chrono::Days::new(before))?
         .and_hms_opt(9, 0, 0)?
         .and_local_timezone(Local)
         .earliest()?
@@ -411,5 +422,44 @@ mod tests {
             "a date gone by reminds in an hour"
         );
         assert!(ics(&bill, now).is_none());
+    }
+
+    #[test]
+    fn a_stay_with_a_check_out_hour_but_no_check_in_hour_is_all_day() {
+        let stay = booking(Kind::Stay(Stay {
+            place: Place {
+                name: "Casa".into(),
+                address: None,
+                geo: None,
+            },
+            check_in: Some(at("2026-10-15", None)),
+            check_out: Some(at("2026-10-18T11:00", None)),
+            ..Default::default()
+        }));
+        let text = ics(&stay, 1_796_040_000_000).unwrap();
+        assert!(text.contains("DTSTART;VALUE=DATE:20261015\r\nDTEND;VALUE=DATE:20261018\r\n"));
+    }
+
+    #[test]
+    fn a_due_date_at_the_edge_of_time_gives_no_reminder() {
+        use crate::booking::Bill;
+        let due = Zoned {
+            local: chrono::NaiveDate::MIN
+                .and_hms_opt(0, 0, 0)
+                .unwrap()
+                .and_utc()
+                .timestamp(),
+            at: None,
+            zone: Zone::Unknown,
+            date_only: true,
+        };
+        let bill = booking(Kind::Bill(Bill {
+            biller: "Lume".into(),
+            amount: None,
+            due: Some(due),
+            paid: false,
+        }));
+        assert_eq!(remind_at(&bill, 1_796_040_000_000), None);
+        assert!(time::parse("-262143-01-01").is_none());
     }
 }

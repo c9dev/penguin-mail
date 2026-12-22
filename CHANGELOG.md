@@ -40,6 +40,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - An invitation that starts in the hour the clocks skip, such as 01:30 on the night Lisbon goes forward, shows its time and can be added to the calendar. A repeat of every weekday sent as a daily rule reads "Every Monday, Tuesday, Wednesday, Thursday and Friday", and the second Tuesday sent as BYSETPOS reads "Every month on the second Tuesday".
 - Flights of airlines whose code has a digit, such as easyJet U2, Wizz Air W6 and JetBlue B6, show their right number, and their boarding passes show a flight.
 - A notice that says "avant le 15 juil. 2026" now gives July, not June, and dates written "15 de dezembro de 2026" are read. Looking for a code in a very long notice no longer takes seconds.
+- Add to Calendar for a hotel stay that gives a check-out hour but no check-in hour makes a stay of all its days, and a bill with a date at the edge of time no longer closes Penguin Mail when you press Remind.
 
 ## 1.1.2 (2026-12-20)
 
