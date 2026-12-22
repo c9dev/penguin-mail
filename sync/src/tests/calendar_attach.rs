@@ -480,7 +480,10 @@ async fn a_file_taken_off_while_it_uploads_is_neither_attached_nor_shared() {
     copy.send(account_id).await.unwrap();
 
     let shares = h.fake.with(|s| s.drive_shares.clone());
-    assert!(shares.is_empty(), "shared a file the person took off: {shares:?}");
+    assert!(
+        shares.is_empty(),
+        "shared a file the person took off: {shares:?}"
+    );
     let on_google = on_google(&h, "pmreview0123").unwrap();
     assert!(on_google.attachments.unwrap_or_default().is_empty());
     let kept = stored(&h, "pmreview0123").await.unwrap();

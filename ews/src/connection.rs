@@ -129,10 +129,7 @@ impl Body for Upload {
             return Poll::Ready(None);
         }
         let piece = this.data.split_to(this.data.len().min(CHUNK));
-        let mut progress = this
-            .progress
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
+        let mut progress = this.progress.lock().unwrap_or_else(PoisonError::into_inner);
         progress.last = Instant::now();
         progress.done = this.data.is_empty();
         Poll::Ready(Some(Ok(Frame::data(piece))))
@@ -278,8 +275,11 @@ async fn exchange(
             progress: Arc::clone(&progress),
         })
         .map_err(|e| Attempt::Fail(network(e)))?;
-    let timed_out =
-        || Attempt::Fail(EwsError::Network("the server did not answer in time".into()));
+    let timed_out = || {
+        Attempt::Fail(EwsError::Network(
+            "the server did not answer in time".into(),
+        ))
+    };
     tokio::time::timeout(IDLE_LIMIT, sender.ready())
         .await
         .map_err(|_| timed_out())?

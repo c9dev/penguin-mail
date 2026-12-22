@@ -52,12 +52,11 @@ async fn two_edits_the_first_turned_down(h: &Harness) -> CalendarCopy<Connected>
     for id in ["a", "b"] {
         let account = h.account_id;
         let id = id.to_string();
-        let mut mine = h
-            .db
-            .read(move |c| mailrs_store::calendar::event(c, account, "primary", &id))
-            .await
-            .unwrap()
-            .unwrap();
+        let mut mine =
+            h.db.read(move |c| mailrs_store::calendar::event(c, account, "primary", &id))
+                .await
+                .unwrap()
+                .unwrap();
         mine.title = format!("{}, mine", mine.id);
         copy.save(h.account_id, mine).await.unwrap();
     }
@@ -65,8 +64,11 @@ async fn two_edits_the_first_turned_down(h: &Harness) -> CalendarCopy<Connected>
         title: "Theirs".into(),
         ..event("a")
     });
-    h.fake
-        .fail_call("calendar.events.patch", 1, GmailError::Network("gone".into()));
+    h.fake.fail_call(
+        "calendar.events.patch",
+        1,
+        GmailError::Network("gone".into()),
+    );
     copy
 }
 
@@ -78,7 +80,12 @@ async fn a_dropped_change_is_told_when_a_later_one_of_the_pass_fails() {
         .refresh_due(&[h.account_id], NOW + READ_EVERY_OPEN, true)
         .await
         .unwrap();
-    assert_eq!(refreshed.turned_down.len(), 1, "{:?}", refreshed.turned_down);
+    assert_eq!(
+        refreshed.turned_down.len(),
+        1,
+        "{:?}",
+        refreshed.turned_down
+    );
     assert_eq!(refreshed.turned_down[0].event, "a");
 }
 #[tokio::test]

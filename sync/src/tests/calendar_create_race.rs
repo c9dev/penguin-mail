@@ -61,10 +61,7 @@ async fn edit_held_during_a_create(h: &Harness) -> (CalendarCopy<Connected>, Hel
     let edit = async {
         create.entered().await;
         let held = copy
-            .hold(
-                account_id,
-                vec![Step::Save(dentist(&id, "Dentist, moved"))],
-            )
+            .hold(account_id, vec![Step::Save(dentist(&id, "Dentist, moved"))])
             .await
             .unwrap();
         create.release();
@@ -106,9 +103,17 @@ async fn an_edit_held_while_its_create_lands_goes_to_the_id_the_provider_gave() 
     assert_ne!(on_google[0].id, local);
     let kept = rows(&h).await;
     assert_eq!(kept.len(), 1, "{kept:?}");
-    assert_eq!(kept[0], (on_google[0].id.clone(), "Dentist, moved".into(), false));
+    assert_eq!(
+        kept[0],
+        (on_google[0].id.clone(), "Dentist, moved".into(), false)
+    );
     let account = h.account_id;
-    assert!(h.db.read(move |c| store::queued(c, account)).await.unwrap().is_empty());
+    assert!(
+        h.db.read(move |c| store::queued(c, account))
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[tokio::test]
@@ -121,7 +126,11 @@ async fn undo_after_the_create_landed_leaves_the_event_as_created_and_no_ghost()
     assert_eq!(on_google.len(), 1);
     assert_eq!(on_google[0].title, "Dentist");
     let kept = rows(&h).await;
-    assert_eq!(kept, [(on_google[0].id.clone(), "Dentist".into(), false)], "no row under {local}");
+    assert_eq!(
+        kept,
+        [(on_google[0].id.clone(), "Dentist".into(), false)],
+        "no row under {local}"
+    );
     assert!(copy.send(h.account_id).await.unwrap().is_empty());
     assert_eq!(h.fake.with(|s| s.calendar_events.len()), 1);
 }

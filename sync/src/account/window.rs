@@ -256,9 +256,7 @@ impl AccountSync {
         // A label server lists per label even when it keeps refs: its
         // ids do not say which mailbox holds a message.
         // An Exchange item id says nothing of its folder either.
-        if self.renames()
-            && !self.mail.capabilities().labels
-            && !matches!(server, AnyMail::Ews(_))
+        if self.renames() && !self.mail.capabilities().labels && !matches!(server, AnyMail::Ews(_))
         {
             let members = mailboxes_holding(&listed);
             return Ok((listed, members));

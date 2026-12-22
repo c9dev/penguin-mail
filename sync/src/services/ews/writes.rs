@@ -115,7 +115,11 @@ impl Ews {
             // count cannot be matched to the messages, so the next look
             // finds them where they are.
             if new.len() != ids.len() {
-                tracing::warn!(sent = ids.len(), answered = new.len(), "a move answered another number of ids");
+                tracing::warn!(
+                    sent = ids.len(),
+                    answered = new.len(),
+                    "a move answered another number of ids"
+                );
                 return Ok(Vec::new());
             }
             return Ok(ids

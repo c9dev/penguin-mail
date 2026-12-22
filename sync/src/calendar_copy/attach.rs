@@ -167,7 +167,11 @@ impl<A: Accounts> CalendarCopy<A> {
         // off the event meanwhile. Such a file is neither attached nor
         // shared, and its copy in Drive goes if this pass made it.
         let seq = change.seq;
-        if let Some(now) = self.db.read(move |c| store::queued_attachments(c, seq)).await? {
+        if let Some(now) = self
+            .db
+            .read(move |c| store::queued_attachments(c, seq))
+            .await?
+        {
             let wanted: Vec<&str> = now.iter().filter_map(|f| f.waiting.as_deref()).collect();
             let (mut kept, mut kept_paths) = (Vec::new(), Vec::new());
             for (file, path) in files.into_iter().zip(paths) {

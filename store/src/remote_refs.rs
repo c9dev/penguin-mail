@@ -123,9 +123,7 @@ pub fn resolve(
     })?;
     for row in rows {
         let (id, remote) = row?;
-        if Location::parse(&id).is_some()
-            || (remote != id && Location::parse(&remote).is_none())
-        {
+        if Location::parse(&id).is_some() || (remote != id && Location::parse(&remote).is_none()) {
             found.entry(id).or_insert(Resolved::Stale);
         }
     }

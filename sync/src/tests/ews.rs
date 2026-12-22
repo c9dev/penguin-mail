@@ -634,7 +634,14 @@ async fn engine_with_a_stored_message() -> (FakeServer, Arc<crate::AccountSync>,
     let listed = sync.services().mail.mailboxes().await.unwrap();
     db.write(move |c| {
         for m in listed {
-            mailboxes::upsert(c, account_id, &RemoteMailbox { kind: MailboxKind::System, ..m })?;
+            mailboxes::upsert(
+                c,
+                account_id,
+                &RemoteMailbox {
+                    kind: MailboxKind::System,
+                    ..m
+                },
+            )?;
         }
         let meta = MessageMeta {
             account_id,
@@ -680,9 +687,14 @@ async fn an_archived_message_keeps_its_id_and_undo_names_the_new_item() {
     let (fake, sync, db) = engine_with_a_stored_message().await;
     let account_id = sync.account_id();
     let target = [Target::thread(account_id, "ID-A")];
-    sync.change_all(&target, &[MailOp::MoveToRole(Role::Archive)], "Archive", None)
-        .await
-        .unwrap();
+    sync.change_all(
+        &target,
+        &[MailOp::MoveToRole(Role::Archive)],
+        "Archive",
+        None,
+    )
+    .await
+    .unwrap();
     let remote = db
         .read(move |c| remote_refs::remotes_of(c, account_id, &["ID-A".to_string()]))
         .await
@@ -718,9 +730,16 @@ async fn an_archived_message_keeps_its_id_and_undo_names_the_new_item() {
         })
         .await
         .unwrap();
-    assert!(looked.changes.iter().all(|c| !matches!(c, RemoteChange::Deleted { .. })));
+    assert!(
+        looked
+            .changes
+            .iter()
+            .all(|c| !matches!(c, RemoteChange::Deleted { .. }))
+    );
     let ids = db
-        .read(move |c| messages::existing_ids(c, account_id, &["ID-A".to_string(), "ID-NEW".to_string()]))
+        .read(move |c| {
+            messages::existing_ids(c, account_id, &["ID-A".to_string(), "ID-NEW".to_string()])
+        })
         .await
         .unwrap();
     assert!(ids.contains("ID-A") && !ids.contains("ID-NEW"));
