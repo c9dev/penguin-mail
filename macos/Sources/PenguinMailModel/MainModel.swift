@@ -764,8 +764,9 @@ public final class MainModel {
             }
         } while sidebarAgain
         // The banner counts Follow Up as the sidebar does, so it follows
-        // the same reads.
-        await refreshFollowUpBanner()
+        // the same reads. It goes on its own, so a caller that acts on the
+        // new sidebar, such as a saved smart mailbox, does not wait on it.
+        Task { await refreshFollowUpBanner() }
     }
 
     /// The sidebar's row for `key`, while it lists one.
