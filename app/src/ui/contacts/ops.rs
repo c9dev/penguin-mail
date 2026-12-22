@@ -49,7 +49,7 @@ pub async fn save(
     }
     let book = app.core.contacts();
     if original.is_none() {
-        // The editor sends its own key; a contact put back after a delete has none.
+        // The editor sends its own key; a person saved from mail has none.
         fields
             .creation_key
             .get_or_insert_with(|| glib::uuid_string_random().to_string());
