@@ -107,6 +107,8 @@ pub(crate) fn run() {
             "a save keeps the text typeable and the focus in it",
             a_save_keeps_the_text_typeable_and_the_focus_in_it,
         ),
+        // The file is held back with a named pipe, which Windows lacks.
+        #[cfg(unix)]
         (
             "a send waits for a file still being read",
             a_send_waits_for_a_file_still_being_read,
@@ -293,6 +295,7 @@ fn a_save_keeps_the_text_typeable_and_the_focus_in_it() {
     c.window().destroy();
 }
 
+#[cfg(unix)]
 fn a_send_waits_for_a_file_still_being_read() {
     let fifo = std::env::temp_dir().join(format!("penguin-read-{}.txt", std::process::id()));
     let _ = std::fs::remove_file(&fifo);
