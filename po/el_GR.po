@@ -3860,7 +3860,7 @@ msgstr "Καλυμμένη"
 
 #: app/src/ui/composer/mod.rs:657 app/src/ui/composer/mod.rs:658
 #: app/src/ui/rules.rs:492 app/src/ui/rules.rs:521
-#: app/src/ui/thread_list/sort.rs:55
+#: app/src/ui/thread_list/sort.rs:57
 msgid "From"
 msgstr "Από"
 
@@ -3877,7 +3877,7 @@ msgid "Bcc"
 msgstr "Κρυφή κοιν."
 
 #: app/src/ui/composer/mod.rs:698 app/src/ui/templates.rs:193
-#: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:285
+#: app/src/ui/thread_list/sort.rs:58 app/src/ui/vacation.rs:285
 msgid "Subject"
 msgstr "Θέμα"
 
@@ -4456,7 +4456,7 @@ msgstr "Ομάδα"
 msgid "Add date"
 msgstr "Προσθήκη ημερομηνίας"
 
-#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:55
 msgid "Date"
 msgstr "Ημερομηνία"
 
@@ -9374,20 +9374,24 @@ msgstr "Α έως Ω"
 msgid "Z to A"
 msgstr "Ω έως Α"
 
-#: app/src/ui/thread_list/sort.rs:64
+#: app/src/ui/thread_list/sort.rs:56
+msgid "Last Received"
+msgstr "Τελευταία λήψη"
+
+#: app/src/ui/thread_list/sort.rs:66
 msgid "Sort By"
 msgstr "Ταξινόμηση κατά"
 
-#: app/src/ui/thread_list/sort.rs:65
+#: app/src/ui/thread_list/sort.rs:67
 msgid "Order"
 msgstr "Σειρά"
 
-#: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
-#: app/src/ui/thread_list/sort.rs:126
+#: app/src/ui/thread_list/sort.rs:71 app/src/ui/thread_list/sort.rs:75
+#: app/src/ui/thread_list/sort.rs:129
 msgid "Sort Messages"
 msgstr "Ταξινόμηση μηνυμάτων"
 
-#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+#: app/src/ui/thread_list/sort.rs:131 app/src/ui/thread_list/sort.rs:132
 msgid "This list can't be sorted"
 msgstr "Αυτή η λίστα δεν μπορεί να ταξινομηθεί"
 

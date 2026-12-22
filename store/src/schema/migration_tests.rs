@@ -1500,7 +1500,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 12]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 13]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1533,7 +1533,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 10]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 11]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1556,7 +1556,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1623,7 +1623,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1713,7 +1713,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1836,7 +1836,7 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
 fn the_task_tables_arrive_beside_the_mail_already_stored() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 2]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 3]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
     )
@@ -1847,4 +1847,53 @@ fn the_task_tables_arrive_beside_the_mail_already_stored() {
     for table in ["task_lists", "tasks", "task_steps"] {
         assert_eq!(rows(&conn, table), 0, "{table}");
     }
+}
+
+/// A reply still being written stops counting as its thread's newest
+/// message, and every thread learns when mail last came in.
+#[test]
+fn threads_get_the_dates_of_their_newest_draft_and_received_message() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..86]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
+             (1, 1, 'SENT', 'Sent', 'folder', 'sent'), (2, 1, 'INBOX', 'Inbox', 'folder', 'inbox'),
+             (3, 1, 'DRAFT', 'Drafts', 'folder', 'drafts');
+         INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'in', 't1', 'ana@example.org', '[]', '[]', 'Hi', 10, 'from Ana', 1, 0, 1),
+                    (1, 'out', 't1', 'me@example.com', '[]', '[]', 'Hi', 50, 'from me', 1, 0, 1),
+                    (1, 'draft', 't1', 'me@example.com', '[]', '[]', 'Hi', 90, 'half a', 1, 0, 1),
+                    (1, 'alone', 't2', 'me@example.com', '[]', '[]', 'Hi', 70, 'new', 1, 0, 1);
+         INSERT INTO message_mailboxes (account_id, message_id, mailbox) VALUES
+             (1, 'in', 2), (1, 'out', 1), (1, 'draft', 3), (1, 'alone', 3);
+         INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, unread, starred, has_attachments) VALUES
+             (1, 't1', 90, 'Hi', 'half a', 'me@example.com', 3, 0, 0, 0), (1, 't2', 70, 'Hi', 'new', 'me@example.com', 1, 0, 0, 0);",
+    )
+    .unwrap();
+    drop(conn);
+    let dates = |conn: &Connection| -> Vec<(i64, i64, i64, String)> {
+        conn.prepare(
+            "SELECT last_message_at, draft_at, received_at, snippet FROM threads ORDER BY id",
+        )
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+    };
+    let wanted = vec![(50, 90, 10, "from me".into()), (70, 70, 70, "new".into())];
+    let conn = open_connection(&path).unwrap();
+    assert_eq!(dates(&conn), wanted);
+    // An older version leaves the columns it does not know at 0, and the
+    // next opening fills them again as far as the thread row tells.
+    conn.execute("UPDATE threads SET draft_at = 0, received_at = 0", [])
+        .unwrap();
+    drop(conn);
+    let conn = open_connection(&path).unwrap();
+    assert_eq!(
+        dates(&conn),
+        [(50, 90, 50, "from me".into()), (70, 70, 70, "new".into())]
+    );
 }

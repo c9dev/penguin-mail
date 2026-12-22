@@ -918,6 +918,16 @@ pub fn is_whole(conn: &Connection, account_id: AccountId, thread_id: &str) -> Re
         .unwrap_or(false))
 }
 
+/// The condition that the message `m` sits in the account's mailbox with
+/// `role`.
+fn in_role(role: &str) -> String {
+    format!(
+        "EXISTS (SELECT 1 FROM message_mailboxes l WHERE l.account_id = m.account_id \
+         AND l.message_id = m.id AND l.mailbox IN (SELECT key FROM mailboxes \
+         WHERE account_id = ?1 AND role = '{role}'))"
+    )
+}
+
 /// Recomputes a thread's summary row and label set from its messages, and
 /// deletes the thread when no messages remain.
 ///
@@ -929,13 +939,13 @@ pub(crate) fn refresh_thread(
     account_id: AccountId,
     thread_id: &str,
 ) -> Result<()> {
-    let (count, last, has_attachments): (i64, Option<i64>, Option<bool>) = conn
+    let (count, has_attachments): (i64, Option<bool>) = conn
         .prepare_cached(
-            "SELECT COUNT(*), MAX(date), MAX(has_attachments) FROM messages \
+            "SELECT COUNT(*), MAX(has_attachments) FROM messages \
              WHERE account_id = ?1 AND thread_id = ?2",
         )?
         .query_row(params![account_id, thread_id], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            Ok((row.get(0)?, row.get(1)?))
         })?;
     if count == 0 {
         conn.execute(
@@ -950,14 +960,18 @@ pub(crate) fn refresh_thread(
              ORDER BY date ASC, id LIMIT 1",
         )?
         .query_row(params![account_id, thread_id], |row| row.get(0))?;
-    let (snippet, from, from_email): (String, String, String) = conn
-        .prepare_cached(
-            "SELECT snippet, COALESCE(from_name, from_addr, ''), COALESCE(from_addr, '') \
-             FROM messages WHERE account_id = ?1 AND thread_id = ?2 \
-             ORDER BY date DESC, id DESC LIMIT 1",
-        )?
+    // A draft is saved again and again while it is written, so it is the
+    // newest message only of a thread that holds nothing else.
+    let (last, snippet, from, from_email): (i64, String, String, String) = conn
+        .prepare_cached(&format!(
+            "SELECT m.date, m.snippet, COALESCE(m.from_name, m.from_addr, ''), \
+             COALESCE(m.from_addr, '') \
+             FROM messages m WHERE m.account_id = ?1 AND m.thread_id = ?2 \
+             ORDER BY {}, m.date DESC, m.id DESC LIMIT 1",
+            in_role("drafts")
+        ))?
         .query_row(params![account_id, thread_id], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?;
     // What the thread's messages carry, and whether one of them sits
     // outside the Trash and Spam, which is what keeps a thread in lists
@@ -977,32 +991,42 @@ pub(crate) fn refresh_thread(
         .query_row(params![account_id, thread_id], |row| {
             Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?;
-    let sent_at: i64 = conn
-        .prepare_cached(
-            "SELECT COALESCE(MAX(m.date), 0) FROM messages m \
-             CROSS JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id \
-             WHERE m.account_id = ?1 AND m.thread_id = ?2 \
-             AND l.mailbox IN (SELECT key FROM mailboxes WHERE account_id = ?1 AND role = 'sent')",
-        )?
-        .query_row(params![account_id, thread_id], |row| row.get(0))?;
+    // Mail to oneself is in the inbox and in Sent, and counts as received.
+    let (sent_at, draft_at, received_at): (i64, i64, Option<i64>) = conn
+        .prepare_cached(&format!(
+            "SELECT COALESCE(MAX(CASE WHEN {sent} THEN m.date END), 0), \
+             COALESCE(MAX(CASE WHEN {draft} THEN m.date END), 0), \
+             MAX(CASE WHEN {inbox} OR NOT ({sent} OR {draft} \
+                 OR COALESCE(lower(m.from_addr) = (SELECT lower(email) FROM accounts \
+                     WHERE id = ?1), 0)) THEN m.date END) \
+             FROM messages m WHERE m.account_id = ?1 AND m.thread_id = ?2",
+            sent = in_role("sent"),
+            draft = in_role("drafts"),
+            inbox = in_role("inbox"),
+        ))?
+        .query_row(params![account_id, thread_id], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        })?;
     let flag_color: Option<String> = conn
         .prepare_cached(NEWEST_FLAG_COLOR)?
         .query_row(params![account_id, thread_id], |row| row.get(0))
         .optional()?;
     conn.prepare_cached(
         "INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, \
-         unread, starred, has_attachments, flag_color, from_email, muted, listed, sent_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15) \
+         unread, starred, has_attachments, flag_color, from_email, muted, listed, sent_at, draft_at, \
+         received_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17) \
          ON CONFLICT (account_id, id) DO UPDATE SET last_message_at = excluded.last_message_at, \
          subject = excluded.subject, snippet = excluded.snippet, from_display = excluded.from_display, \
          message_count = excluded.message_count, unread = excluded.unread, starred = excluded.starred, \
          has_attachments = excluded.has_attachments, flag_color = excluded.flag_color, \
-         from_email = excluded.from_email, muted = excluded.muted, listed = excluded.listed, sent_at = excluded.sent_at",
+         from_email = excluded.from_email, muted = excluded.muted, listed = excluded.listed, sent_at = excluded.sent_at, \
+         draft_at = excluded.draft_at, received_at = excluded.received_at",
     )?
     .execute(params![
         account_id,
         thread_id,
-        last.unwrap_or(0),
+        last,
         subject,
         snippet,
         from,
@@ -1015,6 +1039,8 @@ pub(crate) fn refresh_thread(
         muted,
         listed,
         sent_at,
+        draft_at,
+        received_at.unwrap_or(last),
     ])?;
     // One row per mailbox a message of the thread sits in. `listed` is
     // Gmail's rule for that mailbox's list: the thread shows while one of

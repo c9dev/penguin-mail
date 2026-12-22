@@ -617,10 +617,21 @@ impl ListFilter {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SortBy {
+    /// The newest message, sent or received.
     #[default]
     Date,
+    /// The newest message received, so a reply of one's own leaves the
+    /// conversation where it was.
+    Received,
     From,
     Subject,
+}
+
+impl SortBy {
+    /// Whether the order is by a date rather than a text.
+    pub fn dated(self) -> bool {
+        matches!(self, SortBy::Date | SortBy::Received)
+    }
 }
 
 /// How a stored mailbox is ordered. `reversed` puts the other end first:
@@ -642,7 +653,7 @@ impl ListSort {
 
     /// Whether the first row has the largest key: newest first, or Z to A.
     pub fn descending(self) -> bool {
-        (self.by == SortBy::Date) != self.reversed
+        self.by.dated() != self.reversed
     }
 
     /// Whether ties on the key go by ascending account and id. Reversing
@@ -657,7 +668,7 @@ impl ListSort {
     /// letter sorts after "z": "élia" comes after "zed".
     pub fn text(self, row: &ThreadSummary) -> String {
         match self.by {
-            SortBy::Date => String::new(),
+            SortBy::Date | SortBy::Received => String::new(),
             SortBy::From => row.from.to_lowercase(),
             SortBy::Subject => row.subject.to_lowercase(),
         }
@@ -668,7 +679,8 @@ impl ListSort {
     pub fn cmp(self, a: &ThreadSummary, b: &ThreadSummary) -> std::cmp::Ordering {
         let id = |row: &ThreadSummary| row.message_id.clone().unwrap_or_else(|| row.id.clone());
         let key = match self.by {
-            SortBy::Date => a.last_message_at.cmp(&b.last_message_at),
+            // The store dates a row by the message its order goes by.
+            SortBy::Date | SortBy::Received => a.last_message_at.cmp(&b.last_message_at),
             _ => self.text(a).cmp(&self.text(b)),
         };
         let key = if self.descending() {
