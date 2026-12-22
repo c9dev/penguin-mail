@@ -3113,14 +3113,13 @@ impl MainWindow {
         let sync = self.core.account(account_id);
         let fetches = attachments
             .iter()
-            .enumerate()
-            .any(|(index, a)| held.get(index).is_none() && a.attachment_id.is_some());
+            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
         if fetches && sync.is_none() {
             return;
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments.into_iter().enumerate() {
+            for (index, attachment) in attachments {
                 if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
                     draft.attachments.push(compose::forwarded_file(
                         attachment,

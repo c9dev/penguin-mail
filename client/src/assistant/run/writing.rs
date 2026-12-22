@@ -615,7 +615,11 @@ impl<A: Accounts> Tools<A> {
             draft.subject = made.subject;
         }
         draft.forwarded = made.forwarded;
-        for found in body.attachments {
+        for found in body
+            .files_to_carry()
+            .into_iter()
+            .map(|i| body.attachments[i].clone())
+        {
             let data = self.fetched(&sync, &message_id, &found).await?;
             draft
                 .attachments

@@ -838,6 +838,30 @@ pub struct MessageBody {
     pub read_report: Option<ReadReport>,
 }
 
+impl MessageBody {
+    /// The places in `attachments` of the files a forward or a reopened
+    /// draft sends on. A file inside an attached message (its part path
+    /// starts with that message's and a dot) travels in the message's own
+    /// file, so listing it again would send it twice.
+    pub fn files_to_carry(&self) -> Vec<usize> {
+        let messages: Vec<&str> = self
+            .attachments
+            .iter()
+            .filter(|a| a.mime_type == "message/rfc822")
+            .map(|a| a.part_id.as_str())
+            .collect();
+        (0..self.attachments.len())
+            .filter(|&i| {
+                let part = self.attachments[i].part_id.as_str();
+                !messages.iter().any(|m| {
+                    part.strip_prefix(m)
+                        .is_some_and(|rest| rest.starts_with('.'))
+                })
+            })
+            .collect()
+    }
+}
+
 /// What a message arrived wrapped in: a signature beside the message, or
 /// the message inside ciphertext, under OpenPGP or under S/MIME. The two
 /// standards are read by different engines, so the wrapper names which.

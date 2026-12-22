@@ -28,6 +28,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A signed message no longer shows the card and the text of another account's message that has the same id.
 - A message that was only signed no longer says it arrived encrypted.
 - A saved reply that quotes a forwarded message reopens whole instead of cut at the forward.
+- Forwarding a message that has another message attached, or reopening a draft with one, no longer attaches the files inside that message a second time.
 - A message made of thousands of unclosed links no longer freezes the window while Penguin Mail looks for an unsubscribe link.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.

@@ -71,7 +71,9 @@ pub struct Answering {
     pub text: String,
     pub html: Option<String>,
     pub thread: Vec<MessageMeta>,
-    pub attachments: Vec<mailrs_domain::Attachment>,
+    /// The files a forward sends on, each with its place in the message's
+    /// list of files, which the files an engine opened are numbered by.
+    pub attachments: Vec<(usize, mailrs_domain::Attachment)>,
     /// Whether the message arrived encrypted, which makes the new message
     /// start with Encrypt on. The composer then asks before it sends the
     /// quote in the clear to somebody it cannot encrypt to.
@@ -319,7 +321,12 @@ impl OpenThread {
             html: body.filter(|_| forward).and_then(|body| body.html.clone()),
             attachments: body
                 .filter(|_| forward)
-                .map(|body| body.attachments.clone())
+                .map(|body| {
+                    body.files_to_carry()
+                        .into_iter()
+                        .map(|i| (i, body.attachments[i].clone()))
+                        .collect()
+                })
                 .unwrap_or_default(),
             secret: self.sealed.contains(&target.id),
             thread: self.messages.clone(),
@@ -860,6 +867,41 @@ mod tests {
         );
         assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
         assert!(open.answering(None, true).is_some());
+    }
+
+    #[test]
+    fn a_forward_carries_an_attached_message_and_not_the_files_inside_it() {
+        let file = |part_id: &str, name: &str, mime_type: &str| mailrs_domain::Attachment {
+            part_id: part_id.into(),
+            filename: name.into(),
+            mime_type: mime_type.into(),
+            size: 1,
+            attachment_id: Some(part_id.into()),
+            content_id: None,
+        };
+        let mut open = thread(vec![message("m1", false)]);
+        open.bodies.insert(
+            "m1".into(),
+            Ok(std::sync::Arc::new(mailrs_domain::MessageBody {
+                attachments: vec![
+                    file("1", "plan.pdf", "application/pdf"),
+                    file("2", "report.eml", "message/rfc822"),
+                    file("2.1", "a.pdf", "application/pdf"),
+                    file("2.2", "logo.png", "image/png"),
+                    file("3", "other.txt", "text/plain"),
+                ],
+                ..Default::default()
+            })),
+        );
+
+        let forward = open.answering(None, true).expect("something to forward");
+
+        let names: Vec<&str> = forward
+            .attachments
+            .iter()
+            .map(|(_, a)| a.filename.as_str())
+            .collect();
+        assert_eq!(names, ["plan.pdf", "report.eml", "other.txt"]);
     }
 
     /// What an engine gives back for a message it opened out of its
