@@ -7,7 +7,7 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
     case bold, italic, strikethrough, code, link, describePicture
     case paragraph, heading1, heading2, heading3, codeBlock
     case bulletedList, numberedList
-    case increaseQuote, decreaseQuote
+    case increaseQuote, decreaseQuote, removeQuotedText
     case clear
     case writeInMarkdown, turnMarkdownIntoFormatting
     case sendAsPlainText
@@ -32,6 +32,7 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
         case .numberedList: tr("Numbered List")
         case .increaseQuote: tr("Increase Quote Level")
         case .decreaseQuote: tr("Decrease Quote Level")
+        case .removeQuotedText: tr("Remove Quoted Text")
         case .clear: tr("Clear Formatting")
         }
     }
@@ -78,6 +79,7 @@ extension ComposeModel {
         case .numberedList: toggle(list: .numbers)
         case .increaseQuote: quote(by: 1)
         case .decreaseQuote: quote(by: -1)
+        case .removeQuotedText: removeQuotedText()
         case .clear: clearFormatting()
         case .writeInMarkdown: Task { await switchFormat(to: .markdown) }
         case .turnMarkdownIntoFormatting: Task { await formatMarkdown() }
@@ -114,6 +116,8 @@ extension ComposeModel {
         case .writeInMarkdown: phase == .editing && format == .rich
         case .turnMarkdownIntoFormatting, .sendAsPlainText: phase == .editing
         case .describePicture: canDescribePicture
+        // In Markdown too: the quote is lines that start with ">".
+        case .removeQuotedText: phase == .editing && locked == nil && hasQuote
         default: canFormat
         }
     }
@@ -159,6 +163,7 @@ public struct FormatItems: View {
         item(.numberedList)
         item(.increaseQuote)
         item(.decreaseQuote)
+        item(.removeQuotedText)
         Divider()
         item(.clear)
         Divider()

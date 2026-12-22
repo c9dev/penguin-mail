@@ -357,6 +357,10 @@ Each is a ruling in the plan's ledger, and each can be turned around.
 - **Unsubscribe.** The page is read in two steps with two questions, the
   same as GTK; there is no https-only check, because the system refuses plain
   http for an app.
+- **Reply quote.** A reply's quote sits in the body, as in Mail, rather than
+  folded behind a button; Format > Remove Quoted Text takes it out and Undo
+  brings it back. A forward's original shows under the editor with Do Not
+  Forward the Original. Ruled by the owner on 2026-12-22.
 - **Toolbars and Settings.** No Customize Toolbar dialog (the system's own
   customizing applies) and no search field in Settings.
 - **Color themes.** No theme gallery, no light and dark theme, no Use the
@@ -398,10 +402,6 @@ with what it costs, so the owner can order it. Each has a task in
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **Remove Quoted Text.** The Mac editor shows a reply's quote in the
-  body, as Mail does; the owner chose to keep it there (2026-12-22) and add
-  a command that takes it out. A forward's original shows under the editor
-  with Do Not Forward the Original. (J22)
 - **Every conversation with this person, and picking several contacts
   with a Select mode.** (J23)
 - **New Focus Time or Out of Office from a menu.** The calendar draws these

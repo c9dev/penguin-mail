@@ -10198,65 +10198,65 @@ msgstr "Pindahkan ke Bcc"
 msgid "Quoted text removed"
 msgstr "Teks kutipan dihapus"
 
-#: client/src/compose.rs:418
+#: client/src/compose.rs:474
 msgid "Forwarded message removed"
 msgstr "Pesan yang diteruskan dihapus"
 
-#: client/src/compose.rs:736 client/src/compose.rs:4117
+#: client/src/compose.rs:792 client/src/compose.rs:4205
 msgid "Add at least one recipient."
 msgstr "Tambahkan setidaknya satu penerima."
 
-#: client/src/compose.rs:745
+#: client/src/compose.rs:801
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bukan alamat email."
 
-#: client/src/compose.rs:971 client/src/compose.rs:4123
+#: client/src/compose.rs:1027 client/src/compose.rs:4211
 msgid "Choose a time in the future"
 msgstr "Pilih waktu di masa depan"
 
-#: client/src/compose.rs:1012
+#: client/src/compose.rs:1068
 msgid "Attachment Missing?"
 msgstr "Lampiran Terlupa?"
 
-#: client/src/compose.rs:1014
+#: client/src/compose.rs:1070
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Pesan menyatakan “{sentence}” tetapi tidak menyertakan berkas."
 
-#: client/src/compose.rs:1017
+#: client/src/compose.rs:1073
 msgid "Add Attachment"
 msgstr "Tambahkan Lampiran"
 
-#: client/src/compose.rs:1018
+#: client/src/compose.rs:1074
 msgid "Send Anyway"
 msgstr "Tetap Kirim"
 
-#: client/src/compose.rs:1026
+#: client/src/compose.rs:1082
 msgid "Send Without Encryption?"
 msgstr "Kirim Tanpa Enkripsi?"
 
-#: client/src/compose.rs:1028
+#: client/src/compose.rs:1084
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Pesan ini seharusnya dikirim dengan enkripsi, tetapi tidak dapat dienkripsi. "
 "{reason}"
 
-#: client/src/compose.rs:1032
+#: client/src/compose.rs:1088
 msgid "Send Readable"
 msgstr "Kirim Tanpa Enkripsi"
 
-#: client/src/compose.rs:1380
+#: client/src/compose.rs:1436
 msgid "On {date}, {sender} wrote:"
 msgstr "Pada {date}, {sender} menulis:"
 
-#: client/src/compose.rs:1386
+#: client/src/compose.rs:1442
 msgid "{sender} wrote:"
 msgstr "{sender} menulis:"
 
-#: client/src/compose.rs:1777
+#: client/src/compose.rs:1833
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail tidak dapat menyusun pesan."
 
-#: client/src/compose.rs:1801
+#: client/src/compose.rs:1857
 msgid "The list did not give one address to write to."
 msgstr "Daftar tidak menyediakan satu alamat tujuan."
 
@@ -16546,7 +16546,7 @@ msgstr ""
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:152
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:156
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "Paragraf"

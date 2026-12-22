@@ -10314,63 +10314,63 @@ msgstr "Déplacer vers Cci"
 msgid "Quoted text removed"
 msgstr "Texte cité retiré"
 
-#: client/src/compose.rs:418
+#: client/src/compose.rs:474
 msgid "Forwarded message removed"
 msgstr "Message transféré retiré"
 
-#: client/src/compose.rs:736 client/src/compose.rs:4117
+#: client/src/compose.rs:792 client/src/compose.rs:4205
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
-#: client/src/compose.rs:745
+#: client/src/compose.rs:801
 msgid "“{address}” is not an email address."
 msgstr "« {address} » n’est pas une adresse électronique."
 
-#: client/src/compose.rs:971 client/src/compose.rs:4123
+#: client/src/compose.rs:1027 client/src/compose.rs:4211
 msgid "Choose a time in the future"
 msgstr "Choisissez une heure dans le futur"
 
-#: client/src/compose.rs:1012
+#: client/src/compose.rs:1068
 msgid "Attachment Missing?"
 msgstr "Pièce jointe manquante ?"
 
-#: client/src/compose.rs:1014
+#: client/src/compose.rs:1070
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Le message dit « {sentence} » et ne contient aucun fichier."
 
-#: client/src/compose.rs:1017
+#: client/src/compose.rs:1073
 msgid "Add Attachment"
 msgstr "Ajouter une pièce jointe"
 
-#: client/src/compose.rs:1018
+#: client/src/compose.rs:1074
 msgid "Send Anyway"
 msgstr "Envoyer quand même"
 
-#: client/src/compose.rs:1026
+#: client/src/compose.rs:1082
 msgid "Send Without Encryption?"
 msgstr "Envoyer sans chiffrement ?"
 
-#: client/src/compose.rs:1028
+#: client/src/compose.rs:1084
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Ce message devait partir chiffré, et ce n’est pas possible. {reason}"
 
-#: client/src/compose.rs:1032
+#: client/src/compose.rs:1088
 msgid "Send Readable"
 msgstr "Envoyer en clair"
 
-#: client/src/compose.rs:1380
+#: client/src/compose.rs:1436
 msgid "On {date}, {sender} wrote:"
 msgstr "Le {date}, {sender} a écrit :"
 
-#: client/src/compose.rs:1386
+#: client/src/compose.rs:1442
 msgid "{sender} wrote:"
 msgstr "{sender} a écrit :"
 
-#: client/src/compose.rs:1777
+#: client/src/compose.rs:1833
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail n’a pas pu assembler le message."
 
-#: client/src/compose.rs:1801
+#: client/src/compose.rs:1857
 msgid "The list did not give one address to write to."
 msgstr "La liste n’a pas fourni d’adresse à laquelle écrire."
 
@@ -16716,7 +16716,7 @@ msgstr ""
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:152
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:156
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "Paragraphe"

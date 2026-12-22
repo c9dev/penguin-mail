@@ -9823,63 +9823,63 @@ msgstr "移到密件副本"
 msgid "Quoted text removed"
 msgstr "已移除引用文字"
 
-#: client/src/compose.rs:418
+#: client/src/compose.rs:474
 msgid "Forwarded message removed"
 msgstr "已移除轉寄的郵件"
 
-#: client/src/compose.rs:736 client/src/compose.rs:4117
+#: client/src/compose.rs:792 client/src/compose.rs:4205
 msgid "Add at least one recipient."
 msgstr "請至少新增一位收件者。"
 
-#: client/src/compose.rs:745
+#: client/src/compose.rs:801
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是電子郵件地址。"
 
-#: client/src/compose.rs:971 client/src/compose.rs:4123
+#: client/src/compose.rs:1027 client/src/compose.rs:4211
 msgid "Choose a time in the future"
 msgstr "請選擇未來的時間"
 
-#: client/src/compose.rs:1012
+#: client/src/compose.rs:1068
 msgid "Attachment Missing?"
 msgstr "忘記附件了嗎？"
 
-#: client/src/compose.rs:1014
+#: client/src/compose.rs:1070
 msgid "The message says “{sentence}” and carries no file."
 msgstr "郵件提到「{sentence}」，但沒有附上檔案。"
 
-#: client/src/compose.rs:1017
+#: client/src/compose.rs:1073
 msgid "Add Attachment"
 msgstr "新增附件"
 
-#: client/src/compose.rs:1018
+#: client/src/compose.rs:1074
 msgid "Send Anyway"
 msgstr "仍要傳送"
 
-#: client/src/compose.rs:1026
+#: client/src/compose.rs:1082
 msgid "Send Without Encryption?"
 msgstr "是否不加密傳送？"
 
-#: client/src/compose.rs:1028
+#: client/src/compose.rs:1084
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此郵件原定加密傳送，但無法加密。{reason}"
 
-#: client/src/compose.rs:1032
+#: client/src/compose.rs:1088
 msgid "Send Readable"
 msgstr "以明文傳送"
 
-#: client/src/compose.rs:1380
+#: client/src/compose.rs:1436
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 寫道："
 
-#: client/src/compose.rs:1386
+#: client/src/compose.rs:1442
 msgid "{sender} wrote:"
 msgstr "{sender} 寫道："
 
-#: client/src/compose.rs:1777
+#: client/src/compose.rs:1833
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 無法組成這封郵件。"
 
-#: client/src/compose.rs:1801
+#: client/src/compose.rs:1857
 msgid "The list did not give one address to write to."
 msgstr "此郵件群組未提供可寄信的單一地址。"
 
@@ -15857,7 +15857,7 @@ msgstr ""
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:152
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:156
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "段落"

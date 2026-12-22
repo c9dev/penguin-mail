@@ -1716,3 +1716,44 @@ fn do_not_forward_the_original_sends_the_forward_without_it_until_undo() {
         }
     }
 }
+
+#[test]
+fn remove_quoted_text_finds_a_replys_quote_and_its_heading() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine);
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(
+                    ReplyKindData::Reply,
+                    key(&original, account),
+                    Some(original.id.clone()),
+                ),
+            )
+            .expect("the reply opens");
+        let lines = mailrs_ffi::body_lines(draft.html.clone());
+        let part = running
+            .mail
+            .quoted_part(lines.clone())
+            .expect("the reply holds a quote");
+        assert_eq!(part.said, "Quoted text removed");
+        let (first, count) = (part.first as usize, part.count as usize);
+        let heading: String = lines[first].spans.iter().map(|s| s.text.as_str()).collect();
+        assert!(heading.trim_end().ends_with(':'), "{mode:?}: {heading:?}");
+        let kept: Vec<_> = lines[..first].iter().chain(&lines[first + count..]).collect();
+        assert!(
+            kept.iter().all(|line| line.quote == 0),
+            "{mode:?}: no quoted line stays"
+        );
+        let markdown = RichBody::from_html(&draft.html).to_markdown();
+        assert!(
+            running.mail.quoted_markdown_part(markdown).is_some(),
+            "{mode:?}: the same reply written as Markdown"
+        );
+    }
+}

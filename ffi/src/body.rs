@@ -10,6 +10,25 @@ use mailrs_domain::translate::gettext;
 use crate::compose::{Answer, DraftData, WritingFormat};
 use crate::{FfiError, PenguinMail};
 
+/// The lines Remove Quoted Text takes out, and what the composer says
+/// once they are gone.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct QuotedPartData {
+    pub first: u32,
+    pub count: u32,
+    pub said: String,
+}
+
+impl QuotedPartData {
+    fn of(lines: std::ops::Range<usize>) -> Self {
+        QuotedPartData {
+            first: u32::try_from(lines.start).unwrap_or(u32::MAX),
+            count: u32::try_from(lines.len()).unwrap_or(u32::MAX),
+            said: compose::quote_removed_line(),
+        }
+    }
+}
+
 /// What a line of the body is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum BodyKind {
@@ -248,6 +267,28 @@ impl PenguinMail {
             })
         })
         .await?
+    }
+
+    /// The lines Remove Quoted Text takes out of a styled body: the
+    /// reply's quote, the line that introduces it and the blank lines left
+    /// over. None when nothing is quoted.
+    pub fn quoted_part(&self, lines: Vec<BodyLine>) -> Option<QuotedPartData> {
+        let words: Vec<String> = lines
+            .iter()
+            .map(|line| line.spans.iter().map(|span| span.text.as_str()).collect())
+            .collect();
+        let depths: Vec<(u8, &str)> = lines
+            .iter()
+            .zip(&words)
+            .map(|(line, text)| (line.quote, text.as_str()))
+            .collect();
+        compose::quoted_part(&depths).map(QuotedPartData::of)
+    }
+
+    /// The same for a body written as Markdown, by its lines split at each
+    /// newline.
+    pub fn quoted_markdown_part(&self, markdown: String) -> Option<QuotedPartData> {
+        compose::quoted_markdown_part(&markdown).map(QuotedPartData::of)
     }
 
     /// The page the preview shows: the message as it goes out, drawn dark

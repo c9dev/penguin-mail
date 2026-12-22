@@ -102,6 +102,32 @@ struct ComposeModelTests {
         await model.discard()
     }
 
+    @Test func removeQuotedTextTakesTheRepliesQuoteOut() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let main = MainModel(mail: mail)
+        defer { main.stop(); mail.close() }
+        await main.start()
+        try await until("rows") { main.sidebar != nil && main.rows.count >= 3 }
+        main.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox") { main.listState == .loaded && !main.rows.isEmpty }
+        let row = try #require(main.rows.first { $0.subject == "Photos from the lake" })
+        for markdown in [false, true] {
+            let draft = try await mail.respond(kind: .reply, to: row.key, messageId: nil)
+            let model = ComposeModel(mail: mail, draft: draft)
+            if markdown { await model.switchFormat(to: .markdown) }
+            #expect(model.hasQuote, "markdown \(markdown)")
+            #expect(model.canRun(.removeQuotedText))
+            model.body.insertText("Lovely.\n\n")
+            model.removeQuotedText()
+            #expect(!model.hasQuote, "markdown \(markdown): the quote went")
+            #expect(model.body.string.contains("Lovely."), "the writer's words stay")
+            #expect(!model.body.string.contains("Full album"))
+            #expect(model.notice == "Quoted text removed")
+            #expect(!model.canRun(.removeQuotedText))
+            await model.discard()
+        }
+    }
+
     @Test func closing_with_text_saves_a_draft() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

@@ -364,6 +364,28 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         redraw(lines, keeping: (here, here))
     }
 
+    /// Takes the lines `range` counts out of the body, through the editor
+    /// so Undo puts them back. The caret goes where they were.
+    func remove(lines range: Range<Int>) {
+        let starts = lineStarts()
+        guard !range.isEmpty, range.lowerBound < starts.count else { return }
+        if isMarkdown {
+            var from = starts[range.lowerBound]
+            let to = range.upperBound < starts.count ? starts[range.upperBound] : storage.length
+            // Lines that run to the end take the newline before them too.
+            if range.upperBound >= starts.count, from > 0 { from -= 1 }
+            replace(NSRange(location: from, length: to - from), with: NSAttributedString())
+            select(NSRange(location: from, length: 0))
+            return
+        }
+        var kept = lines()
+        kept.removeSubrange(range.clamped(to: kept.indices))
+        if kept.isEmpty { kept = [BodyLine(kind: .paragraph, quote: 0, spans: [])] }
+        let line = max(0, min(range.lowerBound, kept.count) - 1)
+        let caret = Place(line: line, offset: Int.max / 2)
+        redraw(kept, keeping: (caret, caret), caret: caret)
+    }
+
     /// Moves the selection, in the view when there is one.
     func select(_ range: NSRange) {
         let location = min(max(0, range.location), storage.length)

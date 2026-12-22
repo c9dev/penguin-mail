@@ -522,6 +522,25 @@ public final class ComposeModel {
         edited()
     }
 
+    /// Whether the body holds a reply's quote that Remove Quoted Text can
+    /// take out. Rust finds it.
+    public var hasQuote: Bool {
+        _ = bodyState
+        return quotedPart() != nil
+    }
+
+    private func quotedPart() -> QuotedPartData? {
+        body.isMarkdown ? mail.quotedMarkdownPart(markdown: body.string) : mail.quotedPart(lines: body.lines())
+    }
+
+    /// Remove Quoted Text: the lines Rust names as the reply's quote go,
+    /// through the editor, so Undo brings them back.
+    public func removeQuotedText() {
+        guard phase == .editing, locked == nil, let part = quotedPart() else { return }
+        body.remove(lines: Int(part.first)..<Int(part.first + part.count))
+        notice = part.said
+    }
+
     /// Shows the forwarded original under the editor as it will go out, or
     /// hides it again.
     public func toggleForward(dark: Bool) async {

@@ -266,7 +266,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/composer/mod.rs"]
-why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), with GTK tooltip/key wording differing; missing: the Mac body (BodyStyle.swift, ffi BodySpan) has no font, size, text or highlight color, underline or alignment, no Remove Quoted Text (docs follow-up J22; the forwarded original shows under the editor with Do Not Forward the Original in ComposeView.swift ForwardedOriginal), and no attachment count/size summary."
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), with GTK tooltip/key wording differing; missing: the Mac body (BodyStyle.swift, ffi BodySpan) has no font, size, text or highlight color, underline or alignment, and no attachment count/size summary."
 mac_has = [
     "Add a Link",
     "Add a recipient this computer can encrypt to.",
@@ -309,7 +309,6 @@ missing = [
     "No Color",
     "Open {file}",
     "Pink",
-    "Remove Quoted Text",
     "Size",
     "Teal",
     "Text Color",

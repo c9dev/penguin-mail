@@ -85,7 +85,7 @@ pub use auto_reply::{
     AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
-pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
+pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, QuotedPartData, body_html, body_lines};
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
 #[cfg(feature = "fake")]
