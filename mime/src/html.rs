@@ -297,6 +297,10 @@ impl Text {
     }
 
     fn tag(&mut self, tag: &Tag<'_>) {
+        // A browser ends the head at the body, with or without `</head>`.
+        if tag.name == "body" && !tag.closing {
+            self.hidden = 0;
+        }
         if hidden(tag.name) {
             self.hidden = match tag.closing {
                 true => self.hidden.saturating_sub(1),
@@ -365,6 +369,15 @@ impl Text {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_head_that_is_never_closed_ends_at_the_body() {
+        assert_eq!(html_to_text("<head><title>x</title><body>Hello"), "Hello");
+        assert_eq!(
+            html_to_text("<html><head><title>x</title></head><body>Hello"),
+            "Hello"
+        );
+    }
 
     #[test]
     fn many_ids_are_checked_in_one_pass() {
