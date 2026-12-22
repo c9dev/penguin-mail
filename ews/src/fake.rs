@@ -62,6 +62,9 @@ struct State {
     close_after: Option<usize>,
     /// The next SOAP request is answered 401.
     unauthorize_next: bool,
+    /// The next SOAP request is read and never answered, as a connection
+    /// that died with the network.
+    stall_next: bool,
 }
 
 pub struct FakeServer {
@@ -385,6 +388,11 @@ impl FakeServer {
         self.state().close_after = Some(n);
     }
 
+    /// The next SOAP request is never answered.
+    pub fn stall_next(&self) {
+        self.state().stall_next = true;
+    }
+
     /// The next SOAP request gets a 401, as a server that forgot the sign-in.
     pub fn unauthorize_next(&self) {
         self.state().unauthorize_next = true;
@@ -433,77 +441,85 @@ async fn handle(
         }
         response
     };
-    let mut guard = conn.lock().unwrap_or_else(PoisonError::into_inner);
-    let forced = {
-        let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
-        let forced = st.unauthorize_next && !body.is_empty();
-        if forced {
-            st.unauthorize_next = false;
-        }
-        forced
-    };
-    if forced {
-        guard.authed = false;
-        return challenge_401(None);
-    }
-    if !guard.authed {
-        let Some(header) = authorization else {
-            return challenge_401(None);
+    {
+        let mut guard = conn.lock().unwrap_or_else(PoisonError::into_inner);
+        let forced = {
+            let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
+            let forced = st.unauthorize_next && !body.is_empty();
+            if forced {
+                st.unauthorize_next = false;
+            }
+            forced
         };
-        let (scheme, token) = header.split_once(' ').unwrap_or((&header, ""));
-        let bytes = STANDARD.decode(token.trim()).unwrap_or_default();
-        match scheme.to_ascii_lowercase().as_str() {
-            "basic" if opts.schemes.contains(&"Basic") => {
-                let want = format!("{}:{}", opts.login, opts.password);
-                if bytes != want.as_bytes() {
-                    return challenge_401(None);
-                }
-                state.lock().unwrap_or_else(PoisonError::into_inner).logins += 1;
-                // Basic carries its header on every request.
-                guard.authed = false;
-            }
-            "ntlm" | "negotiate" => {
-                let name = if scheme.eq_ignore_ascii_case("ntlm") {
-                    "NTLM"
-                } else {
-                    "Negotiate"
-                };
-                if !opts.schemes.contains(&name) {
-                    return challenge_401(None);
-                }
-                match bytes.get(8..12) {
-                    Some([1, 0, 0, 0]) => {
-                        let challenge = challenge_message(opts.timestamp);
-                        guard.negotiate = bytes;
-                        guard.challenge = challenge.clone();
-                        return challenge_401(Some(format!(
-                            "{name} {}",
-                            STANDARD.encode(challenge)
-                        )));
+        if forced {
+            guard.authed = false;
+            return challenge_401(None);
+        }
+        if !guard.authed {
+            let Some(header) = authorization else {
+                return challenge_401(None);
+            };
+            let (scheme, token) = header.split_once(' ').unwrap_or((&header, ""));
+            let bytes = STANDARD.decode(token.trim()).unwrap_or_default();
+            match scheme.to_ascii_lowercase().as_str() {
+                "basic" if opts.schemes.contains(&"Basic") => {
+                    let want = format!("{}:{}", opts.login, opts.password);
+                    if bytes != want.as_bytes() {
+                        return challenge_401(None);
                     }
-                    Some([3, 0, 0, 0]) => {
-                        let host = addr.ip().to_string();
-                        if let Err(why) = verify(&bytes, &guard, &opts, &cert, &host) {
-                            tracing::debug!(why, "the fake server refused an NTLM answer");
-                            return challenge_401(None);
+                    state.lock().unwrap_or_else(PoisonError::into_inner).logins += 1;
+                    // Basic carries its header on every request.
+                    guard.authed = false;
+                }
+                "ntlm" | "negotiate" => {
+                    let name = if scheme.eq_ignore_ascii_case("ntlm") {
+                        "NTLM"
+                    } else {
+                        "Negotiate"
+                    };
+                    if !opts.schemes.contains(&name) {
+                        return challenge_401(None);
+                    }
+                    match bytes.get(8..12) {
+                        Some([1, 0, 0, 0]) => {
+                            let challenge = challenge_message(opts.timestamp);
+                            guard.negotiate = bytes;
+                            guard.challenge = challenge.clone();
+                            return challenge_401(Some(format!(
+                                "{name} {}",
+                                STANDARD.encode(challenge)
+                            )));
                         }
-                        guard.authed = true;
-                        state.lock().unwrap_or_else(PoisonError::into_inner).logins += 1;
+                        Some([3, 0, 0, 0]) => {
+                            let host = addr.ip().to_string();
+                            if let Err(why) = verify(&bytes, &guard, &opts, &cert, &host) {
+                                tracing::debug!(why, "the fake server refused an NTLM answer");
+                                return challenge_401(None);
+                            }
+                            guard.authed = true;
+                            state.lock().unwrap_or_else(PoisonError::into_inner).logins += 1;
+                        }
+                        _ => return challenge_401(None),
                     }
-                    _ => return challenge_401(None),
                 }
+                _ => return challenge_401(None),
             }
-            _ => return challenge_401(None),
         }
     }
-    drop(guard);
     if body.is_empty() {
         return text(StatusCode::OK, String::new());
     }
     let operation = operation_of(&body);
-    let (answer, close) = {
+    let stall = {
         let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
         st.requests.push((operation.clone(), body.clone()));
+        std::mem::take(&mut st.stall_next)
+    };
+    if stall {
+        tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
+    }
+    let (answer, close) = {
+        let mut st = state.lock().unwrap_or_else(PoisonError::into_inner);
         let key = st
             .answers
             .keys()

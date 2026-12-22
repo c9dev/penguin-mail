@@ -211,6 +211,8 @@ pub struct EwsClient {
     endpoint: Endpoint,
     creds: Credentials,
     connection: Mutex<Option<Connection>>,
+    /// Wakes the call in flight when the connection is reset.
+    reset: tokio::sync::Notify,
 }
 
 impl EwsClient {
@@ -219,17 +221,42 @@ impl EwsClient {
             endpoint,
             creds,
             connection: Mutex::new(None),
+            reset: tokio::sync::Notify::new(),
+        }
+    }
+
+    /// Ends the call in flight and drops the connection, so the next call
+    /// signs in again. A computer that slept leaves a socket to the old
+    /// network that never answers and never reports a reset.
+    pub fn reset(&self) {
+        self.reset.notify_waiters();
+        if let Ok(mut idle) = self.connection.try_lock() {
+            *idle = None;
         }
     }
 
     async fn send(&self, xml: Vec<u8>) -> Result<String, EwsError> {
         let xml = String::from_utf8(xml).map_err(|e| EwsError::BadAnswer(e.to_string()))?;
         let mut guard = self.connection.lock().await;
-        let connection = match guard.as_mut() {
-            Some(connection) => connection,
-            None => guard.insert(connect(&self.endpoint, self.creds.clone()).await?),
+        let mut kept = guard.take();
+        let work = async {
+            let connection = match kept.as_mut() {
+                Some(connection) => connection,
+                None => kept.insert(connect(&self.endpoint, self.creds.clone()).await?),
+            };
+            connection.post(xml).await
         };
-        connection.post(xml).await
+        let outcome = tokio::select! {
+            answer = work => Some(answer),
+            () = self.reset.notified() => None,
+        };
+        match outcome {
+            Some(answer) => {
+                *guard = kept;
+                answer
+            }
+            None => Err(EwsError::Network("the connection was reset".into())),
+        }
     }
 
     async fn call<O: Operation>(

@@ -450,10 +450,13 @@ impl App {
     pub fn activate(self: &Rc<Self>) {
         if let Some(to) = self.pending_compose.borrow_mut().take() {
             self.skip_first_window.set(false);
-            // Accounts load asynchronously; give them a moment first.
-            let this = Rc::clone(self);
-            glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || {
-                this.compose_to(&to)
+            // The link needs an account to write from, and accounts load
+            // asynchronously, so it waits for the load, not for a timer.
+            let (this, hold) = (Rc::clone(self), self.gio.hold());
+            glib::spawn_future_local(async move {
+                this.accounts_loaded().await;
+                this.compose_to(&to);
+                drop(hold);
             });
             return;
         }
@@ -1490,17 +1493,27 @@ impl App {
             let copy = this.core.calendar_copy();
             let sent = this
                 .core
-                .call(async move { copy.send(account_id).await })
+                .call(async move {
+                    Ok::<_, mailrs_sync::SyncError>(copy.send_reporting(account_id).await)
+                })
                 .await;
-            let Some(window) = this.window() else { return };
-            match sent {
-                Ok(turned_down) => {
-                    window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
-                        turned_down,
-                        ..mailrs_sync::calendar_copy::Refreshed::default()
-                    })
+            let (turned_down, failed) = match sent {
+                Ok(done) => done,
+                Err(err) => {
+                    tracing::info!(%err, "calendar changes wait for the next try");
+                    return;
                 }
-                Err(err) => tracing::info!(%err, "calendar changes wait for the next try"),
+            };
+            if let Some(err) = &failed {
+                tracing::info!(%err, "calendar changes wait for the next try");
+            }
+            let Some(window) = this.window() else { return };
+            // A failed send still tells of the changes it dropped first.
+            if failed.is_none() || !turned_down.is_empty() {
+                window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
+                    turned_down,
+                    ..mailrs_sync::calendar_copy::Refreshed::default()
+                });
             }
         });
     }
@@ -1793,6 +1806,19 @@ impl App {
                 .is_some_and(|window| window.contacts.form_dirty.get())
     }
 
+    /// Whether the person has anything unfinished open: what quitting asks
+    /// about, and in the main window a dialog or a task's text. An update
+    /// restarts the app with no one to ask, so it waits for all of them. A
+    /// quit does not ask about the window's, which it never has.
+    pub(crate) fn unfinished_work(&self) -> bool {
+        self.has_open_work()
+            || self
+                .window
+                .borrow()
+                .as_ref()
+                .is_some_and(|window| window.unfinished())
+    }
+
     /// Asks about each open message and the open contact form, one at a
     /// time. False when the person kept one of them open.
     async fn settle_open_work(self: &Rc<Self>) -> bool {
@@ -1853,25 +1879,16 @@ impl App {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
-        let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-        let mut command = std::process::Command::new(exe);
-        command.args(args);
-        // The new copy starts only once this one has sent what waits and
-        // let go of it: a copy that starts earlier finds the bus name taken,
-        // hands its start to this one and exits.
+        // No arguments: the first start's `--background`, or the file or
+        // link it was opened with, belong to that start. The window is
+        // open now, which is where the person pressed Restart.
+        let command = std::process::Command::new(exe);
+        // exec keeps the process, as the updater's restart does, so the new
+        // copy takes over the app's D-Bus name without racing this one.
         self.quit_with(move |app| {
-            if mailrs_client::exe::restarts_in_place() {
-                let err = app.exec_into(command);
-                tracing::warn!(error = %err, "could not restart in place");
-                return false;
-            }
-            match command.spawn() {
-                Ok(_) => true,
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not start the new copy");
-                    false
-                }
-            }
+            let err = app.exec_into(command);
+            tracing::warn!(error = %err, "could not restart");
+            false
         });
     }
 
@@ -2082,7 +2099,13 @@ impl App {
             return;
         }
         if button == notify::Button::CopyCode {
-            if let Some(code) = self.notice_code(account_id, message.id.clone()).await
+            // A copy that started in the tray has not started GTK, and
+            // without it there is no display to hold the clipboard.
+            let code = self.notice_code(account_id, message.id.clone()).await;
+            if code.is_some() {
+                crate::ensure_gtk();
+            }
+            if let Some(code) = code
                 && let Some(display) = gtk::gdk::Display::default()
             {
                 display.clipboard().set_text(&code);
@@ -2722,6 +2745,11 @@ pub(crate) mod checks {
     /// An app over a throwaway demo core, never run, for checks that need
     /// one to quit.
     pub(crate) fn app() -> Rc<App> {
+        app_for(None)
+    }
+
+    /// The same, started with a `mailto:` link to open.
+    fn app_for(link: Option<String>) -> Rc<App> {
         thread_local! {
             static GIO: gio::Application = {
                 let app = gio::Application::new(
@@ -2734,11 +2762,15 @@ pub(crate) mod checks {
         }
         let gio_app = GIO.with(Clone::clone);
         let core = Core::open(true).expect("isolated demo core");
-        App::new(&gio_app, core, true, None, None)
+        App::new(&gio_app, core, true, link, None)
     }
 
     pub fn run() {
         fixes::each(&[
+            (
+                "a mailto link waits for the accounts to load",
+                a_mailto_link_waits_for_the_accounts_to_load,
+            ),
             (
                 "quitting asks about an open message first",
                 quitting_asks_about_an_open_message_first,
@@ -2748,6 +2780,25 @@ pub(crate) mod checks {
                 a_new_message_starts_from_the_address_last_sent_from,
             ),
         ]);
+    }
+
+    fn a_mailto_link_waits_for_the_accounts_to_load() {
+        let app = app_for(Some("ana@example.com".into()));
+        app.activate();
+        // The accounts load a moment after the app starts, the demo's well
+        // within a second; a link that gave up before they did found no
+        // account to write from and was lost.
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.composers.borrow().is_empty() && std::time::Instant::now() < end {
+            fixes::spin(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(app.composers.borrow().len(), 1, "the link was lost");
+        assert!(app.accounts_read.get(), "it opened before the accounts");
+        // The message window must not outlive the app that holds it.
+        for composer in app.composers.take() {
+            composer.window().destroy();
+        }
+        fixes::spin(std::time::Duration::from_millis(100));
     }
 
     fn a_new_message_starts_from_the_address_last_sent_from() {

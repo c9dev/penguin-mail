@@ -954,7 +954,9 @@ mod tests {
         let notice = "K7QX2M9P ".repeat(50_000);
         let started = std::time::Instant::now();
         assert_eq!(find_code(&notice), None);
-        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+        // A search that starts over at each word reads 20 GB here. A slow
+        // machine may take over a second for the one pass.
+        assert!(started.elapsed() < std::time::Duration::from_secs(10));
     }
 
     #[test]

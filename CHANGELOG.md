@@ -49,6 +49,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
 - A reply the assistant writes goes to the address the message asks for, such as a help desk's.
 - Before the assistant sends a message, its question names everyone who gets a copy. For Send Later it also names blind copies, attached files and a forwarded message.
+- Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
+- Taking an item out of the middle of a numbered list now numbers the items after it from one again.
+- Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.
 - Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
 - A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
 - Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
@@ -122,6 +125,48 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 - On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- A folder the mail server will not open, such as one taken away from you, no longer stops new mail from arriving in the other folders.
+- Mail on servers without change tracking, such as Exchange over IMAP and Courier, keeps syncing when an Inbox has many gaps in its numbering.
+- Archiving or moving mail over a bad connection no longer leaves two or three copies in the new folder on servers that copy and then delete.
+- Folders with a quotation mark or a backslash in their name open, sync and move mail again.
+- Two copies of one message that you archive together each keep their own place on the server.
+- Archive and New Folder work on servers that keep every folder under INBOX, such as Courier.
+- Search finds mail in the other folders when one folder will not open.
+- A draft saved over a bad connection no longer leaves a second copy in Drafts.
+- Removing an old Gmail draft over IMAP no longer risks deleting another message after Gmail renumbers its mail.
+- Gmail over IMAP keeps working after you change the language of the account, which renames All Mail.
+- Deleting a folder on Courier works even if it was the last one you opened.
+- A rule you add after months with no rules runs on new mail only, not on everything that arrived while you had none.
+- If Penguin Mail stops while rules forward mail, it no longer forwards the same messages again at the next start.
+- Removing a Gmail account that used an app password removes the app password from the keyring too.
+- A calendar change that waited in the queue while Penguin Mail updated no longer goes out again every few seconds.
+- Contacts kept only on this computer stay when the account gets a contacts server.
+- Remind Me still brings a conversation back after its mail has aged out of the sync window.
+- Dragging a conversation to another account takes the mail from the folder you dragged it from, and leaves its drafts, sent replies and trashed messages.
+- Deleting a folder on an IMAP account removes its mail from search, Flagged and the counts.
+- Scrolling Junk, Trash or Archive for several accounts shows every message once.
+- If a power cut empties the mail store while an update is put back, Penguin Mail says where the copy is instead of starting empty.
+- Exchange accounts open folders that have no special role with their mail, empty Trash and Junk, mark all as read, wake up quickly after sleep, and wait out a refused sign-in a few times before asking again.
+- An automatic reply written with Windows line endings is found again, and rules or text added by hand to the Sieve script stay when you change a rule.
+- On an Exchange account, Undo after archiving or deleting a message finds the message again, and a reminder brings it back to the Inbox. Both failed before, because Exchange gives a moved message a new id.
+- A large message sent or opened over a slow line on an Exchange account no longer fails after 90 seconds. The call fails only when the line stops moving for a minute, or when the server takes two minutes to start its answer.
+- Changing a new event while it is still being created on Outlook no longer jumps it back to its old time, and Undo no longer leaves a second copy of it in your calendar.
+- A calendar change the server turned down is always reported, also when a later change in the same send fails. You were not told before, and the event went back to the server's version without a word.
+- A file you take off an event while it is still uploading is no longer attached or shared with the guests, and its copy in Drive is deleted.
+- On Outlook and JMAP accounts, a server error such as a 502 or 504 no longer throws away the calendar change you made or stops the message. It waits and goes out when the server answers.
+- On Outlook, a repeating event keeps the days you deleted and moved, also after you change its title or reminder. Tentative, Confidential and events with several places keep those settings when you edit them here.
+- On Outlook, one day of a repeating event that you change with "This event only" shows once, and older months of a repeating event no longer show every meeting twice.
+- On Outlook, an event whose answer was lost is saved once, with the edit you made meanwhile, instead of being turned down. Outlook events that repeat on the 29th, 30th or 31st show in short months, and events in a custom time zone keep their hour when the clocks change.
+- On Outlook, a message over 3 MB whose last answer was lost goes out once, a draft with files over 3 MB saves, and a retry before the folders have loaded looks in Sent first.
+- Sending, saving and opening a message with files works on a slow connection with Gmail and Outlook. A call no longer stops after 30 seconds while the message is still going up.
+- Editing an Outlook rule keeps its place in the order and its name. A flag or a category set elsewhere on a message in one of your own Outlook folders arrives.
+- A calendar that Outlook refuses no longer turns off the whole Outlook calendar, and going back more than three years in an Outlook calendar no longer stops it from updating.
+- On CalDAV, a change that tells the guests tells them also after an earlier change that did not. Changing one day of a series keeps the guests' answers, the organizer and the meeting link, and moving a series moves its changed days with it.
+- An address book with photos loads over CardDAV, and a contact saved again after a failure is not made twice.
+- On JMAP, a second phone number can be removed or corrected, and contacts after the first page arrive from servers that send short pages.
+- Changing the company of a Google contact with two jobs keeps the other job, and a Google Drive upload that makes no progress gives up instead of starting over.
+- A stray request to the sign-in port of Google or Microsoft, or a browser's idle connection, no longer stops the sign-in. The address of a failed upload stays out of the log and the Outbox. The one-click unsubscribe follows no redirect.
+- Searching `newer_than:300000y` no longer stops the search on Outlook and JMAP, and a rule limited to some months is not sent to Outlook as every month.
 - Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
 - Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
 - In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.
@@ -150,6 +195,34 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
 - A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
 - The answer chooser on an invitation starts on This Event for each invitation, and answering No to All Events asks first, naming how many meetings it declines.
+- A single letter such as Backspace, E or J no longer acts on the mail behind a dialog or an open menu, and no longer trashes the conversation while you record a new shortcut in Preferences.
+- Pressing E, # or Delete right after J acts on the conversation you moved to, not the one you left.
+- Clicking a new-mail notification while the calendar, contacts or tasks are on screen shows the mail, and it is marked read only once you can see it. The mail opens even when the inbox category you chose does not list it.
+- Remind Me on a bill or subscription card in a conversation's own window reminds about that conversation, not about the one open in the main window.
+- Mail arriving or an unread message you open no longer sends a list you scrolled through, such as a search, Trash or All Mail, back to its first page.
+- An update waits for an open dialog, an unsaved contact or a task you are editing, and restarts when you close it.
+- Ctrl+Z undoes the last thing you did, even when an earlier action in a slower account finished after it.
+- Sending, editing or canceling a queued message no longer closes the conversation you opened meanwhile.
+- A file whose name is very long, such as one in Chinese or Russian, opens and saves with Save All, with its name cut short.
+- A question about a conversation in its own window, such as Load Images, Unsubscribe, Block or Add to Calendar, comes up over that window and not over the main one.
+- A `mailto:` link that starts Penguin Mail on a busy computer opens its message once your accounts have loaded, instead of losing the address.
+- Install on a slow connection no longer starts the download again every two minutes.
+- The Install and Check for Updates entries no longer stay grey when a release is still uploading, and an update check that ends while you install no longer offers Install again.
+- On Linux, installing a .deb update checks the package again as root, so a program that swaps the file while the password prompt is up cannot install its own.
+- Update files of older versions no longer pile up in the cache folder.
+- Ctrl and a number goes to the mailbox you see in that place, and skips flag colors you do not use.
+- A conversation that crashes the page again as soon as it is drawn stays blank instead of flashing in a loop.
+- A second press of Edit Draft while the draft loads brings its message forward instead of opening a second one.
+- Sign In while a browser sign-in still waits opens the sign-in page again.
+- Restarting after a language change opens the window, also when Penguin Mail started in the tray.
+- Copy Code on a notification copies the code when Penguin Mail runs in the tray with no window.
+- A sender's logo stays when the lookup for a newer one fails.
+- On a Mac, a file you open from a message gets macOS's downloaded-file warning first.
+- On Windows, calendar reminders show for Google and Outlook calendars, and a subject with an odd character no longer drops its notification.
+- On Windows, messages draw again after WebView2 ends its browser process, and a middle click or Ctrl+click on a link opens it in your browser.
+- On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
+- The message list no longer wakes the computer at every frame while the window sits idle.
+- The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
 
 ## 1.1.2 (2026-12-20)
 

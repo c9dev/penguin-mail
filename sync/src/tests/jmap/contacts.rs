@@ -40,6 +40,47 @@ async fn a_first_read_brings_every_card_and_then_changes_alone() {
     );
 }
 
+/// Save pressed again with the editor's key changes the card the first
+/// Save made.
+#[tokio::test]
+async fn saving_again_with_the_same_key_makes_one_card() {
+    let (h, contacts) = contacts().await;
+    let fields = ContactFields {
+        name: Some("Cy".into()),
+        emails: Some(vec!["cy@example.com".into()]),
+        creation_key: Some("editor-1".into()),
+        ..ContactFields::default()
+    };
+    contacts.create_contact(&fields).await.unwrap();
+    contacts.create_contact(&fields).await.unwrap();
+    assert_eq!(h.fake.with(|s| s.cards.len()), 1);
+}
+
+/// A server whose limit is under the page asked for answers 100 of 250
+/// cards a page: the read goes on until it holds them all.
+#[tokio::test]
+async fn a_server_that_sends_short_pages_still_gives_every_card() {
+    let (h, contacts) = contacts().await;
+    h.fake.with(|s| s.cards_per_get = Some(100));
+    for i in 0..250 {
+        h.fake
+            .add_card(&format!("Person {i}"), &format!("p{i}@example.com"));
+    }
+    let (mut people, mut page_token) = (0, None);
+    loop {
+        let page = contacts
+            .connections(page_token.as_deref(), None)
+            .await
+            .unwrap();
+        people += page.people.len();
+        match page.next_page_token {
+            Some(next) => page_token = Some(next),
+            None => break,
+        }
+    }
+    assert_eq!(people, 250);
+}
+
 #[tokio::test]
 async fn a_card_added_during_a_long_read_comes_in_the_next_changes() {
     let (h, contacts) = contacts().await;
@@ -169,7 +210,7 @@ async fn adding_an_email_keeps_everything_else_on_the_card() {
 }
 
 #[tokio::test]
-async fn an_edit_removes_and_renames_only_what_it_was_shown() {
+async fn an_edit_removes_and_renames_what_it_was_shown_and_keeps_the_rest() {
     let (h, contacts) = contacts().await;
     let id = rich_card(&h);
     let fields = ContactFields {
@@ -182,16 +223,16 @@ async fn an_edit_removes_and_renames_only_what_it_was_shown() {
     let card = h.fake.with(|s| s.cards["K9"].clone());
     assert!(card["emails"].get("home").is_none(), "{card}");
     assert_eq!(card["emails"]["work"]["pref"], 1, "{card}");
-    // The edit saw only the first phone; the mobile it never saw stays.
+    // The editor shows both phones and sends one: the second is deleted.
     assert!(card["phones"].get("p1").is_none(), "{card}");
-    assert_eq!(card["phones"]["p2"]["features"]["mobile"], true, "{card}");
+    assert!(card["phones"].get("p2").is_none(), "{card}");
     let numbers: Vec<&str> = card["phones"]
         .as_object()
         .unwrap()
         .values()
         .filter_map(|p| p["number"].as_str())
         .collect();
-    assert!(numbers.contains(&"+351 220 000 000"), "{card}");
+    assert_eq!(numbers, ["+351 220 000 000"], "{card}");
     assert_eq!(
         card["organizations"]["o1"]["name"], "Difference Engines",
         "{card}"

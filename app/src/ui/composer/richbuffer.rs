@@ -753,9 +753,10 @@ pub fn renumber(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
     while line < count {
         looked += 1;
         if kind_at(buffer, line) != BlockKind::Numbered {
-            // Past the edit, a line out of the list ends the work: any
-            // list after it starts at one of its own accord.
-            if line >= last {
+            // Past the edit, a line out of the list ends the work. The
+            // edit's own last line does not: it may just have left the
+            // list, and the items after it now count from one.
+            if line > last {
                 break;
             }
             number = 0;
@@ -1396,11 +1397,13 @@ mod tests {
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         crate::web::check_scheme_after_last_view_closes();
         crate::ui::conversation::check_custom_theme_accent();
+        crate::ui::translation::check_height_follows_width();
         let context = gtk::glib::MainContext::default();
         context.block_on(async {
             let other = context.spawn_local(async {});
             super::super::checks::closing_releases_the_body().await;
             crate::ui::window::check_released().await;
+            crate::ui::window::checks::run().await;
             crate::web::frame::check().await;
             crate::ui::calendar::time_grid::check_clock().await;
             crate::ui::calendar::checks::run().await;

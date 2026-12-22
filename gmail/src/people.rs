@@ -613,8 +613,41 @@ pub(crate) fn validate(fields: &ContactFields) -> Result<(), GmailError> {
         .map_err(GmailError::Invalid)
 }
 
+/// The body holds one organization, the one the editor shows, and Google
+/// replaces the whole list: the new name goes on the entry the editor
+/// showed (the primary one, else the first with a name) and the others
+/// go back as they were.
+fn keep_other_organizations(body: &mut serde_json::Value, current: &serde_json::Value) {
+    let Some(old) = current["organizations"].as_array().filter(|o| o.len() > 1) else {
+        return;
+    };
+    let Some(changed) = body.get_mut("organizations").and_then(|v| v.as_array_mut()) else {
+        return;
+    };
+    if changed.len() != 1 {
+        return;
+    }
+    let named = |o: &&serde_json::Value| o["name"].as_str().is_some_and(|n| !n.trim().is_empty());
+    let shown = old
+        .iter()
+        .position(|o| named(&o) && o["metadata"]["primary"] == true)
+        .or_else(|| old.iter().position(|o| named(&o)))
+        .unwrap_or(0);
+    let mut list = old.to_vec();
+    for entry in &mut list {
+        if let Some(object) = entry.as_object_mut() {
+            object.remove("metadata");
+        }
+    }
+    if let (Some(held), Some(new)) = (list[shown].as_object_mut(), changed[0].as_object()) {
+        held.extend(new.clone());
+    }
+    *changed = list;
+}
+
 /// Retain labels and structured names when an edit changes only their values.
 pub(crate) fn preserve_fields(body: &mut serde_json::Value, current: &serde_json::Value) {
+    keep_other_organizations(body, current);
     for key in [
         "emailAddresses",
         "phoneNumbers",
@@ -630,6 +663,9 @@ pub(crate) fn preserve_fields(body: &mut serde_json::Value, current: &serde_json
         let Some(old) = current[key].as_array() else {
             continue;
         };
+        if key == "organizations" && old.len() > 1 {
+            continue;
+        }
         // Google leaves empty parts out of its answers, so a missing key
         // matches an empty value.
         let same = |value: &serde_json::Value, held: &serde_json::Value| {
@@ -708,6 +744,19 @@ mod address_tests {
             json!({"addresses":[{"country":"Czechia","city":"Prague","type":"work"}]})
         );
         assert!(body.get("phoneNumbers").is_none());
+    }
+
+    #[test]
+    fn a_new_company_name_keeps_the_second_job_and_the_title() {
+        let current = json!({"organizations":[
+            {"name":"Acme","title":"Chief","metadata":{"primary":true}},
+            {"name":"Beta","title":"Advisor"}]});
+        let mut body = json!({"organizations":[{"name":"Acme Ltd"}]});
+        preserve_fields(&mut body, &current);
+        assert_eq!(
+            body["organizations"],
+            json!([{"name":"Acme Ltd","title":"Chief"},{"name":"Beta","title":"Advisor"}])
+        );
     }
 
     #[test]

@@ -58,6 +58,7 @@ impl MainWindow {
     /// whatever the caller does next.
     pub(super) fn load_into(self: &Rc<Self>, view: Rc<ConversationView>, summary: ThreadSummary) {
         let run = self.thread_run(&view);
+        view.loading_thread(Target::from_row(&summary));
         let (this, main) = (Rc::clone(self), Rc::ptr_eq(&view, &self.conversation));
         glib::spawn_future_local(async move {
             run.open(summary).await;

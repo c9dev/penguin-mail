@@ -542,7 +542,12 @@ impl<A: Accounts> ContactBook<A> {
                                     let stale: Vec<String> =
                                         address_book::resources(c, account_id)?
                                             .into_iter()
-                                            .filter(|held| read.iter().all(|r| r.resource != *held))
+                                            // Cards kept on this computer alone
+                                            // are no server's to take away.
+                                            .filter(|held| {
+                                                !held.starts_with("local/")
+                                                    && read.iter().all(|r| r.resource != *held)
+                                            })
                                             .collect();
                                     address_book::forget(c, account_id, &stale)?;
                                 }

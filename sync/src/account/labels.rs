@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use mailrs_domain::{ChangeEvent, Label, LabelKind, RemoteMailbox};
 use mailrs_gmail::{LabelColor, is_reserved_label_name};
+use mailrs_store::messages::{self, Change};
 use mailrs_store::{labels, mailboxes, remote_refs};
 
 use super::AccountSync;
@@ -17,6 +18,7 @@ impl AccountSync {
     /// call, 1 quota unit on Gmail. Says whether anything changed, and only
     /// then tells the window, since the sidebar redraws on `LabelsChanged`.
     pub async fn refresh_labels(&self) -> Result<bool, SyncError> {
+        let _turn = self.labels_turn.lock().await;
         let remote = self.mail.mailboxes().await?;
         self.store_listing(remote).await
     }
@@ -148,6 +150,7 @@ impl AccountSync {
         if is_reserved_label_name(name) {
             return Err(SyncError::ReservedLabel(name.to_string()));
         }
+        let _turn = self.labels_turn.lock().await;
         let remote = self.mail.create_mailbox(name).await?;
         let label = self.user_label(&remote);
         let account_id = self.account_id;
@@ -208,6 +211,7 @@ impl AccountSync {
         // A look during the rename would find the old name gone and let
         // its mail go.
         let _moves = self.mail.hold_moves().await;
+        let _turn = self.labels_turn.lock().await;
         let prefix = format!("{old}/");
         let mut renamed = vec![self.mail.rename_mailbox(id, &name).await?];
         let mut moved = vec![(id.to_string(), renamed[0].id.clone())];
@@ -337,11 +341,27 @@ impl AccountSync {
 
     /// Deletes a label. Its mail stays, without the label.
     pub async fn delete_label(&self, id: &str) -> Result<(), SyncError> {
+        let _turn = self.labels_turn.lock().await;
         self.mail.delete_mailbox(id).await?;
         let (account_id, key) = (self.account_id, id.to_string());
+        // A folder server deleted the mail in the folder with it. Gmail's
+        // labels leave the mail where it is.
+        let folders = self.renames() && !self.mail.capabilities().labels;
         let threads = self
             .db
-            .write(move |c| mailboxes::delete(c, account_id, &key))
+            .write(move |c| {
+                let mut touched = Vec::new();
+                if folders {
+                    let held = remote_refs::in_mailbox_where(c, account_id, &key, |_, _| true)?;
+                    let erase: Vec<_> = held
+                        .into_iter()
+                        .map(|message_id| Change::Erase { message_id })
+                        .collect();
+                    touched.extend(messages::apply(c, account_id, &erase)?.threads);
+                }
+                touched.extend(mailboxes::delete(c, account_id, &key)?);
+                Ok(touched)
+            })
             .await?;
         self.emit(ChangeEvent::LabelsChanged { account_id });
         self.emit_threads(threads.into_iter().collect::<BTreeSet<_>>());

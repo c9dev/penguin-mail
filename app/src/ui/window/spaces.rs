@@ -95,6 +95,14 @@ impl MainWindow {
         self.sidebar.switch.set_active_name(Some(name));
     }
 
+    /// Puts the mail space on screen for something that opens mail from
+    /// outside, such as a notification, and keeps the first account read
+    /// from switching back to the space remembered from last time.
+    pub(in crate::ui) fn show_mail(self: &Rc<Self>) {
+        self.space_restored.set(true);
+        self.show_space(Space::Mail);
+    }
+
     /// Shows what the switch picked and remembers it for the next start.
     fn space_picked(self: &Rc<Self>) {
         let space = match self.sidebar.switch.active_name().as_deref() {

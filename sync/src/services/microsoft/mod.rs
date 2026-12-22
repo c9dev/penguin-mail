@@ -172,6 +172,7 @@ pub struct Microsoft<G> {
     known: Arc<Mutex<Known>>,
     handles: Arc<Mutex<Handles>>,
     refused: Arc<RefusedNow>,
+    created: Arc<super::created::Created>,
 }
 
 // By hand: a derive would ask for `G: Clone`, and the client is shared.
@@ -183,6 +184,7 @@ impl<G> Clone for Microsoft<G> {
             known: Arc::clone(&self.known),
             handles: Arc::clone(&self.handles),
             refused: Arc::clone(&self.refused),
+            created: Arc::clone(&self.created),
         }
     }
 }
@@ -213,6 +215,7 @@ impl<G: GraphApi> Microsoft<G> {
             known: Arc::new(Mutex::new(Known::default())),
             handles: Arc::new(Mutex::new(Handles::default())),
             refused: Arc::new(RefusedNow::default()),
+            created: Arc::default(),
         }
     }
 
@@ -276,6 +279,23 @@ impl<G: GraphApi> Microsoft<G> {
             flag.store(true, Ordering::Relaxed);
             tracing::info!(?service, "the organization refuses this service");
             return crate::BackendError::Unsupported;
+        }
+        backend(err)
+    }
+
+    /// The backend error for a call about one calendar, contact or event.
+    /// A 403 there is that item's refusal (a colleague took a shared
+    /// calendar back), not the organization's switch for the whole
+    /// service, which only the calls that list the service can tell
+    /// ([`Microsoft::service_error`]). Nothing is turned off.
+    pub(super) fn item_error(
+        &self,
+        service: Service,
+        err: mailrs_graph::GraphError,
+    ) -> crate::BackendError {
+        let granted = self.graph.granted().is_none_or(|g| g.has(service.scope()));
+        if matches!(err, mailrs_graph::GraphError::AccessDenied { .. }) && granted {
+            return errors::not_allowed();
         }
         backend(err)
     }

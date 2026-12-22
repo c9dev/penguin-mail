@@ -472,6 +472,18 @@ pub fn sweep(
         "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 0 AND seen_at < ?3",
         params![account_id, calendar, before],
     )?;
+    // A changed occurrence stored under an id made here, which the provider
+    // answered with an id of its own: the provider's row is its twin, so a
+    // waiting row that no queued change names is a leftover.
+    conn.execute(
+        "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 1 \
+         AND series IS NOT NULL AND original_start IS NOT NULL \
+         AND id NOT IN (SELECT event FROM calendar_changes WHERE account_id = ?1 AND calendar = ?2) \
+         AND EXISTS (SELECT 1 FROM events t WHERE t.account_id = events.account_id \
+            AND t.calendar = events.calendar AND t.series = events.series \
+            AND t.original_start = events.original_start AND t.pending = 0 AND t.id <> events.id)",
+        params![account_id, calendar],
+    )?;
     Ok(())
 }
 
@@ -546,18 +558,46 @@ fn kept_attachments(
     Ok(Some(fresh))
 }
 
-/// Writes `list` as the event's attachments in queued change `seq`'s body
-/// and in the copy's row: the queue's uploads and shares, recorded before
-/// the write goes out, so a write that fails after them does not repeat
-/// them.
+/// The attachments queued change `seq` holds now, as the person last left
+/// them. `None` when the change is gone or carries no list.
+pub fn queued_attachments(conn: &Connection, seq: i64) -> Result<Option<Vec<model::Attachment>>> {
+    let body: Option<Option<String>> = conn
+        .query_row(
+            "SELECT body FROM calendar_changes WHERE seq = ?1",
+            params![seq],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(body
+        .flatten()
+        .and_then(|body| parse::<Event>(&body).attachments))
+}
+
+/// Puts each of `uploaded`, a file the queue handled keyed by the path it
+/// waited at, in the place of the entry that still waits at that path, in
+/// queued change `seq`'s body and in the copy's row. The queue's uploads
+/// and shares are recorded before the write goes out, so a write that
+/// fails after them does not repeat them. An entry the person added or
+/// took off meanwhile is left as it stands.
 pub fn replace_attachments(
     conn: &Connection,
     account_id: AccountId,
     seq: i64,
     calendar: &str,
     id: &str,
-    list: &[model::Attachment],
+    uploaded: &[(String, model::Attachment)],
 ) -> Result<()> {
+    let follow = |list: &mut [model::Attachment]| {
+        for file in list {
+            let done = file
+                .waiting
+                .as_deref()
+                .and_then(|path| uploaded.iter().find(|(from, _)| from == path));
+            if let Some((_, done)) = done {
+                *file = done.clone();
+            }
+        }
+    };
     let body: Option<Option<String>> = conn
         .query_row(
             "SELECT body FROM calendar_changes WHERE seq = ?1",
@@ -567,19 +607,30 @@ pub fn replace_attachments(
         .optional()?;
     if let Some(body) = body.flatten() {
         let mut event: Event = parse(&body);
-        if event.attachments.is_some() {
-            event.attachments = Some(list.to_vec());
+        if let Some(list) = &mut event.attachments {
+            follow(list);
             conn.execute(
                 "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
                 params![seq, json(&event)],
             )?;
         }
     }
-    conn.execute(
-        "UPDATE events SET attachments = ?4 WHERE account_id = ?1 AND calendar = ?2 AND id = ?3 \
-         AND attachments IS NOT NULL",
-        params![account_id, calendar, id, json(list)],
-    )?;
+    let row: Option<String> = conn
+        .query_row(
+            "SELECT attachments FROM events WHERE account_id = ?1 AND calendar = ?2 AND id = ?3 \
+             AND attachments IS NOT NULL",
+            params![account_id, calendar, id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(row) = row {
+        let mut list: Vec<model::Attachment> = parse(&row);
+        follow(&mut list);
+        conn.execute(
+            "UPDATE events SET attachments = ?4 WHERE account_id = ?1 AND calendar = ?2 AND id = ?3",
+            params![account_id, calendar, id, json(&list)],
+        )?;
+    }
     Ok(())
 }
 
@@ -666,33 +717,46 @@ pub fn rename_event(
         )
         .optional()?;
     if let Some((steps, before)) = held {
-        let rename = |event: &mut Event| {
-            if event.calendar == calendar && event.id == from {
-                event.id = to.to_string();
-            }
-            if event.calendar == calendar && event.series.as_deref() == Some(from) {
-                event.series = Some(to.to_string());
-            }
-        };
         let mut steps: Vec<Step> = parse(&steps);
-        for step in &mut steps {
-            match step {
-                Step::Save(event) | Step::Cancel(event) => rename(event),
-                Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
-                    if on == calendar && id == from {
-                        *id = to.to_string();
-                    }
-                }
-            }
-        }
         let mut before: Vec<Event> = before.as_deref().map(parse).unwrap_or_default();
-        before.iter_mut().for_each(rename);
+        rename_in_hold(&mut steps, &mut before, calendar, from, to);
         conn.execute(
             "UPDATE calendar_holds SET steps = ?2, before = ?3 WHERE account_id = ?1",
             params![account_id, json(&steps), json(&before)],
         )?;
     }
     Ok(())
+}
+
+/// Follows the rename of event `from` to `to` through a held change's
+/// steps and the rows it saved to put back. The copy keeps the change in
+/// memory too, so it calls this on that copy as well.
+pub fn rename_in_hold(
+    steps: &mut [Step],
+    before: &mut [Event],
+    calendar: &str,
+    from: &str,
+    to: &str,
+) {
+    let rename = |event: &mut Event| {
+        if event.calendar == calendar && event.id == from {
+            event.id = to.to_string();
+        }
+        if event.calendar == calendar && event.series.as_deref() == Some(from) {
+            event.series = Some(to.to_string());
+        }
+    };
+    for step in steps {
+        match step {
+            Step::Save(event) | Step::Cancel(event) => rename(event),
+            Step::Remove { calendar: on, id } | Step::Move { to: on, id, .. } => {
+                if on == calendar && id == from {
+                    *id = to.to_string();
+                }
+            }
+        }
+    }
+    before.iter_mut().for_each(rename);
 }
 
 /// Finds an event by its id alone, when which calendar holds it is not
@@ -2152,7 +2216,15 @@ pub fn finish_change(
             enqueue(conn, account_id, ChangeKind::Remove, &gone)?;
             Ok(false)
         }
-        Some(body) if body.as_deref() == Some(json(attempted).as_str()) => {
+        // The body is compared as an event: one queued by an older version
+        // lacks a field the new one writes, and is the same event.
+        Some(body)
+            if body
+                .as_deref()
+                .and_then(|text| serde_json::from_str::<Event>(text).ok())
+                .as_ref()
+                == Some(attempted) =>
+        {
             conn.execute("DELETE FROM calendar_changes WHERE seq = ?1", params![seq])?;
             Ok(true)
         }
@@ -2538,7 +2610,8 @@ mod tests {
         enqueue(&conn, account, ChangeKind::Create, &with).unwrap();
         let seq = queued(&conn, account).unwrap()[0].seq;
         let list = vec![uploaded("1abc", true)];
-        replace_attachments(&conn, account, seq, "primary", "a", &list).unwrap();
+        let done = [("/home/me/Notes.txt".to_string(), uploaded("1abc", true))];
+        replace_attachments(&conn, account, seq, "primary", "a", &done).unwrap();
         assert_eq!(
             queued(&conn, account).unwrap()[0]
                 .body
@@ -2553,6 +2626,38 @@ mod tests {
                 .unwrap()
                 .attachments,
             Some(list)
+        );
+    }
+
+    #[test]
+    fn an_upload_leaves_alone_a_file_the_person_took_off_meanwhile() {
+        let (conn, account) = store();
+        let with = Event {
+            pending: true,
+            attachments: Some(vec![waiting_file(None)]),
+            ..event("primary", "a", 0, 1)
+        };
+        save_events(&conn, account, std::slice::from_ref(&with), 0).unwrap();
+        enqueue(&conn, account, ChangeKind::Create, &with).unwrap();
+        let seq = queued(&conn, account).unwrap()[0].seq;
+        // The person removes the file and saves while it uploads.
+        let without = Event {
+            attachments: Some(Vec::new()),
+            ..with.clone()
+        };
+        save_events(&conn, account, std::slice::from_ref(&without), 1).unwrap();
+        enqueue(&conn, account, ChangeKind::Save, &without).unwrap();
+        assert_eq!(queued_attachments(&conn, seq).unwrap(), Some(Vec::new()));
+
+        let done = [("/home/me/Notes.txt".to_string(), uploaded("1abc", true))];
+        replace_attachments(&conn, account, seq, "primary", "a", &done).unwrap();
+        assert_eq!(queued_attachments(&conn, seq).unwrap(), Some(Vec::new()));
+        assert_eq!(
+            super::event(&conn, account, "primary", "a")
+                .unwrap()
+                .unwrap()
+                .attachments,
+            Some(Vec::new())
         );
     }
 
@@ -3547,6 +3652,32 @@ mod tests {
         );
     }
 
+    /// An occurrence changed here and stored again under the provider's own
+    /// id left its first row waiting for good; a whole read drops it.
+    #[test]
+    fn sweep_drops_a_waiting_occurrence_the_provider_has_a_twin_for() {
+        let (conn, id) = store();
+        let occurrence = |row: &str, pending: bool| Event {
+            series: Some("m1".into()),
+            original_start: Some(MONDAY),
+            pending,
+            ..event("primary", row, MONDAY, 1)
+        };
+        save_events(&conn, id, &[occurrence("m1_20261019T000000Z", true)], 1).unwrap();
+        save_events(&conn, id, &[occurrence("graph-id", false)], 3).unwrap();
+        sweep(&conn, id, "primary", 2).unwrap();
+        assert!(
+            super::event(&conn, id, "primary", "m1_20261019T000000Z")
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            super::event(&conn, id, "primary", "graph-id")
+                .unwrap()
+                .is_some()
+        );
+    }
+
     /// How far back a calendar's copy reaches is kept per calendar, and a
     /// refresh of the list leaves it alone.
     #[test]
@@ -3600,6 +3731,26 @@ mod tests {
         let lunch = event("primary", "lunch", MONDAY, 1);
         enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
         let seq = queued(&conn, id).unwrap()[0].seq;
+        assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
+        assert!(queued(&conn, id).unwrap().is_empty());
+    }
+
+    /// An update that adds a field to `Event` leaves a queued body without
+    /// it. The body still means the same event, so the change comes off the
+    /// queue instead of going out again at every tick.
+    #[test]
+    fn a_queued_body_from_an_older_version_still_finishes_when_the_event_is_unchanged() {
+        let (conn, id) = store();
+        let lunch = event("primary", "lunch", MONDAY, 1);
+        enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
+        let seq = queued(&conn, id).unwrap()[0].seq;
+        let mut body: serde_json::Value = serde_json::from_str(&json(&lunch)).unwrap();
+        body.as_object_mut().unwrap().remove("teams_request");
+        conn.execute(
+            "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
+            params![seq, body.to_string()],
+        )
+        .unwrap();
         assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
         assert!(queued(&conn, id).unwrap().is_empty());
     }

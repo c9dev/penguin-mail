@@ -244,38 +244,51 @@ pub fn header_least(header: &impl IsA<gtk::Widget>) -> (i32, i32) {
 }
 
 /// Lays `card` above the conversation page in the page's own column: as
-/// wide as the page's text at most, with the page's room at each side,
-/// which shrinks at the page's narrow width as the page's does. The bin
-/// returned is the band to show, hide and pack; `class` styles it.
-pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::BreakpointBin {
-    use adw::prelude::BreakpointBinExt;
-    use mailrs_client::render::{PAGE_MAX_WIDTH, PAGE_NARROW, PAGE_NARROW_SIDE, PAGE_SIDE};
-    let width = PAGE_MAX_WIDTH - 2 * PAGE_SIDE;
-    let clamp = adw::Clamp::builder()
+/// wide as the page's text at most, with the page's room at each side. The
+/// clamp returned is the band to show, hide and pack; `class` styles it.
+/// It grows with the card's words. Pack it in a box [`narrow_with_page`]
+/// watches, which gives it the page's room on a narrow page.
+pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::Clamp {
+    let width = mailrs_client::render::PAGE_MAX_WIDTH;
+    adw::Clamp::builder()
         .child(card)
         .maximum_size(width)
         .tightening_threshold(width)
-        .margin_start(PAGE_SIDE)
-        .margin_end(PAGE_SIDE)
-        .build();
-    // A breakpoint bin asks for a minimum size of its own; the band's
-    // content sets its real height.
-    let bin = adw::BreakpointBin::builder()
-        .child(&clamp)
-        .width_request(1)
-        .height_request(1)
+        .unit(adw::LengthUnit::Px)
+        .css_classes(["page-column", class])
         .visible(false)
+        .build()
+}
+
+/// Marks `column` with the `narrow` class while it is as narrow as the
+/// width at which the page in it takes less room at its sides.
+///
+/// A breakpoint bin tells its parent the height of one line whatever its
+/// words need, so it holds nothing here: an empty one watches the width.
+pub fn narrow_with_page(column: &gtk::Box) {
+    use adw::prelude::BreakpointBinExt;
+    let watch = adw::BreakpointBin::builder()
+        .child(&gtk::Box::default())
+        .width_request(1)
+        .height_request(0)
         .build();
-    bin.add_css_class(class);
-    if let Ok(condition) = adw::BreakpointCondition::parse(&format!("max-width: {PAGE_NARROW}px")) {
+    let condition = format!("max-width: {}px", mailrs_client::render::PAGE_NARROW);
+    if let Ok(condition) = adw::BreakpointCondition::parse(&condition) {
         let narrow = adw::Breakpoint::new(condition);
-        narrow.add_setters(&[
-            (&clamp, "margin-start", PAGE_NARROW_SIDE),
-            (&clamp, "margin-end", PAGE_NARROW_SIDE),
-        ]);
-        bin.add_breakpoint(narrow);
+        let (on, off) = (column.downgrade(), column.downgrade());
+        narrow.connect_apply(move |_| {
+            if let Some(column) = on.upgrade() {
+                column.add_css_class("narrow");
+            }
+        });
+        narrow.connect_unapply(move |_| {
+            if let Some(column) = off.upgrade() {
+                column.remove_css_class("narrow");
+            }
+        });
+        watch.add_breakpoint(narrow);
     }
-    bin
+    column.prepend(&watch);
 }
 
 /// A toast that shows `text` as written. libadwaita reads a toast's title
@@ -653,6 +666,27 @@ pub fn passing_popover(
         glib::idle_add_local_once(move || popover.unparent());
     });
     popover
+}
+
+/// Whether a single-letter key may act on the page behind `root`: no dialog
+/// is up, and the focus is neither in a text field nor in a popover. The
+/// mail, calendar, contacts and tasks pages all ask this, since a dialog
+/// sits inside the window and the window's keys run before it.
+pub fn letters_free(root: Option<gtk::Root>) -> bool {
+    use adw::prelude::AdwWindowExt;
+    let Some(root) = root else {
+        return true;
+    };
+    if root
+        .downcast_ref::<adw::Window>()
+        .is_some_and(|window| window.visible_dialog().is_some())
+    {
+        return false;
+    }
+    root.focus().is_none_or(|focus| {
+        !(focus.is::<gtk::Text>() || focus.is::<gtk::TextView>() || focus.is::<gtk::Editable>())
+            && focus.ancestor(gtk::Popover::static_type()).is_none()
+    })
 }
 
 /// Widget checks, run from the one GTK test (`composer::richbuffer`).

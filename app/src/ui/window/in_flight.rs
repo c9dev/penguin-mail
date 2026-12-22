@@ -62,10 +62,6 @@ impl Run {
         }
     }
 
-    fn running(&self) -> bool {
-        self.state.get() == State::Running
-    }
-
     /// The action ended. Answers the record to undo now when Undo was
     /// pressed while it ran.
     fn finish(&self, recorded: Option<Recorded>) -> Option<Recorded> {
@@ -167,9 +163,20 @@ impl InFlight {
             .collect()
     }
 
-    /// The newest action, when it still runs.
-    fn newest_running(&self) -> Option<Rc<Run>> {
-        self.newest.borrow().clone().filter(|run| run.running())
+    /// Leaves the keyboard's Undo to the top of the undo stack, after
+    /// something other than the window's own buttons acted or undid.
+    pub(super) fn forget_newest(&self) {
+        self.newest.replace(None);
+    }
+
+    /// Presses Undo on the newest action the person took, by when they
+    /// took it and not by when it ended, so a slow account that finishes
+    /// last does not come first.
+    fn undo_newest(&self) -> Pressed {
+        self.newest
+            .borrow()
+            .as_ref()
+            .map_or(Pressed::Nothing, |run| run.undo())
     }
 
     /// The actions the toast on screen speaks for, with `run` added, when
@@ -307,14 +314,15 @@ impl MainWindow {
         }
     }
 
-    /// The keyboard's Undo: the newest action while it still runs, which
-    /// waits for it to end, or the top of the undo stack.
+    /// The keyboard's Undo: the newest action, which waits for it to end
+    /// when it still runs. False once it is undone or recorded nothing, and
+    /// the top of the undo stack answers.
     pub(super) fn undo_newest(self: &Rc<Self>) -> bool {
-        let Some(run) = self.in_flight.newest_running() else {
-            return false;
-        };
-        run.undo();
-        self.say_now(&gettext("Undo will run when this finishes"));
+        match self.in_flight.undo_newest() {
+            Pressed::Later => self.say_now(&gettext("Undo will run when this finishes")),
+            Pressed::Now(recorded) => self.undo_recorded(vec![recorded]),
+            Pressed::Nothing => return false,
+        }
         true
     }
 
@@ -420,16 +428,30 @@ mod tests {
     }
 
     #[test]
-    fn the_keyboard_reaches_the_newest_action_only_while_it_runs() {
+    fn the_keyboard_undoes_the_newest_action_though_an_older_one_ended_last() {
         let in_flight = InFlight::default();
-        let run = Rc::new(Run::new(1));
-        in_flight.newest.replace(Some(Rc::clone(&run)));
-        assert!(in_flight.newest_running().is_some());
-        run.finish(Some(record()));
-        assert!(
-            in_flight.newest_running().is_none(),
+        let (slow, fast) = (Rc::new(Run::new(1)), Rc::new(Run::new(1)));
+        in_flight.newest.replace(Some(Rc::clone(&slow)));
+        in_flight.newest.replace(Some(Rc::clone(&fast)));
+        let newest = mailrs_sync::Recorded::for_tests(2);
+        fast.finish(Some(newest));
+        slow.finish(Some(mailrs_sync::Recorded::for_tests(1)));
+        assert_eq!(in_flight.undo_newest(), Pressed::Now(newest));
+        assert_eq!(
+            in_flight.undo_newest(),
+            Pressed::Nothing,
             "then the undo stack answers"
         );
+    }
+
+    #[test]
+    fn after_the_assistant_acts_the_keyboard_leaves_an_older_action_alone() {
+        let in_flight = InFlight::default();
+        let run = Rc::new(Run::new(1));
+        run.finish(Some(mailrs_sync::Recorded::for_tests(1)));
+        in_flight.newest.replace(Some(run));
+        in_flight.forget_newest();
+        assert_eq!(in_flight.undo_newest(), Pressed::Nothing);
     }
 
     #[test]

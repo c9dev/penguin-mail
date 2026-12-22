@@ -106,7 +106,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         id: &str,
     ) -> Result<(), BackendError> {
         let boxes = self.gm_synced().await?;
-        let at = self.gm_place(id).await?;
+        let at = self.gm_current(id).await?;
         let uids = UidSet::from_uids([at.uid]);
         let (mailbox, uids) = match boxes.place_of(&at.mailbox) {
             super::labels::GmailPlace::AllMail => {

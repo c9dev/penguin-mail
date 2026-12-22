@@ -28,7 +28,7 @@ impl App {
     /// Resolves once the first account load has answered, or after
     /// [`ACCOUNTS_WAIT`] when it has not. The load tells each waiter once
     /// it is done, so the wait wakes exactly then rather than polling.
-    async fn accounts_loaded(&self) {
+    pub(super) async fn accounts_loaded(&self) {
         if self.accounts_read.get() {
             return;
         }

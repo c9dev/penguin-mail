@@ -104,7 +104,15 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             // yet answers a UIDVALIDITY one above what SELECT reports after,
             // and SELECT's is the one every later call checks. On a
             // mismatch the Message-ID search below names the copy.
-            let uidvalidity = self.select(mailbox, None).await?.uidvalidity;
+            let uidvalidity = match self.select(mailbox, None).await {
+                Ok(selected) => selected.uidvalidity,
+                // The server has the copy, so a failure to check it must
+                // not make the caller file it again.
+                Err(err) => {
+                    tracing::warn!(%err, "filed a message, but could not check its place");
+                    appended.uidvalidity
+                }
+            };
             if uidvalidity == appended.uidvalidity {
                 return Ok(Location {
                     mailbox: mailbox.to_string(),

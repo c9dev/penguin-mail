@@ -67,13 +67,6 @@ pub fn login() -> io::Result<(PathBuf, &'static [&'static str])> {
     launcher().map(|exe| (exe, &[][..]))
 }
 
-/// Whether a restart must replace this process rather than start a copy
-/// beside it and quit. An AppImage's files go away once this process
-/// exits; see `appimage::launcher`.
-pub fn restarts_in_place() -> bool {
-    cfg!(feature = "packaging-appimage")
-}
-
 #[cfg(any(not(feature = "packaging-appimage"), test))]
 fn launcher_path(
     exe: PathBuf,

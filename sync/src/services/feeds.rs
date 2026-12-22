@@ -274,6 +274,10 @@ impl CalendarService for Feeds {
         Err(read_only())
     }
 
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
+    }
+
     async fn move_event(
         &self,
         _event: &model::Event,
