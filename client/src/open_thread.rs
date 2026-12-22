@@ -521,16 +521,22 @@ impl OpenThread {
             .filter(|m| self.only_message.as_ref().is_none_or(|id| &m.id == id))
             .cloned()
             .collect();
-        for meta in &fresh {
-            if !self.messages.iter().any(|m| m.id == meta.id) && meta.is_unread() {
-                self.expanded.insert(meta.id.clone());
-            }
-        }
         if !fresh.is_empty() {
+            self.open_arrivals(&fresh);
             self.restrict_images(&fresh);
             self.messages = fresh;
         }
         self.missing_bodies()
+    }
+
+    /// Opens the messages of `fresh` that were not here before and arrived
+    /// unread: the reader has not seen them.
+    fn open_arrivals(&mut self, fresh: &[MessageMeta]) {
+        for meta in fresh {
+            if !self.messages.iter().any(|m| m.id == meta.id) && meta.is_unread() {
+                self.expanded.insert(meta.id.clone());
+            }
+        }
     }
 
     /// The messages whose bodies are still to fetch: none stored, or one
@@ -557,6 +563,7 @@ impl OpenThread {
             .map(|m| &m.id)
             .eq(fresh.iter().map(|m| &m.id));
         let was_allowed = self.images_allowed;
+        self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
         self.messages = fresh;
         !same || was_allowed != self.images_allowed
