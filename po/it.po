@@ -3814,7 +3814,7 @@ msgstr "Mascherato"
 
 #: app/src/ui/composer/mod.rs:657 app/src/ui/composer/mod.rs:658
 #: app/src/ui/rules.rs:492 app/src/ui/rules.rs:521
-#: app/src/ui/thread_list/sort.rs:55
+#: app/src/ui/thread_list/sort.rs:57
 msgid "From"
 msgstr "Da"
 
@@ -3831,7 +3831,7 @@ msgid "Bcc"
 msgstr "Ccn"
 
 #: app/src/ui/composer/mod.rs:698 app/src/ui/templates.rs:193
-#: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:285
+#: app/src/ui/thread_list/sort.rs:58 app/src/ui/vacation.rs:285
 msgid "Subject"
 msgstr "Oggetto"
 
@@ -4407,7 +4407,7 @@ msgstr "Gruppo"
 msgid "Add date"
 msgstr "Aggiungi data"
 
-#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:55
 msgid "Date"
 msgstr "Data"
 
@@ -9264,20 +9264,24 @@ msgstr "Dalla A alla Z"
 msgid "Z to A"
 msgstr "Dalla Z alla A"
 
-#: app/src/ui/thread_list/sort.rs:64
+#: app/src/ui/thread_list/sort.rs:56
+msgid "Last Received"
+msgstr "Ultimo ricevuto"
+
+#: app/src/ui/thread_list/sort.rs:66
 msgid "Sort By"
 msgstr "Ordina per"
 
-#: app/src/ui/thread_list/sort.rs:65
+#: app/src/ui/thread_list/sort.rs:67
 msgid "Order"
 msgstr "Ordine"
 
-#: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
-#: app/src/ui/thread_list/sort.rs:126
+#: app/src/ui/thread_list/sort.rs:71 app/src/ui/thread_list/sort.rs:75
+#: app/src/ui/thread_list/sort.rs:129
 msgid "Sort Messages"
 msgstr "Ordina messaggi"
 
-#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+#: app/src/ui/thread_list/sort.rs:131 app/src/ui/thread_list/sort.rs:132
 msgid "This list can't be sorted"
 msgstr "Questo elenco non può essere ordinato"
 

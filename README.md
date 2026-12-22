@@ -90,7 +90,7 @@ and an IMAP account its rules over ManageSieve.
 - **Security marks**, if you turn them on: a lock or seal for mail that
   arrived encrypted or signed, and a shield that sums what your mail server
   checked (TLS, DKIM, SPF and DMARC).
-- **A list your way.** Sort by date, sender or subject, show each message on
+- **A list your way.** Sort by date, last received, sender or subject, show each message on
   one line with Compact density, or let the list fill the window and open a
   conversation at full width.
 - **Links without trackers.** Penguin Mail strips the tracking codes senders

@@ -16,12 +16,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
 - Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
 
 ### Fixed
 
+- The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
 - Taking an item out of the middle of a numbered list now numbers the items after it from one again.
 - Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.

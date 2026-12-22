@@ -37,10 +37,15 @@ fn mail() -> rusqlite::Connection {
 }
 
 fn orders() -> Vec<ListSort> {
-    [SortBy::Date, SortBy::From, SortBy::Subject]
-        .into_iter()
-        .flat_map(|by| [false, true].map(|reversed| ListSort { by, reversed }))
-        .collect()
+    [
+        SortBy::Date,
+        SortBy::Received,
+        SortBy::From,
+        SortBy::Subject,
+    ]
+    .into_iter()
+    .flat_map(|by| [false, true].map(|reversed| ListSort { by, reversed }))
+    .collect()
 }
 
 fn key(row: &ThreadSummary) -> (i64, String) {
