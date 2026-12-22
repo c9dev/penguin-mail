@@ -888,8 +888,7 @@ impl<A: Accounts> Mailboxes<A> {
         ) {
             return Ok(Some(String::new()));
         }
-        let text = body
-            .text
+        let text = mailrs_mime::preview_text(&body)
             .filter(|text| !text.trim().is_empty())
             .or_else(|| body.html.map(|html| mailrs_mime::html::html_to_text(&html)));
         let text = text
@@ -928,6 +927,115 @@ impl<A: Accounts> Mailboxes<A> {
     ) -> Result<Listing, SyncError> {
         self.list_until(mailbox, scope, view, held, &Stop::default())
             .await
+    }
+
+    /// A preview of a server-listed mailbox from the store. It never
+    /// advances a server cursor, and its size stays near the remote page.
+    pub async fn cached_page(
+        &self,
+        mailbox: &Mailbox,
+        scope: &Scope,
+        view: &View,
+    ) -> Result<Listing, SyncError> {
+        let limit = view.limit.unwrap_or(REMOTE_PAGE).clamp(1, REMOTE_PAGE);
+        let candidate_limit = if view.filter.active() {
+            view.limit.unwrap_or(REMOTE_LIMIT).max(limit)
+        } else {
+            limit
+        };
+        let view = View {
+            limit: Some(limit),
+            sort: Default::default(),
+            ..view.clone()
+        };
+        let mut page = Listing {
+            title: mailbox.title(),
+            empty: view.empty(mailbox),
+            ..Listing::default()
+        };
+        match mailbox {
+            Mailbox::Label { account_id, .. } | Mailbox::Standard { account_id, .. } => {
+                if !scope.searched(Some(*account_id)).is_empty() {
+                    page = self.stored(mailbox, &view, page, None).await?;
+                }
+            }
+            Mailbox::Unified(which) => {
+                for account in scope.searched(None) {
+                    let individual = Mailbox::Standard {
+                        account_id: account.id,
+                        which: *which,
+                    };
+                    let stored = self
+                        .stored(&individual, &view, Listing::default(), None)
+                        .await?;
+                    page.rows.extend(stored.rows);
+                }
+                page.rows.sort_by(|a, b| view.sort.cmp(a, b));
+            }
+            Mailbox::Folder { .. } | Mailbox::Smart(_) => {
+                let queries = self
+                    .folder_queries(mailbox, scope)
+                    .into_iter()
+                    .map(|(account, query)| (account.id, query))
+                    .collect::<Vec<_>>();
+                let page_size = limit.saturating_mul(queries.len());
+                let now = view.local_now();
+                let hits = self
+                    .db
+                    .read(move |c| {
+                        let mut hits = Vec::new();
+                        for (account, query) in queries {
+                            let matched = mailrs_store::query::matching(
+                                c,
+                                account,
+                                &query,
+                                &now,
+                                candidate_limit,
+                            )?;
+                            let ids: Vec<_> =
+                                matched.into_iter().map(|hit| hit.message_id).collect();
+                            hits.extend(messages::by_ids(c, account, &ids)?);
+                        }
+                        Ok(hits)
+                    })
+                    .await?;
+                page.rows = summarize_search(hits, view.threading);
+                page.rows.retain(|row| view.filter.matches(row));
+                page.rows.truncate(page_size);
+            }
+            _ => {}
+        }
+        page.more = false;
+        page.sorted = false;
+        Ok(page)
+    }
+
+    /// The same account and folder conditions drive cached and remote rows.
+    fn folder_queries<'a>(
+        &self,
+        mailbox: &Mailbox,
+        scope: &'a Scope,
+    ) -> Vec<(&'a Account, mailrs_domain::query::Query)> {
+        match mailbox {
+            Mailbox::Folder { account_id, folder } => scope
+                .searched(*account_id)
+                .into_iter()
+                .map(|account| {
+                    let query = folder.query_on(archive_is_computed(&*self.accounts, account.id));
+                    (account, query)
+                })
+                .collect(),
+            Mailbox::Smart(smart) => scope
+                .searched(None)
+                .into_iter()
+                .filter_map(|account| {
+                    smart
+                        .query_for(&account.email)
+                        .map(|query| (account, query))
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
     }
 
     /// The stored mail a search typed as `query` finds, newest first, in
@@ -1078,19 +1186,6 @@ impl<A: Accounts> Mailboxes<A> {
                 self.browse_unified(*which, scope, view, base, held, stop)
                     .await
             }
-            Mailbox::Folder { account_id, folder } => {
-                let targets = scope.searched(*account_id);
-                let queries = targets
-                    .iter()
-                    .map(|a| {
-                        SearchQuery::Tree(
-                            folder.query_on(archive_is_computed(&*self.accounts, a.id)),
-                        )
-                    })
-                    .collect();
-                self.remote_queries(queries, targets, view, base, Reading { from, stop })
-                    .await
-            }
             Mailbox::Search { query, account_id } => {
                 let limit = view.limit.unwrap_or(SEARCH_LIMIT);
                 let found = self
@@ -1111,21 +1206,15 @@ impl<A: Accounts> Mailboxes<A> {
                     ..found
                 })
             }
-            Mailbox::Smart(smart) => {
-                let Some(_) = smart.query() else {
-                    return Ok(Listing {
-                        notices: vec![gettext("This smart mailbox has no conditions")],
-                        ..base
-                    });
-                };
-                let (targets, queries): (Vec<_>, Vec<_>) = scope
-                    .searched(None)
+            Mailbox::Smart(smart) if smart.query().is_none() => Ok(Listing {
+                notices: vec![gettext("This smart mailbox has no conditions")],
+                ..base
+            }),
+            Mailbox::Folder { .. } | Mailbox::Smart(_) => {
+                let (targets, queries): (Vec<_>, Vec<_>) = self
+                    .folder_queries(mailbox, scope)
                     .into_iter()
-                    .filter_map(|account| {
-                        smart
-                            .query_for(&account.email)
-                            .map(|query| (account, SearchQuery::Tree(query)))
-                    })
+                    .map(|(account, query)| (account, SearchQuery::Tree(query)))
                     .unzip();
                 self.remote_queries(queries, targets, view, base, Reading { from, stop })
                     .await
@@ -1619,6 +1708,7 @@ impl<A: Accounts> Mailboxes<A> {
             return Ok(base);
         }
         let limit = view.limit.unwrap_or(REMOTE_LIMIT);
+        let many = targets.len() > 1;
         let ids: Vec<AccountId> = targets.iter().map(|a| a.id).collect();
         // Read before the search goes out, so a change made while it runs
         // leaves the next listing asking again.
@@ -1661,10 +1751,19 @@ impl<A: Accounts> Mailboxes<A> {
         let more = rows.len() < limit && !listing.complete(limit);
         let notices = listing.notices.clone();
         *self.remote.lock().expect("remote listing poisoned") = Some(listing);
+        // With several accounts the rows the second page fetches sort above
+        // rows the first one gave, so the whole merged list answers, as
+        // `browse_unified` does, and the window replaces what it holds. One
+        // account's rows keep their order, and a page holds the new ones.
+        let replace = many;
+        if !replace {
+            rows = rows.split_off(from.min(rows.len()));
+        }
         Ok(Listing {
-            rows: rows.split_off(from.min(rows.len())),
+            rows,
             notices,
             more,
+            replace,
             ..base
         })
     }

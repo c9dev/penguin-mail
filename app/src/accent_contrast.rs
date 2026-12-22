@@ -14,30 +14,7 @@ const DESKTOP_ORANGE: &str = "#ed5b00";
 /// The mockups' orange, kept for large shapes, icons, bars and tints.
 const MOCKUP_ORANGE: &str = "#e8660c";
 const WHITE: &str = "#ffffff";
-pub(crate) const AA: f64 = 4.5;
-
-pub(crate) fn channels(hex: &str) -> [f64; 3] {
-    let hex = hex.trim_start_matches('#');
-    let byte = |at: usize| f64::from(u8::from_str_radix(&hex[at..at + 2], 16).expect("hex digits"));
-    [byte(0), byte(2), byte(4)]
-}
-
-fn luminance(hex: &str) -> f64 {
-    let [r, g, b] = channels(hex).map(|c| {
-        let c = c / 255.0;
-        if c <= 0.04045 {
-            c / 12.92
-        } else {
-            ((c + 0.055) / 1.055).powf(2.4)
-        }
-    });
-    0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-pub(crate) fn contrast(a: &str, b: &str) -> f64 {
-    let (a, b) = (luminance(a), luminance(b));
-    (a.max(b) + 0.05) / (a.min(b) + 0.05)
-}
+pub(crate) use crate::theme::color::{AA, channels, contrast};
 
 /// The value a custom property takes inside the rule for `selector`.
 pub(crate) fn custom_property(selector: &str, name: &str) -> Option<String> {
@@ -303,4 +280,76 @@ fn todays_heading_keeps_the_accent_text_in_dark() {
     // dark, which reads 5.8:1 or better on the pill there.
     let text = custom_property(".app-dark .day-heading.today", "color").expect("a dark rule");
     assert_eq!(text, "var(--accent-color)");
+}
+
+/// The holidays' own accents in style.css: the value of `name` in the
+/// rule for `season`, in light or dark. A dark rule sets only the text
+/// colour, so the other names come from the light one.
+fn season_value(season: &str, dark: bool, name: &str) -> Option<String> {
+    let wanted = if dark {
+        format!("window.season-colour.season-{season}.app-dark")
+    } else {
+        format!("window.season-colour.season-{season}")
+    };
+    rules()
+        .into_iter()
+        .filter(|(selector, _)| selector.split(',').any(|s| s.trim() == wanted))
+        .find_map(|(_, body)| {
+            let after = &body[body.find(&format!("{name}:"))? + name.len() + 1..];
+            Some(after[..after.find(';')?].trim().to_string())
+        })
+}
+
+const SEASONS: [&str; 6] = [
+    "christmas",
+    "newyear",
+    "lunar",
+    "valentine",
+    "easter",
+    "halloween",
+];
+
+#[test]
+fn every_seasons_fill_holds_white_text() {
+    for season in SEASONS {
+        let fill = season_value(season, false, "--accent-fill").expect("a fill");
+        let ratio = contrast(WHITE, &fill);
+        assert!(ratio >= AA, "white on {season}'s {fill} is {ratio:.2}:1");
+    }
+}
+
+#[test]
+fn every_seasons_accent_text_passes_aa_on_its_tints_in_light() {
+    for season in SEASONS {
+        let accent = season_value(season, false, "--accent-bg-color").expect("an accent");
+        let text = season_value(season, false, "--accent-color").expect("a text colour");
+        // The selected sidebar row, the selected list row and a badge
+        // draw the text over a share of the accent on these surfaces.
+        for surface in ["#ffffff", "#ebebed", "#f6f6f7"] {
+            for share in [0.15, 0.18, 0.22] {
+                let ratio = contrast(&text, &tint(&accent, share, surface));
+                assert!(
+                    ratio >= AA,
+                    "{season}: {text} on {share} of {accent} over {surface} is {ratio:.2}:1"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn every_seasons_accent_text_passes_aa_on_its_tints_in_dark() {
+    for season in SEASONS {
+        let accent = season_value(season, false, "--accent-bg-color").expect("an accent");
+        let text = season_value(season, true, "--accent-color").expect("a dark text colour");
+        for surface in ["#1e1e21", "#2e2e33", "#242428"] {
+            for share in [0.0, 0.26, 0.28] {
+                let ratio = contrast(&text, &tint(&accent, share, surface));
+                assert!(
+                    ratio >= AA,
+                    "{season}: {text} on {share} of {accent} over {surface} is {ratio:.2}:1"
+                );
+            }
+        }
+    }
 }

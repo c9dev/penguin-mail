@@ -6,7 +6,7 @@ use adw::prelude::*;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::app::App;
-use crate::settings::{Change, SignatureMode};
+use mailrs_client::settings::{Change, SignatureMode};
 
 pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str, email: &str) {
     let settings = app.settings();
@@ -45,6 +45,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .build();
     text.buffer()
         .set_text(settings.signature_text(account, email));
+    crate::ui::signature_paste::keep_formatting(&text);
     crate::ui::name(&text, &title);
     let help = gettext(
         "Markdown or HTML works. <email> becomes the sending address, including its suffix; <domain> becomes its domain.",
@@ -57,7 +58,13 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .propagate_natural_height(true)
         .hscrollbar_policy(gtk::PolicyType::Never)
         .build();
+    let bar = crate::ui::signature_format::bar(&text);
+    let scroll = crate::ui::signature_preview::toggle(&bar, &scroll, &text, email);
     scroll.set_visible(selected == 1);
+    scroll
+        .bind_property("visible", &bar, "visible")
+        .sync_create()
+        .build();
     let weak_scroll = scroll.downgrade();
     choice.connect_selected_notify(move |choice| {
         if let Some(scroll) = weak_scroll.upgrade() {
@@ -74,12 +81,26 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
             .max_width_chars(48)
             .build(),
     );
+    content.append(&bar);
     content.append(&scroll);
     dialog.set_extra_child(Some(&content));
     dialog.add_responses(&[("cancel", &gettext("Cancel")), ("save", &gettext("Save"))]);
     dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
+    {
+        // Escape on a long signature asks before the words go.
+        let (text, choice) = (text.clone(), choice.clone());
+        let was = (
+            selected,
+            settings.signature_text(account, email).to_string(),
+        );
+        crate::ui::confirm_discard(dialog.upcast_ref(), move || {
+            let buffer = text.buffer();
+            let now = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+            (choice.selected(), now.as_str()) != (was.0, was.1.as_str())
+        });
+    }
     let (app, email) = (Rc::downgrade(app), email.to_string());
     dialog.connect_response(Some("save"), move |_, _| {
         let Some(app) = app.upgrade() else { return };

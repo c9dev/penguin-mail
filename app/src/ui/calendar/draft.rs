@@ -153,6 +153,7 @@ pub struct Draft {
     pub private: bool,
     pub color: Option<String>,
     pub add_meet: bool,
+    pub teams_request: bool,
     /// An ordinary event, out of office or focus time. A working location
     /// or a birthday never reaches the editor.
     pub kind: Kind,
@@ -209,6 +210,7 @@ impl Draft {
             private: false,
             color: None,
             add_meet: false,
+            teams_request: false,
             kind: Kind::Event,
             attachments: Vec::new(),
             attachments_known: true,
@@ -247,6 +249,7 @@ impl Draft {
             private: event.private,
             color: event.color.clone(),
             add_meet: false,
+            teams_request: false,
             kind: event.kind.clone(),
             attachments: event.attachments.clone().unwrap_or_default(),
             attachments_known: event.attachments.is_some(),
@@ -297,6 +300,93 @@ impl Draft {
         self.base.is_none()
     }
 
+    // ---- The date and time rows ----
+
+    /// The zone the date and time rows read in: the event's own, or UTC
+    /// for an all-day event, which is a run of calendar days with no zone
+    /// and is held as midnights of UTC.
+    pub fn rows_zone(&self) -> Tz {
+        if self.all_day {
+            Tz::UTC
+        } else {
+            self.shown_zone()
+        }
+    }
+
+    pub fn start_day(&self) -> NaiveDate {
+        local_day(self.start, self.rows_zone())
+    }
+
+    pub fn start_clock(&self) -> NaiveTime {
+        local_clock(self.start, self.rows_zone())
+    }
+
+    /// The day the end row shows. An all-day event's stored end is the
+    /// midnight after its last day, so the row shows the day before it.
+    pub fn end_day(&self) -> NaiveDate {
+        let end = if self.all_day {
+            (self.end - DAY).max(self.start)
+        } else {
+            self.end
+        };
+        local_day(end, self.rows_zone())
+    }
+
+    pub fn end_clock(&self) -> NaiveTime {
+        local_clock(self.end, self.rows_zone())
+    }
+
+    fn at(&self, day: NaiveDate, clock: NaiveTime, fallback: EpochMillis) -> EpochMillis {
+        mailrs_domain::calendar::local::instant(&self.rows_zone(), day.and_time(clock))
+            .unwrap_or(fallback)
+    }
+
+    pub fn pick_start_day(&mut self, day: NaiveDate) {
+        let at = self.at(day, self.start_clock(), self.start);
+        self.set_start(at);
+    }
+
+    pub fn pick_start_clock(&mut self, clock: NaiveTime) {
+        let at = self.at(self.start_day(), clock, self.start);
+        self.set_start(at);
+    }
+
+    pub fn pick_end_day(&mut self, day: NaiveDate) {
+        let at = self.at(day, self.end_clock(), self.end);
+        self.set_end(if self.all_day { at + DAY } else { at });
+    }
+
+    /// An end time before the start means the next day.
+    pub fn pick_end_clock(&mut self, clock: NaiveTime) {
+        let day = self.end_day();
+        let mut at = self.at(day, clock, self.end);
+        if at < self.start {
+            at = self.at(day.succ_opt().unwrap_or(day), clock, self.end);
+        }
+        self.set_end(at);
+    }
+
+    /// Reads the event in `zone`, keeping the clock times on screen: 10:00
+    /// in Lisbon becomes 10:00 in New York, and the guests get that hour.
+    pub fn set_zone(&mut self, zone: Tz) {
+        if !self.all_day {
+            let from = self.shown_zone();
+            let wall = |at: EpochMillis| {
+                chrono::DateTime::from_timestamp_millis(at)
+                    .unwrap_or_default()
+                    .with_timezone(&from)
+                    .naive_local()
+            };
+            let moved = |at: EpochMillis| {
+                mailrs_domain::calendar::local::instant(&zone, wall(at)).unwrap_or(at)
+            };
+            let (start, end) = (moved(self.start), moved(self.end));
+            self.start = start;
+            self.end = end.max(start);
+        }
+        self.zone = zone.name().to_string();
+    }
+
     /// Moves the start and takes the end along, keeping the length.
     pub fn set_start(&mut self, at: EpochMillis) {
         let length = self.end - self.start;
@@ -304,9 +394,15 @@ impl Draft {
         self.end = at + length;
     }
 
-    /// Moves the end, never before the start.
+    /// Moves the end, never before the start, and an all-day event's not
+    /// before the end of its first day.
     pub fn set_end(&mut self, at: EpochMillis) {
-        self.end = at.max(self.start);
+        let first = if self.all_day {
+            self.start + DAY
+        } else {
+            self.start
+        };
+        self.end = at.max(first);
     }
 
     /// Both ends at once, as a drag sets them.
@@ -340,9 +436,10 @@ impl Draft {
         if !on && self.zone.parse::<Tz>().is_ok_and(|z| z == Tz::UTC) {
             self.zone = self.view_zone.name().to_string();
         }
-        let first = local_day(self.start, self.view_zone);
+        let zone = self.shown_zone();
+        let first = local_day(self.start, zone);
         if on {
-            let last = local_day((self.end - 1).max(self.start), self.view_zone);
+            let last = local_day((self.end - 1).max(self.start), zone);
             self.start = utc_midnight(first);
             self.end = utc_midnight(last) + DAY;
         } else {
@@ -351,8 +448,7 @@ impl Draft {
                 .unwrap_or_default()
                 .date_naive();
             let nine = first.and_time(NaiveTime::from_hms_opt(9, 0, 0).expect("09:00 exists"));
-            self.start = self
-                .view_zone
+            self.start = zone
                 .from_local_datetime(&nine)
                 .earliest()
                 .map_or(self.start, |t| t.timestamp_millis());
@@ -368,8 +464,8 @@ impl Draft {
     /// uninvited.
     pub fn add_guests(&mut self, text: &str) -> Vec<String> {
         let mut refused = Vec::new();
-        for address in crate::compose::parse_recipients(text) {
-            if !crate::compose::is_address(&address.email) {
+        for address in mailrs_client::compose::parse_recipients(text) {
+            if !mailrs_client::compose::is_address(&address.email) {
                 refused.push(address.email);
             } else if !self
                 .guests
@@ -545,6 +641,20 @@ impl Draft {
         !self.title.trim().is_empty()
     }
 
+    /// The Repeats row's menu for the start day, and the choice it shows.
+    /// With `carry`, the draft's choice follows the start day, as when the
+    /// person picks another date.
+    pub fn repeat_choices(&mut self, carry: bool) -> (Vec<Repeat>, Repeat) {
+        let day = self.start_day();
+        if carry {
+            self.repeat = self.repeat.carried(day);
+        }
+        (
+            mailrs_domain::calendar::repeat::presets(day),
+            self.repeat.clone(),
+        )
+    }
+
     pub fn rule_changed(&self) -> bool {
         self.repeat != self.opened.repeat
     }
@@ -600,6 +710,7 @@ impl Draft {
         event.rules = self.rules();
         event.meet_request =
             (self.add_meet && event.conference.is_none()).then(|| meet_request.to_string());
+        event.teams_request = self.is_new() && self.teams_request;
         event.kind = self.kind.clone();
         event.attachments = self.attachments_known.then(|| self.attachments.clone());
         if event.kind.decline().is_some() {
@@ -669,11 +780,16 @@ pub fn reaches_guests(before: &Draft, after: &Draft) -> bool {
 /// The zone the desktop is set to, for a new draft nothing else names one
 /// for. `Tz::UTC` when GLib's own identifier does not parse as one.
 pub fn local_zone() -> Tz {
-    gtk::glib::TimeZone::local()
-        .identifier()
-        .as_str()
-        .parse()
-        .unwrap_or(Tz::UTC)
+    // GLib names Windows' zones as the registry does, not as IANA, and
+    // macOS' link whole; the calendar's own reader knows both.
+    mailrs_domain::calendar::local::current()
+}
+
+fn local_clock(at: EpochMillis, zone: Tz) -> NaiveTime {
+    chrono::DateTime::from_timestamp_millis(at)
+        .unwrap_or_default()
+        .with_timezone(&zone)
+        .time()
 }
 
 fn local_day(at: EpochMillis, zone: Tz) -> NaiveDate {
@@ -698,7 +814,7 @@ pub fn default_calendar(
     writable: &[(AccountId, String, Calendar)],
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, None, last)
+    mailrs_client::settings::preferred_calendar(writable, None, last)
 }
 
 /// An explicit task default can use any writable calendar of that account.
@@ -707,7 +823,7 @@ pub fn preferred_calendar(
     preferred: Option<&str>,
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, preferred, last)
+    mailrs_client::settings::preferred_calendar(writable, preferred, last)
 }
 
 /// Whether someone else organizes the event and the account is only a
@@ -930,6 +1046,7 @@ mod tests {
                 method: ReminderMethod::Notification,
             }],
             all_day_reminders: None,
+            ..Default::default()
         }
     }
 
@@ -1362,6 +1479,157 @@ mod tests {
             (event.start, event.zone.as_str()),
             (at(24, 9, 0), "Europe/Lisbon")
         );
+    }
+
+    fn clock(h: u32, m: u32) -> NaiveTime {
+        NaiveTime::from_hms_opt(h, m, 0).unwrap()
+    }
+
+    /// A new event on the 24th from 10:00 to 11:00 on a calendar in `zone`.
+    fn draft_in(zone: Tz) -> Draft {
+        let calendar = Calendar {
+            zone: zone.name().into(),
+            ..personal()
+        };
+        let local = |h| {
+            zone.from_local_datetime(&day(24).and_hms_opt(h, 0, 0).unwrap())
+                .single()
+                .unwrap()
+                .timestamp_millis()
+        };
+        Draft::new(1, &calendar, local(10), local(11), zone)
+    }
+
+    const ZONES: [Tz; 4] = [
+        chrono_tz::America::New_York,
+        chrono_tz::Europe::Berlin,
+        Lisbon,
+        chrono_tz::Asia::Tokyo,
+    ];
+
+    #[test]
+    fn an_all_day_event_shows_its_first_and_last_day_in_every_zone() {
+        for zone in ZONES {
+            let mut draft = draft_in(zone);
+            draft.set_all_day(true);
+            assert_eq!(
+                (draft.start_day(), draft.end_day()),
+                (day(24), day(24)),
+                "{zone}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_end_day_picked_for_an_all_day_event_is_its_last_day() {
+        for zone in ZONES {
+            let mut draft = draft_in(zone);
+            draft.set_all_day(true);
+            draft.pick_end_day(day(26));
+            assert_eq!(
+                (draft.start, draft.end),
+                (utc_midnight(24), utc_midnight(27)),
+                "{zone}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_all_day_end_before_the_start_still_covers_one_day() {
+        let mut draft = draft_in(Lisbon);
+        draft.set_all_day(true);
+        draft.pick_end_day(day(20));
+        assert_eq!(
+            (draft.start, draft.end),
+            (utc_midnight(24), utc_midnight(25))
+        );
+    }
+
+    #[test]
+    fn a_start_day_picked_for_an_all_day_event_keeps_the_day_across_a_clock_change() {
+        // January's winter clock must not leak into a July date.
+        let berlin = chrono_tz::Europe::Berlin;
+        let january = berlin
+            .with_ymd_and_hms(2026, 1, 15, 10, 0, 0)
+            .single()
+            .unwrap()
+            .timestamp_millis();
+        let mut draft = Draft::new(1, &personal(), january, january + HOUR, berlin);
+        draft.set_all_day(true);
+        draft.pick_start_day(NaiveDate::from_ymd_opt(2026, 7, 14).unwrap());
+        let july = NaiveDate::from_ymd_opt(2026, 7, 14)
+            .unwrap()
+            .and_hms_opt(0, 0, 0)
+            .unwrap()
+            .and_utc()
+            .timestamp_millis();
+        assert_eq!((draft.start, draft.end), (july, july + DAY));
+    }
+
+    #[test]
+    fn changing_the_zone_keeps_the_clock_times_and_moves_the_event() {
+        let new_york = chrono_tz::America::New_York;
+        let mut draft = fresh();
+        draft.set_zone(new_york);
+        assert_eq!(
+            (draft.start_clock(), draft.end_clock()),
+            (clock(15, 0), clock(16, 0))
+        );
+        let there = new_york
+            .with_ymd_and_hms(2026, 9, 23, 15, 0, 0)
+            .single()
+            .unwrap()
+            .timestamp_millis();
+        let event = draft.to_event("new", "meet");
+        assert_eq!(
+            (event.start, event.end, event.zone.as_str()),
+            (there, there + HOUR, "America/New_York")
+        );
+    }
+
+    #[test]
+    fn opening_an_occurrence_someone_moved_does_not_change_its_rule() {
+        // The second Tuesday of each month, one of them moved to a Thursday.
+        let mut o = weekly();
+        let mut event = (*o.event).clone();
+        event.rules = vec!["RRULE:FREQ=MONTHLY;BYDAY=2TU".into()];
+        o.event = Arc::new(event);
+        (o.start, o.end) = (at(24, 15, 0), at(24, 16, 0));
+        let rules = ["RRULE:FREQ=MONTHLY;BYDAY=2TU".to_string()];
+        let mut draft = Draft::open(&o, &rules, Lisbon);
+        draft.repeat_choices(false);
+        assert!(!draft.rule_changed());
+        draft.repeat_choices(true);
+        assert!(
+            draft.rule_changed(),
+            "picking a start date does carry the choice"
+        );
+    }
+
+    #[test]
+    fn the_editor_reads_the_computers_zone_from_the_domains_own_lookup() {
+        // GLib names a Windows zone as the registry does, and the calendar
+        // would read it as UTC.
+        mailrs_domain::calendar::local::pinned(chrono_tz::America::New_York, || {
+            assert_eq!(local_zone(), chrono_tz::America::New_York);
+        });
+    }
+
+    #[test]
+    fn an_end_time_before_the_start_means_the_next_day() {
+        let mut draft = fresh();
+        draft.pick_start_clock(clock(22, 0));
+        draft.pick_end_clock(clock(2, 0));
+        assert_eq!((draft.end_day(), draft.end_clock()), (day(24), clock(2, 0)));
+        draft.pick_end_day(day(24));
+        assert_eq!((draft.start, draft.end), (at(23, 22, 0), at(24, 2, 0)));
+    }
+
+    #[test]
+    fn an_end_day_before_the_start_never_saves_an_event_that_ends_first() {
+        let mut draft = fresh();
+        draft.pick_end_day(day(20));
+        assert!(draft.end >= draft.start);
     }
 
     #[test]

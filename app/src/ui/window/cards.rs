@@ -16,9 +16,10 @@ use mailrs_sync::Permitted;
 use qrcode::QrCode;
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::conversation::ConversationView;
-use crate::ui::invitation::{AddTo, targets_of};
+use crate::ui::invitation::targets_of;
+use mailrs_client::invitation::AddTo;
+use mailrs_client::permission::{Occasion, Permission};
 
 impl MainWindow {
     /// What a card's button does. Booking buttons look the booking up in
@@ -64,16 +65,25 @@ impl MainWindow {
                     this.remove_booking(&view, account_id, id, booking);
                 })
             }
-            Act::Pass(id) => self.with_booking(account_id, id, |this, booking| {
-                this.show_pass(&booking);
-            }),
+            Act::Pass(id) => {
+                let view = Rc::clone(view);
+                self.with_booking(account_id, id, move |this, booking| {
+                    this.show_pass(&view, &booking);
+                })
+            }
             Act::File(message_id, index) => self.preview_attachment_from(view, message_id, index),
-            Act::Remind(id) => self.with_booking(account_id, id, |this, booking| {
-                let now = chrono::Utc::now().timestamp_millis();
-                if let Some(at) = calendar::remind_at(&booking, now) {
-                    this.remind(at);
-                }
-            }),
+            Act::Remind(id) => {
+                // The card belongs to this view and this thread, which the
+                // store read below must still find on screen.
+                let (view, asked) = (Rc::clone(view), view.read(|open| open.target()));
+                self.with_booking(account_id, id, move |this, booking| {
+                    let now = chrono::Utc::now().timestamp_millis();
+                    let there = asked.is_some_and(|target| view.is_showing(&target));
+                    if let (true, Some(at)) = (there, calendar::remind_at(&booking, now)) {
+                        this.remind(&view, at);
+                    }
+                })
+            }
             Act::Directions(id) => self.with_booking(account_id, id, |this, booking| {
                 let Some((text, geo)) = calendar::place_of(&booking) else {
                     return;
@@ -179,7 +189,7 @@ impl MainWindow {
         let Some(text) = calendar::ics(&booking, now) else {
             return;
         };
-        let events = crate::ui::ics_file::events_of(&text).unwrap_or_default();
+        let events = mailrs_client::invitation::events_of(&text).unwrap_or_default();
         let (this, view, calendars) = (Rc::clone(self), Rc::clone(view), self.core.calendar());
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
@@ -208,7 +218,7 @@ impl MainWindow {
             let target = match targets.len() {
                 0 => return this.hand_to_desktop(&text),
                 1 => targets.into_iter().next(),
-                _ => this.pick_calendar(targets).await,
+                _ => this.pick_calendar(&view, targets).await,
             };
             if let Some(target) = target {
                 this.import_booking(&view, id, &booking, events, target, false)
@@ -284,8 +294,11 @@ impl MainWindow {
                     shown.card_synced(id, Some(at));
                 });
             };
-            this.calendar.delete_events(account_id, &ids, undone).await;
-            this.unfile(&view, account_id, id).await;
+            // The booking is unfiled only when events went off the
+            // calendar: a withheld permission removes nothing.
+            if this.calendar.delete_events(account_id, &ids, undone).await {
+                this.unfile(&view, account_id, id).await;
+            }
         });
     }
 
@@ -329,7 +342,7 @@ impl MainWindow {
 
     /// The calendar the person names in a dialog, starting on the
     /// account's own. `None` when they cancel.
-    async fn pick_calendar(&self, targets: Vec<AddTo>) -> Option<AddTo> {
+    async fn pick_calendar(&self, view: &ConversationView, targets: Vec<AddTo>) -> Option<AddTo> {
         let labels: Vec<&str> = targets.iter().map(|t| t.label.as_str()).collect();
         let picker = gtk::DropDown::builder()
             .model(&gtk::StringList::new(&labels))
@@ -345,7 +358,7 @@ impl MainWindow {
         dialog.set_response_appearance("add", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("add"));
         dialog.set_close_response("cancel");
-        if dialog.choose_future(Some(&self.window)).await != "add" {
+        if dialog.choose_future(Some(&self.parent_of(view))).await != "add" {
             return None;
         }
         targets.into_iter().nth(picker.selected() as usize)
@@ -450,7 +463,7 @@ impl MainWindow {
 
     /// The QR code of a flight's boarding pass, in a dialog the person can
     /// hold up to a scanner.
-    fn show_pass(self: &Rc<Self>, booking: &Booking) {
+    fn show_pass(self: &Rc<Self>, view: &ConversationView, booking: &Booking) {
         let Kind::Flight(trip) = &booking.kind else {
             return;
         };
@@ -489,7 +502,7 @@ impl MainWindow {
             .build();
         dialog.add_response("close", &gettext("Close"));
         dialog.set_close_response("close");
-        dialog.present(Some(&self.window));
+        dialog.present(Some(&self.parent_of(view)));
     }
 
     fn with_booking(

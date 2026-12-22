@@ -130,6 +130,10 @@ pub struct GraphState {
     pub listing_page: Option<usize>,
     /// Search can return REST ids despite the immutable-id preference.
     pub search_rest_ids: bool,
+    /// Exchange Online's delete: the message goes to Recoverable Items,
+    /// a folder outside the folder tree, and a read by id still finds it
+    /// there. Off, a deleted message is gone.
+    pub soft_deletes: bool,
     /// Mail that arrives right after the next delta read, in the folder
     /// named: how a test lands a message between two reads of one look.
     pub deliver_after_delta: Option<(String, mail::FakeMail)>,
@@ -151,6 +155,8 @@ pub struct GraphState {
     pub start_lookups: Vec<Vec<String>>,
     /// The ids of each `$batch` request of whole events, twenty at most.
     pub master_reads: Vec<Vec<String>>,
+    /// The start and end of every calendar view or view delta asked for.
+    pub view_asks: Vec<(String, String)>,
     pub contact_folders: Vec<ContactFolder>,
     /// Contact id to its folder and the contact.
     pub contacts: BTreeMap<String, (String, GraphContact)>,
@@ -158,6 +164,10 @@ pub struct GraphState {
     pub photos: HashMap<String, Vec<u8>>,
     /// What each contact keeps in the app's own extended property.
     pub contact_extras: HashMap<String, String>,
+    /// The next `send_draft` sends and then answers with a network error.
+    pub send_answer_lost: bool,
+    /// Fails the next photo upload once, as a dropped line would.
+    pub photo_fails_once: Option<GraphError>,
     /// When set, reading a contact's extended property answers this.
     pub extras_error: Option<GraphError>,
     pub rules: Vec<MessageRule>,
@@ -173,6 +183,9 @@ pub struct GraphState {
     pub seq: u64,
     pub next_id: u64,
     pub refused: HashMap<Area, GraphError>,
+    /// What a create that asks for a Teams meeting answers, as a tenant
+    /// that turned Teams off does.
+    pub teams_refused: Option<GraphError>,
     pub granted: Option<Granted>,
 }
 
@@ -673,6 +686,10 @@ impl GraphApi for FakeGraph {
 
     async fn create_rule(&self, rule: &MessageRule) -> Answer<MessageRule> {
         self.with(|s| settings::create_rule(s, rule))
+    }
+
+    async fn update_rule(&self, id: &str, rule: &MessageRule) -> Answer<MessageRule> {
+        self.with(|s| settings::update_rule(s, id, rule))
     }
 
     async fn delete_rule(&self, id: &str) -> Answer<()> {

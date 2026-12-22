@@ -40,6 +40,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::core::{BOOL, GUID, HSTRING, IUnknown, Interface, PCWSTR, Ref, implement};
 
+use super::toast_text::{escaped, toast_tag};
 use super::{Action, Actions};
 
 pub(super) struct Desktop {
@@ -219,7 +220,7 @@ impl Desktop {
             return;
         };
         let toast = match ToastNotification::CreateToastNotification(&xml).and_then(|toast| {
-            toast.SetTag(&HSTRING::from(id))?;
+            toast.SetTag(&HSTRING::from(toast_tag(id)))?;
             toast.SetGroup(&HSTRING::from(GROUP))?;
             Ok(toast)
         }) {
@@ -291,7 +292,7 @@ impl Desktop {
         // Action Center goes through the history.
         if let Err(err) = ToastNotificationManager::History().and_then(|history| {
             history.RemoveGroupedTagWithId(
-                &HSTRING::from(id),
+                &HSTRING::from(toast_tag(id)),
                 &HSTRING::from(GROUP),
                 &HSTRING::from(crate::APP_ID),
             )
@@ -416,15 +417,6 @@ fn toast_xml(title: &str, body: &str, actions: &Actions) -> String {
     xml
 }
 
-/// XML text or an attribute value, with its five escapes.
-fn escaped(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
-}
-
 /// Writes the Start Menu shortcut with the AppUserModelID that
 /// toasts need, or updates it for the exe this run started from. A toast
 /// with no AUMI shows under nothing and draws no buttons.
@@ -444,7 +436,7 @@ fn ensure_shortcut() {
             return;
         }
         let lnk = folder.join("Penguin Mail.lnk");
-        let Ok(exe) = crate::exe::path() else {
+        let Ok(exe) = mailrs_client::exe::path() else {
             return;
         };
         let link: IShellLinkW = match CoCreateInstance(&ShellLink, None, CLSCTX_ALL) {
@@ -523,7 +515,7 @@ fn register_server(exe: &std::path::Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::notify;
+    use mailrs_client::notify;
 
     #[test]
     fn one_click_reported_twice_is_delivered_once() {

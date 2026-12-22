@@ -44,14 +44,21 @@ use crate::services::CalendarService;
 const DAY: i64 = 86_400_000;
 const WINDOW_AHEAD: i64 = 730 * DAY;
 const MONTH: i64 = 30 * DAY;
+/// The longest span Graph takes in one calendar view: 1825 days, five years
+/// (Microsoft Q&A, not its reference pages).
+const MOST_VIEW: i64 = 1825 * DAY;
+/// Pages followed in one piece of a long view before the read is given up.
+const MOST_VIEW_PAGES: usize = 200;
 /// Most series a token remembers, so a calendar of thousands of them
 /// cannot grow it without bound.
 const MOST_SERIES: usize = 500;
-/// The shape of the sync token this build writes. Builds before 1 stored
-/// exceptions without the start they replace; a token of an older shape
-/// answers `StateLost`, so the copy reads the calendar whole once and
-/// rewrites each exception.
-const TOKEN_SHAPE: u32 = 1;
+/// The shape of the sync token this build writes. A token of an older
+/// shape answers `StateLost`, so the copy reads the calendar whole once
+/// and rewrites each stored event. Shape 1 stored exceptions with the
+/// start they replace; shape 2 stopped marking the account as a guest on
+/// an organizer's own shared copy; shape 3 reads a series with its
+/// cancelled occurrences selected, so a deleted day is known.
+const TOKEN_SHAPE: u32 = 3;
 
 /// Where a read of the calendar stands, kept in the sync token and the
 /// page token. Nothing outside this file reads either.
@@ -101,15 +108,20 @@ fn answer(response: &str) -> Option<Answer> {
     }
 }
 
-/// Where an event keeps its clock: the zone Outlook made it in. UTC for a
-/// name the table lacks. The instants stay the ones Graph answers in UTC.
+/// Where an event keeps its clock: the zone Outlook made it in. A name the
+/// table lacks, such as a custom zone of desktop Outlook, reads in the
+/// computer's zone as the CalDAV and JMAP readers do; no name reads as UTC.
+/// The instants stay the ones Graph answers in UTC.
 fn series_zone(e: &GraphEvent) -> Tz {
     let named = e
         .recurrence
         .as_ref()
         .and_then(|r| r.range.recurrence_time_zone.as_deref())
         .or(e.original_start_time_zone.as_deref());
-    named.and_then(zones::zone_named).unwrap_or(chrono_tz::UTC)
+    match named {
+        Some(name) => zones::zone_named(name).unwrap_or_else(mailrs_domain::calendar::local::zone),
+        None => chrono_tz::UTC,
+    }
 }
 
 /// The midnight (UTC) that starts the day `instant` falls on in `zone`,
@@ -184,6 +196,10 @@ fn calendar_of(c: &GraphCalendar) -> model::Calendar {
         shown: true,
         reminders: Vec::new(),
         all_day_reminders: None,
+        supports_teams: c
+            .allowed_online_meeting_providers
+            .iter()
+            .any(|p| p == "teamsForBusiness"),
         ..model::Calendar::default()
     }
 }
@@ -224,13 +240,44 @@ fn description_of(e: &GraphEvent) -> String {
 /// an HTML body, such as a Teams meeting's join block, is not rewritten as
 /// plain text. A guest list left as it was stays out too; a changed one
 /// keeps each remaining attendee's type (optional, a booked room) and
-/// makes only the new ones required.
-fn trim_edit(body: &mut Value, event: &model::Event, current: &GraphEvent, me: &str) {
+/// makes only the new ones required. A field the copy reads the same as
+/// before stays out as well, since a write of `recurrence` resets the
+/// series' deleted and moved days, and the copy holds one place, one busy
+/// state and one privacy where Outlook holds more. `before` is the event as
+/// the copy reads `current`.
+fn trim_edit(
+    body: &mut Value,
+    event: &model::Event,
+    before: &model::Event,
+    current: &GraphEvent,
+    me: &str,
+) {
     let Some(map) = body.as_object_mut() else {
         return;
     };
     if description_of(current) == event.description {
         map.remove("body");
+    }
+    if (before.start, before.end, before.all_day, &before.zone)
+        == (event.start, event.end, event.all_day, &event.zone)
+    {
+        for key in ["start", "end", "isAllDay"] {
+            map.remove(key);
+        }
+        // shortcut: a changed time sends the repeat too, which resets the
+        // series' moved days; an upgrade would patch the range alone.
+        if before.rules == event.rules {
+            map.remove("recurrence");
+        }
+    }
+    if before.place == event.place {
+        map.remove("location");
+    }
+    if before.busy == event.busy && before.kind == event.kind {
+        map.remove("showAs");
+    }
+    if before.private == event.private {
+        map.remove("sensitivity");
     }
     let address = |a: &mailrs_graph::Attendee| {
         a.email_address
@@ -307,6 +354,17 @@ impl<G: GraphApi> Microsoft<G> {
             .organizer
             .as_ref()
             .and_then(|o| o.email_address.address.clone());
+        // `isOrganizer` on an event someone else organizes means this is
+        // the organizer's own copy, read through a calendar they share
+        // with the account. Graph refuses any answer to it ("you're the
+        // meeting organizer"), so the account's entry among its guests is
+        // not one it can answer here: the answer has to go to the
+        // organizer by mail. Marking no guest as the account keeps the
+        // calendar from offering an answer it cannot send.
+        let answerable = !e.is_organizer
+            || organizer
+                .as_deref()
+                .is_none_or(|o| o.eq_ignore_ascii_case(&me));
         let mut rules: Vec<String> = e
             .recurrence
             .as_ref()
@@ -344,7 +402,7 @@ impl<G: GraphApi> Microsoft<G> {
                 .filter_map(|a| {
                     let email = a.email_address.address.clone()?;
                     Some(Guest {
-                        me: email.eq_ignore_ascii_case(&me),
+                        me: answerable && email.eq_ignore_ascii_case(&me),
                         organizer: organizer
                             .as_deref()
                             .is_some_and(|o| o.eq_ignore_ascii_case(&email)),
@@ -380,6 +438,7 @@ impl<G: GraphApi> Microsoft<G> {
             original_start: original_start_of(e),
             pending: false,
             meet_request: None,
+            teams_request: false,
             kind: if e.show_as.as_deref() == Some("oof") {
                 Kind::OutOfOffice(Default::default())
             } else {
@@ -452,6 +511,10 @@ impl<G: GraphApi> Microsoft<G> {
         }
         if create {
             body["transactionId"] = json!(event.id);
+            if event.teams_request && !attendees.is_empty() {
+                body["isOnlineMeeting"] = json!(true);
+                body["onlineMeetingProvider"] = json!("teamsForBusiness");
+            }
             if !event.uid.is_empty() {
                 body["singleValueExtendedProperties"] = mailrs_graph::uid_property(&event.uid);
             }
@@ -486,7 +549,7 @@ impl<G: GraphApi> Microsoft<G> {
                     .graph()
                     .calendars()
                     .await
-                    .map_err(|e| self.service(e))?;
+                    .map_err(|e| self.service_error(Service::Calendar, e))?;
                 calendars.extend(all.into_iter().map(|c| c.id).filter(|id| id != first));
             }
         }
@@ -494,7 +557,7 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     fn service(&self, err: GraphError) -> BackendError {
-        self.service_error(Service::Calendar, err)
+        self.item_error(Service::Calendar, err)
     }
 
     /// Graph's instance of series `series` that started at `original`.
@@ -543,7 +606,10 @@ impl<G: GraphApi> Microsoft<G> {
                 shape: TOKEN_SHAPE,
             },
         };
-        let (start, end) = (iso(from), iso(at.end));
+        // A delta window longer than Graph's view limit is refused, so the
+        // months before it come from plain views on the first page.
+        let floor = at.end - MOST_VIEW;
+        let (start, end) = (iso(from.max(floor)), iso(at.end));
         let link = (!at.link.is_empty()).then_some(at.link.as_str());
         let got = self
             .graph()
@@ -579,6 +645,9 @@ impl<G: GraphApi> Microsoft<G> {
         let gone = self.read_original_starts(&mut exceptions).await?;
         removed.extend(gone);
         events.extend(exceptions.iter().map(|e| self.event_of(e, calendar)));
+        if from < floor && page.is_none() && link.is_none() {
+            events.extend(self.event_range(calendar, from, floor, None).await?.events);
+        }
         let unread: Vec<String> = masters
             .into_iter()
             .filter(|m| !at.fresh.contains(m))
@@ -632,6 +701,60 @@ impl<G: GraphApi> Microsoft<G> {
         }
     }
 
+    async fn view_page(
+        &self,
+        calendar: &str,
+        from: EpochMillis,
+        to: EpochMillis,
+        page: Option<&str>,
+    ) -> Result<model::EventPage, BackendError> {
+        let got = self
+            .graph()
+            .calendar_view_of(calendar, &iso(from), &iso(to), page)
+            .await
+            .map_err(|e| self.service(e))?;
+        // The view lists occurrences, not their master. A series the copy
+        // has read is read again whole, as `changes_of` does, since an
+        // occurrence stored as an event of its own would show beside the
+        // series' own expansion; the store replaces the row it holds.
+        let (mut events, mut masters, mut exceptions) = (Vec::new(), BTreeSet::new(), Vec::new());
+        for e in &got.value {
+            match e.kind.as_deref() {
+                Some("occurrence") => masters.extend(e.series_master_id.clone()),
+                Some("exception") => {
+                    masters.extend(e.series_master_id.clone());
+                    exceptions.push(e.clone());
+                }
+                Some("seriesMaster") => {
+                    masters.insert(e.id.clone());
+                }
+                _ => events.push(self.event_of(e, calendar)),
+            }
+        }
+        self.read_original_starts(&mut exceptions).await?;
+        events.extend(exceptions.iter().map(|e| self.event_of(e, calendar)));
+        let masters: Vec<String> = masters.into_iter().collect();
+        if !masters.is_empty() {
+            let read = self
+                .graph()
+                .events(&masters)
+                .await
+                .map_err(|e| self.service(e))?;
+            for answer in read {
+                match answer {
+                    Ok(e) => events.push(self.event_of(&e, calendar)),
+                    Err(GraphError::NotFound) => {}
+                    Err(err) => return Err(self.service(err)),
+                }
+            }
+        }
+        Ok(model::EventPage {
+            events,
+            next_page: got.next_link,
+            ..model::EventPage::default()
+        })
+    }
+
     /// Fills in the `originalStart` the calendar-view delta leaves out of
     /// each exception, from one `$batch` entry an exception, twenty to a
     /// request. A delta names an exception only when it changed, so a
@@ -683,7 +806,7 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             .graph()
             .calendars()
             .await
-            .map_err(|e| self.service(e))?;
+            .map_err(|e| self.service_error(Service::Calendar, e))?;
         Ok(all.iter().map(calendar_of).collect())
     }
 
@@ -704,26 +827,34 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
         to: EpochMillis,
         page: Option<&str>,
     ) -> Result<model::EventPage, BackendError> {
-        let got = self
-            .graph()
-            .calendar_view_of(calendar, &iso(from), &iso(to), page)
-            .await
-            .map_err(|e| self.service(e))?;
-        // The view lists occurrences, not their master, so each shows as
-        // an event of its own rather than as a change to a series the
-        // copy has not read.
-        let events = got
-            .value
-            .iter()
-            .map(|e| model::Event {
-                series: None,
-                original_start: None,
-                ..self.event_of(e, calendar)
-            })
-            .collect();
+        if to - from <= MOST_VIEW {
+            return self.view_page(calendar, from, to, page).await;
+        }
+        // Graph refuses a view longer than five years: read it in pieces,
+        // newest first, each followed to its last page.
+        let (mut events, mut piece_end) = (Vec::new(), to);
+        while piece_end > from {
+            let piece_start = from.max(piece_end - MOST_VIEW);
+            let mut next = None;
+            for _ in 0..MOST_VIEW_PAGES {
+                let got = self
+                    .view_page(calendar, piece_start, piece_end, next.as_deref())
+                    .await?;
+                events.extend(got.events);
+                next = got.next_page;
+                if next.is_none() {
+                    break;
+                }
+            }
+            if next.is_some() {
+                return Err(BackendError::Refused(gettext(
+                    "The calendar is too large to read.",
+                )));
+            }
+            piece_end = piece_start;
+        }
         Ok(model::EventPage {
             events,
-            next_page: got.next_link,
             ..model::EventPage::default()
         })
     }
@@ -740,8 +871,36 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
     ) -> Result<model::Event, BackendError> {
         let calendar = event.calendar.as_str();
         let mut body = self.body_of(event, create)?;
+        let mut teams_refused = false;
         let written = if create {
-            self.graph().create_event(calendar, &body).await
+            let mut made = self.graph().create_event(calendar, &body).await;
+            // A tenant that turned Teams off answers 400 or 403. The event
+            // still matters more than its meeting, so send it once more
+            // without the meeting fields.
+            if matches!(
+                made,
+                Err(GraphError::AccessDenied { .. } | GraphError::Http { status: 400, .. })
+            ) && let Some(map) = body.as_object_mut()
+                && map.remove("isOnlineMeeting").is_some()
+            {
+                map.remove("onlineMeetingProvider");
+                teams_refused = true;
+                made = self.graph().create_event(calendar, &body).await;
+            }
+            // The answer to an earlier try was lost: Graph refuses the same
+            // `transactionId` and the event is there under our UID, so the
+            // body goes as a change of it.
+            if matches!(&made, Err(GraphError::Http { status: 400, code, .. })
+                if code.eq_ignore_ascii_case("ErrorDuplicateTransactionId"))
+                && !event.uid.is_empty()
+                && let Some((_, known)) = self.known_by_uid(calendar, &event.uid).await?
+            {
+                let mut again = self.body_of(event, false)?;
+                let before = self.event_of(&known, calendar);
+                trim_edit(&mut again, event, &before, &known, &self.settings().address);
+                made = self.graph().update_event(&known.id, &again, None).await;
+            }
+            made
         } else if let Some((series, original)) = model::split_occurrence_id(&event.id) {
             // An occurrence no row holds yet: Graph has its own id for the
             // instance, and an instance takes no recurrence or version of
@@ -755,7 +914,14 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
                 .event(&instance.id)
                 .await
                 .map_err(|e| self.service(e))?;
-            trim_edit(&mut body, event, &current, &self.settings().address);
+            let before = self.event_of(&current, calendar);
+            trim_edit(
+                &mut body,
+                event,
+                &before,
+                &current,
+                &self.settings().address,
+            );
             self.graph().update_event(&instance.id, &body, None).await
         } else {
             let current = self
@@ -763,10 +929,18 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
                 .event(&event.id)
                 .await
                 .map_err(|e| self.service(e))?;
-            trim_edit(&mut body, event, &current, &self.settings().address);
+            let before = self.event_of(&current, calendar);
+            trim_edit(
+                &mut body,
+                event,
+                &before,
+                &current,
+                &self.settings().address,
+            );
             self.graph().update_event(&event.id, &body, etag).await
         };
         let mut made = self.event_of(&written.map_err(|e| self.service(e))?, calendar);
+        made.teams_refused = teams_refused;
         // Graph's answer to a create names its own UID, not the one kept.
         if create && !event.uid.is_empty() {
             made.uid.clone_from(&event.uid);
@@ -851,6 +1025,10 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
         Err(refused(gettext("Outlook has no files to share.")))
     }
 
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
+    }
+
     async fn move_event(
         &self,
         _event: &model::Event,
@@ -878,12 +1056,18 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             .respond(&target, response_of(answer), note)
             .await
             .map_err(|e| self.service(e))?;
-        let held = self
-            .graph()
-            .event(&target)
-            .await
-            .map_err(|e| self.service(e))?;
-        Ok(self.event_of(&held, calendar))
+        // Outlook takes a declined meeting off the guest's calendar, so
+        // there is nothing to read back. The decline went through, and the
+        // next read of the calendar drops the event from the copy.
+        match self.graph().event(&target).await {
+            Ok(held) => Ok(self.event_of(&held, calendar)),
+            Err(GraphError::NotFound) if answer == Answer::No => Ok(model::Event {
+                id: id.to_string(),
+                calendar: calendar.to_string(),
+                ..model::Event::default()
+            }),
+            Err(e) => Err(self.service(e)),
+        }
     }
 
     async fn edit_list(
@@ -942,5 +1126,26 @@ fn response_of(answer: Answer) -> Response {
         Answer::Yes => Response::Accept,
         Answer::No => Response::Decline,
         Answer::Maybe => Response::Tentative,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono_tz::Tz;
+    use mailrs_domain::calendar::local;
+    use mailrs_graph::GraphEvent;
+
+    use super::series_zone;
+
+    #[test]
+    fn a_zone_name_the_table_lacks_keeps_the_clock_of_the_computers_zone() {
+        let custom = GraphEvent {
+            original_start_time_zone: Some("tzone://Microsoft/Custom".into()),
+            ..GraphEvent::default()
+        };
+        local::pinned(Tz::Europe__Lisbon, || {
+            assert_eq!(series_zone(&custom), Tz::Europe__Lisbon);
+            assert_eq!(series_zone(&GraphEvent::default()), chrono_tz::UTC);
+        });
     }
 }

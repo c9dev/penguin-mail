@@ -126,6 +126,7 @@ async fn the_calendar_list_reads_each_calendar_with_its_access() {
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"items": [
             {"id": "me@example.com", "summary": "me@example.com", "summaryOverride": "Personal",
              "backgroundColor": "#e8660c", "accessRole": "owner", "timeZone": "Europe/Lisbon",
+             "conferenceProperties": {"allowedConferenceSolutionTypes": ["addOn", "hangoutsMeet"]},
              "primary": true, "defaultReminders": [{"method": "popup", "minutes": 10}]},
             {"id": "pt.portuguese#holiday@group.v.calendar.google.com", "summary": "Holidays in Portugal",
              "backgroundColor": "#e01b24", "accessRole": "reader", "timeZone": "Europe/Lisbon"}
@@ -136,6 +137,8 @@ async fn the_calendar_list_reads_each_calendar_with_its_access() {
     assert_eq!(list.len(), 2);
     assert_eq!(list[0].name, "Personal");
     assert!(list[0].primary);
+    assert!(list[0].supports_meet);
+    assert!(!list[1].supports_meet);
     assert_eq!(list[0].reminders.len(), 1);
     assert_eq!(list[1].access, Access::Reader);
 }

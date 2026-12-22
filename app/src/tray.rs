@@ -89,6 +89,8 @@ fn account_lines(accounts: &[AccountUnread]) -> Vec<AccountLine> {
 
 pub struct MailTray {
     pub unread: i64,
+    /// Draw the unread count beside the icon.
+    pub show_count: bool,
     /// Each account's id, address and unread INBOX count.
     pub accounts: Vec<AccountUnread>,
     pub commands: async_channel::Sender<TrayCommand>,
@@ -99,6 +101,9 @@ pub struct MailTray {
     /// Where the installed icons are when the host may not search there;
     /// see `installed_icons`.
     pub icon_theme_path: String,
+    /// The hatted mark at each size while a holiday is on; it takes the
+    /// place of the themed icon, and none leaves the usual ones.
+    pub season: Vec<ksni::Icon>,
 }
 
 /// The icon folder of the install this program runs from, for a host
@@ -107,8 +112,8 @@ pub struct MailTray {
 /// Flatpak's are exported to the host's theme, and its /app path means
 /// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
-    crate::exe::path()
-        .map(|exe| icon_theme_path(crate::packaging::BUILT_FOR, &exe))
+    mailrs_client::exe::path()
+        .map(|exe| icon_theme_path(mailrs_client::packaging::BUILT_FOR, &exe))
         .unwrap_or_default()
 }
 
@@ -116,8 +121,11 @@ pub fn installed_icons() -> String {
 /// host, and the AppIndicator extension then draws "..." without trying
 /// its own theme. The Flatpak exports every icon named after its app ID,
 /// so the host finds them by name.
-fn icon_theme_path(packaging: crate::packaging::Packaging, exe: &std::path::Path) -> String {
-    if packaging == crate::packaging::Packaging::Flatpak {
+fn icon_theme_path(
+    packaging: mailrs_client::packaging::Packaging,
+    exe: &std::path::Path,
+) -> String {
+    if packaging == mailrs_client::packaging::Packaging::Flatpak {
         return String::new();
     }
     icons_beside(exe)
@@ -154,18 +162,51 @@ pub fn load_pixmaps() {
 fn pixmaps(pngs: &[&'static [u8]]) -> Vec<ksni::Icon> {
     pngs.iter()
         .filter_map(|png| gdk::Texture::from_bytes(&glib::Bytes::from_static(png)).ok())
-        .map(|texture| {
-            let mut downloader = gdk::TextureDownloader::new(&texture);
-            downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
-            let (rgba, stride) = downloader.download_bytes();
-            let (width, height) = (texture.width(), texture.height());
-            ksni::Icon {
-                width,
-                height,
-                data: argb(&rgba, width as usize, height as usize, stride),
-            }
-        })
+        .map(|texture| pixmap(&texture))
         .collect()
+}
+
+/// One texture as a pixmap a host can draw.
+pub fn pixmap(texture: &gdk::Texture) -> ksni::Icon {
+    let mut downloader = gdk::TextureDownloader::new(texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (rgba, stride) = downloader.download_bytes();
+    let (width, height) = (texture.width(), texture.height());
+    ksni::Icon {
+        width,
+        height,
+        data: argb(&rgba, width as usize, height as usize, stride),
+    }
+}
+
+/// The hatted mark with the unread dot on it. The hat sits top right, so
+/// the dot goes bottom right, the orange of the plain unread icon.
+fn with_dot(icon: &ksni::Icon) -> ksni::Icon {
+    let (w, h) = (icon.width as f32, icon.height as f32);
+    let (cx, cy, r) = (w * 0.8, h * 0.8, w * 0.17);
+    let mut data = icon.data.clone();
+    for (i, px) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let (x, y) = (
+            (i as i32 % icon.width) as f32 + 0.5,
+            (i as i32 / icon.width) as f32 + 0.5,
+        );
+        // Edge pixels take a share of the dot by how far inside they are.
+        let cover = (r - (x - cx).hypot(y - cy) + 0.5).clamp(0.0, 1.0);
+        if cover == 0.0 {
+            continue;
+        }
+        let under = f32::from(px[0]) / 255.0;
+        let out = cover + under * (1.0 - cover);
+        for (c, dot) in px[1..].iter_mut().zip([235.0, 118.0, 37.0]) {
+            *c = ((dot * cover + f32::from(*c) * under * (1.0 - cover)) / out).round() as u8;
+        }
+        px[0] = (out * 255.0).round() as u8;
+    }
+    ksni::Icon {
+        width: icon.width,
+        height: icon.height,
+        data,
+    }
 }
 
 /// Straight RGBA rows (`stride` bytes apart) as the `[a, r, g, b]`
@@ -219,6 +260,14 @@ impl MailTray {
 
     fn summary(&self) -> String {
         summary(self.unread)
+    }
+
+    fn shown_label(&self) -> String {
+        if self.show_count {
+            label(self.unread)
+        } else {
+            String::new()
+        }
     }
 
     /// The full menu as platform-neutral rows, so the AppIndicator menu
@@ -295,6 +344,13 @@ impl ksni::Tray for MailTray {
     /// Only the unread state sends a pixmap: Plasma reads it before the
     /// name, and the read state's themed glyph must follow the panel colour.
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        if !self.season.is_empty() {
+            return if self.unread > 0 {
+                self.season.iter().map(with_dot).collect()
+            } else {
+                self.season.clone()
+            };
+        }
         match (self.unread > 0, PIXMAPS.get()) {
             (true, Some(icons)) => icons.clone(),
             _ => Vec::new(),
@@ -305,6 +361,11 @@ impl ksni::Tray for MailTray {
     /// recolor symbolic icons or omit overlays. The read icon follows the
     /// panel's foreground color.
     fn icon_name(&self) -> String {
+        // A host draws a name it finds before a pixmap, so a holiday's hat
+        // goes out with no name.
+        if !self.season.is_empty() {
+            return String::new();
+        }
         match self.unread {
             ..=0 => format!("{APP_ID}-symbolic"),
             _ => format!("{APP_ID}-unread"),
@@ -320,11 +381,11 @@ impl ksni::Tray for MailTray {
     /// GNOME's AppIndicator extension and Ayatana panels draw this beside
     /// the icon at the panel's font size.
     fn x_ayatana_label(&self) -> String {
-        label(self.unread)
+        self.shown_label()
     }
 
     fn x_ayatana_label_guide(&self) -> String {
-        label(self.unread)
+        self.shown_label()
     }
 
     fn tool_tip(&self) -> ksni::ToolTip {
@@ -385,12 +446,40 @@ mod tests {
         let (commands, _received) = async_channel::unbounded();
         super::MailTray {
             unread,
+            show_count: true,
             accounts: Vec::new(),
             commands,
             can_update: false,
             update: None,
             icon_theme_path: String::new(),
+            season: Vec::new(),
         }
+    }
+
+    use ksni::Tray as _;
+
+    fn hatted(unread: i64) -> super::MailTray {
+        let mut tray = tray(unread);
+        tray.season = vec![ksni::Icon {
+            width: 16,
+            height: 16,
+            data: vec![255; 16 * 16 * 4],
+        }];
+        tray
+    }
+
+    /// Holiday hat and unread mail: the dot shows, in orange, away from the hat.
+    #[test]
+    fn a_hatted_icon_with_unread_mail_carries_the_dot() {
+        let icon = &hatted(2).icon_pixmap()[0];
+        let at = |x: usize, y: usize| &icon.data[(y * 16 + x) * 4..][..4];
+        assert_eq!(at(13, 13), [255, 235, 118, 37]);
+        assert_eq!(at(2, 2), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn a_hatted_icon_with_nothing_unread_has_no_dot() {
+        assert_eq!(hatted(0).icon_pixmap()[0].data, vec![255; 16 * 16 * 4]);
     }
 
     /// The padding at the end of each row is left out, and each pixel
@@ -450,6 +539,16 @@ mod tests {
             "Penguin Mail: 1 unread message"
         );
         assert!(tray.icon_pixmap().is_empty());
+    }
+
+    #[test]
+    fn icon_only_draws_the_dot_but_no_count() {
+        use ksni::Tray;
+        let mut tray = tray(7);
+        tray.show_count = false;
+        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
+        assert_eq!(tray.x_ayatana_label(), "");
+        assert_eq!(tray.x_ayatana_label_guide(), "");
     }
 
     #[test]
@@ -562,7 +661,7 @@ mod tests {
     /// the tray names no folder there, though the glyph sits in it.
     #[test]
     fn a_flatpak_names_no_icon_folder_but_a_snap_does() {
-        use crate::packaging::Packaging;
+        use mailrs_client::packaging::Packaging;
         let root = tempfile::tempdir().unwrap();
         let exe = root.path().join("bin/penguin-mail");
         let glyph = root
@@ -641,17 +740,35 @@ mod tests {
     }
 
     #[test]
+    fn a_holiday_sends_its_own_pixmap_and_no_name() {
+        use ksni::Tray;
+        let mut tray = tray(3);
+        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
+        tray.season = vec![ksni::Icon {
+            width: 1,
+            height: 1,
+            data: vec![255, 1, 2, 3],
+        }];
+        assert_eq!(tray.icon_name(), "");
+        assert_eq!(tray.icon_pixmap().len(), 1);
+        tray.unread = 0;
+        assert_eq!(tray.icon_pixmap().len(), 1, "read or unread, the hat stays");
+    }
+
+    #[test]
     fn choosing_an_account_line_asks_to_open_that_inbox() {
         use ksni::Tray;
         use ksni::menu::MenuItem;
         let (commands, received) = async_channel::unbounded();
         let mut tray = super::MailTray {
             unread: 4,
+            show_count: true,
             accounts: vec![unread(1, "a@example.com", 0), unread(2, "b@example.com", 4)],
             commands,
             can_update: false,
             update: None,
             icon_theme_path: String::new(),
+            season: Vec::new(),
         };
         let menu = tray.menu();
         let MenuItem::Standard(line) = &menu[0] else {

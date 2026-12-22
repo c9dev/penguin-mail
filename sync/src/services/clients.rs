@@ -13,7 +13,7 @@ use std::time::Duration;
 use futures::future::Either;
 
 use mailrs_dav::{
-    Collection, CollectionState, DavApi, DavClient, DavError, Fetched, Homes, Kind, Member,
+    Collection, CollectionState, DavApi, DavClient, DavError, Fetch, Fetched, Homes, Kind, Member,
     Precondition, Synced,
 };
 use mailrs_domain::calendar;
@@ -170,6 +170,7 @@ either_client! {
         fn import_event(event: &calendar::Event) -> Gmail<calendar::Event>;
         fn upload_to_drive(path: &std::path::Path, name: &str, mime_type: &str, sent: std::sync::Arc<std::sync::atomic::AtomicU64>) -> Gmail<calendar::Attachment>;
         fn share_file(file_id: &str, email: &str) -> Gmail<()>;
+        fn delete_file(file_id: &str) -> Gmail<()>;
         fn drive_storage() -> Gmail<mailrs_gmail::DriveStorage>;
         fn move_event(event: &calendar::Event, destination: &str, notify: calendar::Notify) -> Gmail<calendar::Event>;
         fn answer_event(calendar: &str, id: &str, me: &str, answer: Answer, note: Option<&str>) -> Gmail<calendar::Event>;
@@ -235,6 +236,7 @@ either_client! {
         fn update_contact(id: &str, body: &Value, etag: Option<&str>) -> Graphed<GraphContact>;
         fn rules() -> Graphed<Vec<MessageRule>>;
         fn create_rule(rule: &MessageRule) -> Graphed<MessageRule>;
+        fn update_rule(id: &str, rule: &MessageRule) -> Graphed<MessageRule>;
         fn delete_rule(id: &str) -> Graphed<()>;
         fn automatic_replies() -> Graphed<AutomaticReplies>;
         fn set_automatic_replies(replies: &AutomaticReplies) -> Graphed<AutomaticReplies>;
@@ -249,7 +251,9 @@ type Imapped<T> = Result<T, ImapError>;
 either_client! {
     /// An IMAP server: the client, or the in-memory server.
     AnyImap(ImapClient, FakeImap): ImapApi;
-    now {}
+    now {
+        fn reset() -> ();
+    }
     later {
         fn unread(mailbox: &str) -> Result<u32, ImapError>;
         fn quota_root(mailbox: &str) -> Imapped<Vec<mailrs_imap::QuotaUse>>;
@@ -317,7 +321,7 @@ either_client! {
         fn state(collection: &str) -> Result<CollectionState, DavError>;
         fn sync(collection: &str, token: &str) -> Result<Synced, DavError>;
         fn members(collection: &str, kind: Kind, range: Option<(EpochMillis, EpochMillis)>) -> Result<Vec<Member>, DavError>;
-        fn fetch(collection: &str, kind: Kind, hrefs: &[String]) -> Result<Vec<Fetched>, DavError>;
+        fn fetch(collection: &str, kind: Kind, hrefs: &[String]) -> Result<Fetch, DavError>;
         fn get(href: &str) -> Result<Fetched, DavError>;
         fn put(href: &str, body: &str, kind: Kind, when: Precondition) -> Result<Option<String>, DavError>;
         fn put_at(href: &str, body: &str, kind: Kind, when: Precondition) -> Result<(Option<String>, Option<String>), DavError>;

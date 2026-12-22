@@ -7,13 +7,15 @@ use mailrs_store::unsubscribes::How;
 use mailrs_sync::{History, Leave, MailAction, Permitted, TriageAction};
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::conversation::ConversationView;
-use crate::ui::unsubscribe::{self, ListLine, Way, summary};
-use crate::unsubscribe::{RequestSent, Unsubscribe, choose_with_body};
-use crate::unsubscribe_page::{Adviser, Outcome, PageBrowser, finish, model_adviser, prepare};
+use crate::ui::unsubscribe;
+use crate::unsubscribe_page::PageBrowser;
+use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::unsubscribe::{ListLine, RequestSent, Way, summary};
+use mailrs_client::unsubscribe_page::{Adviser, Outcome, finish, model_adviser, prepare};
 use mailrs_domain::translate::{fill, gettext};
+use mailrs_sync::unsubscribe::{Unsubscribe, choose_with_body};
 
 /// How leaving a list without a page ended in the window.
 enum Left {
@@ -71,7 +73,7 @@ impl MainWindow {
         // request mail goes from.
         let senders = self.settings_with(|s| s.senders(&account));
         let mine: Vec<String> = senders.into_iter().map(|a| a.email).collect();
-        let address = unsubscribe::sent_to(&sent_to, &mine, &account);
+        let address = mailrs_client::unsubscribe::sent_to(&sent_to, &mine, &account);
         let (way, page) = match &method {
             Unsubscribe::OneClick(_) => (Way::OneClick, None),
             Unsubscribe::Email { to, subject, body } => (
@@ -87,6 +89,13 @@ impl MainWindow {
                 (Way::Reading, Some(url.clone()))
             }
         };
+        // A list's server can turn the one-click request down or never
+        // answer it. Its link still leads to the sender's page, where the
+        // person can finish by hand.
+        let one_click_page = match &method {
+            Unsubscribe::OneClick(url) => Some(url.clone()),
+            _ => None,
+        };
         let how = match &method {
             Unsubscribe::OneClick(_) => How::OneClick,
             Unsubscribe::Email { .. } => How::Email,
@@ -100,7 +109,7 @@ impl MainWindow {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             if let Some(url) = &page {
-                if !unsubscribe::confirm_pages(&this.window, vec![url.clone()]).await {
+                if !unsubscribe::confirm_pages(&this.parent_of(&view), vec![url.clone()]).await {
                     return;
                 }
                 if !view.is_showing(&asked_on) {
@@ -127,7 +136,8 @@ impl MainWindow {
                 _ => drop(tell),
             }
 
-            let Some(ticked) = unsubscribe::confirm(&this.window, lines, hear).await else {
+            let Some(ticked) = unsubscribe::confirm(&this.parent_of(&view), lines, hear).await
+            else {
                 return;
             };
             let Some((_, way)) = ticked.into_iter().next() else {
@@ -167,12 +177,17 @@ impl MainWindow {
                 this.keep_left(asked_on.account_id, email, how).await;
             }
             let said = summary(&sender, &outcome);
-            match outcome {
+            let to_open = match outcome {
                 // The form went in and the page said nothing either way.
                 // Whoever wants to know can look at what it did say,
                 // which is the page the press left, not the form.
-                Outcome::Unclear(url) => this.toast_opening(&said, &url),
-                _ => this.toast(&said),
+                Outcome::Unclear(url) => Some(url),
+                Outcome::Failed(_) => one_click_page,
+                _ => None,
+            };
+            match to_open {
+                Some(url) => this.toast_opening(&said, &url),
+                None => this.toast(&said),
             }
         });
     }
@@ -289,7 +304,7 @@ impl MainWindow {
         );
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            if !question.ask(&this.window).await {
+            if !question.ask(&this.parent_of(&view)).await {
                 return;
             }
             if this.core.account(account_id).is_none() {

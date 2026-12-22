@@ -83,3 +83,19 @@ pub fn draft_of(
         .query_row(params![account_id, message_id], |row| row.get(0))
         .optional()?)
 }
+
+/// The message `draft_id` held when the pair was stored, whether or not it
+/// is still filed under Drafts. `None` when no pair is held.
+pub fn message_of(
+    conn: &Connection,
+    account_id: AccountId,
+    draft_id: &str,
+) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT message_id FROM drafts WHERE account_id = ?1 AND draft_id = ?2",
+            params![account_id, draft_id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}

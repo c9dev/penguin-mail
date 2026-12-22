@@ -20,12 +20,12 @@ use mailrs_domain::translate::{fill, gettext};
 pub(crate) mod edit;
 
 use super::MainWindow;
-use crate::compose::ReplyKind;
-use crate::offered::Filing;
-use crate::settings::Space;
 use crate::ui::conversation::{Action, ConversationView};
 use crate::ui::thread_list::MENU_KEYS;
 use crate::ui::{PRIMARY, SPARE_CONTROL};
+use mailrs_client::compose::ReplyKind;
+use mailrs_client::offered::Filing;
+use mailrs_client::settings::Space;
 
 /// Where a key works.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -283,12 +283,8 @@ impl Shortcut {
     /// What the dialog's line says. The label key opens the label picker,
     /// so its line reads the way the picker words itself for `filing`.
     pub(super) fn line(&self, filing: Filing) -> String {
-        // Gmail's own `v` line keeps Gmail's name for it.
-        match self
-            .keys
-            .iter()
-            .any(|k| k.action == "win.label" && k.trigger != "v")
-        {
+        // Gmail's own `v` line is its own action and keeps Gmail's name for it.
+        match self.keys.iter().any(|k| k.action == "win.label") {
             true => filing.shortcut_line(),
             false => (self.description)(),
         }
@@ -369,7 +365,7 @@ pub(super) static GMAIL_SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         section: Section::Organizing,
         description: || gettext("Move to"),
-        keys: &[letter("v", "win.label")],
+        keys: &[letter("v", "win.move-to")],
     },
     Shortcut {
         section: Section::Organizing,
@@ -608,11 +604,22 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Writing,
-        description: || gettext("Bold, italic, link"),
+        description: || gettext("Bold, italic, underline, link"),
         keys: &[
             composer("<Primary>b"),
             composer("<Primary>i"),
+            composer("<Primary>u"),
             composer("<Primary>k"),
+        ],
+    },
+    Shortcut {
+        section: Section::Writing,
+        description: || gettext("Align left, center, right or justify"),
+        keys: &[
+            composer("<Primary><Shift>l"),
+            composer("<Primary><Shift>e"),
+            composer("<Primary><Shift>r"),
+            composer("<Primary><Shift>j"),
         ],
     },
     Shortcut {
@@ -629,6 +636,11 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
         section: Section::Calendar,
         description: || gettext("Show the calendar"),
         keys: &[main("<Alt>2", "win.show-calendar")],
+    },
+    Shortcut {
+        section: Section::Calendar,
+        description: || gettext("Show tasks"),
+        keys: &[main("<Alt>4", "win.show-tasks")],
     },
     Shortcut {
         section: Section::Calendar,
@@ -767,11 +779,11 @@ pub(super) fn lines() -> impl Iterator<Item = &'static Shortcut> {
 
 /// The lines of the dialog for `preset`.
 pub(super) fn lines_for(
-    preset: crate::settings::ShortcutPreset,
+    preset: mailrs_client::settings::ShortcutPreset,
 ) -> impl Iterator<Item = &'static Shortcut> {
     let extra: &[Shortcut] = match preset {
-        crate::settings::ShortcutPreset::Gmail => GMAIL_SHORTCUTS,
-        crate::settings::ShortcutPreset::PenguinMail => &[],
+        mailrs_client::settings::ShortcutPreset::Gmail => GMAIL_SHORTCUTS,
+        mailrs_client::settings::ShortcutPreset::PenguinMail => &[],
     };
     SHORTCUTS.iter().chain(extra)
 }
@@ -798,7 +810,7 @@ pub(super) const SEQUENCE_TIMEOUT: std::time::Duration = std::time::Duration::fr
 /// shortcut: a sequence is two keys with nothing between, not a general
 /// chord engine; a third key, or a key that is not the second, drops it.
 pub(super) fn sequence_step(
-    preset: crate::settings::ShortcutPreset,
+    preset: mailrs_client::settings::ShortcutPreset,
     pending: Option<std::time::Instant>,
     now: std::time::Instant,
     pressed: gdk::Key,
@@ -896,6 +908,9 @@ pub(super) enum Route {
     /// Goes to the contacts page: its search and New Message answer the
     /// search keys and C while it shows.
     Contacts,
+    /// Goes to the tasks page: Ctrl+F and the search keys search the
+    /// tasks while it shows.
+    Tasks,
     /// Does nothing, since it would act on a conversation the calendar
     /// hides.
     Skip,
@@ -907,6 +922,7 @@ pub(super) enum Route {
 const MAIL_ONLY: &[&str] = &[
     "mute",
     "label",
+    "move-to",
     "tag",
     "undo",
     "remind-custom",
@@ -948,6 +964,14 @@ pub(super) fn route(space: Space, name: &str) -> Route {
             Route::Skip
         }
         Space::Calendar => Route::Run,
+        Space::Tasks if matches!(name, "customize-toolbar" | "customize-mailboxes") => Route::Run,
+        Space::Tasks if matches!(name, "find" | "search") => Route::Tasks,
+        Space::Tasks
+            if MAIL_ONLY.contains(&name) || VIEW_ACTIONS.iter().any(|(n, _)| *n == name) =>
+        {
+            Route::Skip
+        }
+        Space::Tasks => Route::Run,
         Space::Contacts if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
             Route::Run
         }
@@ -993,7 +1017,7 @@ fn chords(window: Place) -> gtk::ShortcutController {
 }
 
 /// Puts the keys in `settings` into effect, in every window that is open.
-pub(crate) fn apply(settings: &crate::settings::Settings) {
+pub(crate) fn apply(settings: &mailrs_client::settings::Settings) {
     edit::apply(settings);
     let open: Vec<_> = CHORDS.with_borrow(|open| {
         open.iter()
@@ -1086,6 +1110,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("search", |win| win.list.open_search()),
     ("show-mail", |win| win.show_space(Space::Mail)),
     ("show-calendar", |win| win.show_space(Space::Calendar)),
+    ("show-tasks", |win| win.show_space(Space::Tasks)),
     ("show-contacts", |win| win.show_space(Space::Contacts)),
     ("hide-my-email", |win| win.show_hide_my_email(None)),
     ("check", |win| {
@@ -1101,6 +1126,14 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("mute", |win| win.toggle_mute()),
     ("label", |win| {
         if crate::ui::safe_popover::may_present(&win.conversation.label_button) {
+            win.conversation.label_button.popup();
+        }
+    }),
+    // Gmail's V: the picker puts the label on and takes the mail out of
+    // where it is.
+    ("move-to", |win| {
+        if crate::ui::safe_popover::may_present(&win.conversation.label_button) {
+            win.moving_pick.set(true);
             win.conversation.label_button.popup();
         }
     }),
@@ -1165,10 +1198,12 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("toggle-read", |win, view| win.act(view, Action::ToggleRead)),
     ("mark-read", |win, view| win.act(view, Action::MarkRead)),
     ("mark-unread", |win, view| win.act(view, Action::MarkUnread)),
+    ("add-task", |win, view| win.add_task_from(view)),
     ("find", |win, view| win.find(view)),
     ("print", |_, view| view.print()),
     ("view-source", |win, view| win.view_source(view)),
     ("export", |win, view| win.export(view)),
+    ("create-rule", |win, view| win.rule_from_selection(view)),
     ("unsubscribe", |win, view| win.unsubscribe(Rc::clone(view))),
     ("block-sender", |win, view| {
         win.block_sender(Rc::clone(view))
@@ -1185,6 +1220,9 @@ pub(super) type MessageRun = fn(&Rc<MainWindow>, &Rc<ConversationView>, &str);
 /// The menu a right click inside a message opens. These have no keys of
 /// their own: the menu names the message, and a key would not.
 pub(super) static MESSAGE_ACTIONS: &[(&str, MessageRun)] = &[
+    ("message-create-rule", |win, view, id| {
+        win.rule_from_message(view, id)
+    }),
     ("message-reply", |win, view, id| {
         win.reply_to(view, ReplyKind::Reply, Some(id))
     }),
@@ -1295,6 +1333,7 @@ impl MainWindow {
                     None | Some(Route::Run) => run(&win, &view),
                     Some(Route::Calendar) => win.calendar.focus_search(),
                     Some(Route::Contacts) => win.contacts_page_key(name),
+                    Some(Route::Tasks) => win.tasks.focus_search(),
                     Some(Route::Skip) => {}
                 }
             });
@@ -1328,6 +1367,7 @@ impl MainWindow {
                     Route::Run => run(&win),
                     Route::Calendar => win.calendar.focus_search(),
                     Route::Contacts => win.contacts_page_key(name),
+                    Route::Tasks => win.tasks.focus_search(),
                     Route::Skip => {}
                 }
             });
@@ -1706,12 +1746,18 @@ mod tests {
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Contacts, name), expected, "{name}");
+            let expected = match *name {
+                "find" => Route::Tasks,
+                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                _ => Route::Skip,
+            };
+            assert_eq!(route(Space::Tasks, name), expected, "{name}");
         }
     }
 
     #[test]
     fn an_edited_letter_fires_its_action_and_the_old_one_stops() {
-        use crate::settings::{ShortcutOverride, ShortcutPreset};
+        use mailrs_client::settings::{ShortcutOverride, ShortcutPreset};
         let map = edit::Keymap::of(
             ShortcutPreset::PenguinMail,
             &[ShortcutOverride {
@@ -1734,7 +1780,7 @@ mod tests {
         assert_eq!(action(gdk::Key::u, none), Some("win.back-to-list"));
         assert_eq!(action(gdk::Key::o, none), Some("win.open-focused"));
         assert_eq!(action(gdk::Key::x, none), Some("win.select-focused"));
-        assert_eq!(action(gdk::Key::v, none), Some("win.label"));
+        assert_eq!(action(gdk::Key::v, none), Some("win.move-to"));
         // The default set has none of them.
         let default = edit::Keymap::of(ShortcutPreset::PenguinMail, &[]);
         assert_eq!(letter_in(&default, gdk::Key::x, none), None);
@@ -1747,7 +1793,7 @@ mod tests {
 
     #[test]
     fn every_gmail_key_names_an_action_the_main_window_has() {
-        use crate::settings::ShortcutPreset;
+        use mailrs_client::settings::ShortcutPreset;
         let known: Vec<String> = MAIN_ACTIONS
             .iter()
             .map(|(name, _)| *name)
@@ -1774,7 +1820,7 @@ mod tests {
 
     #[test]
     fn a_sequence_fires_on_its_second_key_and_gives_way() {
-        use crate::settings::ShortcutPreset::{Gmail, PenguinMail};
+        use mailrs_client::settings::ShortcutPreset::{Gmail, PenguinMail};
         use std::time::{Duration, Instant};
         let none = gdk::ModifierType::empty();
         let now = Instant::now();

@@ -37,9 +37,12 @@ impl Browser {
         match provider {
             Provider::Gmail => Some(Browser::Google),
             Provider::Microsoft => Some(Browser::Microsoft),
-            Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews | Provider::CalDav => {
-                None
-            }
+            Provider::Imap
+            | Provider::Pop3
+            | Provider::Jmap
+            | Provider::Ews
+            | Provider::CalDav
+            | Provider::Feeds => None,
         }
     }
 }
@@ -351,16 +354,29 @@ async fn with_google(
         _ => None,
     };
     let choice = google_sign_in(clients, kept.as_ref())?;
-    if choice.oauth.scope_list() == ScopeList::BuiltIn {
+    if choice.oauth.scope_list() == ScopeList::BuiltIn
+        && !held_by_other_mail(db, wanted.address()).await?
+    {
         // Only a Gmail account that reads its mail over IMAP, which took
         // its calendar consent above, may sign in through the built-in
-        // client. Any other, and a new address, needs a route first.
+        // client, and so may an address a mail account of another provider
+        // holds: it joins as a calendar account. Any other, and a new
+        // address, needs a route first.
         return Err(BrowserSignInError::NeedsRoute);
     }
     let authorized = mailrs_gmail::authorize(&choice.oauth, GMAIL_API_BASE, open)
         .await
         .map_err(BrowserSignInError::Google)?;
     let account = signed_in_through(connector, &choice, &wanted, authorized).await?;
+    // A calendar account has no Gmail API to talk to.
+    if account.mail_off {
+        let services = connector.connect(&account).await?;
+        return Ok(SignedIn {
+            account,
+            name: None,
+            services,
+        });
+    }
     let client = connect_account(choice.oauth, Arc::clone(&secrets.google), &account, db).await?;
     Ok(SignedIn {
         account,
@@ -403,6 +419,24 @@ pub(crate) async fn signed_in_through(
     Ok(account)
 }
 
+/// Whether a mail account of another provider than Google holds `address`
+/// and no Google account does yet.
+async fn held_by_other_mail(
+    db: &mailrs_store::Db,
+    address: Option<&str>,
+) -> Result<bool, SyncError> {
+    let Some(address) = address.map(str::to_string) else {
+        return Ok(false);
+    };
+    Ok(db
+        .read(move |c| {
+            let held = accounts::accounts_at(c, &address)?;
+            Ok(held.iter().all(|a| a.provider != Provider::Gmail)
+                && held.iter().any(|a| a.serves_mail()))
+        })
+        .await?)
+}
+
 /// The Gmail account at `address` when its mail comes over IMAP.
 async fn held_on_imap(
     db: &mailrs_store::Db,
@@ -412,12 +446,16 @@ async fn held_on_imap(
         return Ok(None);
     };
     Ok(db
-        .read(move |c| match accounts::account_by_email(c, &address)? {
-            Some(held) if held.provider == Provider::Gmail => {
-                let on_imap = accounts::gmail_sign_in(c, held.id)?.route() == MailRoute::Imap;
-                Ok(on_imap.then_some(held))
-            }
-            _ => Ok(None),
+        .read(move |c| {
+            // A calendar account may sit beside a mail account of the address.
+            let Some(held) = accounts::accounts_at(c, &address)?
+                .into_iter()
+                .find(|a| a.provider == Provider::Gmail)
+            else {
+                return Ok(None);
+            };
+            let on_imap = accounts::gmail_sign_in(c, held.id)?.route() == MailRoute::Imap;
+            Ok(on_imap.then_some(held))
         })
         .await?)
 }

@@ -104,7 +104,15 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             // yet answers a UIDVALIDITY one above what SELECT reports after,
             // and SELECT's is the one every later call checks. On a
             // mismatch the Message-ID search below names the copy.
-            let uidvalidity = self.select(mailbox, None).await?.uidvalidity;
+            let uidvalidity = match self.select(mailbox, None).await {
+                Ok(selected) => selected.uidvalidity,
+                // The server has the copy, so a failure to check it must
+                // not make the caller file it again.
+                Err(err) => {
+                    tracing::warn!(%err, "filed a message, but could not check its place");
+                    appended.uidvalidity
+                }
+            };
             if uidvalidity == appended.uidvalidity {
                 return Ok(Location {
                     mailbox: mailbox.to_string(),
@@ -199,8 +207,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// The draft stays until a send succeeds, so a send the server took
     /// whose answer was lost leaves it for the next try. That try looks in
     /// Sent for the draft's Message-ID first, and when a copy is there it
-    /// erases the draft and answers `NotFound`, the answer for a draft
-    /// already sent: the caller then files no second copy. Only a server
+    /// erases the draft and answers `AlreadySent`: the caller then files no
+    /// second copy. A draft that is not there answers `NotFound`. Only a server
     /// that files what it sends (Yahoo, AOL and Zoho among the known
     /// providers) has that copy after a lost answer; on any other the
     /// client files it after a good answer, so the retry finds nothing and
@@ -224,7 +232,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             if let Err(err) = self.erase(draft_id).await {
                 tracing::warn!(%err, "the draft went out before, but could not remove it from Drafts");
             }
-            return Err(BackendError::NotFound);
+            return Err(BackendError::AlreadySent);
         }
         let sent = self.submit(&raw).await?;
         if let Err(err) = self.erase(draft_id).await {

@@ -83,11 +83,12 @@ jobs:
           # The AppImage bundles the app itself, so any change to it counts.
           appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
           # macOS-only sources: files under macos paths, and Rust files that
-          # name target_os = "macos" (find them with a grep over *.rs).
+          # name target_os = "macos" (find them with a grep over *.rs). The
+          # modules main.rs gates on macOS never name it, so they're listed.
           macos=true
           if [ "$packaging" = false ]; then
             macos=false
-            if grep -Eq '^app/src/(web/macos/|app/dock_badge/macos\.rs$)|^app/tests/drive_macos\.rs$' <<<"$files"; then
+            if grep -Eq '^app/src/(web/macos/|app/dock_badge/macos\.rs$|bundle\.rs$|drive\.rs$)|^app/tests/drive_macos\.rs$' <<<"$files"; then
               macos=true
             else
               while IFS= read -r f; do
@@ -114,10 +115,6 @@ jobs:
     if: needs.changes.outputs.macos == 'true' || needs.changes.outputs.full == 'true'
     # Kept as ./ rather than zizmor's $/ form, as in release.yml.
     uses: ./.github/workflows/macos.yml # zizmor: ignore[self-repository]
-    with:
-      # Scheduled and manual runs build both. Everyday changes build the
-      # Apple silicon app only.
-      arches: ${{ needs.changes.outputs.full == 'true' && '["arm64","x86_64"]' || '["arm64"]' }}
     # Pull requests exercise packaging without the release credentials.
 
   nix:

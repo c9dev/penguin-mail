@@ -169,6 +169,22 @@ async fn mail_that_arrives_after_a_short_first_page_loads_as_the_reader_scrolls(
     assert_eq!(fake.ids().len(), 620, "the rest came with the next page");
 }
 
+/// New mail lists the mailbox again. The pages the reader scrolled to stay,
+/// so the list does not jump back to its first page.
+#[tokio::test]
+async fn mail_arriving_keeps_the_pages_scrolled_to() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| s.store = (0..1100).map(|n| row(&format!("t{n}"), n)).collect());
+    run.change(show(inbox()));
+    fake.settle().await;
+    run.scrolled_to_end();
+    fake.settle().await;
+    assert_eq!(fake.ids().len(), 2 * PAGE);
+    run.everything();
+    fake.settle().await;
+    assert_eq!(fake.ids().len(), 2 * PAGE, "the list went back to one page");
+}
+
 #[tokio::test]
 async fn a_burst_of_change_events_reads_the_store_once() {
     let (fake, run) = Fake::new();
@@ -188,8 +204,8 @@ async fn a_burst_of_change_events_reads_the_store_once() {
 async fn a_reload_keeps_the_rows_where_a_new_mailbox_spins() {
     let (fake, run) = Fake::new();
     run.change(show(trash()));
-    assert_eq!(fake.calls(Call::Loading), 1);
     fake.settle().await;
+    assert_eq!(fake.calls(Call::Loading), 1);
     run.reload_remote();
     fake.settle().await;
     assert_eq!(fake.calls(Call::Loading), 1);
@@ -571,6 +587,69 @@ fn prefix(rows: Vec<mailrs_domain::ThreadSummary>, more: bool) -> anyhow::Result
         replace: true,
         ..Listing::default()
     })
+}
+
+#[tokio::test]
+async fn a_server_folder_shows_cached_rows_before_the_first_server_page() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| {
+        s.remote_labels = true;
+        s.cached = vec![row("cached", 1)];
+        s.answers.extend([
+            prefix(vec![row("current", 2)], true),
+            prefix(vec![row("current", 2), row("older", 1)], false),
+        ]);
+    });
+    let observed = fake.clone();
+    fake.during(Call::List, move |run| {
+        assert_eq!(observed.ids(), ["cached"]);
+        assert_eq!(observed.calls(Call::Loading), 0);
+        run.scrolled_to_end();
+    });
+    run.change(show(label("Work/Clients")));
+    fake.settle().await;
+    assert_eq!(fake.ids(), ["current"]);
+    assert_eq!(fake.calls(Call::List), 1);
+    run.scrolled_to_end();
+    fake.settle().await;
+    assert_eq!(fake.ids(), ["current", "older"]);
+}
+
+#[tokio::test]
+async fn a_remote_folder_that_fails_keeps_its_cached_rows_visible() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| {
+        s.cached = vec![row("cached", 1)];
+        s.answers.extend((0..2).map(|_| {
+            Ok(Listing {
+                notices: vec!["offline".into()],
+                ..Listing::default()
+            })
+        }));
+    });
+    run.change(show(trash()));
+    fake.settle().await;
+    assert_eq!(fake.ids(), ["cached"]);
+    assert_eq!(fake.calls(Call::Loading), 0);
+    run.reload_remote();
+    fake.settle().await;
+    assert_eq!(fake.ids(), ["cached"]);
+    assert_eq!(fake.calls(Call::List), 2);
+}
+
+#[tokio::test]
+async fn a_cache_read_that_finishes_after_navigation_cannot_replace_the_new_folder() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| {
+        s.remote_labels = true;
+        s.cached = vec![row("old folder", 1)];
+        s.store = vec![row("inbox", 2)];
+    });
+    fake.during(Call::CachedPage, |run| run.change(show(inbox())));
+    run.change(show(label("Work/Clients")));
+    fake.settle().await;
+    assert_eq!(fake.ids(), ["inbox"]);
+    assert_eq!(fake.calls(Call::List), 1);
 }
 
 #[tokio::test]

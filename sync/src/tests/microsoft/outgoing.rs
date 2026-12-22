@@ -2,9 +2,11 @@ use mailrs_domain::query::{Query, Term};
 
 use super::outlook;
 use crate::fake::FakeMail;
+use crate::{AccountServices, AccountSync};
 use crate::{MailBackend, SearchQuery, now_millis};
 
 const RAW: &[u8] = b"From: me@outlook.com\r\nTo: ann@example.com\r\nSubject: Hi\r\nMessage-ID: <abc@outlook.example>\r\n\r\nHello\r\n";
+const DATED: &[u8] = b"From: me@outlook.com\r\nTo: ann@example.com\r\nSubject: Hi\r\nDate: Mon, 21 Dec 2026 09:00:00 +0000\r\nMessage-ID: <dated@outlook.example>\r\n\r\nHello\r\n";
 
 #[tokio::test]
 async fn a_message_goes_out_as_written_and_graph_files_it() {
@@ -36,6 +38,36 @@ async fn saving_a_draft_twice_leaves_one() {
     let drafts = mail.list_drafts().await.unwrap();
     assert_eq!(drafts.len(), 1);
     assert_eq!(drafts[0].draft_id, second.draft_id);
+}
+
+#[tokio::test]
+async fn a_replaced_draft_leaves_the_store_with_the_save() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let first = h.sync.save_draft(RAW.to_vec(), None, None).await.unwrap();
+    // Put the first copy in the store, as a look at Drafts would.
+    let mut copy = crate::fake::meta(&first.message_id, "t1", now_millis(), &[]);
+    copy.account_id = h.account_id;
+    let (account_id, upsert) = (
+        h.account_id,
+        mailrs_store::messages::Change::Upsert {
+            meta: Box::new(copy),
+            generation: 1,
+        },
+    );
+    h.db.write(move |c| mailrs_store::messages::apply(c, account_id, &[upsert]).map(drop))
+        .await
+        .unwrap();
+    assert!(h.stored(&first.draft_id).await);
+
+    let second = h
+        .sync
+        .save_draft(RAW.to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+
+    assert_ne!(first.draft_id, second.draft_id);
+    assert!(!h.stored(&first.draft_id).await);
 }
 
 #[tokio::test]
@@ -247,4 +279,82 @@ async fn an_unsayable_search_is_left_to_the_store() {
         .search(&SearchQuery::Tree(Query::term(Term::Unread)), 10)
         .await;
     assert!(matches!(answer, Err(crate::BackendError::Unsupported)));
+}
+
+/// Exchange Online keeps a deleted message in Recoverable Items, where a
+/// read by id still finds it. The look that follows a save must not bring
+/// the replaced draft back from there.
+#[tokio::test]
+async fn a_replaced_draft_stays_gone_when_exchange_keeps_it() {
+    let h = outlook().await;
+    h.fake.with(|s| s.soft_deletes = true);
+    h.bootstrap_all().await;
+    let first = h.sync.save_draft(DATED.to_vec(), None, None).await.unwrap();
+    h.look().await;
+    assert!(h.stored(&first.draft_id).await, "the look stores the draft");
+
+    let second = h
+        .sync
+        .save_draft(DATED.to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+    h.look().await;
+
+    assert!(h.stored(&second.draft_id).await);
+    assert!(
+        !h.stored(&first.draft_id).await,
+        "the replaced draft came back from Recoverable Items"
+    );
+}
+
+/// Graph takes the final send and the answer is lost. The message is in
+/// Sent Items under the draft's id: it must not be deleted as an unsent
+/// draft, and the retry must find it and send nothing.
+#[tokio::test]
+async fn a_large_message_whose_last_answer_is_lost_goes_out_once() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let mail = &h.sync.services().mail;
+    let raw = large(false);
+    h.fake.with(|s| s.send_answer_lost = true);
+    // Graph says the draft is no draft any more, so the send is known.
+    assert_eq!(mail.send(&raw, None).await.unwrap(), "big@outlook.example");
+    let found = mail.find_sent("big@outlook.example").await.unwrap();
+    assert!(found.is_some(), "the sent copy stays in Sent Items");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1);
+}
+
+/// The folders were never listed, so the Sent folder is unknown: a look for
+/// a sent message must list them first instead of answering "not sent".
+#[tokio::test]
+async fn a_look_in_sent_before_the_folders_are_listed_still_finds_the_message() {
+    let h = outlook().await;
+    let mail = &h.sync.services().mail;
+    mail.send(RAW, None).await.unwrap();
+    let fresh = AccountSync::new(
+        h.account_id,
+        AccountServices::fake_microsoft(std::sync::Arc::clone(&h.fake)),
+        h.db.clone(),
+        async_channel::unbounded().0,
+    );
+    let found = fresh.services().mail.find_sent("abc@outlook.example").await;
+    assert!(matches!(found, Ok(Some(_))), "{found:?}");
+}
+
+/// A draft with a 4 MB file cannot go in one request. It is saved as a JSON
+/// draft with its file uploaded, and never sent.
+#[tokio::test]
+async fn a_draft_with_a_large_file_is_saved_with_the_file() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let mail = &h.sync.services().mail;
+    let saved = mail.save_draft(None, &large(false), None).await.unwrap();
+    let held = h
+        .fake
+        .with(|s| s.messages.get(&saved.draft_id).cloned())
+        .unwrap();
+    assert_eq!(held.files.len(), 1);
+    assert_eq!(held.files[0].1.len(), 3_500_000);
+    assert!(h.fake.with(|s| s.sent.is_empty()), "saving sends nothing");
+    assert_eq!(mail.list_drafts().await.unwrap().len(), 1);
 }

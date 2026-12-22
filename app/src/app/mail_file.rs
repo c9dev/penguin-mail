@@ -17,8 +17,8 @@ use gtk::{gio, glib};
 use mailrs_domain::translate::gettext;
 
 use super::App;
-use crate::open_thread::{Loose, Origin};
 use crate::ui::eml_file;
+use mailrs_client::open_thread::{Loose, Origin};
 
 /// How long a file waits for the first account load before going on
 /// with what is known: a store that does not answer by then will not.
@@ -28,7 +28,7 @@ impl App {
     /// Resolves once the first account load has answered, or after
     /// [`ACCOUNTS_WAIT`] when it has not. The load tells each waiter once
     /// it is done, so the wait wakes exactly then rather than polling.
-    async fn accounts_loaded(&self) {
+    pub(super) async fn accounts_loaded(&self) {
         if self.accounts_read.get() {
             return;
         }

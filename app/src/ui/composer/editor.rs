@@ -19,12 +19,11 @@ use mailrs_domain::translate::gettext;
 use super::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
-use crate::compose::{
-    LineChange, LinePrefix, OutgoingAttachment, Unfolding, markdown_to_html, signature_change,
-    toggle_prefix,
+use mailrs_client::compose::{
+    LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
-use crate::settings::ComposeFormat;
-use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style, TypeDefaults};
+use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 
 /// The body read out once, in the two forms a draft keeps.
@@ -72,6 +71,9 @@ pub struct Editor {
     format: Cell<ComposeFormat>,
     /// The style the next typed character takes, and where it applies.
     typing: RefCell<Option<(i32, Style, Option<String>)>>,
+    /// The writer's default font, size and color, asked as text is typed so
+    /// the editor shows what the recipient will get.
+    defaults: RefCell<Option<Rc<dyn Fn() -> TypeDefaults>>>,
     /// Text just inserted, waiting for its style: offset and length.
     inserted: RefCell<Vec<(i32, i32)>>,
     /// True while the editor changes the buffer itself, so its own edits
@@ -97,15 +99,53 @@ pub struct Editor {
     /// Where the history the writer unfolded starts in the buffer, and
     /// its blocks, to style them again after a Redo.
     history_start: RefCell<Option<(gtk::TextMark, RichBody)>>,
+    /// Lines from the mark to the history's first line: two after
+    /// [`Editor::append_history`], which leaves a blank one between, and
+    /// fewer once a switch of format has rewritten the body.
+    history_gap: Cell<i32>,
+    /// What [`Editor::history_present`] said just before the Undo or Redo
+    /// that is running. Only a step that changes the answer moves the
+    /// history; one that edits the writer's words must leave it alone.
+    history_was: Cell<Option<bool>>,
     /// The first and last line an edit touched since the buffer last
     /// settled, so the upkeep after it looks at those and no others.
     touched: Cell<Option<(i32, i32)>>,
+    /// The lines whose list numbers wait for the edit's signal to end.
+    /// Renumbering changes the text, and a change made while `changed`
+    /// is still going leaves GTK's own handlers after it holding stale
+    /// iterators.
+    renumber: Cell<Option<(i32, i32)>>,
     /// Lines the per-keystroke upkeep looked at, for the checks.
     #[cfg(test)]
     looked_at: Cell<usize>,
     /// Times the styled body was read out of the buffer.
     #[cfg(test)]
     reads: Cell<usize>,
+}
+
+/// `markdown` without its `![alt](cid:…)` pictures, and whether any was there.
+fn without_cid_pictures(markdown: &str) -> (String, bool) {
+    let mut out = String::new();
+    let mut rest = markdown;
+    let mut left = false;
+    while let Some(at) = rest.find("![") {
+        let picture = rest[at..]
+            .find("](cid:")
+            .and_then(|mid| rest[at + mid..].find(')').map(|end| at + mid + end + 1));
+        match picture {
+            Some(end) => {
+                out.push_str(&rest[..at]);
+                rest = &rest[end..];
+                left = true;
+            }
+            None => {
+                out.push_str(&rest[..at + 2]);
+                rest = &rest[at + 2..];
+            }
+        }
+    }
+    out.push_str(rest);
+    (out, left)
 }
 
 impl Editor {
@@ -119,6 +159,7 @@ impl Editor {
             anchors: RefCell::new(Anchors::new()),
             format: Cell::new(format),
             typing: RefCell::new(None),
+            defaults: RefCell::new(None),
             inserted: RefCell::new(Vec::new()),
             busy: Cell::new(false),
             removals: RefCell::new(Removals::default()),
@@ -128,7 +169,10 @@ impl Editor {
             on_described: RefCell::new(None),
             replaying: Cell::new(false),
             history_start: RefCell::new(None),
+            history_gap: Cell::new(2),
+            history_was: Cell::new(None),
             touched: Cell::new(None),
+            renumber: Cell::new(None),
             #[cfg(test)]
             looked_at: Cell::new(0),
             #[cfg(test)]
@@ -157,6 +201,14 @@ impl Editor {
         self.buffer.connect_local("insert-text", true, move |_| {
             if let Some(editor) = weak.upgrade() {
                 editor.swap_pictures();
+                editor.renumber_lists();
+            }
+            None
+        });
+        let weak = Rc::downgrade(self);
+        self.buffer.connect_local("delete-range", true, move |_| {
+            if let Some(editor) = weak.upgrade() {
+                editor.renumber_lists();
             }
             None
         });
@@ -174,6 +226,11 @@ impl Editor {
                 self.buffer.connect_local(signal, after, move |_| {
                     if let Some(editor) = weak.upgrade() {
                         editor.replaying.set(replaying);
+                        if replaying {
+                            editor.history_was.set(editor.history_present());
+                        } else {
+                            editor.drop_orphan_list_kinds();
+                        }
                     }
                     None
                 });
@@ -532,7 +589,9 @@ impl Editor {
                         for _ in 0..room {
                             body.blocks.insert(0, Block::default());
                         }
-                        parsed = body;
+                        // The signature comes in with the rest, so it takes
+                        // the writer's defaults like typed text does.
+                        parsed = self.with_defaults(body);
                         &parsed
                     }
                 };
@@ -564,6 +623,7 @@ impl Editor {
                 "bold" => ("**", "**"),
                 "italic" => ("*", "*"),
                 "strike" => ("~~", "~~"),
+                "underline" => ("<u>", "</u>"),
                 _ => ("`", "`"),
             };
             wrap_selection(buffer, before, after);
@@ -585,8 +645,79 @@ impl Editor {
                 "bold" => style.bold = on,
                 "italic" => style.italic = on,
                 "strike" => style.strike = on,
+                "underline" => style.underline = on,
                 _ => style.code = on,
             }
+            *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
+        }
+        self.busy.set(false);
+    }
+
+    /// Paints the selection `color`, or takes the color off when `None`;
+    /// with no selection it is what typing takes next. `background` picks
+    /// the highlight rather than the text's own color. Markdown has no
+    /// color mark, and inline HTML would go out in the plain-text part, so
+    /// there the bar hides the pickers and this says nothing.
+    pub fn paint(&self, color: Option<[u8; 3]>, background: bool) {
+        let buffer = &self.buffer;
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        self.busy.set(true);
+        if let Some((start, end)) = buffer.selection_bounds() {
+            match background {
+                true => richbuffer::paint_highlight(buffer, &start, &end, color),
+                false => richbuffer::paint_color(buffer, &start, &end, color),
+            }
+        } else {
+            let cursor = buffer.iter_at_mark(&buffer.get_insert());
+            let (mut style, link) = self.next_style(&cursor);
+            match background {
+                true => style.highlight = color,
+                false => style.color = color,
+            }
+            *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
+        }
+        self.busy.set(false);
+    }
+
+    /// Sets the font of the selection, or of what typing takes next, to
+    /// `font`; `None` is the mail's own font. Markdown has no font mark, so
+    /// there the bar hides the picker and this says nothing.
+    pub fn set_font(&self, font: Option<Font>) {
+        self.restyle(
+            |style| style.font = font,
+            |buffer, from, to| richbuffer::set_font(buffer, from, to, font),
+        );
+    }
+
+    /// Sets the size, in points, of the selection or of what typing takes
+    /// next; `None` is the mail's own size.
+    pub fn set_size(&self, points: Option<u8>) {
+        self.restyle(
+            |style| style.size = points,
+            |buffer, from, to| richbuffer::set_size(buffer, from, to, points),
+        );
+    }
+
+    /// Applies one character style to the selection, or to what typing
+    /// takes next when nothing is selected.
+    fn restyle(
+        &self,
+        pending: impl FnOnce(&mut Style),
+        selected: impl FnOnce(&gtk::TextBuffer, &gtk::TextIter, &gtk::TextIter),
+    ) {
+        let buffer = &self.buffer;
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        self.busy.set(true);
+        if let Some((start, end)) = buffer.selection_bounds() {
+            selected(buffer, &start, &end);
+        } else {
+            let cursor = buffer.iter_at_mark(&buffer.get_insert());
+            let (mut style, link) = self.next_style(&cursor);
+            pending(&mut style);
             *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
         }
         self.busy.set(false);
@@ -680,6 +811,29 @@ impl Editor {
         self.busy.set(false);
     }
 
+    /// The alignment of the line the cursor is on, for the alignment menu.
+    pub fn align_here(&self) -> Align {
+        let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
+        richbuffer::align_at(&self.buffer, cursor.line())
+    }
+
+    /// Makes the lines the cursor touches sit across the width as `align`
+    /// says. Markdown has no alignment mark of its own, so there the
+    /// command says nothing, the way the format bar's styles write their
+    /// own marks but alignment cannot.
+    pub fn align(&self, align: Align) {
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        let buffer = &self.buffer;
+        let (first, last) = self.lines_touched();
+        self.in_one_step(|| {
+            for line in first..=last {
+                richbuffer::set_align(buffer, line, align);
+            }
+        });
+    }
+
     /// Makes the lines the cursor touches a paragraph, a heading or a code
     /// block. Unlike a list, these do not toggle back off.
     pub fn set_block(&self, kind: BlockKind) {
@@ -728,6 +882,133 @@ impl Editor {
         }
     }
 
+    /// Where the writer's own words end: above the signature and the history
+    /// they unfolded.
+    fn writing_end(&self, signature: &str, separator: bool) -> Result<gtk::TextIter, String> {
+        let buffer = &self.buffer;
+        let mut end = self
+            .history_start
+            .borrow()
+            .as_ref()
+            .map(|(mark, _)| buffer.iter_at_mark(mark))
+            .unwrap_or_else(|| buffer.end_iter());
+        if !signature.is_empty() {
+            let line = if self.format.get() == ComposeFormat::Rich {
+                let anchors = self.anchors.borrow();
+                let blocks = (0..buffer.line_count())
+                    .filter_map(|line| richbuffer::read_line(buffer, &anchors, line))
+                    .map(|block| self.without_defaults(block));
+                mailrs_client::compose::rich_signature_change(blocks, signature, "", separator)
+                    .map(|(first, _, _)| first)
+            } else {
+                signature_change(
+                    &self.lines_to_quote(signature, separator),
+                    signature,
+                    "",
+                    separator,
+                )
+                .map(|change| change.first)
+            };
+            let at = line
+                .and_then(|line| buffer.iter_at_line(line as i32))
+                .ok_or_else(|| {
+                    gettext("The signature has changed. Select the text you want AI to edit.")
+                })?;
+            if at.offset() < end.offset() {
+                end = at;
+            }
+        }
+        Ok(end)
+    }
+
+    /// The writer's words as Markdown, for a template: nothing from the
+    /// signature or the unfolded quote, and no pictures, whose bytes a
+    /// template does not keep. The flag says a picture was left out.
+    pub fn template_text(&self, signature: &str, separator: bool) -> (String, bool) {
+        let buffer = &self.buffer;
+        let end = self
+            .writing_end(signature, separator)
+            .unwrap_or_else(|_| buffer.end_iter());
+        match self.format.get() {
+            ComposeFormat::Rich => {
+                let upto = end.line() + i32::from(!end.starts_line());
+                let mut body = richbuffer::read_until(buffer, &self.anchors.borrow(), upto);
+                let mut left = false;
+                for block in &mut body.blocks {
+                    block.spans.retain(|span| {
+                        left |= span.image.is_some();
+                        span.image.is_none()
+                    });
+                }
+                while body.blocks.last().is_some_and(Block::is_blank) {
+                    body.blocks.pop();
+                }
+                (body.to_markdown(), left)
+            }
+            ComposeFormat::Markdown => {
+                let text = buffer.text(&buffer.start_iter(), &end, false).to_string();
+                let (text, left) = without_cid_pictures(&text);
+                (text.trim_end().to_string(), left)
+            }
+        }
+    }
+
+    /// Holds the selection, or the writer's words above the signature and history.
+    pub fn hold_writing(&self, signature: &str, separator: bool) -> Result<Held, String> {
+        let buffer = &self.buffer;
+        let (start, end) = if let Some(bounds) = buffer.selection_bounds() {
+            bounds
+        } else {
+            (buffer.start_iter(), self.writing_end(signature, separator)?)
+        };
+        let text = buffer.slice(&start, &end, true).to_string();
+        if text.contains('\u{fffc}') {
+            return Err(gettext(
+                "Select text without inline images to edit with AI.",
+            ));
+        }
+        Ok(Held {
+            text,
+            start: buffer.create_mark(None, &start, true),
+            end: buffer.create_mark(None, &end, false),
+        })
+    }
+
+    pub fn writing_unchanged(&self, held: &Held) -> bool {
+        self.buffer
+            .slice(
+                &self.buffer.iter_at_mark(&held.start),
+                &self.buffer.iter_at_mark(&held.end),
+                true,
+            )
+            .as_str()
+            == held.text
+    }
+
+    /// Applies reviewed plain text in one undo step, only while the held text agrees.
+    pub fn apply_writing(&self, held: &Held, text: &str) -> bool {
+        let buffer = &self.buffer;
+        let mut start = buffer.iter_at_mark(&held.start);
+        let mut end = buffer.iter_at_mark(&held.end);
+        if !self.writing_unchanged(held) {
+            return false;
+        }
+        self.busy.set(true);
+        buffer.begin_user_action();
+        let empty_before_signature = start.offset() == 0 && end.offset() == 0 && !end.is_end();
+        let mut suffix: String = held.text.chars().rev().take_while(|c| *c == '\n').collect();
+        if empty_before_signature {
+            suffix = "\n\n".into();
+        }
+        buffer.delete(&mut start, &mut end);
+        let from = start.offset();
+        buffer.insert(&mut start, &format!("{}{suffix}", text.trim_end()));
+        buffer.remove_all_tags(&buffer.iter_at_offset(from), &start);
+        buffer.end_user_action();
+        self.busy.set(false);
+        true
+    }
+
     /// Starts a link on the selected words. In Markdown the marks go in
     /// around them at once and there is nothing to ask; in rich text the
     /// words are held for [`Editor::link`] while the writer gives the
@@ -751,6 +1032,10 @@ impl Editor {
 
     /// Lets go of held words without linking them.
     pub fn drop_link(&self, held: Held) {
+        self.drop_link_owned(&held);
+    }
+
+    pub fn drop_link_owned(&self, held: &Held) {
         self.buffer.delete_mark(&held.start);
         self.buffer.delete_mark(&held.end);
     }
@@ -833,6 +1118,9 @@ impl Editor {
         }
         self.busy.set(true);
         buffer.begin_user_action();
+        // Enter replaces the selection, as it does anywhere else in the text.
+        buffer.delete_selection(true, true);
+        let line = buffer.iter_at_mark(&buffer.get_insert()).line();
         if richbuffer::is_empty_line(buffer, line) {
             richbuffer::set_kind(buffer, line, BlockKind::Paragraph);
         } else {
@@ -846,6 +1134,26 @@ impl Editor {
         richbuffer::renumber(buffer, line - 1, line + 1);
         buffer.end_user_action();
         self.busy.set(false);
+        true
+    }
+
+    /// Backspace right after a list item's marker, which cannot be deleted
+    /// as text: the item becomes a plain line. False when Backspace should
+    /// do what it always does.
+    pub fn backspace(&self) -> bool {
+        if self.format.get() != ComposeFormat::Rich || self.buffer.has_selection() {
+            return false;
+        }
+        let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
+        let line = cursor.line();
+        let listed = matches!(
+            richbuffer::kind_at(&self.buffer, line),
+            BlockKind::Bullet | BlockKind::Numbered
+        );
+        if !listed || cursor.offset() > richbuffer::text_start(&self.buffer, line).offset() {
+            return false;
+        }
+        self.set_block(BlockKind::Paragraph);
         true
     }
 
@@ -863,7 +1171,9 @@ impl Editor {
                 self.format_lines(&lines, stray_markdown::every_conversion);
             }
             ComposeFormat::Rich => {
-                let body = RichBody::from_markdown(&self.source());
+                let source = self.source();
+                let words = self.words_above_history();
+                let body = RichBody::from_markdown(&source);
                 self.format.set(ComposeFormat::Rich);
                 self.busy.set(true);
                 richbuffer::write(
@@ -873,6 +1183,7 @@ impl Editor {
                     &mut self.anchors.borrow_mut(),
                 );
                 self.removals.borrow_mut().clear();
+                self.find_history(words, &source);
                 self.busy.set(false);
             }
             ComposeFormat::Markdown => {
@@ -880,11 +1191,13 @@ impl Editor {
                     return;
                 }
                 let markdown = self.rich().to_markdown();
+                let words = self.words_above_history();
                 self.removals.borrow_mut().clear();
                 self.format.set(ComposeFormat::Markdown);
                 self.busy.set(true);
                 self.anchors.borrow_mut().clear();
                 self.buffer.set_text(&markdown);
+                self.find_history(words, &markdown);
                 style_quotes(&self.buffer, 0, self.buffer.line_count());
                 self.busy.set(false);
             }
@@ -1070,6 +1383,7 @@ impl Editor {
         // that spot, the blank lines an Undo puts back included, so the
         // text after it is the history and nothing else.
         let start = buffer.create_mark(None, &cut, true);
+        self.history_gap.set(2);
         let old = self
             .history_start
             .replace(Some((start, history.rich.clone())));
@@ -1111,11 +1425,89 @@ impl Editor {
         Some(!text.trim().is_empty())
     }
 
+    /// GTK's Undo keeps characters and no tags, so taking back a list takes
+    /// out its marker and leaves the list tag on the words. Such a line,
+    /// with a list kind and no marker, is a plain paragraph again.
+    fn drop_orphan_list_kinds(&self) {
+        let buffer = &self.buffer;
+        if self.format.get() != ComposeFormat::Rich {
+            return;
+        }
+        for line in 0..buffer.line_count() {
+            let list = matches!(
+                richbuffer::kind_at(buffer, line),
+                BlockKind::Bullet | BlockKind::Numbered
+            );
+            let marked = buffer
+                .iter_at_line(line)
+                .is_some_and(|start| richbuffer::text_start(buffer, line) != start);
+            if list && !marked {
+                richbuffer::clear_kind(buffer, line);
+            }
+        }
+    }
+
+    /// What [`Editor::history_present`] said before the Undo or Redo that
+    /// just ran.
+    pub fn history_was(&self) -> Option<bool> {
+        self.history_was.get()
+    }
+
+    /// The writer's words above the history, as Markdown, to find the
+    /// history again after a switch of format rewrites the body.
+    fn words_above_history(&self) -> Option<String> {
+        let mark = self.history_start.borrow().as_ref()?.0.clone();
+        let at = self.buffer.iter_at_mark(&mark);
+        let words = match self.format.get() {
+            ComposeFormat::Rich => {
+                richbuffer::read_until(&self.buffer, &self.anchors.borrow(), at.line() + 1)
+                    .to_markdown()
+            }
+            ComposeFormat::Markdown => self
+                .buffer
+                .text(&self.buffer.start_iter(), &at, false)
+                .into(),
+        };
+        Some(words.trim_end().to_string())
+    }
+
+    /// Puts the history's mark back after the body was written again from
+    /// `markdown`, where `words` is what stood above it.
+    fn find_history(&self, words: Option<String>, markdown: &str) {
+        let Some(words) = words.filter(|words| markdown.starts_with(words.as_str())) else {
+            return;
+        };
+        let Some(mark) = self.history_start.borrow().as_ref().map(|h| h.0.clone()) else {
+            return;
+        };
+        let buffer = &self.buffer;
+        match self.format.get() {
+            ComposeFormat::Markdown => {
+                let at = buffer.iter_at_offset(words.chars().count() as i32);
+                buffer.move_mark(&mark, &at);
+            }
+            ComposeFormat::Rich => {
+                let blocks = RichBody::from_markdown(&words).blocks.len() as i32;
+                let mut at = buffer
+                    .iter_at_line(blocks.saturating_sub(1))
+                    .unwrap_or(buffer.start_iter());
+                if blocks > 0 {
+                    at.forward_to_line_end();
+                }
+                buffer.move_mark(&mark, &at);
+                self.history_gap.set(i32::from(blocks > 0));
+            }
+        }
+    }
+
     /// Gives the unfolded history its line kinds back after a Redo put its
     /// text back. GTK's undo history holds text and not tags, so the quote
     /// would otherwise return as plain paragraphs and go out that way.
     fn restyle_history(&self) {
-        if self.history_present() != Some(true) {
+        // Only the Redo that brought the history back has lines to style.
+        // Any other leaves the history's lines where they stand, and the
+        // positions below would land on the writer's own words.
+        if self.history_was.get() != Some(false) || self.history_present() != Some(true) {
             return;
         }
         let Some((start, rich)) = self.history_start.borrow().clone() else {
@@ -1129,8 +1521,9 @@ impl Editor {
             // is blank; the history's blocks follow.
             ComposeFormat::Rich => {
                 for (index, block) in rich.blocks.iter().enumerate() {
-                    let at = line + 2 + index as i32;
+                    let at = line + self.history_gap.get() + index as i32;
                     richbuffer::set_kind(buffer, at, block.kind);
+                    richbuffer::set_align(buffer, at, block.align);
                     richbuffer::set_quote(buffer, at, block.quote);
                 }
             }
@@ -1244,16 +1637,18 @@ impl Editor {
     /// the writer's words is still `old` as it was left. Only those lines
     /// change, so the cursor stays where it was and Undo still reaches
     /// everything typed before. False when nothing changed.
-    pub fn swap_signature(&self, old: &str, new: &str) -> bool {
+    pub fn swap_signature(&self, old: &str, new: &str, separator: bool) -> bool {
         if self.format.get() == ComposeFormat::Rich {
             let anchors = self.anchors.borrow();
             let blocks = (0..self.buffer.line_count())
-                .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line));
-            let Some((first, removed, mut replacement)) =
-                crate::compose::rich_signature_change(blocks, old, new)
+                .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line))
+                .map(|block| self.without_defaults(block));
+            let Some((first, removed, replacement)) =
+                mailrs_client::compose::rich_signature_change(blocks, old, new, separator)
             else {
                 return false;
             };
+            let mut replacement = self.with_defaults(replacement);
             let start = self
                 .buffer
                 .iter_at_line(first as i32)
@@ -1296,7 +1691,9 @@ impl Editor {
             self.busy.set(false);
             return true;
         }
-        let Some(change) = signature_change(&self.lines_to_quote(old), old, new) else {
+        let Some(change) =
+            signature_change(&self.lines_to_quote(old, separator), old, new, separator)
+        else {
             return false;
         };
         self.replace_lines(&change);
@@ -1307,7 +1704,7 @@ impl Editor {
     /// quoted line in rich text has no `>` of its own, so it gets one here
     /// for [`signature_change`] to recognise it by. Read the expected signature's
     /// lines after its separator before stopping at a quote within it.
-    fn lines_to_quote(&self, signature: &str) -> Vec<String> {
+    fn lines_to_quote(&self, signature: &str, separator: bool) -> Vec<String> {
         let buffer = &self.buffer;
         let rich = self.format.get() == ComposeFormat::Rich;
         let mut lines = Vec::new();
@@ -1323,8 +1720,13 @@ impl Editor {
             let text = buffer
                 .text(&start, &line_end(buffer, line), false)
                 .to_string();
-            if line >= signature_end && text.trim_end() == "--" {
-                signature_end = line + 1 + signature_lines;
+            // With no separator the signature starts at its own first line.
+            let starts = match separator {
+                true => text.trim_end() == "--",
+                false => Some(text.trim_end()) == signature.trim_end().lines().next(),
+            };
+            if line >= signature_end && starts {
+                signature_end = line + i32::from(separator) + signature_lines;
             }
             let depth = match rich {
                 true => richbuffer::quote_at(buffer, line),
@@ -1443,11 +1845,13 @@ impl Editor {
         }
     }
 
-    /// The body as the HTML part of the message.
+    /// The body as HTML on its own. The preview takes the sending path, which
+    /// puts an HTML signature in, so only the checks read the body this way.
+    #[cfg(test)]
     pub fn html(&self) -> String {
         match self.format.get() {
             ComposeFormat::Rich => self.rich().to_html(),
-            ComposeFormat::Markdown => markdown_to_html(&self.source()),
+            ComposeFormat::Markdown => mailrs_client::compose::markdown_to_html(&self.source()),
         }
     }
 
@@ -1488,7 +1892,28 @@ impl Editor {
                 buffer.iter_at_offset(offset),
                 buffer.iter_at_offset(offset + length),
             );
-            let (style, link) = self.next_style(&from);
+            let (mut style, link) = self.next_style(&from);
+            // The line keeps its kind, so typing at its end stays in it.
+            // Text at the start of a line has no tags yet, so the line's own
+            // first character, now behind it, says what the line is.
+            let probe = if from.starts_line() && !to.ends_line() {
+                to
+            } else {
+                from
+            };
+            let kind = richbuffer::kind_of(&probe);
+            // The new characters carry no tags yet, so the quote depth comes
+            // from the character before them.
+            let mut before = from;
+            if !before.starts_line() {
+                before.backward_char();
+            }
+            let depth = richbuffer::quote_of(if probe == to { &to } else { &before });
+            // New unquoted words take the writer's defaults where they chose
+            // nothing, so the editor shows what goes out.
+            if depth == 0 && kind != BlockKind::Code && !style.code {
+                self.fill_defaults(&mut style, kind);
+            }
             for tag in richbuffer::STYLES {
                 if richbuffer::has(style, tag) {
                     buffer.apply_tag_by_name(tag, &from, &to);
@@ -1499,17 +1924,12 @@ impl Editor {
             if let Some(url) = &link {
                 buffer.apply_tag(&richbuffer::link_tag(buffer, url), &from, &to);
             }
-            // The line keeps its kind, so typing at its end stays in it.
-            // Text at the start of a line has no tags yet, so the line's own
-            // first character, now behind it, says what the line is.
-            let probe = if from.starts_line() && !to.ends_line() {
-                to
-            } else {
-                from
-            };
-            let kind = richbuffer::kind_of(&probe);
+            richbuffer::paint_color(buffer, &from, &to, style.color);
+            richbuffer::paint_highlight(buffer, &from, &to, style.highlight);
+            richbuffer::set_font(buffer, &from, &to, style.font);
+            richbuffer::set_size(buffer, &from, &to, style.size);
             buffer.apply_tag_by_name(richbuffer::block_tag(kind), &from, &to);
-            if let Some(quote) = richbuffer::quote_tag(buffer, richbuffer::quote_of(&probe)) {
+            if let Some(quote) = richbuffer::quote_tag(buffer, depth) {
                 buffer.apply_tag(&quote, &from, &to);
             }
             *self.typing.borrow_mut() = Some((to.offset(), style, link));
@@ -1518,10 +1938,66 @@ impl Editor {
         // a change of ours in between would leave GTK's history out of
         // step with the buffer.
         if !replaying {
-            let _looked = richbuffer::renumber(buffer, first, last);
-            #[cfg(test)]
-            self.looked_at.set(self.looked_at.get() + _looked);
+            let (from, to) = self.renumber.get().unwrap_or((first, last));
+            self.renumber.set(Some((from.min(first), to.max(last))));
         }
+        self.busy.set(false);
+    }
+
+    /// Where the editor asks for the writer's default text style.
+    pub fn set_defaults(&self, source: Rc<dyn Fn() -> TypeDefaults>) {
+        *self.defaults.borrow_mut() = Some(source);
+    }
+
+    /// `body` with the writer's defaults in its unstyled, unquoted text.
+    fn with_defaults(&self, body: RichBody) -> RichBody {
+        let source = self.defaults.borrow().clone();
+        source.map_or(body.clone(), |source| body.with_defaults(&source()))
+    }
+
+    /// `block` with the writer's defaults taken back out, so a signature
+    /// the editor styled with them still matches the one generated.
+    fn without_defaults(&self, mut block: Block) -> Block {
+        let Some(source) = self.defaults.borrow().clone() else {
+            return block;
+        };
+        let defaults = source();
+        let heading = matches!(block.kind, BlockKind::Heading(_));
+        let spans = block.spans.iter_mut();
+        for span in spans.filter(|s| block.quote == 0 && s.image.is_none() && !s.style.code) {
+            let style = &mut span.style;
+            style.font = style.font.filter(|f| Some(*f) != defaults.font);
+            style.color = style.color.filter(|c| Some(*c) != defaults.color);
+            if !heading {
+                style.size = style.size.filter(|s| Some(*s) != defaults.size);
+            }
+        }
+        block
+    }
+
+    /// Fills the font, size and color `style` leaves unset with the
+    /// defaults. A heading keeps its own size.
+    fn fill_defaults(&self, style: &mut Style, kind: BlockKind) {
+        let Some(source) = self.defaults.borrow().clone() else {
+            return;
+        };
+        let defaults = source();
+        style.font = style.font.or(defaults.font);
+        style.color = style.color.or(defaults.color);
+        if !matches!(kind, BlockKind::Heading(_)) {
+            style.size = style.size.or(defaults.size);
+        }
+    }
+
+    /// Keeps list numbers in order once the edit's own signal is over.
+    fn renumber_lists(&self) {
+        let Some((first, last)) = self.renumber.take() else {
+            return;
+        };
+        self.busy.set(true);
+        let _looked = richbuffer::renumber(&self.buffer, first, last);
+        #[cfg(test)]
+        self.looked_at.set(self.looked_at.get() + _looked);
         self.busy.set(false);
     }
 
@@ -1665,10 +2141,75 @@ fn style_quotes(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
 #[cfg(test)]
 pub(super) mod checks {
     use super::*;
-    use crate::compose::restyle_signature;
+    use mailrs_client::compose::restyle_signature;
     use mailrs_client::richtext::Span;
 
+    fn a_reviewed_suggestion_preserves_the_signature_and_can_be_undone() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            for separator in [false, true] {
+                let view = gtk::TextView::new();
+                let editor = Editor::new(&view, format);
+                editor.fill(
+                    &mailrs_client::compose::with_signature(
+                        "**Hello** [there](https://example.com)\n\n- First\n- Second",
+                        "Dana",
+                        separator,
+                    ),
+                    None,
+                    &[],
+                );
+                let original = editor.source();
+                let original_rich = editor.rich();
+                let held = editor.hold_writing("Dana", separator).unwrap();
+                assert!(!held.text.contains("Dana"));
+                assert!(editor.apply_writing(&held, "Good morning"));
+                assert!(editor.source().contains("Dana"));
+                editor.buffer.undo();
+                assert_eq!(editor.source(), original);
+                if format == ComposeFormat::Rich {
+                    assert_eq!(editor.rich(), original_rich);
+                }
+                editor.buffer.redo();
+                assert!(editor.source().contains("Good morning"));
+                editor.buffer.undo();
+                assert_eq!(editor.source(), original);
+                editor.drop_link(held);
+                let held = editor.hold_writing("Dana", separator).unwrap();
+                editor.buffer.insert_at_cursor("Changed");
+                assert!(!editor.apply_writing(&held, "Too late"));
+                editor.drop_link(held);
+            }
+        }
+    }
+
+    fn a_changed_signature_requires_an_explicit_selection() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            for text in [
+                mailrs_client::compose::with_signature("Hello", "Dana, Support", true),
+                "Hello".into(),
+            ] {
+                editor.fill(&text, None, &[]);
+                assert!(editor.hold_writing("Dana", true).is_err());
+                let buffer = view.buffer();
+                let original = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                buffer.select_range(&buffer.start_iter(), &buffer.iter_at_offset(5));
+                let held = editor.hold_writing("Dana", true).unwrap();
+                assert!(editor.apply_writing(&held, "Hi"));
+                assert_eq!(
+                    buffer.text(&buffer.start_iter(), &buffer.end_iter(), false),
+                    original.replacen("Hello", "Hi", 1)
+                );
+                editor.drop_link(held);
+            }
+        }
+    }
+
     pub fn run() {
+        a_changed_signature_requires_an_explicit_selection();
+        a_reviewed_suggestion_preserves_the_signature_and_can_be_undone();
+        a_large_signature_survives_paste_and_delete();
         a_style_goes_on_the_selection_and_comes_off_again();
         a_style_chosen_at_the_cursor_goes_on_what_is_typed();
         lines_become_lists_and_headings();
@@ -1679,6 +2220,7 @@ pub(super) mod checks {
         a_new_signature_leaves_the_cursor_and_undo_alone();
         a_new_signature_keeps_the_quote_below_it();
         markdown_signature_quotes_follow_the_sender();
+        a_signature_with_no_separator_follows_the_sender();
         a_keystroke_looks_at_its_own_lines_only();
         the_body_is_read_once_for_a_draft();
         an_unfolded_quote_lands_where_the_folded_one_would_go();
@@ -1699,6 +2241,366 @@ pub(super) mod checks {
         quotes_keep_their_depth_through_every_edit();
         redo_gives_an_unfolded_quote_its_depths_back();
         the_quote_button_goes_one_level_at_a_time();
+        alignment_follows_the_lines_the_cursor_touches();
+        paint_colors_the_selection_and_what_is_typed();
+        font_and_size_style_the_selection_and_what_is_typed();
+        typed_text_takes_the_defaults_but_a_quote_does_not();
+        a_plain_signature_takes_the_defaults_and_a_swap_keeps_them();
+        super::super::fixes::each(&[
+            (
+                "an answer between quoted lines stays unquoted through a picture",
+                an_answer_between_quoted_lines_stays_unquoted_through_a_picture,
+            ),
+            (
+                "an answer between quoted lines stays unquoted through undo and redo",
+                an_answer_between_quoted_lines_stays_unquoted_through_undo_and_redo,
+            ),
+            (
+                "the history keeps its place when the body changes format",
+                the_history_keeps_its_place_when_the_body_changes_format,
+            ),
+            (
+                "typing after a link leaves the link",
+                typing_after_a_link_leaves_the_link,
+            ),
+            (
+                "undo takes the bullet off the words",
+                undo_takes_the_bullet_off_the_words,
+            ),
+            (
+                "enter in a list replaces the selection",
+                enter_in_a_list_replaces_the_selection,
+            ),
+            (
+                "backspace after a marker takes the item out of its list",
+                backspace_after_a_marker_takes_the_item_out_of_its_list,
+            ),
+        ]);
+    }
+
+    fn typing_after_a_link_leaves_the_link() {
+        let (_view, editor) = opened("see the menu");
+        select(&editor, 4, 12);
+        let held = editor.start_link().expect("rich text holds the words");
+        editor.link(held, "our menu", "https://e.com");
+        editor.buffer.insert_at_cursor(" today");
+        assert_eq!(editor.markdown(), "see [our menu](https://e.com) today");
+        // And at the start of a line that begins with a link.
+        let (_view, editor) = opened("[menu](https://e.com) now");
+        cursor_at(&editor, 0);
+        editor.buffer.insert_at_cursor("The ");
+        assert_eq!(editor.markdown(), "The [menu](https://e.com) now");
+    }
+
+    fn undo_takes_the_bullet_off_the_words() {
+        let (_view, editor) = opened("milk");
+        editor.list(BlockKind::Bullet);
+        assert_eq!(editor.rich().blocks[0].kind, BlockKind::Bullet);
+        editor.buffer.undo();
+        assert_eq!(editor.rich().blocks[0].kind, BlockKind::Paragraph);
+        editor.buffer.redo();
+        assert_eq!(editor.rich().blocks[0].kind, BlockKind::Bullet);
+    }
+
+    fn enter_in_a_list_replaces_the_selection() {
+        let (_view, editor) = opened("- one two");
+        let text = editor.source();
+        let at = text.find("two").unwrap();
+        let from = text[..at].chars().count() as i32;
+        select(&editor, from, from + 3);
+        assert!(editor.enter());
+        let blocks = editor.rich().blocks;
+        assert_eq!(blocks[0].text(), "one ");
+        assert_eq!(blocks.len(), 2, "{blocks:?}");
+    }
+
+    fn backspace_after_a_marker_takes_the_item_out_of_its_list() {
+        let start_of = |editor: &Editor, line: i32| {
+            let at = richbuffer::text_start(&editor.buffer, line).offset();
+            cursor_at(editor, at);
+        };
+        for (line, after) in [
+            (0, "one\n1. two\n2. three"),
+            (1, "1. one\ntwo\n1. three"),
+            (2, "1. one\n2. two\nthree"),
+        ] {
+            let (_view, editor) = opened("1. one\n2. **two**\n3. three");
+            let before = editor.rich();
+            start_of(&editor, line);
+            assert!(editor.backspace());
+            let changed = editor.rich();
+            // The buffer's own text, since `to_plain` counts by itself.
+            assert_eq!(editor.source(), after);
+            assert!(changed.blocks[1].spans[0].style.bold, "{changed:?}");
+            let cursor = editor.buffer.iter_at_mark(&editor.buffer.get_insert());
+            assert_eq!((cursor.line(), cursor.line_offset()), (line, 0));
+            // The next Backspace is the text view's own.
+            assert!(!editor.backspace());
+            editor.buffer.undo();
+            assert_eq!(editor.rich(), before);
+            editor.buffer.redo();
+            assert_eq!(editor.rich(), changed);
+        }
+        let (_view, editor) = opened("- soup\n- salad");
+        start_of(&editor, 1);
+        editor.buffer.insert_at_cursor("a ");
+        assert!(!editor.backspace(), "only right after the marker");
+        start_of(&editor, 1);
+        let at = editor.buffer.iter_at_mark(&editor.buffer.get_insert());
+        select(&editor, at.offset(), at.offset() + 2);
+        assert!(!editor.backspace(), "a selection is deleted as text");
+        // An item with no words yet.
+        let (_view, editor) = opened("- soup");
+        editor.buffer.place_cursor(&editor.buffer.end_iter());
+        assert!(editor.enter());
+        assert!(editor.backspace());
+        let kinds: Vec<BlockKind> = editor.rich().blocks.iter().map(|b| b.kind).collect();
+        assert_eq!(kinds, [BlockKind::Bullet, BlockKind::Paragraph]);
+    }
+
+    fn quote_depth_of(editor: &Editor, text: &str) -> u8 {
+        editor
+            .rich()
+            .blocks
+            .iter()
+            .find(|b| b.spans.iter().any(|s| s.text.contains(text)))
+            .unwrap_or_else(|| panic!("no line with {text}"))
+            .quote
+    }
+
+    fn unfolded_with_an_answer() -> Rc<Editor> {
+        let quoted = "On Monday, Ann wrote:\n> one\n> > two\n> > > three";
+        let history = Unfolding {
+            markdown: quoted.into(),
+            rich: RichBody::from_markdown(quoted),
+        };
+        let (_view, editor) = opened("Thanks.");
+        editor.append_history(&history);
+        let one = editor.source().find("one").unwrap() as i32 + 3;
+        cursor_at(&editor, one);
+        editor.buffer.insert_at_cursor("\nmy answer");
+        editor
+    }
+
+    fn an_answer_between_quoted_lines_stays_unquoted_through_a_picture() {
+        let editor = unfolded_with_an_answer();
+        let before = quote_depth_of(&editor, "my answer");
+        editor.insert_image("dot@mailrs", "dot", &png());
+        assert_eq!(quote_depth_of(&editor, "my answer"), before);
+    }
+
+    fn an_answer_between_quoted_lines_stays_unquoted_through_undo_and_redo() {
+        let editor = unfolded_with_an_answer();
+        let before = quote_depth_of(&editor, "my answer");
+        cursor_at(&editor, 0);
+        editor.buffer.insert_at_cursor("Hi. ");
+        editor.buffer.undo();
+        editor.buffer.redo();
+        assert_eq!(quote_depth_of(&editor, "my answer"), before);
+    }
+
+    fn the_history_keeps_its_place_when_the_body_changes_format() {
+        let quoted = "On Monday, Ann wrote:\n> one\n> two";
+        let history = Unfolding {
+            markdown: quoted.into(),
+            rich: RichBody::from_markdown(quoted),
+        };
+        let (_view, editor) = opened("Thanks.");
+        editor.append_history(&history);
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        let held = editor.hold_writing("", true).expect("the writer's words");
+        assert_eq!(held.text, "Thanks.");
+        editor.drop_link(held);
+        editor.switch_format(ComposeFormat::Rich, &[]);
+        let held = editor.hold_writing("", true).expect("the writer's words");
+        assert_eq!(held.text, "Thanks.");
+        editor.drop_link(held);
+        // Redo after a change at the top leaves the writer's line alone.
+        cursor_at(&editor, 0);
+        editor.buffer.insert_at_cursor("Hi. ");
+        editor.buffer.undo();
+        editor.buffer.redo();
+        assert_eq!(quote_depth_of(&editor, "Thanks."), 0);
+        assert_eq!(editor.history_present(), Some(true));
+    }
+
+    fn a_plain_signature_takes_the_defaults_and_a_swap_keeps_them() {
+        let defaults = TypeDefaults {
+            font: Some(Font::Georgia),
+            size: Some(12),
+            color: Some([0x00, 0x00, 0xff]),
+        };
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Rich);
+        editor.set_defaults(Rc::new(move || defaults));
+        editor.fill("\n\n-- \nDana", None, &[]);
+        let styled = |editor: &Editor, text: &str| {
+            let body = editor.rich();
+            let span = body
+                .blocks
+                .iter()
+                .flat_map(|b| &b.spans)
+                .find(|s| s.text == text)
+                .unwrap_or_else(|| panic!("no span {text}"))
+                .style;
+            (span.font, span.size, span.color)
+        };
+        let want = (Some(Font::Georgia), Some(12), Some([0x00, 0x00, 0xff]));
+        assert_eq!(styled(&editor, "Dana"), want);
+        // The editor already shows what the sent HTML holds.
+        let shown = editor.rich().to_html();
+        assert_eq!(shown, editor.rich().with_defaults(&defaults).to_html());
+        assert!(shown.contains("font-family:Georgia"), "{shown}");
+        // A new From address swaps the signature, which is styled too.
+        assert!(editor.swap_signature("Dana", "Dana Reyes", true));
+        assert_eq!(styled(&editor, "Dana Reyes"), want);
+        assert_eq!(editor.rich().to_html(), shown.replace("Dana", "Dana Reyes"));
+    }
+
+    fn typed_text_takes_the_defaults_but_a_quote_does_not() {
+        let defaults = TypeDefaults {
+            font: Some(Font::Georgia),
+            size: Some(12),
+            color: Some([0x00, 0x00, 0xff]),
+        };
+        let (_view, editor) = opened("");
+        editor.set_defaults(Rc::new(move || defaults));
+        editor.buffer.insert_at_cursor("hello");
+        let style = editor.rich().blocks[0].spans[0].style;
+        assert_eq!(style.font, Some(Font::Georgia));
+        assert_eq!(style.size, Some(12));
+        assert_eq!(style.color, Some([0x00, 0x00, 0xff]));
+        // Typing on the next line takes them too, and the sent HTML has them.
+        editor.buffer.insert_at_cursor("\nworld");
+        let html = editor.rich().with_defaults(&defaults).to_html();
+        assert_eq!(html.matches("font-size:12pt").count(), 2, "{html}");
+        assert!(html.contains("font-family:Georgia"), "{html}");
+        // A chosen font beats the default, and a quote keeps its look.
+        let (_view, editor) = opened("> old");
+        editor.set_defaults(Rc::new(move || defaults));
+        let end = editor.buffer.end_iter().offset();
+        cursor_at(&editor, end);
+        editor.buffer.insert_at_cursor(" more");
+        let quote = &editor.rich().blocks[0];
+        assert!(quote.quote > 0);
+        assert!(quote.spans.iter().all(|s| s.style.font.is_none()));
+    }
+
+    fn font_and_size_style_the_selection_and_what_is_typed() {
+        let (_view, editor) = opened("plain words");
+        select(&editor, 6, 11);
+        editor.set_font(Some(Font::Georgia));
+        editor.set_size(Some(14));
+        let style = editor.rich().blocks[0].spans[1].style;
+        assert_eq!((style.font, style.size), (Some(Font::Georgia), Some(14)));
+        // One font replaces another, and None takes it off.
+        editor.set_font(Some(Font::Verdana));
+        assert_eq!(
+            editor.rich().blocks[0].spans[1].style.font,
+            Some(Font::Verdana)
+        );
+        editor.set_font(None);
+        editor.set_size(None);
+        assert_eq!(editor.rich().blocks[0].spans.len(), 1);
+        // With no selection they are what typing takes.
+        let (_view, editor) = opened("plain");
+        cursor_at(&editor, 5);
+        editor.set_size(Some(18));
+        editor.buffer.insert_at_cursor(" big");
+        let spans = editor.rich().blocks[0].spans.clone();
+        assert_eq!(spans.last().unwrap().style.size, Some(18));
+        // Markdown has no mark for either, so the body stays as written.
+        let (_view, editor) = opened("plain words");
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        select(&editor, 6, 11);
+        editor.set_font(Some(Font::Georgia));
+        assert_eq!(editor.source(), "plain words");
+    }
+
+    fn paint_colors_the_selection_and_what_is_typed() {
+        let (_view, editor) = opened("plain words");
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">words</span>"
+        );
+        editor.paint(Some([0x00, 0xff, 0x00]), true);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000;background-color:#00ff00\">words</span>"
+        );
+        // One color replaces another rather than mixing with it, and
+        // painting nothing takes it off.
+        editor.paint(Some([0x00, 0x00, 0xff]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#0000ff;background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, true);
+        assert_eq!(editor.markdown(), "plain words");
+        // With no selection the color is what typing takes.
+        let (_view, editor) = opened("plain");
+        cursor_at(&editor, 5);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        editor.buffer.insert_at_cursor(" red");
+        // The writer keeps the boundary space outside the span, the way
+        // it does for every inline mark, since one inside would not parse.
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">red</span>"
+        );
+        // A Markdown body has no color mark, and inline HTML would go out
+        // in its plain-text part, so a pick leaves the source alone.
+        let (_view, editor) = opened("plain words");
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(editor.source(), "plain words");
+    }
+
+    /// Each line's alignment in the rich body.
+    fn aligns(editor: &Editor) -> Vec<Align> {
+        editor.rich().blocks.iter().map(|b| b.align).collect()
+    }
+
+    fn alignment_follows_the_lines_the_cursor_touches() {
+        let (_view, editor) = opened(
+            "one
+two
+three",
+        );
+        // The cursor's own line centers with nothing selected.
+        cursor_at(&editor, 0);
+        editor.align(Align::Center);
+        assert_eq!(aligns(&editor), [Align::Center, Align::Left, Align::Left]);
+        assert_eq!(editor.align_here(), Align::Center);
+        // A selection across the lines aligns them all.
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        editor.align(Align::Right);
+        assert_eq!(aligns(&editor), [Align::Right; 3]);
+        // Left is the absence of a tag, so it clears again.
+        cursor_at(&editor, 0);
+        editor.align(Align::Left);
+        assert_eq!(aligns(&editor), [Align::Left, Align::Right, Align::Right]);
+        // The HTML the reader gets carries it.
+        assert!(
+            editor.rich().to_html().contains("text-align:right"),
+            "{}",
+            editor.rich().to_html()
+        );
+        // Markdown has no alignment mark of its own, so there the
+        // command says nothing.
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Markdown);
+        editor.fill("one", None, &[]);
+        editor.align(Align::Center);
+        assert_eq!(editor.markdown(), "one");
     }
 
     /// The quote depth of each line of the rich body.
@@ -2254,7 +3156,7 @@ pub(super) mod checks {
     }
 
     fn an_unfolded_quote_lands_where_the_folded_one_would_go() {
-        use crate::compose::{unfolded_markdown, unfolded_rich};
+        use mailrs_client::compose::{unfolded_markdown, unfolded_rich};
 
         let quoted = "On Monday, Ann wrote:\n> hi\n>\n> there";
         let history = Unfolding {
@@ -2313,7 +3215,7 @@ pub(super) mod checks {
                 );
                 // Folded again, the reply sends as it did before the unfold.
                 let folded = |written: &Written| {
-                    let mut draft = crate::compose::Draft::new(
+                    let mut draft = mailrs_client::compose::Draft::new(
                         1,
                         mailrs_domain::Address {
                             name: None,
@@ -2323,7 +3225,8 @@ pub(super) mod checks {
                     draft.markdown = written.markdown.clone();
                     draft.rich = written.rich.clone();
                     draft.quoted = Some(quoted.to_string());
-                    let raw = crate::compose::build_mime(&draft, 0, "id@example.com").unwrap();
+                    let raw =
+                        mailrs_client::compose::build_mime(&draft, 0, "id@example.com").unwrap();
                     let parsed = mail_parser::MessageParser::default().parse(&raw).unwrap();
                     (
                         parsed.body_text(0).map(|t| t.to_string()),
@@ -2422,6 +3325,11 @@ pub(super) mod checks {
         assert_eq!(editor.markdown(), "plain **words**");
         assert!(editor.style_here().bold);
         editor.toggle("bold");
+        assert_eq!(editor.markdown(), "plain words");
+        editor.toggle("underline");
+        assert_eq!(editor.markdown(), "plain <u>words</u>");
+        assert!(editor.style_here().underline);
+        editor.toggle("underline");
         assert_eq!(editor.markdown(), "plain words");
     }
 
@@ -2532,31 +3440,120 @@ pub(super) mod checks {
         editor.fill(
             &format!(
                 "{}{}",
-                crate::compose::with_signature("Hello", old),
+                mailrs_client::compose::with_signature("Hello", old, true),
                 history
             ),
             None,
             &[],
         );
-        assert!(editor.swap_signature(old, new));
+        assert!(editor.swap_signature(old, new, true));
         assert!(editor.markdown().contains(new));
-        assert!(editor.swap_signature(new, ""));
+        assert!(editor.swap_signature(new, "", true));
         assert!(!editor.markdown().contains("example.com"));
         assert!(editor.markdown().ends_with(history));
+    }
+
+    fn a_signature_with_no_separator_follows_the_sender() {
+        const BODY: &str = "Hi Ann,\n\nDana\n\nOn Monday, Ann wrote:\n> hi";
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            editor.fill(BODY, None, &[]);
+            assert!(
+                editor.swap_signature("Dana", "Dana Reyes", false),
+                "{format:?}"
+            );
+            let text = match format {
+                ComposeFormat::Markdown => editor.markdown(),
+                ComposeFormat::Rich => editor.rich().to_plain(),
+            };
+            assert!(text.contains("Dana Reyes"), "{format:?} {text}");
+            assert!(
+                !text.contains("--") && text.contains("> hi"),
+                "{format:?} {text}"
+            );
+        }
     }
 
     fn a_new_signature_keeps_the_quote_below_it() {
         for old in ["", "Dana", "> Dana\n> Sales"] {
             let view = gtk::TextView::new();
             let editor = Editor::new(&view, ComposeFormat::Rich);
-            let mut body = RichBody::from_markdown(&crate::compose::with_signature("", old));
+            let mut body =
+                RichBody::from_markdown(&mailrs_client::compose::with_signature("", old, true));
             let quote =
                 Block::new(BlockKind::Paragraph, vec![Span::plain("Original message")]).quoted(1);
             body.blocks.push(quote.clone());
             editor.fill("", Some(&body), &[]);
-            assert!(editor.swap_signature(old, "Dana Reyes"));
+            assert!(editor.swap_signature(old, "Dana Reyes", true));
             assert_eq!(editor.rich().blocks.last(), Some(&quote));
         }
+    }
+
+    /// GTK warns about a stale iterator when a handler changes the text
+    /// inside an edit's signal, and a loop on such an iterator froze the
+    /// composer. Counts those warnings; a watchdog ends a hang.
+    fn a_large_signature_survives_paste_and_delete() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        static STALE: AtomicUsize = AtomicUsize::new(0);
+        glib::log_set_writer_func(|level, fields| {
+            let stale = fields.iter().any(|f| {
+                f.key() == "MESSAGE"
+                    && f.value_str()
+                        .is_some_and(|m| m.contains("Invalid text buffer iterator"))
+            });
+            if stale {
+                STALE.fetch_add(1, Ordering::SeqCst);
+            }
+            glib::log_writer_default(level, fields)
+        });
+        let finished = std::sync::Arc::new(AtomicBool::new(false));
+        let watching = finished.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(120));
+            if !watching.load(Ordering::SeqCst) {
+                eprintln!("the composer hung on a large signature");
+                std::process::abort();
+            }
+        });
+        let mut sig = String::from("-- \n**Dana Reyes**  \nSales\n\n");
+        for n in 0..20 {
+            sig.push_str(&format!("| Name {n} | [site](https://example.com/{n}) |\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("- item {n} with *style* and **bold**\n"));
+        }
+        for n in 0..20 {
+            sig.push_str(&format!("{}. numbered **{n}**\n", n + 1));
+        }
+        let body = format!("Hi Ann,\n\nSome words.\n\n{sig}\nOn Monday, Ann wrote:\n> hi\n");
+        let (_view, editor) = opened(&body);
+        let end = editor.buffer.end_iter().offset();
+        for at in [0, 5, end / 2, end - 3] {
+            cursor_at(&editor, at);
+            editor.buffer.begin_user_action();
+            editor.buffer.insert_at_cursor("pasted\nlines\n1. a\n2. b");
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            select(&editor, at, at + 40);
+            editor.buffer.begin_user_action();
+            editor.buffer.delete_selection(true, true);
+            editor.buffer.end_user_action();
+            let _ = editor.written();
+            editor.paste_markdown("# head\n\n- one\n- two\n\n**bold** text");
+            for _ in 0..3 {
+                editor.view.emit_by_name::<()>("backspace", &[]);
+            }
+            editor.buffer.undo();
+            editor.buffer.undo();
+            editor.buffer.redo();
+        }
+        finished.store(true, Ordering::SeqCst);
+        assert_eq!(
+            STALE.load(Ordering::SeqCst),
+            0,
+            "an edit left GTK a stale iterator"
+        );
     }
 
     fn a_new_signature_leaves_the_cursor_and_undo_alone() {
@@ -2570,9 +3567,9 @@ pub(super) mod checks {
             editor.buffer.insert_at_cursor("!");
             editor.buffer.end_user_action();
             let before = editor.markdown();
-            let wanted = restyle_signature(&before, "Dana", "Dana Reyes\nSales");
+            let wanted = restyle_signature(&before, "Dana", "Dana Reyes\nSales", true);
 
-            assert!(editor.swap_signature("Dana", "Dana Reyes\nSales"));
+            assert!(editor.swap_signature("Dana", "Dana Reyes\nSales", true));
             match format {
                 ComposeFormat::Markdown => assert_eq!(editor.markdown(), wanted),
                 ComposeFormat::Rich => assert_eq!(
@@ -2584,7 +3581,7 @@ pub(super) mod checks {
             assert_eq!(cursor.offset(), 7, "{format:?}");
             assert!(editor.buffer.can_undo(), "{format:?}");
             // A signature the writer rewrote stays as they wrote it.
-            assert!(!editor.swap_signature("Dana", "Sales"), "{format:?}");
+            assert!(!editor.swap_signature("Dana", "Sales", true), "{format:?}");
         }
     }
 }

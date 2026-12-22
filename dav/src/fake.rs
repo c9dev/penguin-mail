@@ -13,7 +13,7 @@ use mailrs_domain::EpochMillis;
 
 use crate::DavError;
 use crate::client::{
-    Collection, CollectionState, DavApi, Fetched, Homes, Kind, Member, Precondition, Synced,
+    Collection, CollectionState, DavApi, Fetch, Fetched, Homes, Kind, Member, Precondition, Synced,
 };
 use crate::ids::canonical_href;
 
@@ -58,6 +58,9 @@ pub struct FakeState {
     /// Apple's mark for none; a URL gets a group and
     /// a label.
     pub google_quirks: bool,
+    /// A multiget answers none of the resources it names, as iCloud did to
+    /// a request that named them by full URL.
+    pub fetch_nothing: bool,
 }
 
 /// What Google's CardDAV makes of a card it was sent.
@@ -373,20 +376,28 @@ impl DavApi for FakeDav {
         _collection: &str,
         _kind: Kind,
         hrefs: &[String],
-    ) -> Result<Vec<Fetched>, DavError> {
+    ) -> Result<Fetch, DavError> {
         let mut s = self.open()?;
         s.gets += hrefs.len();
-        Ok(hrefs
-            .iter()
-            .map(|h| canonical_href(h))
-            .filter_map(|h| {
-                s.resources.get(&h).map(|(etag, body)| Fetched {
-                    href: h,
+        if s.fetch_nothing {
+            return Ok(Fetch::default());
+        }
+        let mut out = Fetch::default();
+        for h in hrefs.iter().map(|h| canonical_href(h)) {
+            let Some((etag, body)) = s.resources.get(&h) else {
+                continue;
+            };
+            if body.len() > crate::MOST_RESOURCE_BYTES {
+                out.too_large.push(h);
+            } else {
+                out.found.push(Fetched {
                     etag: etag.clone(),
                     body: body.clone(),
-                })
-            })
-            .collect())
+                    href: h,
+                });
+            }
+        }
+        Ok(out)
     }
 
     async fn get(&self, href: &str) -> Result<Fetched, DavError> {

@@ -120,6 +120,17 @@ impl GmailClient {
         Ok(())
     }
 
+    /// Deletes the Drive file `file_id`, one the app uploaded.
+    pub async fn delete_drive_file(&self, file_id: &str) -> Result<(), GmailError> {
+        let url = format!(
+            "{}/files/{}",
+            self.drive_base_url,
+            crate::calendar::encode(file_id)
+        );
+        self.call_at_empty(&url, |url| self.http().delete(url))
+            .await
+    }
+
     /// `about.get` for `storageQuota`, which the `drive.file` scope
     /// reaches. Drive writes its 64-bit numbers as strings.
     pub async fn drive_storage(&self) -> Result<DriveStorage, GmailError> {
@@ -256,10 +267,15 @@ impl GmailClient {
                 Ok(response) if response.status() == StatusCode::PERMANENT_REDIRECT => {
                     // Drive's 308 says how much it holds: `Range:
                     // bytes=0-N`, or no header when it holds nothing yet.
-                    offset = held(&response);
+                    // Only progress ends the count of failures: a 308 that
+                    // holds nothing new is one more failed piece.
+                    let now = held(&response);
+                    if now > offset {
+                        failures = 0;
+                    }
+                    offset = now;
                     sent.store(offset, Ordering::SeqCst);
                     lost = false;
-                    failures = 0;
                     continue;
                 }
                 Ok(response) if response.status().is_server_error() => {

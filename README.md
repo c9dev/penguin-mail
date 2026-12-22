@@ -20,6 +20,13 @@ Mail and calendar for Linux, macOS and Windows, written in Rust.
 <a href="https://snapcraft.io/penguin-mail"><img src="https://snapcraft.io/en/dark/install.svg" height="56" alt="Get it from the Snap Store"></a>
 <a href="https://alternativeto.net/software/penguin-mail/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-wide-dark.svg" height="56" alt="Penguin Mail | AlternativeTo"></a>
 
+<br><br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/christmas-dark.svg">
+  <img src="docs/screenshots/christmas.svg" width="560" alt="Merry Christmas and a happy New Year. Thank you for using Penguin Mail.">
+</picture>
+<br><br>
 </div>
 
 Penguin Mail is mail, calendar and contacts for Linux, macOS and Windows. It reads
@@ -172,6 +179,10 @@ gmail.com. Your Gmail filters still run, and Penguin Mail links to the page.
   event or the invitation card.
 - **Birthdays** of your contacts, with the age they turn.
 
+### Tasks
+
+Keep a small list of things to do beside your mail. Type "Call the bank Friday 10:00 #work" and the day, the time and the list are read for you. Tick a task off and undo it, repeat it every day, week, month or year, add steps and notes, and get a reminder at its time. Press Add Task on a message to make a task from it, and it ticks itself when you reply. Tasks stay on this computer.
+
 ### Contacts
 
 - **One list of the people you know**, across your accounts, with VIPs,
@@ -298,15 +309,38 @@ with a native app menu.
 
 ## Install
 
-Penguin Mail runs on Linux x86_64, macOS Apple Silicon and Intel, and
-Windows 10 or later on x86_64. On
+### Quick install
+
+On Linux, one line picks the right package for your system and installs it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/c9dev/penguin-mail/main/install.sh | sh
+```
+
+It checks the libraries your system has. Where GTK and libadwaita are new
+enough, as on Ubuntu 26.04 and its derivatives, Debian and Fedora 43 or
+later, it uses the apt or dnf repository. Elsewhere it uses the Flatpak,
+or the AppImage if there is no Flatpak. It asks for your password only
+for system steps, and running it again updates Penguin Mail. To choose the
+method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
+`appimage` after the pipe: `... | PENGUIN_MAIL_METHOD=flatpak sh`. With a
+downloaded copy, use a flag instead: `sh install.sh --flatpak`. Read a script
+before you pipe it into a shell: [install.sh](install.sh) is short.
+
+Penguin Mail runs on Linux x86_64, macOS on Apple Silicon, and
+Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
+also come for 64-bit ARM (arm64): the files end in `_arm64.deb`,
+`.aarch64.rpm` and `-aarch64.AppImage`, and the tarball and zip are named `-aarch64`, and the apt and dnf repositories
+serve both kinds of computer. The Arch package, Flatpak and snap are
+x86_64 only. On
 Linux, the .deb, the rpm and the Arch package need GTK 4.20, libadwaita
 1.8 and WebKitGTK 6.0 from your distribution, as Ubuntu 26.04, Fedora 43
 and Arch's own repositories
 have; the snap brings its own. Debian 13 has GTK 4.18 and libadwaita 1.7,
 which that .deb refuses; each release carries a second .deb built on
-Debian 13, `penguin-mail_<version>~deb13_amd64.deb`, which installs there
-with `sudo apt install ./penguin-mail_*~deb13_amd64.deb` and updates by
+Debian 13, `penguin-mail_<version>~deb13_amd64.deb` (`_arm64.deb` on
+arm64), which installs there
+with `sudo apt install ./penguin-mail_*~deb13_*.deb` and updates by
 hand from the next release. On Ubuntu 24.04 and the releases built on
 it, such as Pop!_OS 24.04 and Linux Mint 22, apt refuses the .deb for its
 older GTK and libadwaita; install the snap there. The Flatpak comes from
@@ -315,7 +349,7 @@ StatusNotifier host, which Ubuntu's AppIndicator extension provides.
 
 | | .deb | rpm | Arch | Flatpak | Snap | Windows |
 |---|---|---|---|---|---|---|
-| Updates | Install in the app, or `apt upgrade` | `dnf upgrade` | Download the new `.pkg.tar.zst` | `flatpak update` | Snap Store | Install in the app |
+| Updates | Install in the app, or `apt upgrade` | `dnf upgrade` | Download the new `.pkg.tar.zst` | `flatpak update` | Snap Store | Install in the app, or `scoop update` |
 | GnuPG | the system's | the system's | the system's | the runtime's, on your `~/.gnupg` | the snap's, on your `~/.gnupg` | Gpg4win's, optional |
 | Assistant skills | yes | yes | yes | no | no | yes |
 | Claude Code | yes | yes | yes | no | [separate setup](docs/assistant.md#claude-code-in-the-snap) | yes |
@@ -327,11 +361,35 @@ sandbox of their own, which cannot start inside either package's sandbox.
 The snap can run a copy of Claude Code from its common data folder.
 [docs/setup.md](docs/setup.md#which-package) has the package details.
 
-### On macOS
+### With Homebrew, on macOS
+
+Penguin Mail has a Homebrew tap in its own repository:
+
+```sh
+brew tap c9dev/penguin-mail https://github.com/c9dev/penguin-mail
+brew install c9dev/penguin-mail/penguin-mail
+```
+
+That puts `Penguin Mail.app` in Applications and `penguin-mail` on the
+PATH.
+
+The build is not notarized, so macOS blocks the first launch. Clear
+its quarantine attribute once and it opens normally:
+
+```sh
+xattr -cr "/Applications/Penguin Mail.app"
+```
+
+`brew upgrade penguin-mail` brings each new version, and
+`brew uninstall penguin-mail` removes the copy Homebrew owns. The app
+includes its GTK libraries, so it needs no other packages.
+
+### From a zip, on macOS
 
 Download the macOS zip for your computer from the
 [latest release](https://github.com/c9dev/penguin-mail/releases/latest):
-`macos-arm64` for Apple Silicon or `macos-x86_64` for an Intel Mac. Unzip it,
+`macos-arm64`, for Apple Silicon. Intel Macs can stay on version 1.1.1 for
+now. Unzip it,
 move `Penguin Mail.app` to Applications, and open it from Finder. The bundle
 includes its GTK libraries, so you do not need Homebrew to run it. The app
 bundle records the minimum macOS version each build requires.
@@ -362,6 +420,22 @@ offers one. The app closes, installs and opens again, and your mail and
 settings stay in your user folder. If you already have PGP keys, install
 [Gpg4win](https://www.gpg4win.org); Penguin Mail finds it on its own.
 
+### With Scoop, on Windows
+
+Penguin Mail has a Scoop bucket in its own repository:
+
+```sh
+scoop bucket add penguin-mail https://github.com/c9dev/penguin-mail
+scoop install penguin-mail/penguin-mail
+```
+
+That runs the same per-user installer the release ships: no administrator
+rights, a Start Menu entry, and mailto links plus .eml and .ics files that
+open with the app.
+
+`scoop update penguin-mail` brings each new version, and
+`scoop uninstall penguin-mail` removes the copy Scoop owns.
+
 ### With apt (recommended on Ubuntu)
 
 Penguin Mail has its own apt repository. Add its key and entry, then
@@ -389,6 +463,8 @@ install it, replacing `X.Y.Z` with the version:
 sudo apt install ./penguin-mail_X.Y.Z_amd64.deb
 ```
 
+On an arm64 computer, download `penguin-mail_X.Y.Z_arm64.deb` instead.
+
 apt pulls in the libraries it needs. The `.deb` also adds the apt
 repository above, so later versions arrive with `sudo apt upgrade`.
 
@@ -401,6 +477,8 @@ tar xzf penguin-mail-X.Y.Z-x86_64.tar.gz
 cd penguin-mail-X.Y.Z-x86_64
 ./install-files.sh .
 ```
+
+On an arm64 computer, use `penguin-mail-X.Y.Z-aarch64.tar.gz` instead.
 
 It starts in the tray at login unless you run it as
 `NO_AUTOSTART=1 ./install-files.sh .`.
@@ -498,7 +576,8 @@ notification, a banner across the window, and the tray menu, and
   installs it into the same folder as before, with no password.
 - **On Windows** it downloads the new installer, runs it silently and
   starts Penguin Mail again. The installer includes the small program that
-  checks the signature below.
+  checks the signature below. A copy from the Scoop bucket updates the same
+  way, or with `scoop update penguin-mail`.
 
 Before it installs anything, Penguin Mail checks that the release's
 `SHA256SUMS` carries a good signature from the apt repository's key,
@@ -517,8 +596,10 @@ The rpm leaves updates to dnf, and the snap to the Snap Store. Those
 copies never check GitHub and offer no Install of their own; Preferences
 and the About window say who brings updates.
 
-The macOS app has no in-app installer. Download the next macOS zip from the
-releases page and replace `Penguin Mail.app` in Applications.
+The macOS app has no in-app installer. A copy from the Homebrew tap updates
+with `brew upgrade penguin-mail`. A copy from a zip updates by downloading
+the next macOS zip from the releases page and replacing `Penguin Mail.app`
+in Applications.
 
 To update by hand, download the new release and install it the same way as
 the first time. For a copy built from source, pull and run

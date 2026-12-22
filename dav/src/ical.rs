@@ -38,8 +38,12 @@ pub struct ReadResource {
 }
 
 pub(crate) fn parse(text: &str) -> Result<ICalendar, DavError> {
-    if text.len() > MOST_RESOURCE_BYTES {
-        return Err(DavError::TooLarge(MOST_RESOURCE_BYTES));
+    parse_within(text, MOST_RESOURCE_BYTES)
+}
+
+fn parse_within(text: &str, most: usize) -> Result<ICalendar, DavError> {
+    if text.len() > most {
+        return Err(DavError::TooLarge(most));
     }
     match Parser::new(text).entry() {
         Entry::ICalendar(ical) => Ok(ical),
@@ -385,6 +389,166 @@ pub fn read_resource(
     Ok(ReadResource { events, series })
 }
 
+/// A published calendar read whole: what its header says of it, and its
+/// events with each series and its changed occurrences together.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Feed {
+    /// `X-WR-CALNAME`.
+    pub name: Option<String>,
+    /// `X-WR-TIMEZONE`, when it names an IANA zone.
+    pub zone: Option<String>,
+    /// How often the feed asks to be read, in seconds: `REFRESH-INTERVAL`,
+    /// or else `X-PUBLISHED-TTL`.
+    pub refresh: Option<i64>,
+    pub events: Vec<Event>,
+    /// The ids of the series among `events`, so the copy drops a changed
+    /// occurrence the feed no longer lists.
+    pub series: Vec<String>,
+}
+
+/// The id a feed's event is filed under. An underscore would read as the
+/// start of an occurrence's date, so it becomes a hyphen; an event with no
+/// UID is named by what it says and when it starts.
+fn feed_id(uid: &str, fallback: &str) -> String {
+    let source = if uid.trim().is_empty() { fallback } else { uid };
+    source.trim().replace('_', "-")
+}
+
+/// The seconds in an iCalendar duration such as `PT12H` or `P1D`.
+fn duration_secs(text: &str) -> Option<i64> {
+    let rest = text.trim().strip_prefix('P')?;
+    let (mut total, mut digits) = (0i64, String::new());
+    let mut in_time = false;
+    for c in rest.chars() {
+        let unit = match c {
+            'T' => {
+                in_time = true;
+                continue;
+            }
+            '0'..='9' => {
+                digits.push(c);
+                continue;
+            }
+            'W' => 7 * 86_400,
+            'D' => 86_400,
+            'H' if in_time => 3_600,
+            'M' if in_time => 60,
+            'S' if in_time => 1,
+            _ => return None,
+        };
+        total = total.checked_add(digits.parse::<i64>().ok()?.checked_mul(unit)?)?;
+        digits.clear();
+    }
+    digits.is_empty().then_some(total)
+}
+
+/// The calendar-level lines before the first component: its name, zone and
+/// how often it asks to be read.
+fn feed_header(text: &str) -> (Option<String>, Option<String>, Option<i64>) {
+    let (mut name, mut zone, mut refresh, mut ttl) = (None, None, None, None);
+    let mut lines: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if let Some(more) = line.strip_prefix([' ', '\t']) {
+            if let Some(last) = lines.last_mut() {
+                last.push_str(more);
+            }
+            continue;
+        }
+        let upper = line.to_ascii_uppercase();
+        if upper.starts_with("BEGIN:V") && upper != "BEGIN:VCALENDAR" {
+            break;
+        }
+        lines.push(line.to_string());
+    }
+    for line in lines {
+        let Some((head, value)) = line.split_once(':') else {
+            continue;
+        };
+        let property = head
+            .split(';')
+            .next()
+            .unwrap_or_default()
+            .to_ascii_uppercase();
+        let value = value.trim();
+        match property.as_str() {
+            "X-WR-CALNAME" => name = Some(unescape(value)).filter(|n| !n.trim().is_empty()),
+            "X-WR-TIMEZONE" => {
+                zone = value
+                    .parse::<chrono_tz::Tz>()
+                    .ok()
+                    .map(|z| z.name().to_string());
+            }
+            "REFRESH-INTERVAL" => refresh = duration_secs(value),
+            "X-PUBLISHED-TTL" => ttl = duration_secs(value),
+            _ => {}
+        }
+    }
+    (name, zone, refresh.or(ttl))
+}
+
+fn unescape(text: &str) -> String {
+    text.replace("\\n", " ")
+        .replace("\\N", " ")
+        .replace("\\,", ",")
+        .replace("\\;", ";")
+        .replace("\\\\", "\\")
+}
+
+/// Reads a published calendar: many events, each UID a resource of its
+/// own as a CalDAV server would hold it. Events are filed under their UID.
+pub fn read_feed(text: &str, calendar: &str) -> Result<Feed, DavError> {
+    let ical = parse_within(text, crate::MOST_FEED_BYTES)?;
+    let zones = Zones::of(&ical);
+    struct Group {
+        master: Option<Event>,
+        changed: Vec<(EpochMillis, Event)>,
+    }
+    let mut order: Vec<String> = Vec::new();
+    let mut groups: std::collections::HashMap<String, Group> = std::collections::HashMap::new();
+    for (_, comp) in events_of(&ical) {
+        let Some(mut event) = event_of(&ical, comp, &zones, &[]) else {
+            continue;
+        };
+        event.calendar = calendar.to_string();
+        let id = feed_id(&event.uid, &format!("{}-{}", event.title, event.start));
+        let group = groups.entry(id.clone()).or_insert_with(|| {
+            order.push(id.clone());
+            Group {
+                master: None,
+                changed: Vec::new(),
+            }
+        });
+        event.id = id;
+        match recurrence_of(comp, &zones) {
+            None => group.master = Some(event),
+            Some(original) => group.changed.push((original, event)),
+        }
+    }
+    let mut feed = Feed::default();
+    (feed.name, feed.zone, feed.refresh) = feed_header(text);
+    for id in order {
+        let Some(Group { master, changed }) = groups.remove(&id) else {
+            continue;
+        };
+        if !changed.is_empty() || master.as_ref().is_some_and(|m| !m.rules.is_empty()) {
+            feed.series.push(id.clone());
+        }
+        let named_after = master.clone().unwrap_or_else(|| Event {
+            id: id.clone(),
+            all_day: changed.first().is_some_and(|(_, e)| e.all_day),
+            ..Event::default()
+        });
+        feed.events.extend(master);
+        for (original, mut event) in changed {
+            event.id = occurrence_id(&named_after, original);
+            event.series = Some(id.clone());
+            event.original_start = Some(original);
+            feed.events.push(event);
+        }
+    }
+    Ok(feed)
+}
+
 /// The zone of a calendar's `calendar-timezone` property.
 pub fn calendar_zone(vtimezone: &str) -> Option<String> {
     let ical = parse(vtimezone).ok()?;
@@ -504,32 +668,74 @@ fn fresh() -> Result<ICalendar, DavError> {
 fn add_vevent(
     ical: &mut ICalendar,
     event: &Event,
-    master: Option<&Event>,
+    master: Option<(usize, &Event)>,
 ) -> Result<usize, DavError> {
+    // A changed occurrence starts as a copy of the series, so the guests'
+    // answers, the organizer, the link and every line this code does not
+    // know stay on it; only what the person changed is written over.
+    if let (Some(original), Some((master_at, master))) = (event.original_start, master) {
+        return add_occurrence(ical, master_at, master, original);
+    }
     let uid = if event.uid.is_empty() {
         made_uid(&event.id)
     } else {
         event.uid.clone()
     };
-    let mut lines = vec![format!("UID:{uid}")];
-    if let (Some(original), Some(master)) = (event.original_start, master) {
-        lines.push(time_line(
-            "RECURRENCE-ID",
-            original,
-            &master.zone,
-            master.all_day,
-        ));
-    }
-    let comp = components(&format!(
-        "BEGIN:VEVENT\r\n{}\r\nEND:VEVENT\r\n",
-        lines.join("\r\n")
-    ))?
-    .into_iter()
-    .next()
-    .ok_or_else(|| DavError::Parse("an empty VEVENT did not read back".into()))?;
+    let comp = components(&format!("BEGIN:VEVENT\r\nUID:{uid}\r\nEND:VEVENT\r\n"))?
+        .into_iter()
+        .next()
+        .ok_or_else(|| DavError::Parse("an empty VEVENT did not read back".into()))?;
     ical.components.push(comp);
     let at = ical.components.len() - 1;
     ical.components[0].component_ids.push(at as u32);
+    Ok(at)
+}
+
+/// A new VEVENT for the occurrence of the master at `master_at` that began
+/// at `original`: the master without its rules and times, with its alarms
+/// copied as components of their own, under the occurrence's own
+/// RECURRENCE-ID and times. Answers its index.
+fn add_occurrence(
+    ical: &mut ICalendar,
+    master_at: usize,
+    master: &Event,
+    original: EpochMillis,
+) -> Result<usize, DavError> {
+    let mut comp = ical.components[master_at].clone();
+    let has_end = comp.property(&ICalendarProperty::Dtend).is_some();
+    comp.entries.retain(|e| {
+        !matches!(
+            e.name,
+            ICalendarProperty::Rrule
+                | ICalendarProperty::Rdate
+                | ICalendarProperty::Exdate
+                | ICalendarProperty::Dtstart
+                | ICalendarProperty::Dtend
+                | ICalendarProperty::RecurrenceId
+        )
+    });
+    // A child index shared by two components would be written twice.
+    let alarms: Vec<ICalendarComponent> = std::mem::take(&mut comp.component_ids)
+        .into_iter()
+        .filter_map(|id| ical.components.get(id as usize).cloned())
+        .collect();
+    let mut lines = vec![
+        time_line("RECURRENCE-ID", original, &master.zone, master.all_day),
+        time_line("DTSTART", original, &master.zone, master.all_day),
+    ];
+    if has_end {
+        let end = original + (master.end - master.start);
+        lines.push(time_line("DTEND", end, &master.zone, master.all_day));
+    }
+    comp.entries.extend(entries(&lines)?);
+    ical.components.push(comp);
+    let at = ical.components.len() - 1;
+    ical.components[0].component_ids.push(at as u32);
+    for alarm in alarms {
+        ical.components.push(alarm);
+        let child = ical.components.len() - 1;
+        ical.components[at].component_ids.push(child as u32);
+    }
     Ok(at)
 }
 
@@ -864,6 +1070,25 @@ fn schedule_by_client(comp: &mut ICalendarComponent) -> Result<bool, DavError> {
     Ok(changed)
 }
 
+/// Takes `SCHEDULE-AGENT` off every ATTENDEE line, so the server schedules
+/// again: an earlier quiet change left the lines marked, and the server
+/// would tell no guest of this one. Answers whether a line changed.
+fn schedule_by_server(comp: &mut ICalendarComponent) -> bool {
+    let mut changed = false;
+    for entry in comp
+        .entries
+        .iter_mut()
+        .filter(|e| e.name == ICalendarProperty::Attendee)
+    {
+        let before = entry.params.len();
+        entry
+            .params
+            .retain(|p| p.name != ICalendarParameterName::ScheduleAgent);
+        changed |= entry.params.len() != before;
+    }
+    changed
+}
+
 fn partstat_word(answer: Answer) -> &'static str {
     match answer {
         Answer::Yes => "ACCEPTED",
@@ -938,10 +1163,10 @@ pub fn write_event_notifying(
         None => fresh()?,
     };
     let zones = Zones::of(&ical);
-    let master = master_of(&ical, &zones, me).map(|(_, m)| m);
+    let master = master_of(&ical, &zones, me);
     let at = match find(&ical, &zones, event) {
         Some(at) => at,
-        None => add_vevent(&mut ical, event, master.as_ref())?,
+        None => add_vevent(&mut ical, event, master.as_ref().map(|(at, m)| (*at, m)))?,
     };
     // A VEVENT just added reads as an event with nothing set, so every
     // field the event carries counts as changed and is written.
@@ -951,17 +1176,74 @@ pub fn write_event_notifying(
         ..Event::default()
     });
     let mut changed = patch(&mut ical, at, &before, event, me)?;
-    if notify == Notify::Nobody {
-        // After the patch, which may have renumbered the components.
-        let at = find_again(&ical, event)?;
-        changed |= schedule_by_client(&mut ical.components[at])?;
-    }
+    // After the patch, which may have renumbered the components.
+    let at_again = find_again(&ical, event)?;
+    changed |= match notify {
+        Notify::Nobody => schedule_by_client(&mut ical.components[at_again])?,
+        Notify::Guests => schedule_by_server(&mut ical.components[at_again]),
+    };
+    let at_again = find_again(&ical, event)?;
+    changed |= move_changed_occurrences(&mut ical, &zones, at_again, &before, event)?;
     if changed || existing.is_none() {
         let at = find_again(&ical, event)?;
         stamp(&mut ical, at, now, me)?;
     }
     ical.add_missing_timezones();
     Ok(ical.to_string())
+}
+
+/// A series moved to another time keeps its changed occurrences on the
+/// days they replace: each RECURRENCE-ID moves by the step the start took,
+/// as a local clock time, or it would name an occurrence the series no
+/// longer makes and show beside a fresh one.
+fn move_changed_occurrences(
+    ical: &mut ICalendar,
+    zones: &Zones,
+    master_at: usize,
+    before: &Event,
+    event: &Event,
+) -> Result<bool, DavError> {
+    if event.original_start.is_some() || before.start == event.start {
+        return Ok(false);
+    }
+    let zone = |name: &str| named_zone(name).unwrap_or_else(local::zone);
+    let local_at = |at: EpochMillis, tz: chrono_tz::Tz| {
+        DateTime::<Utc>::from_timestamp_millis(at).map(|t| t.with_timezone(&tz).naive_local())
+    };
+    let (old_tz, new_tz) = (zone(&before.zone), zone(&event.zone));
+    let (Some(from), Some(to)) = (
+        local_at(before.start, old_tz),
+        local_at(event.start, new_tz),
+    ) else {
+        return Ok(false);
+    };
+    let step = to - from;
+    let others: Vec<(usize, EpochMillis)> = events_of(ical)
+        .filter(|(at, _)| *at != master_at)
+        .filter_map(|(at, comp)| Some((at, recurrence_of(comp, zones)?)))
+        .collect();
+    let mut changed = false;
+    for (at, original) in others {
+        let Some(naive) = local_at(original, old_tz) else {
+            continue;
+        };
+        let Some(moved) = local::instant(&new_tz, naive + step) else {
+            continue;
+        };
+        replace(
+            ical,
+            at,
+            ICalendarProperty::RecurrenceId,
+            &[time_line(
+                "RECURRENCE-ID",
+                moved,
+                &event.zone,
+                event.all_day,
+            )],
+        )?;
+        changed = true;
+    }
+    Ok(changed)
 }
 
 /// The resource without the occurrence at `original_start`: an EXDATE on
@@ -1062,40 +1344,7 @@ pub fn answer_occurrence(
             let Some((master_at, master)) = master_of(&ical, &zones, me) else {
                 return Ok(None);
             };
-            let mut comp = ical.components[master_at].clone();
-            let has_end = comp.property(&ICalendarProperty::Dtend).is_some();
-            comp.entries.retain(|e| {
-                !matches!(
-                    e.name,
-                    ICalendarProperty::Rrule
-                        | ICalendarProperty::Rdate
-                        | ICalendarProperty::Exdate
-                        | ICalendarProperty::Dtstart
-                        | ICalendarProperty::Dtend
-                        | ICalendarProperty::RecurrenceId
-                )
-            });
-            // The master's alarms stay with the master: a child index
-            // shared by two components would be written twice.
-            comp.component_ids.clear();
-            let mut lines = vec![
-                time_line(
-                    "RECURRENCE-ID",
-                    original_start,
-                    &master.zone,
-                    master.all_day,
-                ),
-                time_line("DTSTART", original_start, &master.zone, master.all_day),
-            ];
-            if has_end {
-                let end = original_start + (master.end - master.start);
-                lines.push(time_line("DTEND", end, &master.zone, master.all_day));
-            }
-            comp.entries.extend(entries(&lines)?);
-            ical.components.push(comp);
-            let at = ical.components.len() - 1;
-            ical.components[0].component_ids.push(at as u32);
-            at
+            add_occurrence(&mut ical, master_at, &master, original_start)?
         }
     };
     if !set_partstat(&mut ical.components[at], me, answer, !server_schedules)? {

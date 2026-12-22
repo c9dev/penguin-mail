@@ -108,7 +108,7 @@ pub struct Conversation<'a> {
     pub subject: &'a str,
     pub messages: Vec<MessageView<'a>>,
     /// The account's own addresses, shown as "me" in recipient lists.
-    pub me: &'a [String],
+    pub me: Me<'a>,
     /// Contact photos by lower-case sender address, as `data:` URIs. The
     /// page loads nothing from disk, so a photo travels inline.
     pub photos: &'a Photos,
@@ -250,13 +250,37 @@ pub fn source_of(uri: &str) -> Option<&str> {
         .filter(|id| !id.is_empty())
 }
 
-pub fn article(view: &MessageView, me: &[String], face: Option<Face>) -> String {
+/// The person's own addresses as a recipient list shows them.
+#[derive(Clone, Copy)]
+pub struct Me<'a> {
+    /// The account's own addresses, which the list calls "me".
+    pub addresses: &'a [String],
+    /// Whether the person gets mail at more than one address, so "me"
+    /// also says which one this message went to.
+    pub several: bool,
+}
+
+/// Whether these addresses, the person's accounts and the addresses they
+/// send as, come to more than one once case is ignored.
+pub fn several_addresses<'a>(addresses: impl IntoIterator<Item = &'a str>) -> bool {
+    let mut first: Option<&str> = None;
+    for address in addresses {
+        match first {
+            None => first = Some(address),
+            Some(seen) if !seen.eq_ignore_ascii_case(address) => return true,
+            Some(_) => {}
+        }
+    }
+    false
+}
+
+pub fn article(view: &MessageView, me: Me, face: Option<Face>) -> String {
     let mut html = String::new();
     render_message(&mut html, view, me, face);
     html
 }
 
-fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Option<Face>) {
+fn render_message(html: &mut String, view: &MessageView, me: Me, face: Option<Face>) {
     let meta = view.meta;
     // A closed message is also shut, which keeps its body out of layout: a
     // forty message newsletter thread with one message open finished
@@ -340,9 +364,16 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
     }
     let _ = write!(
         html,
-        "</span><span class=\"date\">{}</span><span class=\"chev\" aria-hidden=\"true\"></span>\
+        "</span><span class=\"date\">{clip}{}</span><span class=\"chev\" aria-hidden=\"true\"></span>\
          <button type=\"button\" class=\"menu\" aria-haspopup=\"menu\" aria-label=\"{actions}\" title=\"{actions}\"></button>",
         escape(&header_date(meta.date, chrono::Local::now())),
+        clip = match meta.has_attachments {
+            true => format!(
+                "<span class=\"clip mark\" role=\"img\" aria-label=\"{0}\" title=\"{0}\"></span>",
+                escape(&gettext("Has an attachment"))
+            ),
+            false => String::new(),
+        },
         actions = escape(&gettext("More Actions")),
     );
     render_details(html, meta, me, view);
@@ -412,7 +443,7 @@ fn render_body(html: &mut String, view: &MessageView) {
         BodyState::Loading => {
             let _ = write!(
                 html,
-                "<div class=\"body status\">{}</div>",
+                "<div class=\"body status loading\">{}</div>",
                 escape(&gettext("Loading…"))
             );
         }
@@ -436,6 +467,7 @@ fn render_body(html: &mut String, view: &MessageView) {
             );
         }
         BodyState::Loaded(body) => {
+            render_attachments(html, &view.meta.id, body, view.thumbnails);
             let suspicious = match &view.sanitized {
                 Some(clean) => crate::link_safety::suspicious_html(clean.html),
                 None => body
@@ -486,7 +518,6 @@ fn render_body(html: &mut String, view: &MessageView) {
                 }
                 html.push_str("</div>");
             }
-            render_attachments(html, &view.meta.id, body, view.thumbnails);
         }
     }
 }
@@ -497,7 +528,7 @@ fn render_body(html: &mut String, view: &MessageView) {
 /// It is a `<details>` element, so Details opens and closes it with no
 /// JavaScript: the page carries none, and a link that opened a panel
 /// would cost a round trip through the app and a redraw.
-fn render_details(html: &mut String, meta: &MessageMeta, me: &[String], view: &MessageView) {
+fn render_details(html: &mut String, meta: &MessageMeta, me: Me, view: &MessageView) {
     let to = escape(&fill(
         &gettext("To: {recipients}"),
         &[("recipients", &recipients(meta, me))],
@@ -598,11 +629,12 @@ fn render_attachments(
     body: &MessageBody,
     thumbnails: &HashMap<String, String>,
 ) {
+    let shown = shown_images(body);
     let listed: Vec<(usize, &mailrs_domain::Attachment)> = body
         .attachments
         .iter()
         .enumerate()
-        .filter(|(_, a)| !shown_in_body(a, body))
+        .filter(|(i, _)| !shown[*i])
         .collect();
     if listed.is_empty() {
         return;
@@ -707,26 +739,40 @@ fn language_tag(asked: impl IntoIterator<Item = String>) -> String {
     String::new()
 }
 
-/// Whether the message already shows this attachment where the reader is
+/// Whether the message already shows each attachment where the reader is
 /// looking, so a row for it would be a second copy. Only an image the HTML
 /// points at by `cid:` counts. A `Content-ID` on its own does not: Apple
 /// Mail and Outlook put one on files they mean you to save, and treating
 /// that as shown is what made an attached photo vanish from the message it
 /// arrived in.
-pub fn shown_in_body(attachment: &mailrs_domain::Attachment, body: &MessageBody) -> bool {
-    let Some(cid) = attachment.content_id.as_deref() else {
-        return false;
+///
+/// Answers for every attachment of `body` at once, in the order of its list,
+/// by reading the HTML once however many pictures it holds.
+pub fn shown_images(body: &MessageBody) -> Vec<bool> {
+    let mut shown = vec![false; body.attachments.len()];
+    let Some(html) = body.html.as_deref() else {
+        return shown;
     };
-    if !attachment.mime_type.starts_with("image/") {
-        return false;
+    let candidates: Vec<(usize, &str)> = body
+        .attachments
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.mime_type.starts_with("image/"))
+        .filter_map(|(i, a)| Some((i, a.content_id.as_deref()?)))
+        .collect();
+    let cids: Vec<&str> = candidates.iter().map(|(_, cid)| *cid).collect();
+    for ((i, _), named) in candidates
+        .iter()
+        .zip(mailrs_mime::html::refers_to_cids(html, &cids))
+    {
+        shown[*i] = named;
     }
-    body.html
-        .as_deref()
-        .is_some_and(|html| mailrs_mime::html::refers_to_cid(html, cid))
+    shown
 }
 
-/// "me, Bob Smith, and 2 others".
-fn recipients(meta: &MessageMeta, me: &[String]) -> String {
+/// "me, Bob Smith, and 2 others", or "me (work@example.com), Bob Smith"
+/// for someone with several addresses.
+fn recipients(meta: &MessageMeta, me: Me) -> String {
     let names: Vec<String> = meta
         .to
         .iter()
@@ -748,11 +794,17 @@ fn recipients(meta: &MessageMeta, me: &[String]) -> String {
     }
 }
 
-fn label(address: &Address, me: &[String]) -> String {
-    if me.iter().any(|m| m.eq_ignore_ascii_case(&address.email)) {
-        gettext("me")
-    } else {
+fn label(address: &Address, me: Me) -> String {
+    if !me
+        .addresses
+        .iter()
+        .any(|m| m.eq_ignore_ascii_case(&address.email))
+    {
         address.display().to_string()
+    } else if me.several {
+        fill(&gettext("me ({address})"), &[("address", &address.email)])
+    } else {
+        gettext("me")
     }
 }
 
@@ -876,6 +928,9 @@ const HTML_BODY_CSS: &str = "@font-face{font-family:Helvetica;src:local(\"Libera
 color:#1d1d20;overflow-wrap:break-word;overflow-x:auto;container-type:inline-size}\
 img{max-width:100cqw !important;height:auto !important}\
 table{max-width:100%}a{color:#1c71d8}\
+.markdown table{border-collapse:collapse}\
+.markdown th,.markdown td{border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:4px 10px}\
+.markdown th{background:color-mix(in srgb,currentColor 8%,transparent)}\
 a:focus-visible{outline:2px solid var(--accent,#1c71d8);outline-offset:2px}";
 
 /// The button that shows the quoted history, drawn in the page's colours
@@ -1068,6 +1123,14 @@ pub fn page_palette(dark: bool) -> PagePalette {
     }
 }
 
+/// The page's style. A thread opened before its bodies are stored would
+/// show "Loading…" in each open message and then jump as the bodies took
+/// its place. The settle animation keeps a fresh page hidden for its first
+/// 600 ms while an open message is still loading, and the page shows the
+/// moment the bodies are patched in. A slow server still gets its loading
+/// state after that. The animation runs once per load, so a body that goes
+/// back to loading later, such as one the engine opened, never hides the
+/// page again.
 fn page_css(theme: &Theme) -> String {
     let PagePalette {
         bg,
@@ -1146,7 +1209,8 @@ table.details th{{text-align:right;font-weight:normal;color:var(--dim);padding:1
 vertical-align:top;white-space:nowrap}}\
 table.details td{{text-align:left;color:var(--fg);padding:1px 0;word-break:break-word}}\
 table.details .warn{{color:#c0392b}}\
-.collapsed .to,.collapsed .address,.expanded .snippet{{display:none}}\
+.collapsed .to,.collapsed .address,.expanded .snippet,.expanded .clip.mark{{display:none}}\
+.clip.mark{{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}}\
 .collapsed .toggle{{cursor:pointer}}\
 .fold{{display:grid;grid-template-rows:minmax(0,1fr);\
 transition:grid-template-rows {fold}ms cubic-bezier(0.23,1,0.32,1),\
@@ -1179,13 +1243,16 @@ border:1px solid var(--line);overflow:hidden;margin-left:0}}\
 @media print{{#mailrs-link-preview{{display:none}}}}\
 .html.plain{{background:none;border:none;padding:0;border-radius:0}}\
 .status{{color:var(--dim);font-style:italic}}\
+@keyframes settle{{from,to{{visibility:hidden}}}}\
+body{{animation:settle 600ms}}\
+body:not(:has(.expanded .loading))>*{{visibility:visible}}\
 .unreadable{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}}\
 .unreadable .pill{{font-style:normal}}\
 blockquote.quote{{margin:6px 0;padding:0 0 0 12px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--dim)}}\
 .signature{{color:var(--dim)}}{trimmed}{receipts}\
 a{{color:var(--accent-text)}}\
 .attachments{{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0 52px}}\
-.body.text+.attachments{{margin-left:0}}\
+.attachments:has(+.body.text){{margin-left:0}}\
 .attachment{{display:inline-flex;align-items:center;border-radius:10px;background:var(--card);\
 color:inherit;text-decoration:none;font-size:13px;max-width:340px;overflow:hidden}}\
 .attachment:hover{{background:color-mix(in srgb,var(--card) 100%,var(--fg) 6%)}}\
@@ -1270,6 +1337,19 @@ mod tests {
         );
     }
 
+    /// Tables drawn from Markdown get a grid, and the rules name the
+    /// Markdown wrapper so a sender's own tables keep their layout.
+    #[test]
+    fn only_markdown_tables_get_a_grid() {
+        for rule in HTML_BODY_CSS
+            .split('}')
+            .filter(|rule| rule.contains("border:1px"))
+        {
+            assert!(rule.starts_with(".markdown "), "{rule}");
+        }
+        assert!(HTML_BODY_CSS.contains(".markdown th,.markdown td{border:1px solid"));
+    }
+
     /// A picture's width limit is the message's width, not its cell's.
     /// A percentage let a table cell count a picture as zero wide, and a
     /// row whose middle cell asked for all the width lost the picture
@@ -1304,6 +1384,45 @@ mod tests {
     use mailrs_domain::{Address, Attachment, MessageBody, MessageMeta, ReadReport};
 
     use super::*;
+
+    /// A message of a megabyte of HTML with hundreds of logos in it, which
+    /// the page asks about each time it draws.
+    fn many_inline_pictures() -> MessageBody {
+        let count = 300;
+        let mut html = String::new();
+        for n in 0..count {
+            html.push_str(&format!("<img src=\"cid:logo{n}\">"));
+        }
+        html.push_str(&"<p>Padding to make the message long.</p>".repeat(30_000));
+        MessageBody {
+            html: Some(html),
+            attachments: (0..count)
+                .map(|n| Attachment {
+                    part_id: format!("{}", n + 2),
+                    filename: format!("logo{n}.png"),
+                    mime_type: "image/png".into(),
+                    size: 100,
+                    attachment_id: Some(format!("a{n}")),
+                    content_id: Some(format!("logo{n}")),
+                })
+                .collect(),
+            ..MessageBody::default()
+        }
+    }
+
+    #[test]
+    fn a_message_with_hundreds_of_inline_pictures_reads_its_html_once_to_list_its_files() {
+        let body = many_inline_pictures();
+        let mut html = String::new();
+        let started = std::time::Instant::now();
+        render_attachments(&mut html, "m1", &body, &HashMap::new());
+        assert!(html.is_empty(), "the body shows every one");
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
+    }
 
     fn meta(id: &str, name: &str, labels: &[&str]) -> MessageMeta {
         let mut meta = MessageMeta {
@@ -1367,7 +1486,7 @@ mod tests {
 
     #[test]
     fn attachments_under_a_text_body_start_where_its_words_do() {
-        assert!(page_css(&theme()).contains(".body.text+.attachments{margin-left:0}"));
+        assert!(page_css(&theme()).contains(".attachments:has(+.body.text){margin-left:0}"));
     }
 
     #[test]
@@ -1424,7 +1543,10 @@ mod tests {
             &Conversation {
                 subject,
                 messages: views,
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos,
                 allow_remote: false,
             },
@@ -2012,6 +2134,47 @@ mod tests {
     }
 
     #[test]
+    fn files_sit_above_the_text_and_a_collapsed_message_shows_a_paperclip() {
+        let mut m = meta("m1", "Ann", &[]);
+        m.has_attachments = true;
+        let body = MessageBody {
+            text: Some("one file".into()),
+            attachments: vec![Attachment {
+                part_id: "2".into(),
+                filename: "report.pdf".into(),
+                mime_type: "application/pdf".into(),
+                size: 2048,
+                attachment_id: Some("att-1".into()),
+                content_id: None,
+            }],
+            ..Default::default()
+        };
+        let no_thumbs = HashMap::new();
+        let view = |expanded| MessageView {
+            meta: &m,
+            body: BodyState::Loaded(&body),
+            expanded,
+            thumbnails: &no_thumbs,
+            event_slot: false,
+            cards: &[],
+            images: false,
+            receipt: None,
+            read_by: None,
+            sanitized: None,
+        };
+        let html = page("x", vec![view(true)]);
+        let (files, text) = (html.find("class=\"attachments\""), html.find("one file"));
+        assert!(files.is_some() && files < text, "{html}");
+        let shut = page("x", vec![view(false)]);
+        assert!(shut.contains("class=\"clip mark\" role=\"img\" aria-label=\"Has an attachment\""));
+        let mut bare = meta("m2", "Ann", &[]);
+        bare.has_attachments = false;
+        let mut view = view(false);
+        view.meta = &bare;
+        assert!(!page("x", vec![view]).contains("clip mark"));
+    }
+
+    #[test]
     fn the_details_panel_says_who_really_sent_it() {
         let m = meta("m1", "Ann", &[]);
         let body = MessageBody {
@@ -2022,6 +2185,7 @@ mod tests {
                     "list+news@example.com".into(),
                     "<unsafe>@example.com".into(),
                 ]),
+                reply_to: Some(vec![]),
                 mailed_by: Some("bounce.example.net".into()),
                 signed_by: Some("example.net".into()),
                 encrypted: Some(true),
@@ -2252,6 +2416,8 @@ mod tests {
             }],
         );
         assert!(loading.contains("Loading…"));
+        assert!(loading.contains("<div class=\"body status loading\">"));
+        assert!(loading.contains("body:not(:has(.expanded .loading))>*{visibility:visible}"));
         let failed = page(
             "x",
             vec![MessageView {
@@ -2332,10 +2498,44 @@ mod tests {
                 email: format!("p{i}@x.com"),
             })
             .collect();
-        assert_eq!(
-            recipients(&m, &["me@example.com".into()]),
-            "me, Bob Smith, and 4 others"
-        );
+        let me = ["me@example.com".to_string()];
+        let me = Me {
+            addresses: &me,
+            several: false,
+        };
+        assert_eq!(recipients(&m, me), "me, Bob Smith, and 4 others");
+    }
+
+    /// Someone with several addresses sees which one a message went to,
+    /// whatever case the message wrote it in.
+    #[test]
+    fn me_names_the_address_when_there_are_several() {
+        let mut m = meta("m1", "Ann", &[]);
+        m.to[0].email = "Me@Example.com".into();
+        let mine = ["me@example.com".to_string()];
+        let several = Me {
+            addresses: &mine,
+            several: true,
+        };
+        assert_eq!(recipients(&m, several), "me (Me@Example.com), Bob Smith");
+        let one = Me {
+            addresses: &mine,
+            several: false,
+        };
+        assert_eq!(recipients(&m, one), "me, Bob Smith");
+    }
+
+    #[test]
+    fn several_addresses_ignores_case_and_repeats() {
+        assert!(!several_addresses([]));
+        assert!(!several_addresses(["me@example.com"]));
+        assert!(!several_addresses(["me@example.com", "ME@example.com"]));
+        assert!(several_addresses(["me@example.com", "team@example.com"]));
+        assert!(several_addresses([
+            "me@example.com",
+            "Me@example.com",
+            "alias@example.com"
+        ]));
     }
 
     #[test]
@@ -2346,7 +2546,10 @@ mod tests {
             &Conversation {
                 subject: "x",
                 messages: vec![],
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos: &photos,
                 allow_remote: false,
             },
@@ -2360,7 +2563,10 @@ mod tests {
             &Conversation {
                 subject: "x",
                 messages: vec![],
-                me: &me,
+                me: Me {
+                    addresses: &me,
+                    several: false,
+                },
                 photos: &photos,
                 allow_remote: true,
             },

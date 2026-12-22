@@ -514,12 +514,20 @@ impl Secrets {
             Provider::Gmail => {
                 let (tokens, email) = (Arc::clone(&self.google), account.email.clone());
                 let clients = Arc::clone(&self.google_clients);
+                // A Gmail account on an app password keeps it under the same
+                // id; ids are reused, so nothing may stay.
+                let passwords = Arc::clone(&self.passwords);
                 Box::new(move || {
-                    tokens.delete(&email).map_err(|err| match err {
+                    let token = tokens.delete(&email).map_err(|err| match err {
                         mailrs_gmail::GmailError::Keyring(reason) => PasswordError::Keyring(reason),
                         err => PasswordError::Keyring(err.to_string()),
-                    })?;
-                    clients.delete(id)
+                    });
+                    first_error([
+                        token,
+                        clients.delete(id),
+                        passwords.delete(id),
+                        passwords.delete_outgoing(id),
+                    ])
                 })
             }
             Provider::CalDav => {
@@ -545,6 +553,8 @@ impl Secrets {
                     ])
                 })
             }
+            // The holder of subscriptions signs in nowhere and keeps no secret.
+            Provider::Feeds => Box::new(|| Ok(())),
             Provider::Microsoft => {
                 let tokens = Arc::clone(&self.microsoft);
                 Box::new(move || tokens.delete(id))
@@ -629,6 +639,7 @@ mod tests {
     async fn forgetting_an_imap_account_deletes_both_its_passwords() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 3,
             email: "dana@fastmail.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -640,6 +651,22 @@ mod tests {
         secrets.forget(&account).await.unwrap();
         assert_eq!(secrets.passwords.load(3).unwrap(), None);
         assert_eq!(secrets.passwords.load_outgoing(3).unwrap(), None);
+    }
+
+    #[tokio::test]
+    async fn forgetting_a_gmail_account_deletes_its_app_password() {
+        let secrets = Secrets::memory();
+        let account = mailrs_domain::Account {
+            mail_off: false,
+            id: 6,
+            email: "dana@gmail.com".into(),
+            state: mailrs_domain::AccountState::Ok,
+            provider: mailrs_domain::Provider::Gmail,
+            provider_name: None,
+        };
+        secrets.passwords.save(6, "app password").unwrap();
+        secrets.forget(&account).await.unwrap();
+        assert_eq!(secrets.passwords.load(6).unwrap(), None);
     }
 
     #[test]
@@ -654,6 +681,7 @@ mod tests {
     async fn forgetting_a_google_account_keeps_the_project() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 5,
             email: "dana@gmail.com".into(),
             state: mailrs_domain::AccountState::Ok,
@@ -685,6 +713,7 @@ mod tests {
     async fn forgetting_a_jmap_account_deletes_its_secret_and_its_password() {
         let secrets = Secrets::memory();
         let account = mailrs_domain::Account {
+            mail_off: false,
             id: 4,
             email: "me@fastmail.com".into(),
             state: mailrs_domain::AccountState::Ok,

@@ -7,23 +7,25 @@
 //! arrows move along them, and Delete or Backspace takes the one with the
 //! focus away. See `roving` for the same idea on the formatting bar.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::{AccountId, Address};
 
-use crate::compose::{is_address, parse_recipients};
 use crate::ui::autocomplete::{self, Contacts, Sending};
 use crate::ui::roving::{self, Move};
 use crate::ui::{describe, name};
+use mailrs_client::compose::{is_address, parse_recipients};
 use mailrs_domain::translate::{fill, gettext};
 
 pub struct Recipients {
     /// The chips and the entry, wrapping onto as many lines as they need.
     pub field: gtk::FlowBox,
     pub entry: gtk::Entry,
+    /// Whether an input method is composing a word in the entry.
+    pub composing: Rc<Cell<bool>>,
     /// The entry's slot in the field, which outlives every rebuild.
     holder: gtk::FlowBoxChild,
     placeholder: String,
@@ -134,17 +136,24 @@ pub struct Moving {
     from: Rc<Recipients>,
 }
 
+/// What a recipient's chip says: the name, unless it is blank or holds an
+/// "@" without being the address, which would show one person as another.
+pub(super) fn chip_label(address: &Address) -> String {
+    address
+        .name
+        .as_deref()
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+        .filter(|n| !n.contains('@') || n.eq_ignore_ascii_case(&address.email))
+        .map_or_else(|| address.email.clone(), str::to_string)
+}
+
 /// The pill that rides under the pointer while a chip is thrown. The
 /// Remove button stays home with the chip: its action would not resolve
 /// out here, and a second unnamed button is noise on the accessibility
 /// bus.
 fn ghost_pill(address: &Address) -> gtk::Box {
-    let shown = address
-        .name
-        .as_deref()
-        .map(str::trim)
-        .filter(|n| !n.is_empty())
-        .unwrap_or(&address.email);
+    let shown = &chip_label(address);
     let pill = gtk::Box::builder()
         .css_classes(["recipient-chip", "drag-ghost"])
         .build();
@@ -267,6 +276,7 @@ impl Recipients {
             .build();
         let field = Rc::new(Recipients {
             field,
+            composing: crate::ui::track_preedit(&entry),
             entry,
             holder,
             placeholder: placeholder.to_string(),
@@ -584,11 +594,7 @@ impl Recipients {
                     vec!["recipient-chip", "invalid"]
                 })
                 .build();
-            let label = address
-                .name
-                .clone()
-                .filter(|n| !n.trim().is_empty())
-                .unwrap_or_else(|| address.email.clone());
+            let label = chip_label(address);
             chip.append(
                 &gtk::Label::builder()
                     .label(&label)
@@ -906,6 +912,11 @@ impl Recipients {
             let Some(field) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
+            // The kana in the entry are not in its text yet, so Backspace
+            // would take the last chip while the writer corrects a word.
+            if field.composing.get() {
+                return glib::Propagation::Proceed;
+            }
             match key {
                 gdk::Key::comma | gdk::Key::semicolon => {
                     field.commit();
@@ -1195,8 +1206,17 @@ pub(super) mod checks {
             .on_reveal(move || seen.set(true));
         to.send_to(2, an_address(None, "bea@example.com"));
         assert!(shown.get(), "a chip sent to Bcc never asked for the row");
-        for _ in 0..10 {
-            glib::MainContext::default().iteration(false);
+        // The move lands on an idle, which starves behind GTK's work on a
+        // busy display: ten plain iterations may never dispatch it. Drain
+        // the context the way maps() does, and give up only when a hundred
+        // rounds leave the chip where it started.
+        for _ in 0..100 {
+            while glib::MainContext::default().pending() {
+                glib::MainContext::default().iteration(false);
+            }
+            if to.addresses().is_empty() {
+                break;
+            }
         }
         assert!(to.addresses().is_empty() && cc.addresses().is_empty());
         assert_eq!(bcc.addresses(), vec![an_address(None, "bea@example.com")]);
@@ -1252,7 +1272,27 @@ pub(super) mod checks {
 
 #[cfg(test)]
 mod tests {
-    use super::{after_removal, chip_name};
+    use super::{after_removal, chip_label, chip_name};
+    use mailrs_domain::Address;
+
+    #[test]
+    fn a_chip_never_shows_another_address_as_the_name() {
+        let eve = Address {
+            name: Some("ceo@company.example".into()),
+            email: "eve@evil.example".into(),
+        };
+        assert_eq!(chip_label(&eve), "eve@evil.example");
+        let ann = Address {
+            name: Some("Ann Lee".into()),
+            email: "ann@example.com".into(),
+        };
+        assert_eq!(chip_label(&ann), "Ann Lee");
+        let same = Address {
+            name: Some("ann@example.com".into()),
+            email: "Ann@Example.com".into(),
+        };
+        assert_eq!(chip_label(&same), "ann@example.com");
+    }
 
     #[test]
     fn a_chip_says_the_address_behind_the_name_it_shows() {

@@ -7,59 +7,30 @@
 
 #[cfg(test)]
 mod accent_contrast;
-mod add_account;
 mod app;
-#[cfg(any(feature = "packaging-appimage", test))]
-mod appimage;
-mod assistant;
 mod autostart;
 mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
 mod certificate;
 mod clock_format;
-mod compose;
-mod contacts;
-mod core;
-mod demo;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
-mod event_reminders;
-mod exe;
-mod gmail_password;
 mod goa;
-mod goa_notice;
 mod icon_theme;
-mod images;
+mod key_file;
 mod keyring_plug;
 mod language;
 mod logging;
 mod logos;
-mod notify;
-mod offered;
 mod old_id;
-mod open_thread;
-mod own_project;
-mod packaging;
-mod permission;
-mod pgp;
 mod photos;
-mod protection;
 mod recent;
-mod route_choice;
-mod rules;
-mod search;
-mod servers;
-mod settings;
-mod smime;
-mod starting;
 #[cfg(test)]
 mod text_contrast;
-mod translation;
+mod theme;
 mod tray;
 mod ui;
-mod unread;
-mod unsubscribe;
 mod unsubscribe_page;
 mod update;
 mod web;
@@ -72,7 +43,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::translate::{fill, gettext};
 
-use settings::Settings;
+use mailrs_client::settings::Settings;
 
 /// The ID this copy registers on the bus and names its desktop file and
 /// icon by. Flathub asks for one ending in the repository's name, and
@@ -113,7 +84,7 @@ fn usage() -> String {
 /// runtime's own table before main runs. `_wputenv_s` updates that table;
 /// `set_var` still runs so children see the variable too.
 #[cfg(target_os = "windows")]
-fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
+pub(crate) fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
     use std::os::windows::ffi::OsStrExt;
     unsafe { std::env::set_var(name, &value) };
     let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
@@ -188,7 +159,7 @@ fn main() -> glib::ExitCode {
     // included. The app's caches live in its own folder instead.
     #[cfg(target_os = "windows")]
     if std::env::var_os("XDG_CACHE_HOME").is_none()
-        && let Some(local) = exe::local_data()
+        && let Some(local) = mailrs_client::exe::local_data()
     {
         putenv("XDG_CACHE_HOME", local.join("cache"));
     }
@@ -202,7 +173,7 @@ fn main() -> glib::ExitCode {
         )
     };
     #[cfg(feature = "packaging-appimage")]
-    appimage::prepare().expect("could not prepare the AppImage");
+    mailrs_client::appimage::prepare().expect("could not prepare the AppImage");
     #[cfg(target_os = "macos")]
     bundle::prepare().expect("could not prepare the application bundle");
     // On macOS this has to come before GTK starts; see `web`.
@@ -230,6 +201,15 @@ fn main() -> glib::ExitCode {
     }
     #[cfg(all(target_os = "macos", debug_assertions))]
     drive::from_env();
+    // The assistant and the contact photos keep their files where GLib
+    // says, which on Windows is not where the `dirs` crate says. GLib
+    // reads the cache folder once, so this comes after it is set above.
+    mailrs_client::folders::use_these(mailrs_client::folders::Folders {
+        cache: glib::user_cache_dir(),
+        config: glib::user_config_dir(),
+        data: glib::user_data_dir(),
+        home: glib::home_dir(),
+    });
     // async-imap logs passwords and mail at trace level; `quiet` drops
     // those lines whatever RUST_LOG says.
     tracing_subscriber::util::SubscriberInitExt::init(mailrs_imap::quiet(
@@ -349,6 +329,7 @@ fn main() -> glib::ExitCode {
         .ok()
         .and_then(|here| named_file(&raw_args, &here));
     let demo = args.iter().any(|a| a == "--demo");
+    ui::seasonal::init(demo);
     // A toast click opens its own window, so the start has none of its own.
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
@@ -402,13 +383,22 @@ fn main() -> glib::ExitCode {
             glib::ControlFlow::Continue
         });
         #[cfg(feature = "packaging-appimage")]
-        if let sandbox @ (appimage::Sandbox::Missing | appimage::Sandbox::Blocked { .. }) =
-            appimage::sandbox()
+        if let sandbox @ (mailrs_client::appimage::Sandbox::Missing
+        | mailrs_client::appimage::Sandbox::Blocked { .. }) = mailrs_client::appimage::sandbox()
         {
             ui::sandbox_setup::present(gio_app, &sandbox);
             return;
         }
-        match core::Core::open(demo) {
+        // Composers and other separate windows have no Cmd+W of their own. The
+        // action closes the focused one through its close request, so a draft
+        // still saves. The main window's own chord takes the key first.
+        #[cfg(target_os = "macos")]
+        if let Some(app) = gio_app.downcast_ref::<gtk::Application>() {
+            app.set_accels_for_action("window.close", &["<Primary>w"]);
+            // The Mac text-editing keys, in every window's text fields.
+            app.connect_window_added(|_, window| ui::mac_text_keys_install(window));
+        }
+        match mailrs_client::core::Core::open(demo) {
             Ok(core) => {
                 *started.borrow_mut() = Some(app::App::new(
                     gio_app,
@@ -419,7 +409,9 @@ fn main() -> glib::ExitCode {
                 ))
             }
             Err(err) => {
-                let report = err.downcast_ref::<core::StoreNotUpdated>().is_some();
+                let report = err
+                    .downcast_ref::<mailrs_client::core::StoreNotUpdated>()
+                    .is_some();
                 show_fatal(gio_app, &format!("{err:#}"), report)
             }
         }
@@ -434,6 +426,12 @@ fn main() -> glib::ExitCode {
         && gio_app.is_remote()
     {
         gio_app.activate_action(action, Some(parameter));
+        // The call only queues for the bus thread. Without the flush the
+        // process can end first and the running copy never hears of the
+        // file or link.
+        if let Some(bus) = gio_app.dbus_connection() {
+            let _ = bus.flush_sync(gio::Cancellable::NONE);
+        }
         return glib::ExitCode::SUCCESS;
     }
     let code = gio_app.run_with_args(&args[..1]);
@@ -445,9 +443,9 @@ fn main() -> glib::ExitCode {
             // Only the copy that ran the app; one that handed its launch to
             // it leaves the files that copy runs from.
             #[cfg(feature = "packaging-appimage")]
-            appimage::leave();
+            mailrs_client::appimage::leave();
         }
-        None => assistant::sources::mcp::registry().stop_all(),
+        None => mailrs_client::assistant::sources::mcp::registry().stop_all(),
     }
     code
 }
@@ -544,17 +542,15 @@ pub fn ensure_gtk() {
     adw::init().expect("libadwaita starts");
     #[cfg(feature = "packaging-appimage")]
     if let Some(context) = webkit::WebContext::default() {
-        context.add_path_to_sandbox(appimage::root().expect("AppImage root is configured"), true);
+        context.add_path_to_sandbox(
+            mailrs_client::appimage::root().expect("AppImage root is configured"),
+            true,
+        );
     }
     if let Some(display) = gdk::Display::default() {
         let icons = gtk::IconTheme::for_display(&display);
         icons.add_resource_path("/io/github/c9dev/PenguinMail/icons");
-        let theme = icons.theme_name();
-        if icon_theme::needs_fallback(&theme, |name| icons.has_icon(name)) {
-            tracing::info!(%theme, "the icon theme lacks the app's icons; using Adwaita");
-            gtk::Settings::for_display(&display)
-                .set_gtk_icon_theme_name(Some(icon_theme::FALLBACK));
-        }
+        icon_theme::apply(&Settings::load(&Settings::default_path()).icon_style);
         let css = gtk::CssProvider::new();
         css.load_from_resource("/io/github/c9dev/PenguinMail/style.css");
         gtk::style_context_add_provider_for_display(
@@ -631,6 +627,21 @@ fn show_fatal(gio_app: &gio::Application, message: &str, report: bool) {
     window.present();
 }
 
+/// `mailrs_client::packaging` reads the package kind from its own cargo
+/// features, which this crate's features of the same name turn on. One
+/// that stopped doing so would build a package that takes itself for a
+/// plain build, so that build fails here instead.
+const _: () = {
+    use mailrs_client::packaging::{BUILT_FOR, Packaging};
+    assert!(cfg!(feature = "packaging-appimage") == matches!(BUILT_FOR, Packaging::AppImage));
+    assert!(cfg!(feature = "packaging-arch") == matches!(BUILT_FOR, Packaging::Arch));
+    assert!(cfg!(feature = "packaging-debian") == matches!(BUILT_FOR, Packaging::Debian));
+    assert!(cfg!(feature = "packaging-flatpak") == matches!(BUILT_FOR, Packaging::Flatpak));
+    assert!(cfg!(feature = "packaging-nix") == matches!(BUILT_FOR, Packaging::Nix));
+    assert!(cfg!(feature = "packaging-rpm") == matches!(BUILT_FOR, Packaging::Rpm));
+    assert!(cfg!(feature = "packaging-snap") == matches!(BUILT_FOR, Packaging::Snap));
+};
+
 #[cfg(test)]
 mod tests {
     use std::ffi::OsString;
@@ -639,6 +650,17 @@ mod tests {
     #[cfg(unix)]
     use super::path_from_variant;
     use super::{FileKind, NamedFile, file_kind, named_file};
+
+    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
+    /// language choice reaches gettext through it.
+    #[cfg(windows)]
+    #[test]
+    fn putenv_reaches_the_c_runtimes_getenv() {
+        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
+        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
+        assert!(!found.is_null());
+        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
+    }
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")

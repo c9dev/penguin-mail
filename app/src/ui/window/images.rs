@@ -3,7 +3,7 @@
 //! The banner loads images for the thread in front of the reader and
 //! forgets it. This is the other answer: allow this sender, or everyone
 //! who writes from their domain, and stop being asked. The rule that
-//! decides lives in `crate::images`; this is the part that reads and
+//! decides lives in `mailrs_client::images`; this is the part that reads and
 //! writes the list and puts the choice in front of the reader.
 
 use std::rc::Rc;
@@ -14,10 +14,10 @@ use mailrs_domain::Target;
 use mailrs_store::image_senders;
 
 use super::MainWindow;
-use crate::images;
-use crate::open_thread::OpenThread;
-use crate::settings::RemoteImages;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::images;
+use mailrs_client::open_thread::OpenThread;
+use mailrs_client::settings::RemoteImages;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
@@ -88,7 +88,7 @@ impl MainWindow {
                 dialog.add_response("load", &gettext("Load Images"));
                 dialog.set_default_response(Some("cancel"));
                 dialog.set_close_response("cancel");
-                if dialog.choose_future(Some(&this.window)).await != "load" {
+                if dialog.choose_future(Some(&this.parent_of(&view))).await != "load" {
                     return;
                 }
             }
@@ -171,7 +171,7 @@ impl MainWindow {
 
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            let answer = dialog.choose_future(Some(&this.window)).await;
+            let answer = dialog.choose_future(Some(&this.parent_of(&view))).await;
             let (sender, whole_domain) = match answer.as_str() {
                 "address" => (from.clone(), false),
                 "domain" => match domain {

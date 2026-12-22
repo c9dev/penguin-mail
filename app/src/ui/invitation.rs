@@ -9,7 +9,6 @@
 #![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
 
 mod outline;
-pub mod strip;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -17,15 +16,16 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{DateTime, Days, Local, TimeDelta};
 use mailrs_domain::invitation::{Answer, Card, Invitation, Method, Scope, When};
-use mailrs_domain::{AccountId, Address, EpochMillis};
+use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::{Change, Spot};
 
 use crate::ui::calendar::tint;
 use crate::ui::name;
 use mailrs_client::calendar_words as words;
 use mailrs_client::format::{event_moved_from, event_when};
+use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
-use strip::Strip;
 
 /// What the card asks the window to do.
 pub enum Action {
@@ -47,19 +47,6 @@ pub enum Action {
     /// Ask for the calendar permission the account withheld, so the event
     /// can show in Calendar.
     GrantAccess,
-}
-
-/// A calendar the card offers to add a file's events to.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AddTo {
-    pub account_id: AccountId,
-    /// The provider's id for the calendar.
-    pub calendar: String,
-    /// What the picker says: the calendar's name, with the account's
-    /// address after it when the person has more than one.
-    pub label: String,
-    /// The account's own calendar, which the picker starts on.
-    pub primary: bool,
 }
 
 /// The calendars of one account a file's events can go on: the ones it
@@ -98,44 +85,6 @@ pub enum Proposal {
     At(EpochMillis),
     /// Whatever the user picks from a calendar.
     Pick,
-}
-
-/// One invitation as the card shows it.
-#[derive(Clone)]
-pub struct Showing {
-    /// The message that carries the invitation, which the card sits in.
-    pub message_id: String,
-    pub invitation: Invitation,
-    /// The other events of the same file, for a card that adds them.
-    pub also: Vec<Invitation>,
-    pub change: Option<Change>,
-    /// The answer the user already sent, if any. It wins over the guest
-    /// list the organizer sent, which was written before the user answered.
-    pub answer: Option<Answer>,
-    /// The addresses of the account the message arrived in, so the card can
-    /// find the user among the guests and call them "You".
-    pub me: Vec<String>,
-    /// Where the event sits in the calendar's copy on this computer, once
-    /// the thread run has looked. `None` until then, and for an event the
-    /// copy lacks.
-    pub on_calendar: Option<Spot>,
-}
-
-impl Showing {
-    /// The address an answer goes out as: the one the invitation reached,
-    /// under the name the organizer put on the guest list, so a reply
-    /// matches the guest it answers for. An invitation that lists none of
-    /// the account's addresses answers as the account itself.
-    pub fn answering_as(&self) -> Option<Address> {
-        let guest = self.invitation.me(&self.me);
-        Some(Address {
-            name: guest.and_then(|guest| guest.who.name.clone()),
-            email: match guest {
-                Some(guest) => guest.who.email.clone(),
-                None => self.me.first()?.clone(),
-            },
-        })
-    }
 }
 
 /// One line of the guest list.
@@ -214,6 +163,8 @@ pub struct EventCard {
     /// series. It appears for an invitation to one occurrence of a
     /// repeating event and stays hidden for every other.
     reach: gtk::Box,
+    /// The This Event button, which each new invitation sets again.
+    this_one: gtk::ToggleButton,
     /// Which of the two the answer buttons will send. It opens on this
     /// occurrence, which is what the organizer asked about.
     scope: Cell<Scope>,
@@ -609,6 +560,7 @@ impl EventCard {
             act: Rc::clone(&on_action),
             access,
             reach,
+            this_one: this_one.clone(),
             scope: Cell::new(Scope::Occurrence),
             went,
             showing: RefCell::new(None),
@@ -692,10 +644,19 @@ impl EventCard {
             .borrow()
             .as_ref()
             .is_some_and(|shown| shown.invitation.uid == showing.invitation.uid);
+        let same_date = self.showing.borrow().as_ref().is_some_and(|shown| {
+            shown.invitation.occurrence.as_ref().map(|o| &o.written)
+                == showing.invitation.occurrence.as_ref().map(|o| &o.written)
+        });
         if !same {
             self.note.set_text("");
             self.note_opened.set(false);
             self.targets.borrow_mut().clear();
+        }
+        // The chooser opens on this occurrence, which is what the
+        // organizer asked about, for each invitation the card shows.
+        if !same || !same_date {
+            self.this_one.set_active(true);
         }
         self.draw(&showing);
         *self.showing.borrow_mut() = Some(showing);
@@ -1111,8 +1072,9 @@ impl EventCard {
             .set_css_classes(&["invitation-news", news_tone(showing)]);
 
         // A cancellation and a reply from somebody else are news, not a
-        // question, so neither gets answer buttons.
-        let answerable = event.card() == Card::Answer;
+        // question, so neither gets answer buttons. Nor does an invitation
+        // the user sent: nobody answers their own meeting.
+        let answerable = event.card() == Card::Answer && !sent_by_me(showing);
         self.answers.set_visible(answerable);
         // The note opens from Add a Note and stays open for this
         // invitation, through a redraw, as it does while it holds words.
@@ -1334,6 +1296,16 @@ fn clash(busy: &[String]) -> Option<String> {
     })
 }
 
+/// Whether the organizer is one of the account's own addresses.
+fn sent_by_me(showing: &Showing) -> bool {
+    showing.invitation.organizer.as_ref().is_some_and(|who| {
+        showing
+            .me
+            .iter()
+            .any(|mine| mine.eq_ignore_ascii_case(&who.email))
+    })
+}
+
 /// "Priya Raman, organizer", or nothing when the organizer is missing.
 fn organizer_line(event: &Invitation) -> Option<String> {
     let who = event.organizer.as_ref()?;
@@ -1501,6 +1473,14 @@ fn news(showing: &Showing, now: chrono::DateTime<Local>) -> Option<String> {
         Some(Change::Updated) => Some(gettext("The organizer changed this meeting")),
         Some(Change::Cancelled) => Some(gettext("The organizer canceled this meeting")),
         None if showing.invitation.cancelled() => Some(gettext("This meeting is canceled")),
+        None if showing.invitation.method == Method::Counter => {
+            showing.invitation.guests.first().map(|guest| {
+                fill(
+                    &gettext("{name} proposed this time"),
+                    &[("name", guest.who.display())],
+                )
+            })
+        }
         None if showing.invitation.method == Method::Reply => None,
         None => None,
     }
@@ -1645,6 +1625,14 @@ mod tests {
             start: 1_718_010_000_000,
         });
         assert_eq!(calendar_button(&showing), CalendarButton::Show);
+    }
+
+    #[test]
+    fn an_invitation_from_one_of_my_own_addresses_is_not_answerable() {
+        let mut mine = showing("REQUEST", &[]);
+        assert!(!sent_by_me(&mine));
+        mine.me.push("PRIYA@example.com".to_string());
+        assert!(sent_by_me(&mine));
     }
 
     #[test]
@@ -1841,5 +1829,49 @@ mod tests {
         assert!(offered[2].1 > offered[1].1);
         assert!(offered[3].1 > offered[2].1);
         assert!(nearby(EpochMillis::MAX).is_empty());
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+
+    pub fn run() {
+        the_chooser_starts_on_this_event_for_each_invitation();
+    }
+
+    fn one_date_of(uid: &str) -> Showing {
+        let ics = format!(
+            "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:{uid}\r\n\
+             RECURRENCE-ID:20260310T090000Z\r\nSUMMARY:Stand-up\r\nDTSTART:20260310T090000Z\r\n\
+             ORGANIZER:mailto:priya@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        );
+        Showing {
+            message_id: uid.to_string(),
+            invitation: mailrs_domain::invitation::read(&ics).expect("an invitation"),
+            also: Vec::new(),
+            change: None,
+            answer: None,
+            me: Vec::new(),
+            on_calendar: None,
+        }
+    }
+
+    /// The card is kept for the next invitation of a conversation, and
+    /// All Events from the last one would let a No decline a whole series
+    /// the person never chose.
+    fn the_chooser_starts_on_this_event_for_each_invitation() {
+        let card = EventCard::new(|_| {});
+        card.show(one_date_of("first@example.com"));
+        let every = card
+            .reach
+            .last_child()
+            .and_downcast::<gtk::ToggleButton>()
+            .expect("the All Events button");
+        every.set_active(true);
+        assert_eq!(card.scope(), Scope::Series);
+        card.show(one_date_of("second@example.com"));
+        assert_eq!(card.scope(), Scope::Occurrence);
+        assert!(!every.is_active());
     }
 }

@@ -367,9 +367,13 @@ mod tests {
         let pin = CertificateDer::from_pem_file(certs.stranger()).unwrap();
         let mut roots = rustls::RootCertStore::empty();
         roots.add(root).unwrap();
-        let fallback = rustls::client::WebPkiServerVerifier::builder(std::sync::Arc::new(roots))
-            .build()
-            .unwrap();
+        let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let fallback = rustls::client::WebPkiServerVerifier::builder_with_provider(
+            std::sync::Arc::new(roots),
+            provider,
+        )
+        .build()
+        .unwrap();
         let verifier = super::PinnedLocalCert::with_fallback(pin, fallback);
         let name = ServerName::try_from("localhost").unwrap();
         assert!(
@@ -386,7 +390,10 @@ mod tests {
         };
         let cert = CertificateDer::from_pem_file(certs.root()).unwrap();
         let key = PrivateKeyDer::from_pem_file(certs.root_key()).unwrap();
-        let server = rustls::ServerConfig::builder()
+        let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let server = rustls::ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .unwrap()
             .with_no_client_auth()
             .with_single_cert(vec![cert.clone()], key)
             .unwrap();

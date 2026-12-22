@@ -6,12 +6,76 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use gtk::glib;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::update::State;
 
 pub(crate) const REPOSITORY: &str = "https://github.com/c9dev/penguin-mail";
 pub(crate) const DONATE_URL: &str = "https://github.com/sponsors/g0shed";
+
+/// The icon sets the app draws with, each under its licence. Font Awesome's
+/// licence asks for its credit text to appear, so every row shows its set's
+/// credit line.
+fn credits_dialog() -> adw::Dialog {
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Icon Sets"))
+        .description(gettext(
+            "Penguin Mail can draw its icons in these sets, each used under its own license.",
+        ))
+        .build();
+    // Each set is a row that opens to its full licence text.
+    let row = |title: &str, subtitle: String, text: String| {
+        let expander = adw::ExpanderRow::builder()
+            .title(title)
+            .subtitle(glib::markup_escape_text(&subtitle))
+            .build();
+        if !text.is_empty() {
+            let label = gtk::Label::builder()
+                .label(text)
+                .wrap(true)
+                .selectable(true)
+                .xalign(0.0)
+                .margin_top(8)
+                .margin_bottom(8)
+                .margin_start(12)
+                .margin_end(12)
+                .build();
+            label.add_css_class("caption");
+            label.add_css_class("monospace");
+            expander.add_row(
+                &gtk::ListBoxRow::builder()
+                    .activatable(false)
+                    .child(&label)
+                    .build(),
+            );
+        }
+        group.add(&expander);
+    };
+    row(
+        "Adwaita",
+        "GNOME Project, LGPL-3.0-or-later or CC BY-SA 3.0".into(),
+        String::new(),
+    );
+    for style in crate::icon_theme::bundled() {
+        row(
+            style.label,
+            format!("{}. {}", style.licence, style.credit),
+            crate::icon_theme::licence_text(style),
+        );
+    }
+    let page = adw::PreferencesPage::new();
+    page.add(&group);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_content(Some(&page));
+    adw::Dialog::builder()
+        .title(gettext("Credits"))
+        .content_width(460)
+        .content_height(560)
+        .child(&view)
+        .build()
+}
 
 /// The OS this build runs on, named in the About window's one-line
 /// description. A proper noun: translators keep it as it is.
@@ -35,7 +99,12 @@ pub struct About {
 }
 
 impl About {
-    pub fn new(can_update: bool, store: &std::path::Path, kept_here: &[String]) -> Rc<About> {
+    pub fn new(
+        can_update: bool,
+        store: &std::path::Path,
+        kept_here: &[String],
+        season: Option<mailrs_client::seasonal::Holiday>,
+    ) -> Rc<About> {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
@@ -45,11 +114,13 @@ impl About {
             .margin_end(24)
             .build();
 
-        let icon = gtk::Image::builder()
-            .icon_name(crate::APP_ID)
-            .pixel_size(128)
-            .margin_bottom(12)
-            .build();
+        // The hatted mark in season, drawn from the same art as the tray's.
+        let icon = match season {
+            Some(holiday) => super::seasonal::icon_image(holiday, 128),
+            None => gtk::Image::builder().icon_name(crate::APP_ID).build(),
+        };
+        icon.set_pixel_size(128);
+        icon.set_margin_bottom(12);
         icon.add_css_class("icon-dropshadow");
         icon.set_accessible_role(gtk::AccessibleRole::Presentation);
         content.append(&icon);
@@ -76,7 +147,7 @@ impl About {
         content.append(&version);
         // A copy that dnf or a store updates has no update button, so it
         // says who updates it.
-        if let Some(updater) = crate::packaging::BUILT_FOR.updated_by() {
+        if let Some(updater) = mailrs_client::packaging::BUILT_FOR.updated_by() {
             let updates = gtk::Label::new(Some(&updater.line()));
             updates.add_css_class("dim-label");
             updates.add_css_class("caption");
@@ -157,6 +228,8 @@ impl About {
         updates.append(&status);
         content.append(&updates);
 
+        // The dialog does not exist yet; the Credits row opens over it.
+        let dialog_slot: Rc<glib::WeakRef<adw::Dialog>> = Rc::default();
         let links = gtk::ListBox::builder()
             .selection_mode(gtk::SelectionMode::None)
             .margin_top(24)
@@ -193,6 +266,19 @@ impl About {
             None,
             format!("{REPOSITORY}/issues/new/choose"),
         );
+        let credits = adw::ActionRow::builder()
+            .title(gettext("Credits"))
+            .subtitle(gettext("Icon sets and their licenses"))
+            .activatable(true)
+            .build();
+        credits.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        let about = dialog_slot.clone();
+        credits.connect_activated(move |_| {
+            if let Some(parent) = about.upgrade() {
+                credits_dialog().present(Some(&parent));
+            }
+        });
+        links.append(&credits);
         link(
             gettext("License"),
             Some("GPL-3.0-or-later"),
@@ -216,6 +302,7 @@ impl About {
             .child(&view)
             .build();
 
+        dialog_slot.set(Some(&dialog));
         Rc::new(About {
             dialog,
             updates,

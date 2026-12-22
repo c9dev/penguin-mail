@@ -103,7 +103,9 @@ pub fn prepare() {
             .and_then(|name| name.strip_prefix("penguin-mail-webview2-"))
             .and_then(|rest| rest.trim_start_matches("unsub-").split('-').next())
             .and_then(|digits| digits.parse::<u32>().ok());
-        if pid.is_some_and(|pid| pid != std::process::id() && !crate::demo::folder::alive(pid)) {
+        if pid.is_some_and(|pid| {
+            pid != std::process::id() && !mailrs_client::demo::folder::alive(pid)
+        }) {
             // A folder a live browser still holds stays; the next start retries.
             let _ = std::fs::remove_dir_all(entry.path());
         }
@@ -123,8 +125,19 @@ impl WeakWebView {
     }
 }
 
-/// `NavigateToString` refuses documents over 2 MB (`2 * 1024 * 1024` bytes).
-const NAVIGATE_TO_STRING_CAP: usize = 2 * 1024 * 1024;
+use super::windows_rules::{self, Failed, served_from_address};
+
+// The rules read the kinds as numbers; these are the SDK's own.
+const _: () = {
+    assert!(
+        COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED.0
+            == windows_rules::BROWSER_PROCESS_EXITED
+    );
+    assert!(
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED.0
+            == windows_rules::RENDER_PROCESS_EXITED
+    );
+};
 /// The address a page over that cap is served from, through `resource`.
 const PAGE_URL: &str = "https://penguin-mail.invalid/page";
 
@@ -385,7 +398,9 @@ impl Inner {
         // rechecking itself: the paint clock may have gone quiet right
         // after an overlay left, and the cut or hidden state would
         // otherwise never undo.
-        if !(visible && rect == full) && !self.retry.replace(true) {
+        if windows_rules::rechecks(self.anchor.is_mapped(), visible && rect == full)
+            && !self.retry.replace(true)
+        {
             let me = self.me.borrow().clone();
             glib::timeout_add_local_once(std::time::Duration::from_millis(100), move || {
                 if let Some(inner) = me.upgrade() {
@@ -684,6 +699,33 @@ fn hwnd(anchor: &gtk::Widget) -> Option<HWND> {
     Some(HWND(surface.handle().0))
 }
 
+/// Makes the page's controller again after the browser process ended. The
+/// environment goes too, when it is the one that ended: every page shares
+/// it, so the first to hear makes a new one and the rest wait for it.
+/// Calls the page was given meanwhile queue until the new controller is
+/// up, and so does the redraw.
+fn rebuild(inner: &Rc<Inner>) {
+    let Some(dead) = inner.core.borrow_mut().take() else {
+        return;
+    };
+    unsafe {
+        let _ = dead.controller.Close();
+    }
+    ENVIRONMENT.with(|cell| {
+        let mut cell = cell.borrow_mut();
+        if matches!(&*cell, Env::Ready(found) if found.as_raw() == dead.env.as_raw()) {
+            *cell = Env::Waiting(Vec::new());
+        }
+    });
+    let page = Rc::downgrade(inner);
+    inner.with_core(move |_| {
+        if let Some(inner) = page.upgrade() {
+            inner.crashed();
+        }
+    });
+    create(&Rc::downgrade(inner));
+}
+
 /// Builds the page's controller once the anchor owns a surface and the
 /// environment exists.
 fn create(inner: &Weak<Inner>) {
@@ -873,11 +915,21 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
         let _ = web.add_NavigationCompleted(&handler, &mut token);
 
         let page = Rc::downgrade(inner);
-        let handler = ProcessFailedEventHandler::create(Box::new(move |_, _| {
-            // A browser-process exit takes every page; a render exit takes
-            // this one. Both read as a crash to the app.
-            if let Some(inner) = page.upgrade() {
-                inner.crashed();
+        let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+            let Some(inner) = page.upgrade() else {
+                return Ok(());
+            };
+            let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+            if let Some(args) = args {
+                let _ = args.ProcessFailedKind(&mut kind);
+            }
+            match windows_rules::after(kind.0) {
+                // A browser exit takes every page and closes the
+                // controller, which cannot draw again: make a new one.
+                Failed::Rebuild => rebuild(&inner),
+                // A render exit takes this page; the app draws it again.
+                Failed::Redraw => inner.crashed(),
+                Failed::Ignore => {}
             }
             Ok(())
         }));
@@ -914,9 +966,20 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
 
         // No popups, no new windows, no permissions: a mail page wants
         // none of them.
+        // A middle click or Ctrl+click asks for a new window; the address
+        // goes where an ordinary click's does.
+        let page = Rc::downgrade(inner);
         let handler = NewWindowRequestedEventHandler::create(Box::new(move |_, args| {
             if let Some(args) = args {
                 let _ = args.SetHandled(true);
+                if let Some(inner) = page.upgrade() {
+                    let mut raw = OwnedText::default();
+                    let _ = args.Uri(raw.out());
+                    let uri = raw.read().unwrap_or_default();
+                    if !uri.is_empty() {
+                        inner.navigated(&uri);
+                    }
+                }
             }
             Ok(())
         }));
@@ -1165,7 +1228,7 @@ impl WebView {
             // shortcut: an oversized page loads from an https origin, not
             // about:blank, so its CSP is all that limits it; move to a
             // virtual host mapping if that origin ever matters.
-            let big = html.len() > NAVIGATE_TO_STRING_CAP;
+            let big = served_from_address(html.len());
             *inner.big_page.borrow_mut() = big.then(|| Rc::from(html.as_str()));
             let result = if big {
                 core.web.Navigate(&HSTRING::from(PAGE_URL))

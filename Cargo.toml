@@ -4,7 +4,7 @@ members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "ews", "discover",
 exclude = ["vendor/ksni", "vendor/zbus"]
 
 [workspace.package]
-version = "1.1.1"
+version = "1.1.2"
 edition = "2024"
 rust-version = "1.98"
 license = "GPL-3.0-or-later"
@@ -53,7 +53,7 @@ dirs = "7.0.0"
 encodify = "1.0.3"
 # Thunderbird's Exchange Web Services types (MPL-2.0); mailrs-ews sends
 # them over its own connection.
-ews = "0.1.2"
+ews = "0.2.0"
 encoding_rs = "0.8.44"
 futures = "0.3.34"
 # A `.pkpass` is a zip of a few small files; mime reads its `pass.json`
@@ -78,7 +78,7 @@ icalendar = "0.17.17"
 keyring = "4.2.0"
 # SMTP submission. Only the protocol: this crate dials and runs TLS itself,
 # so lettre brings no TLS stack, and without `hostname` no host name.
-lettre = { version = "0.11.25", default-features = false, features = ["smtp-transport", "tokio1"] }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "tokio1"] }
 libc = "0.2.191"
 ksni = "0.3.6"
 mail-builder = "2.0.1"
@@ -87,6 +87,7 @@ notify-rust = "4.19.0"
 # Secrets through the Secret portal, for a Flatpak build; a build outside
 # one keeps using `keyring`, which oo7 never touches then.
 oo7 = "0.7.3"
+png = "0.18.1"
 # The Public Suffix List, compiled in, so discovery can tell a registrable
 # domain from a suffix such as `co.uk` without asking anyone.
 psl = "2.1.269"
@@ -101,13 +102,14 @@ reqwest = { version = "0.13.5", features = ["json", "form", "query", "stream"] }
 # Reads autoconfig files. It refuses a document type declaration, so a file
 # cannot expand entities.
 roxmltree = "0.21.2"
-rusqlite = { version = "0.43.0", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 # reqwest already brings both; discovery's probe uses them directly, with
 # the platform's certificate store.
 rustls = "0.23.47"
 rustls-platform-verifier = "0.7.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+serde_path_to_error = "0.1.20"
 sha2 = "0.11.3"
 spellbook = "0.4.2"
 tempfile = "3.27.0"

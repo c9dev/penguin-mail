@@ -16,6 +16,7 @@ mod folder;
 pub mod invitation;
 mod location;
 pub mod mailbox;
+pub mod net;
 pub mod query;
 pub mod security;
 pub mod sign_in_page;
@@ -127,9 +128,20 @@ pub struct Account {
     /// comes from its provider.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_name: Option<String>,
+    /// A Google account added for its calendar and contacts beside a mail
+    /// account at the same address. It never reads or sends mail, so every
+    /// mail path leaves it out and a lookup by address finds the other one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub mail_off: bool,
 }
 
 impl Account {
+    /// Whether the account reads and sends mail: its provider carries mail
+    /// and the person did not add it for its calendar alone.
+    pub fn serves_mail(&self) -> bool {
+        self.provider.serves_mail() && !self.mail_off
+    }
+
     /// Who serves the account's mail, in the words the window and the
     /// assistant use: "Gmail", or the provider an IMAP account was added
     /// under. A brand, so it is not translated.
@@ -147,7 +159,18 @@ impl Account {
 pub fn mail_accounts(accounts: &[Account]) -> Vec<Account> {
     accounts
         .iter()
-        .filter(|account| account.provider.serves_mail())
+        .filter(|account| account.serves_mail())
+        .cloned()
+        .collect()
+}
+
+/// The accounts the person signed in to: every one but the holder of the
+/// calendars subscribed to by link ([`Provider::Feeds`]). Preferences, the
+/// account pickers and the assistant list these.
+pub fn signed_in_accounts(accounts: &[Account]) -> Vec<Account> {
+    accounts
+        .iter()
+        .filter(|account| account.provider.is_account())
         .cloned()
         .collect()
 }
@@ -686,6 +709,11 @@ pub struct Provenance {
     /// each header kind. None means an older cache has not read them yet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivered_to: Option<Vec<String>>,
+    /// The addresses of the `Reply-To` header, which a reply goes to in
+    /// place of the sender. `None` means an older cache has not read it
+    /// yet; `Some` with nothing in it means the header named no address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<Vec<Address>>,
     /// The domain that handed the message over, from the envelope sender
     /// or from SPF.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -739,12 +767,26 @@ impl Provenance {
         self.delivered_to.as_deref().unwrap_or_default()
     }
 
+    /// Whether the outer headers a cache may predate, the delivery
+    /// addresses and `Reply-To`, were read.
+    pub fn outer_headers_read(&self) -> bool {
+        self.delivered_to.is_some() && self.reply_to.is_some()
+    }
+
+    /// Takes those headers from `fresh`, which read them from the whole
+    /// message, and keeps the rest.
+    pub fn take_outer_headers(&mut self, fresh: &Provenance) {
+        self.delivered_to.clone_from(&fresh.delivered_to);
+        self.reply_to.clone_from(&fresh.reply_to);
+    }
+
     /// Whether there is no provenance or delivery-header cache state to store.
     pub fn is_empty(&self) -> bool {
         self.mailed_by.is_none()
             && self.signed_by.is_none()
             && self.encrypted.is_none()
             && self.delivered_to.is_none()
+            && self.reply_to.is_none()
             && self.authentication.is_none()
     }
 }
@@ -794,6 +836,30 @@ pub struct MessageBody {
     /// The receipt this message is, when it is one.
     #[serde(default)]
     pub read_report: Option<ReadReport>,
+}
+
+impl MessageBody {
+    /// The places in `attachments` of the files a forward or a reopened
+    /// draft sends on. A file inside an attached message (its part path
+    /// starts with that message's and a dot) travels in the message's own
+    /// file, so listing it again would send it twice.
+    pub fn files_to_carry(&self) -> Vec<usize> {
+        let messages: Vec<&str> = self
+            .attachments
+            .iter()
+            .filter(|a| a.mime_type == "message/rfc822")
+            .map(|a| a.part_id.as_str())
+            .collect();
+        (0..self.attachments.len())
+            .filter(|&i| {
+                let part = self.attachments[i].part_id.as_str();
+                !messages.iter().any(|m| {
+                    part.strip_prefix(m)
+                        .is_some_and(|rest| rest.starts_with('.'))
+                })
+            })
+            .collect()
+    }
 }
 
 /// What a message arrived wrapped in: a signature beside the message, or
@@ -878,11 +944,19 @@ pub struct Filter {
     /// again from the Rules dialog turns it back on.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub off: bool,
+    /// Rules after this one leave a message it matched alone. Only
+    /// Outlook's "stop processing more rules" says so; no other kind of
+    /// rule stops the ones after it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stop_processing: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FilterCriteria {
+    /// A sender's domain, matched on its label boundary rather than as text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sender_domain: Option<SenderDomain>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -908,6 +982,46 @@ pub struct FilterCriteria {
     /// as Gmail sends it, since the app only carries it over on an edit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size_comparison: Option<String>,
+}
+
+/// A sender domain and whether its child domains also match.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SenderDomain {
+    pub domain: String,
+    pub include_subdomains: bool,
+}
+
+impl SenderDomain {
+    pub fn parse(domain: &str, include_subdomains: bool) -> Option<Self> {
+        let domain = domain.trim().to_ascii_lowercase();
+        let valid = !domain.is_empty()
+            && domain.len() <= 253
+            && domain.split('.').all(|label| {
+                !label.is_empty()
+                    && label.len() <= 63
+                    && !label.starts_with('-')
+                    && !label.ends_with('-')
+                    && label
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            });
+        valid.then_some(Self {
+            domain,
+            include_subdomains,
+        })
+    }
+
+    pub fn matches(&self, email: &str) -> bool {
+        let Some(wanted) = Self::parse(&self.domain, self.include_subdomains) else {
+            return false;
+        };
+        let Some((_, domain)) = email.rsplit_once('@') else {
+            return false;
+        };
+        let domain = domain.to_ascii_lowercase();
+        domain == wanted.domain
+            || (wanted.include_subdomains && domain.ends_with(&format!(".{}", wanted.domain)))
+    }
 }
 
 /// What a rule does to the mail it matches, in mail sets: the sets it
@@ -940,6 +1054,7 @@ impl Filter {
             },
             read_only: false,
             off: false,
+            stop_processing: false,
         }
     }
 }
@@ -1106,6 +1221,7 @@ pub(crate) mod tests {
     #[test]
     fn an_account_names_who_serves_it() {
         let gmail = crate::Account {
+            mail_off: false,
             id: 1,
             email: "me@gmail.com".into(),
             state: crate::AccountState::Ok,
@@ -1129,6 +1245,7 @@ pub(crate) mod tests {
     #[test]
     fn mail_accounts_leave_out_a_calendar_account_and_keep_the_order() {
         let account = |id, provider| crate::Account {
+            mail_off: false,
             id,
             email: format!("{id}@example.org"),
             state: crate::AccountState::Ok,

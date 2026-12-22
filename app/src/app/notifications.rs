@@ -4,13 +4,15 @@
 use gtk::gio;
 use serde::{Deserialize, Serialize};
 
-use crate::event_reminders::notice as reminder;
-use crate::notify;
+use mailrs_client::event_reminders::notice as reminder;
+use mailrs_client::notify;
 
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
 use macos::Desktop;
+#[cfg(any(windows, test))]
+mod toast_text;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
@@ -78,6 +80,25 @@ impl Notifications {
         }
     }
 
+    /// Posts a task's reminder, with Mark Done and Snooze, and says whether
+    /// the desktop accepted it. A click opens the task.
+    pub async fn task_reminder(&self, id: i64, title: &str, body: &str) -> bool {
+        let actions = Actions {
+            open: Some(Action::OpenTask),
+            shows: None,
+            target: id.to_string(),
+            buttons: vec![Action::TaskDone, Action::TaskSnooze],
+        };
+        let key = format!("task-{id}");
+        #[cfg(not(any(target_os = "macos", windows)))]
+        return self.0.post_checked(&key, title, "", body, actions).await;
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            self.0.post(&key, title, "", body, actions);
+            true
+        }
+    }
+
     pub fn withdraw(&self, id: &str) {
         self.0.withdraw(id);
     }
@@ -90,6 +111,9 @@ enum Action {
     OpenEvent,
     Join,
     Snooze,
+    OpenTask,
+    TaskDone,
+    TaskSnooze,
 }
 
 impl Action {
@@ -97,8 +121,11 @@ impl Action {
         match self {
             Self::Mail(button) => button.label(),
             Self::Join => reminder::Button::Join.label(),
-            Self::Snooze => reminder::Button::Snooze.label(),
-            Self::OpenMail | Self::OpenEvent => unreachable!("opening is not a button"),
+            Self::Snooze | Self::TaskSnooze => reminder::Button::Snooze.label(),
+            Self::TaskDone => mailrs_domain::translate::gettext("Mark Done"),
+            Self::OpenMail | Self::OpenEvent | Self::OpenTask => {
+                unreachable!("opening is not a button")
+            }
         }
     }
 
@@ -109,6 +136,9 @@ impl Action {
             Self::OpenEvent => (reminder::SHOW_EVENT, target.to_string()),
             Self::Join => (reminder::Button::Join.action(), target.to_string()),
             Self::Snooze => (reminder::Button::Snooze.action(), target.to_string()),
+            Self::OpenTask => ("show-task", target.to_string()),
+            Self::TaskDone => ("done-task", target.to_string()),
+            Self::TaskSnooze => ("snooze-task", target.to_string()),
         }
     }
 }

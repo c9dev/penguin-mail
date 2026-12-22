@@ -388,8 +388,8 @@ remove the override once the account is added.
 
 ## Building your own copy
 
-A build signs in to Google or Microsoft only when it was compiled with the
-project's client, from these variables:
+A build signs in to Google only when it was compiled with the project's
+client, from these variables:
 
 - `PENGUIN_MAIL_GOOGLE_CLIENT_ID`
 - `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET`
@@ -401,7 +401,9 @@ The release workflow takes them from the secrets
 read them from `packaging/secrets.env` when that file exists. A copy built
 without them works in every other way and says so when you try to add a
 Google account.
-A copy built without the Microsoft one hides Microsoft in Add Account.
+Without `PENGUIN_MAIL_MICROSOFT_CLIENT_ID`, a build signs in to Microsoft
+with the project's client from `graph/microsoft-client-id`. It is a public
+client with no secret.
 
 To build with a client of your own instead, make one as
 [Your own Google client](#your-own-google-client) says, and put its ID and
@@ -443,17 +445,19 @@ says what kind they are (`packaging-rpm`, `packaging-debian`,
 Ubuntu .deb and tarball; a Debian 13 .deb is built with
 `scripts/package-debian.sh` and updated by hand).
 The macOS app uses the native build. Its WebKit view and app menu use macOS
-instead of Linux's WebKitGTK and tray.
+instead of Linux's WebKitGTK and tray. The Windows installer sets up a
+per-user copy; a Scoop bucket in the same repository installs and updates
+it with `scoop update penguin-mail`.
 
-| | .deb | rpm | Arch | Flatpak | Snap | macOS app |
-|---|---|---|---|---|---|---|
-| Updates | Install in the app, or the apt repository | the dnf repository | pacman, by hand | the Flatpak remote | Snap Store | replace the app from a release zip |
-| GnuPG | system | system | system | runtime's `gpg`, on `~/.gnupg` | snap's `gpg`, on a keyring inside the snap | install separately |
-| Assistant skills | yes | yes | yes | no | no | no |
-| Claude Code | yes | yes | yes | no | [separate setup](assistant.md#claude-code-in-the-snap) | if available on the app's PATH |
-| MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH |
-| Tray icon | yes | yes | yes | yes | yes | no |
-| Start at login | autostart file | autostart file | autostart file | Background portal | snapd autostart | no |
+| | .deb | rpm | Arch | Flatpak | Snap | macOS app | Windows |
+|---|---|---|---|---|---|---|---|
+| Updates | Install in the app, or the apt repository | the dnf repository | pacman, by hand | the Flatpak remote | Snap Store | `brew upgrade`, or replace the app from a release zip | Install in the app, or `scoop update` |
+| GnuPG | system | system | system | runtime's `gpg`, on `~/.gnupg` | snap's `gpg`, on a keyring inside the snap | install separately | Gpg4win's, optional |
+| Assistant skills | yes | yes | yes | no | no | no | yes |
+| Claude Code | yes | yes | yes | no | [separate setup](assistant.md#claude-code-in-the-snap) | if available on the app's PATH | yes |
+| MCP servers run as a command | yes | yes | yes | no | no | if available on the app's PATH | yes |
+| Tray icon | yes | yes | yes | yes | yes | no | yes |
+| Start at login | autostart file | autostart file | autostart file | Background portal | snapd autostart | no | a registry entry the app writes |
 
 - **Updates.** The .deb checks GitHub once a day and offers Install,
   which downloads the new .deb and installs it through apt; `apt upgrade`
@@ -463,9 +467,14 @@ instead of Linux's WebKitGTK and tray.
   repository yet, so that means downloading and installing the new
   `.pkg.tar.zst` by hand; see `packaging/aur/PKGBUILD` for what an AUR
   package would add. The Flatpak gets updates from its remote, and the
-  snap from the Snap Store. On macOS, download the next zip from the
+  snap from the Snap Store. On macOS, a copy from the Homebrew tap
+  updates with `brew upgrade penguin-mail`, and a copy from a zip updates
+  by downloading the next zip from the
   [releases page](https://github.com/c9dev/penguin-mail/releases/latest)
-  and replace `Penguin Mail.app`. Preferences and the About window say
+  and replacing `Penguin Mail.app`. On Windows, the same two paths update
+  the app; a copy installed with `scoop bucket add penguin-mail
+  https://github.com/c9dev/penguin-mail` also updates with
+  `scoop update penguin-mail`. Preferences and the About window say
   which update method applies to the Linux packages.
 - **GnuPG.** The Flatpak reaches two places for signing and encryption:
   `~/.gnupg`, read and written, and the gpg-agent socket folder under
@@ -499,7 +508,7 @@ instead of Linux's WebKitGTK and tray.
   Anthropic API, and MCP servers you reach by address work in every
   package. On macOS, install command-line programs separately and make
   them available on the app's PATH.
-- **AppImage.** The x86_64 AppImage carries the current app and its runtime
+- **AppImage.** The AppImage, for x86_64 and arm64 (aarch64), carries the current app and its runtime
   for Ubuntu 22.04 and newer, and Debian 13. It keeps WebKit and image-loader
   sandboxes enabled and uses your desktop's services and GnuPG. On Ubuntu
   24.04 it shows a command to run once, which lets it start those sandboxes.
@@ -556,3 +565,40 @@ Use the save button beside an attachment to choose its filename and destination.
 The desktop file chooser grants Flatpak access to the selected file. Opening
 an attachment uses the system's default application for its type. A picture's
 **Open in Another Program** button opens the desktop's application chooser.
+
+## Spelling
+
+Penguin Mail checks spelling with Hunspell dictionaries: a pair of files
+named after the language, such as `en_US.aff` and `en_US.dic`. It looks for
+them in these folders, in this order:
+
+1. the folders in `$DICPATH`
+2. `~/.local/share/hunspell`
+3. on Windows, `share\hunspell` in the folder Penguin Mail is installed in
+4. `/usr/share/hunspell`
+5. `/usr/share/myspell/dicts`
+
+With the `.deb`, rpm or Arch package, install your distribution's
+dictionary package, then open a new message:
+
+- Debian and Ubuntu: `sudo apt install hunspell-en-us` (or `hunspell-pt-pt`, `hunspell-es`, ...)
+- Fedora: `sudo dnf install hunspell-en-US`
+- Arch: `sudo pacman -S hunspell-en_us`
+
+On a Mac, or for a language your distribution doesn't package, put the two
+files in `~/.local/share/hunspell/`. The
+[LibreOffice dictionaries](https://github.com/LibreOffice/dictionaries)
+repository has them for most languages: for English, take `en/en_US.aff`
+and `en/en_US.dic`.
+
+The Flatpak can't see those folders on its own. Put the files in
+`~/.local/share/hunspell` and let the app read that folder:
+
+```sh
+flatpak override --user --filesystem=~/.local/share/hunspell:ro \
+  --env=DICPATH=$HOME/.local/share/hunspell io.github.c9dev.penguin-mail
+```
+
+Preferences > Writing > Spelling lists the dictionaries Penguin Mail found
+and picks the language per account. If none are installed, it says so
+there.

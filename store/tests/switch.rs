@@ -241,6 +241,7 @@ fn a_local_rule_files_into_the_same_folder_after_the_switch() {
         },
         read_only: false,
         off: false,
+        stop_processing: false,
     };
     local_rules::add(&conn, account, &rule).unwrap();
     adopt(&mut conn, account, &adoption());

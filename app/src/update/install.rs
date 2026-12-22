@@ -6,7 +6,7 @@ use std::process::Stdio;
 use sha2::{Digest, Sha256};
 
 use super::version::{Method, Version};
-use crate::packaging::Packaging;
+use mailrs_client::packaging::Packaging;
 
 /// How this copy updates itself, or None when it does not. The rpm, a
 /// Flatpak and a snap leave it to dnf or their store. Otherwise the
@@ -55,12 +55,43 @@ fn windows_method(exe: &Path) -> Option<Method> {
     }
 }
 
-/// Where the files of the update to `version` are kept while it installs.
-pub fn work_dir(version: Version) -> PathBuf {
+/// Where the update files of every version are kept.
+fn update_dir() -> PathBuf {
     gtk::glib::user_cache_dir()
         .join(mailrs_sync::config::DIR_NAME)
         .join("update")
-        .join(version.to_string())
+}
+
+/// Where the files of the update to `version` are kept while it installs.
+pub fn work_dir(version: Version) -> PathBuf {
+    update_dir().join(version.to_string())
+}
+
+/// Removes the update folders of versions older than `running`: each one
+/// holds a package and its unpacked tree, tens of megabytes, and nothing
+/// else removes them. A newer folder is an update that did not go in, and
+/// its log says why.
+pub fn clear_old(running: Version) {
+    clear_old_in(&update_dir(), running);
+}
+
+fn clear_old_in(root: &Path, running: Version) {
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let old = name
+            .to_str()
+            .and_then(Version::parse)
+            .is_some_and(|version| version < running);
+        if !old || !entry.path().is_dir() {
+            continue;
+        }
+        if let Err(err) = std::fs::remove_dir_all(entry.path()) {
+            tracing::info!(error = %err, folder = ?name, "could not remove an old update");
+        }
+    }
 }
 
 /// The command that installs the downloaded `setup` over this copy without
@@ -93,8 +124,9 @@ pub fn expected_sum(sums: &str, file: &str) -> Option<String> {
     })
 }
 
-/// Refuses a download whose bytes do not hash to what the release lists.
-pub fn verify(path: &Path, sums: &str, file: &str) -> Result<(), String> {
+/// Refuses a download whose bytes do not hash to what the release lists,
+/// and gives back the hash it matched, which the root side checks again.
+pub fn verify(path: &Path, sums: &str, file: &str) -> Result<String, String> {
     let expected =
         expected_sum(sums, file).ok_or_else(|| format!("SHA256SUMS does not list {file}"))?;
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
@@ -103,7 +135,7 @@ pub fn verify(path: &Path, sums: &str, file: &str) -> Result<(), String> {
         .map(|b| format!("{b:02x}"))
         .collect();
     if actual == expected {
-        Ok(())
+        Ok(actual)
     } else {
         Err(format!("{file} does not match its checksum"))
     }
@@ -115,6 +147,28 @@ pub struct Failed {
     pub reason: String,
     pub log: PathBuf,
 }
+
+/// What pkexec runs as root for a .deb, with the checked hash as `$1` and
+/// the package as `$2`. The file sits in a folder its owner can change
+/// while the password prompt is up, so root copies it into a folder only
+/// root can write, hashes that copy, and installs the copy only if the
+/// hash is the one that was checked. It reads nothing from the
+/// environment: the commands are found on a fixed path, and the
+/// two arguments are the only input. `APT` is the apt-get to run.
+const ROOT_SCRIPT: &str = r#"set -eu
+umask 077
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+dir=$(mktemp -d /var/tmp/penguin-mail-update.XXXXXX)
+trap 'rm -rf "$dir"' EXIT
+cp -- "$2" "$dir/package.deb"
+sum=$(sha256sum "$dir/package.deb")
+[ "${sum%% *}" = "$1" ] || { echo "the package changed after it was checked" >&2; exit 3; }
+chmod 711 "$dir"
+chmod 644 "$dir/package.deb"
+APT install -y "$dir/package.deb""#;
+
+/// The exit status of [`ROOT_SCRIPT`] for a package that changed.
+const PACKAGE_CHANGED: i32 = 3;
 
 /// pkexec exits 126 when the person dismisses the password dialog, and 127
 /// when they may not act as root at all.
@@ -128,6 +182,7 @@ pub async fn run(
     method: &Method,
     version: Version,
     package: &Path,
+    sum: &str,
     work: &Path,
 ) -> Result<(), Failed> {
     // The Windows installer cannot run while this copy does, so it starts
@@ -145,9 +200,21 @@ pub async fn run(
     let output = || out.try_clone().map_err(|e| fail(e.to_string()));
     let mut command = match method {
         Method::Deb => {
-            let mut apt = tokio::process::Command::new("pkexec");
-            apt.args(["apt-get", "install", "-y"]).arg(package);
-            apt
+            // The hash goes to a root shell, so it must be a bare hash.
+            if sum.len() != 64 || !sum.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(fail("the checked hash is not a SHA-256 sum".into()));
+            }
+            let mut pkexec = tokio::process::Command::new("pkexec");
+            pkexec
+                .args([
+                    "/bin/sh",
+                    "-c",
+                    &ROOT_SCRIPT.replace("APT", "apt-get"),
+                    "sh",
+                ])
+                .arg(sum)
+                .arg(package);
+            pkexec
         }
         Method::WindowsInstaller => unreachable!("returned above"),
         Method::Local { prefix } => {
@@ -165,7 +232,7 @@ pub async fn run(
             if !unpacked.success() {
                 return Err(fail(format!("could not unpack {}", package.display())));
             }
-            let tree = work.join(format!("penguin-mail-{version}-x86_64"));
+            let tree = work.join(super::version::tarball_name(&version));
             let mut script = tokio::process::Command::new(tree.join("install-files.sh"));
             script
                 .arg(&tree)
@@ -186,6 +253,9 @@ pub async fn run(
         Some(code) if *method == Method::Deb && PKEXEC_REFUSED.contains(&code) => {
             Err(fail("the password prompt was dismissed".into()))
         }
+        Some(PACKAGE_CHANGED) if *method == Method::Deb => Err(fail(
+            "the package changed after it was checked, so nothing was installed".into(),
+        )),
         _ => Err(fail(format!("the installer stopped with {status}"))),
     }
 }
@@ -193,6 +263,24 @@ pub async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_update_folders_go_and_a_failed_updates_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        for version in ["1.0.8", "1.0.9", "1.1.0", "1.2.0"] {
+            let work = dir.path().join(version);
+            std::fs::create_dir_all(work.join("tree")).unwrap();
+            std::fs::write(work.join("package.deb"), b"x").unwrap();
+        }
+        clear_old_in(dir.path(), Version::parse("1.1.0").unwrap());
+        assert!(!dir.path().join("1.0.8").exists());
+        assert!(!dir.path().join("1.0.9").exists());
+        assert!(dir.path().join("1.1.0/package.deb").exists());
+        assert!(
+            dir.path().join("1.2.0").exists(),
+            "the log of an update that failed stays"
+        );
+    }
 
     #[test]
     fn a_nix_install_never_offers_to_replace_its_store_path() {
@@ -289,11 +377,69 @@ mod tests {
         assert!(verify(&file, good, "missing").is_err());
     }
 
+    /// Runs [`ROOT_SCRIPT`] as the test's user with `sum` as the checked
+    /// hash, over a stand-in for apt-get that records the file it is
+    /// given. `swap` changes the package after the hash was taken, as a
+    /// program with the person's rights could while the prompt is up.
+    #[cfg(unix)]
+    fn root_script_run(sum: &str, swap: bool) -> (Option<i32>, Option<(String, Vec<u8>)>) {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let package = dir.path().join("pkg.deb");
+        std::fs::write(&package, if swap { b"evil!" } else { b"hello" }).unwrap();
+        let (path, bytes) = (dir.path().join("path"), dir.path().join("bytes"));
+        let apt = dir.path().join("apt-get");
+        std::fs::write(
+            &apt,
+            format!(
+                "#!/bin/sh\nprintf '%s' \"$3\" > {}\ncat \"$3\" > {}\n",
+                path.display(),
+                bytes.display()
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&apt, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let status = std::process::Command::new("/bin/sh")
+            .arg("-c")
+            .arg(ROOT_SCRIPT.replace("APT", apt.to_str().unwrap()))
+            .arg("sh")
+            .arg(sum)
+            .arg(&package)
+            .status()
+            .unwrap();
+        let installed = std::fs::read_to_string(&path)
+            .ok()
+            .zip(std::fs::read(&bytes).ok());
+        (status.code(), installed)
+    }
+
+    #[cfg(unix)]
+    const HELLO: &str = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+
+    #[cfg(unix)]
+    #[test]
+    fn root_installs_a_copy_of_the_package_it_hashed() {
+        let (code, installed) = root_script_run(HELLO, false);
+        assert_eq!(code, Some(0));
+        let (path, bytes) = installed.expect("apt-get was run");
+        assert!(path.starts_with("/var/tmp/penguin-mail-update."), "{path}");
+        assert_eq!(bytes, b"hello");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn root_refuses_a_package_swapped_after_the_check() {
+        let (code, installed) = root_script_run(HELLO, true);
+        assert_eq!(code, Some(PACKAGE_CHANGED));
+        assert!(installed.is_none(), "apt-get ran on the swapped package");
+    }
+
     #[cfg(unix)]
     #[tokio::test]
     async fn a_tarball_installs_into_the_prefix_through_its_own_script() {
         let dir = tempfile::tempdir().unwrap();
-        let name = "penguin-mail-9.9.9-x86_64";
+        let name = super::super::version::tarball_name(&Version::parse("9.9.9").unwrap());
+        let name = name.as_str();
         let tree = dir.path().join("src").join(name);
         std::fs::create_dir_all(tree.join("bin")).unwrap();
         std::fs::write(tree.join("bin/penguin-mail"), "new").unwrap();
@@ -326,9 +472,15 @@ mod tests {
         let method = Method::Local {
             prefix: prefix.clone(),
         };
-        run(&method, Version::parse("9.9.9").unwrap(), &package, &work)
-            .await
-            .unwrap();
+        run(
+            &method,
+            Version::parse("9.9.9").unwrap(),
+            &package,
+            "",
+            &work,
+        )
+        .await
+        .unwrap();
         assert_eq!(
             std::fs::read_to_string(prefix.join("bin/penguin-mail")).unwrap(),
             "new"
@@ -453,9 +605,15 @@ mod tests {
         };
         let missing = dir.path().join("nothing.tar.gz");
         let work = dir.path().join("work");
-        let failed = run(&method, Version::parse("9.9.9").unwrap(), &missing, &work)
-            .await
-            .unwrap_err();
+        let failed = run(
+            &method,
+            Version::parse("9.9.9").unwrap(),
+            &missing,
+            "",
+            &work,
+        )
+        .await
+        .unwrap_err();
         assert_eq!(failed.log, work.join("install.log"));
         assert!(failed.reason.contains("could not unpack"));
     }

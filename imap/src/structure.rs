@@ -188,7 +188,7 @@ fn parameter(params: &BodyParams<'_>, name: &str) -> Option<String> {
     params
         .iter()
         .find(|(k, _)| key(k) == name)
-        .map(|(_, value)| encoded_words(value))
+        .map(|(_, value)| encoded_words(&crate::parse::unescaped(value)))
 }
 
 /// An RFC 2231 value from its pieces in order, each marked encoded or

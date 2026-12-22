@@ -7,10 +7,13 @@
 //! source, as it always did, and Format Markdown moves a body from one to
 //! the other.
 
+mod ai;
 mod body_view;
 mod clipboard;
 mod editor;
 mod files;
+#[cfg(test)]
+pub(crate) mod fixes;
 mod pictures;
 mod recipients;
 mod removals;
@@ -33,30 +36,31 @@ use self::saving::Saving;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
-use crate::compose::{
-    Asking, Built, Draft, Forwarded, Gate, OutgoingAttachment, SendWhen, build, format_recipients,
-    gate, html_to_send, is_address, kept_mask, masked_site, new_message_id, off_thread,
-    opening_identity,
-};
-use crate::core::Core;
-use crate::protection::{self, Held, Standard};
-use crate::settings::ComposeFormat;
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
-use mailrs_client::format::{future_date, human_size, send_later_presets};
-use mailrs_client::richtext::{BlockKind, RichBody};
+use mailrs_client::compose::{
+    Asking, Built, Draft, FileBytes, Forwarded, Gate, OutgoingAttachment, SendWhen, build,
+    format_recipients, gate, html_to_send, is_address, kept_mask, masked_site, new_message_id,
+    off_thread, opening_identity,
+};
+use mailrs_client::core::Core;
+use mailrs_client::format::{future_date, human_size, send_later_at, send_later_presets};
+use mailrs_client::protection::{self, Held, Standard};
+use mailrs_client::richtext::{Align, BlockKind, Font, RichBody, SIZES, TypeDefaults, hex_color};
+use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
 use mailrs_domain::Address;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_sync::MailBackend;
 
-pub use crate::compose::Identity;
+pub use mailrs_client::compose::Identity;
 
 /// What the composer needs from the app beyond the draft itself: every
 /// address the accounts send as, the one each account last used, the
 /// dictionaries, and somewhere to report what the writer taught it.
 pub struct Writing {
+    pub ai: Rc<dyn Fn() -> mailrs_client::settings::AiSettings>,
     pub identities: Vec<Identity>,
     /// The expanded signature expected in the draft, for preserving manual edits.
     pub signature: String,
@@ -74,6 +78,9 @@ pub struct Writing {
     /// autosave tick so Preferences reaches windows already open. Off, the
     /// writer saves by hand and the close prompt guards them.
     pub autosave_drafts: Rc<dyn Fn() -> bool>,
+    /// The font, size and color new text is written in, asked each time the
+    /// body is read so Preferences reaches windows already open.
+    pub compose_defaults: Rc<dyn Fn() -> TypeDefaults>,
     /// Start with Sign on.
     pub sign_by_default: bool,
     /// Turn Encrypt on as soon as gpg holds a key for every recipient.
@@ -156,6 +163,7 @@ fn more_menu(template_menu: &gio::Menu, has_engine: bool) -> gio::Menu {
     writing.append_item(&attach);
     writing.append_submenu(Some(&gettext("Templates")), template_menu);
     writing.append(Some(&gettext("Preview")), Some("composer.preview"));
+    writing.append(Some(&gettext("Send as Plain Text")), Some("composer.plain"));
     menu.append_section(None, &writing);
     if has_engine {
         let guarding = gio::Menu::new();
@@ -227,6 +235,7 @@ struct Asked {
 }
 
 pub struct Composer {
+    ai: Rc<dyn Fn() -> mailrs_client::settings::AiSettings>,
     core: Rc<Core>,
     window: adw::Window,
     toasts: adw::ToastOverlay,
@@ -291,8 +300,13 @@ pub struct Composer {
     encrypt: Check,
     /// Under Encrypt in the menu: why it cannot be chosen, while it cannot.
     encrypt_note: gtk::Label,
+    /// Under To: the sender asked for replies to go elsewhere, and this
+    /// reply does.
+    redirect_row: gtk::Box,
+    redirect_note: gtk::Label,
     /// Request Read Receipt, a check item in the More menu.
     receipt: Check,
+    plain: Check,
     /// The More menu beside Send: Templates, Preview, Sign, Encrypt and
     /// Request Read Receipt.
     more_menu: gtk::MenuButton,
@@ -328,6 +342,13 @@ pub struct Composer {
     /// The paragraph style action, whose state marks the cursor's line in
     /// the formatting menu.
     block: RefCell<Option<gio::SimpleAction>>,
+    /// The alignment action and the button whose icon follows it, so the
+    /// bar shows how the line under the cursor sits.
+    align: RefCell<Option<gio::SimpleAction>>,
+    align_button: RefCell<Option<gtk::MenuButton>>,
+    /// The font, size, color and highlight pickers, which Markdown has no
+    /// marks for.
+    color_pickers: RefCell<Vec<gtk::MenuButton>>,
     identities: Vec<Identity>,
     /// Which identity the From row is on, so a change knows what to undo.
     showing: Cell<usize>,
@@ -340,6 +361,17 @@ pub struct Composer {
     remember: Rc<dyn Fn(Remembered)>,
     base: RefCell<Draft>,
     attachments: RefCell<Vec<OutgoingAttachment>>,
+    /// See [`Composer::stays`].
+    stays: Cell<u32>,
+    /// An input method is composing a word in the body.
+    composing: Rc<Cell<bool>>,
+    /// The files being read, by number and name, until their bytes are in.
+    reading: RefCell<Vec<(u32, String)>>,
+    read_ids: Cell<u32>,
+    /// Set when a read fails, so a send that waited for it does not go.
+    read_failed: Cell<bool>,
+    /// The widget that had the focus when the window stopped taking input.
+    focused: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
     /// Whether a message that promises a file is worth asking about.
     check_attachments: bool,
     /// Set once Send Anyway answered the missing attachment dialog, so the
@@ -371,6 +403,8 @@ pub struct Composer {
     fail_told: Cell<bool>,
     /// Whether this composer saves itself, asked at each autosave tick.
     autosave_drafts: Rc<dyn Fn() -> bool>,
+    /// The font, size and color unstyled new text goes out in.
+    compose_defaults: Rc<dyn Fn() -> TypeDefaults>,
     /// How many of this window's dialogs are open. The writer is being
     /// asked something, so autosave holds off rather than saving under the
     /// answer.
@@ -408,6 +442,7 @@ impl Composer {
         on_send: impl Fn(Draft, Built, SendWhen) + 'static,
     ) -> Rc<Composer> {
         let Writing {
+            ai,
             identities,
             signature,
             last_used,
@@ -415,6 +450,7 @@ impl Composer {
             remember,
             check_attachments,
             autosave_drafts,
+            compose_defaults,
             sign_by_default,
             encrypt_when_possible,
         } = writing;
@@ -423,9 +459,9 @@ impl Composer {
         let has_engine = core.has_gpg() || core.has_gpgsm();
         let title = adw::WindowTitle::new(&gettext("New Message"), "");
         let later = gio::Menu::new();
-        for (label, at) in send_later_presets(chrono::Local::now()) {
+        for (key, label) in send_later_presets(chrono::Local::now()) {
             let item = gio::MenuItem::new(Some(&label), None);
-            item.set_action_and_target_value(Some("composer.send-at"), Some(&at.to_variant()));
+            item.set_action_and_target_value(Some("composer.send-at"), Some(&key.to_variant()));
             later.append_item(&item);
         }
         let custom = gio::Menu::new();
@@ -462,6 +498,7 @@ impl Composer {
         let encrypt = Check::new("encrypt", false);
         encrypt.set_sensitive(false);
         let receipt = Check::new("receipt", draft.receipt);
+        let plain = Check::new("plain", draft.plain_only);
         let menu = more_menu(&template_menu, has_engine);
         let more = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
@@ -626,6 +663,25 @@ impl Composer {
         let to_row = field(&gettext("To"), &to.field, &column);
         to_row.append(&more_button);
         fields.append(&to_row);
+        let redirect_note = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .hexpand(true)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        // An empty label in the column that holds the field names keeps the
+        // note under the recipients rather than under their names.
+        let redirect_pad = gtk::Label::builder()
+            .css_classes(["composer-label"])
+            .build();
+        column.add_widget(&redirect_pad);
+        let redirect_row = gtk::Box::builder()
+            .visible(false)
+            .css_classes(["composer-field", "composer-redirect"])
+            .build();
+        redirect_row.append(&redirect_pad);
+        redirect_row.append(&redirect_note);
+        fields.append(&redirect_row);
         fields.append(&line());
         let cc_row = field(&gettext("Cc"), &cc.field, &column);
         let cc_line = line();
@@ -653,6 +709,7 @@ impl Composer {
         body.set_vexpand(true);
         name(&body, &gettext("Message"));
         let editor = Editor::new(&body, format);
+        editor.set_defaults(compose_defaults.clone());
         let preview = WebView::sealed();
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -709,7 +766,17 @@ impl Composer {
         let (markdown_bar, markdown_format, markdown_close) = markdown_bar();
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.append(&fields);
-        content.append(&format_bar);
+        // The bar holds fourteen buttons, more than 360 px fit, so on a
+        // phone it scrolls sideways without a scrollbar; the focus moving
+        // along it scrolls the button into view.
+        content.append(
+            &gtk::ScrolledWindow::builder()
+                .hscrollbar_policy(gtk::PolicyType::External)
+                .vscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .child(&format_bar)
+                .build(),
+        );
         content.append(&line());
         content.append(&markdown_bar);
         content.append(&stack);
@@ -786,6 +853,7 @@ impl Composer {
         let mut draft = draft;
         let attachments = std::mem::take(&mut draft.attachments);
         let composer = Rc::new(Composer {
+            ai,
             core,
             window,
             toasts,
@@ -829,7 +897,10 @@ impl Composer {
             sign,
             encrypt,
             encrypt_note,
+            redirect_row,
+            redirect_note,
             receipt,
+            plain,
             more_menu: more.clone(),
             protection,
             asked_keys: RefCell::new(Asked::default()),
@@ -844,6 +915,9 @@ impl Composer {
             secret: Cell::new(has_engine && draft.encrypt),
             toggles: RefCell::new(Vec::new()),
             block: RefCell::new(None),
+            align: RefCell::new(None),
+            align_button: RefCell::new(None),
+            color_pickers: RefCell::new(Vec::new()),
             identities,
             showing: Cell::new(selected),
             signature: RefCell::new(signature),
@@ -853,6 +927,12 @@ impl Composer {
             remember,
             base: RefCell::new(draft),
             attachments: RefCell::new(attachments),
+            focused: RefCell::new(None),
+            stays: Cell::new(0),
+            composing: Rc::new(Cell::new(false)),
+            reading: RefCell::new(Vec::new()),
+            read_ids: Cell::new(0),
+            read_failed: Cell::new(false),
             check_attachments,
             asked: Cell::new(false),
             dirty: Cell::new(false),
@@ -866,6 +946,7 @@ impl Composer {
             fails: Cell::new(0),
             fail_told: Cell::new(false),
             autosave_drafts,
+            compose_defaults,
             prompting: Cell::new(0),
             send_queued: Cell::new(false),
             holding: Cell::new(false),
@@ -880,14 +961,16 @@ impl Composer {
         composer.update_title();
         composer.show_more(composer.more_button.is_active());
         composer.wire(&attach);
+        composer.wire_ai(&header);
         release_content_on_close(&composer.window);
         composer.wire_history();
         composer.wire_markdown();
         composer.refresh_history();
         composer.fill_format_bar(&format_bar);
-        composer.accept_images();
+        composer.accept_files();
         composer.check_send();
         composer.check_keys();
+        composer.show_redirect();
         composer.check_own();
         composer.load_templates();
         // Preferences may add a template while this window is open, so the
@@ -954,6 +1037,7 @@ impl Composer {
             field.on_change(move || {
                 mark();
                 if let Some(c) = weak.upgrade() {
+                    c.show_redirect();
                     c.check_keys();
                 }
             });
@@ -1050,6 +1134,13 @@ impl Composer {
             }
         });
         let weak = Rc::downgrade(self);
+        self.plain.connect_toggled(move |_| {
+            if let Some(c) = weak.upgrade() {
+                c.mark_unsaved();
+                c.refresh_files();
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.encrypt.connect_toggled(move |on| {
             let Some(c) = weak.upgrade() else { return };
             // Only the writer's own click changes what they want. "Encrypt
@@ -1064,11 +1155,17 @@ impl Composer {
         });
 
         let actions = gio::SimpleActionGroup::new();
-        let send_at = gio::SimpleAction::new("send-at", Some(glib::VariantTy::INT64));
+        // The menu was built when the window opened. The time is worked out
+        // now, so "Tomorrow at 08:00" chosen the next day means that day's
+        // tomorrow.
+        let send_at = gio::SimpleAction::new("send-at", Some(glib::VariantTy::STRING));
         let weak = Rc::downgrade(self);
-        send_at.connect_activate(move |_, at| {
-            if let (Some(c), Some(at)) = (weak.upgrade(), at.and_then(|v| v.get::<i64>())) {
-                c.hand_over(SendWhen::At(at));
+        send_at.connect_activate(move |_, key| {
+            let Some(c) = weak.upgrade() else { return };
+            let key = key.and_then(|v| v.get::<String>()).unwrap_or_default();
+            match send_later_at(&key, chrono::Local::now()) {
+                Some(at) => c.hand_over(SendWhen::At(at)),
+                None => c.toast(&gettext("Choose a time in the future")),
             }
         });
         actions.add_action(&send_at);
@@ -1099,6 +1196,24 @@ impl Composer {
         });
         actions.add_action(&block);
         self.block.replace(Some(block));
+        let align = gio::SimpleAction::new_stateful(
+            "align",
+            Some(glib::VariantTy::STRING),
+            &align_name(Align::Left).to_variant(),
+        );
+        let weak = Rc::downgrade(self);
+        align.connect_activate(move |_, wanted| {
+            let (Some(c), Some(wanted)) = (
+                weak.upgrade(),
+                wanted.and_then(|a| a.str().map(String::from)),
+            ) else {
+                return;
+            };
+            c.align(align_of(&wanted));
+            c.refresh_toggles();
+        });
+        actions.add_action(&align);
+        self.align.replace(Some(align));
         let template = gio::SimpleAction::new("template", Some(glib::VariantTy::INT64));
         let weak = Rc::downgrade(self);
         template.connect_activate(move |_, id| {
@@ -1138,7 +1253,13 @@ impl Composer {
                 c.stack.set_visible_child_name("edit");
             }
         });
-        for check in [&self.sign, &self.encrypt, &self.receipt, &preview] {
+        for check in [
+            &self.sign,
+            &self.encrypt,
+            &self.receipt,
+            &self.plain,
+            &preview,
+        ] {
             actions.add_action(&check.0);
         }
         self.window.insert_action_group("composer", Some(&actions));
@@ -1187,16 +1308,25 @@ impl Composer {
         add("<Primary><Shift>a", Box::new(|c| c.pick_files()));
         add("<Primary><Shift>p", Box::new(|c| c.pick_images()));
         add("<Primary>s", Box::new(|c| c.save_draft(false)));
-        add(
-            "Escape",
-            Box::new(|c| {
-                // Escape ends a chip's throw first, and closes only when none is going.
-                if !c.to.cancel_throw() {
-                    c.window.close();
-                }
-            }),
-        );
         self.window.add_controller(shortcuts);
+        // Bubble phase, so a widget that uses Escape gets it first: the
+        // list of suggestions puts itself away, and an input method cancels
+        // the word it is composing. Only an Escape nobody took closes.
+        let escape = gtk::ShortcutController::new();
+        let weak = Rc::downgrade(self);
+        escape.add_shortcut(gtk::Shortcut::new(
+            crate::ui::primary_trigger("Escape"),
+            Some(gtk::CallbackAction::new(move |_, _| {
+                if let Some(c) = weak.upgrade() {
+                    // Escape ends a chip's throw first, and closes only when none is going.
+                    if !c.to.cancel_throw() {
+                        c.window.close();
+                    }
+                }
+                glib::Propagation::Stop
+            })),
+        ));
+        self.window.add_controller(escape);
 
         // Formatting keys run before the text view's own bindings.
         let formatting = gtk::ShortcutController::new();
@@ -1208,6 +1338,7 @@ impl Composer {
             ),
             ("<Primary>i", Box::new(|c| c.style("italic"))),
             ("<Primary><Shift>x", Box::new(|c| c.style("strike"))),
+            ("<Primary>u", Box::new(|c| c.style("underline"))),
             ("<Primary>e", Box::new(|c| c.style("code"))),
             ("<Primary>k", Box::new(|c| c.link())),
             ("<Primary><Shift>8", Box::new(|c| c.list(BlockKind::Bullet))),
@@ -1216,6 +1347,10 @@ impl Composer {
                 Box::new(|c| c.list(BlockKind::Numbered)),
             ),
             ("<Primary><Shift>9", Box::new(|c| c.quote())),
+            ("<Primary><Shift>l", Box::new(|c| c.align(Align::Left))),
+            ("<Primary><Shift>e", Box::new(|c| c.align(Align::Center))),
+            ("<Primary><Shift>r", Box::new(|c| c.align(Align::Right))),
+            ("<Primary><Shift>j", Box::new(|c| c.align(Align::Justify))),
         ] {
             let weak = Rc::downgrade(self);
             formatting.add_shortcut(gtk::Shortcut::new(
@@ -1235,6 +1370,7 @@ impl Composer {
         self.body.add_controller(formatting);
 
         // Enter carries a list on, and leaves it when the line is empty.
+        // Backspace right after a list marker takes the marker away.
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
@@ -1242,26 +1378,33 @@ impl Composer {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            if !matches!(key, gdk::Key::Return | gdk::Key::KP_Enter)
-                || modifiers.contains(crate::ui::PRIMARY)
-                || !c.editor.enter()
-            {
+            // Both keys belong to an input method while it is composing.
+            if c.composing.get() || modifiers.contains(crate::ui::PRIMARY) {
+                return glib::Propagation::Proceed;
+            }
+            let handled = match key {
+                gdk::Key::Return | gdk::Key::KP_Enter => c.editor.enter(),
+                gdk::Key::BackSpace => c.editor.backspace(),
+                _ => false,
+            };
+            if !handled {
                 return glib::Propagation::Proceed;
             }
             c.touch();
+            c.refresh_toggles();
             glib::Propagation::Stop
         });
         self.body.add_controller(keys);
 
+        let composing = Rc::clone(&self.composing);
+        self.body
+            .connect_preedit_changed(move |_, preedit| composing.set(!preedit.is_empty()));
         let weak = Rc::downgrade(self);
         self.window.connect_close_request(move |_| {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            // A send or save still running counts as unsaved work: closing
-            // asks, and Discard cancels it.
-            let idle = !c.work.is_busy();
-            if c.closing.get() || (idle && (!c.dirty.get() || c.is_blank())) {
+            if !c.would_ask() {
                 return glib::Propagation::Proceed;
             }
             c.confirm_close();
@@ -1304,8 +1447,12 @@ impl Composer {
 
     /// Shows or hides the Cc and Bcc rows.
     fn show_more(self: &Rc<Self>, show: bool) {
-        for widget in &self.more {
-            widget.set_visible(show);
+        // A row that holds a recipient stays, since the message goes to
+        // them whether the row shows or not.
+        for (field, widgets) in [(&self.cc, &self.more[0..2]), (&self.bcc, &self.more[2..4])] {
+            for widget in widgets {
+                widget.set_visible(show || !field.is_empty());
+            }
         }
         self.more_button.set_tooltip_text(Some(&if show {
             gettext("Hide Cc and Bcc")
@@ -1317,17 +1464,41 @@ impl Composer {
         }
     }
 
+    /// What the editor holds, with the writer's default font, size and
+    /// color written into text that has none of its own. The quote and the
+    /// forwarded message are held apart from the editor, so they keep their
+    /// look; an HTML signature is added later and keeps its own. Markdown
+    /// has no such marks and goes out as written.
+    fn written(&self) -> editor::Written {
+        let mut written = self.editor.written();
+        if let Some(rich) = written.rich.take() {
+            written.rich = Some(rich.with_defaults(&(self.compose_defaults)()));
+        }
+        written
+    }
+
     /// The body as HTML, with the folded quote or the message it forwards
-    /// under it, as it goes out.
+    /// under it, as it goes out: an untouched HTML signature of the address
+    /// it goes out from stands as its HTML, as it does in the sent message.
     fn html(&self) -> String {
-        let quoted = self.base.borrow().quoted.clone();
-        let mut html = match quoted {
-            Some(quoted) => {
-                let written = self.editor.written();
-                html_to_send(&written.markdown, written.rich.as_ref(), Some(&quoted))
-            }
-            None => self.editor.html(),
+        let (quoted, separator) = {
+            let base = self.base.borrow();
+            (base.quoted.clone(), base.signature_separator)
         };
+        let written = self.written();
+        let signature = self.identity().and_then(|identity| {
+            mailrs_client::compose::expand_html_signature(
+                &identity.signature,
+                &identity.address.email,
+            )
+        });
+        let mut html = html_to_send(
+            &written.markdown,
+            written.rich.as_ref(),
+            quoted.as_deref(),
+            signature.as_ref(),
+            separator,
+        );
         if let Some(forwarded) = &self.base.borrow().forwarded {
             html.push_str(&forwarded.to_html());
         }
@@ -1437,16 +1608,20 @@ impl Composer {
         let Some(present) = self.editor.history_present() else {
             return;
         };
+        // A quote the writer deleted by hand reads as gone before and after
+        // an Undo of something else, and must stay gone. Only a step that
+        // moved the answer took the quote out or put it back.
+        let was = self.editor.history_was();
         let quote = self.unfolded.borrow().clone();
         let Some(quote) = quote else { return };
         let changed = {
             let mut base = self.base.borrow_mut();
-            match (present, base.quoted.is_some()) {
-                (false, false) => {
+            match (was, present) {
+                (Some(true), false) if base.quoted.is_none() => {
                     base.quoted = Some(quote);
                     true
                 }
-                (true, true) => {
+                (Some(false), true) if base.quoted.is_some() => {
                     base.quoted = None;
                     true
                 }
@@ -1486,7 +1661,7 @@ impl Composer {
     /// dark when the app is. `title` is the name a screen reader gives the
     /// page.
     fn page(&self, title: &str, body: &str) -> String {
-        crate::compose::preview_page(title, body, adw::StyleManager::default().is_dark())
+        mailrs_client::compose::preview_page(title, body, adw::StyleManager::default().is_dark())
     }
 
     /// Drops the folded history, so the message goes without it, and
@@ -1563,7 +1738,10 @@ impl Composer {
     fn identity(&self) -> Option<Identity> {
         let chosen = self.identities.get(self.from.selected() as usize)?;
         if let Some(masked) = self.masked.borrow().as_ref() {
-            return Some(crate::compose::sender_with_mask(chosen, Some(masked)));
+            return Some(mailrs_client::compose::sender_with_mask(
+                chosen,
+                Some(masked),
+            ));
         }
         let mut identity = chosen.clone();
         identity.address = identity
@@ -1581,7 +1759,13 @@ impl Composer {
         };
         let site = masked_site(&self.to.addresses());
         let note = self.subject.text().trim().to_string();
+        // Send waits for the answer: until it comes, the message would go
+        // out from the address the writer is hiding.
+        let Some(ticket) = self.work.begin() else {
+            return;
+        };
         self.mask.set_sensitive(false);
+        self.check_send();
         let this = Rc::clone(self);
         let settings = self.core.gmail_settings();
         glib::spawn_future_local(async move {
@@ -1595,6 +1779,8 @@ impl Composer {
                 })
                 .await;
             this.mask.set_sensitive(true);
+            this.work.finish(ticket);
+            this.check_send();
             // The writer moved the From row to another account meanwhile:
             // the address belongs to the one it was made for.
             let still = this.identities.get(this.from.selected() as usize);
@@ -1650,9 +1836,14 @@ impl Composer {
         let Some(identity) = self.identity() else {
             return;
         };
-        let new = crate::compose::expand_signature(&identity.signature, &identity.address.email);
+        let new =
+            mailrs_client::compose::expand_signature(&identity.signature, &identity.address.email);
         let old = self.signature.borrow().clone();
-        if old != new && self.editor.swap_signature(&old, &new) {
+        if old != new
+            && self
+                .editor
+                .swap_signature(&old, &new, self.base.borrow().signature_separator)
+        {
             self.signature.replace(new);
             self.check_send();
         }
@@ -1747,7 +1938,7 @@ impl Composer {
         *self.asked_keys.borrow_mut() = asked.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let held = protection::held(&this.core, &asked.addresses).await;
+            let held = mailrs_client::protection::held(&this.core, &asked.addresses).await;
             // The recipients moved on while the engines were answering.
             if *this.asked_keys.borrow() != asked {
                 return;
@@ -1809,7 +2000,7 @@ impl Composer {
         let from = identity.address.email.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let standard = protection::signing_for(&this.core, &from).await;
+            let standard = mailrs_client::protection::signing_for(&this.core, &from).await;
             if this.identity().is_some_and(|i| i.address.email == from) {
                 this.signing_with.set(standard);
             }
@@ -1830,6 +2021,25 @@ impl Composer {
         found
     }
 
+    /// Says under To that this reply goes to the address the sender asked
+    /// for, while that address is still among the recipients.
+    fn show_redirect(&self) {
+        let to = self.to.addresses();
+        let asked = self
+            .base
+            .borrow()
+            .redirected
+            .clone()
+            .filter(|(address, _)| to.iter().any(|a| a.email.eq_ignore_ascii_case(address)));
+        if let Some((address, sender)) = &asked {
+            self.redirect_note.set_label(&fill(
+                &gettext("Replies to this message go to {address}, not to {sender}."),
+                &[("address", address), ("sender", sender)],
+            ));
+        }
+        self.redirect_row.set_visible(asked.is_some());
+    }
+
     /// The draft as the fields describe it now.
     fn collect(&self) -> Option<Draft> {
         let identity = self.identity()?;
@@ -1843,15 +2053,16 @@ impl Composer {
         draft.cc = self.cc.addresses();
         draft.bcc = self.bcc.addresses();
         draft.subject = self.subject.text().trim().to_string();
-        let written = self.editor.written();
+        let written = self.written();
         draft.markdown = written.markdown;
         draft.rich = written.rich;
         draft.attachments = self.attachments.borrow().clone();
         draft.sign = self.sign.is_active();
         draft.encrypt = self.encrypt.is_active() && self.encrypt.is_sensitive();
         draft.receipt = self.receipt.is_active();
+        draft.plain_only = self.plain.is_active();
         draft.html_signature =
-            crate::compose::expand_html_signature(&identity.signature, &draft.from.email);
+            mailrs_client::compose::expand_html_signature(&identity.signature, &draft.from.email);
         // A signature on an encrypted message goes inside the encryption,
         // so the recipients' standard carries both.
         draft.standard = match draft.encrypt {
@@ -1928,6 +2139,32 @@ impl Composer {
         });
     }
 
+    /// Runs `closed` when the window is gone, whichever way it closed.
+    pub fn on_destroy(&self, closed: Box<dyn Fn()>) {
+        self.window.connect_destroy(move |_| closed());
+    }
+
+    /// Says so when the hour this message was scheduled for passes while the
+    /// window is open. The row waits for the window, so nothing goes out at
+    /// the hour, and the title stops promising it.
+    pub fn watch_hour(self: &Rc<Self>, at: mailrs_domain::EpochMillis) {
+        let wait = (at - mailrs_sync::now_millis()).clamp(0, i64::from(u32::MAX));
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(wait as u64), move || {
+            let Some(composer) = weak.upgrade() else {
+                return;
+            };
+            if mailrs_sync::now_millis() < at || composer.base.borrow().send_at != Some(at) {
+                return;
+            }
+            composer.base.borrow_mut().send_at = None;
+            composer.update_title();
+            composer.toast_wrapping(&gettext(
+                "Its time has passed. Send it now or pick a new time.",
+            ));
+        });
+    }
+
     /// Treats the message as unsaved, so closing asks before discarding it.
     pub fn mark_unsaved(&self) {
         self.touch();
@@ -1995,12 +2232,23 @@ impl Composer {
         glib::spawn_future_local(async move {
             // A save is running: the press waits for it to land, so the
             // message that goes is the one the save left, and the draft it
-            // made goes with it.
-            if let Some(running) = running {
+            // made goes with it. Files still being read are waited for too,
+            // since a message must never go without one the writer attached.
+            if running.is_some() || !this.reading.borrow().is_empty() {
                 this.send_queued.set(true);
-                let _ = running.await;
+                this.read_failed.set(false);
+                if let Some(running) = running {
+                    let _ = running.await;
+                }
+                while !this.reading.borrow().is_empty() {
+                    glib::timeout_future(std::time::Duration::from_millis(25)).await;
+                }
                 this.send_queued.set(false);
-                if this.closing.get() || this.locked.get() || this.work.is_busy() {
+                if this.closing.get()
+                    || this.locked.get()
+                    || this.work.is_busy()
+                    || this.read_failed.replace(false)
+                {
                     return;
                 }
             }
@@ -2055,7 +2303,7 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return;
         };
-        self.show_busy(true);
+        self.show_busy(true, true);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let built = built_off_thread(&draft).await;
@@ -2075,13 +2323,19 @@ impl Composer {
     /// Shows that the message is being sent or saved: the Send button
     /// reads "Sending…" for a send, and the fields and editor stop taking
     /// edits, which the finished message would not hold.
-    fn show_busy(&self, sending: bool) {
+    fn show_busy(&self, dim: bool, sending: bool) {
         self.send.set_sensitive(false);
         if sending {
             self.send_content.set_label(&gettext("Sending…"));
             self.send_content.set_icon_name("content-loading-symbolic");
         }
-        self.set_content_sensitive(false);
+        if dim {
+            // A widget that turns insensitive loses the focus, and nothing
+            // gives it back, so keep it for `show_idle`.
+            self.focused
+                .replace(GtkWindowExt::focus(&self.window).map(|w| w.downgrade()));
+            self.set_content_sensitive(false);
+        }
     }
 
     /// Undoes [`Composer::show_busy`] once the send or save came back.
@@ -2089,6 +2343,10 @@ impl Composer {
         self.send_content.set_label(&gettext("Send"));
         self.send_content.set_icon_name("mail-send-symbolic");
         self.set_content_sensitive(true);
+        let focused = self.focused.take().and_then(|w| w.upgrade());
+        if let Some(widget) = focused {
+            widget.grab_focus();
+        }
         self.check_send();
     }
 
@@ -2240,15 +2498,21 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return;
         };
+        // Typing during a save is safe: `edits` tells the answer the text
+        // changed. Only a save that closes the window stops it.
         if !quiet {
-            self.show_busy(false);
+            self.show_busy(then_close, false);
         }
         self.saving.began(draft.account_id);
         self.last_try.set(std::time::Instant::now());
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let saved = protection::draft::save(&this.core, &draft, secret, standard).await;
-            let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
+            let saved =
+                mailrs_client::protection::saving::save(&this.core, &draft, secret, standard).await;
+            let made = saved
+                .as_ref()
+                .ok()
+                .map(|saved| saved.draft.draft_id.as_str());
             // Whoever waits on this save hears of it here, and runs only
             // once this has set the draft id below, since nothing in
             // between awaits.
@@ -2270,7 +2534,13 @@ impl Composer {
                 this.show_idle();
             }
             match saved {
-                Ok(_) => {
+                Ok(saved) => {
+                    // The hour it was scheduled for no longer holds, and
+                    // the title stops saying so.
+                    if saved.unscheduled {
+                        this.base.borrow_mut().send_at = None;
+                        this.update_title();
+                    }
                     // `saving` holds the draft id for the next save, by
                     // account, so the base keeps the thread the window
                     // opened on for the writer who switches back.
@@ -2286,6 +2556,10 @@ impl Composer {
                     if then_close {
                         this.closing.set(true);
                         this.window.close();
+                    } else if saved.unscheduled {
+                        this.toast(&gettext(
+                            "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
+                        ));
                     } else if quiet {
                         // Quiet as promised.
                     } else if secret {
@@ -2295,6 +2569,9 @@ impl Composer {
                     }
                 }
                 Err(problem) => {
+                    if then_close {
+                        this.stays.set(this.stays.get() + 1);
+                    }
                     this.fails.set(this.fails.get() + 1);
                     if !quiet || !this.fail_told.get() {
                         this.fail_told.set(true);
@@ -2383,6 +2660,31 @@ impl Composer {
         draft_kept(Some(&provider), mail.capabilities().local_mailboxes)
     }
 
+    /// Whether closing the window asks "Save as Draft?". A send or save
+    /// still running counts as unsaved work: closing asks, and Discard
+    /// cancels it.
+    pub fn would_ask(&self) -> bool {
+        let idle = !self.work.is_busy();
+        !(self.closing.get() || (idle && (!self.dirty.get() || self.is_blank())))
+    }
+
+    /// Whether a send or a save is under way.
+    pub fn is_busy(&self) -> bool {
+        self.work.is_busy()
+    }
+
+    /// True once the window is on its way out.
+    pub fn is_closing(&self) -> bool {
+        self.closing.get()
+    }
+
+    /// How many times the writer kept the message open when it asked to
+    /// close, by Cancel or by a save that failed. A quit waiting on the
+    /// question compares it before and after.
+    pub fn stays(&self) -> u32 {
+        self.stays.get()
+    }
+
     fn confirm_close(self: &Rc<Self>) {
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Save as Draft?")),
@@ -2423,7 +2725,7 @@ impl Composer {
                     }
                     this.save_draft(true);
                 }
-                _ => {}
+                _ => this.stays.set(this.stays.get() + 1),
             }
         });
     }
@@ -2444,11 +2746,10 @@ impl Composer {
             else {
                 return;
             };
-            for index in 0..files.n_items() {
-                if let Some(file) = files.item(index).and_downcast::<gio::File>() {
-                    this.add_file(&file, false).await;
-                }
-            }
+            let files: Vec<gio::File> = (0..files.n_items())
+                .filter_map(|index| files.item(index).and_downcast())
+                .collect();
+            this.add_files(&files, false).await;
         });
     }
 
@@ -2458,13 +2759,26 @@ impl Composer {
             self.files.remove(&child);
         }
         let attachments = self.attachments.borrow();
+        let body = match self.plain.is_active() {
+            true => self.editor.markdown(),
+            false => String::new(),
+        };
         let listed: Vec<(usize, &OutgoingAttachment)> = attachments
             .iter()
             .enumerate()
-            .filter(|(_, a)| a.content_id.is_none())
+            .filter(|(_, a)| {
+                a.content_id.as_deref().is_none_or(|cid| {
+                    // Plain text has no place for a picture, so one the text
+                    // still shows goes as a file and is listed as one.
+                    self.plain.is_active() && body.contains(&format!("cid:{cid}"))
+                })
+            })
             .collect();
-        self.files.set_visible(!listed.is_empty());
+        let reading = self.reading.borrow();
+        self.files
+            .set_visible(!listed.is_empty() || !reading.is_empty());
         if listed.is_empty() {
+            self.append_reading(&reading);
             return;
         }
         let total: i64 = listed.iter().map(|(_, a)| a.data.len() as i64).sum();
@@ -2547,10 +2861,35 @@ impl Composer {
             row.append(&remove);
             self.files.append(&row);
         }
+        self.append_reading(&reading);
     }
 }
 
 impl Composer {
+    /// A row with a spinner for each file still being read, under the loaded ones.
+    fn append_reading(&self, reading: &[(u32, String)]) {
+        // A file shows from the moment it is picked, so a slow read is
+        // seen and Send knows to wait for it.
+        for (_, file) in reading {
+            let row = gtk::Box::builder()
+                .spacing(8)
+                .css_classes(["attachment-row"])
+                .build();
+            row.append(&adw::Spinner::new());
+            row.append(
+                &gtk::Label::builder()
+                    .label(file)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                    .css_classes(["dim-label"])
+                    .build(),
+            );
+            name(&row, &fill(&gettext("Reading {file}"), &[("file", file)]));
+            self.files.append(&row);
+        }
+    }
+
     fn fill_format_bar(self: &Rc<Self>, bar: &gtk::Box) {
         let members: RefCell<Vec<gtk::Widget>> = RefCell::new(Vec::new());
         let group = || {
@@ -2568,11 +2907,58 @@ impl Composer {
                 .width_chars(2)
                 .build()
         };
+        // The font and size come first, as in other mail composers. Markdown
+        // has no marks for them, so they hide there with the colors.
+        let faces = group();
+        let mut items = vec![(gettext("Default Font"), None, None)];
+        for font in Font::ALL {
+            items.push((font.name().to_string(), Some(font), Some(font.name())));
+        }
+        let weak = Rc::downgrade(self);
+        let picker = choice_picker(
+            "penguin-mail-font-symbolic",
+            &gettext("Font"),
+            items,
+            move |font| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_font(font);
+                    c.body.grab_focus();
+                }
+            },
+        );
+        faces.append(&picker);
+        members.borrow_mut().push(picker.clone().upcast());
+        self.color_pickers.borrow_mut().push(picker);
+        let mut items = vec![(gettext("Default Size"), None, None)];
+        for pt in SIZES {
+            items.push((
+                fill(&gettext("{size} pt"), &[("size", &pt.to_string())]),
+                Some(pt),
+                None,
+            ));
+        }
+        let weak = Rc::downgrade(self);
+        let picker = choice_picker(
+            "penguin-mail-text-size-symbolic",
+            &gettext("Size"),
+            items,
+            move |points| {
+                if let Some(c) = weak.upgrade() {
+                    c.editor.set_size(points);
+                    c.body.grab_focus();
+                }
+            },
+        );
+        faces.append(&picker);
+        members.borrow_mut().push(picker.clone().upcast());
+        self.color_pickers.borrow_mut().push(picker);
+
         // Letters read better than the text-style icons at this size.
         let styles = group();
         for (markup, tip, tag) in [
             ("<b>B</b>", gettext("Bold (Ctrl+B)"), "bold"),
             ("<i>I</i>", gettext("Italic (Ctrl+I)"), "italic"),
+            ("<u>U</u>", gettext("Underline (Ctrl+U)"), "underline"),
             (
                 "<s>S</s>",
                 gettext("Strikethrough (Ctrl+Shift+X)"),
@@ -2597,6 +2983,15 @@ impl Composer {
             styles.append(&button);
             members.borrow_mut().push(button.clone().upcast());
             self.toggles.borrow_mut().push((button, tag));
+        }
+        for (markup, tip, background) in [
+            (Some("<b>A</b>"), gettext("Text Color"), false),
+            (None, gettext("Highlight Color"), true),
+        ] {
+            let picker = color_picker(self, &tip, markup, background);
+            styles.append(&picker);
+            members.borrow_mut().push(picker.clone().upcast());
+            self.color_pickers.borrow_mut().push(picker);
         }
 
         let blocks = group();
@@ -2649,6 +3044,31 @@ impl Composer {
                 }
             });
         }
+        let alignment = gio::Menu::new();
+        for (label, align) in [
+            (gettext("Align Left"), Align::Left),
+            (gettext("Align Center"), Align::Center),
+            (gettext("Align Right"), Align::Right),
+            (gettext("Justify"), Align::Justify),
+        ] {
+            let item = gio::MenuItem::new(Some(&label), None);
+            item.set_action_and_target_value(
+                Some("composer.align"),
+                Some(&align_name(align).to_variant()),
+            );
+            alignment.append_item(&item);
+        }
+        let align_button = gtk::MenuButton::builder()
+            .icon_name("format-justify-left-symbolic")
+            .tooltip_text(gettext("Alignment"))
+            .menu_model(&alignment)
+            .css_classes(["flat"])
+            .build();
+        name(&align_button, &gettext("Alignment"));
+        super::name_menu_items_of(&align_button);
+        blocks.append(&align_button);
+        members.borrow_mut().push(align_button.clone().upcast());
+        self.align_button.replace(Some(align_button));
 
         let extras = group();
         let weak = Rc::downgrade(self);
@@ -2719,6 +3139,12 @@ impl Composer {
         self.refresh_toggles();
     }
 
+    /// Paints the selection or the next typing `color`, or clears it.
+    fn paint(self: &Rc<Self>, color: Option<[u8; 3]>, background: bool) {
+        self.editor.paint(color, background);
+        self.body.grab_focus();
+    }
+
     /// Makes the lines the cursor touches a list, or plain again.
     fn list(self: &Rc<Self>, kind: BlockKind) {
         self.editor.list(kind);
@@ -2736,6 +3162,14 @@ impl Composer {
     /// The menu's paragraph kinds, which do not toggle back off.
     fn set_block(self: &Rc<Self>, kind: BlockKind) {
         self.editor.set_block(kind);
+        self.touch();
+        self.body.grab_focus();
+    }
+
+    /// Makes the lines the cursor touches sit across the width as `align`
+    /// says.
+    fn align(self: &Rc<Self>, align: Align) {
+        self.editor.align(align);
         self.touch();
         self.body.grab_focus();
     }
@@ -2835,10 +3269,31 @@ impl Composer {
             if c.paste_image(view) {
                 return;
             }
+            let clipboard = view.clipboard();
+            if clipboard
+                .formats()
+                .contains_type(gdk::FileList::static_type())
+            {
+                // Copied files attach, as dropped ones do; the view would
+                // paste their paths.
+                view.stop_signal_emission_by_name("paste-clipboard");
+                if c.locked.get() || !view.is_editable() {
+                    return;
+                }
+                glib::spawn_future_local(async move {
+                    let read = clipboard
+                        .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
+                        .await;
+                    match read.map(|value| value.get::<gdk::FileList>()) {
+                        Ok(Ok(list)) => c.add_dropped(&list.files()).await,
+                        _ => tracing::warn!("could not read the copied files"),
+                    }
+                });
+                return;
+            }
             if c.editor.format() != ComposeFormat::Rich {
                 return;
             }
-            let clipboard = view.clipboard();
             let formats = clipboard.formats();
             let offered = formats.mime_types();
             let mut mime_types: Vec<&str> = offered.iter().map(|m| m.as_str()).collect();
@@ -2857,7 +3312,6 @@ impl Composer {
                 });
             if styled
                 || formats.contains_type(gdk::Texture::static_type())
-                || formats.contains_type(gdk::FileList::static_type())
                 || !stray_markdown::plain_text_only(&mime_types)
             {
                 return;
@@ -2972,11 +3426,31 @@ impl Composer {
     /// Keeps the formatting bar, and the paragraph styles in its menu,
     /// showing what the cursor sits in.
     fn refresh_toggles(&self) {
+        // Markdown has no marks for color or alignment, so there the bar
+        // leaves those buttons out.
+        let rich = self.editor.format() != ComposeFormat::Markdown;
+        for picker in self.color_pickers.borrow().iter() {
+            picker.set_visible(rich);
+        }
+        if let Some(button) = self.align_button.borrow().as_ref() {
+            button.set_visible(rich);
+        }
         if let Some(block) = self.block.borrow().as_ref() {
             let here = block_name(self.editor.block_here()).to_variant();
             if block.state().as_ref() != Some(&here) {
                 block.set_state(&here);
             }
+        }
+        if let (Some(align), Some(button)) = (
+            self.align.borrow().as_ref(),
+            self.align_button.borrow().as_ref(),
+        ) {
+            let here = self.editor.align_here();
+            let state = align_name(here).to_variant();
+            if align.state().as_ref() != Some(&state) {
+                align.set_state(&state);
+            }
+            button.set_icon_name(align_icon(here));
         }
         let style = self.editor.style_here();
         for (button, tag) in self.toggles.borrow().iter() {
@@ -3007,24 +3481,45 @@ impl Composer {
                 .asking(dialog.open_multiple_future(Some(&this.window)))
                 .await
             {
-                for index in 0..files.n_items() {
-                    if let Some(file) = files.item(index).and_downcast::<gio::File>() {
-                        this.add_file(&file, true).await;
-                    }
-                }
+                let files: Vec<gio::File> = (0..files.n_items())
+                    .filter_map(|index| files.item(index).and_downcast())
+                    .collect();
+                this.add_files(&files, true).await;
             }
         });
     }
 
     /// Reads `file` in. Images go into the text when `inline` allows it;
     /// everything else becomes an attachment.
-    async fn add_file(self: &Rc<Self>, file: &gio::File, inline: bool) {
-        match file.load_contents_future().await {
-            Ok((bytes, _)) => {
+    ///
+    /// All of them count as being read from the start, so a send waits for
+    /// the last one and not only for the one it finds under way.
+    async fn add_files(self: &Rc<Self>, files: &[gio::File], inline: bool) {
+        let named: Vec<(u32, String)> = files
+            .iter()
+            .map(|file| {
+                let id = self.read_ids.get() + 1;
+                self.read_ids.set(id);
                 let filename = file
                     .basename()
                     .map(|p| p.to_string_lossy().into_owned())
                     .unwrap_or_else(|| "attachment".into());
+                (id, filename)
+            })
+            .collect();
+        self.reading.borrow_mut().extend(named.iter().cloned());
+        self.refresh_files();
+        for (file, (id, filename)) in files.iter().zip(named) {
+            self.read_file(file, id, filename, inline).await;
+        }
+    }
+
+    async fn read_file(self: &Rc<Self>, file: &gio::File, id: u32, filename: String, inline: bool) {
+        let read = file.load_contents_future().await;
+        self.reading.borrow_mut().retain(|(one, _)| *one != id);
+        self.refresh_files();
+        match read {
+            Ok((bytes, _)) => {
                 let (guess, _) = gio::content_type_guess(Some(&filename), &bytes[..]);
                 let mime_type = gio::content_type_get_mime_type(&guess)
                     .map(|m| m.to_string())
@@ -3036,7 +3531,7 @@ impl Composer {
                     self.attachments.borrow_mut().push(OutgoingAttachment {
                         filename,
                         mime_type,
-                        data: glib::Bytes::from_owned(bytes).into(),
+                        data: FileBytes::holding(glib::Bytes::from_owned(bytes)),
                         content_id: None,
                     });
                     self.touch();
@@ -3044,8 +3539,43 @@ impl Composer {
                     self.check_send();
                 }
             }
-            Err(err) => self.failed(&gettext("Could not read the file: {reason}"), &err),
+            Err(err) => {
+                self.read_failed.set(true);
+                self.toast(&with_reason(
+                    &gettext("Could not read {file}: {reason}"),
+                    &err,
+                    &[("file", &filename)],
+                ));
+            }
         }
+    }
+
+    /// Files dropped or pasted. A web or mail address is no file: WebKitGTK
+    /// offers a copied link as a list of one, and reading it would download
+    /// the page and attach it. Such an address goes into the text as a link.
+    pub(super) async fn add_dropped(self: &Rc<Self>, files: &[gio::File]) {
+        let (addresses, files): (Vec<gio::File>, Vec<gio::File>) =
+            files.iter().cloned().partition(|file| {
+                matches!(
+                    file.uri_scheme().as_deref(),
+                    Some("http" | "https" | "mailto")
+                )
+            });
+        for address in addresses {
+            self.insert_address(&address.uri());
+        }
+        self.add_files(&files, true).await;
+    }
+
+    fn insert_address(&self, address: &str) {
+        match self.editor.format() {
+            ComposeFormat::Rich => {
+                let pasted = self.editor.paste_markdown(&format!("<{address}>"));
+                self.editor.let_go(pasted);
+            }
+            ComposeFormat::Markdown => self.body.buffer().insert_at_cursor(address),
+        }
+        self.touch();
     }
 
     /// Adds an image and shows it at the cursor, or names it there while
@@ -3070,35 +3600,23 @@ impl Composer {
     }
 
     /// `html` with inline images pointed at their data, for the preview.
-    fn with_inline_images(&self, mut html: String) -> String {
-        for attachment in self.attachments.borrow().iter() {
-            if let Some(cid) = &attachment.content_id {
-                let data = base64::Engine::encode(
-                    &base64::engine::general_purpose::STANDARD,
-                    &attachment.data[..],
-                );
-                html = html.replace(
-                    &format!("cid:{cid}"),
-                    &format!("data:{};base64,{data}", attachment.mime_type),
-                );
-            }
-        }
-        html
+    fn with_inline_images(&self, html: String) -> String {
+        mailrs_client::compose::with_parts_as_data(html, &self.attachments.borrow())
     }
 
-    /// Pasted images go into the text; dropped files go in or attach.
-    fn accept_images(self: &Rc<Self>) {
+    /// Dropped pictures go into the text, as pasted ones do; other files attach.
+    fn accept_files(self: &Rc<Self>) {
+        let context = glib::MainContext::ref_thread_default();
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+        // Take files before text fields can insert their addresses.
+        drop.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
         drop.connect_drop(move |_, value, _, _| {
             let (Some(c), Ok(list)) = (weak.upgrade(), value.get::<gdk::FileList>()) else {
                 return false;
             };
-            glib::spawn_future_local(async move {
-                for file in list.files() {
-                    c.add_file(&file, true).await;
-                }
-            });
+            // macOS ends its temporary drop context before file reads finish.
+            context.spawn_local(async move { c.add_dropped(&list.files()).await });
             true
         });
         self.window.add_controller(drop);
@@ -3169,11 +3687,17 @@ impl Composer {
     /// it. The body is saved as written, so its placeholders fill in again
     /// the next time it goes into a message.
     fn save_as_template(self: &Rc<Self>) {
+        // The writer's words only: the signature belongs to the message it
+        // is in, and the quote and the pictures do not travel.
+        let (markdown, left_pictures) = self.editor.template_text(
+            &self.signature.borrow(),
+            self.base.borrow().signature_separator,
+        );
         let written = Template {
             id: 0,
             name: String::new(),
             subject: self.subject.text().trim().to_string(),
-            markdown: self.editor.markdown(),
+            markdown,
         };
         let dialog = adw::AlertDialog::new(
             Some(&gettext("Save as Template")),
@@ -3214,7 +3738,10 @@ impl Composer {
                 .await
             {
                 Ok(_) => {
-                    this.toast(&gettext("Template saved"));
+                    this.toast(&match left_pictures {
+                        true => gettext("Template saved without its pictures"),
+                        false => gettext("Template saved"),
+                    });
                     this.load_templates();
                 }
                 Err(err) => this.failed(&gettext("Template not saved: {reason}"), &err),
@@ -3412,6 +3939,197 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
         .and_then(|built| built)
 }
 
+/// The colors a palette offers, with the names a person reads them by.
+/// Text colors are dark enough to read on white, yellow and orange as a
+/// gold and a burnt orange; highlights are pastels, so the words on them
+/// stay readable.
+pub(crate) fn palette(background: bool) -> [([u8; 3], String); 8] {
+    if background {
+        return [
+            ([0xff, 0xf5, 0x9d], gettext("Yellow")),
+            ([0xa5, 0xd6, 0xa7], gettext("Green")),
+            ([0x80, 0xcb, 0xc4], gettext("Teal")),
+            ([0x90, 0xca, 0xf9], gettext("Blue")),
+            ([0xf4, 0x8f, 0xb1], gettext("Pink")),
+            ([0xce, 0x93, 0xd8], gettext("Purple")),
+            ([0xff, 0xcc, 0x80], gettext("Orange")),
+            ([0xe0, 0xe0, 0xe0], gettext("Gray")),
+        ];
+    }
+    [
+        ([0x00, 0x00, 0x00], gettext("Black")),
+        ([0x80, 0x80, 0x80], gettext("Gray")),
+        ([0xff, 0x00, 0x00], gettext("Red")),
+        ([0xb8, 0x50, 0x00], gettext("Orange")),
+        ([0x8a, 0x6d, 0x00], gettext("Yellow")),
+        ([0x00, 0x80, 0x00], gettext("Green")),
+        ([0x00, 0x00, 0xff], gettext("Blue")),
+        ([0x80, 0x00, 0x80], gettext("Purple")),
+    ]
+}
+
+/// The stylesheet the swatches draw with, loaded once. A provider per
+/// swatch would stay on the display for the rest of the run.
+fn swatch_styles() {
+    use std::cell::Cell;
+    thread_local! {
+        static LOADED: Cell<bool> = const { Cell::new(false) };
+    }
+    let first = LOADED.with(|loaded| !loaded.replace(true));
+    if !first {
+        return;
+    }
+    let mut css =
+        String::from(".penguin-swatch { min-width: 24px; min-height: 24px; padding: 0; }");
+    for (color, _) in palette(false).into_iter().chain(palette(true)) {
+        css.push_str(&format!(
+            ".swatch-{0} {{ background-color: #{0}; }}",
+            &hex_color(color)[1..]
+        ));
+    }
+    let provider = gtk::CssProvider::new();
+    provider.load_from_string(&css);
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
+
+/// A menu button opening a small palette: picking a color paints the
+/// selection or the next typing, and the first row takes the color off.
+fn color_picker(
+    composer: &Rc<Composer>,
+    tip: &str,
+    markup: Option<&str>,
+    background: bool,
+) -> gtk::MenuButton {
+    swatch_styles();
+    let button = gtk::MenuButton::builder()
+        .tooltip_text(tip)
+        .css_classes(["flat"])
+        .build();
+    match markup {
+        Some(markup) => button.set_child(Some(&{
+            let label = gtk::Label::new(None);
+            label.set_markup(markup);
+            label
+        })),
+        // The highlighter reads better as its pen than as a letter.
+        None => button.set_icon_name("penguin-mail-highlighter-symbolic"),
+    }
+    name(&button, tip);
+    let popover = gtk::Popover::new();
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    content.set_margin_top(6);
+    content.set_margin_bottom(6);
+    content.set_margin_start(6);
+    content.set_margin_end(6);
+    let grid = gtk::Grid::builder()
+        .row_spacing(4)
+        .column_spacing(4)
+        .build();
+    for (index, (color, color_name)) in palette(background).into_iter().enumerate() {
+        let swatch = gtk::Button::builder()
+            .tooltip_text(&color_name)
+            .css_classes([
+                "flat",
+                "penguin-swatch",
+                &format!("swatch-{}", &hex_color(color)[1..]),
+            ])
+            .build();
+        name(&swatch, &color_name);
+        let weak = Rc::downgrade(composer);
+        let pop = popover.downgrade();
+        swatch.connect_clicked(move |_| {
+            if let Some(pop) = pop.upgrade() {
+                pop.popdown();
+            }
+            if let Some(c) = weak.upgrade() {
+                c.paint(Some(color), background);
+            }
+        });
+        grid.attach(&swatch, (index % 4) as i32, (index / 4) as i32, 1, 1);
+    }
+    content.append(&grid);
+    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    let clear = gtk::Button::builder()
+        .label(gettext("No Color"))
+        .css_classes(["flat"])
+        .build();
+    name(&clear, &gettext("No Color"));
+    let weak = Rc::downgrade(composer);
+    let pop = popover.downgrade();
+    clear.connect_clicked(move |_| {
+        if let Some(pop) = pop.upgrade() {
+            pop.popdown();
+        }
+        if let Some(c) = weak.upgrade() {
+            c.paint(None, background);
+        }
+    });
+    content.append(&clear);
+    popover.set_child(Some(&content));
+    button.set_popover(Some(&popover));
+    button
+}
+
+/// A menu button with an icon, opening a short list: picking an item calls
+/// `pick` with its value, and the first item, which has none, puts the
+/// mail's own look back. `family` shows an item in its own font.
+fn choice_picker<T: Copy + 'static>(
+    icon: &str,
+    tip: &str,
+    items: Vec<(String, Option<T>, Option<&'static str>)>,
+    pick: impl Fn(Option<T>) + 'static,
+) -> gtk::MenuButton {
+    let button = gtk::MenuButton::builder()
+        .icon_name(icon)
+        .tooltip_text(tip)
+        .css_classes(["flat"])
+        .build();
+    name(&button, tip);
+    let popover = gtk::Popover::new();
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    list.add_css_class("format-choice");
+    list.set_margin_top(4);
+    list.set_margin_bottom(4);
+    list.set_margin_start(4);
+    list.set_margin_end(4);
+    let pick = Rc::new(pick);
+    for (index, (text, value, family)) in items.into_iter().enumerate() {
+        let row = gtk::Button::builder().css_classes(["flat"]).build();
+        let shown = gtk::Label::builder().xalign(0.0).build();
+        match family {
+            Some(family) => shown.set_markup(&format!(
+                "<span font_family=\"{family}\">{}</span>",
+                glib::markup_escape_text(&text)
+            )),
+            None => shown.set_text(&text),
+        }
+        row.set_child(Some(&shown));
+        name(&row, &text);
+        let pop = popover.downgrade();
+        let pick = pick.clone();
+        row.connect_clicked(move |_| {
+            if let Some(pop) = pop.upgrade() {
+                pop.popdown();
+            }
+            pick(value);
+        });
+        list.append(&row);
+        // The reset has its own place, apart from the real choices.
+        if index == 0 {
+            list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+        }
+    }
+    popover.set_child(Some(&list));
+    button.set_popover(Some(&popover));
+    button
+}
+
 /// The formatting menu's name for a paragraph style, the target of
 /// `composer.block`. Lists and quotes are buttons on the bar, not menu
 /// items, so a line of one marks no item.
@@ -3423,6 +4141,36 @@ fn block_name(kind: BlockKind) -> &'static str {
         BlockKind::Heading(_) => "heading3",
         BlockKind::Code => "code",
         BlockKind::Bullet | BlockKind::Numbered => "",
+    }
+}
+
+/// The name a menu item passes for an alignment, beside [`align_of`].
+fn align_name(align: Align) -> &'static str {
+    match align {
+        Align::Left => "left",
+        Align::Center => "center",
+        Align::Right => "right",
+        Align::Justify => "justify",
+    }
+}
+
+/// The alignment a menu item names ([`align_name`]).
+fn align_of(name: &str) -> Align {
+    match name {
+        "center" => Align::Center,
+        "right" => Align::Right,
+        "justify" => Align::Justify,
+        _ => Align::Left,
+    }
+}
+
+/// The icon the alignment button shows for the line under the cursor.
+fn align_icon(align: Align) -> &'static str {
+    match align {
+        Align::Left => "format-justify-left-symbolic",
+        Align::Center => "format-justify-center-symbolic",
+        Align::Right => "format-justify-right-symbolic",
+        Align::Justify => "format-justify-fill-symbolic",
     }
 }
 

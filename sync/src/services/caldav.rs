@@ -28,10 +28,15 @@ use mailrs_domain::calendar::{self as model, Access, Notify, split_occurrence_id
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::gettext;
 
-use super::dav_read::{Reads, TOKEN_CTAG, TOKEN_SYNC, backend};
+use super::dav_read::{Reads, TOKEN_CTAG, backend};
 use super::{AnyMail, CalendarService};
 use crate::BackendError;
 use crate::invitations::mail;
+
+/// A calendar's sync token. It is not `sync:`, which older versions stored
+/// for iCloud calendars that had listed events and returned none: those
+/// tokens read as lost, and each calendar is read whole once.
+const TOKEN_SYNC: &str = "sync2:";
 
 /// Etags this adapter wrote, newest last, so a second change to one
 /// resource follows the first rather than reading as changed elsewhere.
@@ -180,7 +185,7 @@ impl<D: DavApi> CalDav<D> {
     fn wrote(&self, href: &str, etag: &str) -> bool {
         locked(&self.written)
             .iter()
-            .any(|(h, e)| path_of(h) == path_of(href) && e == etag)
+            .any(|(h, e)| path_of(h) == path_of(href) && mailrs_dav::same_etag(e, etag))
     }
 
     fn remember(&self, href: &str, etag: &str) {
@@ -195,7 +200,11 @@ impl<D: DavApi> CalDav<D> {
     /// adapter wrote since.
     fn current(&self, href: &str, held: Option<&str>, now: &str) -> Result<(), BackendError> {
         match held {
-            Some(held) if !held.is_empty() && held != now && !self.wrote(href, now) => {
+            Some(held)
+                if !held.is_empty()
+                    && !mailrs_dav::same_etag(held, now)
+                    && !self.wrote(href, now) =>
+            {
                 Err(BackendError::Changed)
             }
             _ => Ok(()),
@@ -274,17 +283,36 @@ impl<D: DavApi> CalDav<D> {
         let taken = locked(&self.reads)
             .take(key, serial, MULTIGET_BATCH)
             .ok_or(BackendError::StateLost)?;
-        let fetched = match taken.hrefs.is_empty() {
-            true => Vec::new(),
+        let fetch = match taken.hrefs.is_empty() {
+            true => Default::default(),
             false => self
                 .api
                 .fetch(calendar, Kind::Calendar, &taken.hrefs)
                 .await
                 .map_err(|e| self.err(e))?,
         };
+        // A server that lists members and hands over none has not answered
+        // the fetch (iCloud, when asked by an address it does not know).
+        // Failing here keeps the read's sync token from being stored over
+        // an empty calendar.
+        // Events the client left out for size are an answer too.
+        let (fetched, too_large) = (fetch.found, fetch.too_large);
+        if !taken.hrefs.is_empty() && fetched.is_empty() && too_large.is_empty() {
+            return Err(BackendError::Refused(format!(
+                "the server listed {} events and returned none",
+                taken.hrefs.len()
+            )));
+        }
         let me = self.me().await?;
         let mut page = model::EventPage::default();
-        let found: HashSet<String> = fetched.iter().map(|f| path_of(&f.href)).collect();
+        for href in &too_large {
+            tracing::warn!(%href, "skipped a calendar resource past the size limit");
+        }
+        let found: HashSet<String> = fetched
+            .iter()
+            .map(|f| path_of(&f.href))
+            .chain(too_large.iter().map(|h| path_of(h)))
+            .collect();
         for resource in fetched {
             match ical::read_resource(
                 &resource.body,
@@ -371,14 +399,19 @@ impl<D: DavApi> CalDav<D> {
     /// marked `SCHEDULE-AGENT=CLIENT`, saved first when it was not. A
     /// DELETE or a move would otherwise make the server mail a
     /// cancellation, and DavApi sends no `Schedule-Reply` header to stop
-    /// it. Any other `notify` leaves the resource as it is.
+    /// it. For one that tells the guests: the resource with the mark taken
+    /// off, saved first when it had it.
     async fn silenced(
         &self,
         calendar: &str,
         current: Fetched,
         notify: Notify,
     ) -> Result<Fetched, BackendError> {
-        if notify != Notify::Nobody {
+        // A change that tells the guests clears the mark an earlier quiet
+        // change left, or the server would tell nobody and the app sends
+        // no mail of its own.
+        let quiet = notify == Notify::Nobody;
+        if !quiet && !current.body.contains("SCHEDULE-AGENT=CLIENT") {
             return Ok(current);
         }
         let me = self.me().await?;
@@ -395,13 +428,14 @@ impl<D: DavApi> CalDav<D> {
             &master,
             &me,
             crate::now_millis(),
-            Notify::Nobody,
+            notify,
         )
         .map_err(refused)?;
-        // The writer rewrites a file in its own layout, so only a new
+        // The writer rewrites a file in its own layout, so only a changed
         // SCHEDULE-AGENT line is worth a PUT.
-        if text.matches("SCHEDULE-AGENT").count() <= current.body.matches("SCHEDULE-AGENT").count()
-        {
+        let held = current.body.matches("SCHEDULE-AGENT").count();
+        let now = text.matches("SCHEDULE-AGENT").count();
+        if (quiet && now <= held) || (!quiet && now >= held) {
             return Ok(current);
         }
         let etag = self
@@ -523,6 +557,7 @@ impl<D: DavApi> CalendarService for CalDav<D> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
+                ..Default::default()
             })
             .collect();
         *locked(&self.listed) = calendars.iter().map(|c| c.id.clone()).collect();
@@ -713,6 +748,10 @@ impl<D: DavApi> CalendarService for CalDav<D> {
         Err(BackendError::Refused(gettext(
             "A CalDAV calendar has no files to share.",
         )))
+    }
+
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
     }
 
     async fn move_event(

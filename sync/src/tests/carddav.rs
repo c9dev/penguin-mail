@@ -239,6 +239,24 @@ async fn editing_a_contact_preserves_groups_and_rejects_stale_revisions() {
 }
 
 #[tokio::test]
+async fn a_revision_stored_bare_by_an_older_version_still_edits_the_contact() {
+    let (dav, carddav) = adapter();
+    let href = "/card/default/demo.vcf";
+    let quoted = dav.put_resource(href, &card("demo", "Demo Person", "demo@example.org"));
+    carddav
+        .update_contact(
+            href,
+            &ContactFields {
+                expected_revision: Some(quoted.trim_matches('"').to_string()),
+                name: Some("Renamed".into()),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
 async fn retrying_contact_creation_reuses_its_resource() {
     let (dav, carddav) = adapter();
     let fields = ContactFields {

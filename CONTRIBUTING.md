@@ -65,7 +65,7 @@ for each. `scripts/package-debian.sh` makes a .deb for it:
 sudo apt install libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev \
   libjavascriptcoregtk-6.0-dev libsoup-3.0-dev libglib2.0-dev-bin gettext dpkg-dev
 scripts/package-debian.sh
-sudo apt install ./dist-debian/penguin-mail_*~deb13_amd64.deb
+sudo apt install ./dist-debian/penguin-mail_*~deb13_*.deb
 ```
 
 The package's dependencies come from the libraries it was linked
@@ -159,7 +159,14 @@ smime/    S/MIME mail through their gpgsm
 ai/       model providers, tool calls, the Claude Code bridge
 client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           history, inline picture addresses, rich text, late answers,
-          dates and clocks, the calendar's words, and the conversation page
+          dates and clocks, the calendar's words, the conversation page,
+          drafts and the messages built from them, what gpg and gpgsm
+          said about a message, translating one, the thread on
+          screen with the two runs that change it, the settings,
+          account setup, what an account offers, rules, contacts,
+          search words, notifications and event reminders, the
+          assistant and its tools, reading an unsubscribe page, the
+          demo, and the core each frontend starts the engine through
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

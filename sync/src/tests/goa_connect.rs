@@ -374,3 +374,99 @@ async fn the_calendar_consent_keeps_a_goa_account_on_goa() {
         "the consent names the account"
     );
 }
+
+/// An IMAP account that already holds Dana's address.
+async fn dana_on_imap(db: &Db) -> Account {
+    db.write(|c| accounts::insert_imap_account(c, "dana@example.com", "Work", 0))
+        .await
+        .unwrap();
+    db.read(|c| accounts::account_by_email(c, "dana@example.com"))
+        .await
+        .unwrap()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn an_address_a_mail_account_holds_is_refused_while_online_accounts_has_mail_on() {
+    let (db, _dir) = store().await;
+    let mail = dana_on_imap(&db).await;
+    let goa = FakeAccounts::new();
+    goa.add(dana());
+
+    let refused = link(&reach(&db, &goa, Clients::default()), &dana(), NOW).await;
+
+    let Err(err @ LinkError::MailTaken { .. }) = refused else {
+        panic!("{refused:?}");
+    };
+    // The words say how to get what the person wants.
+    assert!(err.to_string().contains("turn Mail off"), "{err}");
+    let all = db.read(accounts::list_accounts).await.unwrap();
+    assert_eq!(all.iter().map(|a| a.id).collect::<Vec<_>>(), [mail.id]);
+}
+
+#[tokio::test]
+async fn an_address_a_mail_account_holds_joins_as_a_calendar_account_when_mail_is_off() {
+    let (db, _dir) = store().await;
+    let mail = dana_on_imap(&db).await;
+    let goa = FakeAccounts::new();
+    let off = GoaAccount {
+        mail_disabled: true,
+        ..dana()
+    };
+    goa.add(off.clone());
+
+    let twin = link(&reach(&db, &goa, Clients::default()), &off, NOW)
+        .await
+        .unwrap();
+
+    assert!(twin.mail_off && !twin.serves_mail());
+    assert_ne!(twin.id, mail.id);
+    assert_eq!(sign_in(&db, twin.id).await, on_dana());
+    let found = db
+        .read(|c| accounts::account_by_email(c, "dana@example.com"))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(found.id, mail.id, "the address still means the mailbox");
+}
+
+#[tokio::test]
+async fn a_calendar_account_stays_without_mail_when_online_accounts_turns_mail_on() {
+    let (db, _dir) = store().await;
+    dana_on_imap(&db).await;
+    let goa = FakeAccounts::new();
+    let off = GoaAccount {
+        mail_disabled: true,
+        ..dana()
+    };
+    goa.add(off.clone());
+    let connector = reach(&db, &goa, built_in());
+    let twin = link(&connector, &off, NOW).await.unwrap();
+    keep_calendar_token(&connector);
+    goa.set("account_1_0", |a| a.mail_disabled = false);
+
+    let Connected::Ready(services) = connector.connect(&twin).await.unwrap() else {
+        panic!("the account should be ready");
+    };
+
+    assert!(matches!(services.mail, AnyMail::NoMail(_)));
+    assert!(services.calendar.is_some(), "its calendar runs");
+}
+
+#[tokio::test]
+async fn a_calendar_account_beside_a_mail_account_is_not_offered_to_link_a_third_time() {
+    let (db, _dir) = store().await;
+    dana_on_imap(&db).await;
+    let goa = FakeAccounts::new();
+    let off = GoaAccount {
+        mail_disabled: true,
+        ..dana()
+    };
+    goa.add(off.clone());
+    let connector = reach(&db, &goa, Clients::default());
+    link(&connector, &off, NOW).await.unwrap();
+
+    let again = link(&connector, &off, NOW).await;
+
+    assert!(matches!(again, Err(LinkError::Taken { .. })), "{again:?}");
+}

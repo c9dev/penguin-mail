@@ -3,11 +3,12 @@
 //! that moves between All Mail and Trash keeps its id.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use mailrs_domain::Target;
 
 use super::{days_ago, message};
-use crate::fake::{FakeImap, FakeSmtp};
+use crate::fake::{FakeImap, FakeSmtp, ImapHold};
 use crate::services::{GmailImap, Imap, ImapSettings};
 use crate::tests::{ImapHarness, gmail_imap_harness_on};
 use crate::{MailBackend, MailOp, SearchQuery, TriageAction};
@@ -373,6 +374,64 @@ async fn star_and_read_set_flags_in_all_mail() {
 }
 
 #[tokio::test]
+async fn marking_read_reaches_gmail_while_its_change_feed_is_waiting() {
+    let (h, id, thread) = one_inbox_message().await;
+    let hold = h.imap.hold_next_search();
+    read_during_hold(&h, id, &thread, hold, h.sync.incremental()).await;
+}
+
+#[tokio::test]
+async fn marking_read_reaches_gmail_while_the_open_conversation_refreshes() {
+    let (h, id, thread) = one_inbox_message().await;
+    let (account, named) = (h.account_id, thread.clone());
+    h.db.write(move |c| {
+        c.execute(
+            "UPDATE threads SET whole = 0 WHERE account_id = ?1 AND id = ?2",
+            rusqlite::params![account, named],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    let hold = h.imap.hold_next_headers();
+    read_during_hold(&h, id, &thread, hold, h.sync.ensure_thread(&thread)).await;
+}
+
+async fn read_during_hold(
+    h: &ImapHarness,
+    id: u64,
+    thread: &str,
+    hold: Arc<ImapHold>,
+    refresh: impl Future<Output = Result<(), crate::SyncError>>,
+) {
+    assert!(h.stored(&hex(id)).await.unwrap().is_unread());
+    let read = async {
+        tokio::time::timeout(Duration::from_secs(2), hold.reached())
+            .await
+            .expect("the refresh did not reach the server");
+        let result = tokio::time::timeout(
+            Duration::from_secs(1),
+            h.sync.triage_thread(thread, &TriageAction::MarkRead),
+        )
+        .await;
+        hold.release();
+        result
+            .expect("read waited for the background scan")
+            .unwrap();
+        assert!(!h.stored(&hex(id)).await.unwrap().is_unread());
+        assert!(h.imap.with(|s| {
+            let (mailbox, uid, _) = s.find_msgid(id).unwrap();
+            s.mailbox_mut(&mailbox).messages[&uid]
+                .flags
+                .contains("\\Seen")
+        }));
+    };
+    let (refreshed, ()) = tokio::join!(refresh, read);
+    refreshed.unwrap();
+    assert!(!h.stored(&hex(id)).await.unwrap().is_unread());
+}
+
+#[tokio::test]
 async fn add_and_remove_a_user_label() {
     let (h, id, _) = one_inbox_message().await;
     let name = hex(id);
@@ -590,4 +649,57 @@ async fn folder_unions_search_all_selected_gmail_locations_once() {
         assert_eq!(adapter.search(&search, 1).await.unwrap()[0].id, hex(trash));
     }
     assert_eq!(imap.calls_to("body"), 0);
+}
+
+/// Gmail files what it takes over SMTP in Sent. A send whose answer was
+/// lost leaves the draft behind, and the retry finds the message in Sent
+/// rather than sending it a second time.
+#[tokio::test]
+async fn a_draft_whose_send_answer_was_lost_is_not_sent_again_on_gmail() {
+    let (h, _, _) = one_inbox_message().await;
+    let raw = b"From: me@example.com\r\nTo: ann@example.com\r\nSubject: Plans\r\nMessage-ID: <plans@example.com>\r\n\r\nSunday?\r\n";
+    let saved = h.sync.save_draft(raw.to_vec(), None, None).await.unwrap();
+    h.imap.deliver_gmail(&["\\Sent"], raw.to_vec(), days_ago(0));
+
+    let sent = h.sync.send_draft(&saved.draft_id).await.unwrap();
+
+    assert_eq!(sent, crate::DraftSent::AlreadySent);
+    assert!(h.smtp.sent().is_empty(), "the retry sent nothing");
+}
+
+/// Gmail renames All Mail when the account's language changes. The look
+/// that meets the new name lists the mailboxes again, and mail goes on.
+#[tokio::test]
+async fn renaming_all_mail_on_the_server_does_not_stop_the_account() {
+    let (h, _, _) = one_inbox_message().await;
+    h.imap.with(|s| {
+        let all = s.mailboxes.remove(ALL_MAIL).expect("All Mail");
+        s.mailboxes.insert("[Gmail]/Todo el correo".into(), all);
+    });
+    let fresh = h
+        .imap
+        .deliver_gmail(&["\\Inbox"], message("b", "Moss", ""), days_ago(0));
+
+    let _ = h.sync.incremental().await;
+    h.sync.incremental().await.unwrap();
+
+    assert!(h.stored(&hex(fresh)).await.is_some());
+}
+
+/// A stored place names nothing once All Mail has been renumbered, so
+/// removing a draft by it must not move whatever sits at that UID now.
+#[tokio::test]
+async fn removing_a_draft_after_all_mail_was_renumbered_moves_nothing() {
+    let (h, _, _) = one_inbox_message().await;
+    let saved = h
+        .sync
+        .save_draft(message("d", "Draft", ""), None, None)
+        .await
+        .unwrap();
+    h.imap.remote_expunge(ALL_MAIL, 1);
+    h.imap.reset_uidvalidity(ALL_MAIL);
+
+    h.sync.delete_draft(&saved.draft_id).await.unwrap();
+
+    assert_eq!(h.imap.calls_to("move"), 0, "{:?}", h.imap.calls());
 }

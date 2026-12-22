@@ -23,7 +23,7 @@ pub(crate) mod mail;
 use std::sync::Arc;
 
 use mailrs_domain::calendar::series::{self, Picked, RepeatScope};
-use mailrs_domain::calendar::{Event, Occurrence, Series};
+use mailrs_domain::calendar::{self as model, Event, Occurrence, Series};
 use mailrs_domain::invitation::{self, Answer, Invitation, Method, Scope, When};
 use mailrs_domain::{AccountId, Address, EpochMillis, Provider};
 use mailrs_store::calendar as calendar_store;
@@ -107,6 +107,13 @@ pub struct Sent {
 pub struct ApiOff {
     pub service: String,
     pub enable_url: String,
+}
+
+/// A calendar of one account: where an accepted invitation is saved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Target {
+    pub account_id: AccountId,
+    pub calendar: String,
 }
 
 /// What the calendar's copy says about the event an invitation names,
@@ -253,6 +260,38 @@ impl<A: Accounts> Invitations<A> {
             .and_then(|series| invitation.series_in_words(&series.rule, series.left)))
     }
 
+    /// How many meetings are left in the series behind an invitation to one
+    /// of its occurrences, for a series that ends: what answering No to all
+    /// of it declines. `None` for a whole event, a series with no end, one
+    /// the copy does not hold, and a calendar that cannot be read.
+    pub async fn meetings_left(
+        &self,
+        account_id: AccountId,
+        invitation: &Invitation,
+        now: EpochMillis,
+    ) -> Result<Option<usize>, SyncError> {
+        if invitation.occurrence.is_none() || invitation.uid.trim().is_empty() {
+            return Ok(None);
+        }
+        if !self.copy_ready(account_id, now).await? {
+            return Ok(None);
+        }
+        let uid = invitation.uid.clone();
+        let held = self
+            .db
+            .read(move |c| calendar_store::series_with_uid(c, account_id, &uid))
+            .await?;
+        Ok(held.and_then(|event| {
+            let end = model::series_end(&event)?;
+            Some(
+                model::expand(&event, now, end + 1)
+                    .iter()
+                    .filter(|(start, _)| *start >= now)
+                    .count(),
+            )
+        }))
+    }
+
     /// Whether the local copy can answer for the account's calendar,
     /// after waiting for its first read when it has none yet. `false` for
     /// an account with no calendar, one that withholds it, and one whose
@@ -338,13 +377,28 @@ impl<A: Accounts> Invitations<A> {
                 if !mailrs_store::calendar::synced(c, account_id)? {
                     return Ok(Vec::new());
                 }
-                mailrs_store::calendar::with_uid(
+                let mut found = mailrs_store::calendar::with_uid(
                     c,
                     account_id,
                     &uid,
                     around - LOOK_AROUND,
                     around + LOOK_AROUND,
-                )
+                )?;
+                // A copy that lists the account's own address without
+                // marking it as the account is not the account's to
+                // answer, such as the organizer's own copy on a calendar
+                // they share. Answering it would be refused, so the
+                // answer goes to the organizer by mail instead. A guest
+                // list without the address, as for a mailing list, stays.
+                if let Some(account) = mailrs_store::accounts::account(c, account_id)? {
+                    found.retain(|o| {
+                        !o.event
+                            .guests
+                            .iter()
+                            .any(|g| !g.me && g.email.eq_ignore_ascii_case(&account.email))
+                    });
+                }
+                Ok(found)
             })
             .await?;
         Ok(pick(found, occurrence, from, near))
@@ -448,6 +502,16 @@ impl<A: Accounts> Invitations<A> {
             return Ok(None);
         };
         let also: Vec<Invitation> = events.collect();
+        // A guest's proposal of another time changes nothing about the event
+        // until the organizer takes it, so the stored version stays.
+        if invitation.method == Method::Counter {
+            return Ok(Some(Opened {
+                invitation,
+                also,
+                change: None,
+                answer: None,
+            }));
+        }
         // An invitation with no UID is one nothing can be matched against,
         // and answering it would write over every other such event.
         if invitation.uid.trim().is_empty() {
@@ -459,7 +523,7 @@ impl<A: Accounts> Invitations<A> {
             }));
         }
         let mut seen = row(&invitation, message_id);
-        let uid = invitation.uid.clone();
+        let uid = seen.uid.clone();
         let sequence = invitation.sequence;
         let (change, answer) = self
             .db
@@ -524,6 +588,33 @@ impl<A: Accounts> Invitations<A> {
             needs_permission: false,
             api_off: None,
         };
+        // The person keeps their calendar in another account: the reply
+        // still goes out through this account's own mail, and the event
+        // goes to that calendar. Google or Outlook there would answer the
+        // organizer a second time if the answer went through its queue.
+        let target = self.target(account_id).await?;
+        if let Some(target) = target.as_ref().filter(|t| t.account_id != account_id) {
+            sent.told = self
+                .mail_reply(&sync, invitation, me, answer, scope, note.as_deref(), now)
+                .await?;
+            if matches!(answer, Answer::Yes | Answer::Maybe) && invitation.occurrence.is_none() {
+                self.add_to_calendar(
+                    target.account_id,
+                    Some(&target.calendar),
+                    false,
+                    invitation,
+                    now,
+                )
+                .await;
+            }
+            if sent.told != Told::Nobody {
+                let key = answered_key(invitation, scope);
+                self.db
+                    .write(move |c| store::answer(c, account_id, &key, answer))
+                    .await?;
+            }
+            return Ok(sent);
+        }
         // An occurrence whose instant this app could not work out cannot
         // be matched to one in the copy; only the emailed reply, which
         // copies the organizer's own `RECURRENCE-ID` back, can name it.
@@ -565,25 +656,37 @@ impl<A: Accounts> Invitations<A> {
         // CalDAV or JMAP server does not, so a Yes puts a whole event there.
         // One occurrence has no series to join, and the file has no guests
         // or repeat to carry.
-        if answer == Answer::Yes && missing && invitation.occurrence.is_none() {
-            self.add_to_calendar(account_id, invitation).await;
+        if matches!(answer, Answer::Yes | Answer::Maybe)
+            && missing
+            && invitation.occurrence.is_none()
+        {
+            let calendar = target.as_ref().map(|t| t.calendar.as_str());
+            self.add_to_calendar(account_id, calendar, true, invitation, now)
+                .await;
         }
         // A mailed reply leaves the copy alone: the provider's calendar
         // has not changed.
         if sent.told != Told::Nobody {
-            let uid = invitation.uid.clone();
+            let key = answered_key(invitation, scope);
             self.db
-                .write(move |c| store::answer(c, account_id, &uid, answer))
+                .write(move |c| store::answer(c, account_id, &key, answer))
                 .await?;
         }
         Ok(sent)
     }
 
-    /// Puts the event on the account's own calendar, when the account has
-    /// one that its mail server does not fill from invitations and the
-    /// copy lacks the event. The answer has gone out already, so a failure
+    /// Puts the event on `calendar` of the account, or its primary one, when
+    /// the account has one that its server does not fill from invitations
+    /// and the copy lacks the event. The answer has gone out already, so a failure
     /// is logged and the card keeps what it says.
-    async fn add_to_calendar(&self, account_id: AccountId, invitation: &Invitation) {
+    async fn add_to_calendar(
+        &self,
+        account_id: AccountId,
+        calendar: Option<&str>,
+        own: bool,
+        invitation: &Invitation,
+        now: EpochMillis,
+    ) {
         let Some(services) = self.accounts.services(account_id) else {
             return;
         };
@@ -594,20 +697,35 @@ impl<A: Accounts> Invitations<A> {
             .ok()
             .flatten()
             .map(|account| account.provider);
-        if !services.offers().calendar
-            || matches!(provider, None | Some(Provider::Gmail | Provider::Microsoft))
-        {
+        // Gmail and Outlook fill their own calendar from the mail they
+        // receive; another account's calendar does not.
+        let fills_itself = matches!(provider, None | Some(Provider::Gmail | Provider::Microsoft));
+        if !services.offers().calendar || (own && fills_itself) {
             return;
         }
-        let calendar = Calendar::new(
+        let books = Calendar::new(
             Arc::clone(&self.accounts),
             self.db.clone(),
             Arc::clone(&self.copy),
         );
-        if let Err(err) = calendar
-            .add_new(account_id, std::slice::from_ref(invitation))
-            .await
-        {
+        let events = std::slice::from_ref(invitation);
+        let added = if own {
+            books.add_new(account_id, calendar, events).await
+        } else {
+            // A Google or Outlook calendar cannot say whether it holds a
+            // UID, so the copy decides: an event already there, such as an
+            // invitation the organizer sent to this address as well, stays
+            // as it is.
+            match self
+                .found_on_copy(account_id, invitation, now, Near::Nearest)
+                .await
+            {
+                Ok(Some(_)) => return,
+                Ok(None) => books.import(account_id, calendar, events).await,
+                Err(err) => Err(err),
+            }
+        };
+        if let Err(err) = added {
             tracing::warn!(error = %err, "could not put the accepted invitation on the calendar");
         }
     }
@@ -693,7 +811,11 @@ impl<A: Accounts> Invitations<A> {
                     title: row.title.clone(),
                 };
                 calendar_store::enqueue_answer(c, account_id, &row.calendar, &row.id, &queued)?;
-                store::answer(c, account_id, &row.uid, answer)
+                let key = match scope {
+                    RepeatScope::This => occurrence_key(&row.uid, Some(picked.original_start), ""),
+                    _ => row.uid.clone(),
+                };
+                store::answer(c, account_id, &key, answer)
             })
             .await?;
         Ok(())
@@ -899,6 +1021,67 @@ impl<A: Accounts> Invitations<A> {
         Ok(Told::Organizer)
     }
 
+    /// The calendar an invitation accepted in `account_id`'s mail is saved
+    /// to, or `None` when it has nowhere to go. The one the person chose in
+    /// the account's preferences, while that account still has it and can
+    /// write to it. Else the account's own primary calendar, which the
+    /// account itself puts the event on. Else the app's default: the
+    /// primary calendar, or any calendar, the first account that has one
+    /// can write to.
+    pub async fn target(&self, account_id: AccountId) -> Result<Option<Target>, SyncError> {
+        let accounts = Arc::clone(&self.accounts);
+        let found = self
+            .db
+            .read(move |c| {
+                let writable = |account: AccountId| -> mailrs_store::Result<Vec<model::Calendar>> {
+                    if accounts
+                        .services(account)
+                        .is_none_or(|s| s.calendar.is_none())
+                    {
+                        return Ok(Vec::new());
+                    }
+                    Ok(calendar_store::calendars(c, account)?
+                        .into_iter()
+                        .filter(|cal| cal.access.can_write())
+                        .collect())
+                };
+                let first = |account: AccountId| -> mailrs_store::Result<Option<Target>> {
+                    let cals = writable(account)?;
+                    Ok(cals
+                        .iter()
+                        .find(|cal| cal.primary)
+                        .or(cals.first())
+                        .map(|cal| Target {
+                            account_id: account,
+                            calendar: cal.id.clone(),
+                        }))
+                };
+                if let Some((account, id)) =
+                    mailrs_store::accounts::invitation_calendar(c, account_id)?
+                    && writable(account)?.iter().any(|cal| cal.id == id)
+                {
+                    return Ok(Some(Target {
+                        account_id: account,
+                        calendar: id,
+                    }));
+                }
+                if let Some(own) = first(account_id)? {
+                    return Ok(Some(own));
+                }
+                // shortcut: the first account with a calendar stands in for the default
+                // account in Preferences, which this crate cannot read; read it here
+                // when a person needs the two to differ.
+                for account in mailrs_store::accounts::list_accounts(c)? {
+                    if let Some(found) = first(account.id)? {
+                        return Ok(Some(found));
+                    }
+                }
+                Ok(None)
+            })
+            .await?;
+        Ok(found)
+    }
+
     fn sync(&self, account_id: AccountId) -> Result<Arc<AccountSync>, SyncError> {
         self.accounts
             .account(account_id)
@@ -953,10 +1136,43 @@ fn organizer_of(invitation: &Invitation) -> Option<Address> {
         .filter(|who| !who.email.trim().is_empty())
 }
 
+/// The key of a stored row: the UID, and for one date of a series the date
+/// too, by its instant when this app could work it out and as written
+/// otherwise. The series' row, and a one-off event's, is the UID alone.
+fn occurrence_key(uid: &str, at: Option<EpochMillis>, written: &str) -> String {
+    match at {
+        Some(at) => format!("{uid}\u{1f}{at}"),
+        None if written.is_empty() => uid.to_string(),
+        None => format!("{uid}\u{1f}{written}"),
+    }
+}
+
+/// The row an invitation is read into.
+fn key_of(invitation: &Invitation) -> String {
+    match &invitation.occurrence {
+        Some(occurrence) => occurrence_key(&invitation.uid, occurrence.at, &occurrence.written),
+        None => invitation.uid.clone(),
+    }
+}
+
+/// The row an answer of `scope` to `invitation` is kept on: the series'
+/// own for All Events, the date's for This Event.
+fn answered_key(invitation: &Invitation, scope: Scope) -> String {
+    match scope {
+        Scope::Occurrence => key_of(invitation),
+        Scope::Series => invitation.uid.clone(),
+    }
+}
+
 /// The row to store for an invitation that just arrived.
 fn row(invitation: &Invitation, message_id: &str) -> store::Saved {
     store::Saved {
-        uid: invitation.uid.clone(),
+        uid: key_of(invitation),
+        organizer: invitation
+            .organizer
+            .as_ref()
+            .map(|who| who.email.to_ascii_lowercase())
+            .unwrap_or_default(),
         sequence: invitation.sequence,
         starts_at: invitation.when.as_ref().and_then(When::starts_at),
         all_day: invitation.when.as_ref().is_some_and(When::all_day),
@@ -985,6 +1201,11 @@ fn change_of(row: &store::Saved) -> Option<Change> {
 /// What `seen` changes about the version the store holds.
 fn compare(held: Option<&store::Saved>, seen: &store::Saved) -> Option<Change> {
     let held = held?;
+    // A version from anyone but the organizer says nothing about the event.
+    if !held.organizer.is_empty() && !seen.organizer.is_empty() && held.organizer != seen.organizer
+    {
+        return None;
+    }
     if seen.cancelled && !held.cancelled {
         return Some(Change::Cancelled);
     }

@@ -201,6 +201,39 @@ impl Ews {
         }
     }
 
+    /// One page of a folder, newest first, outside the window. The cursor
+    /// is the offset of the next page. `unread` lists the unread mail only.
+    pub(super) async fn folder_page(
+        &self,
+        folder: &str,
+        cursor: Option<&str>,
+        limit: usize,
+        unread: bool,
+    ) -> Result<Backfill, BackendError> {
+        let offset: u32 = match cursor {
+            Some(c) => c.parse().map_err(|_| BackendError::StateLost)?,
+            None => 0,
+        };
+        let page = self
+            .client()
+            .list(&Listing {
+                folder,
+                since: None,
+                unread,
+                query: None,
+                offset,
+                max: u32::try_from(limit).unwrap_or(u32::MAX),
+            })
+            .await
+            .map_err(backend)?;
+        let done = page.done || page.ids.is_empty();
+        let next = (!done).then(|| (offset + page.ids.len() as u32).to_string());
+        Ok(Backfill {
+            refs: page.ids.into_iter().map(remote_ref).collect(),
+            next,
+        })
+    }
+
     /// Every id in a folder, or in every synced folder, within the window.
     pub(super) async fn ids_in(
         &self,

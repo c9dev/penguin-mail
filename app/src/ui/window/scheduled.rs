@@ -18,7 +18,7 @@ use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;
 
 use crate::app::Signature;
-use crate::compose::Draft;
+use mailrs_client::compose::Draft;
 
 /// Undo Send as the window holds it: the sends waiting out their delay,
 /// what calls each one back, and the toast that stands in for the pill
@@ -188,6 +188,7 @@ impl MainWindow {
         targets: Vec<Target>,
     ) {
         let (this, view) = (Rc::clone(self), Rc::clone(view));
+        let was = Self::shown_in(&view);
         glib::spawn_future_local(async move {
             let outbox = this.core.outbox();
             let removed = this
@@ -204,7 +205,7 @@ impl MainWindow {
                     reopened += 1;
                 }
             }
-            this.left_queue(&view);
+            this.left_queue(&view, &was);
             this.scheduled_changed();
             for line in cancel_lines(&cancelled, reopened) {
                 this.toast(&line);

@@ -36,22 +36,23 @@ use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
 use super::find::FindBar;
-use super::invitation::{self, EventCard, Showing};
+use super::invitation::{self, EventCard};
 use super::pgp::PgpCard;
 use super::queued::QueuedCard;
-use super::toolbar::{self, Holds};
 use super::translation::TranslationCard;
 use super::{name, name_with_shortcut};
-use crate::compose::ReplyKind;
-use crate::offered::Filing;
-use crate::open_thread::run::{Fetched, InlinePictures};
-use crate::open_thread::{Article, OpenThread, Page, Unsent};
-use crate::protection::run::{Claimed, Installed};
-use crate::protection::{self};
-use crate::translation::Translation;
 use crate::web::{self, WebView};
+use mailrs_client::compose::ReplyKind;
 use mailrs_client::inline::{self, Address, Served};
+use mailrs_client::invitation::Showing;
+use mailrs_client::offered::Filing;
+use mailrs_client::open_thread::Translation;
+use mailrs_client::open_thread::run::{Fetched, InlinePictures};
+use mailrs_client::open_thread::{Article, OpenThread, Page, Unsent};
+use mailrs_client::protection::run::{Claimed, Installed};
+use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
+use mailrs_client::toolbar::{self, Holds};
 
 pub enum Action {
     /// The event card asked for something: an answer, or a hand-off to the
@@ -395,6 +396,7 @@ struct Buttons {
     read: gtk::Button,
     print: gtk::Button,
     source: gtk::Button,
+    add_task: gtk::Button,
     star: adw::SplitButton,
     reply: gtk::Button,
     reply_all: gtk::Button,
@@ -422,6 +424,7 @@ fn slot_widget(
         Slot::Read => buttons.read.clone().upcast(),
         Slot::Print => buttons.print.clone().upcast(),
         Slot::Source => buttons.source.clone().upcast(),
+        Slot::AddTask => buttons.add_task.clone().upcast(),
         Slot::Flag => buttons.star.clone().upcast(),
         Slot::Labels => labels.clone().upcast(),
         Slot::Tags => tags.clone().upcast(),
@@ -488,6 +491,9 @@ pub struct ConversationView {
     /// pane cannot shrink.
     header: adw::HeaderBar,
     many: adw::StatusPage,
+    /// The empty pane in season: the scene and its greeting.
+    season: super::seasonal::Page,
+    seasoned: Cell<bool>,
     many_read: gtk::Button,
     many_star: gtk::Button,
     many_mute: gtk::Button,
@@ -501,6 +507,10 @@ pub struct ConversationView {
     pub card: Rc<EventCard>,
     /// Lays the card over its place in the page.
     card_host: Rc<CardHost>,
+    /// One strip for each open task made from this conversation.
+    pub task_strips: gtk::Box,
+    /// The band [`Self::task_strips`] sits in, shown while it holds one.
+    pub task_band: adw::Clamp,
     /// The card above that, shown when gpg has something to say about the
     /// message.
     seal: Rc<PgpCard>,
@@ -553,6 +563,11 @@ pub struct ConversationView {
     /// Counts the threads asked for, so a store read that answers after a
     /// later click can tell it lost.
     loading: Cell<u64>,
+    /// The thread on its way into this view, until it shows or the view
+    /// clears. Keys and buttons act on it, not on the thread being left.
+    loading_for: RefCell<Option<Target>>,
+    /// When the page was last drawn again after a crash.
+    crash_redraw: Cell<Option<std::time::Instant>>,
     scroll_to: RefCell<Option<String>>,
     /// The message the page scrolled to once parsed. Pictures arriving
     /// later can push it down, so it is scrolled to again when the load
@@ -684,11 +699,18 @@ impl ConversationView {
         };
         let queued = QueuedCard::new();
         let web_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        super::narrow_with_page(&web_box);
         web_box.append(&queued.widget);
         web_box.append(&list_banner);
         web_box.append(&banner);
         web_box.append(&seal.widget);
         web_box.append(&translate.widget);
+        let task_strips = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .css_classes(["tk-strips"])
+            .build();
+        let task_band = super::page_column(&task_strips, "task-area");
+        web_box.append(&task_band);
         // The event card sits inside the message that carries the
         // invitation, laid over the place the page keeps for it.
         let card_host = CardHost::new(&webview, &card.widget);
@@ -697,6 +719,8 @@ impl ConversationView {
             .transition_type(gtk::StackTransitionType::Crossfade)
             .build();
         stack.add_named(&empty, Some("empty"));
+        let season = super::seasonal::Page::new(super::seasonal::Words::Reading);
+        stack.add_named(&season.widget, Some("season"));
         stack.add_named(&web_box, Some("thread"));
         stack.add_named(&many, Some("many"));
 
@@ -711,6 +735,19 @@ impl ConversationView {
         let buttons = Buttons {
             print: button("document-print-symbolic", gettext("Print…")),
             source: button("text-x-generic-symbolic", gettext("View Source")),
+            add_task: {
+                let add = gtk::Button::builder()
+                    .child(
+                        &adw::ButtonContent::builder()
+                            .icon_name("penguin-mail-task-symbolic")
+                            .label(gettext("Add Task"))
+                            .build(),
+                    )
+                    .tooltip_text(gettext("Add a task for this message"))
+                    .build();
+                name(&add, &gettext("Add Task"));
+                add
+            },
             archive: button(
                 "penguin-mail-archive-symbolic",
                 gettext("Archive (E or Ctrl+Alt+A)"),
@@ -807,6 +844,7 @@ impl ConversationView {
         let tags_item = gio::MenuItem::new(Some(&gettext("Tags…")), Some("win.tag"));
         tags_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         marks.append_item(&tags_item);
+        marks.append(Some(&gettext("Add Task…")), Some("win.add-task"));
         let remind_menu = gio::Menu::new();
         marks.append_submenu(Some(&gettext("Remind Me")), &remind_menu);
         more.append_section(None, &marks);
@@ -818,6 +856,10 @@ impl ConversationView {
         views.append(Some(&gettext("Print…")), Some("win.print"));
         views.append(Some(&gettext("View Source")), Some("win.view-source"));
         views.append(Some(&gettext("Export…")), Some("win.export"));
+        views.append(
+            Some(&gettext("Create Rule from This Message…")),
+            Some("win.create-rule"),
+        );
         more.append_section(None, &views);
         more.append(
             Some(&gettext("Customize Toolbar…")),
@@ -838,7 +880,7 @@ impl ConversationView {
         let categories = gio::Menu::new();
         fill_categorize(
             &categories,
-            &crate::offered::categorize_choices(mailrs_sync::Offers::EVERYTHING),
+            &mailrs_client::offered::categorize_choices(mailrs_sync::Offers::EVERYTHING),
         );
         sender.append_submenu(Some(&gettext("Categorize Sender")), &categories);
         more.append_section(None, &sender);
@@ -904,6 +946,7 @@ impl ConversationView {
         wire(&buttons.read, || Action::ToggleRead);
         buttons.print.set_action_name(Some("win.print"));
         buttons.source.set_action_name(Some("win.view-source"));
+        buttons.add_task.set_action_name(Some("win.add-task"));
         {
             let on_action = Rc::clone(&on_action);
             buttons
@@ -940,6 +983,8 @@ impl ConversationView {
             assistant_toggle,
             header: header.clone(),
             many,
+            season,
+            seasoned: Cell::new(false),
             many_read,
             many_star,
             many_mute,
@@ -950,6 +995,8 @@ impl ConversationView {
             banner,
             card,
             card_host,
+            task_strips,
+            task_band,
             seal,
             translate,
             queued,
@@ -972,6 +1019,8 @@ impl ConversationView {
             filter: RefCell::new(None),
             open: RefCell::new(None),
             loading: Cell::new(0),
+            loading_for: RefCell::new(None),
+            crash_redraw: Cell::new(None),
             scroll_to: RefCell::new(None),
             scrolled: RefCell::new(None),
             loads: Cell::new(0),
@@ -1039,7 +1088,11 @@ impl ConversationView {
                 // conversation as it was. A page that went before it was
                 // parsed is not drawn again, or it would end the process
                 // in a loop.
-                if parsed {
+                // A page that crashes again soon after its redraw is drawing
+                // the crash itself, a broken image for one, and stays blank.
+                let now = std::time::Instant::now();
+                if parsed && may_redraw_after_crash(view.crash_redraw.get(), now) {
+                    view.crash_redraw.set(Some(now));
                     view.render(false);
                 }
             }
@@ -1441,12 +1494,33 @@ impl ConversationView {
         self.clear();
     }
 
+    /// The page for a pane with nothing open: the scene in season, the
+    /// plain status page otherwise.
+    fn empty_page(&self) -> &'static str {
+        if self.seasoned.get() {
+            "season"
+        } else {
+            "empty"
+        }
+    }
+
+    /// Dresses the empty pane for `holiday`, or strips it.
+    pub fn set_season(&self, holiday: Option<mailrs_client::seasonal::Holiday>, motion: bool) {
+        self.seasoned.set(holiday.is_some());
+        self.season.set(holiday, motion);
+        let showing = self.stack.visible_child_name();
+        if matches!(showing.as_deref(), Some("empty" | "season")) {
+            self.stack.set_visible_child_name(self.empty_page());
+        }
+    }
+
     pub fn clear(&self) {
         super::link_preview::clear(&self.webview);
         self.find.close();
+        *self.loading_for.borrow_mut() = None;
         *self.open.borrow_mut() = None;
         self.refuse_held();
-        self.stack.set_visible_child_name("empty");
+        self.stack.set_visible_child_name(self.empty_page());
         self.apply_toolbar(Holds::Nothing);
         self.banner.set_revealed(false);
         self.list_banner.set_reveal_child(false);
@@ -1477,7 +1551,7 @@ impl ConversationView {
     }
 
     /// The calendars a file's events can go on, for the card's picker.
-    pub fn add_targets_known(&self, uid: &str, targets: Vec<crate::ui::invitation::AddTo>) {
+    pub fn add_targets_known(&self, uid: &str, targets: Vec<mailrs_client::invitation::AddTo>) {
         self.card.set_targets(uid, targets);
     }
 
@@ -1501,7 +1575,7 @@ impl ConversationView {
     /// The hours around the event on the card, from the calendar's copy.
     /// The card keeps them only while it still shows the invitation `uid`
     /// names.
-    pub fn strip_arrived(&self, uid: &str, strip: &crate::ui::invitation::strip::Strip) {
+    pub fn strip_arrived(&self, uid: &str, strip: &mailrs_client::invitation::strip::Strip) {
         self.card.set_strip(uid, strip);
     }
 
@@ -1551,6 +1625,16 @@ impl ConversationView {
         let ticket = self.loading.get() + 1;
         self.loading.set(ticket);
         ticket
+    }
+
+    /// Notes the thread now on its way into this view.
+    pub fn loading_thread(&self, target: Target) {
+        *self.loading_for.borrow_mut() = Some(target);
+    }
+
+    /// The thread on its way into this view, if one is.
+    pub fn loading_target(&self) -> Option<Target> {
+        self.loading_for.borrow().clone()
     }
 
     /// Whether `ticket` is still the latest thread asked for.
@@ -1631,7 +1715,7 @@ impl ConversationView {
 
     /// Cleaned copies of the bodies the page said were loading, and the
     /// redraw that puts them in place.
-    pub fn cleaned(&self, cleaned: HashMap<String, crate::open_thread::Cleaned>) {
+    pub fn cleaned(&self, cleaned: HashMap<String, mailrs_client::open_thread::Cleaned>) {
         self.change(|open| open.take_cleaned(cleaned));
         self.render(false);
     }
@@ -1725,7 +1809,7 @@ impl ConversationView {
 
     /// Puts the read receipt card up, marks it at work, or takes it down,
     /// and patches the article it sits in.
-    pub fn receipt_card(&self, card: crate::open_thread::run::ReceiptCard) {
+    pub fn receipt_card(&self, card: mailrs_client::open_thread::run::ReceiptCard) {
         if self.change(|open| open.take_receipt_card(card)).is_some() {
             self.render(false);
         }
@@ -1831,6 +1915,7 @@ impl ConversationView {
         self.find.close();
         // The card belongs to the thread that is leaving.
         self.translate.hide();
+        *self.loading_for.borrow_mut() = None;
         *self.open.borrow_mut() = Some(thread);
         // What the page before asked for belongs to the thread before.
         self.refuse_held();
@@ -1915,15 +2000,27 @@ impl ConversationView {
             Some((colors, _, dark)) => (Some(colors), dark),
             None => (None, style.is_dark()),
         };
+        // A theme from Preferences that sets the accent names it for the page.
+        #[allow(deprecated)]
+        let named = |name: &str| {
+            self.webview
+                .widget()
+                .style_context()
+                .lookup_color(name)
+                .map(|c| c.to_str().to_string())
+        };
         Theme {
             dark,
             colors,
-            accent: style.accent_color_rgba().to_str().to_string(),
-            accent_text: style
-                .accent_color()
-                .to_standalone_rgba(dark)
-                .to_str()
-                .to_string(),
+            accent: named("penguin_accent")
+                .unwrap_or_else(|| style.accent_color_rgba().to_str().to_string()),
+            accent_text: named("penguin_accent_text").unwrap_or_else(|| {
+                style
+                    .accent_color()
+                    .to_standalone_rgba(dark)
+                    .to_str()
+                    .to_string()
+            }),
             // A conversation in its own window has no assistant beside it.
             summarize: self.summarize.get() && !self.detached.get(),
             font: gtk::Settings::default()
@@ -2134,6 +2231,33 @@ impl ConversationView {
     pub fn set_categorize_choices(&self, set: &[Category]) {
         self.categorize_menu.remove_all();
         fill_categorize(&self.categorize_menu, set);
+    }
+
+    /// What the New Task popover points at: the Add Task button, or the
+    /// whole pane when the toolbar keeps it in More.
+    pub fn add_task_anchor(&self) -> gtk::Widget {
+        let button = &self.buttons.add_task;
+        if button.is_mapped() {
+            button.clone().upcast()
+        } else {
+            self.page.clone().upcast()
+        }
+    }
+
+    /// The Add Task button says so once the conversation has a task.
+    pub fn set_task_added(&self, added: bool) {
+        if let Some(content) = self
+            .buttons
+            .add_task
+            .child()
+            .and_downcast::<adw::ButtonContent>()
+        {
+            content.set_label(&if added {
+                gettext("Task Added")
+            } else {
+                gettext("Add Task")
+            });
+        }
     }
 
     pub fn set_toolbar(&self, saved: Option<&[toolbar::Slot]>) {
@@ -2575,6 +2699,15 @@ pub(crate) fn check_custom_theme_accent() {
     );
 }
 
+/// How soon after a redraw a page that crashes again stays as it is.
+const CRASH_REDRAW_GAP: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Whether a page that crashed at `now` is drawn again, given when it was
+/// last drawn after a crash.
+fn may_redraw_after_crash(last: Option<std::time::Instant>, now: std::time::Instant) -> bool {
+    last.is_none_or(|last| now.saturating_duration_since(last) >= CRASH_REDRAW_GAP)
+}
+
 /// Which way a menu opened at `x` grows: rightwards from a point in the
 /// left half of a view `width` wide, leftwards from one in the right half,
 /// so it stays inside a narrow window instead of running past its edge.
@@ -2588,7 +2721,21 @@ fn opens_towards(x: i32, width: i32) -> gtk::Align {
 
 #[cfg(test)]
 mod tests {
-    use super::{opens_towards, parse_link_uri, parse_menu_uri, script_id};
+    use super::{
+        CRASH_REDRAW_GAP, may_redraw_after_crash, opens_towards, parse_link_uri, parse_menu_uri,
+        script_id,
+    };
+
+    #[test]
+    fn a_page_that_crashes_again_at_once_is_not_drawn_again() {
+        let first = std::time::Instant::now();
+        assert!(may_redraw_after_crash(None, first));
+        assert!(!may_redraw_after_crash(Some(first), first));
+        assert!(may_redraw_after_crash(
+            Some(first),
+            first + CRASH_REDRAW_GAP
+        ));
+    }
 
     #[test]
     fn menu_and_link_uris_decode_imap_pop3_and_microsoft_ids() {

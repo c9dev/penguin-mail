@@ -1,0 +1,13 @@
+[colors.primary]
+background = "0x282c34"
+foreground = "0xabb2bf"
+
+[colors.normal]
+blue = "#61afef"
+
+[colors.bright]
+black = "#5c6370"
+
+[colors.cursor]
+cursor = "CellForeground"
+text = "CellBackground"

@@ -10,7 +10,7 @@ use mailrs_domain::AccountId;
 use mailrs_sync::{Mailbox, Offers};
 
 use super::triage::deletes;
-use crate::settings::Space;
+use mailrs_client::settings::Space;
 
 /// The Outbox's own actions.
 pub(super) const OUTBOX: [&str; 3] = ["outbox-send", "outbox-edit", "outbox-delete"];
@@ -41,17 +41,33 @@ pub(super) fn outbox(mailbox: &Mailbox) -> bool {
 pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
     let mut gates = Vec::new();
     if let Some(open) = scene.open {
-        gates.extend(crate::offered::sender_actions(open));
+        gates.extend(mailrs_client::offered::sender_actions(open));
     }
     let erases = scene
         .reached
         .iter()
         .any(|(_, offers)| offers.delete_forever);
+    let rule_context = scene.space == Space::Mail
+        && !matches!(scene.mailbox, Mailbox::Outbox | Mailbox::Scheduled)
+        && scene.mailbox.standard() != Some(mailrs_sync::mailbox::Standard::Drafts);
+    gates.push((
+        "create-rule",
+        rule_context
+            && if scene.detached {
+                scene.open.is_some_and(|offers| offers.rules)
+            } else {
+                scene.reached.len() == 1 && scene.reached[0].1.rules
+            },
+    ));
+    gates.push((
+        "message-create-rule",
+        scene.open.is_some_and(|offers| offers.rules),
+    ));
     gates.push(("trash", deletes(&scene.mailbox, erases)));
     gates.extend(OUTBOX.map(|name| (name, outbox(&scene.mailbox))));
     if !scene.detached {
         let ids: Vec<AccountId> = scene.reached.iter().map(|(id, _)| *id).collect();
-        let tags = crate::offered::tags_on(&ids, |id| {
+        let tags = mailrs_client::offered::tags_on(&ids, |id| {
             scene
                 .reached
                 .iter()
@@ -63,7 +79,7 @@ pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
         for name in ["show-declined-events", "refresh-calendar"] {
             gates.push((name, scene.space == Space::Calendar));
         }
-        gates.extend(crate::offered::account_actions(&scene.all));
+        gates.extend(mailrs_client::offered::account_actions(&scene.all));
     }
     gates
 }
@@ -158,7 +174,7 @@ mod tests {
 
     #[test]
     fn main_and_detached_agree_on_what_both_hold() {
-        for space in [Space::Mail, Space::Calendar, Space::Contacts] {
+        for space in [Space::Mail, Space::Calendar, Space::Tasks, Space::Contacts] {
             for mailbox in mailboxes() {
                 for offers in kinds() {
                     let main = table(&scene(space, &mailbox, offers, false));
@@ -218,6 +234,7 @@ mod tests {
         for (space, shown) in [
             (Space::Mail, false),
             (Space::Calendar, true),
+            (Space::Tasks, false),
             (Space::Contacts, false),
         ] {
             let main = table(&scene(space, &inbox, Offers::EVERYTHING, false));

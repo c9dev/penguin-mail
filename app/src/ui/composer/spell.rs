@@ -121,7 +121,7 @@ impl Dictionaries {
 /// Where a Windows user puts a dictionary the installer does not ship.
 #[cfg(windows)]
 pub fn own_folder() -> Option<PathBuf> {
-    crate::exe::local_data().map(|dir| dir.join("dictionaries"))
+    mailrs_client::exe::local_data().map(|dir| dir.join("dictionaries"))
 }
 
 /// Where dictionaries live: `$DICPATH` first, then the user's own, then the
@@ -138,7 +138,7 @@ fn dictionary_paths() -> Vec<PathBuf> {
     #[cfg(windows)]
     paths.extend(own_folder());
     #[cfg(windows)]
-    paths.extend(crate::exe::beside("share/hunspell"));
+    paths.extend(mailrs_client::exe::beside("share/hunspell"));
     paths.push(PathBuf::from("/usr/share/hunspell"));
     paths.push(PathBuf::from("/usr/share/myspell/dicts"));
     paths
@@ -491,10 +491,11 @@ impl SpellCheck {
                                start: &gtk::TextIter,
                                end: &gtk::TextIter| {
                 let Some(spell) = weak.upgrade() else { return };
-                if matches!(
-                    tag.name().as_deref(),
-                    Some("quote" | "code-block" | "code" | richbuffer::MARKER)
-                ) {
+                // Quote tags carry their depth in the name: quote1, quote2.
+                if tag.name().as_deref().is_some_and(|name| {
+                    name.starts_with("quote")
+                        || matches!(name, "code-block" | "code" | richbuffer::MARKER)
+                }) {
                     spell.touch(start.line(), end.line());
                     spell.recheck_soon();
                 }
@@ -688,10 +689,23 @@ impl SpellCheck {
     fn replace_word(&self, word: &str) {
         let (start, end) = self.at.get();
         let buffer = self.view.buffer();
-        let (mut from, mut to) = (buffer.iter_at_offset(start), buffer.iter_at_offset(end));
+        let mut to = buffer.iter_at_offset(end);
         buffer.begin_user_action();
-        buffer.delete(&mut from, &mut to);
-        buffer.insert(&mut from, word);
+        // The new word goes in beside the old one first, so it takes the
+        // style of the words it stands in and the line is never left empty
+        // of the kind it had.
+        let old_tags = buffer.iter_at_offset(start).tags();
+        buffer.insert(&mut to, word);
+        let (new_start, new_end) = (
+            buffer.iter_at_offset(end),
+            buffer.iter_at_offset(end + word.chars().count() as i32),
+        );
+        // The old word's own tags go on the new one: bold, a link, a color.
+        for tag in old_tags.iter().filter(|t| t.name().as_deref() != Some(TAG)) {
+            buffer.apply_tag(tag, &new_start, &new_end);
+        }
+        let (mut from, mut old_end) = (buffer.iter_at_offset(start), buffer.iter_at_offset(end));
+        buffer.delete(&mut from, &mut old_end);
         buffer.end_user_action();
     }
 
@@ -839,6 +853,56 @@ pub(super) mod checks {
 
     pub fn run() {
         a_pause_rechecks_the_lines_that_changed();
+        super::super::fixes::each(&[
+            (
+                "quoting a line clears its underline",
+                quoting_a_line_clears_its_underline,
+            ),
+            (
+                "a corrected word keeps its style",
+                a_corrected_word_keeps_its_style,
+            ),
+        ]);
+    }
+
+    fn quoting_a_line_clears_its_underline() {
+        let view = gtk::TextView::new();
+        let buffer = view.buffer();
+        richbuffer::install(&buffer);
+        buffer.set_text("wrold\nfine");
+        let spell = SpellCheck::attach(&view, dictionaries(), |_| {}).expect("a dictionary");
+        assert!(marked(&buffer, 0));
+        let quote = richbuffer::quote_tag(&buffer, 1).expect("a quote tag");
+        buffer.apply_tag(
+            &quote,
+            &buffer.start_iter(),
+            &buffer.iter_at_line(1).unwrap(),
+        );
+        spell.settle();
+        assert!(!marked(&buffer, 0), "a quoted line is not checked");
+    }
+
+    fn a_corrected_word_keeps_its_style() {
+        let view = gtk::TextView::new();
+        let buffer = view.buffer();
+        richbuffer::install(&buffer);
+        buffer.set_text("a wrold");
+        buffer.apply_tag_by_name("bold", &buffer.iter_at_offset(2), &buffer.end_iter());
+        let spell = SpellCheck::attach(&view, dictionaries(), |_| {}).expect("a dictionary");
+        spell.at.set((2, 7));
+        spell.replace_word("world");
+        let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+        assert_eq!(text, "a world");
+        assert!(
+            buffer
+                .iter_at_offset(2)
+                .has_tag(&buffer.tag_table().lookup("bold").unwrap())
+        );
+        assert!(
+            buffer
+                .iter_at_offset(6)
+                .has_tag(&buffer.tag_table().lookup("bold").unwrap())
+        );
     }
 
     /// A dictionary of a few words, so the check runs on any machine.

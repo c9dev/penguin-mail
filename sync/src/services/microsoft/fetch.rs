@@ -314,6 +314,9 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     pub(super) async fn sent_with(&self, message_id: &str) -> Result<Option<String>, BackendError> {
+        // Without the folders listed there is no Sent folder to look in, and
+        // "not there" would send the message a second time.
+        self.synced().await?;
         let Some(sent) = self.known().roles.get(&Role::Sent).cloned() else {
             return Ok(None);
         };
@@ -382,8 +385,21 @@ impl<G: GraphApi> Microsoft<G> {
             });
         }
         self.remember(id, handles);
+        // Graph answers no headers, only the address `Reply-To` named.
+        let headers = match got.reply_to.is_empty() {
+            true => Vec::new(),
+            false => {
+                let list: Vec<String> = got
+                    .reply_to
+                    .iter()
+                    .filter_map(|r| r.email_address.address.as_deref())
+                    .map(str::to_string)
+                    .collect();
+                vec![("Reply-To".to_string(), list.join(", "))]
+            }
+        };
         Ok(Parts {
-            headers: Vec::new(),
+            headers,
             root: Part {
                 mime_type: "multipart/mixed".into(),
                 children,

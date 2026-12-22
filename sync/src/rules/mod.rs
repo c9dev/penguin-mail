@@ -10,6 +10,7 @@
 
 pub mod forward;
 pub mod matching;
+pub mod run_now;
 
 use std::sync::Arc;
 
@@ -80,7 +81,6 @@ impl<A: Accounts> RulesEngine<A> {
             .accounts
             .account(account_id)
             .ok_or(SyncError::UnknownAccount(account_id))?;
-        let mut seen = Vec::with_capacity(due.len());
         for meta in due {
             match self.run_one(&sync, &rules, &meta).await {
                 Ok(true) => ran.acted_on.push(meta.id.clone()),
@@ -90,11 +90,10 @@ impl<A: Accounts> RulesEngine<A> {
                     ran.failed.push(meta.id.clone());
                 }
             }
-            seen.push((meta.id, meta.date));
+            // Recorded as each message is done, so a pass cut short does not
+            // run it again at the next start.
+            self.mark_ran(account_id, &meta).await?;
         }
-        self.db
-            .write(move |c| local_rules::mark_ran(c, account_id, &seen))
-            .await?;
         Ok(ran)
     }
 
@@ -158,12 +157,23 @@ impl<A: Accounts> RulesEngine<A> {
                     continue;
                 }
                 let message = forward::forwarded(&raw, &from, to, crate::now_millis())?;
+                // A second copy is worse than a missed one, so the message
+                // counts as done before its forward goes out.
+                self.mark_ran(meta.account_id, meta).await?;
                 // No copy in Sent: a server-side rule's forward leaves none.
                 sync.services().mail.send(&message, None).await?;
                 acted = true;
             }
         }
         Ok(acted)
+    }
+
+    async fn mark_ran(&self, account_id: AccountId, meta: &MessageMeta) -> Result<(), SyncError> {
+        let seen = vec![(meta.id.clone(), meta.date)];
+        Ok(self
+            .db
+            .write(move |c| local_rules::mark_ran(c, account_id, &seen))
+            .await?)
     }
 
     /// Whether the message is still in the Inbox: a rule before this one

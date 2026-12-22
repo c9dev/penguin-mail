@@ -20,7 +20,7 @@ fn checkers() -> Vec<Checker> {
     // The Windows installer ships its own gpgv, since Windows has none.
     #[cfg(windows)]
     checkers.extend(
-        crate::exe::beside("libexec/gnupg/gpgv.exe")
+        mailrs_client::exe::beside("libexec/gnupg/gpgv.exe")
             .filter(|path| path.is_file())
             .map(Checker::GpgvAt),
     );

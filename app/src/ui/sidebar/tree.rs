@@ -113,6 +113,40 @@ pub fn label_rows<'a>(labels: &'a [Label], positions: &HashMap<String, i64>) -> 
     rows
 }
 
+/// What folding says of one row of an account's list.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Fold {
+    /// The row has subfolders under it, so it gets a disclosure control.
+    pub parent: bool,
+    /// An ancestor is folded, so the row is out of sight.
+    pub hidden: bool,
+}
+
+/// Works out each row's fold from the rows in list order as (depth, key).
+/// A keyed row owns the deeper rows that follow it. `collapsed` holds the keys
+/// folded shut.
+///
+/// shortcut: a folder row the person hid hands its subfolders to the row
+/// before it, so folding that row folds them too; fix it by carrying the
+/// parent's key on each row.
+pub fn fold(rows: &[(u32, Option<&str>)], collapsed: &[String]) -> Vec<Fold> {
+    let mut shut: Option<u32> = None;
+    rows.iter()
+        .enumerate()
+        .map(|(at, (depth, key))| {
+            if shut.is_some_and(|top| *depth <= top) {
+                shut = None;
+            }
+            let hidden = shut.is_some();
+            let parent = key.is_some() && rows.get(at + 1).is_some_and(|next| next.0 > *depth);
+            if parent && !hidden && key.is_some_and(|key| collapsed.iter().any(|c| c == key)) {
+                shut = Some(*depth);
+            }
+            Fold { parent, hidden }
+        })
+        .collect()
+}
+
 /// An account's tags in the order the sidebar lists them, after its
 /// labels and folders. Tags are flat: Outlook's master categories do not
 /// nest, so a slash in a name is part of the name, and they stay out of
@@ -319,6 +353,47 @@ mod tests {
             name: name.to_string(),
             order: ids(order),
         }))
+    }
+
+    #[test]
+    fn a_folded_folder_hides_every_row_below_it_and_nothing_else() {
+        let rows = [
+            (1, Some("inbox")),
+            (1, Some("work")),
+            (2, Some("work/a")),
+            (3, Some("work/a/b")),
+            (2, Some("work/c")),
+            (1, Some("home")),
+        ];
+        let state = |collapsed: &[&str]| -> Vec<(bool, bool)> {
+            let collapsed: Vec<String> = collapsed.iter().map(|c| c.to_string()).collect();
+            super::fold(&rows, &collapsed)
+                .into_iter()
+                .map(|f| (f.parent, f.hidden))
+                .collect()
+        };
+        let open = [
+            (false, false),
+            (true, false),
+            (true, false),
+            (false, false),
+            (false, false),
+            (false, false),
+        ];
+        assert_eq!(state(&[]), open);
+        let work = state(&["work"]);
+        assert_eq!(
+            work.iter().map(|f| f.1).collect::<Vec<_>>(),
+            [false, false, true, true, true, false]
+        );
+        // A leaf, and a folder inside a folded one, change nothing more.
+        assert_eq!(state(&["home", "inbox"]), open);
+        assert_eq!(state(&["work", "work/a"]), work);
+        let inner = state(&["work/a"]);
+        assert_eq!(
+            inner.iter().map(|f| f.1).collect::<Vec<_>>(),
+            [false, false, false, true, false, false]
+        );
     }
 
     #[test]

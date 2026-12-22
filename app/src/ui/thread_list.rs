@@ -7,6 +7,7 @@ mod filters;
 mod pull;
 mod sort;
 
+use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -14,7 +15,7 @@ use std::rc::Rc;
 use crate::ui::safe_popover::safe_popup_at;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
-use mailrs_domain::{AccountId, ThreadSummary};
+use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
@@ -41,15 +42,72 @@ type Key = (AccountId, String, Option<String>);
 /// A row shared between the list model and the rows this pane keeps.
 pub type Row = Rc<ThreadSummary>;
 
+/// An automatic read mark and the row revisions it started from.
+pub struct Reading {
+    pub target: Target,
+    original: Vec<Row>,
+}
+
 fn key(row: &ThreadSummary) -> Key {
     (row.account_id, row.id.clone(), row.message_id.clone())
+}
+
+/// The row read while it was selected, in a list that shows unread mail
+/// only. It stays until the selection moves, so Delete and Archive still
+/// advance from it.
+#[derive(Default)]
+struct Kept {
+    key: Option<Key>,
+    /// The list no longer holds it, and the row on screen is the old copy.
+    restored: bool,
+}
+
+impl Kept {
+    /// A row taken out on purpose, by a delete or a move, is not kept.
+    fn forget_unless_in(&mut self, rows: &[Row]) {
+        if !rows.iter().any(|r| self.key.as_ref() == Some(&key(r))) {
+            *self = Kept::default();
+        }
+    }
+}
+
+/// `new` with the kept row back in place when a refresh left it out, and
+/// whether it was put back. Only a row that is still selected stays.
+fn with_kept(
+    mut new: Vec<Row>,
+    old: &[Row],
+    kept: Option<&Key>,
+    selected: &HashSet<Key>,
+    sort: mailrs_domain::ListSort,
+) -> (Vec<Row>, bool) {
+    let Some(kept) = kept.filter(|k| selected.contains(*k)) else {
+        return (new, false);
+    };
+    if new.iter().any(|row| key(row) == *kept) {
+        return (new, false);
+    }
+    let Some(row) = old.iter().find(|row| key(row) == *kept) else {
+        return (new, false);
+    };
+    let mut row = Rc::clone(row);
+    Rc::make_mut(&mut row).unread = false;
+    let at = new.partition_point(|held| sort.cmp(held, &row).is_lt());
+    new.insert(at, row);
+    (new, true)
+}
+
+fn reads_row(target: &Target, row: &ThreadSummary) -> bool {
+    row.unread
+        && target.account_id == row.account_id
+        && target.thread_id == row.id
+        && (target.message_id.is_none() || target.message_id == row.message_id)
 }
 
 /// How the rows draw: preview lines, density, bold unread, bold senders,
 /// faces and security marks.
 type Appearance = (
-    crate::settings::PreviewLines,
-    crate::settings::ListDensity,
+    mailrs_client::settings::PreviewLines,
+    mailrs_client::settings::ListDensity,
     bool,
     bool,
     bool,
@@ -63,14 +121,12 @@ pub struct ThreadList {
     pub filters: filters::Filters,
     pub sorting: Rc<sort::Sorting>,
     /// Where `CategoryBar::install_categories` puts the chips, right under
-    /// the header and above the banners, so a sign-in or Grant Access
-    /// banner never lands between the header and the chips.
+    /// the header and above the notice cards, so a card never lands
+    /// between the header and the chips.
     pub categories_slot: gtk::Box,
-    pub banner: adw::Banner,
-    /// The Grant Access bars, one for each account that still wants
-    /// one; the window fills it. They sit on the mail list, since the
-    /// calendar says what its accounts lack in its own sidebar.
-    pub grant_bars: gtk::Box,
+    /// The notices' bell in the header and the urgent cards over the
+    /// list; the window fills both from its notices.
+    pub bell: super::notices::Bell,
     pub search_entry: gtk::SearchEntry,
     search_bar: gtk::SearchBar,
     /// "All Inboxes", and under it the unread count and category.
@@ -85,6 +141,12 @@ pub struct ThreadList {
     narrow: Cell<bool>,
     stack: gtk::Stack,
     empty: adw::StatusPage,
+    /// The empty inbox in season: the scene and its line.
+    zero: super::seasonal::Page,
+    /// Whether the person's holiday is on, for the empty inbox.
+    season: Cell<Option<mailrs_client::seasonal::Holiday>>,
+    /// The empty list is the inbox's: the one that gets the scene.
+    zero_inbox: Cell<bool>,
     store: gio::ListStore,
     selection: gtk::MultiSelection,
     view: gtk::ListView,
@@ -92,6 +154,8 @@ pub struct ThreadList {
     pull: Rc<pull::Pull>,
     more: gtk::Button,
     rows: Rc<RefCell<Vec<Row>>>,
+    reading: Rc<RefCell<Vec<Rc<Reading>>>>,
+    kept: RefCell<Kept>,
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
@@ -102,6 +166,8 @@ pub struct ThreadList {
     day: Cell<chrono::NaiveDate>,
     /// Lower-case VIP addresses; their rows get a star.
     vips: Rc<RefCell<HashSet<String>>>,
+    /// Conversations with a task still open, which get the task mark.
+    tasked: Rc<RefCell<HashSet<(AccountId, String)>>>,
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
@@ -189,8 +255,8 @@ impl ThreadList {
             item.set_child(Some(&row));
         });
         let appearance = Rc::new(Cell::new((
-            crate::settings::PreviewLines::Two,
-            crate::settings::ListDensity::Comfortable,
+            mailrs_client::settings::PreviewLines::Two,
+            mailrs_client::settings::ListDensity::Comfortable,
             true,
             false,
             true,
@@ -202,10 +268,14 @@ impl ThreadList {
         let shown = Rc::clone(&show_accounts);
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
+        let tasked: Rc<RefCell<HashSet<(AccountId, String)>>> = Rc::default();
+        let with_tasks = Rc::clone(&tasked);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
         let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
         let row_logos = Rc::clone(&logos);
+        let reading: Rc<RefCell<Vec<Rc<Reading>>>> = Rc::default();
+        let pending_reads = Rc::clone(&reading);
         let bind: Rc<dyn Fn(&gtk::ListItem)> = Rc::new(move |item| {
             let (Some(row), Some(object)) = (
                 item.child().and_downcast::<ThreadRow>(),
@@ -213,7 +283,15 @@ impl ThreadList {
             ) else {
                 return;
             };
-            let thread = object.borrow::<Row>();
+            let stored = object.borrow::<Row>();
+            let mut thread = Cow::Borrowed(stored.as_ref());
+            if pending_reads
+                .borrow()
+                .iter()
+                .any(|read| reads_row(&read.target, &thread))
+            {
+                thread.to_mut().unread = false;
+            }
             // The face the row shows: on a Follow Up or Outbox row, the
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
@@ -245,7 +323,11 @@ impl ThreadList {
                 (true, Some(photo)) => Avatar::Photo(photo),
                 (true, None) => Avatar::Initials,
             };
+            let task = with_tasks
+                .borrow()
+                .contains(&(thread.account_id, thread.id.clone()));
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
+            row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
@@ -267,28 +349,27 @@ impl ThreadList {
             .tab_behavior(gtk::ListTabBehavior::Item)
             .build();
         view.add_controller(menu_keys());
-        // A compact row sizes its sender from the list's width, one width
-        // for every row, so the rows tell the list's width to the rows made.
-        let (watched, shared, rows_made) =
-            (view.downgrade(), Rc::clone(&list_width), Rc::clone(&made));
-        view.add_tick_callback(move |view, _| {
-            let width = view.width();
-            if width != shared.replace(width) {
-                for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
-                    row.set_list_width(width);
-                }
-            }
-            match watched.upgrade() {
-                Some(_) => glib::ControlFlow::Continue,
-                None => glib::ControlFlow::Break,
-            }
-        });
         land_on_selection(&view, &selection);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
             .child(&view)
             .build();
+        // A compact row sizes its sender from the list's width, one width
+        // for every row, so the rows tell the list's width to the rows made.
+        // The scroller's adjustment says when that width changes, which a
+        // tick callback would ask the frame clock for at every frame.
+        if let Some(adjustment) = view.hadjustment() {
+            let (shared, rows_made) = (Rc::clone(&list_width), Rc::clone(&made));
+            adjustment.connect_page_size_notify(move |adjustment| {
+                let width = adjustment.page_size() as i32;
+                if width != shared.replace(width) {
+                    for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
+                        row.set_list_width(width);
+                    }
+                }
+            });
+        }
         row_popover.set_parent(&scroller);
         let popover = row_popover.clone();
         scroller.connect_destroy(move |_| popover.unparent());
@@ -308,6 +389,8 @@ impl ThreadList {
             .build();
         stack.add_named(&scroller, Some("list"));
         stack.add_named(&empty, Some("empty"));
+        let zero = super::seasonal::Page::new(super::seasonal::Words::Zero);
+        stack.add_named(&zero.widget, Some("zero"));
         stack.add_named(&spinner, Some("loading"));
 
         let search_entry = gtk::SearchEntry::builder()
@@ -384,6 +467,8 @@ impl ThreadList {
         header.pack_start(&titles);
         header.pack_end(&compose_button);
         header.pack_end(&search_button);
+        let bell = super::notices::Bell::new();
+        header.pack_end(&bell.button);
         let filters = filters::Filters::new();
         header.pack_end(&filters.button);
         let sorting = Rc::new(sort::Sorting::new());
@@ -395,17 +480,11 @@ impl ThreadList {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["categories-slot"])
             .build();
-        let banner = adw::Banner::builder()
-            .use_markup(false)
-            .revealed(false)
-            .build();
         let toolbar = adw::ToolbarView::new();
         toolbar.add_top_bar(&header);
         toolbar.add_top_bar(&categories_slot);
         toolbar.add_top_bar(&search_bar);
-        toolbar.add_top_bar(&banner);
-        let grant_bars = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        toolbar.add_top_bar(&grant_bars);
+        toolbar.add_top_bar(&bell.cards);
         // A page can contain only replies to one conversation, leaving
         // no scrollbar. Keep the next server page reachable by a button.
         let more = gtk::Button::builder()
@@ -442,8 +521,7 @@ impl ThreadList {
             filters,
             sorting,
             categories_slot,
-            banner,
-            grant_bars,
+            bell,
             search_entry,
             search_bar,
             title,
@@ -455,6 +533,9 @@ impl ThreadList {
             narrow: Cell::new(false),
             stack,
             empty,
+            zero,
+            season: Cell::new(None),
+            zero_inbox: Cell::new(false),
             store,
             selection,
             view,
@@ -462,11 +543,14 @@ impl ThreadList {
             pull,
             more,
             rows,
+            reading,
+            kept: RefCell::new(Kept::default()),
             dragged,
             show_accounts,
             appearance,
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
+            tasked,
             photos,
             logos,
             made,
@@ -510,6 +594,7 @@ impl ThreadList {
                 list.navigation
                     .borrow_mut()
                     .selected(list.single_position());
+                list.drop_kept_if_left();
                 on_select(list.picked());
             }
         });
@@ -609,6 +694,40 @@ impl ThreadList {
         self.redraw_made(|_| true);
     }
 
+    /// Clears the dot as soon as the body is shown, even if the account
+    /// is still waiting to write the flag. Fresh rows use the same mark.
+    pub fn begin_read(&self, target: Target) -> Rc<Reading> {
+        let original = self
+            .rows
+            .borrow()
+            .iter()
+            .filter(|row| reads_row(&target, row))
+            .cloned()
+            .collect();
+        let reading = Rc::new(Reading { target, original });
+        self.reading.borrow_mut().push(Rc::clone(&reading));
+        self.redraw_made(|row| reads_row(&reading.target, row));
+        reading
+    }
+
+    /// Keeps a successful read visible while the list refresh is queued.
+    /// A replacement row already has its own status, which may be newer.
+    pub fn end_read(&self, reading: &Rc<Reading>, succeeded: bool) {
+        self.reading
+            .borrow_mut()
+            .retain(|held| !Rc::ptr_eq(held, reading));
+        if succeeded {
+            self.update_rows(|row| {
+                if !reading.original.iter().any(|old| Rc::ptr_eq(old, row)) {
+                    return false;
+                }
+                Rc::make_mut(row).unread = false;
+                true
+            });
+        }
+        self.redraw_made(|row| reads_row(&reading.target, row));
+    }
+
     /// Draws the rows' dates again when `today` differs from the day they
     /// were drawn for. Returns whether the dates were redrawn.
     fn roll_day(&self, today: chrono::NaiveDate) -> bool {
@@ -689,8 +808,8 @@ impl ThreadList {
 
     pub fn set_appearance(
         &self,
-        lines: crate::settings::PreviewLines,
-        density: crate::settings::ListDensity,
+        lines: mailrs_client::settings::PreviewLines,
+        density: mailrs_client::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
@@ -726,7 +845,8 @@ impl ThreadList {
     }
 
     fn visible_previews(&self) -> Vec<mailrs_domain::Target> {
-        if self.appearance.get().0 == crate::settings::PreviewLines::None || !self.view.is_mapped()
+        if self.appearance.get().0 == mailrs_client::settings::PreviewLines::None
+            || !self.view.is_mapped()
         {
             return Vec::new();
         }
@@ -762,19 +882,36 @@ impl ThreadList {
         if text.is_empty() {
             return;
         }
+        self.update_rows(|row| {
+            if Target::for_preview(row) != *target || !row.snippet.is_empty() {
+                return false;
+            }
+            Rc::make_mut(row).snippet = text.to_string();
+            true
+        });
+        self.redraw_made(|row| Target::for_preview(row) == *target);
+    }
+
+    /// Changes row data while preserving the current pane and selection.
+    fn update_rows(&self, update: impl Fn(&mut Row) -> bool) {
         for (index, row) in self.rows.borrow_mut().iter_mut().enumerate() {
-            if mailrs_domain::Target::for_preview(row) == *target && row.snippet.is_empty() {
-                Rc::make_mut(row).snippet = text.to_string();
-                if let Some(object) = self
+            if update(row)
+                && let Some(object) = self
                     .store
                     .item(index as u32)
                     .and_downcast::<glib::BoxedAnyObject>()
-                {
-                    *object.borrow_mut::<Row>() = Rc::clone(row);
-                }
+            {
+                *object.borrow_mut::<Row>() = Rc::clone(row);
             }
         }
-        self.redraw_made(|row| mailrs_domain::Target::for_preview(row) == *target);
+    }
+
+    /// Marks the rows of these conversations as having an open task.
+    pub fn set_tasked(&self, tasked: HashSet<(AccountId, String)>) {
+        if *self.tasked.borrow() != tasked {
+            *self.tasked.borrow_mut() = tasked;
+            self.rebind();
+        }
     }
 
     /// Marks rows from these addresses as VIP mail.
@@ -830,6 +967,22 @@ impl ThreadList {
     /// when they are still present.
     pub fn set_rows(&self, rows: Vec<Row>, empty_title: &str, empty_icon: &str) {
         let keys = self.selected_keys();
+        let rows = {
+            let mut kept = self.kept.borrow_mut();
+            let (rows, restored) = with_kept(
+                rows,
+                &self.rows.borrow(),
+                kept.key.as_ref(),
+                &keys,
+                self.sorting.get(),
+            );
+            kept.restored = restored;
+            rows
+        };
+        self.place_rows(rows, keys, empty_title, empty_icon);
+    }
+
+    fn place_rows(&self, rows: Vec<Row>, keys: HashSet<Key>, empty_title: &str, empty_icon: &str) {
         self.muted.set(true);
         let old = self.rows.replace(rows);
         let at_top = self.scroller.vadjustment().value() <= 0.5;
@@ -854,12 +1007,38 @@ impl ThreadList {
         self.muted.set(false);
         self.empty.set_title(empty_title);
         self.empty.set_icon_name(Some(empty_icon));
-        self.stack
-            .set_visible_child_name(if self.rows.borrow().is_empty() {
-                "empty"
-            } else {
-                "list"
-            });
+        let was_empty = old.is_empty();
+        let now_empty = self.rows.borrow().is_empty();
+        self.zero_inbox.set(empty_title == gettext("Inbox Zero"));
+        let page = if !now_empty {
+            "list"
+        } else if self.season.get().is_some() && self.zero_inbox.get() {
+            "zero"
+        } else {
+            "empty"
+        };
+        // The burst marks the moment the inbox empties, not each refresh
+        // of one that already is.
+        if page == "zero"
+            && !was_empty
+            && self.stack.visible_child_name().as_deref() == Some("list")
+        {
+            self.zero.burst();
+        }
+        self.stack.set_visible_child_name(page);
+    }
+
+    /// Dresses the empty inbox for `holiday`, or strips it.
+    pub fn set_season(&self, holiday: Option<mailrs_client::seasonal::Holiday>, motion: bool) {
+        self.season.set(holiday);
+        self.zero.set(holiday, motion);
+        if self.stack.visible_child_name().as_deref() != Some("list")
+            && self.stack.visible_child_name().as_deref() != Some("loading")
+        {
+            let zero = holiday.is_some() && self.zero_inbox.get();
+            self.stack
+                .set_visible_child_name(if zero { "zero" } else { "empty" });
+        }
     }
 
     /// Adds a page of older rows at the end, leaving the selection alone.
@@ -1084,6 +1263,8 @@ impl ThreadList {
             .filter(|r| keep(r))
             .map(Rc::clone)
             .collect();
+        // Mail that was deleted or moved goes even when it was kept.
+        self.kept.borrow_mut().forget_unless_in(&rows);
         let title = self.empty.title().to_string();
         let icon = self
             .empty
@@ -1091,6 +1272,41 @@ impl ThreadList {
             .map(|i| i.to_string())
             .unwrap_or_default();
         self.set_rows(rows, &title, &icon);
+    }
+
+    /// Keeps the selected row of `reading`, now read, in the list while an
+    /// unread-only list would drop it, until the selection moves.
+    pub fn keep_read(&self, reading: &Reading) {
+        let selected = self.selected_keys();
+        self.kept.borrow_mut().key = reading
+            .original
+            .iter()
+            .map(|row| key(row))
+            .find(|k| selected.contains(k));
+    }
+
+    /// The mailbox or its filter changed: nothing is kept any more.
+    pub fn release_kept(&self) {
+        *self.kept.borrow_mut() = Kept::default();
+    }
+
+    /// The selection moved off the kept row, so the list drops it if it
+    /// no longer belongs.
+    fn drop_kept_if_left(&self) {
+        let Some(gone) = ({
+            let kept = self.kept.borrow();
+            let selected = self.selected_keys();
+            kept.key
+                .clone()
+                .filter(|k| !selected.contains(k))
+                .map(|k| (k, kept.restored))
+        }) else {
+            return;
+        };
+        *self.kept.borrow_mut() = Kept::default();
+        if gone.1 {
+            self.retain(|row| key(row) != gone.0);
+        }
     }
 
     /// Runs `open` with a row that was double-clicked or activated with Enter.
@@ -1307,7 +1523,43 @@ fn subtitle_shows(room: bool, subtitle: &str, searching: Option<&str>) -> bool {
 pub(crate) mod checks {
     use super::*;
 
+    /// An open list on a quiet window asks the frame clock for nothing, so
+    /// the app does not wake at every frame while nobody uses it.
+    fn an_idle_list_does_not_wake_the_frame_clock() {
+        let list = ThreadList::new(|_| {}, |_| {});
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .default_height(500)
+            .child(&list.page)
+            .build();
+        window.present();
+        let context = glib::MainContext::default();
+        let spin = |millis: u64| {
+            let end = std::time::Instant::now() + std::time::Duration::from_millis(millis);
+            while std::time::Instant::now() < end {
+                while context.iteration(false) {}
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        spin(700);
+        let clock = window
+            .frame_clock()
+            .expect("a presented window has a clock");
+        let frames = Rc::new(Cell::new(0));
+        let counted = Rc::clone(&frames);
+        let handler = clock.connect_update(move |_| counted.set(counted.get() + 1));
+        spin(1000);
+        clock.disconnect(handler);
+        assert!(
+            frames.get() < 10,
+            "an idle list ran {} frames in a second",
+            frames.get()
+        );
+        window.close();
+    }
+
     pub(crate) fn run() {
+        an_idle_list_does_not_wake_the_frame_clock();
         super::pull::checks::run();
         crate::ui::thread_row::check_appearance();
         filters::check();
@@ -1484,6 +1736,116 @@ mod tests {
             id: id.into(),
             ..ThreadSummary::default()
         })
+    }
+
+    fn unread_row(id: &str) -> Row {
+        Rc::new(ThreadSummary {
+            unread: true,
+            ..(*row(id)).clone()
+        })
+    }
+
+    fn keys(ids: &[&str]) -> HashSet<Key> {
+        ids.iter().map(|id| key(&row(id))).collect()
+    }
+
+    fn ids(rows: &[Row]) -> Vec<&str> {
+        rows.iter().map(|r| r.id.as_str()).collect()
+    }
+
+    #[test]
+    fn a_message_read_while_selected_stays_in_the_list() {
+        let old = vec![unread_row("a"), unread_row("b")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            vec![Rc::clone(&old[1])],
+            &old,
+            Some(&kept),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(restored);
+        assert_eq!(ids(&rows).len(), 2);
+        assert!(rows.iter().all(|r| r.id != "a" || !r.unread));
+    }
+
+    #[test]
+    fn a_message_read_goes_once_the_selection_moves() {
+        let old = vec![unread_row("a"), unread_row("b")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            vec![Rc::clone(&old[1])],
+            &old,
+            Some(&kept),
+            &keys(&["b"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["b"]);
+    }
+
+    #[test]
+    fn a_message_that_matches_still_is_not_added_twice() {
+        let old = vec![unread_row("a")];
+        let kept = key(&old[0]);
+        let (rows, restored) = with_kept(
+            old.clone(),
+            &old,
+            Some(&kept),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["a"]);
+    }
+
+    #[test]
+    fn a_kept_message_that_is_deleted_goes_at_once() {
+        let a = unread_row("a");
+        let mut kept = Kept {
+            key: Some(key(&a)),
+            restored: true,
+        };
+        kept.forget_unless_in(&[unread_row("b")]);
+        assert!(kept.key.is_none());
+        let (rows, restored) = with_kept(
+            vec![unread_row("b")],
+            &[a, unread_row("b")],
+            kept.key.as_ref(),
+            &keys(&["a"]),
+            Default::default(),
+        );
+        assert!(!restored);
+        assert_eq!(ids(&rows), ["b"]);
+    }
+
+    #[test]
+    fn nothing_is_kept_when_no_message_was_read() {
+        let old = vec![unread_row("a")];
+        let (rows, restored) = with_kept(Vec::new(), &old, None, &keys(&["a"]), Default::default());
+        assert!(!restored);
+        assert!(rows.is_empty());
+    }
+
+    #[test]
+    fn a_pending_read_only_clears_the_dot_for_mail_it_covers() {
+        let grouped = ThreadSummary {
+            account_id: 1,
+            id: "t".into(),
+            unread: true,
+            ..ThreadSummary::default()
+        };
+        let flat = ThreadSummary {
+            message_id: Some("m".into()),
+            ..grouped.clone()
+        };
+        let whole = Target::thread(1, "t");
+        let one = Target::from_row(&flat);
+        assert!(reads_row(&whole, &grouped));
+        assert!(reads_row(&whole, &flat));
+        assert!(reads_row(&one, &flat));
+        assert!(!reads_row(&one, &grouped));
+        assert!(!reads_row(&Target::thread(2, "t"), &grouped));
     }
 
     #[test]

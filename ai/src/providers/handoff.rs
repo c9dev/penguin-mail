@@ -17,7 +17,8 @@ pub(super) fn without_thinking(mut message: Value) -> Option<Value> {
     Some(message)
 }
 
-pub(super) fn as_text(message: Value) -> Option<Value> {
+pub(super) fn as_text(mut message: Value) -> Option<Value> {
+    crate::file::omit_files(&mut message);
     // The Responses API keeps calls and results as items of their own.
     match message["type"].as_str() {
         Some("function_call") => {
@@ -83,6 +84,16 @@ mod tests {
     use crate::ProviderConfig;
     use crate::history::History;
     use crate::providers::State;
+
+    #[test]
+    fn switching_providers_does_not_turn_attachment_bytes_into_prompt_text() {
+        let history = json!({"role":"user", "content":[{"type":"tool_result", "content":[{"type":"image", "source":{"type":"base64","data":"PRIVATE_BASE64"}}]}]});
+        let handed = as_text(history).unwrap().to_string();
+        assert!(!handed.contains("PRIVATE_BASE64"));
+        assert!(handed.contains("read it again"));
+        let result = as_text(json!({"type":"function_call_output", "call_id":"f", "output":[{"type":"input_file", "file_data":"PRIVATE_BASE64"}]})).unwrap();
+        assert!(!result.to_string().contains("PRIVATE_BASE64"));
+    }
 
     fn config(kind: usize) -> ProviderConfig {
         match kind {

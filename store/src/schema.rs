@@ -4,8 +4,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use rusqlite::Connection;
 use rusqlite::functions::FunctionFlags;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::{Result, StoreError};
 
@@ -1258,6 +1258,159 @@ CREATE TABLE ews_accounts (
     user_name  TEXT NOT NULL
 );
 "#,
+    "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
+    "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
+    // The date of the newest message of a thread that sits in a Sent
+    // mailbox, 0 for a thread with none. The Sent list sorts and dates its
+    // threads by it, so a reply from someone else does not move your own
+    // mail down the list.
+    r#"
+ALTER TABLE threads ADD COLUMN sent_at INTEGER NOT NULL DEFAULT 0;
+UPDATE threads SET sent_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+    JOIN mailboxes b ON b.key = l.mailbox
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0);
+CREATE INDEX threads_by_sent_order ON threads(sent_at DESC, account_id, id) WHERE sent_at > 0;
+"#,
+    // Calendars subscribed to by link: the link, what the last fetch left
+    // for the next one to send, and why it failed. The calendar and its
+    // events are stored as any calendar's.
+    r#"
+CREATE TABLE feeds (
+    account_id    INTEGER NOT NULL,
+    calendar      TEXT NOT NULL,
+    url           TEXT NOT NULL,
+    named         INTEGER NOT NULL DEFAULT 0,
+    etag          TEXT,
+    last_modified TEXT,
+    fetched_at    INTEGER,
+    interval_secs INTEGER,
+    error         TEXT,
+    PRIMARY KEY (account_id, calendar),
+    FOREIGN KEY (account_id, calendar) REFERENCES calendars(account_id, id) ON DELETE CASCADE
+);
+"#,
+    // Two accounts may share an address when at most one of them has mail:
+    // a Google account added for its calendar and contacts beside an IMAP
+    // account at the same address. `email` stops being UNIQUE for that, which
+    // SQLite can only do by rebuilding the table, so this one runs with
+    // foreign keys off (see `migrate`) and checks them before it commits.
+    // A partial unique index keeps one mail account per address, and
+    // the same index refuses a later switch of `mail_off` to 0 that
+    // would make two. The three choices name another account and clear
+    // when it goes: where an accepted invitation is saved (account and
+    // calendar) and which account's contacts a message's new recipients
+    // are saved to. NULL means the account's own.
+    r#"-- foreign keys off
+CREATE TABLE accounts_new (
+    id              INTEGER PRIMARY KEY,
+    email           TEXT NOT NULL,
+    state           TEXT NOT NULL DEFAULT 'bootstrapping',
+    backfill_cursor TEXT,
+    backfill_done   INTEGER NOT NULL DEFAULT 0,
+    sync_gen        INTEGER NOT NULL DEFAULT 1,
+    added_at        INTEGER NOT NULL,
+    checked_at      INTEGER,
+    oauth_client    TEXT NOT NULL DEFAULT 'built_in',
+    provider        TEXT NOT NULL DEFAULT 'gmail',
+    sync_state      TEXT,
+    provider_name   TEXT,
+    granted_scopes  TEXT,
+    asked_scopes    TEXT,
+    rules_ran_until INTEGER,
+    pop3_remove     TEXT NOT NULL DEFAULT 'never'
+        CHECK (pop3_remove IN ('never', 'downloaded', 'days')),
+    pop3_remove_days INTEGER
+        CHECK (pop3_remove_days IS NULL OR pop3_remove_days > 0),
+    pop3_first_check_done INTEGER NOT NULL DEFAULT 0
+        CHECK (pop3_first_check_done IN (0, 1)),
+    window_days     INTEGER,
+    backfill_extends INTEGER NOT NULL DEFAULT 0,
+    mail_route      TEXT NOT NULL DEFAULT 'gmail_api',
+    goa_id          TEXT,
+    microsoft_session TEXT,
+    all_folders     INTEGER NOT NULL DEFAULT 0,
+    mail_off        INTEGER NOT NULL DEFAULT 0 CHECK (mail_off IN (0, 1)),
+    invitation_calendar_account INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    invitation_calendar TEXT,
+    contacts_account INTEGER REFERENCES accounts(id) ON DELETE SET NULL
+);
+INSERT INTO accounts_new (id, email, state, backfill_cursor, backfill_done, sync_gen, added_at,
+    checked_at, oauth_client, provider, sync_state, provider_name, granted_scopes, asked_scopes,
+    rules_ran_until, pop3_remove, pop3_remove_days, pop3_first_check_done, window_days,
+    backfill_extends, mail_route, goa_id, microsoft_session, all_folders)
+SELECT id, email, state, backfill_cursor, backfill_done, sync_gen, added_at,
+    checked_at, oauth_client, provider, sync_state, provider_name, granted_scopes, asked_scopes,
+    rules_ran_until, pop3_remove, pop3_remove_days, pop3_first_check_done, window_days,
+    backfill_extends, mail_route, goa_id, microsoft_session, all_folders
+FROM accounts;
+DROP TABLE accounts;
+ALTER TABLE accounts_new RENAME TO accounts;
+CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
+CREATE INDEX accounts_by_address ON accounts(email);
+"#,
+    // A message stored when Send is pressed waits out its Undo delay in the
+    // table, so quitting or crashing in that time leaves it for the next
+    // start to send. While this is set, no list or count shows the row.
+    r#"
+ALTER TABLE outbox ADD COLUMN undoing INTEGER NOT NULL DEFAULT 0;
+"#,
+    // Tasks kept on this computer: lists, tasks and their steps. A task made
+    // from a message keeps the sender, subject and snippet, so it still says
+    // where it came from after the message or its account is gone;
+    // `account_id` is the only part that clears. `due` is an ISO date,
+    // `remind` is HH:MM and `reminded` the date a reminder last went up.
+    // `repeat_from` is the day a repeat started from, so a monthly task on the
+    // 31st comes back on the 31st after a short month. Ids are never reused,
+    // so putting a deleted task back cannot overwrite a newer one.
+    r#"
+CREATE TABLE task_lists (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    name     TEXT NOT NULL,
+    color    TEXT NOT NULL,
+    position INTEGER NOT NULL
+);
+CREATE TABLE tasks (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    list_id       INTEGER NOT NULL REFERENCES task_lists(id) ON DELETE CASCADE,
+    title         TEXT NOT NULL,
+    notes         TEXT NOT NULL DEFAULT '',
+    due           TEXT,
+    remind        TEXT,
+    repeat        TEXT CHECK (repeat IS NULL OR repeat IN ('daily', 'weekly', 'monthly', 'yearly')),
+    done_at       INTEGER,
+    created_at    INTEGER NOT NULL,
+    account_id    INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    thread_id     TEXT,
+    message_id    TEXT,
+    from_name     TEXT,
+    from_email    TEXT,
+    subject       TEXT,
+    snippet       TEXT,
+    done_on_reply INTEGER NOT NULL DEFAULT 0,
+    reminded      TEXT,
+    repeat_from   TEXT,
+    sent_at       INTEGER,
+    outgoing      INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX tasks_by_list ON tasks(list_id);
+CREATE INDEX tasks_by_due ON tasks(due) WHERE due IS NOT NULL;
+CREATE INDEX tasks_by_thread ON tasks(account_id, thread_id) WHERE thread_id IS NOT NULL;
+CREATE TABLE task_steps (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id  INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    title    TEXT NOT NULL,
+    done     INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX task_steps_by_task ON task_steps(task_id, position);
+"#,
+    // Who organized the event a stored invitation row is about, so a mail
+    // about the same UID from anyone else cannot take the row over.
+    r#"
+ALTER TABLE invitations ADD COLUMN organizer TEXT NOT NULL DEFAULT '';
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
@@ -1269,7 +1422,9 @@ const KEEP_COPY_FOR: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// date. Before migrating a store that holds mail it copies it next to
 /// itself, and puts the copy back if the migration fails.
 pub fn open_connection(path: &Path) -> Result<Connection> {
-    open_with(path, MIGRATIONS)
+    let conn = open_with(path, MIGRATIONS)?;
+    repair_sent_at(&conn)?;
+    Ok(conn)
 }
 
 /// `open_connection` up to the end of `migrations`, so a test can hand it
@@ -1280,6 +1435,13 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
     conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
     let current = usize::try_from(schema_version(&conn)?).unwrap_or(0);
     if current == 0 || current >= migrations.len() {
+        // A store file cut to nothing by a power cut while a copy was put
+        // back reads as version 0. The copy beside it is the mail.
+        if current == 0
+            && let Some(copy) = copy_beside(path)
+        {
+            return Err(StoreError::EmptyBesideCopy { copy });
+        }
         // A new store has nothing to lose, and one already up to date
         // has nothing to migrate.
         migrate(&mut conn, migrations)?;
@@ -1308,12 +1470,46 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
     Ok(conn)
 }
 
+/// Gives a thread its `sent_at` when it has mail in a Sent mailbox and 0
+/// there. Version 1.1.1 knows no such column, so threads it synced while
+/// the store was downgraded carry 0, and the Sent list would never show
+/// them. The same backfill as the migration, for those threads only. The
+/// search starts at the Sent mailboxes, so a store with nothing to repair
+/// reads only its sent mail's index entries.
+fn repair_sent_at(conn: &Connection) -> Result<()> {
+    conn.execute(
+        "UPDATE threads SET sent_at = COALESCE((
+             SELECT MAX(m.date) FROM messages m
+             JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+             JOIN mailboxes b ON b.key = l.mailbox
+             WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0)
+         WHERE sent_at = 0 AND (account_id, id) IN (
+             SELECT m.account_id, m.thread_id FROM mailboxes b
+             CROSS JOIN message_mailboxes l ON l.mailbox = b.key
+             CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
+             WHERE b.role = 'sent')",
+        [],
+    )?;
+    Ok(())
+}
+
 /// Where the copy taken before migrating to `version` goes: beside the
 /// store, as `mailrs.db.before-26`.
 fn copy_path(path: &Path, version: usize) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(format!(".before-{version}"));
     path.with_file_name(name)
+}
+
+/// A copy taken before a migration that lies beside the store, if any.
+fn copy_beside(path: &Path) -> Option<PathBuf> {
+    let (dir, name) = (path.parent()?, path.file_name()?);
+    let prefix = format!("{}.before-", name.to_string_lossy());
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .find(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
+        .map(|entry| entry.path())
 }
 
 /// Copies the store into `copy` as one file, write-ahead log included. A
@@ -1337,7 +1533,18 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
         side.push(suffix);
         remove_if_present(Path::new(&side))?;
     }
-    std::fs::copy(copy, path)?;
+    // Copied beside the store and synced first, then renamed over it: a
+    // copy straight over the store empties it before the bytes are on disk.
+    let mut aside = path.as_os_str().to_os_string();
+    aside.push(".restoring");
+    let aside = PathBuf::from(aside);
+    std::fs::copy(copy, &aside)?;
+    // Windows flushes only a file opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&aside)?
+        .sync_all()?;
+    std::fs::rename(&aside, path)?;
     mark_tally_stale(path).map_err(io::Error::other)
 }
 
@@ -1455,11 +1662,45 @@ pub(crate) fn configure(conn: &Connection) -> Result<()> {
 fn migrate(conn: &mut Connection, migrations: &[&str]) -> Result<()> {
     let current = usize::try_from(schema_version(conn)?).unwrap_or(0);
     for (index, sql) in migrations.iter().enumerate().skip(current) {
-        let tx = conn.transaction()?;
-        tx.execute_batch(sql)?;
-        tx.pragma_update(None, "user_version", (index + 1) as i64)?;
-        tx.commit()?;
+        // Rebuilding a table other tables point at needs foreign keys off,
+        // or dropping it would cascade through every row that names it.
+        // The pragma does nothing inside a transaction, so it is set here.
+        let rebuild = sql.starts_with(REBUILD_MARK);
+        if rebuild {
+            conn.pragma_update(None, "foreign_keys", false)?;
+        }
+        let done = run_one(conn, sql, index, rebuild);
+        if rebuild {
+            conn.pragma_update(None, "foreign_keys", true)?;
+        }
+        done?;
     }
+    Ok(())
+}
+
+/// What a migration that rebuilds a parent table starts with.
+const REBUILD_MARK: &str = "-- foreign keys off";
+
+fn run_one(conn: &mut Connection, sql: &str, index: usize, rebuild: bool) -> Result<()> {
+    let tx = conn.transaction()?;
+    tx.execute_batch(sql)?;
+    if rebuild {
+        let broken: Option<String> = tx
+            .query_row(
+                "SELECT \"table\" FROM pragma_foreign_key_check LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(table) = broken {
+            return Err(StoreError::Corrupt {
+                column: "foreign key after a rebuild",
+                value: table,
+            });
+        }
+    }
+    tx.pragma_update(None, "user_version", (index + 1) as i64)?;
+    tx.commit()?;
     Ok(())
 }
 

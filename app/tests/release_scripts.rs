@@ -246,8 +246,13 @@ fn a_flatpak_tree_installs_under_flathubs_id() {
         format!("metainfo/{FLATHUB_ID}.metainfo.xml"),
         format!("icons/hicolor/scalable/apps/{FLATHUB_ID}.svg"),
         format!("icons/hicolor/symbolic/apps/{FLATHUB_ID}-symbolic.svg"),
-        format!("icons/hicolor/16x16/apps/{FLATHUB_ID}.png"),
     ] {
+        assert!(share.join(&file).is_file(), "{file}");
+    }
+    // KDE takes a PNG of any size over an SVG, so the 16 px one alone would
+    // be stretched across its launcher.
+    for size in [16, 24, 32, 48, 64, 128, 256, 512] {
+        let file = format!("icons/hicolor/{size}x{size}/apps/{FLATHUB_ID}.png");
         assert!(share.join(&file).is_file(), "{file}");
     }
     let launcher =

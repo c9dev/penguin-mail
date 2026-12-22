@@ -1,6 +1,6 @@
 use mailrs_graph::{
     Granted, GraphError, Loopback, Me, MicrosoftClient, PERSONAL_TENANT, Pkce, SCOPES, Tenant,
-    client_from, parse_redirect,
+    built_in_client, client_from, parse_redirect,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use url::Url;
@@ -34,6 +34,14 @@ fn a_build_without_a_client_id_has_no_client() {
 }
 
 #[test]
+fn every_build_carries_a_microsoft_client() {
+    let id = built_in_client().unwrap().id().to_owned();
+    let groups: Vec<usize> = id.split('-').map(str::len).collect();
+    assert_eq!(groups, [8, 4, 4, 4, 12], "{id} is not an application id");
+    assert!(id.chars().all(|c| c == '-' || c.is_ascii_hexdigit()));
+}
+
+#[test]
 fn the_consent_url_asks_for_every_scope_with_pkce() {
     let client = MicrosoftClient::new(CLIENT);
     let pkce = Pkce::generate();
@@ -64,10 +72,8 @@ fn a_redirect_carries_the_code_only_with_the_right_state() {
     let ok = "GET /?code=abc&state=s1 HTTP/1.1\r\nHost: localhost\r\n\r\n";
     assert_eq!(parse_redirect(ok, "s1").unwrap().unwrap(), "abc");
     let wrong = "GET /?code=abc&state=s2 HTTP/1.1\r\n\r\n";
-    assert!(matches!(
-        parse_redirect(wrong, "s1"),
-        Some(Err(GraphError::OAuth(_)))
-    ));
+    assert!(parse_redirect(wrong, "s1").is_none());
+    assert!(parse_redirect("GET /?error=x HTTP/1.1\r\n\r\n", "s1").is_none());
     assert!(parse_redirect("GET /favicon.ico HTTP/1.1\r\n\r\n", "s1").is_none());
 }
 
@@ -160,6 +166,36 @@ async fn the_loopback_answers_on_localhost() {
         reply.contains("Signed in to Penguin Mail") && reply.contains("<svg"),
         "{reply}"
     );
+    assert_eq!(waiting.await.unwrap().unwrap(), "c1");
+}
+
+/// A browser's spare connection that sends nothing, and a stray request
+/// with an error, leave the sign-in waiting for its own redirect.
+#[tokio::test]
+async fn a_silent_connection_and_a_stray_error_do_not_end_the_sign_in() {
+    let loopback = Loopback::bind().await.unwrap();
+    let port: u16 = loopback
+        .redirect_uri
+        .rsplit(':')
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let waiting = tokio::spawn(loopback.wait_for_code("s1"));
+    let _silent = tokio::net::TcpStream::connect(("127.0.0.1", port))
+        .await
+        .unwrap();
+    for target in ["/?error=x", "/?code=evil&state=other", "/?code=c1&state=s1"] {
+        let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .unwrap();
+        stream
+            .write_all(format!("GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n").as_bytes())
+            .await
+            .unwrap();
+        let mut reply = String::new();
+        stream.read_to_string(&mut reply).await.unwrap();
+    }
     assert_eq!(waiting.await.unwrap().unwrap(), "c1");
 }
 

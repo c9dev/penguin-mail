@@ -245,6 +245,7 @@ fn scope(all: &[Synced]) -> Scope {
     let accounts: Vec<Account> = all
         .iter()
         .map(|m| Account {
+            mail_off: false,
             id: m.id,
             email: format!("user{}@example.com", m.id),
             state: AccountState::Ok,

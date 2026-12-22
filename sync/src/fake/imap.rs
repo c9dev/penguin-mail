@@ -63,6 +63,9 @@ pub struct ImapState {
     pub capabilities: Capabilities,
     /// What separates levels in mailbox names.
     pub delimiter: char,
+    /// CREATE refuses a top-level name outside the Inbox, as Courier does
+    /// for a server that keeps every folder as `INBOX.Name`.
+    pub folders_under_inbox: bool,
     pub mailboxes: BTreeMap<String, FakeMailbox>,
     /// Errors the next calls return, one per call, after the call is logged.
     pub failures: VecDeque<ImapError>,
@@ -75,6 +78,9 @@ pub struct ImapState {
     /// Errors aimed at a later call to one method: the count says how many
     /// calls to it pass first.
     pub aimed_later: Vec<(String, usize, ImapError)>,
+    /// Errors aimed at one method that answer after the call took effect,
+    /// as a dropped connection does once the server has done the work.
+    pub aimed_after: Vec<(String, ImapError)>,
     /// The next IDLE ends at once as `Woke::Dropped`, as the real client
     /// answers when the server sends more during an IDLE than the guard
     /// lets through and the connection is dropped.
@@ -84,6 +90,9 @@ pub struct ImapState {
     pub hold_move: Option<Arc<Hold>>,
     /// One STATUS call waits until the test releases it.
     pub hold_unread: Option<Arc<Hold>>,
+    pub hold_search: Option<Arc<Hold>>,
+    /// The next Gmail header fetch waits here after reading the flags.
+    pub hold_headers: Option<Arc<Hold>>,
     /// The next STORE waits here before it changes any flag, as a server
     /// that has not taken the write yet.
     pub hold_store: Option<Arc<Hold>>,
@@ -289,14 +298,18 @@ impl FakeImap {
             state: Mutex::new(ImapState {
                 capabilities: Capabilities::all(),
                 delimiter: '/',
+                folders_under_inbox: false,
                 mailboxes: BTreeMap::new(),
                 failures: VecDeque::new(),
                 calls: VecDeque::new(),
                 aimed: Vec::new(),
                 aimed_later: Vec::new(),
+                aimed_after: Vec::new(),
                 overflow_idle: false,
                 hold_move: None,
                 hold_unread: None,
+                hold_search: None,
+                hold_headers: None,
                 hold_store: None,
                 quota: Vec::new(),
                 omit_uidnext: false,
@@ -586,6 +599,13 @@ impl FakeImap {
         self.with(|s| s.aimed_later.push((method.to_string(), pass, err)));
     }
 
+    /// As [`Self::fail_on`], but the call takes effect first and only its
+    /// answer is lost, as when the connection drops after the server did
+    /// the work.
+    pub fn lose_answer_of(&self, method: &str, err: ImapError) {
+        self.with(|s| s.aimed_after.push((method.to_string(), err)));
+    }
+
     /// The next IDLE ends at once as `Woke::Dropped`, as when the guard
     /// stops an IDLE that brought more than its budget.
     pub fn overflow_next_idle(&self) {
@@ -611,6 +631,21 @@ impl FakeImap {
     pub fn hold_next_unread(&self) -> Arc<Hold> {
         let hold = Arc::new(Hold::default());
         self.with(|s| s.hold_unread = Some(Arc::clone(&hold)));
+        hold
+    }
+
+    /// Holds the next Gmail header fetch after it read the flags, so a
+    /// test can change them before the caller sees the stale ones.
+    pub fn hold_next_headers(&self) -> Arc<Hold> {
+        let hold = Arc::new(Hold::default());
+        self.with(|s| s.hold_headers = Some(Arc::clone(&hold)));
+        hold
+    }
+
+    /// Holds the next SEARCH after taking its snapshot.
+    pub fn hold_next_search(&self) -> Arc<Hold> {
+        let hold = Arc::new(Hold::default());
+        self.with(|s| s.hold_search = Some(Arc::clone(&hold)));
         hold
     }
 
@@ -664,6 +699,7 @@ impl FakeImap {
             let names =
                 |m: &str| line == m || line.strip_prefix(m).is_some_and(|r| r.starts_with(' '));
             let aimed = s.aimed.iter().position(|(m, _)| names(m));
+            let after = s.aimed_after.iter().position(|(m, _)| names(m));
             let mut later = None;
             for (at, (m, pass, _)) in s.aimed_later.iter_mut().enumerate() {
                 if names(m) {
@@ -687,7 +723,13 @@ impl FakeImap {
             }
             match aimed {
                 Some(at) => Err(s.aimed.remove(at).1),
-                None => f(s),
+                None => {
+                    let done = f(s);
+                    match (&done, after) {
+                        (Ok(_), Some(at)) => Err(s.aimed_after.remove(at).1),
+                        _ => done,
+                    }
+                }
             }
         })
     }
@@ -888,6 +930,16 @@ fn check_search(keys: &str) -> Result<(), ImapError> {
 }
 
 impl ImapApi for FakeImap {
+    /// Only logged, so a failure queued for the next call stays queued.
+    fn reset(&self) {
+        self.with(|s| {
+            s.calls.push_back("reset".into());
+            if s.calls.len() > MAX_CALLS {
+                s.calls.pop_front();
+            }
+        });
+    }
+
     async fn quota_root(&self, mailbox: &str) -> Result<Vec<mailrs_imap::QuotaUse>, ImapError> {
         self.call(format!("getquotaroot {mailbox}"), |s| Ok(s.quota.clone()))
     }
@@ -1051,7 +1103,7 @@ impl ImapApi for FakeImap {
     async fn search(&self, mailbox: &str, keys: &str) -> Result<Vec<u32>, ImapError> {
         check_name(mailbox)?;
         check_search(keys)?;
-        self.call(format!("search {mailbox} {keys}"), |s| {
+        let found = self.call(format!("search {mailbox} {keys}"), |s| {
             let m = s.selectable(mailbox)?;
             let query = search::parse(keys)?;
             // `*` in a UID set is the highest UID the mailbox holds.
@@ -1064,7 +1116,12 @@ impl ImapApi for FakeImap {
                 .collect();
             s.answered += found.len() as u64;
             within_answers(found)
-        })
+        });
+        let hold = self.with(|s| s.hold_search.take());
+        if let Some(hold) = hold {
+            hold.wait().await;
+        }
+        found
     }
 
     async fn headers(&self, mailbox: &str, uids: &UidSet) -> Result<Vec<Fetched>, ImapError> {
@@ -1094,7 +1151,7 @@ impl ImapApi for FakeImap {
             return Ok(Vec::new());
         }
         check_name(mailbox)?;
-        self.call(format!("gmail_headers {mailbox} {uids}"), |s| {
+        let fetched = self.call(format!("gmail_headers {mailbox} {uids}"), |s| {
             let condstore = s.capabilities.condstore;
             let m = s.selectable(mailbox)?;
             Ok(m.messages
@@ -1109,7 +1166,12 @@ impl ImapApi for FakeImap {
                     ..Fetched::from_header(*uid, &message.raw)
                 })
                 .collect())
-        })
+        })?;
+        let hold = self.with(|s| s.hold_headers.take());
+        if let Some(hold) = hold {
+            hold.wait().await;
+        }
+        Ok(fetched)
     }
 
     async fn gmail_flags(
@@ -1379,6 +1441,11 @@ impl ImapApi for FakeImap {
     async fn create(&self, mailbox: &str) -> Result<(), ImapError> {
         check_name(mailbox)?;
         self.change(format!("create {mailbox}"), |s| {
+            if s.folders_under_inbox && !mailbox.starts_with("INBOX") {
+                return Err(ImapError::Refused(
+                    "NO Client tried to access nonexistent namespace.".into(),
+                ));
+            }
             if s.mailboxes.contains_key(mailbox) {
                 return Err(ImapError::Refused(
                     "[ALREADYEXISTS] Mailbox already exists".into(),
@@ -1932,6 +1999,14 @@ pub struct SmtpState {
     /// The server offers SMTPUTF8 (RFC 6531), which an address outside
     /// ASCII needs. On by default.
     pub smtp_utf8: bool,
+    /// A submission held by [`FakeSmtp::hold`], waiting before it answers.
+    hold: Option<SmtpHold>,
+}
+
+/// The fake's side of a held submission.
+struct SmtpHold {
+    entered: tokio::sync::oneshot::Sender<()>,
+    release: tokio::sync::oneshot::Receiver<()>,
 }
 
 impl Default for SmtpState {
@@ -1941,6 +2016,7 @@ impl Default for SmtpState {
             failures: VecDeque::new(),
             eight_bit_mime: true,
             smtp_utf8: true,
+            hold: None,
         }
     }
 }
@@ -1964,6 +2040,20 @@ impl FakeSmtp {
 
     pub fn fail_next(&self, err: ImapError) {
         self.with(|s| s.failures.push_back(err));
+    }
+
+    /// Holds the next submission after the server has taken the message and
+    /// before it answers, as a slow `250` does.
+    pub fn hold(&self) -> super::Held {
+        let (entered_tx, entered) = tokio::sync::oneshot::channel();
+        let (release, release_rx) = tokio::sync::oneshot::channel();
+        self.with(|s| {
+            s.hold = Some(SmtpHold {
+                entered: entered_tx,
+                release: release_rx,
+            })
+        });
+        super::Held { entered, release }
     }
 
     /// The latest messages handed over, oldest first.
@@ -1991,7 +2081,7 @@ impl Submit for FakeSmtp {
                 "a message needs at least one recipient".into(),
             ));
         }
-        self.with(|s| {
+        let taken = self.with(|s| {
             if let Some(err) = s.failures.pop_front() {
                 return Err(err);
             }
@@ -2017,8 +2107,13 @@ impl Submit for FakeSmtp {
                 to: to.to_vec(),
                 raw: raw.to_vec(),
             });
-            Ok(())
-        })
+            Ok(s.hold.take())
+        })?;
+        if let Some(hold) = taken {
+            let _ = hold.entered.send(());
+            let _ = hold.release.await;
+        }
+        Ok(())
     }
 }
 #[cfg(test)]

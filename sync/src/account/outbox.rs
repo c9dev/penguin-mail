@@ -14,6 +14,20 @@ use mailrs_store::{drafts, messages, outbox};
 use super::AccountSync;
 use crate::{BackendError, SavedDraft, SyncError};
 
+/// What sending a draft did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DraftSent {
+    /// It went out now. The sent message's id comes with it.
+    Sent(String),
+    /// The server had sent it before: its copy is in Sent, and nothing
+    /// went out from this try.
+    AlreadySent,
+    /// The draft is not there: someone sent, edited, moved or deleted it.
+    /// Whether it went out depends on the server and on whether this is a
+    /// first try, which only the caller knows.
+    Gone,
+}
+
 impl AccountSync {
     /// Sends raw RFC 822 bytes, then deletes `draft_id` if the message came
     /// from a draft. A draft that is already gone does not fail the send.
@@ -141,6 +155,10 @@ impl AccountSync {
         draft_id: Option<String>,
     ) -> Result<SavedDraft, SyncError> {
         let thread_id = thread_id.as_deref();
+        let replaced = match &draft_id {
+            Some(id) => Some(self.draft_message(id).await),
+            None => None,
+        };
         let saved = match self
             .mail
             .save_draft(draft_id.as_deref(), &raw, thread_id)
@@ -157,8 +175,47 @@ impl AccountSync {
         // out of that listing.
         self.remember_draft(&saved.draft_id, &saved.message_id)
             .await;
+        // The server let go of the old copy, so the store does too: waiting
+        // for the next look leaves each autosave showing as a reply.
+        if let Some(old) = replaced.filter(|old| *old != saved.message_id) {
+            self.erase_replaced(old).await;
+        }
         self.tell_local(&saved.message_id).await;
         Ok(saved)
+    }
+
+    /// The stored message behind `draft_id`: Gmail's pair names it, and any
+    /// other server's draft id is the message's own.
+    async fn draft_message(&self, draft_id: &str) -> String {
+        let (account_id, id) = (self.account_id, draft_id.to_string());
+        match self
+            .db
+            .read(move |c| drafts::message_of(c, account_id, &id))
+            .await
+        {
+            Ok(Some(message)) => message,
+            _ => draft_id.to_string(),
+        }
+    }
+
+    /// Erases the store's row of the draft a save replaced. The save has
+    /// gone through, so a store that refuses gets a line in the log and the
+    /// next look cleans up; failing the call would save the draft twice.
+    async fn erase_replaced(&self, old: String) {
+        let account_id = self.account_id;
+        let erased = self
+            .db
+            .write(move |c| {
+                let erase = Change::Erase { message_id: old };
+                Ok(messages::apply(c, account_id, &[erase])?.threads)
+            })
+            .await;
+        match erased {
+            Ok(threads) => self.emit_threads(threads),
+            Err(err) => {
+                tracing::warn!(account = account_id, error = %err, "could not drop the draft this one replaces")
+            }
+        }
     }
 
     /// Refuses to save over the draft `draft_id` while the server holds it
@@ -179,11 +236,20 @@ impl AccountSync {
         Ok(())
     }
 
-    /// Sends a draft as the server holds it, as a scheduled send does.
-    /// Returns `None` when the draft is gone, sent or deleted elsewhere. A
-    /// server that does not file what it sends gets a copy of the draft in
-    /// Sent, read before the draft goes.
-    pub async fn send_draft(&self, draft_id: &str) -> Result<Option<String>, SyncError> {
+    /// Whether the server deletes a draft the moment it sends it, which
+    /// makes a draft missing on a retry a draft that went out.
+    pub(crate) fn drops_sent_drafts(&self) -> bool {
+        matches!(
+            self.services().mail,
+            crate::services::AnyMail::Google(_) | crate::services::AnyMail::Ews(_)
+        )
+    }
+
+    /// Sends a draft as the server holds it, as a scheduled send does, and
+    /// says which of three things happened. A server that does not file
+    /// what it sends gets a copy of the draft in Sent, read before the
+    /// draft goes.
+    pub async fn send_draft(&self, draft_id: &str) -> Result<DraftSent, SyncError> {
         let copy = match self.mail.capabilities().files_sent_mail {
             true => None,
             false => match self.raw(draft_id).await {
@@ -193,16 +259,16 @@ impl AccountSync {
             },
         };
         let sent = match self.mail.send_draft(draft_id).await {
-            Ok(id) => Some(id),
-            Err(SyncError::Backend(BackendError::NotFound)) => None,
+            Ok(id) => match copy {
+                Some(raw) => DraftSent::Sent(self.file_sent(&raw).await.unwrap_or(id)),
+                None => DraftSent::Sent(id),
+            },
+            Err(SyncError::Backend(BackendError::NotFound)) => DraftSent::Gone,
+            Err(SyncError::Backend(BackendError::AlreadySent)) => DraftSent::AlreadySent,
             Err(err) => return Err(err),
         };
-        let sent = match (sent, copy) {
-            (Some(id), Some(raw)) => Some(self.file_sent(&raw).await.unwrap_or(id)),
-            (sent, _) => sent,
-        };
         self.forget_draft(draft_id).await;
-        if let Some(id) = &sent {
+        if let DraftSent::Sent(id) = &sent {
             self.tell_local(id).await;
         }
         Ok(sent)

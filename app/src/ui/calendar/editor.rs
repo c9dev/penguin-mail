@@ -19,7 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use adw::prelude::*;
-use chrono::{Datelike, NaiveDate, NaiveTime, Offset, Timelike, Weekday};
+use chrono::{Datelike, NaiveDate, NaiveTime, Offset, Weekday};
 use chrono_tz::{TZ_VARIANTS, Tz};
 use gtk::glib;
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
@@ -35,7 +35,6 @@ use super::draft::{self, Draft, Part, TypeChoice};
 use super::tint;
 use crate::ui;
 use crate::ui::autocomplete::{self, Contacts};
-use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words::{self as words, REMINDER_CHOICES};
 
 /// The calendars a new event may go on, and every calendar by key.
@@ -54,6 +53,7 @@ pub struct Choices {
     /// What each writable account's provider keeps, for the Type row and
     /// the decline choice (`draft::creatable_types`).
     pub offers: HashMap<AccountId, Offers>,
+    pub teams_defaults: HashSet<AccountId>,
 }
 
 /// What attaching a file needs from outside the editor: whether the
@@ -84,6 +84,12 @@ struct Upload {
     sent: Arc<AtomicU64>,
     abort: tokio::task::AbortHandle,
     bar: gtk::ProgressBar,
+}
+
+struct VideoCall {
+    group: adw::PreferencesGroup,
+    teams: adw::SwitchRow,
+    meet: adw::SwitchRow,
 }
 
 struct Editor {
@@ -130,6 +136,9 @@ struct Editor {
     guest_rows: RefCell<Vec<adw::ActionRow>>,
     /// The field new guests are typed into, read again on Save.
     guest_entry: RefCell<Option<gtk::Entry>>,
+    video_call: RefCell<Option<VideoCall>>,
+    teams_override: Cell<Option<bool>>,
+    teams_defaults: HashSet<AccountId>,
     reminders_group: RefCell<Option<adw::PreferencesGroup>>,
     /// The calendar whose own reminders show while `draft.reminders` is
     /// `None`. Follows the calendar row on a new event.
@@ -224,6 +233,9 @@ pub fn open(
         guest_list: RefCell::new(None),
         guest_rows: RefCell::new(Vec::new()),
         guest_entry: RefCell::new(None),
+        video_call: RefCell::new(None),
+        teams_override: Cell::new(None),
+        teams_defaults: choices.teams_defaults.clone(),
         reminders_group: RefCell::new(None),
         reminders_calendar: RefCell::new(Calendar::default()),
         reminder_rows: RefCell::new(Vec::new()),
@@ -383,6 +395,7 @@ impl Editor {
         page.add(&place_group);
         let guests_group = self.guests_group_widget(contacts);
         page.add(&guests_group);
+        page.add(&self.video_call_group());
         self.kind_hidden
             .borrow_mut()
             .extend([place_group.clone().upcast(), guests_group.upcast()]);
@@ -588,6 +601,7 @@ impl Editor {
         for widget in hidden {
             widget.set_visible(!typed);
         }
+        self.sync_video_call();
         // A type picked after the editor opened brings its own decline
         // choice and message, which the rows show. Each write runs a
         // handler that borrows the draft, which is free by now.
@@ -670,15 +684,10 @@ impl Editor {
             .active(self.draft.borrow().all_day)
             .build();
 
-        let (start, end) = {
+        let (start_day, start_time, end_day, end_time_value) = {
             let d = self.draft.borrow();
-            (d.start, d.end)
+            (d.start_day(), d.start_clock(), d.end_day(), d.end_clock())
         };
-        let start_zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let start_day = local_day(start, start_zone);
-        let start_time = local_time(start, start_zone);
-        let end_day = local_day(end, start_zone);
-        let end_time_value = local_time(end, start_zone);
 
         let start_date = date_button(start_day, &gettext("Start date"), {
             let weak = Rc::downgrade(self);
@@ -801,64 +810,45 @@ impl Editor {
     }
 
     fn set_start_date(self: &Rc<Self>, day: NaiveDate) {
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let time = {
-            let d = self.draft.borrow();
-            local_time(d.start, zone)
-        };
-        let at = layout::instant_at(day, time_to_hours(time), &zone);
-        self.draft.borrow_mut().set_start(at);
+        self.draft.borrow_mut().pick_start_day(day);
         self.show_end();
         self.refresh_save();
         // A moved start date can change which monthly ordinal the
         // Repeats row means, or take "the last <day>" off the table.
-        self.refresh_repeat_row();
+        self.refresh_repeat_row(true);
     }
 
     fn set_start_time(self: &Rc<Self>, time: NaiveTime) {
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let day = {
-            let d = self.draft.borrow();
-            local_day(d.start, zone)
-        };
-        let at = layout::instant_at(day, time_to_hours(time), &zone);
-        self.draft.borrow_mut().set_start(at);
+        self.draft.borrow_mut().pick_start_clock(time);
         self.show_end();
     }
 
+    // The end rows show what the draft holds, since an end before the
+    // start moves to the next day.
     fn set_end_date(self: &Rc<Self>, day: NaiveDate) {
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let time = {
-            let d = self.draft.borrow();
-            local_time(d.end, zone)
-        };
-        let at = layout::instant_at(day, time_to_hours(time), &zone);
-        self.draft.borrow_mut().set_end(at);
+        self.draft.borrow_mut().pick_end_day(day);
+        self.show_end();
     }
 
     fn set_end_time(self: &Rc<Self>, time: NaiveTime) {
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let day = {
-            let d = self.draft.borrow();
-            local_day(d.end, zone)
-        };
-        let at = layout::instant_at(day, time_to_hours(time), &zone);
-        self.draft.borrow_mut().set_end(at);
+        self.draft.borrow_mut().pick_end_clock(time);
+        self.show_end();
     }
 
     /// Sets the start row's widgets from the draft without their own
     /// handlers reading the change back in.
     fn show_start(&self) {
         self.quiet.set(true);
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let start = self.draft.borrow().start;
-        let day = local_day(start, zone);
+        let (day, time) = {
+            let draft = self.draft.borrow();
+            (draft.start_day(), draft.start_clock())
+        };
         if let Some((button, calendar)) = self.start_date.borrow().as_ref() {
             button.set_label(&format_date(day));
             crate::ui::set_calendar_date(calendar, &day_to_glib(day));
         }
         if let Some(drop) = self.start_time.borrow().as_ref() {
-            select_time(drop, local_time(start, zone));
+            select_time(drop, time);
         }
         self.quiet.set(false);
         self.show_zone_tags();
@@ -890,10 +880,10 @@ impl Editor {
     /// handlers reading the change back in.
     fn show_end(&self) {
         self.quiet.set(true);
-        let zone: Tz = self.draft.borrow().zone.parse().unwrap_or(self.view_zone);
-        let end = self.draft.borrow().end;
-        let day = local_day(end, zone);
-        let time = local_time(end, zone);
+        let (day, time) = {
+            let draft = self.draft.borrow();
+            (draft.end_day(), draft.end_clock())
+        };
         if let Some((button, calendar)) = self.end_date.borrow().as_ref() {
             button.set_label(&format_date(day));
             crate::ui::set_calendar_date(calendar, &day_to_glib(day));
@@ -930,7 +920,7 @@ impl Editor {
         let row = adw::ComboRow::builder().title(gettext("Repeats")).build();
         crate::ui::name_combo_row_items(&row);
         *self.repeat_row.borrow_mut() = Some(row.clone());
-        self.refresh_repeat_row();
+        self.refresh_repeat_row(false);
         let weak = Rc::downgrade(self);
         row.connect_selected_notify(move |row| {
             let Some(this) = weak.upgrade() else { return };
@@ -958,15 +948,8 @@ impl Editor {
     /// thing, or the closest thing still offered, after the start date
     /// moves. Called once when the row is built, and again from
     /// `set_start_date`.
-    fn refresh_repeat_row(self: &Rc<Self>) {
-        let day = {
-            let draft = self.draft.borrow();
-            let zone: Tz = draft.zone.parse().unwrap_or(self.view_zone);
-            local_day(draft.start, zone)
-        };
-        let presets = calendar::repeat::presets(day);
-        let carried = self.draft.borrow().repeat.carried(day);
-        self.draft.borrow_mut().repeat = carried.clone();
+    fn refresh_repeat_row(self: &Rc<Self>, carry: bool) {
+        let (presets, carried) = self.draft.borrow_mut().repeat_choices(carry);
         let names: Vec<String> = presets
             .iter()
             .map(words::repeat_words)
@@ -996,11 +979,7 @@ impl Editor {
     }
 
     fn open_custom_page(self: &Rc<Self>) {
-        let start_day = {
-            let draft = self.draft.borrow();
-            let zone: Tz = draft.zone.parse().unwrap_or(self.view_zone);
-            local_day(draft.start, zone)
-        };
+        let start_day = self.draft.borrow().start_day();
         let seed = match &self.draft.borrow().repeat {
             Repeat::Custom(custom) => custom.clone(),
             _ => Custom {
@@ -1023,11 +1002,7 @@ impl Editor {
         let page = adw::PreferencesPage::new();
         let main = adw::PreferencesGroup::new();
 
-        let start_day = {
-            let draft = self.draft.borrow();
-            let zone: Tz = draft.zone.parse().unwrap_or(self.view_zone);
-            local_day(draft.start, zone)
-        };
+        let start_day = self.draft.borrow().start_day();
         let state = self.custom_state.borrow().clone();
         let every = adw::SpinRow::with_range(1.0, 99.0, 1.0);
         every.set_title(&gettext("Every"));
@@ -1303,15 +1278,24 @@ impl Editor {
                 let account_id = *account_id;
                 {
                     let mut draft = this.draft.borrow_mut();
+                    // The other account has its own Teams default.
+                    if draft.account_id != account_id {
+                        this.teams_override.set(None);
+                    }
                     draft.account_id = account_id;
                     draft.calendar = calendar.id.clone();
                     // An existing event keeps its own zone wherever it
                     // moves; only a new one takes its calendar's.
-                    if is_new && !this.zone_touched.get() && calendar.zone.parse::<Tz>().is_ok() {
-                        draft.zone = calendar.zone.clone();
+                    if is_new
+                        && !this.zone_touched.get()
+                        && let Ok(zone) = calendar.zone.parse::<Tz>()
+                    {
+                        draft.set_zone(zone);
                     }
                 }
                 this.show_zone();
+                this.show_start();
+                this.show_end();
                 *this.reminders_calendar.borrow_mut() = calendar.clone();
                 if this.draft.borrow().reminders.is_none() {
                     this.rebuild_reminders();
@@ -1486,8 +1470,97 @@ impl Editor {
             rows.push(row);
         }
         *self.guest_rows.borrow_mut() = rows;
+        self.sync_video_call();
         // Whether a file says the guests can open it follows the list.
         self.rebuild_files();
+    }
+
+    fn video_call_group(self: &Rc<Self>) -> adw::PreferencesGroup {
+        let group = adw::PreferencesGroup::builder()
+            .title(gettext("Video Call"))
+            .build();
+        let draft = self.draft.borrow();
+        if let Some(link) = draft
+            .base
+            .as_ref()
+            .and_then(|event| event.conference.as_deref())
+        {
+            let row = ui::plain_row()
+                .title(words::conference_name(link))
+                .subtitle(link)
+                .build();
+            group.add(&row);
+            return group;
+        }
+        let teams = adw::SwitchRow::builder()
+            .title(gettext("Add Microsoft Teams Meeting"))
+            .build();
+        let weak = Rc::downgrade(self);
+        teams.connect_active_notify(move |row| {
+            if let Some(this) = weak.upgrade()
+                && !this.quiet.get()
+            {
+                this.teams_override.set(Some(row.is_active()));
+                this.sync_video_call();
+            }
+        });
+        let meet = adw::SwitchRow::builder()
+            .title(gettext("Add Google Meet"))
+            .sensitive(self.may(Part::Meet))
+            .build();
+        let weak = Rc::downgrade(self);
+        meet.connect_active_notify(move |row| {
+            if let Some(this) = weak.upgrade()
+                && !this.quiet.get()
+            {
+                this.draft.borrow_mut().add_meet = row.is_active();
+            }
+        });
+        group.add(&teams);
+        group.add(&meet);
+        self.video_call.replace(Some(VideoCall {
+            group: group.clone(),
+            teams,
+            meet,
+        }));
+        group
+    }
+
+    fn sync_video_call(&self) {
+        let widgets = self.video_call.borrow();
+        let Some(video) = widgets.as_ref() else {
+            return;
+        };
+        let mut draft = self.draft.borrow_mut();
+        let calendar = self
+            .calendars
+            .get(&(draft.account_id, draft.calendar.clone()));
+        let event = matches!(draft.kind, calendar::Kind::Event);
+        let teams = event && draft.is_new() && calendar.is_some_and(|c| c.supports_teams);
+        let meet = event
+            && calendar.is_some_and(|c| c.supports_meet)
+            && !draft
+                .occurrence
+                .as_ref()
+                .is_some_and(|o| calendar::series::in_series(&o.event));
+        let active = self
+            .teams_override
+            .get()
+            .unwrap_or_else(|| self.teams_defaults.contains(&draft.account_id));
+        let guests = !draft.guests.is_empty();
+        draft.teams_request = teams && active && guests;
+        draft.add_meet &= meet;
+        let add_meet = draft.add_meet;
+        drop(draft);
+
+        let quiet = self.quiet.replace(true);
+        video.teams.set_active(active && guests);
+        video.teams.set_sensitive(guests);
+        video.meet.set_active(add_meet);
+        video.teams.set_visible(teams);
+        video.meet.set_visible(meet);
+        video.group.set_visible(teams || meet);
+        self.quiet.set(quiet);
     }
 
     // ---- Reminders ----
@@ -2004,9 +2077,10 @@ impl Editor {
                 return;
             }
             if let Some(tz) = TZ_VARIANTS.get(row.selected() as usize) {
-                this.draft.borrow_mut().zone = tz.name().to_string();
+                this.draft.borrow_mut().set_zone(*tz);
                 this.zone_touched.set(true);
-                this.show_zone_tags();
+                this.show_start();
+                this.show_end();
             }
         });
         *self.zone_row.borrow_mut() = Some(row.clone());
@@ -2076,47 +2150,6 @@ impl Editor {
                 (index > 0).then(|| EVENT_COLORS[index - 1].1.to_string());
         });
         more.add_row(&colour_row);
-
-        let has_conference = self
-            .draft
-            .borrow()
-            .base
-            .as_ref()
-            .and_then(|b| b.conference.clone());
-        let in_series = self
-            .draft
-            .borrow()
-            .occurrence
-            .as_ref()
-            .is_some_and(|o| mailrs_domain::calendar::series::in_series(&o.event));
-        if let Some(link) = has_conference {
-            let row = ui::plain_row()
-                .title(words::conference_name(&link))
-                .subtitle(link)
-                .build();
-            row.set_sensitive(self.may(Part::Meet));
-            more.add_row(&row);
-        } else {
-            let row = adw::SwitchRow::builder()
-                .title(gettext("Add Google Meet"))
-                .active(self.draft.borrow().add_meet)
-                .build();
-            row.set_sensitive(self.may(Part::Meet));
-            // A Meet request on a patch of one occurrence would add the
-            // link to that occurrence alone; offering it there would read
-            // as changing the whole series.
-            row.set_visible(!in_series);
-            let weak = Rc::downgrade(self);
-            row.connect_active_notify(move |row| {
-                if let Some(this) = weak.upgrade() {
-                    this.draft.borrow_mut().add_meet = row.is_active();
-                }
-            });
-            more.add_row(&row);
-            if !in_series {
-                self.kind_hidden.borrow_mut().push(row.upcast());
-            }
-        }
 
         // A guest opens the editor for busy and the colour, which sit
         // here, so the rows start open for them.
@@ -2355,24 +2388,6 @@ fn select_time(drop: &gtk::DropDown, time: NaiveTime) {
     if let Some(i) = times.iter().position(|t| *t == time) {
         drop.set_selected(i as u32);
     }
-}
-
-fn time_to_hours(time: NaiveTime) -> f64 {
-    f64::from(time.hour()) + f64::from(time.minute()) / 60.0 + f64::from(time.second()) / 3600.0
-}
-
-fn local_day(at: EpochMillis, zone: Tz) -> NaiveDate {
-    chrono::DateTime::from_timestamp_millis(at)
-        .unwrap_or_default()
-        .with_timezone(&zone)
-        .date_naive()
-}
-
-fn local_time(at: EpochMillis, zone: Tz) -> NaiveTime {
-    chrono::DateTime::from_timestamp_millis(at)
-        .unwrap_or_default()
-        .with_timezone(&zone)
-        .time()
 }
 
 /// The key the Calendar row's model holds for a calendar: its account

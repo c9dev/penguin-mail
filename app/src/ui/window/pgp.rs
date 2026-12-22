@@ -1,4 +1,4 @@
-//! The window behind the engine run. `crate::protection::run` decides what
+//! The window behind the engine run. `mailrs_client::protection::run` decides what
 //! happens to a protected message; this file is the adapter that gives it
 //! the thread on screen and makes the calls it asks for, on the GTK thread.
 //! The [`Ports`] are the thread run's, from `thread.rs`.
@@ -11,10 +11,10 @@ use mailrs_domain::{AccountId, MessageBody, Target};
 
 use super::MainWindow;
 use super::thread::Ports;
-use crate::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
-use crate::protection::{Engine, Read};
 use crate::ui::conversation::ConversationView;
-use crate::{pgp, smime};
+use mailrs_client::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
+use mailrs_client::protection::{Engine, Read};
+use mailrs_client::{pgp, smime};
 
 impl MainWindow {
     /// Starts the engine on the message `view` shows, without holding up
@@ -94,12 +94,15 @@ impl Effects for Ports {
         })
     }
 
-    fn remembered(&self, opening: Engine, message_id: &str) -> Option<Read> {
+    fn remembered(&self, opening: Engine, account_id: AccountId, message_id: &str) -> Option<Read> {
         let keyring = self.core.keyring_stamp(opening);
-        self.core.verdicts.borrow().get(message_id, keyring)
+        self.core
+            .verdicts
+            .borrow()
+            .get(account_id, message_id, keyring)
     }
 
-    fn remember(&self, opening: Engine, message_id: String, read: &Read) {
+    fn remember(&self, opening: Engine, account_id: AccountId, message_id: String, read: &Read) {
         // A loose message goes when its window does, and what was inside
         // its encryption goes with it rather than staying in the cache.
         if self.view.find(|open| open.raw_of(&message_id)).is_some() {
@@ -109,7 +112,7 @@ impl Effects for Ports {
         self.core
             .verdicts
             .borrow_mut()
-            .keep(message_id, keyring, read);
+            .keep(account_id, message_id, keyring, read);
     }
 
     /// Hands what the engine said to the thread run, which decides what

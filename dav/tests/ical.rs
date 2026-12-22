@@ -5,7 +5,7 @@ use mailrs_dav::ical::{
     answer, answer_occurrence, answer_scheduled, cancel_occurrence, read_resource, write_event,
     write_event_notifying,
 };
-use mailrs_domain::calendar::{Notify, Reminder, ReminderMethod, Status};
+use mailrs_domain::calendar::{Event, Notify, Reminder, ReminderMethod, Status};
 use mailrs_domain::invitation::Answer;
 
 const ME: &[String] = &[];
@@ -304,6 +304,86 @@ fn telling_nobody_marks_every_attendee_client_scheduled() {
     assert!(!loud.contains("SCHEDULE-AGENT"), "{loud}");
 }
 
+/// A quiet change marks the guests `SCHEDULE-AGENT=CLIENT`. A later change
+/// that tells them must clear it, or the server tells nobody.
+#[test]
+fn a_loud_change_after_a_quiet_one_clears_the_mark() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut master = read.events[0].clone();
+    master.reminders = Some(vec![]);
+    let quiet = write_event_notifying(Some(&text), &master, &me(), NOW, Notify::Nobody).unwrap();
+    assert!(quiet.contains("SCHEDULE-AGENT=CLIENT"), "{quiet}");
+    let again = read_resource(&quiet, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut moved = again.events[0].clone();
+    moved.start += 3_600_000;
+    moved.end += 3_600_000;
+    let loud = write_event_notifying(Some(&quiet), &moved, &me(), NOW, Notify::Guests).unwrap();
+    assert!(!loud.contains("SCHEDULE-AGENT"), "{loud}");
+}
+
+/// A day changed for the first time starts as the series: the guests keep
+/// their answers, the organizer stays, and the lines nobody here reads stay.
+#[test]
+fn a_new_changed_occurrence_keeps_what_the_series_holds() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let master = &read.events[0];
+    let original = MONDAY_0930 + 14 * 86_400_000;
+    let one = Event {
+        original_start: Some(original),
+        start: original,
+        end: original + 15 * 60_000,
+        title: "Standup, long".into(),
+        ..master.clone()
+    };
+    let written = write_event_notifying(Some(&text), &one, &me(), NOW, Notify::Guests).unwrap();
+    assert_eq!(
+        written
+            .matches("ORGANIZER;CN=Ann:mailto:ann@example.com")
+            .count(),
+        3,
+        "{written}"
+    );
+    assert!(
+        !written.contains("ORGANIZER:mailto:me@fastmail.com"),
+        "{written}"
+    );
+    assert_eq!(
+        written
+            .matches("PARTSTAT=ACCEPTED:mailto:ann@example.com")
+            .count(),
+        2,
+        "{written}"
+    );
+    assert_eq!(
+        written.matches("X-GOOGLE-CONFERENCE").count(),
+        2,
+        "{written}"
+    );
+    assert_eq!(written.matches("BEGIN:VALARM").count(), 2, "{written}");
+}
+
+/// Moving the series moves its changed days with it, or each would name a
+/// time the series no longer makes and show beside a fresh occurrence.
+#[test]
+fn moving_a_series_moves_the_recurrence_ids_of_its_changed_days() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut master = read.events[0].clone();
+    master.start += 3_600_000;
+    master.end += 3_600_000;
+    let written = write_event_notifying(Some(&text), &master, &me(), NOW, Notify::Guests).unwrap();
+    assert!(
+        written.contains("RECURRENCE-ID;TZID=Europe/Lisbon:20261007T103000"),
+        "{written}"
+    );
+    assert!(
+        !written.contains("RECURRENCE-ID;TZID=Europe/Lisbon:20261007T093000"),
+        "{written}"
+    );
+}
+
 #[test]
 fn an_answer_for_a_scheduling_server_leaves_the_scheduling_to_it() {
     let text = fixture("google-series.ics");
@@ -380,4 +460,70 @@ fn an_outlook_exdate_in_a_windows_zone_keeps_the_series_repeating() {
     let week = 7 * 24 * 3_600_000;
     let shown = mailrs_domain::calendar::expand(event, event.start, event.start + 5 * week);
     assert_eq!(shown.len(), 3, "four weeks less the one skipped: {shown:?}");
+}
+
+fn feed(name: &str) -> mailrs_dav::ical::Feed {
+    mailrs_dav::ical::read_feed(&fixture(name), "cal").unwrap()
+}
+
+#[test]
+fn a_google_holiday_feed_reads_as_all_day_events_under_ids_without_underscores() {
+    let feed = feed("google-us-holidays.ics");
+    assert_eq!(feed.name.as_deref(), Some("Holidays in United States"));
+    assert_eq!(feed.events.len(), 24);
+    assert!(feed.events.iter().all(|e| e.all_day));
+    assert!(feed.events.iter().all(|e| !e.id.contains('_')));
+    assert!(feed.series.is_empty());
+    assert_eq!(feed.events[0].title, "Martin Luther King Jr. Day");
+}
+
+#[test]
+fn a_team_feed_keeps_its_series_exception_exdate_zone_and_refresh() {
+    let feed = feed("team-feed.ics");
+    assert_eq!(feed.name.as_deref(), Some("Team schedule"));
+    assert_eq!(feed.zone.as_deref(), Some("Europe/Lisbon"));
+    assert_eq!(feed.refresh, Some(12 * 3600));
+    assert_eq!(feed.series, ["standup-1@example.test"]);
+    let master = feed
+        .events
+        .iter()
+        .find(|e| e.id == "standup-1@example.test")
+        .unwrap();
+    assert!(master.rules.iter().any(|r| r.starts_with("RRULE")));
+    assert!(master.rules.iter().any(|r| r.starts_with("EXDATE")));
+    assert_eq!(master.zone, "Europe/Lisbon");
+    let changed: Vec<_> = feed.events.iter().filter(|e| e.series.is_some()).collect();
+    assert_eq!(changed.len(), 1);
+    assert_eq!(changed[0].title, "Stand-up (late)");
+    assert!(
+        feed.events
+            .iter()
+            .any(|e| e.all_day && e.title == "Offsite")
+    );
+}
+
+#[test]
+fn a_published_ttl_counts_when_no_refresh_interval_is_given() {
+    let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-PUBLISHED-TTL:PT24H\r\nEND:VCALENDAR\r\n";
+    assert_eq!(
+        mailrs_dav::ical::read_feed(text, "c").unwrap().refresh,
+        Some(86_400)
+    );
+}
+
+#[test]
+fn a_refresh_interval_too_big_to_count_is_no_interval() {
+    let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nREFRESH-INTERVAL;VALUE=DURATION:P9999999999999999D\r\nEND:VCALENDAR\r\n";
+    assert_eq!(
+        mailrs_dav::ical::read_feed(text, "c").unwrap().refresh,
+        None
+    );
+}
+
+#[test]
+fn a_google_feed_in_portuguese_keeps_its_name_and_accents() {
+    let feed = feed("google-pt-holidays.ics");
+    assert_eq!(feed.name.as_deref(), Some("Feriados em Portugal"));
+    assert_eq!(feed.events.len(), 12);
+    assert!(feed.events.iter().all(|e| e.all_day && !e.id.contains('_')));
 }

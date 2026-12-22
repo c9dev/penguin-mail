@@ -12,6 +12,10 @@ use mailrs_imap::{
 
 /// An account's IMAP server.
 pub trait ImapApi: Send + Sync + 'static {
+    /// Drops the connections, so the next call signs in again. No default
+    /// body: `AnyImap` forwards only what the trait makes it list.
+    fn reset(&self);
+
     /// What the server offers after login.
     fn capabilities(&self) -> impl Future<Output = Result<Capabilities, ImapError>> + Send;
 
@@ -205,6 +209,10 @@ pub trait Submit: Send + Sync + 'static {
 }
 
 impl ImapApi for ImapClient {
+    fn reset(&self) {
+        ImapClient::reset(self);
+    }
+
     async fn quota_root(&self, mailbox: &str) -> Result<Vec<QuotaUse>, ImapError> {
         ImapClient::quota_root(self, mailbox).await
     }

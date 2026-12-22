@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::time::Duration;
 
 use futures::StreamExt;
+use mailrs_domain::mailbox::keyword::SEEN;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Applied, ChangeEvent, Location, MailSet, Memberships, Role, Target};
 use mailrs_store::messages::Change;
@@ -16,7 +17,7 @@ use crate::ops::{
     Roles, Tags, drop_protected, local_changes, moved_out_of, ops_for, reverse_changes,
     source_mailbox, split_keywords,
 };
-use crate::services::{Relocated, Unapplied};
+use crate::services::{Landed, Relocated, Unapplied};
 use crate::{BackendError, MailOp, SyncError, TriageAction, backoff_delay, with_jitter};
 
 /// Attempts per write before a triage gives up.
@@ -256,6 +257,23 @@ impl AccountSync {
         self.change_all(targets, &ops, &what, from.as_ref()).await
     }
 
+    /// Whether `action` takes mail out of `place` on this account, which
+    /// Run Rule Now needs to know before it acts. `Unsupported` when the
+    /// account cannot do the action at all.
+    pub async fn leaves(&self, action: &TriageAction, place: &MailSet) -> Result<bool, SyncError> {
+        let mail = &self.mail;
+        let (roles, tags) = (self.roles(), self.tags().await?);
+        let ops = ops_for(action, &mail.capabilities(), &roles, &tags, |id| {
+            mail.set_of(id)
+        })?;
+        let source = source_mailbox(place, &roles, &tags);
+        Ok(ops.iter().any(|op| match op {
+            MailOp::MoveToRole(_) | MailOp::MoveToMailbox(_) => true,
+            MailOp::RemoveFromMailbox(id) => source.as_deref() == Some(id.as_str()),
+            _ => false,
+        }))
+    }
+
     /// `action` in words, each server mailbox it names given by the name
     /// the store holds for it, or by its id where the store holds none.
     /// On IMAP that id is the server's raw mailbox name, in modified
@@ -472,7 +490,13 @@ impl AccountSync {
         ops: &[MailOp],
     ) -> Vec<&'static str> {
         let fallback = self.mail.capabilities().keywords.to_vec();
-        if !self.renames() || !ops.iter().any(|op| matches!(op, MailOp::SetKeyword { .. })) {
+        // All IMAP mailboxes support the system read flag. Its write
+        // needs no separate SELECT to discover optional keywords.
+        if !self.renames()
+            || !ops
+                .iter()
+                .any(|op| matches!(op, MailOp::SetKeyword { keyword, .. } if keyword != SEEN))
+        {
             return fallback;
         }
         match self.keywords_in_mailboxes(wanted, ops).await {
@@ -591,7 +615,7 @@ impl AccountSync {
         if moved.is_empty() {
             return Ok(());
         }
-        let placed: Vec<(String, Location)> = moved.into_iter().map(|r| (r.from, r.to)).collect();
+        let placed: Vec<(String, Landed)> = moved.into_iter().map(|r| (r.from, r.to)).collect();
         let account_id = self.account_id;
         let tags = self.tags().await?;
         let (touched, unknown) = self
@@ -607,20 +631,25 @@ impl AccountSync {
                 let mut changes = Vec::new();
                 let mut unknown = BTreeSet::new();
                 for (id, at) in &placed {
-                    if !known.contains(&at.mailbox) {
-                        unknown.insert(at.mailbox.clone());
+                    if !known.contains(at.mailbox()) {
+                        unknown.insert(at.mailbox().to_string());
                     }
                     changes.extend(local_changes(
                         id,
                         held.get(id).unwrap_or(&none),
-                        &[MailOp::MoveToMailbox(at.mailbox.clone())],
+                        &[MailOp::MoveToMailbox(at.mailbox().to_string())],
                         &Roles::new(),
                         &tags,
                     ));
                 }
                 let touched = messages::apply(c, account_id, &changes)?.threads;
                 for (id, at) in &placed {
-                    remote_refs::locate(c, account_id, id, at)?;
+                    match at {
+                        Landed::At(at) => remote_refs::locate(c, account_id, id, at)?,
+                        Landed::Item { id: item, mailbox } => {
+                            remote_refs::locate_item(c, account_id, id, item, mailbox)?
+                        }
+                    }
                 }
                 Ok((touched, unknown))
             })

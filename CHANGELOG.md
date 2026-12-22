@@ -8,10 +8,278 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Set up Claude Code in the snap using one copy shared across snap updates.
+- Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
+- Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
+- Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
+- Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
+- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
+- Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
+
+### Improved
+
+- With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
+- Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
+- Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
 
 ### Fixed
 
+- Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
+- Taking an item out of the middle of a numbered list now numbers the items after it from one again.
+- Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.
+- Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
+- A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
+- Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
+- After a Redo or a pasted picture, words you wrote between the lines of a quote no longer turn into part of the quote.
+- A quote you deleted by hand stays deleted when you undo something else.
+- Write in Markdown keeps the place of an unfolded quote, so Improve Writing sees your words and a Redo leaves them alone.
+- Undo after deleting contacts brings every one of them back with its photo, labels, job title and other details. The delete waits for the Undo bar to go away, and is sent then or when you close the window or quit.
+- Merging two contacts adds to the one that stays whatever only the deleted one had, such as an address, a number or a birthday. The page lists it first, with anything it cannot keep, and fits a narrow window.
+- Closing the window with an unsaved contact asks before it throws the form away.
+- Saving a contact no longer throws away what you typed in the form while the save was still running.
+- Saving a person from mail puts the contact in the account you picked, not the first one.
+- A new message starts from the address the account last sent from, not always the default one.
+- A message no longer leaves from your real address when you asked for a masked one and sent before it was made. Send waits for it.
+- Send Later's "Tomorrow at 08:00" means the day you choose it, also in a window that stayed open overnight.
+- Hiding Cc and Bcc keeps the rows that hold people visible, since the message still goes to them.
+- A picture you took out of a message is no longer sent as a file when the message goes as plain text.
+- Text you type after a link is no longer part of the link.
+- Undo after making a list takes the bullet or number off the words and the sent message.
+- Enter in a list replaces the words you selected, as it does everywhere else.
+- Correcting a misspelled word keeps its bold, link or heading, and a quoted line loses its red underline.
+- Messages in Arabic, Hebrew and Persian arrive reading from right to left, with the full stop on the correct side.
+- Enter in To takes the address you typed in full, not a longer one that starts with it.
+- A sender name made to look like another address can no longer add a second recipient, and a chip shows the real address when the name looks like a different one.
+- Escape closes the list of suggestions and leaves the message open.
+- Enter, Backspace and Escape belong to an input method while it composes a word, as for Japanese, Chinese or Korean, instead of starting a bullet, removing a recipient or closing the message.
+- Copying a link from a web page and pasting it into a message inserts the link instead of attaching the page.
+- A template saved from a message keeps only your words, not the signature, the quote or the pictures.
+- Escape in the template, automatic reply and signature windows asks before it throws away a long text, and a template that cannot be saved stays open.
+- A message to an address at a domain with letters such as "ü" is sent, even on servers that do not support international addresses.
+- A theme with an emoji or an accent in its name stays in the gallery after it is saved.
+- A name or an error with "&" no longer leaves a toast, a row or a dialog line empty.
+- Emptying a calendar or contacts server address in Calendar and Contacts Servers now stops using that server.
+- Opening a large address book on two accounts no longer freezes the window for seconds.
+- Ctrl+K and Ctrl+T on a Mac no longer delete or swap the wrong letters after a picture in a message.
+- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
+- Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
+- Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
+- Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.
+- A power cut just after a message goes out no longer sends it a second time at the next start.
+- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
+- A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
+- A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
+- A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
+- Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
+- Reply goes to the address a message asks for in its Reply-To header, such as a help desk or a contact form, and the composer says where it goes. It went to the sender before, which for these messages is an address nobody reads.
+- Text that comes after a picture in a message shows in the same order, and a reply or a forward quotes it. Only the text before the first picture showed before.
+- Details no longer says a message was signed by a domain whose signature failed or was never checked.
+- Forward waits until the message and its files have loaded, and says so when they cannot. Pressed too early, it forwarded one line of the message and none of its files.
+- A signed message no longer shows the card and the text of another account's message that has the same id.
+- A message that was only signed no longer says it arrived encrypted.
+- A saved reply that quotes a forwarded message reopens whole instead of cut at the forward.
+- Forwarding a message that has another message attached, or reopening a draft with one, no longer attaches the files inside that message a second time.
+- A message made of thousands of unclosed links no longer freezes the window while Penguin Mail looks for an unsubscribe link.
+- A message with many inline pictures no longer freezes the window each time it draws.
+- A reply that arrives while you have its conversation open opens, and a Mark as Read delay no longer marks it read before you see it.
+- A reply quotes the words it answers exactly. Numbers such as "15. März", asterisks, underscores, backslashes and angle brackets stay as written.
+- The order card shows the order number in Portuguese, Spanish, French, German, Italian, Polish, Romanian, Russian, Turkish and Ukrainian.
+- A file name no longer hides its kind with direction marks and other invisible characters. The row, the save dialog and the saved file show the same name.
+- Changing a sync setting while an account is being added no longer leaves it without mail sync, calendar or contacts until you restart.
+- A short Chinese message in GB2312 or GB18030, such as 谢谢, reads as Chinese instead of Cyrillic letters.
+- A message that was signed and then encrypted names its signer.
+- A translation made before the signature check no longer stays on the page beside a signature that covers only part of the message.
+- A reply to an HTML message with no closing head tag quotes its text.
+- A message made of thousands of quotes opens instead of staying on Loading for minutes.
+- A trip with several flights no longer says "1 passenger".
+- An encrypted message goes to the key the composer checked. A key you vouched for wins over another key with the same address.
+- On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
+- The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
+- Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
+- When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
+- IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
+- On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
+- Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- A folder the mail server will not open, such as one taken away from you, no longer stops new mail from arriving in the other folders.
+- Mail on servers without change tracking, such as Exchange over IMAP and Courier, keeps syncing when an Inbox has many gaps in its numbering.
+- Archiving or moving mail over a bad connection no longer leaves two or three copies in the new folder on servers that copy and then delete.
+- Folders with a quotation mark or a backslash in their name open, sync and move mail again.
+- Two copies of one message that you archive together each keep their own place on the server.
+- Archive and New Folder work on servers that keep every folder under INBOX, such as Courier.
+- Search finds mail in the other folders when one folder will not open.
+- A draft saved over a bad connection no longer leaves a second copy in Drafts.
+- Removing an old Gmail draft over IMAP no longer risks deleting another message after Gmail renumbers its mail.
+- Gmail over IMAP keeps working after you change the language of the account, which renames All Mail.
+- Deleting a folder on Courier works even if it was the last one you opened.
+- A rule you add after months with no rules runs on new mail only, not on everything that arrived while you had none.
+- If Penguin Mail stops while rules forward mail, it no longer forwards the same messages again at the next start.
+- Removing a Gmail account that used an app password removes the app password from the keyring too.
+- A calendar change that waited in the queue while Penguin Mail updated no longer goes out again every few seconds.
+- Contacts kept only on this computer stay when the account gets a contacts server.
+- Remind Me still brings a conversation back after its mail has aged out of the sync window.
+- Dragging a conversation to another account takes the mail from the folder you dragged it from, and leaves its drafts, sent replies and trashed messages.
+- Deleting a folder on an IMAP account removes its mail from search, Flagged and the counts.
+- Scrolling Junk, Trash or Archive for several accounts shows every message once.
+- If a power cut empties the mail store while an update is put back, Penguin Mail says where the copy is instead of starting empty.
+- Exchange accounts open folders that have no special role with their mail, empty Trash and Junk, mark all as read, wake up quickly after sleep, and wait out a refused sign-in a few times before asking again.
+- An automatic reply written with Windows line endings is found again, and rules or text added by hand to the Sieve script stay when you change a rule.
+- On an Exchange account, Undo after archiving or deleting a message finds the message again, and a reminder brings it back to the Inbox. Both failed before, because Exchange gives a moved message a new id.
+- A large message sent or opened over a slow line on an Exchange account no longer fails after 90 seconds. The call fails only when the line stops moving for a minute, or when the server takes two minutes to start its answer.
+- Changing a new event while it is still being created on Outlook no longer jumps it back to its old time, and Undo no longer leaves a second copy of it in your calendar.
+- A calendar change the server turned down is always reported, also when a later change in the same send fails. You were not told before, and the event went back to the server's version without a word.
+- A file you take off an event while it is still uploading is no longer attached or shared with the guests, and its copy in Drive is deleted.
+- On Outlook and JMAP accounts, a server error such as a 502 or 504 no longer throws away the calendar change you made or stops the message. It waits and goes out when the server answers.
+- On Outlook, a repeating event keeps the days you deleted and moved, also after you change its title or reminder. Tentative, Confidential and events with several places keep those settings when you edit them here.
+- On Outlook, one day of a repeating event that you change with "This event only" shows once, and older months of a repeating event no longer show every meeting twice.
+- On Outlook, an event whose answer was lost is saved once, with the edit you made meanwhile, instead of being turned down. Outlook events that repeat on the 29th, 30th or 31st show in short months, and events in a custom time zone keep their hour when the clocks change.
+- On Outlook, a message over 3 MB whose last answer was lost goes out once, a draft with files over 3 MB saves, and a retry before the folders have loaded looks in Sent first.
+- Sending, saving and opening a message with files works on a slow connection with Gmail and Outlook. A call no longer stops after 30 seconds while the message is still going up.
+- Editing an Outlook rule keeps its place in the order and its name. A flag or a category set elsewhere on a message in one of your own Outlook folders arrives.
+- A calendar that Outlook refuses no longer turns off the whole Outlook calendar, and going back more than three years in an Outlook calendar no longer stops it from updating.
+- On CalDAV, a change that tells the guests tells them also after an earlier change that did not. Changing one day of a series keeps the guests' answers, the organizer and the meeting link, and moving a series moves its changed days with it.
+- An address book with photos loads over CardDAV, and a contact saved again after a failure is not made twice.
+- On JMAP, a second phone number can be removed or corrected, and contacts after the first page arrive from servers that send short pages.
+- Changing the company of a Google contact with two jobs keeps the other job, and a Google Drive upload that makes no progress gives up instead of starting over.
+- A stray request to the sign-in port of Google or Microsoft, or a browser's idle connection, no longer stops the sign-in. The address of a failed upload stays out of the log and the Outbox. The one-click unsubscribe follows no redirect.
+- Searching `newer_than:300000y` no longer stops the search on Outlook and JMAP, and a rule limited to some months is not sent to Outlook as every month.
+- Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
+- Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
+- In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.
+- Changing the time zone of an event in the editor keeps the clock times on screen and moves the event, as Google Calendar does: 10:00 in Lisbon becomes 10:00 in New York, and your guests get that hour.
+- In the event editor, picking an end time earlier than the start means the next day, and the end date changes at once. An overnight event no longer saves as a day long.
+- Splitting a repeating event with This and Following keeps the dates you deleted deleted, with the times after a move, and a series with an end date keeps its last meeting when you move all of it. Moving a monthly or yearly event that names its day of the month, as Outlook writes them, moves that day, and the first half of a split ends on the day before the split.
+- A calendar or invitation with an event that repeats every second no longer holds the calendar up. Penguin Mail shows it once, at its start.
+- A repeating event that ends on a plain date, such as UNTIL=20261030, now shows that day's meeting, and an event that repeats only on listed dates shows its first date and shows a date listed twice once.
+- Events that start and end at the same time show on a series, the same as on a single event, when you open the calendar at that time.
+- An invitation that starts in the hour the clocks skip, such as 01:30 on the night Lisbon goes forward, shows its time and can be added to the calendar. A repeat of every weekday sent as a daily rule reads "Every Monday, Tuesday, Wednesday, Thursday and Friday", and the second Tuesday sent as BYSETPOS reads "Every month on the second Tuesday".
+- Flights of airlines whose code has a digit, such as easyJet U2, Wizz Air W6 and JetBlue B6, show their right number, and their boarding passes show a flight.
+- A notice that says "avant le 15 juil. 2026" now gives July, not June, and dates written "15 de dezembro de 2026" are read. Looking for a code in a very long notice no longer takes seconds.
+- Add to Calendar for a hotel stay that gives a check-out hour but no check-in hour makes a stay of all its days, and a bill with a date at the edge of time no longer closes Penguin Mail when you press Remind.
+- Events that start and end at the same time now show in Day and Week view, as they already did in Month and Agenda.
+- The event popover and the agenda name the day an event ends when it is not the day it starts, such as Friday 18:00 to Monday 08:00.
+- A reminder at the start of an event with no length goes up, and reminders for all-day events on CalDAV and JMAP calendars with no time zone go up at the right hour.
+- A card under Waiting for your answer names the date, such as "14 Oct 10:00", for an invitation more than a week away.
+- In Week view, dragging an event that runs past midnight, such as a 22:00 to 06:00 shift, keeps its whole length, and pulling its bottom edge keeps its end. Shift+arrow moves across the night the clocks go forward keep the length, and a click on empty time picks the right half hour in Nepal and the Chatham Islands.
+- Dropping an event and pressing again at once no longer puts it back where it was.
+- Show in Calendar and event reminders open the event's popover in a tall window that shows all 24 hours.
+- In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
+- The agenda keeps loading when a month has no events, so a trip four months away shows up, and Show in Calendar for an event on a hidden calendar no longer opens its popover later, over what you are doing.
+- Opening one moved date of a repeating event, such as a second Tuesday moved to a Thursday, and changing its title no longer rewrites the repeat rule for every date. On Windows and macOS the calendar reads the computer's time zone from the same place the rest of Penguin Mail does, and after the computer changes zone repeats with no zone follow it without a restart.
+- Removing the events of a cancelled trip from its card and pressing Undo brings back every event, not only the last, and the booking stays filed when nothing was removed.
+- Answering No to one date of a weekly meeting no longer shows No on the card of the whole series, an update to one date no longer says the series moved, and mail from someone who is not the organizer can no longer hide a real update.
+- Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
+- A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
+- The answer chooser on an invitation starts on This Event for each invitation, and answering No to All Events asks first, naming how many meetings it declines.
+- A single letter such as Backspace, E or J no longer acts on the mail behind a dialog or an open menu, and no longer trashes the conversation while you record a new shortcut in Preferences.
+- Pressing E, # or Delete right after J acts on the conversation you moved to, not the one you left.
+- Clicking a new-mail notification while the calendar, contacts or tasks are on screen shows the mail, and it is marked read only once you can see it. The mail opens even when the inbox category you chose does not list it.
+- Remind Me on a bill or subscription card in a conversation's own window reminds about that conversation, not about the one open in the main window.
+- Mail arriving or an unread message you open no longer sends a list you scrolled through, such as a search, Trash or All Mail, back to its first page.
+- An update waits for an open dialog, an unsaved contact or a task you are editing, and restarts when you close it.
+- Ctrl+Z undoes the last thing you did, even when an earlier action in a slower account finished after it.
+- Sending, editing or canceling a queued message no longer closes the conversation you opened meanwhile.
+- A file whose name is very long, such as one in Chinese or Russian, opens and saves with Save All, with its name cut short.
+- A question about a conversation in its own window, such as Load Images, Unsubscribe, Block or Add to Calendar, comes up over that window and not over the main one.
+- A `mailto:` link that starts Penguin Mail on a busy computer opens its message once your accounts have loaded, instead of losing the address.
+- Install on a slow connection no longer starts the download again every two minutes.
+- The Install and Check for Updates entries no longer stay grey when a release is still uploading, and an update check that ends while you install no longer offers Install again.
+- On Linux, installing a .deb update checks the package again as root, so a program that swaps the file while the password prompt is up cannot install its own.
+- Update files of older versions no longer pile up in the cache folder.
+- Ctrl and a number goes to the mailbox you see in that place, and skips flag colors you do not use.
+- A conversation that crashes the page again as soon as it is drawn stays blank instead of flashing in a loop.
+- A second press of Edit Draft while the draft loads brings its message forward instead of opening a second one.
+- Sign In while a browser sign-in still waits opens the sign-in page again.
+- Restarting after a language change opens the window, also when Penguin Mail started in the tray.
+- Copy Code on a notification copies the code when Penguin Mail runs in the tray with no window.
+- A sender's logo stays when the lookup for a newer one fails.
+- On a Mac, a file you open from a message gets macOS's downloaded-file warning first.
+- On Windows, calendar reminders show for Google and Outlook calendars, and a subject with an odd character no longer drops its notification.
+- On Windows, messages draw again after WebView2 ends its browser process, and a middle click or Ctrl+click on a link opens it in your browser.
+- On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
+- The message list no longer wakes the computer at every frame while the window sits idle.
+- The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
+
+## 1.1.2 (2026-12-20)
+
+### New
+
+- A Preview toggle at the end of the signature box's bar in Preferences shows the signature the way messages carry it.
+- Bold, Italic and Link buttons above the signature box in Preferences, with Ctrl+B, Ctrl+I and Ctrl+K, write the Markdown for you, or the tags in a signature written in HTML.
+- Let AI read image and original file attachments when allowed in AI preferences, with images and extracted document text for Claude Code and local vision models.
+- Seasonal Touches: for a few days around Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, a small dressed-up penguin hops into the sidebar's corner, the penguin also dresses up in the empty reading pane and in an empty inbox, the accent takes the season's colour, and a greeting appears on the holiday's first day. Your mail and what you send never change. Preferences, under Appearance, turn it off, keep your own accent colour, stop the movement, or switch off single holidays.
+- Mail from one provider and a calendar from another can share an address. Add the Google account through Online Accounts with Mail turned off, and it joins your IMAP account for its calendar and contacts. A Calendar for Invitations choice in each account's preferences saves the events you accept to any calendar you can write to, while your reply still goes out through that account. A Save New Contacts To choice does the same for the people you write to.
+- Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
+- Penguin Mail now comes as packages for 64-bit ARM computers too, for Ubuntu, Debian and Fedora, plus an AppImage, a tarball and a zip.
+- A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.
+- Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.
+- Choose a font, a size and a text color while you write, from the formatting bar. Preferences, under Writing, set the defaults for what you type in new messages, replies and forwards. Quoted text keeps its own look, and Markdown and plain text ignore the choices.
+- Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
+- Send as Plain Text, in the composer's More menu, sends a message as plain text only, with no HTML version. Line breaks, quote marks and attachments stay.
+- A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.
+- Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
+- A Top Bar Icon setting in Preferences, under Startup, shows the tray icon with the unread count, as an icon only, or hides it. Hidden keeps Penguin Mail syncing and notifying with no window open. Start Penguin Mail again to open the window. It applies at once.
+- Subscribe to a public calendar by its link, such as a holiday calendar, from Add Calendar in the calendar sidebar. It needs no sign-in, shows under Subscriptions, can only be read, and updates itself every few hours.
+- The event editor shows Google Meet below the guests on calendars that can create a Meet link.
+- New invitations on Microsoft 365 calendars that support Teams include a Teams meeting by default. You can turn it off for one invitation or in account preferences. If your organization turns Teams meetings off, the invitation still goes out, without one.
+
+### Improved
+
+- Read messages in the list now use regular text in a slightly softer colour, so unread ones stand out at a glance. Unread messages keep their dot, bold text and coloured time.
+- Messages sent as Markdown, with headings, lists, links and code, now show with that formatting instead of as plain text. Messages that also carry an HTML version still show the HTML.
+- The assistant can read long conversations and text or PDF attachments in parts.
+- Formatted text pasted into a signature in Preferences keeps its bold, italics and links, written as Markdown. Before, only the words arrived.
+- A collapsed message in a conversation shows a paperclip when it has attachments, and an open message lists its attachments above the text instead of below it.
+- Simple messages, such as short notes and mail with only a link color or a plain table, follow the dark theme instead of sitting on a white panel. Messages that set their own colors or backgrounds keep the white page so their design stays readable.
+- Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Files copied in a file manager and pasted into a message attach the same way. Before, a dropped or pasted file added its file address to the text instead.
+- Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+- A message you open in an unread list, such as a smart mailbox with Is unread or the Unread Only filter, stays in the list and selected after it is marked read. It leaves when you pick another message or change mailbox or filter, so Delete and Archive move on to the next message.
+
+### Fixed
+
+- Holiday decorations move for a few seconds when the window opens or you come back to it, then hold still. Before, they kept the processor busy all day.
+- The Calendar button works when no account has a calendar, so you can subscribe to a public calendar by its link without signing in. The page says what is missing and offers to add a calendar or subscribe to a link.
+- A Gmail account added through Online Accounts now tells you its calendar is not connected, with a button that connects it, instead of leaving the Calendar button dead.
+- Mail written in Markdown shows its words in the message list instead of the Markdown marks, and its tables show a grid.
+- A window left open through the night now changes its holiday look when the day changes, and takes it off again when the season ends. Before, it kept the old look until you changed a setting.
+- On a holiday, the tray icon keeps its unread dot under the hat.
+- A calendar subscription that cannot refresh now says why. Before, the Refresh button failed without a word.
+- When a link in Subscribe to Calendar Link does not work, the dialog stays open with the reason, and the link and name you typed stay in it.
+- A calendar whose changes were all very large events no longer stops syncing.
+- The installer stops when it cannot download the release signature on a system that can check it, and says when a system cannot check it.
+- A calendar subscription that fails to load waits ten minutes before it tries again, and a failed load no longer risks emptying the calendar.
+- A subscription link now refuses a website name that points to this computer or your local network. Links written as an address, and localhost, still work.
+- A signature in plain text or Markdown now shows your default font, size and color while you write, the way it goes out, and keeps them when you change the From address.
+- Oversized original attachments are refused before downloading, and allowing all attachments also shows images as allowed.
+- In the Sent folder, conversations are sorted and dated by the newest message you sent, not by a reply someone sent after it. Other folders still go by the newest message.
+- iCloud calendars that stayed empty now fill in. Penguin Mail reads every calendar once more after this update, and no longer marks an iCloud calendar as read when iCloud listed its events but sent none.
+- Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
+- Asking the assistant to read a PDF no longer crashes the app.
+- The window where you write a message no longer freezes in rich text when you paste or delete text in a numbered list.
+- A setting in the preferences file that Penguin Mail cannot read, such as an unknown composer format, now falls back to its default by itself. Before, the whole file was set aside and your signatures, identities and assistant settings went with it.
+- The Mac app now comes for Apple silicon Macs only. The tools that build it no longer supply the Intel parts it needs, so Intel Macs can keep using 1.1.1 for now.
+- Editing a contact or an event on a mailbox.org account now works. Before, contact edits failed with "it changed elsewhere first" and event edits never reached mailbox.org.
+- Nix, Flatpak and self-built copies of Penguin Mail can add Microsoft and Outlook.com accounts. Before, only the release packages could.
+- Installing the Fedora package on KDE Plasma or another desktop no longer pulls in GNOME. The tray icon helper it suggests now comes only where GNOME Shell is already installed.
+- With Gmail shortcuts, V now moves a message into the label you pick and takes it out of the Inbox. Before, it only added the label and the message stayed in the Inbox. L still adds labels without moving.
+- On a Mac, Command+W closes a message you are writing, and the other windows apart from the main one, as it does the main window.
+- On a Mac, the usual text-editing keys work in the message you are writing and in text fields: Command+Delete, Option+Delete forward, Option+Up and Down, and the Control keys for moving, deleting, cutting to the end of the line, swapping letters and opening a line.
+- Signing in to an Exchange server that answers "411 Length Required" to the first request now works.
+- The interface keeps its language when the app starts through a launcher outside its own folder, such as a wrapper that runs it through another loader. Before, every word came out English and Preferences offered no other language.
+- Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
+- On a Mac, files dragged from Finder onto a message attach to it.
+- Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
+- Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
+- Mail deleted on another device now leaves the list on servers such as Purelymail that don't always report a deletion. Before, the message stayed until you opened it or restarted the app.
+- Editing a new event before it syncs keeps the Google Meet link it asked for.
+- A folder that lists its mail from the server, such as Sent or a folder on an IMAP account, shows the mail already on this computer at once, instead of an empty list while the server answers.
+- Opening a conversation whose messages are not downloaded yet no longer jumps as each message replaces its Loading… line. The conversation appears once the messages are in, or after a short wait on a slow server.
+- Mail on servers that number messages by timestamp, such as NetEase 163, no longer makes the sync crawl through tens of thousands of requests per folder.
+- An empty folder on Proton Mail Bridge, such as Drafts, no longer stops the whole account from syncing.
+- The Snap opens natively on Wayland desktops and includes the keyboard layouts it needs to start there.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
+- Mail accounts reconnect at once after the computer wakes from sleep or the network changes, instead of staying offline for about ten minutes. Check for Mail and pull to refresh also reconnect an account that shows as offline.
+- Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
+- A meeting invitation you sent yourself no longer asks you to answer it in the conversation.
+- Accepting an Outlook invitation that sits on a calendar the organizer shares with you no longer fails with "HTTP 400 ErrorInvalidRequest". The invitation card answers the organizer by mail, and the calendar no longer offers Accept on the organizer's own copy of their meeting.
 
 ## 1.1.1 (2026-12-04)
 

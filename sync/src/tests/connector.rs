@@ -343,14 +343,11 @@ async fn forgetting(
 }
 
 #[tokio::test]
-async fn forgetting_a_google_account_deletes_only_its_refresh_token() {
+async fn forgetting_a_google_account_deletes_its_refresh_token_and_any_app_password() {
     let (db, _dir) = store().await;
     let me = gmail_account(&db).await;
     let left = forgetting(&db, &me).await;
-    assert_eq!(
-        left,
-        (None, Some("password".into()), Some("refresh".into()))
-    );
+    assert_eq!(left, (None, None, Some("refresh".into())));
 }
 
 #[tokio::test]
@@ -977,6 +974,7 @@ async fn page_opened_by(reach: &Connector, browser: Browser, wanted: Wanted) -> 
 #[tokio::test]
 async fn signing_a_google_account_in_again_opens_googles_page() {
     let me = Account {
+        mail_off: false,
         id: 1,
         email: "me@gmail.com".into(),
         state: AccountState::NeedsReauth,
@@ -991,6 +989,7 @@ async fn signing_a_google_account_in_again_opens_googles_page() {
 #[tokio::test]
 async fn signing_a_microsoft_account_in_again_opens_microsofts_page_for_its_address() {
     let dana = Account {
+        mail_off: false,
         id: 1,
         email: "dana@outlook.com".into(),
         state: AccountState::NeedsReauth,
@@ -2264,20 +2263,47 @@ async fn the_built_in_client_adds_no_new_gmail_account() {
 }
 
 #[tokio::test]
-async fn the_built_in_client_refuses_an_address_with_no_gmail_account() {
+async fn the_built_in_client_refuses_an_address_nothing_holds() {
+    let (db, _dir) = store().await;
+    let reach = connector(&db, built_in_clients());
+    let refused = in_browser(
+        &reach,
+        Browser::Google,
+        Wanted::Only("nobody@gmail.com".into()),
+        |url: &str| panic!("opened {url}"),
+    )
+    .await;
+    assert!(matches!(refused, Err(BrowserSignInError::NeedsRoute)));
+}
+
+/// The built-in client asks for calendar, contacts and Drive and no mail,
+/// so beside a mail account of another provider it makes a calendar account.
+#[tokio::test]
+async fn the_built_in_client_adds_a_calendar_account_beside_an_imap_account() {
     let (db, _dir) = store().await;
     let imap = imap_account(&db).await;
-    let reach = connector(&db, built_in_clients());
-    for wanted in [
-        Wanted::Only("nobody@gmail.com".into()),
-        Wanted::Only(imap.email),
-    ] {
-        let refused = in_browser(&reach, Browser::Google, wanted, |url: &str| {
-            panic!("opened {url}")
-        })
-        .await;
-        assert!(matches!(refused, Err(BrowserSignInError::NeedsRoute)));
-    }
+    let server = wiremock::MockServer::start().await;
+    let reach = connector(&db, built_in_clients_answering(&server, &imap.email).await);
+    let signed = in_browser(
+        &reach,
+        Browser::Google,
+        Wanted::Only(imap.email.clone()),
+        come_back_from_google,
+    )
+    .await
+    .expect("the address joins as a calendar account");
+    assert!(signed.account.mail_off);
+    assert_ne!(signed.account.id, imap.id);
+    assert!(
+        matches!(signed.services, Connected::Ready(ref s) if !s.serves_mail()),
+        "no mail code starts"
+    );
+    let found = db
+        .read(move |c| accounts::account_by_email(c, &imap.email))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(found.id, imap.id, "the address still means the mailbox");
 }
 
 fn id_token(email: &str) -> String {

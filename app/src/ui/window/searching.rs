@@ -12,16 +12,17 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
 use super::listing::{Answer, FollowAccount, Lists, Pane, Work};
 use super::on_screen::{Redraw, Revealed};
 use super::{MainWindow, follows, load_failed};
-use crate::core::Core;
-use crate::settings::Change;
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh};
+use mailrs_client::core::Core;
+use mailrs_client::settings::Change;
 
 impl MainWindow {
     /// Hands the search field's keys and the search bar closing to the
@@ -30,6 +31,7 @@ impl MainWindow {
         let weak = Rc::downgrade(self);
         self.list.filters.connect_changed(move || {
             if let Some(win) = weak.upgrade() {
+                win.list.release_kept();
                 win.listing.reload();
             }
         });
@@ -104,6 +106,12 @@ impl Pane for ListPane {
         }
     }
 
+    fn release_kept(&self) {
+        if let Some(win) = self.window() {
+            win.list.release_kept();
+        }
+    }
+
     fn refreshing(&self, refresh: &Refresh) {
         let Some(win) = self.window() else { return };
         win.refresh_counts();
@@ -113,6 +121,36 @@ impl Pane for ListPane {
 
     fn set_rows(&self, listing: Listing) {
         let Some(win) = self.window() else { return };
+        // A screenshot hook, demo only: the inbox with nothing in it.
+        let mut listing = listing;
+        if win.core.demo
+            && let Ok(hook) = std::env::var("MAILRS_DEMO_EMPTY_INBOX")
+            && listing.empty.title == gettext("Inbox Zero")
+        {
+            // "later" shows the mail first and empties the list five
+            // seconds on, as archiving the last of it would; the lists
+            // that follow stay empty.
+            thread_local! {
+                static LATER: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+            }
+            if hook != "later" || LATER.get() == 2 {
+                listing.rows.clear();
+            } else if LATER.get() == 0 && !listing.rows.is_empty() {
+                LATER.set(1);
+                let (weak, title, icon) = (
+                    win.window.downgrade(),
+                    listing.empty.title.clone(),
+                    listing.empty.icon,
+                );
+                let list = Rc::clone(&win.list);
+                glib::timeout_add_local_once(Duration::from_secs(5), move || {
+                    LATER.set(2);
+                    if weak.upgrade().is_some() {
+                        list.set_rows(Vec::new(), &title, icon);
+                    }
+                });
+            }
+        }
         for notice in &listing.notices {
             win.toast(notice);
         }
@@ -186,7 +224,7 @@ impl Pane for ListPane {
 /// The store, the servers and the main loop, as the listing run asks them.
 pub(super) struct CoreLists(
     Rc<Core>,
-    RefCell<Option<(Mailbox, Arc<crate::core::Lists>)>>,
+    RefCell<Option<(Mailbox, Arc<mailrs_client::core::Lists>)>>,
 );
 
 impl CoreLists {
@@ -196,7 +234,7 @@ impl CoreLists {
 
     /// Give each first page its own cursors before work reaches the
     /// runtime. An older task can start later without resetting this view.
-    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<crate::core::Lists> {
+    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<mailrs_client::core::Lists> {
         let mut current = self.1.borrow_mut();
         if held.count > 0 {
             if let Some((shown, reader)) = current.as_ref()
@@ -236,6 +274,19 @@ impl Lists for CoreLists {
         Box::pin(
             self.0
                 .call(async move { lists.list(&mailbox, &scope, &view, held).await }),
+        )
+    }
+
+    fn cached_page(
+        &self,
+        mailbox: Mailbox,
+        scope: Scope,
+        view: View,
+    ) -> Answer<'_, anyhow::Result<Listing>> {
+        let lists = self.0.lists();
+        Box::pin(
+            self.0
+                .call(async move { lists.cached_page(&mailbox, &scope, &view).await }),
         )
     }
 

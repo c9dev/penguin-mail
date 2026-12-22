@@ -863,6 +863,13 @@ def walk_calendar(keys):
         print("The New Event dialog never reached the accessibility bus.", file=sys.stderr)
         sys.exit(2)
     settle()
+    video = find_first(lambda role, name: role == "grouping" and name == "Video Call")
+    if video is None or not any(n.get_name() == "Add Google Meet" for n in nodes(video)):
+        print("The Google calendar did not offer Meet below the guests.", file=sys.stderr)
+        sys.exit(2)
+    if find_first(lambda role, name: name == "Add Microsoft Teams Meeting") is not None:
+        print("The Google calendar offered a Teams meeting.", file=sys.stderr)
+        sys.exit(2)
     more = find_first(lambda role, name: role in ACTS and name == "More")
     if more is None or not activate(more):
         print("No 'More' row in the editor.", file=sys.stderr)
@@ -1335,7 +1342,10 @@ def walk_own_project(keys):
     time.sleep(0.4)
     find_node("button", "Open").get_action_iface().do_action(0)
     if not wait_until(lambda: find_node("label", "Ready: Penguin Mail project") is not None, 10):
-        print("own project: the key file was not taken", file=sys.stderr)
+        # A chooser still open never took the path; a closed one handed the
+        # app a file, and the focus says where the app went with it.
+        print("own project: the key file was not taken; chooser open: %s, focus on %r"
+              % (find_node("button", "Open") is not None, focused_name()), file=sys.stderr)
         return problems + 1
     # The chooser was a window of its own; the display has no window
     # manager to hand the focus back to the main window once it closed.

@@ -29,9 +29,9 @@ use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
 use super::on_screen::{OnScreen, Redraw, Revealed};
-use crate::search::typing::{self, Reach, Run, Typed, Typing};
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh, Splice, Ticket};
+use mailrs_client::search::typing::{self, Reach, Run, Typed, Typing};
 pub(super) use mailrs_client::wanted::Answer;
 
 #[cfg(test)]
@@ -62,6 +62,9 @@ pub(super) trait Pane {
     /// Redraws what a change to the mailbox on screen left stale, apart
     /// from the list, which the run lists itself.
     fn redraw(&self, redraw: &Redraw);
+    /// Another mailbox, filter or sort is about to be listed: a row kept
+    /// in the old list is let go.
+    fn release_kept(&self) {}
     /// A refresh is about to run: the counts and the open conversations
     /// it names catch up too.
     fn refreshing(&self, refresh: &Refresh);
@@ -97,6 +100,13 @@ pub(super) trait Lists {
         scope: Scope,
         view: View,
         held: Loaded,
+    ) -> Answer<'_, anyhow::Result<Listing>>;
+    /// The first page already in the store, without contacting the server.
+    fn cached_page(
+        &self,
+        mailbox: Mailbox,
+        scope: Scope,
+        view: View,
     ) -> Answer<'_, anyhow::Result<Listing>>;
     /// The stored mail that matches a search.
     fn stored_search(
@@ -281,6 +291,7 @@ impl ListingRun {
     pub(super) fn carry(self: &Rc<Self>, redraw: Redraw) {
         self.pane.redraw(&redraw);
         if let Some(ticket) = redraw.list {
+            self.pane.release_kept();
             self.first_page(ticket, Waiting::Spinner);
         }
     }
@@ -577,21 +588,120 @@ impl ListingRun {
             let spinner = waiting == Waiting::Spinner;
             return self.search_first_page(ticket, query.clone(), *account_id, spinner);
         }
-        if self.lists.is_remote(&mailbox, &self.pane.scope()) && waiting == Waiting::Spinner {
-            self.pane.loading();
-        }
         let (scope, view) = self.asks(&mailbox);
+        let remote = self.lists.is_remote(&mailbox, &scope);
+        let show_cache = waiting == Waiting::Spinner && remote;
+        let want = self.kept(waiting, remote);
         let this = Rc::clone(self);
         self.lists.spawn(Box::pin(async move {
             if !this.state.borrow_mut().screen.feed().current(ticket) {
                 return;
             }
-            let loaded = this
+            let mut cached = None;
+            if show_cache {
+                let found = this
+                    .lists
+                    .cached_page(mailbox.clone(), scope.clone(), view.clone())
+                    .await;
+                if !this.state.borrow_mut().screen.feed().current(ticket) {
+                    return;
+                }
+                match found {
+                    Ok(page) if !page.rows.is_empty() => {
+                        this.put_rows(ticket, page.clone());
+                        cached = Some(page);
+                    }
+                    Ok(_) => this.pane.loading(),
+                    Err(err) => {
+                        tracing::warn!(error = %err, "could not list the stored folder");
+                        this.pane.loading();
+                    }
+                }
+            }
+            // Only the server's first page starts the paging cursor.
+            let mut loaded = this
                 .lists
-                .list(mailbox, scope, view, Loaded::nothing())
+                .list(
+                    mailbox.clone(),
+                    scope.clone(),
+                    view.clone(),
+                    Loaded::nothing(),
+                )
                 .await;
+            if let Ok(listing) = &mut loaded
+                && remote
+                && listing.rows.is_empty()
+                && !listing.more
+                && !listing.notices.is_empty()
+            {
+                // A failed remote query may return notices with no rows.
+                // Retain a cached page even when this was a reload.
+                if !show_cache && this.state.borrow_mut().screen.feed().current(ticket) {
+                    cached = this
+                        .lists
+                        .cached_page(mailbox.clone(), scope.clone(), view.clone())
+                        .await
+                        .ok();
+                }
+                if let Some(page) = cached {
+                    listing.rows = page.rows;
+                }
+            }
+            if let Ok(listing) = &mut loaded {
+                this.extend(ticket, (&mailbox, &scope, &view), listing, want)
+                    .await;
+            }
             this.land(ticket, loaded);
         }));
+    }
+
+    /// How many rows a listing under `waiting` brings back: as many as the
+    /// list holds when it keeps its rows, so mail arriving does not send a
+    /// reader scrolled down the list back to its first page.
+    ///
+    /// shortcut: a server list keeps 100 rows at most, the most a server
+    /// search brings back, since each row costs a Gmail call.
+    fn kept(&self, waiting: Waiting, remote: bool) -> usize {
+        match waiting {
+            Waiting::Spinner => 0,
+            Waiting::KeepRows => {
+                let held = self.pane.loaded().count;
+                if remote { held.min(100) } else { held }
+            }
+        }
+    }
+
+    /// Asks for the pages after `listing` until it holds `want` rows or
+    /// the mailbox has no more. A stale ticket or a failed page ends it
+    /// with the rows so far.
+    async fn extend(
+        &self,
+        ticket: Ticket,
+        (mailbox, scope, view): (&Mailbox, &Scope, &View),
+        listing: &mut Listing,
+        want: usize,
+    ) {
+        while listing.more && !listing.replace && listing.rows.len() < want {
+            let held = listing
+                .next
+                .clone()
+                .unwrap_or_else(|| Loaded::rows(&listing.rows));
+            let page = self
+                .lists
+                .list(mailbox.clone(), scope.clone(), view.clone(), held)
+                .await;
+            if !self.state.borrow_mut().screen.feed().current(ticket) {
+                return;
+            }
+            match page {
+                Ok(page) if !page.replace && !page.rows.is_empty() => {
+                    listing.rows.extend(page.rows);
+                    listing.more = page.more;
+                    listing.next = page.next.or_else(|| Some(Loaded::rows(&listing.rows)));
+                }
+                _ => return,
+            }
+        }
     }
 
     /// Follows once per running account and mailbox. The follow can

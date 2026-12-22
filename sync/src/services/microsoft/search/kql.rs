@@ -183,6 +183,12 @@ mod tests {
     }
 
     #[test]
+    fn a_search_reaching_back_three_hundred_thousand_years_is_said_not_panicked_over() {
+        let query = mailrs_domain::query::parse("newer_than:300000y");
+        assert_eq!(said(query), "received>=1926-10-22");
+    }
+
+    #[test]
     fn and_or_and_not_nest_in_parentheses() {
         let query = Query::And(vec![
             Query::term(Term::From("ann".into())),

@@ -108,7 +108,7 @@ fn log_file() -> Option<&'static std::sync::Mutex<std::fs::File>> {
     use std::sync::{Mutex, OnceLock};
     static FILE: OnceLock<Option<Mutex<std::fs::File>>> = OnceLock::new();
     FILE.get_or_init(|| {
-        let dir = crate::exe::local_data()?.join("logs");
+        let dir = mailrs_client::exe::local_data()?.join("logs");
         std::fs::create_dir_all(&dir).ok()?;
         let log = dir.join("penguin-mail.log");
         let _ = std::fs::rename(&log, dir.join("penguin-mail.1.log"));

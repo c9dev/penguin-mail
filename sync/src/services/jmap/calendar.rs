@@ -982,6 +982,8 @@ impl<J: JmapApi> CalendarService for Jmap<J> {
                         .map(jscal::default_reminders)
                         .unwrap_or_default(),
                 ),
+                supports_teams: false,
+                supports_meet: false,
                 name: c.name,
                 id: c.id,
             })
@@ -1128,6 +1130,10 @@ impl<J: JmapApi> CalendarService for Jmap<J> {
         Err(BackendError::Refused(gettext(
             "This JMAP calendar has no files to share.",
         )))
+    }
+
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
     }
 
     async fn move_event(

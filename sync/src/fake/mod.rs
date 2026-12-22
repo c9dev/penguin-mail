@@ -20,7 +20,8 @@ mod sent;
 
 pub use graph::{Area, FakeGraph, FakeMail, GraphState, ReplyWrites};
 pub use imap::{
-    FakeImap, FakeMailbox, FakeMessage, FakeSmtp, ImapState, SmtpState, Submitted, raw_message,
+    FakeImap, FakeMailbox, FakeMessage, FakeSmtp, Hold as ImapHold, ImapState, SmtpState,
+    Submitted, raw_message,
 };
 pub use jmap::{FakeEmail, FakeHold, FakeJmap, FakeMailbox as FakeJmapMailbox, JmapState, Sent};
 pub use mailrs_dav::client::Kind as DavKind;
@@ -187,6 +188,8 @@ pub struct FakeState {
     /// Every reader added to a Drive file: the file's id, the address,
     /// and how many calendar writes had reached the fake by then.
     pub drive_shares: Vec<(String, String, usize)>,
+    /// The Drive files the app deleted, by id.
+    pub drive_deleted: Vec<String>,
     /// What Drive's `about.get` reports; `None` answers no limit and no use.
     pub drive_storage: Option<mailrs_gmail::DriveStorage>,
     /// Play Google's answer to a write on an event already deleted: 410
@@ -401,6 +404,7 @@ impl FakeGmail {
                 offline: false,
                 drive_files: Vec::new(),
                 drive_shares: Vec::new(),
+                drive_deleted: Vec::new(),
                 drive_storage: None,
                 deleted_answers_gone: false,
                 deleted_calendars: Vec::new(),
@@ -1554,6 +1558,13 @@ impl GmailApi for FakeGmail {
         Ok(())
     }
 
+    async fn delete_file(&self, file_id: &str) -> Result<(), GmailError> {
+        self.call("drive.files.delete", 0).await?;
+        self.needs(mailrs_gmail::DRIVE_FILE_SCOPE)?;
+        self.with(|s| s.drive_deleted.push(file_id.to_string()));
+        Ok(())
+    }
+
     async fn drive_storage(&self) -> Result<mailrs_gmail::DriveStorage, GmailError> {
         self.call("drive.about.get", 0).await?;
         self.needs(mailrs_gmail::DRIVE_FILE_SCOPE)?;
@@ -2268,6 +2279,16 @@ fn built_raw(state: &FakeState, id: &str) -> Result<Vec<u8>, GmailError> {
     let provenance = &body.provenance;
     for address in provenance.delivery_addresses() {
         message = message.header("Delivered-To", Raw::new(address.as_str()));
+    }
+    if let Some(list) = provenance.reply_to.as_ref().filter(|l| !l.is_empty()) {
+        let list: Vec<String> = list
+            .iter()
+            .map(|a| match &a.name {
+                Some(name) => format!("\"{name}\" <{}>", a.email),
+                None => a.email.clone(),
+            })
+            .collect();
+        message = message.header("Reply-To", Raw::new(list.join(", ")));
     }
     if let Some(domain) = &provenance.mailed_by {
         message = message.header("Return-Path", Raw::new(format!("<bounces@{domain}>")));

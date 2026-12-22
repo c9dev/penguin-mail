@@ -40,6 +40,9 @@ impl<T: AsyncRead + AsyncWrite + Unpin + fmt::Debug + Send + 'static> Stream for
 
 /// The tag of the commands sent before async-imap takes over the stream.
 /// async-imap numbers its own `A0001` and up, so the two never meet.
+/// The most a set of UIDs may print to in one command (RFC 7162 section 4).
+const COMMAND_WORD: usize = 8000;
+
 const RAW_TAG: &str = "PM0";
 
 pub(crate) struct Conn<S: Stream> {
@@ -51,6 +54,9 @@ pub(crate) struct Conn<S: Stream> {
     /// `selected` names that mailbox: a server may not change it while the
     /// mailbox stays selected (RFC 3501 section 2.3.1.1).
     uidvalidity: u32,
+    /// Whether the selected mailbox keeps mod-sequences. Dovecot refuses
+    /// `FETCH MODSEQ` on a mailbox SELECT reported as `NOMODSEQ`.
+    modseqs: bool,
     /// When a command last went out, to tell a connection a router may
     /// have dropped in silence.
     last_used: Instant,
@@ -200,6 +206,7 @@ impl<S: Stream> Conn<S> {
             capabilities: Capabilities::default(),
             selected: None,
             uidvalidity: 0,
+            modseqs: false,
             last_used: Instant::now(),
             handed_back: false,
         };
@@ -366,6 +373,7 @@ impl<S: Stream> Conn<S> {
         };
         self.selected = Some(mailbox.to_string());
         self.uidvalidity = selected.uidvalidity;
+        self.modseqs = selected.highestmodseq.is_some();
         self.handed_back = false;
         Ok(selected)
     }
@@ -435,7 +443,7 @@ impl<S: Stream> Conn<S> {
             return Ok(Vec::new());
         }
         self.ensure_selected(mailbox).await?;
-        let modseq = match self.capabilities.condstore {
+        let modseq = match self.capabilities.condstore && self.modseqs {
             true => " MODSEQ",
             false => "",
         };
@@ -446,14 +454,20 @@ impl<S: Stream> Conn<S> {
         let modifier = changed_since
             .map(|m| format!(" (CHANGEDSINCE {m})"))
             .unwrap_or_default();
-        let mut reader = FlagsReader::new(uids);
-        self.exec(
-            &format!("UID FETCH {uids} (UID FLAGS{modseq}{gmail}){modifier}"),
-            Doing::Mailbox(mailbox),
-            &mut reader,
-        )
-        .await?;
-        Ok(reader.finish())
+        // A set of many runs is one word in the command, and servers take
+        // 8,000 bytes of it at most (Courier ends the connection past that).
+        let mut flags = Vec::new();
+        for part in uids.split(COMMAND_WORD) {
+            let mut reader = FlagsReader::new(&part);
+            self.exec(
+                &format!("UID FETCH {part} (UID FLAGS{modseq}{gmail}){modifier}"),
+                Doing::Mailbox(mailbox),
+                &mut reader,
+            )
+            .await?;
+            flags.extend(reader.finish());
+        }
+        Ok(flags)
     }
 
     pub(crate) async fn search(
@@ -468,9 +482,20 @@ impl<S: Stream> Conn<S> {
             .map(|(bytes, after)| (bytes.as_slice(), after.clone()))
             .collect();
         let mut reader = SearchReader::default();
-        self.exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
-            .await?;
-        Ok(reader.finish())
+        match self
+            .exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
+            .await
+        {
+            // Proton Bridge answers a search of an empty mailbox this way.
+            // Only this text counts: any other NO is a refusal, and a wrong
+            // empty answer makes the store drop mail the server still has.
+            Err(ImapError::Refused(text))
+                if text.to_ascii_lowercase().contains("no such message") =>
+            {
+                Ok(Vec::new())
+            }
+            other => other.map(|()| reader.finish()),
+        }
     }
 
     pub(crate) async fn headers(
@@ -500,7 +525,7 @@ impl<S: Stream> Conn<S> {
             return Ok(Vec::new());
         }
         self.ensure_selected(mailbox).await?;
-        let modseq = match self.capabilities.condstore {
+        let modseq = match self.capabilities.condstore && self.modseqs {
             true => " MODSEQ",
             false => "",
         };
@@ -756,8 +781,9 @@ impl<S: Stream> Conn<S> {
 
     pub(crate) async fn delete(&mut self, mailbox: &str) -> Result<(), ImapError> {
         let command = format!("DELETE {}", quoted(mailbox)?);
+        // Courier refuses to delete the folder this session has open.
         if self.selected.as_deref() == Some(mailbox) {
-            self.selected = None;
+            self.select("INBOX", None).await?;
         }
         self.exec(&command, Doing::Mailbox(mailbox), &mut ()).await
     }
@@ -776,6 +802,7 @@ impl<S: Stream> Conn<S> {
             capabilities,
             selected,
             uidvalidity,
+            modseqs,
             ..
         } = self;
         let mut handle = session.idle();
@@ -828,6 +855,7 @@ impl<S: Stream> Conn<S> {
                 capabilities,
                 selected,
                 uidvalidity,
+                modseqs,
                 last_used: Instant::now(),
                 // The IDLE connection never goes through the pool, and
                 // its view is as fresh as the DONE that ended the IDLE.
@@ -2109,6 +2137,107 @@ mod tests {
         assert!(
             seen(&log).contains(&"UID FETCH 1:* (UID FLAGS MODSEQ) (CHANGEDSINCE 90)".to_string())
         );
+    }
+
+    /// Courier ends the connection at a word of 8,192 bytes and Exchange
+    /// refuses a command of 10,240: a mailbox with many gaps names too many
+    /// runs for one command.
+    #[tokio::test]
+    async fn flags_of_a_set_with_many_runs_go_in_commands_a_server_takes() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |command| match command {
+                c if c.starts_with("SELECT") => selected(),
+                c if c.len() > 8200 => vec!["{tag} BAD command too long".into()],
+                c if c.starts_with("UID FETCH") => vec!["{tag} OK".into()],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        let every_second = UidSet::from_uids((1..=4000).step_by(2));
+
+        conn.flags("INBOX", &every_second, None).await.unwrap();
+
+        let fetches = seen(&log)
+            .into_iter()
+            .filter(|c| c.starts_with("UID FETCH"))
+            .count();
+        assert!(fetches > 1, "{fetches}");
+    }
+
+    /// Courier refuses to delete the folder the session has open.
+    #[tokio::test]
+    async fn a_folder_open_on_the_connection_is_left_before_it_is_deleted() {
+        let log = log();
+        let mut open = String::new();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), move |command| match command {
+                c if c.starts_with("SELECT") => {
+                    open = c.split('"').nth(1).unwrap_or_default().to_string();
+                    selected()
+                }
+                c if c.starts_with("DELETE ")
+                    && c.split('"').nth(1).unwrap_or_default() == open =>
+                {
+                    vec!["{tag} NO Cannot delete currently-open folder".into()]
+                }
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        conn.select("Work", None).await.unwrap();
+
+        conn.delete("Work").await.unwrap();
+    }
+
+    /// Dovecot 2.4 answers `FETCH MODSEQ` on a `NOMODSEQ` mailbox with a NO.
+    #[tokio::test]
+    async fn fetches_leave_out_modseq_on_a_mailbox_without_mod_sequences() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |command| match command {
+                c if c.starts_with("SELECT") => vec![
+                    "* 3 EXISTS".into(),
+                    "* OK [UIDVALIDITY 7] ok".into(),
+                    "* OK [UIDNEXT 10] ok".into(),
+                    "* OK [NOMODSEQ] No permanent modsequences".into(),
+                    "{tag} OK [READ-WRITE] selected".into(),
+                ],
+                c if c.starts_with("UID FETCH") => vec!["{tag} OK".into()],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        conn.flags("INBOX", &one(), None).await.unwrap();
+        conn.headers("INBOX", &one()).await.unwrap();
+        let fetches: Vec<String> = seen(&log)
+            .into_iter()
+            .filter(|c| c.starts_with("UID FETCH"))
+            .collect();
+        assert_eq!(fetches.len(), 2, "{fetches:?}");
+        assert!(fetches.iter().all(|c| !c.contains("MODSEQ")), "{fetches:?}");
+    }
+
+    /// Proton Bridge answers a search of an empty mailbox with a NO.
+    #[tokio::test]
+    async fn a_search_answered_no_such_message_is_an_empty_answer() {
+        let stream = pipe(
+            GREETING,
+            server(ALL, log(), |command| match command {
+                c if c.starts_with("SELECT") => selected(),
+                c if c.contains("UNDELETED") => vec!["{tag} NO no such message".into()],
+                _ => vec!["{tag} NO try again later".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        let found = conn.search("Drafts", "UID 1:41 UNDELETED").await.unwrap();
+        assert!(found.is_empty());
+        // Any other NO stays an error, so a refusal never reads as "empty".
+        let err = conn.search("Drafts", "UID 1:41").await.unwrap_err();
+        assert!(matches!(err, ImapError::Refused(_)), "{err:?}");
     }
 
     #[tokio::test]

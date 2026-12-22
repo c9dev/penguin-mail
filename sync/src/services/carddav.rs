@@ -198,7 +198,8 @@ impl<D: DavApi> CardDav<D> {
                 .api
                 .fetch(&book, Kind::AddressBook, &hrefs)
                 .await
-                .map_err(|e| self.err(e))?;
+                .map_err(|e| self.err(e))?
+                .found;
             for resource in fetched {
                 // One unreadable card must not block every group change.
                 let card = match vcard::read_card(&resource.body) {
@@ -431,7 +432,7 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         revision: Option<&str>,
     ) -> Result<(), BackendError> {
         let current = self.api.get(resource).await.map_err(|e| self.err(e))?;
-        if revision.is_some_and(|etag| etag != current.etag) {
+        if revision.is_some_and(|etag| !mailrs_dav::same_etag(etag, &current.etag)) {
             return Err(self.err(mailrs_dav::DavError::Changed));
         }
         self.api
@@ -493,11 +494,13 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         };
         let fetched = match batch.is_empty() {
             true => Vec::new(),
-            false => self
-                .api
-                .fetch(&book, Kind::AddressBook, &batch)
-                .await
-                .map_err(|e| self.err(e))?,
+            false => {
+                self.api
+                    .fetch(&book, Kind::AddressBook, &batch)
+                    .await
+                    .map_err(|e| self.err(e))?
+                    .found
+            }
         };
         let people = fetched
             .into_iter()
@@ -641,7 +644,7 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         if fields_in
             .expected_revision
             .as_ref()
-            .is_some_and(|etag| etag != &current.etag)
+            .is_some_and(|etag| !mailrs_dav::same_etag(etag, &current.etag))
         {
             return Err(self.err(mailrs_dav::DavError::Changed));
         }

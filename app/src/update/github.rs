@@ -13,13 +13,20 @@ const TRIES: u32 = 3;
 
 const LATEST: &str = "https://api.github.com/repos/c9dev/penguin-mail/releases/latest";
 
-/// GitHub refuses API calls without a User-Agent.
+/// GitHub refuses API calls without a User-Agent. Only a stall ends a
+/// request: a 68 MB package on a slow line takes longer than any total
+/// limit that suits a small answer, and it must not start over each time.
 pub fn client() -> reqwest::Client {
+    client_with(Duration::from_secs(30), Duration::from_secs(60))
+}
+
+fn client_with(connect: Duration, read: Duration) -> reqwest::Client {
     reqwest::Client::builder()
         .user_agent(format!("penguin-mail/{}", env!("CARGO_PKG_VERSION")))
-        .timeout(Duration::from_secs(120))
+        .connect_timeout(connect)
+        .read_timeout(read)
         .build()
-        .expect("a reqwest client builds with a user agent and a timeout")
+        .expect("a reqwest client builds with a user agent and timeouts")
 }
 
 /// The newest published release, or `None` while the repository has none.
@@ -155,6 +162,44 @@ fn parse(json: &str) -> anyhow::Result<Option<Release>> {
 #[cfg(test)]
 mod tests {
     use super::parse;
+
+    /// A server that sends 5,000 bytes in five pieces, 150 ms apart.
+    fn slow_server() -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/file", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut seen = [0u8; 1024];
+            let _ = stream.read(&mut seen);
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\n");
+            for _ in 0..5 {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+                if stream.write_all(&[b'x'; 1000]).is_err() {
+                    return;
+                }
+            }
+        });
+        url
+    }
+
+    #[tokio::test]
+    async fn a_slow_but_steady_download_is_not_cut_off() {
+        let limit = std::time::Duration::from_millis(400);
+        // A limit on the whole request ends a download that never stalls.
+        let whole = reqwest::Client::builder().timeout(limit).build().unwrap();
+        let cut = whole.get(slow_server()).send().await.unwrap().bytes().await;
+        assert!(cut.is_err(), "a limit on the whole request cut the body");
+        let client = super::client_with(std::time::Duration::from_secs(2), limit);
+        let body = client
+            .get(slow_server())
+            .send()
+            .await
+            .unwrap()
+            .bytes()
+            .await;
+        assert_eq!(body.unwrap().len(), 5000);
+    }
 
     #[test]
     fn a_release_reads_from_the_api_answer() {

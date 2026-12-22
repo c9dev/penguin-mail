@@ -10,9 +10,9 @@ use gtk::glib;
 use mailrs_domain::{Account, MailRoute, Provider};
 use mailrs_sync::{AutomaticReply, Offers, Permitted};
 
-use crate::core::Core;
-use crate::permission::Permission;
 use crate::ui::permission;
+use mailrs_client::core::Core;
+use mailrs_client::permission::Permission;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
 /// Shows the dialog for `account`. `grant` runs when the server says Penguin Mail lacks
@@ -61,24 +61,26 @@ pub fn present(
         .content_height(640)
         .child(&toolbar)
         .build();
-    let closer = dialog.clone();
+    let closer = dialog.downgrade();
     cancel.connect_clicked(move |_| {
-        closer.close();
+        if let Some(closer) = closer.upgrade() {
+            closer.close();
+        }
     });
     dialog.present(Some(parent));
 
     // Gmail keeps the automatic reply of an account read over IMAP on
     // gmail.com, where the person sets it.
     if account.provider == Provider::Gmail && route == Some(MailRoute::Imap) {
-        let text = crate::offered::reason_on(
+        let text = mailrs_client::offered::reason_on(
             account,
             MailRoute::Imap,
             mailrs_sync::Missing::AutoReply,
             None,
         );
         let link = gtk::LinkButton::with_label(
-            crate::offered::SETTINGS_LINK,
-            &crate::offered::settings_link_label(),
+            mailrs_client::offered::SETTINGS_LINK,
+            &mailrs_client::offered::settings_link_label(),
         );
         link.set_halign(gtk::Align::Center);
         let choices = gtk::Box::builder()
@@ -105,7 +107,7 @@ pub fn present(
     let (core, email, account_id) = (Rc::clone(core), account.email.clone(), account.id);
     let provider = account.provider;
     let provider_name = account.provider_name().to_string();
-    let offers = crate::offered::offers_for(
+    let offers = mailrs_client::offered::offers_for(
         core.account(account.id)
             .as_ref()
             .map(|sync| sync.services()),
@@ -141,10 +143,15 @@ pub fn present(
                 return;
             }
         };
-        let form = Form::new(&reply, offers, &provider_name);
+        let form = Rc::new(Form::new(&reply, offers, &provider_name));
         stack.add_named(&form.page, Some("form"));
         stack.set_visible_child_name("form");
         save.set_sensitive(true);
+        {
+            // Escape on a long reply asks first, as the composer does.
+            let (form, base) = (Rc::clone(&form), reply.clone());
+            crate::ui::confirm_discard(&dialog, move || form.reply(&base) != base);
+        }
         let saved = Rc::new(saved);
         save.connect_clicked(move |button| {
             let saved = Rc::clone(&saved);
@@ -164,7 +171,7 @@ pub fn present(
                     .await;
                 match stored {
                     Ok(Permitted::Done(())) => {
-                        dialog.close();
+                        dialog.force_close();
                         saved(&if enabled {
                             gettext("Automatic reply is on")
                         } else {
@@ -173,9 +180,9 @@ pub fn present(
                     }
                     Ok(Permitted::NeedsPermission) => {
                         button.set_sensitive(true);
-                        toasts.add_toast(crate::ui::toast(&crate::permission::settings_needed(
-                            provider,
-                        )));
+                        toasts.add_toast(crate::ui::toast(
+                            &mailrs_client::permission::settings_needed(provider),
+                        ));
                     }
                     Err(err) => {
                         button.set_sensitive(true);

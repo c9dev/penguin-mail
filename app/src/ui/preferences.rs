@@ -2,6 +2,7 @@
 //! when the dialog closes, so the engine restarts once.
 
 mod accounts;
+mod destinations;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
 mod keyboard;
@@ -23,12 +24,12 @@ use mailrs_sync::{Offers, Withheld};
 use crate::app::App;
 use crate::autostart;
 use crate::language;
-use crate::offered::missing_lines;
-use crate::settings::{
+use crate::ui::window::Notice;
+use mailrs_client::offered::missing_lines;
+use mailrs_client::settings::{
     Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
     window_note,
 };
-use crate::ui::window::Notice;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 
 #[derive(Clone, Copy)]
@@ -63,14 +64,6 @@ pub fn present(
         .iter()
         .map(|account| (account.clone(), offers(account.id)))
         .collect();
-    // A calendar account belongs on the Calendar page alone: the other
-    // pages that list accounts are about mail and contacts, which it has
-    // neither of.
-    let with_mail: Vec<(Account, Offers)> = offered
-        .iter()
-        .filter(|(account, _)| account.provider.serves_mail())
-        .cloned()
-        .collect();
     let mail_accounts = mailrs_domain::mail_accounts(accounts);
     let dialog = dialog::Dialog::new();
     // The phone layout. A dialog applies one breakpoint at a time, so
@@ -80,7 +73,7 @@ pub fn present(
     );
     let accounts_page = accounts_page(
         app,
-        &with_mail,
+        &offered,
         &withheld,
         grant.clone(),
         focus,
@@ -235,7 +228,7 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
                     "connection",
                     &settings
                         .ai
-                        .resolved(crate::settings::Feature::Bookings)
+                        .resolved(mailrs_client::settings::Feature::Bookings)
                         .0
                         .label(),
                 )],
@@ -401,6 +394,11 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     ));
     appearance.add(&language_row(app, settings));
     page.add(&appearance);
+    page.add(&crate::ui::themes::group(app, settings));
+    page.add(&crate::ui::icon_style_prefs::group(app));
+    for group in crate::ui::seasonal::prefs::groups(app, &settings.seasonal) {
+        page.add(&group);
+    }
     page
 }
 
@@ -511,7 +509,7 @@ fn notifications_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPag
             .build(),
     );
     actions.add_css_class("preference-explanation");
-    for button in crate::notify::Button::ALL {
+    for button in mailrs_client::notify::Button::ALL {
         actions.add_row(&switch(
             app,
             &button.label(),
@@ -568,13 +566,22 @@ fn calendar_rows(app: &Rc<App>, settings: &Settings) -> Vec<gtk::Widget> {
 
 fn accounts_page(
     app: &Rc<App>,
-    accounts: &[(Account, Offers)],
+    everyone: &[(Account, Offers)],
     withheld: &impl Fn(AccountId) -> Withheld,
     grant: impl Fn(AccountId) + Clone + 'static,
     focus: Option<Focus<'_>>,
     dialog: &adw::ToastOverlay,
     narrow: &adw::Breakpoint,
 ) -> adw::PreferencesPage {
+    // A calendar account belongs on the Calendar page alone: the other
+    // pages that list accounts are about mail and contacts, which it has
+    // neither of.
+    let with_mail: Vec<(Account, Offers)> = everyone
+        .iter()
+        .filter(|(account, _)| account.serves_mail())
+        .cloned()
+        .collect();
+    let accounts = with_mail.as_slice();
     let settings = app.settings();
     let page = adw::PreferencesPage::builder()
         .title(gettext("Accounts"))
@@ -658,6 +665,7 @@ fn accounts_page(
             row.add_row(&subscribed_row(app, account, dialog));
         }
         google_route::rows(app, account, *offers, &row, &connect, contacts);
+        destinations::add_rows(app, account, everyone, &row);
         if let Some(owner) = app.microsoft_owner(account.id) {
             row.add_row(
                 &adw::ActionRow::builder()
@@ -677,6 +685,21 @@ fn accounts_page(
             && account.provider_name() == "Microsoft 365"
         {
             row.add_row(&shared_mailbox::row(app, account));
+            let teams = adw::SwitchRow::builder()
+                .title(gettext("Add Microsoft Teams to New Calendar Invitations"))
+                .active(!settings.teams_disabled_by_default.contains(&account.email))
+                .build();
+            let weak = Rc::downgrade(app);
+            let email = account.email.clone();
+            teams.connect_active_notify(move |row| {
+                if let Some(app) = weak.upgrade() {
+                    app.change_settings(Change::TeamsByDefault {
+                        email: email.clone(),
+                        enabled: row.is_active(),
+                    });
+                }
+            });
+            row.add_row(&teams);
         }
         if app.microsoft_owner(account.id).is_none()
             && let Some((_, reasons)) = missing.iter().find(|(email, _)| email == &account.email)
@@ -691,7 +714,7 @@ fn accounts_page(
                 .reset_relation(gtk::AccessibleRelation::LabelledBy);
             super::name(
                 &unavailable,
-                &crate::offered::missing_name(&account.email, reasons),
+                &mailrs_client::offered::missing_name(&account.email, reasons),
             );
             row.add_row(&unavailable);
         }
@@ -760,6 +783,7 @@ fn signature_row(
     dialog::explain(&row, &help);
     dialog::explain(&view, &help);
     view.buffer().set_text(&text);
+    super::signature_paste::keep_formatting(&view);
     super::name(
         &view,
         &fill(
@@ -774,7 +798,12 @@ fn signature_row(
         .propagate_natural_height(true)
         .hscrollbar_policy(gtk::PolicyType::Never)
         .build();
-    row.add_row(&frame);
+    let bar = super::signature_format::bar(&view);
+    bar.set_margin_start(6);
+    bar.set_margin_end(6);
+    let shown = super::signature_preview::toggle(&bar, &frame, &view, &account.email);
+    row.add_row(&bar);
+    row.add_row(&shown);
     if account.provider == mailrs_domain::Provider::Gmail {
         let import = gtk::Button::builder()
             .label(gettext("Import from Gmail"))
@@ -909,7 +938,17 @@ fn writing_page(
         settings.autosave_drafts,
         Change::AutosaveDrafts,
     ));
+    sending.add(&switch(
+        app,
+        &gettext("Signature Separator"),
+        Some(&gettext(
+            "Put a \"-- \" line above your signature, as mail programs have long done",
+        )),
+        settings.signature_separator,
+        Change::SignatureSeparator,
+    ));
     page.add(&sending);
+    page.add(&text_style_group(app, settings));
 
     if let Some(protection) = protection_group(app, settings, accounts, dialog) {
         page.add(&protection);
@@ -917,6 +956,102 @@ fn writing_page(
     page.add(&spelling_group(app, settings, accounts));
     page.add(&super::templates::group(app));
     page
+}
+
+/// The font, size and color new text is written in. They go out as inline
+/// styles on what the writer types, so Markdown and plain text ignore them,
+/// and quoted text keeps the look it arrived with.
+fn text_style_group(app: &Rc<App>, settings: &Settings) -> adw::PreferencesGroup {
+    use mailrs_client::richtext::{Font, SIZES};
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Default Text Style"))
+        .description(gettext(
+            "Used for what you type in new messages, replies and forwards. \
+             Rich text only; quoted text keeps its own look.",
+        ))
+        .build();
+    let current = settings.compose_defaults;
+    let default = gettext("Default");
+    let fonts: Vec<String> = std::iter::once(default.clone())
+        .chain(Font::ALL.iter().map(|f| f.name().to_string()))
+        .collect();
+    let sizes: Vec<String> = std::iter::once(default.clone())
+        .chain(
+            SIZES
+                .iter()
+                .map(|pt| fill(&gettext("{size} pt"), &[("size", &pt.to_string())])),
+        )
+        .collect();
+    let palette = super::composer::palette(false);
+    let colors: Vec<String> = std::iter::once(default)
+        .chain(palette.iter().map(|(_, name)| name.clone()))
+        .collect();
+    let at = |index: u32| (index as usize).checked_sub(1);
+    let row = |title: String, labels: &[String], selected: u32| {
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        adw::ComboRow::builder()
+            .title(title)
+            .model(&gtk::StringList::new(&labels))
+            .selected(selected)
+            .build()
+    };
+    let change = |app: &Rc<App>, edit: Box<dyn Fn(&mut mailrs_client::richtext::TypeDefaults)>| {
+        let mut defaults = app.settings().compose_defaults;
+        edit(&mut defaults);
+        app.change_settings(Change::ComposeDefaults(defaults));
+    };
+
+    let font_row = row(
+        gettext("Font"),
+        &fonts,
+        current
+            .font
+            .and_then(|f| Font::ALL.iter().position(|x| *x == f))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    font_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let font = at(row.selected()).map(|i| Font::ALL[i]);
+            change(&app, Box::new(move |d| d.font = font));
+        }
+    });
+    group.add(&font_row);
+
+    let size_row = row(
+        gettext("Size"),
+        &sizes,
+        current
+            .size
+            .and_then(|s| SIZES.iter().position(|x| *x == s))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    size_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let size = at(row.selected()).map(|i| SIZES[i]);
+            change(&app, Box::new(move |d| d.size = size));
+        }
+    });
+    group.add(&size_row);
+
+    let color_row = row(
+        gettext("Text Color"),
+        &colors,
+        current
+            .color
+            .and_then(|c| palette.iter().position(|(x, _)| *x == c))
+            .map_or(0, |i| i as u32 + 1),
+    );
+    let weak = Rc::downgrade(app);
+    color_row.connect_selected_notify(move |row| {
+        if let Some(app) = weak.upgrade() {
+            let color = at(row.selected()).map(|i| super::composer::palette(false)[i].0);
+            change(&app, Box::new(move |d| d.color = color));
+        }
+    });
+    group.add(&color_row);
+    group
 }
 
 /// What this computer signs and encrypts with, which of the writer's
@@ -1050,11 +1185,14 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
     } = rows;
     let mut programs = Vec::new();
     if app.core.has_gpg() {
-        let version = app.core.gpg(|pgp| Ok(crate::pgp::version(pgp))).await;
+        let version = app
+            .core
+            .gpg(|pgp| Ok(mailrs_client::pgp::version(pgp)))
+            .await;
         programs.push(named("gpg", version.ok().flatten()));
         let wanted = addresses.as_ref().clone();
         match app.core.gpg(move |pgp| pgp.keys_for(&wanted)).await {
-            Ok(held) => keys.set_subtitle(&crate::pgp::own_keys(&held)),
+            Ok(held) => keys.set_subtitle(&mailrs_client::pgp::own_keys(&held)),
             Err(err) => keys.set_subtitle(&fill(
                 &gettext("gpg could not be asked: {reason}"),
                 &[("reason", &err.to_string())],
@@ -1064,7 +1202,7 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
     if app.core.has_gpgsm() {
         let version = app
             .core
-            .gpgsm(|smime| Ok(crate::smime::version(smime)))
+            .gpgsm(|smime| Ok(mailrs_client::smime::version(smime)))
             .await;
         programs.push(named("gpgsm", version.ok().flatten()));
         let wanted = addresses.as_ref().clone();
@@ -1073,14 +1211,15 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
             .gpgsm(move |smime| smime.signing_certificates(&wanted))
             .await
         {
-            Ok(held) => certificates.set_subtitle(&crate::smime::own_certificates(&held)),
+            Ok(held) => certificates.set_subtitle(&mailrs_client::smime::own_certificates(&held)),
             Err(err) => certificates.set_subtitle(&fill(
                 &gettext("gpgsm could not be asked: {reason}"),
                 &[("reason", &err.to_string())],
             )),
         }
     }
-    let named = crate::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
+    let named =
+        mailrs_client::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
     // The verb agrees with the programs: "gpg, which holds" but "gpg and
     // gpgsm, which hold".
     filling.set_description(Some(&fill_plural(
@@ -1156,7 +1295,7 @@ fn spelling_group(
             &gettext("The language each account checks spelling in. Dictionaries installed: {languages}."),
             &[(
                 "languages",
-                &crate::protection::joined(&named.iter().map(String::as_str).collect::<Vec<_>>()),
+                &mailrs_client::protection::joined(&named.iter().map(String::as_str).collect::<Vec<_>>()),
             )],
         ))
         .build();
@@ -1343,6 +1482,18 @@ fn sync_page(
         }
     }
     startup.add(&login);
+    // The StatusNotifier tray is a Linux desktop's; macOS and Windows draw their own.
+    if cfg!(target_os = "linux") {
+        startup.add(&combo(
+            app,
+            &gettext("Top Bar Icon"),
+            Some(&gettext(
+                "Hidden removes the icon; Penguin Mail keeps syncing",
+            )),
+            app.settings().top_bar_icon,
+            Change::TopBarIcon,
+        ));
+    }
     if app.can_update() {
         startup.add(&switch(
             app,
@@ -1351,7 +1502,7 @@ fn sync_page(
             app.settings().check_for_updates,
             Change::CheckForUpdates,
         ));
-    } else if let Some(updater) = crate::packaging::BUILT_FOR.updated_by() {
+    } else if let Some(updater) = mailrs_client::packaging::BUILT_FOR.updated_by() {
         startup.add(
             &adw::ActionRow::builder()
                 .title(gettext("Updates"))
@@ -1600,7 +1751,10 @@ fn ending_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
     hours
 }
 
-fn calendar_clock_row(app: &Rc<App>, clock: crate::settings::CalendarClock) -> adw::ComboRow {
+fn calendar_clock_row(
+    app: &Rc<App>,
+    clock: mailrs_client::settings::CalendarClock,
+) -> adw::ComboRow {
     let title = gettext("Time Format");
     let row = combo(
         app,
@@ -1864,7 +2018,7 @@ fn never_translate_row(app: &Rc<App>, settings: &Settings) -> adw::ExpanderRow {
     );
     row.add_css_class("preference-explanation");
     row.set_tooltip_text(Some(row.subtitle().as_str()));
-    let mut languages: Vec<_> = crate::translation::named_languages().collect();
+    let mut languages: Vec<_> = mailrs_client::translation::named_languages().collect();
     languages.sort_by_key(|language| language.name());
     for language in languages {
         let code = language.code;
@@ -1967,8 +2121,8 @@ fn sync_combo<T: Copy + 'static>(
 /// The first line of a signature, for the row's subtitle.
 fn preview(signature: &str) -> String {
     // An HTML signature shows its first line of text, not its first tag.
-    let text = match crate::compose::is_html_signature(signature) {
-        true => crate::compose::html_to_text(signature),
+    let text = match mailrs_client::compose::is_html_signature(signature) {
+        true => mailrs_client::compose::html_to_text(signature),
         false => signature.to_string(),
     };
     text.lines()

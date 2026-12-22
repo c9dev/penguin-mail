@@ -10,9 +10,9 @@ use gtk::prelude::*;
 use mailrs_domain::{Account, AccountId};
 
 use super::App;
-use crate::compose::Draft;
-use crate::settings::{AccountUse, Change};
 use crate::ui::composer::{Composer, Remembered, Writing};
+use mailrs_client::compose::Draft;
+use mailrs_client::settings::{AccountUse, Change};
 
 /// Whether a message gets the signature of the address it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,15 +60,33 @@ impl App {
         choose_account(&accounts, preferred, hint)
     }
 
-    /// A blank message from the account, carrying its identity.
+    /// A blank message from the account. It starts from the address the account last sent from,
+    /// while it is still one of its addresses, else from its default.
     pub fn blank_draft(&self, account_id: AccountId) -> Draft {
-        Draft::new(account_id, self.identity(account_id))
+        let last = self
+            .settings
+            .borrow()
+            .last_sender
+            .get(&self.account_email(account_id).to_lowercase())
+            .cloned();
+        let from = last.and_then(|email| {
+            self.identities()
+                .into_iter()
+                .find(|i| {
+                    i.account_id == account_id && i.address.email.eq_ignore_ascii_case(&email)
+                })
+                .map(|i| i.address)
+        });
+        Draft::new(
+            account_id,
+            from.unwrap_or_else(|| self.identity(account_id)),
+        )
     }
 
     /// Opens a composer on a new, signed message to `to`, which may be
     /// empty, from the default account. False when there is no account.
     pub fn new_message(self: &Rc<Self>, hint: Option<AccountId>, to: &str) -> bool {
-        let mailto = crate::compose::Mailto {
+        let mailto = mailrs_client::compose::Mailto {
             to: to.to_string(),
             ..Default::default()
         };
@@ -79,15 +97,15 @@ impl App {
     pub fn new_mailto(
         self: &Rc<Self>,
         hint: Option<AccountId>,
-        mailto: crate::compose::Mailto,
+        mailto: mailrs_client::compose::Mailto,
     ) -> bool {
         let Some(account_id) = self.default_account(hint) else {
             return false;
         };
         let mut draft = self.blank_draft(account_id);
-        draft.to = crate::compose::parse_recipients(&mailto.to);
-        draft.cc = crate::compose::parse_recipients(&mailto.cc);
-        draft.bcc = crate::compose::parse_recipients(&mailto.bcc);
+        draft.to = mailrs_client::compose::parse_recipients(&mailto.to);
+        draft.cc = mailrs_client::compose::parse_recipients(&mailto.cc);
+        draft.bcc = mailrs_client::compose::parse_recipients(&mailto.bcc);
         draft.subject = mailto.subject;
         draft.markdown = mailto.body;
         self.open_composer(draft, Signature::Add);
@@ -111,8 +129,16 @@ impl App {
         let writing = {
             let settings = self.settings.borrow();
             Writing {
+                ai: {
+                    let app = Rc::downgrade(self);
+                    Rc::new(move || {
+                        app.upgrade()
+                            .map(|app| app.settings.borrow().ai.clone())
+                            .unwrap_or_default()
+                    })
+                },
                 identities,
-                signature: crate::compose::expand_signature(
+                signature: mailrs_client::compose::expand_signature(
                     settings
                         .signature_for(&self.account_email(draft.account_id), &draft.from.email),
                     &draft.from.email,
@@ -141,6 +167,14 @@ impl App {
                     Rc::new(move || {
                         app.upgrade()
                             .is_some_and(|app| app.settings.borrow().autosave_drafts)
+                    })
+                },
+                compose_defaults: {
+                    let app = Rc::downgrade(self);
+                    Rc::new(move || {
+                        app.upgrade()
+                            .map(|app| app.settings.borrow().compose_defaults)
+                            .unwrap_or_default()
                     })
                 },
                 sign_by_default: settings.sign_by_default,
@@ -206,11 +240,14 @@ impl App {
         let account = self.account_email(draft.account_id);
         let settings = self.settings.borrow();
         let template = settings.signature_for(&account, &draft.from.email);
-        draft.markdown = crate::compose::with_signature(
+        draft.signature_separator = settings.signature_separator;
+        draft.markdown = mailrs_client::compose::with_signature(
             &draft.markdown,
-            &crate::compose::expand_signature(template, &draft.from.email),
+            &mailrs_client::compose::expand_signature(template, &draft.from.email),
+            draft.signature_separator,
         );
-        draft.html_signature = crate::compose::expand_html_signature(template, &draft.from.email);
+        draft.html_signature =
+            mailrs_client::compose::expand_html_signature(template, &draft.from.email);
         draft
     }
 
@@ -218,7 +255,7 @@ impl App {
     /// `mailto:`, describes, or the window when there is no account to
     /// write from yet.
     pub(super) fn compose_to(self: &Rc<Self>, rest: &str) {
-        if !self.new_mailto(None, crate::compose::parse_mailto(rest)) {
+        if !self.new_mailto(None, mailrs_client::compose::parse_mailto(rest)) {
             self.show_window();
         }
     }
@@ -234,6 +271,7 @@ mod tests {
             .iter()
             .zip(1..)
             .map(|(email, id)| Account {
+                mail_off: false,
                 id,
                 email: email.to_string(),
                 state: AccountState::Ok,
@@ -269,6 +307,7 @@ mod tests {
         all.insert(
             0,
             Account {
+                mail_off: false,
                 id: 9,
                 email: "robin@cloud.example.org".into(),
                 state: AccountState::Ok,

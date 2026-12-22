@@ -63,9 +63,11 @@ links `/bin` and `/etc/ssl/certs`.
 
 ## Account sign-in
 
-The default package supports IMAP, POP3, and JMAP accounts. Google and
-Microsoft browser sign-in need client registration values supplied when
-building; the flake does not import `packaging/secrets.env`. See
+The default package supports IMAP, POP3, JMAP and Microsoft accounts.
+Microsoft sign-in uses the project's client, whose id is in
+`graph/microsoft-client-id`. Google browser sign-in needs client
+registration values supplied when building; the flake does not import
+`packaging/secrets.env`. See
 [Building your own copy](setup.md#building-your-own-copy) for registration
 instructions.
 

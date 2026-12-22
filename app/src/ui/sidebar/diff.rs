@@ -10,8 +10,8 @@ use mailrs_domain::{Account, AccountId, Label, SmartMailbox};
 use mailrs_sync::Offers;
 
 use super::{Extras, mailbox_choices};
-use crate::settings::SidebarLayout;
 use crate::ui::Mailbox;
+use mailrs_client::settings::SidebarLayout;
 
 /// Everything outside the accounts' own blocks. Any change here builds
 /// every row again.
@@ -82,7 +82,11 @@ impl Seen {
         };
         Seen {
             shell: Shell {
-                sidebar: extras.sidebar.clone(),
+                // Folding a folder changes no row, so it must not build them again.
+                sidebar: SidebarLayout {
+                    collapsed: Vec::new(),
+                    ..extras.sidebar.clone()
+                },
                 vips: extras.vips.clone(),
                 smart: extras.smart.clone(),
                 muted_inboxes: extras.muted_inboxes.clone(),
@@ -141,6 +145,7 @@ mod tests {
 
     fn account(id: AccountId) -> Account {
         Account {
+            mail_off: false,
             id,
             email: format!("person{id}@example.com"),
             state: AccountState::Ok,
@@ -261,7 +266,7 @@ mod tests {
     #[test]
     fn a_favorite_that_names_a_changed_label_builds_every_row() {
         let mut extras = Extras::default();
-        extras.sidebar.favorites = Some(vec![crate::settings::FavoriteMailbox {
+        extras.sidebar.favorites = Some(vec![mailrs_client::settings::FavoriteMailbox {
             key: "account:person1@example.com:label:Work".into(),
             name: String::new(),
         }]);

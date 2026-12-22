@@ -23,7 +23,7 @@ impl Composer {
         let Some(ticket) = self.work.begin() else {
             return true;
         };
-        self.show_busy(false);
+        self.show_busy(false, false);
         let buffer = view.buffer();
         let mark = buffer.create_mark(None, &buffer.iter_at_mark(&buffer.get_insert()), true);
         let weak = Rc::downgrade(self);
@@ -81,6 +81,7 @@ pub(super) mod checks {
         let c = Composer::open(
             core,
             Writing {
+                ai: Rc::new(Default::default),
                 identities: vec![Identity {
                     suffixes: Default::default(),
                     account_id: 1,
@@ -96,6 +97,7 @@ pub(super) mod checks {
                 remember: Rc::new(|_| {}),
                 check_attachments: false,
                 autosave_drafts: Rc::new(|| false),
+                compose_defaults: Rc::new(Default::default),
                 sign_by_default: false,
                 encrypt_when_possible: false,
             },

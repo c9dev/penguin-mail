@@ -803,6 +803,10 @@ impl<G: GmailApi> CalendarService for Google<G> {
         Ok(self.gmail.share_file(file_id, email).await?)
     }
 
+    async fn delete_file(&self, file_id: &str) -> Result<(), BackendError> {
+        Ok(self.gmail.delete_file(file_id).await?)
+    }
+
     async fn move_event(
         &self,
         event: &model::Event,
@@ -909,6 +913,11 @@ impl<G: GmailApi> RulesService for Google<G> {
     }
 
     async fn create_filter(&self, filter: &Filter) -> Result<Filter, BackendError> {
+        if filter.criteria.sender_domain.is_some() {
+            return Err(BackendError::Refused(mailrs_domain::translate::gettext(
+                "Gmail rules do not support this sender domain condition.",
+            )));
+        }
         Ok(paced(self.gmail.create_filter(filter)).await?)
     }
 

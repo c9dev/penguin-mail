@@ -15,10 +15,12 @@ mod caldav;
 mod carddav;
 mod clients;
 mod dav_read;
+mod feeds;
 pub mod finding;
 mod google;
 
 pub use google::withheld as withheld_by_grant;
+mod created;
 pub mod ews;
 pub mod imap;
 pub mod jmap;
@@ -37,6 +39,7 @@ pub use caldav::CalDav;
 pub use carddav::CardDav;
 pub use clients::{AnyDav, AnyGmail, AnyGraph, AnyImap, AnyJmap, AnyPop3, AnySieve, AnySmtp};
 pub use ews::{Ews, EwsSettings};
+pub use feeds::Feeds;
 pub use google::{Google, ID_PAGE_SIZE, LIST_PAGE_SIZE, is_workspace};
 pub use imap::{GmailImap, Imap, ImapApi, ImapSettings, Submit};
 pub use jmap::{Jmap, JmapApi, JmapSettings, JmapSieve, SERVER_REPLY_SCRIPT};
@@ -164,7 +167,33 @@ pub struct Unapplied {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relocated {
     pub from: String,
-    pub to: Location,
+    pub to: Landed,
+}
+
+/// A moved message's place, in the words of the server that moved it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Landed {
+    /// An IMAP mailbox, UIDVALIDITY and UID.
+    At(Location),
+    /// An item id the server gave the message, as Exchange does, and the
+    /// folder that holds it. The id is the remote ref's text as it is.
+    Item { id: String, mailbox: String },
+}
+
+impl Landed {
+    /// The mailbox that holds the message.
+    pub fn mailbox(&self) -> &str {
+        match self {
+            Landed::At(at) => &at.mailbox,
+            Landed::Item { mailbox, .. } => mailbox,
+        }
+    }
+}
+
+impl From<Location> for Landed {
+    fn from(at: Location) -> Landed {
+        Landed::At(at)
+    }
 }
 
 /// Where a mail backend's feed of changes stands, in that backend's own
@@ -550,6 +579,24 @@ impl AccountServices {
         }
     }
 
+    /// The holder of the calendars subscribed to by link: calendars read
+    /// from their links, and no mail.
+    pub fn feeds(db: mailrs_store::Db, account_id: mailrs_domain::AccountId) -> Self {
+        Self::feeds_with(Feeds::new(db, account_id))
+    }
+
+    /// [`Self::feeds`] over a `Feeds` a test built with its own lookup.
+    pub fn feeds_with(feeds: Feeds) -> Self {
+        AccountServices {
+            mail: AnyMail::NoMail(NoMail),
+            calendar: Some(AnyCalendar::Feeds(feeds)),
+            contacts: None,
+            rules: None,
+            auto_reply: None,
+            identities: AnyIdentities::NoMail(NoMail),
+        }
+    }
+
     /// Whether the account has mail at all. A calendar account has
     /// none, and the engine runs no mail loop for it.
     pub fn serves_mail(&self) -> bool {
@@ -892,6 +939,14 @@ impl CalendarFeatures {
         declines: false,
     };
 
+    /// Calendars read from links: they take a new name, a colour and an
+    /// unsubscribe, which stay on this computer, and nothing else.
+    const FEEDS: CalendarFeatures = CalendarFeatures {
+        calendar_list: true,
+        subscriptions: true,
+        ..CalendarFeatures::NONE
+    };
+
     /// Google's calendar: a Workspace account keeps out of office and
     /// focus time with their declines, a personal one keeps neither.
     fn google(workspace: bool) -> CalendarFeatures {
@@ -914,6 +969,7 @@ impl CalendarFeatures {
             Some(AnyCalendar::Microsoft(_)) => CalendarFeatures::MICROSOFT,
             Some(AnyCalendar::Dav(_)) => CalendarFeatures::CALDAV,
             Some(AnyCalendar::Jmap(_)) => CalendarFeatures::JMAP,
+            Some(AnyCalendar::Feeds(_)) => CalendarFeatures::FEEDS,
         }
     }
 }
@@ -1270,6 +1326,15 @@ pub trait MailBackend: Send + Sync + 'static {
     /// asked once does no work a second time.
     fn follow(&self, mailbox: &str) -> bool;
 
+    /// Whether a mailbox a person opens is kept in step from then on,
+    /// which [`Self::follow`] starts. A folder server that renames what it
+    /// moves does, by polling it. So does one that restates each changed
+    /// message, as Exchange and Outlook do, by reading it in its feed.
+    fn follows_mailboxes(&self) -> bool {
+        let capabilities = self.capabilities();
+        (capabilities.renames || capabilities.restates) && !capabilities.labels
+    }
+
     /// Forgets a first follow whose initial load failed or was canceled,
     /// including the listing's starting point for the feed. The caller
     /// keeps polls out until that load commits or this reset runs.
@@ -1281,6 +1346,10 @@ pub trait MailBackend: Send + Sync + 'static {
 
     /// Makes the next check include every mailbox the backend keeps in step.
     fn check_now(&self) {}
+
+    /// Drops the connections the backend keeps, so the next call opens
+    /// new ones. A computer that slept leaves dead sockets behind.
+    fn reset_connections(&self) {}
 
     /// How long the engine waits between looks at the change feed. `None`
     /// keeps the engine's own interval.
@@ -1740,6 +1809,9 @@ pub trait CalendarService: Send + Sync + 'static {
         file_id: &str,
         email: &str,
     ) -> impl Future<Output = Result<(), BackendError>> + Send;
+
+    /// Deletes the file `file_id` the app uploaded.
+    fn delete_file(&self, file_id: &str) -> impl Future<Output = Result<(), BackendError>> + Send;
 
     /// Moves `event` from its calendar to `destination` on the same
     /// account, a series with its changed occurrences, and mails its

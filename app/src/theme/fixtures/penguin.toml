@@ -1,0 +1,12 @@
+name = "Sample"
+style = "dark"
+tags = ["Cool"]
+
+[colors]
+window_bg = "#2e3440"
+sidebar_bg = "#3b4252"
+view_bg = "#2e3440"
+card_bg = "#3b4252"
+window_fg = "#eceff4"
+dim_fg = "#d8dee9"
+accent_color = "#88c0d0"

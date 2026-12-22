@@ -25,6 +25,30 @@ pub enum BlockKind {
     Code,
 }
 
+/// How a line's text sits across the width. Left is the default, so a
+/// body that never aligned anything reads and writes as it always did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Align {
+    #[default]
+    Left,
+    Center,
+    Right,
+    Justify,
+}
+
+impl Align {
+    /// The CSS `text-align` value, for the HTML the body becomes.
+    pub fn css(self) -> &'static str {
+        match self {
+            Align::Left => "left",
+            Align::Center => "center",
+            Align::Right => "right",
+            Align::Justify => "justify",
+        }
+    }
+}
+
 /// The character styles a run of text can carry at once.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -32,7 +56,86 @@ pub struct Style {
     pub bold: bool,
     pub italic: bool,
     pub strike: bool,
+    pub underline: bool,
     pub code: bool,
+    /// The text's color as red, green and blue, when one is set.
+    pub color: Option<[u8; 3]>,
+    /// The color the text sits highlighted on, when one is set.
+    pub highlight: Option<[u8; 3]>,
+    /// The font family, when one is set. None is the mail's own sans.
+    pub font: Option<Font>,
+    /// The size in points, when one is set.
+    pub size: Option<u8>,
+}
+
+/// The font families the composer offers: ones every recipient's computer
+/// has, each with the fallbacks that stand in when it does not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Font {
+    Arial,
+    Georgia,
+    Times,
+    Verdana,
+    Courier,
+}
+
+/// The sizes, in points, the composer offers.
+pub const SIZES: [u8; 8] = [9, 10, 11, 12, 14, 16, 18, 24];
+
+impl Font {
+    pub const ALL: [Font; 5] = [
+        Font::Arial,
+        Font::Georgia,
+        Font::Times,
+        Font::Verdana,
+        Font::Courier,
+    ];
+
+    /// The family's name, which is not translated.
+    pub fn name(self) -> &'static str {
+        match self {
+            Font::Arial => "Arial",
+            Font::Georgia => "Georgia",
+            Font::Times => "Times New Roman",
+            Font::Verdana => "Verdana",
+            Font::Courier => "Courier New",
+        }
+    }
+
+    /// The `font-family` value: the family, then web-safe stand-ins. Single
+    /// quotes, since the value sits in a double-quoted attribute.
+    pub fn css(self) -> &'static str {
+        match self {
+            Font::Arial => "Arial,Helvetica,sans-serif",
+            Font::Georgia => "Georgia,'Times New Roman',serif",
+            Font::Times => "'Times New Roman',Times,serif",
+            Font::Verdana => "Verdana,Geneva,sans-serif",
+            Font::Courier => "'Courier New',Courier,monospace",
+        }
+    }
+
+    /// The listed family a `font-family` value starts with, if any.
+    fn from_css(value: &str) -> Option<Font> {
+        let first = value.split(',').next()?;
+        let first = first.trim().trim_matches(['\'', '"']).to_ascii_lowercase();
+        Some(match first.as_str() {
+            "arial" | "helvetica" => Font::Arial,
+            "georgia" => Font::Georgia,
+            "times new roman" | "times" => Font::Times,
+            "verdana" => Font::Verdana,
+            "courier new" | "courier" => Font::Courier,
+            _ => return None,
+        })
+    }
+}
+
+/// What new text is written in when the writer has chosen no style for it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TypeDefaults {
+    pub font: Option<Font>,
+    pub size: Option<u8>,
+    pub color: Option<[u8; 3]>,
 }
 
 /// A run of text that shares one style, one link, or one image.
@@ -75,6 +178,9 @@ pub struct Block {
     /// A quoted line is still a paragraph, a bullet or a heading, so the
     /// depth lives beside the kind and not in it.
     pub quote: u8,
+    /// How the line's text sits across the width. Beside the kind for the
+    /// same reason as the quote depth: a centered bullet is still a bullet.
+    pub align: Align,
     pub spans: Vec<Span>,
 }
 
@@ -87,6 +193,7 @@ struct StoredBlock {
     kind: StoredKind,
     quote: u8,
     quoted: bool,
+    align: Align,
     spans: Vec<Span>,
 }
 
@@ -115,6 +222,7 @@ impl From<StoredBlock> for Block {
         Block {
             kind,
             quote,
+            align: old.align,
             spans: old.spans,
         }
     }
@@ -125,8 +233,15 @@ impl Block {
         Block {
             kind,
             quote: 0,
+            align: Align::Left,
             spans,
         }
+    }
+
+    /// The same line, aligned `align` across the width.
+    pub fn aligned(mut self, align: Align) -> Block {
+        self.align = align;
+        self
     }
 
     /// The same line, `depth` quotes deep.
@@ -184,6 +299,27 @@ pub fn escape(text: &str) -> String {
 impl RichBody {
     pub fn is_empty(&self) -> bool {
         self.blocks.iter().all(Block::is_blank)
+    }
+
+    /// The body with `defaults` written into every unquoted word that has no
+    /// font, size or color of its own. Quoted lines keep the look they
+    /// arrived with, and a heading keeps its size.
+    pub fn with_defaults(mut self, defaults: &TypeDefaults) -> RichBody {
+        for block in self.blocks.iter_mut().filter(|b| b.quote == 0) {
+            let heading = matches!(block.kind, BlockKind::Heading(_));
+            for span in block.spans.iter_mut().filter(|s| s.image.is_none()) {
+                let style = &mut span.style;
+                if style.code {
+                    continue;
+                }
+                style.font = style.font.or(defaults.font);
+                style.color = style.color.or(defaults.color);
+                if !heading {
+                    style.size = style.size.or(defaults.size);
+                }
+            }
+        }
+        self
     }
 
     /// The body as email HTML.
@@ -254,9 +390,15 @@ impl RichBody {
         let mut before = 0;
         // The depth of the code fence that is open, if one is.
         let mut fenced: Option<u8> = None;
+        // The depth of an aligned line just written, which still needs the
+        // blank line that ends its HTML block.
+        let mut html_block: Option<u8> = None;
         let depths = self.quote_depths();
         for (block, quote) in self.blocks.iter().zip(depths) {
             let code = block.kind == BlockKind::Code;
+            if let Some(depth) = html_block.take() {
+                out.push(marked(depth, String::new()));
+            }
             if fenced.is_some_and(|depth| !code || depth != quote) {
                 out.push(marked(fenced.take().unwrap_or(0), "```".into()));
             }
@@ -272,6 +414,13 @@ impl RichBody {
             before = quote;
             if code {
                 out.push(marked(quote, block.text()));
+                continue;
+            }
+            if block.align != Align::Left {
+                // Markdown has no alignment mark, so the line goes as the
+                // block HTML the HTML form writes, read back as such.
+                out.push(marked(quote, aligned_to_markdown(block)));
+                html_block = Some(quote);
                 continue;
             }
             let body: String = block.spans.iter().map(span_to_markdown).collect();
@@ -297,7 +446,10 @@ impl RichBody {
     pub fn from_markdown(markdown: &str) -> RichBody {
         let mut builder = Builder::default();
         let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
-        for event in Parser::new_ext(markdown, options) {
+        for (event, range) in Parser::new_ext(markdown, options).into_offset_iter() {
+            if matches!(event, Event::Html(_)) {
+                builder.blanks = blank_lines(&markdown[range.end..]);
+            }
             builder.take(event);
         }
         builder.finish()
@@ -351,10 +503,34 @@ pub(crate) fn span_to_markdown(span: &Span) -> String {
     if span.style.strike {
         text = format!("~~{text}~~");
     }
+    // Markdown has no underline mark; inline HTML is the convention and
+    // passes through to the HTML mail untouched.
+    if span.style.underline {
+        text = format!("<u>{text}</u>");
+    }
+    if let Some(css) = color_css(&span.style) {
+        text = format!("<span style=\"{css}\">{text}</span>");
+    }
     if let Some(url) = &span.link {
         text = format!("[{text}]({url})");
     }
     format!("{head}{text}{tail}")
+}
+
+/// The CSS a run's font, size, color and highlight write, when it has any.
+fn color_css(style: &Style) -> Option<String> {
+    let rules: Vec<String> = [
+        style.font.map(|f| format!("font-family:{}", f.css())),
+        style.size.map(|pt| format!("font-size:{pt}pt")),
+        style.color.map(|c| format!("color:{}", hex_color(c))),
+        style
+            .highlight
+            .map(|c| format!("background-color:{}", hex_color(c))),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    (!rules.is_empty()).then(|| rules.join(";"))
 }
 
 fn spans_to_html(spans: &[Span]) -> String {
@@ -380,6 +556,12 @@ fn spans_to_html(spans: &[Span]) -> String {
         }
         if span.style.strike {
             text = format!("<del>{text}</del>");
+        }
+        if span.style.underline {
+            text = format!("<u>{text}</u>");
+        }
+        if let Some(css) = color_css(&span.style) {
+            text = format!("<span style=\"{css}\">{text}</span>");
         }
         if let Some(url) = &span.link {
             text = format!("<a href=\"{}\">{text}</a>", escape(url));
@@ -446,7 +628,7 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
         if first.quote > depth {
             let (inner, tail) = rest.split_at(quote_run(rest, depth));
             rest = tail;
-            out.push_str(&format!("<blockquote style=\"{QUOTE}\">"));
+            out.push_str(&format!("<blockquote dir=\"auto\" style=\"{QUOTE}\">"));
             out.push_str(&blocks_to_html(inner, depth + 1));
             out.push_str("</blockquote>");
             continue;
@@ -463,7 +645,8 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 for block in group {
                     let level = level.clamp(1, 3);
                     out.push_str(&format!(
-                        "<h{level} style=\"margin:0 0 0.5em\">{}</h{level}>",
+                        "<h{level} dir=\"auto\" style=\"margin:0 0 0.5em{}\">{}</h{level}>",
+                        align_style(block.align),
                         spans_to_html(&block.spans)
                     ));
                 }
@@ -478,7 +661,17 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                     "<{list} style=\"margin:0 0 1em;padding-left:1.4em\">"
                 ));
                 for block in group {
-                    out.push_str(&format!("<li>{}</li>", spans_to_html(&block.spans)));
+                    match block.align {
+                        Align::Left => out.push_str(&format!(
+                            "<li dir=\"auto\">{}</li>",
+                            spans_to_html(&block.spans)
+                        )),
+                        align => out.push_str(&format!(
+                            "<li dir=\"auto\" style=\"text-align:{}\">{}</li>",
+                            align.css(),
+                            spans_to_html(&block.spans)
+                        )),
+                    }
                 }
                 out.push_str(&format!("</{list}>"));
             }
@@ -491,12 +684,34 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
             }
             BlockKind::Paragraph => {
                 // Blank lines end a paragraph; the rest join with breaks,
-                // the way a single newline reads in any mail client.
+                // the way a single newline reads in any mail client. Lines
+                // aligned differently share the paragraph's spacing, each
+                // alignment in a div of its own.
                 for run in split_on_blanks(group) {
-                    out.push_str(&format!(
-                        "<p style=\"{PARAGRAPH}\">{}</p>",
-                        lines_to_html(run)
-                    ));
+                    if run.iter().all(|b| b.align == run[0].align) {
+                        out.push_str(&format!(
+                            "<p dir=\"auto\" style=\"{PARAGRAPH}{}\">{}</p>",
+                            align_style(run[0].align),
+                            lines_to_html(run)
+                        ));
+                        continue;
+                    }
+                    out.push_str(&format!("<div dir=\"auto\" style=\"{PARAGRAPH}\">"));
+                    let mut rest = run;
+                    while let Some(first) = rest.first() {
+                        let same = rest.iter().take_while(|b| b.align == first.align).count();
+                        let (part, tail) = rest.split_at(same);
+                        rest = tail;
+                        out.push_str(&format!(
+                            "<div dir=\"auto\"{}>{}</div>",
+                            match first.align {
+                                Align::Left => String::new(),
+                                align => format!(" style=\"text-align:{}\"", align.css()),
+                            },
+                            lines_to_html(part)
+                        ));
+                    }
+                    out.push_str("</div>");
                 }
             }
         }
@@ -512,6 +727,44 @@ fn split_on_blanks(blocks: &[Block]) -> Vec<&[Block]> {
         .collect()
 }
 
+/// An aligned line as one piece of block HTML, since Markdown has no
+/// alignment mark of its own, the way it has no underline: read back as
+/// HTML rather than printed literally.
+fn aligned_to_markdown(block: &Block) -> String {
+    let inner = spans_to_html(&block.spans);
+    let css = block.align.css();
+    match block.kind {
+        BlockKind::Heading(level) => {
+            let level = level.clamp(1, 3);
+            format!("<h{level} dir=\"auto\" style=\"text-align:{css}\">{inner}</h{level}>")
+        }
+        BlockKind::Bullet => {
+            format!("<ul><li dir=\"auto\" style=\"text-align:{css}\">{inner}</li></ul>")
+        }
+        BlockKind::Numbered => {
+            format!("<ol><li dir=\"auto\" style=\"text-align:{css}\">{inner}</li></ol>")
+        }
+        _ => format!("<p dir=\"auto\" style=\"text-align:{css}\">{inner}</p>"),
+    }
+}
+
+/// The CSS a line's alignment adds to its block's style: nothing for the
+/// default left, so a body that never aligned anything writes exactly the
+/// HTML it always did.
+fn align_style(align: Align) -> String {
+    match align {
+        Align::Left => String::new(),
+        align => format!(";text-align:{}", align.css()),
+    }
+}
+
+/// How many lines at the start of `rest` are empty, quote marks aside.
+fn blank_lines(rest: &str) -> usize {
+    rest.lines()
+        .take_while(|line| line.trim_start_matches(['>', ' ']).is_empty())
+        .count()
+}
+
 /// Builds blocks from Markdown events.
 #[derive(Default)]
 struct Builder {
@@ -519,6 +772,9 @@ struct Builder {
     spans: Vec<Span>,
     style: Style,
     link: Option<String>,
+    /// The inline look each open inline `<span>` set aside, outermost
+    /// first, so a close gives the outer one back.
+    colors: Vec<Inline>,
     /// The list kinds we are inside, innermost last.
     lists: Vec<BlockKind>,
     /// How many blockquotes we are inside. Wide because a sender controls
@@ -528,6 +784,8 @@ struct Builder {
     /// The heading level or code block we are inside.
     block: Option<BlockKind>,
     open: bool,
+    /// The blank lines that follow the HTML block being read.
+    blanks: usize,
     /// The cells of the table row being read so far.
     cells: usize,
 }
@@ -574,6 +832,7 @@ impl Builder {
         self.body.blocks.push(Block {
             kind,
             quote: self.depth(),
+            align: Align::Left,
             spans,
         });
     }
@@ -703,7 +962,55 @@ impl Builder {
                     .blocks
                     .push(Block::new(BlockKind::Paragraph, vec![Span::plain("———")]));
             }
-            Event::Html(text) | Event::InlineHtml(text) => self.push(&text),
+            Event::Html(text) | Event::InlineHtml(text) => {
+                // Markdown has no underline mark, so the writer uses inline
+                // HTML for it; read the tag back instead of printing it.
+                let tag = text.trim();
+                if tag.eq_ignore_ascii_case("<u>") {
+                    self.style.underline = true;
+                } else if tag.eq_ignore_ascii_case("</u>") {
+                    self.style.underline = false;
+                } else if tag.eq_ignore_ascii_case("</span>") {
+                    if let Some(before) = self.colors.pop() {
+                        self.style.color = before.color;
+                        self.style.highlight = before.highlight;
+                        self.style.font = before.font;
+                        self.style.size = before.size;
+                    }
+                } else if let Some(inner) = tag
+                    .strip_prefix("<span style=\"")
+                    .and_then(|rest| rest.strip_suffix("\">"))
+                {
+                    // Markdown has no color mark either; the writer uses
+                    // inline HTML for it, read back rather than printed.
+                    let style = &mut self.style;
+                    self.colors.push(Inline {
+                        color: style.color,
+                        highlight: style.highlight,
+                        font: style.font,
+                        size: style.size,
+                    });
+                    let set = css_inline(inner);
+                    style.color = set.color.or(style.color);
+                    style.highlight = set.highlight.or(style.highlight);
+                    style.font = set.font.or(style.font);
+                    style.size = set.size.or(style.size);
+                } else if let Some(blocks) = aligned_html(tag) {
+                    self.line();
+                    self.open = false;
+                    for mut block in blocks {
+                        block.quote = self.depth();
+                        self.body.blocks.push(block);
+                    }
+                    // The writer ends the block with one blank line of its
+                    // own; any more is a blank line the writer had.
+                    if self.blanks > 1 {
+                        self.gap();
+                    }
+                } else {
+                    self.push(&text);
+                }
+            }
             // A table keeps one line a row, its cells set apart by a bar,
             // and the header row in bold.
             Event::Start(Tag::TableHead) => {
@@ -754,6 +1061,211 @@ fn container(name: &str) -> Option<BlockKind> {
     })
 }
 
+/// The look an inline element gives its text; each part may be unset.
+#[derive(Clone, Copy, Default)]
+struct Inline {
+    color: Option<[u8; 3]>,
+    highlight: Option<[u8; 3]>,
+    font: Option<Font>,
+    size: Option<u8>,
+}
+
+/// What an open inline element sets, keyed by its tag's name so a
+/// close pops its own open even when the markup nests badly.
+type ColorFrame = (String, Inline);
+
+/// The alignment an open block element sets, and whether it is a spaced div.
+type AlignFrame = (String, Align, bool);
+
+/// An open inline element's bold and italic, where it sets them.
+type FaceFrame = (String, Option<bool>, Option<bool>);
+
+/// A CSS color as red, green and blue: a hex `#rgb` or `#rrggbb`, an
+/// `rgb()` or `rgba()`, or one of the sixteen names HTML has always
+/// known. Anything else reads as no color, since a sender's sheet can
+/// hold any nonsense.
+pub fn parse_color(value: &str) -> Option<[u8; 3]> {
+    let value = value.trim().to_ascii_lowercase();
+    if let Some(hex) = value.strip_prefix('#') {
+        // The slices below cut at byte offsets, which panic inside a
+        // multi-byte character.
+        if !hex.is_ascii() {
+            return None;
+        }
+        let byte = |pair: &str| u8::from_str_radix(pair, 16).ok();
+        return match hex.len() {
+            3 => Some([
+                byte(&hex[0..1].repeat(2))?,
+                byte(&hex[1..2].repeat(2))?,
+                byte(&hex[2..3].repeat(2))?,
+            ]),
+            6 => Some([byte(&hex[0..2])?, byte(&hex[2..4])?, byte(&hex[4..6])?]),
+            _ => None,
+        };
+    }
+    if let Some(inner) = value
+        .strip_prefix("rgb(")
+        .or_else(|| value.strip_prefix("rgba("))
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        let mut parts = inner.split(',').map(|part| part.trim().parse::<u8>().ok());
+        return Some([parts.next()??, parts.next()??, parts.next()??]);
+    }
+    Some(match value.as_str() {
+        "black" => [0x00, 0x00, 0x00],
+        "silver" => [0xc0, 0xc0, 0xc0],
+        "gray" | "grey" => [0x80, 0x80, 0x80],
+        "white" => [0xff, 0xff, 0xff],
+        "maroon" => [0x80, 0x00, 0x00],
+        "red" => [0xff, 0x00, 0x00],
+        "purple" => [0x80, 0x00, 0x80],
+        "fuchsia" | "magenta" => [0xff, 0x00, 0xff],
+        "green" => [0x00, 0x80, 0x00],
+        "lime" => [0x00, 0xff, 0x00],
+        "olive" => [0x80, 0x80, 0x00],
+        "yellow" => [0xff, 0xff, 0x00],
+        "navy" => [0x00, 0x00, 0x80],
+        "blue" => [0x00, 0x00, 0xff],
+        "teal" => [0x00, 0x80, 0x80],
+        "aqua" | "cyan" => [0x00, 0xff, 0xff],
+        "orange" => [0xff, 0xa5, 0x00],
+        _ => return None,
+    })
+}
+
+/// `color` the way the HTML and the tags spell it, `#rrggbb`.
+pub fn hex_color(color: [u8; 3]) -> String {
+    format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2])
+}
+
+/// The size in points a `font-size` value names: whole points, or pixels
+/// at 3 points to 4 pixels. Anything else (em, keywords) reads as none.
+fn parse_size(value: &str) -> Option<u8> {
+    let value = value.trim().to_ascii_lowercase();
+    let (number, px) = match value.strip_suffix("pt") {
+        Some(n) => (n, false),
+        None => (value.strip_suffix("px")?, true),
+    };
+    let number: f32 = number.trim().parse().ok()?;
+    let pt = if px { number * 0.75 } else { number };
+    (1.0..=200.0).contains(&pt).then(|| pt.round() as u8)
+}
+
+/// What CSS rules give the text: `color`, `background-color` or a color
+/// in `background`, `font-family` and `font-size`.
+fn css_inline(style: &str) -> Inline {
+    let mut colors = Inline::default();
+    for rule in style.split(';') {
+        let mut parts = rule.splitn(2, ':');
+        let (Some(prop), Some(value)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        let prop = prop.trim().to_ascii_lowercase();
+        if prop == "color" && colors.color.is_none() {
+            colors.color = parse_color(value);
+        } else if prop == "background-color" && colors.highlight.is_none() {
+            colors.highlight = parse_color(value);
+        } else if prop == "background" && colors.highlight.is_none() {
+            colors.highlight = value.split_whitespace().find_map(parse_color);
+        } else if prop == "font-family" && colors.font.is_none() {
+            colors.font = Font::from_css(value);
+        } else if prop == "font-size" && colors.size.is_none() {
+            colors.size = parse_size(value);
+        }
+    }
+    colors
+}
+
+/// The look a `style` attribute gives the text, when it names any.
+fn style_inline(tag: &HtmlTag<'_>) -> Inline {
+    attribute(tag, "style").map_or_else(Inline::default, |style| css_inline(&style))
+}
+
+/// Whether a `style` attribute makes text bold and italic, when it says.
+/// Browsers and office suites copy bold as `font-weight: 700` on a span,
+/// and Google Docs wraps a whole copy in `<b style="font-weight:normal">`.
+fn style_faces(tag: &HtmlTag<'_>) -> (Option<bool>, Option<bool>) {
+    let mut faces = (None, None);
+    let Some(style) = attribute(tag, "style") else {
+        return faces;
+    };
+    for rule in style.split(';') {
+        let mut parts = rule.splitn(2, ':');
+        let (Some(prop), Some(value)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        // `font-weight:700 !important` is still 700.
+        let value = value.trim().to_ascii_lowercase();
+        let value = value.strip_suffix("!important").unwrap_or(&value).trim();
+        match prop.trim().to_ascii_lowercase().as_str() {
+            "font-weight" => {
+                faces.0 = match value {
+                    "bold" | "bolder" => Some(true),
+                    "normal" | "lighter" => Some(false),
+                    number => number.parse::<u16>().ok().map(|weight| weight >= 600),
+                }
+            }
+            "font-style" => {
+                faces.1 = match value {
+                    "italic" | "oblique" => Some(true),
+                    "normal" => Some(false),
+                    _ => None,
+                }
+            }
+            _ => {}
+        }
+    }
+    faces
+}
+
+/// The alignment a block tag asks for, from `text-align` in its inline
+/// style or from the legacy `align` attribute mail still carries.
+fn text_align(tag: &HtmlTag<'_>) -> Option<Align> {
+    if let Some(style) = attribute(tag, "style") {
+        for rule in style.split(';') {
+            let mut parts = rule.splitn(2, ':');
+            if let (Some(prop), Some(value)) = (parts.next(), parts.next())
+                && prop.trim().eq_ignore_ascii_case("text-align")
+                && let Some(align) = parse_align(value.trim())
+            {
+                return Some(align);
+            }
+        }
+    }
+    attribute(tag, "align").and_then(|align| parse_align(align.trim()))
+}
+
+/// The blocks a piece of aligned block HTML holds: the shape
+/// [`RichBody::to_markdown`] writes for an aligned line, read back rather
+/// than printed as the literal tag.
+fn aligned_html(text: &str) -> Option<Vec<Block>> {
+    let starts = ["<p ", "<h1 ", "<h2 ", "<h3 ", "<ul", "<ol"];
+    if !starts.iter().any(|start| text.starts_with(start)) || !text.contains("text-align") {
+        return None;
+    }
+    let mut builder = HtmlBuilder::default();
+    html::walk(text, |piece| match piece {
+        Piece::Text(text) => builder.text(text),
+        Piece::Tag(tag) => builder.tag(&tag),
+    });
+    let body = builder.finish();
+    if body.blocks.iter().any(|block| block.align != Align::Left) {
+        Some(body.blocks)
+    } else {
+        None
+    }
+}
+
+fn parse_align(value: &str) -> Option<Align> {
+    Some(match value.to_ascii_lowercase().as_str() {
+        "left" => Align::Left,
+        "center" => Align::Center,
+        "right" => Align::Right,
+        "justify" => Align::Justify,
+        _ => return None,
+    })
+}
+
 /// Tags that end the line they sit on.
 fn breaks_line(name: &str) -> bool {
     matches!(
@@ -798,6 +1310,7 @@ struct HtmlBuilder {
     bold: usize,
     italic: usize,
     strike: usize,
+    underline: usize,
     code: usize,
     links: Vec<String>,
     /// The lists and code blocks we are inside, innermost last.
@@ -809,6 +1322,20 @@ struct HtmlBuilder {
     heading: Option<u8>,
     /// Inside `<pre>`, where the spaces and the line breaks are the text.
     pre: usize,
+    /// The alignment each open block element sets, innermost last, keyed
+    /// by its tag's name so a close pops its own open even when a tag such
+    /// as `<hr>` never closes. The flag marks the paragraph spacing the
+    /// writer gives a div, which reads back as a blank line when it closes.
+    aligns: Vec<AlignFrame>,
+    /// The color and highlight each open inline element sets, innermost
+    /// last, keyed by its tag's name so a close pops its own open even
+    /// when the markup nests badly.
+    colors: Vec<ColorFrame>,
+    /// Bold and italic as each open inline element sets them, innermost
+    /// last, keyed by its tag's name like `colors`. `<b>` and `<em>` say
+    /// yes, and a `style` with `font-weight` or `font-style` says yes or
+    /// no, as text copied from a browser or an office suite spells it.
+    faces: Vec<FaceFrame>,
     /// A tag whose content the reader never sees, such as `<style>`.
     hidden: Option<String>,
 }
@@ -826,11 +1353,18 @@ impl HtmlBuilder {
     }
 
     fn style(&self) -> Style {
+        let bold = self.faces.iter().rev().find_map(|(_, bold, _)| *bold);
+        let italic = self.faces.iter().rev().find_map(|(_, _, italic)| *italic);
         Style {
-            bold: self.bold > 0,
-            italic: self.italic > 0,
+            bold: bold.unwrap_or(self.bold > 0),
+            italic: italic.unwrap_or(self.italic > 0),
             strike: self.strike > 0,
+            underline: self.underline > 0,
             code: self.code > 0 && self.pre == 0,
+            color: self.colors.iter().rev().find_map(|(_, i)| i.color),
+            highlight: self.colors.iter().rev().find_map(|(_, i)| i.highlight),
+            font: self.colors.iter().rev().find_map(|(_, i)| i.font),
+            size: self.colors.iter().rev().find_map(|(_, i)| i.size),
         }
     }
 
@@ -867,6 +1401,11 @@ impl HtmlBuilder {
         self.body.blocks.push(Block {
             kind,
             quote: self.depth(),
+            align: self
+                .aligns
+                .last()
+                .map(|(_, align, _)| *align)
+                .unwrap_or_default(),
             spans,
         });
     }
@@ -939,10 +1478,15 @@ impl HtmlBuilder {
     fn tag(&mut self, tag: &HtmlTag<'_>) {
         let (name, closing) = (tag.name, tag.closing);
         if let Some(hidden) = self.hidden.clone() {
-            if closing && hidden == name {
+            // A browser ends the head at the body, with or without `</head>`.
+            if hidden == "head" && name == "body" && !closing {
                 self.hidden = None;
+            } else {
+                if closing && hidden == name {
+                    self.hidden = None;
+                }
+                return;
             }
-            return;
         }
         match name {
             "style" | "script" | "head" | "title" | "noscript" if !closing => {
@@ -963,6 +1507,7 @@ impl HtmlBuilder {
             "b" | "strong" => self.bold = step(self.bold, closing),
             "i" | "em" => self.italic = step(self.italic, closing),
             "s" | "del" | "strike" => self.strike = step(self.strike, closing),
+            "u" | "ins" => self.underline = step(self.underline, closing),
             "code" | "tt" | "kbd" | "samp" => self.code = step(self.code, closing),
             "a" => match closing {
                 true => {
@@ -976,10 +1521,68 @@ impl HtmlBuilder {
             },
             _ => {}
         }
-        if !breaks_line(name) {
+        if breaks_line(name) {
+            self.line();
+        } else {
+            match closing {
+                true => {
+                    if let Some(at) = self.colors.iter().rposition(|(open, _)| open == name) {
+                        self.colors.remove(at);
+                    }
+                    if let Some(at) = self.faces.iter().rposition(|(open, ..)| open == name) {
+                        self.faces.remove(at);
+                    }
+                }
+                false => {
+                    let (mut bold, mut italic) = style_faces(tag);
+                    match name {
+                        "b" | "strong" => bold = bold.or(Some(true)),
+                        "i" | "em" => italic = italic.or(Some(true)),
+                        _ => {}
+                    }
+                    self.faces.push((name.to_string(), bold, italic));
+                    let mut inline = style_inline(tag);
+                    if inline.color.is_none()
+                        && name == "font"
+                        && let Some(value) = attribute(tag, "color")
+                    {
+                        inline.color = parse_color(&value);
+                    }
+                    if inline.highlight.is_none() && name == "mark" {
+                        inline.highlight = Some([0xff, 0xff, 0x00]);
+                    }
+                    self.colors.push((name.to_string(), inline));
+                }
+            }
             return;
         }
-        self.line();
+        // `<hr>` has no close and holds nothing, so it sets no alignment.
+        let mut spaced = false;
+        if name != "hr" {
+            match closing {
+                true => {
+                    if let Some(at) = self.aligns.iter().rposition(|(open, ..)| open == name) {
+                        spaced = self.aligns[at].2;
+                        // Tags left open inside it end with it.
+                        self.aligns.truncate(at);
+                    }
+                }
+                false => {
+                    let align = text_align(tag).unwrap_or_else(|| {
+                        self.aligns
+                            .last()
+                            .map(|(_, align, _)| *align)
+                            .unwrap_or_default()
+                    });
+                    let spaced = name == "div"
+                        && attribute(tag, "style").is_some_and(|style| style.contains(PARAGRAPH));
+                    self.aligns.push((name.to_string(), align, spaced));
+                }
+            }
+        }
+        if spaced {
+            self.gap();
+        }
         if let Some(level) = heading_level(name) {
             match closing {
                 true => {
@@ -1059,6 +1662,29 @@ impl HtmlBuilder {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_block_names_its_direction_for_readers_that_default_to_left() {
+        let html =
+            RichBody::from_markdown("\u{5e9}\u{5dc}\u{5d5}\u{5dd}.\n\n- one\n\n# Head\n\n> quoted")
+                .to_html();
+        for tag in ["<p ", "<li", "<h1 ", "<blockquote "] {
+            let at = html
+                .find(tag)
+                .unwrap_or_else(|| panic!("no {tag} in {html}"));
+            assert!(
+                html[at..]
+                    .split('>')
+                    .next()
+                    .unwrap()
+                    .contains("dir=\"auto\""),
+                "{tag}: {html}"
+            );
+        }
+        // Read back for display, the sanitizer keeps the direction.
+        let shown = crate::sanitize::sanitize_html(&html, None);
+        assert!(shown.contains("dir=\"auto\""), "{shown}");
+    }
+
     use super::*;
 
     fn bold(text: &str) -> Span {
@@ -1106,6 +1732,319 @@ mod tests {
     }
 
     #[test]
+    fn underline_round_trips_through_html_and_markdown() {
+        let underlined = |text: &str| Span {
+            style: Style {
+                underline: true,
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("see "), underlined("this")],
+        )]);
+        let html = doc.to_html();
+        assert!(html.contains("<u>this</u>"), "{html}");
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // Mail from other composers spells it either way.
+        assert_eq!(
+            RichBody::from_html("<p>see <ins>this</ins></p>"),
+            doc,
+            "ins is underline too"
+        );
+        // Markdown has no mark for it, so the writer uses inline HTML and
+        // the parse reads it back rather than printing the tag.
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("<u>this</u>"), "{markdown}");
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+    }
+
+    #[test]
+    fn colors_round_trip_through_html_and_markdown() {
+        let red = [0xff, 0x00, 0x00];
+        let yellow = [0xff, 0xff, 0x00];
+        let colored = |text: &str| Span {
+            style: Style {
+                color: Some(red),
+                highlight: Some(yellow),
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("see "), colored("this")],
+        )]);
+        let html = doc.to_html();
+        assert!(
+            html.contains("color:#ff0000") && html.contains("background-color:#ffff00"),
+            "{html}"
+        );
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // Markdown carries it as inline HTML, which the parse reads back.
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("<span style="), "{markdown}");
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+        // Mail from other composers spells colors their own ways.
+        for incoming in [
+            "<p>see <span style=\"color: rgb(255, 0, 0); background-color: yellow\">this</span></p>",
+            "<p>see <font color=\"#ff0000\"><span style=\"background-color:#ffff00\">this</span></font></p>",
+            "<p>see <span style=\"color:red\"><mark>this</mark></span></p>",
+        ] {
+            assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
+        }
+    }
+
+    #[test]
+    fn bold_and_italic_spelled_as_css_read_back() {
+        let styled = |text: &str, bold: bool, italic: bool| Span {
+            style: Style {
+                bold,
+                italic,
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![
+                styled("Jane Doe", true, false),
+                Span::plain(", "),
+                styled("Example Role", false, true),
+            ],
+        )]);
+        for incoming in [
+            // A browser's copy.
+            "<p><span style=\"font-weight: 700\">Jane Doe</span>, <span style=\"font-style:italic\">Example Role</span></p>",
+            // Google Docs wraps the whole copy in a bold tag it turns off.
+            "<meta charset=\"utf-8\"><b style=\"font-weight:normal;\" id=\"docs-internal-guid-1\"><p dir=\"ltr\"><span style=\"font-weight:700;font-style:normal\">Jane Doe</span><span style=\"font-weight:400\">, </span><span style=\"font-weight:400;font-style:italic\">Example Role</span></p></b>",
+            // Plain tags still work, and a span inside them can turn them off.
+            "<p><b>Jane Doe<span style=\"font-weight:normal\">, </span></b><em>Example Role</em></p>",
+            // A sheet's `!important` does not change the weight.
+            "<p><span style=\"font-weight:700 !important\">Jane Doe</span>, <span style=\"font-style: italic!important\">Example Role</span></p>",
+        ] {
+            assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
+        }
+        assert_eq!(doc.to_markdown(), "**Jane Doe**, *Example Role*");
+    }
+
+    #[test]
+    fn font_and_size_round_trip_through_html_and_markdown() {
+        let styled = |text: &str| Span {
+            style: Style {
+                font: Some(Font::Georgia),
+                size: Some(12),
+                color: Some([0x00, 0x00, 0xff]),
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("see "), styled("this")],
+        )]);
+        let html = doc.to_html();
+        assert!(
+            html.contains("font-family:Georgia,'Times New Roman',serif;font-size:12pt"),
+            "{html}"
+        );
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        let markdown = doc.to_markdown();
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+        // Other composers spell the family and size their own ways; a size
+        // in pixels becomes points, and a family we do not list reads as none.
+        assert_eq!(
+            RichBody::from_html(
+                "<p>see <span style=\"font-family: 'Times New Roman', serif; font-size: 16px\">this</span></p>"
+            )
+            .blocks[0]
+            .spans[1]
+            .style,
+            Style {
+                font: Some(Font::Times),
+                size: Some(12),
+                ..Style::default()
+            }
+        );
+        let other =
+            RichBody::from_html("<p><span style=\"font-family:Comic Sans MS\">x</span></p>");
+        assert_eq!(other.blocks[0].spans[0].style.font, None);
+    }
+
+    #[test]
+    fn defaults_fill_new_text_but_not_quotes_or_styled_words() {
+        let defaults = TypeDefaults {
+            font: Some(Font::Verdana),
+            size: Some(11),
+            color: Some([0x80, 0x00, 0x80]),
+        };
+        let own = Span {
+            style: Style {
+                size: Some(18),
+                ..Style::default()
+            },
+            ..Span::plain("big")
+        };
+        let doc = body(vec![
+            Block::new(BlockKind::Paragraph, vec![Span::plain("new "), own]),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("old")]).quoted(1),
+            Block::new(BlockKind::Heading(1), vec![Span::plain("title")]),
+        ])
+        .with_defaults(&defaults);
+        let [new, quote, heading] = &doc.blocks[..] else {
+            panic!("three blocks")
+        };
+        assert_eq!(new.spans[0].style.font, Some(Font::Verdana));
+        assert_eq!(new.spans[0].style.size, Some(11));
+        assert_eq!(new.spans[0].style.color, Some([0x80, 0x00, 0x80]));
+        assert_eq!(new.spans[1].style.size, Some(18), "its own size stays");
+        assert_eq!(new.spans[1].style.font, Some(Font::Verdana));
+        assert_eq!(
+            quote.spans[0].style,
+            Style::default(),
+            "the quote keeps its look"
+        );
+        assert_eq!(
+            heading.spans[0].style.size, None,
+            "a heading keeps its size"
+        );
+        assert_eq!(heading.spans[0].style.font, Some(Font::Verdana));
+        assert_eq!(
+            body(vec![Block::new(
+                BlockKind::Paragraph,
+                vec![Span::plain("x")]
+            )])
+            .with_defaults(&TypeDefaults::default())
+            .to_html(),
+            body(vec![Block::new(
+                BlockKind::Paragraph,
+                vec![Span::plain("x")]
+            )])
+            .to_html(),
+            "no defaults, no change"
+        );
+    }
+
+    #[test]
+    fn alignment_round_trips_through_html_and_markdown() {
+        // Blank lines between the blocks, the way the editor writes them.
+        let doc = body(vec![
+            Block::new(BlockKind::Paragraph, vec![Span::plain("plain")]),
+            Block::default(),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("centered")]).aligned(Align::Center),
+            Block::default(),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("right")]).aligned(Align::Right),
+            Block::default(),
+            Block::new(BlockKind::Heading(2), vec![Span::plain("title")]).aligned(Align::Center),
+            Block::default(),
+            Block::new(BlockKind::Bullet, vec![Span::plain("item")]).aligned(Align::Justify),
+        ]);
+        let html = doc.to_html();
+        assert!(html.contains("text-align:center"), "{html}");
+        assert!(html.contains("text-align:right"), "{html}");
+        assert!(html.contains("text-align:justify"), "{html}");
+        // The heading and the item carry it too, each on its own element.
+        assert!(
+            html.contains("<h2 dir=\"auto\" style=\"margin:0 0 0.5em;text-align:center\">"),
+            "{html}"
+        );
+        assert!(
+            html.contains("<li dir=\"auto\" style=\"text-align:justify\">item</li>"),
+            "{html}"
+        );
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // The legacy align attribute mail carries reads the same way.
+        assert_eq!(
+            RichBody::from_html("<p align=\"center\">centered</p>"),
+            body(vec![
+                Block::new(BlockKind::Paragraph, vec![Span::plain("centered")])
+                    .aligned(Align::Center),
+            ]),
+        );
+        // A line that never aligned writes exactly the HTML it always did.
+        let plain = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("plain")],
+        )]);
+        assert!(
+            !plain.to_html().contains("text-align"),
+            "{}",
+            plain.to_html()
+        );
+        // Markdown has no alignment mark, so the line goes as block HTML
+        // and the parse reads it back rather than printing the tag.
+        let markdown = doc.to_markdown();
+        assert!(
+            markdown.contains("<p dir=\"auto\" style=\"text-align:center\">centered</p>"),
+            "{markdown}"
+        );
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+    }
+
+    #[test]
+    fn a_color_with_a_multibyte_character_reads_as_no_color() {
+        for value in ["#é1", "#éé", "#ééé", "#12345é"] {
+            assert_eq!(parse_color(value), None, "{value}");
+        }
+        assert_eq!(parse_color("#0af"), Some([0x00, 0xaa, 0xff]));
+    }
+
+    #[test]
+    fn adjacent_lines_keep_their_alignment_and_spacing_through_html() {
+        // No blank line between them: the composer showed none.
+        let doc = body(vec![
+            Block::new(BlockKind::Paragraph, vec![Span::plain("centered")]).aligned(Align::Center),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("left")]),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("right")]).aligned(Align::Right),
+            Block::default(),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("after")]),
+        ]);
+        let html = doc.to_html();
+        assert_eq!(html.matches("<p ").count(), 1, "{html}");
+        assert_eq!(RichBody::from_html(&html), doc, "{html}");
+    }
+
+    #[test]
+    fn an_aligned_line_does_not_swallow_the_markdown_line_below_it() {
+        let doc = body(vec![
+            Block::new(BlockKind::Heading(1), vec![Span::plain("Update")]).aligned(Align::Center),
+            Block::new(
+                BlockKind::Paragraph,
+                vec![
+                    Span::plain("Hi {{date}}, "),
+                    bold("numbers"),
+                    Span::plain(" are up"),
+                ],
+            ),
+        ]);
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("**numbers**"), "{markdown}");
+        let read = RichBody::from_markdown(&markdown);
+        assert_eq!(read, doc, "{markdown}");
+        // A template fills the field on the line below the aligned one.
+        let filled = crate::templates::fill(
+            &read,
+            &crate::templates::Filling {
+                recipient: None,
+                subject: String::new(),
+                date: "9 June".into(),
+            },
+        );
+        assert_eq!(filled.blocks[1].text(), "Hi 9 June, numbers are up");
+    }
+
+    #[test]
+    fn alignment_does_not_leak_past_a_tag_that_never_closes() {
+        let read =
+            RichBody::from_html("<div style=\"text-align:center\">Thanks<hr></div><p>PS</p>");
+        let ps = read.blocks.last().expect("a last line");
+        assert_eq!((ps.text().as_str(), ps.align), ("PS", Align::Left));
+        let read = RichBody::from_html("<hr><p>PS</p>");
+        assert_eq!(read.blocks[0].align, Align::Left);
+    }
+
+    #[test]
     fn lists_quotes_and_code_each_get_their_own_html_block() {
         let doc = body(vec![
             Block::new(BlockKind::Heading(2), vec![Span::plain("Order")]),
@@ -1118,15 +2057,18 @@ mod tests {
         ]);
         let html = doc.to_html();
         assert!(
-            html.contains("<h2 style=\"margin:0 0 0.5em\">Order</h2>"),
+            html.contains("<h2 dir=\"auto\" style=\"margin:0 0 0.5em\">Order</h2>"),
             "{html}"
         );
-        assert!(html.contains("<li>milk</li><li>eggs</li></ul>"), "{html}");
         assert!(
-            html.contains("<li>first</li><li>second</li></ol>"),
+            html.contains("<li dir=\"auto\">milk</li><li dir=\"auto\">eggs</li></ul>"),
             "{html}"
         );
-        assert!(html.contains("<blockquote style="), "{html}");
+        assert!(
+            html.contains("<li dir=\"auto\">first</li><li dir=\"auto\">second</li></ol>"),
+            "{html}"
+        );
+        assert!(html.contains("<blockquote dir=\"auto\" style="), "{html}");
         assert!(html.contains("<pre style="), "{html}");
         assert_eq!(
             doc.to_plain(),
@@ -1202,7 +2144,7 @@ mod tests {
         let html = doc.to_html();
         assert_eq!(html.matches("<blockquote").count(), 2, "{html}");
         assert_eq!(html.matches("</blockquote>").count(), 2, "{html}");
-        assert!(html.contains("<li>one</li>"), "{html}");
+        assert!(html.contains("<li dir=\"auto\">one</li>"), "{html}");
         // The inner quote sits inside the outer one, ahead of "bye".
         let inner = html.find("Bob wrote").unwrap();
         let bye = html.find("bye").unwrap();
@@ -1276,7 +2218,7 @@ mod tests {
         assert_eq!(html.matches("<blockquote").count(), 1, "{html}");
         assert!(html.ends_with("</blockquote></div>"), "{html}");
         assert_eq!(
-            html.matches("<p style").count(),
+            html.matches("<p dir=\"auto\" style").count(),
             4,
             "one paragraph above, three inside: {html}"
         );
@@ -1293,7 +2235,7 @@ mod tests {
         let html = doc.to_html();
         assert!(html.contains("One<br />still one</p>"), "{html}");
         assert!(
-            html.contains("<p style=\"margin:0 0 1em\">Two</p>"),
+            html.contains("<p dir=\"auto\" style=\"margin:0 0 1em\">Two</p>"),
             "{html}"
         );
     }
@@ -1338,6 +2280,13 @@ mod tests {
         assert_eq!(doc.blocks[2].spans[1], bold("Ann"));
         assert_eq!(doc.blocks[2].spans[3], linked("the menu", "https://e.com"));
         assert_eq!(doc.blocks[3].text(), "Second line.");
+    }
+
+    #[test]
+    fn a_head_that_is_never_closed_ends_at_the_body() {
+        let doc = RichBody::from_html("<html><head><title>x</title><body><p>Hello</p>");
+        let words: Vec<String> = doc.blocks.iter().map(|b| b.text()).collect();
+        assert_eq!(words, ["Hello"]);
     }
 
     #[test]
@@ -1486,7 +2435,7 @@ mod tests {
         let markdown = "Hi **Ann**\n\n- milk\n- eggs";
         let rich = RichBody::from_markdown(markdown).to_html();
         assert!(rich.contains("<strong>Ann</strong>"), "{rich}");
-        assert!(rich.contains("<li>milk</li>"), "{rich}");
+        assert!(rich.contains("<li dir=\"auto\">milk</li>"), "{rich}");
         assert!(!rich.contains("**"), "{rich}");
     }
 

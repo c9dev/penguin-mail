@@ -23,8 +23,8 @@ use super::local::LocalRules;
 use super::local_contacts::LocalContacts;
 use super::{
     AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed,
-    ContactsService, Ews, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap, JmapSieve,
-    KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
+    ContactsService, Ews, Feeds, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap,
+    JmapSieve, KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
     RawMessage, ReceiptOut, Refused, Relocated, RemoteRef, RulesPlace, RulesService, SearchQuery,
     SendAsAddress, Settled, SieveRules, Storage, SyncState, Unapplied, Unheld, Want, Withheld,
 };
@@ -40,6 +40,7 @@ macro_rules! forward_dav {
             $enum::Microsoft(adapter) => adapter.$method($($arg),*).await,
             $enum::Dav(adapter) => adapter.$method($($arg),*).await,
             $enum::Jmap(adapter) => adapter.$method($($arg),*).await,
+            $enum::Feeds(adapter) => adapter.$method($($arg),*).await,
         }
     };
 }
@@ -139,6 +140,8 @@ pub enum AnyCalendar {
     Dav(CalDav<AnyDav>),
     /// A JMAP server's own calendars.
     Jmap(JmapAdapter),
+    /// The calendars subscribed to by link.
+    Feeds(Feeds),
 }
 
 /// An account's address book.
@@ -536,12 +539,20 @@ impl MailBackend for AnyMail {
         forward_all_now!(AnyMail, self, reset_follow(mailbox))
     }
 
+    fn follows_mailboxes(&self) -> bool {
+        forward_all_now!(AnyMail, self, follows_mailboxes())
+    }
+
     fn set_window_open(&self, open: bool) {
         forward_all_now!(AnyMail, self, set_window_open(open))
     }
 
     fn check_now(&self) {
         forward_all_now!(AnyMail, self, check_now())
+    }
+
+    fn reset_connections(&self) {
+        forward_all_now!(AnyMail, self, reset_connections())
     }
 
     fn poll_interval(&self) -> Option<Duration> {
@@ -644,6 +655,10 @@ impl CalendarService for AnyCalendar {
 
     async fn share_file(&self, file_id: &str, email: &str) -> Result<(), BackendError> {
         forward_dav!(AnyCalendar, self, share_file(file_id, email))
+    }
+
+    async fn delete_file(&self, file_id: &str) -> Result<(), BackendError> {
+        forward_dav!(AnyCalendar, self, delete_file(file_id))
     }
 
     async fn move_event(
@@ -839,6 +854,8 @@ impl AnyCalendar {
         match self {
             AnyCalendar::Google(_) | AnyCalendar::Microsoft(_) | AnyCalendar::Jmap(_) => true,
             AnyCalendar::Dav(adapter) => adapter.tells_organizer(),
+            // Nobody organizes a published calendar, and nothing is answered.
+            AnyCalendar::Feeds(_) => false,
         }
     }
 }

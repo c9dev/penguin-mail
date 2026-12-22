@@ -157,6 +157,50 @@ async fn a_put_sends_if_match_and_answers_the_new_etag() {
     assert_eq!(etag.as_deref(), Some("\"2\""));
 }
 
+/// Open-Xchange (mailbox.org) lists a bare `getetag` and quotes the PUT's.
+#[tokio::test]
+async fn a_bare_listed_etag_is_sent_back_quoted_and_a_quoted_or_weak_one_is_kept() {
+    let listing = r#"<?xml version="1.0"?><D:multistatus xmlns:D="DAV:"><D:response>
+<D:href>/me/work/a.ics</D:href><D:propstat><D:prop><D:getetag>5-7-1700</D:getetag></D:prop>
+<D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"#;
+    let server = MockServer::start().await;
+    Mock::given(method("REPORT"))
+        .respond_with(multistatus(listing.into()))
+        .mount(&server)
+        .await;
+    for (sent, wired) in [
+        ("5-7-1700", "\"5-7-1700\""),
+        ("\"5-7-1700\"", "\"5-7-1700\""),
+        ("W/\"x\"", "W/\"x\""),
+    ] {
+        Mock::given(method("PUT"))
+            .and(path("/me/work/a.ics"))
+            .and(header("If-Match", wired))
+            .respond_with(ResponseTemplate::new(204).insert_header("ETag", "9-8"))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let c = client(&server);
+        let listed = c.members("/me/work/", Kind::Calendar, None).await.unwrap();
+        assert_eq!(listed[0].etag, "\"5-7-1700\"");
+        let answered = c
+            .put(
+                "/me/work/a.ics",
+                "x",
+                Kind::Calendar,
+                Precondition::Match(sent.into()),
+            )
+            .await
+            .unwrap();
+        assert_eq!(answered.as_deref(), Some("\"9-8\""));
+        server.reset().await;
+        Mock::given(method("REPORT"))
+            .respond_with(multistatus(listing.into()))
+            .mount(&server)
+            .await;
+    }
+}
+
 #[tokio::test]
 async fn a_stale_etag_is_changed_and_a_bad_password_unauthorized() {
     let server = MockServer::start().await;
@@ -196,9 +240,33 @@ async fn a_multiget_skips_what_went() {
     let fetched = client(&server)
         .fetch("/cal/work/", Kind::Calendar, &hrefs)
         .await
-        .unwrap();
+        .unwrap()
+        .found;
     assert_eq!(fetched.len(), 2);
     assert!(fetched[0].body.contains("BEGIN:VEVENT"));
+}
+
+#[tokio::test]
+async fn a_multiget_reports_the_resource_it_left_out_for_size() {
+    let server = MockServer::start().await;
+    let big = "x".repeat(mailrs_dav::MOST_RESOURCE_BYTES + 1);
+    let xml = format!(
+        "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">\
+         <d:response><d:href>/cal/work/big.ics</d:href><d:propstat><d:prop>\
+         <d:getetag>\"1\"</d:getetag><c:calendar-data>{big}</c:calendar-data>\
+         </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>\
+         </d:multistatus>"
+    );
+    Mock::given(method("REPORT"))
+        .respond_with(multistatus(xml))
+        .mount(&server)
+        .await;
+    let got = client(&server)
+        .fetch("/cal/work/", Kind::Calendar, &["/cal/work/big.ics".into()])
+        .await
+        .unwrap();
+    assert!(got.found.is_empty());
+    assert!(got.too_large[0].ends_with("/cal/work/big.ics"));
 }
 
 #[tokio::test]
@@ -362,6 +430,7 @@ async fn a_multiget_asks_for_fifty_at_a_time() {
             .fetch("/cal/work/", Kind::Calendar, &hrefs)
             .await
             .unwrap()
+            .found
             .is_empty()
     );
 }
@@ -838,4 +907,41 @@ async fn sync_collection_sends_depth_one_only_where_asked() {
     // Others: sabre/dav refuses any depth but 0, so none is sent.
     let plain = client_of(&server, Kind::AddressBook);
     assert_eq!(plain.sync("/book/", "t1").await.unwrap().token, "t2");
+}
+
+/// Fifty contacts with photos pass the limit on one answer: the batch is
+/// split until each part fits, and every card arrives.
+#[tokio::test]
+async fn a_batch_too_large_for_one_answer_is_asked_for_in_halves() {
+    let server = MockServer::start().await;
+    let card = "x".repeat(700 * 1024);
+    Mock::given(method("REPORT"))
+        .and(path("/card/book/"))
+        .respond_with(move |request: &wiremock::Request| {
+            let asked = String::from_utf8_lossy(&request.body).into_owned();
+            let responses: String = asked
+                .split("<D:href>")
+                .skip(1)
+                .filter_map(|part| part.split("</D:href>").next())
+                .map(|href| {
+                    format!(
+                        "<d:response><d:href>{href}</d:href><d:propstat><d:prop>\
+                         <d:getetag>\"1\"</d:getetag><card:address-data>{card}</card:address-data>\
+                         </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+                    )
+                })
+                .collect();
+            multistatus(format!(
+                "<d:multistatus xmlns:d=\"DAV:\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\">{responses}</d:multistatus>"
+            ))
+        })
+        .mount(&server)
+        .await;
+    let hrefs: Vec<String> = (0..8).map(|n| format!("/card/book/{n}.vcf")).collect();
+    let got = client_of(&server, Kind::AddressBook)
+        .fetch("/card/book/", Kind::AddressBook, &hrefs)
+        .await
+        .unwrap();
+    assert_eq!(got.found.len(), 8);
+    assert!(got.too_large.is_empty());
 }

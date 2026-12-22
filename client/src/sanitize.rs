@@ -847,6 +847,27 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_body_cannot_smuggle_a_script_or_a_handler() {
+        let raw = b"Content-Type: text/markdown\r\n\r\n# Hi\r\n\r\n<script>alert(1)</script>\r\n\r\n<img src=\"https://x.test/a.png\" onerror=\"alert(1)\">\r\n\r\n[go](javascript:alert(1))\r\n";
+        let html = mailrs_mime::read(raw).html.unwrap();
+        let out = clean(&html);
+        assert!(out.contains("<h1>hi</h1>"), "{out}");
+        assert!(
+            !out.contains("script") && !out.contains("onerror") && !out.contains("javascript"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_markdown_table_keeps_its_table_and_its_wrapper() {
+        let raw = b"Content-Type: text/markdown\r\n\r\n| a | b |\r\n|---|---|\r\n| 1 | 2 |\r\n";
+        let out = clean(&mailrs_mime::read(raw).html.unwrap());
+        for kept in ["class=\"markdown\"", "<table>", "<th>a</th>", "<td>2</td>"] {
+            assert!(out.contains(kept), "{kept}: {out}");
+        }
+    }
+
+    #[test]
     fn data_uris_only_work_as_images() {
         let out = clean(
             r#"<a href="data:text/html,<script>x</script>">a</a><img src="data:text/html,x"><img src="data:image/gif;base64,R0lG">"#,
@@ -964,6 +985,22 @@ mod body_tests {
         assert!(
             !out.contains(":where"),
             "a link color that is not a color is dropped: {out}"
+        );
+    }
+
+    #[test]
+    fn a_composer_font_and_size_reach_the_reader() {
+        let sent = crate::richtext::RichBody::from_markdown("x")
+            .with_defaults(&crate::richtext::TypeDefaults {
+                font: Some(crate::richtext::Font::Georgia),
+                size: Some(12),
+                color: None,
+            })
+            .to_html();
+        let out = clean(&sent);
+        assert!(
+            out.contains("font-family:Georgia,'Times New Roman',serif;font-size:12pt"),
+            "{out}"
         );
     }
 

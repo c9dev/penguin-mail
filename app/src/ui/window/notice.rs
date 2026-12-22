@@ -10,8 +10,8 @@ use mailrs_domain::{AccountId, Address, ChangeEvent};
 use mailrs_sync::{MailAction, Outcome};
 
 use super::MainWindow;
-use crate::settings::Effects;
 use crate::update::State;
+use mailrs_client::settings::Effects;
 
 pub enum Notice<'a> {
     /// The engine changed mail, labels, or an account.
@@ -55,6 +55,8 @@ pub enum Notice<'a> {
         account_id: AccountId,
         recipients: Vec<Address>,
     },
+    /// A reply went out and ticked the tasks that waited for it.
+    TasksAnswered(Vec<mailrs_client::tasks::Done>),
     /// The Send Later, Outbox or Reminders lists changed.
     OutboxChanged,
     /// How full an account's server is changed.
@@ -97,6 +99,7 @@ impl MainWindow {
                 account_id,
                 recipients,
             } => self.sent(said, account_id, recipients),
+            Notice::TasksAnswered(done) => self.tasks_answered(done),
             Notice::OutboxChanged => self.scheduled_changed(),
             Notice::StorageChanged => self.rebuild_storage_banners(),
             Notice::Toast(text) => self.toast(&text),
