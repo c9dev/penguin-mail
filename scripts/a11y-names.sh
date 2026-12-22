@@ -1356,6 +1356,10 @@ def walk_own_project(keys):
     Atspi.EditableText.set_text_contents(entry, path)
     time.sleep(0.4)
     find_node("button", "Open").get_action_iface().do_action(0)
+    # GTK 4.22 crashes the app when it is asked for the child of something
+    # in a window that is closing (GetChildAtIndex, with no path to answer),
+    # and find_node asks that of the whole tree. Let the chooser go first.
+    time.sleep(2)
     if not wait_until(lambda: find_node("label", "Ready: Penguin Mail project") is not None, 10):
         # A chooser still open never took the path; a closed one handed the
         # app a file, and the focus says where the app went with it.
