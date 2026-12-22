@@ -98,7 +98,7 @@ fn code(day: Weekday) -> &'static str {
 /// `-1FR` names, or `None` for a shape this does not recognize.
 fn ordinal_byday(raw: &str) -> Option<(i8, Weekday)> {
     let split = raw.len().checked_sub(2)?;
-    let (number, code_part) = raw.split_at(split);
+    let (number, code_part) = raw.split_at_checked(split)?;
     let weekday = day_of(code_part)?;
     let ordinal: i8 = number.parse().ok()?;
     ((1..=5).contains(&ordinal) || ordinal == -1).then_some((ordinal, weekday))
@@ -368,7 +368,7 @@ pub(crate) fn later_weekdays(line: &str, days: i64) -> String {
 fn shifted_byday(entry: &str, days: i64) -> Option<String> {
     let upper = entry.to_ascii_uppercase();
     let split = upper.len().checked_sub(2)?;
-    let (prefix, code_part) = upper.split_at(split);
+    let (prefix, code_part) = upper.split_at_checked(split)?;
     let from = day_of(code_part)?;
     let to = (i64::from(from.num_days_from_monday()) + days).rem_euclid(7);
     let moved = code(Weekday::try_from(u8::try_from(to).ok()?).ok()?);
@@ -492,6 +492,17 @@ mod tests {
             two_weeks
         );
         assert_eq!(Repeat::read(&[], wednesday(), Lisbon), Repeat::Never);
+    }
+
+    #[test]
+    fn a_byday_of_wide_characters_reads_without_panicking() {
+        // `1日` is four bytes, so a cut two bytes from the end falls inside it.
+        for text in ["RRULE:FREQ=MONTHLY;BYDAY=1日", "RRULE:FREQ=WEEKLY;BYDAY=日"] {
+            let rules = [text.to_string()];
+            assert!(std::panic::catch_unwind(|| Repeat::read(&rules, wednesday(), Lisbon)).is_ok());
+        }
+        assert_eq!(shifted_byday("1日", 1), None);
+        assert_eq!(ordinal_byday("1日"), None);
     }
 
     #[test]

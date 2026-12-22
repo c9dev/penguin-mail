@@ -454,6 +454,29 @@ fn malformed_parts_give_nothing_back_and_never_panic() {
 }
 
 #[test]
+fn a_length_or_a_rule_too_large_to_hold_never_panics() {
+    let event = |lines: &[&str]| {
+        let mut all = vec!["BEGIN:VCALENDAR", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:big"];
+        all.extend_from_slice(lines);
+        all.extend(["END:VEVENT", "END:VCALENDAR"]);
+        ics(&all)
+    };
+    let odd = [
+        event(&["DTSTART:20260101T100000Z", "DURATION:P99999999999999D"]),
+        event(&["DTSTART;VALUE=DATE:20260101", "DURATION:P99999999D"]),
+        event(&["DTSTART;VALUE=DATE:20260101", "DURATION:-P99999999D"]),
+        event(&["DTSTART:20260101T100000Z", "DURATION:PT9223372036854775807S"]),
+        event(&["DTSTART:20260101T100000Z", "RRULE:FREQ=MONTHLY;BYDAY=1日"]),
+    ];
+    for text in odd {
+        assert!(
+            std::panic::catch_unwind(|| read(&text)).is_ok(),
+            "panicked on {text:?}"
+        );
+    }
+}
+
+#[test]
 fn a_bare_newline_and_a_byte_order_mark_do_not_stop_the_parser() {
     let invitation = read(
         "\u{feff}begin:vcalendar\nmethod:request\nbegin:vevent\nuid:lf-1\nsummary:Lunch\n\

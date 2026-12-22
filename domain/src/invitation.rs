@@ -690,12 +690,15 @@ fn when_of(event: &Block<'_>, zones: &Zones) -> Option<When> {
         // that gives no DTEND covers its single day.
         (DatePerhapsTime::Date(first), Some(DatePerhapsTime::Date(after))) => Some(When::Days {
             first: *first,
-            last: (*after - Duration::days(1)).max(*first),
+            last: after
+                .checked_sub_signed(Duration::days(1))
+                .map_or(*first, |last| last.max(*first)),
         }),
         (DatePerhapsTime::Date(first), _) => {
             let last = length
-                .map(|length| (*first + length - Duration::days(1)).max(*first))
-                .unwrap_or(*first);
+                .and_then(|length| length.checked_sub(&Duration::days(1)))
+                .and_then(|length| first.checked_add_signed(length))
+                .map_or(*first, |last| last.max(*first));
             Some(When::Days {
                 first: *first,
                 last,
@@ -706,7 +709,7 @@ fn when_of(event: &Block<'_>, zones: &Zones) -> Option<When> {
             let ends_at = match end {
                 Some(DatePerhapsTime::DateTime(end)) => zones.instant(&end),
                 Some(DatePerhapsTime::Date(day)) => zone::local_midnight(day),
-                None => length.map(|length| starts_at + length.num_milliseconds()),
+                None => length.and_then(|length| starts_at.checked_add(length.num_milliseconds())),
             };
             Some(When::At {
                 starts_at,
