@@ -2070,6 +2070,18 @@ impl Sidebar {
             .collect()
     }
 
+    /// The mailboxes whose rows the sidebar shows, in order. A flag color
+    /// nobody uses has a row that stays hidden, and Ctrl and a number
+    /// count only the rows a person sees.
+    pub fn shown_mailboxes(&self) -> Vec<Mailbox> {
+        self.rows
+            .borrow()
+            .iter()
+            .filter(|r| r.row.is_visible())
+            .map(|r| r.mailbox.clone())
+            .collect()
+    }
+
     /// Unread counts for mailboxes, totals for drafts and queued mail.
     pub fn set_counts(&self, result: &mailrs_sync::mailbox::Counts) {
         use mailrs_sync::mailbox::SmartCountState;
@@ -3760,7 +3772,27 @@ pub(crate) mod checks {
         );
     }
 
+    /// Ctrl and a number count the rows a person sees, not the flag colors
+    /// nobody uses, whose rows stay hidden.
+    fn numbered_shortcuts_skip_hidden_rows() {
+        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
+        let inbox = Mailbox::Unified(Standard::Inbox);
+        let accounts = vec![(account(1), vec![label(1, "Work")])];
+        sidebar.rebuild(&accounts, &Extras::default(), &inbox, |_| {
+            Offers::EVERYTHING
+        });
+        let all = sidebar.mailboxes();
+        assert!(
+            all.iter().any(sections::hidden_until_used),
+            "the sidebar builds rows for unused flag colors"
+        );
+        let shown = sidebar.shown_mailboxes();
+        assert!(shown.len() < all.len());
+        assert!(!shown.iter().any(sections::hidden_until_used));
+    }
+
     pub fn run() {
+        numbered_shortcuts_skip_hidden_rows();
         a_label_change_patches_its_account_only();
         let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         // A held drag opens a closed account: every heading row carries

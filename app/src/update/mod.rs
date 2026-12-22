@@ -36,6 +36,19 @@ pub enum State {
     },
 }
 
+impl State {
+    /// An install is under way or done and waits for the restart.
+    pub fn installing(&self) -> bool {
+        matches!(self, State::Installing(_) | State::Installed(_))
+    }
+}
+
+/// Whether `release` is something to offer this copy: newer than it, with
+/// the files its way of updating needs.
+pub fn worth_offering(release: &Release, running: Version, method: &Method) -> bool {
+    release.version > running && version::pick(release, method).is_some()
+}
+
 /// What keeps an installed update from restarting the app this moment.
 #[derive(Debug, Clone, Copy)]
 pub struct Blockers {
@@ -281,6 +294,45 @@ mod tests {
 
     fn version(text: &str) -> Version {
         Version::parse(text).unwrap()
+    }
+
+    #[test]
+    fn a_release_without_this_installs_files_is_not_offered() {
+        let release = |assets: &[&str]| Release {
+            version: version("0.2.0"),
+            page: String::new(),
+            assets: assets
+                .iter()
+                .map(|name| version::Asset {
+                    name: (*name).into(),
+                    url: String::new(),
+                    api: None,
+                })
+                .collect(),
+        };
+        let method = Method::Deb;
+        let files = [
+            format!(
+                "penguin-mail_0.2.0_{}.deb",
+                if cfg!(target_arch = "aarch64") {
+                    "arm64"
+                } else {
+                    "amd64"
+                }
+            ),
+            "SHA256SUMS".to_string(),
+        ];
+        let names: Vec<&str> = files.iter().map(String::as_str).collect();
+        assert!(worth_offering(&release(&names), version("0.1.0"), &method));
+        assert!(!worth_offering(&release(&[]), version("0.1.0"), &method));
+        assert!(!worth_offering(&release(&names), version("0.2.0"), &method));
+    }
+
+    #[test]
+    fn an_install_under_way_is_not_taken_for_a_check_to_answer() {
+        assert!(State::Installing(version("0.2.0")).installing());
+        assert!(State::Installed(version("0.2.0")).installing());
+        assert!(!State::Current.installing());
     }
 
     #[test]

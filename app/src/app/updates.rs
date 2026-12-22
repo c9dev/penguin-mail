@@ -31,6 +31,11 @@ impl App {
             return;
         }
         self.install_update_actions();
+        // What earlier updates left behind.
+        glib::spawn_future_local(async {
+            let running = version::Version::running();
+            let _ = gio::spawn_blocking(move || install::clear_old(running)).await;
+        });
         let weak = Rc::downgrade(self);
         glib::timeout_add_seconds_local_once(FIRST_CHECK, move || {
             if let Some(app) = weak.upgrade() {
@@ -76,7 +81,7 @@ impl App {
         let Some(updater) = self.updater.clone() else {
             return;
         };
-        if matches!(updater.state(), State::Installing(_) | State::Installed(_)) {
+        if updater.state().installing() {
             return;
         }
         let settings = self.settings();
@@ -96,13 +101,25 @@ impl App {
                 .core
                 .call(async move { github::latest(&client).await })
                 .await;
+            // Install may have been pressed while GitHub answered, and the
+            // banner must not go back to offering it.
+            if updater.state().installing() {
+                return;
+            }
             let running = version::Version::running();
-            match found {
-                Ok(Some(release)) if release.version > running => {
-                    if version::pick(&release, updater.method()).is_none() {
+            // A release whose files for this install are still uploading
+            // counts as nothing to install yet.
+            let found = found.map(|release| {
+                release.filter(|release| {
+                    let usable = update::worth_offering(release, running, updater.method());
+                    if !usable && release.version > running {
                         tracing::info!(version = %release.version, "the release has no file for this install");
-                        return;
                     }
+                    usable
+                })
+            });
+            match found {
+                Ok(Some(release)) => {
                     let shown = release.version.to_string();
                     let new = this.settings().announced_update.as_deref() != Some(shown.as_str());
                     if new || asked {
@@ -206,8 +223,9 @@ impl App {
                         github::download(&client, &package_asset, &package)
                             .await
                             .map_err(fetch_failed)?;
-                        install::verify(&package, &sums, &package_name).map_err(failed)?;
-                        install::run(&method, version, &package, &work).await
+                        let sum =
+                            install::verify(&package, &sums, &package_name).map_err(failed)?;
+                        install::run(&method, version, &package, &sum, &work).await
                     }
                     .await;
                     if let Err(failed) = &result {
@@ -255,7 +273,7 @@ impl App {
         let blockers = Blockers {
             syncing: self.core.busy(),
             sending: self.pending_sends.get() > 0,
-            composing: self.open_windows.get() > usize::from(window_open),
+            composing: self.open_windows.get() > usize::from(window_open) || self.unfinished_work(),
         };
         let decision = match update::when_to_restart(blockers) {
             Restart::Ask if asked => Restart::Later,

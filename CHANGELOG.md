@@ -166,6 +166,33 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
 - A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
 - The answer chooser on an invitation starts on This Event for each invitation, and answering No to All Events asks first, naming how many meetings it declines.
+- A single letter such as Backspace, E or J no longer acts on the mail behind a dialog or an open menu, and no longer trashes the conversation while you record a new shortcut in Preferences.
+- Pressing E, # or Delete right after J acts on the conversation you moved to, not the one you left.
+- Clicking a new-mail notification while the calendar, contacts or tasks are on screen shows the mail, and it is marked read only once you can see it. The mail opens even when the inbox category you chose does not list it.
+- Remind Me on a bill or subscription card in a conversation's own window reminds about that conversation, not about the one open in the main window.
+- Mail arriving or an unread message you open no longer sends a list you scrolled through, such as a search, Trash or All Mail, back to its first page.
+- An update waits for an open dialog, an unsaved contact or a task you are editing, and restarts when you close it.
+- Ctrl+Z undoes the last thing you did, even when an earlier action in a slower account finished after it.
+- Sending, editing or canceling a queued message no longer closes the conversation you opened meanwhile.
+- A file whose name is very long, such as one in Chinese or Russian, opens and saves with Save All, with its name cut short.
+- A question about a conversation in its own window, such as Load Images, Unsubscribe, Block or Add to Calendar, comes up over that window and not over the main one.
+- A `mailto:` link that starts Penguin Mail on a busy computer opens its message once your accounts have loaded, instead of losing the address.
+- Install on a slow connection no longer starts the download again every two minutes.
+- The Install and Check for Updates entries no longer stay grey when a release is still uploading, and an update check that ends while you install no longer offers Install again.
+- On Linux, installing a .deb update checks the package again as root, so a program that swaps the file while the password prompt is up cannot install its own.
+- Update files of older versions no longer pile up in the cache folder.
+- Ctrl and a number goes to the mailbox you see in that place, and skips flag colors you do not use.
+- A conversation that crashes the page again as soon as it is drawn stays blank instead of flashing in a loop.
+- A second press of Edit Draft while the draft loads brings its message forward instead of opening a second one.
+- Sign In while a browser sign-in still waits opens the sign-in page again.
+- Restarting after a language change opens the window, also when Penguin Mail started in the tray.
+- Copy Code on a notification copies the code when Penguin Mail runs in the tray with no window.
+- A sender's logo stays when the lookup for a newer one fails.
+- On a Mac, a file you open from a message gets macOS's downloaded-file warning first.
+- On Windows, calendar reminders show for Google and Outlook calendars, and a subject with an odd character no longer drops its notification.
+- On Windows, messages draw again after WebView2 ends its browser process, and a middle click or Ctrl+click on a link opens it in your browser.
+- On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
+- The message list no longer wakes the computer at every frame while the window sits idle.
 
 ## 1.1.2 (2026-12-20)
 

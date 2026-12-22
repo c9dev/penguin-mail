@@ -55,13 +55,26 @@ impl Reach {
     /// Several selected rows win over the open conversation, which shows
     /// only one of them. With one row or none selected, the open
     /// conversation stands for the selection, and a lone row counts when
-    /// nothing is open yet.
+    /// nothing is open yet. A conversation still loading stands in place
+    /// of the one being left, which a key must not reach.
     pub(super) fn new<R: Borrow<ThreadSummary>>(
         selected: &[R],
         open: Option<Open>,
+        loading: Option<Target>,
         mailbox: Mailbox,
     ) -> Reach {
         let selected = || selected.iter().map(Borrow::borrow);
+        let open = match loading {
+            Some(target) if open.as_ref().is_none_or(|o| o.target != target) => {
+                let row = selected().find(|r| Target::from_row(r) == target);
+                Some(Open {
+                    marks: row.map(Marks::from_row).unwrap_or_default(),
+                    muted: row.is_some_and(|r| r.muted),
+                    target,
+                })
+            }
+            _ => open,
+        };
         if selected().len() > 1 {
             return Reach {
                 targets: selected().map(Target::from_row).collect(),
@@ -98,7 +111,12 @@ impl MainWindow {
             true => Vec::new(),
             false => self.list.selected_rows(),
         };
-        Reach::new(&selected, view.read(Open::of), self.mailbox_of(view))
+        Reach::new(
+            &selected,
+            view.read(Open::of),
+            view.loading_target(),
+            self.mailbox_of(view),
+        )
     }
 
     /// Words the Labels button of `view` the way the picker it opens words
@@ -247,7 +265,7 @@ mod tests {
     #[test]
     fn several_selected_rows_win_over_the_open_conversation() {
         let rows = [row("a", false, true, true), row("b", true, false, true)];
-        let reach = Reach::new(&rows, Some(open("a")), inbox());
+        let reach = Reach::new(&rows, Some(open("a")), None, inbox());
         assert_eq!(
             reach.targets,
             vec![Target::thread(1, "a"), Target::thread(1, "b")]
@@ -265,16 +283,47 @@ mod tests {
     #[test]
     fn the_open_conversation_stands_for_one_selected_row() {
         let rows = [row("a", false, false, false)];
-        let reach = Reach::new(&rows, Some(open("a")), inbox());
+        let reach = Reach::new(&rows, Some(open("a")), None, inbox());
         assert_eq!(reach.targets, vec![Target::thread(1, "a")]);
         assert_eq!(reach.marks, open("a").marks);
         assert!(reach.muted);
     }
 
     #[test]
+    fn a_conversation_still_loading_stands_in_for_the_one_being_left() {
+        let rows = [row("b", true, false, false)];
+        let reach = Reach::new(
+            &rows,
+            Some(open("a")),
+            Some(Target::thread(1, "b")),
+            inbox(),
+        );
+        assert_eq!(reach.targets, vec![Target::thread(1, "b")]);
+        assert_eq!(
+            reach.marks,
+            Marks {
+                unread: true,
+                flagged: false
+            }
+        );
+    }
+
+    #[test]
+    fn a_conversation_loading_beside_the_selection_still_wins() {
+        let rows = [row("a", false, false, false)];
+        let reach = Reach::new(
+            &rows,
+            Some(open("a")),
+            Some(Target::thread(1, "c")),
+            inbox(),
+        );
+        assert_eq!(reach.targets, vec![Target::thread(1, "c")]);
+    }
+
+    #[test]
     fn a_lone_row_counts_before_its_conversation_opens() {
         let rows = [row("a", true, true, true)];
-        let reach = Reach::new(&rows, None, inbox());
+        let reach = Reach::new(&rows, None, None, inbox());
         assert_eq!(reach.targets, vec![Target::thread(1, "a")]);
         assert_eq!(
             reach.marks,
@@ -288,7 +337,7 @@ mod tests {
 
     #[test]
     fn nothing_selected_or_open_reaches_nothing() {
-        let reach = Reach::new::<ThreadSummary>(&[], None, Mailbox::Scheduled);
+        let reach = Reach::new::<ThreadSummary>(&[], None, None, Mailbox::Scheduled);
         assert!(reach.targets.is_empty());
         assert_eq!(reach.marks, Marks::default());
         assert!(!reach.muted);
