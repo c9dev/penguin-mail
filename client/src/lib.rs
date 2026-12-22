@@ -28,6 +28,7 @@ pub mod language_names;
 pub mod link_safety;
 pub mod locale_time;
 pub mod loose;
+pub mod message_actions;
 pub mod notify;
 pub mod offered;
 pub mod open_thread;

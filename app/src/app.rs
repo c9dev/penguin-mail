@@ -310,6 +310,11 @@ impl App {
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
         crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
         app.install_actions();
+        // The demo shares the cache folder with the real app, which may
+        // have a program at work on a file in it.
+        if !app.core.demo {
+            mailrs_client::message_actions::sweep(&mailrs_client::message_actions::folder());
+        }
         app.listen();
         app.count_unread();
         app.listen_for_notifications(picked);
@@ -639,10 +644,12 @@ impl App {
     }
 
     /// What has to happen before this process ends or turns into another
-    /// one: the MCP servers it started stop, since nothing else would stop
-    /// a stdio server, and the last saved preferences reach the disk.
+    /// one: the MCP servers and the message actions it started stop, since
+    /// nothing else would stop them, and the last saved preferences reach
+    /// the disk.
     pub(crate) fn before_leaving(&self) {
         mailrs_client::assistant::sources::mcp::registry().stop_all();
+        mailrs_client::message_actions::stop_all();
         self.settings_saver.flush();
         #[cfg(windows)]
         crate::tray::remove();

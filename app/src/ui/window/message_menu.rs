@@ -228,6 +228,12 @@ fn delete_item(mailbox: &Mailbox, erases: bool) -> Option<Item> {
     }
 }
 
+/// Whether the person's message actions belong in the menu. A loose
+/// message is in no account, so there is no stored copy to hand over.
+fn runs_actions(message: &Message) -> bool {
+    !message.loose
+}
+
 /// The heading over the menu. The items under it are worded as the header
 /// buttons are, so this line is what says the menu changes one message and
 /// which one, to a reader and to a screen reader alike.
@@ -300,6 +306,13 @@ impl MainWindow {
         };
         let offers = self.offers(target.account_id);
         let model = menu_model(&message, &groups(&message, &self.mailbox_of(view), offers));
+        let actions = self.settings_with(|s| s.message_actions.clone());
+        if runs_actions(&message) && !actions.is_empty() {
+            model.append_section(
+                None,
+                &crate::ui::message_actions::for_message(&actions, &message.id),
+            );
+        }
         view.popup_message_menu(&model, x, y);
     }
 
@@ -407,7 +420,11 @@ impl MainWindow {
     }
 
     /// What an action on one message of `view` applies to.
-    fn message_target(&self, view: &ConversationView, message_id: &str) -> Option<Target> {
+    pub(super) fn message_target(
+        &self,
+        view: &ConversationView,
+        message_id: &str,
+    ) -> Option<Target> {
         view.find(|open| target_of(open, message_id))
     }
 }
@@ -503,6 +520,16 @@ mod tests {
                 Item::CopyAddress
             ]
         );
+    }
+
+    #[test]
+    fn a_loose_message_offers_no_message_actions() {
+        assert!(runs_actions(&message()));
+        let loose = Message {
+            loose: true,
+            ..message()
+        };
+        assert!(!runs_actions(&loose));
     }
 
     #[test]

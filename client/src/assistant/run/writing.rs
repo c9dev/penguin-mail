@@ -16,7 +16,7 @@ use mailrs_domain::{Address, Attachment, MessageBody, MessageMeta};
 use super::mail::named_attachment;
 use super::*;
 use crate::compose::{OutgoingAttachment, ReplyKind};
-use crate::protection::{self, Addressees, Engine};
+use crate::protection::{self, Addressees};
 
 /// The largest file from this computer a message takes. Gmail refuses a
 /// message over 25 MB, whatever it carries.
@@ -197,22 +197,6 @@ fn private_dirs() -> Vec<PathBuf> {
         .collect();
     dirs.extend(resolved);
     dirs
-}
-
-/// Whether what Gmail holds of this message is ciphertext, or a signed
-/// blob that hides its text. The assistant never sends such a message on:
-/// only the person who can open it knows what it says.
-fn ciphertext(body: &MessageBody) -> bool {
-    matches!(
-        protection::engine(body),
-        Some(Engine::Pgp(crate::pgp::Opening::Decrypt))
-            | Some(Engine::Smime(
-                crate::smime::Opening::Decrypt | crate::smime::Opening::Opaque
-            ))
-    ) || body
-        .text
-        .as_deref()
-        .is_some_and(|text| text.contains("-----BEGIN PGP MESSAGE-----"))
 }
 
 /// Every address a message goes to, lower case and each once, as the
@@ -634,7 +618,7 @@ impl<A: Accounts> Tools<A> {
         Ok(())
     }
 
-    /// A message's body, unless it is one [`ciphertext`] keeps the assistant
+    /// A message's body, unless it is one [`protection::ciphertext`] keeps the assistant
     /// from sending on.
     async fn readable_body(
         &self,
@@ -645,7 +629,7 @@ impl<A: Accounts> Tools<A> {
         let body = self
             .call_for(sync.account_id(), async move { s.body(&id).await })
             .await?;
-        if ciphertext(&body) {
+        if protection::ciphertext(&body) {
             return Err("That message arrived encrypted, and the assistant does not send it on. The user can forward it, or save its files, from the conversation.".into());
         }
         Ok(body)

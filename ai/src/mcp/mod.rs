@@ -14,6 +14,8 @@
 
 mod http;
 mod stdio;
+#[cfg(windows)]
+pub use stdio::script_for;
 
 #[cfg(test)]
 pub(crate) use http::header_value as http_header_value;
