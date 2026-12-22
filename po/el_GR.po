@@ -13675,7 +13675,7 @@ msgstr "Χρήση προεπιλεγμένου λογαριασμού"
 msgid "{account} (Not Available)"
 msgstr "{account} (μη διαθέσιμος)"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "Αυτός ο λογαριασμός"
 

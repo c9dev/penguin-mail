@@ -13350,7 +13350,7 @@ msgstr "Varsayılan Hesabı Kullan"
 msgid "{account} (Not Available)"
 msgstr "{account} (Kullanılamıyor)"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "Bu Hesap"
 

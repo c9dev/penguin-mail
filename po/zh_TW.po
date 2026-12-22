@@ -12844,7 +12844,7 @@ msgstr "使用預設帳號"
 msgid "{account} (Not Available)"
 msgstr "{account}（無法使用）"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "這個帳號"
 

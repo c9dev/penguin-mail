@@ -13602,7 +13602,7 @@ msgstr "Folosește contul implicit"
 msgid "{account} (Not Available)"
 msgstr "{account} (indisponibil)"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "Acest cont"
 

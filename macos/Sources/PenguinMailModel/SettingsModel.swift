@@ -450,12 +450,17 @@ public final class SettingsModel {
 
     /// Calendar for Invitations (row 0) or Save New Contacts To (row 1):
     /// Rust keeps the choice its label `index` names.
+    /// The label goes too: Rust refuses a choice made on a list that
+    /// changed since, and the page reads the new one.
     public func setDestination(_ id: Int64, row: Int, _ index: UInt32) async {
-        guard let handle else { return }
+        guard let handle, let rows = accountPages[id]?.destinations, rows.indices.contains(row),
+            rows[row].labels.indices.contains(Int(index))
+        else { return }
+        let label = rows[row].labels[Int(index)]
         if row == 0 {
-            try? await handle.setInvitationCalendar(account: id, index: index)
+            try? await handle.setInvitationCalendar(account: id, index: index, label: label)
         } else {
-            try? await handle.setContactsDestination(account: id, index: index)
+            try? await handle.setContactsDestination(account: id, index: index, label: label)
         }
         guard !closed else { return }
         await loadAccount(id)

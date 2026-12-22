@@ -87,6 +87,15 @@ pub struct Row {
     pub selected: u32,
 }
 
+impl Row {
+    /// Whether the label at `index` is still `label`: the calendars and
+    /// accounts can change between showing the row and the choice, and a
+    /// choice made on an older list must not land on another entry.
+    pub fn still(&self, index: u32, label: &str) -> bool {
+        self.labels.get(index as usize).is_some_and(|l| l == label)
+    }
+}
+
 /// Both rows of `account`, and what each label stands for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Choices {
@@ -325,6 +334,9 @@ mod tests {
         assert_eq!(rows.contacts.selected, 2);
         assert_eq!(rows.contacts_at(1), Some(2));
         assert_eq!(rows.contacts_at(0), None);
+        assert!(rows.contacts.still(1, "me@work.example"));
+        assert!(!rows.contacts.still(1, "me@home.example"), "the list moved");
+        assert!(!rows.contacts.still(7, "me@work.example"));
     }
 
     #[test]

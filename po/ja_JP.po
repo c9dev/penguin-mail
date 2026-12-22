@@ -13171,7 +13171,7 @@ msgstr "既定のアカウントを使う"
 msgid "{account} (Not Available)"
 msgstr "{account}（利用不可）"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "このアカウント"
 

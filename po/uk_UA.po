@@ -13523,7 +13523,7 @@ msgstr "Використовувати типовий обліковий зап�
 msgid "{account} (Not Available)"
 msgstr "{account} (недоступний)"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "Цей обліковий запис"
 

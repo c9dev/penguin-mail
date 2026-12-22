@@ -12838,7 +12838,7 @@ msgstr "使用默认账号"
 msgid "{account} (Not Available)"
 msgstr "{account}（无法使用）"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "此账号"
 

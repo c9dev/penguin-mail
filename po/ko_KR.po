@@ -13088,7 +13088,7 @@ msgstr "기본 계정 사용"
 msgid "{account} (Not Available)"
 msgstr "{account} (사용할 수 없음)"
 
-#: client/src/preferences/destinations.rs:128
+#: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "이 계정"
 

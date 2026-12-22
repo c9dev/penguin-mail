@@ -754,13 +754,22 @@ impl SettingsHandle {
     }
 
     /// Calendar for Invitations: keeps the calendar its label `index`
-    /// names, Default for 0.
-    pub async fn set_invitation_calendar(&self, account: i64, index: u32) -> Result<(), FfiError> {
+    /// names, Default for 0. `label` is the label the person picked; a list
+    /// that changed since it was read refuses the choice.
+    pub async fn set_invitation_calendar(
+        &self,
+        account: i64,
+        index: u32,
+        label: String,
+    ) -> Result<(), FfiError> {
         self.ask(move |owned, _| {
             Box::pin(async move {
                 let Some(choices) = accounts::destinations(&owned, account).await else {
                     return Err(FfiError::failed("the account is gone"));
                 };
+                if !choices.invitations.still(index, &label) {
+                    return Err(FfiError::failed("the list changed; read the account again"));
+                }
                 choices
                     .choose_calendar(&owned.core, index)
                     .await
@@ -771,13 +780,21 @@ impl SettingsHandle {
     }
 
     /// Save New Contacts To: keeps the account its label `index` names,
-    /// This Account for 0.
-    pub async fn set_contacts_destination(&self, account: i64, index: u32) -> Result<(), FfiError> {
+    /// This Account for 0. `label` is checked as for the calendar.
+    pub async fn set_contacts_destination(
+        &self,
+        account: i64,
+        index: u32,
+        label: String,
+    ) -> Result<(), FfiError> {
         self.ask(move |owned, _| {
             Box::pin(async move {
                 let Some(choices) = accounts::destinations(&owned, account).await else {
                     return Err(FfiError::failed("the account is gone"));
                 };
+                if !choices.contacts.still(index, &label) {
+                    return Err(FfiError::failed("the list changed; read the account again"));
+                }
                 choices
                     .choose_contacts(&owned.core, index)
                     .await
