@@ -761,7 +761,7 @@ impl Draft {
         let quote_at = folded.and_then(|_| trailing_quote_at(&text));
         let (text, html) = match (quote_at, folded, html) {
             (Some(at), Some(mark), Some(html)) => {
-                self.quoted = Some(text[at..].trim_end().to_string());
+                self.quoted = Some(requote(text[at..].trim_end()));
                 (
                     text[..at].trim_end_matches('\n').to_string(),
                     Some(html[..mark].to_string()),
@@ -1134,15 +1134,94 @@ fn prefixed(prefix: &str, subject: &str, existing: &[&str]) -> String {
     }
 }
 
+/// `text` as a Markdown quote that reads back as the same words. What a
+/// line says is escaped, so `5*3` and `2. Mahnung` stay as written; the
+/// marks it opens with stay Markdown, so an earlier quote's `>` lines are
+/// quoted again as a level deeper and a `- ` item stays an item.
 fn quote(text: &str) -> String {
     text.trim_end()
         .lines()
-        .map(|line| {
-            if line.is_empty() {
-                ">".to_string()
-            } else {
-                format!("> {line}")
-            }
+        .map(|line| match line.is_empty() {
+            true => ">".to_string(),
+            false => format!("> {}", marked_up(line)),
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// One line of a quote as Markdown: its leading `>` marks and a `- ` item
+/// mark as they are, the words after them escaped.
+fn marked_up(line: &str) -> String {
+    let mut rest = line;
+    let mut out = String::new();
+    while let Some(after) = rest.strip_prefix('>') {
+        out.push_str("> ");
+        rest = after.strip_prefix(' ').unwrap_or(after);
+    }
+    if let Some(item) = rest.strip_prefix("- ") {
+        out.push_str("- ");
+        rest = item;
+    }
+    escape_words(rest, &mut out);
+    out.trim_end_matches(' ').to_string()
+}
+
+/// `words` with what Markdown would read as syntax escaped, and little
+/// else: an unfolded quote shows in the editor, so its sentences keep their
+/// full stops. Inside a line that is what opens emphasis, code, a link,
+/// markup or a table; at its start also a heading, a list marker or a rule.
+fn escape_words(words: &str, out: &mut String) {
+    let digits = words.chars().take_while(char::is_ascii_digit).count();
+    let (start, rest) = words.split_at(digits);
+    out.push_str(start);
+    let mut chars = rest.chars().peekable();
+    match chars.peek().copied() {
+        Some(mark @ ('.' | ')')) if digits > 0 => {
+            out.push('\\');
+            out.push(mark);
+            chars.next();
+        }
+        Some(first @ ('#' | '+' | '-' | '=')) if digits == 0 => {
+            out.push('\\');
+            out.push(first);
+            chars.next();
+        }
+        _ => {}
+    }
+    for ch in chars {
+        if matches!(
+            ch,
+            '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '&' | '~' | '|'
+        ) {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+}
+
+/// A folded quote as the plain text it goes out as: the words as they
+/// arrived, without the escapes the Markdown carries.
+fn plain_quote(markdown: &str) -> String {
+    match markdown.split_once('\n') {
+        // The first line says who wrote it and holds no Markdown of ours.
+        Some((attribution, quoted)) => {
+            format!(
+                "{attribution}\n{}",
+                RichBody::from_markdown(quoted).to_plain()
+            )
+        }
+        None => markdown.to_string(),
+    }
+}
+
+/// The Markdown for a quote read back from the plain text of a saved
+/// draft: the lines that begin with `>` marked up again, the rest as is.
+fn requote(plain: &str) -> String {
+    plain
+        .lines()
+        .map(|line| match line.starts_with('>') {
+            true => marked_up(line),
+            false => line.to_string(),
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -1925,16 +2004,17 @@ fn written_body(
             (whole.to_plain(), html)
         }
         (None, Some(quoted)) => {
-            let whole = unfolded_markdown(markdown, quoted);
             let html = match purpose {
-                Purpose::Send => markdown_to_html(&whole),
+                Purpose::Send => markdown_to_html(&unfolded_markdown(markdown, quoted)),
                 Purpose::Keep => format!(
                     "{}{QUOTE_MARK}{}",
                     markdown_to_html(markdown),
                     markdown_to_html(quoted)
                 ),
             };
-            (whole, html)
+            // The text part carries the quote as the words arrived, with no
+            // Markdown escapes in it.
+            (unfolded_markdown(markdown, &plain_quote(quoted)), html)
         }
     }
 }
@@ -2306,6 +2386,112 @@ mod tests {
         assert_eq!(RichBody::from_markdown(&history.to_markdown()), history);
     }
 
+    const AS_WRITTEN: [&str; 7] = [
+        "15. März um 14 Uhr",
+        "2. Mahnung",
+        "5*3 and 4*2",
+        r"\\server\share",
+        "snake_case_name and 1) one",
+        "a < b and <b>not bold</b> &amp; more",
+        "~~not struck~~ and `ticks` and [x](y)",
+    ];
+
+    fn escaped_for_html(line: &str) -> String {
+        line.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+
+    #[test]
+    fn a_reply_quotes_the_words_as_they_arrived_in_both_parts() {
+        for line in AS_WRITTEN {
+            let original = message(
+                "m1",
+                addr(Some("Ann"), "ann@example.com"),
+                vec![me()],
+                vec![],
+            );
+            let mut draft = respond(
+                ReplyKind::Reply,
+                1,
+                &[me()],
+                &original,
+                line,
+                None,
+                &[],
+                &[],
+            );
+            draft.markdown = "Thanks.".into();
+            for rich in [None, Some(RichBody::from_markdown("Thanks."))] {
+                draft.rich = rich;
+                let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+                assert!(text.contains(&format!("> {line}")), "{line}: {text}");
+                assert!(html.contains(&escaped_for_html(line)), "{line}: {html}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_unfolded_quote_still_holds_the_words_as_they_arrived() {
+        for line in AS_WRITTEN {
+            let original = message(
+                "m1",
+                addr(Some("Ann"), "ann@example.com"),
+                vec![me()],
+                vec![],
+            );
+            let mut draft = respond(
+                ReplyKind::Reply,
+                1,
+                &[me()],
+                &original,
+                line,
+                None,
+                &[],
+                &[],
+            );
+            draft.markdown = "Thanks.".into();
+            // The formatted editor takes the quote as blocks of words.
+            let mut formatted = draft.clone();
+            formatted.rich = Some(RichBody::from_markdown("Thanks."));
+            formatted.unfold();
+            let (text, html) = parts(&build_mime(&formatted, 0, "id@example.com").unwrap());
+            assert!(text.contains(&format!("> {line}")), "{line}: {text}");
+            assert!(html.contains(&escaped_for_html(line)), "{line}: {html}");
+            // The Markdown editor shows the escapes the quote carries, and
+            // draws the words as they arrived.
+            let mut markdown = draft;
+            markdown.unfold();
+            let (_, html) = parts(&build_mime(&markdown, 0, "id@example.com").unwrap());
+            assert!(html.contains(&escaped_for_html(line)), "{line}: {html}");
+        }
+    }
+
+    #[test]
+    fn a_quote_saved_and_reopened_keeps_the_words_as_they_arrived() {
+        for line in AS_WRITTEN {
+            let original = message(
+                "m1",
+                addr(Some("Ann"), "ann@example.com"),
+                vec![me()],
+                vec![],
+            );
+            let mut draft = respond(
+                ReplyKind::Reply,
+                1,
+                &[me()],
+                &original,
+                line,
+                None,
+                &[],
+                &[],
+            );
+            draft.markdown = "Thanks.".into();
+            let (reopened, _) = saved_and_reopened(&draft);
+            assert_eq!(reopened.quoted, draft.quoted, "{line}");
+        }
+    }
+
     #[test]
     fn a_reply_goes_to_the_sender_and_quotes_them() {
         let first = message(
@@ -2395,6 +2581,27 @@ mod tests {
             vec![me()],
             vec![addr(Some("Cy"), "cy@example.com")],
         )
+    }
+
+    #[test]
+    fn a_reply_goes_to_the_reply_to_address_and_says_so() {
+        let ask = [addr(Some("Sam"), "customer@example.org")];
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &shop_message(),
+            "x",
+            None,
+            &[],
+            &ask,
+        );
+        assert_eq!(draft.to, ask);
+        assert_eq!(
+            draft.redirected,
+            Some(("customer@example.org".into(), "Shop".into()))
+        );
+        assert!(draft.quoted.unwrap().contains("Shop wrote:"));
     }
 
     #[test]
