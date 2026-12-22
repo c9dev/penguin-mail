@@ -426,6 +426,12 @@ fn main() -> glib::ExitCode {
         && gio_app.is_remote()
     {
         gio_app.activate_action(action, Some(parameter));
+        // The call only queues for the bus thread. Without the flush the
+        // process can end first and the running copy never hears of the
+        // file or link.
+        if let Some(bus) = gio_app.dbus_connection() {
+            let _ = bus.flush_sync(gio::Cancellable::NONE);
+        }
         return glib::ExitCode::SUCCESS;
     }
     let code = gio_app.run_with_args(&args[..1]);
