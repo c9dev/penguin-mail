@@ -66,6 +66,11 @@ pub struct Written {
 /// Reads ISO 8601: `2026-10-15T07:05:00+01:00`, `...Z`, `2026-10-15T07:05`,
 /// `2026-10-15`. Anything else is not a time.
 pub fn parse(text: &str) -> Option<Written> {
+    // chrono reads a signed year of any length; no booking is that old or far off.
+    read(text).filter(|w| (1900..=9999).contains(&w.naive.year()))
+}
+
+fn read(text: &str) -> Option<Written> {
     let text = text.trim();
     // PassKit writes `2026-10-15T07:05+01:00`, with no seconds.
     let text = &match text.strip_suffix('Z') {

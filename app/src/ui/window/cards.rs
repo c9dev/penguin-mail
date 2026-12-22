@@ -285,8 +285,11 @@ impl MainWindow {
                     shown.card_synced(id, Some(at));
                 });
             };
-            this.calendar.delete_events(account_id, &ids, undone).await;
-            this.unfile(&view, account_id, id).await;
+            // The booking is unfiled only when events went off the
+            // calendar: a withheld permission removes nothing.
+            if this.calendar.delete_events(account_id, &ids, undone).await {
+                this.unfile(&view, account_id, id).await;
+            }
         });
     }
 

@@ -41,10 +41,10 @@ fn migrations_run_once_and_record_the_version() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 85);
+    assert_eq!(schema_version(&conn).unwrap(), 86);
     drop(conn);
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 85);
+    assert_eq!(schema_version(&conn).unwrap(), 86);
 }
 
 #[test]
@@ -456,7 +456,7 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
          ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start; \
          ALTER TABLE calendars DROP COLUMN supports_teams; ALTER TABLE calendars DROP COLUMN supports_meet; \
          DROP INDEX threads_by_sent_order; ALTER TABLE threads DROP COLUMN sent_at; \
-         ALTER TABLE outbox DROP COLUMN undoing",
+         ALTER TABLE outbox DROP COLUMN undoing; ALTER TABLE invitations DROP COLUMN organizer",
     )
     .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();

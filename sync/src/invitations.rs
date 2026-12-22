@@ -260,6 +260,38 @@ impl<A: Accounts> Invitations<A> {
             .and_then(|series| invitation.series_in_words(&series.rule, series.left)))
     }
 
+    /// How many meetings are left in the series behind an invitation to one
+    /// of its occurrences, for a series that ends: what answering No to all
+    /// of it declines. `None` for a whole event, a series with no end, one
+    /// the copy does not hold, and a calendar that cannot be read.
+    pub async fn meetings_left(
+        &self,
+        account_id: AccountId,
+        invitation: &Invitation,
+        now: EpochMillis,
+    ) -> Result<Option<usize>, SyncError> {
+        if invitation.occurrence.is_none() || invitation.uid.trim().is_empty() {
+            return Ok(None);
+        }
+        if !self.copy_ready(account_id, now).await? {
+            return Ok(None);
+        }
+        let uid = invitation.uid.clone();
+        let held = self
+            .db
+            .read(move |c| calendar_store::series_with_uid(c, account_id, &uid))
+            .await?;
+        Ok(held.and_then(|event| {
+            let end = model::series_end(&event)?;
+            Some(
+                model::expand(&event, now, end + 1)
+                    .iter()
+                    .filter(|(start, _)| *start >= now)
+                    .count(),
+            )
+        }))
+    }
+
     /// Whether the local copy can answer for the account's calendar,
     /// after waiting for its first read when it has none yet. `false` for
     /// an account with no calendar, one that withholds it, and one whose
@@ -470,6 +502,16 @@ impl<A: Accounts> Invitations<A> {
             return Ok(None);
         };
         let also: Vec<Invitation> = events.collect();
+        // A guest's proposal of another time changes nothing about the event
+        // until the organizer takes it, so the stored version stays.
+        if invitation.method == Method::Counter {
+            return Ok(Some(Opened {
+                invitation,
+                also,
+                change: None,
+                answer: None,
+            }));
+        }
         // An invitation with no UID is one nothing can be matched against,
         // and answering it would write over every other such event.
         if invitation.uid.trim().is_empty() {
@@ -481,7 +523,7 @@ impl<A: Accounts> Invitations<A> {
             }));
         }
         let mut seen = row(&invitation, message_id);
-        let uid = invitation.uid.clone();
+        let uid = seen.uid.clone();
         let sequence = invitation.sequence;
         let (change, answer) = self
             .db
@@ -566,9 +608,9 @@ impl<A: Accounts> Invitations<A> {
                 .await;
             }
             if sent.told != Told::Nobody {
-                let uid = invitation.uid.clone();
+                let key = answered_key(invitation, scope);
                 self.db
-                    .write(move |c| store::answer(c, account_id, &uid, answer))
+                    .write(move |c| store::answer(c, account_id, &key, answer))
                     .await?;
             }
             return Ok(sent);
@@ -625,9 +667,9 @@ impl<A: Accounts> Invitations<A> {
         // A mailed reply leaves the copy alone: the provider's calendar
         // has not changed.
         if sent.told != Told::Nobody {
-            let uid = invitation.uid.clone();
+            let key = answered_key(invitation, scope);
             self.db
-                .write(move |c| store::answer(c, account_id, &uid, answer))
+                .write(move |c| store::answer(c, account_id, &key, answer))
                 .await?;
         }
         Ok(sent)
@@ -769,7 +811,11 @@ impl<A: Accounts> Invitations<A> {
                     title: row.title.clone(),
                 };
                 calendar_store::enqueue_answer(c, account_id, &row.calendar, &row.id, &queued)?;
-                store::answer(c, account_id, &row.uid, answer)
+                let key = match scope {
+                    RepeatScope::This => occurrence_key(&row.uid, Some(picked.original_start), ""),
+                    _ => row.uid.clone(),
+                };
+                store::answer(c, account_id, &key, answer)
             })
             .await?;
         Ok(())
@@ -1090,10 +1136,43 @@ fn organizer_of(invitation: &Invitation) -> Option<Address> {
         .filter(|who| !who.email.trim().is_empty())
 }
 
+/// The key of a stored row: the UID, and for one date of a series the date
+/// too, by its instant when this app could work it out and as written
+/// otherwise. The series' row, and a one-off event's, is the UID alone.
+fn occurrence_key(uid: &str, at: Option<EpochMillis>, written: &str) -> String {
+    match at {
+        Some(at) => format!("{uid}\u{1f}{at}"),
+        None if written.is_empty() => uid.to_string(),
+        None => format!("{uid}\u{1f}{written}"),
+    }
+}
+
+/// The row an invitation is read into.
+fn key_of(invitation: &Invitation) -> String {
+    match &invitation.occurrence {
+        Some(occurrence) => occurrence_key(&invitation.uid, occurrence.at, &occurrence.written),
+        None => invitation.uid.clone(),
+    }
+}
+
+/// The row an answer of `scope` to `invitation` is kept on: the series'
+/// own for All Events, the date's for This Event.
+fn answered_key(invitation: &Invitation, scope: Scope) -> String {
+    match scope {
+        Scope::Occurrence => key_of(invitation),
+        Scope::Series => invitation.uid.clone(),
+    }
+}
+
 /// The row to store for an invitation that just arrived.
 fn row(invitation: &Invitation, message_id: &str) -> store::Saved {
     store::Saved {
-        uid: invitation.uid.clone(),
+        uid: key_of(invitation),
+        organizer: invitation
+            .organizer
+            .as_ref()
+            .map(|who| who.email.to_ascii_lowercase())
+            .unwrap_or_default(),
         sequence: invitation.sequence,
         starts_at: invitation.when.as_ref().and_then(When::starts_at),
         all_day: invitation.when.as_ref().is_some_and(When::all_day),
@@ -1122,6 +1201,11 @@ fn change_of(row: &store::Saved) -> Option<Change> {
 /// What `seen` changes about the version the store holds.
 fn compare(held: Option<&store::Saved>, seen: &store::Saved) -> Option<Change> {
     let held = held?;
+    // A version from anyone but the organizer says nothing about the event.
+    if !held.organizer.is_empty() && !seen.organizer.is_empty() && held.organizer != seen.organizer
+    {
+        return None;
+    }
     if seen.cancelled && !held.cancelled {
         return Some(Change::Cancelled);
     }
