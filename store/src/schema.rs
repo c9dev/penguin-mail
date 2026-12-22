@@ -1484,7 +1484,11 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
     aside.push(".restoring");
     let aside = PathBuf::from(aside);
     std::fs::copy(copy, &aside)?;
-    std::fs::File::open(&aside)?.sync_all()?;
+    // Windows flushes only a file opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&aside)?
+        .sync_all()?;
     std::fs::rename(&aside, path)?;
     mark_tally_stale(path).map_err(io::Error::other)
 }

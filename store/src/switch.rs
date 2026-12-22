@@ -333,7 +333,9 @@ pub fn adopt_jmap(
         // the server's.
         for table in ["contact_addresses", "contacts"] {
             conn.execute(
-                &format!("DELETE FROM {table} WHERE account_id = ?1 AND resource NOT LIKE 'local/%'"),
+                &format!(
+                    "DELETE FROM {table} WHERE account_id = ?1 AND resource NOT LIKE 'local/%'"
+                ),
                 params![account_id],
             )?;
         }

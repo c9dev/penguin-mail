@@ -57,7 +57,9 @@ impl<A: Accounts> MailActions<A> {
                     .unwrap_or(true)
             };
             if applied.is_empty() && !held {
-                tracing::warn!("a reminder came due for a conversation this computer lacks; will retry");
+                tracing::warn!(
+                    "a reminder came due for a conversation this computer lacks; will retry"
+                );
                 continue;
             }
             let newest = self

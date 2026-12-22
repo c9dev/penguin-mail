@@ -348,7 +348,12 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             id.get(..prefix.len())
                 .is_some_and(|head| head.eq_ignore_ascii_case(&prefix))
         };
-        let others = || known.folders.iter().filter(|f| !f.id.eq_ignore_ascii_case("INBOX"));
+        let others = || {
+            known
+                .folders
+                .iter()
+                .filter(|f| !f.id.eq_ignore_ascii_case("INBOX"))
+        };
         let inside = others().next().is_some() && others().all(|f| starts(&f.id));
         match inside && !starts(&name) && !name.eq_ignore_ascii_case("INBOX") {
             true => format!("{prefix}{name}"),

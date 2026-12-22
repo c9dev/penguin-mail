@@ -223,6 +223,26 @@ async fn a_move_cut_off_after_its_copy_does_not_copy_the_message_again() {
     );
 }
 
+/// The connection drops before the copy, and Archive already holds another
+/// message with the same Message-ID. It is no copy of this one, so the
+/// retry must copy before it takes the message out of the Inbox.
+#[tokio::test]
+async fn a_message_already_in_archive_does_not_pass_for_the_copy_of_a_cut_off_move() {
+    let imap = offering(|c| c.moves = false);
+    imap.deliver_flagged("Archive", &message("a", "Older", ""), &[], days_ago(3));
+    let (h, thread) = one_message_on(imap).await;
+    h.imap.fail_on("copy", ImapError::Network("reset".into()));
+
+    archive(&h, &thread).await;
+
+    assert_eq!(
+        undeleted(&h, "Archive").await,
+        [1, 2],
+        "the message arrived"
+    );
+    assert!(undeleted(&h, "INBOX").await.is_empty());
+}
+
 /// The server moved the message and the answer was lost, so the retry
 /// finds nothing in the source. The stored message must still follow.
 #[tokio::test]

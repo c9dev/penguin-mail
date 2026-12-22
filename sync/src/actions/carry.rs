@@ -208,7 +208,10 @@ impl<A: Accounts> MailActions<A> {
                 "That account cannot take its mail back, so this move cannot be undone.",
             )));
         }
-        let copies = match source.copies_to_carry(target, from.of(target.account_id)).await {
+        let copies = match source
+            .copies_to_carry(target, from.of(target.account_id))
+            .await
+        {
             Ok(copies) => copies,
             Err(err) => return Err(failed(err.to_string())),
         };

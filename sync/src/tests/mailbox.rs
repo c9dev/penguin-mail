@@ -2369,8 +2369,12 @@ async fn paging_junk_over_two_accounts_repeats_no_row_and_leaves_none_out() {
     let other = super::carry::other(&h).await;
     let now = now_millis();
     for n in 0..60 {
-        h.fake
-            .seed(meta(&format!("a{n}"), &format!("ta{n}"), now - n, &["SPAM"]));
+        h.fake.seed(meta(
+            &format!("a{n}"),
+            &format!("ta{n}"),
+            now - n,
+            &["SPAM"],
+        ));
         other.fake.seed(meta(
             &format!("b{n}"),
             &format!("tb{n}"),
