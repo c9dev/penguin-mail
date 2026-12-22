@@ -416,3 +416,19 @@ async fn a_missing_draft_on_a_later_try_says_it_may_have_been_sent() {
         rows[0].problem
     );
 }
+
+/// The connection drops after the server answered APPEND and before it
+/// answers the SELECT that checks the copy. The draft is on the server,
+/// so the save must say where, not fail and file it again.
+#[tokio::test]
+async fn a_draft_whose_check_failed_after_the_append_is_still_named() {
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    h.imap
+        .fail_on("select Drafts", ImapError::Network("reset".into()));
+
+    let saved = h.sync.save_draft(draft("one"), None, None).await;
+
+    assert!(saved.is_ok(), "{saved:?}");
+    assert_eq!(undeleted(&h, "Drafts").await.len(), 1);
+}
