@@ -434,7 +434,7 @@ public final class Conversation {
     }
 
     /// Marks `url` as an attachment from email, as Mail does.
-    nonisolated static func quarantine(_ url: URL) {
+    nonisolated public static func quarantine(_ url: URL) {
         var values = URLResourceValues()
         values.quarantineProperties = [
             "LSQuarantineType": "LSQuarantineTypeEmailAttachment",

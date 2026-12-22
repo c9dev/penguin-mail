@@ -153,6 +153,8 @@ struct PicturesTests {
         let copy = try #require(shown)
         #expect(copy != url, "a copy, not the file the writer picked")
         #expect(try String(contentsOf: copy, encoding: .utf8) == "as attached")
+        let marked = try copy.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
+        #expect(marked?["LSQuarantineType"] as? String == "LSQuarantineTypeEmailAttachment")
         closed?()
         try await until("the copy goes") { !FileManager.default.fileExists(atPath: copy.path) }
         await model.previewAttachment(at: 5)

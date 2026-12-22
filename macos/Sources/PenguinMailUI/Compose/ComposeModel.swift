@@ -1036,7 +1036,12 @@ public final class ComposeModel {
         }
         switch shown {
         case .file(let path):
-            quickLook(URL(fileURLWithPath: path)) {
+            // A draft's file may have come by mail, as a forwarded
+            // message's does, so the copy is marked as one, as a
+            // conversation's are: Open With then asks before running it.
+            let copy = URL(fileURLWithPath: path)
+            Conversation.quarantine(copy)
+            quickLook(copy) {
                 Task { try? await mail.forgetDraftPreview(composer: composer, path: path) }
             }
         case .failed(let line):
