@@ -131,6 +131,7 @@ extension MainModel: MessageMenuHost {
         case .markUnread: await perform(.markUnread, on: one)
         case .flag, .unflag: await perform(.toggleFlag, on: one)
         case .label, .moveToFolder: await beginFiling(on: one)
+        case .tags: await beginFiling(on: one, tags: true)
         case .export: await conversation.exportMessage(messageId)
         case .createRule: await createRule(of: one)
         default: break

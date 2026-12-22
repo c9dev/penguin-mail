@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app, an Outlook account's mail has a Tags button over the conversation and Tags in a message's menu, to put a tag on or take it off.
 - The Mac app's Rules settings have Run Rule Now and Run All Rules Now: pick a folder, see what would change, run, and Undo.
 - The Mac app's Format menu has Remove Quoted Text, which takes a reply's quote out of the message, with Undo to put it back.
 - In the Mac app's composer, a forward shows the original message under your words, as it will go out, and Do Not Forward the Original takes it out, with Undo to bring it back.

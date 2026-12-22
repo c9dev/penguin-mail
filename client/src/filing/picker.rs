@@ -37,6 +37,9 @@ pub struct PickRow {
     pub mark: Mark,
     /// A row the mail already sits in cannot take it again.
     pub enabled: bool,
+    /// A tag's color, for the dot beside its name; labels and folders
+    /// show none in the picker.
+    pub color: Option<String>,
 }
 
 /// What choosing a row comes to.
@@ -248,6 +251,7 @@ pub fn open(input: &Input<'_>) -> Picker {
                         id: name,
                         mark,
                         enabled: true,
+                        color: None,
                     },
                     hidden: false,
                 }
@@ -319,6 +323,66 @@ pub fn open(input: &Input<'_>) -> Picker {
                     id: label.id,
                     mark,
                     enabled,
+                    color: None,
+                },
+            }
+        })
+        .collect();
+    picker
+}
+
+/// The Tags picker for mail from `accounts`, `targets` conversations or
+/// messages, of which `carried` counts those holding each tag by id. Tags
+/// are an Outlook account's colored categories: one goes on or comes off,
+/// and none is made here, since Outlook makes them.
+pub fn tags(
+    accounts: &[AccountId],
+    targets: usize,
+    labels: &dyn Fn(AccountId) -> Vec<Label>,
+    carried: &HashMap<String, usize>,
+) -> Picker {
+    let mut accounts = accounts.to_vec();
+    accounts.sort_unstable();
+    accounts.dedup();
+    let mut picker = Picker {
+        filing: Filing::Labels,
+        title: gettext("Tags"),
+        // An account holds a handful of tags, so the picker has no search.
+        placeholder: String::new(),
+        no_match: Filing::Labels.no_match(),
+        across: false,
+        message: None,
+        move_to_inbox: None,
+        new_item: None,
+        entries: Vec::new(),
+        searches_all: false,
+    };
+    let [account] = accounts.as_slice() else {
+        picker.message = Some(gettext("Select mail from one account to tag it."));
+        return picker;
+    };
+    let mut tags: Vec<Label> = labels(*account)
+        .into_iter()
+        .filter(|l| l.kind == LabelKind::Tag)
+        .collect();
+    if tags.is_empty() {
+        picker.message = Some(gettext("This account has no tags yet. Make one in Outlook."));
+        return picker;
+    }
+    tags.sort_by_key(|l| l.name.to_lowercase());
+    picker.entries = tags
+        .into_iter()
+        .map(|tag| {
+            let mark = mark_of(carried.get(&tag.id).copied().unwrap_or(0), targets);
+            Entry {
+                hidden: false,
+                row: PickRow {
+                    spoken: label_row_name(&tag.name, mark),
+                    name: tag.name,
+                    id: tag.id,
+                    mark,
+                    enabled: true,
+                    color: tag.color,
                 },
             }
         })
@@ -404,6 +468,40 @@ mod tests {
             kind: LabelKind::User,
             color: None,
         }
+    }
+
+    #[test]
+    fn the_tags_picker_lists_one_accounts_tags_with_their_marks_and_colors() {
+        let tag = |id: &str, color: &str| Label {
+            kind: LabelKind::Tag,
+            color: Some(color.into()),
+            ..label(id)
+        };
+        let held = |_: AccountId| vec![label("Work"), tag("red", "#e01b24"), tag("Blue", "#3584e4")];
+        let carried = HashMap::from([("red".to_string(), 2), ("Blue".to_string(), 1)]);
+        let picker = tags(&[1, 1], 2, &held, &carried);
+        assert_eq!(picker.title, "Tags");
+        assert_eq!(picker.message, None);
+        assert!(picker.placeholder.is_empty(), "no search for a few tags");
+        assert!(picker.new_item.is_none() && picker.move_to_inbox.is_none());
+        let rows = picker.find("");
+        let names: Vec<_> = rows.iter().map(|r| r.name.as_str()).collect();
+        assert_eq!(names, ["Blue", "red"], "tags only, by name");
+        assert_eq!(rows[0].mark, Mark::Mixed);
+        assert_eq!(rows[1].mark, Mark::On);
+        assert_eq!(rows[1].spoken, "red, on this mail");
+        assert_eq!(rows[1].color.as_deref(), Some("#e01b24"));
+        assert_eq!(choice(picker.filing, rows[1].mark), Choice::Remove);
+        assert_eq!(choice(picker.filing, rows[0].mark), Choice::Add);
+
+        let across = tags(&[1, 2], 2, &held, &carried);
+        assert_eq!(across.message.as_deref(), Some("Select mail from one account to tag it."));
+        assert!(across.find("").is_empty());
+        let none = tags(&[1], 1, &|_| vec![label("Work")], &HashMap::new());
+        assert_eq!(
+            none.message.as_deref(),
+            Some("This account has no tags yet. Make one in Outlook.")
+        );
     }
 
     fn folder_label(id: &str, role: Option<Role>) -> Label {

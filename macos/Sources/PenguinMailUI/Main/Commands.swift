@@ -273,6 +273,10 @@ struct MainToolbar: ToolbarContent {
             .disabled(!model.commands.isOn(.flagColor))
             .help(tr("Flag Color"))
             .accessibilityLabel(tr("Flag Color"))
+            // Only mail of an account with tags offers them, as in GTK.
+            if model.commands.isOn(.tag) || model.filingTags {
+                TagsButton(model: model)
+            }
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {

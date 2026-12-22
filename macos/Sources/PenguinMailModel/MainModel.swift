@@ -190,18 +190,21 @@ public final class MainModel {
 
     /// The label or folder picker, while one is open.
     public private(set) var filing: LabelPickerModel?
+    /// The picker open is the Tags one, which shows under the Tags button.
+    public private(set) var filingTags = false
     /// A ticket for each opening, so a picker that comes after the person
     /// asked for another, or closed the window, is let go.
     @ObservationIgnored private var filingTicket = 0
 
-    /// Opens the picker for `key`, or the selection.
-    public func beginFiling(on key: ThreadKey? = nil) async {
+    /// Opens the picker for `key`, or the selection: of labels or folders,
+    /// or of an Outlook account's tags when `tags`.
+    public func beginFiling(on key: ThreadKey? = nil, tags: Bool = false) async {
         endFiling()
         filingTicket += 1
         let mine = filingTicket
         guard let from = mailbox else { return }
         let keys = targets(for: key)
-        guard let opened = await LabelPickerModel.open(mail: mail, keys: keys, from: from) else { return }
+        guard let opened = await LabelPickerModel.open(mail: mail, keys: keys, from: from, tags: tags) else { return }
         guard !closed, filingTicket == mine else {
             opened.stop()
             return
@@ -217,6 +220,7 @@ public final class MainModel {
             }
         }
         opened.finished = { [weak self] in self?.endFiling() }
+        filingTags = tags
         filing = opened
         await opened.load()
     }

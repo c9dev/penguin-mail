@@ -272,7 +272,7 @@ msgstr "Mở Penguin Mail"
 msgid "New Message"
 msgstr "Thư mới"
 
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2874 app/src/ui/window.rs:3642
+#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2874 app/src/ui/window.rs:3632
 msgid "Check for Mail"
 msgstr "Kiểm tra thư"
 
@@ -290,7 +290,7 @@ msgstr "Điểm mới trong {version}"
 msgid "Check for Updates"
 msgstr "Kiểm tra bản cập nhật"
 
-#: app/src/tray.rs:258 app/src/ui/window.rs:3664
+#: app/src/tray.rs:258 app/src/ui/window.rs:3654
 msgid "Quit"
 msgstr "Thoát"
 
@@ -318,7 +318,7 @@ msgstr "Ghi công"
 msgid "Icon sets and their licenses"
 msgstr "Bộ biểu tượng và giấy phép của chúng"
 
-#: app/src/ui/about.rs:288 app/src/ui/window.rs:3662
+#: app/src/ui/about.rs:288 app/src/ui/window.rs:3652
 msgid "About Penguin Mail"
 msgstr "Giới thiệu Penguin Mail"
 
@@ -815,13 +815,13 @@ msgstr "Bộ lọc, bí danh và trả lời tự động không có sẵn theo 
 msgid "Choose a Model"
 msgstr "Chọn mô hình"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3781
-#: app/src/ui/window.rs:3782
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3771
+#: app/src/ui/window.rs:3772
 msgid "Detach"
 msgstr "Tách cửa sổ"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:4626
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:4616
 #: app/src/ui/window/cards.rs:361
 msgid "Close"
 msgstr "Đóng"
@@ -950,7 +950,7 @@ msgstr "Sửa {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1876
 #: app/src/ui/composer/mod.rs:2603 app/src/ui/composer/recipients.rs:568
 #: app/src/ui/contacts/editor.rs:694 app/src/ui/sender_prefs.rs:192
-#: app/src/ui/window.rs:3372
+#: app/src/ui/window.rs:3362
 msgid "Remove"
 msgstr "Xóa"
 
@@ -2125,7 +2125,7 @@ msgstr "Tắt lời nhắc"
 msgid "Original Color"
 msgstr "Màu ban đầu"
 
-#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3623
+#: app/src/ui/calendar/sidebar.rs:1227 app/src/ui/window.rs:3613
 msgid "Refresh"
 msgstr "Làm mới"
 
@@ -2876,7 +2876,7 @@ msgstr "Xóa {name} khỏi {account}"
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:535
 #: app/src/ui/sidebar.rs:597 app/src/ui/sidebar.rs:957
-#: app/src/ui/window.rs:3643
+#: app/src/ui/window.rs:3633
 msgid "Contacts"
 msgstr "Danh bạ"
 
@@ -3079,7 +3079,7 @@ msgid "Export…"
 msgstr "Xuất…"
 
 #: app/src/ui/conversation.rs:173 app/src/ui/conversation.rs:558
-#: app/src/ui/window.rs:3653
+#: app/src/ui/window.rs:3643
 msgid "Customize Toolbar…"
 msgstr "Tùy chỉnh thanh công cụ…"
 
@@ -3590,7 +3590,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Cho phép Ẩn email của tôi"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:3880
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:3870
 msgid "Add an account first"
 msgstr "Thêm tài khoản trước"
 
@@ -4240,7 +4240,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Thông báo trước mỗi sự kiện, theo thời gian do sự kiện hoặc lịch đặt"
 
-#: app/src/ui/preferences.rs:558 app/src/ui/window.rs:3627
+#: app/src/ui/preferences.rs:558 app/src/ui/window.rs:3617
 msgid "Show Declined Events"
 msgstr "Hiện sự kiện đã từ chối"
 
@@ -4680,7 +4680,7 @@ msgstr ""
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3660
+#: app/src/ui/window.rs:3650
 msgid "Preferences"
 msgstr "Tùy chọn"
 
@@ -5358,7 +5358,7 @@ msgstr "Trả lời tự động…"
 msgid "Rules…"
 msgstr "Quy tắc…"
 
-#: app/src/ui/sidebar.rs:2785 app/src/ui/window.rs:3646
+#: app/src/ui/sidebar.rs:2785 app/src/ui/window.rs:3636
 msgid "Hide My Email…"
 msgstr "Ẩn email của tôi…"
 
@@ -6023,7 +6023,7 @@ msgstr "Không thể tải thư: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "Đã thêm {account}. Đang tải thư…"
 
-#: app/src/ui/window.rs:302 app/src/ui/window.rs:2991
+#: app/src/ui/window.rs:302 app/src/ui/window.rs:2981
 msgid "{account} is signed in again."
 msgstr "{account} đã đăng nhập lại."
 
@@ -6055,46 +6055,38 @@ msgstr "Chuyển vào Hộp thư đến"
 msgid "Search all folders"
 msgstr "Tìm trong tất cả thư mục"
 
-#: app/src/ui/window.rs:2663
-msgid "Select mail from one account to tag it."
-msgstr "Chọn thư từ một tài khoản để gắn thẻ."
-
-#: app/src/ui/window.rs:2675
-msgid "This account has no tags yet. Make one in Outlook."
-msgstr "Tài khoản này chưa có thẻ. Tạo thẻ trong Outlook."
-
-#: app/src/ui/window.rs:2796
+#: app/src/ui/window.rs:2786
 msgid "Add an account to reply or forward"
 msgstr "Thêm tài khoản để trả lời hoặc chuyển tiếp"
 
-#: app/src/ui/window.rs:2862
+#: app/src/ui/window.rs:2852
 msgid "Could not include {file}: {reason}"
 msgstr "Không thể thêm {file}: {reason}"
 
-#: app/src/ui/window.rs:3148
+#: app/src/ui/window.rs:3138
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Bản Penguin Mail này được xây dựng không có chức năng đăng nhập Microsoft."
 
-#: app/src/ui/window.rs:3162
+#: app/src/ui/window.rs:3152
 msgid "Continue in your browser"
 msgstr "Tiếp tục trong trình duyệt"
 
-#: app/src/ui/window.rs:3212
+#: app/src/ui/window.rs:3202
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr ""
 "Bản Penguin Mail này được xây dựng không có chức năng đăng nhập Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3215
+#: app/src/ui/window.rs:3205
 msgid "Set up your own Google project"
 msgstr "Thiết lập dự án Google của riêng bạn"
 
-#: app/src/ui/window.rs:3234
+#: app/src/ui/window.rs:3224
 msgid "Get a Release"
 msgstr "Tải bản phát hành"
 
-#: app/src/ui/window.rs:3358
+#: app/src/ui/window.rs:3348
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6102,88 +6094,88 @@ msgstr ""
 "Không thể kiểm tra các thư máy chủ đang giữ để gửi sau, nên tài khoản "
 "{account} được giữ lại: {reason}"
 
-#: app/src/ui/window.rs:3369
+#: app/src/ui/window.rs:3359
 msgid "Remove {account}?"
 msgstr "Xóa {account}?"
 
-#: app/src/ui/window.rs:3388
+#: app/src/ui/window.rs:3378
 msgid "Remove Anyway"
 msgstr "Vẫn xóa"
 
-#: app/src/ui/window.rs:3401
+#: app/src/ui/window.rs:3391
 msgid "Removed {account}"
 msgstr "Đã xóa {account}"
 
-#: app/src/ui/window.rs:3403
+#: app/src/ui/window.rs:3393
 msgid "Could not remove {account}: {reason}"
 msgstr "Không thể xóa {account}: {reason}"
 
-#: app/src/ui/window.rs:3636 app/src/ui/window.rs:3734
+#: app/src/ui/window.rs:3626 app/src/ui/window.rs:3724
 msgid "Assistant"
 msgstr "Trợ lý"
 
-#: app/src/ui/window.rs:3644
+#: app/src/ui/window.rs:3634
 msgid "Add Account…"
 msgstr "Thêm tài khoản…"
 
-#: app/src/ui/window.rs:3645
+#: app/src/ui/window.rs:3635
 msgid "New Smart Mailbox…"
 msgstr "Hộp thư thông minh mới…"
 
-#: app/src/ui/window.rs:3657
+#: app/src/ui/window.rs:3647
 msgid "Customize Mailboxes…"
 msgstr "Tùy chỉnh hộp thư…"
 
-#: app/src/ui/window.rs:3661 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3651 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Phím tắt"
 
-#: app/src/ui/window.rs:3663
+#: app/src/ui/window.rs:3653
 msgid "Donate"
 msgstr "Quyên góp"
 
-#: app/src/ui/window.rs:3670 app/src/ui/window.rs:3672
+#: app/src/ui/window.rs:3660 app/src/ui/window.rs:3662
 msgid "Main Menu"
 msgstr "Trình đơn chính"
 
-#: app/src/ui/window.rs:3746 app/src/ui/window.rs:3747
+#: app/src/ui/window.rs:3736 app/src/ui/window.rs:3737
 msgid "Dock"
 msgstr "Gắn lại"
 
-#: app/src/ui/window.rs:3827
+#: app/src/ui/window.rs:3817
 msgid "Open a conversation first."
 msgstr "Hãy mở một cuộc hội thoại trước."
 
-#: app/src/ui/window.rs:3881
+#: app/src/ui/window.rs:3871
 msgid "Add a mail account first"
 msgstr "Thêm tài khoản thư trước"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4202
+#: app/src/ui/window.rs:4192
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Lịch và danh bạ của {account} đã được kết nối."
 
-#: app/src/ui/window.rs:4318
+#: app/src/ui/window.rs:4308
 msgid "Open a message from the person first"
 msgstr "Mở thư từ người đó trước"
 
-#: app/src/ui/window.rs:4508
+#: app/src/ui/window.rs:4498
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/window.rs:4510 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4500 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Khởi động lại"
 
-#: app/src/ui/window.rs:4575
+#: app/src/ui/window.rs:4565
 msgid "Show Rules"
 msgstr "Hiện quy tắc"
 
-#: app/src/ui/window.rs:4601
+#: app/src/ui/window.rs:4591
 msgid "Messages That Will Not Download"
 msgstr "Thư không thể tải"
 
-#: app/src/ui/window.rs:4603
+#: app/src/ui/window.rs:4593
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -10923,14 +10915,22 @@ msgstr "Xóa “{name}”?"
 msgid "Deleted “{name}”"
 msgstr "Đã xóa “{name}”"
 
-#: client/src/filing/picker.rs:60
+#: client/src/filing/picker.rs:63
 msgid "{label}, on this mail"
 msgstr "{label}, trên thư này"
 
-#: client/src/filing/picker.rs:62
+#: client/src/filing/picker.rs:65
 #, fuzzy
 msgid "{label}, on some of this mail"
 msgstr "{label}, trên thư này"
+
+#: client/src/filing/picker.rs:361
+msgid "Select mail from one account to tag it."
+msgstr "Chọn thư từ một tài khoản để gắn thẻ."
+
+#: client/src/filing/picker.rs:369
+msgid "This account has no tags yet. Make one in Outlook."
+msgstr "Tài khoản này chưa có thẻ. Tạo thẻ trong Outlook."
 
 #: client/src/find.rs:72
 msgid "No matches"
@@ -16207,7 +16207,7 @@ msgstr "Đang đọc trang…"
 msgid "Categories"
 msgstr "Phân loại người gửi"
 
-#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:134
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
 #, fuzzy
 msgid "Create “{name}”"
 msgstr "Đã tạo “{name}”"

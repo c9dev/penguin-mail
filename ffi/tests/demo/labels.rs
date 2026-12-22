@@ -330,3 +330,83 @@ fn closing_the_picker_drops_its_rows() {
         running.mail.close();
     }
 }
+
+fn open_tags(
+    running: &mut Running,
+    keys: Vec<ThreadKey>,
+    from: MailboxKey,
+) -> (Arc<LabelPickerHandle>, LabelPickerData) {
+    let mail = Arc::clone(&running.mail);
+    let handle = running
+        .wait(30, mail.open_tag_picker(keys, from))
+        .expect("the tags picker opens");
+    let h = Arc::clone(&handle);
+    let data = running
+        .wait(30, async move { h.rows().await })
+        .unwrap()
+        .expect("the rows arrive");
+    (handle, data)
+}
+
+/// Picks the tag `id` on `row`, then opens the Tags picker again until it
+/// shows `then`: an action answers once it has started, and the store
+/// changes after.
+fn pick_tag(running: &mut Running, row: &ThreadKey, from: &MailboxKey, id: &str, then: PickMarkKind) {
+    let (picker, _) = open_tags(running, vec![row.clone()], from.clone());
+    let (p, id) = (Arc::clone(&picker), id.to_string());
+    let picked = id.clone();
+    running
+        .wait(30, async move { p.pick(picked, None).await })
+        .unwrap();
+    picker.close();
+    let limit = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    loop {
+        let (picker, data) = open_tags(running, vec![row.clone()], from.clone());
+        picker.close();
+        if data.rows.iter().any(|r| r.id == id && r.mark == then) {
+            return;
+        }
+        assert!(std::time::Instant::now() < limit, "{id} never became {then:?}: {data:?}");
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn the_tags_picker_puts_an_outlook_tag_on_and_takes_it_off() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let all = accounts(&mut running);
+        let outlook = all
+            .iter()
+            .find(|(_, email)| email.ends_with("@outlook.com"))
+            .expect("the demo's Outlook account")
+            .0;
+        let gmail = all.iter().find(|(id, _)| *id != outlook).unwrap().0;
+        let (inbox, row) = first_row(&mut running, outlook);
+        let (picker, data) = open_tags(&mut running, vec![row.clone()], inbox.clone());
+        picker.close();
+        assert_eq!(data.title, "Tags");
+        assert_eq!(data.message, None, "{mode:?}");
+        assert!(data.new_item.is_none(), "Outlook makes tags");
+        let tag = data
+            .rows
+            .iter()
+            .find(|r| r.mark == PickMarkKind::Off)
+            .cloned()
+            .expect("a tag not yet on the mail");
+        assert!(tag.color.is_some(), "{mode:?}: {tag:?}");
+        pick_tag(&mut running, &row, &inbox, &tag.id, PickMarkKind::On);
+        pick_tag(&mut running, &row, &inbox, &tag.id, PickMarkKind::Off);
+
+        let (_, other) = first_row(&mut running, gmail);
+        let (picker, data) = open_tags(&mut running, vec![row, other], inbox);
+        picker.close();
+        assert_eq!(
+            data.message.as_deref(),
+            Some("Select mail from one account to tag it."),
+            "{mode:?}"
+        );
+        running.mail.close();
+    }
+}

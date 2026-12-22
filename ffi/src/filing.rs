@@ -38,6 +38,9 @@ static NEXT_PICKER: AtomicU64 = AtomicU64::new(0);
 pub(crate) struct OpenPicker {
     keys: Vec<ThreadKey>,
     from: MailboxKey,
+    /// The Tags picker, of an Outlook account's tags, rather than labels
+    /// or folders.
+    tags: bool,
     closed: Cell<bool>,
     /// The picker as `rows` last worked it out.
     picker: RefCell<Option<Picker>>,
@@ -73,6 +76,8 @@ pub struct LabelPickRow {
     pub mark: PickMarkKind,
     /// A row the mail already sits in cannot take it again.
     pub enabled: bool,
+    /// A tag's color, "#rrggbb", for the dot beside its name.
+    pub color: Option<String>,
 }
 
 impl From<picker::PickRow> for LabelPickRow {
@@ -83,6 +88,7 @@ impl From<picker::PickRow> for LabelPickRow {
             spoken: row.spoken,
             mark: row.mark.into(),
             enabled: row.enabled,
+            color: row.color,
         }
     }
 }
@@ -147,7 +153,17 @@ impl PenguinMail {
         keys: Vec<ThreadKey>,
         from: MailboxKey,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
-        self.open_label_picker_with(keys, from, None).await
+        self.open_label_picker_with(keys, from, false, None).await
+    }
+
+    /// Opens the Tags picker for `keys`, picked from `from`: the tags of
+    /// their Outlook account, each put on or taken off by `pick`.
+    pub async fn open_tag_picker(
+        self: Arc<Self>,
+        keys: Vec<ThreadKey>,
+        from: MailboxKey,
+    ) -> Result<Arc<LabelPickerHandle>, FfiError> {
+        self.open_label_picker_with(keys, from, true, None).await
     }
 }
 
@@ -161,13 +177,14 @@ impl PenguinMail {
         from: MailboxKey,
         hold: Arc<dyn LabelPickerHold>,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
-        self.open_label_picker_with(keys, from, Some(hold)).await
+        self.open_label_picker_with(keys, from, false, Some(hold)).await
     }
 
     async fn open_label_picker_with(
         self: Arc<Self>,
         keys: Vec<ThreadKey>,
         from: MailboxKey,
+        tags: bool,
         hold: Option<Holding>,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
         let key = NEXT_PICKER.fetch_add(1, Ordering::Relaxed);
@@ -180,6 +197,7 @@ impl PenguinMail {
                     Rc::new(OpenPicker {
                         keys,
                         from,
+                        tags,
                         closed: Cell::new(false),
                         picker: RefCell::default(),
                         #[cfg(feature = "fake")]
@@ -431,10 +449,13 @@ async fn work_out(owned: &Rc<Owned>, open: &OpenPicker) -> Result<Picker, FfiErr
         unique.dedup();
         unique.len() > 1
     };
-    let carried = carried(owned, &targets, &labels, across).await;
+    let carried = carried(owned, &targets, &labels, across && !open.tags).await;
     let offers =
         |id: AccountId| offers_for(owned.core.account(id).as_ref().map(|sync| sync.services()));
     let labels_of = |id: AccountId| labels.get(&id).cloned().unwrap_or_default();
+    if open.tags {
+        return Ok(picker::tags(&accounts, targets.len(), &labels_of, &carried));
+    }
     let hidden_of = |id: AccountId| {
         let shown = shown.get(&id);
         labels_of(id)

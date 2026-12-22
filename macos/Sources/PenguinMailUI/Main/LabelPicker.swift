@@ -42,7 +42,8 @@ struct FilingButton: View {
         .help(title)
         .accessibilityLabel(title)
         .popover(
-            isPresented: Binding(get: { model.filing != nil }, set: { if !$0 { model.endFiling() } }),
+            isPresented: Binding(
+                get: { model.filing != nil && !model.filingTags }, set: { if !$0 { model.endFiling() } }),
             arrowEdge: .bottom
         ) {
             if let picker = model.filing {
@@ -53,6 +54,37 @@ struct FilingButton: View {
 
     private var title: String {
         model.commands.title(.label, or: tr("Labels"))
+    }
+}
+
+/// The Tags button over the open conversation, shown for mail of an
+/// account with tags, an Outlook account's colored categories, and its
+/// picker in a popover under it. A message's menu opens the same one.
+struct TagsButton: View {
+    let model: MainModel
+
+    var body: some View {
+        Button {
+            Task { await model.beginFiling(tags: true) }
+        } label: {
+            Label(title, systemImage: "tag.circle")
+        }
+        .disabled(!model.commands.isOn(.tag))
+        .help(title)
+        .accessibilityLabel(title)
+        .popover(
+            isPresented: Binding(
+                get: { model.filing != nil && model.filingTags }, set: { if !$0 { model.endFiling() } }),
+            arrowEdge: .bottom
+        ) {
+            if let picker = model.filing {
+                LabelPicker(picker: picker)
+            }
+        }
+    }
+
+    private var title: String {
+        model.commands.title(.tag, or: tr("Tags"))
     }
 }
 
@@ -68,7 +100,9 @@ struct LabelPicker: View {
                 Text(data.title).font(.headline)
                 if let message = data.message {
                     Text(message).foregroundStyle(.secondary).frame(maxWidth: 240, alignment: .leading)
-                } else {
+                } else if !data.placeholder.isEmpty {
+                    // Rust leaves the placeholder empty where there is
+                    // nothing to search, as in the Tags picker.
                     TextField(data.placeholder, text: $text)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityLabel(data.placeholder)
@@ -87,6 +121,9 @@ struct LabelPicker: View {
                                 Image(systemName: Self.symbol(row.mark))
                                     .opacity(row.mark == .off ? 0 : 1)
                                     .frame(width: 16)
+                                if let color = row.color {
+                                    Circle().fill(Color(hex: color)).frame(width: 10, height: 10)
+                                }
                                 Text(row.name)
                                 Spacer()
                             }

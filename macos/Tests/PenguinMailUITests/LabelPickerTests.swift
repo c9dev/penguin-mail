@@ -67,6 +67,25 @@ struct LabelPickerTests {
         }
     }
 
+    @Test func theTagsPickerPutsAnOutlookTagOn() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let outlook = try #require(try await mail.accounts().first { $0.email.hasSuffix("@outlook.com") })
+        try await until("an Outlook row") { model.rows.contains { $0.key.account == outlook.id } }
+        let row = try #require(model.rows.first { $0.key.account == outlook.id })
+        await model.beginFiling(on: row.key, tags: true)
+        let picker = try #require(model.filing)
+        #expect(model.filingTags)
+        try await until("the rows") { picker.data != nil }
+        #expect(picker.data?.title == "Tags")
+        #expect(picker.data?.newItem == nil, "Outlook makes tags")
+        let tag = try #require(picker.rows.first { $0.mark == .off })
+        #expect(tag.color != nil, "a tag's dot has its color")
+        await picker.pick(tag)
+        try await until("Rust's toast") { model.toast != nil }
+        #expect(model.filing == nil, "the picker closes after a pick")
+    }
+
     @Test func aDropOnTheArchiveMovesTheSelection() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
@@ -137,5 +156,19 @@ struct LabelPickerRenderTests {
                 size: CGSize(width: 260, height: 360))
             #expect(drawn > 300, "the picker draws its title and rows: \(drawn) inked pixels")
         }
+        let outlook = try #require(try await mail.accounts().first { $0.email.hasSuffix("@outlook.com") })
+        guard let row = model.rows.first(where: { $0.key.account == outlook.id }) else {
+            Issue.record("no Outlook row")
+            return
+        }
+        await model.beginFiling(on: row.key, tags: true)
+        let tags = try #require(model.filing)
+        while tags.data == nil {
+            if ContinuousClock.now > limit { Issue.record("no tags picker"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let drawn = try pictures.render(
+            LabelPicker(picker: tags), named: "picker-tags", dark: false, size: CGSize(width: 260, height: 360))
+        #expect(drawn > 300, "the tags picker draws its rows: \(drawn) inked pixels")
     }
 }

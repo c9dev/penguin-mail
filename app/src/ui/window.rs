@@ -2646,36 +2646,31 @@ impl MainWindow {
         follow: Option<Rc<ConversationView>>,
     ) -> gtk::Popover {
         let popover = gtk::Popover::new();
-        let accounts: HashSet<AccountId> = targets.iter().map(|t| t.account_id).collect();
-        let message = |text: &str| {
-            gtk::Label::builder()
-                .label(text)
-                .wrap(true)
-                .max_width_chars(28)
-                .margin_top(12)
-                .margin_bottom(12)
-                .margin_start(12)
-                .margin_end(12)
-                .build()
-        };
-        let Some(&account_id) = accounts.iter().next().filter(|_| accounts.len() == 1) else {
-            popover.set_child(Some(&message(&gettext(
-                "Select mail from one account to tag it.",
-            ))));
-            return popover;
-        };
-        let mut tags: Vec<Label> = self
-            .labels_of(account_id)
-            .into_iter()
-            .filter(|l| l.kind == mailrs_domain::LabelKind::Tag)
-            .collect();
-        tags.sort_by_key(|l| l.name.to_lowercase());
-        if tags.is_empty() {
-            popover.set_child(Some(&message(&gettext(
-                "This account has no tags yet. Make one in Outlook.",
-            ))));
+        let accounts: Vec<AccountId> = targets.iter().map(|t| t.account_id).collect();
+        // `applied` is known for one conversation alone; for more it is
+        // empty and every tag shows off.
+        let carried: HashMap<String, usize> = applied.into_iter().map(|id| (id, 1)).collect();
+        let picker = mailrs_client::filing::picker::tags(
+            &accounts,
+            targets.len(),
+            &|id| self.labels_of(id),
+            &carried,
+        );
+        if let Some(text) = &picker.message {
+            popover.set_child(Some(
+                &gtk::Label::builder()
+                    .label(text)
+                    .wrap(true)
+                    .max_width_chars(28)
+                    .margin_top(12)
+                    .margin_bottom(12)
+                    .margin_start(12)
+                    .margin_end(12)
+                    .build(),
+            ));
             return popover;
         }
+        let tags = picker.find("");
         let list = gtk::ListBox::builder()
             .css_classes(["navigation-sidebar"])
             .selection_mode(gtk::SelectionMode::None)
@@ -2685,7 +2680,7 @@ impl MainWindow {
             // The tick keeps its place at zero opacity when the tag is off,
             // so the dot and the name start at the same x on every row.
             let check = gtk::Image::from_icon_name("object-select-symbolic");
-            check.set_opacity(if applied.contains(&tag.id) { 1.0 } else { 0.0 });
+            check.set_opacity(if tag.mark == Mark::On { 1.0 } else { 0.0 });
             row.append(&check);
             row.append(&super::sidebar::tag_dot(tag.color.as_deref()));
             row.append(&gtk::Label::builder().label(&tag.name).xalign(0.0).build());
@@ -2695,7 +2690,7 @@ impl MainWindow {
                 .build();
             // The tick is drawn at zero opacity when the tag is off, which
             // says nothing out loud.
-            crate::ui::name(&row, &label_row_name(&tag.name, mark(applied.contains(&tag.id))));
+            crate::ui::name(&row, &tag.spoken);
             list.append(&row);
         }
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
@@ -2706,12 +2701,7 @@ impl MainWindow {
             pop.popdown();
             win.press_label(
                 targets.clone(),
-                filing_choice(
-                    Filing::Labels,
-                    &tag.id,
-                    &tag.name,
-                    applied.contains(&tag.id),
-                ),
+                filing_choice(Filing::Labels, &tag.id, &tag.name, tag.mark == Mark::On),
                 follow.as_ref(),
             );
         });

@@ -31,9 +31,15 @@ public final class LabelPickerModel: Identifiable {
         self.handle = handle
     }
 
-    /// Opens the picker for `keys` picked from `mailbox`.
-    public static func open(mail: PenguinMail, keys: [ThreadKey], from mailbox: MailboxKey) async -> LabelPickerModel? {
-        guard let handle = try? await mail.openLabelPicker(keys: keys, from: mailbox) else { return nil }
+    /// Opens the picker for `keys` picked from `mailbox`: of labels or
+    /// folders, or of an Outlook account's tags when `tags`.
+    public static func open(
+        mail: PenguinMail, keys: [ThreadKey], from mailbox: MailboxKey, tags: Bool = false
+    ) async -> LabelPickerModel? {
+        let opened = tags
+            ? try? await mail.openTagPicker(keys: keys, from: mailbox)
+            : try? await mail.openLabelPicker(keys: keys, from: mailbox)
+        guard let handle = opened else { return nil }
         return LabelPickerModel(handle: handle)
     }
 
