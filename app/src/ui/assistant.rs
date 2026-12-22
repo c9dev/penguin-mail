@@ -447,6 +447,8 @@ impl AssistantPane {
     /// card, as `MAILRS_DEMO_ASSISTANT_CARD` shows it in demo mode.
     pub fn demo_card(self: &Rc<Self>) {
         let this = Rc::clone(self);
+        // The demo has no model, so the pane would show its setup page.
+        this.stack.set_visible_child_name("chat");
         glib::spawn_future_local(async move {
             let text = "Add “Planning review” to the calendar for dana@reyes.studio, Mon 12 Jan 10:00 to 11:00?\n\nWhere: Room 4, second floor\n\nDescription: ".to_string()
                 + &"Bring the figures for the second quarter and the notes from the last review. ".repeat(12)
@@ -761,6 +763,7 @@ impl AssistantPane {
                 .hscrollbar_policy(gtk::PolicyType::Never)
                 .propagate_natural_height(true)
                 .max_content_height(280)
+                .margin_bottom(8)
                 .build(),
         );
         let buttons = gtk::Box::builder()
