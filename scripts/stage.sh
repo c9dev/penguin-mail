@@ -38,8 +38,13 @@ install -Dm644 "app/data/icons/scalable/apps/$id-unread.svg" \
 # sharp icon rather than the large one scaled down to a blur. A size folder
 # takes a PNG, rendered from the SVG beside it with
 # `rsvg-convert -w 16 -h 16`; Flathub's linter refuses an SVG there.
-install -Dm644 "app/data/icons/16x16/apps/$id.png" \
-    "$dir/share/icons/hicolor/16x16/apps/$to.png"
+# KDE takes a PNG of any size before it looks for an SVG, so with the 16 px
+# one alone it draws that across the launcher. The larger sizes come from the
+# scalable SVG, `rsvg-convert -w 256 -h 256` and so on.
+for png in app/data/icons/*x*/apps/"$id.png"; do
+    size=${png#app/data/icons/}
+    install -Dm644 "$png" "$dir/share/icons/hicolor/${size%%/*}/apps/$to.png"
+done
 mkdir -p "$dir/share/applications" "$dir/share/metainfo"
 metainfo="$dir/share/metainfo/$to.metainfo.xml"
 

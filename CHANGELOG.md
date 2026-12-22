@@ -43,6 +43,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A message made of thousands of quotes opens instead of staying on Loading for minutes.
 - A trip with several flights no longer says "1 passenger".
 - An encrypted message goes to the key the composer checked. A key you vouched for wins over another key with the same address.
+- On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
