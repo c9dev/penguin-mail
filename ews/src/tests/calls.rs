@@ -335,3 +335,14 @@ async fn a_reset_ends_the_call_waiting_on_a_dead_connection_and_the_next_signs_i
     client.sync_folder_hierarchy(None).await.unwrap();
     assert_eq!(fake.logins(), 2, "the next call signed in again");
 }
+
+/// A body of several megabytes goes out in pieces and arrives whole.
+#[tokio::test]
+async fn a_large_message_goes_out_whole_in_pieces() {
+    let (fake, client) = client().await;
+    fake.respond("CreateItem", fixture("CreateItem"));
+    let mime = vec![b'a'; 3 * 1024 * 1024];
+    client.send_mime(&mime).await.unwrap();
+    let sent = fake.requests_for("CreateItem").remove(0);
+    assert!(sent.contains(&STANDARD.encode(&mime)));
+}

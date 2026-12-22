@@ -85,6 +85,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Exchange accounts open folders that have no special role with their mail, empty Trash and Junk, mark all as read, wake up quickly after sleep, and wait out a refused sign-in a few times before asking again.
 - An automatic reply written with Windows line endings is found again, and rules or text added by hand to the Sieve script stay when you change a rule.
 - On an Exchange account, Undo after archiving or deleting a message finds the message again, and a reminder brings it back to the Inbox. Both failed before, because Exchange gives a moved message a new id.
+- A large message sent or opened over a slow line on an Exchange account no longer fails after 90 seconds. The call fails only when the line stops moving for a minute, or when the server takes two minutes to start its answer.
 
 ## 1.1.2 (2026-12-20)
 
