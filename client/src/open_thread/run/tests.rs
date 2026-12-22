@@ -772,6 +772,8 @@ async fn a_refresh_that_finds_a_new_message_fetches_its_body() {
     window.run().refresh().await;
     assert!(window.took(Step::BodiesArrived));
     assert_eq!(window.open(|open| open.bodies.len()), Some(2));
+    // The reader has not seen the reply, so it opens.
+    assert_eq!(window.open(|open| open.expanded.contains("m2")), Some(true));
 }
 
 #[tokio::test]

@@ -24,7 +24,7 @@ async fn body_reads_select_content_ids_from_file_attachments() {
                         "Could not find a property named 'contentId' on type 'microsoft.graph.attachment'."}
                 }));
             }
-            assert_eq!(query["$select"], "body,hasAttachments");
+            assert_eq!(query["$select"], "body,hasAttachments,replyTo");
             assert!(fields.split(',').any(|field| field == "microsoft.graph.fileAttachment/contentId"));
             assert!(!fields.contains("contentBytes"));
             ResponseTemplate::new(200).set_body_json(json!({
