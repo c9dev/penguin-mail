@@ -1350,6 +1350,11 @@ ALTER TABLE accounts_new RENAME TO accounts;
 CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
 CREATE INDEX accounts_by_address ON accounts(email);
 "#,
+    // Who organized the event a stored invitation row is about, so a mail
+    // about the same UID from anyone else cannot take the row over.
+    r#"
+ALTER TABLE invitations ADD COLUMN organizer TEXT NOT NULL DEFAULT '';
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

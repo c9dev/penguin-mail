@@ -3394,6 +3394,7 @@ impl Sample {
             message_id: older.message_id.into(),
             news: None,
             moved_from: None,
+            organizer: String::new(),
         })
     }
 

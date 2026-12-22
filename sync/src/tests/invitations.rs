@@ -908,6 +908,134 @@ async fn the_calendar_hears_which_occurrence_an_answer_is_for() {
     }
 }
 
+/// A change to one date of the weekly series `invite` starts on the 3rd,
+/// moved to `start`, from `organizer`.
+fn one_date(sequence: i64, start: &str, organizer: &str) -> String {
+    one_of_a_series()
+        .replace("SEQUENCE:2", &format!("SEQUENCE:{sequence}"))
+        .replace("DTSTART:20260310T090000Z", &format!("DTSTART:{start}"))
+        .replace("priya@example.com", organizer)
+}
+
+#[tokio::test]
+async fn an_answer_for_one_date_leaves_the_card_of_the_series_alone() {
+    let h = harness().await;
+    let invitations = invitations(&h);
+    let series = read(&invite(0, "20260303T090000Z"));
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260303T090000Z"), 1_000)
+        .await
+        .unwrap();
+    invitations
+        .answer(h.account_id, &series, &me(), Answer::Yes, Scope::Series, None, 1_000)
+        .await
+        .unwrap();
+    h.fake.with(|s| s.sent.clear());
+
+    let date = read(&one_of_a_series());
+    invitations
+        .open(h.account_id, "m2", &one_of_a_series(), 2_000)
+        .await
+        .unwrap();
+    invitations
+        .answer(h.account_id, &date, &me(), Answer::No, Scope::Occurrence, None, 2_000)
+        .await
+        .unwrap();
+
+    let reopened = invitations
+        .open(h.account_id, "m1", &invite(0, "20260303T090000Z"), 3_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(reopened.answer, Some(Answer::Yes));
+    let that_date = invitations
+        .open(h.account_id, "m2", &one_of_a_series(), 3_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(that_date.answer, Some(Answer::No));
+}
+
+#[tokio::test]
+async fn an_update_for_one_date_does_not_say_the_series_moved() {
+    let h = harness().await;
+    let invitations = invitations(&h);
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260303T090000Z"), 1_000)
+        .await
+        .unwrap();
+    let update = one_date(1, "20260310T100000Z", "priya@example.com");
+    let opened = invitations
+        .open(h.account_id, "m2", &update, 2_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(opened.change, None, "the first word on that date");
+    let series = invitations
+        .open(h.account_id, "m1", &invite(0, "20260303T090000Z"), 3_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(series.change, None);
+}
+
+#[tokio::test]
+async fn a_mail_from_another_sender_with_a_high_sequence_does_not_hide_the_real_update() {
+    let h = harness().await;
+    let invitations = invitations(&h);
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260310T090000Z"), 1_000)
+        .await
+        .unwrap();
+    let stranger = invite(9, "20260312T090000Z").replace("priya@example.com", "mallory@evil.example");
+    invitations
+        .open(h.account_id, "m2", &stranger, 2_000)
+        .await
+        .unwrap();
+    let was = read(&invite(0, "20260310T090000Z"))
+        .when
+        .unwrap()
+        .starts_at()
+        .unwrap();
+    let real = invitations
+        .open(h.account_id, "m3", &invite(2, "20260311T140000Z"), 3_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        real.change,
+        Some(Change::Moved {
+            was,
+            all_day: false
+        })
+    );
+}
+
+#[tokio::test]
+async fn a_proposal_of_another_time_changes_nothing_the_card_remembers() {
+    let h = harness().await;
+    let invitations = invitations(&h);
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260310T090000Z"), 1_000)
+        .await
+        .unwrap();
+    let counter = invite(0, "20260312T100000Z").replace("METHOD:REQUEST", "METHOD:COUNTER");
+    let proposal = invitations
+        .open(h.account_id, "m2", &counter, 2_000)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(proposal.change, None);
+    let account = h.account_id;
+    let saved = h
+        .db
+        .read(move |c| mailrs_store::invitations::saved(c, account, UID))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.message_id, "m1", "the proposal is not the meeting");
+}
+
 #[tokio::test]
 async fn a_mailed_reply_names_the_occurrence_it_answers() {
     let h = harness().await;
