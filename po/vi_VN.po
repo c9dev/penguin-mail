@@ -11753,15 +11753,15 @@ msgstr "Đang trả lời lời mời"
 msgid "Working"
 msgstr "Đang làm việc"
 
-#: client/src/assistant/run/mail.rs:268
+#: client/src/assistant/run/mail.rs:269
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Gửi “{subject}” đến {recipients} {when}?"
 
-#: client/src/assistant/run/mail.rs:416
+#: client/src/assistant/run/mail.rs:418
 msgid "Each account's server"
 msgstr "Máy chủ của từng tài khoản"
 
-#: client/src/assistant/run/mail.rs:419
+#: client/src/assistant/run/mail.rs:421
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -11953,75 +11953,79 @@ msgid "Signed and encrypted with {standard}"
 msgstr "Đã ký và mã hóa bằng {standard}"
 
 #: client/src/assistant/run/writing.rs:309
+msgid "Copy to {recipients}"
+msgstr "Gửi bản sao đến {recipients}"
+
+#: client/src/assistant/run/writing.rs:315
 msgid "Blind copy to {recipients}"
 msgstr "Gửi bản sao ẩn đến {recipients}"
 
-#: client/src/assistant/run/writing.rs:315
+#: client/src/assistant/run/writing.rs:321
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Chuyển tiếp “{subject}” từ {sender}"
 
-#: client/src/assistant/run/writing.rs:341
+#: client/src/assistant/run/writing.rs:347
 msgid "From this computer: {files}"
 msgstr "Từ máy tính này: {files}"
 
-#: client/src/assistant/run/writing.rs:373
+#: client/src/assistant/run/writing.rs:379
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Đưa {count} tệp từ máy tính này vào thư nháp?"
 
-#: client/src/assistant/run/writing.rs:405
+#: client/src/assistant/run/writing.rs:411
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Gửi “{subject}” đến {recipients}?"
 
-#: client/src/assistant/run/writing.rs:875
+#: client/src/assistant/run/writing.rs:881
 msgid "Change the draft “{subject}”?"
 msgstr "Sửa thư nháp “{subject}”?"
 
-#: client/src/assistant/run/writing.rs:1030
+#: client/src/assistant/run/writing.rs:1036
 msgid "nobody"
 msgstr "không ai"
 
-#: client/src/assistant/run/writing.rs:1036
+#: client/src/assistant/run/writing.rs:1042
 msgid "To: {recipients}"
 msgstr "Đến: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1039
+#: client/src/assistant/run/writing.rs:1045
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1042
+#: client/src/assistant/run/writing.rs:1048
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1046
+#: client/src/assistant/run/writing.rs:1052
 msgid "Subject: {subject}"
 msgstr "Tiêu đề: {subject}"
 
-#: client/src/assistant/run/writing.rs:1051
+#: client/src/assistant/run/writing.rs:1057
 msgid "New text in place of the old"
 msgstr "Nội dung mới thay thế nội dung cũ"
 
-#: client/src/assistant/run/writing.rs:1055
+#: client/src/assistant/run/writing.rs:1061
 msgid "Takes out: {files}"
 msgstr "Bỏ: {files}"
 
-#: client/src/assistant/run/writing.rs:1070
+#: client/src/assistant/run/writing.rs:1076
 msgid "Goes out encrypted"
 msgstr "Gửi có mã hóa"
 
-#: client/src/assistant/run/writing.rs:1071
+#: client/src/assistant/run/writing.rs:1077
 msgid "Goes out unencrypted"
 msgstr "Gửi không mã hóa"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1081
 msgid "Goes out signed"
 msgstr "Gửi có chữ ký"
 
-#: client/src/assistant/run/writing.rs:1076
+#: client/src/assistant/run/writing.rs:1082
 msgid "Goes out unsigned"
 msgstr "Gửi không có chữ ký"
 
-#: client/src/assistant/run/writing.rs:1086
+#: client/src/assistant/run/writing.rs:1092
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Xóa thư nháp “{subject}”? {provider} không thể khôi phục."
 

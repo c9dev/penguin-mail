@@ -11952,15 +11952,15 @@ msgstr "Davet yanıtlanıyor"
 msgid "Working"
 msgstr "Çalışıyor"
 
-#: client/src/assistant/run/mail.rs:268
+#: client/src/assistant/run/mail.rs:269
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "“{subject}” iletisi {recipients} alıcılarına {when} gönderilsin mi?"
 
-#: client/src/assistant/run/mail.rs:416
+#: client/src/assistant/run/mail.rs:418
 msgid "Each account's server"
 msgstr "Her hesabın sunucusu"
 
-#: client/src/assistant/run/mail.rs:419
+#: client/src/assistant/run/mail.rs:421
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -12177,76 +12177,80 @@ msgid "Signed and encrypted with {standard}"
 msgstr "{standard} ile imzalı ve şifreli"
 
 #: client/src/assistant/run/writing.rs:309
+msgid "Copy to {recipients}"
+msgstr "{recipients} alıcılarına kopya"
+
+#: client/src/assistant/run/writing.rs:315
 msgid "Blind copy to {recipients}"
 msgstr "{recipients} alıcılarına gizli kopya"
 
-#: client/src/assistant/run/writing.rs:315
+#: client/src/assistant/run/writing.rs:321
 msgid "Forwards “{subject}” from {sender}"
 msgstr "{sender} göndericisinden “{subject}” iletisini yönlendirir"
 
-#: client/src/assistant/run/writing.rs:341
+#: client/src/assistant/run/writing.rs:347
 msgid "From this computer: {files}"
 msgstr "Bu bilgisayardan: {files}"
 
-#: client/src/assistant/run/writing.rs:373
+#: client/src/assistant/run/writing.rs:379
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Bu bilgisayardan bir dosya taslağa eklensin mi?"
 msgstr[1] "Bu bilgisayardan {count} dosya taslağa eklensin mi?"
 
-#: client/src/assistant/run/writing.rs:405
+#: client/src/assistant/run/writing.rs:411
 msgid "Send “{subject}” to {recipients}?"
 msgstr "“{subject}” iletisi {recipients} alıcılarına gönderilsin mi?"
 
-#: client/src/assistant/run/writing.rs:875
+#: client/src/assistant/run/writing.rs:881
 msgid "Change the draft “{subject}”?"
 msgstr "“{subject}” taslağı değiştirilsin mi?"
 
-#: client/src/assistant/run/writing.rs:1030
+#: client/src/assistant/run/writing.rs:1036
 msgid "nobody"
 msgstr "kimse"
 
-#: client/src/assistant/run/writing.rs:1036
+#: client/src/assistant/run/writing.rs:1042
 msgid "To: {recipients}"
 msgstr "Kime: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1039
+#: client/src/assistant/run/writing.rs:1045
 msgid "Cc: {recipients}"
 msgstr "Bilgi: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1042
+#: client/src/assistant/run/writing.rs:1048
 msgid "Bcc: {recipients}"
 msgstr "Gizli: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1046
+#: client/src/assistant/run/writing.rs:1052
 msgid "Subject: {subject}"
 msgstr "Konu: {subject}"
 
-#: client/src/assistant/run/writing.rs:1051
+#: client/src/assistant/run/writing.rs:1057
 msgid "New text in place of the old"
 msgstr "Eski metnin yerine yeni metin"
 
-#: client/src/assistant/run/writing.rs:1055
+#: client/src/assistant/run/writing.rs:1061
 msgid "Takes out: {files}"
 msgstr "Çıkarılacaklar: {files}"
 
-#: client/src/assistant/run/writing.rs:1070
+#: client/src/assistant/run/writing.rs:1076
 msgid "Goes out encrypted"
 msgstr "Şifreli gönderilir"
 
-#: client/src/assistant/run/writing.rs:1071
+#: client/src/assistant/run/writing.rs:1077
 msgid "Goes out unencrypted"
 msgstr "Şifresiz gönderilir"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1081
 msgid "Goes out signed"
 msgstr "İmzalı gönderilir"
 
-#: client/src/assistant/run/writing.rs:1076
+#: client/src/assistant/run/writing.rs:1082
 msgid "Goes out unsigned"
 msgstr "İmzasız gönderilir"
 
-#: client/src/assistant/run/writing.rs:1086
+#: client/src/assistant/run/writing.rs:1092
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "“{subject}” taslağı silinsin mi? {provider} bunu geri getiremez."
 

@@ -12032,15 +12032,15 @@ msgstr "Risposta a un invito"
 msgid "Working"
 msgstr "Operazione in corso"
 
-#: client/src/assistant/run/mail.rs:268
+#: client/src/assistant/run/mail.rs:269
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Inviare «{subject}» a {recipients} {when}?"
 
-#: client/src/assistant/run/mail.rs:416
+#: client/src/assistant/run/mail.rs:418
 msgid "Each account's server"
 msgstr "Il server di ciascun account"
 
-#: client/src/assistant/run/mail.rs:419
+#: client/src/assistant/run/mail.rs:421
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -12257,76 +12257,80 @@ msgid "Signed and encrypted with {standard}"
 msgstr "Firmato e crittografato con {standard}"
 
 #: client/src/assistant/run/writing.rs:309
+msgid "Copy to {recipients}"
+msgstr "Copia a {recipients}"
+
+#: client/src/assistant/run/writing.rs:315
 msgid "Blind copy to {recipients}"
 msgstr "Copia nascosta a {recipients}"
 
-#: client/src/assistant/run/writing.rs:315
+#: client/src/assistant/run/writing.rs:321
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Inoltra «{subject}» di {sender}"
 
-#: client/src/assistant/run/writing.rs:341
+#: client/src/assistant/run/writing.rs:347
 msgid "From this computer: {files}"
 msgstr "Da questo computer: {files}"
 
-#: client/src/assistant/run/writing.rs:373
+#: client/src/assistant/run/writing.rs:379
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Inserire un file da questo computer in una bozza?"
 msgstr[1] "Inserire {count} file da questo computer in una bozza?"
 
-#: client/src/assistant/run/writing.rs:405
+#: client/src/assistant/run/writing.rs:411
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Inviare «{subject}» a {recipients}?"
 
-#: client/src/assistant/run/writing.rs:875
+#: client/src/assistant/run/writing.rs:881
 msgid "Change the draft “{subject}”?"
 msgstr "Modificare la bozza «{subject}»?"
 
-#: client/src/assistant/run/writing.rs:1030
+#: client/src/assistant/run/writing.rs:1036
 msgid "nobody"
 msgstr "nessuno"
 
-#: client/src/assistant/run/writing.rs:1036
+#: client/src/assistant/run/writing.rs:1042
 msgid "To: {recipients}"
 msgstr "A: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1039
+#: client/src/assistant/run/writing.rs:1045
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1042
+#: client/src/assistant/run/writing.rs:1048
 msgid "Bcc: {recipients}"
 msgstr "Ccn: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1046
+#: client/src/assistant/run/writing.rs:1052
 msgid "Subject: {subject}"
 msgstr "Oggetto: {subject}"
 
-#: client/src/assistant/run/writing.rs:1051
+#: client/src/assistant/run/writing.rs:1057
 msgid "New text in place of the old"
 msgstr "Nuovo testo al posto del precedente"
 
-#: client/src/assistant/run/writing.rs:1055
+#: client/src/assistant/run/writing.rs:1061
 msgid "Takes out: {files}"
 msgstr "Rimuove: {files}"
 
-#: client/src/assistant/run/writing.rs:1070
+#: client/src/assistant/run/writing.rs:1076
 msgid "Goes out encrypted"
 msgstr "Invio crittografato"
 
-#: client/src/assistant/run/writing.rs:1071
+#: client/src/assistant/run/writing.rs:1077
 msgid "Goes out unencrypted"
 msgstr "Invio non crittografato"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1081
 msgid "Goes out signed"
 msgstr "Invio firmato"
 
-#: client/src/assistant/run/writing.rs:1076
+#: client/src/assistant/run/writing.rs:1082
 msgid "Goes out unsigned"
 msgstr "Invio non firmato"
 
-#: client/src/assistant/run/writing.rs:1086
+#: client/src/assistant/run/writing.rs:1092
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Eliminare la bozza «{subject}»? {provider} non potrà recuperarla."
 

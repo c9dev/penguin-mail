@@ -9,6 +9,7 @@ use std::time::Duration;
 use mailrs_store::{address_book, contacts, templates};
 use tokio::io::AsyncWriteExt;
 
+use super::writing::{extras, with_lines};
 use super::*;
 use crate::templates::{Filling, expand, today};
 
@@ -272,6 +273,7 @@ impl<A: Accounts> Tools<A> {
                 ("when", &when),
             ],
         );
+        let question = with_lines(question, &extras(&draft, &[]));
         Ok(Plan::ask(question, async move {
             self.effects.send_later(draft, at)?;
             Ok(json!({

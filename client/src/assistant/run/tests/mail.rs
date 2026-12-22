@@ -607,6 +607,28 @@ async fn send_later_keeps_a_saved_drafts_blind_copy_and_files() {
     assert_eq!(draft.bcc, written.bcc);
     assert_eq!(draft.in_reply_to, written.in_reply_to);
     assert_eq!(draft.attachments, written.attachments);
+    let question = &asked.questions[0];
+    assert!(
+        question.contains("Blind copy to bo@example.com"),
+        "{question}"
+    );
+    assert!(question.contains("Attached: ferns.txt"), "{question}");
+}
+
+#[tokio::test]
+async fn the_question_before_send_later_names_every_recipient() {
+    let h = harness().await;
+    h.ok(
+        "send_later",
+        json!({"to": ["ann@example.com"], "cc": ["cy@example.com"], "bcc": ["di@example.com"],
+               "subject": "Kites", "body": "Hi", "at": later()}),
+    )
+    .await;
+    let question = &h.asked().questions[0];
+    assert!(
+        question.ends_with("Copy to cy@example.com\nBlind copy to di@example.com"),
+        "{question}"
+    );
 }
 
 #[tokio::test]
