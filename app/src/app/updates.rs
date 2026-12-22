@@ -206,8 +206,9 @@ impl App {
                         github::download(&client, &package_asset, &package)
                             .await
                             .map_err(fetch_failed)?;
-                        install::verify(&package, &sums, &package_name).map_err(failed)?;
-                        install::run(&method, version, &package, &work).await
+                        let sum =
+                            install::verify(&package, &sums, &package_name).map_err(failed)?;
+                        install::run(&method, version, &package, &sum, &work).await
                     }
                     .await;
                     if let Err(failed) = &result {
