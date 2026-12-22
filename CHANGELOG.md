@@ -18,7 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
-- The assistant can list, add, change, tick and delete your tasks, make a task from a message, and run your rules on mail you already have. It counts the messages and asks first. Other AI apps you let use Penguin Mail can do the same.
+- The assistant can list, add, change, tick and delete your tasks, make a task from a message, and run your rules on mail you already have. Before it runs rules it counts the messages and asks. Other AI apps you let use Penguin Mail can do all of this too and, as with their other tools, nothing asks first.
 - The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
