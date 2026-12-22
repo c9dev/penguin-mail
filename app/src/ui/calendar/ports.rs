@@ -28,6 +28,7 @@ use super::run::{
 };
 use super::shown::{self, Showing};
 use super::{CalendarView, PageView, SEARCH_LIMIT, scope, sidebar};
+use mailrs_client::core::Core;
 use mailrs_client::permission::Permission;
 
 /// The view, as the run sees it.
@@ -145,6 +146,36 @@ impl Desk for Ports {
     }
 }
 
+/// The open tasks due on the local days from `from` to `to`, as the
+/// occurrences the views draw. A task that cannot be read leaves the
+/// calendar as it was.
+async fn task_items(core: &Core, from: EpochMillis, to: EpochMillis) -> Vec<Occurrence> {
+    let day = |at: EpochMillis| {
+        chrono::DateTime::from_timestamp_millis(at)
+            .map(|d| d.with_timezone(&chrono::Local).date_naive())
+    };
+    let (Some(first), Some(last)) = (day(from), day(to - 1)) else {
+        return Vec::new();
+    };
+    let read = core
+        .read(move |c| {
+            Ok((
+                mailrs_store::tasks::between(c, first, last)?,
+                mailrs_store::tasks::lists(c)?,
+            ))
+        })
+        .await;
+    match read {
+        Ok((tasks, lists)) => {
+            mailrs_client::tasks::calendar::occurrences(&tasks, &lists, first, last)
+        }
+        Err(err) => {
+            tracing::warn!(%err, "could not read the tasks for the calendar");
+            Vec::new()
+        }
+    }
+}
+
 impl Effects for Ports {
     fn occurrences(
         &self,
@@ -158,25 +189,38 @@ impl Effects for Ports {
         let birthdays = view.birthday_accounts();
         // Cancelled events show beside declined ones, under the same switch.
         let cancelled = view.settings_with(|s| s.show_declined_events);
+        let show_tasks = view.settings_with(|s| s.show_tasks_in_calendar);
         let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
         Box::pin(async move {
-            core.call(async move {
-                let mut found = match cancelled {
-                    true => {
-                        copy.occurrences_with_cancelled(&accounts, from, to, CalendarScope::Shown)
+            let tasks = Rc::clone(&core);
+            let mut found = core
+                .call(async move {
+                    let mut found = match cancelled {
+                        true => {
+                            copy.occurrences_with_cancelled(
+                                &accounts,
+                                from,
+                                to,
+                                CalendarScope::Shown,
+                            )
                             .await?
-                    }
-                    false => {
-                        copy.occurrences(&accounts, from, to, CalendarScope::Shown)
-                            .await?
-                    }
-                };
-                found.extend(copy.birthdays(&birthdays, from, to).await?);
+                        }
+                        false => {
+                            copy.occurrences(&accounts, from, to, CalendarScope::Shown)
+                                .await?
+                        }
+                    };
+                    found.extend(copy.birthdays(&birthdays, from, to).await?);
+                    found.sort_by_key(|o| o.start);
+                    Ok::<_, mailrs_sync::SyncError>(found)
+                })
+                .await
+                .map_err(|err| err.to_string())?;
+            if show_tasks {
+                found.extend(task_items(&tasks, from, to).await);
                 found.sort_by_key(|o| o.start);
-                Ok::<_, mailrs_sync::SyncError>(found)
-            })
-            .await
-            .map_err(|err| err.to_string())
+            }
+            Ok(found)
         })
     }
 

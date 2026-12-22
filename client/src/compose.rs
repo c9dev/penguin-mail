@@ -797,7 +797,7 @@ impl Draft {
 
     /// Whether the message still shows the inline image `cid`, in what the
     /// writer wrote or in the message being forwarded.
-    fn shows_image(&self, cid: &str) -> bool {
+    pub fn shows_image(&self, cid: &str) -> bool {
         let needle = format!("cid:{cid}");
         let written = match &self.rich {
             Some(rich) => rich
@@ -1599,10 +1599,14 @@ pub fn markdown_to_html(markdown: &str) -> String {
     let body = body
         .replace(
             "<blockquote>",
-            &format!("<blockquote style=\"{}\">", richtext::QUOTE),
+            &format!("<blockquote dir=\"auto\" style=\"{}\">", richtext::QUOTE),
         )
         .replace("<pre>", &format!("<pre style=\"{}\">", richtext::PRE))
-        .replace("<p>", &format!("<p style=\"{}\">", richtext::PARAGRAPH))
+        .replace(
+            "<p>",
+            &format!("<p dir=\"auto\" style=\"{}\">", richtext::PARAGRAPH),
+        )
+        .replace("<li>", "<li dir=\"auto\">")
         .replace("<img ", &format!("<img style=\"{}\" ", richtext::IMAGE));
     richtext::document(&body)
 }
@@ -1612,8 +1616,12 @@ pub fn markdown_to_html(markdown: &str) -> String {
 pub fn format_recipients(list: &[Address]) -> String {
     list.iter()
         .map(|a| match a.name.as_deref().filter(|n| !n.is_empty()) {
-            Some(name) if name.contains([',', '"', '<', '>', ';']) => {
-                format!("\"{}\" <{}>", name.replace('"', "\\\""), a.email)
+            Some(name) if name.contains([',', '"', '<', '>', ';', '\\']) => {
+                format!(
+                    "\"{}\" <{}>",
+                    name.replace('\\', "\\\\").replace('"', "\\\""),
+                    a.email
+                )
             }
             Some(name) => format!("{name} <{}>", a.email),
             None => a.email.clone(),
@@ -1698,10 +1706,26 @@ pub fn new_message_id(from_email: &str) -> String {
     )
 }
 
+/// The address with its domain in the ASCII form every server takes, so a
+/// server without SMTPUTF8 still accepts `info@bücher.example`. Only the
+/// part before the `@` needs SMTPUTF8. The composer keeps what was typed.
+fn ascii_email(email: &str) -> String {
+    match email.rsplit_once('@') {
+        Some((local, domain)) if !domain.is_ascii() => {
+            match mailrs_discover::ascii_domain(domain) {
+                Some(ascii) => format!("{local}@{ascii}"),
+                None => email.to_string(),
+            }
+        }
+        _ => email.to_string(),
+    }
+}
+
 fn mime_address(address: &Address) -> MimeAddress<'static> {
+    let email = ascii_email(&address.email);
     match address.name.as_deref().filter(|n| !n.trim().is_empty()) {
-        Some(name) => MimeAddress::from((name.to_string(), address.email.clone())),
-        None => MimeAddress::from(address.email.clone()),
+        Some(name) => MimeAddress::from((name.to_string(), email)),
+        None => MimeAddress::from(email),
     }
 }
 
@@ -2104,7 +2128,12 @@ fn body_tree<'a>(
     let files: Vec<&OutgoingAttachment> = draft
         .attachments
         .iter()
-        .filter(|a| draft.plain_only || a.content_id.is_none())
+        .filter(|a| match a.content_id.as_deref() {
+            None => true,
+            // A picture the plain text leaves out goes as a file only while
+            // the body still shows it; one the writer deleted stays home.
+            Some(cid) => draft.plain_only && draft.shows_image(cid),
+        })
         .collect();
     if !files.is_empty() {
         let mut parts = Vec::with_capacity(files.len() + 1);
@@ -3594,7 +3623,10 @@ mod tests {
         assert!(sent.contains("# Not a heading"), "{sent}");
         assert!(sent.contains("* Not a bullet"), "{sent}");
         assert!(!sent.contains("<h1>"), "a hash in mail is a hash");
-        assert!(!sent.contains("<li>"), "an asterisk in mail is an asterisk");
+        assert!(
+            !sent.contains("<li dir=\"auto\">"),
+            "an asterisk in mail is an asterisk"
+        );
     }
 
     #[test]
@@ -3652,7 +3684,7 @@ mod tests {
         let html = markdown_to_html("Hi Bob,\nThanks for **this**.\n\n> quoted");
         assert!(html.contains("Hi Bob,<br />"), "{html}");
         assert!(html.contains("<strong>this</strong>"));
-        assert!(html.contains("<blockquote style="));
+        assert!(html.contains("<blockquote dir=\"auto\" style="));
     }
 
     #[test]
@@ -3765,7 +3797,7 @@ mod tests {
         );
         let html = parsed.body_html(0).unwrap();
         assert!(html.contains("<strong>Ann</strong>"), "{html}");
-        assert!(html.contains("<li>soup</li>"), "{html}");
+        assert!(html.contains("<li dir=\"auto\">soup</li>"), "{html}");
         assert!(!html.contains("**"), "{html}");
     }
 
@@ -3976,6 +4008,53 @@ mod tests {
         );
         let parsed = MessageParser::default().parse(&raw).unwrap();
         assert_eq!(parsed.attachments().len(), 2);
+    }
+
+    #[test]
+    fn a_picture_the_text_dropped_does_not_go_out_as_a_file_in_plain_text() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = "No picture here.".into();
+        draft.plain_only = true;
+        draft.attachments = vec![OutgoingAttachment {
+            filename: "shot.png".into(),
+            mime_type: "image/png".into(),
+            data: b"png".to_vec().into(),
+            content_id: Some("gone@mailrs".into()),
+        }];
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        assert_eq!(parsed.attachments().len(), 0);
+        draft.markdown = "See ![](cid:gone@mailrs)".into();
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        assert_eq!(
+            parsed.attachments().len(),
+            1,
+            "a shown picture goes as a file"
+        );
+    }
+
+    #[test]
+    fn a_name_with_a_backslash_cannot_add_a_recipient() {
+        for name in [
+            "Boss\\\" <eve@evil.example>, \"",
+            "DOMAIN\\user",
+            "Ann, Lee",
+        ] {
+            let one = addr(Some(name), "boss@company.example");
+            let text = format_recipients(std::slice::from_ref(&one));
+            assert_eq!(parse_recipients(&text), vec![one], "{text}");
+        }
+    }
+
+    #[test]
+    fn an_umlaut_domain_goes_to_the_server_in_ascii() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "info@b\u{fc}cher.example")];
+        draft.markdown = "Hi".into();
+        let raw = String::from_utf8(build_mime(&draft, 0, "id@example.com").unwrap()).unwrap();
+        assert!(raw.contains("info@xn--bcher-kva.example"), "{raw}");
     }
 
     #[test]

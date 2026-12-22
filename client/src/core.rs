@@ -313,6 +313,7 @@ impl Core {
         if demo {
             let photos = photo_dir.clone();
             runtime.block_on(db.write(move |c| demo::seed_contacts(c, &photos)))?;
+            runtime.block_on(db.write(|c| demo::seed_tasks(c, now_millis())))?;
             demo::seed_logos(&logo_dir(Some(&dir)));
         }
         let contacts = Arc::new(ContactBook::new(Arc::clone(&engine), db.clone(), photo_dir));
@@ -1832,6 +1833,19 @@ impl Core {
                 (login.0.as_str(), login.1.as_str()),
             )
             .await?;
+            restart_services(&connector, engine, &account).await
+        })
+        .await
+    }
+
+    /// Stops using the CalDAV or CardDAV server an account holds, for a
+    /// person who emptied its address.
+    pub async fn drop_server(&self, account: Account, kind: ServiceKind) -> Result<()> {
+        let (db, engine) = (self.db.clone(), Arc::clone(&self.engine));
+        let connector = self.connector();
+        self.call(async move {
+            db.write(move |c| mailrs_store::services::remove(c, account.id, kind))
+                .await?;
             restart_services(&connector, engine, &account).await
         })
         .await

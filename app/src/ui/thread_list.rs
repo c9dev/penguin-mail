@@ -166,6 +166,8 @@ pub struct ThreadList {
     day: Cell<chrono::NaiveDate>,
     /// Lower-case VIP addresses; their rows get a star.
     vips: Rc<RefCell<HashSet<String>>>,
+    /// Conversations with a task still open, which get the task mark.
+    tasked: Rc<RefCell<HashSet<(AccountId, String)>>>,
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
@@ -266,6 +268,8 @@ impl ThreadList {
         let shown = Rc::clone(&show_accounts);
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
+        let tasked: Rc<RefCell<HashSet<(AccountId, String)>>> = Rc::default();
+        let with_tasks = Rc::clone(&tasked);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
         let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
@@ -319,7 +323,11 @@ impl ThreadList {
                 (true, Some(photo)) => Avatar::Photo(photo),
                 (true, None) => Avatar::Initials,
             };
+            let task = with_tasks
+                .borrow()
+                .contains(&(thread.account_id, thread.id.clone()));
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
+            row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
@@ -543,6 +551,7 @@ impl ThreadList {
             appearance,
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
+            tasked,
             photos,
             logos,
             made,
@@ -895,6 +904,14 @@ impl ThreadList {
             {
                 *object.borrow_mut::<Row>() = Rc::clone(row);
             }
+        }
+    }
+
+    /// Marks the rows of these conversations as having an open task.
+    pub fn set_tasked(&self, tasked: HashSet<(AccountId, String)>) {
+        if *self.tasked.borrow() != tasked {
+            *self.tasked.borrow_mut() = tasked;
+            self.rebind();
         }
     }
 

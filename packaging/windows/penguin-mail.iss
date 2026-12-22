@@ -105,12 +105,18 @@ Filename: "{app}\bin\penguin-mail.exe"; Flags: nowait runasoriginaluser; Check: 
 procedure StopSessionBus(Dir: String);
 var
   Code: Integer;
+  Prefix: String;
 begin
   if Dir = '' then
     Exit;
+  { The folder goes between PowerShell's single quotes, so an apostrophe in
+    a user name ends the string unless it is doubled. StartsWith takes the
+    path as text, where -like would read a "[" as a pattern. }
+  Prefix := AddBackslash(Dir) + 'bin\';
+  StringChangeEx(Prefix, '''', '''''', True);
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoProfile -NonInteractive -Command "Get-Process gdbus -ErrorAction SilentlyContinue | ' +
-    'Where-Object { $_.Path -like ''' + AddBackslash(Dir) + 'bin\*'' } | Stop-Process -Force"',
+    'Where-Object { $_.Path.StartsWith(''' + Prefix + ''', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force"',
     '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 

@@ -413,7 +413,7 @@ impl Dialog {
                     this.show();
                 }
                 Err(err) => {
-                    failed.set_description(Some(&err.to_string()));
+                    failed.set_description(Some(&glib::markup_escape_text(&err.to_string())));
                     this.stack.set_visible_child_name("failed");
                 }
             }
