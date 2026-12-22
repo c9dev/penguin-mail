@@ -4,7 +4,9 @@ use chrono::{Days, NaiveDate};
 use mailrs_domain::translate::{date_locale, fill, gettext};
 use mailrs_store::tasks::Repeat;
 
+use crate::calendar_words;
 use crate::format::short_date;
+use mailrs_domain::calendar::repeat::Repeat as Every;
 
 /// "Today", "Tomorrow", "Yesterday", the weekday within the coming week,
 /// else "Thu, 3 Dec". `None` is "No date".
@@ -26,7 +28,8 @@ pub fn due_words(due: Option<NaiveDate>, today: NaiveDate) -> String {
 /// task names the weekday of its due date, or Monday with no date.
 pub fn repeat_words(repeat: Repeat, due: Option<NaiveDate>) -> String {
     match repeat {
-        Repeat::Daily => gettext("Every day"),
+        // The calendar already says these four, as plurals, so they come from it.
+        Repeat::Daily => calendar_words::repeat_words(&Every::EveryDay),
         Repeat::Weekly => {
             let day = due.unwrap_or(NaiveDate::from_ymd_opt(2026, 12, 7).unwrap_or_default());
             fill(
@@ -34,8 +37,8 @@ pub fn repeat_words(repeat: Repeat, due: Option<NaiveDate>) -> String {
                 &[("weekday", &day.format_localized("%A", date_locale()).to_string())],
             )
         }
-        Repeat::Monthly => gettext("Every month"),
-        Repeat::Yearly => gettext("Every year"),
+        Repeat::Monthly => calendar_words::repeat_words(&Every::EveryMonth),
+        Repeat::Yearly => calendar_words::repeat_words(&Every::EveryYear),
     }
 }
 

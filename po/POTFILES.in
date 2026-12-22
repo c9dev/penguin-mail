@@ -6,6 +6,7 @@ client/src/add_account/post.rs
 app/src/app.rs
 app/src/app/dock_badge/windows.rs
 app/src/app/mail_file.rs
+app/src/app/notifications.rs
 app/src/app/sending.rs
 app/src/app/task_reminders.rs
 app/src/app/updates.rs
