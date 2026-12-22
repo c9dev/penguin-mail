@@ -603,6 +603,38 @@ fn network_only_brings_the_files_a_lookup_needs() {
     }
 }
 
+/// A skill allowed the network shares the host's network namespace, where the
+/// X server's abstract socket lives. It may not make a Unix socket to reach it.
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn a_skill_with_the_network_cannot_reach_an_abstract_socket() {
+    use std::os::linux::net::SocketAddrExt;
+    let Some(bwrap) = program() else { return };
+    if !Path::new("/usr/bin/python3").exists() {
+        eprintln!("skipping: no python3 to make the socket with");
+        return;
+    }
+    let name = format!("penguin-mail-test-{}", std::process::id());
+    let address = std::os::unix::net::SocketAddr::from_abstract_name(name.as_bytes()).unwrap();
+    let _listener = std::os::unix::net::UnixListener::bind_addr(&address).unwrap();
+    let dirs = sandbox_dirs();
+    let jail = Jail {
+        program: &bwrap,
+        skill: &dirs.skill,
+        work: &dirs.work,
+        network: true,
+    };
+    let script = format!(
+        "python3 -c \"import socket; s = socket.socket(socket.AF_UNIX); s.connect('\\0{name}'); print('con' + 'nected')\" 2>&1; \
+         python3 -c \"import socket; socket.socketpair(); print('pair')\""
+    );
+    let run = sandbox::run(&jail, &script, None, Limits::DEFAULT)
+        .await
+        .expect("the sandbox starts");
+    assert!(!run.output.contains("connected"), "{}", run.output);
+    assert!(run.output.contains("pair"), "socketpair stays: {}", run.output);
+}
+
 /// A toolbox over one shell with the skill `s`, and the keys of the
 /// questions it asks, each answered with `verdict`. The shell's sandbox
 /// program does not exist, so no command runs.

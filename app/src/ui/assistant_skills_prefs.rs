@@ -42,37 +42,53 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     open.connect_clicked(open_folder);
     section.add_suffix(&open);
 
-    let found = skills::discover(&skills::roots());
-    section.set_subtitle(&fill_plural(
-        "{count} skill",
-        "{count} skills",
-        found.len(),
-        &[("count", &found.len().to_string())],
-    ));
-    if found.iter().any(|skill| skill.has_scripts)
-        && let Err(reason) = sandbox::check()
-    {
-        let row = adw::ActionRow::builder()
-            .title(gettext("Scripts Cannot Run"))
-            .subtitle(glib::markup_escape_text(&reason))
-            .build();
-        row.add_prefix(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
-        section.add_row(&row);
-    }
-    if found.is_empty() {
-        section.add_row(
-            &adw::ActionRow::builder()
-                .title(gettext("No Skills Found"))
-                .subtitle(glib::markup_escape_text(&fill(
-                    &gettext("Put a folder holding a SKILL.md file in {folder}."),
-                    &[("folder", &skills::own_folder().to_string_lossy())],
-                )))
-                .build(),
-        );
-    }
-    for skill in found {
-        section.add_row(&skill_row(app, &skill));
-    }
+    // The folder scan and the sandbox test read the disk and start a
+    // program, so they run off the window's thread.
+    section.set_subtitle(&gettext("Looking Up…"));
+    let app = Rc::clone(app);
+    let section = section.clone();
+    glib::spawn_future_local(async move {
+        let Ok((found, unrunnable)) = gio::spawn_blocking(|| {
+            let found = skills::discover(&skills::roots());
+            let unrunnable = match found.iter().any(|skill| skill.has_scripts) {
+                true => sandbox::check().err(),
+                false => None,
+            };
+            (found, unrunnable)
+        })
+        .await
+        else {
+            return;
+        };
+        section.set_subtitle(&fill_plural(
+            "{count} skill",
+            "{count} skills",
+            found.len(),
+            &[("count", &found.len().to_string())],
+        ));
+        if let Some(reason) = unrunnable {
+            let row = adw::ActionRow::builder()
+                .title(gettext("Scripts Cannot Run"))
+                .subtitle(glib::markup_escape_text(&reason))
+                .build();
+            row.add_prefix(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
+            section.add_row(&row);
+        }
+        if found.is_empty() {
+            section.add_row(
+                &adw::ActionRow::builder()
+                    .title(gettext("No Skills Found"))
+                    .subtitle(glib::markup_escape_text(&fill(
+                        &gettext("Put a folder holding a SKILL.md file in {folder}."),
+                        &[("folder", &skills::own_folder().to_string_lossy())],
+                    )))
+                    .build(),
+            );
+        }
+        for skill in found {
+            section.add_row(&skill_row(&app, &skill));
+        }
+    });
     group
 }
 
