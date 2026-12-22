@@ -1707,10 +1707,15 @@ impl App {
             }
             return;
         }
-        let hidden: Vec<gtk::Widget> = gtk::Window::list_toplevels()
-            .into_iter()
-            .filter(|window| window.is_visible())
-            .collect();
+        // A copy that restarted into the tray has no window and has not
+        // started GTK, which panics when asked for its windows.
+        let hidden: Vec<gtk::Widget> = match gtk::is_initialized_main_thread() {
+            true => gtk::Window::list_toplevels()
+                .into_iter()
+                .filter(|window| window.is_visible())
+                .collect(),
+            false => Vec::new(),
+        };
         for window in &hidden {
             window.set_visible(false);
         }
