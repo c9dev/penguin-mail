@@ -815,7 +815,7 @@ impl Editor {
         self.refresh_save();
         // A moved start date can change which monthly ordinal the
         // Repeats row means, or take "the last <day>" off the table.
-        self.refresh_repeat_row();
+        self.refresh_repeat_row(true);
     }
 
     fn set_start_time(self: &Rc<Self>, time: NaiveTime) {
@@ -920,7 +920,7 @@ impl Editor {
         let row = adw::ComboRow::builder().title(gettext("Repeats")).build();
         crate::ui::name_combo_row_items(&row);
         *self.repeat_row.borrow_mut() = Some(row.clone());
-        self.refresh_repeat_row();
+        self.refresh_repeat_row(false);
         let weak = Rc::downgrade(self);
         row.connect_selected_notify(move |row| {
             let Some(this) = weak.upgrade() else { return };
@@ -948,11 +948,8 @@ impl Editor {
     /// thing, or the closest thing still offered, after the start date
     /// moves. Called once when the row is built, and again from
     /// `set_start_date`.
-    fn refresh_repeat_row(self: &Rc<Self>) {
-        let day = self.draft.borrow().start_day();
-        let presets = calendar::repeat::presets(day);
-        let carried = self.draft.borrow().repeat.carried(day);
-        self.draft.borrow_mut().repeat = carried.clone();
+    fn refresh_repeat_row(self: &Rc<Self>, carry: bool) {
+        let (presets, carried) = self.draft.borrow_mut().repeat_choices(carry);
         let names: Vec<String> = presets
             .iter()
             .map(words::repeat_words)

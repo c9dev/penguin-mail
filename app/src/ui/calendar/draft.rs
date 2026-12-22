@@ -637,6 +637,17 @@ impl Draft {
         !self.title.trim().is_empty()
     }
 
+    /// The Repeats row's menu for the start day, and the choice it shows.
+    /// With `carry`, the draft's choice follows the start day, as when the
+    /// person picks another date.
+    pub fn repeat_choices(&mut self, carry: bool) -> (Vec<Repeat>, Repeat) {
+        let day = self.start_day();
+        if carry {
+            self.repeat = self.repeat.carried(day);
+        }
+        (mailrs_domain::calendar::repeat::presets(day), self.repeat.clone())
+    }
+
     pub fn rule_changed(&self) -> bool {
         self.repeat != self.opened.repeat
     }
@@ -762,11 +773,9 @@ pub fn reaches_guests(before: &Draft, after: &Draft) -> bool {
 /// The zone the desktop is set to, for a new draft nothing else names one
 /// for. `Tz::UTC` when GLib's own identifier does not parse as one.
 pub fn local_zone() -> Tz {
-    gtk::glib::TimeZone::local()
-        .identifier()
-        .as_str()
-        .parse()
-        .unwrap_or(Tz::UTC)
+    // GLib names Windows' zones as the registry does, not as IANA, and
+    // macOS' link whole; the calendar's own reader knows both.
+    mailrs_domain::calendar::local::current()
 }
 
 fn local_clock(at: EpochMillis, zone: Tz) -> NaiveTime {
@@ -1563,6 +1572,31 @@ mod tests {
             (event.start, event.end, event.zone.as_str()),
             (there, there + HOUR, "America/New_York")
         );
+    }
+
+    #[test]
+    fn opening_an_occurrence_someone_moved_does_not_change_its_rule() {
+        // The second Tuesday of each month, one of them moved to a Thursday.
+        let mut o = weekly();
+        let mut event = (*o.event).clone();
+        event.rules = vec!["RRULE:FREQ=MONTHLY;BYDAY=2TU".into()];
+        o.event = Arc::new(event);
+        (o.start, o.end) = (at(24, 15, 0), at(24, 16, 0));
+        let rules = ["RRULE:FREQ=MONTHLY;BYDAY=2TU".to_string()];
+        let mut draft = Draft::open(&o, &rules, Lisbon);
+        draft.repeat_choices(false);
+        assert!(!draft.rule_changed());
+        draft.repeat_choices(true);
+        assert!(draft.rule_changed(), "picking a start date does carry the choice");
+    }
+
+    #[test]
+    fn the_editor_reads_the_computers_zone_from_the_domains_own_lookup() {
+        // GLib names a Windows zone as the registry does, and the calendar
+        // would read it as UTC.
+        mailrs_domain::calendar::local::pinned(chrono_tz::America::New_York, || {
+            assert_eq!(local_zone(), chrono_tz::America::New_York);
+        });
     }
 
     #[test]
