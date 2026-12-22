@@ -2784,6 +2784,11 @@ pub(crate) mod checks {
         }
         assert_eq!(app.composers.borrow().len(), 1, "the link was lost");
         assert!(app.accounts_read.get(), "it opened before the accounts");
+        // The message window must not outlive the app that holds it.
+        for composer in app.composers.take() {
+            composer.window().destroy();
+        }
+        fixes::spin(std::time::Duration::from_millis(100));
     }
 
     fn a_new_message_starts_from_the_address_last_sent_from() {
