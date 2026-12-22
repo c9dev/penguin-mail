@@ -37,6 +37,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A calendar or invitation with an event that repeats every second no longer holds the calendar up. Penguin Mail shows it once, at its start.
 - A repeating event that ends on a plain date, such as UNTIL=20261030, now shows that day's meeting, and an event that repeats only on listed dates shows its first date and shows a date listed twice once.
 - Events that start and end at the same time show on a series, the same as on a single event, when you open the calendar at that time.
+- An invitation that starts in the hour the clocks skip, such as 01:30 on the night Lisbon goes forward, shows its time and can be added to the calendar. A repeat of every weekday sent as a daily rule reads "Every Monday, Tuesday, Wednesday, Thursday and Friday", and the second Tuesday sent as BYSETPOS reads "Every month on the second Tuesday".
 
 ## 1.1.2 (2026-12-20)
 

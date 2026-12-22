@@ -25,7 +25,11 @@ pub fn in_words(rule: &str, start_year: Option<i32>) -> Option<String> {
     let count = [("count", every.to_string())];
     let count = [("count", count[0].1.as_str())];
     let mut words = match part(&parts, "FREQ")?.to_ascii_uppercase().as_str() {
-        "DAILY" => fill_plural("Every day", "Every {count} days", every as usize, &count),
+        // Weekdays on a daily rule make it a weekly one.
+        "DAILY" => match weekdays(&parts).filter(|_| every == 1) {
+            Some(days) => fill(&gettext("Every {days}"), &[("days", &days)]),
+            None => fill_plural("Every day", "Every {count} days", every as usize, &count),
+        },
         "WEEKLY" => {
             let weekly = fill_plural("Every week", "Every {count} weeks", every as usize, &count);
             match weekdays(&parts) {
@@ -232,6 +236,13 @@ fn monthly_day(parts: &[(String, String)]) -> Option<String> {
     }
     let listed = part(parts, "BYDAY")?;
     let listed = listed.trim();
+    // `BYDAY=TU;BYSETPOS=2` is the second Tuesday, as `BYDAY=2TU` is.
+    let position = part(parts, "BYSETPOS").filter(|_| !listed.contains(','));
+    let listed = match position {
+        Some(position) if listed.len() == 2 => format!("{position}{listed}"),
+        _ => listed.to_string(),
+    };
+    let listed = listed.as_str();
     let (count, code) = listed.split_at_checked(listed.len().checked_sub(2)?)?;
     let name = weekday_name(code)?;
     Some(match count.parse::<i32>().ok()? {

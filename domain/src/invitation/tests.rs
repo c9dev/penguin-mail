@@ -477,6 +477,41 @@ fn a_length_or_a_rule_too_large_to_hold_never_panics() {
 }
 
 #[test]
+fn a_start_in_the_hour_the_clocks_skip_still_has_its_time() {
+    let invitation = read(&ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        "UID:gap",
+        "DTSTART;TZID=Europe/Lisbon:20260329T013000",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]))
+    .expect("the part holds an event");
+    // Lisbon skips 01:00 to 02:00 that night, so 01:30 reads as 01:30 UTC.
+    let When::At { starts_at, .. } = invitation.when.expect("the event has a start") else {
+        panic!("a timed event is not all day");
+    };
+    assert_eq!(
+        chrono::Utc.timestamp_millis_opt(starts_at).unwrap().to_rfc3339(),
+        "2026-03-29T01:30:00+00:00"
+    );
+}
+
+#[test]
+fn a_daily_rule_on_weekdays_and_a_monthly_set_position_read_as_what_they_are() {
+    let say = |rule: &str| recurrence::in_words(rule, Some(2026));
+    assert_eq!(
+        say("FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR").as_deref(),
+        Some("Every Monday, Tuesday, Wednesday, Thursday and Friday")
+    );
+    assert_eq!(
+        say("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2").as_deref(),
+        Some("Every month on the second Tuesday")
+    );
+}
+
+#[test]
 fn a_bare_newline_and_a_byte_order_mark_do_not_stop_the_parser() {
     let invitation = read(
         "\u{feff}begin:vcalendar\nmethod:request\nbegin:vevent\nuid:lf-1\nsummary:Lunch\n\

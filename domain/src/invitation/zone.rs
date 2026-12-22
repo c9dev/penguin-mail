@@ -57,10 +57,9 @@ impl Zones {
             return plain_instant(when);
         };
         if let Some(zone) = named(tzid) {
-            return zone
-                .from_local_datetime(date_time)
-                .earliest()
-                .map(|at| at.timestamp_millis());
+            // A time the clocks skip moves forward by the gap, as the
+            // calendar's own readers do.
+            return crate::calendar::local::instant(&zone, *date_time);
         }
         match self.offsets.get(tzid.trim()) {
             Some(offset) => at_offset(*date_time, *offset),
