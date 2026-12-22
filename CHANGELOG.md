@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app's composer, a forward shows the original message under your words, as it will go out, and Do Not Forward the Original takes it out, with Undo to bring it back.
 - In the Mac app, when no account reaches a calendar, the calendar shows a page with Connect for a Gmail account whose calendar waits, Subscribe to Calendar Link and Add Calendar, in place of an empty week. Removing an account while the calendar is open now takes its calendars off the list at once.
 - In the Mac app, Add Calendar has Subscribe to Calendar Link, for a public calendar that needs no account, and such a calendar's menu has Refresh. A calendar whose last read failed carries a mark that says why.
 - In the Mac app, a Send Later message the server holds and sends carries an "On the server" chip in its row, as in the Linux app.

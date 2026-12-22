@@ -1652,3 +1652,67 @@ fn a_reply_with_no_message_named_answers_the_same_one_the_window_does() {
         );
     }
 }
+
+#[test]
+fn do_not_forward_the_original_sends_the_forward_without_it_until_undo() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.accounts_changed();
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine);
+        for kept in [false, true] {
+            let mail = Arc::clone(&running.mail);
+            let mut draft = running
+                .wait(
+                    30,
+                    mail.respond(
+                        ReplyKindData::Forward,
+                        key(&original, account),
+                        Some(original.id.clone()),
+                    ),
+                )
+                .expect("the forward opens");
+            assert!(draft.forwards, "{mode:?}: it carries the original");
+            let mail = Arc::clone(&running.mail);
+            let page = running
+                .wait(30, mail.forwarded_page(draft.clone(), false))
+                .unwrap()
+                .expect("the original shows");
+            assert!(page.contains("Forwarded Message"), "{mode:?}: its title");
+            assert!(page.contains(original.subject.trim()), "{mode:?}: {page}");
+            let mail = Arc::clone(&running.mail);
+            let line = running.wait(30, mail.drop_forwarded(draft.composer)).unwrap();
+            assert_eq!(line.as_deref(), Some("Forwarded message removed"));
+            let mail = Arc::clone(&running.mail);
+            assert_eq!(
+                running.wait(30, mail.forwarded_page(draft.clone(), false)).unwrap(),
+                None,
+                "{mode:?}: nothing to show once taken out"
+            );
+            if kept {
+                let mail = Arc::clone(&running.mail);
+                assert!(running.wait(30, mail.restore_forwarded(draft.composer)).unwrap());
+            }
+            draft.to = vec!["ann@example.com".into()];
+            draft.subject = format!("Forward kept {kept}");
+            let mail = Arc::clone(&running.mail);
+            let outcome = running
+                .wait(30, mail.send(draft, SendWhenData::Now, None))
+                .expect("the send answers");
+            assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
+            let heard = next(&mut running, &hearing);
+            assert!(matches!(heard, Heard::Sent(_)), "{mode:?}: {heard:?}");
+            let raw = last_sent(&mut running, account);
+            assert!(raw.contains(&format!("Forward kept {kept}")), "{mode:?}");
+            assert_eq!(
+                raw.contains("Forwarded message"),
+                kept,
+                "{mode:?} kept={kept}: {raw}"
+            );
+        }
+    }
+}

@@ -397,6 +397,27 @@ impl Forwarded {
     }
 }
 
+/// The forwarded original as the composer shows it under the editor:
+/// read-only and as it will go out, its pictures drawn from the draft's
+/// `parts`.
+pub fn forwarded_page(forwarded: &Forwarded, parts: &[OutgoingAttachment], dark: bool) -> String {
+    preview_page(
+        &gettext("Forwarded Message"),
+        &with_parts_as_data(forwarded.to_html(), parts),
+        dark,
+    )
+}
+
+/// What the composer says once the writer took the quote out.
+pub fn quote_removed_line() -> String {
+    gettext("Quoted text removed")
+}
+
+/// What the composer says once the writer took the forwarded original out.
+pub fn forward_removed_line() -> String {
+    gettext("Forwarded message removed")
+}
+
 /// `body` as the page the composer's Preview and its forwarded message
 /// show, drawn dark when `dark`. A forwarded message is mail from outside,
 /// so the body goes through the reader's cleaner and the page refuses

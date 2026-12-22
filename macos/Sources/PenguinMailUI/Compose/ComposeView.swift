@@ -42,6 +42,10 @@ public struct ComposeView: View {
                 }
             }
             .allowsHitTesting(model.locked == nil)
+            if model.forwards || model.forwardRemoved != nil {
+                Divider()
+                ForwardedOriginal(model: model)
+            }
             if !model.attachments.isEmpty {
                 Divider()
                 files
@@ -504,6 +508,50 @@ struct SenderExtras: View {
                         .padding(.horizontal, 6)
                         .background(.quaternary, in: Capsule())
                 }
+            }
+        }
+    }
+}
+
+/// The forwarded original under the editor: a row that shows it as it will
+/// go out or takes it out of the message, and after that the line that
+/// offers it back.
+struct ForwardedOriginal: View {
+    let model: ComposeModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                if let removed = model.forwardRemoved {
+                    Text(removed).foregroundStyle(.secondary)
+                    Button(tr("Undo")) { Task { await model.restoreForward() } }
+                } else {
+                    Button {
+                        Task { await model.toggleForward(dark: colorScheme == .dark) }
+                    } label: {
+                        Label(tr("Forwarded Message"), systemImage: model.forwardShown ? "chevron.down" : "chevron.right")
+                    }
+                    .buttonStyle(.borderless)
+                    Spacer()
+                    Button {
+                        Task { await model.dropForward() }
+                    } label: {
+                        Label(tr("Do Not Forward the Original"), systemImage: "xmark")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(tr("Do Not Forward the Original"))
+                    .accessibilityLabel(tr("Do Not Forward the Original"))
+                    .disabled(model.locked != nil)
+                }
+                if model.forwardRemoved != nil { Spacer() }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            if model.forwardShown {
+                PreviewPane(page: model.forwardPage)
+                    .frame(height: 240)
             }
         }
     }

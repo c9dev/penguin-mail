@@ -18,6 +18,28 @@ struct ComposeRenderTests {
         return ComposeModel(mail: mail, draft: draft)
     }
 
+    @Test func theForwardedOriginalRowRenders() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let main = MainModel(mail: mail)
+        defer { main.stop(); mail.close() }
+        await main.start()
+        main.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox") { main.listState == .loaded && !main.rows.isEmpty }
+        let row = try #require(main.rows.first)
+        let composing = ComposeModel(
+            mail: mail, draft: try await mail.respond(kind: .forward, to: row.key, messageId: nil))
+        let pictures = ThreadRowRenderTests()
+        let size = CGSize(width: 520, height: 44)
+        let shown = try pictures.render(
+            ForwardedOriginal(model: composing), named: "forwarded-row", dark: false, size: size)
+        #expect(shown > 100, "the row draws its title and its button: \(shown) inked pixels")
+        await composing.dropForward()
+        let removed = try pictures.render(
+            ForwardedOriginal(model: composing), named: "forwarded-removed", dark: false, size: size)
+        #expect(removed > 100, "the line offers Undo: \(removed) inked pixels")
+        await composing.discard()
+    }
+
     @Test func theSendLaterSheetRenders() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

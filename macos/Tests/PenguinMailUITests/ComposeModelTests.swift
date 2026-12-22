@@ -77,6 +77,31 @@ struct ComposeModelTests {
         #expect(spans.compactMap(\.link) == ["https://example.org/page"])
     }
 
+    @Test func doNotForwardTheOriginalTakesItOutUntilUndo() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let main = MainModel(mail: mail)
+        defer { main.stop(); mail.close() }
+        await main.start()
+        try await until("rows") { main.sidebar != nil && main.rows.count >= 3 }
+        main.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox") { main.listState == .loaded && !main.rows.isEmpty }
+        let row = try #require(main.rows.first { $0.subject == "Photos from the lake" })
+        let draft = try await mail.respond(kind: .forward, to: row.key, messageId: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        #expect(model.forwards)
+        await model.toggleForward(dark: false)
+        #expect(model.forwardShown)
+        #expect(model.forwardPage.contains("Photos from the lake"))
+        await model.dropForward()
+        #expect(!model.forwards && !model.forwardShown)
+        #expect(model.forwardRemoved == "Forwarded message removed")
+        #expect(try await mail.forwardedPage(draft: model.draftData(), dark: false) == nil)
+        await model.restoreForward()
+        #expect(model.forwards && model.forwardRemoved == nil)
+        #expect(try await mail.forwardedPage(draft: model.draftData(), dark: false) != nil)
+        await model.discard()
+    }
+
     @Test func closing_with_text_saves_a_draft() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

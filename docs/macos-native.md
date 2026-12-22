@@ -398,8 +398,10 @@ with what it costs, so the owner can order it. Each has a task in
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **The folded reply quote.** The Mac editor shows the quote in the body.
-  (J22)
+- **Remove Quoted Text.** The Mac editor shows a reply's quote in the
+  body, as Mail does; the owner chose to keep it there (2026-12-22) and add
+  a command that takes it out. A forward's original shows under the editor
+  with Do Not Forward the Original. (J22)
 - **Every conversation with this person, and picking several contacts
   with a Select mode.** (J23)
 - **New Focus Time or Out of Office from a menu.** The calendar draws these

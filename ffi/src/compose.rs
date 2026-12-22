@@ -124,6 +124,9 @@ pub struct DraftData {
     pub reply_to: Option<ThreadKey>,
     /// The saved draft it writes over, once there is one.
     pub draft_id: Option<String>,
+    /// The message forwards an original, which goes out under the
+    /// writer's words; `forwarded_page` shows it. Set by Rust.
+    pub forwards: bool,
     /// The composer it belongs to. Pass it back unchanged with every
     /// call about this message. Once the message is sent, discarded or
     /// closed, or 100 newer composers pushed it out, `check`, `save`,
@@ -400,6 +403,11 @@ pub(crate) struct Composer {
     /// may hold private files not yet sent, so they go when the composer
     /// closes.
     scratch: mailrs_client::attachments::scratch::Scratch,
+    /// The forwarded original the message carries, kept apart from `base`
+    /// so Do Not Forward the Original can take it out and Undo put it back.
+    forwarding: RefCell<Option<Box<mailrs_client::compose::Forwarded>>>,
+    /// The original the writer took out, for Undo.
+    dropped: RefCell<Option<Box<mailrs_client::compose::Forwarded>>>,
 }
 
 /// The composers Swift has open, the messages inside their Undo delay, and
@@ -547,12 +555,15 @@ impl Composing {
                 .collect(),
             reply_to,
             draft_id: draft.draft_id.clone(),
+            forwards: draft.forwarded.is_some(),
             composer: self.next_composer.get(),
         };
         self.next_composer.set(data.composer + 1);
         draft.html_signature = None;
         let composer = Rc::new(Composer {
             secret: Cell::new(draft.encrypt),
+            forwarding: RefCell::new(draft.forwarded.clone()),
+            dropped: RefCell::default(),
             base: draft,
             saving: Saving::default(),
             file_answered: Cell::new(false),
@@ -856,6 +867,7 @@ fn draft_to_replace(composer: &Composer, account: AccountId) -> Option<String> {
 /// composer collects its fields over its base draft.
 fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     let mut draft = composer.base.clone();
+    draft.forwarded = composer.forwarding.borrow().clone();
     let from = outgoing
         .identities()
         .into_iter()
@@ -1589,6 +1601,69 @@ impl PenguinMail {
                 Ok(PreviewData::File {
                     path: path.to_string_lossy().into_owned(),
                 })
+            })
+        })
+        .await?
+    }
+
+    /// The forwarded original of `draft` as the composer shows it under
+    /// the editor, read-only and as it will go out; none once the writer
+    /// took it out, or when the message forwards nothing.
+    pub async fn forwarded_page(&self, draft: DraftData, dark: bool) -> Result<Option<String>, FfiError> {
+        self.run(move |owned| -> Answer<Option<String>> {
+            Box::pin(async move {
+                let open = owned.composing.composers.borrow().get(&draft.composer).cloned();
+                let open = open.ok_or(FfiError::Closed)?;
+                let parts: Vec<OutgoingAttachment> = draft
+                    .attachments
+                    .into_iter()
+                    .map(|file| OutgoingAttachment {
+                        mime_type: file.mime_type,
+                        filename: file.filename,
+                        data: file.data.into(),
+                        content_id: file.content_id,
+                    })
+                    .collect();
+                let forwarding = open.forwarding.borrow();
+                Ok(forwarding
+                    .as_ref()
+                    .map(|f| compose::forwarded_page(f, &parts, dark)))
+            })
+        })
+        .await?
+    }
+
+    /// Do Not Forward the Original: the message goes without it from the
+    /// next save on. Answers the line that offers Undo, or none when there
+    /// was nothing to take out.
+    pub async fn drop_forwarded(&self, composer: u64) -> Result<Option<String>, FfiError> {
+        self.run(move |owned| -> Answer<Option<String>> {
+            Box::pin(async move {
+                let open = owned.composing.composers.borrow().get(&composer).cloned();
+                let open = open.ok_or(FfiError::Closed)?;
+                let taken = open.forwarding.borrow_mut().take();
+                Ok(taken.map(|original| {
+                    open.dropped.replace(Some(original));
+                    compose::forward_removed_line()
+                }))
+            })
+        })
+        .await?
+    }
+
+    /// Undo after Do Not Forward the Original: the original goes out with
+    /// the message again. False when nothing was taken out.
+    pub async fn restore_forwarded(&self, composer: u64) -> Result<bool, FfiError> {
+        self.run(move |owned| -> Answer<bool> {
+            Box::pin(async move {
+                let open = owned.composing.composers.borrow().get(&composer).cloned();
+                let open = open.ok_or(FfiError::Closed)?;
+                let back = open.dropped.borrow_mut().take();
+                let restored = back.is_some();
+                if back.is_some() {
+                    open.forwarding.replace(back);
+                }
+                Ok(restored)
             })
         })
         .await?

@@ -64,6 +64,15 @@ public final class ComposeModel {
     public var receipt = false
     /// Send as Plain Text: the message goes out as one text part.
     public private(set) var plainOnly = false
+    /// The message carries a forwarded original, which goes out under the
+    /// writer's words.
+    public private(set) var forwards = false
+    /// The forwarded original shows under the editor.
+    public private(set) var forwardShown = false
+    /// Rust's page of the forwarded original, read-only.
+    public private(set) var forwardPage = ""
+    /// Rust's line once the writer took the original out, offering Undo.
+    public private(set) var forwardRemoved: String?
     public private(set) var protection: ProtectionData?
     /// How the key check reaches Rust, and the writer's choice of Encrypt
     /// when `choosing` says one. A test holds an answer here.
@@ -230,6 +239,7 @@ public final class ComposeModel {
         encrypt = draft.encrypt
         receipt = draft.receipt
         plainOnly = draft.plainOnly
+        forwards = draft.forwards
         savedDraftId = nil
         let html = body.snapshot()
         lastBodyHTML = html
@@ -509,6 +519,39 @@ public final class ComposeModel {
     public func setPlainOnly(_ on: Bool) {
         guard phase == .editing, plainOnly != on else { return }
         plainOnly = on
+        edited()
+    }
+
+    /// Shows the forwarded original under the editor as it will go out, or
+    /// hides it again.
+    public func toggleForward(dark: Bool) async {
+        guard forwards else { return }
+        if forwardShown {
+            forwardShown = false
+            return
+        }
+        guard let page = (try? await mail.forwardedPage(draft: draftData(), dark: dark)) ?? nil else { return }
+        forwardPage = page
+        forwardShown = true
+    }
+
+    /// Do Not Forward the Original: the message goes without it, and the
+    /// line under the editor offers it back.
+    public func dropForward() async {
+        guard phase == .editing, forwards else { return }
+        guard let line = (try? await mail.dropForwarded(composer: base.composer)) ?? nil else { return }
+        forwards = false
+        forwardShown = false
+        edited()
+        forwardRemoved = line
+    }
+
+    /// Undo after Do Not Forward the Original.
+    public func restoreForward() async {
+        guard phase == .editing, forwardRemoved != nil else { return }
+        guard (try? await mail.restoreForwarded(composer: base.composer)) == true else { return }
+        forwardRemoved = nil
+        forwards = true
         edited()
     }
 

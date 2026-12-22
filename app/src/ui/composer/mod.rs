@@ -1549,7 +1549,13 @@ impl Composer {
     /// and as it will go out.
     fn show_forward(&self, show: bool) {
         let html = match show {
-            true => self.base.borrow().forwarded.as_ref().map(|f| f.to_html()),
+            true => self.base.borrow().forwarded.as_ref().map(|f| {
+                mailrs_client::compose::forwarded_page(
+                    f,
+                    &self.attachments.borrow(),
+                    adw::StyleManager::default().is_dark(),
+                )
+            }),
             false => None,
         };
         let shown = html.is_some();
@@ -1561,8 +1567,7 @@ impl Composer {
                 self.forward_page.replace(Some(page.clone()));
                 page
             });
-            let body = self.with_inline_images(html);
-            page.load_html(&self.page(&gettext("Forwarded Message"), &body));
+            page.load_html(&html);
         }
         self.forward_box.set_visible(shown);
         self.unfold
@@ -1591,8 +1596,8 @@ impl Composer {
         self.refresh_history();
         self.body.grab_focus();
         let title = match dropped {
-            Folded::Quote(_) => gettext("Quoted text removed"),
-            Folded::Forward(_) => gettext("Forwarded message removed"),
+            Folded::Quote(_) => mailrs_client::compose::quote_removed_line(),
+            Folded::Forward(_) => mailrs_client::compose::forward_removed_line(),
         };
         let toast = adw::Toast::builder()
             .title(title)
