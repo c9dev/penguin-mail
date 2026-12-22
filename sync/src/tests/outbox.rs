@@ -1227,6 +1227,22 @@ async fn undo_takes_the_row_back_unless_a_try_has_it() {
     assert_eq!(h.db.read(outbox::list).await.unwrap().len(), 1);
 }
 
+/// The delay ends while the account is not connected. The person is told the
+/// message waits in the Outbox, so the Outbox has to show it.
+#[tokio::test]
+async fn a_message_whose_account_is_away_when_its_delay_ends_shows_in_the_outbox() {
+    let h = harness().await;
+    let away = Outbox::new(Arc::new(Connected(HashMap::new())), h.db.clone());
+    let kept = message(h.account_id, "Report");
+    let id = away.keep_for_undo(kept).await.unwrap().stored().unwrap();
+
+    let posted = away.send_one(id).await.unwrap();
+
+    assert_eq!(posted, Posted::Waiting(id));
+    let shown = h.db.read(outbox::stuck).await.unwrap();
+    assert_eq!(shown.iter().map(|m| m.id).collect::<Vec<_>>(), [id]);
+}
+
 /// Quit sends what waits out its delay without waiting for it.
 #[tokio::test]
 async fn quitting_sends_what_waits_out_its_undo_delay() {

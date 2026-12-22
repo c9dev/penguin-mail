@@ -202,62 +202,61 @@ msgstr "Fișierul nu a putut fi citit."
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "Acel cont nu este conectat. Verificați-i starea în bara laterală."
 
-#: app/src/app/sending.rs:139 app/src/app/sending.rs:145
-#: app/src/app/sending.rs:352 app/src/app/sending.rs:399
-#: app/src/app/sending.rs:404
+#: app/src/app/sending.rs:134 app/src/app/sending.rs:140
+#: app/src/app/sending.rs:393 app/src/app/sending.rs:398
 msgid "Not sent: {reason}"
 msgstr "Netrimis: {reason}"
 
-#: app/src/app/sending.rs:163
+#: app/src/app/sending.rs:158
 msgid "Too late to undo. It is already being sent."
 msgstr "Prea târziu pentru anulare. Mesajul se trimite deja."
 
-#: app/src/app/sending.rs:166
+#: app/src/app/sending.rs:161
 msgid "Could not undo: {reason}"
 msgstr "Nu s-a putut anula: {reason}"
 
-#: app/src/app/sending.rs:209 app/src/app/sending.rs:247
+#: app/src/app/sending.rs:204 app/src/app/sending.rs:242
 msgid "Could not build the message: {reason}"
 msgstr "Mesajul nu a putut fi construit: {reason}"
 
-#: app/src/app/sending.rs:268 app/src/app/sending.rs:320
+#: app/src/app/sending.rs:263 app/src/app/sending.rs:315
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Necriptat, deci netrimis: {reason}"
 
-#: app/src/app/sending.rs:321
+#: app/src/app/sending.rs:316
 msgid "Not signed, so not sent: {reason}"
 msgstr "Nesemnat, deci netrimis: {reason}"
 
-#: app/src/app/sending.rs:382
+#: app/src/app/sending.rs:376
 msgid "Message sent"
 msgstr "Mesaj trimis"
 
-#: app/src/app/sending.rs:391
+#: app/src/app/sending.rs:385
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Așteaptă în „De trimis”. Va pleca imediat ce se poate."
 
-#: app/src/app/sending.rs:455 app/src/app/sending.rs:466
-#: app/src/app/sending.rs:479
+#: app/src/app/sending.rs:449 app/src/app/sending.rs:460
+#: app/src/app/sending.rs:473
 msgid "Not scheduled: {reason}"
 msgstr "Neprogramat: {reason}"
 
-#: app/src/app/sending.rs:472
+#: app/src/app/sending.rs:466
 msgid "Will send {when}"
 msgstr "Se va trimite {when}"
 
-#: app/src/app/sending.rs:530
+#: app/src/app/sending.rs:524
 msgid "Sent {message}"
 msgstr "S-a trimis {message}"
 
-#: app/src/app/sending.rs:539
+#: app/src/app/sending.rs:533
 msgid "Still in the Outbox: {message}"
 msgstr "Încă în „De trimis”: {message}"
 
-#: app/src/app/sending.rs:676
+#: app/src/app/sending.rs:670
 msgid "your message"
 msgstr "mesajul dumneavoastră"
 
-#: app/src/app/sending.rs:678
+#: app/src/app/sending.rs:672
 msgid "“{subject}”"
 msgstr "„{subject}”"
 
@@ -15067,11 +15066,11 @@ msgstr[0] "{named} și încă {count}"
 msgstr[1] "{named} și încă {count}"
 msgstr[2] "{named} și încă {count}"
 
-#: client/src/render.rs:792
+#: client/src/render.rs:791
 msgid "me ({address})"
 msgstr "eu ({address})"
 
-#: client/src/render.rs:796
+#: client/src/render.rs:793
 msgid "me"
 msgstr "eu"
 
@@ -17131,15 +17130,15 @@ msgstr ""
 "Serverul încă păstrează acest mesaj și nu i s-a putut cere să-l elibereze. "
 "Încercați din nou mai târziu."
 
-#: sync/src/outbox.rs:550 sync/src/outbox.rs:1245
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Mesajul se trimite chiar acum, așa că ora lui nu a putut fi schimbată."
 
-#: sync/src/outbox.rs:774
+#: sync/src/outbox.rs:780
 msgid "It is already being sent."
 msgstr "Mesajul se trimite deja."
 
-#: sync/src/outbox.rs:1353
+#: sync/src/outbox.rs:1359
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17147,7 +17146,7 @@ msgstr ""
 "Acest mesaj nu mai este în Ciorne. Poate că a fost trimis: verifică Trimise "
 "înainte să-l trimiți din nou."
 
-#: sync/src/outbox.rs:1357
+#: sync/src/outbox.rs:1363
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17155,7 +17154,7 @@ msgstr ""
 "Acest mesaj nu mai este în Ciorne, așa că Penguin Mail nu l-a trimis. Copia "
 "ta modificată ar putea fi încă acolo."
 
-#: sync/src/outbox.rs:2153
+#: sync/src/outbox.rs:2159
 msgid "The server could not be asked to let go of the message."
 msgstr "Serverului nu i s-a putut cere să elibereze mesajul."
 

@@ -463,7 +463,9 @@ impl<A: Accounts> Outbox<A> {
         // talks to the account a switch may be moving.
         let _sending = match self.sending(message.account_id) {
             Some(sending) => sending,
-            None if message.id > 0 => return self.wait_out_hold(message).await,
+            None if message.id > 0 && !message.undoing => {
+                return self.wait_out_hold(message).await;
+            }
             // A new message waits for a switch to end rather than write a
             // row now: the swap may already have committed, and the row
             // would keep the IMAP ids it replaced.
@@ -504,8 +506,9 @@ impl<A: Accounts> Outbox<A> {
                 Ok(Posted::Sent(sent))
             }
             // An account that is not connected has told us nothing about
-            // the message, so a message already waiting waits on as it is.
-            Err(SyncError::UnknownAccount(_)) if message.id > 0 => {
+            // the message, so a message already waiting waits on as it is. A
+            // new one moves to the Outbox below, where the person sees it.
+            Err(SyncError::UnknownAccount(_)) if !disposable => {
                 self.release(message.id).await?;
                 Ok(Posted::Waiting(message.id))
             }
@@ -767,6 +770,9 @@ impl<A: Accounts> Outbox<A> {
         if self.held_row_of(&message).await?.is_some() {
             return Ok(Kept::SendNow(Box::new(message)));
         }
+        // As in `post`: a row written during a switch could keep the ids the
+        // switch replaces.
+        let _sending = self.lock_of(message.account_id).read_owned().await;
         message.undoing = true;
         let adopted = self.take_row_of_draft(&mut message).await?;
         if adopted && self.claim(message.id).await?.is_none() {

@@ -1697,15 +1697,21 @@ impl App {
     /// What is not out by then keeps its row and goes at the next start,
     /// which looks in Sent before it sends. `next` starts the copy that
     /// replaces this one, so it runs only once this one has let go of the
-    /// work, and answers whether to leave. A second call leaves at once.
+    /// work, and answers whether to leave; the windows come back when it
+    /// says no. A second call leaves at once, unless a message is still
+    /// being stored.
     pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
         if self.quitting.replace(true) {
-            if next(self) {
+            if self.storing.get() == 0 && next(self) {
                 self.gio.quit();
             }
             return;
         }
-        for window in gtk::Window::list_toplevels() {
+        let hidden: Vec<gtk::Widget> = gtk::Window::list_toplevels()
+            .into_iter()
+            .filter(|window| window.is_visible())
+            .collect();
+        for window in &hidden {
             window.set_visible(false);
         }
         let this = Rc::clone(self);
@@ -1723,7 +1729,12 @@ impl App {
             }
             match next(&this) {
                 true => this.gio.quit(),
-                false => this.quitting.set(false),
+                false => {
+                    this.quitting.set(false);
+                    for window in &hidden {
+                        window.set_visible(true);
+                    }
+                }
             }
         });
     }

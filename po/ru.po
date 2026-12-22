@@ -201,63 +201,62 @@ msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Эта учётная запись не подключена. Проверьте её состояние на боковой панели."
 
-#: app/src/app/sending.rs:139 app/src/app/sending.rs:145
-#: app/src/app/sending.rs:352 app/src/app/sending.rs:399
-#: app/src/app/sending.rs:404
+#: app/src/app/sending.rs:134 app/src/app/sending.rs:140
+#: app/src/app/sending.rs:393 app/src/app/sending.rs:398
 msgid "Not sent: {reason}"
 msgstr "Не отправлено: {reason}"
 
-#: app/src/app/sending.rs:163
+#: app/src/app/sending.rs:158
 msgid "Too late to undo. It is already being sent."
 msgstr "Отменить уже поздно. Сообщение уже отправляется."
 
-#: app/src/app/sending.rs:166
+#: app/src/app/sending.rs:161
 msgid "Could not undo: {reason}"
 msgstr "Не удалось отменить: {reason}"
 
-#: app/src/app/sending.rs:209 app/src/app/sending.rs:247
+#: app/src/app/sending.rs:204 app/src/app/sending.rs:242
 msgid "Could not build the message: {reason}"
 msgstr "Не удалось составить сообщение: {reason}"
 
-#: app/src/app/sending.rs:268 app/src/app/sending.rs:320
+#: app/src/app/sending.rs:263 app/src/app/sending.rs:315
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Не зашифровано, поэтому не отправлено: {reason}"
 
-#: app/src/app/sending.rs:321
+#: app/src/app/sending.rs:316
 msgid "Not signed, so not sent: {reason}"
 msgstr "Не подписано, поэтому не отправлено: {reason}"
 
-#: app/src/app/sending.rs:382
+#: app/src/app/sending.rs:376
 msgid "Message sent"
 msgstr "Сообщение отправлено"
 
-#: app/src/app/sending.rs:391
+#: app/src/app/sending.rs:385
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr ""
 "Ожидает в «Исходящих». Будет отправлено, как только появится возможность."
 
-#: app/src/app/sending.rs:455 app/src/app/sending.rs:466
-#: app/src/app/sending.rs:479
+#: app/src/app/sending.rs:449 app/src/app/sending.rs:460
+#: app/src/app/sending.rs:473
 msgid "Not scheduled: {reason}"
 msgstr "Не запланировано: {reason}"
 
-#: app/src/app/sending.rs:472
+#: app/src/app/sending.rs:466
 msgid "Will send {when}"
 msgstr "Будет отправлено {when}"
 
-#: app/src/app/sending.rs:530
+#: app/src/app/sending.rs:524
 msgid "Sent {message}"
 msgstr "Отправлено: {message}"
 
-#: app/src/app/sending.rs:539
+#: app/src/app/sending.rs:533
 msgid "Still in the Outbox: {message}"
 msgstr "Всё ещё в «Исходящих»: {message}"
 
-#: app/src/app/sending.rs:676
+#: app/src/app/sending.rs:670
 msgid "your message"
 msgstr "ваше сообщение"
 
-#: app/src/app/sending.rs:678
+#: app/src/app/sending.rs:672
 msgid "“{subject}”"
 msgstr "«{subject}»"
 
@@ -15012,11 +15011,11 @@ msgstr[0] "{named} и ещё {count}"
 msgstr[1] "{named} и ещё {count}"
 msgstr[2] "{named} и ещё {count}"
 
-#: client/src/render.rs:792
+#: client/src/render.rs:791
 msgid "me ({address})"
 msgstr "я ({address})"
 
-#: client/src/render.rs:796
+#: client/src/render.rs:793
 msgid "me"
 msgstr "я"
 
@@ -17063,16 +17062,16 @@ msgstr ""
 "Сервер всё ещё хранит это сообщение, и его не удалось попросить отпустить "
 "его. Попробуйте позже."
 
-#: sync/src/outbox.rs:550 sync/src/outbox.rs:1245
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Сообщение отправляется прямо сейчас, поэтому его время не удалось изменить."
 
-#: sync/src/outbox.rs:774
+#: sync/src/outbox.rs:780
 msgid "It is already being sent."
 msgstr "Сообщение уже отправляется."
 
-#: sync/src/outbox.rs:1353
+#: sync/src/outbox.rs:1359
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17080,7 +17079,7 @@ msgstr ""
 "Этого сообщения больше нет в черновиках. Возможно, оно отправлено: проверьте "
 "«Отправленные», прежде чем отправлять его снова."
 
-#: sync/src/outbox.rs:1357
+#: sync/src/outbox.rs:1363
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17088,7 +17087,7 @@ msgstr ""
 "Этого сообщения больше нет в черновиках, поэтому Penguin Mail его не "
 "отправил. Ваша изменённая копия, возможно, всё ещё там."
 
-#: sync/src/outbox.rs:2153
+#: sync/src/outbox.rs:2159
 msgid "The server could not be asked to let go of the message."
 msgstr "Не удалось попросить сервер отпустить сообщение."
 

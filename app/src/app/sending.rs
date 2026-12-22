@@ -84,12 +84,7 @@ impl App {
                 Ok(Kept::SendNow(item)) => {
                     this.pending_sends
                         .set(this.pending_sends.get().saturating_sub(1));
-                    let outbox = this.core.outbox();
-                    let posted = this
-                        .core
-                        .call(async move { outbox.post(*item).await })
-                        .await;
-                    return this.sent_or_waiting(draft, posted);
+                    return this.post_held(*item, draft).await;
                 }
                 Err(problem) => {
                     this.pending_sends
@@ -337,25 +332,24 @@ impl App {
         let this = Rc::clone(self);
         let storing = Storing::begin(self);
         glib::spawn_future_local(async move {
-            let raw = match this.raw_for(&draft, built).await {
-                Ok(raw) => raw,
-                Err(problem) => return this.reopen(draft, &problem),
-            };
-            let (outbox, kept, at) = (this.core.outbox(), draft.clone(), now_millis());
-            // Writing the draft down encodes its files, so it happens on a
-            // thread of its own, not the GTK thread or the runtime.
-            let item = off_thread(move || queued_to_send(&kept, raw, at)).await;
+            // The row is written first, as for a message with an Undo
+            // delay, so no moment is left in which a quit loses it.
+            let stored = this.store_for_undo(&draft, built, 0).await;
             drop(storing);
-            let item = match item {
-                Ok(item) => item,
-                Err(problem) => {
-                    let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-                    return this.reopen(draft, &said);
-                }
-            };
-            let posted = this.core.call(async move { outbox.post(item).await }).await;
-            this.sent_or_waiting(draft, posted);
+            match stored {
+                Ok(Kept::Stored(id)) => this.send_stored(id, draft),
+                Ok(Kept::SendNow(item)) => this.post_held(*item, draft).await,
+                Err(problem) => this.reopen(draft, &problem),
+            }
         });
+    }
+
+    /// Sends a message whose draft the server holds for Send Later, which
+    /// calls the hold back first.
+    async fn post_held(self: &Rc<Self>, item: Queued, draft: Draft) {
+        let outbox = self.core.outbox();
+        let posted = self.core.call(async move { outbox.post(item).await }).await;
+        self.sent_or_waiting(draft, posted);
     }
 
     /// Sends the message `send_after_undo` stored, once its delay is over.

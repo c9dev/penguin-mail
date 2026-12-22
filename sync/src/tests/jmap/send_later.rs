@@ -13,7 +13,7 @@ use mailrs_store::outbox::{self, Queued};
 use super::{Harness, beside, over};
 use crate::fake::FakeJmap;
 use crate::tests::Connected;
-use crate::{Outbox, Posted, Reheld, Reopened, now_millis, server_holds};
+use crate::{Kept, Outbox, Posted, Reheld, Reopened, now_millis, server_holds};
 
 const HOUR: EpochMillis = 3_600_000;
 const MINUTE: EpochMillis = 60_000;
@@ -797,6 +797,30 @@ fn sent_text(h: &Harness) -> Vec<String> {
 
 async fn copy_of(h: &Harness, id: i64) -> String {
     row(h, id).await.unwrap().draft_id.unwrap()
+}
+
+/// Send, with an Undo delay, from a composer on a message the server holds.
+#[tokio::test]
+async fn send_with_an_undo_delay_from_a_held_copy_calls_the_hold_back() {
+    let h = holding().await;
+    let id = scheduled(&h, now_millis() + HOUR).await;
+    let copy = copy_of(&h, id).await;
+    let outbox = queue(&h);
+    let kept = outbox
+        .keep_for_undo(from_copy(&h, &copy, now_millis()))
+        .await
+        .unwrap();
+    let Kept::SendNow(message) = kept else {
+        panic!("expected SendNow, got {kept:?}");
+    };
+    assert!(matches!(
+        outbox.post(*message).await.unwrap(),
+        Posted::Sent(_)
+    ));
+    h.fake.release_due(i64::MAX);
+    assert_eq!(sent(&h), 1, "{:?}", sent_text(&h));
+    assert!(sent_text(&h)[0].contains("Changed"));
+    assert!(row(&h, id).await.is_none());
 }
 
 #[tokio::test]
