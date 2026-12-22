@@ -511,10 +511,15 @@ fn has_class(tag: &str, class: &str) -> bool {
 }
 
 /// The same for the text part, which marks the forward with the line
-/// every mail client writes there.
+/// every mail client writes there. The line counts only as a line of its
+/// own: a reply to a forwarded message quotes it behind a `> `.
 fn split_forwarded_text(text: &str) -> (String, Option<String>) {
     const MARK: &str = "---------- Forwarded message ----------";
-    match text.find(MARK) {
+    let at = text
+        .match_indices(MARK)
+        .map(|(at, _)| at)
+        .find(|&at| at == 0 || text[..at].ends_with('\n'));
+    match at {
         Some(at) => (
             text[..at].trim_end().to_string(),
             Some(text[at..].to_string()),
@@ -745,7 +750,13 @@ impl Draft {
             }
             None => (None, None),
         };
-        let (text, forwarded_text) = split_forwarded_text(&body_text(body));
+        // A body with HTML and no element of the forward's class holds no
+        // forward, whatever its text says: the text part of a reply carries
+        // the forwarded message's marker inside its quote.
+        let (text, forwarded_text) = match (body.html.is_some(), &forwarded_html) {
+            (true, None) => (body_text(body), None),
+            _ => split_forwarded_text(&body_text(body)),
+        };
         let folded = html.as_deref().and_then(|html| html.find(QUOTE_MARK));
         let quote_at = folded.and_then(|_| trailing_quote_at(&text));
         let (text, html) = match (quote_at, folded, html) {
@@ -4280,6 +4291,58 @@ mod tests {
         assert!(html.contains("Noon works."), "{html}");
         assert_eq!(reopened.quoted, folded.quoted);
         assert_eq!(reopened.markdown, "Thanks.\n\n-- \nDana");
+    }
+
+    /// A reply to a message that itself carries a message forwarded by this
+    /// app, so the quote holds the marker line behind its `> `.
+    fn reply_to_a_forward() -> Draft {
+        let original = message(
+            "m2",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "Look:\n\n---------- Forwarded message ----------\nFrom: Bob\nSubject: Plans\n\nSee you at noon.",
+            None,
+            &[],
+            &[],
+        );
+        draft.markdown = "Thanks.".into();
+        draft
+    }
+
+    #[test]
+    fn a_quote_that_holds_a_forwarded_message_reopens_folded_and_whole() {
+        let folded = reply_to_a_forward();
+        let (reopened, (_, html)) = saved_and_reopened(&folded);
+        assert!(html.contains("See you at noon."), "{html}");
+        assert_eq!(reopened.quoted, folded.quoted);
+        assert_eq!(reopened.markdown, "Thanks.");
+        assert!(reopened.forwarded.is_none(), "{:?}", reopened.forwarded);
+    }
+
+    #[test]
+    fn an_open_quote_that_holds_a_forwarded_message_keeps_the_writers_words_below_it() {
+        let mut open = reply_to_a_forward();
+        open.unfold();
+        open.markdown.push_str("\n\nMy answer to Bob.");
+        let (reopened, _) = saved_and_reopened(&open);
+        assert!(reopened.forwarded.is_none(), "{:?}", reopened.forwarded);
+        assert!(
+            reopened.markdown.contains("See you at noon."),
+            "{}",
+            reopened.markdown
+        );
+        assert!(
+            reopened.markdown.contains("My answer to Bob."),
+            "{}",
+            reopened.markdown
+        );
     }
 
     #[test]
