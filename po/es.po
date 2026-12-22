@@ -16921,11 +16921,11 @@ msgstr ""
 "El servidor aún retiene este mensaje y no se le pudo pedir que lo liberara. "
 "Inténtalo más tarde."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Se está enviando ahora mismo, así que no se pudo cambiar su hora."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16933,7 +16933,7 @@ msgstr ""
 "Este mensaje ya no está en Borradores, así que Penguin Mail no lo envió. Es "
 "posible que tu copia con los cambios siga allí."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "No se pudo pedir al servidor que liberara el mensaje."
 

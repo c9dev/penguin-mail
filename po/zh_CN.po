@@ -16110,11 +16110,11 @@ msgid ""
 "again later."
 msgstr "服务器仍保留这封邮件，且无法请求它取消发送。请稍后再试。"
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "这封邮件正在发送，因此无法更改时间。"
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16122,7 +16122,7 @@ msgstr ""
 "这封邮件已不在草稿中，所以 Penguin Mail 没有发送它。您修改后的副本可能仍在草"
 "稿中。"
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "无法请求服务器取消发送此邮件。"
 

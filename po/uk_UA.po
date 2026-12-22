@@ -17034,12 +17034,12 @@ msgstr ""
 "Сервер досі тримає це повідомлення, і його не вдалося попросити відпустити "
 "лист. Спробуйте пізніше."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Повідомлення надсилається просто зараз, тому його час не вдалося змінити."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17047,7 +17047,7 @@ msgstr ""
 "Цього повідомлення більше немає в чернетках, тому Penguin Mail його не "
 "надіслав. Ваша змінена копія, можливо, досі там."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "Не вдалося попросити сервер відпустити повідомлення."
 

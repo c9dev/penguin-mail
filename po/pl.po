@@ -17017,11 +17017,11 @@ msgstr ""
 "Serwer nadal przechowuje tę wiadomość i nie udało się poprosić o jej "
 "zwolnienie. Spróbuj później."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Wiadomość jest właśnie wysyłana, więc nie można zmienić jej godziny."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17029,7 +17029,7 @@ msgstr ""
 "Tej wiadomości nie ma już w Szkicach, więc Penguin Mail jej nie wysłał. "
 "Twoja zmieniona kopia może nadal tam być."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "Nie udało się poprosić serwera o zwolnienie wiadomości."
 

@@ -16923,13 +16923,13 @@ msgstr ""
 "Il server conserva ancora questo messaggio e non è stato possibile "
 "chiedergli di rilasciarlo. Riprova più tardi."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Il messaggio è in corso di invio, quindi non è stato possibile cambiarne "
 "l’ora."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16937,7 +16937,7 @@ msgstr ""
 "Questo messaggio non è più nelle Bozze, quindi Penguin Mail non lo ha "
 "inviato. La tua copia modificata potrebbe trovarsi ancora lì."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "Impossibile chiedere al server di rilasciare il messaggio."
 

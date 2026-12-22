@@ -16454,11 +16454,11 @@ msgid ""
 "again later."
 msgstr "Máy chủ vẫn giữ thư này nhưng không thể yêu cầu gửi ngay. Thử lại sau."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Thư đang được gửi nên không thể đổi giờ."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16466,7 +16466,7 @@ msgstr ""
 "Thư này không còn trong Thư nháp nên Penguin Mail đã không gửi. Bản đã chỉnh "
 "sửa của bạn có thể vẫn còn ở đó."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "Không thể yêu cầu máy chủ gửi thư ngay."
 

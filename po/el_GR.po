@@ -17162,13 +17162,13 @@ msgstr ""
 "Ο διακομιστής κρατά ακόμη αυτό το μήνυμα και δεν ήταν δυνατό να του ζητηθεί "
 "να το αποδεσμεύσει. Δοκιμάστε ξανά αργότερα."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Το μήνυμα αποστέλλεται αυτή τη στιγμή, οπότε η ώρα του δεν μπόρεσε να "
 "αλλάξει."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17176,7 +17176,7 @@ msgstr ""
 "Αυτό το μήνυμα δεν βρίσκεται πια στα Πρόχειρα, γι' αυτό το Penguin Mail δεν "
 "το έστειλε. Το αντίγραφό σας με τις αλλαγές μπορεί να βρίσκεται ακόμη εκεί."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr ""
 "Δεν ήταν δυνατό να ζητηθεί από τον διακομιστή να αποδεσμεύσει το μήνυμα."

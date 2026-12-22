@@ -16427,11 +16427,11 @@ msgstr ""
 "서버가 여전히 이 메시지를 보관 중이며 보관 해제를 요청할 수 없습니다. 나중에 "
 "다시 시도하세요."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1115
+#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "지금 보내는 중이라 시간을 바꾸지 못했습니다."
 
-#: sync/src/outbox.rs:1211
+#: sync/src/outbox.rs:1213
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16439,7 +16439,7 @@ msgstr ""
 "이 메시지가 더 이상 임시보관함에 없어서 Penguin Mail이 보내지 않았습니다. 변"
 "경한 사본이 아직 그곳에 있을 수 있습니다."
 
-#: sync/src/outbox.rs:1999
+#: sync/src/outbox.rs:2001
 msgid "The server could not be asked to let go of the message."
 msgstr "서버에 메시지 보관 해제를 요청할 수 없습니다."
 
