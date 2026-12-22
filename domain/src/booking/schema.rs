@@ -811,8 +811,10 @@ fn flight_number(text: &str) -> Option<String> {
                 && letters
                     .bytes()
                     .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
+            // One letter and two digits is a gate or a seat, such as B12.
+            let fewest = 1 + usize::from(letters.bytes().any(|b| b.is_ascii_digit()));
             (carrier
-                && (1..=4).contains(&digits.len())
+                && (fewest..=4).contains(&digits.len())
                 && digits.bytes().all(|b| b.is_ascii_digit()))
             .then(|| word.to_string())
         })
@@ -1040,6 +1042,7 @@ mod tests {
         assert_eq!(leg("U2 123"), "U2123");
         assert_eq!(leg("U2 1234"), "U21234");
         assert_eq!(flight_number("U21234").as_deref(), Some("U21234"));
+        assert_eq!(flight_number("Gate B12, TP1352").as_deref(), Some("TP1352"));
     }
 
     #[test]
