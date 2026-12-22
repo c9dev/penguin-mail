@@ -823,35 +823,16 @@ fn signature_row(
             let (Some(app), Some(toasts)) = (weak.upgrade(), toasts.upgrade()) else {
                 return;
             };
-            if app.core.account(account_id).is_none() {
-                toasts.add_toast(crate::ui::toast(&gettext(
-                    "This account is not syncing yet",
-                )));
-                return;
-            }
-            let settings = app.core.gmail_settings();
             button.set_sensitive(false);
             let (button, target, toasts) = (button.clone(), target.clone(), toasts.clone());
             glib::spawn_future_local(async move {
-                match app
-                    .core
-                    .call(async move { settings.signature(account_id).await })
-                    .await
-                {
-                    Ok(Some(signature)) => {
-                        target.set_text(&signature);
-                        toasts.add_toast(crate::ui::toast(&gettext(
-                            "Imported the signature from Gmail",
-                        )));
-                    }
-                    Ok(None) => toasts.add_toast(crate::ui::toast(&gettext(
-                        "Gmail has no signature for this account",
-                    ))),
-                    Err(err) => {
-                        let said = with_reason(&gettext("Could not import: {reason}"), &err, &[]);
-                        toasts.add_toast(crate::ui::toast(&said));
-                    }
+                let imported =
+                    mailrs_client::preferences::gmail_signature::import(&app.core, account_id)
+                        .await;
+                if let Some(text) = imported.text {
+                    target.set_text(&text);
                 }
+                toasts.add_toast(crate::ui::toast(&imported.line));
                 button.set_sensitive(true);
             });
         });

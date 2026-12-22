@@ -222,7 +222,7 @@ pub use settings::{
     McpKindData, McpRowData, McpTokenData, McpValuesData, AiNoteData, OutsideData, SkillNetworkData,
     SkillRowData, SkillsData,
     AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
-    DayData, GmailLineData, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
+    DayData, GmailLineData, GmailSignatureImport, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
     KeyPressData, KeyRowData, KeySectionData, KeyboardPane, MissingData, NeverRowData, PaneGroup,
     PaneKind, PaneRow, PickerData, ReadMoreLink, SchemeKind, SenderData, SenderListRow,
     SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SettingsHandle,

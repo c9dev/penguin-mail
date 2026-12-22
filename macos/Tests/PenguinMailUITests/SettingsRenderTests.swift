@@ -153,6 +153,28 @@ struct SettingsRenderTests {
         try render(SenderSheet(model: model, draft: try #require(model.sender)), named: "settings-sender", size: CGSize(width: 440, height: 420))
     }
 
+    @Test func importFromGmailBringsTheSignatureAndSaysSo() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        var said: [String] = []
+        model.say = { said.append($0) }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        #expect(model.accountPages[id]?.gmailImport == tr("Import from Gmail"), "a Gmail account offers it")
+        let limit = ContinuousClock.now + .seconds(30)
+        var text = await model.importGmailSignature(id)
+        while text == nil {
+            try #require(ContinuousClock.now < limit, "the demo's Gmail account starts")
+            try await Task.sleep(for: .milliseconds(100))
+            text = await model.importGmailSignature(id)
+        }
+        #expect(text?.contains("Penguin Mail") == true)
+        #expect(said.last == tr("Imported the signature from Gmail"))
+        #expect(model.importingSignature.isEmpty)
+        try render(AccountsSettings(model: model), named: "settings-account-gmail-import", size: CGSize(width: 600, height: 1500))
+    }
+
     @Test func anAccountKeepsWhereInvitationsAndNewContactsGo() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

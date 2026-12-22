@@ -480,6 +480,25 @@ public final class SettingsModel {
         await loadAccount(id)
     }
 
+    /// Accounts whose Import from Gmail is still asking.
+    public private(set) var importingSignature: Set<Int64> = []
+
+    /// Import from Gmail: says Rust's line, and gives the signature Gmail
+    /// holds to put in the box, which saves it. Nothing once the window
+    /// closed or when Gmail had none.
+    public func importGmailSignature(_ id: Int64) async -> String? {
+        guard let handle, !importingSignature.contains(id) else { return nil }
+        importingSignature.insert(id)
+        defer { importingSignature.remove(id) }
+        // Rust says a failed import in the line; the call itself fails only
+        // once the settings are gone.
+        guard let imported = try? await handle.importGmailSignature(account: id), !closed else {
+            return nil
+        }
+        say(imported.line)
+        return imported.text
+    }
+
     public func setTeams(_ id: Int64, _ on: Bool) async {
         guard let handle else { return }
         try? await handle.setTeams(account: id, on: on)

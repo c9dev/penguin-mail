@@ -282,7 +282,7 @@ msgstr "{version}의 새로운 기능"
 
 #: app/src/tray.rs:253 app/src/ui/about.rs:196 app/src/ui/about.rs:313
 #: app/src/ui/about.rs:321 app/src/ui/about.rs:328
-#: app/src/ui/preferences.rs:1441 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1422 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
@@ -627,7 +627,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail은 다운로드한 모든 메시지를 이 컴퓨터에 보관합니다."
 
 #: app/src/ui/add_account.rs:1612 app/src/ui/add_account.rs:1613
-#: app/src/ui/preferences.rs:1669
+#: app/src/ui/preferences.rs:1650
 msgid "Days"
 msgstr "일"
 
@@ -1591,11 +1591,11 @@ msgstr "종료 날짜"
 msgid "End time"
 msgstr "종료 시간"
 
-#: app/src/ui/calendar/editor.rs:779 app/src/ui/preferences.rs:1621
+#: app/src/ui/calendar/editor.rs:779 app/src/ui/preferences.rs:1602
 msgid "Starts"
 msgstr "시작"
 
-#: app/src/ui/calendar/editor.rs:784 app/src/ui/preferences.rs:1623
+#: app/src/ui/calendar/editor.rs:784 app/src/ui/preferences.rs:1604
 msgid "Ends"
 msgstr "종료"
 
@@ -1956,7 +1956,7 @@ msgid "All-day"
 msgstr "종일"
 
 #: app/src/ui/calendar/mod.rs:1891 app/src/ui/calendar/mod.rs:3194
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1658
 msgid "%a"
 msgstr "%a"
 
@@ -2567,7 +2567,7 @@ msgstr "{file} 열기"
 msgid "Default Font"
 msgstr "기본 글꼴"
 
-#: app/src/ui/composer/mod.rs:2646 app/src/ui/preferences.rs:1004
+#: app/src/ui/composer/mod.rs:2646 app/src/ui/preferences.rs:985
 msgid "Font"
 msgstr "글꼴"
 
@@ -2575,11 +2575,11 @@ msgstr "글꼴"
 msgid "Default Size"
 msgstr "기본 크기"
 
-#: app/src/ui/composer/mod.rs:2661 app/src/ui/preferences.rs:981
+#: app/src/ui/composer/mod.rs:2661 app/src/ui/preferences.rs:962
 msgid "{size} pt"
 msgstr "{size}pt"
 
-#: app/src/ui/composer/mod.rs:2669 app/src/ui/preferences.rs:1021
+#: app/src/ui/composer/mod.rs:2669 app/src/ui/preferences.rs:1002
 msgid "Size"
 msgstr "크기"
 
@@ -2603,7 +2603,7 @@ msgstr "취소선(Ctrl+Shift+X)"
 msgid "Code (Ctrl+E)"
 msgstr "코드(Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2714 app/src/ui/preferences.rs:1038
+#: app/src/ui/composer/mod.rs:2714 app/src/ui/preferences.rs:1019
 msgid "Text Color"
 msgstr "글자 색"
 
@@ -3707,11 +3707,11 @@ msgid "Icon Style"
 msgstr "아이콘 스타일"
 
 #: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
-#: app/src/ui/preferences.rs:1841
+#: app/src/ui/preferences.rs:1822
 msgid "Follow System"
 msgstr "시스템 설정 따르기"
 
-#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:973
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:954
 msgid "Default"
 msgstr "기본값"
 
@@ -3867,7 +3867,6 @@ msgid "{folder}, always shown"
 msgstr "{folder}, 항상 표시됨"
 
 #: app/src/ui/manage_folders.rs:257 app/src/ui/manage_folders.rs:363
-#: app/src/ui/preferences.rs:828
 msgid "This account is not syncing yet"
 msgstr "이 계정은 아직 동기화 중이 아닙니다"
 
@@ -4311,11 +4310,11 @@ msgid ""
 "server reports."
 msgstr "서명, 발신 주소, 서버, 연락처 및 서버가 보고한 저장 공간."
 
-#: app/src/ui/preferences.rs:605 app/src/ui/preferences.rs:891
+#: app/src/ui/preferences.rs:605 app/src/ui/preferences.rs:872
 msgid "No Accounts Yet"
 msgstr "아직 계정 없음"
 
-#: app/src/ui/preferences.rs:607 app/src/ui/preferences.rs:893
+#: app/src/ui/preferences.rs:607 app/src/ui/preferences.rs:874
 msgid "Add an account to choose a sender and write signatures."
 msgstr "계정을 추가하여 발신자를 선택하고 서명을 작성하세요."
 
@@ -4361,79 +4360,67 @@ msgstr "{account}의 서명"
 msgid "Import from Gmail"
 msgstr "Gmail에서 가져오기"
 
-#: app/src/ui/preferences.rs:844
-msgid "Imported the signature from Gmail"
-msgstr "Gmail에서 서명을 가져왔습니다"
-
-#: app/src/ui/preferences.rs:848
-msgid "Gmail has no signature for this account"
-msgstr "이 계정의 Gmail 서명이 없습니다"
-
-#: app/src/ui/preferences.rs:851
-msgid "Could not import: {reason}"
-msgstr "가져올 수 없습니다: {reason}"
-
-#: app/src/ui/preferences.rs:886
+#: app/src/ui/preferences.rs:867
 msgid "Writing"
 msgstr "작성"
 
-#: app/src/ui/preferences.rs:902
+#: app/src/ui/preferences.rs:883
 msgid "New Messages"
 msgstr "새 메시지"
 
-#: app/src/ui/preferences.rs:906
+#: app/src/ui/preferences.rs:887
 msgid "New Messages Start As"
 msgstr "새 메시지 작성 형식"
 
-#: app/src/ui/preferences.rs:908
+#: app/src/ui/preferences.rs:889
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "서식 있는 텍스트는 글자에 서식을 적용하고 Markdown은 서식 기호를 표시합니다"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:915 app/src/ui/sidebar.rs:74
+#: app/src/ui/preferences.rs:896 app/src/ui/sidebar.rs:74
 #: app/src/ui/sidebar.rs:87
 msgid "Undo Send"
 msgstr "보내기 취소"
 
-#: app/src/ui/preferences.rs:917
+#: app/src/ui/preferences.rs:898
 msgid "How long you can take a message back after sending it"
 msgstr "메시지를 보낸 후 취소할 수 있는 시간"
 
-#: app/src/ui/preferences.rs:924
+#: app/src/ui/preferences.rs:905
 msgid "Check for Missing Attachments"
 msgstr "첨부 파일 누락 확인"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:907
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr "파일을 첨부했다고 썼지만 첨부 파일이 없는 메시지를 보내기 전에 확인"
 
-#: app/src/ui/preferences.rs:933
+#: app/src/ui/preferences.rs:914
 msgid "Save Drafts While Writing"
 msgstr "작성 중 임시보관 메일 저장"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:916
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "작성 중인 메시지를 임시보관함에 보관하여 일찍 닫아도 아무것도 잃지 않도록 합"
 "니다"
 
-#: app/src/ui/preferences.rs:942
+#: app/src/ui/preferences.rs:923
 msgid "Signature Separator"
 msgstr "서명 구분선"
 
-#: app/src/ui/preferences.rs:944
+#: app/src/ui/preferences.rs:925
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "메일 프로그램에서 오래전부터 써 온 \"-- \" 줄을 서명 위에 넣습니다"
 
-#: app/src/ui/preferences.rs:966
+#: app/src/ui/preferences.rs:947
 msgid "Default Text Style"
 msgstr "기본 글자 스타일"
 
-#: app/src/ui/preferences.rs:968
+#: app/src/ui/preferences.rs:949
 msgid ""
 "Used for what you type in new messages, replies and forwards. Rich text "
 "only; quoted text keeps its own look."
@@ -4441,11 +4428,11 @@ msgstr ""
 "새 메시지, 답장, 전달에서 직접 입력하는 글에 적용됩니다. 서식 있는 텍스트에"
 "만 적용되며, 인용문은 원래 모양을 유지합니다."
 
-#: app/src/ui/preferences.rs:1075
+#: app/src/ui/preferences.rs:1056
 msgid "Signing and Encryption"
 msgstr "서명 및 암호화"
 
-#: app/src/ui/preferences.rs:1077
+#: app/src/ui/preferences.rs:1058
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -4453,39 +4440,39 @@ msgstr ""
 "Penguin Mail은 키를 보관하고 암호를 직접 요청하는 GnuPG를 통해 서명하고 암호"
 "화합니다."
 
-#: app/src/ui/preferences.rs:1082
+#: app/src/ui/preferences.rs:1063
 msgid "Your OpenPGP Keys"
 msgstr "내 OpenPGP 키"
 
-#: app/src/ui/preferences.rs:1083
+#: app/src/ui/preferences.rs:1064
 msgid "Asking gpg…"
 msgstr "gpg에 요청 중…"
 
-#: app/src/ui/preferences.rs:1087
+#: app/src/ui/preferences.rs:1068
 msgid "Your S/MIME Certificates"
 msgstr "내 S/MIME 인증서"
 
-#: app/src/ui/preferences.rs:1088
+#: app/src/ui/preferences.rs:1069
 msgid "Asking gpgsm…"
 msgstr "gpgsm에 요청 중…"
 
-#: app/src/ui/preferences.rs:1095
+#: app/src/ui/preferences.rs:1076
 msgid "Sign My Messages by Default"
 msgstr "기본적으로 내 메시지에 서명"
 
-#: app/src/ui/preferences.rs:1096
+#: app/src/ui/preferences.rs:1077
 msgid "New messages open with Sign turned on"
 msgstr "새 메시지를 열 때 서명 켜기"
 
-#: app/src/ui/preferences.rs:1102
+#: app/src/ui/preferences.rs:1083
 msgid "Encrypt When I Can"
 msgstr "가능하면 암호화"
 
-#: app/src/ui/preferences.rs:1104
+#: app/src/ui/preferences.rs:1085
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "모든 수신자에게 키 또는 인증서가 있으면 암호화 켜기"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1177
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -4494,7 +4481,7 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. hunspell-en-us "
 "또는 hunspell-pt-pt 같은 Hunspell 사전을 설치한 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1209
+#: app/src/ui/preferences.rs:1190
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -4502,57 +4489,57 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. 사전의 .aff 파"
 "일과 .dic 파일을 {folder}에 넣은 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1230 app/src/ui/preferences.rs:1239
+#: app/src/ui/preferences.rs:1211 app/src/ui/preferences.rs:1220
 msgid "Spelling"
 msgstr "맞춤법"
 
-#: app/src/ui/preferences.rs:1241
+#: app/src/ui/preferences.rs:1222
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "각 계정의 맞춤법 검사 언어입니다. 설치된 사전: {languages}."
 
-#: app/src/ui/preferences.rs:1253
+#: app/src/ui/preferences.rs:1234
 msgid "System: {language}"
 msgstr "시스템: {language}"
 
-#: app/src/ui/preferences.rs:1268
+#: app/src/ui/preferences.rs:1249
 msgid "All Installed Languages"
 msgstr "설치된 모든 언어"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1292
 msgid "Sync"
 msgstr "동기화"
 
-#: app/src/ui/preferences.rs:1319
+#: app/src/ui/preferences.rs:1300
 msgid "Checking"
 msgstr "확인"
 
-#: app/src/ui/preferences.rs:1325
+#: app/src/ui/preferences.rs:1306
 msgid "Check for New Mail"
 msgstr "새 메일 확인"
 
-#: app/src/ui/preferences.rs:1334
+#: app/src/ui/preferences.rs:1315
 msgid "Storage"
 msgstr "저장 공간"
 
-#: app/src/ui/preferences.rs:1342
+#: app/src/ui/preferences.rs:1323
 msgid "Keep Mail on This Computer For"
 msgstr "이 컴퓨터의 메일 보관 기간"
 
-#: app/src/ui/preferences.rs:1363
+#: app/src/ui/preferences.rs:1344
 msgid "Message text kept for opening offline"
 msgstr "오프라인에서 열 수 있도록 보관하는 메시지 본문"
 
-#: app/src/ui/preferences.rs:1366
+#: app/src/ui/preferences.rs:1347
 msgid "Message Cache"
 msgstr "메시지 캐시"
 
-#: app/src/ui/preferences.rs:1376
+#: app/src/ui/preferences.rs:1357
 msgid "Download Recent Inbox Messages"
 msgstr "받은편지함의 최근 메시지 다운로드"
 
-#: app/src/ui/preferences.rs:1377
+#: app/src/ui/preferences.rs:1358
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -4560,100 +4547,100 @@ msgstr ""
 "각 계정의 메시지 본문을 다운로드하여 더 빨리 열고 오프라인에서도 읽을 수 있"
 "게 합니다. 첨부 파일과 원격 이미지는 다운로드하지 않습니다."
 
-#: app/src/ui/preferences.rs:1404
+#: app/src/ui/preferences.rs:1385
 msgid "Startup"
 msgstr "시작"
 
-#: app/src/ui/preferences.rs:1407
+#: app/src/ui/preferences.rs:1388
 msgid "Start in the Tray at Login"
 msgstr "로그인 시 트레이에서 시작"
 
-#: app/src/ui/preferences.rs:1422
+#: app/src/ui/preferences.rs:1403
 msgid "Not available in demo mode"
 msgstr "데모 모드에서는 사용할 수 없음"
 
-#: app/src/ui/preferences.rs:1430
+#: app/src/ui/preferences.rs:1411
 msgid "Top Bar Icon"
 msgstr "상단 바 아이콘"
 
-#: app/src/ui/preferences.rs:1432
+#: app/src/ui/preferences.rs:1413
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "‘숨김’은 아이콘을 없애며 Penguin Mail은 계속 동기화합니다"
 
-#: app/src/ui/preferences.rs:1442
+#: app/src/ui/preferences.rs:1423
 msgid "Look for a new release once a day"
 msgstr "하루에 한 번 새 버전 확인"
 
-#: app/src/ui/preferences.rs:1449
+#: app/src/ui/preferences.rs:1430
 msgid "Updates"
 msgstr "업데이트"
 
-#: app/src/ui/preferences.rs:1464
+#: app/src/ui/preferences.rs:1445
 msgid "Senders Who May Load Images"
 msgstr "이미지 로드를 허용한 발신자"
 
-#: app/src/ui/preferences.rs:1465 app/src/ui/preferences.rs:1474
+#: app/src/ui/preferences.rs:1446 app/src/ui/preferences.rs:1455
 msgid "Nobody yet"
 msgstr "아직 없음"
 
-#: app/src/ui/preferences.rs:1476
+#: app/src/ui/preferences.rs:1457
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "발신자 {count}명"
 
-#: app/src/ui/preferences.rs:1486
+#: app/src/ui/preferences.rs:1467
 msgid "Anyone at this domain"
 msgstr "이 도메인의 모든 발신자"
 
-#: app/src/ui/preferences.rs:1488
+#: app/src/ui/preferences.rs:1469
 msgid "This address"
 msgstr "이 주소"
 
-#: app/src/ui/preferences.rs:1493
+#: app/src/ui/preferences.rs:1474
 msgid "Stop Loading Images from This Sender"
 msgstr "이 발신자의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1500
+#: app/src/ui/preferences.rs:1481
 msgid "Stop loading images from {sender}"
 msgstr "{sender}의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1557
+#: app/src/ui/preferences.rs:1538
 msgid "Time Format"
 msgstr "시간 형식"
 
-#: app/src/ui/preferences.rs:1561
+#: app/src/ui/preferences.rs:1542
 msgid "Automatic follows the system clock format"
 msgstr "자동은 시스템 시간 형식을 따릅니다"
 
-#: app/src/ui/preferences.rs:1575
+#: app/src/ui/preferences.rs:1556
 msgid "Week Starts On"
 msgstr "한 주의 시작 요일"
 
-#: app/src/ui/preferences.rs:1580
+#: app/src/ui/preferences.rs:1561
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "자동을 선택하면 지역 설정의 주 시작 요일을 따릅니다"
 
-#: app/src/ui/preferences.rs:1594
+#: app/src/ui/preferences.rs:1575
 msgid "Working Hours"
 msgstr "근무 시간"
 
-#: app/src/ui/preferences.rs:1613
+#: app/src/ui/preferences.rs:1594
 msgid "Hours"
 msgstr "시간"
 
-#: app/src/ui/preferences.rs:1664
+#: app/src/ui/preferences.rs:1645
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1687
+#: app/src/ui/preferences.rs:1668
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1722
+#: app/src/ui/preferences.rs:1703
 msgid "Show Only Subscribed Folders"
 msgstr "구독한 폴더만 표시"
 
-#: app/src/ui/preferences.rs:1724
+#: app/src/ui/preferences.rs:1705
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -4661,23 +4648,23 @@ msgstr ""
 "구독하지 않은 폴더는 사이드바에 표시되지 않습니다. 계정 메뉴의 폴더 관리에서 "
 "선택하세요."
 
-#: app/src/ui/preferences.rs:1768
+#: app/src/ui/preferences.rs:1749
 msgid "Could not change the folders: {reason}"
 msgstr "폴더를 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:1812
+#: app/src/ui/preferences.rs:1793
 msgid "Never Translate"
 msgstr "번역하지 않을 언어"
 
-#: app/src/ui/preferences.rs:1814
+#: app/src/ui/preferences.rs:1795
 msgid "Messages in these languages get no offer to translate them"
 msgstr "이 언어로 된 메시지에는 번역을 제안하지 않습니다"
 
-#: app/src/ui/preferences.rs:1845
+#: app/src/ui/preferences.rs:1826
 msgid "Language"
 msgstr "언어"
 
-#: app/src/ui/preferences.rs:1846
+#: app/src/ui/preferences.rs:1827
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
@@ -12869,19 +12856,19 @@ msgstr "gpg 실패: {reason}"
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16MB 미만이고 3200만 화소 이하인 이미지를 고르세요."
 
-#: client/src/preferences.rs:31 client/src/preferences/account.rs:114
+#: client/src/preferences.rs:32 client/src/preferences/account.rs:114
 msgid "No signature"
 msgstr "서명 없음"
 
-#: client/src/preferences.rs:114
+#: client/src/preferences.rs:115
 msgid "100 messages"
 msgstr "메시지 100개"
 
-#: client/src/preferences.rs:115
+#: client/src/preferences.rs:116
 msgid "300 messages"
 msgstr "메시지 300개"
 
-#: client/src/preferences.rs:116
+#: client/src/preferences.rs:117
 msgid "1,000 messages"
 msgstr "메시지 1,000개"
 
@@ -13091,6 +13078,18 @@ msgstr "{account} (사용할 수 없음)"
 #: client/src/preferences/destinations.rs:137
 msgid "This Account"
 msgstr "이 계정"
+
+#: client/src/preferences/gmail_signature.rs:34
+msgid "Imported the signature from Gmail"
+msgstr "Gmail에서 서명을 가져왔습니다"
+
+#: client/src/preferences/gmail_signature.rs:38
+msgid "Gmail has no signature for this account"
+msgstr "이 계정의 Gmail 서명이 없습니다"
+
+#: client/src/preferences/gmail_signature.rs:42
+msgid "Could not import: {reason}"
+msgstr "가져올 수 없습니다: {reason}"
 
 #: client/src/preferences/hours.rs:40
 msgid "Monday to Friday"
@@ -16187,7 +16186,7 @@ msgstr "공유 사서함 추가"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "다음 실행까지 저장 공간 경고 숨기기"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:321
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:332
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account}의 서명"

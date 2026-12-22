@@ -392,8 +392,6 @@ with what it costs, so the owner can order it. Each has a task in
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **Import a signature from Gmail.** The Mac has the signature editor and no
-  import button. (J21)
 - **Alt text for an inline picture, and the folded reply quote.** The Mac
   editor shows the quote in the body. (J22)
 - **Every conversation with this person, and picking several contacts

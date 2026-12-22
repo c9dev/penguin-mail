@@ -222,6 +222,8 @@ pub struct AccountPane {
     pub signature_title: String,
     pub signature: String,
     pub signature_help: String,
+    /// "Import from Gmail", on a Gmail account's page.
+    pub gmail_import: Option<String>,
     pub senders_title: String,
     pub senders: SendersData,
     pub servers: Option<ServersData>,
@@ -235,6 +237,14 @@ pub struct AccountPane {
     pub missing: Option<MissingData>,
     /// Calendar for Invitations, then Save New Contacts To.
     pub destinations: Vec<PickerData>,
+}
+
+/// How Import from Gmail went: the signature to put in the box, when Gmail
+/// had one, and the line to show either way.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct GmailSignatureImport {
+    pub text: Option<String>,
+    pub line: String,
 }
 
 /// A sender's signature choice, as its sheet opens.
@@ -568,6 +578,8 @@ pub(crate) async fn read_account(owned: &Owned, id: AccountId) -> Option<Account
         signature_help: gettext(
             "Used by this account and addresses without their own signature. Markdown or HTML works. <email> becomes the sending address, including its suffix; <domain> becomes its domain.",
         ),
+        gmail_import: (account.provider == mailrs_domain::Provider::Gmail)
+            .then(|| gettext("Import from Gmail")),
         senders_title: gettext("Addresses You Send From"),
         senders,
         servers,

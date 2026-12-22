@@ -31,6 +31,7 @@ mod destinations;
 mod drafts;
 mod faces;
 mod follow_up;
+mod gmail_signature;
 mod hidden;
 mod keychain;
 mod keys;

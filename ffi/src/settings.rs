@@ -24,7 +24,7 @@ mod servers;
 
 pub use accounts::{
     AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
-    GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
+    GmailSignatureImport, GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
     SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SharedData,
     SubscribedData,
 };
@@ -731,6 +731,26 @@ impl SettingsHandle {
                 };
                 owned.change_settings(change);
                 true
+            })
+        })
+        .await
+    }
+
+    /// Import from Gmail: the signature Gmail holds for the account's
+    /// default address. Put its text in the signature box, which saves it,
+    /// and show its line.
+    pub async fn import_gmail_signature(
+        &self,
+        account: i64,
+    ) -> Result<GmailSignatureImport, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let imported =
+                    mailrs_client::preferences::gmail_signature::import(&owned.core, account).await;
+                GmailSignatureImport {
+                    text: imported.text,
+                    line: imported.line,
+                }
             })
         })
         .await

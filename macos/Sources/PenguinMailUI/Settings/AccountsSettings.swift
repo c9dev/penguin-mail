@@ -167,6 +167,17 @@ private struct AccountDetails: View {
                 Text(page.signatureTitle).font(.headline)
                 SignatureEditor(
                     text: $signature, label: fill(tr("Signature for {account}"), page.email), email: page.email)
+                if let label = page.gmailImport {
+                    HStack {
+                        Spacer()
+                        Button(label) {
+                            Task {
+                                if let text = await model.importGmailSignature(page.id) { signature = text }
+                            }
+                        }
+                        .disabled(model.importingSignature.contains(page.id))
+                    }
+                }
                 Text(page.signatureHelp).font(.callout).foregroundStyle(.secondary)
             }
             SendersSection(model: model, page: page)

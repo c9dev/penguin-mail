@@ -11,6 +11,7 @@ pub mod account;
 pub mod ai;
 pub mod defaults;
 pub mod destinations;
+pub mod gmail_signature;
 pub mod hours;
 pub mod keyboard;
 pub mod pane;
