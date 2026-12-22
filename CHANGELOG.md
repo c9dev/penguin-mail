@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Set up Claude Code in the snap using one copy shared across snap updates.
 - Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
 - Hand a message to a program of your own, such as a script that files it in a ticket system. Add message actions in Preferences, under Reading, try them with Send Test Message, and run one from a message's menu or the More menu. The program can ask Penguin Mail to label, flag, mark, move or archive the message, to file it as junk or not junk, to bring it back later, or to open a reply with a draft in it for you to send. docs/message-actions.md has the details.
 - Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
@@ -17,12 +18,18 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
 - With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
 - Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
 - Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
 
 ### Fixed
 
+- The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
+- Verification codes are offered for mail on Outlook.com and Microsoft 365 accounts. Penguin Mail fetched these messages without the result of the sender checks, so it did not trust the code.
+- On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
+- A reply the assistant writes goes to the address the message asks for, such as a help desk's.
+- Before the assistant sends a message, its question names everyone who gets a copy. For Send Later it also names blind copies, attached files and a forwarded message.
 - Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
 - Taking an item out of the middle of a numbered list now numbers the items after it from one again.
 - Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.

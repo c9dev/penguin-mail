@@ -284,10 +284,16 @@ fn protected_line(draft: &Draft) -> Option<String> {
 }
 
 /// The lines under a question about a message that say what else it
-/// carries: who gets a blind copy, what it forwards, its files, the files
-/// it reads from this computer, and how it is protected.
-fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
+/// carries: who gets a copy or a blind copy, what it forwards, its files,
+/// the files it reads from this computer, and how it is protected.
+pub(super) fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
     let mut lines = Vec::new();
+    if !draft.cc.is_empty() {
+        lines.push(fill(
+            &gettext("Copy to {recipients}"),
+            &[("recipients", &compose::format_recipients(&draft.cc))],
+        ));
+    }
     if !draft.bcc.is_empty() {
         lines.push(fill(
             &gettext("Blind copy to {recipients}"),
@@ -328,7 +334,7 @@ fn from_this_computer(local: &[LocalFile]) -> String {
 }
 
 /// A question with its lines under it.
-fn with_lines(question: String, lines: &[String]) -> String {
+pub(super) fn with_lines(question: String, lines: &[String]) -> String {
     match lines.is_empty() {
         true => question,
         false => format!("{question}\n\n{}", lines.join("\n")),

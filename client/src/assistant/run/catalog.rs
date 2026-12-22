@@ -183,7 +183,7 @@ fn message_fields() -> Value {
         "body": {"type": "string", "description": "The message in Markdown. Leave out the signature; the app adds it."},
         "reply_to": {
             "type": "object",
-            "description": "Set to reply inside an existing conversation.",
+            "description": "Set to reply inside an existing conversation. When read_conversation gives the message an answer_to, its sender asked for replies there: put those addresses in to instead of the sender's, unless the user names someone else.",
             "properties": {
                 "account": {"type": "string"},
                 "thread_id": {"type": "string"}

@@ -20,7 +20,7 @@ pub struct Sorting {
 /// reverse.
 fn order_names(by: SortBy) -> [String; 2] {
     match by {
-        SortBy::Date => [gettext("Newest on Top"), gettext("Oldest on Top")],
+        SortBy::Date | SortBy::Received => [gettext("Newest on Top"), gettext("Oldest on Top")],
         SortBy::From | SortBy::Subject => [gettext("A to Z"), gettext("Z to A")],
     }
 }
@@ -28,6 +28,7 @@ fn order_names(by: SortBy) -> [String; 2] {
 fn field(by: SortBy) -> &'static str {
     match by {
         SortBy::Date => "date",
+        SortBy::Received => "received",
         SortBy::From => "from",
         SortBy::Subject => "subject",
     }
@@ -52,6 +53,7 @@ impl Sorting {
         let fields = gio::Menu::new();
         for (name, which) in [
             (gettext("Date"), SortBy::Date),
+            (gettext("Last Received"), SortBy::Received),
             (gettext("From"), SortBy::From),
             (gettext("Subject"), SortBy::Subject),
         ] {
@@ -94,6 +96,7 @@ impl Sorting {
 
     pub fn get(&self) -> ListSort {
         let by = match self.by.state().and_then(|s| s.get::<String>()).as_deref() {
+            Some("received") => SortBy::Received,
             Some("from") => SortBy::From,
             Some("subject") => SortBy::Subject,
             _ => SortBy::Date,

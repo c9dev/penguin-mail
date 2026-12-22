@@ -180,6 +180,7 @@ fn version_fourteen(path: &std::path::Path) {
             subject         TEXT NOT NULL,
             snippet         TEXT NOT NULL,
             from_display    TEXT NOT NULL,
+            from_email      TEXT NOT NULL DEFAULT '',
             message_count   INTEGER NOT NULL,
             unread          INTEGER NOT NULL,
             starred         INTEGER NOT NULL,

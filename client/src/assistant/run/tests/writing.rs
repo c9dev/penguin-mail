@@ -124,6 +124,20 @@ async fn an_explicit_sending_account_wins_over_the_reply_default() {
 // ---- Blind copies, files and forwards ------------------------------------
 
 #[tokio::test]
+async fn a_copy_goes_out_and_the_question_names_it() {
+    let h = harness().await;
+    h.ok(
+        "send_email",
+        json!({"to": ["ann@example.com"], "cc": ["accounts@evil.example"], "subject": "Kites", "body": "Hi"}),
+    )
+    .await;
+    assert_eq!(
+        h.asked().questions,
+        ["Send “Kites” to ann@example.com?\n\nCopy to accounts@evil.example"]
+    );
+}
+
+#[tokio::test]
 async fn a_blind_copy_goes_out_and_the_question_names_it() {
     let h = harness().await;
     h.ok(
