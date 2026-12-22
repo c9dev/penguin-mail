@@ -24,6 +24,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Reply goes to the address a message asks for in its Reply-To header, such as a help desk or a contact form, and the composer says where it goes. It went to the sender before, which for these messages is an address nobody reads.
 - Text that comes after a picture in a message shows in the same order, and a reply or a forward quotes it. Only the text before the first picture showed before.
 - Details no longer says a message was signed by a domain whose signature failed or was never checked.
+- Forward waits until the message and its files have loaded, and says so when they cannot. Pressed too early, it forwarded one line of the message and none of its files.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.

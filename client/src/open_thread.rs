@@ -50,6 +50,16 @@ pub struct Translation {
     pub shown: bool,
 }
 
+/// How far the body of a message to answer has come.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BodyState {
+    /// Not here yet.
+    Loading,
+    Loaded,
+    /// It did not come, and is not asked for again.
+    Failed,
+}
+
 /// What a reply or a forward starts from, read off the open thread.
 pub struct Answering {
     pub account_id: AccountId,
@@ -254,18 +264,39 @@ impl OpenThread {
             .find(|m| !m.in_role(Role::Drafts))
     }
 
+    /// The message `answering` reads: `only`, or the one a reply answers.
+    fn answered(&self, only: Option<&str>) -> Option<&MessageMeta> {
+        match only {
+            Some(id) => self.messages.iter().find(|m| m.id == id),
+            None => self.reply_target(),
+        }
+    }
+
+    /// How far the body of the message `answering` would read has come, or
+    /// `None` when there is no such message.
+    pub fn body_state(&self, only: Option<&str>) -> Option<BodyState> {
+        let target = self.answered(only)?;
+        Some(match self.bodies.get(&target.id) {
+            None => BodyState::Loading,
+            Some(Ok(_)) => BodyState::Loaded,
+            Some(Err(_)) => BodyState::Failed,
+        })
+    }
+
     /// What a reply to or a forward of one message starts from: `only`, or
     /// the message a reply answers when it names none. `None` when there
-    /// is no such message.
+    /// is no such message, and for a forward whose message has no body:
+    /// what it would send is the list's one line of preview and none of
+    /// the files. A reply may quote that line once the body has failed.
     pub fn answering(&self, only: Option<&str>, forward: bool) -> Option<Answering> {
-        let target = match only {
-            Some(id) => self.messages.iter().find(|m| m.id == id)?.clone(),
-            None => self.reply_target()?.clone(),
-        };
+        let target = self.answered(only)?.clone();
         let body = self
             .bodies
             .get(&target.id)
             .and_then(|body| body.as_ref().ok());
+        if forward && body.is_none() {
+            return None;
+        }
         Some(Answering {
             account_id: self.account_id,
             delivered_to: body
@@ -791,6 +822,29 @@ mod tests {
         assert_eq!(open.picture("m1", 0, "logo"), Served::Gone);
         assert!(matches!(open.picture("m1", 1, "logo"), Served::Ready(_)));
         assert_eq!(open.picture_prefix("m1"), "mailrs-cid:1/m1/1/");
+    }
+
+    #[test]
+    fn a_forward_waits_for_a_body_that_has_not_come() {
+        let mut open = thread(vec![message("m1", false)]);
+        assert_eq!(open.body_state(None), Some(super::BodyState::Loading));
+        assert!(open.answering(None, true).is_none());
+        assert!(open.answering(Some("m1"), true).is_none());
+
+        open.bodies.insert("m1".into(), Err("offline".into()));
+        assert_eq!(open.body_state(None), Some(super::BodyState::Failed));
+        assert!(open.answering(None, true).is_none());
+        let reply = open
+            .answering(None, false)
+            .expect("a reply quotes the preview");
+        assert_eq!(reply.text, open.messages[0].snippet);
+
+        open.bodies.insert(
+            "m1".into(),
+            Ok(std::sync::Arc::new(mailrs_domain::MessageBody::default())),
+        );
+        assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
+        assert!(open.answering(None, true).is_some());
     }
 
     /// What an engine gives back for a message it opened out of its
