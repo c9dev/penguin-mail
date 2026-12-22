@@ -179,6 +179,10 @@ gmail.com. Your Gmail filters still run, and Penguin Mail links to the page.
   event or the invitation card.
 - **Birthdays** of your contacts, with the age they turn.
 
+### Tasks
+
+Keep a small list of things to do beside your mail. Type "Call the bank Friday 10:00 #work" and the day, the time and the list are read for you. Tick a task off and undo it, repeat it every day, week, month or year, add steps and notes, and get a reminder at its time. Press Add Task on a message to make a task from it, and it ticks itself when you reply. Tasks stay on this computer.
+
 ### Contacts
 
 - **One list of the people you know**, across your accounts, with VIPs,

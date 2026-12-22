@@ -455,6 +455,7 @@ flowboxchild:focus-visible > .recipient-chip {
 .flag-gray { color: #6f8396; }
 .flag-swatch { padding: 6px; min-width: 20px; min-height: 20px; }
 .thread-row .vip.marker { color: #e5a50a; opacity: 1; }
+.thread-row .task.marker { color: var(--accent-color); opacity: 1; }
 /* The VIPs star and the Flagged row keep Apple Mail's own colours. */
 .sidebar-vip { color: #e5a50a; }
 
@@ -466,6 +467,9 @@ flowboxchild:focus-visible > .recipient-chip {
 /* `adw::ToolbarView` wraps its top bars in its own box, so a `>` child
    selector on `.sidebar-card` never reaches the header bar underneath. */
 .sidebar-card headerbar { background: none; box-shadow: none; }
+/* The sidebar's own row, a header bar's height and side room. */
+.sidebar-bar { min-height: 47px; padding: 0 6px; }
+.sidebar-bar > menubutton > button { min-width: 24px; padding-left: 4px; padding-right: 4px; }
 /* The mail list is the sidebar pane of window.rs's own inner split, which
    would otherwise take the sidebar shade meant for `Sidebar::page` alone;
    the mockup draws the list column on the window colour. */
@@ -2306,9 +2310,9 @@ popover.notice-popover separator { background: var(--line-color); margin: 0 10px
 toggle-group.space-switch > toggle:not(:checked) buttoncontent > box { border-spacing: 0; }
 toggle-group.space-switch > toggle:not(:checked) buttoncontent label { font-size: 0; min-width: 0; }
 /* The mockup's sizes: an idle space is a 28 px round button, and the open one
-   has 12 px each side and 6 px between its icon and name. */
+   has 9 px each side (the tasks mockup's, so four spaces fit the card) and 6 px between its icon and name. */
 toggle-group.space-switch > toggle:not(:checked) { padding-left: 0; padding-right: 0; min-width: 28px; }
-toggle-group.space-switch > toggle:checked { padding-left: 12px; padding-right: 12px; }
+toggle-group.space-switch > toggle:checked { padding-left: 9px; padding-right: 9px; }
 toggle-group.space-switch > toggle:checked buttoncontent > box { border-spacing: 6px; }
 /* The count sits on the idle icon's top corner, solid accent so it reads
    over the icon; the mockup has no separators between the spaces. */
@@ -2316,7 +2320,7 @@ toggle-group.space-switch .space-badge {
   min-height: 14px; min-width: 8px; padding: 0 3px; font-size: 0.6em;
   background: var(--accent-fill); color: var(--accent-fg-color);
 }
-toggle-group.space-switch > separator { background: none; min-width: 0; }
+toggle-group.space-switch > separator { background: none; min-width: 0; margin: 0; padding: 0; }
 
 .cts-side { padding: 0 8px 12px; }
 .cts-kicker { margin: 14px 12px 4px; font-size: 0.82em; font-weight: 700; color: alpha(currentColor, 0.75); }
@@ -2509,6 +2513,204 @@ button.cts-btn:focus-visible { outline: 2px solid #1c1c21; outline-offset: 2px; 
 button.cts-nav:active { background: alpha(black, 0.12); }
 .app-dark button.cts-nav:active { background: alpha(white, 0.14); }
 
+/* ---- Tasks. The sizes follow the tasks mockup
+   (docs/superpowers/specs/tasks-mockup/index.html), and every offset in the
+   layout table of the plan is a margin or a padding here, never both on one
+   widget. 1em = 14.67px: 12.5px = 0.85em, 13px = 0.89em, 14.5px = 0.99em. ---- */
+
+/* The palette: each list colour is a class that sets --tk-c. */
+.tk-hue-0 { --tk-c: #7986cb; }
+.tk-hue-1 { --tk-c: #33b679; }
+.tk-hue-2 { --tk-c: #8e24aa; }
+.tk-hue-3 { --tk-c: #e67c73; }
+.tk-hue-4 { --tk-c: #f6bf26; }
+.tk-hue-5 { --tk-c: #f4511e; }
+.tk-hue-6 { --tk-c: #039be5; }
+.tk-hue-7 { --tk-c: #616161; }
+.tk-hue-8 { --tk-c: #3f51b5; }
+.tk-hue-9 { --tk-c: #0b8043; }
+.tk-hue-10 { --tk-c: #d50000; }
+.tk-page { background: var(--window-bg-color); }
+.tk-split { background: var(--window-bg-color); }
+.tk-list { background: var(--window-bg-color); }
+
+/* The sidebar */
+.tk-side { padding: 0 0 12px; }
+.tk-kicker { margin: 14px 18px 5px; font-size: 0.78em; font-weight: 700; color: alpha(currentColor, 0.75); }
+.app-dark .tk-kicker { color: alpha(currentColor, 0.64); }
+button.tk-nav {
+  min-height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
+  background: none; box-shadow: none; font-weight: 400;
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+button.tk-nav:hover { background: alpha(currentColor, 0.06); }
+button.tk-nav:active { background: alpha(currentColor, 0.12); }
+button.tk-nav:checked, button.tk-nav:checked:hover {
+  background: color-mix(in srgb, var(--accent-bg-color) 20%, var(--sidebar-bg-color));
+  color: var(--accent-color); font-weight: 700;
+}
+button.tk-nav:focus-visible, button.tk-newlist:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.tk-n { font-size: 0.85em; font-weight: 700; font-feature-settings: "tnum"; color: alpha(currentColor, 0.75); }
+.app-dark .tk-n { color: alpha(currentColor, 0.64); }
+button.tk-nav:checked .tk-n { color: inherit; }
+button.tk-newlist {
+  min-height: 32px; margin: 1px 8px; padding: 0 10px; border-radius: 10px;
+  background: none; box-shadow: none; font-weight: 400; color: alpha(currentColor, 0.75);
+}
+button.tk-newlist:hover { background: alpha(currentColor, 0.06); color: inherit; }
+.tk-dot { min-width: 9px; min-height: 9px; border-radius: 99px; background: var(--tk-c); }
+.tk-meta .tk-dot, .tk-chip .tk-dot { min-width: 8px; min-height: 8px; }
+
+/* The header: its title, buttons and the switch share one centre line, 32 px
+   below the top. */
+.tk-head { padding: 16px 18px 10px 26px; border-spacing: 4px; }
+.tk-title { min-height: 32px; font-size: 1.43em; font-weight: 800; letter-spacing: -0.015em; }
+.tk-sub { font-size: 0.89em; margin-top: -1px; color: alpha(currentColor, 0.75); font-feature-settings: "tnum"; }
+.app-dark .tk-sub { color: alpha(currentColor, 0.64); }
+button.tk-headbtn { min-width: 32px; min-height: 32px; padding: 0; }
+button.tk-headbtn:hover { background: alpha(currentColor, 0.08); }
+
+/* The entry and the chips it reads */
+.tk-add-frame {
+  margin: 0 18px 6px; border-radius: 12px; background: var(--view-bg-color);
+  box-shadow: 0 0 0 1px var(--line2-color);
+}
+.tk-add-frame:focus-within { box-shadow: 0 0 0 2px var(--accent-fill); }
+.tk-entryline { min-height: 44px; padding: 0 7px 0 10px; border-spacing: 16px; }
+entry.tk-entry { min-height: 44px; padding: 0; border: none; box-shadow: none; background: none; outline: none; font-size: 0.95em; }
+.tk-entryline .cts-icon { color: alpha(currentColor, 0.7); }
+button.tk-add { min-height: 30px; padding: 0 12px; }
+.tk-chips { padding: 0 12px 10px 42px; }
+.tk-chip {
+  min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 0.82em; font-weight: 600;
+  background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--view-bg-color));
+}
+.app-dark .tk-chip { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--view-bg-color)); }
+.tk-chip image { -gtk-icon-size: 13px; }
+.tk-search-frame { padding: 0 10px; min-height: 44px; }
+searchentry.tk-search { min-height: 44px; border: none; box-shadow: none; background: none; outline: none; }
+
+/* The list. Titles, group headings and the circles start 26 px in; the text
+   and the lines between rows start at 60. */
+.tk-rows { background: none; padding: 0 18px 24px; }
+.tk-rows > row { padding: 0; margin: 0; border-radius: 10px; background: none; min-height: 0; }
+.tk-rows > row:hover, .tk-rows > row:selected { background: none; }
+.tk-rows > row:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.tk-group { padding: 18px 8px 6px; border-spacing: 8px; }
+.tk-group-title { font-size: 0.89em; font-weight: 800; }
+.tk-group-title.late { color: #b3141d; }
+.app-dark .tk-group-title.late { color: #ff9088; }
+.tk-group-sub { font-size: 0.85em; color: alpha(currentColor, 0.75); }
+.app-dark .tk-group-sub { color: alpha(currentColor, 0.64); }
+button.tk-link { min-height: 0; padding: 2px 8px; margin-right: -8px; font-size: 0.85em; font-weight: 700; color: var(--accent-color); border-radius: 8px; }
+button.tk-link:hover { background: alpha(var(--accent-bg-color), 0.12); }
+.tk-item { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
+.tk-item.leaving { opacity: 0; }
+.tk-task { padding: 10px 8px; border-radius: 10px; border-spacing: 14px; transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1); }
+.tk-item:hover .tk-task { background: alpha(currentColor, 0.045); }
+.tk-item:active .tk-task { background: alpha(currentColor, 0.09); }
+.tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--window-bg-color)); }
+.app-dark .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--window-bg-color)); }
+.tk-sep { min-height: 1px; margin: 0 8px 0 42px; background: var(--line2-color); }
+.tk-item.active .tk-sep, .tk-item.after-active .tk-sep { opacity: 0; }
+.tk-name { min-height: 20px; font-size: 0.99em; font-weight: 600; }
+.tk-task.done .tk-name { text-decoration: line-through; color: alpha(currentColor, 0.62); }
+.tk-meta { min-height: 18px; margin-top: 3px; font-size: 0.85em; color: alpha(currentColor, 0.72); font-feature-settings: "tnum"; }
+.app-dark .tk-meta { color: alpha(currentColor, 0.66); }
+.tk-item.open .tk-meta, .tk-item.open .tk-when { color: alpha(currentColor, 0.82); }
+.tk-meta image { -gtk-icon-size: 13px; }
+.tk-when { margin-top: 2px; font-size: 0.85em; font-weight: 600; color: alpha(currentColor, 0.72); font-feature-settings: "tnum"; }
+.tk-when.late, .tk-item.open .tk-when.late { color: #b3141d; }
+.app-dark .tk-when.late, .app-dark .tk-item.open .tk-when.late { color: #ff9088; }
+.tk-hov { margin: 12px 8px 0 0; padding: 2px; border-radius: 999px; background: var(--pill-bg); opacity: 0; transition: opacity 120ms; }
+.tk-item:hover .tk-hov, .tk-hov:focus-within { opacity: 1; }
+.tk-hov button { min-width: 28px; min-height: 28px; padding: 0; }
+
+/* The tick: a 32 px button for the pointer and the finger round a 20 px
+   ring, so the ring starts at 26 and its centre is at 36. */
+button.tk-ck { min-width: 32px; min-height: 32px; padding: 0; margin: -5px -6px -11px -6px; border-radius: 999px; background: none; box-shadow: none; }
+button.tk-ck:hover { background: none; }
+button.tk-ck:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.tk-ring {
+  min-width: 16px; min-height: 16px; padding: 0; border-radius: 99px; color: transparent;
+  border: 2px solid color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color));
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms;
+}
+button.tk-ck:hover .tk-ring { background: alpha(var(--tk-c, #8e8e98), 0.25); }
+.tk-ring.on, button.tk-ck:hover .tk-ring.on { background: color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color)); color: var(--view-bg-color); }
+.tk-ring.step { --tk-c: var(--window-fg-color); min-width: 14px; min-height: 14px; }
+button.tk-sck { margin: -7px -5px -7px -7px; }
+
+/* An empty list says why */
+.tk-status { padding: 24px 32px 76px; border-spacing: 0; }
+.tk-status-icon { color: var(--accent-color); margin-bottom: 8px; }
+.tk-status-title { font-size: 1.23em; font-weight: 800; margin-bottom: 6px; }
+.tk-status-body { color: alpha(currentColor, 0.75); }
+.app-dark .tk-status-body { color: alpha(currentColor, 0.64); }
+button.tk-status-button { margin-top: 12px; }
+
+/* One task. Cards, headings and notes start 22 px in; the centre of every
+   circle, icon and avatar is at 44, and the words at 65. */
+.tk-pane { min-width: 372px; background: var(--view-bg-color); border-left: 1px solid var(--line2-color); }
+.tk-pane.tk-pane-mid { min-width: 330px; }
+.tk-pbar { padding: 16px 14px 6px 14px; border-spacing: 6px; }
+.tk-pbody { padding: 6px 22px 24px; border-spacing: 20px; }
+.tk-ptitle { padding-left: 12px; border-spacing: 11px; }
+button.tk-pck { margin: -2px -6px -11px -6px; }
+textview.tk-ptext, textview.tk-ptext text { background: none; font-size: 1.295em; font-weight: 800; }
+textview.tk-ptext { padding: 2px 0; }
+textview.tk-ptext.done text { text-decoration: line-through; color: alpha(currentColor, 0.62); }
+.tk-card { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line2-color); }
+button.tk-r, .tk-r { min-height: 32px; padding: 7px 14px; border-radius: 0; background: none; box-shadow: none; font-weight: 400; }
+.tk-card > button.tk-r:first-child { border-radius: 12px 12px 0 0; }
+.tk-card > button.tk-r:last-child { border-radius: 0 0 12px 12px; }
+button.tk-r:hover { background: alpha(currentColor, 0.045); }
+button.tk-r:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.tk-rsep { min-height: 1px; background: var(--line2-color); }
+.tk-rl { font-weight: 600; }
+.tk-rv { color: alpha(currentColor, 0.72); font-size: 0.92em; font-feature-settings: "tnum"; }
+.app-dark .tk-rv { color: alpha(currentColor, 0.66); }
+.tk-rv.late { color: #b3141d; }
+.app-dark .tk-rv.late { color: #ff9088; }
+.tk-ric { color: alpha(currentColor, 0.72); }
+.tk-lbl { font-size: 0.89em; font-weight: 800; margin-bottom: 7px; }
+.tk-m { padding: 12px 14px 10px 8px; }
+.tk-from { font-weight: 700; }
+.tk-subject { font-size: 0.89em; }
+.tk-when-small { font-size: 0.82em; color: alpha(currentColor, 0.72); }
+button.tk-sidebtn { margin: 0 4px 0 -6px; }
+.tk-snippet { font-size: 0.89em; color: alpha(currentColor, 0.72); }
+.app-dark .tk-snippet { color: alpha(currentColor, 0.66); }
+.tk-acts { padding: 2px 14px 12px 43px; }
+button.tk-small { min-height: 30px; padding: 0 12px; font-size: 0.89em; }
+.tk-switchrow { min-height: 32px; padding: 7px 14px; }
+.tk-step { min-height: 34px; padding-left: 12px; border-spacing: 11px; }
+.tk-step.on .tk-stitle { text-decoration: line-through; color: alpha(currentColor, 0.62); }
+.tk-stepadd { border-spacing: 11px; }
+.tk-stepadd .cts-icon { margin: 0 2px; }
+entry.tk-stepentry { min-height: 30px; padding: 0 6px; margin-left: -6px; border: none; box-shadow: none; background: none; outline: none; }
+entry.tk-stepentry:focus { background: alpha(currentColor, 0.045); border-radius: 6px; }
+.tk-sx { opacity: 0; min-width: 24px; min-height: 24px; padding: 0; margin-right: 2px; }
+.tk-step:hover .tk-sx, .tk-sx:focus-visible { opacity: 1; }
+textview.tk-notes { min-height: 74px; padding: 10px 14px; border-radius: 12px; background: var(--window-bg-color); }
+textview.tk-notes text { background: none; }
+
+/* Popovers of Tasks */
+popover.tk-pop > contents { padding: 6px; border-radius: 14px; }
+.tk-menu { min-width: 200px; }
+button.tk-mi { min-height: 36px; padding: 0 11px; border-radius: 9px; font-weight: 400; }
+button.tk-mi.on { font-weight: 700; color: var(--accent-color); }
+button.tk-mi.danger { color: #a51d2d; }
+.app-dark button.tk-mi.danger { color: #ff7b86; }
+.tk-hint { color: alpha(currentColor, 0.72); font-size: 0.85em; }
+.tk-ask { padding: 8px; min-width: 240px; }
+.tk-ask-title { font-weight: 800; }
+.tk-swatches { padding: 8px; }
+button.tk-swatch { min-width: 30px; min-height: 30px; padding: 0; border-radius: 99px; background: var(--tk-c); color: #fff; }
+button.tk-swatch:hover { background: var(--tk-c); }
+button.tk-swatch:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.tk-calendar { padding: 6px; }
+
 /* A shortcut's current key on the Keyboard page of Preferences. */
 .keycap {
   padding: 2px 8px; border-radius: 6px; font-feature-settings: "tnum";
@@ -2590,3 +2792,41 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
   background-color: color-mix(in srgb, var(--accent-bg-color) 8%, var(--card-bg-color));
   box-shadow: inset 0 0 0 2px var(--accent-bg-color);
 }
+
+/* The New Task popover */
+.tk-make { padding: 10px; min-width: 300px; }
+.tk-make-title { font-weight: 800; font-size: 1.09em; margin-bottom: 4px; }
+.tk-make .tk-lbl { margin: 10px 0 2px; }
+.tk-why { font-size: 0.85em; font-weight: 400; color: alpha(currentColor, 0.72); }
+.tk-make-foot { margin-top: 14px; }
+.tk-make .tk-pill { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 0.89em; font-weight: 600; background: var(--pill-bg); box-shadow: none; }
+.tk-make .tk-pill:checked { background: color-mix(in srgb, var(--accent-bg-color) 24%, var(--view-bg-color)); color: var(--accent-color); }
+.tk-strips { padding: 8px 36px 0; border-spacing: 6px; background: var(--view-bg-color); }
+.tk-strips.narrow { padding-left: 14px; padding-right: 14px; }
+.tk-strip button.tk-ck { margin: 0 -6px; }
+.tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--tk-c) 16%, var(--view-bg-color)); }
+.app-dark .tk-strip { background: color-mix(in srgb, var(--tk-c) 26%, var(--view-bg-color)); }
+.tk-strip .cts-btn { background: alpha(currentColor, 0.09); border-color: transparent; box-shadow: none; }
+.tk-strip-sub { font-size: 0.85em; color: alpha(currentColor, 0.8); }
+
+/* The calendar's Tasks row: a ring and a title in each day's column, with
+   a rule between the columns like the grid's. */
+.task-lane-day { padding: 4px 8px 5px 4px; }
+.task-lane-day.after { border-left: 1px solid alpha(currentColor, 0.1); }
+.task-lane-chip { min-height: 27px; }
+button.task-lane-ck { min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px 0 -3px; border-radius: 999px; background: none; box-shadow: none; }
+button.task-lane-ck:hover .tk-ring { background: alpha(var(--tk-c, #8e8e98), 0.25); }
+button.task-lane-title { padding: 0 4px; min-height: 24px; border-radius: 6px; font-size: 0.89em; font-weight: 500; }
+.task-lane-more { margin-left: 22px; }
+.task-lane-more > button { min-height: 24px; padding: 0 4px; font-size: 0.85em; font-weight: 700; color: var(--accent-color); }
+.task-lane-more-list { padding: 4px; min-width: 220px; }
+
+/* Month and Agenda draw a task as its ring, in its list's color, with no
+   fill behind it. */
+button.event-block.task-item, button.event-block.task-item:hover { background: none; box-shadow: none; }
+button.event-block.task-item:hover { background: alpha(currentColor, 0.06); }
+button.event-block.task-item .bar, .agenda-dot.task-item {
+  min-width: 12px; min-height: 12px; padding: 0; border-radius: 99px; background: none;
+  border: 2px solid color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color));
+}
+button.event-block.task-item .bar { margin: 0 6px 0 2px; }

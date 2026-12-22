@@ -97,6 +97,13 @@ impl App {
                     None
                 }
             };
+            // Task reminders share the timer: the next wake is the earlier
+            // of the next event's and the next task's, or midnight.
+            let tasks = this.post_task_reminders().await;
+            let next = match (next, tasks) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
             this.reminders_running.set(false);
             this.wake_reminders_at(next, now);
         });

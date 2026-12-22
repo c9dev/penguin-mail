@@ -876,6 +876,9 @@ impl MonthGrid {
                     }
                 }
                 connect_event(self, &block.widget, (*o).clone());
+                if let Some(id) = mailrs_client::tasks::calendar::task_of(o) {
+                    crate::ui::calendar::task_lane::ring_block(block.widget.upcast_ref(), o, id);
+                }
                 let place = Place {
                     week,
                     start: segment.start,
