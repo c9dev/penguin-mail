@@ -41,6 +41,20 @@ struct EventEditorTests {
         try await until("Save off again") { !editor.canSave }
     }
 
+    @Test func theNewEventMenuOpensFocusTimeAndOutOfOffice() async throws {
+        let (main, model, mail) = try await opened()
+        defer { main.stop(); mail.close() }
+        let types = try #require(model.bar?.newEvent.types).map(\.kind)
+        #expect(types == [.event, .focusTime, .outOfOffice], "the menu lists what the calendars take")
+        for kind in [EventTypeKind.focusTime, .outOfOffice] {
+            await model.newEvent(kind)
+            let editor = try #require(model.editor, "the editor opens")
+            let chosen = editor.form.kind.map { editor.form.kinds[Int($0)].kind }
+            #expect(chosen == kind)
+            editor.cancel()
+        }
+    }
+
     @Test func aNewStartShowsRustsNewEnd() async throws {
         let (main, model, mail) = try await opened()
         defer { main.stop(); mail.close() }

@@ -216,7 +216,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/calendar/mod.rs"]
-why = "linux_only: Show Calendars toggles the sidebar in GTK's narrow mode, which the owner ruled out for the Mac; mac_has: views, all-day strip, search, Go to Date, New Event, Add Calendar, Today, Undo, older-events spinner, the assistant and the empty page with no calendar (CalendarEmptyPage, words from client::calendar::list::empty_page) are in macos/Sources/PenguinMailUI/Calendar; missing: New Focus Time or Out of Office from a menu (docs follow-up J24)."
+why = "linux_only: Show Calendars toggles the sidebar in GTK's narrow mode, which the owner ruled out for the Mac; mac_has: views, all-day strip, search, Go to Date, New Event, Add Calendar, Today, Undo, older-events spinner, the assistant and the empty page with no calendar (CalendarEmptyPage, words from client::calendar::list::empty_page) are in macos/Sources/PenguinMailUI/Calendar, and the New Event menu of Focus Time and Out of Office (CalendarToolbar.swift), with the split button's words as its VoiceOver hint."
 linux_only = [
     "Show Calendars",
 ]
@@ -225,9 +225,6 @@ mac_has = [
     "All-day events",
     "Assistant (Ctrl+J)",
     "Search the Calendar (Ctrl+F)",
-]
-missing = [
-    "New Focus Time or Out of Office",
 ]
 
 [files."app/src/ui/calendar/popover.rs"]

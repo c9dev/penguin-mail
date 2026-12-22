@@ -103,6 +103,9 @@ struct CalendarToolbar: ToolbarContent {
                 .disabled(!look.enabled)
                 .help(look.help)
                 .accessibilityLabel(tr("New Event"))
+                // GTK's words for the split button's arrow say what the
+                // menu holds.
+                .accessibilityHint(tr("New Focus Time or Out of Office"))
             } else {
                 Button {
                     Task { await model.newEvent() }

@@ -95,7 +95,7 @@ impl Heard {
         self.sidebars.lock().unwrap().last().cloned()
     }
 
-    fn last_bar(&self) -> Option<CalendarBarData> {
+    pub(crate) fn last_bar(&self) -> Option<CalendarBarData> {
         self.bars.lock().unwrap().last().cloned()
     }
 }

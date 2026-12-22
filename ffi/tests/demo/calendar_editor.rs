@@ -671,3 +671,34 @@ fn an_upload_in_flight_does_not_hold_quit() {
         w.running.mail.close();
     }
 }
+
+#[test]
+fn new_focus_time_and_out_of_office_open_the_editor_on_their_type() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut w = ready(mode);
+        let bar = w.sink.last_bar().expect("the bar is drawn");
+        let kinds: Vec<EventTypeKind> = bar.new_event.types.iter().map(|t| t.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                EventTypeKind::Event,
+                EventTypeKind::FocusTime,
+                EventTypeKind::OutOfOffice
+            ],
+            "{mode:?}: the demo's Google calendar takes all three"
+        );
+        for kind in [EventTypeKind::FocusTime, EventTypeKind::OutOfOffice] {
+            let editor = w
+                .running
+                .wait(30, w.calendar.new_event(Some(kind)))
+                .unwrap()
+                .expect("a calendar takes the type");
+            let form = form_of(&mut w, &editor);
+            let chosen = form.kind.map(|at| form.kinds[at as usize].kind);
+            assert_eq!(chosen, Some(kind), "{mode:?}: {form:?}");
+            editor.close();
+        }
+        w.running.mail.close();
+    }
+}
