@@ -2,6 +2,7 @@ use mailrs_domain::query::{Query, Term};
 
 use super::outlook;
 use crate::fake::FakeMail;
+use crate::{AccountServices, AccountSync};
 use crate::{MailBackend, SearchQuery, now_millis};
 
 const RAW: &[u8] = b"From: me@outlook.com\r\nTo: ann@example.com\r\nSubject: Hi\r\nMessage-ID: <abc@outlook.example>\r\n\r\nHello\r\n";
@@ -304,4 +305,56 @@ async fn a_replaced_draft_stays_gone_when_exchange_keeps_it() {
         !h.stored(&first.draft_id).await,
         "the replaced draft came back from Recoverable Items"
     );
+}
+
+/// Graph takes the final send and the answer is lost. The message is in
+/// Sent Items under the draft's id: it must not be deleted as an unsent
+/// draft, and the retry must find it and send nothing.
+#[tokio::test]
+async fn a_large_message_whose_last_answer_is_lost_goes_out_once() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let mail = &h.sync.services().mail;
+    let raw = large(false);
+    h.fake.with(|s| s.send_answer_lost = true);
+    // Graph says the draft is no draft any more, so the send is known.
+    assert_eq!(mail.send(&raw, None).await.unwrap(), "big@outlook.example");
+    let found = mail.find_sent("big@outlook.example").await.unwrap();
+    assert!(found.is_some(), "the sent copy stays in Sent Items");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1);
+}
+
+/// The folders were never listed, so the Sent folder is unknown: a look for
+/// a sent message must list them first instead of answering "not sent".
+#[tokio::test]
+async fn a_look_in_sent_before_the_folders_are_listed_still_finds_the_message() {
+    let h = outlook().await;
+    let mail = &h.sync.services().mail;
+    mail.send(RAW, None).await.unwrap();
+    let fresh = AccountSync::new(
+        h.account_id,
+        AccountServices::fake_microsoft(std::sync::Arc::clone(&h.fake)),
+        h.db.clone(),
+        async_channel::unbounded().0,
+    );
+    let found = fresh.services().mail.find_sent("abc@outlook.example").await;
+    assert!(matches!(found, Ok(Some(_))), "{found:?}");
+}
+
+/// A draft with a 4 MB file cannot go in one request. It is saved as a JSON
+/// draft with its file uploaded, and never sent.
+#[tokio::test]
+async fn a_draft_with_a_large_file_is_saved_with_the_file() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let mail = &h.sync.services().mail;
+    let saved = mail.save_draft(None, &large(false), None).await.unwrap();
+    let held = h
+        .fake
+        .with(|s| s.messages.get(&saved.draft_id).cloned())
+        .unwrap();
+    assert_eq!(held.files.len(), 1);
+    assert_eq!(held.files[0].1.len(), 3_500_000);
+    assert!(h.fake.with(|s| s.sent.is_empty()), "saving sends nothing");
+    assert_eq!(mail.list_drafts().await.unwrap().len(), 1);
 }

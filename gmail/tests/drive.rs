@@ -388,6 +388,40 @@ async fn a_large_file_resumes_after_a_server_error_midway() {
     );
 }
 
+/// Drive answers 500 to every piece and 308 with no `Range` to every
+/// question: nothing moves, so the upload gives up instead of looping.
+#[tokio::test]
+async fn an_upload_that_never_moves_gives_up() {
+    let server = MockServer::start().await;
+    mount_token(&server).await;
+    let size = 9 * MIB;
+    let (file, _dir) = file_named(size, "stuck");
+    mount_session(&server, size).await;
+    let puts = Arc::new(AtomicU64::new(0));
+    let counted = Arc::clone(&puts);
+    Mock::given(method("PUT"))
+        .and(path(format!("{UPLOAD}/files")))
+        .respond_with(move |request: &Request| {
+            counted.fetch_add(1, Ordering::SeqCst);
+            match range_of(request).starts_with("bytes */") {
+                true => ResponseTemplate::new(308),
+                false => ResponseTemplate::new(500),
+            }
+        })
+        .mount(&server)
+        .await;
+    let sent = Arc::new(AtomicU64::new(0));
+    let client = client(&server);
+    let upload = client.upload_to_drive(&file, "Big.pdf", "application/pdf", sent);
+    let answer = tokio::time::timeout(std::time::Duration::from_secs(60), upload).await;
+    assert!(matches!(answer, Ok(Err(_))), "{answer:?}");
+    assert!(
+        puts.load(Ordering::SeqCst) <= 20,
+        "{}",
+        puts.load(Ordering::SeqCst)
+    );
+}
+
 /// Dropping the upload, as Cancel does, ends the session on Drive.
 #[tokio::test]
 async fn cancelling_a_large_upload_ends_its_session() {

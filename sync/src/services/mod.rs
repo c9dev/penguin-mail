@@ -20,6 +20,7 @@ pub mod finding;
 mod google;
 
 pub use google::withheld as withheld_by_grant;
+mod created;
 pub mod ews;
 pub mod imap;
 pub mod jmap;
@@ -1327,11 +1328,11 @@ pub trait MailBackend: Send + Sync + 'static {
 
     /// Whether a mailbox a person opens is kept in step from then on,
     /// which [`Self::follow`] starts. A folder server that renames what it
-    /// moves does; so does Exchange, whose feed reads only the role folders
-    /// and the ones asked for.
+    /// moves does, by polling it. So does one that restates each changed
+    /// message, as Exchange and Outlook do, by reading it in its feed.
     fn follows_mailboxes(&self) -> bool {
         let capabilities = self.capabilities();
-        capabilities.renames && !capabilities.labels
+        (capabilities.renames || capabilities.restates) && !capabilities.labels
     }
 
     /// Forgets a first follow whose initial load failed or was canceled,

@@ -72,7 +72,14 @@ pub(crate) fn rrule_of(
         parts.push(format!("BYDAY={days}"));
     }
     if matches!(p.kind.as_str(), "absoluteMonthly" | "absoluteYearly") && p.day_of_month > 0 {
-        parts.push(format!("BYMONTHDAY={}", p.day_of_month));
+        // Outlook puts a day past a month's end on the month's last day,
+        // which iCalendar would skip: the last of the days from the 28th.
+        if p.day_of_month > 28 {
+            let days: Vec<String> = (28..=p.day_of_month).map(|d| d.to_string()).collect();
+            parts.push(format!("BYMONTHDAY={};BYSETPOS=-1", days.join(",")));
+        } else {
+            parts.push(format!("BYMONTHDAY={}", p.day_of_month));
+        }
     }
     if matches!(p.kind.as_str(), "relativeMonthly" | "relativeYearly") {
         let index = p.index.as_deref().unwrap_or("first");
@@ -170,6 +177,7 @@ pub(crate) fn recurrence_of(
         ..RecurrenceRange::default()
     };
     let (mut freq, mut position, mut days) = (String::new(), None::<i32>, Vec::<String>::new());
+    let mut month_days = Vec::<u32>::new();
     for part in rule.split(';') {
         let (key, value) = part.split_once('=').ok_or_else(refuse)?;
         match key {
@@ -192,8 +200,12 @@ pub(crate) fn recurrence_of(
                     days.extend(entries.iter().map(|(name, _)| (*name).to_string()));
                 }
             }
-            "BYMONTHDAY" if !value.contains(',') => {
-                pattern.day_of_month = value.parse().map_err(|_| refuse())?
+            "BYMONTHDAY" => {
+                month_days = value
+                    .split(',')
+                    .map(|d| d.parse().ok())
+                    .collect::<Option<_>>()
+                    .ok_or_else(refuse)?
             }
             "BYMONTH" if !value.contains(',') => {
                 pattern.month = value.parse().map_err(|_| refuse())?
@@ -216,6 +228,24 @@ pub(crate) fn recurrence_of(
             }
             _ => return Err(refuse()),
         }
+    }
+    // Only the yearly patterns have a month; elsewhere Outlook would repeat
+    // the rule in every month.
+    if pattern.month != 0 && freq != "YEARLY" {
+        return Err(refuse());
+    }
+    match month_days.as_slice() {
+        [] => {}
+        [day] => pattern.day_of_month = *day,
+        // The last of the days from the 28th, as `rrule_of` writes a day
+        // Outlook moves back in a short month.
+        [28, .., last]
+            if position == Some(-1) && month_days.windows(2).all(|w| w[1] == w[0] + 1) =>
+        {
+            pattern.day_of_month = *last;
+            position = None;
+        }
+        _ => return Err(refuse()),
     }
     if let Some(n) = position {
         pattern.index = Some(
@@ -528,5 +558,70 @@ mod tests {
             rrule_of(&found, UTC, true).as_deref(),
             Some("RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20261231")
         );
+    }
+
+    #[test]
+    fn a_day_past_a_months_end_is_the_months_last_day_and_comes_back() {
+        let recurrence = PatternedRecurrence {
+            pattern: RecurrencePattern {
+                day_of_month: 31,
+                ..pattern("absoluteMonthly")
+            },
+            range: range("noEnd"),
+        };
+        let rule = rrule_of(&recurrence, UTC, false).unwrap();
+        assert_eq!(
+            rule,
+            "RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28,29,30,31;BYSETPOS=-1"
+        );
+        let back = recurrence_of(std::slice::from_ref(&rule), start(), UTC)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (back.pattern.kind.as_str(), back.pattern.day_of_month),
+            ("absoluteMonthly", 31)
+        );
+        // Twelve dates in 2027, the 28th of February and the 30th of April among them.
+        let start_ms = chrono::NaiveDate::from_ymd_opt(2027, 1, 31)
+            .unwrap()
+            .and_hms_opt(9, 0, 0)
+            .unwrap()
+            .and_utc()
+            .timestamp_millis();
+        let event = mailrs_domain::calendar::Event {
+            start: start_ms,
+            end: start_ms + 3_600_000,
+            zone: "UTC".into(),
+            rules: vec![rule],
+            ..Default::default()
+        };
+        let year = |y: i32| {
+            chrono::NaiveDate::from_ymd_opt(y, 1, 1)
+                .unwrap()
+                .and_hms_opt(0, 0, 0)
+                .unwrap()
+                .and_utc()
+                .timestamp_millis()
+        };
+        let dates: Vec<String> =
+            mailrs_domain::calendar::expand_in(&event, year(2027), year(2028), UTC)
+                .iter()
+                .map(|(s, _)| {
+                    chrono::DateTime::from_timestamp_millis(*s)
+                        .unwrap()
+                        .format("%m-%d")
+                        .to_string()
+                })
+                .collect();
+        assert_eq!(dates.len(), 12, "{dates:?}");
+        assert!(dates.contains(&"02-28".to_string()) && dates.contains(&"04-30".to_string()));
+    }
+
+    #[test]
+    fn a_rule_limited_to_some_months_is_refused_unless_it_is_yearly() {
+        let weekly = vec!["RRULE:FREQ=WEEKLY;BYDAY=MO;BYMONTH=9".to_string()];
+        assert!(recurrence_of(&weekly, start(), UTC).is_err());
+        let yearly = vec!["RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=5".to_string()];
+        assert!(recurrence_of(&yearly, start(), UTC).unwrap().is_some());
     }
 }

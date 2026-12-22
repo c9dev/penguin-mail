@@ -27,6 +27,14 @@ pub(crate) fn backend(err: JmapError) -> BackendError {
         JmapError::Forbidden(_) => {
             BackendError::Refused(gettext("The server does not allow this."))
         }
+        // A server's own trouble keeps the change for a later try.
+        JmapError::Method { ref kind, .. } if kind == "serverFail" => {
+            BackendError::Offline(kind.clone())
+        }
+        JmapError::Problem {
+            status: status @ 500..,
+            ..
+        } => BackendError::Offline(format!("HTTP {status}")),
         JmapError::Method { .. } => {
             BackendError::Refused(gettext("The server refused this request."))
         }
@@ -81,6 +89,27 @@ mod tests {
                 !shown.contains("M42") && !logged.contains("unsupportedFilter"),
                 "{logged}"
             );
+        }
+    }
+
+    #[test]
+    fn a_server_error_is_worth_another_try() {
+        let method = JmapError::Method {
+            kind: "serverFail".into(),
+            description: SAID.into(),
+        };
+        let gateway = JmapError::Problem {
+            status: 502,
+            kind: String::new(),
+            detail: SAID.into(),
+        };
+        for error in [method, gateway] {
+            let mapped = backend(error);
+            assert!(
+                matches!(mapped, crate::BackendError::Offline(_)),
+                "{mapped:?}"
+            );
+            assert!(!format!("{mapped:?}").contains("ada@example.com"));
         }
     }
 }

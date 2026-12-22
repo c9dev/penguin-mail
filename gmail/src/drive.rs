@@ -267,10 +267,15 @@ impl GmailClient {
                 Ok(response) if response.status() == StatusCode::PERMANENT_REDIRECT => {
                     // Drive's 308 says how much it holds: `Range:
                     // bytes=0-N`, or no header when it holds nothing yet.
-                    offset = held(&response);
+                    // Only progress ends the count of failures: a 308 that
+                    // holds nothing new is one more failed piece.
+                    let now = held(&response);
+                    if now > offset {
+                        failures = 0;
+                    }
+                    offset = now;
                     sent.store(offset, Ordering::SeqCst);
                     lost = false;
-                    failures = 0;
                     continue;
                 }
                 Ok(response) if response.status().is_server_error() => {

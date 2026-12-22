@@ -522,8 +522,8 @@ msgstr "Correo y calendario para {os}. Tu correo se queda en tu equipo."
 msgid "What's New"
 msgstr "Novedades"
 
-#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:357
-#: app/src/ui/contacts/ops.rs:165 app/src/ui/contacts/person.rs:1344
+#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:360
+#: app/src/ui/contacts/ops.rs:168 app/src/ui/contacts/person.rs:1344
 #: app/src/ui/contacts/person.rs:1354 app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "Sitio web"
@@ -712,7 +712,7 @@ msgstr "Intentar de nuevo"
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
 #: app/src/ui/composer/mod.rs:2689 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:594 app/src/ui/contacts/mod.rs:1241
+#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1241
 #: app/src/ui/contacts/mod.rs:1367 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
@@ -1402,7 +1402,7 @@ msgstr "Editar {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:777 app/src/ui/sender_prefs.rs:215
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3933
 msgid "Remove"
 msgstr "Quitar"
@@ -1451,7 +1451,7 @@ msgstr ""
 "HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/smart_editor.rs:41 app/src/ui/tasks/menus.rs:154
 #: app/src/ui/templates.rs:191 app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1489,7 +1489,7 @@ msgstr "Probar"
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
-#: app/src/ui/contacts/editor.rs:539 app/src/ui/contacts/editor.rs:616
+#: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
@@ -2342,8 +2342,8 @@ msgid "Remove reminder"
 msgstr "Quitar recordatorio"
 
 #: app/src/ui/calendar/editor.rs:1707 app/src/ui/calendar/editor.rs:1718
-#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/ops.rs:250
+#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:413
+#: app/src/ui/contacts/editor.rs:451 app/src/ui/contacts/ops.rs:253
 #: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1014
 #: app/src/ui/tasks/pane.rs:1022
 msgid "Notes"
@@ -2689,8 +2689,8 @@ msgstr "Vietnam"
 msgid "Working location"
 msgstr "Lugar de trabajo"
 
-#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/ops.rs:243
+#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:396
+#: app/src/ui/contacts/editor.rs:449 app/src/ui/contacts/ops.rs:246
 #: app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "Cumpleaños"
@@ -4307,19 +4307,19 @@ msgstr "Ignorar"
 msgid "Contact"
 msgstr "Contacto"
 
-#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
-#: app/src/ui/contacts/ops.rs:154 app/src/ui/contacts/person.rs:397
+#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:322
+#: app/src/ui/contacts/ops.rs:157 app/src/ui/contacts/person.rs:397
 #: app/src/ui/contacts/person.rs:886
 msgid "Email"
 msgstr "Correo electrónico"
 
-#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:320
+#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:323
 #: app/src/ui/contacts/person.rs:399
 msgid "Other email"
 msgstr "Otro correo electrónico"
 
-#: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:333
-#: app/src/ui/contacts/ops.rs:196 app/src/ui/contacts/person.rs:424
+#: app/src/ui/contact_card.rs:140 app/src/ui/contacts/editor.rs:336
+#: app/src/ui/contacts/ops.rs:199 app/src/ui/contacts/person.rs:424
 #: app/src/ui/contacts/person.rs:892
 msgid "Phone"
 msgstr "Teléfono"
@@ -4342,125 +4342,125 @@ msgstr "Todo su correo"
 msgid "Remove Field"
 msgstr "Quitar campo"
 
-#: app/src/ui/contacts/editor.rs:302
+#: app/src/ui/contacts/editor.rs:305
 msgid "Full name"
 msgstr "Nombre completo"
 
-#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/ops.rs:235
+#: app/src/ui/contacts/editor.rs:311 app/src/ui/contacts/ops.rs:238
 #: app/src/ui/contacts/person.rs:386 app/src/ui/contacts/person.rs:889
 msgid "Organization"
 msgstr "Organización"
 
-#: app/src/ui/contacts/editor.rs:310
+#: app/src/ui/contacts/editor.rs:313
 msgid "Add organization"
 msgstr "Añadir organización"
 
-#: app/src/ui/contacts/editor.rs:318
+#: app/src/ui/contacts/editor.rs:321
 msgid "Add email"
 msgstr "Añadir correo"
 
-#: app/src/ui/contacts/editor.rs:327
+#: app/src/ui/contacts/editor.rs:330
 msgid "name@example.com"
 msgstr "nombre@ejemplo.com"
 
-#: app/src/ui/contacts/editor.rs:331
+#: app/src/ui/contacts/editor.rs:334
 msgid "Add phone"
 msgstr "Añadir teléfono"
 
-#: app/src/ui/contacts/editor.rs:339
+#: app/src/ui/contacts/editor.rs:342
 msgid "Add postal address"
 msgstr "Añadir dirección postal"
 
-#: app/src/ui/contacts/editor.rs:342
+#: app/src/ui/contacts/editor.rs:345
 msgid "PO box"
 msgstr "Apartado postal"
 
-#: app/src/ui/contacts/editor.rs:343
+#: app/src/ui/contacts/editor.rs:346
 msgid "Extended address"
 msgstr "Dirección adicional"
 
-#: app/src/ui/contacts/editor.rs:344
+#: app/src/ui/contacts/editor.rs:347
 msgid "Street"
 msgstr "Calle"
 
-#: app/src/ui/contacts/editor.rs:345
+#: app/src/ui/contacts/editor.rs:348
 msgid "City"
 msgstr "Localidad"
 
-#: app/src/ui/contacts/editor.rs:346
+#: app/src/ui/contacts/editor.rs:349
 msgid "Region"
 msgstr "Región"
 
-#: app/src/ui/contacts/editor.rs:347
+#: app/src/ui/contacts/editor.rs:350
 msgid "Postal code"
 msgstr "Código postal"
 
-#: app/src/ui/contacts/editor.rs:348
+#: app/src/ui/contacts/editor.rs:351
 msgid "Country"
 msgstr "País"
 
-#: app/src/ui/contacts/editor.rs:355
+#: app/src/ui/contacts/editor.rs:358
 msgid "Add website"
 msgstr "Añadir sitio web"
 
-#: app/src/ui/contacts/editor.rs:363
+#: app/src/ui/contacts/editor.rs:366
 msgid "Add group"
 msgstr "Añadir grupo"
 
-#: app/src/ui/contacts/editor.rs:365
+#: app/src/ui/contacts/editor.rs:368
 msgid "Group"
 msgstr "Grupo"
 
-#: app/src/ui/contacts/editor.rs:371
+#: app/src/ui/contacts/editor.rs:374
 msgid "Add date"
 msgstr "Añadir fecha"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
 msgid "Date"
 msgstr "Fecha"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/contacts/editor.rs:387
 msgid "Label"
 msgstr "Etiqueta"
 
-#: app/src/ui/contacts/editor.rs:382
+#: app/src/ui/contacts/editor.rs:385
 msgid "Add custom field"
 msgstr "Añadir campo personalizado"
 
-#: app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:387
 msgid "Value"
 msgstr "Valor"
 
-#: app/src/ui/contacts/editor.rs:395
+#: app/src/ui/contacts/editor.rs:398
 msgid "YYYY-MM-DD"
 msgstr "AAAA-MM-DD"
 
-#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:493
+#: app/src/ui/contacts/editor.rs:422 app/src/ui/contacts/person.rs:493
 msgid "Details"
 msgstr "Detalles"
 
-#: app/src/ui/contacts/editor.rs:437
+#: app/src/ui/contacts/editor.rs:440
 msgid "Postal addresses"
 msgstr "Direcciones postales"
 
-#: app/src/ui/contacts/editor.rs:438
+#: app/src/ui/contacts/editor.rs:441
 msgid "Websites"
 msgstr "Sitios web"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/ops.rs:258
+#: app/src/ui/contacts/editor.rs:442 app/src/ui/contacts/ops.rs:261
 #: app/src/ui/contacts/person.rs:489 app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "Grupos"
 
-#: app/src/ui/contacts/editor.rs:440
+#: app/src/ui/contacts/editor.rs:443
 msgid "Other dates"
 msgstr "Otras fechas"
 
-#: app/src/ui/contacts/editor.rs:441
+#: app/src/ui/contacts/editor.rs:444
 msgid "Custom fields"
 msgstr "Campos personalizados"
 
-#: app/src/ui/contacts/editor.rs:510
+#: app/src/ui/contacts/editor.rs:514
 msgid ""
 "A new contact is saved into one account. The other accounts do not get a "
 "copy. Add a name or an email. Save stays off until one of those is filled in."
@@ -4469,71 +4469,71 @@ msgstr ""
 "una copia. Añade un nombre o un correo. Guardar sigue desactivado hasta que "
 "se rellene uno de los dos."
 
-#: app/src/ui/contacts/editor.rs:536
+#: app/src/ui/contacts/editor.rs:540
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
 
-#: app/src/ui/contacts/editor.rs:570 app/src/ui/contacts/mod.rs:249
+#: app/src/ui/contacts/editor.rs:574 app/src/ui/contacts/mod.rs:249
 #: app/src/ui/contacts/person.rs:180 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Atrás"
 
-#: app/src/ui/contacts/editor.rs:587 app/src/ui/contacts/mod.rs:1411
+#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1411
 msgid "New contact"
 msgstr "Contacto nuevo"
 
-#: app/src/ui/contacts/editor.rs:589
+#: app/src/ui/contacts/editor.rs:593
 msgid "Edit contact"
 msgstr "Editar contacto"
 
-#: app/src/ui/contacts/editor.rs:645 app/src/ui/contacts/mod.rs:1148
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1148
 #: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "Activa primero los contactos de una cuenta."
 
-#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/editor.rs:654
+#: app/src/ui/contacts/editor.rs:653 app/src/ui/contacts/editor.rs:658
 #: app/src/ui/contacts/person.rs:1249 app/src/ui/contacts/person.rs:1256
 msgid "Save to"
 msgstr "Guardar en"
 
-#: app/src/ui/contacts/editor.rs:674
+#: app/src/ui/contacts/editor.rs:678
 msgid "Which account"
 msgstr "Qué cuenta"
 
-#: app/src/ui/contacts/editor.rs:713
+#: app/src/ui/contacts/editor.rs:717
 msgid "Replace Photo"
 msgstr "Cambiar foto"
 
-#: app/src/ui/contacts/editor.rs:715
+#: app/src/ui/contacts/editor.rs:719
 msgid "Add Photo"
 msgstr "Añadir foto"
 
-#: app/src/ui/contacts/editor.rs:719
+#: app/src/ui/contacts/editor.rs:723
 msgid "Remove Photo"
 msgstr "Quitar foto"
 
-#: app/src/ui/contacts/editor.rs:780 app/src/ui/contacts/person.rs:800
+#: app/src/ui/contacts/editor.rs:784 app/src/ui/contacts/person.rs:800
 msgid "Delete {name} from {account}"
 msgstr "Eliminar a {name} de {account}"
 
-#: app/src/ui/contacts/editor.rs:837
+#: app/src/ui/contacts/editor.rs:841
 msgid "Enter a name or an email address."
 msgstr "Escribe un nombre o una dirección de correo."
 
-#: app/src/ui/contacts/editor.rs:843
+#: app/src/ui/contacts/editor.rs:847
 msgid "Enter a valid email address."
 msgstr "Escribe una dirección de correo válida."
 
-#: app/src/ui/contacts/editor.rs:846
+#: app/src/ui/contacts/editor.rs:850
 msgid "Contacts access for this account was turned off."
 msgstr "Se ha desactivado el acceso a los contactos de esta cuenta."
 
-#: app/src/ui/contacts/editor.rs:901 app/src/ui/contacts/editor.rs:925
+#: app/src/ui/contacts/editor.rs:905 app/src/ui/contacts/editor.rs:929
 msgid "Could not save the contact: {reason}"
 msgstr "No se pudo guardar el contacto: {reason}"
 
-#: app/src/ui/contacts/editor.rs:970
+#: app/src/ui/contacts/editor.rs:974
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -4543,7 +4543,7 @@ msgstr ""
 "este nombre. {other_account} sigue teniendo a {other} y vincular no cambia "
 "ese registro. No se escribe nada hasta que pulses Guardar."
 
-#: app/src/ui/contacts/editor.rs:981
+#: app/src/ui/contacts/editor.rs:985
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -4551,13 +4551,13 @@ msgstr ""
 "Estás editando el contacto de {account} para {name}. {other_account} "
 "conserva a {other}. No se escribe nada hasta que pulses Guardar."
 
-#: app/src/ui/contacts/editor.rs:1004
+#: app/src/ui/contacts/editor.rs:1008
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Estás editando el contacto de {account}. No se escribe nada hasta que pulses "
 "Guardar."
 
-#: app/src/ui/contacts/editor.rs:1010
+#: app/src/ui/contacts/editor.rs:1014
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -4835,11 +4835,11 @@ msgstr "{name} de {account}"
 msgid "Deleted {list}."
 msgstr "Se eliminó {list}."
 
-#: app/src/ui/contacts/ops.rs:79
+#: app/src/ui/contacts/ops.rs:82
 msgid "Grant contacts permission in Preferences, then try again."
 msgstr "Concede el permiso de contactos en Preferencias y vuelve a intentarlo."
 
-#: app/src/ui/contacts/ops.rs:215 app/src/ui/contacts/person.rs:450
+#: app/src/ui/contacts/ops.rs:218 app/src/ui/contacts/person.rs:450
 #: app/src/ui/contacts/person.rs:1267
 msgid "Address"
 msgstr "Dirección"
@@ -17181,16 +17181,16 @@ msgstr ""
 "los calendarios de esta cuenta pasaron a otro servidor, que no tiene este "
 "evento"
 
-#: sync/src/calendar_copy.rs:1421 sync/src/calendar_copy.rs:1562
-#: sync/src/calendar_copy.rs:1619
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "eliminado en otro sitio"
 
-#: sync/src/calendar_copy.rs:1429
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "el calendario ya no existe"
 
-#: sync/src/calendar_copy.rs:2462
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17474,23 +17474,23 @@ msgstr "El depósito de claves se ha negado: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Una regla de este equipo ha reenviado el mensaje adjunto de {address}."
 
-#: sync/src/services/caldav.rs:678
+#: sync/src/services/caldav.rs:684
 msgid "An event needs an ID to be imported."
 msgstr "Un evento necesita un identificador para importarse."
 
-#: sync/src/services/caldav.rs:737
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Un calendario CalDAV no puede guardar archivos adjuntos."
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar has no files to share."
 msgstr "Un calendario CalDAV no tiene archivos que compartir."
 
-#: sync/src/services/caldav.rs:803
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "No eres invitado de este evento."
 
-#: sync/src/services/caldav.rs:812
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Penguin Mail no puede cambiar la lista de calendarios de un servidor CalDAV."
@@ -17658,7 +17658,7 @@ msgstr ""
 msgid "The server does not allow this."
 msgstr "El servidor no lo permite."
 
-#: sync/src/services/jmap/errors.rs:34
+#: sync/src/services/jmap/errors.rs:42
 msgid "The server could not take this request."
 msgstr "El servidor no ha podido aceptar esta solicitud."
 
@@ -17674,11 +17674,11 @@ msgstr ""
 msgid "Penguin Mail cannot save this repeat to a JMAP calendar."
 msgstr "Penguin Mail no puede guardar esta repetición en un calendario JMAP."
 
-#: sync/src/services/jmap/mod.rs:424
+#: sync/src/services/jmap/mod.rs:427
 msgid "This server files sent mail itself."
 msgstr "Este servidor archiva por sí mismo el correo enviado."
 
-#: sync/src/services/jmap/mod.rs:635
+#: sync/src/services/jmap/mod.rs:638
 msgid "The server made an address Penguin Mail cannot read."
 msgstr "El servidor ha creado una dirección que Penguin Mail no puede leer."
 
@@ -17763,39 +17763,39 @@ msgstr ""
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "Esta regla es de solo lectura, así que Penguin Mail la deja como está."
 
-#: sync/src/services/microsoft/calendar.rs:458
+#: sync/src/services/microsoft/calendar.rs:500
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook no puede repetir un evento de esa forma."
 
-#: sync/src/services/microsoft/calendar.rs:883
+#: sync/src/services/microsoft/calendar.rs:1020
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook no puede adjuntar un archivo a un evento."
 
-#: sync/src/services/microsoft/calendar.rs:888
+#: sync/src/services/microsoft/calendar.rs:1025
 msgid "Outlook has no files to share."
 msgstr "Outlook no tiene archivos que compartir."
 
-#: sync/src/services/microsoft/calendar.rs:902
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook no puede mover un evento a otro calendario."
 
-#: sync/src/services/microsoft/calendar.rs:966
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook no puede quitar un calendario de la lista."
 
-#: sync/src/services/microsoft/calendar.rs:971
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook no puede ocultar un calendario en todos tus dispositivos."
 
-#: sync/src/services/microsoft/calendar.rs:976
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook no puede suscribirse a un calendario por su dirección."
 
-#: sync/src/services/microsoft/calendar.rs:980
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook no tiene otros calendarios que añadir."
 
-#: sync/src/services/microsoft/errors.rs:18
+#: sync/src/services/microsoft/errors.rs:23
 msgid ""
 "This mailbox is on your organization's own Exchange server, which Penguin "
 "Mail cannot reach."
@@ -17815,11 +17815,11 @@ msgstr ""
 "Microsoft no puede enviar ni guardar mensajes de buzones compartidos de más "
 "de 3 MB. Reduce el tamaño de los archivos o envíalos por separado."
 
-#: sync/src/services/microsoft/outgoing.rs:98
+#: sync/src/services/microsoft/outgoing.rs:125
 msgid "The message cannot be read."
 msgstr "No se puede leer el mensaje."
 
-#: sync/src/services/microsoft/outgoing.rs:101
+#: sync/src/services/microsoft/outgoing.rs:128
 msgid ""
 "Microsoft cannot send a signed or encrypted message larger than 3 MB. Make "
 "the files smaller or send them apart."

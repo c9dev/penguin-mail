@@ -1286,8 +1286,9 @@ impl<A: Accounts> CalendarCopy<A> {
                         .clone()
                         .expect("a create or save always has a body");
                     let new_etag = sent.etag.clone();
-                    // A provider may name a new event itself, as Graph does.
-                    let renamed = (create && sent.id != attempted.id).then(|| attempted.id.clone());
+                    // A provider may name a new event or a changed occurrence
+                    // itself, as Graph does.
+                    let renamed = (sent.id != attempted.id).then(|| attempted.id.clone());
                     if renamed.is_some() {
                         attempted.id = sent.id.clone();
                     }

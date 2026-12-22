@@ -358,7 +358,12 @@ fn category(value: &str) -> String {
     }
 }
 
-/// `7d`, `2m` or `1y` as days. A bare number counts days.
+/// The most days a `newer_than` reaches back, 100 years. Beyond it the date
+/// arithmetic of the searches that turn the term into a day would run off
+/// the calendar.
+const MOST_DAYS: u32 = 36_500;
+
+/// `7d`, `2m` or `1y` as days, at most [`MOST_DAYS`]. A bare number counts days.
 fn days(value: &str) -> Option<u32> {
     let (count, per) = match value.char_indices().last()? {
         (i, 'd') => (&value[..i], 1),
@@ -366,7 +371,13 @@ fn days(value: &str) -> Option<u32> {
         (i, 'y') => (&value[..i], YEAR),
         _ => (value, 1),
     };
-    count.parse::<u32>().ok()?.checked_mul(per)
+    Some(
+        count
+            .parse::<u32>()
+            .ok()?
+            .saturating_mul(per)
+            .min(MOST_DAYS),
+    )
 }
 
 /// `2026/02/01` or `2026-02-01`.
@@ -444,6 +455,8 @@ mod tests {
             ("is:flagged", term(Term::Flagged)),
             ("is:muted", Query::is_in(MailSet::muted())),
             ("newer_than:7d", term(Term::NewerThan(7))),
+            ("newer_than:300000y", term(Term::NewerThan(36_500))),
+            ("newer_than:4000000000y", term(Term::NewerThan(36_500))),
             ("newer_than:2m", term(Term::NewerThan(60))),
             ("older_than:1y", not(term(Term::NewerThan(365)))),
             ("after:2026/02/01", term(Term::Since(day(2, 1)))),

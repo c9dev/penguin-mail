@@ -299,6 +299,22 @@ impl<G: GraphApi> RulesService for Microsoft<G> {
         Ok(self.filter_of(&made))
     }
 
+    /// Changes the rule in place, so it keeps its turn in Outlook's order
+    /// (`stop processing` depends on it) and the name the person gave it.
+    async fn replace_filter(&self, old_id: &str, new: &Filter) -> Result<Filter, BackendError> {
+        if old_id.starts_with(OVERRIDE) || focus_rule(new).is_some() {
+            return Err(BackendError::Unsupported);
+        }
+        self.synced().await?;
+        let rule = self.rule_of(new, 0)?;
+        let made = self
+            .graph()
+            .update_rule(old_id, &rule)
+            .await
+            .map_err(|e| self.service_error(Service::Rules, e))?;
+        Ok(self.filter_of(&made))
+    }
+
     async fn delete_filter(&self, id: &str) -> Result<(), BackendError> {
         let gone = match id.strip_prefix(OVERRIDE) {
             Some(override_id) => self.graph().delete_override(override_id).await,

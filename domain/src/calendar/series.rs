@@ -4,7 +4,7 @@
 //! order: a changed occurrence under its own id, a series cut short with
 //! `UNTIL` and a new series from the split, or the series itself.
 
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, TimeZone, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, TimeDelta, TimeZone, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 
@@ -265,10 +265,52 @@ fn one(series: &Event, changed: &[Event], picked: Picked, edited: Event) -> Even
 /// `EXDATE` or `RDATE` names a wall time, so a series moved by an hour or
 /// a day must carry its skipped and added occurrences the same distance,
 /// or the old one comes back on the new schedule.
+/// How far a series moves: a step on the clock where it lives, and the
+/// zone it lives in before and after. Two instants on the two sides of a
+/// clock change are an hour more or less apart than their clocks say, and
+/// a series moved by that hour would sit an hour off on every date.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Shift {
+    by: TimeDelta,
+    was: Tz,
+    now: Tz,
+}
+
+impl Shift {
+    /// From `from`, read as `before` reads its times, to `to`, read as
+    /// `after` does.
+    pub fn between(before: &Event, from: EpochMillis, after: &Event, to: EpochMillis) -> Shift {
+        let (was, now) = (series_zone(before), series_zone(after));
+        Shift {
+            by: wall(to, now) - wall(from, was),
+            was,
+            now,
+        }
+    }
+
+    pub fn is_none(self) -> bool {
+        self.by.is_zero() && self.was == self.now
+    }
+
+    /// Where the instant `at` of the series lands.
+    pub fn apply(self, at: EpochMillis) -> EpochMillis {
+        wall(at, self.was)
+            .checked_add_signed(self.by)
+            .and_then(|naive| super::local::instant(&self.now, naive))
+            .unwrap_or(at)
+    }
+}
+
+fn wall(at: EpochMillis, zone: Tz) -> NaiveDateTime {
+    DateTime::<Utc>::from_timestamp_millis(at)
+        .unwrap_or_default()
+        .with_timezone(&zone)
+        .naive_local()
+}
+
 fn whole(series: &Event, picked: Picked, edited: Event) -> Event {
     let length = edited.end - edited.start;
-    let delta = edited.start - picked.start;
-    let start = series.start + delta;
+    let start = Shift::between(series, picked.start, &edited, edited.start).apply(series.start);
     let same_rule = edited.rules == series.rules;
     Event {
         calendar: series.calendar.clone(),
@@ -279,7 +321,7 @@ fn whole(series: &Event, picked: Picked, edited: Event) -> Event {
         end: start + length,
         series: None,
         original_start: None,
-        rules: moved_rules(&edited.rules, series, picked, edited.start, same_rule),
+        rules: moved_rules(&edited.rules, series, picked, &edited, same_rule),
         ..edited
     }
 }
@@ -292,12 +334,13 @@ fn moved_rules(
     rules: &[String],
     series: &Event,
     picked: Picked,
-    to: EpochMillis,
+    edited: &Event,
     same_rule: bool,
 ) -> Vec<String> {
-    let delta = to - picked.start;
+    let to = edited.start;
+    let shift = Shift::between(series, picked.start, edited, to);
     if !same_rule {
-        return shift_dates(rules, series, delta);
+        return shift_dates(rules, series, shift);
     }
     let followed = follow_month_day(
         &follow_weekday(rules, series, picked.start, to),
@@ -305,7 +348,11 @@ fn moved_rules(
         picked.start,
         to,
     );
-    shift_until(&shift_dates(&followed, series, delta), series, delta)
+    let moved = shift_dates(&followed, series, shift);
+    match to > picked.start {
+        true => shift_until(&moved, series, shift),
+        false => moved,
+    }
 }
 
 fn split(
@@ -326,16 +373,16 @@ fn split(
     } else {
         edited.rules.clone()
     };
-    let mut rules = moved_rules(&source, series, picked, edited.start, same_rule);
+    let mut rules = moved_rules(&source, series, picked, &edited, same_rule);
     // A deleted occurrence is kept as a cancelled one for Google, Outlook
     // and JMAP. The new series has none of them, so it excludes the dates.
-    let delta = edited.start - picked.start;
+    let shift = Shift::between(series, picked.start, &edited, edited.start);
     let deleted: Vec<EpochMillis> = changed
         .iter()
         .filter(|e| e.status == Status::Cancelled)
         .filter_map(|e| e.original_start)
         .filter(|at| *at >= cut)
-        .map(|at| at + delta)
+        .map(|at| shift.apply(at))
         .collect();
     rules.extend(exdate_line(series, &deleted));
     let new = Event {
@@ -438,16 +485,13 @@ fn follow_month_day(
 }
 
 /// `rules` with an `UNTIL` that includes its last day's meeting moved by
-/// `delta`, when that is later. An `UNTIL` before the time of day of the
+/// `shift`, for a move to a later time. An `UNTIL` before the time of day of the
 /// meeting, such as the one a split leaves, leaves that day's meeting out
 /// already and stays.
 /// shortcut: a bare-date `UNTIL` on a timed series moves by whole days of
-/// `delta` read in UTC, so a move of under a day can leave it; fix when a
+/// the step, so a move of under a day can leave it; fix when a
 /// provider writes one.
-fn shift_until(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<String> {
-    if delta <= 0 {
-        return rules.to_vec();
-    }
+fn shift_until(rules: &[String], series: &Event, shift: Shift) -> Vec<String> {
     let zone = series_zone(series);
     let clock = |at: EpochMillis| {
         DateTime::<Utc>::from_timestamp_millis(at)
@@ -466,7 +510,7 @@ fn shift_until(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<Stri
             if !included {
                 return line.clone();
             }
-            line.replacen(value, &shift_date_value(value, zone, delta), 1)
+            line.replacen(value, &shift_date_value(value, zone, shift), 1)
         })
         .collect()
 }
@@ -655,16 +699,16 @@ fn keep_dates(
     (!kept.is_empty()).then(|| format!("{head}:{}", kept.join(",")))
 }
 
-/// The event's excluded and added dates, moved by `delta`.
-fn shift_dates(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<String> {
-    if delta == 0 {
+/// The event's excluded and added dates, moved by `shift`.
+fn shift_dates(rules: &[String], series: &Event, shift: Shift) -> Vec<String> {
+    if shift.is_none() {
         return rules.to_vec();
     }
     rules
         .iter()
         .map(|line| {
             if super::is_date_line(line) {
-                shift_date_line(line, series, delta).unwrap_or_else(|| line.clone())
+                shift_date_line(line, series, shift).unwrap_or_else(|| line.clone())
             } else {
                 line.clone()
             }
@@ -672,12 +716,12 @@ fn shift_dates(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<Stri
         .collect()
 }
 
-fn shift_date_line(line: &str, series: &Event, delta: EpochMillis) -> Option<String> {
+fn shift_date_line(line: &str, series: &Event, shift: Shift) -> Option<String> {
     let (head, values) = line.split_once(':')?;
     let zone = date_zone(head, series);
     let shifted: Vec<String> = values
         .split(',')
-        .map(|v| shift_date_value(v, zone, delta))
+        .map(|v| shift_date_value(v, zone, shift))
         .collect();
     Some(format!("{head}:{}", shifted.join(",")))
 }
@@ -709,19 +753,26 @@ fn date_value(value: &str, zone: Tz) -> Option<EpochMillis> {
         .map(|at| at.timestamp_millis())
 }
 
-/// `value`, moved by `delta`, in the form it was written: a bare date, a
+/// `value`, moved by `shift`, in the form it was written: a bare date, a
 /// UTC stamp, or a local one under `zone`. A value that does not parse is
 /// left as it was, so a rule this module cannot read is not corrupted.
-fn shift_date_value(value: &str, zone: Tz, delta: EpochMillis) -> String {
+fn shift_date_value(value: &str, zone: Tz, shift: Shift) -> String {
+    // A bare date is a day on the calendar and no instant.
+    if value.len() == 8 {
+        return NaiveDate::parse_from_str(value, "%Y%m%d")
+            .ok()
+            .and_then(|day| day.and_hms_opt(0, 0, 0)?.checked_add_signed(shift.by))
+            .map_or_else(
+                || value.to_string(),
+                |moved| moved.format("%Y%m%d").to_string(),
+            );
+    }
     let Some(at) = date_value(value, zone) else {
         return value.to_string();
     };
-    let Some(shifted) = DateTime::<Utc>::from_timestamp_millis(at + delta) else {
+    let Some(shifted) = DateTime::<Utc>::from_timestamp_millis(shift.apply(at)) else {
         return value.to_string();
     };
-    if value.len() == 8 {
-        return shifted.format("%Y%m%d").to_string();
-    }
     if value.ends_with('Z') {
         return format!("{}Z", shifted.format("%Y%m%dT%H%M%S"));
     }
@@ -793,6 +844,39 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// Lisbon's clocks go back on Sunday 25 October 2026.
+    #[test]
+    fn a_series_dragged_across_a_clock_change_keeps_the_clock_it_was_dropped_at() {
+        let series = Event {
+            start: lisbon(9, 26, 9, 0),
+            end: lisbon(9, 26, 10, 0),
+            ..standup(&[
+                "RRULE:FREQ=WEEKLY;BYDAY=SA",
+                "EXDATE;TZID=Europe/Lisbon:20261003T090000",
+            ])
+        };
+        let saturday = lisbon(10, 24, 9, 0);
+        let picked = Picked {
+            original_start: saturday,
+            start: saturday,
+        };
+        let edited = Event {
+            start: lisbon(10, 26, 9, 0),
+            end: lisbon(10, 26, 10, 0),
+            ..series.clone()
+        };
+        let moved = whole(&series, picked, edited);
+        assert_eq!(moved.start, lisbon(9, 28, 9, 0));
+        assert_eq!(moved.end, lisbon(9, 28, 10, 0));
+        assert!(
+            moved
+                .rules
+                .contains(&"EXDATE;TZID=Europe/Lisbon:20261005T090000".to_string()),
+            "{:?}",
+            moved.rules
+        );
     }
 
     #[test]
