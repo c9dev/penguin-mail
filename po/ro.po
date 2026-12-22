@@ -1280,7 +1280,7 @@ msgstr "Rulează"
 
 #: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:286 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:812 app/src/ui/tasks/rows.rs:224
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/rows.rs:224
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Gata"
@@ -1416,8 +1416,8 @@ msgid "Removed {server}"
 msgstr "{server} a fost eliminat"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1428 app/src/ui/tasks/pane.rs:393
-#: app/src/ui/tasks/pane.rs:549
+#: app/src/ui/preferences.rs:1428 app/src/ui/tasks/pane.rs:404
+#: app/src/ui/tasks/pane.rs:560
 msgid "Off"
 msgstr "Dezactivat"
 
@@ -1499,7 +1499,7 @@ msgid "Save"
 msgstr "Salvează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/tasks/mod.rs:215 app/src/ui/window/cards.rs:345
+#: app/src/ui/tasks/mod.rs:224 app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Adaugă"
 
@@ -2260,7 +2260,7 @@ msgid "Stops"
 msgstr "Se oprește"
 
 #: app/src/ui/calendar/editor.rs:1115 app/src/ui/calendar/editor.rs:1120
-#: app/src/ui/tasks/pane.rs:402 app/src/ui/tasks/pane.rs:645
+#: app/src/ui/tasks/pane.rs:413 app/src/ui/tasks/pane.rs:656
 msgid "Never"
 msgstr "Niciodată"
 
@@ -2346,7 +2346,7 @@ msgstr "Elimină mementoul"
 #: app/src/ui/calendar/editor.rs:1742 app/src/ui/calendar/editor.rs:1753
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:503
-#: app/src/ui/tasks/pane.rs:959 app/src/ui/tasks/pane.rs:967
+#: app/src/ui/tasks/pane.rs:970 app/src/ui/tasks/pane.rs:978
 msgid "Notes"
 msgstr "Note"
 
@@ -2399,8 +2399,8 @@ msgid "Time zone"
 msgstr "Fus orar"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:179
-#: app/src/ui/tasks/mod.rs:183 app/src/ui/thread_list.rs:492
+#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
+#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:492
 #: app/src/ui/thread_list.rs:498 app/src/ui/thread_list.rs:1538
 msgid "More"
 msgstr "Mai multe"
@@ -2928,8 +2928,8 @@ msgid "Could not add the holidays: {reason}"
 msgstr "Nu s-au putut adăuga sărbătorile: {reason}"
 
 #: app/src/ui/calendar/mod.rs:339 app/src/ui/tasks/make.rs:64
-#: app/src/ui/tasks/mod.rs:808 app/src/ui/tasks/mod.rs:1434
-#: app/src/ui/tasks/pane.rs:510 app/src/ui/tasks/side.rs:53
+#: app/src/ui/tasks/mod.rs:830 app/src/ui/tasks/mod.rs:1475
+#: app/src/ui/tasks/pane.rs:521 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Azi"
 
@@ -3022,7 +3022,7 @@ msgstr "%a"
 msgid "Removed “{title}” from your calendar"
 msgstr "„{title}” a fost eliminat din calendarul dumneavoastră"
 
-#: app/src/ui/calendar/mod.rs:2312 app/src/ui/tasks/mod.rs:1297
+#: app/src/ui/calendar/mod.rs:2312 app/src/ui/tasks/mod.rs:1324
 msgid "Deleted “{title}”"
 msgstr "„{title}” a fost șters"
 
@@ -3346,8 +3346,8 @@ msgstr "Zile de naștere"
 #: app/src/ui/calendar/sidebar.rs:763 app/src/ui/calendar/sidebar.rs:767
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2258
-#: app/src/ui/tasks/make.rs:112 app/src/ui/tasks/mod.rs:155
-#: app/src/ui/tasks/mod.rs:1025
+#: app/src/ui/tasks/make.rs:112 app/src/ui/tasks/mod.rs:164
+#: app/src/ui/tasks/mod.rs:1052
 msgid "Tasks"
 msgstr "Sarcini"
 
@@ -4570,7 +4570,7 @@ msgid "Turn on Contacts for your Google project"
 msgstr "Activează Contactele pentru proiectul tău Google"
 
 #: app/src/ui/contacts/mod.rs:304 app/src/ui/contacts/mod.rs:309
-#: app/src/ui/tasks/mod.rs:186 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
 msgid "Show Lists"
 msgstr "Afișează listele"
 
@@ -5226,7 +5226,7 @@ msgid "Not allowed when you signed in"
 msgstr "Nepermis la conectare"
 
 #: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:815
-#: app/src/ui/tasks/pane.rs:731 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:742 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "Răspunde"
@@ -8579,22 +8579,22 @@ msgstr "Sarcină nouă"
 msgid "Task"
 msgstr "Sarcină"
 
-#: app/src/ui/tasks/make.rs:51 app/src/ui/tasks/pane.rs:383
+#: app/src/ui/tasks/make.rs:51 app/src/ui/tasks/pane.rs:394
 msgid "Due"
 msgstr "Scadență"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1435
-#: app/src/ui/tasks/pane.rs:516
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1476
+#: app/src/ui/tasks/pane.rs:527
 msgid "Tomorrow"
 msgstr "Mâine"
 
-#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1438
-#: app/src/ui/tasks/mod.rs:1517 app/src/ui/tasks/pane.rs:528
+#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1479
+#: app/src/ui/tasks/mod.rs:1558 app/src/ui/tasks/pane.rs:539
 msgid "No date"
 msgstr "Fără dată"
 
 #: app/src/ui/tasks/make.rs:110 app/src/ui/tasks/make.rs:119
-#: app/src/ui/tasks/pane.rs:408
+#: app/src/ui/tasks/pane.rs:419
 msgid "List"
 msgstr "Listă"
 
@@ -8618,106 +8618,106 @@ msgstr "Setează"
 msgid "Pick a time"
 msgstr "Alege o oră"
 
-#: app/src/ui/tasks/mod.rs:175 app/src/ui/tasks/mod.rs:243
+#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
 msgid "Search tasks"
 msgstr "Caută sarcini"
 
-#: app/src/ui/tasks/mod.rs:209
+#: app/src/ui/tasks/mod.rs:218
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr "Adaugă o sarcină, de exemplu „Sună la bancă vineri 10:00 #muncă”"
 
-#: app/src/ui/tasks/mod.rs:213
+#: app/src/ui/tasks/mod.rs:222
 msgid "Add a task"
 msgstr "Adaugă o sarcină"
 
-#: app/src/ui/tasks/mod.rs:229
+#: app/src/ui/tasks/mod.rs:238
 msgid "What was read"
 msgstr "Ce s-a recunoscut"
 
-#: app/src/ui/tasks/mod.rs:239
+#: app/src/ui/tasks/mod.rs:248
 msgid "Search tasks and people"
 msgstr "Caută sarcini și persoane"
 
-#: app/src/ui/tasks/mod.rs:649
+#: app/src/ui/tasks/mod.rs:658
 msgid "Could not load tasks: {reason}"
 msgstr "Sarcinile nu s-au putut încărca: {reason}"
 
-#: app/src/ui/tasks/mod.rs:790
+#: app/src/ui/tasks/mod.rs:812
 msgid "free from {from} to {to}"
 msgstr "liber de la {from} la {to}"
 
-#: app/src/ui/tasks/mod.rs:809 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:831 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "Viitoare"
 
-#: app/src/ui/tasks/mod.rs:810 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "Toate sarcinile"
 
-#: app/src/ui/tasks/mod.rs:811 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "Din e-mail"
 
-#: app/src/ui/tasks/mod.rs:833
+#: app/src/ui/tasks/mod.rs:855
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} sarcină"
 msgstr[1] "{count} sarcini"
 msgstr[2] "{count} de sarcini"
 
-#: app/src/ui/tasks/mod.rs:854 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:876 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "Redenumește lista"
 
-#: app/src/ui/tasks/mod.rs:855
+#: app/src/ui/tasks/mod.rs:877
 msgid "Change Color"
 msgstr "Schimbă culoarea"
 
-#: app/src/ui/tasks/mod.rs:856
+#: app/src/ui/tasks/mod.rs:878
 msgid "Delete List"
 msgstr "Șterge lista"
 
-#: app/src/ui/tasks/mod.rs:860 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:882 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "Listă nouă"
 
-#: app/src/ui/tasks/mod.rs:907
+#: app/src/ui/tasks/mod.rs:934
 msgid "Could not save the task: {reason}"
 msgstr "Sarcina nu s-a putut salva: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1050
+#: app/src/ui/tasks/mod.rs:1077
 msgid "Added “{title}”"
 msgstr "„{title}” a fost adăugată"
 
-#: app/src/ui/tasks/mod.rs:1134 app/src/ui/window.rs:4691
+#: app/src/ui/tasks/mod.rs:1161 app/src/ui/window.rs:4691
 msgid "Done: “{title}”"
 msgstr "Făcută: „{title}”"
 
-#: app/src/ui/tasks/mod.rs:1274
+#: app/src/ui/tasks/mod.rs:1301
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "{count} sarcină mutată la azi"
 msgstr[1] "{count} sarcini mutate la azi"
 msgstr[2] "{count} de sarcini mutate la azi"
 
-#: app/src/ui/tasks/mod.rs:1433
+#: app/src/ui/tasks/mod.rs:1474
 msgid "Overdue"
 msgstr "Întârziată"
 
-#: app/src/ui/tasks/mod.rs:1436
+#: app/src/ui/tasks/mod.rs:1477
 msgid "This week"
 msgstr "Săptămâna aceasta"
 
-#: app/src/ui/tasks/mod.rs:1437
+#: app/src/ui/tasks/mod.rs:1478
 msgid "Later"
 msgstr "Mai târziu"
 
-#: app/src/ui/tasks/mod.rs:1514
+#: app/src/ui/tasks/mod.rs:1555
 msgid "Due {day}"
 msgstr "Scadență {day}"
 
-#: app/src/ui/tasks/mod.rs:1532
+#: app/src/ui/tasks/mod.rs:1573
 msgid "Show Task"
 msgstr "Arată sarcina"
 
@@ -8733,63 +8733,63 @@ msgstr "Șterge sarcina"
 msgid "Close task"
 msgstr "Închide sarcina"
 
-#: app/src/ui/tasks/pane.rs:287
+#: app/src/ui/tasks/pane.rs:298
 msgid "Task name"
 msgstr "Numele sarcinii"
 
-#: app/src/ui/tasks/pane.rs:390
+#: app/src/ui/tasks/pane.rs:401
 msgid "Remind me"
 msgstr "Amintește-mi"
 
-#: app/src/ui/tasks/pane.rs:399
+#: app/src/ui/tasks/pane.rs:410
 msgid "Repeat"
 msgstr "Repetare"
 
-#: app/src/ui/tasks/pane.rs:522
+#: app/src/ui/tasks/pane.rs:533
 msgid "Next week"
 msgstr "Săptămâna viitoare"
 
-#: app/src/ui/tasks/pane.rs:527
+#: app/src/ui/tasks/pane.rs:538
 msgid "Pick a date…"
 msgstr "Alege o dată…"
 
-#: app/src/ui/tasks/pane.rs:592
+#: app/src/ui/tasks/pane.rs:603
 msgid "Pick a time…"
 msgstr "Alege o oră…"
 
-#: app/src/ui/tasks/pane.rs:670
+#: app/src/ui/tasks/pane.rs:681
 msgid "Moved to the list “{name}”"
 msgstr "Mutată în lista „{name}”"
 
-#: app/src/ui/tasks/pane.rs:687
+#: app/src/ui/tasks/pane.rs:698
 msgid "From this message"
 msgstr "Din acest mesaj"
 
-#: app/src/ui/tasks/pane.rs:734
+#: app/src/ui/tasks/pane.rs:745
 msgid "Open Message"
 msgstr "Deschide mesajul"
 
-#: app/src/ui/tasks/pane.rs:766 app/src/ui/tasks/pane.rs:777
+#: app/src/ui/tasks/pane.rs:777 app/src/ui/tasks/pane.rs:788
 msgid "Mark done when I reply"
 msgstr "Marchează ca făcută când răspund"
 
-#: app/src/ui/tasks/pane.rs:824
+#: app/src/ui/tasks/pane.rs:835
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "Acest mesaj nu mai există. Sarcina păstrează expeditorul și subiectul."
 
-#: app/src/ui/tasks/pane.rs:834
+#: app/src/ui/tasks/pane.rs:845
 msgid "Steps"
 msgstr "Pași"
 
-#: app/src/ui/tasks/pane.rs:882
+#: app/src/ui/tasks/pane.rs:893
 msgid "Remove step"
 msgstr "Elimină pasul"
 
-#: app/src/ui/tasks/pane.rs:888
+#: app/src/ui/tasks/pane.rs:899
 msgid "Remove step: {title}"
 msgstr "Elimină pasul: {title}"
 
-#: app/src/ui/tasks/pane.rs:909 app/src/ui/tasks/pane.rs:912
+#: app/src/ui/tasks/pane.rs:920 app/src/ui/tasks/pane.rs:923
 msgid "Add a step"
 msgstr "Adaugă un pas"
 
@@ -8895,9 +8895,15 @@ msgid ""
 msgid_plural ""
 "The {count} tasks in this list are deleted with it. You can undo this right "
 "after."
-msgstr[0] "{count} sarcină din această listă se șterge odată cu ea. Poți anula imediat după."
-msgstr[1] "{count} sarcini din această listă se șterg odată cu ea. Poți anula imediat după."
-msgstr[2] "{count} de sarcini din această listă se șterg odată cu ea. Poți anula imediat după."
+msgstr[0] ""
+"{count} sarcină din această listă se șterge odată cu ea. Poți anula imediat "
+"după."
+msgstr[1] ""
+"{count} sarcini din această listă se șterg odată cu ea. Poți anula imediat "
+"după."
+msgstr[2] ""
+"{count} de sarcini din această listă se șterg odată cu ea. Poți anula "
+"imediat după."
 
 #: app/src/ui/templates.rs:25
 msgid ""
@@ -11014,7 +11020,7 @@ msgstr "{address} este plin și poate refuza mesajele noi"
 msgid "{address} is {percent}% full"
 msgstr "{address} este plin în proporție de {percent}%"
 
-#: app/src/ui/window/thread.rs:729
+#: app/src/ui/window/thread.rs:737
 msgid "The account is not connected yet."
 msgstr "Contul nu este încă conectat."
 

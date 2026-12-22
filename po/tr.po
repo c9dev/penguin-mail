@@ -1263,7 +1263,7 @@ msgstr "Çalışıyor"
 
 #: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:286 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:812 app/src/ui/tasks/rows.rs:224
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/rows.rs:224
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Tamamlandı"
@@ -1395,8 +1395,8 @@ msgid "Removed {server}"
 msgstr "{server} kaldırıldı"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1428 app/src/ui/tasks/pane.rs:393
-#: app/src/ui/tasks/pane.rs:549
+#: app/src/ui/preferences.rs:1428 app/src/ui/tasks/pane.rs:404
+#: app/src/ui/tasks/pane.rs:560
 msgid "Off"
 msgstr "Kapalı"
 
@@ -1478,7 +1478,7 @@ msgid "Save"
 msgstr "Kaydet"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/tasks/mod.rs:215 app/src/ui/window/cards.rs:345
+#: app/src/ui/tasks/mod.rs:224 app/src/ui/window/cards.rs:345
 msgid "Add"
 msgstr "Ekle"
 
@@ -2232,7 +2232,7 @@ msgid "Stops"
 msgstr "Bitiş koşulu"
 
 #: app/src/ui/calendar/editor.rs:1115 app/src/ui/calendar/editor.rs:1120
-#: app/src/ui/tasks/pane.rs:402 app/src/ui/tasks/pane.rs:645
+#: app/src/ui/tasks/pane.rs:413 app/src/ui/tasks/pane.rs:656
 msgid "Never"
 msgstr "Asla"
 
@@ -2317,7 +2317,7 @@ msgstr "Hatırlatıcıyı kaldır"
 #: app/src/ui/calendar/editor.rs:1742 app/src/ui/calendar/editor.rs:1753
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:503
-#: app/src/ui/tasks/pane.rs:959 app/src/ui/tasks/pane.rs:967
+#: app/src/ui/tasks/pane.rs:970 app/src/ui/tasks/pane.rs:978
 msgid "Notes"
 msgstr "Notlar"
 
@@ -2370,8 +2370,8 @@ msgid "Time zone"
 msgstr "Saat dilimi"
 
 #: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:488
-#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:179
-#: app/src/ui/tasks/mod.rs:183 app/src/ui/thread_list.rs:492
+#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
+#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:492
 #: app/src/ui/thread_list.rs:498 app/src/ui/thread_list.rs:1538
 msgid "More"
 msgstr "Diğer"
@@ -2891,8 +2891,8 @@ msgid "Could not add the holidays: {reason}"
 msgstr "Tatiller eklenemedi: {reason}"
 
 #: app/src/ui/calendar/mod.rs:339 app/src/ui/tasks/make.rs:64
-#: app/src/ui/tasks/mod.rs:808 app/src/ui/tasks/mod.rs:1434
-#: app/src/ui/tasks/pane.rs:510 app/src/ui/tasks/side.rs:53
+#: app/src/ui/tasks/mod.rs:830 app/src/ui/tasks/mod.rs:1475
+#: app/src/ui/tasks/pane.rs:521 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Bugün"
 
@@ -2986,7 +2986,7 @@ msgstr "%a"
 msgid "Removed “{title}” from your calendar"
 msgstr "“{title}” takviminizden kaldırıldı"
 
-#: app/src/ui/calendar/mod.rs:2312 app/src/ui/tasks/mod.rs:1297
+#: app/src/ui/calendar/mod.rs:2312 app/src/ui/tasks/mod.rs:1324
 msgid "Deleted “{title}”"
 msgstr "“{title}” silindi"
 
@@ -3309,8 +3309,8 @@ msgstr "Doğum Günleri"
 #: app/src/ui/calendar/sidebar.rs:763 app/src/ui/calendar/sidebar.rs:767
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2258
-#: app/src/ui/tasks/make.rs:112 app/src/ui/tasks/mod.rs:155
-#: app/src/ui/tasks/mod.rs:1025
+#: app/src/ui/tasks/make.rs:112 app/src/ui/tasks/mod.rs:164
+#: app/src/ui/tasks/mod.rs:1052
 msgid "Tasks"
 msgstr "Görevler"
 
@@ -4521,7 +4521,7 @@ msgid "Turn on Contacts for your Google project"
 msgstr "Google projeniz için Kişiler’i açın"
 
 #: app/src/ui/contacts/mod.rs:304 app/src/ui/contacts/mod.rs:309
-#: app/src/ui/tasks/mod.rs:186 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
 msgid "Show Lists"
 msgstr "Listeleri Göster"
 
@@ -5158,7 +5158,7 @@ msgid "Not allowed when you signed in"
 msgstr "Oturum açarken izin verilmedi"
 
 #: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:815
-#: app/src/ui/tasks/pane.rs:731 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:742 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "Yanıtla"
@@ -8444,22 +8444,22 @@ msgstr "Yeni görev"
 msgid "Task"
 msgstr "Görev"
 
-#: app/src/ui/tasks/make.rs:51 app/src/ui/tasks/pane.rs:383
+#: app/src/ui/tasks/make.rs:51 app/src/ui/tasks/pane.rs:394
 msgid "Due"
 msgstr "Son ödeme"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1435
-#: app/src/ui/tasks/pane.rs:516
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1476
+#: app/src/ui/tasks/pane.rs:527
 msgid "Tomorrow"
 msgstr "Yarın"
 
-#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1438
-#: app/src/ui/tasks/mod.rs:1517 app/src/ui/tasks/pane.rs:528
+#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1479
+#: app/src/ui/tasks/mod.rs:1558 app/src/ui/tasks/pane.rs:539
 msgid "No date"
 msgstr "Tarih yok"
 
 #: app/src/ui/tasks/make.rs:110 app/src/ui/tasks/make.rs:119
-#: app/src/ui/tasks/pane.rs:408
+#: app/src/ui/tasks/pane.rs:419
 msgid "List"
 msgstr "Liste"
 
@@ -8483,104 +8483,104 @@ msgstr "Ayarla"
 msgid "Pick a time"
 msgstr "Saat seç"
 
-#: app/src/ui/tasks/mod.rs:175 app/src/ui/tasks/mod.rs:243
+#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
 msgid "Search tasks"
 msgstr "Görevlerde ara"
 
-#: app/src/ui/tasks/mod.rs:209
+#: app/src/ui/tasks/mod.rs:218
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr "Bir görev ekleyin, örneğin “Cuma 10:00 bankayı ara #iş”"
 
-#: app/src/ui/tasks/mod.rs:213
+#: app/src/ui/tasks/mod.rs:222
 msgid "Add a task"
 msgstr "Görev ekle"
 
-#: app/src/ui/tasks/mod.rs:229
+#: app/src/ui/tasks/mod.rs:238
 msgid "What was read"
 msgstr "Tanınanlar"
 
-#: app/src/ui/tasks/mod.rs:239
+#: app/src/ui/tasks/mod.rs:248
 msgid "Search tasks and people"
 msgstr "Görevlerde ve kişilerde ara"
 
-#: app/src/ui/tasks/mod.rs:649
+#: app/src/ui/tasks/mod.rs:658
 msgid "Could not load tasks: {reason}"
 msgstr "Görevler yüklenemedi: {reason}"
 
-#: app/src/ui/tasks/mod.rs:790
+#: app/src/ui/tasks/mod.rs:812
 msgid "free from {from} to {to}"
 msgstr "{from} – {to} arası boş"
 
-#: app/src/ui/tasks/mod.rs:809 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:831 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "Yaklaşan"
 
-#: app/src/ui/tasks/mod.rs:810 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "Tüm görevler"
 
-#: app/src/ui/tasks/mod.rs:811 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "E-postadan"
 
-#: app/src/ui/tasks/mod.rs:833
+#: app/src/ui/tasks/mod.rs:855
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} görev"
 msgstr[1] "{count} görev"
 
-#: app/src/ui/tasks/mod.rs:854 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:876 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "Listeyi yeniden adlandır"
 
-#: app/src/ui/tasks/mod.rs:855
+#: app/src/ui/tasks/mod.rs:877
 msgid "Change Color"
 msgstr "Rengi değiştir"
 
-#: app/src/ui/tasks/mod.rs:856
+#: app/src/ui/tasks/mod.rs:878
 msgid "Delete List"
 msgstr "Listeyi sil"
 
-#: app/src/ui/tasks/mod.rs:860 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:882 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "Yeni liste"
 
-#: app/src/ui/tasks/mod.rs:907
+#: app/src/ui/tasks/mod.rs:934
 msgid "Could not save the task: {reason}"
 msgstr "Görev kaydedilemedi: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1050
+#: app/src/ui/tasks/mod.rs:1077
 msgid "Added “{title}”"
 msgstr "“{title}” eklendi"
 
-#: app/src/ui/tasks/mod.rs:1134 app/src/ui/window.rs:4691
+#: app/src/ui/tasks/mod.rs:1161 app/src/ui/window.rs:4691
 msgid "Done: “{title}”"
 msgstr "Tamamlandı: “{title}”"
 
-#: app/src/ui/tasks/mod.rs:1274
+#: app/src/ui/tasks/mod.rs:1301
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "{count} görev bugüne taşındı"
 msgstr[1] "{count} görev bugüne taşındı"
 
-#: app/src/ui/tasks/mod.rs:1433
+#: app/src/ui/tasks/mod.rs:1474
 msgid "Overdue"
 msgstr "Gecikmiş"
 
-#: app/src/ui/tasks/mod.rs:1436
+#: app/src/ui/tasks/mod.rs:1477
 msgid "This week"
 msgstr "Bu hafta"
 
-#: app/src/ui/tasks/mod.rs:1437
+#: app/src/ui/tasks/mod.rs:1478
 msgid "Later"
 msgstr "Daha Sonra"
 
-#: app/src/ui/tasks/mod.rs:1514
+#: app/src/ui/tasks/mod.rs:1555
 msgid "Due {day}"
 msgstr "Son tarih: {day}"
 
-#: app/src/ui/tasks/mod.rs:1532
+#: app/src/ui/tasks/mod.rs:1573
 msgid "Show Task"
 msgstr "Görevi göster"
 
@@ -8596,63 +8596,63 @@ msgstr "Görevi sil"
 msgid "Close task"
 msgstr "Görevi kapat"
 
-#: app/src/ui/tasks/pane.rs:287
+#: app/src/ui/tasks/pane.rs:298
 msgid "Task name"
 msgstr "Görev adı"
 
-#: app/src/ui/tasks/pane.rs:390
+#: app/src/ui/tasks/pane.rs:401
 msgid "Remind me"
 msgstr "Bana hatırlat"
 
-#: app/src/ui/tasks/pane.rs:399
+#: app/src/ui/tasks/pane.rs:410
 msgid "Repeat"
 msgstr "Yineleme"
 
-#: app/src/ui/tasks/pane.rs:522
+#: app/src/ui/tasks/pane.rs:533
 msgid "Next week"
 msgstr "Gelecek hafta"
 
-#: app/src/ui/tasks/pane.rs:527
+#: app/src/ui/tasks/pane.rs:538
 msgid "Pick a date…"
 msgstr "Tarih seç…"
 
-#: app/src/ui/tasks/pane.rs:592
+#: app/src/ui/tasks/pane.rs:603
 msgid "Pick a time…"
 msgstr "Saat seç…"
 
-#: app/src/ui/tasks/pane.rs:670
+#: app/src/ui/tasks/pane.rs:681
 msgid "Moved to the list “{name}”"
 msgstr "“{name}” listesine taşındı"
 
-#: app/src/ui/tasks/pane.rs:687
+#: app/src/ui/tasks/pane.rs:698
 msgid "From this message"
 msgstr "Bu iletiden"
 
-#: app/src/ui/tasks/pane.rs:734
+#: app/src/ui/tasks/pane.rs:745
 msgid "Open Message"
 msgstr "İletiyi aç"
 
-#: app/src/ui/tasks/pane.rs:766 app/src/ui/tasks/pane.rs:777
+#: app/src/ui/tasks/pane.rs:777 app/src/ui/tasks/pane.rs:788
 msgid "Mark done when I reply"
 msgstr "Yanıtladığımda tamamlandı olarak işaretle"
 
-#: app/src/ui/tasks/pane.rs:824
+#: app/src/ui/tasks/pane.rs:835
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "Bu ileti artık yok. Görev gönderen kişiyi ve konuyu saklar."
 
-#: app/src/ui/tasks/pane.rs:834
+#: app/src/ui/tasks/pane.rs:845
 msgid "Steps"
 msgstr "Adımlar"
 
-#: app/src/ui/tasks/pane.rs:882
+#: app/src/ui/tasks/pane.rs:893
 msgid "Remove step"
 msgstr "Adımı kaldır"
 
-#: app/src/ui/tasks/pane.rs:888
+#: app/src/ui/tasks/pane.rs:899
 msgid "Remove step: {title}"
 msgstr "Adımı kaldır: {title}"
 
-#: app/src/ui/tasks/pane.rs:909 app/src/ui/tasks/pane.rs:912
+#: app/src/ui/tasks/pane.rs:920 app/src/ui/tasks/pane.rs:923
 msgid "Add a step"
 msgstr "Adım ekle"
 
@@ -8756,8 +8756,12 @@ msgid ""
 msgid_plural ""
 "The {count} tasks in this list are deleted with it. You can undo this right "
 "after."
-msgstr[0] "Bu listedeki {count} görev listeyle birlikte silinir. Hemen ardından geri alabilirsiniz."
-msgstr[1] "Bu listedeki {count} görev listeyle birlikte silinir. Hemen ardından geri alabilirsiniz."
+msgstr[0] ""
+"Bu listedeki {count} görev listeyle birlikte silinir. Hemen ardından geri "
+"alabilirsiniz."
+msgstr[1] ""
+"Bu listedeki {count} görev listeyle birlikte silinir. Hemen ardından geri "
+"alabilirsiniz."
 
 #: app/src/ui/templates.rs:25
 msgid ""
@@ -10819,7 +10823,7 @@ msgstr "{address} dolu ve yeni postaları reddedebilir"
 msgid "{address} is {percent}% full"
 msgstr "{address} %{percent} dolu"
 
-#: app/src/ui/window/thread.rs:729
+#: app/src/ui/window/thread.rs:737
 msgid "The account is not connected yet."
 msgstr "Hesap henüz bağlı değil."
 
