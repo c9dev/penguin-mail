@@ -55,12 +55,39 @@ fn windows_method(exe: &Path) -> Option<Method> {
     }
 }
 
-/// Where the files of the update to `version` are kept while it installs.
-pub fn work_dir(version: Version) -> PathBuf {
+/// Where the update files of every version are kept.
+fn update_dir() -> PathBuf {
     gtk::glib::user_cache_dir()
         .join(mailrs_sync::config::DIR_NAME)
         .join("update")
-        .join(version.to_string())
+}
+
+/// Where the files of the update to `version` are kept while it installs.
+pub fn work_dir(version: Version) -> PathBuf {
+    update_dir().join(version.to_string())
+}
+
+/// Removes the update folders of every version but `keep`: each one holds
+/// a package and its unpacked tree, tens of megabytes, and nothing else
+/// removes them.
+pub fn clear_old(keep: &[Version]) {
+    let keep: Vec<String> = keep.iter().map(Version::to_string).collect();
+    clear_old_in(&update_dir(), &keep);
+}
+
+fn clear_old_in(root: &Path, keep: &[String]) {
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        if keep.iter().any(|kept| name == kept.as_str()) || !entry.path().is_dir() {
+            continue;
+        }
+        if let Err(err) = std::fs::remove_dir_all(entry.path()) {
+            tracing::info!(error = %err, folder = ?name, "could not remove an old update");
+        }
+    }
 }
 
 /// The command that installs the downloaded `setup` over this copy without
@@ -232,6 +259,20 @@ pub async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_update_folders_go_and_the_kept_one_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        for version in ["1.0.8", "1.0.9", "1.1.0"] {
+            let work = dir.path().join(version);
+            std::fs::create_dir_all(work.join("tree")).unwrap();
+            std::fs::write(work.join("package.deb"), b"x").unwrap();
+        }
+        clear_old_in(dir.path(), &["1.1.0".to_string()]);
+        assert!(!dir.path().join("1.0.8").exists());
+        assert!(!dir.path().join("1.0.9").exists());
+        assert!(dir.path().join("1.1.0/package.deb").exists());
+    }
 
     #[test]
     fn a_nix_install_never_offers_to_replace_its_store_path() {

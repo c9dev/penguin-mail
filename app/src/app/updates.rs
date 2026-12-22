@@ -31,6 +31,12 @@ impl App {
             return;
         }
         self.install_update_actions();
+        // What an earlier update left behind. This copy's own folder may
+        // hold the installer's log, which a person sends when it failed.
+        glib::spawn_future_local(async {
+            let keep = [version::Version::running()];
+            let _ = gio::spawn_blocking(move || install::clear_old(&keep)).await;
+        });
         let weak = Rc::downgrade(self);
         glib::timeout_add_seconds_local_once(FIRST_CHECK, move || {
             if let Some(app) = weak.upgrade() {
