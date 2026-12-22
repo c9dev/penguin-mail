@@ -182,8 +182,19 @@ impl Tasks {
                 .iter()
                 .position(|r| r.task.id == id);
             if let Some(at) = at {
-                self.view
-                    .scroll_to(at as u32, gtk::ListScrollFlags::FOCUS, None);
+                // After the layout that follows the pane closing: the focus
+                // the hidden pane held is gone by then, and the row takes it.
+                let (view, weak) = (self.view.clone(), Rc::downgrade(self));
+                glib::idle_add_local_once(move || {
+                    view.scroll_to(at as u32, gtk::ListScrollFlags::NONE, None);
+                    let item = weak.upgrade().and_then(|this| {
+                        let holder = this.state.borrow().shown.get(&id)?.upgrade()?;
+                        holder.parent()
+                    });
+                    if let Some(item) = item {
+                        item.grab_focus();
+                    }
+                });
             }
         }
     }

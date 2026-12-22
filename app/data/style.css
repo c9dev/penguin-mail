@@ -2606,12 +2606,12 @@ button.tk-link { min-height: 0; padding: 2px 8px; margin-right: -8px; font-size:
 button.tk-link:hover { background: alpha(var(--accent-bg-color), 0.12); }
 .tk-item { transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1); }
 .tk-item.leaving { opacity: 0; }
-.tk-task { padding: 10px 8px; border-radius: 10px; border-spacing: 12px; transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1); }
+.tk-task { padding: 10px 8px; border-radius: 10px; border-spacing: 14px; transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1); }
 .tk-item:hover .tk-task { background: alpha(currentColor, 0.045); }
 .tk-item:active .tk-task { background: alpha(currentColor, 0.09); }
 .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 16%, var(--window-bg-color)); }
 .app-dark .tk-item.open .tk-task { background: color-mix(in srgb, var(--accent-bg-color) 26%, var(--window-bg-color)); }
-.tk-sep { min-height: 1px; margin: 0 8px 0 40px; background: var(--line2-color); }
+.tk-sep { min-height: 1px; margin: 0 8px 0 42px; background: var(--line2-color); }
 .tk-item.active .tk-sep, .tk-item.after-active .tk-sep { opacity: 0; }
 .tk-name { min-height: 20px; font-size: 0.99em; font-weight: 600; }
 .tk-task.done .tk-name { text-decoration: line-through; color: alpha(currentColor, 0.62); }

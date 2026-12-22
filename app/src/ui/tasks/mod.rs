@@ -19,6 +19,7 @@ use super::contacts::parts;
 use crate::app::App;
 use crate::ui::undo_lane::Lane;
 
+mod layout;
 mod make;
 mod menus;
 mod pane;
@@ -900,7 +901,12 @@ impl Tasks {
             let done = app.core.write(change).await;
             let Some(this) = weak.upgrade() else { return };
             match done {
-                Ok(value) => then(&this, value),
+                Ok(value) => {
+                    then(&this, value);
+                    // The reading pane, the list's marks and the calendar
+                    // follow every change, not only a reload.
+                    (this.hooks.changed)();
+                }
                 Err(err) => {
                     this.tell(
                         &fill(
@@ -1362,6 +1368,15 @@ impl Tasks {
     /// `entry` types into the entry, `empty` clears what is due, `menu` opens the first list's menu
     /// and `repeat` opens the Repeat menu of the open task.
     pub fn demo_script(self: &Rc<Self>, mode: &str) {
+        // `open+measure` runs one step, then the next a moment later.
+        if let Some((now, later)) = mode.split_once('+') {
+            self.demo_script(now);
+            let (this, later) = (Rc::clone(self), later.to_string());
+            glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
+                this.demo_script(&later);
+            });
+            return;
+        }
         match mode {
             "open" | "repeat" => {
                 let found = self
@@ -1373,6 +1388,11 @@ impl Tasks {
                     .map(|t| t.id);
                 if let Some(id) = found {
                     self.open_task(id);
+                }
+            }
+            "measure" => {
+                if let Ok(path) = std::env::var("MAILRS_DEMO_REPORT") {
+                    let _ = std::fs::write(path, self.layout_report());
                 }
             }
             "tick" => {
