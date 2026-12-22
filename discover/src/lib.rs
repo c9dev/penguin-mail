@@ -8,6 +8,7 @@ mod dav;
 mod find;
 mod jmap;
 mod name;
+pub use name::ascii_domain;
 mod net;
 mod probe;
 mod srv;

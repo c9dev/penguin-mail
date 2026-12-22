@@ -20,6 +20,15 @@ pub(crate) fn domain_of(address: &str) -> Option<String> {
     Some(domain)
 }
 
+/// `domain` in its ASCII (punycode) form, for writing a message to an
+/// international domain. `None` when it is no domain name or an IP address.
+pub fn ascii_domain(domain: &str) -> Option<String> {
+    match url::Host::parse(domain.trim()).ok()? {
+        url::Host::Domain(ascii) => Some(ascii),
+        url::Host::Ipv4(_) | url::Host::Ipv6(_) => None,
+    }
+}
+
 /// `name` as a host name discovery may connect to: lower case, without
 /// the root dot, at least two labels of letters, digits and inner
 /// hyphens, and not an IP address. `None` otherwise.

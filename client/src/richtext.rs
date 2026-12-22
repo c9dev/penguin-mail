@@ -628,7 +628,7 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
         if first.quote > depth {
             let (inner, tail) = rest.split_at(quote_run(rest, depth));
             rest = tail;
-            out.push_str(&format!("<blockquote style=\"{QUOTE}\">"));
+            out.push_str(&format!("<blockquote dir=\"auto\" style=\"{QUOTE}\">"));
             out.push_str(&blocks_to_html(inner, depth + 1));
             out.push_str("</blockquote>");
             continue;
@@ -645,7 +645,7 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 for block in group {
                     let level = level.clamp(1, 3);
                     out.push_str(&format!(
-                        "<h{level} style=\"margin:0 0 0.5em{}\">{}</h{level}>",
+                        "<h{level} dir=\"auto\" style=\"margin:0 0 0.5em{}\">{}</h{level}>",
                         align_style(block.align),
                         spans_to_html(&block.spans)
                     ));
@@ -663,10 +663,13 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 for block in group {
                     match block.align {
                         Align::Left => {
-                            out.push_str(&format!("<li>{}</li>", spans_to_html(&block.spans)))
+                            out.push_str(&format!(
+                            "<li dir=\"auto\">{}</li>",
+                            spans_to_html(&block.spans)
+                        ))
                         }
                         align => out.push_str(&format!(
-                            "<li style=\"text-align:{}\">{}</li>",
+                            "<li dir=\"auto\" style=\"text-align:{}\">{}</li>",
                             align.css(),
                             spans_to_html(&block.spans)
                         )),
@@ -689,20 +692,20 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 for run in split_on_blanks(group) {
                     if run.iter().all(|b| b.align == run[0].align) {
                         out.push_str(&format!(
-                            "<p style=\"{PARAGRAPH}{}\">{}</p>",
+                            "<p dir=\"auto\" style=\"{PARAGRAPH}{}\">{}</p>",
                             align_style(run[0].align),
                             lines_to_html(run)
                         ));
                         continue;
                     }
-                    out.push_str(&format!("<div style=\"{PARAGRAPH}\">"));
+                    out.push_str(&format!("<div dir=\"auto\" style=\"{PARAGRAPH}\">"));
                     let mut rest = run;
                     while let Some(first) = rest.first() {
                         let same = rest.iter().take_while(|b| b.align == first.align).count();
                         let (part, tail) = rest.split_at(same);
                         rest = tail;
                         out.push_str(&format!(
-                            "<div{}>{}</div>",
+                            "<div dir=\"auto\"{}>{}</div>",
                             match first.align {
                                 Align::Left => String::new(),
                                 align => format!(" style=\"text-align:{}\"", align.css()),
@@ -735,15 +738,15 @@ fn aligned_to_markdown(block: &Block) -> String {
     match block.kind {
         BlockKind::Heading(level) => {
             let level = level.clamp(1, 3);
-            format!("<h{level} style=\"text-align:{css}\">{inner}</h{level}>")
+            format!("<h{level} dir=\"auto\" style=\"text-align:{css}\">{inner}</h{level}>")
         }
         BlockKind::Bullet => {
-            format!("<ul><li style=\"text-align:{css}\">{inner}</li></ul>")
+            format!("<ul><li dir=\"auto\" style=\"text-align:{css}\">{inner}</li></ul>")
         }
         BlockKind::Numbered => {
-            format!("<ol><li style=\"text-align:{css}\">{inner}</li></ol>")
+            format!("<ol><li dir=\"auto\" style=\"text-align:{css}\">{inner}</li></ol>")
         }
-        _ => format!("<p style=\"text-align:{css}\">{inner}</p>"),
+        _ => format!("<p dir=\"auto\" style=\"text-align:{css}\">{inner}</p>"),
     }
 }
 
@@ -1661,6 +1664,18 @@ impl HtmlBuilder {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_block_names_its_direction_for_readers_that_default_to_left() {
+        let html = RichBody::from_markdown("\u{5e9}\u{5dc}\u{5d5}\u{5dd}.\n\n- one\n\n# Head\n\n> quoted").to_html();
+        for tag in ["<p ", "<li", "<h1 ", "<blockquote "] {
+            let at = html.find(tag).unwrap_or_else(|| panic!("no {tag} in {html}"));
+            assert!(html[at..].split('>').next().unwrap().contains("dir=\"auto\""), "{tag}: {html}");
+        }
+        // Read back for display, the sanitizer keeps the direction.
+        let shown = crate::sanitize::sanitize_html(&html, None);
+        assert!(shown.contains("dir=\"auto\""), "{shown}");
+    }
+
     use super::*;
 
     fn bold(text: &str) -> Span {
@@ -1922,11 +1937,11 @@ mod tests {
         assert!(html.contains("text-align:justify"), "{html}");
         // The heading and the item carry it too, each on its own element.
         assert!(
-            html.contains("<h2 style=\"margin:0 0 0.5em;text-align:center\">"),
+            html.contains("<h2 dir=\"auto\" style=\"margin:0 0 0.5em;text-align:center\">"),
             "{html}"
         );
         assert!(
-            html.contains("<li style=\"text-align:justify\">item</li>"),
+            html.contains("<li dir=\"auto\" style=\"text-align:justify\">item</li>"),
             "{html}"
         );
         assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
@@ -1952,7 +1967,7 @@ mod tests {
         // and the parse reads it back rather than printing the tag.
         let markdown = doc.to_markdown();
         assert!(
-            markdown.contains("<p style=\"text-align:center\">centered</p>"),
+            markdown.contains("<p dir=\"auto\" style=\"text-align:center\">centered</p>"),
             "{markdown}"
         );
         assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
@@ -2033,15 +2048,15 @@ mod tests {
         ]);
         let html = doc.to_html();
         assert!(
-            html.contains("<h2 style=\"margin:0 0 0.5em\">Order</h2>"),
+            html.contains("<h2 dir=\"auto\" style=\"margin:0 0 0.5em\">Order</h2>"),
             "{html}"
         );
-        assert!(html.contains("<li>milk</li><li>eggs</li></ul>"), "{html}");
+        assert!(html.contains("<li dir=\"auto\">milk</li><li dir=\"auto\">eggs</li></ul>"), "{html}");
         assert!(
-            html.contains("<li>first</li><li>second</li></ol>"),
+            html.contains("<li dir=\"auto\">first</li><li dir=\"auto\">second</li></ol>"),
             "{html}"
         );
-        assert!(html.contains("<blockquote style="), "{html}");
+        assert!(html.contains("<blockquote dir=\"auto\" style="), "{html}");
         assert!(html.contains("<pre style="), "{html}");
         assert_eq!(
             doc.to_plain(),
@@ -2117,7 +2132,7 @@ mod tests {
         let html = doc.to_html();
         assert_eq!(html.matches("<blockquote").count(), 2, "{html}");
         assert_eq!(html.matches("</blockquote>").count(), 2, "{html}");
-        assert!(html.contains("<li>one</li>"), "{html}");
+        assert!(html.contains("<li dir=\"auto\">one</li>"), "{html}");
         // The inner quote sits inside the outer one, ahead of "bye".
         let inner = html.find("Bob wrote").unwrap();
         let bye = html.find("bye").unwrap();
@@ -2191,7 +2206,7 @@ mod tests {
         assert_eq!(html.matches("<blockquote").count(), 1, "{html}");
         assert!(html.ends_with("</blockquote></div>"), "{html}");
         assert_eq!(
-            html.matches("<p style").count(),
+            html.matches("<p dir=\"auto\" style").count(),
             4,
             "one paragraph above, three inside: {html}"
         );
@@ -2208,7 +2223,7 @@ mod tests {
         let html = doc.to_html();
         assert!(html.contains("One<br />still one</p>"), "{html}");
         assert!(
-            html.contains("<p style=\"margin:0 0 1em\">Two</p>"),
+            html.contains("<p dir=\"auto\" style=\"margin:0 0 1em\">Two</p>"),
             "{html}"
         );
     }
@@ -2408,7 +2423,7 @@ mod tests {
         let markdown = "Hi **Ann**\n\n- milk\n- eggs";
         let rich = RichBody::from_markdown(markdown).to_html();
         assert!(rich.contains("<strong>Ann</strong>"), "{rich}");
-        assert!(rich.contains("<li>milk</li>"), "{rich}");
+        assert!(rich.contains("<li dir=\"auto\">milk</li>"), "{rich}");
         assert!(!rich.contains("**"), "{rich}");
     }
 

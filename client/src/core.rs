@@ -1837,6 +1837,19 @@ impl Core {
         .await
     }
 
+    /// Stops using the CalDAV or CardDAV server an account holds, for a
+    /// person who emptied its address.
+    pub async fn drop_server(&self, account: Account, kind: ServiceKind) -> Result<()> {
+        let (db, engine) = (self.db.clone(), Arc::clone(&self.engine));
+        let connector = self.connector();
+        self.call(async move {
+            db.write(move |c| mailrs_store::services::remove(c, account.id, kind))
+                .await?;
+            restart_services(&connector, engine, &account).await
+        })
+        .await
+    }
+
     /// The person said yes to a server found outside their domain.
     pub async fn confirm_server(&self, account: Account, kind: ServiceKind) -> Result<()> {
         let (db, secrets, engine) = (
