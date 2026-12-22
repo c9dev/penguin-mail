@@ -34,6 +34,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Changing the time zone of an event in the editor keeps the clock times on screen and moves the event, as Google Calendar does: 10:00 in Lisbon becomes 10:00 in New York, and your guests get that hour.
 - In the event editor, picking an end time earlier than the start means the next day, and the end date changes at once. An overnight event no longer saves as a day long.
 - Splitting a repeating event with This and Following keeps the dates you deleted deleted, with the times after a move, and a series with an end date keeps its last meeting when you move all of it. Moving a monthly or yearly event that names its day of the month, as Outlook writes them, moves that day, and the first half of a split ends on the day before the split.
+- A calendar or invitation with an event that repeats every second no longer holds the calendar up. Penguin Mail shows it once, at its start.
+- A repeating event that ends on a plain date, such as UNTIL=20261030, now shows that day's meeting, and an event that repeats only on listed dates shows its first date and shows a date listed twice once.
+- Events that start and end at the same time show on a series, the same as on a single event, when you open the calendar at that time.
 
 ## 1.1.2 (2026-12-20)
 

@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use rrule::RRuleSet;
 use serde::{Deserialize, Serialize};
 
@@ -782,10 +782,12 @@ pub fn expand_in(
     here: chrono_tz::Tz,
 ) -> Vec<(EpochMillis, EpochMillis)> {
     let length = event.end - event.start;
-    let overlaps = |start: EpochMillis| start < to && start + length > from;
+    // An event with no length shows on the day it starts in.
+    let overlaps = |start: EpochMillis| {
+        start < to && (start + length > from || (length == 0 && start >= from))
+    };
     if event.rules.is_empty() {
-        return if overlaps(event.start) || (length == 0 && event.start >= from && event.start < to)
-        {
+        return if overlaps(event.start) {
             vec![(event.start, event.end)]
         } else {
             Vec::new()
@@ -799,15 +801,28 @@ pub fn expand_in(
         };
     };
     let tz = zone(event, here);
-    let (Some(after), Some(before)) = (at(from - length, tz), at(to, tz)) else {
+    // One before, so an occurrence with no length that starts at `from`
+    // is read too.
+    let (Some(after), Some(before)) = (at(from - length - 1, tz), at(to, tz)) else {
         return Vec::new();
     };
-    set.after(after)
+    let mut starts: Vec<EpochMillis> = set
+        .after(after)
         .before(before)
         .all(MOST_OCCURRENCES)
         .dates
         .into_iter()
         .map(|start| start.timestamp_millis())
+        .collect();
+    // `rrule` adds the start only when a rule makes it, and keeps a date
+    // listed twice.
+    if !event.rules.iter().any(|rule| is_rule_line(rule)) {
+        starts.push(event.start);
+    }
+    starts.sort_unstable();
+    starts.dedup();
+    starts
+        .into_iter()
         .filter(|start| overlaps(*start))
         .map(|start| (start, start + length))
         .collect()
@@ -946,13 +961,22 @@ fn rule_set(event: &Event, here: chrono_tz::Tz) -> Option<RRuleSet> {
         .rules
         .iter()
         .map(|rule| {
-            let rule = dates_in_utc(&until_in_utc(&rename_zone(rule, &iana)));
+            let rule = dates_in_utc(&until_in_utc(&rename_zone(rule, &iana), event.all_day, tz));
             match tz {
                 rrule::Tz::Tz(zone) => floating_in(&rule, zone),
                 rrule::Tz::Local(_) => rule,
             }
         })
         .collect();
+    // No calendar holds one, and `rrule` walks from `DTSTART` at that rate:
+    // a series that began in 2020 takes some 200 million steps to reach today.
+    if rules.iter().any(|rule| {
+        let rule = rule.to_ascii_uppercase();
+        rule.contains("FREQ=SECONDLY") || rule.contains("FREQ=MINUTELY")
+    }) {
+        tracing::warn!(rules = ?event.rules, "a repeat rule too fast to read");
+        return None;
+    }
     let text = format!(
         "DTSTART;TZID={name}:{}\n{}",
         start.format("%Y%m%dT%H%M%S"),
@@ -1018,7 +1042,7 @@ fn floating_in(line: &str, zone: chrono_tz::Tz) -> String {
 /// `DTSTART`'s, so it never matches the `TZID=UTC` this module always
 /// writes and the whole rule fails to parse. Widening it to UTC midnight
 /// names the same day and keeps the rule readable.
-fn until_in_utc(rule: &str) -> String {
+fn until_in_utc(rule: &str, all_day: bool, tz: rrule::Tz) -> String {
     let Some(at) = rule.to_ascii_uppercase().find("UNTIL=") else {
         return rule.to_string();
     };
@@ -1028,7 +1052,19 @@ fn until_in_utc(rule: &str) -> String {
         .map_or(rule.len(), |offset| start + offset);
     let value = &rule[start..end];
     if value.len() == 8 && value.bytes().all(|b| b.is_ascii_digit()) {
-        format!("{}{value}T000000Z{}", &rule[..start], &rule[end..])
+        // A timed series meets the last day's meeting, so the date means
+        // the end of that day where the series lives.
+        let last_second = match tz {
+            rrule::Tz::Tz(zone) if !all_day => NaiveDate::parse_from_str(value, "%Y%m%d")
+                .ok()
+                .and_then(|day| day.and_hms_opt(23, 59, 59))
+                .and_then(|naive| local::instant(&zone, naive))
+                .and_then(DateTime::<Utc>::from_timestamp_millis)
+                .map(|utc| utc.format("%Y%m%dT%H%M%SZ").to_string()),
+            _ => None,
+        };
+        let until = last_second.unwrap_or_else(|| format!("{value}T000000Z"));
+        format!("{}{until}{}", &rule[..start], &rule[end..])
     } else {
         rule.to_string()
     }
@@ -1169,6 +1205,69 @@ mod tests {
                 (lisbon(2026, 10, 26, 9, 0), lisbon(2026, 10, 26, 9, 15)),
             ]
         );
+    }
+
+    #[test]
+    fn a_timed_series_that_ends_on_a_plain_date_keeps_that_days_meeting() {
+        let event = Event {
+            start: lisbon(2026, 10, 1, 9, 0),
+            end: lisbon(2026, 10, 1, 9, 15),
+            ..standup(&["RRULE:FREQ=DAILY;UNTIL=20261030"])
+        };
+        let got = expand_in(&event, lisbon(2026, 10, 28, 0, 0), lisbon(2026, 11, 3, 0, 0), Lisbon);
+        assert_eq!(
+            got.last().map(|(start, _)| *start),
+            Some(lisbon(2026, 10, 30, 9, 0))
+        );
+    }
+
+    #[test]
+    fn an_event_that_repeats_on_listed_dates_keeps_its_first_one_once() {
+        let event = Event {
+            start: lisbon(2026, 10, 1, 9, 0),
+            end: lisbon(2026, 10, 1, 10, 0),
+            ..standup(&[
+                "RDATE;TZID=Europe/Lisbon:20261008T090000,20261020T090000,20261020T090000",
+            ])
+        };
+        let got = expand_in(&event, lisbon(2026, 9, 1, 0, 0), lisbon(2026, 12, 1, 0, 0), Lisbon);
+        assert_eq!(
+            got.iter().map(|(start, _)| *start).collect::<Vec<_>>(),
+            vec![
+                lisbon(2026, 10, 1, 9, 0),
+                lisbon(2026, 10, 8, 9, 0),
+                lisbon(2026, 10, 20, 9, 0)
+            ]
+        );
+    }
+
+    #[test]
+    fn a_rule_that_repeats_every_second_does_not_hold_the_calendar_up() {
+        let event = Event {
+            start: lisbon(2020, 1, 1, 0, 0),
+            end: lisbon(2020, 1, 1, 0, 0),
+            ..standup(&["RRULE:FREQ=SECONDLY"])
+        };
+        let (done, answer) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = done.send(expand_in(
+                &event,
+                lisbon(2026, 10, 19, 0, 0),
+                lisbon(2026, 10, 26, 0, 0),
+                Lisbon,
+            ));
+        });
+        assert!(answer.recv_timeout(std::time::Duration::from_secs(2)).is_ok());
+    }
+
+    #[test]
+    fn a_series_of_events_with_no_length_shows_the_one_on_the_first_instant_read() {
+        let event = Event {
+            end: lisbon(2026, 10, 19, 9, 0),
+            ..standup(&["RRULE:FREQ=DAILY;COUNT=3"])
+        };
+        let got = expand_in(&event, lisbon(2026, 10, 19, 9, 0), lisbon(2026, 10, 20, 9, 0), Lisbon);
+        assert_eq!(got.len(), 1);
     }
 
     #[test]
