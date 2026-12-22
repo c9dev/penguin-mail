@@ -16267,38 +16267,38 @@ msgstr "此邮件未要求已读回执。"
 msgid "The server refused this request."
 msgstr "服务器拒绝了此请求。"
 
-#: sync/src/account/writes.rs:825
+#: sync/src/account/writes.rs:830
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} 忙碌中。仍在处理 {conversations}。"
 
-#: sync/src/account/writes.rs:848
+#: sync/src/account/writes.rs:853
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
 msgstr ""
 "{provider} 忙碌中，因此「{action}」未能应用至 {conversations}。请稍后重试。"
 
-#: sync/src/account/writes.rs:857
+#: sync/src/account/writes.rs:862
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
 msgstr ""
 "{provider} 持续忙碌了 {waited}，因此「{action}」未能应用至 {conversations}。"
 
-#: sync/src/account/writes.rs:864
+#: sync/src/account/writes.rs:869
 msgid "{action} failed: {reason}"
 msgstr "{action} 失败：{reason}"
 
-#: sync/src/account/writes.rs:882
+#: sync/src/account/writes.rs:887
 msgid "a moment"
 msgstr "片刻"
 
-#: sync/src/account/writes.rs:884
+#: sync/src/account/writes.rs:889
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} 秒"
 
-#: sync/src/account/writes.rs:889
+#: sync/src/account/writes.rs:894
 msgid "a minute"
 msgstr "一分钟"
 
@@ -16357,22 +16357,22 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "将为 {accounts} 添加标签。"
 
-#: sync/src/calendar_copy.rs:1179
+#: sync/src/calendar_copy.rs:1202
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "此账号的日历已移到另一台服务器，那里没有这个活动"
 
-#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
-#: sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "已在其他地方删除"
 
-#: sync/src/calendar_copy.rs:1373
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "日历已不存在"
 
-#: sync/src/calendar_copy.rs:2400
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -16655,11 +16655,11 @@ msgstr "CalDAV 日历无法保存附加文件。"
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV 日历没有可共享的文件。"
 
-#: sync/src/services/caldav.rs:805
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "并非此活动的参与者。"
 
-#: sync/src/services/caldav.rs:814
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail 无法更改 CalDAV 服务器的日历列表。"
 
@@ -16733,7 +16733,7 @@ msgstr "请输入该用户名的密码。"
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail 仅通过 HTTPS 连接至日历及联系人服务器。"
 
-#: sync/src/services/google/mod.rs:914
+#: sync/src/services/google/mod.rs:918
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Gmail 规则不支持此发件人域名条件。"
 
@@ -16805,7 +16805,7 @@ msgstr "Penguin Mail 无法在此 JMAP 日历中为活动附加文件。"
 msgid "This JMAP calendar has no files to share."
 msgstr "此 JMAP 日历没有可共享的文件。"
 
-#: sync/src/services/jmap/calendar.rs:1269
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail 无法更改 JMAP 服务器的日历列表。"
 
@@ -16919,23 +16919,23 @@ msgstr "Outlook 无法将文件附加至活动。"
 msgid "Outlook has no files to share."
 msgstr "Outlook 没有可共享的文件。"
 
-#: sync/src/services/microsoft/calendar.rs:1035
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook 无法将活动移至其他日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1099
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook 无法从列表移除日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1104
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook 无法在所有设备上隐藏日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1109
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook 无法使用网址订阅日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook 没有可添加的其他日历。"
 
