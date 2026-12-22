@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
 - Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
 - Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
@@ -21,6 +22,50 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
+- A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
+- Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
+- After a Redo or a pasted picture, words you wrote between the lines of a quote no longer turn into part of the quote.
+- A quote you deleted by hand stays deleted when you undo something else.
+- Write in Markdown keeps the place of an unfolded quote, so Improve Writing sees your words and a Redo leaves them alone.
+- Undo after deleting contacts brings every one of them back with its photo, labels, job title and other details. The delete waits for the Undo bar to go away, and is sent then or when you close the window or quit.
+- Merging two contacts adds to the one that stays whatever only the deleted one had, such as an address, a number or a birthday. The page lists it first, with anything it cannot keep, and fits a narrow window.
+- Closing the window with an unsaved contact asks before it throws the form away.
+- Saving a contact no longer throws away what you typed in the form while the save was still running.
+- Saving a person from mail puts the contact in the account you picked, not the first one.
+- A new message starts from the address the account last sent from, not always the default one.
+- A message no longer leaves from your real address when you asked for a masked one and sent before it was made. Send waits for it.
+- Send Later's "Tomorrow at 08:00" means the day you choose it, also in a window that stayed open overnight.
+- Hiding Cc and Bcc keeps the rows that hold people visible, since the message still goes to them.
+- A picture you took out of a message is no longer sent as a file when the message goes as plain text.
+- Text you type after a link is no longer part of the link.
+- Undo after making a list takes the bullet or number off the words and the sent message.
+- Enter in a list replaces the words you selected, as it does everywhere else.
+- Correcting a misspelled word keeps its bold, link or heading, and a quoted line loses its red underline.
+- Messages in Arabic, Hebrew and Persian arrive reading from right to left, with the full stop on the correct side.
+- Enter in To takes the address you typed in full, not a longer one that starts with it.
+- A sender name made to look like another address can no longer add a second recipient, and a chip shows the real address when the name looks like a different one.
+- Escape closes the list of suggestions and leaves the message open.
+- Enter, Backspace and Escape belong to an input method while it composes a word, as for Japanese, Chinese or Korean, instead of starting a bullet, removing a recipient or closing the message.
+- Copying a link from a web page and pasting it into a message inserts the link instead of attaching the page.
+- A template saved from a message keeps only your words, not the signature, the quote or the pictures.
+- Escape in the template, automatic reply and signature windows asks before it throws away a long text, and a template that cannot be saved stays open.
+- A message to an address at a domain with letters such as "ü" is sent, even on servers that do not support international addresses.
+- A theme with an emoji or an accent in its name stays in the gallery after it is saved.
+- A name or an error with "&" no longer leaves a toast, a row or a dialog line empty.
+- Emptying a calendar or contacts server address in Calendar and Contacts Servers now stops using that server.
+- Opening a large address book on two accounts no longer freezes the window for seconds.
+- Ctrl+K and Ctrl+T on a Mac no longer delete or swap the wrong letters after a picture in a message.
+- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
+- Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
+- Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
+- Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.
+- A power cut just after a message goes out no longer sends it a second time at the next start.
+- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
+- A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
+- A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
+- A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
+- Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
 - Reply goes to the address a message asks for in its Reply-To header, such as a help desk or a contact form, and the composer says where it goes. It went to the sender before, which for these messages is an address nobody reads.
 - Text that comes after a picture in a message shows in the same order, and a reply or a forward quotes it. Only the text before the first picture showed before.
 - Details no longer says a message was signed by a domain whose signature failed or was never checked.
@@ -43,16 +88,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A message made of thousands of quotes opens instead of staying on Loading for minutes.
 - A trip with several flights no longer says "1 passenger".
 - An encrypted message goes to the key the composer checked. A key you vouched for wins over another key with the same address.
-- An edited Send Later message that cannot be sent right away now keeps the edit, not the version before it.
-- Opening a Send Later message to change it no longer lets it go out half edited at its hour, or twice when you then send it. The message waits while its window is open, and the window says when the hour has passed.
-- Saving a change to a signed or encrypted Send Later message no longer sends the unsigned or unreadable draft copy. The message leaves Send Later and says so.
-- Removing an account now says how many messages have not been sent, saves each to Drafts first, and names the ones it could not save.
-- A power cut just after a message goes out no longer sends it a second time at the next start.
-- A message you send is no longer lost when you quit Penguin Mail, log out or lose power within the Undo delay or while it uploads. Quitting sends what waits, up to 15 seconds, and anything still on its way goes at the next start. Undo says "Too late to undo" when the message is already being sent.
-- A message to a mail server that takes several minutes to accept it, such as one that scans large attachments first, is no longer sent again when Penguin Mail gives up waiting.
-- A Send Later message on a Gmail account that reads mail over IMAP is no longer sent twice when the connection drops after Gmail took it. A POP3 draft is no longer sent twice when Penguin Mail cannot remove it afterwards.
-- A Send Later message whose draft you edited or deleted in another mail program is no longer reported as sent when nothing went out. It waits in the Outbox and says its draft is gone.
-- Deleting or editing a message in the Outbox while it is being sent no longer brings it back. Penguin Mail now says it is being sent, and the message goes out once.
 - On KDE, Penguin Mail's icon is sharp in the launcher and the tray. KDE was stretching the 16 pixel one.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
@@ -74,6 +109,34 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Changing the company of a Google contact with two jobs keeps the other job, and a Google Drive upload that makes no progress gives up instead of starting over.
 - A stray request to the sign-in port of Google or Microsoft, or a browser's idle connection, no longer stops the sign-in. The address of a failed upload stays out of the log and the Outbox. The one-click unsubscribe follows no redirect.
 - Searching `newer_than:300000y` no longer stops the search on Outlook and JMAP, and a rule limited to some months is not sent to Outlook as every month.
+- Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
+- Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
+- In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.
+- Changing the time zone of an event in the editor keeps the clock times on screen and moves the event, as Google Calendar does: 10:00 in Lisbon becomes 10:00 in New York, and your guests get that hour.
+- In the event editor, picking an end time earlier than the start means the next day, and the end date changes at once. An overnight event no longer saves as a day long.
+- Splitting a repeating event with This and Following keeps the dates you deleted deleted, with the times after a move, and a series with an end date keeps its last meeting when you move all of it. Moving a monthly or yearly event that names its day of the month, as Outlook writes them, moves that day, and the first half of a split ends on the day before the split.
+- A calendar or invitation with an event that repeats every second no longer holds the calendar up. Penguin Mail shows it once, at its start.
+- A repeating event that ends on a plain date, such as UNTIL=20261030, now shows that day's meeting, and an event that repeats only on listed dates shows its first date and shows a date listed twice once.
+- Events that start and end at the same time show on a series, the same as on a single event, when you open the calendar at that time.
+- An invitation that starts in the hour the clocks skip, such as 01:30 on the night Lisbon goes forward, shows its time and can be added to the calendar. A repeat of every weekday sent as a daily rule reads "Every Monday, Tuesday, Wednesday, Thursday and Friday", and the second Tuesday sent as BYSETPOS reads "Every month on the second Tuesday".
+- Flights of airlines whose code has a digit, such as easyJet U2, Wizz Air W6 and JetBlue B6, show their right number, and their boarding passes show a flight.
+- A notice that says "avant le 15 juil. 2026" now gives July, not June, and dates written "15 de dezembro de 2026" are read. Looking for a code in a very long notice no longer takes seconds.
+- Add to Calendar for a hotel stay that gives a check-out hour but no check-in hour makes a stay of all its days, and a bill with a date at the edge of time no longer closes Penguin Mail when you press Remind.
+- Events that start and end at the same time now show in Day and Week view, as they already did in Month and Agenda.
+- The event popover and the agenda name the day an event ends when it is not the day it starts, such as Friday 18:00 to Monday 08:00.
+- A reminder at the start of an event with no length goes up, and reminders for all-day events on CalDAV and JMAP calendars with no time zone go up at the right hour.
+- A card under Waiting for your answer names the date, such as "14 Oct 10:00", for an invitation more than a week away.
+- In Week view, dragging an event that runs past midnight, such as a 22:00 to 06:00 shift, keeps its whole length, and pulling its bottom edge keeps its end. Shift+arrow moves across the night the clocks go forward keep the length, and a click on empty time picks the right half hour in Nepal and the Chatham Islands.
+- Dropping an event and pressing again at once no longer puts it back where it was.
+- Show in Calendar and event reminders open the event's popover in a tall window that shows all 24 hours.
+- In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
+- The agenda keeps loading when a month has no events, so a trip four months away shows up, and Show in Calendar for an event on a hidden calendar no longer opens its popover later, over what you are doing.
+- Opening one moved date of a repeating event, such as a second Tuesday moved to a Thursday, and changing its title no longer rewrites the repeat rule for every date. On Windows and macOS the calendar reads the computer's time zone from the same place the rest of Penguin Mail does, and after the computer changes zone repeats with no zone follow it without a restart.
+- Removing the events of a cancelled trip from its card and pressing Undo brings back every event, not only the last, and the booking stays filed when nothing was removed.
+- Answering No to one date of a weekly meeting no longer shows No on the card of the whole series, an update to one date no longer says the series moved, and mail from someone who is not the organizer can no longer hide a real update.
+- Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
+- A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
+- The answer chooser on an invitation starts on This Event for each invitation, and answering No to All Events asks first, naming how many meetings it declines.
 
 ## 1.1.2 (2026-12-20)
 

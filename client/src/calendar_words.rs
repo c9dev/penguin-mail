@@ -78,10 +78,31 @@ where
             &[
                 ("date", &crate::format::long_date(local_date(start, zone))),
                 ("start", &clock_words(start, zone)),
-                ("end", &clock_words(end, zone)),
+                ("end", &end_words(start, end, zone)),
             ],
         )
     }
+}
+
+/// The clock a timed span ends at, with its date before it when that is
+/// another day than the start's, as the invitation card words it: "Mon, 5
+/// Oct 08:00".
+fn end_words<Z: TimeZone>(start: EpochMillis, end: EpochMillis, zone: &Z) -> String
+where
+    Z::Offset: std::fmt::Display,
+{
+    let (first, last) = (local_date(start, zone), local_date(end, zone));
+    let clock = clock_words(end, zone);
+    if first == last {
+        return clock;
+    }
+    fill(
+        &gettext("{date} {time}"),
+        &[
+            ("date", &crate::format::short_date(last, first)),
+            ("time", &clock),
+        ],
+    )
 }
 
 /// Where a move puts an event, for the question before it is written:
@@ -190,7 +211,7 @@ where
             &gettext("{start}–{end}"),
             &[
                 ("start", &clock_words(o.start, zone)),
-                ("end", &clock_words(o.end, zone)),
+                ("end", &end_words(o.start, o.end, zone)),
             ],
         )
     }
@@ -461,22 +482,36 @@ pub fn offline_line(online: bool, sync_failed: bool, last_synced: Option<&str>) 
 /// your answer" card shows, short since the card has no room for the
 /// full weekday. An all-day occurrence gives just the day, since it has
 /// no clock to add.
-pub fn waiting_when_words<Z: TimeZone>(start: EpochMillis, all_day: bool, zone: &Z) -> String
+pub fn waiting_when_words<Z: TimeZone>(
+    start: EpochMillis,
+    all_day: bool,
+    zone: &Z,
+    today: NaiveDate,
+) -> String
 where
     Z::Offset: std::fmt::Display,
 {
     let Some(day) = waiting_day(start, all_day, zone) else {
         return String::new();
     };
-    let weekday = day
-        .format_localized(&gettext("%a"), date_locale())
-        .to_string();
+    // Past this week a weekday names no day: "Thu" could be any Thursday.
+    let named = match is_past_this_week(day, today) {
+        true => crate::format::day_month(day, today),
+        false => day
+            .format_localized(&gettext("%a"), date_locale())
+            .to_string(),
+    };
     if all_day {
-        weekday
+        named
+    } else if is_past_this_week(day, today) {
+        fill(
+            &gettext("{date} {time}"),
+            &[("date", &named), ("time", &clock_words(start, zone))],
+        )
     } else {
         fill(
             &gettext("{weekday} {time}"),
-            &[("weekday", &weekday), ("time", &clock_words(start, zone))],
+            &[("weekday", &named), ("time", &clock_words(start, zone))],
         )
     }
 }
@@ -484,14 +519,22 @@ where
 /// The full words for a "Waiting for your answer" card's own day and
 /// time, read after its name: the day in full, then the clock unless
 /// the occurrence runs all day.
-pub fn waiting_card_detail<Z: TimeZone>(start: EpochMillis, all_day: bool, zone: &Z) -> String
+pub fn waiting_card_detail<Z: TimeZone>(
+    start: EpochMillis,
+    all_day: bool,
+    zone: &Z,
+    today: NaiveDate,
+) -> String
 where
     Z::Offset: std::fmt::Display,
 {
     let Some(day) = waiting_day(start, all_day, zone) else {
         return String::new();
     };
-    let day_text = day_words(day);
+    let day_text = match is_past_this_week(day, today) {
+        true => crate::format::long_date(day),
+        false => day_words(day),
+    };
     if all_day {
         day_text
     } else {
@@ -500,6 +543,12 @@ where
             &[("day", &day_text), ("time", &clock_words(start, zone))],
         )
     }
+}
+
+/// Whether `day` is more than six days after `today`, where a weekday and
+/// a day of the month alone no longer say which day.
+fn is_past_this_week(day: NaiveDate, today: NaiveDate) -> bool {
+    (day - today).num_days() > 6
 }
 
 /// The day a "Waiting for your answer" card's own words read from: the
@@ -1453,11 +1502,50 @@ mod tests {
     }
 
     #[test]
+    fn a_waiting_card_for_a_day_past_this_week_names_its_date() {
+        mailrs_domain::translate::set_date_locale("en_US");
+        crate::locale_time::set_prefers_12_hour_for_test(false);
+        let today = d(2026, 9, 23);
+        let in_three_weeks = Utc
+            .with_ymd_and_hms(2026, 10, 14, 10, 0, 0)
+            .unwrap()
+            .timestamp_millis();
+        assert_eq!(
+            waiting_when_words(in_three_weeks, false, &Utc, today),
+            "14 Oct 10:00"
+        );
+        assert_eq!(
+            waiting_card_detail(in_three_weeks, false, &Utc, today),
+            "Wednesday, 14 October 2026, 10:00"
+        );
+    }
+
+    #[test]
+    fn an_event_that_ends_on_another_day_names_that_day() {
+        mailrs_domain::translate::set_date_locale("en_US");
+        crate::locale_time::set_prefers_12_hour_for_test(false);
+        let at = |d, h| {
+            Utc.with_ymd_and_hms(2026, 10, d, h, 0, 0)
+                .unwrap()
+                .timestamp_millis()
+        };
+        let friday_to_monday = occurrence(false, at(2, 18), at(5, 8));
+        assert_eq!(
+            when_words(&friday_to_monday, &Utc),
+            "Friday, 2 October 2026 · 18:00–Mon, 5 Oct 08:00"
+        );
+        assert_eq!(
+            agenda_span_words(&friday_to_monday, &Utc),
+            "18:00–Mon, 5 Oct 08:00"
+        );
+    }
+
+    #[test]
     fn waiting_when_words_gives_the_short_day_and_time() {
         mailrs_domain::translate::set_date_locale("en_US");
         crate::locale_time::set_prefers_12_hour_for_test(false);
         assert_eq!(
-            waiting_when_words(wednesday_at(15), false, &Utc),
+            waiting_when_words(wednesday_at(15), false, &Utc, d(2026, 9, 23)),
             "Wed 15:00"
         );
     }
@@ -1467,7 +1555,7 @@ mod tests {
         mailrs_domain::translate::set_date_locale("en_US");
         crate::locale_time::set_prefers_12_hour_for_test(false);
         assert_eq!(
-            waiting_when_words(midnight(d(2026, 9, 23)), true, &Utc),
+            waiting_when_words(midnight(d(2026, 9, 23)), true, &Utc, d(2026, 9, 23)),
             "Wed"
         );
     }
@@ -1477,7 +1565,7 @@ mod tests {
         mailrs_domain::translate::set_date_locale("en_US");
         crate::locale_time::set_prefers_12_hour_for_test(false);
         assert_eq!(
-            waiting_card_detail(wednesday_at(15), false, &Utc),
+            waiting_card_detail(wednesday_at(15), false, &Utc, d(2026, 9, 23)),
             "Wednesday 23, 15:00"
         );
     }
@@ -1487,7 +1575,7 @@ mod tests {
         mailrs_domain::translate::set_date_locale("en_US");
         crate::locale_time::set_prefers_12_hour_for_test(false);
         assert_eq!(
-            waiting_card_detail(midnight(d(2026, 9, 23)), true, &Utc),
+            waiting_card_detail(midnight(d(2026, 9, 23)), true, &Utc, d(2026, 9, 23)),
             "Wednesday 23"
         );
     }

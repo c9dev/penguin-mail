@@ -520,6 +520,12 @@ impl Contacts {
             return;
         };
         let new = contact.is_none();
+        // The answer of a save acts only while this form is still the pane.
+        let form_id = {
+            let mut state = self.state.borrow_mut();
+            state.form_id += 1;
+            state.form_id
+        };
         let targets = self.accounts_with_contacts();
         let original = contact.clone().unwrap_or_default();
         let chosen = Rc::new(Cell::new(
@@ -805,6 +811,7 @@ impl Contacts {
             .child(&body)
             .build();
         self.pane.append(&scroll);
+        let form_body = scroll.clone();
 
         // Save
         let weak_this = Rc::downgrade(self);
@@ -875,14 +882,29 @@ impl Contacts {
                 root.set_focus(None::<&gtk::Widget>);
             }
             b.set_sensitive(false);
+            // The fields stop taking text, so nothing typed after Save is
+            // thrown away by the answer.
+            form_body.set_sensitive(false);
             error_label.set_visible(false);
             let (weak, error_label, b) = (Rc::downgrade(&this), error_label.clone(), b.clone());
+            let form_body = form_body.clone();
             let old = (!new).then(|| original.clone());
             glib::spawn_future_local(async move {
                 let result = super::ops::save(&app, owner.id, old, fields, demo).await;
                 let Some(this) = weak.upgrade() else { return };
                 b.set_sensitive(true);
+                form_body.set_sensitive(true);
+                let here = this.state.borrow().form_id == form_id;
                 match result {
+                    Ok(_) if !here => {
+                        // Someone else's form is up now; leave it alone.
+                        app.contacts_added();
+                        this.reload();
+                    }
+                    Err(err) if !here => this.say_error(&fill(
+                        &gettext("Could not save the contact: {reason}"),
+                        &[("reason", &err.to_string())],
+                    )),
                     Ok(_) => {
                         app.contacts_added();
                         this.state.borrow_mut().pane = Some(Pane::View);

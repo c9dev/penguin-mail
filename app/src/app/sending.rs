@@ -13,7 +13,7 @@ use std::rc::Rc;
 use gtk::glib;
 use mailrs_domain::AccountId;
 use mailrs_store::outbox::Queued;
-use mailrs_sync::{Kept, Posted, now_millis};
+use mailrs_sync::{Drained, Kept, Posted, now_millis};
 
 use super::{App, Signature};
 use crate::ui::window::Notice;
@@ -22,6 +22,7 @@ use mailrs_client::compose::{
 };
 use mailrs_client::format::future_date;
 use mailrs_client::protection::{self, Addressees, Standard};
+use mailrs_client::tasks::Replied;
 use mailrs_client::unsubscribe::RequestSent;
 use mailrs_domain::translate::{fill, gettext};
 
@@ -31,6 +32,27 @@ const SCHEDULER_SECONDS: u32 = 30;
 /// What a send says when the account it names is not syncing.
 fn not_connected() -> String {
     gettext("That account is not connected. Check its status in the sidebar.")
+}
+
+/// The reply a message sent in a conversation is, for the tasks that wait
+/// for one.
+fn replied(account_id: AccountId, thread_id: Option<String>) -> Vec<Replied> {
+    thread_id
+        .map(|thread_id| Replied {
+            account_id,
+            thread_id,
+        })
+        .into_iter()
+        .collect()
+}
+
+/// The replies among the messages a pass over the outbox sent.
+pub(super) fn answered_by(drained: &Drained) -> Vec<Replied> {
+    drained
+        .sent
+        .iter()
+        .flat_map(|m| replied(m.account_id, m.thread_id.clone()))
+        .collect()
 }
 
 impl App {
@@ -377,6 +399,9 @@ impl App {
                     account_id: draft.account_id,
                     recipients: mailrs_client::contacts::recipients_of(&draft),
                 });
+                let this = Rc::clone(self);
+                let answered = replied(draft.account_id, draft.thread_id);
+                glib::spawn_future_local(async move { this.tasks_answered(answered).await });
             }
             Ok(Posted::Waiting(id)) => {
                 self.remember_encrypted(&draft, id);
@@ -528,6 +553,7 @@ impl App {
                             recipients,
                         });
                     }
+                    this.tasks_answered(answered_by(&drained)).await;
                     for message in &drained.stuck {
                         this.tell_window(Notice::Toast(fill(
                             &gettext("Still in the Outbox: {message}"),
@@ -610,10 +636,10 @@ fn prepared(
 
 /// Counts a message being built or written to the outbox, which a quit
 /// waits for.
-struct Storing(Rc<App>);
+pub(crate) struct Storing(Rc<App>);
 
 impl Storing {
-    fn begin(app: &Rc<App>) -> Storing {
+    pub(crate) fn begin(app: &Rc<App>) -> Storing {
         app.storing.set(app.storing.get() + 1);
         Storing(Rc::clone(app))
     }

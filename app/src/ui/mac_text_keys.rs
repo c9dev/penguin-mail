@@ -112,7 +112,10 @@ impl Field {
         match self {
             Self::View(v) => {
                 let b = v.buffer();
-                let text = b.text(&b.start_iter(), &b.end_iter(), true).to_string();
+                // `slice` keeps a character for each picture, as the cursor's
+                // position counts one; `text` leaves them out and every index
+                // after a picture came out one letter too far.
+                let text = b.slice(&b.start_iter(), &b.end_iter(), true).to_string();
                 (text, b.cursor_position() as usize)
             }
             Self::Entry(t) => (t.text().to_string(), t.position() as usize),
