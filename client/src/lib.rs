@@ -51,6 +51,7 @@ pub mod logos;
 pub mod loose;
 pub mod mail_file;
 pub mod moving;
+pub mod notices;
 pub mod notify;
 pub mod offered;
 pub mod open_thread;

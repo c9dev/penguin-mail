@@ -81,6 +81,18 @@ pub enum EngineEvent {
     /// The switch between spaces may read differently: an account came or
     /// went, a calendar became available, the counts on the toggles moved.
     SpacesChanged,
+    /// A line for the main window's toast that no press asked for: Gmail
+    /// holding an action up, an Archive folder an archive made, a rule
+    /// change a server refused after it waited.
+    Notice { line: String },
+    /// A rule change that waited would take the place of the person's own
+    /// script on `account`'s server. Ask, in these words, and answer Yes
+    /// with `replace_waiting_rules`. Asked once a run for each account.
+    RulesWouldReplace {
+        account: i64,
+        heading: String,
+        body: String,
+    },
 }
 
 /// What a settings change leaves for the windows to redo, as
@@ -174,9 +186,9 @@ impl From<AccountState> for AccountStateKind {
 
 impl EngineEvent {
     /// The event Swift hears for `event`, if any. A placed label counts as
-    /// changed labels. Gmail asking an action to wait and a new Archive
-    /// mailbox have no counterpart yet: each is a toast in the GTK window,
-    /// and the Archive mailbox comes with its own `LabelsChanged`.
+    /// changed labels. Gmail asking an action to wait is a notice. A new
+    /// Archive mailbox needs its account's name, so `everything` words it;
+    /// its mailbox comes with its own `LabelsChanged`.
     pub(crate) fn of(event: &ChangeEvent) -> Option<EngineEvent> {
         Some(match event {
             ChangeEvent::AccountStateChanged { account_id, state } => EngineEvent::AccountState {
@@ -204,7 +216,10 @@ impl EngineEvent {
             ChangeEvent::WriteFailed { message, .. } => EngineEvent::WriteFailed {
                 message: message.clone(),
             },
-            ChangeEvent::WaitingOnGmail { .. } | ChangeEvent::ArchiveMade { .. } => return None,
+            ChangeEvent::WaitingOnGmail { message, .. } => EngineEvent::Notice {
+                line: message.clone(),
+            },
+            ChangeEvent::ArchiveMade { .. } => return None,
         })
     }
 
@@ -223,6 +238,9 @@ pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListene
             owned.unread.heard(&event);
             owned.notices_hear(&event);
             owned.heard(&event);
+            if let ChangeEvent::ArchiveMade { account_id, name } = &event {
+                archive_made(&owned, &listener, *account_id, name).await;
+            }
             if let Some(event) = EngineEvent::of(&event) {
                 listener.changed(event);
             }
@@ -235,6 +253,25 @@ pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListene
         }
     };
     futures::join!(changes, starts, counts(&owned, &listener));
+}
+
+/// Says that archiving made the account's Archive folder, because its
+/// server had none, as the GTK window's toast does.
+async fn archive_made(
+    owned: &Owned,
+    listener: &Arc<dyn EngineListener>,
+    account: AccountId,
+    name: &str,
+) {
+    let read = owned
+        .core
+        .read(move |c| mailrs_store::accounts::account(c, account))
+        .await;
+    if let Ok(Some(account)) = read {
+        listener.changed(EngineEvent::Notice {
+            line: mailrs_client::notices::archive_made(&account, name),
+        });
+    }
 }
 
 /// Says the unread counts are stale after each server answer.
@@ -260,7 +297,7 @@ mod tests {
     }
 
     #[test]
-    fn placed_labels_count_as_changed_and_toasts_stay_behind() {
+    fn placed_labels_count_as_changed_and_gmail_waiting_is_a_notice() {
         let placed = ChangeEvent::LabelsPlaced {
             account_id: 4,
             moved: vec![],
@@ -274,7 +311,12 @@ mod tests {
             account_id: 4,
             message: "wait".into(),
         };
-        assert_eq!(EngineEvent::of(&waiting), None);
+        assert_eq!(
+            EngineEvent::of(&waiting),
+            Some(EngineEvent::Notice {
+                line: "wait".into()
+            })
+        );
         let made = ChangeEvent::ArchiveMade {
             account_id: 4,
             name: "Archive".into(),

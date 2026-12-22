@@ -41,10 +41,20 @@ impl Ticking for Core {
     }
 }
 
-/// One pass over the accounts that have rules of their own. Returns the
-/// server's words for each change it refused, for the host to say.
-pub async fn tick(rules: &impl Ticking, accounts: &[Account]) -> Vec<String> {
-    let mut refused = Vec::new();
+/// What one tick leaves for the host to say or ask.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Ticked {
+    /// A line for each waiting change a server refused, ready to show.
+    pub refused: Vec<String>,
+    /// The accounts whose next waiting change would replace a script of
+    /// the person's own, with that script's name. The change keeps
+    /// waiting until the person says it may (`replace_and_send`).
+    pub would_replace: Vec<(AccountId, String)>,
+}
+
+/// One pass over the accounts that have rules of their own.
+pub async fn tick(rules: &impl Ticking, accounts: &[Account]) -> Ticked {
+    let mut ticked = Ticked::default();
     for account in accounts.iter().filter(|a| {
         matches!(
             a.provider,
@@ -62,18 +72,38 @@ pub async fn tick(rules: &impl Ticking, accounts: &[Account]) -> Vec<String> {
         }
         match rules.send(account.id).await {
             Ok(sent) => {
-                refused.extend(sent.refused);
-                if sent.would_replace.is_some() {
-                    tracing::info!(
-                        account = account.id,
-                        "a rule change waits for the person to say it may replace their script"
-                    );
+                ticked
+                    .refused
+                    .extend(sent.refused.iter().map(|words| crate::notices::rule_refused(words)));
+                if let Some(script) = sent.would_replace {
+                    ticked.would_replace.push((account.id, script));
                 }
             }
             Err(err) => tracing::info!(account = account.id, %err, "rule changes still wait"),
         }
     }
-    refused
+    ticked
+}
+
+/// The person said a waiting rule may take the place of their own script
+/// on `account`'s server: Penguin Mail's rules take over, and the changes
+/// that waited go out at once. Returns a line for each one refused.
+pub async fn replace_and_send(core: &Core, account: AccountId) -> Vec<String> {
+    let settings = core.gmail_settings();
+    let sent = core
+        .call(async move {
+            settings.take_over_rules(account).await?;
+            settings.send_rule_changes(account).await
+        })
+        .await;
+    match sent {
+        Ok(sent) => sent
+            .refused
+            .iter()
+            .map(|words| crate::notices::rule_refused(words))
+            .collect(),
+        Err(err) => vec![crate::notices::rule_refused(&err.to_string())],
+    }
 }
 
 #[cfg(test)]
@@ -87,6 +117,7 @@ mod tests {
         here: Vec<AccountId>,
         online: bool,
         refusing: Vec<String>,
+        replacing: Option<String>,
         calls: RefCell<Vec<String>>,
     }
 
@@ -104,9 +135,11 @@ mod tests {
         fn send(&self, account: AccountId) -> LocalBoxFuture<'_, Result<SentRules>> {
             self.calls.borrow_mut().push(format!("send {account}"));
             let refused = self.refusing.clone();
+            let would_replace = self.replacing.clone();
             Box::pin(async move {
                 Ok(SentRules {
                     refused,
+                    would_replace,
                     ..SentRules::default()
                 })
             })
@@ -167,6 +200,22 @@ mod tests {
             ..Fake::default()
         };
         let said = futures::executor::block_on(tick(&fake, &[account(2, Provider::Imap)]));
-        assert_eq!(said, ["no such folder"]);
+        assert_eq!(
+            said.refused,
+            ["A rule that waited was refused: no such folder"]
+        );
+    }
+
+    #[test]
+    fn a_change_that_would_replace_a_script_comes_back_to_be_asked() {
+        let fake = Fake {
+            online: true,
+            replacing: Some("roundcube".into()),
+            ..Fake::default()
+        };
+        let accounts = [account(2, Provider::Imap), account(3, Provider::Gmail)];
+        let said = futures::executor::block_on(tick(&fake, &accounts));
+        assert_eq!(said.would_replace, [(2, "roundcube".to_string())]);
+        assert!(said.refused.is_empty());
     }
 }

@@ -146,6 +146,7 @@ final class AppCore {
             NSPasteboard.general.setString(text, forType: .string)
         }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
+        main.restart = { Relaunch.now() }
         // The engine can speak after the app core went, so these hold it weakly.
         // The calendar's sidebar sends the person to what an account needs,
         // and to the mail a waiting card came in.

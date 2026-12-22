@@ -98,6 +98,29 @@ struct MainModelTests {
         #expect(model.toast == "Could not archive")
     }
 
+    @Test func aNoticeIsSaidWithNothingToUndo() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count >= 2 }
+        await model.perform(.archive, on: model.rows[0].key)
+        #expect(model.undoToken != nil)
+        model.engineChanged(.notice(line: "Made a folder called “Archive” on Fastmail for archived mail"))
+        #expect(model.toast == "Made a folder called “Archive” on Fastmail for archived mail")
+        #expect(model.undoToken == nil, "the notice's Undo would take back nothing it names")
+    }
+
+    @Test func aWaitingRuleThatWouldReplaceAScriptIsAsked() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.engineChanged(.rulesWouldReplace(account: 1, heading: "Replace “mine”?", body: "Why"))
+        let ask = try #require(model.replaceAsk)
+        #expect(ask.heading == "Replace “mine”?" && ask.body == "Why" && ask.account == 1)
+        await model.answerReplace(false)
+        #expect(model.replaceAsk == nil, "Cancel puts the question away")
+        #expect(model.toast == nil, "and sends nothing")
+    }
+
     @Test func aRewordedToastFollowsItsOwnToken() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

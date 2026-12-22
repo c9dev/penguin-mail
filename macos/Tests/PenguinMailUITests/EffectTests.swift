@@ -98,7 +98,14 @@ struct EffectTests {
     @Test func aLanguageChangeSaysItShowsAfterARestart() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
+        var restarted = false
+        model.restart = { restarted = true }
         model.engineChanged(.settingsChanged(effects: [.language]))
         #expect(model.toast == tr("Penguin Mail shows the new language after a restart"))
+        let button = try #require(model.toastButton, "Restart sits beside the line")
+        #expect(button.title == tr("Restart"))
+        #expect(button.lasting, "nothing changes until the restart, so the toast stays")
+        button.action()
+        #expect(restarted)
     }
 }

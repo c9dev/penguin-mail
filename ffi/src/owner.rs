@@ -52,6 +52,12 @@ pub(crate) trait Preferences {
     }
     /// Waits for every change to reach the disk, on the way out.
     fn flush(&self) {}
+    /// Where an unreadable settings file was set aside when the owner
+    /// opened, the first time it is asked; None after that, and for a
+    /// host with no file.
+    fn take_broken(&self) -> Option<std::path::PathBuf> {
+        None
+    }
 }
 
 /// The settings file, as the own thread last read it: when it opened and
@@ -59,21 +65,34 @@ pub(crate) trait Preferences {
 struct SettingsFile {
     path: std::path::PathBuf,
     read: RefCell<Settings>,
+    /// Where a file that did not parse went, until the window says so.
+    broken: RefCell<Option<std::path::PathBuf>>,
     /// Writes on a thread of its own, so a change never waits on the disk.
     saver: mailrs_client::settings::Saver,
 }
 
 impl SettingsFile {
     fn open(path: std::path::PathBuf) -> SettingsFile {
-        let read = RefCell::new(Settings::open(&path).settings);
+        let opened = Settings::open(&path);
+        let read = RefCell::new(opened.settings);
+        let broken = RefCell::new(opened.broken);
         let saver = mailrs_client::settings::Saver::new(path.clone());
-        SettingsFile { path, read, saver }
+        SettingsFile {
+            path,
+            read,
+            broken,
+            saver,
+        }
     }
 }
 
 impl Preferences for SettingsFile {
     fn settings(&self) -> Settings {
         self.read.borrow().clone()
+    }
+
+    fn take_broken(&self) -> Option<std::path::PathBuf> {
+        self.broken.borrow_mut().take()
     }
 
     fn changed(&self) {
@@ -489,14 +508,17 @@ impl Owned {
 
     /// Every minute, ten seconds after the start first: local rules over
     /// mail no new-mail event names, and rule changes that waited for a
-    /// ManageSieve server, as the GTK app's timer does. A refusal has no
-    /// toast here yet, so it is logged.
+    /// ManageSieve server, as the GTK app's timer does. A refusal is a
+    /// notice, and a change that would replace the person's own script is
+    /// asked about once a run for each account.
     pub(crate) fn start_rules_tick(&self) {
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),
         };
         let core = Rc::clone(&self.core);
+        let listener = Arc::clone(&self.listener);
+        let mut asked = std::collections::HashSet::new();
         self.tasks.spawner().spawn(Box::pin(async move {
             let mut wait = std::time::Duration::from_secs(10);
             loop {
@@ -505,8 +527,23 @@ impl Owned {
                 let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
                     continue;
                 };
-                for words in mailrs_client::rules::tick::tick(&*core, &accounts).await {
-                    tracing::warn!(%words, "the server refused a waiting rule change");
+                let ticked = mailrs_client::rules::tick::tick(&*core, &accounts).await;
+                for line in ticked.refused {
+                    listener.changed(EngineEvent::Notice { line });
+                }
+                for (id, script) in ticked.would_replace {
+                    let Some(account) = accounts.iter().find(|a| a.id == id) else {
+                        continue;
+                    };
+                    if !asked.insert(id) {
+                        continue;
+                    }
+                    let (heading, body) = mailrs_client::rules::run::replace_question(account, &script);
+                    listener.changed(EngineEvent::RulesWouldReplace {
+                        account: id,
+                        heading,
+                        body,
+                    });
                 }
             }
         }));
@@ -817,5 +854,18 @@ mod tests {
         file.change(Change::Threading(false));
         file.flush();
         assert!(!mailrs_client::settings::Settings::load(&path).threading);
+    }
+
+    #[test]
+    fn a_file_that_did_not_parse_is_told_once() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("settings.toml");
+        std::fs::write(&path, "threading = [not toml").unwrap();
+        let file = SettingsFile::open(path.clone());
+        let aside = file.take_broken().expect("the window hears where it went");
+        assert!(aside.exists(), "the old file is kept");
+        assert_eq!(file.take_broken(), None, "and hears it only once");
+        let clean = SettingsFile::open(folder.path().join("other.toml"));
+        assert_eq!(clean.take_broken(), None, "a missing file is no news");
     }
 }

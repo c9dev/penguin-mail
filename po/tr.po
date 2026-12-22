@@ -174,14 +174,6 @@ msgstr "Postanızın yanındaki asistan"
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tüm postalar okundu olarak işaretlenemedi: {reason}"
 
-#: app/src/app.rs:620
-msgid ""
-"Your preferences could not be read, so Penguin Mail started from the "
-"defaults. The old file is kept as {file}."
-msgstr ""
-"Tercihleriniz okunamadığı için Penguin Mail varsayılan ayarlarla başladı. "
-"Eski dosya {file} olarak saklandı."
-
 #. The description is the overlay's alt text, read aloud.
 #: app/src/app/dock_badge/windows.rs:50
 msgid "{count} unread message"
@@ -240,7 +232,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: bilinmeyen seçenek {option}"
 
 #: app/src/main.rs:324 app/src/main.rs:589 app/src/ui/about.rs:126
-#: app/src/ui/window.rs:834
+#: app/src/ui/window.rs:825
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -284,7 +276,7 @@ msgstr "Penguin Mail'i Aç"
 msgid "New Message"
 msgstr "Yeni İleti"
 
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2874 app/src/ui/window.rs:3652
+#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2874 app/src/ui/window.rs:3642
 msgid "Check for Mail"
 msgstr "Postaları Kontrol Et"
 
@@ -302,7 +294,7 @@ msgstr "{version} Sürümündeki Yenilikler"
 msgid "Check for Updates"
 msgstr "Güncellemeleri Kontrol Et"
 
-#: app/src/tray.rs:258 app/src/ui/window.rs:3674
+#: app/src/tray.rs:258 app/src/ui/window.rs:3664
 msgid "Quit"
 msgstr "Çık"
 
@@ -330,7 +322,7 @@ msgstr "Emeği Geçenler"
 msgid "Icon sets and their licenses"
 msgstr "Simge setleri ve lisansları"
 
-#: app/src/ui/about.rs:288 app/src/ui/window.rs:3672
+#: app/src/ui/about.rs:288 app/src/ui/window.rs:3662
 msgid "About Penguin Mail"
 msgstr "Penguin Mail Hakkında"
 
@@ -835,13 +827,13 @@ msgstr "Süzgeçler, takma adlar ve otomatik yanıt bu yolla kullanılamaz."
 msgid "Choose a Model"
 msgstr "Model Seç"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3791
-#: app/src/ui/window.rs:3792
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3781
+#: app/src/ui/window.rs:3782
 msgid "Detach"
 msgstr "Ayır"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:4636
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:4626
 #: app/src/ui/window/cards.rs:361
 msgid "Close"
 msgstr "Kapat"
@@ -971,7 +963,7 @@ msgstr "{server} düzenle"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1876
 #: app/src/ui/composer/mod.rs:2598 app/src/ui/composer/recipients.rs:568
 #: app/src/ui/contacts/editor.rs:694 app/src/ui/sender_prefs.rs:192
-#: app/src/ui/window.rs:3382
+#: app/src/ui/window.rs:3372
 msgid "Remove"
 msgstr "Kaldır"
 
@@ -2213,7 +2205,7 @@ msgstr "Hatırlatıcıları Sessize Al"
 msgid "Original Color"
 msgstr "Özgün Renk"
 
-#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3633
+#: app/src/ui/calendar/sidebar.rs:1238 app/src/ui/window.rs:3623
 msgid "Refresh"
 msgstr "Yenile"
 
@@ -2974,7 +2966,7 @@ msgstr "{name} kişisini {account} hesabından sil"
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:535
 #: app/src/ui/sidebar.rs:597 app/src/ui/sidebar.rs:957
-#: app/src/ui/window.rs:3653
+#: app/src/ui/window.rs:3643
 msgid "Contacts"
 msgstr "Kişiler"
 
@@ -3178,7 +3170,7 @@ msgid "Export…"
 msgstr "Dışa Aktar…"
 
 #: app/src/ui/conversation.rs:173 app/src/ui/conversation.rs:558
-#: app/src/ui/window.rs:3663
+#: app/src/ui/window.rs:3653
 msgid "Customize Toolbar…"
 msgstr "Araç Çubuğunu Özelleştir…"
 
@@ -3688,7 +3680,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "E-postamı Gizle'ye İzin Ver"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:3890
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:3880
 msgid "Add an account first"
 msgstr "Önce bir hesap ekleyin"
 
@@ -4013,7 +4005,7 @@ msgid "Steps look different?"
 msgstr "Adımlar farklı mı görünüyor?"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2226
+#: app/src/ui/window.rs:2216
 msgid "Open Google Cloud"
 msgstr "Google Cloud'u Aç"
 
@@ -4354,7 +4346,7 @@ msgstr ""
 "Her etkinlikten önce, etkinliğin veya takviminin belirlediği zamanlarda "
 "bildirim"
 
-#: app/src/ui/preferences.rs:558 app/src/ui/window.rs:3637
+#: app/src/ui/preferences.rs:558 app/src/ui/window.rs:3627
 msgid "Show Declined Events"
 msgstr "Reddedilen Etkinlikleri Göster"
 
@@ -4822,7 +4814,7 @@ msgstr "Bu Hesap"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3670
+#: app/src/ui/window.rs:3660
 msgid "Preferences"
 msgstr "Tercihler"
 
@@ -5576,7 +5568,7 @@ msgstr "Otomatik Yanıt…"
 msgid "Rules…"
 msgstr "Kurallar…"
 
-#: app/src/ui/sidebar.rs:2785 app/src/ui/window.rs:3656
+#: app/src/ui/sidebar.rs:2785 app/src/ui/window.rs:3646
 msgid "Hide My Email…"
 msgstr "E-postamı Gizle…"
 
@@ -6245,81 +6237,76 @@ msgstr "Postalar yüklenemedi: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} eklendi. Postalar indiriliyor…"
 
-#: app/src/ui/window.rs:302 app/src/ui/window.rs:3001
+#: app/src/ui/window.rs:302 app/src/ui/window.rs:2991
 msgid "{account} is signed in again."
 msgstr "{account} hesabında yeniden oturum açıldı."
 
-#: app/src/ui/window.rs:321
-msgid "Made a folder called “{name}” on {provider} for archived mail"
-msgstr ""
-"Arşivlenen postalar için {provider} üzerinde “{name}” adlı klasör oluşturuldu"
-
-#: app/src/ui/window.rs:832
+#: app/src/ui/window.rs:823
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Demo)"
 
-#: app/src/ui/window.rs:1326
+#: app/src/ui/window.rs:1316
 msgid "Could not read accounts: {reason}"
 msgstr "Hesaplar okunamadı: {reason}"
 
-#: app/src/ui/window.rs:1580
+#: app/src/ui/window.rs:1570
 msgid "Could not keep the certificate"
 msgstr "Sertifika kaydedilemedi"
 
-#: app/src/ui/window.rs:2117
+#: app/src/ui/window.rs:2107
 msgid "Could not delete the mail: {reason}"
 msgstr "Postalar silinemedi: {reason}"
 
-#: app/src/ui/window.rs:2224
+#: app/src/ui/window.rs:2214
 msgid "Turn On the {service}"
 msgstr "{service} Hizmetini Aç"
 
-#: app/src/ui/window.rs:2429 app/src/ui/window.rs:2432
+#: app/src/ui/window.rs:2419 app/src/ui/window.rs:2422
 msgid "Move to Inbox"
 msgstr "Gelen Kutusu'na taşı"
 
-#: app/src/ui/window.rs:2609
+#: app/src/ui/window.rs:2599
 msgid "Search all folders"
 msgstr "Tüm klasörlerde ara"
 
-#: app/src/ui/window.rs:2673
+#: app/src/ui/window.rs:2663
 msgid "Select mail from one account to tag it."
 msgstr "İşaret etiketi eklemek için tek bir hesaptan posta seçin."
 
-#: app/src/ui/window.rs:2685
+#: app/src/ui/window.rs:2675
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Bu hesapta henüz işaret etiketi yok. Outlook'ta bir tane oluşturun."
 
-#: app/src/ui/window.rs:2806
+#: app/src/ui/window.rs:2796
 msgid "Add an account to reply or forward"
 msgstr "Yanıtlamak veya iletmek için bir hesap ekleyin"
 
-#: app/src/ui/window.rs:2872
+#: app/src/ui/window.rs:2862
 msgid "Could not include {file}: {reason}"
 msgstr "{file} eklenemedi: {reason}"
 
-#: app/src/ui/window.rs:3158
+#: app/src/ui/window.rs:3148
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Penguin Mail'in bu derlemesinde Microsoft ile oturum açma yok."
 
-#: app/src/ui/window.rs:3172
+#: app/src/ui/window.rs:3162
 msgid "Continue in your browser"
 msgstr "Tarayıcınızda devam edin"
 
-#: app/src/ui/window.rs:3222
+#: app/src/ui/window.rs:3212
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Penguin Mail'in bu derlemesinde Google ile oturum açma yok."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3225
+#: app/src/ui/window.rs:3215
 msgid "Set up your own Google project"
 msgstr "Kendi Google projenizi kurun"
 
-#: app/src/ui/window.rs:3244
+#: app/src/ui/window.rs:3234
 msgid "Get a Release"
 msgstr "Sürüm İndir"
 
-#: app/src/ui/window.rs:3368
+#: app/src/ui/window.rs:3358
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6327,88 +6314,88 @@ msgstr ""
 "Sunucunun daha sonra göndermek üzere tuttuğu iletiler kontrol edilemedi, bu "
 "yüzden {account} kaldırılmadı: {reason}"
 
-#: app/src/ui/window.rs:3379
+#: app/src/ui/window.rs:3369
 msgid "Remove {account}?"
 msgstr "{account} kaldırılsın mı?"
 
-#: app/src/ui/window.rs:3398
+#: app/src/ui/window.rs:3388
 msgid "Remove Anyway"
 msgstr "Yine de Kaldır"
 
-#: app/src/ui/window.rs:3411
+#: app/src/ui/window.rs:3401
 msgid "Removed {account}"
 msgstr "{account} kaldırıldı"
 
-#: app/src/ui/window.rs:3413
+#: app/src/ui/window.rs:3403
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} kaldırılamadı: {reason}"
 
-#: app/src/ui/window.rs:3646 app/src/ui/window.rs:3744
+#: app/src/ui/window.rs:3636 app/src/ui/window.rs:3734
 msgid "Assistant"
 msgstr "Asistan"
 
-#: app/src/ui/window.rs:3654
+#: app/src/ui/window.rs:3644
 msgid "Add Account…"
 msgstr "Hesap Ekle…"
 
-#: app/src/ui/window.rs:3655
+#: app/src/ui/window.rs:3645
 msgid "New Smart Mailbox…"
 msgstr "Yeni Akıllı Posta Kutusu…"
 
-#: app/src/ui/window.rs:3667
+#: app/src/ui/window.rs:3657
 msgid "Customize Mailboxes…"
 msgstr "Posta Kutularını Özelleştir…"
 
-#: app/src/ui/window.rs:3671 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3661 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
-#: app/src/ui/window.rs:3673
+#: app/src/ui/window.rs:3663
 msgid "Donate"
 msgstr "Bağış Yap"
 
-#: app/src/ui/window.rs:3680 app/src/ui/window.rs:3682
+#: app/src/ui/window.rs:3670 app/src/ui/window.rs:3672
 msgid "Main Menu"
 msgstr "Ana Menü"
 
-#: app/src/ui/window.rs:3756 app/src/ui/window.rs:3757
+#: app/src/ui/window.rs:3746 app/src/ui/window.rs:3747
 msgid "Dock"
 msgstr "Sabitle"
 
-#: app/src/ui/window.rs:3837
+#: app/src/ui/window.rs:3827
 msgid "Open a conversation first."
 msgstr "Önce bir konuşma açın."
 
-#: app/src/ui/window.rs:3891
+#: app/src/ui/window.rs:3881
 msgid "Add a mail account first"
 msgstr "Önce bir posta hesabı ekleyin"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4212
+#: app/src/ui/window.rs:4202
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} hesabının takvimi ve kişileri bağlandı."
 
-#: app/src/ui/window.rs:4328
+#: app/src/ui/window.rs:4318
 msgid "Open a message from the person first"
 msgstr "Önce bu kişiden gelen bir iletiyi açın"
 
-#: app/src/ui/window.rs:4518
+#: app/src/ui/window.rs:4508
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail yeni dili yeniden başlatıldıktan sonra gösterir"
 
-#: app/src/ui/window.rs:4520 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4510 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Yeniden Başlat"
 
-#: app/src/ui/window.rs:4585
+#: app/src/ui/window.rs:4575
 msgid "Show Rules"
 msgstr "Kuralları Göster"
 
-#: app/src/ui/window.rs:4611
+#: app/src/ui/window.rs:4601
 msgid "Messages That Will Not Download"
 msgstr "İndirilemeyen İletiler"
 
-#: app/src/ui/window.rs:4613
+#: app/src/ui/window.rs:4603
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6641,10 +6628,6 @@ msgstr "Öner"
 #: app/src/ui/window/message_menu.rs:217 app/src/ui/window/shortcuts.rs:417
 msgid "Copied {address}"
 msgstr "{address} kopyalandı"
-
-#: app/src/ui/window/notice.rs:104
-msgid "A rule that waited was refused: {reason}"
-msgstr "Bekleyen bir kural reddedildi: {reason}"
 
 #: app/src/ui/window/organize.rs:70
 msgid "Name, or Parent/Name to nest it"
@@ -11053,34 +11036,34 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail posta deposunu güncelleyemedi ve eskisini sakladı."
 
-#: client/src/core.rs:1154 client/src/core.rs:1227 client/src/core.rs:1303
-#: client/src/core.rs:1462 client/src/core.rs:1476 client/src/core.rs:1529
-#: client/src/core.rs:1584 client/src/core.rs:1683 client/src/core.rs:1965
+#: client/src/core.rs:1161 client/src/core.rs:1234 client/src/core.rs:1310
+#: client/src/core.rs:1469 client/src/core.rs:1483 client/src/core.rs:1536
+#: client/src/core.rs:1591 client/src/core.rs:1690 client/src/core.rs:1972
 msgid "Demo mode cannot add real accounts."
 msgstr "Demo kipinde gerçek hesap eklenemez."
 
-#: client/src/core.rs:1884 client/src/core.rs:1910
+#: client/src/core.rs:1891 client/src/core.rs:1917
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Bu hesapta, takvim veya kişi sunucusunun kabul ettiği bir parola kayıtlı "
 "değil."
 
-#: client/src/core.rs:2034
+#: client/src/core.rs:2041
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Oturum açma hesabını kaldırmadan önce bu hesabın paylaşılan posta kutularını "
 "kaldırın."
 
-#: client/src/core.rs:2231 client/src/core.rs:2331
+#: client/src/core.rs:2238 client/src/core.rs:2338
 msgid "The demo cannot switch accounts."
 msgstr "Demo hesap değiştiremez."
 
-#: client/src/core.rs:2285
+#: client/src/core.rs:2292
 msgid "The demo cannot connect a calendar."
 msgstr "Demo modunda takvim bağlanamaz."
 
-#: client/src/core.rs:2351
+#: client/src/core.rs:2358
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Tarayıcı beş dakika beklendikten sonra vazgeçildi."
 
@@ -11906,6 +11889,23 @@ msgstr "Posta oraya taşınamaz"
 #: client/src/moving.rs:102
 msgid "The mail is already in All Mail"
 msgstr "Posta zaten Tüm Postalar'da"
+
+#: client/src/notices.rs:16
+msgid "Made a folder called “{name}” on {provider} for archived mail"
+msgstr ""
+"Arşivlenen postalar için {provider} üzerinde “{name}” adlı klasör oluşturuldu"
+
+#: client/src/notices.rs:25
+msgid "A rule that waited was refused: {reason}"
+msgstr "Bekleyen bir kural reddedildi: {reason}"
+
+#: client/src/notices.rs:39
+msgid ""
+"Your preferences could not be read, so Penguin Mail started from the "
+"defaults. The old file is kept as {file}."
+msgstr ""
+"Tercihleriniz okunamadığı için Penguin Mail varsayılan ayarlarla başladı. "
+"Eski dosya {file} olarak saklandı."
 
 #: client/src/notify.rs:71
 msgid "Copy Code"

@@ -898,6 +898,13 @@ impl Core {
         Arc::clone(&self.lists)
     }
 
+    /// Puts `event` on the engine's channel as sync would, for other
+    /// crates' tests of what a window makes of it.
+    #[cfg(feature = "fake")]
+    pub fn tell_for_tests(&self, event: ChangeEvent) {
+        let _ = self.events_tx.try_send(event);
+    }
+
     /// The Gmail settings of every account: automatic replies, rules,
     /// blocked senders, and hidden addresses.
     pub fn gmail_settings(&self) -> Arc<GmailSettings> {

@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Mac app now says what the Linux app says on its own: that archiving made an Archive folder on the server, that Gmail is holding an action up, that a server refused a rule that waited (and asks before such a rule replaces your own server rules), and that your preferences could not be read. Changing the language offers a Restart button.
 - In the Mac app's Settings > AI, a model that is only another name for a model, such as a "latest" name, carries an "alias" mark, as in the Linux app.
 - A conversation is marked read after you have had it open for two seconds, as in Mail on the Mac, instead of the moment it opens. Settings > Reading can bring the old behavior back.
 - In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.

@@ -297,6 +297,20 @@ impl PenguinMail {
         Ok(Arc::new(PenguinMail::new(owner, listener)))
     }
 
+    /// The line saying the preferences file could not be read, so the app
+    /// started from the defaults, the first time a window asks after the
+    /// core opened. None after that, and when the file read well.
+    pub async fn settings_notice(&self) -> Result<Option<String>, FfiError> {
+        self.run(|owned| -> LocalBoxFuture<'static, Option<String>> {
+            let line = owned
+                .settings
+                .take_broken()
+                .map(|aside| mailrs_client::notices::settings_broken(&aside));
+            Box::pin(async move { line })
+        })
+        .await
+    }
+
     /// Says Swift's main window opened (`true`) or closed. Sync looks at
     /// mailboxes other than the inbox less often while no window is open.
     pub fn main_window_shown(&self, shown: bool) {

@@ -35,6 +35,7 @@ mod keys;
 mod labels;
 mod listing;
 mod loose;
+mod notices;
 mod notify;
 mod offline;
 mod organize;

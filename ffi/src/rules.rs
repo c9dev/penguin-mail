@@ -312,6 +312,19 @@ impl PenguinMail {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// The person answered Replace to `RulesWouldReplace`: Penguin Mail's
+    /// rules take the place of their script on `account`'s server, and the
+    /// changes that waited go out now. Returns a line for each one the
+    /// server refused, for the toast.
+    pub async fn replace_waiting_rules(&self, account: i64) -> Result<Vec<String>, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, Vec<String>> {
+            Box::pin(async move {
+                mailrs_client::rules::tick::replace_and_send(&owned.core, account).await
+            })
+        })
+        .await
+    }
+
     /// Which message a rule would start from, for the rows selected or the
     /// conversation on screen: open Rules on its account and ask for its
     /// form, or say why there is none.

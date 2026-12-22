@@ -4,6 +4,15 @@ import PenguinMailFFI
 
 /// What the sender of the open message was asked into, and what Grant
 /// Access should say when Gmail wants the settings permission first.
+/// Whether a rule change that waited may take the place of the person's
+/// own script on an account's server, in Rust's words.
+public struct ReplaceAsk: Identifiable, Equatable, Sendable {
+    public let id = UUID()
+    public let account: Int64
+    public let heading: String
+    public let body: String
+}
+
 public struct PermissionAsk: Identifiable, Equatable, Sendable {
     public let id = UUID()
     public let account: Int64

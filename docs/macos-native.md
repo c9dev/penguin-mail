@@ -435,10 +435,8 @@ the strings of each, from `macos/parity.toml`.
   which VoiceOver already announces. Small to medium.
 - **Per-account Calendar for Invitations and Save New Contacts To**, and
   **Find Again** for an account's servers. Small.
-- **Tags** for Outlook accounts, the Archive folder toast, the Restart button
-  on the language notice, the follow-up banner over All Inboxes, the "On the
-  server" chip on a Send Later row, a refused rule change, and the notice
-  that the preferences file could not be read. Small each, apart from Tags.
+- **Tags** for Outlook accounts, the follow-up banner over All Inboxes, and
+  the "On the server" chip on a Send Later row. Small each, apart from Tags.
 - **Color themes** (the gallery, a light and a dark theme, Use the Theme's
   Accent, theme import) and **Seasonal Touches**. Large, and each could be
   ruled a difference: the Mac follows the system's appearance. Until the

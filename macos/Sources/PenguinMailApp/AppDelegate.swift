@@ -99,7 +99,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         guard case .running(let core) = start else { return .terminateNow }
         Task {
             let leave = await core.prepareToQuit()
-            if leave { core.close() }
+            if leave {
+                core.close()
+                if Relaunch.wanted { Relaunch.afterThisCopyEnds() }
+            } else {
+                // A composer kept the app open: Restart waits for the next ask.
+                Relaunch.wanted = false
+            }
             sender.reply(toApplicationShouldTerminate: leave)
         }
         return .terminateLater
@@ -120,5 +126,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 core.main.say((error as? FfiError)?.reason ?? error.localizedDescription)
             }
         }
+    }
+}
+
+/// Restart, which a new language waits for: the app quits the usual way,
+/// with every composer kept, and a small shell starts it again once this
+/// process has ended, so the two copies never open the store together.
+@MainActor
+enum Relaunch {
+    /// Restart asked the app to quit.
+    static var wanted = false
+
+    /// Quits, and starts again after.
+    static func now() {
+        wanted = true
+        NSApp.terminate(nil)
+    }
+
+    /// Starts a shell that waits for this process to end and opens the
+    /// bundle again with the same arguments, such as `--demo`. Outside a
+    /// bundle, as in tests, there is nothing to open.
+    static func afterThisCopyEnds() {
+        let bundle = Bundle.main.bundleURL
+        guard bundle.pathExtension == "app" else { return }
+        let shell = Process()
+        shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+        shell.arguments = [
+            "-c",
+            "pid=$0; app=$1; shift; while kill -0 \"$pid\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$app\" --args \"$@\"",
+            String(ProcessInfo.processInfo.processIdentifier), bundle.path,
+        ] + CommandLine.arguments.dropFirst()
+        try? shell.run()
     }
 }

@@ -559,6 +559,7 @@ public final class MainModel {
         if mailbox == nil {
             select(mailbox: .unified(standard: .inbox))
         }
+        await sayBrokenSettings()
     }
 
     /// Shows the conversation `key`, as a notification asks, in the
@@ -636,6 +637,12 @@ public final class MainModel {
             // The action did not happen, so there is nothing to take back.
             undoToken = nil
             toast = message
+        case .notice(let line):
+            // Nobody pressed anything, so there is nothing to take back.
+            undoToken = nil
+            say(line)
+        case .rulesWouldReplace(let account, let heading, let body):
+            replaceAsk = ReplaceAsk(account: account, heading: heading, body: body)
         case .toastChanged(let token, let line):
             // Quick actions of one kind share a toast, and an action that
             // changed fewer rows than it counted rewords it. Only the toast
@@ -1041,12 +1048,39 @@ public final class MainModel {
 
     public struct ToastButton {
         public let title: String
+        /// The toast stays until it is pressed or closed, for news that
+        /// holds until the person acts, such as a restart a new language
+        /// waits for.
+        public let lasting: Bool
         public let action: () -> Void
 
-        public init(title: String, action: @escaping () -> Void) {
+        public init(title: String, lasting: Bool = false, action: @escaping () -> Void) {
             self.title = title
+            self.lasting = lasting
             self.action = action
         }
+    }
+
+    /// Quits and starts the app again. The host sets it.
+    @ObservationIgnored public var restart: () -> Void = {}
+
+    /// The question before a rule change that waited takes the place of
+    /// the person's own script, in Rust's words.
+    public internal(set) var replaceAsk: ReplaceAsk?
+
+    /// Answers the question above: Replace sends the waiting changes now,
+    /// and a refusal comes back as a toast.
+    public func answerReplace(_ yes: Bool) async {
+        guard let ask = replaceAsk else { return }
+        replaceAsk = nil
+        guard yes, let refused = try? await mail.replaceWaitingRules(account: ask.account) else { return }
+        if let line = refused.first { say(line) }
+    }
+
+    /// Says the preferences file could not be read, once, as the first
+    /// window opens.
+    func sayBrokenSettings() async {
+        if let line = try? await mail.settingsNotice() { say(line) }
     }
 
     /// Says `text` with a button, which goes with the line.

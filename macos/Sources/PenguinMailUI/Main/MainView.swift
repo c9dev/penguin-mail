@@ -177,6 +177,18 @@ private struct MainHosts: ViewModifier {
         } message: { ask in
             Text(ask.body)
         }
+        // A rule change that waited would replace the person's own
+        // script: Cancel is the default, as in the GTK app.
+        .alert(
+            model.replaceAsk?.heading ?? "",
+            isPresented: Binding(get: { model.replaceAsk != nil }, set: { if !$0 { Task { await model.answerReplace(false) } } }),
+            presenting: model.replaceAsk
+        ) { _ in
+            Button(tr("Cancel"), role: .cancel) { Task { await model.answerReplace(false) } }
+            Button(tr("Replace"), role: .destructive) { Task { await model.answerReplace(true) } }
+        } message: { ask in
+            Text(ask.body)
+        }
         .eventQuestion(model.eventChanges)
         .modifier(SidebarMenuAlerts(model: model))
         .modifier(FolderAlerts(model: model))

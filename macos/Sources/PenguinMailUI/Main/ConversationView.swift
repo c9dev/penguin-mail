@@ -277,6 +277,13 @@ struct ToastBar: View {
                         button.action()
                         dismiss()
                     }
+                    // A toast that waits for the person can still be put away.
+                    if button.lasting {
+                        Button { dismiss() } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(tr("Close"))
+                            .help(tr("Close"))
+                    }
                 }
             }
             .padding(.horizontal, 12)
@@ -284,6 +291,7 @@ struct ToastBar: View {
             .background(.regularMaterial, in: Capsule())
             .padding()
             .task(id: text) {
+                if button?.lasting == true { return }
                 try? await Task.sleep(for: .seconds(button == nil ? 6 : 10))
                 dismiss()
             }

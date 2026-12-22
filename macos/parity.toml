@@ -46,12 +46,6 @@ linux_only = [
     "The same inbox in dark mode",
 ]
 
-[files."app/src/app.rs"]
-why = "mac_has: Mark All as Read errors come from ffi/src/commands.rs; missing: the Mac core sets an unreadable settings file aside (client/src/settings/file.rs) but never tells the person, since ffi drops Opened.broken."
-missing = [
-    "Your preferences could not be read, so Penguin Mail started from the defaults. The old file is kept as {file}.",
-]
-
 [files."app/src/app/mail_file.rs"]
 why = "mac_has: a file that is not a message says so in the Mac's own .eml window (client::mail_file)."
 mac_has = [
@@ -806,7 +800,7 @@ linux_only = [
 ]
 
 [files."app/src/ui/window.rs"]
-why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words; missing: the Tags picker for Outlook/Microsoft tags (ffi lists Tag but no Swift runs it), the toast saying an Archive folder was made (ffi/src/events.rs drops ArchiveMade), and a Restart button on the new-language notice (Effects.swift only says it)."
+why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words; missing: the Tags picker for Outlook/Microsoft tags (ffi lists Tag but no Swift runs it)."
 linux_only = [
     "Customize Toolbar…",
     "Main Menu",
@@ -827,8 +821,6 @@ mac_has = [
     "Turn On the {service}",
 ]
 missing = [
-    "Made a folder called “{name}” on {provider} for archived mail",
-    "Restart",
     "Select mail from one account to tag it.",
     "This account has no tags yet. Make one in Outlook.",
 ]
@@ -905,12 +897,6 @@ mac_has = [
     "Copied {address}",
 ]
 
-[files."app/src/ui/window/notice.rs"]
-why = "missing: when a server refuses a rule change that waited, the Mac only logs it (ffi/src/owner.rs rules tick) instead of telling the person, and it never asks whether the rule may replace their own Sieve script."
-missing = [
-    "A rule that waited was refused: {reason}",
-]
-
 [files."app/src/ui/window/read_folder.rs"]
 why = "mac_has: Mark All as Read on a mailbox is in SidebarMenus.swift and the Dock menu, with toasts from ffi/src/menus.rs."
 mac_has = [
@@ -962,7 +948,6 @@ linux_only = [
     "Installing Penguin Mail {version}",
     "Installing Update…",
     "Penguin Mail {version} is available",
-    "Restart",
     "Restart to Update",
     "Restart to finish updating",
     "Show Log",

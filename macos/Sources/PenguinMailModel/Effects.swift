@@ -89,7 +89,12 @@ extension MainModel {
         if steps.contains(.menu) { menu.reload() }
         if steps.contains(.assistant) { Task { await assistant.reload() } }
         if steps.contains(.faces) { faces.forget() }
-        if steps.contains(.restart) { say(tr("Penguin Mail shows the new language after a restart")) }
+        if steps.contains(.restart) {
+            // Nothing on screen changes until then, so the toast stays up.
+            say(
+                tr("Penguin Mail shows the new language after a restart"),
+                button: ToastButton(title: tr("Restart"), lasting: true) { [weak self] in self?.restart() })
+        }
         let later = steps.filter { [.relist, .sidebar, .categories, .look, .textSize].contains($0) }
         guard !later.isEmpty else { return }
         Task {

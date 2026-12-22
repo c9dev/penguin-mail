@@ -40,6 +40,7 @@ client/src/goa_notice.rs
 app/src/keyring_plug.rs
 client/src/language_names.rs
 app/src/main.rs
+client/src/notices.rs
 client/src/notify.rs
 client/src/offered.rs
 client/src/open_thread/run/receipt.rs
