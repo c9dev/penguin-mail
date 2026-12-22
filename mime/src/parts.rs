@@ -282,12 +282,28 @@ fn escape_html(text: &str) -> String {
         .replace('>', "&gt;")
 }
 
+/// Whether `c` draws nothing or changes how the text around it is drawn:
+/// a control character, a soft hyphen, a zero-width or direction mark. In a
+/// link they hide where it goes (`mailrs_client::link_safety`), and in a
+/// file name they hide what kind of file it is: `invoice` + U+202E +
+/// `fdp.exe` reads as `invoiceexe.pdf`.
+pub fn is_hidden(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{00ad}' | '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+}
+
+/// A file name as the row, the save dialog and the disk all show it.
+fn visible_name(name: &str) -> String {
+    name.chars().filter(|c| !is_hidden(*c)).collect()
+}
+
 /// The file name of a forwarded message: the name its sender gave it,
 /// or else its subject with what a file name cannot hold taken out, or
 /// "message.eml" when that leaves nothing.
 fn message_file_name(part: &Part) -> String {
-    if let Some(name) = part.filename.as_deref().filter(|n| !n.trim().is_empty()) {
-        return name.to_string();
+    let named = part.filename.as_deref().map(visible_name);
+    if let Some(name) = named.filter(|n| !n.trim().is_empty()) {
+        return name;
     }
     let subject: String = part
         .subject
@@ -353,8 +369,9 @@ pub(crate) fn is_attachment(part: &Part) -> bool {
 /// the media type, so a saved file opens in the right program and the
 /// attachment row reads as something rather than as a blank.
 fn attachment_name(name: &str, mime: &str, content_id: Option<&str>) -> String {
+    let name = visible_name(name);
     if !name.is_empty() {
-        return name.to_string();
+        return name;
     }
     let mime = mime.split([';', ' ']).next().unwrap_or("").trim();
     let (kind, subtype) = mime.split_once('/').unwrap_or(("application", "dat"));

@@ -735,6 +735,31 @@ mod tests {
     }
 
     #[test]
+    fn a_file_name_loses_the_characters_that_disguise_its_kind() {
+        let raw = mixed(&[
+            "--b\r\nContent-Type: text/plain\r\n\r\nSee attached.\r\n",
+            "--b\r\nContent-Type: application/octet-stream\r\n\
+             Content-Disposition: attachment; filename*=utf-8''invoice%E2%80%AEfdp.exe\r\n\r\nMZ\r\n",
+            "--b\r\nContent-Type: message/rfc822\r\n\
+             Content-Disposition: attachment; filename*=utf-8''bill%E2%80%AEfdp.eml\r\n\r\n\
+             Subject: inner\r\n\r\nHi\r\n",
+            "--b\r\nContent-Type: image/png\r\n\
+             Content-Disposition: attachment; filename*=utf-8''%E2%80%AE%E2%80%8B\r\n\r\nPNG\r\n",
+        ]);
+        let names: Vec<String> = read(&raw)
+            .attachments
+            .into_iter()
+            .map(|a| a.filename)
+            .collect();
+        assert_eq!(names[0], "invoicefdp.exe");
+        assert_eq!(names[1], "billfdp.eml");
+        assert_eq!(
+            names[2], "image.png",
+            "a name of nothing visible is no name"
+        );
+    }
+
+    #[test]
     fn text_after_a_picture_joins_the_text_before_it() {
         let raw = mixed(&[
             "--b\r\nContent-Type: text/plain\r\n\r\nBefore\r\n",
