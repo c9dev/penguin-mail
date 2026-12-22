@@ -1708,6 +1708,7 @@ impl<A: Accounts> Mailboxes<A> {
             return Ok(base);
         }
         let limit = view.limit.unwrap_or(REMOTE_LIMIT);
+        let many = targets.len() > 1;
         let ids: Vec<AccountId> = targets.iter().map(|a| a.id).collect();
         // Read before the search goes out, so a change made while it runs
         // leaves the next listing asking again.
@@ -1750,10 +1751,19 @@ impl<A: Accounts> Mailboxes<A> {
         let more = rows.len() < limit && !listing.complete(limit);
         let notices = listing.notices.clone();
         *self.remote.lock().expect("remote listing poisoned") = Some(listing);
+        // With several accounts the rows the second page fetches sort above
+        // rows the first one gave, so the whole merged list answers, as
+        // `browse_unified` does, and the window replaces what it holds. One
+        // account's rows keep their order, and a page holds the new ones.
+        let replace = many;
+        if !replace {
+            rows = rows.split_off(from.min(rows.len()));
+        }
         Ok(Listing {
-            rows: rows.split_off(from.min(rows.len())),
+            rows,
             notices,
             more,
+            replace,
             ..base
         })
     }

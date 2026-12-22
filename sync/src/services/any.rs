@@ -539,6 +539,10 @@ impl MailBackend for AnyMail {
         forward_all_now!(AnyMail, self, reset_follow(mailbox))
     }
 
+    fn follows_mailboxes(&self) -> bool {
+        forward_all_now!(AnyMail, self, follows_mailboxes())
+    }
+
     fn set_window_open(&self, open: bool) {
         forward_all_now!(AnyMail, self, set_window_open(open))
     }

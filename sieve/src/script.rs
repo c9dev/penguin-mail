@@ -77,15 +77,18 @@ pub enum Unsayable {
 /// FNV-1a over the statement, as hex: enough to tell an edit, not a secret.
 fn hash(text: &str) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for byte in text.trim().bytes() {
+    for byte in text.trim().bytes().filter(|b| *b != b'\r') {
         h ^= u64::from(byte);
         h = h.wrapping_mul(0x0100_0000_01b3);
     }
     format!("{h:016x}")
 }
 
-/// A Sieve quoted string (RFC 5228 section 2.4.2).
+/// A Sieve quoted string (RFC 5228 section 2.4.2). Line ends are written
+/// as LF: reading the script back splits it into lines, which drops a CR,
+/// and the statement must hash the same on both sides.
 fn quote(text: &str) -> String {
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
@@ -438,19 +441,53 @@ fn required(statement: &str) -> Vec<String> {
         .collect()
 }
 
+/// Where the first statement of `text` ends: just past its `;`, outside
+/// any quoted string.
+fn first_end(text: &str) -> Option<usize> {
+    let (mut in_string, mut escaped) = (false, false);
+    for (at, ch) in text.char_indices() {
+        match (in_string, escaped, ch) {
+            (true, true, _) => escaped = false,
+            (true, false, '\\') => escaped = true,
+            (true, false, '"') => in_string = false,
+            (false, _, '"') => in_string = true,
+            (false, _, ';') => return Some(at + 1),
+            _ => {}
+        }
+    }
+    None
+}
+
 pub fn read(text: &str) -> Script {
     let mut script = Script::default();
     let mut kept: BTreeSet<String> = BTreeSet::new();
-    for piece in pieces(text) {
+    let mut queue: std::collections::VecDeque<Piece> = pieces(text).into();
+    while let Some(piece) = queue.pop_front() {
         let statement = piece.statement.trim();
+        // A rule pasted on the line of its `require` is a piece of its own.
+        if (statement.starts_with("require") || statement.starts_with("include :personal "))
+            && let Some(end) = first_end(statement)
+            && !statement[end..].trim().is_empty()
+        {
+            queue.push_front(Piece {
+                comments: Vec::new(),
+                statement: statement[end..].trim_start().to_string(),
+            });
+            queue.push_front(Piece {
+                comments: piece.comments,
+                statement: statement[..end].to_string(),
+            });
+            continue;
+        }
         if statement.starts_with("require") {
             kept.extend(required(statement));
             continue;
         }
-        if let Some(name) = statement
-            .strip_prefix("include :personal ")
-            .and_then(|r| r.trim_end_matches(';').trim().strip_prefix('"'))
-            .and_then(|r| r.strip_suffix('"'))
+        if script.include.is_none()
+            && let Some(name) = statement
+                .strip_prefix("include :personal ")
+                .and_then(|r| r.trim_end_matches(';').trim().strip_prefix('"'))
+                .and_then(|r| r.strip_suffix('"'))
         {
             script.include = Some(name.to_string());
             continue;
@@ -512,7 +549,6 @@ pub fn read(text: &str) -> Script {
         match ours {
             Some((Some(rule), _)) => script.rules.push(rule),
             Some((None, Some(vacation))) => script.vacation = Some(vacation),
-            _ if statement.is_empty() => {}
             _ => {
                 let own_comments: Vec<&String> = piece
                     .comments
@@ -524,6 +560,10 @@ pub fn read(text: &str) -> Script {
                     })
                     .filter(|c| !c.starts_with(RULE) && !c.starts_with(VACATION))
                     .collect();
+                // A rule commented out at the end is text somebody wrote.
+                if statement.is_empty() && own_comments.is_empty() {
+                    continue;
+                }
                 let mut block = own_comments
                     .iter()
                     .map(|c| format!("{c}\n"))

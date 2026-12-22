@@ -5,6 +5,11 @@ use mailrs_graph::GraphError;
 
 use crate::BackendError;
 
+/// A 403 on one calendar or contact, which only that item answers for.
+pub(crate) fn not_allowed() -> BackendError {
+    BackendError::Forbidden(gettext("The server does not allow this."))
+}
+
 pub(crate) fn backend(err: GraphError) -> BackendError {
     match err {
         GraphError::NeedsReauth => BackendError::NeedsReauth,
@@ -17,6 +22,33 @@ pub(crate) fn backend(err: GraphError) -> BackendError {
         GraphError::MailboxOnPremises => BackendError::Refused(gettext(
             "This mailbox is on your organization's own Exchange server, which Penguin Mail cannot reach.",
         )),
+        other if other.is_transient() => BackendError::Offline(other.to_string()),
         other => BackendError::Refused(other.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_graph::GraphError;
+
+    use super::backend;
+    use crate::BackendError;
+
+    #[test]
+    fn a_server_error_is_worth_another_try() {
+        for status in [500, 502, 504] {
+            let err = GraphError::Http {
+                status,
+                code: String::new(),
+                message: String::new(),
+            };
+            assert!(matches!(backend(err), BackendError::Offline(_)), "{status}");
+        }
+        let bad = GraphError::Http {
+            status: 400,
+            code: String::new(),
+            message: String::new(),
+        };
+        assert!(matches!(backend(bad), BackendError::Refused(_)));
     }
 }

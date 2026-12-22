@@ -64,7 +64,12 @@ pub enum GraphError {
 
 impl GraphError {
     pub fn is_transient(&self) -> bool {
-        matches!(self, GraphError::Network(_) | GraphError::Throttled { .. })
+        matches!(
+            self,
+            GraphError::Network(_)
+                | GraphError::Throttled { .. }
+                | GraphError::Http { status: 500.., .. }
+        )
     }
 }
 
@@ -146,6 +151,8 @@ mod tests {
         assert!(GraphError::Network("reset".into()).is_transient());
         assert!(GraphError::Throttled { retry_after: None }.is_transient());
         assert!(!GraphError::NotFound.is_transient());
+        assert!(classify(504, "", "").is_transient());
+        assert!(!classify(400, "", "").is_transient());
         assert!(!GraphError::SyncStateLost.is_transient());
     }
 }

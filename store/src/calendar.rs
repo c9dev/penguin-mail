@@ -472,6 +472,18 @@ pub fn sweep(
         "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 0 AND seen_at < ?3",
         params![account_id, calendar, before],
     )?;
+    // A changed occurrence stored under an id made here, which the provider
+    // answered with an id of its own: the provider's row is its twin, so a
+    // waiting row that no queued change names is a leftover.
+    conn.execute(
+        "DELETE FROM events WHERE account_id = ?1 AND calendar = ?2 AND pending = 1 \
+         AND series IS NOT NULL AND original_start IS NOT NULL \
+         AND id NOT IN (SELECT event FROM calendar_changes WHERE account_id = ?1 AND calendar = ?2) \
+         AND EXISTS (SELECT 1 FROM events t WHERE t.account_id = events.account_id \
+            AND t.calendar = events.calendar AND t.series = events.series \
+            AND t.original_start = events.original_start AND t.pending = 0 AND t.id <> events.id)",
+        params![account_id, calendar],
+    )?;
     Ok(())
 }
 
@@ -2152,7 +2164,15 @@ pub fn finish_change(
             enqueue(conn, account_id, ChangeKind::Remove, &gone)?;
             Ok(false)
         }
-        Some(body) if body.as_deref() == Some(json(attempted).as_str()) => {
+        // The body is compared as an event: one queued by an older version
+        // lacks a field the new one writes, and is the same event.
+        Some(body)
+            if body
+                .as_deref()
+                .and_then(|text| serde_json::from_str::<Event>(text).ok())
+                .as_ref()
+                == Some(attempted) =>
+        {
             conn.execute("DELETE FROM calendar_changes WHERE seq = ?1", params![seq])?;
             Ok(true)
         }
@@ -3547,6 +3567,32 @@ mod tests {
         );
     }
 
+    /// An occurrence changed here and stored again under the provider's own
+    /// id left its first row waiting for good; a whole read drops it.
+    #[test]
+    fn sweep_drops_a_waiting_occurrence_the_provider_has_a_twin_for() {
+        let (conn, id) = store();
+        let occurrence = |row: &str, pending: bool| Event {
+            series: Some("m1".into()),
+            original_start: Some(MONDAY),
+            pending,
+            ..event("primary", row, MONDAY, 1)
+        };
+        save_events(&conn, id, &[occurrence("m1_20261019T000000Z", true)], 1).unwrap();
+        save_events(&conn, id, &[occurrence("graph-id", false)], 3).unwrap();
+        sweep(&conn, id, "primary", 2).unwrap();
+        assert!(
+            super::event(&conn, id, "primary", "m1_20261019T000000Z")
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            super::event(&conn, id, "primary", "graph-id")
+                .unwrap()
+                .is_some()
+        );
+    }
+
     /// How far back a calendar's copy reaches is kept per calendar, and a
     /// refresh of the list leaves it alone.
     #[test]
@@ -3600,6 +3646,26 @@ mod tests {
         let lunch = event("primary", "lunch", MONDAY, 1);
         enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
         let seq = queued(&conn, id).unwrap()[0].seq;
+        assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
+        assert!(queued(&conn, id).unwrap().is_empty());
+    }
+
+    /// An update that adds a field to `Event` leaves a queued body without
+    /// it. The body still means the same event, so the change comes off the
+    /// queue instead of going out again at every tick.
+    #[test]
+    fn a_queued_body_from_an_older_version_still_finishes_when_the_event_is_unchanged() {
+        let (conn, id) = store();
+        let lunch = event("primary", "lunch", MONDAY, 1);
+        enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
+        let seq = queued(&conn, id).unwrap()[0].seq;
+        let mut body: serde_json::Value = serde_json::from_str(&json(&lunch)).unwrap();
+        body.as_object_mut().unwrap().remove("teams_request");
+        conn.execute(
+            "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
+            params![seq, body.to_string()],
+        )
+        .unwrap();
         assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
         assert!(queued(&conn, id).unwrap().is_empty());
     }

@@ -250,6 +250,8 @@ pub struct Settings {
     pub show_declined_events: bool,
     /// Show a local calendar derived from contact birthdays.
     pub show_contact_birthdays: bool,
+    /// Show tasks with a date in the calendar.
+    pub show_tasks_in_calendar: bool,
     /// The hours meetings usually run in, and the days they run on: the
     /// Day and Week grid shades what falls outside them, Month shades a
     /// day that is not one of them, and the assistant's free-time tool
@@ -764,6 +766,7 @@ impl Default for Settings {
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
+            show_tasks_in_calendar: true,
             working_hours: mailrs_domain::calendar::hours::WorkingHours::default(),
             week_start: WeekStart::default(),
             calendar_clock: CalendarClock::default(),
@@ -1194,14 +1197,15 @@ impl Choice for ColorScheme {
     }
 }
 
-/// What the window shows beside the sidebar: the mail, the calendar or the
-/// contacts.
+/// What the window shows beside the sidebar: the mail, the calendar, the
+/// tasks or the contacts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Space {
     #[default]
     Mail,
     Calendar,
+    Tasks,
     Contacts,
 }
 

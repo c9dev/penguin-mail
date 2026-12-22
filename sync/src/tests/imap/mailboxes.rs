@@ -513,3 +513,24 @@ async fn a_folder_colour_stays_on_this_computer() {
     let journeys = after.iter().find(|(id, _)| id == "Journeys").unwrap();
     assert_eq!(journeys.1, green);
 }
+
+/// The server deletes the mail with its folder, so the store must not keep
+/// it in search, Flagged and the counts.
+#[tokio::test]
+async fn deleting_a_folder_takes_its_stored_mail_out_of_the_store() {
+    let h = imap_harness().await;
+    h.imap.add_mailbox("Work", None);
+    h.imap.deliver_flagged(
+        "Work",
+        &super::message("w", "Kites", ""),
+        &[],
+        super::days_ago(1),
+    );
+    h.bootstrap().await;
+    h.sync.follow_mailbox("Work").await.unwrap();
+    assert_eq!(h.ids().await.len(), 1);
+
+    h.sync.delete_label("Work").await.unwrap();
+
+    assert!(h.ids().await.is_empty());
+}

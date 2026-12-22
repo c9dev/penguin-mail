@@ -500,3 +500,85 @@ async fn saving_a_rule_with_a_folder_the_server_has_turns_it_on() {
         .unwrap();
     assert!(!edited.off);
 }
+
+/// Months with no rules at all: the Inbox mail that came in meanwhile is
+/// not the new rule's to touch.
+#[tokio::test]
+async fn a_rule_made_after_a_time_with_no_rules_leaves_the_mail_that_came_in_between() {
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    let (engine, rules) = engine_for(&h).await;
+    let first = rules
+        .create_filter(&archive_from("news@example.com"))
+        .await
+        .unwrap();
+    rules.delete_filter(&first.id.unwrap()).await.unwrap();
+    // The last pass was three months ago, and mail has come since.
+    let (account_id, then) = (h.account_id, crate::now_millis() - 90 * 24 * 3_600_000);
+    h.db.write(move |c| {
+        c.execute(
+            "UPDATE accounts SET rules_ran_until = ?1 WHERE id = ?2",
+            rusqlite::params![then, account_id],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    h.imap.deliver(
+        "INBOX",
+        letter(2, "news@example.com"),
+        crate::now_millis() - 10 * 24 * 3_600_000,
+    );
+    h.sync.incremental().await.unwrap();
+
+    rules
+        .create_filter(&archive_from("news@example.com"))
+        .await
+        .unwrap();
+
+    assert_eq!(engine.run_due(h.account_id).await.unwrap().looked_at, 0);
+}
+
+/// The pass stops while a forward is on its way: the same message must
+/// not be forwarded again at the next start.
+#[tokio::test]
+async fn a_pass_cut_off_while_forwarding_forwards_nothing_twice() {
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    let (engine, rules) = engine_for(&h).await;
+    let forward = Filter {
+        criteria: FilterCriteria {
+            subject: Some("Note".into()),
+            ..FilterCriteria::default()
+        },
+        action: FilterAction {
+            forward: Some("boss@example.com".into()),
+            ..FilterAction::default()
+        },
+        ..Filter::default()
+    };
+    rules.create_filter(&forward).await.unwrap();
+    for n in 1..=2 {
+        h.imap.deliver(
+            "INBOX",
+            letter(n, "ann@example.com"),
+            crate::now_millis() + 1_000 + i64::from(n),
+        );
+    }
+    h.sync.incremental().await.unwrap();
+    let mut held = h.smtp.hold();
+    {
+        let pass = engine.run_due(h.account_id);
+        tokio::pin!(pass);
+        tokio::select! {
+            _ = &mut pass => panic!("the pass finished while its send was held"),
+            () = held.entered() => {}
+        }
+    }
+    drop(held);
+
+    let (restarted, _) = engine_for(&h).await;
+    restarted.run_due(h.account_id).await.unwrap();
+
+    assert_eq!(h.smtp.sent().len(), 2, "one forward for each message");
+}

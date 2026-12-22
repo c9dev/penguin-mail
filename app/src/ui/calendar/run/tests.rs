@@ -191,6 +191,24 @@ async fn an_open_answered_after_the_calendar_left_the_screen_goes_nowhere() {
 }
 
 #[tokio::test]
+async fn an_open_the_pages_could_not_draw_does_not_pop_up_after_the_person_moved_on() {
+    let window = FakeWindow::new();
+    let meeting = event_at("Hidden", fixture_day(), 15);
+    let run = window.run();
+    // The copy does not hold it yet, so no page draws it.
+    run.open_once_drawn(key_of(&meeting), meeting.start);
+    // The move that goes to it, and then the person moves a week.
+    run.range_moved();
+    window.settle().await;
+    run.range_moved();
+    window.settle().await;
+    window.with(|v| v.copy = vec![meeting.clone()]);
+    run.fill(ON_SCREEN);
+    window.settle().await;
+    assert!(window.view.borrow().popovers.is_empty());
+}
+
+#[tokio::test]
 async fn a_move_drops_an_open_still_reading_its_event() {
     let window = FakeWindow::new();
     let meeting = event_at("Design review", fixture_day(), 15);
@@ -323,6 +341,26 @@ async fn the_list_draws_its_first_window_around_the_day() {
 }
 
 #[tokio::test]
+async fn an_empty_month_does_not_stop_the_list_from_reaching_a_trip_beyond_it() {
+    let window = FakeWindow::new();
+    window.with(|v| {
+        v.showing_list = true;
+        v.copy = vec![
+            event_at("Standup", fixture_day(), 9),
+            event_at("Trip", fixture_day() + chrono::Days::new(100), 9),
+        ];
+    });
+    let run = window.run();
+    run.fill_list();
+    window.settle().await;
+    // One scroll to the end: the days 61 to 90 hold nothing, and the read
+    // that follows them finds the trip.
+    run.load_later();
+    window.settle().await;
+    assert_eq!(window.view.borrow().list, ["Standup", "Trip"]);
+}
+
+#[tokio::test]
 async fn a_reload_keeps_the_days_the_list_has_loaded_and_its_scroll() {
     let window = FakeWindow::new();
     window.with(|v| {
@@ -404,7 +442,12 @@ async fn later_days_read_for_a_list_that_has_since_been_replaced_are_dropped() {
 #[tokio::test]
 async fn a_second_scroll_near_the_end_while_later_days_load_asks_nothing_more() {
     let window = FakeWindow::new();
-    window.with(|v| v.showing_list = true);
+    window.with(|v| {
+        v.showing_list = true;
+        // Something in the first later read, which an empty one would
+        // follow with the next.
+        v.copy = vec![event_at("Later", fixture_day() + chrono::Days::new(70), 9)];
+    });
     let run = window.run();
     run.fill_list();
     window.settle().await;

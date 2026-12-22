@@ -50,6 +50,7 @@ pub mod settings;
 pub mod smime;
 pub mod starting;
 pub mod stray_markdown;
+pub mod tasks;
 pub mod templates;
 pub mod toolbar;
 pub mod trackers;

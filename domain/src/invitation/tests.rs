@@ -454,6 +454,165 @@ fn malformed_parts_give_nothing_back_and_never_panic() {
 }
 
 #[test]
+fn a_length_or_a_rule_too_large_to_hold_never_panics() {
+    let event = |lines: &[&str]| {
+        let mut all = vec![
+            "BEGIN:VCALENDAR",
+            "METHOD:REQUEST",
+            "BEGIN:VEVENT",
+            "UID:big",
+        ];
+        all.extend_from_slice(lines);
+        all.extend(["END:VEVENT", "END:VCALENDAR"]);
+        ics(&all)
+    };
+    let odd = [
+        event(&["DTSTART:20260101T100000Z", "DURATION:P99999999999999D"]),
+        event(&["DTSTART;VALUE=DATE:20260101", "DURATION:P99999999D"]),
+        event(&["DTSTART;VALUE=DATE:20260101", "DURATION:-P99999999D"]),
+        event(&[
+            "DTSTART:20260101T100000Z",
+            "DURATION:PT9223372036854775807S",
+        ]),
+        event(&["DTSTART:20260101T100000Z", "RRULE:FREQ=MONTHLY;BYDAY=1日"]),
+    ];
+    for text in odd {
+        assert!(
+            std::panic::catch_unwind(|| read(&text)).is_ok(),
+            "panicked on {text:?}"
+        );
+    }
+}
+
+#[test]
+fn a_start_in_the_hour_the_clocks_skip_still_has_its_time() {
+    let invitation = read(&ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        "UID:gap",
+        "DTSTART;TZID=Europe/Lisbon:20260329T013000",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]))
+    .expect("the part holds an event");
+    // Lisbon skips 01:00 to 02:00 that night, so 01:30 reads as 01:30 UTC.
+    let When::At { starts_at, .. } = invitation.when.expect("the event has a start") else {
+        panic!("a timed event is not all day");
+    };
+    assert_eq!(
+        chrono::Utc
+            .timestamp_millis_opt(starts_at)
+            .unwrap()
+            .to_rfc3339(),
+        "2026-03-29T01:30:00+00:00"
+    );
+}
+
+#[test]
+fn a_daily_rule_on_weekdays_and_a_monthly_set_position_read_as_what_they_are() {
+    let say = |rule: &str| recurrence::in_words(rule, Some(2026));
+    assert_eq!(
+        say("FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR").as_deref(),
+        Some("Every Monday, Tuesday, Wednesday, Thursday and Friday")
+    );
+    assert_eq!(
+        say("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2").as_deref(),
+        Some("Every month on the second Tuesday")
+    );
+}
+
+/// Lisbon's rules under a name no table knows, as Exchange writes its own.
+fn customized_zone(start: &str) -> String {
+    ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:REQUEST",
+        "BEGIN:VTIMEZONE",
+        "TZID:Customized Time Zone",
+        "BEGIN:STANDARD",
+        "DTSTART:16011028T020000",
+        "TZOFFSETFROM:+0100",
+        "TZOFFSETTO:+0000",
+        "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=10",
+        "END:STANDARD",
+        "BEGIN:DAYLIGHT",
+        "DTSTART:16010325T010000",
+        "TZOFFSETFROM:+0000",
+        "TZOFFSETTO:+0100",
+        "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=3",
+        "END:DAYLIGHT",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        "UID:custom",
+        &format!("DTSTART;TZID=Customized Time Zone:{start}"),
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ])
+}
+
+#[test]
+fn a_zone_only_its_own_block_describes_keeps_its_summer_time() {
+    let starts = |text: String| {
+        let When::At { starts_at, .. } = read(&text).expect("an event").when.expect("a start")
+        else {
+            panic!("a timed event");
+        };
+        chrono::Utc
+            .timestamp_millis_opt(starts_at)
+            .unwrap()
+            .to_rfc3339()
+    };
+    // 15:00 in Lisbon in July is 14:00 UTC, and in January 15:00.
+    assert_eq!(
+        starts(customized_zone("20260715T150000")),
+        "2026-07-15T14:00:00+00:00"
+    );
+    assert_eq!(
+        starts(customized_zone("20260115T150000")),
+        "2026-01-15T15:00:00+00:00"
+    );
+}
+
+#[test]
+fn a_changed_date_of_a_series_is_kept_as_a_changed_date() {
+    let text = ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        "UID:wk",
+        "RECURRENCE-ID:20260317T090000Z",
+        "DTSTART:20260317T100000Z",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let event = read(&text).unwrap().to_event("primary", "UTC").unwrap();
+    let was = chrono::Utc
+        .with_ymd_and_hms(2026, 3, 17, 9, 0, 0)
+        .unwrap()
+        .timestamp_millis();
+    assert_eq!(event.original_start, Some(was));
+}
+
+#[test]
+fn a_guests_proposal_of_another_time_is_news_and_no_request() {
+    let text = ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:COUNTER",
+        "BEGIN:VEVENT",
+        "UID:counter",
+        "SEQUENCE:0",
+        "DTSTART:20260312T100000Z",
+        "ATTENDEE;CN=Ana:mailto:ana@example.com",
+        "ORGANIZER:mailto:me@example.com",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let invitation = read(&text).unwrap();
+    assert_eq!(invitation.method, Method::Counter);
+    assert_eq!(invitation.card(), Card::News);
+}
+
+#[test]
 fn a_bare_newline_and_a_byte_order_mark_do_not_stop_the_parser() {
     let invitation = read(
         "\u{feff}begin:vcalendar\nmethod:request\nbegin:vevent\nuid:lf-1\nsummary:Lunch\n\

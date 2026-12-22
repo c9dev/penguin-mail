@@ -47,7 +47,9 @@ mod mail_file;
 mod notifications;
 mod reminders;
 mod sending;
+pub(crate) use sending::Storing;
 mod storage;
+mod task_reminders;
 mod tray_feed;
 
 pub use composing::Signature;
@@ -157,6 +159,9 @@ pub struct App {
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
+    /// Whether the Tasks space shows, which the window's room follows as it
+    /// does Contacts'.
+    pub tasks_visible: Cell<bool>,
     /// The person heard this run that the Calendar API is off in their
     /// own project. A read that works clears it, so a later switch-off
     /// is told again.
@@ -173,6 +178,8 @@ pub struct App {
     storing: Cell<usize>,
     /// Quit has begun: the windows are hidden and what waits is going out.
     quitting: Cell<bool>,
+    /// A quit is waiting on the question about an open message or form.
+    asking_to_quit: Cell<bool>,
     /// Hunspell dictionaries already read, by the languages they cover.
     /// Every open composer shares them, because reading one is slow; they
     /// go when the last composer using them closes.
@@ -281,12 +288,14 @@ impl App {
             contacts_stale: Cell::new(true),
             contacts_api_off: RefCell::new(None),
             contacts_visible: Cell::new(false),
+            tasks_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
             pending_sends: Cell::new(0),
             storing: Cell::new(0),
             quitting: Cell::new(false),
+            asking_to_quit: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
             scheduler_running: Cell::new(false),
@@ -368,6 +377,7 @@ impl App {
         app.start_scheduler();
         app.start_storage_checks();
         app.start_event_reminders();
+        app.start_task_reminders();
         app.watch_contacts();
         app.watch_calendars();
         app.watch_rules();
@@ -1708,11 +1718,34 @@ impl App {
     /// says no. A second call leaves at once, unless a message is still
     /// being stored.
     pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
+        // An open message or contact form is asked about first, as its
+        // window would when closed. A second request while the question
+        // is up changes nothing.
+        if !self.quitting.get() && self.has_open_work() {
+            if self.asking_to_quit.replace(true) {
+                return;
+            }
+            let this = Rc::clone(self);
+            glib::spawn_future_local(async move {
+                let may = this.settle_open_work().await;
+                this.asking_to_quit.set(false);
+                if may {
+                    this.quit_with(next);
+                }
+            });
+            return;
+        }
         if self.quitting.replace(true) {
             if self.storing.get() == 0 && next(self) {
                 self.gio.quit();
             }
             return;
+        }
+        // A deleted contact whose Undo is still up goes now, and the quit
+        // waits for it as it does for a message being stored.
+        if let Some(window) = self.window() {
+            window.contacts.send_held_deletes();
+            window.tasks.commit_pane();
         }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
@@ -1735,9 +1768,13 @@ impl App {
                     .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
                     .await
             };
-            if glib::future_with_timeout(QUIT_WAIT, sending).await.is_err() {
-                tracing::info!("a message is still on its way; it goes at the next start");
-                this.stored().await;
+            match glib::future_with_timeout(QUIT_WAIT, sending).await {
+                Ok(Ok(drained)) => this.tasks_answered(sending::answered_by(&drained)).await,
+                Ok(Err(_)) => {}
+                Err(_) => {
+                    tracing::info!("a message is still on its way; it goes at the next start");
+                    this.stored().await;
+                }
             }
             match next(&this) {
                 true => this.gio.quit(),
@@ -1749,6 +1786,64 @@ impl App {
                 }
             }
         });
+    }
+
+    /// Whether a message or a contact form is open that would ask before
+    /// its window closed. Reads no GTK state, so a copy running in the
+    /// tray, which never started GTK, answers no.
+    fn has_open_work(&self) -> bool {
+        self.composers.borrow().iter().any(|c| c.would_ask())
+            || self
+                .window
+                .borrow()
+                .as_ref()
+                .is_some_and(|window| window.contacts.form_dirty.get())
+    }
+
+    /// Asks about each open message and the open contact form, one at a
+    /// time. False when the person kept one of them open.
+    async fn settle_open_work(self: &Rc<Self>) -> bool {
+        let asking: Vec<_> = self
+            .composers
+            .borrow()
+            .iter()
+            .filter(|c| c.would_ask())
+            .cloned()
+            .collect();
+        for composer in asking {
+            // A message on its way out, or a save about to land, settles by
+            // itself; only what is still open after that is asked about.
+            let end = std::time::Instant::now() + QUIT_WAIT;
+            while composer.is_busy() && std::time::Instant::now() < end {
+                glib::timeout_future(std::time::Duration::from_millis(50)).await;
+            }
+            if !composer.would_ask() {
+                continue;
+            }
+            let stays = composer.stays();
+            composer.window().present();
+            composer.window().close();
+            // Closing asks "Save as Draft?"; the window is on its way out
+            // once the writer chose Discard or the save landed.
+            while !composer.is_closing() && composer.stays() == stays && composer.would_ask() {
+                glib::timeout_future(std::time::Duration::from_millis(50)).await;
+            }
+            if composer.stays() != stays {
+                return false;
+            }
+        }
+        let form = self
+            .window
+            .borrow()
+            .as_ref()
+            .map(|w| Rc::clone(&w.contacts));
+        match form {
+            Some(contacts) if contacts.form_dirty.get() => {
+                self.show_window();
+                contacts.may_leave_form().await
+            }
+            _ => true,
+        }
     }
 
     /// Resolves once no message is being built or written to the outbox.
@@ -2623,6 +2718,106 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
         (true, _) => AfterLastWindow::Stay,
         (false, Some(0)) => AfterLastWindow::Quit,
         (false, _) => AfterLastWindow::Shed,
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+    use crate::ui::composer::fixes;
+
+    /// An app over a throwaway demo core, never run, for checks that need
+    /// one to quit.
+    pub(crate) fn app() -> Rc<App> {
+        thread_local! {
+            static GIO: gio::Application = {
+                let app = gio::Application::new(
+                    Some("io.github.c9dev.PenguinMail.Checks"),
+                    gio::ApplicationFlags::NON_UNIQUE,
+                );
+                app.register(gio::Cancellable::NONE).expect("a local registration");
+                app
+            };
+        }
+        let gio_app = GIO.with(Clone::clone);
+        let core = Core::open(true).expect("isolated demo core");
+        App::new(&gio_app, core, true, None, None)
+    }
+
+    pub fn run() {
+        fixes::each(&[
+            (
+                "quitting asks about an open message first",
+                quitting_asks_about_an_open_message_first,
+            ),
+            (
+                "a new message starts from the address last sent from",
+                a_new_message_starts_from_the_address_last_sent_from,
+            ),
+        ]);
+    }
+
+    fn a_new_message_starts_from_the_address_last_sent_from() {
+        use mailrs_client::compose::SendAsAddress;
+        let app = app();
+        app.accounts.replace(vec![mailrs_domain::Account {
+            mail_off: false,
+            id: 1,
+            email: "ana@example.com".into(),
+            state: mailrs_domain::AccountState::Ok,
+            provider: mailrs_domain::Provider::Gmail,
+            provider_name: None,
+        }]);
+        {
+            let mut settings = app.settings.borrow_mut();
+            settings.send_as.insert(
+                "ana@example.com".into(),
+                vec![
+                    SendAsAddress {
+                        email: "ana@example.com".into(),
+                        default: true,
+                        ..Default::default()
+                    },
+                    SendAsAddress {
+                        email: "sales@example.com".into(),
+                        ..Default::default()
+                    },
+                ],
+            );
+            settings
+                .last_sender
+                .insert("ana@example.com".into(), "sales@example.com".into());
+        }
+        assert_eq!(app.blank_draft(1).from.email, "sales@example.com");
+        app.settings.borrow_mut().last_sender.clear();
+        assert_eq!(app.blank_draft(1).from.email, "ana@example.com");
+    }
+
+    fn quitting_asks_about_an_open_message_first() {
+        let app = app();
+        let c = fixes::composer(fixes::a_draft_to_someone(), Rc::default());
+        fixes::write(&c, "hello");
+        app.composers.borrow_mut().push(Rc::clone(&c));
+        app.quit();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(
+            !app.quitting.get(),
+            "the quit went on with an unsaved message open"
+        );
+        assert!(c.window().is_visible(), "the message window went");
+        let question = c.window().visible_dialog().expect("the question is up");
+        // Cancel keeps the message and the app.
+        question.close();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(!app.quitting.get(), "Cancel did not stop the quit");
+        assert!(c.window().is_visible());
+        // Discard lets the quit go on.
+        app.quit();
+        fixes::spin(std::time::Duration::from_millis(300));
+        let question = c.window().visible_dialog().expect("the question again");
+        fixes::press(question.upcast_ref(), "Discard");
+        fixes::spin_until("the quit starts", || app.quitting.get());
+        assert!(app.quitting.get());
     }
 }
 

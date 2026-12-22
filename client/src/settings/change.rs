@@ -133,6 +133,7 @@ pub enum Change {
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
     ShowContactBirthdays(bool),
+    ShowTasksInCalendar(bool),
     /// The hours and days meetings usually run in.
     WorkingHours(mailrs_domain::calendar::hours::WorkingHours),
     /// Which day the calendar's grids start the week on.
@@ -465,6 +466,7 @@ impl Change {
             Change::CalendarView(view) => settings.calendar_view = view,
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
             Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
+            Change::ShowTasksInCalendar(on) => settings.show_tasks_in_calendar = on,
             Change::WorkingHours(hours) => settings.working_hours = hours,
             Change::WeekStart(week_start) => settings.week_start = week_start,
             Change::CalendarClock(clock) => settings.calendar_clock = clock,
@@ -935,6 +937,7 @@ settable! {
         // and so is which space the window opened on.
         show_declined_events,
         show_contact_birthdays,
+        show_tasks_in_calendar,
         sign_by_default,
         signature_separator,
         signatures,
@@ -1211,6 +1214,7 @@ impl Effects {
             calendar_view,
             show_declined_events,
             show_contact_birthdays,
+            show_tasks_in_calendar,
             working_hours,
             week_start,
             calendar_clock,
@@ -1381,6 +1385,7 @@ impl Effects {
                     *week_start != before.week_start
                         || *calendar_clock != before.calendar_clock
                         || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_tasks_in_calendar != before.show_tasks_in_calendar
                         || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
@@ -1823,6 +1828,38 @@ mod tests {
             assert_eq!(
                 toml::from_str::<Settings>(&saved).unwrap().calendar_clock,
                 clock
+            );
+        }
+    }
+
+    #[test]
+    fn tasks_show_in_the_calendar_until_the_person_hides_them() {
+        let mut settings = Settings::default();
+        assert!(settings.show_tasks_in_calendar);
+        assert!(
+            toml::from_str::<Settings>("")
+                .unwrap()
+                .show_tasks_in_calendar
+        );
+        for on in [false, true] {
+            assert_eq!(
+                Change::ShowTasksInCalendar(on)
+                    .apply(&mut settings)
+                    .iter()
+                    .collect::<Vec<_>>(),
+                vec![Effect::Calendar]
+            );
+            assert!(
+                Change::ShowTasksInCalendar(on)
+                    .apply(&mut settings)
+                    .is_empty()
+            );
+            let saved = toml::to_string(&settings).unwrap();
+            assert_eq!(
+                toml::from_str::<Settings>(&saved)
+                    .unwrap()
+                    .show_tasks_in_calendar,
+                on
             );
         }
     }

@@ -235,6 +235,7 @@ either_client! {
         fn update_contact(id: &str, body: &Value, etag: Option<&str>) -> Graphed<GraphContact>;
         fn rules() -> Graphed<Vec<MessageRule>>;
         fn create_rule(rule: &MessageRule) -> Graphed<MessageRule>;
+        fn update_rule(id: &str, rule: &MessageRule) -> Graphed<MessageRule>;
         fn delete_rule(id: &str) -> Graphed<()>;
         fn automatic_replies() -> Graphed<AutomaticReplies>;
         fn set_automatic_replies(replies: &AutomaticReplies) -> Graphed<AutomaticReplies>;

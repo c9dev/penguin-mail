@@ -17,6 +17,9 @@ use crate::app::App;
 /// typed one. The user name is empty for the account's own.
 pub type Typed<'a> = (&'a str, &'a str);
 
+/// An address and the user name and password typed beside it.
+type NewServer = (String, (String, String));
+
 pub fn present(
     app: &Rc<App>,
     account: &Account,
@@ -110,7 +113,7 @@ pub fn present(
     save.connect_clicked(move |button| {
         // A change to the user name or a password typed again counts as
         // much as a new address: the server is checked with it.
-        let wanted: Vec<(ServiceKind, String, (String, String))> = [
+        let wanted: Vec<(ServiceKind, Option<NewServer>)> = [
             (
                 ServiceKind::CalDav,
                 (&caldav, &caldav_user, &caldav_password),
@@ -128,8 +131,12 @@ pub fn present(
                 url.text().trim().to_string(),
                 user.text().trim().to_string(),
             );
+            // An address the person emptied stops using that server.
+            if url.is_empty() {
+                return (!was.0.is_empty()).then_some((kind, None));
+            }
             let changed = url != was.0 || user != was.1 || !password.text().is_empty();
-            (!url.is_empty() && changed).then(|| (kind, url, (user, password.text().to_string())))
+            changed.then(|| (kind, Some((url, (user, password.text().to_string())))))
         })
         .collect();
         button.set_sensitive(false);
@@ -142,12 +149,16 @@ pub fn present(
             Rc::clone(&done),
         );
         glib::spawn_future_local(async move {
-            for (kind, url, login) in wanted {
-                if let Err(err) = app
-                    .core
-                    .use_typed_server(account.clone(), kind, url, login)
-                    .await
-                {
+            for (kind, server) in wanted {
+                let done = match server {
+                    Some((url, login)) => {
+                        app.core
+                            .use_typed_server(account.clone(), kind, url, login)
+                            .await
+                    }
+                    None => app.core.drop_server(account.clone(), kind).await,
+                };
+                if let Err(err) = done {
                     problem.set_label(&with_reason(
                         &gettext("Could not use that server: {reason}"),
                         &err,

@@ -325,7 +325,7 @@ const REQUEST_LIMIT: Duration = Duration::from_secs(30);
 fn net(err: reqwest::Error) -> DavError {
     match mailrs_tls::issue_in(&err) {
         Some(issue) => DavError::Certificate(issue),
-        None => DavError::Network(err.to_string()),
+        None => DavError::Network(err.without_url().to_string()),
     }
 }
 
@@ -860,13 +860,30 @@ impl DavApi for DavClient {
         hrefs: &[String],
     ) -> Result<Fetch, DavError> {
         let mut out = Fetch::default();
-        for batch in hrefs.chunks(MULTIGET_BATCH) {
+        let asked = self.url(collection)?;
+        // Batches wait here, the first one on top.
+        let mut pending: Vec<&[String]> = hrefs.chunks(MULTIGET_BATCH).rev().collect();
+        while let Some(batch) = pending.pop() {
             let request = match kind {
                 Kind::Calendar => body::calendar_multiget(batch),
                 Kind::AddressBook => body::addressbook_multiget(batch),
             };
-            let found = self.multistatus("REPORT", collection, "1", request).await?;
-            let asked = self.url(collection)?;
+            let found = match self.multistatus("REPORT", collection, "1", request).await {
+                // Fifty photos can pass the limit on one answer, and the next
+                // read would ask the same fifty: ask for half each time, and
+                // leave out the one resource that passes it alone.
+                Err(DavError::TooLarge(_)) if batch.len() > 1 => {
+                    let (first, second) = batch.split_at(batch.len() / 2);
+                    pending.push(second);
+                    pending.push(first);
+                    continue;
+                }
+                Err(DavError::TooLarge(_)) => {
+                    out.too_large.push(absolute(&asked, &batch[0]));
+                    continue;
+                }
+                other => other?,
+            };
             for r in found
                 .responses
                 .into_iter()
