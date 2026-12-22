@@ -872,12 +872,6 @@ mac_has = [
     "the write was interrupted",
 ]
 
-[files."app/src/ui/window/followup.rs"]
-why = "missing: the banner over All Inboxes saying how many sent messages have had no reply, with Review and Hide Until Next Launch (client::listing::header::follow_up_banner has no ffi or Swift caller)."
-missing = [
-    "Hide Until Next Launch",
-]
-
 [files."app/src/ui/window/in_flight.rs"]
 why = "mac_has: undo of an action still running goes through ffi/src/actions.rs's InFlight and press_undo, so the Mac's Undo waits for it too."
 mac_has = [

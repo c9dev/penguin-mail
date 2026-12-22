@@ -98,6 +98,37 @@ struct MainModelTests {
         #expect(model.toast == "Could not archive")
     }
 
+    /// Asks for the banner until the demo's sent mail is counted; the
+    /// window hears no count events here.
+    func bannerUp(_ model: MainModel) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while model.followUpBanner == nil {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for the follow-up banner")
+                throw CancellationError()
+            }
+            await model.refreshFollowUpBanner()
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    @Test func theFollowUpBannerShowsOverAllInboxesUntilHidden() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await bannerUp(model)
+        #expect(model.followUpBanner == "3 sent messages have had no reply")
+        model.reviewFollowUps()
+        #expect(model.mailbox == .followUp, "Review shows Follow Up")
+        #expect(model.followUpBanner == nil, "and the banner stays over All Inboxes")
+        model.select(mailbox: .unified(standard: .inbox))
+        try await bannerUp(model)
+        model.hideFollowUpBanner()
+        #expect(model.followUpBanner == nil)
+        await model.refreshFollowUpBanner()
+        #expect(model.followUpBanner == nil, "hidden until the next launch")
+    }
+
     @Test func aNoticeIsSaidWithNothingToUndo() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
@@ -114,11 +145,17 @@ struct MainModelTests {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
         model.engineChanged(.rulesWouldReplace(account: 1, heading: "Replace “mine”?", body: "Why"))
+        model.engineChanged(.rulesWouldReplace(account: 2, heading: "Replace “theirs”?", body: "Why too"))
         let ask = try #require(model.replaceAsk)
         #expect(ask.heading == "Replace “mine”?" && ask.body == "Why" && ask.account == 1)
-        await model.answerReplace(false)
-        #expect(model.replaceAsk == nil, "Cancel puts the question away")
-        #expect(model.toast == nil, "and sends nothing")
+        await model.answerReplace(ask, false)
+        #expect(model.toast == nil, "Cancel sends nothing")
+        let next = try #require(model.replaceAsk, "the second account's question waits its turn")
+        #expect(next.account == 2)
+        await model.answerReplace(ask, false)
+        #expect(model.replaceAsk == next, "an answer to a question already gone changes nothing")
+        await model.answerReplace(next, false)
+        #expect(model.replaceAsk == nil)
     }
 
     @Test func aRewordedToastFollowsItsOwnToken() async throws {

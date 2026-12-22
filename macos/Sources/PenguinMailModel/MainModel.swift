@@ -337,6 +337,10 @@ public final class MainModel {
     /// the person closed.
     public internal(set) var storageBands: [StorageBandData] = []
     @ObservationIgnored var bandTicket = 0
+    /// The line over All Inboxes while sent mail waits on a reply, as Rust
+    /// words it; nil where it does not show.
+    public internal(set) var followUpBanner: String?
+    @ObservationIgnored var followUpTicket = 0
     /// How the bands are read; tests put their own here to hold an answer.
     @ObservationIgnored var bandReader: (@MainActor (MailboxKey) async -> [StorageBandData])?
     /// Gmail's wish for the settings permission, while the question shows.
@@ -642,7 +646,8 @@ public final class MainModel {
             undoToken = nil
             say(line)
         case .rulesWouldReplace(let account, let heading, let body):
-            replaceAsk = ReplaceAsk(account: account, heading: heading, body: body)
+            // A second account's question waits behind the one on screen.
+            replaceAsks.append(ReplaceAsk(account: account, heading: heading, body: body))
         case .toastChanged(let token, let line):
             // Quick actions of one kind share a toast, and an action that
             // changed fewer rows than it counted rewords it. Only the toast
@@ -758,6 +763,9 @@ public final class MainModel {
                 return
             }
         } while sidebarAgain
+        // The banner counts Follow Up as the sidebar does, so it follows
+        // the same reads.
+        await refreshFollowUpBanner()
     }
 
     /// The sidebar's row for `key`, while it lists one.
@@ -808,6 +816,7 @@ public final class MainModel {
         deselect()
         categoryBar = nil
         storageBands = []
+        followUpBanner = nil
         // A mailbox chosen in the sidebar replaces the search: Rust ends
         // it before it shows the mailbox, and the field empties without
         // telling Rust again, which would put the old mailbox back.
@@ -815,6 +824,7 @@ public final class MainModel {
         list?.show(mailbox: key)
         Task { await refreshCategoryBar() }
         Task { await refreshStorageBands() }
+        Task { await refreshFollowUpBanner() }
         endingSearch = true
         searchText = ""
         endingSearch = false
@@ -1064,15 +1074,19 @@ public final class MainModel {
     /// Quits and starts the app again. The host sets it.
     @ObservationIgnored public var restart: () -> Void = {}
 
-    /// The question before a rule change that waited takes the place of
-    /// the person's own script, in Rust's words.
-    public internal(set) var replaceAsk: ReplaceAsk?
+    /// The questions before a rule change that waited takes the place of
+    /// the person's own script, in Rust's words, one account each.
+    public internal(set) var replaceAsks: [ReplaceAsk] = []
 
-    /// Answers the question above: Replace sends the waiting changes now,
-    /// and a refusal comes back as a toast.
-    public func answerReplace(_ yes: Bool) async {
-        guard let ask = replaceAsk else { return }
-        replaceAsk = nil
+    /// The question on screen, the oldest asked.
+    public var replaceAsk: ReplaceAsk? { replaceAsks.first }
+
+    /// Answers `ask`, the question the person saw: Replace sends that
+    /// account's waiting changes now, and a refusal comes back as a toast.
+    /// The next question, if any, shows after.
+    public func answerReplace(_ ask: ReplaceAsk, _ yes: Bool) async {
+        guard let index = replaceAsks.firstIndex(where: { $0.id == ask.id }) else { return }
+        replaceAsks.remove(at: index)
         guard yes, let refused = try? await mail.replaceWaitingRules(account: ask.account) else { return }
         if let line = refused.first { say(line) }
     }

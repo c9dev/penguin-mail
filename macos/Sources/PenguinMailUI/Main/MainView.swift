@@ -181,11 +181,11 @@ private struct MainHosts: ViewModifier {
         // script: Cancel is the default, as in the GTK app.
         .alert(
             model.replaceAsk?.heading ?? "",
-            isPresented: Binding(get: { model.replaceAsk != nil }, set: { if !$0 { Task { await model.answerReplace(false) } } }),
+            isPresented: Binding(get: { model.replaceAsk != nil }, set: { _ in }),
             presenting: model.replaceAsk
-        ) { _ in
-            Button(tr("Cancel"), role: .cancel) { Task { await model.answerReplace(false) } }
-            Button(tr("Replace"), role: .destructive) { Task { await model.answerReplace(true) } }
+        ) { ask in
+            Button(tr("Cancel"), role: .cancel) { Task { await model.answerReplace(ask, false) } }
+            Button(tr("Replace"), role: .destructive) { Task { await model.answerReplace(ask, true) } }
         } message: { ask in
             Text(ask.body)
         }

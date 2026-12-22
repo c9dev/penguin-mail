@@ -62,6 +62,10 @@ struct ThreadList: View {
             // them all.
             VStack(spacing: 0) {
                 ListHeaderView(model: model)
+                if let line = model.followUpBanner {
+                    FollowUpBannerView(
+                        line: line, review: { model.reviewFollowUps() }, hide: { model.hideFollowUpBanner() })
+                }
                 ForEach(model.storageBands, id: \.account) { band in
                     StorageBandView(
                         band: band, review: { model.reviewStorage(band) },

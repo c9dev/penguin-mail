@@ -29,6 +29,7 @@ mod compose;
 mod contacts;
 mod drafts;
 mod faces;
+mod follow_up;
 mod hidden;
 mod keychain;
 mod keys;

@@ -32,6 +32,7 @@ mod events;
 mod export;
 mod faces;
 mod filing;
+mod follow_up;
 mod hidden;
 mod keys;
 mod listing;

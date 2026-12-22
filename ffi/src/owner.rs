@@ -233,6 +233,8 @@ pub(crate) struct Owned {
     pub(crate) unsubscribe_page: RefCell<Option<Rc<crate::unsubscribe_page::Page>>>,
     /// The storage bands the person closed since the app started.
     pub(crate) bands: crate::storage_bands::Closed,
+    /// The person hid the follow-up banner until the next launch.
+    pub(crate) follow_up_hidden: std::cell::Cell<bool>,
     /// What the system last said about the network, so only a change
     /// resets the connections.
     pub(crate) network_heard: std::cell::Cell<Option<bool>>,
@@ -355,6 +357,7 @@ impl Owned {
             calendar_last_synced: std::cell::Cell::new(None),
             faces: crate::faces::Faces::default(),
             bands: Default::default(),
+            follow_up_hidden: Default::default(),
             unsubscribe_page: RefCell::new(None),
             network_heard: std::cell::Cell::new(None),
             wake: Rc::default(),
