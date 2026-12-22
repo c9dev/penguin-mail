@@ -1403,6 +1403,7 @@ mod tests {
             crate::ui::window::check_released().await;
             crate::web::frame::check().await;
             crate::ui::calendar::time_grid::check_clock().await;
+            crate::ui::calendar::checks::run().await;
             crate::ui::conversation::checks::metadata_preserves_disclosures().await;
             crate::ui::conversation::checks::menu_button_asks_for_the_menu().await;
             other
@@ -1429,6 +1430,7 @@ mod tests {
         super::super::spell::checks::run();
         super::super::recipients::checks::run();
         crate::ui::assistant::checks::run();
+        crate::ui::invitation::checks::run();
         crate::ui::calendar::pager::checks::run();
         crate::ui::calendar::popover::checks::run();
         crate::ui::calendar::attachments::checks::run();

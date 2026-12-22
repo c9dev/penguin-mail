@@ -150,6 +150,7 @@ pub fn find_code(body: &str) -> Option<String> {
             spaced[i] = format!("{a}-{b}");
         }
     }
+    let refs: Vec<&str> = spaced.iter().map(String::as_str).collect();
     for (i, token) in spaced.iter().enumerate() {
         let Some(code) = code_shape(token) else {
             continue;
@@ -168,7 +169,6 @@ pub fn find_code(body: &str) -> Option<String> {
         {
             continue;
         }
-        let refs: Vec<&str> = spaced.iter().map(String::as_str).collect();
         let before = words_before(&refs, i, 6);
         let ordinary = before
             .iter()
@@ -550,7 +550,8 @@ fn month(word: &str) -> Option<u32> {
         "mar" => 3,
         "apr" | "abr" | "avr" => 4,
         "may" | "mai" | "mag" => 5,
-        "jun" | "giu" | "jui" if word != "juillet" => 6,
+        "jui" if word.starts_with("juil") => 7,
+        "jun" | "giu" | "jui" => 6,
         "jul" | "lug" => 7,
         "aug" | "ago" | "aou" => 8,
         "sep" | "set" => 9,
@@ -565,7 +566,12 @@ fn month(word: &str) -> Option<u32> {
 /// `2026-11-30`, `30 November 2026`, `November 30, 2026`, `30/11/2026`
 /// (day first). Month names in six languages.
 pub fn find_date(text: &str, after: NaiveDate) -> Option<NaiveDate> {
-    let all = tokens(text);
+    // "15 de dezembro de 2026" and "15th of December 2026" read as the
+    // date without the joining word.
+    let all: Vec<&str> = tokens(text)
+        .into_iter()
+        .filter(|t| !matches!(fold(bare(t)).trim(), "de" | "of"))
+        .collect();
     let number = |t: &str| bare(t).parse::<u32>().ok();
     let valid = |d: Option<NaiveDate>| d.filter(|d| *d >= after && (*d - after).num_days() <= 366);
     for i in 0..all.len() {
@@ -924,6 +930,31 @@ mod tests {
             ..text("Deadline: order by 18 December 2026", "", &[])
         };
         assert!(read(&mail(true), &notice, "m").is_empty());
+    }
+
+    #[test]
+    fn july_in_french_is_not_june_and_the_word_de_stands_between_nothing() {
+        let june = NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+        let july = NaiveDate::from_ymd_opt(2026, 7, 15);
+        assert_eq!(find_date("avant le 15 juil. 2026", june), july);
+        assert_eq!(find_date("15 juillet 2026", june), july);
+        assert_eq!(
+            find_date("15 juin 2026", june),
+            NaiveDate::from_ymd_opt(2026, 6, 15)
+        );
+        let from = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        assert_eq!(
+            find_date("15 de dezembro de 2026", from),
+            NaiveDate::from_ymd_opt(2026, 12, 15)
+        );
+    }
+
+    #[test]
+    fn a_long_notice_of_code_shaped_words_is_searched_in_linear_time() {
+        let notice = "K7QX2M9P ".repeat(50_000);
+        let started = std::time::Instant::now();
+        assert_eq!(find_code(&notice), None);
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
     }
 
     #[test]

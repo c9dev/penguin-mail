@@ -7,7 +7,7 @@
 
 use std::cell::Cell;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::RwLock;
 
 use chrono::{LocalResult, NaiveDateTime, Offset, TimeDelta, TimeZone};
 use chrono_tz::Tz;
@@ -18,10 +18,26 @@ thread_local! {
     static PINNED: Cell<Option<Tz>> = const { Cell::new(None) };
 }
 
-/// The computer's zone, read once on first use. UTC when nothing names a
-/// zone this build knows. A zone set with [`pinned`] wins on its thread.
+/// The computer's zone as of the last [`refresh`], or the first use. UTC
+/// when nothing names a zone this build knows. A zone set with [`pinned`]
+/// wins on its thread.
 pub fn zone() -> Tz {
     PINNED.get().unwrap_or_else(system)
+}
+
+/// The computer's zone read now, not from the copy [`zone`] keeps, for a
+/// window that asks when a person opens it.
+pub fn current() -> Tz {
+    PINNED.get().unwrap_or_else(system_zone)
+}
+
+/// Reads the computer's zone again, for the copy [`zone`] keeps. The
+/// calendar calls it each time it reloads, so a laptop that went from
+/// Lisbon to New York with the app running expands its repeats in New York.
+pub fn refresh() {
+    *ZONE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(system_zone());
 }
 
 /// Runs `f` as though the computer were in `zone`, on this thread only.
@@ -37,13 +53,21 @@ pub fn pinned<T>(zone: Tz, f: impl FnOnce() -> T) -> T {
     f()
 }
 
+static ZONE: RwLock<Option<Tz>> = RwLock::new(None);
+
 fn system() -> Tz {
-    static ZONE: OnceLock<Tz> = OnceLock::new();
-    *ZONE.get_or_init(|| {
-        let zone = system_zone();
-        tracing::debug!(zone = zone.name(), "the computer's time zone");
-        zone
-    })
+    if let Some(zone) = *ZONE
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    {
+        return zone;
+    }
+    let zone = system_zone();
+    tracing::debug!(zone = zone.name(), "the computer's time zone");
+    *ZONE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(zone);
+    zone
 }
 
 #[cfg(not(windows))]

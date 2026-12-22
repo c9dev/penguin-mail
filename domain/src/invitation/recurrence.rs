@@ -25,7 +25,11 @@ pub fn in_words(rule: &str, start_year: Option<i32>) -> Option<String> {
     let count = [("count", every.to_string())];
     let count = [("count", count[0].1.as_str())];
     let mut words = match part(&parts, "FREQ")?.to_ascii_uppercase().as_str() {
-        "DAILY" => fill_plural("Every day", "Every {count} days", every as usize, &count),
+        // Weekdays on a daily rule make it a weekly one.
+        "DAILY" => match weekdays(&parts).filter(|_| every == 1) {
+            Some(days) => fill(&gettext("Every {days}"), &[("days", &days)]),
+            None => fill_plural("Every day", "Every {count} days", every as usize, &count),
+        },
         "WEEKLY" => {
             let weekly = fill_plural("Every week", "Every {count} weeks", every as usize, &count);
             match weekdays(&parts) {
@@ -146,19 +150,23 @@ pub(crate) fn duration(text: &str) -> Option<Duration> {
             _ => {
                 let value: i64 = number.parse().ok()?;
                 number.clear();
-                seconds += value
-                    * match (c.to_ascii_uppercase(), in_time) {
-                        ('W', _) => 7 * 24 * 3600,
-                        ('D', _) => 24 * 3600,
-                        ('H', true) => 3600,
-                        ('M', true) => 60,
-                        ('S', true) => 1,
-                        _ => return None,
-                    };
+                let unit = match (c.to_ascii_uppercase(), in_time) {
+                    ('W', _) => 7 * 24 * 3600,
+                    ('D', _) => 24 * 3600,
+                    ('H', true) => 3600,
+                    ('M', true) => 60,
+                    ('S', true) => 1,
+                    _ => return None,
+                };
+                seconds = seconds.checked_add(value.checked_mul(unit)?)?;
             }
         }
     }
-    number.is_empty().then(|| Duration::seconds(sign * seconds))
+    // A length too large for `Duration` is no length.
+    if !number.is_empty() {
+        return None;
+    }
+    Duration::try_seconds(sign * seconds)
 }
 
 /// `KEY=VALUE` pairs, semicolon separated, keys uppercased.
@@ -227,7 +235,15 @@ fn monthly_day(parts: &[(String, String)]) -> Option<String> {
         });
     }
     let listed = part(parts, "BYDAY")?;
-    let (count, code) = listed.trim().split_at(listed.trim().len().checked_sub(2)?);
+    let listed = listed.trim();
+    // `BYDAY=TU;BYSETPOS=2` is the second Tuesday, as `BYDAY=2TU` is.
+    let position = part(parts, "BYSETPOS").filter(|_| !listed.contains(','));
+    let listed = match position {
+        Some(position) if listed.len() == 2 => format!("{position}{listed}"),
+        _ => listed.to_string(),
+    };
+    let listed = listed.as_str();
+    let (count, code) = listed.split_at_checked(listed.len().checked_sub(2)?)?;
     let name = weekday_name(code)?;
     Some(match count.parse::<i32>().ok()? {
         -1 => fill(&gettext("the last {weekday}"), &[("weekday", &name)]),
