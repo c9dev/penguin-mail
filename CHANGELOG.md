@@ -22,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
+- A reply the assistant writes goes to the address the message asks for, such as a help desk's.
 - Before the assistant sends a message, its question names everyone who gets a copy. For Send Later it also names blind copies, attached files and a forwarded message.
 - Reply goes to the address a message asks for in its Reply-To header, such as a help desk or a contact form, and the composer says where it goes. It went to the sender before, which for these messages is an address nobody reads.
 - Text that comes after a picture in a message shows in the same order, and a reply or a forward quotes it. Only the text before the first picture showed before.

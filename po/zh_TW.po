@@ -11085,38 +11085,38 @@ msgstr "請等待對話載入完成後再試一次。"
 msgid "This message's headers are too large to analyze."
 msgstr "這封郵件的標頭太大，無法分析。"
 
-#: client/src/assistant/run.rs:1173
+#: client/src/assistant/run.rs:1182
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否將 {count} 個對話移至 [垃圾桶]？"
 
-#: client/src/assistant/run.rs:1343
+#: client/src/assistant/run.rs:1352
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "選擇 [不允許] 時，只會在已有該標籤的帳號中為郵件加上標籤。"
 
-#: client/src/assistant/run.rs:1380
+#: client/src/assistant/run.rs:1389
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否封鎖 {address}？日後收到的郵件會直接移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:1462 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1471 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%b %-d 日（週%a）"
 
-#: client/src/assistant/run.rs:1468
+#: client/src/assistant/run.rs:1477
 msgid " from {first} to {last}"
 msgstr " 從 {first} 到 {last}"
 
-#: client/src/assistant/run.rs:1471
+#: client/src/assistant/run.rs:1480
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: client/src/assistant/run.rs:1472
+#: client/src/assistant/run.rs:1481
 msgid " from {first}"
 msgstr " 從 {first} 起"
 
-#: client/src/assistant/run.rs:1478
+#: client/src/assistant/run.rs:1487
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -11128,31 +11128,31 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1489
+#: client/src/assistant/run.rs:1498
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否為 {account} 停用自動回覆？"
 
-#: client/src/assistant/run.rs:1592
+#: client/src/assistant/run.rs:1601
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否為 {account} 建立規則：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1635
+#: client/src/assistant/run.rs:1644
 msgid "Delete a rule from {account}?"
 msgstr "是否從 {account} 刪除規則？"
 
-#: client/src/assistant/run.rs:1686
+#: client/src/assistant/run.rs:1695
 msgid "Load remote images from every sender?"
 msgstr "是否載入所有寄件者的遠端圖片？"
 
-#: client/src/assistant/run.rs:1694
+#: client/src/assistant/run.rs:1703
 msgid "Change the setting {name} to {value}?"
 msgstr "是否將設定 {name} 改為 {value}？"
 
-#: client/src/assistant/run.rs:1723
+#: client/src/assistant/run.rs:1732
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的簽名？"
 
-#: client/src/assistant/run.rs:1727
+#: client/src/assistant/run.rs:1736
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -11162,22 +11162,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1874
+#: client/src/assistant/run.rs:1883
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隱藏電子郵件地址需要遮罩地址或標籤，而 {provider} 在這個帳號上兩者皆未提供。"
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1951
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至該地址的郵件會移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:1946
+#: client/src/assistant/run.rs:1955
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新啟用 {address}？寄至該地址的郵件會再次送達。"
 
-#: client/src/assistant/run.rs:2055
+#: client/src/assistant/run.rs:2064
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -11185,7 +11185,7 @@ msgstr ""
 "是否將 {sender} 的郵件移至 {category}（帳號：{account}），並將該寄件者日後寄"
 "來的郵件也移至此處？"
 
-#: client/src/assistant/run.rs:2067
+#: client/src/assistant/run.rs:2076
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"

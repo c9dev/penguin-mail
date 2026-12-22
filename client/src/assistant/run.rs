@@ -1095,7 +1095,9 @@ impl<A: Accounts> Tools<A> {
             let body = if headers_only {
                 None
             } else {
-                self.call(async move { s.body(&id).await }).await.ok()
+                self.call(async move { s.body_with_delivery(&id).await })
+                    .await
+                    .ok()
             };
             let body_text = body
                 .as_ref()
@@ -1114,6 +1116,10 @@ impl<A: Accounts> Tools<A> {
                 .map(|l| l.name.as_str())
                 .collect();
             let body_available = body.is_some();
+            let answer_to = body
+                .as_ref()
+                .and_then(|b| b.provenance.reply_to.clone())
+                .unwrap_or_default();
             let mut entry = json!({
                 "message_id": meta.id,
                 "from": meta.from.as_ref().map(|a| format!("{} <{}>", a.display(), a.email)),
@@ -1142,6 +1148,9 @@ impl<A: Accounts> Tools<A> {
                     .map(|b| b.attachments.iter().map(|a| a.filename.clone()).collect::<Vec<_>>())
                     .unwrap_or_default(),
             });
+            if !answer_to.is_empty() {
+                entry["answer_to"] = json!(people(&answer_to));
+            }
             if !headers_only {
                 entry["body_available"] = json!(body_available);
             }
