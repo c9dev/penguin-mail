@@ -20,7 +20,6 @@ pub(crate) mod search;
 mod settings;
 mod writes;
 
-use mailrs_domain::translate::gettext;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::ops::RangeInclusive;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -296,7 +295,7 @@ impl<G: GraphApi> Microsoft<G> {
     ) -> crate::BackendError {
         let granted = self.graph.granted().is_none_or(|g| g.has(service.scope()));
         if matches!(err, mailrs_graph::GraphError::AccessDenied { .. }) && granted {
-            return crate::BackendError::Forbidden(gettext("The server does not allow this."));
+            return errors::not_allowed();
         }
         backend(err)
     }

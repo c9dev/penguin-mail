@@ -521,7 +521,7 @@ msgstr "Почта и календарь для {os}. Ваша почта ост
 msgid "What's New"
 msgstr "Что нового"
 
-#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:357
+#: app/src/ui/about.rs:262 app/src/ui/contacts/editor.rs:360
 #: app/src/ui/contacts/person.rs:1295 app/src/ui/contacts/person.rs:1305
 #: app/src/ui/hide_my_email.rs:671
 msgid "Website"
@@ -710,7 +710,7 @@ msgstr "Повторить"
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:2348
 #: app/src/ui/composer/mod.rs:2585 app/src/ui/composer/mod.rs:3055
 #: app/src/ui/composer/mod.rs:3513 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:588 app/src/ui/contacts/mod.rs:1246
+#: app/src/ui/contacts/editor.rs:592 app/src/ui/contacts/mod.rs:1246
 #: app/src/ui/contacts/mod.rs:1372 app/src/ui/contacts/person.rs:792
 #: app/src/ui/contacts/person.rs:950 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:698 app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
@@ -1391,7 +1391,7 @@ msgstr "Изменить {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
 #: app/src/ui/composer/mod.rs:2725 app/src/ui/composer/recipients.rs:603
-#: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
+#: app/src/ui/contacts/editor.rs:775 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3867
 msgid "Remove"
 msgstr "Убрать"
@@ -1440,7 +1440,7 @@ msgstr ""
 "серверу по HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:430
-#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3508 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -1478,7 +1478,7 @@ msgstr "Проверить"
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:362 app/src/ui/composer/mod.rs:3513
-#: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
+#: app/src/ui/contacts/editor.rs:537 app/src/ui/contacts/editor.rs:614
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:691
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
@@ -2331,8 +2331,8 @@ msgid "Remove reminder"
 msgstr "Убрать напоминание"
 
 #: app/src/ui/calendar/editor.rs:1742 app/src/ui/calendar/editor.rs:1753
-#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:503
+#: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:413
+#: app/src/ui/contacts/editor.rs:451 app/src/ui/contacts/person.rs:503
 msgid "Notes"
 msgstr "Заметки"
 
@@ -2679,8 +2679,8 @@ msgstr "Вьетнам"
 msgid "Working location"
 msgstr "Место работы"
 
-#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/person.rs:465
+#: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:396
+#: app/src/ui/contacts/editor.rs:449 app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "День рождения"
 
@@ -4269,17 +4269,17 @@ msgstr "Пропустить"
 msgid "Contact"
 msgstr "Контакт"
 
-#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
+#: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:322
 #: app/src/ui/contacts/person.rs:397 app/src/ui/contacts/person.rs:879
 msgid "Email"
 msgstr "Эл. почта"
 
-#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:320
+#: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:323
 #: app/src/ui/contacts/person.rs:399
 msgid "Other email"
 msgstr "Другой адрес"
 
-#: app/src/ui/contact_card.rs:138 app/src/ui/contacts/editor.rs:333
+#: app/src/ui/contact_card.rs:138 app/src/ui/contacts/editor.rs:336
 #: app/src/ui/contacts/person.rs:424 app/src/ui/contacts/person.rs:885
 msgid "Phone"
 msgstr "Телефон"
@@ -4302,125 +4302,125 @@ msgstr "Вся почта от контакта"
 msgid "Remove Field"
 msgstr "Удалить поле"
 
-#: app/src/ui/contacts/editor.rs:302
+#: app/src/ui/contacts/editor.rs:305
 msgid "Full name"
 msgstr "Полное имя"
 
-#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/person.rs:386
+#: app/src/ui/contacts/editor.rs:311 app/src/ui/contacts/person.rs:386
 #: app/src/ui/contacts/person.rs:882
 msgid "Organization"
 msgstr "Организация"
 
-#: app/src/ui/contacts/editor.rs:310
+#: app/src/ui/contacts/editor.rs:313
 msgid "Add organization"
 msgstr "Добавить организацию"
 
-#: app/src/ui/contacts/editor.rs:318
+#: app/src/ui/contacts/editor.rs:321
 msgid "Add email"
 msgstr "Добавить адрес эл. почты"
 
-#: app/src/ui/contacts/editor.rs:327
+#: app/src/ui/contacts/editor.rs:330
 msgid "name@example.com"
 msgstr "imya@primer.ru"
 
-#: app/src/ui/contacts/editor.rs:331
+#: app/src/ui/contacts/editor.rs:334
 msgid "Add phone"
 msgstr "Добавить телефон"
 
-#: app/src/ui/contacts/editor.rs:339
+#: app/src/ui/contacts/editor.rs:342
 msgid "Add postal address"
 msgstr "Добавить почтовый адрес"
 
-#: app/src/ui/contacts/editor.rs:342
+#: app/src/ui/contacts/editor.rs:345
 msgid "PO box"
 msgstr "Абонентский ящик"
 
-#: app/src/ui/contacts/editor.rs:343
+#: app/src/ui/contacts/editor.rs:346
 msgid "Extended address"
 msgstr "Дополнительный адрес"
 
-#: app/src/ui/contacts/editor.rs:344
+#: app/src/ui/contacts/editor.rs:347
 msgid "Street"
 msgstr "Улица"
 
-#: app/src/ui/contacts/editor.rs:345
+#: app/src/ui/contacts/editor.rs:348
 msgid "City"
 msgstr "Город"
 
-#: app/src/ui/contacts/editor.rs:346
+#: app/src/ui/contacts/editor.rs:349
 msgid "Region"
 msgstr "Регион"
 
-#: app/src/ui/contacts/editor.rs:347
+#: app/src/ui/contacts/editor.rs:350
 msgid "Postal code"
 msgstr "Почтовый индекс"
 
-#: app/src/ui/contacts/editor.rs:348
+#: app/src/ui/contacts/editor.rs:351
 msgid "Country"
 msgstr "Страна"
 
-#: app/src/ui/contacts/editor.rs:355
+#: app/src/ui/contacts/editor.rs:358
 msgid "Add website"
 msgstr "Добавить сайт"
 
-#: app/src/ui/contacts/editor.rs:363
+#: app/src/ui/contacts/editor.rs:366
 msgid "Add group"
 msgstr "Добавить группу"
 
-#: app/src/ui/contacts/editor.rs:365
+#: app/src/ui/contacts/editor.rs:368
 msgid "Group"
 msgstr "Группа"
 
-#: app/src/ui/contacts/editor.rs:371
+#: app/src/ui/contacts/editor.rs:374
 msgid "Add date"
 msgstr "Добавить дату"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/thread_list/sort.rs:54
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/thread_list/sort.rs:54
 msgid "Date"
 msgstr "Дата"
 
-#: app/src/ui/contacts/editor.rs:373 app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:376 app/src/ui/contacts/editor.rs:387
 msgid "Label"
 msgstr "Метка"
 
-#: app/src/ui/contacts/editor.rs:382
+#: app/src/ui/contacts/editor.rs:385
 msgid "Add custom field"
 msgstr "Добавить своё поле"
 
-#: app/src/ui/contacts/editor.rs:384
+#: app/src/ui/contacts/editor.rs:387
 msgid "Value"
 msgstr "Значение"
 
-#: app/src/ui/contacts/editor.rs:395
+#: app/src/ui/contacts/editor.rs:398
 msgid "YYYY-MM-DD"
 msgstr "ГГГГ-ММ-ДД"
 
-#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:493
+#: app/src/ui/contacts/editor.rs:422 app/src/ui/contacts/person.rs:493
 msgid "Details"
 msgstr "Подробности"
 
-#: app/src/ui/contacts/editor.rs:437
+#: app/src/ui/contacts/editor.rs:440
 msgid "Postal addresses"
 msgstr "Почтовые адреса"
 
-#: app/src/ui/contacts/editor.rs:438
+#: app/src/ui/contacts/editor.rs:441
 msgid "Websites"
 msgstr "Сайты"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/person.rs:489
+#: app/src/ui/contacts/editor.rs:442 app/src/ui/contacts/person.rs:489
 #: app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "Группы"
 
-#: app/src/ui/contacts/editor.rs:440
+#: app/src/ui/contacts/editor.rs:443
 msgid "Other dates"
 msgstr "Другие даты"
 
-#: app/src/ui/contacts/editor.rs:441
+#: app/src/ui/contacts/editor.rs:444
 msgid "Custom fields"
 msgstr "Свои поля"
 
-#: app/src/ui/contacts/editor.rs:510
+#: app/src/ui/contacts/editor.rs:514
 msgid ""
 "A new contact is saved into one account. The other accounts do not get a "
 "copy. Add a name or an email. Save stays off until one of those is filled in."
@@ -4429,71 +4429,71 @@ msgstr ""
 "попадает. Введите имя или адрес эл. почты. Кнопка «Сохранить» недоступна, "
 "пока не заполнено что-то одно."
 
-#: app/src/ui/contacts/editor.rs:530
+#: app/src/ui/contacts/editor.rs:534
 msgid "Unsaved changes"
 msgstr "Есть несохранённые изменения"
 
-#: app/src/ui/contacts/editor.rs:564 app/src/ui/contacts/mod.rs:243
+#: app/src/ui/contacts/editor.rs:568 app/src/ui/contacts/mod.rs:243
 #: app/src/ui/contacts/person.rs:180 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Назад"
 
-#: app/src/ui/contacts/editor.rs:581 app/src/ui/contacts/mod.rs:1416
+#: app/src/ui/contacts/editor.rs:585 app/src/ui/contacts/mod.rs:1416
 msgid "New contact"
 msgstr "Новый контакт"
 
-#: app/src/ui/contacts/editor.rs:583
+#: app/src/ui/contacts/editor.rs:587
 msgid "Edit contact"
 msgstr "Изменить контакт"
 
-#: app/src/ui/contacts/editor.rs:639 app/src/ui/contacts/mod.rs:1153
+#: app/src/ui/contacts/editor.rs:643 app/src/ui/contacts/mod.rs:1153
 #: app/src/ui/contacts/person.rs:1209
 msgid "Turn contacts on for an account first."
 msgstr "Сначала включите контакты для учётной записи."
 
-#: app/src/ui/contacts/editor.rs:643 app/src/ui/contacts/editor.rs:648
+#: app/src/ui/contacts/editor.rs:647 app/src/ui/contacts/editor.rs:652
 #: app/src/ui/contacts/person.rs:1206 app/src/ui/contacts/person.rs:1213
 msgid "Save to"
 msgstr "Сохранить в"
 
-#: app/src/ui/contacts/editor.rs:668
+#: app/src/ui/contacts/editor.rs:672
 msgid "Which account"
 msgstr "Какая учётная запись"
 
-#: app/src/ui/contacts/editor.rs:707
+#: app/src/ui/contacts/editor.rs:711
 msgid "Replace Photo"
 msgstr "Заменить фото"
 
-#: app/src/ui/contacts/editor.rs:709
+#: app/src/ui/contacts/editor.rs:713
 msgid "Add Photo"
 msgstr "Добавить фото"
 
-#: app/src/ui/contacts/editor.rs:713
+#: app/src/ui/contacts/editor.rs:717
 msgid "Remove Photo"
 msgstr "Удалить фото"
 
-#: app/src/ui/contacts/editor.rs:774 app/src/ui/contacts/person.rs:803
+#: app/src/ui/contacts/editor.rs:778 app/src/ui/contacts/person.rs:803
 msgid "Delete {name} from {account}"
 msgstr "Удалить {name} из {account}"
 
-#: app/src/ui/contacts/editor.rs:830
+#: app/src/ui/contacts/editor.rs:834
 msgid "Enter a name or an email address."
 msgstr "Введите имя или адрес эл. почты."
 
-#: app/src/ui/contacts/editor.rs:836
+#: app/src/ui/contacts/editor.rs:840
 msgid "Enter a valid email address."
 msgstr "Введите правильный адрес эл. почты."
 
-#: app/src/ui/contacts/editor.rs:839
+#: app/src/ui/contacts/editor.rs:843
 msgid "Contacts access for this account was turned off."
 msgstr "Доступ к контактам этой учётной записи выключен."
 
-#: app/src/ui/contacts/editor.rs:903
+#: app/src/ui/contacts/editor.rs:907
 msgid "Could not save the contact: {reason}"
 msgstr "Не удалось сохранить контакт: {reason}"
 
-#: app/src/ui/contacts/editor.rs:948
+#: app/src/ui/contacts/editor.rs:952
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -4503,7 +4503,7 @@ msgstr ""
 "В {other_account} по-прежнему есть {other}, а связывание эту запись не "
 "меняет. Ничего не записывается, пока вы не нажмёте «Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:959
+#: app/src/ui/contacts/editor.rs:963
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -4511,13 +4511,13 @@ msgstr ""
 "Вы меняете контакт {name} в {account}. В {other_account} остаётся {other}. "
 "Ничего не записывается, пока вы не нажмёте «Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:982
+#: app/src/ui/contacts/editor.rs:986
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Вы меняете контакт в {account}. Ничего не записывается, пока вы не нажмёте "
 "«Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:988
+#: app/src/ui/contacts/editor.rs:992
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -4792,7 +4792,7 @@ msgstr "{name} из {account}"
 msgid "Deleted {list}."
 msgstr "Удалено: {list}."
 
-#: app/src/ui/contacts/ops.rs:105
+#: app/src/ui/contacts/ops.rs:108
 msgid "Grant contacts permission in Preferences, then try again."
 msgstr "Разрешите доступ к контактам в Настройках и повторите попытку."
 
@@ -16808,16 +16808,16 @@ msgstr ""
 "календари этой учётной записи переехали на другой сервер, где этого события "
 "нет"
 
-#: sync/src/calendar_copy.rs:1364 sync/src/calendar_copy.rs:1505
-#: sync/src/calendar_copy.rs:1562
+#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
+#: sync/src/calendar_copy.rs:1563
 msgid "deleted elsewhere"
 msgstr "удалено в другом месте"
 
-#: sync/src/calendar_copy.rs:1372
+#: sync/src/calendar_copy.rs:1373
 msgid "the calendar is gone"
 msgstr "календарь больше не существует"
 
-#: sync/src/calendar_copy.rs:2399
+#: sync/src/calendar_copy.rs:2400
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17111,23 +17111,23 @@ msgstr "Связка ключей отказала: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Правило на этом компьютере переслало вложенное сообщение от {address}."
 
-#: sync/src/services/caldav.rs:678
+#: sync/src/services/caldav.rs:684
 msgid "An event needs an ID to be imported."
 msgstr "Для импорта у события должен быть ID."
 
-#: sync/src/services/caldav.rs:737
+#: sync/src/services/caldav.rs:743
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Календарь CalDAV не может хранить вложенные файлы."
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar has no files to share."
 msgstr "В календаре CalDAV нет файлов для общего доступа."
 
-#: sync/src/services/caldav.rs:799
+#: sync/src/services/caldav.rs:805
 msgid "You are not a guest of this event."
 msgstr "Вы не являетесь гостем этого события."
 
-#: sync/src/services/caldav.rs:808
+#: sync/src/services/caldav.rs:814
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail не может изменить список календарей на сервере CalDAV."
 
@@ -17289,7 +17289,7 @@ msgstr "Penguin Mail не может изменить список календ�
 msgid "The server does not allow this."
 msgstr "Сервер не разрешает это."
 
-#: sync/src/services/jmap/errors.rs:34
+#: sync/src/services/jmap/errors.rs:42
 msgid "The server could not take this request."
 msgstr "Сервер не смог принять этот запрос."
 
@@ -17305,11 +17305,11 @@ msgstr ""
 msgid "Penguin Mail cannot save this repeat to a JMAP calendar."
 msgstr "Penguin Mail не может сохранить такое повторение в календарь JMAP."
 
-#: sync/src/services/jmap/mod.rs:424
+#: sync/src/services/jmap/mod.rs:427
 msgid "This server files sent mail itself."
 msgstr "Этот сервер сам сохраняет отправленную почту."
 
-#: sync/src/services/jmap/mod.rs:635
+#: sync/src/services/jmap/mod.rs:638
 msgid "The server made an address Penguin Mail cannot read."
 msgstr "Сервер создал адрес, который Penguin Mail не может прочитать."
 
@@ -17396,39 +17396,39 @@ msgstr ""
 "Это правило доступно только для чтения, поэтому Penguin Mail оставляет его "
 "без изменений."
 
-#: sync/src/services/microsoft/calendar.rs:458
+#: sync/src/services/microsoft/calendar.rs:500
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook не умеет повторять событие таким образом."
 
-#: sync/src/services/microsoft/calendar.rs:883
+#: sync/src/services/microsoft/calendar.rs:1020
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook не может прикрепить файл к событию."
 
-#: sync/src/services/microsoft/calendar.rs:888
+#: sync/src/services/microsoft/calendar.rs:1025
 msgid "Outlook has no files to share."
 msgstr "В Outlook нет файлов для общего доступа."
 
-#: sync/src/services/microsoft/calendar.rs:898
+#: sync/src/services/microsoft/calendar.rs:1035
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook не может переместить событие в другой календарь."
 
-#: sync/src/services/microsoft/calendar.rs:962
+#: sync/src/services/microsoft/calendar.rs:1099
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook не может убрать календарь из списка."
 
-#: sync/src/services/microsoft/calendar.rs:967
+#: sync/src/services/microsoft/calendar.rs:1104
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook не может скрыть календарь на всех ваших устройствах."
 
-#: sync/src/services/microsoft/calendar.rs:972
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook не может подписаться на календарь по его адресу."
 
-#: sync/src/services/microsoft/calendar.rs:976
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook has no other calendars to add."
 msgstr "В Outlook нет других календарей для добавления."
 
-#: sync/src/services/microsoft/errors.rs:18
+#: sync/src/services/microsoft/errors.rs:23
 msgid ""
 "This mailbox is on your organization's own Exchange server, which Penguin "
 "Mail cannot reach."
@@ -17448,11 +17448,11 @@ msgstr ""
 "Microsoft не может отправлять или сохранять сообщения общего ящика размером "
 "более 3 МБ. Уменьшите файлы или отправьте их отдельно."
 
-#: sync/src/services/microsoft/outgoing.rs:98
+#: sync/src/services/microsoft/outgoing.rs:125
 msgid "The message cannot be read."
 msgstr "Не удалось прочитать сообщение."
 
-#: sync/src/services/microsoft/outgoing.rs:101
+#: sync/src/services/microsoft/outgoing.rs:128
 msgid ""
 "Microsoft cannot send a signed or encrypted message larger than 3 MB. Make "
 "the files smaller or send them apart."

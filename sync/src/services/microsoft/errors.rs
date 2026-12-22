@@ -5,6 +5,11 @@ use mailrs_graph::GraphError;
 
 use crate::BackendError;
 
+/// A 403 on one calendar or contact, which only that item answers for.
+pub(crate) fn not_allowed() -> BackendError {
+    BackendError::Forbidden(gettext("The server does not allow this."))
+}
+
 pub(crate) fn backend(err: GraphError) -> BackendError {
     match err {
         GraphError::NeedsReauth => BackendError::NeedsReauth,
