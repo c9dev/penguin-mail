@@ -326,12 +326,34 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// once CREATE succeeds, so a refused SUBSCRIBE does not undo that:
     /// the folder lists as hidden, and Manage Folders can subscribe it.
     pub(super) async fn make_mailbox(&self, name: &str) -> Result<RemoteMailbox, BackendError> {
-        let id = server_name(name, self.known().delimiter);
+        let delimiter = self.known().delimiter;
+        let id = self.top_level(server_name(name, delimiter));
         self.api.create(&id).await?;
         if let Err(err) = self.api.subscribe(&id).await {
             tracing::warn!(%err, "a new folder stays unsubscribed");
         }
         self.listed_as(&id).await
+    }
+
+    /// `name` under the Inbox when the server keeps every folder there, as
+    /// Courier does (`INBOX.Sent`) and Dovecot can: it answers a CREATE of
+    /// any other top-level name with "nonexistent namespace".
+    pub(super) fn top_level(&self, name: String) -> String {
+        let known = self.known();
+        let Some(delimiter) = known.delimiter else {
+            return name;
+        };
+        let prefix = format!("INBOX{delimiter}");
+        let starts = |id: &str| {
+            id.get(..prefix.len())
+                .is_some_and(|head| head.eq_ignore_ascii_case(&prefix))
+        };
+        let others = || known.folders.iter().filter(|f| !f.id.eq_ignore_ascii_case("INBOX"));
+        let inside = others().next().is_some() && others().all(|f| starts(&f.id));
+        match inside && !starts(&name) && !name.eq_ignore_ascii_case("INBOX") {
+            true => format!("{prefix}{name}"),
+            false => name,
+        }
     }
 
     /// RFC 3501 leaves it to the server whether a subscription follows a

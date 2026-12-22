@@ -169,7 +169,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         if let Some(to) = to
             && let Some(message_ids) = self.take_unfound(run, to)
         {
-            return self.find_moved_again(run, message_ids, to).await;
+            return self.resume_move(run, message_ids, to, capabilities).await;
         }
         let mailbox = first.mailbox.as_str();
         // After a UIDVALIDITY change the same UIDs name other messages.
@@ -212,23 +212,104 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         // after the move already happened, so each message's Message-ID is
         // always read from the source first, before it moves.
         let message_ids = self.message_ids(from, uids).await?;
-        let copied = match capabilities.moves {
-            true => self.api.move_to(from, uids, to).await?,
-            false => {
-                let copied = self.api.copy_to(from, uids, to).await?;
-                self.api
-                    .store(from, uids, true, &[DELETED.to_string()])
-                    .await?;
-                if capabilities.uidplus {
-                    self.api.expunge(from, uids).await?;
-                }
-                copied
+        let copied = match self.send_move(from, uids, to, capabilities).await {
+            Ok(copied) => copied,
+            Err(error) => {
+                // The server may have done some or all of it before the
+                // answer was lost. The retry looks in `to` first.
+                self.known().unfound = Some(Unfound {
+                    run: run.to_vec(),
+                    to: to.to_string(),
+                    message_ids,
+                });
+                return Err(error);
             }
         };
         match copied {
             Some(copy) => Ok(relocations(run, &copy, to)),
             None => self.find_moved_again(run, message_ids, to).await,
         }
+    }
+
+    /// The commands of a move, in the order the server's extensions allow.
+    async fn send_move(
+        &self,
+        from: &str,
+        uids: &UidSet,
+        to: &str,
+        capabilities: &Capabilities,
+    ) -> Result<Option<CopyUid>, BackendError> {
+        if capabilities.moves {
+            return Ok(self.api.move_to(from, uids, to).await?);
+        }
+        let copied = self.api.copy_to(from, uids, to).await?;
+        self.api
+            .store(from, uids, true, &[DELETED.to_string()])
+            .await?;
+        if capabilities.uidplus {
+            self.api.expunge(from, uids).await?;
+        }
+        Ok(copied)
+    }
+
+    /// A move that was cut off, tried again. What reached `to` is found by
+    /// Message-ID and is not copied a second time: a server without MOVE
+    /// only has its mark and expunge finished, and the rest moves as new.
+    /// shortcut: a message without a Message-ID cannot be told from one
+    /// never copied, so it is moved again; fix when such mail matters.
+    async fn resume_move(
+        &self,
+        run: &[Location],
+        message_ids: HashMap<u32, String>,
+        to: &str,
+        capabilities: &Capabilities,
+    ) -> Result<Vec<Relocated>, BackendError> {
+        let Some(first) = run.first() else {
+            return Ok(Vec::new());
+        };
+        let from = first.mailbox.as_str();
+        let again = |error: BackendError, message_ids| {
+            self.known().unfound = Some(Unfound {
+                run: run.to_vec(),
+                to: to.to_string(),
+                message_ids,
+            });
+            error
+        };
+        let mut relocated = match self.find_moved(run, &message_ids, to).await {
+            Ok(found) => found,
+            Err(error) => return Err(again(error, message_ids)),
+        };
+        let landed: std::collections::HashSet<String> =
+            relocated.iter().map(|r| r.from.clone()).collect();
+        let (copied, rest): (Vec<&Location>, Vec<&Location>) = run
+            .iter()
+            .partition(|at| landed.contains(&at.to_string()));
+        if !capabilities.moves && !copied.is_empty() {
+            let marked = UidSet::from_uids(copied.iter().map(|at| at.uid));
+            let finished = async {
+                // After a UIDVALIDITY change the same UIDs name other messages.
+                if self.select(from, None).await?.uidvalidity != first.uidvalidity {
+                    return Err(BackendError::NotFound);
+                }
+                self.api
+                    .store(from, &marked, true, &[DELETED.to_string()])
+                    .await?;
+                if capabilities.uidplus {
+                    self.api.expunge(from, &marked).await?;
+                }
+                Ok(())
+            };
+            if let Err(error) = finished.await {
+                return Err(again(error, message_ids));
+            }
+        }
+        if !rest.is_empty() {
+            let rest: Vec<Location> = rest.into_iter().cloned().collect();
+            let uids = UidSet::from_uids(rest.iter().map(|at| at.uid));
+            relocated.extend(self.move_run(from, &rest, &uids, to, capabilities).await?);
+        }
+        Ok(relocated)
     }
 
     /// The Message-IDs recorded for `run` when an earlier try moved it to
@@ -281,8 +362,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             .collect())
     }
 
-    /// Where each moved message landed in `to`: the newest UID there that
-    /// carries its Message-ID. A message without one, or one the search
+    /// Where each moved message landed in `to`: the newest UIDs there that
+    /// carry its Message-ID. A message without one, or one the search
     /// misses, keeps its old ref; the feed then drops the old copy and
     /// brings the new one as a message of its own.
     async fn find_moved(
@@ -292,16 +373,27 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         to: &str,
     ) -> Result<Vec<Relocated>, BackendError> {
         let uidvalidity = self.select(to, None).await?.uidvalidity;
-        let mut relocated = Vec::new();
+        // Two copies of one message share a Message-ID. They are searched
+        // once, and each takes one of the newest UIDs, in source order.
+        let mut groups: Vec<(&str, Vec<&Location>)> = Vec::new();
         for at in run {
-            let Some(message_id) = message_ids.get(&at.uid) else {
+            let Some(id) = message_ids.get(&at.uid) else {
                 continue;
             };
-            let keys = format!(
-                "HEADER Message-ID {}",
-                string(message_id.trim_matches(['<', '>']))
-            );
-            if let Some(uid) = self.api.search(to, &keys).await?.into_iter().max() {
+            match groups.iter_mut().find(|(known, _)| *known == id) {
+                Some((_, copies)) => copies.push(at),
+                None => groups.push((id, vec![at])),
+            }
+        }
+        let mut relocated = Vec::new();
+        for (id, copies) in groups {
+            // `HEADER` matches a substring, so the brackets anchor both ends.
+            let anchored = format!("<{}>", id.trim_matches(['<', '>']));
+            let keys = format!("HEADER Message-ID {}", string(&anchored));
+            let mut found = self.api.search(to, &keys).await?;
+            found.sort_unstable();
+            let newest = found.split_off(found.len().saturating_sub(copies.len()));
+            for (at, uid) in copies.into_iter().zip(newest) {
                 relocated.push(Relocated {
                     from: at.to_string(),
                     to: Location {
@@ -340,7 +432,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         if role != Role::Archive {
             return Err(BackendError::Unsupported);
         }
-        self.api.create(ARCHIVE).await?;
+        self.api.create(&self.top_level(ARCHIVE.to_string())).await?;
         self.list_mailboxes().await?;
         self.mailbox_for(Role::Archive)
             .ok_or(BackendError::Unsupported)

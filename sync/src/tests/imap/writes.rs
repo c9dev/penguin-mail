@@ -205,6 +205,117 @@ async fn a_move_whose_search_failed_searches_again_without_moving_again() {
     );
 }
 
+/// A server without MOVE, such as hMailServer or Courier: the copy is
+/// answered, then the connection drops before the mark.
+#[tokio::test]
+async fn a_move_cut_off_after_its_copy_does_not_copy_the_message_again() {
+    let (h, thread) = one_message_on(offering(|c| c.moves = false)).await;
+    h.imap
+        .fail_on("store INBOX", ImapError::Network("reset".into()));
+
+    archive(&h, &thread).await;
+
+    assert_eq!(undeleted(&h, "Archive").await, [1], "one copy in Archive");
+    assert!(undeleted(&h, "INBOX").await.is_empty());
+    assert_eq!(
+        h.location("INBOX/1001/1").await.as_deref(),
+        Some("Archive/1006/1")
+    );
+}
+
+/// The server moved the message and the answer was lost, so the retry
+/// finds nothing in the source. The stored message must still follow.
+#[tokio::test]
+async fn a_move_whose_answer_was_lost_keeps_the_stored_message_with_it() {
+    let (h, thread) = one_message_on(FakeImap::new()).await;
+    h.imap
+        .lose_answer_of("move", ImapError::Network("reset".into()));
+
+    archive(&h, &thread).await;
+
+    assert_eq!(
+        h.location("INBOX/1001/1").await.as_deref(),
+        Some("Archive/1006/1")
+    );
+}
+
+/// A message that reached the person twice carries one Message-ID in two
+/// UIDs. Each copy must find its own new place.
+#[tokio::test]
+async fn two_copies_of_one_message_moved_without_uidplus_each_find_their_place() {
+    let imap = offering(|c| c.uidplus = false);
+    imap.deliver_flagged("INBOX", &message("a", "Kites", ""), &[], days_ago(2));
+    imap.deliver_flagged("INBOX", &message("a", "Kites", ""), &[], days_ago(1));
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    let thread = h.thread_of("INBOX/1001/1").await.expect("threaded");
+
+    archive(&h, &thread).await;
+
+    let mut places = vec![
+        h.location("INBOX/1001/1").await,
+        h.location("INBOX/1001/2").await,
+    ];
+    places.sort();
+    assert_eq!(
+        places,
+        [
+            Some("Archive/1006/1".to_string()),
+            Some("Archive/1006/2".to_string())
+        ]
+    );
+}
+
+/// `<1@host>` must not find `<11@host>` moved beside it.
+#[tokio::test]
+async fn a_message_id_that_is_the_start_of_another_does_not_take_its_place() {
+    let imap = offering(|c| c.uidplus = false);
+    imap.deliver_flagged("INBOX", &message("1", "One", ""), &[], days_ago(2));
+    imap.deliver_flagged("Archive", &message("11", "Eleven", ""), &[], days_ago(1));
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    let thread = h.thread_of("INBOX/1001/1").await.expect("threaded");
+
+    archive(&h, &thread).await;
+
+    // The new copy of "1" is UID 2 in Archive, after "11" at UID 1.
+    assert_eq!(
+        h.location("INBOX/1001/1").await.as_deref(),
+        Some("Archive/1006/2")
+    );
+}
+
+/// Courier, and Dovecot set up like it, keep every folder under INBOX and
+/// refuse a CREATE of any other top-level name.
+#[tokio::test]
+async fn archiving_on_a_server_that_keeps_every_folder_under_inbox_makes_inbox_dot_archive() {
+    let imap = FakeImap::new();
+    imap.deliver_flagged("INBOX", &message("a", "Kites", ""), &[], days_ago(1));
+    imap.with(|s| {
+        s.delimiter = '.';
+        s.folders_under_inbox = true;
+        s.mailboxes.remove("Archive");
+        let others: Vec<String> = s
+            .mailboxes
+            .keys()
+            .filter(|name| name.as_str() != "INBOX")
+            .cloned()
+            .collect();
+        for name in others {
+            if let Some(folder) = s.mailboxes.remove(&name) {
+                s.mailboxes.insert(format!("INBOX.{name}"), folder);
+            }
+        }
+    });
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    let thread = h.thread_of("INBOX/1001/1").await.expect("threaded");
+
+    archive(&h, &thread).await;
+
+    assert_eq!(h.imap.messages_in("INBOX.Archive").len(), 1);
+}
+
 #[tokio::test]
 async fn with_uidplus_but_no_move_only_the_copied_message_is_expunged() {
     let imap = offering(|c| c.moves = false);
