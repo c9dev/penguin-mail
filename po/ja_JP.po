@@ -453,7 +453,7 @@ msgid "Open Penguin Mail"
 msgstr "Penguin Mail を開く"
 
 #: app/src/tray.rs:301 app/src/ui/composer/mod.rs:460
-#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1860
+#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1866
 #: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:656
@@ -701,9 +701,9 @@ msgstr "再試行"
 #: app/src/ui/calendar/editor.rs:201 app/src/ui/calendar/manage.rs:311
 #: app/src/ui/calendar/manage.rs:465 app/src/ui/calendar/manage.rs:519
 #: app/src/ui/calendar/manage.rs:579 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2422
-#: app/src/ui/composer/mod.rs:2689 app/src/ui/composer/mod.rs:3196
-#: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
+#: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
@@ -1169,7 +1169,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2337
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2343
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "送信"
@@ -1338,7 +1338,7 @@ msgid "No models found."
 msgstr "モデルが見つかりません。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2845
+#: app/src/ui/composer/mod.rs:2851
 msgid "Remove {file}"
 msgstr "{file} を削除"
 
@@ -1383,7 +1383,7 @@ msgid "Edit {server}"
 msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
-#: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:3999
 msgid "Remove"
@@ -1431,7 +1431,7 @@ msgstr ""
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:302
+#: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
@@ -1469,7 +1469,7 @@ msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
+#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
@@ -2991,7 +2991,7 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "カレンダーから{count}件の予定を削除しました"
 
-#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1681
+#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4804 app/src/ui/window/cards.rs:151
@@ -3514,17 +3514,17 @@ msgstr "不透明度"
 msgid "Hex color"
 msgstr "16進数の色"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3956
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3962
 msgid "Red"
 msgstr "赤"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3944
-#: app/src/ui/composer/mod.rs:3959
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3950
+#: app/src/ui/composer/mod.rs:3965
 msgid "Green"
 msgstr "緑"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3946
-#: app/src/ui/composer/mod.rs:3960
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3952
+#: app/src/ui/composer/mod.rs:3966
 msgid "Blue"
 msgstr "青"
 
@@ -3627,8 +3627,8 @@ msgstr "提案を生成できませんでした: {reason}"
 msgid "No suggestion was applied."
 msgstr "提案は適用されませんでした。"
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2647
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2653
+#: app/src/ui/composer/mod.rs:2656
 msgid "That account is not connected."
 msgstr "そのアカウントは接続されていません。"
 
@@ -3717,12 +3717,12 @@ msgstr "開封通知を要求"
 msgid "Choose a Time…"
 msgstr "日時を選択…"
 
-#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2438
+#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2444
 #: app/src/ui/sidebar.rs:1802 app/src/ui/sidebar.rs:2381
 msgid "Send Later"
 msgstr "予約送信"
 
-#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1904
+#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1910
 msgid "Send (Ctrl+Enter)"
 msgstr "送信（Ctrl+Enter）"
 
@@ -3754,7 +3754,7 @@ msgstr "ブラインドカーボンコピー"
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1454
+#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1460
 msgid "Show Cc and Bcc"
 msgstr "Cc と Bcc を表示"
 
@@ -3805,7 +3805,7 @@ msgstr "省略した内容を表示"
 msgid "Formatting"
 msgstr "書式"
 
-#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1647
+#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1653
 msgid "Forwarded Message"
 msgstr "転送メッセージ"
 
@@ -3813,396 +3813,396 @@ msgstr "転送メッセージ"
 msgid "Choose a time in the future"
 msgstr "未来の時刻を選んでください"
 
-#: app/src/ui/composer/mod.rs:1452
+#: app/src/ui/composer/mod.rs:1458
 msgid "Hide Cc and Bcc"
 msgstr "Cc と Bcc を隠す"
 
-#: app/src/ui/composer/mod.rs:1561
+#: app/src/ui/composer/mod.rs:1567
 msgid "Remove Quoted Text"
 msgstr "引用文を削除"
 
-#: app/src/ui/composer/mod.rs:1562
+#: app/src/ui/composer/mod.rs:1568
 msgid "Do Not Forward the Original"
 msgstr "元のメッセージを転送しない"
 
-#: app/src/ui/composer/mod.rs:1676
+#: app/src/ui/composer/mod.rs:1682
 msgid "Quoted text removed"
 msgstr "引用文を削除しました"
 
-#: app/src/ui/composer/mod.rs:1677
+#: app/src/ui/composer/mod.rs:1683
 msgid "Forwarded message removed"
 msgstr "転送メッセージを削除しました"
 
-#: app/src/ui/composer/mod.rs:1793
+#: app/src/ui/composer/mod.rs:1799
 msgid "Sending from {address}"
 msgstr "{address} から送信"
 
-#: app/src/ui/composer/mod.rs:1799
+#: app/src/ui/composer/mod.rs:1805
 msgid "Could not make a masked address: {reason}"
 msgstr "マスクアドレスを作成できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:1868
+#: app/src/ui/composer/mod.rs:1874
 msgid "Scheduled to send {when}"
 msgstr "{when} に送信予定"
 
-#: app/src/ui/composer/mod.rs:1892 app/src/ui/composer/mod.rs:2460
+#: app/src/ui/composer/mod.rs:1898 app/src/ui/composer/mod.rs:2466
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "差出人を選び、使用可能なアドレスの接尾辞を入力してください。"
 
-#: app/src/ui/composer/mod.rs:2030
+#: app/src/ui/composer/mod.rs:2036
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "このメッセージへの返信は {sender} ではなく {address} に送られます。"
 
-#: app/src/ui/composer/mod.rs:2087 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2093 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "送信をキャンセル"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2163
 msgid "Its time has passed. Send it now or pick a new time."
 msgstr "予定の時刻を過ぎました。今すぐ送信するか、新しい時刻を選んでください。"
 
-#: app/src/ui/composer/mod.rs:2323 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2329 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "送信中…"
 
-#: app/src/ui/composer/mod.rs:2385
+#: app/src/ui/composer/mod.rs:2391
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: app/src/ui/composer/mod.rs:2387
+#: app/src/ui/composer/mod.rs:2393
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: app/src/ui/composer/mod.rs:2392
+#: app/src/ui/composer/mod.rs:2398
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: app/src/ui/composer/mod.rs:2393
+#: app/src/ui/composer/mod.rs:2399
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: app/src/ui/composer/mod.rs:2415
+#: app/src/ui/composer/mod.rs:2421
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: app/src/ui/composer/mod.rs:2417
+#: app/src/ui/composer/mod.rs:2423
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: app/src/ui/composer/mod.rs:2423
+#: app/src/ui/composer/mod.rs:2429
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: app/src/ui/composer/mod.rs:2439
+#: app/src/ui/composer/mod.rs:2445
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail の起動中にこの時刻に送信します。トレイでの動作中も送信します。"
 
-#: app/src/ui/composer/mod.rs:2440
+#: app/src/ui/composer/mod.rs:2446
 msgid "Schedule"
 msgstr "予約"
 
-#: app/src/ui/composer/mod.rs:2555
+#: app/src/ui/composer/mod.rs:2561
 msgid ""
 "Saved as a draft. Choose Send Later again to send it signed or encrypted."
 msgstr ""
 "下書きとして保存しました。署名または暗号化して送るには、もう一度「予約送信」"
 "を選んでください。"
 
-#: app/src/ui/composer/mod.rs:2560
+#: app/src/ui/composer/mod.rs:2566
 msgid "Draft saved, encrypted to your own key"
 msgstr "自分の鍵で暗号化して下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2562
+#: app/src/ui/composer/mod.rs:2568
 msgid "Draft saved"
 msgstr "下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2684
+#: app/src/ui/composer/mod.rs:2690
 msgid "Save as Draft?"
 msgstr "下書きとして保存しますか？"
 
-#: app/src/ui/composer/mod.rs:2688 app/src/ui/contacts/mod.rs:1692
+#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1692
 #: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "破棄"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Save Draft"
 msgstr "下書きを保存"
 
-#: app/src/ui/composer/mod.rs:2732
+#: app/src/ui/composer/mod.rs:2738
 msgid "Attach Files"
 msgstr "ファイルを添付"
 
-#: app/src/ui/composer/mod.rs:2783
+#: app/src/ui/composer/mod.rs:2789
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2788
+#: app/src/ui/composer/mod.rs:2794
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 個の添付ファイル"
 
-#: app/src/ui/composer/mod.rs:2829
+#: app/src/ui/composer/mod.rs:2835
 msgid "Open {file}"
 msgstr "{file}を開く"
 
-#: app/src/ui/composer/mod.rs:2882
+#: app/src/ui/composer/mod.rs:2888
 msgid "Reading {file}"
 msgstr "{file} を読み込み中"
 
-#: app/src/ui/composer/mod.rs:2907
+#: app/src/ui/composer/mod.rs:2913
 msgid "Default Font"
 msgstr "既定のフォント"
 
-#: app/src/ui/composer/mod.rs:2914 app/src/ui/preferences.rs:1006
+#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1006
 msgid "Font"
 msgstr "フォント"
 
-#: app/src/ui/composer/mod.rs:2926
+#: app/src/ui/composer/mod.rs:2932
 msgid "Default Size"
 msgstr "既定のサイズ"
 
-#: app/src/ui/composer/mod.rs:2929 app/src/ui/preferences.rs:983
+#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:983
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2937 app/src/ui/preferences.rs:1023
+#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1023
 msgid "Size"
 msgstr "サイズ"
 
-#: app/src/ui/composer/mod.rs:2953 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "太字（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2954 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2960 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2955
+#: app/src/ui/composer/mod.rs:2961
 msgid "Underline (Ctrl+U)"
 msgstr "下線（Ctrl+U）"
 
-#: app/src/ui/composer/mod.rs:2958
+#: app/src/ui/composer/mod.rs:2964
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2961
+#: app/src/ui/composer/mod.rs:2967
 msgid "Code (Ctrl+E)"
 msgstr "コード（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2982 app/src/ui/preferences.rs:1040
+#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1040
 msgid "Text Color"
 msgstr "文字色"
 
-#: app/src/ui/composer/mod.rs:2983
+#: app/src/ui/composer/mod.rs:2989
 msgid "Highlight Color"
 msgstr "ハイライトの色"
 
-#: app/src/ui/composer/mod.rs:3007 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3013 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "リンク（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:3017
+#: app/src/ui/composer/mod.rs:3023
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "箇条書き（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:3022
+#: app/src/ui/composer/mod.rs:3028
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "番号付きリスト（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:3027
+#: app/src/ui/composer/mod.rs:3033
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3049
 msgid "Align Left"
 msgstr "左揃え"
 
-#: app/src/ui/composer/mod.rs:3044
+#: app/src/ui/composer/mod.rs:3050
 msgid "Align Center"
 msgstr "中央揃え"
 
-#: app/src/ui/composer/mod.rs:3045
+#: app/src/ui/composer/mod.rs:3051
 msgid "Align Right"
 msgstr "右揃え"
 
-#: app/src/ui/composer/mod.rs:3046
+#: app/src/ui/composer/mod.rs:3052
 msgid "Justify"
 msgstr "両端揃え"
 
-#: app/src/ui/composer/mod.rs:3057 app/src/ui/composer/mod.rs:3061
+#: app/src/ui/composer/mod.rs:3063 app/src/ui/composer/mod.rs:3067
 msgid "Alignment"
 msgstr "配置"
 
-#: app/src/ui/composer/mod.rs:3072
+#: app/src/ui/composer/mod.rs:3078
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "画像を挿入（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:3082
+#: app/src/ui/composer/mod.rs:3088
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:3083
+#: app/src/ui/composer/mod.rs:3089
 msgid "Heading 1"
 msgstr "見出し 1"
 
-#: app/src/ui/composer/mod.rs:3084
+#: app/src/ui/composer/mod.rs:3090
 msgid "Heading 2"
 msgstr "見出し 2"
 
-#: app/src/ui/composer/mod.rs:3085
+#: app/src/ui/composer/mod.rs:3091
 msgid "Heading 3"
 msgstr "見出し 3"
 
-#: app/src/ui/composer/mod.rs:3086
+#: app/src/ui/composer/mod.rs:3092
 msgid "Code Block"
 msgstr "コードブロック"
 
-#: app/src/ui/composer/mod.rs:3100
+#: app/src/ui/composer/mod.rs:3106
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown を書式に変換"
 
-#: app/src/ui/composer/mod.rs:3104
+#: app/src/ui/composer/mod.rs:3110
 msgid "Clear Formatting"
 msgstr "書式をクリア"
 
-#: app/src/ui/composer/mod.rs:3110
+#: app/src/ui/composer/mod.rs:3116
 msgid "Write in Markdown"
 msgstr "Markdown で作成"
 
-#: app/src/ui/composer/mod.rs:3117 app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3123 app/src/ui/composer/mod.rs:3127
 msgid "More Formatting"
 msgstr "その他の書式"
 
-#: app/src/ui/composer/mod.rs:3179
+#: app/src/ui/composer/mod.rs:3185
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:3185 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3191 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "テキスト"
 
-#: app/src/ui/composer/mod.rs:3197
+#: app/src/ui/composer/mod.rs:3203
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:3233
+#: app/src/ui/composer/mod.rs:3239
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:3372
+#: app/src/ui/composer/mod.rs:3378
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:3373
+#: app/src/ui/composer/mod.rs:3379
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:3407
+#: app/src/ui/composer/mod.rs:3413
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:3463
+#: app/src/ui/composer/mod.rs:3469
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:3468
+#: app/src/ui/composer/mod.rs:3474
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3539 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3545 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "{file}を読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3641
+#: app/src/ui/composer/mod.rs:3647
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3697
+#: app/src/ui/composer/mod.rs:3703
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3699
+#: app/src/ui/composer/mod.rs:3705
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3727 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3733 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3736
+#: app/src/ui/composer/mod.rs:3742
 msgid "Template saved without its pictures"
 msgstr "画像なしでテンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3737
+#: app/src/ui/composer/mod.rs:3743
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3741
+#: app/src/ui/composer/mod.rs:3747
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3864
+#: app/src/ui/composer/mod.rs:3870
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3870
+#: app/src/ui/composer/mod.rs:3876
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3871
+#: app/src/ui/composer/mod.rs:3877
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3877 app/src/ui/composer/mod.rs:3881
+#: app/src/ui/composer/mod.rs:3883 app/src/ui/composer/mod.rs:3887
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: app/src/ui/composer/mod.rs:3943 app/src/ui/composer/mod.rs:3958
+#: app/src/ui/composer/mod.rs:3949 app/src/ui/composer/mod.rs:3964
 msgid "Yellow"
 msgstr "黄"
 
-#: app/src/ui/composer/mod.rs:3945
+#: app/src/ui/composer/mod.rs:3951
 msgid "Teal"
 msgstr "青緑"
 
-#: app/src/ui/composer/mod.rs:3947
+#: app/src/ui/composer/mod.rs:3953
 msgid "Pink"
 msgstr "ピンク"
 
-#: app/src/ui/composer/mod.rs:3948 app/src/ui/composer/mod.rs:3961
+#: app/src/ui/composer/mod.rs:3954 app/src/ui/composer/mod.rs:3967
 msgid "Purple"
 msgstr "紫"
 
-#: app/src/ui/composer/mod.rs:3949 app/src/ui/composer/mod.rs:3957
+#: app/src/ui/composer/mod.rs:3955 app/src/ui/composer/mod.rs:3963
 msgid "Orange"
 msgstr "オレンジ"
 
-#: app/src/ui/composer/mod.rs:3950 app/src/ui/composer/mod.rs:3955
+#: app/src/ui/composer/mod.rs:3956 app/src/ui/composer/mod.rs:3961
 msgid "Gray"
 msgstr "灰色"
 
-#: app/src/ui/composer/mod.rs:3954
+#: app/src/ui/composer/mod.rs:3960
 msgid "Black"
 msgstr "黒"
 
-#: app/src/ui/composer/mod.rs:4053 app/src/ui/composer/mod.rs:4056
+#: app/src/ui/composer/mod.rs:4059 app/src/ui/composer/mod.rs:4062
 msgid "No Color"
 msgstr "色なし"
 
-#: app/src/ui/composer/mod.rs:4185
+#: app/src/ui/composer/mod.rs:4191
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "下書きはこのコンピューターに保存するため、後でここで続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:4189
+#: app/src/ui/composer/mod.rs:4195
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "下書きは {provider} に保存するため、後でどの端末でも続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:4193
+#: app/src/ui/composer/mod.rs:4199
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "下書きはアカウントに保存するため、後でどの端末でも続きを書けます。"
