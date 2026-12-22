@@ -836,6 +836,9 @@ impl CalendarView {
     /// mail, the count of events waiting for an answer, and the rest when
     /// it next shows.
     pub fn reload(self: &Rc<Self>) {
+        // A computer that changed zone while this ran expands repeats in
+        // the zone it is in now.
+        mailrs_domain::calendar::local::refresh();
         if self.page.is_mapped() {
             self.run.reload();
         } else {
@@ -2294,7 +2297,7 @@ impl CalendarView {
         ids: &[String],
         on_undo: impl Fn() + 'static,
     ) -> bool {
-        self.batch.replace(Some((String::new(), Vec::new())));
+        let mut gone = Vec::new();
         for id in ids {
             let wanted = id.clone();
             let found = self
@@ -2310,31 +2313,67 @@ impl CalendarView {
                 end,
             };
             match self.editing(&o) {
-                draft::Editing::Whole | draft::Editing::Guest => {
-                    self.remove(&o).await;
-                }
+                draft::Editing::Whole | draft::Editing::Guest => gone.push(o),
                 draft::Editing::NeedsPermission => self.needs(Permission::Calendar, account_id),
                 draft::Editing::None => {}
             }
         }
-        let Some((said, held)) = self.batch.replace(None) else {
-            return false;
-        };
-        if held.is_empty() {
-            return false;
-        }
-        let said = match held.len() {
-            1 => said,
-            n => fill_plural(
+        let said = match gone.as_slice() {
+            [] => return false,
+            [one] => {
+                let said = match draft::limited(&one.event) {
+                    true => gettext("Removed “{title}” from your calendar"),
+                    false => gettext("Deleted “{title}”"),
+                };
+                fill(&said, &[("title", &one.event.title)])
+            }
+            many => fill_plural(
                 "Removed {count} events from your calendar",
                 "Removed {count} events from your calendar",
-                n,
-                &[("count", &n.to_string())],
+                many.len(),
+                &[("count", &many.len().to_string())],
             ),
         };
-        self.groups.borrow_mut().add(held.clone(), Rc::new(on_undo));
-        self.offer_undo_for(said, held);
-        true
+        // All of them are one held change, so one Undo brings them all back.
+        let copy = self.core.calendar_copy();
+        let choice = event_change::Choice {
+            scope: None,
+            notify: mailrs_domain::calendar::Notify::Nobody,
+        };
+        let written = self
+            .core
+            .call(async move {
+                copy.remove_all(account_id, &gone, choice, Undo::Offer)
+                    .await
+            })
+            .await;
+        match written {
+            Ok(Permitted::Done(event_change::Changed::Held(held))) => {
+                let id = self.holding.borrow_mut().hold(held);
+                self.groups
+                    .borrow_mut()
+                    .add(vec![id], Rc::new(on_undo));
+                self.reload();
+                self.offer_undo_for(said, vec![id]);
+                true
+            }
+            Ok(Permitted::Done(event_change::Changed::Queued(_))) => {
+                self.reload();
+                true
+            }
+            Ok(Permitted::NeedsPermission) => {
+                self.needs(Permission::Calendar, account_id);
+                false
+            }
+            Err(err) => {
+                self.say(&with_reason(
+                    &gettext("Could not delete the event: {reason}"),
+                    &err,
+                    &[],
+                ));
+                false
+            }
+        }
     }
 
     /// Moves the keyboard focus off `key`'s block, which a delete is about

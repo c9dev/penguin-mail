@@ -411,6 +411,45 @@ impl<A: Accounts> CalendarCopy<A> {
                 )
             }
         };
+        self.write_steps(account_id, steps, notify, undo).await
+    }
+
+    /// Takes every occurrence of `occurrences` off the calendar, held as one
+    /// change when `undo` offers it, so one Undo brings all of them back.
+    pub async fn remove_all(
+        &self,
+        account_id: AccountId,
+        occurrences: &[Occurrence],
+        choice: Choice,
+        undo: Undo,
+    ) -> Result<Permitted<Changed>, SyncError> {
+        let quiet = self.quiet_changes(account_id)?;
+        let mut steps = Vec::new();
+        for occurrence in occurrences {
+            self.must_be_writable(account_id, occurrence.event.calendar.clone())
+                .await?;
+            steps.extend(
+                self.delete_steps(account_id, occurrence, choice.scope)
+                    .await?,
+            );
+        }
+        let notify = forced(
+            occurrences.first().map(|o| &*o.event),
+            quiet,
+            choice.notify,
+        );
+        self.write_steps(account_id, steps, notify, undo).await
+    }
+
+    /// Writes `steps` as one change: held on its toast with
+    /// [`Undo::Offer`], queued at once with [`Undo::Skip`].
+    async fn write_steps(
+        &self,
+        account_id: AccountId,
+        steps: Vec<Step>,
+        notify: Notify,
+        undo: Undo,
+    ) -> Result<Permitted<Changed>, SyncError> {
         let written = match undo {
             Undo::Offer => self
                 .hold_with(account_id, steps, notify)

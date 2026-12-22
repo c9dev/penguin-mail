@@ -51,6 +51,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
 - The agenda keeps loading when a month has no events, so a trip four months away shows up, and Show in Calendar for an event on a hidden calendar no longer opens its popover later, over what you are doing.
 - Opening one moved date of a repeating event, such as a second Tuesday moved to a Thursday, and changing its title no longer rewrites the repeat rule for every date. On Windows and macOS the calendar reads the computer's time zone from the same place the rest of Penguin Mail does, and after the computer changes zone repeats with no zone follow it without a restart.
+- Removing the events of a cancelled trip from its card and pressing Undo brings back every event, not only the last, and the booking stays filed when nothing was removed.
 
 ## 1.1.2 (2026-12-20)
 
