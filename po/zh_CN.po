@@ -9838,7 +9838,7 @@ msgstr "移到抄送"
 msgid "Move to Bcc"
 msgstr "移到密送"
 
-#: client/src/compose.rs:714 client/src/compose.rs:4080
+#: client/src/compose.rs:714 client/src/compose.rs:4095
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
@@ -9846,7 +9846,7 @@ msgstr "请至少添加一位收件人。"
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: client/src/compose.rs:949 client/src/compose.rs:4086
+#: client/src/compose.rs:949 client/src/compose.rs:4101
 msgid "Choose a time in the future"
 msgstr "请选择未来的时间"
 
@@ -15770,13 +15770,13 @@ msgstr "移除字段"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "意大利语"
@@ -15894,7 +15894,7 @@ msgstr "添加共享邮箱"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隐藏空间警告至下次启动"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:321
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account} 的签名"

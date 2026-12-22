@@ -165,7 +165,8 @@ private struct AccountDetails: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(page.signatureTitle).font(.headline)
-                SignatureEditor(text: $signature, label: fill(tr("Signature for {account}"), page.email))
+                SignatureEditor(
+                    text: $signature, label: fill(tr("Signature for {account}"), page.email), email: page.email)
                 Text(page.signatureHelp).font(.callout).foregroundStyle(.secondary)
             }
             SendersSection(model: model, page: page)

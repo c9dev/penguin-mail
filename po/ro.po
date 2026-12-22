@@ -10349,7 +10349,7 @@ msgstr "Mută în Cc"
 msgid "Move to Bcc"
 msgstr "Mută în Bcc"
 
-#: client/src/compose.rs:714 client/src/compose.rs:4080
+#: client/src/compose.rs:714 client/src/compose.rs:4095
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -10357,7 +10357,7 @@ msgstr "Adăugați cel puțin un destinatar."
 msgid "“{address}” is not an email address."
 msgstr "„{address}” nu este o adresă de e-mail."
 
-#: client/src/compose.rs:949 client/src/compose.rs:4086
+#: client/src/compose.rs:949 client/src/compose.rs:4101
 msgid "Choose a time in the future"
 msgstr "Alegeți un moment din viitor"
 
@@ -16728,13 +16728,13 @@ msgstr "Elimină câmpul"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "Italiană"
@@ -16854,7 +16854,7 @@ msgstr "Adaugă o cutie poștală partajată"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ascunde avertismentul de stocare până la următoarea pornire"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:321
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Semnătura pentru {account}"

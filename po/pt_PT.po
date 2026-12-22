@@ -10249,7 +10249,7 @@ msgstr "Mover para Cc"
 msgid "Move to Bcc"
 msgstr "Mover para Bcc"
 
-#: client/src/compose.rs:714 client/src/compose.rs:4080
+#: client/src/compose.rs:714 client/src/compose.rs:4095
 msgid "Add at least one recipient."
 msgstr "Adicione pelo menos um destinatário."
 
@@ -10257,7 +10257,7 @@ msgstr "Adicione pelo menos um destinatário."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” não é um endereço de e-mail."
 
-#: client/src/compose.rs:949 client/src/compose.rs:4086
+#: client/src/compose.rs:949 client/src/compose.rs:4101
 msgid "Choose a time in the future"
 msgstr "Escolha uma hora no futuro"
 
@@ -16498,13 +16498,13 @@ msgstr "Campos do cabeçalho"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Negrito"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Itálico"
 
@@ -16603,7 +16603,7 @@ msgstr "Adicionar caixa de correio partilhada…"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ocultar o aviso de espaço até ao próximo arranque"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:321
 msgid "Edit Servers for {account}"
 msgstr "Editar servidores de {account}"
 

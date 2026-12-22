@@ -10325,7 +10325,7 @@ msgstr "Переместить в «Копия»"
 msgid "Move to Bcc"
 msgstr "Переместить в «Скрытая копия»"
 
-#: client/src/compose.rs:714 client/src/compose.rs:4080
+#: client/src/compose.rs:714 client/src/compose.rs:4095
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
@@ -10333,7 +10333,7 @@ msgstr "Добавьте хотя бы одного получателя."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не является адресом электронной почты."
 
-#: client/src/compose.rs:949 client/src/compose.rs:4086
+#: client/src/compose.rs:949 client/src/compose.rs:4101
 msgid "Choose a time in the future"
 msgstr "Выберите время в будущем"
 
@@ -16654,13 +16654,13 @@ msgstr "Удалить поле"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:18
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:19
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:19
-#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:20
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "Итальянский"
@@ -16780,7 +16780,7 @@ msgstr "Добавить общий почтовый ящик"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Скрыть предупреждение о хранилище до следующего запуска"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:320
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:321
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "Подпись для {account}"

@@ -42,4 +42,11 @@ import Testing
         let marked = SignatureMarking.apply(.bold, to: text, selection: range(text, 0, 8))
         #expect(marked.text == "Jane")
     }
+
+    @Test func thePreviewShowsTheSignatureAsItGoesOut() {
+        let page = signaturePreviewPage(template: "**Dana**\n<email>", email: "dana@example.com", dark: false)
+        #expect(page.contains("<strong>Dana</strong>"))
+        #expect(page.contains("dana@example.com"))
+        #expect(page.contains("script-src 'none'"))
+    }
 }

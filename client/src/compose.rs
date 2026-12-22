@@ -1970,6 +1970,13 @@ pub fn signature_html(template: &str, email: &str) -> String {
     html_to_send(&markdown, None, None, html.as_ref(), false)
 }
 
+/// The sealed page a signature box's Preview shows: what `template` makes
+/// for `email`, as [`signature_html`] puts it under a message, drawn dark
+/// when the app is. `title` is the name a screen reader gives the page.
+pub fn signature_preview_page(title: &str, template: &str, email: &str, dark: bool) -> String {
+    preview_page(title, &signature_html(template, email), dark)
+}
+
 /// `html` with every `cid:` address of `parts` swapped for the part's data
 /// as a `data:` URI, for a page that shows the message without its parts.
 pub fn with_parts_as_data(mut html: String, parts: &[OutgoingAttachment]) -> String {
@@ -3977,6 +3984,14 @@ mod tests {
             !signature_html("", email).contains("<p"),
             "an empty signature shows nothing"
         );
+    }
+
+    #[test]
+    fn a_signature_preview_is_a_sealed_page() {
+        let page = signature_preview_page("Preview", "**Jane Doe**", "jane@example.com", true);
+        assert!(page.contains("<strong>Jane Doe</strong>"), "{page}");
+        assert!(page.contains("script-src 'none'"), "{page}");
+        assert!(page.contains("Preview"), "{page}");
     }
 
     #[test]

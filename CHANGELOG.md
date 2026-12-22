@@ -18,7 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
-- In the Mac app's Settings > Accounts, the signature boxes have Bold, Italic and Link buttons, with Command-B, Command-I and Command-K, that write the Markdown or HTML marks around the selected words.
+- In the Mac app's Settings > Accounts, the signature boxes have Bold, Italic and Link buttons, with Command-B, Command-I and Command-K, that write the Markdown or HTML marks around the selected words, and Preview shows the signature as messages carry it.
 - The Mac app's Settings > Writing has the Signature Separator switch, which puts a "-- " line above your signature.
 - In the Mac app's Settings > Accounts, each account can choose the calendar for invitations you accept and where new contacts are saved, and Find Again looks for its calendar, contacts and rules servers once more.
 - Trashing a conversation from a smart mailbox in the Mac app asks whether its matching sent messages go to the Trash too, so it leaves the smart mailbox, with Don't Ask Again for that smart mailbox.

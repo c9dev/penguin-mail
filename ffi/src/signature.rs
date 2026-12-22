@@ -1,6 +1,8 @@
-//! The signature box's helpers: the marks Bold, Italic and Link write.
+//! The signature box's helpers: the marks Bold, Italic and Link write, and
+//! the page its Preview shows.
 
 use mailrs_client::compose::signature_marks::{self, Mark};
+use mailrs_domain::translate::gettext;
 
 /// What a signature button or shortcut makes of the selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -41,4 +43,12 @@ pub fn mark_signature(text: String, start: u32, end: u32, mark: SignatureMark) -
         start: count(marked.selection.start),
         end: count(marked.selection.end),
     }
+}
+
+/// The sealed page a signature box's Preview shows: the signature
+/// `template` makes for `email` as a message carries it, drawn dark when
+/// the app is. It runs no script and loads nothing.
+#[uniffi::export]
+pub fn signature_preview_page(template: String, email: String, dark: bool) -> String {
+    mailrs_client::compose::signature_preview_page(&gettext("Preview"), &template, &email, dark)
 }

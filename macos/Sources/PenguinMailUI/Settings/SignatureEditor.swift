@@ -5,27 +5,51 @@ import SwiftUI
 /// A signature box with Bold, Italic and Link over it. The box holds
 /// Markdown or HTML as text, and Rust's `markSignature` writes the marks
 /// around the selection, so they match the GTK app's. Command-B, Command-I
-/// and Command-K do the same while the box has the focus.
+/// and Command-K do the same while the box has the focus. Preview shows the
+/// signature as it goes out from `email` in place of the text, on the
+/// sealed page the composer's Preview uses.
 struct SignatureEditor: View {
     @Binding var text: String
     let label: String
+    let email: String
     var minHeight: CGFloat = 70
     @State private var selection: TextSelection?
+    @State private var previewing = false
     @FocusState private var focused: Bool
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 2) {
-                markButton(.bold, title: tr("Bold"), symbol: "bold", key: "b")
-                markButton(.italic, title: tr("Italic"), symbol: "italic", key: "i")
-                markButton(.link, title: tr("Link"), symbol: "link", key: "k")
+                Group {
+                    markButton(.bold, title: tr("Bold"), symbol: "bold", key: "b")
+                    markButton(.italic, title: tr("Italic"), symbol: "italic", key: "i")
+                    markButton(.link, title: tr("Link"), symbol: "link", key: "k")
+                }
+                // The marks work on the text, which the preview hides.
+                .disabled(previewing)
+                Spacer()
+                Toggle(tr("Preview"), isOn: $previewing)
+                    .toggleStyle(.button)
+                    .buttonStyle(.borderless)
+                    .help(tr("Preview"))
             }
-            TextEditor(text: $text, selection: $selection)
-                .focused($focused)
-                .frame(minHeight: minHeight)
-                .border(.separator)
-                .accessibilityLabel(label)
+            if previewing {
+                PreviewPane(page: signaturePreviewPage(template: text, email: email, dark: colorScheme == .dark))
+                    .frame(minHeight: minHeight)
+                    .border(.separator)
+            } else {
+                TextEditor(text: $text, selection: $selection)
+                    .focused($focused)
+                    .frame(minHeight: minHeight)
+                    .border(.separator)
+                    .accessibilityLabel(label)
+            }
         }
+        // New text while the preview shows, as from an import, would leave
+        // a stale page: show the text instead.
+        .onChange(of: text) { previewing = false }
+        .onChange(of: previewing) { _, on in if !on { focused = true } }
     }
 
     private func markButton(_ mark: SignatureMark, title: String, symbol: String, key: KeyEquivalent)

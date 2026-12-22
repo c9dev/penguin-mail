@@ -133,7 +133,9 @@ struct SettingsRenderTests {
 
     @Test func theSignatureBoxDrawsItsButtons() throws {
         try render(
-            SignatureEditor(text: .constant("**Dana** Scully"), label: "Signature").padding(),
+            SignatureEditor(
+                text: .constant("**Dana** Scully"), label: "Signature", email: "dana@example.com"
+            ).padding(),
             named: "settings-signature", size: CGSize(width: 420, height: 160))
     }
 

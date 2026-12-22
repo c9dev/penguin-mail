@@ -1,7 +1,7 @@
-//! The signature box's Bold, Italic and Link through the ffi, as the Mac's
-//! Settings call them.
+//! The signature box's Bold, Italic, Link and Preview through the ffi, as
+//! the Mac's Settings call them.
 
-use mailrs_ffi::{SignatureMark, mark_signature};
+use mailrs_ffi::{SignatureMark, mark_signature, signature_preview_page};
 
 #[test]
 fn bold_goes_around_the_selection_in_markdown() {
@@ -24,4 +24,16 @@ fn an_html_signature_gets_tags_and_a_link_selects_its_address() {
     assert_eq!((marked.start, marked.end), (12, 20));
     let italic = mark_signature("<p>site</p>".into(), 3, 7, SignatureMark::Italic);
     assert_eq!(italic.text, "<p><i>site</i></p>");
+}
+
+#[test]
+fn the_preview_fills_in_the_address_and_runs_no_script() {
+    let page = signature_preview_page(
+        "**Jane Doe**\n<email>".into(),
+        "jane@example.com".into(),
+        false,
+    );
+    assert!(page.contains("<strong>Jane Doe</strong>"), "{page}");
+    assert!(page.contains("jane@example.com"), "{page}");
+    assert!(page.contains("script-src 'none'"), "{page}");
 }

@@ -138,7 +138,7 @@ pub use commands::{
 pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
-pub use signature::{MarkedSignature, SignatureMark, mark_signature};
+pub use signature::{MarkedSignature, SignatureMark, mark_signature, signature_preview_page};
 pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use protection::{ProtectionData, ProtectionShield};
