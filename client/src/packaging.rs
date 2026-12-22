@@ -73,7 +73,7 @@ pub enum UpdatedBy {
     Deb,
     Dnf,
     Pacman,
-    Flathub,
+    Flatpak,
     SnapStore,
     Nix,
     AppImage,
@@ -112,7 +112,7 @@ impl Packaging {
             Packaging::Debian => (Some(UpdatedBy::Deb), None),
             Packaging::Rpm => (Some(UpdatedBy::Dnf), None),
             Packaging::Arch => (Some(UpdatedBy::Pacman), None),
-            Packaging::Flatpak => (Some(UpdatedBy::Flathub), Some("Flatpak")),
+            Packaging::Flatpak => (Some(UpdatedBy::Flatpak), Some("Flatpak")),
             Packaging::Snap => (Some(UpdatedBy::SnapStore), Some("Snap")),
             Packaging::Nix => (Some(UpdatedBy::Nix), None),
             Packaging::AppImage => (Some(UpdatedBy::AppImage), None),
@@ -150,7 +150,7 @@ impl UpdatedBy {
             UpdatedBy::Deb => gettext("Download a new .deb to update"),
             UpdatedBy::Dnf => gettext("Updates come from dnf"),
             UpdatedBy::Pacman => gettext("Updates come from pacman"),
-            UpdatedBy::Flathub => gettext("Updates come from Flathub"),
+            UpdatedBy::Flatpak => gettext("Updates come from Flatpak"),
             UpdatedBy::SnapStore => gettext("Updates come from the Snap Store"),
             UpdatedBy::Nix => gettext("Updates come from Nix"),
             UpdatedBy::AppImage => gettext("Download a new AppImage to update"),
@@ -167,7 +167,7 @@ mod tests {
         assert_eq!(Packaging::Rpm.updated_by(), Some(UpdatedBy::Dnf));
         assert_eq!(Packaging::Debian.updated_by(), Some(UpdatedBy::Deb));
         assert_eq!(Packaging::Arch.updated_by(), Some(UpdatedBy::Pacman));
-        assert_eq!(Packaging::Flatpak.updated_by(), Some(UpdatedBy::Flathub));
+        assert_eq!(Packaging::Flatpak.updated_by(), Some(UpdatedBy::Flatpak));
         assert_eq!(Packaging::Snap.updated_by(), Some(UpdatedBy::SnapStore));
         assert_eq!(Packaging::Native.updated_by(), None);
     }
@@ -210,7 +210,7 @@ mod tests {
     fn each_updater_names_itself() {
         assert_eq!(UpdatedBy::Dnf.line(), "Updates come from dnf");
         assert_eq!(UpdatedBy::Pacman.line(), "Updates come from pacman");
-        assert_eq!(UpdatedBy::Flathub.line(), "Updates come from Flathub");
+        assert_eq!(UpdatedBy::Flatpak.line(), "Updates come from Flatpak");
         assert_eq!(
             UpdatedBy::SnapStore.line(),
             "Updates come from the Snap Store"

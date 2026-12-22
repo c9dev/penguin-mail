@@ -126,19 +126,28 @@ fn no_unix_sockets() -> Vec<u8> {
     const ARCH: (u32, u32) = (0, 0);
     const LOAD: u16 = 0x20;
     const JEQ: u16 = 0x15;
+    const JGE: u16 = 0x35;
     const RET: u16 = 0x06;
     const ALLOW: u32 = 0x7fff_0000;
     const ERRNO: u32 = 0x0005_0000;
     const EPERM: u32 = 1;
     const EACCES: u32 = 13;
     const AF_UNIX: u32 = 1;
+    // x86-64 kernels may take a second set of numbers, `socket` among them,
+    // with this bit set.
+    const X32: u32 = 0x4000_0000;
+    // `io_uring_setup`, the same number on both: a ring opens and connects
+    // sockets with no system call this filter sees.
+    const IO_URING: u32 = 425;
     // Each line is a `struct sock_filter`: code, jump if true, jump if
     // false, and a constant.
-    let program: [(u16, u8, u8, u32); 9] = [
+    let program: [(u16, u8, u8, u32); 11] = [
         (LOAD, 0, 0, 4),             // the architecture
         (JEQ, 1, 0, ARCH.0),         // ours: go on
         (RET, 0, 0, ERRNO | EPERM),  // another: refuse
         (LOAD, 0, 0, 0),             // the system call
+        (JGE, 4, 0, X32),            // the second set: refuse
+        (JEQ, 3, 0, IO_URING),       // a ring: refuse
         (JEQ, 0, 3, ARCH.1),         // `socket`: look at its domain
         (LOAD, 0, 0, 16),            // its first argument
         (JEQ, 0, 1, AF_UNIX),        // a Unix socket

@@ -14422,8 +14422,8 @@ msgid "Updates come from pacman"
 msgstr "Οι ενημερώσεις έρχονται από το pacman"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Οι ενημερώσεις έρχονται από το Flathub"
+msgid "Updates come from Flatpak"
+msgstr "Οι ενημερώσεις έρχονται από το Flatpak"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

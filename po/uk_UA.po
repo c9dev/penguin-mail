@@ -14313,8 +14313,8 @@ msgid "Updates come from pacman"
 msgstr "Оновлення надходять через pacman"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Оновлення надходять із Flathub"
+msgid "Updates come from Flatpak"
+msgstr "Оновлення надходять із Flatpak"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

@@ -626,7 +626,8 @@ async fn a_skill_with_the_network_cannot_reach_an_abstract_socket() {
     };
     let script = format!(
         "python3 -c \"import socket; s = socket.socket(socket.AF_UNIX); s.connect('\\0{name}'); print('con' + 'nected')\" 2>&1; \
-         python3 -c \"import socket; socket.socketpair(); print('pair')\""
+         python3 -c \"import socket; socket.socketpair(); print('pair')\"; \
+         python3 -c \"import ctypes; c = ctypes.CDLL(None, use_errno=True); p = ctypes.create_string_buffer(120); print('ring', c.syscall(425, 1, p), ctypes.get_errno())\""
     );
     let run = sandbox::run(&jail, &script, None, Limits::DEFAULT)
         .await
@@ -635,6 +636,11 @@ async fn a_skill_with_the_network_cannot_reach_an_abstract_socket() {
     assert!(
         run.output.contains("pair"),
         "socketpair stays: {}",
+        run.output
+    );
+    assert!(
+        run.output.contains("ring -1 13"),
+        "a ring would open sockets unseen: {}",
         run.output
     );
 }

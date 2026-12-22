@@ -14192,8 +14192,8 @@ msgid "Updates come from pacman"
 msgstr "As atualizações chegam pelo pacman"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "As atualizações chegam pelo Flathub"
+msgid "Updates come from Flatpak"
+msgstr "As atualizações chegam pelo Flatpak"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

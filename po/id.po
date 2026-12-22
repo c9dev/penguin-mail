@@ -14130,8 +14130,8 @@ msgid "Updates come from pacman"
 msgstr "Pembaruan berasal dari pacman"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Pembaruan berasal dari Flathub"
+msgid "Updates come from Flatpak"
+msgstr "Pembaruan berasal dari Flatpak"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

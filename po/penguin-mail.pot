@@ -13341,7 +13341,7 @@ msgid "Updates come from pacman"
 msgstr ""
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
+msgid "Updates come from Flatpak"
 msgstr ""
 
 #: client/src/packaging.rs:154

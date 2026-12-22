@@ -13523,8 +13523,8 @@ msgid "Updates come from pacman"
 msgstr "由 pacman 提供更新"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "由 Flathub 提供更新"
+msgid "Updates come from Flatpak"
+msgstr "由 Flatpak 提供更新"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

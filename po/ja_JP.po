@@ -13881,8 +13881,8 @@ msgid "Updates come from pacman"
 msgstr "pacman で更新します"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Flathub で更新します"
+msgid "Updates come from Flatpak"
+msgstr "Flatpak で更新します"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

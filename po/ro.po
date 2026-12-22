@@ -14388,8 +14388,8 @@ msgid "Updates come from pacman"
 msgstr "Actualizările vin prin pacman"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Actualizările vin din Flathub"
+msgid "Updates come from Flatpak"
+msgstr "Actualizările vin din Flatpak"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

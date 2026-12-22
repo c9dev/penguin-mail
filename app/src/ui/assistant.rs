@@ -766,11 +766,13 @@ impl AssistantPane {
                 .margin_bottom(8)
                 .build(),
         );
-        let buttons = gtk::Box::builder()
-            .spacing(8)
-            .halign(gtk::Align::End)
-            .margin_bottom(12)
+        let buttons = adw::WrapBox::builder()
+            .child_spacing(8)
+            .line_spacing(8)
+            .align(1.0)
+            .margin_start(12)
             .margin_end(12)
+            .margin_bottom(12)
             .build();
         let deny = gtk::Button::with_label(&gettext("Don't Allow"));
         let allow = gtk::Button::builder()

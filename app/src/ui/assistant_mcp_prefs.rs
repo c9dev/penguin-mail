@@ -1,7 +1,7 @@
 //! Preferences → AI → MCP Servers: the servers whose tools the assistant
 //! may use, each with how it connects, how it stands, and a switch.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -215,12 +215,15 @@ impl List {
         editor(&app, &dialog, saved, move |was, server, token| {
             let Some(list) = weak.upgrade() else { return };
             let key = server.token_key();
-            if let Some(old) = was.as_ref().filter(|old| old.name != server.name) {
-                assistant::save_key(&old.token_key(), "");
-            }
-            match (&server.transport, token) {
-                (McpTransport::Http { .. }, Some(token)) => assistant::save_key(&key, &token),
-                _ => assistant::save_key(&key, ""),
+            let remote = matches!(server.transport, McpTransport::Http { .. });
+            // With no token to save, the one in the keyring could not be
+            // read, so it stays where it is.
+            if token.is_some() || !remote {
+                if let Some(old) = was.as_ref().filter(|old| old.name != server.name) {
+                    assistant::save_key(&old.token_key(), "");
+                }
+                let token = token.filter(|_| remote).unwrap_or_default();
+                assistant::save_key(&key, &token);
             }
             let name = server.name.clone();
             list.change(Change::SaveMcpServer {
@@ -254,7 +257,8 @@ fn status_text(status: &Status) -> String {
 }
 
 /// The Add Server and Edit dialog. `on_save` gets the server as it was, the
-/// server as saved, and the token typed for a URL.
+/// server as saved, and the token for a URL: empty to have none, `None` when
+/// the saved one could not be read and nothing was typed.
 fn editor(
     app: &Rc<App>,
     parent: &adw::ToastOverlay,
@@ -354,12 +358,14 @@ fn editor(
     // The keyring can keep the GTK thread waiting, so the saved token
     // arrives when it arrives. Save stays off until it has, since an empty
     // field saves as "no token" and would erase the one kept.
+    let unread = Rc::new(Cell::new(false));
     if let Some(server) = saved
         .as_ref()
         .filter(|s| matches!(s.transport, McpTransport::Http { .. }))
     {
         save.set_sensitive(false);
         let (key, token, save) = (server.token_key(), token.clone(), save.clone());
+        let unread = Rc::clone(&unread);
         let app = Rc::clone(app);
         glib::spawn_future_local(async move {
             let found = app
@@ -370,10 +376,10 @@ fn editor(
                         .map_err(anyhow::Error::from)
                 })
                 .await;
-            if let Ok(Some(saved)) = found
-                && token.text().is_empty()
-            {
-                token.set_text(&saved);
+            match found {
+                Ok(Some(saved)) if token.text().is_empty() => token.set_text(&saved),
+                Ok(Some(_)) => {}
+                _ => unread.set(true),
             }
             save.set_sensitive(true);
         });
@@ -393,6 +399,7 @@ fn editor(
 
     // Reads the dialog into a server, or says what is missing.
     let read = {
+        let unread = Rc::clone(&unread);
         let (app, name, kind, command, url, token) = (
             Rc::downgrade(app),
             name.clone(),
@@ -436,7 +443,8 @@ fn editor(
                     env: line.env,
                 }
             };
-            let token = Some(token.text().trim().to_string()).filter(|t| !t.is_empty());
+            let token =
+                Some(token.text().trim().to_string()).filter(|t| !(t.is_empty() && unread.get()));
             let server = McpServer {
                 name: typed,
                 enabled: saved.as_ref().is_none_or(|s| s.enabled),
@@ -465,7 +473,10 @@ fn editor(
         glib::spawn_future_local(async move {
             let status = app
                 .core
-                .call(async move { Ok::<_, anyhow::Error>(registry().test(server, token).await) })
+                .call(async move {
+                    let token = token.filter(|t| !t.is_empty());
+                    Ok::<_, anyhow::Error>(registry().test(server, token).await)
+                })
                 .await
                 .unwrap_or_else(|err| Status::Failed(err.to_string()));
             button.set_sensitive(true);

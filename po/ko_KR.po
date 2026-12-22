@@ -13789,8 +13789,8 @@ msgid "Updates come from pacman"
 msgstr "pacman에서 업데이트를 제공합니다"
 
 #: client/src/packaging.rs:153
-msgid "Updates come from Flathub"
-msgstr "Flathub에서 업데이트를 제공합니다"
+msgid "Updates come from Flatpak"
+msgstr "Flatpak에서 업데이트를 제공합니다"
 
 #: client/src/packaging.rs:154
 msgid "Updates come from the Snap Store"

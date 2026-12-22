@@ -311,10 +311,12 @@ async fn read_stream(
     let mut content = String::new();
     let mut reasoning_content = String::new();
     let mut finish: Option<String> = None;
+    let mut done = false;
     let mut tags = ThinkTags::default();
     let mut calls: BTreeMap<u64, PendingCall> = BTreeMap::new();
     while let Some(event) = sse.next().await? {
         if event.data.trim() == "[DONE]" {
+            done = true;
             break;
         }
         let chunk: Value = serde_json::from_str(&event.data)
@@ -381,12 +383,13 @@ async fn read_stream(
                 "the provider's content filter stopped the reply before it finished".to_string(),
             ));
         }
-        None => {
+        // Some local servers end with `[DONE]` and give no reason.
+        None if !done => {
             return Err(AiError::Api(
                 "the connection closed before the reply finished".to_string(),
             ));
         }
-        Some(_) => {}
+        _ => {}
     }
     Ok(Reply {
         content,
