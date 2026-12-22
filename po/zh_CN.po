@@ -1283,19 +1283,19 @@ msgid "Manage in Preferences"
 msgstr "在首选项中管理"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:923
+#: app/src/ui/assistant_prefs.rs:935
 msgid "Search models"
 msgstr "搜索模型"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:952
 msgid "Asking for the model list…"
 msgstr "正在查找模型列表…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:876
 msgid "Claude Code's own default"
 msgstr "Claude Code 内置默认模型"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:879
 msgid "{tool}'s own default"
 msgstr "{tool} 自身的默认值"
 
@@ -1430,7 +1430,7 @@ msgstr "Bearer 令牌（可选）"
 msgid "Test the Server"
 msgstr "测试服务器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:611
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "测试"
@@ -1607,43 +1607,47 @@ msgstr "提供商"
 msgid "Uses your Claude subscription through {path}"
 msgstr "通过 {path} 使用 Claude 订阅"
 
-#: app/src/ui/assistant_prefs.rs:184
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr "找不到。请安装 Claude Code，并运行一次 claude 以登录。"
+#: app/src/ui/assistant_prefs.rs:189
+msgid "Set Up Claude Code in the Snap"
+msgstr "在 snap 中设置 Claude Code"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
+#: app/src/ui/assistant_prefs.rs:193
+msgid "Open Guide"
+msgstr "打开指南"
+
+#: app/src/ui/assistant_prefs.rs:235 app/src/ui/assistant_prefs.rs:320
 msgid "Removed the key"
 msgstr "已移除密钥"
 
-#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
+#: app/src/ui/assistant_prefs.rs:237 app/src/ui/assistant_prefs.rs:322
 msgid "Saved in the keyring"
 msgstr "已保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:244 app/src/ui/assistant_prefs.rs:565
 msgid "Key saved in the keyring"
 msgstr "已将密钥保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
+#: app/src/ui/assistant_prefs.rs:246 app/src/ui/assistant_prefs.rs:572
 msgid "No key saved"
 msgstr "尚未保存密钥"
 
-#: app/src/ui/assistant_prefs.rs:248
+#: app/src/ui/assistant_prefs.rs:260
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API 密钥（已保存）"
 
-#: app/src/ui/assistant_prefs.rs:252
+#: app/src/ui/assistant_prefs.rs:264
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:254
+#: app/src/ui/assistant_prefs.rs:266
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "每项功能会将读取的内容发送至为该功能选择的模型。"
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:339
 msgid "Reasoning"
 msgstr "推理"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:341
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1652,46 +1656,46 @@ msgstr ""
 "请支持的模型在回答前先思考。关闭后回复可能更快。开启时，Claude Code 按其自身"
 "设置进行思考。其他编程工具始终使用各自的设置。"
 
-#: app/src/ui/assistant_prefs.rs:336
+#: app/src/ui/assistant_prefs.rs:348
 msgid "Assistant Chats"
 msgstr "助手对话"
 
-#: app/src/ui/assistant_prefs.rs:341
+#: app/src/ui/assistant_prefs.rs:353
 msgid "Email Translations"
 msgstr "邮件翻译"
 
-#: app/src/ui/assistant_prefs.rs:346
+#: app/src/ui/assistant_prefs.rs:358
 msgid "Reading Bookings"
 msgstr "读取预订"
 
-#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:934
+#: app/src/ui/assistant_prefs.rs:375 app/src/ui/conversation.rs:934
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "对话"
 
-#: app/src/ui/assistant_prefs.rs:366
+#: app/src/ui/assistant_prefs.rs:378
 msgid "Show Details Expanded"
 msgstr "展开详细信息"
 
-#: app/src/ui/assistant_prefs.rs:368
+#: app/src/ui/assistant_prefs.rs:380
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "显示模型的思考过程及运行的每个工具时，自动展开内容"
 
-#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:395 app/src/ui/assistant_prefs.rs:401
 msgid "Model Requests per Answer"
 msgstr "每次回答的模型请求数"
 
-#: app/src/ui/assistant_prefs.rs:385
+#: app/src/ui/assistant_prefs.rs:397
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
 msgstr "助手放弃前，每轮可请求模型的次数。每次运行工具计为一次请求。"
 
-#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
+#: app/src/ui/assistant_prefs.rs:426 app/src/ui/assistant_prefs.rs:447
 msgid "AI Language"
 msgstr "AI 语言"
 
-#: app/src/ui/assistant_prefs.rs:416
+#: app/src/ui/assistant_prefs.rs:428
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -1700,103 +1704,107 @@ msgstr ""
 "助手回答、摘要及翻译使用的语言。除非另有要求，邮件回复与草稿会沿用往来邮件的"
 "语言。"
 
-#: app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:433
 msgid "Same as Interface"
 msgstr "与界面相同"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Other…"
 msgstr "其他…"
 
-#: app/src/ui/assistant_prefs.rs:440
+#: app/src/ui/assistant_prefs.rs:452
 msgid "Language Name"
 msgstr "语言名称"
 
-#: app/src/ui/assistant_prefs.rs:469
+#: app/src/ui/assistant_prefs.rs:481
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
 msgstr "请输入最多 80 个字符的语言名称，可使用字母、空格、连字符、撇号或括号。"
 
-#: app/src/ui/assistant_prefs.rs:487
+#: app/src/ui/assistant_prefs.rs:499
 msgid "Always Allowed"
 msgstr "始终允许"
 
-#: app/src/ui/assistant_prefs.rs:489
+#: app/src/ui/assistant_prefs.rs:501
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "无须询问即可运行的外部工具。移除工具后，下次运行前会再次询问。"
 
-#: app/src/ui/assistant_prefs.rs:505
+#: app/src/ui/assistant_prefs.rs:517
 msgid "Ask Again"
 msgstr "再次询问"
 
-#: app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:521
 msgid "Ask again before {tool}"
 msgstr "运行 {tool} 前再次询问"
 
-#: app/src/ui/assistant_prefs.rs:531
+#: app/src/ui/assistant_prefs.rs:543
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr "未找到。请安装 {tool}，并运行 {command} 登录。"
 
-#: app/src/ui/assistant_prefs.rs:536
+#: app/src/ui/assistant_prefs.rs:548
 msgid "Uses your {tool} login through {path}"
 msgstr "通过 {path} 使用你的 {tool} 登录"
 
-#: app/src/ui/assistant_prefs.rs:556
+#: app/src/ui/assistant_prefs.rs:568
 msgid "Using the key in {variable}"
 msgstr "正在使用 {variable} 中的密钥"
 
-#: app/src/ui/assistant_prefs.rs:567
+#: app/src/ui/assistant_prefs.rs:579
 msgid "{provider} API Key"
 msgstr "{provider} API 密钥"
 
-#: app/src/ui/assistant_prefs.rs:572
+#: app/src/ui/assistant_prefs.rs:584
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API 密钥（已保存）"
 
-#: app/src/ui/assistant_prefs.rs:603
+#: app/src/ui/assistant_prefs.rs:615
 msgid "Test the Connection"
 msgstr "测试连接"
 
-#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:642 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "未响应：{reason}"
 
-#: app/src/ui/assistant_prefs.rs:701
+#: app/src/ui/assistant_prefs.rs:713
 msgid "Connection"
 msgstr "连接"
 
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:891
 msgid "Model"
 msgstr "模型"
 
-#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
+#: app/src/ui/assistant_prefs.rs:910 app/src/ui/assistant_prefs.rs:914
 msgid "Models You Can Use"
 msgstr "可用的模型"
 
-#: app/src/ui/assistant_prefs.rs:1056
+#: app/src/ui/assistant_prefs.rs:1068
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "此服务商未列出模型。请在输入框中输入名称。"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "alias"
 msgstr "别名"
 
-#: app/src/ui/assistant_prefs.rs:1133
+#: app/src/ui/assistant_prefs.rs:1145
 msgid "Found on This Computer"
 msgstr "在此电脑上找到"
 
-#: app/src/ui/assistant_prefs.rs:1137
+#: app/src/ui/assistant_prefs.rs:1149
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "正在查找本地服务器、编程代理工具和 API 密钥…"
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1166
 msgid "Nothing found"
 msgstr "未找到"
 
-#: app/src/ui/assistant_prefs.rs:1156
+#: app/src/ui/assistant_prefs.rs:1169
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr "启动本地模型服务器，或打开「Claude 订阅」在 snap 中进行设置。"
+
+#: app/src/ui/assistant_prefs.rs:1173
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1805,21 +1813,21 @@ msgstr ""
 "请启动 LM Studio 服务器或 Ollama，安装 Claude Code、Grok、Copilot 或 "
 "OpenCode，或设置 OPENAI_API_KEY 之类的 API 密钥变量，然后重新打开首选项。"
 
-#: app/src/ui/assistant_prefs.rs:1168
+#: app/src/ui/assistant_prefs.rs:1186
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr "尚未登录。请在终端中运行 {command}，然后重新打开首选项。"
 
-#: app/src/ui/assistant_prefs.rs:1175
+#: app/src/ui/assistant_prefs.rs:1193
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 与其他 {count} 个模型"
 
-#: app/src/ui/assistant_prefs.rs:1187
+#: app/src/ui/assistant_prefs.rs:1205
 msgid "Use"
 msgstr "使用"
 
-#: app/src/ui/assistant_prefs.rs:1192
+#: app/src/ui/assistant_prefs.rs:1210
 msgid "Use {provider}"
 msgstr "使用 {provider}"
 
@@ -11529,15 +11537,20 @@ msgstr "请在首选项中添加 {provider} API 密钥。"
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "未安装 {tool}。请安装并登录，然后重试。"
 
-#: client/src/assistant.rs:202
+#: client/src/assistant.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr "将 Claude Code 复制到 snap 的共用文件夹，然后在 snap 内登录。"
+
+#: client/src/assistant.rs:252
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安装 Claude Code。请安装并登录后重试。"
 
-#: client/src/assistant.rs:312
+#: client/src/assistant.rs:300
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "请等待会话加载完成，然后重试。"
 
-#: client/src/assistant.rs:337
+#: client/src/assistant.rs:325
 msgid "This message's headers are too large to analyze."
 msgstr "此邮件的标头过大，无法分析。"
 
@@ -17238,6 +17251,9 @@ msgstr "标记为非垃圾邮件"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
+
+#~ msgid "Not found. Install Claude Code and sign in by running claude once."
+#~ msgstr "找不到。请安装 Claude Code，并运行一次 claude 以登录。"
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "无法读取文件：{reason}"
