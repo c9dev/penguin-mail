@@ -285,8 +285,9 @@ Mac app hides.
 
 ## Signing in
 
-The browser opens for the Google project, Microsoft and JMAP sign-ins, and
-the sheet waits for it for five minutes. The keychain holds every secret
+The browser opens for the Google project and Microsoft sign-ins, where the
+sheet waits for it for five minutes, and for Switch to JMAP, which waits ten.
+Add Account does not yet sign a JMAP server in through the browser. The keychain holds every secret
 under the same names as the legacy app, so either app finds what the other
 stored, though each asks once for an item it did not make.
 
