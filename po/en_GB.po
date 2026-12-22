@@ -12105,15 +12105,19 @@ msgstr "{account} (Not Available)"
 msgid "This Account"
 msgstr "This Account"
 
-#: client/src/preferences/gmail_signature.rs:34
+#: client/src/preferences/gmail_signature.rs:39
+msgid "Gmail's signature shows a picture from a file on this computer, so it was not imported"
+msgstr "Gmail's signature shows a picture from a file on this computer, so it was not imported"
+
+#: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
 msgstr "Imported the signature from Gmail"
 
-#: client/src/preferences/gmail_signature.rs:38
+#: client/src/preferences/gmail_signature.rs:48
 msgid "Gmail has no signature for this account"
 msgstr "Gmail has no signature for this account"
 
-#: client/src/preferences/gmail_signature.rs:42
+#: client/src/preferences/gmail_signature.rs:52
 msgid "Could not import: {reason}"
 msgstr "Could not import: {reason}"
 

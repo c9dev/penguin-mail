@@ -37,6 +37,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Import from Gmail no longer brings in a signature that would send a picture file from your computer with every message.
 - In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
 - The Mac app's Settings no longer shows a Pull to Check for Mail switch that did nothing there.
 - In the Mac app, when an unsubscribe page says nothing clear, or a list's server turns the one-click request down, the message offers Open Page so you can finish on the list's own page.

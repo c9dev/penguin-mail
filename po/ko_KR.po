@@ -13079,15 +13079,21 @@ msgstr "{account} (사용할 수 없음)"
 msgid "This Account"
 msgstr "이 계정"
 
-#: client/src/preferences/gmail_signature.rs:34
+#: client/src/preferences/gmail_signature.rs:39
+msgid ""
+"Gmail's signature shows a picture from a file on this computer, so it was "
+"not imported"
+msgstr ""
+
+#: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
 msgstr "Gmail에서 서명을 가져왔습니다"
 
-#: client/src/preferences/gmail_signature.rs:38
+#: client/src/preferences/gmail_signature.rs:48
 msgid "Gmail has no signature for this account"
 msgstr "이 계정의 Gmail 서명이 없습니다"
 
-#: client/src/preferences/gmail_signature.rs:42
+#: client/src/preferences/gmail_signature.rs:52
 msgid "Could not import: {reason}"
 msgstr "가져올 수 없습니다: {reason}"
 
