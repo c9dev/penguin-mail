@@ -84,6 +84,19 @@ struct AccountPagesRenderTests {
         }
         await setup.choose(route: .appPassword)
         try render(AppPasswordPage(setup: setup), named: "app-password")
+        try render(
+            VStack(spacing: 14) {
+                AppPasswordAgainLine()
+                AppPasswordHelp(anotherWay: nil, expanded: true)
+                AppPasswordHelp(anotherWay: {}, expanded: true)
+            }.padding(24),
+            named: "app-password-help", size: CGSize(width: 560, height: 420))
+        // Use another way to sign in is Back: to the routes it came from.
+        setup.back()
+        guard case .routes = setup.page else {
+            Issue.record("another way leads back to the routes: \(setup.page)")
+            return
+        }
         let other = AccountSetup(mail: mail)
         defer { other.close() }
         await other.start(.browser(.microsoft, address: nil))

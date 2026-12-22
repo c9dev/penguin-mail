@@ -2,8 +2,9 @@ import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
 
-/// Signing in to Gmail with an app password: the three steps and the
-/// entry.
+/// Signing in to Gmail with an app password: the three steps, the entry,
+/// and what to try when Google's page says no. Signing an account in again,
+/// the page says why a new app password is needed and keeps the address.
 struct AppPasswordPage: View {
     @Bindable var setup: AccountSetup
     @Environment(\.openURL) private var openURL
@@ -21,6 +22,9 @@ struct AppPasswordPage: View {
                 )
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                if setup.signingAgain {
+                    AppPasswordAgainLine()
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     step(
                         1, tr("Turn on 2-Step Verification, if it isn't on yet."),
@@ -37,6 +41,8 @@ struct AppPasswordPage: View {
                 Form {
                     TextField(tr("Email Address"), text: $setup.appPasswordAddress)
                         .textContentType(.emailAddress)
+                        // The account signing in again keeps its address.
+                        .disabled(setup.signingAgain)
                     SecureField(tr("App password"), text: $setup.appPassword)
                         .onSubmit { Task { await setup.signInWithAppPassword() } }
                 }
@@ -56,6 +62,7 @@ struct AppPasswordPage: View {
                         }
                     }
                 }
+                AppPasswordHelp(anotherWay: setup.signingAgain ? nil : { setup.back() })
                 HStack {
                     if setup.isWorking { ProgressView().controlSize(.small) }
                     Button(tr("Sign In")) { Task { await setup.signInWithAppPassword() } }
@@ -84,5 +91,53 @@ struct AppPasswordPage: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// Said over the steps when an account signs in again.
+struct AppPasswordAgainLine: View {
+    var body: some View {
+        Text(
+            tr(
+                "Changing your Google password removes your app passwords. Make a new one to keep getting mail."
+            )
+        )
+        .font(.callout)
+        .multilineTextAlignment(.center)
+    }
+}
+
+/// Why Google's App passwords page may say the setting is not available,
+/// and, for a new account, the way back to the other ways to sign in.
+struct AppPasswordHelp: View {
+    let anotherWay: (() -> Void)?
+    @State var expanded = false
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(
+                    [
+                        tr("2-Step Verification is off for this account."),
+                        tr("The account uses Advanced Protection."),
+                        tr("A work or school admin turned app passwords off."),
+                    ], id: \.self
+                ) { line in
+                    Label {
+                        Text(line)
+                    } icon: {
+                        Text("•").accessibilityHidden(true)
+                    }
+                }
+                if let anotherWay {
+                    Button(tr("Use another way to sign in"), action: anotherWay)
+                        .padding(.top, 4)
+                }
+            }
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            Text(tr("App passwords page says the setting isn't available?"))
+        }
     }
 }

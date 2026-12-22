@@ -418,8 +418,6 @@ the strings of each, from `macos/parity.toml`.
   token choice, the calendar app password and Use IMAP Instead; the POP3
   offer when a server has one; and "Could not reach {host}". ffi has most of
   the parts. Medium.
-- **Gmail app password help:** why Google's page may say the setting is not
-  available, and that a password change removes app passwords. Small.
 - **Calendar:** Subscribe to Calendar Link with no account and Refresh on
   such a calendar (`Core::subscribe_to_link`, `Core::refresh_link`), the
   empty page when no account reaches a calendar, the reason a link calendar

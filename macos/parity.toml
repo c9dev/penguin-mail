@@ -458,17 +458,6 @@ mac_has = [
     "{color} (Ctrl+Alt+{number})",
 ]
 
-[files."app/src/ui/gmail_password_page.rs"]
-why = "mac_has: the three steps, links, fields and Sign In are in AppPasswordPage.swift; missing: the help list of why Google's App passwords page is unavailable with Use another way to sign in, and the line shown on a sign-in again that a Google password change removes app passwords."
-missing = [
-    "2-Step Verification is off for this account.",
-    "A work or school admin turned app passwords off.",
-    "App passwords page says the setting isn't available?",
-    "Changing your Google password removes your app passwords. Make a new one to keep getting mail.",
-    "The account uses Advanced Protection.",
-    "Use another way to sign in",
-]
-
 [files."app/src/ui/goa_page.rs"]
 why = "linux_only: GNOME Online Accounts sign-in, listed as Linux only in docs/macos-native.md."
 linux_only = [
