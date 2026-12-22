@@ -38,11 +38,28 @@ impl<A: Accounts> MailActions<A> {
             let target = Target::thread(item.account_id, &item.thread_id);
             let archive = MailSet::Role(Role::Archive);
             let returning = sync.triage_all(std::slice::from_ref(&target), &back, Some(&archive));
-            if let Err(err) = returning.await {
-                tracing::warn!(error = %err, "a reminder could not return its conversation; will retry");
+            let applied = match returning.await {
+                Ok(applied) => applied,
+                Err(err) => {
+                    tracing::warn!(error = %err, "a reminder could not return its conversation; will retry");
+                    continue;
+                }
+            };
+            let (account_id, thread) = (item.account_id, item.thread_id);
+            // Nothing changed and the store has no such conversation: the
+            // reminder has nothing to bring back yet, so it stays.
+            let held = {
+                let thread = thread.clone();
+                self.db
+                    .read(move |c| messages::thread_messages(c, account_id, &thread))
+                    .await
+                    .map(|found| !found.is_empty())
+                    .unwrap_or(true)
+            };
+            if applied.is_empty() && !held {
+                tracing::warn!("a reminder came due for a conversation this computer lacks; will retry");
                 continue;
             }
-            let (account_id, thread) = (item.account_id, item.thread_id);
             let newest = self
                 .db
                 .write(move |c| {
