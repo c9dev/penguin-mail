@@ -212,6 +212,10 @@ struct SettingsRenderTests {
         try render(RulesSettings(model: model), named: "settings-rules")
         await rules.openForm()
         try render(RuleSheet(model: rules, draft: try #require(rules.form)), named: "settings-rule", size: CGSize(width: 520, height: 640))
+        rules.form = nil
+        await rules.beginRun(nil)
+        try render(RuleRunSheet(model: rules, state: try #require(rules.run)), named: "settings-rule-run", size: CGSize(width: 460, height: 360))
+        await rules.cancelRun()
         let gmail = try #require(try await mail.accounts().first { $0.email.contains("example.com") })
         let reply = try #require(await AutoReplyModel.open(mail: mail, account: gmail.id))
         defer { reply.close() }

@@ -59,12 +59,21 @@ struct RulesList: View {
                             Button(page.newRule) { Task { await model.openForm() } }
                         }
                     } else {
+                        if let runAll = page.runAll {
+                            Section {
+                                Button {
+                                    Task { await model.beginRun(nil) }
+                                } label: {
+                                    Label(runAll, systemImage: "play")
+                                }
+                            }
+                        }
                         Section {
                             if let waiting = page.waiting {
                                 Label(waiting, systemImage: "wifi.slash").foregroundStyle(.orange)
                             }
-                            ForEach(Array(page.rows.enumerated()), id: \.offset) { _, row in
-                                RuleRow(model: model, row: row)
+                            ForEach(Array(page.rows.enumerated()), id: \.offset) { index, row in
+                                RuleRow(model: model, row: row, index: index, runOne: page.runOne)
                             }
                             Button(tr("Add Rule")) { Task { await model.openForm() } }
                         } header: {
@@ -84,6 +93,17 @@ struct RulesList: View {
                             Text(page.elsewhereHelp)
                         }
                     }
+                    if let ran = model.ran {
+                        Section {
+                            HStack {
+                                Text(ran.line)
+                                Spacer()
+                                if ran.undo {
+                                    Button(tr("Undo")) { Task { await model.undoRun() } }
+                                }
+                            }
+                        }
+                    }
                     if let note = model.note {
                         Section { Text(note).foregroundStyle(.secondary) }
                     }
@@ -93,6 +113,7 @@ struct RulesList: View {
         }
         .task(id: model.account) { await model.loadOnce() }
         .sheet(item: $model.form) { draft in RuleSheet(model: model, draft: draft) }
+        .sheet(item: $model.run) { state in RuleRunSheet(model: model, state: state) }
         .confirmationDialog(
             model.replace?.heading ?? "",
             isPresented: Binding(
@@ -110,6 +131,8 @@ struct RulesList: View {
 private struct RuleRow: View {
     let model: RulesModel
     let row: RuleRowData
+    let index: Int
+    let runOne: String
 
     var body: some View {
         HStack {
@@ -136,6 +159,20 @@ private struct RuleRow: View {
                 .accessibilityLabel(row.deleteName)
                 .help(tr("Delete Rule"))
             }
+            // A rule Rust cannot run says why, in place of the item.
+            Menu {
+                Button(runOne) { Task { await model.beginRun(index) } }
+                    .disabled(row.runBlocked != nil)
+                if let blocked = row.runBlocked {
+                    Text(blocked)
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(tr("More"))
+            .accessibilityLabel(row.optionsName)
         }
     }
 }
@@ -340,5 +377,68 @@ public struct AutoReplySheet: View {
         }
         .frame(width: 480, height: 640)
         .task { await model.load() }
+    }
+}
+
+/// Run Rule Now and Run All Rules Now: the folder, what Rust found the
+/// rules would change there, and Run.
+struct RuleRunSheet: View {
+    let model: RulesModel
+    let state: RuleRun
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(state.title).font(.headline)
+            Picker(
+                tr("Folder"),
+                selection: Binding(
+                    get: { state.place },
+                    set: { place in Task { await model.choose(place: place, in: state) } })
+            ) {
+                ForEach(Array(state.places.enumerated()), id: \.offset) { index, name in
+                    Text(name).tag(index)
+                }
+            }
+            .disabled(state.phase == .running)
+            Text(state.heading).font(.subheadline).foregroundStyle(.secondary)
+            Group {
+                switch state.phase {
+                case .checking:
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Text(tr("Checking…"))
+                    }
+                case .plan(let rows, let notes, _):
+                    List {
+                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(row.criteria)
+                                    Text(row.action).font(.callout).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(row.count).monospacedDigit().foregroundStyle(.secondary)
+                            }
+                        }
+                        ForEach(notes, id: \.self) { Text($0).foregroundStyle(.secondary) }
+                    }
+                    .frame(minHeight: 160)
+                case .running:
+                    ProgressView(value: state.fraction)
+                        .accessibilityLabel(state.title)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Spacer()
+                Button(tr("Cancel")) { Task { await model.cancelRun() } }
+                    .keyboardShortcut(.cancelAction)
+                Button(tr("Run")) { Task { await model.runNow(state) } }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!state.canRun)
+            }
+        }
+        .padding(20)
+        .frame(width: 460)
     }
 }

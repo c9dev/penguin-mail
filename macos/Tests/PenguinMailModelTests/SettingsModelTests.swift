@@ -651,6 +651,54 @@ struct SettingsModelTests {
         #expect(RulesModel.live == before + 1, "a handle was left open: \(RulesModel.live - before)")
     }
 
+    @Test func runRuleNowChecksTheInboxRunsAndUndoes() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        await rules.openForm()
+        let draft = try #require(rules.form)
+        draft.senderMode = 1
+        draft.from = "theo@example.net"
+        draft.skipInbox = true
+        await rules.save()
+        let page = try #require(list(rules))
+        #expect(page.runAll == "Run All Rules Now")
+        let index = try #require(page.rows.firstIndex { $0.criteria.contains("theo@example.net") })
+        #expect(page.rows[index].runBlocked == nil)
+        await rules.beginRun(index)
+        let run = try #require(rules.run)
+        #expect(run.title == "Run Rule Now")
+        #expect(run.places.first == "Inbox")
+        #expect(run.canRun, "Theo's photos are in the Inbox: \(run.phase)")
+        await rules.runNow(run)
+        #expect(rules.run == nil, "the sheet closes on what the run did")
+        let ran = try #require(rules.ran)
+        #expect(ran.line.hasSuffix("changed") && ran.undo)
+        await rules.undoRun()
+        #expect(rules.ran == nil)
+        #expect(rules.note?.hasSuffix("restored") == true, "\(rules.note ?? "")")
+    }
+
+    @Test func cancelClosesARunBeforeItStarts() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        await rules.openForm()
+        let draft = try #require(rules.form)
+        draft.senderMode = 1
+        draft.from = "nobody@example.net"
+        draft.star = true
+        await rules.save()
+        await rules.beginRun(nil)
+        let run = try #require(rules.run)
+        #expect(run.title == "Run All Rules Now")
+        await rules.cancelRun()
+        #expect(rules.run == nil)
+        #expect(rules.ran == nil)
+    }
+
     @Test func aClosedRuleSheetDropsItsForm() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

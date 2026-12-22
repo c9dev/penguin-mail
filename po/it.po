@@ -329,7 +329,7 @@ msgstr "Set di icone e relative licenze"
 msgid "About Penguin Mail"
 msgstr "Informazioni su Penguin Mail"
 
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:169
+#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
 msgid "Checking…"
 msgstr "Verifica…"
 
@@ -466,7 +466,7 @@ msgstr "Riprova"
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
-#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
+#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:226
@@ -1781,7 +1781,7 @@ msgid "Time zone"
 msgstr "Fuso orario"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:485
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
 #: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
 msgid "More"
 msgstr "Altro"
@@ -1940,7 +1940,7 @@ msgstr "%a"
 
 #: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1604
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
 #: app/src/ui/window/scheduled.rs:99
 msgid "Undo"
@@ -3986,8 +3986,7 @@ msgstr "Pronto: progetto Penguin Mail"
 msgid "Reading"
 msgstr "Lettura"
 
-#: app/src/ui/preferences.rs:147 app/src/ui/rules/run.rs:36
-#: app/src/ui/smart_editor.rs:109
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
 msgid "Inbox"
 msgstr "Posta in arrivo"
 
@@ -4914,10 +4913,6 @@ msgstr "Continua su Google"
 msgid "Recommended"
 msgstr "Consigliato"
 
-#: app/src/ui/rules.rs:84 app/src/ui/rules.rs:184
-msgid "Run All Rules Now"
-msgstr "Esegui tutte le regole ora"
-
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
 #: app/src/ui/rules.rs:692
 msgid "New Rule"
@@ -5143,82 +5138,17 @@ msgstr ""
 msgid "Replace"
 msgstr "Sostituisci"
 
-#: app/src/ui/rules/run.rs:49 app/src/ui/rules/run.rs:92
-msgid "Run Rule Now"
-msgstr "Esegui regola ora"
-
-#: app/src/ui/rules/run.rs:84
+#: app/src/ui/rules/run.rs:78
 msgid "Options for the rule for {mail}"
 msgstr "Opzioni per la regola per {mail}"
 
-#: app/src/ui/rules/run.rs:102
+#: app/src/ui/rules/run.rs:96
 msgid "Folder"
 msgstr "Cartella"
 
-#: app/src/ui/rules/run.rs:111
-msgid "What Would Change"
-msgstr "Cosa cambierebbe"
-
-#: app/src/ui/rules/run.rs:119
+#: app/src/ui/rules/run.rs:113
 msgid "Run"
 msgstr "Esegui"
-
-#: app/src/ui/rules/run.rs:200
-msgid "Could not check the mail: {reason}"
-msgstr "Impossibile controllare la posta: {reason}"
-
-#: app/src/ui/rules/run.rs:262 app/src/ui/rules/run.rs:267
-#: app/src/ui/rules/run.rs:300
-msgid "Could not run the rules: {reason}"
-msgstr "Impossibile eseguire le regole: {reason}"
-
-#: app/src/ui/rules/run.rs:276
-msgid "{count} message changed"
-msgid_plural "{count} messages changed"
-msgstr[0] "{count} messaggio modificato"
-msgstr[1] "{count} messaggi modificati"
-
-#: app/src/ui/rules/run.rs:292
-msgid "Part of this run is too old to undo."
-msgstr "Una parte di questa esecuzione è troppo vecchia per essere annullata."
-
-#: app/src/ui/rules/run.rs:295
-msgid "{count} message restored"
-msgid_plural "{count} messages restored"
-msgstr[0] "{count} messaggio ripristinato"
-msgstr[1] "{count} messaggi ripristinati"
-
-#: app/src/ui/rules/run.rs:340
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} messaggio"
-msgstr[1] "{count} messaggi"
-
-#: app/src/ui/rules/run.rs:352
-msgid "Nothing in this folder matches."
-msgstr "Nessun messaggio in questa cartella corrisponde."
-
-#: app/src/ui/rules/run.rs:362
-msgid "{count} rule cannot run on stored mail and was left out."
-msgid_plural "{count} rules cannot run on stored mail and were left out."
-msgstr[0] ""
-"{count} regola non può essere eseguita sulla posta salvata ed è stata "
-"esclusa."
-msgstr[1] ""
-"{count} regole non possono essere eseguite sulla posta salvata e sono state "
-"escluse."
-
-#: app/src/ui/rules/run.rs:370
-msgid ""
-"{count} message has no stored text, so rules that read words skipped it."
-msgid_plural ""
-"{count} messages have no stored text, so rules that read words skipped them."
-msgstr[0] ""
-"{count} messaggio non ha testo salvato, quindi le regole che leggono parole "
-"lo hanno saltato."
-msgstr[1] ""
-"{count} messaggi non hanno testo salvato, quindi le regole che leggono "
-"parole li hanno saltati."
 
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
@@ -14284,6 +14214,12 @@ msgstr ""
 "Non verranno inviati. Alcuni sono nelle Bozze e quelli che il server non ha "
 "accettato sono aperti per consentirti di salvarli."
 
+#: client/src/render.rs:178
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} messaggio"
+msgstr[1] "{count} messaggi"
+
 #: client/src/render.rs:186
 msgid "Summarize"
 msgstr "Riassumi"
@@ -15046,13 +14982,13 @@ msgstr ""
 "Tutte le funzioni di Gmail, su qualsiasi computer. Circa 10 minuti, una sola "
 "volta."
 
-#: client/src/rules.rs:17
+#: client/src/rules.rs:18
 msgid "These rules run on this computer while Penguin Mail is open."
 msgstr ""
 "Queste regole vengono eseguite su questo computer mentre Penguin Mail è "
 "aperto."
 
-#: client/src/rules.rs:21
+#: client/src/rules.rs:22
 msgid ""
 "{provider} runs these on new mail as it arrives, even when this computer is "
 "off."
@@ -15060,17 +14996,17 @@ msgstr ""
 "{provider} le esegue sulla nuova posta appena arriva, anche quando questo "
 "computer è spento."
 
-#: client/src/rules.rs:33
+#: client/src/rules.rs:34
 msgid "A rule moves, labels or marks mail from a sender or with a subject."
 msgstr ""
 "Una regola sposta, etichetta o segna la posta di un mittente o con un dato "
 "oggetto."
 
-#: client/src/rules.rs:43
+#: client/src/rules.rs:44
 msgid "This rule is turned off."
 msgstr "Questa regola è disattivata."
 
-#: client/src/rules.rs:45
+#: client/src/rules.rs:46
 msgid ""
 "Penguin Mail cannot read all of this rule, or it is turned off, so it cannot "
 "run it."
@@ -15078,12 +15014,12 @@ msgstr ""
 "Penguin Mail non riesce a leggere tutta questa regola, oppure è disattivata, "
 "quindi non può eseguirla."
 
-#: client/src/rules.rs:48
+#: client/src/rules.rs:49
 msgid "This rule forwards mail, which it never does for old mail."
 msgstr ""
 "Questa regola inoltra la posta, cosa che non fa mai con la posta vecchia."
 
-#: client/src/rules.rs:51
+#: client/src/rules.rs:52
 msgid ""
 "This rule uses search operators that Penguin Mail cannot check on stored "
 "mail."
@@ -15091,85 +15027,85 @@ msgstr ""
 "Questa regola usa operatori di ricerca che Penguin Mail non può verificare "
 "sulla posta salvata."
 
-#: client/src/rules.rs:59
+#: client/src/rules.rs:60
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr ""
 "{provider} non risponde. Le modifiche rimangono qui e verranno inviate "
 "quando risponderà."
 
-#: client/src/rules.rs:293
+#: client/src/rules.rs:294
 msgid "From {domain} and its subdomains"
 msgstr "Da {domain} e dai suoi sottodomini"
 
-#: client/src/rules.rs:295
+#: client/src/rules.rs:296
 msgid "From domain {domain}"
 msgstr "Dal dominio {domain}"
 
-#: client/src/rules.rs:301
+#: client/src/rules.rs:302
 msgid "From {address}"
 msgstr "Da {address}"
 
-#: client/src/rules.rs:304
+#: client/src/rules.rs:305
 msgid "To {address}"
 msgstr "A {address}"
 
-#: client/src/rules.rs:308
+#: client/src/rules.rs:309
 msgid "Subject has “{words}”"
 msgstr "L'oggetto contiene «{words}»"
 
-#: client/src/rules.rs:313
+#: client/src/rules.rs:314
 msgid "Has “{words}”"
 msgstr "Contiene «{words}»"
 
-#: client/src/rules.rs:317
+#: client/src/rules.rs:318
 msgid "Doesn't have “{words}”"
 msgstr "Non contiene «{words}»"
 
-#: client/src/rules.rs:327
+#: client/src/rules.rs:328
 msgid "Smaller than {size}"
 msgstr "Più piccolo di {size}"
 
-#: client/src/rules.rs:328
+#: client/src/rules.rs:329
 msgid "Larger than {size}"
 msgstr "Più grande di {size}"
 
-#: client/src/rules.rs:333
+#: client/src/rules.rs:334
 msgid "All mail"
 msgstr "Tutta la posta"
 
-#: client/src/rules.rs:353
+#: client/src/rules.rs:354
 msgid "Delete it"
 msgstr "Elimina"
 
-#: client/src/rules.rs:360
+#: client/src/rules.rs:361
 msgid "Apply {label}"
 msgstr "Applica {label}"
 
-#: client/src/rules.rs:366
+#: client/src/rules.rs:367
 msgid "Star it"
 msgstr "Aggiungi stella"
 
-#: client/src/rules.rs:369
+#: client/src/rules.rs:370
 msgid "Mark as read"
 msgstr "Segna come letto"
 
-#: client/src/rules.rs:372
+#: client/src/rules.rs:373
 msgid "Mark as important"
 msgstr "Segna come importante"
 
-#: client/src/rules.rs:375
+#: client/src/rules.rs:376
 msgid "Never mark as important"
 msgstr "Non segnare mai come importante"
 
-#: client/src/rules.rs:378
+#: client/src/rules.rs:379
 msgid "Never send to Spam"
 msgstr "Non inviare mai in Spam"
 
-#: client/src/rules.rs:381
+#: client/src/rules.rs:382
 msgid "Forward to {address}"
 msgstr "Inoltra a {address}"
 
-#: client/src/rules.rs:384
+#: client/src/rules.rs:385
 msgid "Nothing"
 msgstr "Niente"
 
@@ -15184,6 +15120,68 @@ msgstr "Scegli un messaggio ricevuto o inviato per creare una regola"
 #: client/src/rules/from.rs:24
 msgid "This message is no longer available"
 msgstr "Questo messaggio non è più disponibile"
+
+#: client/src/rules/now.rs:14
+msgid "Run All Rules Now"
+msgstr "Esegui tutte le regole ora"
+
+#: client/src/rules/now.rs:15
+msgid "Run Rule Now"
+msgstr "Esegui regola ora"
+
+#: client/src/rules/now.rs:52
+msgid "What Would Change"
+msgstr "Cosa cambierebbe"
+
+#: client/src/rules/now.rs:77
+msgid "Nothing in this folder matches."
+msgstr "Nessun messaggio in questa cartella corrisponde."
+
+#: client/src/rules/now.rs:81
+msgid "{count} rule cannot run on stored mail and was left out."
+msgid_plural "{count} rules cannot run on stored mail and were left out."
+msgstr[0] ""
+"{count} regola non può essere eseguita sulla posta salvata ed è stata "
+"esclusa."
+msgstr[1] ""
+"{count} regole non possono essere eseguite sulla posta salvata e sono state "
+"escluse."
+
+#: client/src/rules/now.rs:89
+msgid ""
+"{count} message has no stored text, so rules that read words skipped it."
+msgid_plural ""
+"{count} messages have no stored text, so rules that read words skipped them."
+msgstr[0] ""
+"{count} messaggio non ha testo salvato, quindi le regole che leggono parole "
+"lo hanno saltato."
+msgstr[1] ""
+"{count} messaggi non hanno testo salvato, quindi le regole che leggono "
+"parole li hanno saltati."
+
+#: client/src/rules/now.rs:104
+msgid "Could not check the mail: {reason}"
+msgstr "Impossibile controllare la posta: {reason}"
+
+#: client/src/rules/now.rs:109
+msgid "Could not run the rules: {reason}"
+msgstr "Impossibile eseguire le regole: {reason}"
+
+#: client/src/rules/now.rs:126
+msgid "{count} message changed"
+msgid_plural "{count} messages changed"
+msgstr[0] "{count} messaggio modificato"
+msgstr[1] "{count} messaggi modificati"
+
+#: client/src/rules/now.rs:138
+msgid "Part of this run is too old to undo."
+msgstr "Una parte di questa esecuzione è troppo vecchia per essere annullata."
+
+#: client/src/rules/now.rs:140
+msgid "{count} message restored"
+msgid_plural "{count} messages restored"
+msgstr[0] "{count} messaggio ripristinato"
+msgstr[1] "{count} messaggi ripristinati"
 
 #: client/src/search.rs:33
 msgid "Subject contains “{words}”"

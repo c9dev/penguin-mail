@@ -346,3 +346,72 @@ fn a_stale_form_is_dropped() {
         running.mail.close();
     }
 }
+
+#[test]
+fn run_rule_now_checks_a_folder_runs_and_undoes() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = gmail(&mut running);
+        let rules = open(&mut running, id);
+        // Theo's photos are in the Inbox; the rule archives them.
+        let theo = RuleFormInput {
+            from: "theo@example.net".into(),
+            star: false,
+            skip_inbox: true,
+            ..from_ann()
+        };
+        let r = Arc::clone(&rules);
+        let added = running.wait(30, async move { r.save(theo).await }).unwrap();
+        assert!(matches!(added, RuleSaved::Added { .. }), "{added:?}");
+        let page = listed(&mut running, &rules);
+        assert_eq!(page.run_all.as_deref(), Some("Run All Rules Now"));
+        assert_eq!(page.run_one, "Run Rule Now");
+        assert_eq!(page.places[0], "Inbox", "{mode:?}");
+        let index = page
+            .rows
+            .iter()
+            .position(|r| r.criteria.contains("theo@example.net"))
+            .expect("the rule is listed");
+        assert_eq!(page.rows[index].run_blocked, None, "{mode:?}: it can run");
+        let r = Arc::clone(&rules);
+        let check = running
+            .wait(30, async move { r.plan_run(Some(index as u32), 0).await })
+            .unwrap();
+        let mailrs_ffi::RunCheck::Plan { rows, can_run, .. } = check else {
+            panic!("{mode:?}: {check:?}");
+        };
+        assert!(can_run, "{mode:?}: Theo's mail is in the Inbox");
+        assert!(rows[0].criteria.contains("theo@example.net"));
+        assert!(rows[0].count.ends_with("message") || rows[0].count.ends_with("messages"));
+        let r = Arc::clone(&rules);
+        let ran = running.wait(60, async move { r.run_now().await }).unwrap();
+        let mailrs_ffi::RunOutcome::Ran { changed, failed } = ran else {
+            panic!("{mode:?}: {ran:?}");
+        };
+        assert!(
+            changed.is_some_and(|line| line.contains("changed")),
+            "{mode:?}"
+        );
+        assert_eq!(failed, None, "{mode:?}");
+        let r = Arc::clone(&rules);
+        let undone = running.wait(60, async move { r.undo_run().await }).unwrap();
+        assert!(
+            undone.is_some_and(|line| line.contains("restored")),
+            "{mode:?}"
+        );
+        let r = Arc::clone(&rules);
+        assert_eq!(
+            running.wait(30, async move { r.undo_run().await }).unwrap(),
+            None,
+            "{mode:?}: nothing left to take back"
+        );
+        let r = Arc::clone(&rules);
+        assert_eq!(
+            running.wait(30, async move { r.run_now().await }).unwrap(),
+            mailrs_ffi::RunOutcome::Nothing,
+            "{mode:?}: a run needs a check first"
+        );
+        running.mail.close();
+    }
+}

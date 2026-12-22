@@ -85,7 +85,9 @@ pub use auto_reply::{
     AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
-pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, QuotedPartData, body_html, body_lines};
+pub use body::{
+    BodyKind, BodyLine, BodySpan, InlinePictureData, QuotedPartData, body_html, body_lines,
+};
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
 #[cfg(feature = "fake")]
@@ -196,7 +198,7 @@ pub use relay::{is_mcp_relay, run_mcp_relay};
 pub use rules::RulesHold;
 pub use rules::{
     BannerData, RuleFormData, RuleFormInput, RuleFromData, RuleLabelData, RuleRowData, RuleSaved,
-    RuleSourceData, RulesHandle, RulesLoad, RulesPageData,
+    RuleSourceData, RulesHandle, RulesLoad, RulesPageData, RunCheck, RunOutcome, RunRowData,
 };
 #[cfg(feature = "fake")]
 pub use settings::SettingsHold;

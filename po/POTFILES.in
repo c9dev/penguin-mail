@@ -352,6 +352,7 @@ client/src/press/gates.rs
 client/src/press/smart_trash.rs
 client/src/press/words.rs
 client/src/rules/from.rs
+client/src/rules/now.rs
 client/src/rules/run.rs
 client/src/security_words.rs
 client/src/sending.rs

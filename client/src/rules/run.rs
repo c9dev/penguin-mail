@@ -29,6 +29,10 @@ pub struct RuleRow {
     pub off: bool,
     pub edit_name: String,
     pub delete_name: String,
+    /// Why Run Rule Now cannot run it, or none when it can.
+    pub run_blocked: Option<String>,
+    /// What a screen reader calls the rule's menu.
+    pub options_name: String,
 }
 
 /// A line with a link to read more.
@@ -55,6 +59,11 @@ pub struct RulesPage {
     pub elsewhere: Vec<String>,
     /// Said instead of a list when there is nothing to list.
     pub empty: Option<String>,
+    /// "Run All Rules Now", while there are rules to run.
+    pub run_all: Option<String>,
+    /// The folders a run can look in, by name, in the order
+    /// [`super::now::places`] gives them.
+    pub places: Vec<String>,
 }
 
 /// The labels a rule can apply, the person's own, by name.
@@ -117,6 +126,8 @@ pub fn page(
             };
             RuleRow {
                 id: filter.id.clone(),
+                run_blocked: super::why_not_run(filter),
+                options_name: fill(&gettext("Options for the rule for {mail}"), &[("mail", &criteria)]),
                 edit_name: fill(&gettext("Edit the rule for {mail}"), &[("mail", &criteria)]),
                 delete_name: fill(&gettext("Delete the rule for {mail}"), &[("mail", &criteria)]),
                 criteria,
@@ -150,6 +161,8 @@ pub fn page(
             })
             .collect(),
         empty: none.then(|| empty_line(list.place, &provider)),
+        run_all: (!list.rules.is_empty()).then(|| super::now::run_title(true)),
+        places: super::now::places(labels).into_iter().map(|(name, _)| name).collect(),
     }
 }
 

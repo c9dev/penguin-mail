@@ -546,28 +546,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/rules.rs"]
-why = "mac_has: Settings > Rules (macos/Sources/PenguinMailUI/Settings/RulesSettings.swift, RulesModel.swift) lists, adds, edits and deletes rules with the same form, Create Rule from a message and the Sieve replace question, words from client::rules::run; missing: Run All Rules Now (and Run Rule Now in app/src/ui/rules/run.rs), which applies rules to mail already in the mailbox, has no ffi call or Mac button."
-missing = [
-    "Run All Rules Now",
-]
-
-[files."app/src/ui/rules/run.rs"]
-why = "missing: Run Rule Now and Run All Rules Now (pick a folder, preview what would change, run, Undo) via mailrs_sync::rules::run_now; nothing in ffi or macos/Sources calls run_now."
-missing = [
-    "Could not check the mail: {reason}",
-    "Could not run the rules: {reason}",
-    "Folder",
-    "Nothing in this folder matches.",
-    "Options for the rule for {mail}",
-    "Part of this run is too old to undo.",
-    "Run",
-    "Run Rule Now",
-    "What Would Change",
-    "{count} message changed",
-    "{count} message has no stored text, so rules that read words skipped it.",
-    "{count} message restored",
-    "{count} rule cannot run on stored mail and was left out.",
-]
+why = "mac_has: Settings > Rules (macos/Sources/PenguinMailUI/Settings/RulesSettings.swift, RulesModel.swift) lists, adds, edits and deletes rules with the same form, Create Rule from a message, the Sieve replace question, and Run Rule Now and Run All Rules Now (RuleRunSheet), words from client::rules::run and client::rules::now."
 
 [files."app/src/ui/sandbox_setup.rs"]
 why = "linux_only: bwrap and Flatpak/Snap sandbox setup, listed Linux only in docs/macos-native.md."

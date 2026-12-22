@@ -10,8 +10,9 @@ use std::sync::{Arc, Weak};
 use futures::future::LocalBoxFuture;
 use mailrs_client::offered::Filing;
 use mailrs_client::rules::run::{self, Loaded, Saved};
-use mailrs_client::rules::{RuleForm, Unshown, from};
+use mailrs_client::rules::{RuleForm, Unshown, from, now};
 use mailrs_domain::{Account, Filter, Label, MailRoute, SenderDomain};
+use mailrs_sync::rules::run_now::{Progress, RunPlan};
 
 use crate::listing::ThreadKey;
 use crate::owner::Owned;
@@ -45,8 +46,65 @@ pub(crate) struct OpenRules {
     /// The latest form asked for: an answer for an earlier one is dropped.
     forms: Cell<u64>,
     pending: RefCell<Option<Pending>>,
+    /// The rules the list last showed, in its order, and the account's
+    /// labels then: what Run Rule Now and Run All Rules Now run.
+    listed: RefCell<(Vec<Filter>, Vec<Label>)>,
+    /// The run the person is setting up or watching.
+    run: RefCell<Running>,
     #[cfg(feature = "fake")]
     hold: Option<Holding>,
+}
+
+/// One Run Rule Now or Run All Rules Now page.
+#[derive(Default)]
+struct Running {
+    /// The check or the run now going, or the last one: a newer check
+    /// cancels it.
+    progress: Arc<Progress>,
+    /// Counts the checks, so the answer of one the folder changed under is
+    /// dropped.
+    generation: u64,
+    plan: Option<RunPlan>,
+    /// What the last run did, for Undo.
+    recorded: Vec<mailrs_sync::Recorded>,
+}
+
+/// One rule that would change mail, as a check found it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RunRowData {
+    pub criteria: String,
+    pub action: String,
+    /// "3 messages".
+    pub count: String,
+}
+
+/// What a check of the mail in a folder came to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RunCheck {
+    Plan {
+        rows: Vec<RunRowData>,
+        notes: Vec<String>,
+        can_run: bool,
+    },
+    Failed {
+        line: String,
+    },
+    /// A newer check, a cancel or the window closing came first.
+    Nothing,
+}
+
+/// What a run came to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RunOutcome {
+    /// `changed` offers Undo; `failed` says why part of it failed.
+    Ran {
+        changed: Option<String>,
+        failed: Option<String>,
+    },
+    Failed {
+        line: String,
+    },
+    Nothing,
 }
 
 /// A rule in the list.
@@ -60,6 +118,10 @@ pub struct RuleRowData {
     pub off: bool,
     pub edit_name: String,
     pub delete_name: String,
+    /// Why Run Rule Now cannot run it, or none when it can.
+    pub run_blocked: Option<String>,
+    /// What a screen reader calls the rule's menu.
+    pub options_name: String,
 }
 
 /// A line with a link to read more.
@@ -83,6 +145,14 @@ pub struct RulesPageData {
     pub elsewhere: Vec<String>,
     pub empty: Option<String>,
     pub new_rule: String,
+    /// "Run All Rules Now", while there are rules to run.
+    pub run_all: Option<String>,
+    /// The folders a run can look in, by name; `plan_run` takes the index.
+    pub places: Vec<String>,
+    /// "Run Rule Now".
+    pub run_one: String,
+    /// "What Would Change".
+    pub plan_title: String,
 }
 
 /// What asking for the list came to. UniFFI cannot box a variant's
@@ -418,6 +488,8 @@ impl PenguinMail {
                         Rc::new(OpenRules {
                             account,
                             closed: Cell::new(false),
+                            listed: RefCell::default(),
+                            run: RefCell::default(),
                             editing: RefCell::default(),
                             forms: Cell::new(0),
                             pending: RefCell::default(),
@@ -487,6 +559,7 @@ impl RulesHandle {
                 };
                 let answer = match run::load(&owned.core, &f.account).await {
                     Loaded::List(list) => {
+                        open.listed.replace((list.rules.clone(), f.labels.clone()));
                         let shown_here = owned.core.demo
                             && std::env::var("MAILRS_DEMO_SWITCH")
                                 .is_ok_and(|stage| stage == "rules-here");
@@ -513,6 +586,8 @@ impl RulesHandle {
                                         off: r.off,
                                         edit_name: r.edit_name,
                                         delete_name: r.delete_name,
+                                        run_blocked: r.run_blocked,
+                                        options_name: r.options_name,
                                     })
                                     .collect(),
                                 elsewhere_title: page.elsewhere_title,
@@ -520,6 +595,10 @@ impl RulesHandle {
                                 elsewhere: page.elsewhere,
                                 empty: page.empty,
                                 new_rule: mailrs_domain::translate::gettext("New Rule"),
+                                run_all: page.run_all,
+                                places: page.places,
+                                run_one: now::run_title(false),
+                                plan_title: now::plan_title(),
                             },
                         }
                     }
@@ -687,6 +766,149 @@ impl RulesHandle {
                     return RuleSaved::Nothing;
                 };
                 saved(run::delete(&owned.core, &f.account, id).await)
+            })
+        })
+        .await
+    }
+
+    /// Checks what running the rule at `rule`, an index into the list, or
+    /// every rule for none, would do to the mail stored in the folder at
+    /// `place`, an index into the page's places. A newer check or a cancel
+    /// makes this one answer nothing.
+    pub async fn plan_run(&self, rule: Option<u32>, place: u32) -> Result<RunCheck, FfiError> {
+        self.ask(RunCheck::Nothing, move |owned, open| {
+            Box::pin(async move {
+                let (rules, labels) = open.listed.borrow().clone();
+                let rules = match rule {
+                    Some(index) => match rules.get(index as usize) {
+                        Some(one) => vec![one.clone()],
+                        None => return RunCheck::Nothing,
+                    },
+                    None => rules,
+                };
+                let Some((_, place)) = now::places(&labels).into_iter().nth(place as usize) else {
+                    return RunCheck::Nothing;
+                };
+                let progress: Arc<Progress> = Arc::default();
+                let generation = {
+                    let mut run = open.run.borrow_mut();
+                    run.progress.cancel.store(true, Ordering::Relaxed);
+                    run.progress = Arc::clone(&progress);
+                    run.generation += 1;
+                    run.plan = None;
+                    run.generation
+                };
+                let planned = owned
+                    .core
+                    .plan_rules(open.account, rules, place, progress)
+                    .await;
+                let mut run = open.run.borrow_mut();
+                if run.generation != generation || run.progress.cancelled() {
+                    return RunCheck::Nothing;
+                }
+                match planned {
+                    Ok(plan) => {
+                        let view = now::plan_view(&plan, |id| {
+                            labels
+                                .iter()
+                                .find(|l| l.id == id)
+                                .map(|l| l.name.replace('/', " › "))
+                        });
+                        run.plan = Some(plan);
+                        RunCheck::Plan {
+                            rows: view
+                                .rows
+                                .into_iter()
+                                .map(|row| RunRowData {
+                                    criteria: row.criteria,
+                                    action: row.action,
+                                    count: row.count,
+                                })
+                                .collect(),
+                            notes: view.notes,
+                            can_run: view.can_run,
+                        }
+                    }
+                    Err(err) => RunCheck::Failed {
+                        line: now::check_failed(&err),
+                    },
+                }
+            })
+        })
+        .await
+    }
+
+    /// Cancel: a check stops and answers nothing, and a run stops between
+    /// batches, keeping what it did so far.
+    pub async fn cancel_run(&self) -> Result<(), FfiError> {
+        self.ask((), |_, open| {
+            Box::pin(async move {
+                let mut run = open.run.borrow_mut();
+                run.progress.cancel.store(true, Ordering::Relaxed);
+                run.generation += 1;
+                run.plan = None;
+            })
+        })
+        .await
+    }
+
+    /// How far the run has come, from 0 to 1, for its progress bar.
+    pub async fn run_progress(&self) -> Result<f64, FfiError> {
+        self.ask(0.0, |_, open| {
+            Box::pin(async move {
+                let run = open.run.borrow();
+                let total = run.progress.total.load(Ordering::Relaxed).max(1);
+                run.progress.done.load(Ordering::Relaxed) as f64 / total as f64
+            })
+        })
+        .await
+    }
+
+    /// Runs what the last check found. Its answer says how many messages
+    /// changed, which `undo_run` takes back.
+    pub async fn run_now(&self) -> Result<RunOutcome, FfiError> {
+        self.ask(RunOutcome::Nothing, |owned, open| {
+            Box::pin(async move {
+                let progress: Arc<Progress> = Arc::default();
+                let plan = {
+                    let mut run = open.run.borrow_mut();
+                    run.progress = Arc::clone(&progress);
+                    run.plan.take()
+                };
+                let Some(plan) = plan else {
+                    return RunOutcome::Nothing;
+                };
+                match owned.core.apply_rules(plan, progress).await {
+                    Ok(done) => {
+                        let said = now::ran(&done);
+                        open.run.borrow_mut().recorded = done.recorded;
+                        RunOutcome::Ran {
+                            changed: said.changed,
+                            failed: said.failed,
+                        }
+                    }
+                    Err(err) => RunOutcome::Failed {
+                        line: now::run_failed(&err),
+                    },
+                }
+            })
+        })
+        .await
+    }
+
+    /// Takes the last run back. Answers what it says, or none when there
+    /// is nothing to take back.
+    pub async fn undo_run(&self) -> Result<Option<String>, FfiError> {
+        self.ask(None, |owned, open| {
+            Box::pin(async move {
+                let recorded = std::mem::take(&mut open.run.borrow_mut().recorded);
+                if recorded.is_empty() {
+                    return None;
+                }
+                Some(match owned.core.undo_rules(recorded).await {
+                    Ok(undone) => now::undone(&undone),
+                    Err(err) => now::run_failed(&err),
+                })
             })
         })
         .await

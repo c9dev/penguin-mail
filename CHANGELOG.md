@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Mac app's Rules settings have Run Rule Now and Run All Rules Now: pick a folder, see what would change, run, and Undo.
 - The Mac app's Format menu has Remove Quoted Text, which takes a reply's quote out of the message, with Undo to put it back.
 - In the Mac app's composer, a forward shows the original message under your words, as it will go out, and Do Not Forward the Original takes it out, with Undo to bring it back.
 - In the Mac app, when no account reaches a calendar, the calendar shows a page with Connect for a Gmail account whose calendar waits, Subscribe to Calendar Link and Add Calendar, in place of an empty week. Removing an account while the calendar is open now takes its calendars off the list at once.

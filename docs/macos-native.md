@@ -414,9 +414,6 @@ The sweep of 2026-12-21 compared every string only the GTK app shows with
 the Mac app and found these besides. `scripts/mac-parity.py --missing` lists
 the strings of each, from `macos/parity.toml`.
 
-- **Run Rule Now and Run All Rules Now** (`ui/rules/run.rs`): pick a folder,
-  see what would change, run, Undo. Nothing in ffi calls
-  `mailrs_sync::rules::run_now`. Medium.
 - **Composer formatting:** font, size, text and highlight color, underline
   and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
   them. Default Text Style in Settings goes with it. Medium to large.

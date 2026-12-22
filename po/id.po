@@ -325,7 +325,7 @@ msgstr "Set ikon dan lisensinya"
 msgid "About Penguin Mail"
 msgstr "Tentang Penguin Mail"
 
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:169
+#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
 msgid "Checking…"
 msgstr "Memeriksa…"
 
@@ -462,7 +462,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
-#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
+#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:226
@@ -1774,7 +1774,7 @@ msgid "Time zone"
 msgstr "Zona waktu"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:485
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
 #: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
 msgid "More"
 msgstr "Lainnya"
@@ -1934,7 +1934,7 @@ msgstr "%a"
 
 #: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1604
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
 #: app/src/ui/window/scheduled.rs:99
 msgid "Undo"
@@ -3976,8 +3976,7 @@ msgstr "Siap: proyek Penguin Mail"
 msgid "Reading"
 msgstr "Membaca"
 
-#: app/src/ui/preferences.rs:147 app/src/ui/rules/run.rs:36
-#: app/src/ui/smart_editor.rs:109
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
 msgid "Inbox"
 msgstr "Kotak Masuk"
 
@@ -4901,10 +4900,6 @@ msgstr "Lanjutkan ke Google"
 msgid "Recommended"
 msgstr "Disarankan"
 
-#: app/src/ui/rules.rs:84 app/src/ui/rules.rs:184
-msgid "Run All Rules Now"
-msgstr "Jalankan Semua Aturan Sekarang"
-
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
 #: app/src/ui/rules.rs:692
 msgid "New Rule"
@@ -5129,80 +5124,17 @@ msgstr ""
 msgid "Replace"
 msgstr "Ganti"
 
-#: app/src/ui/rules/run.rs:49 app/src/ui/rules/run.rs:92
-msgid "Run Rule Now"
-msgstr "Jalankan Aturan Sekarang"
-
-#: app/src/ui/rules/run.rs:84
+#: app/src/ui/rules/run.rs:78
 msgid "Options for the rule for {mail}"
 msgstr "Opsi untuk aturan untuk {mail}"
 
-#: app/src/ui/rules/run.rs:102
+#: app/src/ui/rules/run.rs:96
 msgid "Folder"
 msgstr "Folder"
 
-#: app/src/ui/rules/run.rs:111
-msgid "What Would Change"
-msgstr "Apa yang Akan Berubah"
-
-#: app/src/ui/rules/run.rs:119
+#: app/src/ui/rules/run.rs:113
 msgid "Run"
 msgstr "Jalankan"
-
-#: app/src/ui/rules/run.rs:200
-msgid "Could not check the mail: {reason}"
-msgstr "Tidak dapat memeriksa email: {reason}"
-
-#: app/src/ui/rules/run.rs:262 app/src/ui/rules/run.rs:267
-#: app/src/ui/rules/run.rs:300
-msgid "Could not run the rules: {reason}"
-msgstr "Tidak dapat menjalankan aturan: {reason}"
-
-#: app/src/ui/rules/run.rs:276
-msgid "{count} message changed"
-msgid_plural "{count} messages changed"
-msgstr[0] "{count} pesan diubah"
-msgstr[1] "{count} pesan diubah"
-
-#: app/src/ui/rules/run.rs:292
-msgid "Part of this run is too old to undo."
-msgstr "Sebagian dari proses ini terlalu lama untuk diurungkan."
-
-#: app/src/ui/rules/run.rs:295
-msgid "{count} message restored"
-msgid_plural "{count} messages restored"
-msgstr[0] "{count} pesan dipulihkan"
-msgstr[1] "{count} pesan dipulihkan"
-
-#: app/src/ui/rules/run.rs:340
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} pesan"
-msgstr[1] "{count} pesan"
-
-#: app/src/ui/rules/run.rs:352
-msgid "Nothing in this folder matches."
-msgstr "Tidak ada yang cocok di folder ini."
-
-#: app/src/ui/rules/run.rs:362
-msgid "{count} rule cannot run on stored mail and was left out."
-msgid_plural "{count} rules cannot run on stored mail and were left out."
-msgstr[0] ""
-"{count} aturan tidak dapat dijalankan pada email tersimpan dan dilewati."
-msgstr[1] ""
-"{count} aturan tidak dapat dijalankan pada email tersimpan dan dilewati."
-
-#: app/src/ui/rules/run.rs:370
-msgid ""
-"{count} message has no stored text, so rules that read words skipped it."
-msgid_plural ""
-"{count} messages have no stored text, so rules that read words skipped them."
-msgstr[0] ""
-"{count} pesan tidak punya teks tersimpan, sehingga aturan yang membaca kata "
-"melewatinya."
-msgstr[1] ""
-"{count} pesan tidak punya teks tersimpan, sehingga aturan yang membaca kata "
-"melewatinya."
 
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
@@ -14220,6 +14152,12 @@ msgstr ""
 "Tidak akan dikirim. Sebagian ada di Draf, dan yang ditolak server dibuka "
 "agar Anda dapat menyimpannya."
 
+#: client/src/render.rs:178
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} pesan"
+msgstr[1] "{count} pesan"
+
 #: client/src/render.rs:186
 msgid "Summarize"
 msgstr "Ringkas"
@@ -14981,11 +14919,11 @@ msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr ""
 "Semua fitur Gmail, di komputer mana pun. Sekitar 10 menit, sekali saja."
 
-#: client/src/rules.rs:17
+#: client/src/rules.rs:18
 msgid "These rules run on this computer while Penguin Mail is open."
 msgstr "Aturan ini berjalan di komputer ini selama Penguin Mail terbuka."
 
-#: client/src/rules.rs:21
+#: client/src/rules.rs:22
 msgid ""
 "{provider} runs these on new mail as it arrives, even when this computer is "
 "off."
@@ -14993,17 +14931,17 @@ msgstr ""
 "{provider} menjalankan aturan ini saat email baru tiba, meskipun komputer "
 "ini mati."
 
-#: client/src/rules.rs:33
+#: client/src/rules.rs:34
 msgid "A rule moves, labels or marks mail from a sender or with a subject."
 msgstr ""
 "Aturan memindahkan, memberi label, atau menandai email berdasarkan pengirim "
 "atau subjeknya."
 
-#: client/src/rules.rs:43
+#: client/src/rules.rs:44
 msgid "This rule is turned off."
 msgstr "Aturan ini dimatikan."
 
-#: client/src/rules.rs:45
+#: client/src/rules.rs:46
 msgid ""
 "Penguin Mail cannot read all of this rule, or it is turned off, so it cannot "
 "run it."
@@ -15011,12 +14949,12 @@ msgstr ""
 "Penguin Mail tidak dapat membaca seluruh aturan ini, atau aturan ini "
 "dimatikan, sehingga tidak dapat menjalankannya."
 
-#: client/src/rules.rs:48
+#: client/src/rules.rs:49
 msgid "This rule forwards mail, which it never does for old mail."
 msgstr ""
 "Aturan ini meneruskan email, yang tidak pernah dilakukannya untuk email lama."
 
-#: client/src/rules.rs:51
+#: client/src/rules.rs:52
 msgid ""
 "This rule uses search operators that Penguin Mail cannot check on stored "
 "mail."
@@ -15024,85 +14962,85 @@ msgstr ""
 "Aturan ini memakai operator pencarian yang tidak dapat diperiksa Penguin "
 "Mail pada email tersimpan."
 
-#: client/src/rules.rs:59
+#: client/src/rules.rs:60
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr ""
 "{provider} tidak menjawab. Perubahan menunggu di sini dan dikirim saat "
 "server menjawab."
 
-#: client/src/rules.rs:293
+#: client/src/rules.rs:294
 msgid "From {domain} and its subdomains"
 msgstr "Dari {domain} dan Subdomainnya"
 
-#: client/src/rules.rs:295
+#: client/src/rules.rs:296
 msgid "From domain {domain}"
 msgstr "Dari Domain {domain}"
 
-#: client/src/rules.rs:301
+#: client/src/rules.rs:302
 msgid "From {address}"
 msgstr "Dari {address}"
 
-#: client/src/rules.rs:304
+#: client/src/rules.rs:305
 msgid "To {address}"
 msgstr "Kepada {address}"
 
-#: client/src/rules.rs:308
+#: client/src/rules.rs:309
 msgid "Subject has “{words}”"
 msgstr "Subjek mengandung “{words}”"
 
-#: client/src/rules.rs:313
+#: client/src/rules.rs:314
 msgid "Has “{words}”"
 msgstr "Mengandung “{words}”"
 
-#: client/src/rules.rs:317
+#: client/src/rules.rs:318
 msgid "Doesn't have “{words}”"
 msgstr "Tidak mengandung “{words}”"
 
-#: client/src/rules.rs:327
+#: client/src/rules.rs:328
 msgid "Smaller than {size}"
 msgstr "Lebih kecil dari {size}"
 
-#: client/src/rules.rs:328
+#: client/src/rules.rs:329
 msgid "Larger than {size}"
 msgstr "Lebih besar dari {size}"
 
-#: client/src/rules.rs:333
+#: client/src/rules.rs:334
 msgid "All mail"
 msgstr "Semua email"
 
-#: client/src/rules.rs:353
+#: client/src/rules.rs:354
 msgid "Delete it"
 msgstr "Hapus pesan"
 
-#: client/src/rules.rs:360
+#: client/src/rules.rs:361
 msgid "Apply {label}"
 msgstr "Terapkan {label}"
 
-#: client/src/rules.rs:366
+#: client/src/rules.rs:367
 msgid "Star it"
 msgstr "Beri bintang"
 
-#: client/src/rules.rs:369
+#: client/src/rules.rs:370
 msgid "Mark as read"
 msgstr "Tandai sudah dibaca"
 
-#: client/src/rules.rs:372
+#: client/src/rules.rs:373
 msgid "Mark as important"
 msgstr "Tandai penting"
 
-#: client/src/rules.rs:375
+#: client/src/rules.rs:376
 msgid "Never mark as important"
 msgstr "Jangan tandai penting"
 
-#: client/src/rules.rs:378
+#: client/src/rules.rs:379
 msgid "Never send to Spam"
 msgstr "Jangan masukkan ke Spam"
 
-#: client/src/rules.rs:381
+#: client/src/rules.rs:382
 msgid "Forward to {address}"
 msgstr "Teruskan ke {address}"
 
-#: client/src/rules.rs:384
+#: client/src/rules.rs:385
 msgid "Nothing"
 msgstr "Tidak ada"
 
@@ -15117,6 +15055,66 @@ msgstr "Pilih pesan yang diterima atau terkirim untuk membuat aturan"
 #: client/src/rules/from.rs:24
 msgid "This message is no longer available"
 msgstr "Pesan ini tidak tersedia lagi"
+
+#: client/src/rules/now.rs:14
+msgid "Run All Rules Now"
+msgstr "Jalankan Semua Aturan Sekarang"
+
+#: client/src/rules/now.rs:15
+msgid "Run Rule Now"
+msgstr "Jalankan Aturan Sekarang"
+
+#: client/src/rules/now.rs:52
+msgid "What Would Change"
+msgstr "Apa yang Akan Berubah"
+
+#: client/src/rules/now.rs:77
+msgid "Nothing in this folder matches."
+msgstr "Tidak ada yang cocok di folder ini."
+
+#: client/src/rules/now.rs:81
+msgid "{count} rule cannot run on stored mail and was left out."
+msgid_plural "{count} rules cannot run on stored mail and were left out."
+msgstr[0] ""
+"{count} aturan tidak dapat dijalankan pada email tersimpan dan dilewati."
+msgstr[1] ""
+"{count} aturan tidak dapat dijalankan pada email tersimpan dan dilewati."
+
+#: client/src/rules/now.rs:89
+msgid ""
+"{count} message has no stored text, so rules that read words skipped it."
+msgid_plural ""
+"{count} messages have no stored text, so rules that read words skipped them."
+msgstr[0] ""
+"{count} pesan tidak punya teks tersimpan, sehingga aturan yang membaca kata "
+"melewatinya."
+msgstr[1] ""
+"{count} pesan tidak punya teks tersimpan, sehingga aturan yang membaca kata "
+"melewatinya."
+
+#: client/src/rules/now.rs:104
+msgid "Could not check the mail: {reason}"
+msgstr "Tidak dapat memeriksa email: {reason}"
+
+#: client/src/rules/now.rs:109
+msgid "Could not run the rules: {reason}"
+msgstr "Tidak dapat menjalankan aturan: {reason}"
+
+#: client/src/rules/now.rs:126
+msgid "{count} message changed"
+msgid_plural "{count} messages changed"
+msgstr[0] "{count} pesan diubah"
+msgstr[1] "{count} pesan diubah"
+
+#: client/src/rules/now.rs:138
+msgid "Part of this run is too old to undo."
+msgstr "Sebagian dari proses ini terlalu lama untuk diurungkan."
+
+#: client/src/rules/now.rs:140
+msgid "{count} message restored"
+msgid_plural "{count} messages restored"
+msgstr[0] "{count} pesan dipulihkan"
+msgstr[1] "{count} pesan dipulihkan"
 
 #: client/src/search.rs:33
 msgid "Subject contains “{words}”"

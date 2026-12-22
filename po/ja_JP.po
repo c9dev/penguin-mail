@@ -322,7 +322,7 @@ msgstr "アイコンセットとそのライセンス"
 msgid "About Penguin Mail"
 msgstr "Penguin Mail について"
 
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:169
+#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
 msgid "Checking…"
 msgstr "確認中…"
 
@@ -459,7 +459,7 @@ msgstr "再試行"
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
-#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
+#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:226
@@ -1763,7 +1763,7 @@ msgid "Time zone"
 msgstr "タイムゾーン"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:485
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
 #: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
 msgid "More"
 msgstr "その他"
@@ -1922,7 +1922,7 @@ msgstr "%a"
 
 #: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1604
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
 #: app/src/ui/window/scheduled.rs:99
 msgid "Undo"
@@ -3955,8 +3955,7 @@ msgstr "準備完了: Penguin Mail プロジェクト"
 msgid "Reading"
 msgstr "閲覧"
 
-#: app/src/ui/preferences.rs:147 app/src/ui/rules/run.rs:36
-#: app/src/ui/smart_editor.rs:109
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
 msgid "Inbox"
 msgstr "受信トレイ"
 
@@ -4865,10 +4864,6 @@ msgstr "Google に進む"
 msgid "Recommended"
 msgstr "おすすめ"
 
-#: app/src/ui/rules.rs:84 app/src/ui/rules.rs:184
-msgid "Run All Rules Now"
-msgstr "すべてのルールを今すぐ実行"
-
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
 #: app/src/ui/rules.rs:692
 msgid "New Rule"
@@ -5094,72 +5089,17 @@ msgstr ""
 msgid "Replace"
 msgstr "置き換える"
 
-#: app/src/ui/rules/run.rs:49 app/src/ui/rules/run.rs:92
-msgid "Run Rule Now"
-msgstr "ルールを今すぐ実行"
-
-#: app/src/ui/rules/run.rs:84
+#: app/src/ui/rules/run.rs:78
 msgid "Options for the rule for {mail}"
 msgstr "{mail} のルールのオプション"
 
-#: app/src/ui/rules/run.rs:102
+#: app/src/ui/rules/run.rs:96
 msgid "Folder"
 msgstr "フォルダー"
 
-#: app/src/ui/rules/run.rs:111
-msgid "What Would Change"
-msgstr "変更される内容"
-
-#: app/src/ui/rules/run.rs:119
+#: app/src/ui/rules/run.rs:113
 msgid "Run"
 msgstr "実行"
-
-#: app/src/ui/rules/run.rs:200
-msgid "Could not check the mail: {reason}"
-msgstr "メールを確認できませんでした: {reason}"
-
-#: app/src/ui/rules/run.rs:262 app/src/ui/rules/run.rs:267
-#: app/src/ui/rules/run.rs:300
-msgid "Could not run the rules: {reason}"
-msgstr "ルールを実行できませんでした: {reason}"
-
-#: app/src/ui/rules/run.rs:276
-msgid "{count} message changed"
-msgid_plural "{count} messages changed"
-msgstr[0] "{count} 件のメッセージを変更しました"
-
-#: app/src/ui/rules/run.rs:292
-msgid "Part of this run is too old to undo."
-msgstr "この実行の一部は古すぎて元に戻せません。"
-
-#: app/src/ui/rules/run.rs:295
-msgid "{count} message restored"
-msgid_plural "{count} messages restored"
-msgstr[0] "{count} 件のメッセージを元に戻しました"
-
-#: app/src/ui/rules/run.rs:340
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} 件のメッセージ"
-
-#: app/src/ui/rules/run.rs:352
-msgid "Nothing in this folder matches."
-msgstr "このフォルダーに一致するものはありません。"
-
-#: app/src/ui/rules/run.rs:362
-msgid "{count} rule cannot run on stored mail and was left out."
-msgid_plural "{count} rules cannot run on stored mail and were left out."
-msgstr[0] ""
-"{count} 件のルールは保存済みのメールに実行できないため、除外しました。"
-
-#: app/src/ui/rules/run.rs:370
-msgid ""
-"{count} message has no stored text, so rules that read words skipped it."
-msgid_plural ""
-"{count} messages have no stored text, so rules that read words skipped them."
-msgstr[0] ""
-"{count} 件のメッセージは保存されたテキストがないため、語句を読むルールがス"
-"キップしました。"
 
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
@@ -13941,6 +13881,11 @@ msgstr ""
 "いずれも送信しません。一部は下書きにあり、サーバーが受け取れなかったものは保"
 "存できるように開いています。"
 
+#: client/src/render.rs:178
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} 件のメッセージ"
+
 #: client/src/render.rs:186
 msgid "Summarize"
 msgstr "要約"
@@ -14699,12 +14644,12 @@ msgstr "別のプロジェクトを設定"
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr "Gmail のすべての機能を、どのコンピューターでも。約10分、1回だけ。"
 
-#: client/src/rules.rs:17
+#: client/src/rules.rs:18
 msgid "These rules run on this computer while Penguin Mail is open."
 msgstr ""
 "これらのルールは、Penguin Mail の起動中にこのコンピューターで実行します。"
 
-#: client/src/rules.rs:21
+#: client/src/rules.rs:22
 msgid ""
 "{provider} runs these on new mail as it arrives, even when this computer is "
 "off."
@@ -14712,17 +14657,17 @@ msgstr ""
 "{provider} が新着メールの到着時に実行します。このコンピューターの電源が切れて"
 "いても動作します。"
 
-#: client/src/rules.rs:33
+#: client/src/rules.rs:34
 msgid "A rule moves, labels or marks mail from a sender or with a subject."
 msgstr ""
 "送信者や件名に応じて、メールを移動したり、ラベルやマークを付けたりするルール"
 "です。"
 
-#: client/src/rules.rs:43
+#: client/src/rules.rs:44
 msgid "This rule is turned off."
 msgstr "このルールはオフになっています。"
 
-#: client/src/rules.rs:45
+#: client/src/rules.rs:46
 msgid ""
 "Penguin Mail cannot read all of this rule, or it is turned off, so it cannot "
 "run it."
@@ -14730,11 +14675,11 @@ msgstr ""
 "Penguin Mail はこのルールのすべてを読み取れないか、ルールがオフのため、実行で"
 "きません。"
 
-#: client/src/rules.rs:48
+#: client/src/rules.rs:49
 msgid "This rule forwards mail, which it never does for old mail."
 msgstr "このルールはメールを転送しますが、古いメールには転送しません。"
 
-#: client/src/rules.rs:51
+#: client/src/rules.rs:52
 msgid ""
 "This rule uses search operators that Penguin Mail cannot check on stored "
 "mail."
@@ -14742,84 +14687,84 @@ msgstr ""
 "このルールは、Penguin Mail が保存済みのメールで確認できない検索演算子を使って"
 "います。"
 
-#: client/src/rules.rs:59
+#: client/src/rules.rs:60
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr ""
 "{provider} から応答がありません。変更をここに保持し、応答が戻ると送信します。"
 
-#: client/src/rules.rs:293
+#: client/src/rules.rs:294
 msgid "From {domain} and its subdomains"
 msgstr "{domain} とそのサブドメインから"
 
-#: client/src/rules.rs:295
+#: client/src/rules.rs:296
 msgid "From domain {domain}"
 msgstr "ドメイン {domain} から"
 
-#: client/src/rules.rs:301
+#: client/src/rules.rs:302
 msgid "From {address}"
 msgstr "差出人が {address}"
 
-#: client/src/rules.rs:304
+#: client/src/rules.rs:305
 msgid "To {address}"
 msgstr "宛先が {address}"
 
-#: client/src/rules.rs:308
+#: client/src/rules.rs:309
 msgid "Subject has “{words}”"
 msgstr "件名に「{words}」を含む"
 
-#: client/src/rules.rs:313
+#: client/src/rules.rs:314
 msgid "Has “{words}”"
 msgstr "「{words}」を含む"
 
-#: client/src/rules.rs:317
+#: client/src/rules.rs:318
 msgid "Doesn't have “{words}”"
 msgstr "「{words}」を含まない"
 
-#: client/src/rules.rs:327
+#: client/src/rules.rs:328
 msgid "Smaller than {size}"
 msgstr "{size} 未満"
 
-#: client/src/rules.rs:328
+#: client/src/rules.rs:329
 msgid "Larger than {size}"
 msgstr "{size} 超"
 
-#: client/src/rules.rs:333
+#: client/src/rules.rs:334
 msgid "All mail"
 msgstr "すべてのメール"
 
-#: client/src/rules.rs:353
+#: client/src/rules.rs:354
 msgid "Delete it"
 msgstr "削除する"
 
-#: client/src/rules.rs:360
+#: client/src/rules.rs:361
 msgid "Apply {label}"
 msgstr "{label} を付ける"
 
-#: client/src/rules.rs:366
+#: client/src/rules.rs:367
 msgid "Star it"
 msgstr "スターを付ける"
 
-#: client/src/rules.rs:369
+#: client/src/rules.rs:370
 msgid "Mark as read"
 msgstr "既読にする"
 
-#: client/src/rules.rs:372
+#: client/src/rules.rs:373
 msgid "Mark as important"
 msgstr "重要マークを付ける"
 
-#: client/src/rules.rs:375
+#: client/src/rules.rs:376
 msgid "Never mark as important"
 msgstr "重要マークを付けない"
 
-#: client/src/rules.rs:378
+#: client/src/rules.rs:379
 msgid "Never send to Spam"
 msgstr "迷惑メールにしない"
 
-#: client/src/rules.rs:381
+#: client/src/rules.rs:382
 msgid "Forward to {address}"
 msgstr "{address} に転送"
 
-#: client/src/rules.rs:384
+#: client/src/rules.rs:385
 msgid "Nothing"
 msgstr "何もしない"
 
@@ -14834,6 +14779,59 @@ msgstr "ルールを作成する受信または送信済みのメッセージを
 #: client/src/rules/from.rs:24
 msgid "This message is no longer available"
 msgstr "このメッセージは利用できなくなりました"
+
+#: client/src/rules/now.rs:14
+msgid "Run All Rules Now"
+msgstr "すべてのルールを今すぐ実行"
+
+#: client/src/rules/now.rs:15
+msgid "Run Rule Now"
+msgstr "ルールを今すぐ実行"
+
+#: client/src/rules/now.rs:52
+msgid "What Would Change"
+msgstr "変更される内容"
+
+#: client/src/rules/now.rs:77
+msgid "Nothing in this folder matches."
+msgstr "このフォルダーに一致するものはありません。"
+
+#: client/src/rules/now.rs:81
+msgid "{count} rule cannot run on stored mail and was left out."
+msgid_plural "{count} rules cannot run on stored mail and were left out."
+msgstr[0] ""
+"{count} 件のルールは保存済みのメールに実行できないため、除外しました。"
+
+#: client/src/rules/now.rs:89
+msgid ""
+"{count} message has no stored text, so rules that read words skipped it."
+msgid_plural ""
+"{count} messages have no stored text, so rules that read words skipped them."
+msgstr[0] ""
+"{count} 件のメッセージは保存されたテキストがないため、語句を読むルールがス"
+"キップしました。"
+
+#: client/src/rules/now.rs:104
+msgid "Could not check the mail: {reason}"
+msgstr "メールを確認できませんでした: {reason}"
+
+#: client/src/rules/now.rs:109
+msgid "Could not run the rules: {reason}"
+msgstr "ルールを実行できませんでした: {reason}"
+
+#: client/src/rules/now.rs:126
+msgid "{count} message changed"
+msgid_plural "{count} messages changed"
+msgstr[0] "{count} 件のメッセージを変更しました"
+
+#: client/src/rules/now.rs:138
+msgid "Part of this run is too old to undo."
+msgstr "この実行の一部は古すぎて元に戻せません。"
+
+#: client/src/rules/now.rs:140
+msgid "{count} message restored"
+msgid_plural "{count} messages restored"
+msgstr[0] "{count} 件のメッセージを元に戻しました"
 
 #: client/src/search.rs:33
 msgid "Subject contains “{words}”"

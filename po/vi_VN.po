@@ -322,7 +322,7 @@ msgstr "Bộ biểu tượng và giấy phép của chúng"
 msgid "About Penguin Mail"
 msgstr "Giới thiệu Penguin Mail"
 
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:169
+#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
 msgid "Checking…"
 msgstr "Đang kiểm tra…"
 
@@ -459,7 +459,7 @@ msgstr "Thử lại"
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
-#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:123
+#: app/src/ui/rules.rs:906 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:226
@@ -1760,7 +1760,7 @@ msgid "Time zone"
 msgstr "Múi giờ"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:76 app/src/ui/thread_list.rs:485
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
 #: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
 msgid "More"
 msgstr "Thêm"
@@ -1919,7 +1919,7 @@ msgstr "%a"
 
 #: app/src/ui/calendar/mod.rs:2330 app/src/ui/composer/mod.rs:1604
 #: app/src/ui/contacts/mod.rs:236 app/src/ui/contacts/mod.rs:1109
-#: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
+#: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/window/cards.rs:123 app/src/ui/window/in_flight.rs:80
 #: app/src/ui/window/scheduled.rs:99
 msgid "Undo"
@@ -3951,8 +3951,7 @@ msgstr "Sẵn sàng: dự án Penguin Mail"
 msgid "Reading"
 msgstr "Đọc thư"
 
-#: app/src/ui/preferences.rs:147 app/src/ui/rules/run.rs:36
-#: app/src/ui/smart_editor.rs:109
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
 msgid "Inbox"
 msgstr "Hộp thư đến"
 
@@ -4858,10 +4857,6 @@ msgstr "Tiếp tục đến Google"
 msgid "Recommended"
 msgstr "Khuyên dùng"
 
-#: app/src/ui/rules.rs:84 app/src/ui/rules.rs:184
-msgid "Run All Rules Now"
-msgstr "Chạy tất cả quy tắc ngay"
-
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
 #: app/src/ui/rules.rs:692
 msgid "New Rule"
@@ -5083,71 +5078,17 @@ msgstr ""
 msgid "Replace"
 msgstr "Thay thế"
 
-#: app/src/ui/rules/run.rs:49 app/src/ui/rules/run.rs:92
-msgid "Run Rule Now"
-msgstr "Chạy quy tắc ngay"
-
-#: app/src/ui/rules/run.rs:84
+#: app/src/ui/rules/run.rs:78
 msgid "Options for the rule for {mail}"
 msgstr "Tùy chọn cho quy tắc của {mail}"
 
-#: app/src/ui/rules/run.rs:102
+#: app/src/ui/rules/run.rs:96
 msgid "Folder"
 msgstr "Thư mục"
 
-#: app/src/ui/rules/run.rs:111
-msgid "What Would Change"
-msgstr "Những gì sẽ thay đổi"
-
-#: app/src/ui/rules/run.rs:119
+#: app/src/ui/rules/run.rs:113
 msgid "Run"
 msgstr "Chạy"
-
-#: app/src/ui/rules/run.rs:200
-msgid "Could not check the mail: {reason}"
-msgstr "Không thể kiểm tra thư: {reason}"
-
-#: app/src/ui/rules/run.rs:262 app/src/ui/rules/run.rs:267
-#: app/src/ui/rules/run.rs:300
-msgid "Could not run the rules: {reason}"
-msgstr "Không thể chạy các quy tắc: {reason}"
-
-#: app/src/ui/rules/run.rs:276
-msgid "{count} message changed"
-msgid_plural "{count} messages changed"
-msgstr[0] "Đã thay đổi {count} thư"
-
-#: app/src/ui/rules/run.rs:292
-msgid "Part of this run is too old to undo."
-msgstr "Một phần của lần chạy này quá cũ để hoàn tác."
-
-#: app/src/ui/rules/run.rs:295
-msgid "{count} message restored"
-msgid_plural "{count} messages restored"
-msgstr[0] "Đã khôi phục {count} thư"
-
-#: app/src/ui/rules/run.rs:340
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} thư"
-
-#: app/src/ui/rules/run.rs:352
-msgid "Nothing in this folder matches."
-msgstr "Không có gì trong thư mục này khớp."
-
-#: app/src/ui/rules/run.rs:362
-msgid "{count} rule cannot run on stored mail and was left out."
-msgid_plural "{count} rules cannot run on stored mail and were left out."
-msgstr[0] "{count} quy tắc không thể chạy trên thư đã lưu nên đã bị bỏ qua."
-
-#: app/src/ui/rules/run.rs:370
-msgid ""
-"{count} message has no stored text, so rules that read words skipped it."
-msgid_plural ""
-"{count} messages have no stored text, so rules that read words skipped them."
-msgstr[0] ""
-"{count} thư không có văn bản được lưu, nên các quy tắc đọc từ ngữ đã bỏ qua "
-"chúng."
 
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
@@ -13889,6 +13830,11 @@ msgstr ""
 "Sẽ không gửi. Một số thư ở trong Thư nháp; những thư máy chủ không nhận được "
 "mở để bạn lưu."
 
+#: client/src/render.rs:178
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} thư"
+
 #: client/src/render.rs:186
 msgid "Summarize"
 msgstr "Tóm tắt"
@@ -14647,26 +14593,26 @@ msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr ""
 "Mọi tính năng của Gmail, trên mọi máy tính. Khoảng 10 phút, chỉ một lần."
 
-#: client/src/rules.rs:17
+#: client/src/rules.rs:18
 msgid "These rules run on this computer while Penguin Mail is open."
 msgstr "Các quy tắc này chạy trên máy tính này khi Penguin Mail mở."
 
-#: client/src/rules.rs:21
+#: client/src/rules.rs:22
 msgid ""
 "{provider} runs these on new mail as it arrives, even when this computer is "
 "off."
 msgstr "{provider} áp dụng chúng khi thư mới đến, kể cả khi máy tính này tắt."
 
-#: client/src/rules.rs:33
+#: client/src/rules.rs:34
 msgid "A rule moves, labels or marks mail from a sender or with a subject."
 msgstr ""
 "Quy tắc chuyển, gắn nhãn hoặc đánh dấu thư dựa trên người gửi hoặc tiêu đề."
 
-#: client/src/rules.rs:43
+#: client/src/rules.rs:44
 msgid "This rule is turned off."
 msgstr "Quy tắc này đang tắt."
 
-#: client/src/rules.rs:45
+#: client/src/rules.rs:46
 msgid ""
 "Penguin Mail cannot read all of this rule, or it is turned off, so it cannot "
 "run it."
@@ -14674,11 +14620,11 @@ msgstr ""
 "Penguin Mail không đọc được toàn bộ quy tắc này, hoặc quy tắc đang tắt, nên "
 "không thể chạy nó."
 
-#: client/src/rules.rs:48
+#: client/src/rules.rs:49
 msgid "This rule forwards mail, which it never does for old mail."
 msgstr "Quy tắc này chuyển tiếp thư, nhưng không bao giờ làm vậy với thư cũ."
 
-#: client/src/rules.rs:51
+#: client/src/rules.rs:52
 msgid ""
 "This rule uses search operators that Penguin Mail cannot check on stored "
 "mail."
@@ -14686,85 +14632,85 @@ msgstr ""
 "Quy tắc này dùng toán tử tìm kiếm mà Penguin Mail không thể kiểm tra trên "
 "thư đã lưu."
 
-#: client/src/rules.rs:59
+#: client/src/rules.rs:60
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr ""
 "{provider} chưa phản hồi. Các thay đổi được giữ tại đây và gửi đi khi có "
 "phản hồi."
 
-#: client/src/rules.rs:293
+#: client/src/rules.rs:294
 msgid "From {domain} and its subdomains"
 msgstr "Từ {domain} và các miền con của nó"
 
-#: client/src/rules.rs:295
+#: client/src/rules.rs:296
 msgid "From domain {domain}"
 msgstr "Từ tên miền {domain}"
 
-#: client/src/rules.rs:301
+#: client/src/rules.rs:302
 msgid "From {address}"
 msgstr "Từ {address}"
 
-#: client/src/rules.rs:304
+#: client/src/rules.rs:305
 msgid "To {address}"
 msgstr "Đến {address}"
 
-#: client/src/rules.rs:308
+#: client/src/rules.rs:309
 msgid "Subject has “{words}”"
 msgstr "Tiêu đề có “{words}”"
 
-#: client/src/rules.rs:313
+#: client/src/rules.rs:314
 msgid "Has “{words}”"
 msgstr "Có “{words}”"
 
-#: client/src/rules.rs:317
+#: client/src/rules.rs:318
 msgid "Doesn't have “{words}”"
 msgstr "Không có “{words}”"
 
-#: client/src/rules.rs:327
+#: client/src/rules.rs:328
 msgid "Smaller than {size}"
 msgstr "Nhỏ hơn {size}"
 
-#: client/src/rules.rs:328
+#: client/src/rules.rs:329
 msgid "Larger than {size}"
 msgstr "Lớn hơn {size}"
 
-#: client/src/rules.rs:333
+#: client/src/rules.rs:334
 msgid "All mail"
 msgstr "Mọi thư"
 
-#: client/src/rules.rs:353
+#: client/src/rules.rs:354
 msgid "Delete it"
 msgstr "Xóa thư"
 
-#: client/src/rules.rs:360
+#: client/src/rules.rs:361
 msgid "Apply {label}"
 msgstr "Gắn {label}"
 
-#: client/src/rules.rs:366
+#: client/src/rules.rs:367
 msgid "Star it"
 msgstr "Gắn dấu sao"
 
-#: client/src/rules.rs:369
+#: client/src/rules.rs:370
 msgid "Mark as read"
 msgstr "Đánh dấu đã đọc"
 
-#: client/src/rules.rs:372
+#: client/src/rules.rs:373
 msgid "Mark as important"
 msgstr "Đánh dấu quan trọng"
 
-#: client/src/rules.rs:375
+#: client/src/rules.rs:376
 msgid "Never mark as important"
 msgstr "Không bao giờ đánh dấu quan trọng"
 
-#: client/src/rules.rs:378
+#: client/src/rules.rs:379
 msgid "Never send to Spam"
 msgstr "Không bao giờ chuyển vào Thư rác"
 
-#: client/src/rules.rs:381
+#: client/src/rules.rs:382
 msgid "Forward to {address}"
 msgstr "Chuyển tiếp đến {address}"
 
-#: client/src/rules.rs:384
+#: client/src/rules.rs:385
 msgid "Nothing"
 msgstr "Không làm gì"
 
@@ -14779,6 +14725,58 @@ msgstr "Chọn một thư đã nhận hoặc đã gửi để tạo quy tắc"
 #: client/src/rules/from.rs:24
 msgid "This message is no longer available"
 msgstr "Thư này không còn khả dụng"
+
+#: client/src/rules/now.rs:14
+msgid "Run All Rules Now"
+msgstr "Chạy tất cả quy tắc ngay"
+
+#: client/src/rules/now.rs:15
+msgid "Run Rule Now"
+msgstr "Chạy quy tắc ngay"
+
+#: client/src/rules/now.rs:52
+msgid "What Would Change"
+msgstr "Những gì sẽ thay đổi"
+
+#: client/src/rules/now.rs:77
+msgid "Nothing in this folder matches."
+msgstr "Không có gì trong thư mục này khớp."
+
+#: client/src/rules/now.rs:81
+msgid "{count} rule cannot run on stored mail and was left out."
+msgid_plural "{count} rules cannot run on stored mail and were left out."
+msgstr[0] "{count} quy tắc không thể chạy trên thư đã lưu nên đã bị bỏ qua."
+
+#: client/src/rules/now.rs:89
+msgid ""
+"{count} message has no stored text, so rules that read words skipped it."
+msgid_plural ""
+"{count} messages have no stored text, so rules that read words skipped them."
+msgstr[0] ""
+"{count} thư không có văn bản được lưu, nên các quy tắc đọc từ ngữ đã bỏ qua "
+"chúng."
+
+#: client/src/rules/now.rs:104
+msgid "Could not check the mail: {reason}"
+msgstr "Không thể kiểm tra thư: {reason}"
+
+#: client/src/rules/now.rs:109
+msgid "Could not run the rules: {reason}"
+msgstr "Không thể chạy các quy tắc: {reason}"
+
+#: client/src/rules/now.rs:126
+msgid "{count} message changed"
+msgid_plural "{count} messages changed"
+msgstr[0] "Đã thay đổi {count} thư"
+
+#: client/src/rules/now.rs:138
+msgid "Part of this run is too old to undo."
+msgstr "Một phần của lần chạy này quá cũ để hoàn tác."
+
+#: client/src/rules/now.rs:140
+msgid "{count} message restored"
+msgid_plural "{count} messages restored"
+msgstr[0] "Đã khôi phục {count} thư"
 
 #: client/src/search.rs:33
 msgid "Subject contains “{words}”"

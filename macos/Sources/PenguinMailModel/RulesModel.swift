@@ -25,6 +25,10 @@ public final class RulesModel {
     public private(set) var note: String?
     /// The server needs a permission first: the host signs in again.
     public var grant: (Int64) -> Void = { _ in }
+    /// Run Rule Now or Run All Rules Now, while its sheet is open.
+    public var run: RuleRun?
+    /// What the last run said, and whether Undo can take it back.
+    public private(set) var ran: (line: String, undo: Bool)?
 
     @ObservationIgnored private var handle: RulesHandle?
     @ObservationIgnored private(set) var closed = false
@@ -136,6 +140,86 @@ public final class RulesModel {
         case .nothing:
             break
         }
+    }
+
+    // MARK: Run Rule Now
+
+    /// Opens the run of the rule at `index` in the list, or of every rule
+    /// for none, and checks the first folder.
+    public func beginRun(_ index: Int?) async {
+        guard case .list(let page) = phase, !page.places.isEmpty else { return }
+        let title = index == nil ? (page.runAll ?? page.runOne) : page.runOne
+        let state = RuleRun(title: title, rule: index.map(UInt32.init), places: page.places, heading: page.planTitle)
+        run = state
+        await check(state)
+    }
+
+    /// The folder changed: Rust checks it, and a check of the earlier one
+    /// answers nothing.
+    public func choose(place: Int, in state: RuleRun) async {
+        guard state.phase != .running, state.place != place else { return }
+        state.place = place
+        await check(state)
+    }
+
+    private func check(_ state: RuleRun) async {
+        guard let handle else { return }
+        state.phase = .checking
+        let answer = try? await handle.planRun(rule: state.rule, place: UInt32(state.place))
+        guard !closed, run === state, let answer else { return }
+        switch answer {
+        case .plan(let rows, let notes, let canRun):
+            state.phase = .plan(rows: rows, notes: notes, canRun: canRun)
+        case .failed(let line):
+            run = nil
+            note = line
+        case .nothing:
+            break
+        }
+    }
+
+    /// Run, in the sheet: the rules run over what the check found, with a
+    /// progress bar, and the sheet closes on what they did.
+    public func runNow(_ state: RuleRun) async {
+        guard let handle, state.canRun else { return }
+        state.phase = .running
+        state.fraction = 0
+        let watching = Task { [weak state] in
+            while let state, state.phase == .running, !Task.isCancelled {
+                if let fraction = try? await handle.runProgress() { state.fraction = fraction }
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
+        let answer = try? await handle.runNow()
+        watching.cancel()
+        guard !closed else { return }
+        if run === state { run = nil }
+        switch answer {
+        case .ran(let changed, let failed)?:
+            if let changed { ran = (changed, true) } else { ran = nil }
+            if let failed { note = failed }
+        case .failed(let line)?:
+            note = line
+        case .nothing?, nil:
+            break
+        }
+    }
+
+    /// Cancel, in the sheet: a check stops, and a run stops between batches,
+    /// keeping what it did.
+    public func cancelRun() async {
+        guard let state = run else { return }
+        if state.phase != .running { run = nil }
+        try? await handle?.cancelRun()
+    }
+
+    /// Undo, beside what the last run said.
+    public func undoRun() async {
+        guard let handle, ran?.undo == true else { return }
+        ran = nil
+        let line = try? await handle.undoRun()
+        guard !closed, let line = line ?? nil else { return }
+        note = line
     }
 
     /// Sign in again, for the permission the server asked for.
@@ -328,5 +412,39 @@ public final class AutoReplyModel {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         return f.string(from: date)
+    }
+}
+
+/// One Run Rule Now or Run All Rules Now sheet: the folder it looks in and
+/// what Rust found there.
+@MainActor @Observable
+public final class RuleRun: Identifiable {
+    public enum Phase: Equatable {
+        case checking
+        case plan(rows: [RunRowData], notes: [String], canRun: Bool)
+        case running
+    }
+
+    public let title: String
+    public let rule: UInt32?
+    public let places: [String]
+    /// "What Would Change".
+    public let heading: String
+    public internal(set) var place = 0
+    public internal(set) var phase = Phase.checking
+    /// How far a run has come, from 0 to 1.
+    public internal(set) var fraction = 0.0
+
+    /// The check found something to change, and nothing runs yet.
+    public var canRun: Bool {
+        if case .plan(_, _, true) = phase { return true }
+        return false
+    }
+
+    init(title: String, rule: UInt32?, places: [String], heading: String) {
+        self.title = title
+        self.rule = rule
+        self.places = places
+        self.heading = heading
     }
 }
