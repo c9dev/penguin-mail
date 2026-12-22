@@ -11,8 +11,9 @@ pub mod suggest;
 pub mod words;
 
 use chrono::NaiveDate;
-use mailrs_domain::{AccountId, EpochMillis};
-use mailrs_store::tasks::{self as store, Task};
+use mailrs_domain::calendar::EVENT_COLORS;
+use mailrs_domain::{AccountId, Address, EpochMillis, MessageMeta, Role};
+use mailrs_store::tasks::{self as store, Field, Link, List, Removed, Task};
 use rusqlite::Connection;
 
 /// A reply that has gone out, named by the conversation it answers.
@@ -56,11 +57,89 @@ pub fn tick_replied(
     Ok(done)
 }
 
+/// One step that takes a change to a task back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Undo {
+    /// Takes out a task just made.
+    Remove(i64),
+    /// Puts these fields back.
+    Set(i64, Vec<Field>),
+    /// Opens a ticked task again, and takes the copy its repeat made.
+    Untick(i64, Option<Box<Task>>),
+    /// Ticks a task again, done when it was before.
+    Tick(i64, EpochMillis),
+    /// Puts back what a delete took out.
+    Restore(Removed),
+}
+
+impl Undo {
+    pub fn run(self, conn: &Connection) -> mailrs_store::Result<()> {
+        match self {
+            Undo::Remove(id) => store::delete(conn, id).map(drop),
+            Undo::Set(id, fields) => store::set(conn, id, &fields),
+            Undo::Untick(id, next) => store::untick(conn, id, next.as_deref()),
+            Undo::Tick(id, at) => store::tick(conn, id, at, None).map(drop),
+            Undo::Restore(removed) => store::restore(conn, removed),
+        }
+    }
+}
+
+/// The list called `name`, whatever its case.
+pub fn list_named<'a>(lists: &'a [List], name: &str) -> Option<&'a List> {
+    let name = name.trim().to_lowercase();
+    lists.iter().find(|l| l.name.to_lowercase() == name)
+}
+
+/// The id of the list a new task goes on: the one called `name`, made when
+/// there is none, or the first list when no name is given. The first list
+/// of all is called `first`.
+pub fn list_for(conn: &Connection, name: Option<&str>, first: &str) -> mailrs_store::Result<i64> {
+    let lists = store::lists(conn)?;
+    let found = match name {
+        Some(name) => list_named(&lists, name),
+        None => lists.first(),
+    };
+    if let Some(list) = found {
+        return Ok(list.id);
+    }
+    store::save_list(
+        conn,
+        &List {
+            id: 0,
+            name: name.unwrap_or(first).trim().to_string(),
+            color: EVENT_COLORS[lists.len() % EVENT_COLORS.len()].1.to_string(),
+            position: lists.iter().map(|l| l.position + 1).max().unwrap_or(0),
+        },
+    )
+}
+
+/// What a task made from `message` keeps of it. Mail the person sent names
+/// who it went to.
+pub fn link_to(message: &MessageMeta) -> Link {
+    let outgoing = message.in_role(Role::Sent);
+    let from = match (outgoing, message.to.first(), &message.from) {
+        (true, Some(to), _) => to.clone(),
+        (_, _, Some(from)) => from.clone(),
+        _ => Address {
+            name: None,
+            email: String::new(),
+        },
+    };
+    Link {
+        account_id: Some(message.account_id),
+        thread_id: message.thread_id.clone(),
+        message_id: message.id.clone(),
+        from,
+        subject: message.subject.clone(),
+        snippet: message.snippet.clone(),
+        sent_at: Some(message.date).filter(|d| *d > 0),
+        outgoing,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_domain::Address;
-    use mailrs_store::tasks::Link;
 
     #[test]
     fn a_reply_ticks_the_tasks_that_wait_for_it_and_no_other() {

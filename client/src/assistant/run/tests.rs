@@ -18,6 +18,7 @@ mod external;
 mod mail;
 mod manage;
 mod queue;
+mod tasks;
 mod unsubscribe;
 mod writing;
 
@@ -1447,7 +1448,9 @@ fn sample(name: &str, later: &str) -> Option<Value> {
         | "get_settings"
         | "list_hidden_addresses"
         | "list_templates"
+        | "list_tasks"
         | "list_drafts" => json!({}),
+        "create_task" => json!({"title": "Buy string"}),
         "list_mail" => json!({"mailbox": "inbox"}),
         "search_mail" => json!({"query": "kite"}),
         "read_conversation" | "open_conversation" | "dismiss_follow_up" => {
@@ -1458,7 +1461,7 @@ fn sample(name: &str, later: &str) -> Option<Value> {
         "remind_me" => json!({"targets": [target("t2")], "at": later}),
         "draft_email" | "send_email" => json!({"to": ["ann@example.com"], "body": "Hi"}),
         "block_sender" => json!({"account": ME, "email": "spam@example.com"}),
-        "get_automatic_reply" | "list_rules" => json!({"account": ME}),
+        "get_automatic_reply" | "list_rules" | "run_rules" => json!({"account": ME}),
         "set_automatic_reply" => json!({"account": ME, "enabled": false}),
         "create_rule" => json!({"account": ME, "from": "ann@example.com", "mark_read": true}),
         "create_label" => json!({"account": ME, "name": "Boats"}),
@@ -1487,6 +1490,8 @@ fn sample(name: &str, later: &str) -> Option<Value> {
         "list_events" => json!({"from": "2030-03-11", "to": "2030-03-12"}),
         "find_free_time" => json!({"from": "2030-03-11", "to": "2030-03-12", "minutes": 30}),
         "delete_rule"
+        | "update_task"
+        | "delete_task"
         | "create_hidden_address"
         | "set_hidden_address"
         | "delete_forever"
@@ -1555,8 +1560,15 @@ async fn every_tool_answers_without_a_window() {
         }
     }
 
-    // The two left over need an earlier call's output, and one of them
+    // The ones left over need an earlier call's output, and one of them
     // shows the permission path.
+    let task = h.ok("list_tasks", json!({})).await["tasks"][0]["id"].clone();
+    for (name, input) in [
+        ("update_task", json!({"id": task, "due": "2030-01-02"})),
+        ("delete_task", json!({"id": task})),
+    ] {
+        assert!(h.run(name, input).await.is_ok(), "{name}");
+    }
     let rule = h.ok("list_rules", json!({"account": ME})).await;
     let id = rule["rules"][0]["id"].as_str().expect("a rule to delete");
     assert!(
@@ -1672,4 +1684,37 @@ async fn a_masked_email_account_gets_a_masked_address() {
         h.asked().changes.is_empty(),
         "no plus address is kept in the settings"
     );
+}
+
+/// The tool lists by date whatever order the window shows, and by the last
+/// message received when asked.
+#[tokio::test]
+async fn list_mail_sorts_by_date_or_by_the_last_message_received() {
+    use mailrs_domain::{ListSort, SortBy};
+    let h = Harness::with(vec![
+        labelled(
+            meta("m1", "t1", "ann@example.com", "Kites", NOW - 1000),
+            &["INBOX"],
+        ),
+        labelled(
+            meta("m2", "t2", "bo@example.com", "Boats", NOW - 2000),
+            &["INBOX"],
+        ),
+        labelled(meta("m3", "t2", ME, "Re: Boats", NOW), &["SENT"]),
+    ])
+    .await;
+    h.desk.0.borrow_mut().view.sort = ListSort {
+        by: SortBy::From,
+        reversed: false,
+    };
+    let first = async |sort: &str| {
+        h.ok(
+            "list_mail",
+            json!({"mailbox": "inbox", "sort": sort, "limit": 1}),
+        )
+        .await["conversations"][0]["thread_id"]
+            .clone()
+    };
+    assert_eq!(first("date").await, "t2");
+    assert_eq!(first("last_received").await, "t1");
 }

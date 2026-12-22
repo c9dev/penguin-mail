@@ -252,6 +252,10 @@ impl Effects for Ports {
         self.0.after_mail(Cause::Undid, outcome, None);
     }
 
+    fn tasks_changed(&self, words: String, undo: Vec<mailrs_client::tasks::Undo>) {
+        self.0.offer_task_undo(&words, undo);
+    }
+
     fn image_senders_changed(&self) {
         self.0.reload_image_senders();
     }

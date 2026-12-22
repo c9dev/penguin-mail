@@ -913,6 +913,7 @@ impl Core {
             calendar: Arc::clone(&self.calendar),
             invitations: Arc::clone(&self.invitations),
             contacts: Arc::clone(&self.contacts),
+            rules: Arc::clone(&self.rules),
             accounts: Arc::clone(&self.engine),
             db: self.db.clone(),
         }

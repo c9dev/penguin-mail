@@ -1,5 +1,5 @@
 //! The tools an outside MCP client may call: the assistant's mail,
-//! calendar and contact tools, behind the guard in `mailrs_ai::guard`, run
+//! calendar, contact and task tools, behind the guard in `mailrs_ai::guard`, run
 //! on the window like the assistant's own calls but without questions.
 
 use std::sync::Arc;
@@ -11,8 +11,9 @@ use serde_json::Value;
 use super::ToolRequest;
 
 /// Everything an outside client can do. Anything not named here (the
-/// settings, rules, templates, the shell, files, the open window) stays
-/// out of its reach.
+/// settings, making or deleting rules, templates, the shell, files, the
+/// open window) stays out of its reach. It may run the rules the person
+/// made, which does nothing to mail that `organize` and `label` cannot.
 pub const TOOLS: &[&str] = &[
     "list_accounts",
     "list_mail",
@@ -35,6 +36,12 @@ pub const TOOLS: &[&str] = &[
     "update_event",
     "delete_event",
     "answer_invitation",
+    "list_tasks",
+    "create_task",
+    "update_task",
+    "delete_task",
+    "list_rules",
+    "run_rules",
 ];
 
 struct Window(async_channel::Sender<ToolRequest>);

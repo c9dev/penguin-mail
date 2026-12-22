@@ -164,6 +164,8 @@ pub struct Asked {
     pub undone: Vec<Outcome>,
     /// How often a tool told the window to read the image senders again.
     pub image_senders_changed: usize,
+    /// What the window said about a task, and how it would take it back.
+    pub tasks_changed: Vec<(String, Vec<crate::tasks::Undo>)>,
     /// The addresses gpg holds a key for, or `None` for a computer with no
     /// gpg. The fake has no gpgsm.
     pub keys: Option<Vec<String>>,
@@ -382,6 +384,10 @@ impl Effects for FakeEffects {
 
     fn undone(&self, outcome: &Outcome) {
         self.asked.borrow_mut().undone.push(outcome.clone());
+    }
+
+    fn tasks_changed(&self, words: String, undo: Vec<crate::tasks::Undo>) {
+        self.asked.borrow_mut().tasks_changed.push((words, undo));
     }
 
     fn image_senders_changed(&self) {
@@ -735,6 +741,11 @@ impl Harness {
                 Arc::clone(&connected),
                 db.clone(),
                 dir.path().join("photos"),
+            )),
+            rules: Arc::new(mailrs_sync::rules::RulesEngine::new(
+                Arc::clone(&connected),
+                db.clone(),
+                Arc::clone(&mail),
             )),
             accounts: connected,
             db: db.clone(),
