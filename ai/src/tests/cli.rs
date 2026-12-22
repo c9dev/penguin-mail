@@ -248,7 +248,8 @@ async fn copilot_sees_only_the_bridge_and_none_of_the_users_servers() {
     );
 
     let args = cli.argv(0);
-    assert_eq!(&args[..2], ["-p", "-hi"]);
+    assert!(!args.contains(&"-p".to_string()), "{args:?}");
+    assert_eq!(cli.stdin(0), "-hi");
     assert_eq!(flag(&args, "--output-format"), Some("json"));
     for plain in [
         "--no-auto-update",
@@ -344,7 +345,7 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
     assert_eq!(flag(&args, "--format"), Some("json"));
     assert_eq!(flag(&args, "--agent"), Some("penguin"));
     assert_eq!(flag(&args, "-m"), Some("openai/gpt-5.6-luna"));
-    assert_eq!(&args[args.len() - 2..], ["--", "hi"]);
+    assert_eq!(cli.stdin(0), "hi");
     let env = cli.env(0);
     // The login lives in the data folder, so only the config folder moves.
     assert!(env.contains("XDG_CONFIG_HOME="), "{env}");
@@ -409,8 +410,7 @@ async fn a_cli_that_has_no_schema_option_gets_the_schema_in_the_prompt_and_loses
     chat.format = Some(json!({"type": "object"}));
     let (result, _) = send(&mut chat, "read").await;
     assert_eq!(result.unwrap(), "{\"a\":1}");
-    let args = cli.argv(0);
-    let message = args.last().unwrap();
+    let message = cli.stdin(0);
     assert!(message.contains("The JSON schema of the answer: {\"type\":\"object\"}"));
 }
 
@@ -441,6 +441,33 @@ async fn the_chat_handed_to_a_new_session_stays_inside_the_argument_limit() {
     let last = cli.stdin(7);
     assert!(last.len() < 70_000, "{}", last.len());
     assert!(last.contains("question 7"));
+}
+
+/// A booking read puts the sender's name in the prompt. On a command line
+/// other processes can read it, and a Windows batch file can run it.
+#[test]
+fn no_cli_gets_the_prompt_on_its_command_line() {
+    let input = "From: x\" & calc & \" <x@example.com>\nSubject: Booking confirmation";
+    for tool in CliTool::ALL {
+        let plan = cli_plan(
+            tool,
+            &Ctx {
+                bridge_command: Path::new("/app/penguin-mail"),
+                socket: Path::new("/run/s"),
+                run_dir: Path::new("/run"),
+                system_prompt: "You sort mail.",
+                model: Some("m"),
+                format: None,
+                input,
+                other_servers: &[],
+                home: None,
+            },
+        );
+        assert_eq!(plan.stdin.as_deref(), Some(input), "{tool:?}");
+        for arg in &plan.args {
+            assert!(!arg.to_string_lossy().contains("calc"), "{tool:?}: {arg:?}");
+        }
+    }
 }
 
 #[test]

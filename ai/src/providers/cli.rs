@@ -94,7 +94,7 @@ impl CliTool {
 }
 
 /// How much of the earlier chat a new session carries, in characters. The
-/// message is an argument on some CLIs, and the system limits one.
+/// model's context is shared with the mail the turn reads.
 const HANDOFF_CHARS: usize = 60_000;
 
 /// What one run needs to know.
@@ -112,7 +112,9 @@ pub(crate) struct Ctx<'a> {
 }
 
 /// A command line, its environment, what goes in on stdin, and the files
-/// to write into the run's folder first.
+/// to write into the run's folder first. The prompt goes in on stdin alone:
+/// it holds mail, every process on the computer can read a command line, and
+/// on Windows a batch file hands its arguments to `cmd.exe`.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct Plan {
     pub args: Vec<OsString>,
@@ -210,18 +212,17 @@ fn grok(c: &Ctx) -> Plan {
 }
 
 fn copilot(c: &Ctx) -> Plan {
-    let mut args: Vec<OsString> = ["-p", c.input].map(s).into();
-    args.extend(
-        [
-            "--output-format",
-            "json",
-            "--no-auto-update",
-            "--no-ask-user",
-            "--no-custom-instructions",
-            "--disable-builtin-mcps",
-        ]
-        .map(s),
-    );
+    // No `-p`: Copilot then takes the prompt from stdin and exits when done.
+    let mut args: Vec<OsString> = [
+        "--output-format",
+        "json",
+        "--no-auto-update",
+        "--no-ask-user",
+        "--no-custom-instructions",
+        "--disable-builtin-mcps",
+    ]
+    .map(s)
+    .into();
     for server in c.other_servers {
         args.extend([s("--disable-mcp-server"), s(server)]);
     }
@@ -255,7 +256,7 @@ fn copilot(c: &Ctx) -> Plan {
     Plan {
         args,
         envs: Vec::new(),
-        stdin: None,
+        stdin: Some(c.input.to_string()),
         files: vec![(".github/agents/penguin.agent.md".to_string(), agent)],
     }
 }
@@ -290,7 +291,6 @@ fn opencode(c: &Ctx) -> Plan {
     if let Some(model) = c.model {
         args.extend([s("-m"), s(model)]);
     }
-    args.extend([s("--"), s(c.input)]);
     // The login lives in the data folder, so only the config folder moves.
     Plan {
         args,
@@ -301,7 +301,8 @@ fn opencode(c: &Ctx) -> Plan {
             ("OPENCODE_DISABLE_AUTOUPDATE".into(), s("1")),
             ("OPENCODE_CONFIG_CONTENT".into(), s(config.to_string())),
         ],
-        stdin: None,
+        // With no message argument, `run` reads it from stdin.
+        stdin: Some(c.input.to_string()),
         files: Vec::new(),
     }
 }
