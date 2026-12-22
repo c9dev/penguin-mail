@@ -41,6 +41,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Flights of airlines whose code has a digit, such as easyJet U2, Wizz Air W6 and JetBlue B6, show their right number, and their boarding passes show a flight.
 - A notice that says "avant le 15 juil. 2026" now gives July, not June, and dates written "15 de dezembro de 2026" are read. Looking for a code in a very long notice no longer takes seconds.
 - Add to Calendar for a hotel stay that gives a check-out hour but no check-in hour makes a stay of all its days, and a bill with a date at the edge of time no longer closes Penguin Mail when you press Remind.
+- Events that start and end at the same time now show in Day and Week view, as they already did in Month and Agenda.
+- The event popover and the agenda name the day an event ends when it is not the day it starts, such as Friday 18:00 to Monday 08:00.
+- A reminder at the start of an event with no length goes up, and reminders for all-day events on CalDAV and JMAP calendars with no time zone go up at the right hour.
+- A card under Waiting for your answer names the date, such as "14 Oct 10:00", for an invitation more than a week away.
 
 ## 1.1.2 (2026-12-20)
 

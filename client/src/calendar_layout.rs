@@ -144,7 +144,10 @@ pub fn clip_to_days(
         .enumerate()
         .filter_map(|(i, &(day_start, day_end))| {
             let clipped = (start.max(day_start), end.min(day_end));
-            (clipped.0 < clipped.1).then_some((i, clipped.0, clipped.1))
+            // An event with no length sits in the day that holds it, and
+            // the grid draws it at its shortest.
+            let there = start == end && start >= day_start && start < day_end;
+            (clipped.0 < clipped.1 || there).then_some((i, clipped.0, clipped.1))
         })
         .collect()
 }
@@ -462,6 +465,14 @@ mod tests {
             more[0].to <= more[1].from,
             "a more card never spans the gap between two runs of hidden events"
         );
+    }
+
+    #[test]
+    fn an_event_with_no_length_shows_in_the_day_that_holds_it() {
+        let days = [(0, 24 * H), (24 * H, 48 * H)];
+        assert_eq!(clip_to_days(5 * H, 5 * H, &days), vec![(0, 5 * H, 5 * H)]);
+        assert_eq!(clip_to_days(24 * H, 24 * H, &days), vec![(1, 24 * H, 24 * H)]);
+        assert!(clip_to_days(48 * H, 48 * H, &days).is_empty());
     }
 
     #[test]

@@ -909,6 +909,7 @@ impl CalendarSidebar {
                     w.start,
                     w.all_day,
                     &chrono::Local,
+                    chrono::Local::now().date_naive(),
                 ))
                 .css_classes(["waiting-when", "dim-label"])
                 .xalign(0.0)
@@ -967,7 +968,12 @@ impl CalendarSidebar {
         crate::ui::describe(
             &row,
             &w.title,
-            &words::waiting_card_detail(w.start, w.all_day, &chrono::Local),
+            &words::waiting_card_detail(
+                w.start,
+                w.all_day,
+                &chrono::Local,
+                chrono::Local::now().date_naive(),
+            ),
         );
         row
     }
