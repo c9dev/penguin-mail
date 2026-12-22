@@ -840,6 +840,72 @@ fn packets(home: &Home, ciphertext: &[u8]) -> String {
     String::from_utf8_lossy(&out.stdout).to_uppercase()
 }
 
+/// Signs `fingerprint` with the key of `home`, so the keyring vouches for it.
+fn vouch(home: &Home, fingerprint: &str) {
+    let signed = Command::new(home.pgp.program())
+        .args(["--batch", "--no-tty", "--homedir"])
+        .arg(home.dir.path())
+        .args(["--quick-sign-key", fingerprint])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .expect("gpg runs");
+    assert!(signed.success(), "gpg could not sign a key");
+}
+
+#[test]
+fn a_message_goes_to_the_key_that_was_vouched_for_not_to_another_with_the_same_address() {
+    let Some(ada) = Home::new("Ada Lovelace", "ada@example.test") else {
+        return;
+    };
+    let Some(vouched) = Home::new("Ann Lee", "ann@example.com") else {
+        return;
+    };
+    let Some(stranger) = Home::new("Ann Lee", "ann@example.com") else {
+        return;
+    };
+    // The key from a file comes first in the listing, the way a key
+    // imported earlier would.
+    import(&ada, &public_key(&stranger));
+    import(&ada, &public_key(&vouched));
+    let fingerprint = vouched
+        .pgp
+        .keys_for(&["ann@example.com".into()])
+        .expect("a listing")[0]
+        .key
+        .clone()
+        .expect("ann has a key here")
+        .fingerprint;
+    vouch(&ada, &fingerprint);
+    let checked = ada
+        .pgp
+        .keys_for(&["ann@example.com".into()])
+        .expect("a listing");
+    assert_eq!(
+        checked[0].key.as_ref().map(|k| k.fingerprint.as_str()),
+        Some(fingerprint.as_str())
+    );
+
+    let part = b"Content-Type: text/plain\r\n\r\nFor the vouched key only.\r\n";
+    let body = ada
+        .pgp
+        .encrypt(part, &Readers::named(["ann@example.com"]), None)
+        .expect("an encrypted body");
+    let ciphertext = body_of(&parts(&body)[1]);
+
+    let listed = packets(&ada, &ciphertext);
+    let theirs = encryption_key_ids(&vouched)
+        .pop()
+        .expect("a subkey")
+        .to_uppercase();
+    let other = encryption_key_ids(&stranger)
+        .pop()
+        .expect("a subkey")
+        .to_uppercase();
+    assert!(listed.contains(&theirs), "{listed}");
+    assert!(!listed.contains(&other), "{listed}");
+}
+
 #[test]
 fn a_blind_copy_opens_for_its_reader_and_leaves_their_key_out_of_the_message() {
     let Some(ada) = Home::new("Ada Lovelace", "ada@example.test") else {
