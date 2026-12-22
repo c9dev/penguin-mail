@@ -385,19 +385,24 @@ impl<G: GraphApi> Microsoft<G> {
             });
         }
         self.remember(id, handles);
-        // Graph answers no headers, only the address `Reply-To` named.
-        let headers = match got.reply_to.is_empty() {
-            true => Vec::new(),
-            false => {
-                let list: Vec<String> = got
-                    .reply_to
-                    .iter()
-                    .filter_map(|r| r.email_address.address.as_deref())
-                    .map(str::to_string)
-                    .collect();
-                vec![("Reply-To".to_string(), list.join(", "))]
-            }
-        };
+        // Graph has already read `Reply-To`, names and all, so its answer
+        // stands in for the header as it was written.
+        let mut headers: Vec<(String, String)> = got
+            .internet_message_headers
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|h| !h.name.eq_ignore_ascii_case("Reply-To"))
+            .map(|h| (h.name, h.value.replace(['\r', '\n'], "")))
+            .collect();
+        if !got.reply_to.is_empty() {
+            let list: Vec<String> = got
+                .reply_to
+                .iter()
+                .filter_map(|r| r.email_address.address.as_deref())
+                .map(str::to_string)
+                .collect();
+            headers.push(("Reply-To".to_string(), list.join(", ")));
+        }
         Ok(Parts {
             headers,
             root: Part {
