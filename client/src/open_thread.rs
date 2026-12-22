@@ -39,6 +39,9 @@ pub struct Translation {
     /// The body with its prose translated, beside the one that arrived
     /// rather than in place of it.
     pub body: Arc<MessageBody>,
+    /// The body the words were translated from. A translation of a body
+    /// the thread no longer holds says nothing about the one it holds.
+    pub arrived: Arc<MessageBody>,
     /// The translated HTML after cleaning, which is what the page draws.
     /// `None` for a message with no HTML part.
     pub clean: Option<Cleaned>,
@@ -601,7 +604,12 @@ impl OpenThread {
     /// One message's translation, which the page shows in place of what
     /// arrived.
     pub fn take_translation(&mut self, message_id: String, translation: Translation) {
-        self.translations.insert(message_id, translation);
+        let current = self.bodies.get(&message_id).is_some_and(
+            |body| matches!(body, Ok(body) if Arc::ptr_eq(body, &translation.arrived)),
+        );
+        if current {
+            self.translations.insert(message_id, translation);
+        }
     }
 
     /// What the engine made of the protected message: the mark for the
@@ -623,8 +631,11 @@ impl OpenThread {
             self.sealed.insert(message_id.clone());
         }
         // The copy cleaned from what came before goes with it; the new
-        // body says it is loading until its own copy is cleaned.
+        // body says it is loading until its own copy is cleaned. So does a
+        // translation: it covers the whole message, and the engine says
+        // only part of it is what was signed.
         self.cleaned.remove(&message_id);
+        self.translations.remove(&message_id);
         self.bodies.insert(message_id.clone(), Ok(Arc::new(body)));
         let pictures = queued::pictures(self, &message_id, &read.files);
         self.replace_images(&message_id, pictures);
@@ -854,6 +865,54 @@ mod tests {
         assert_eq!(open.picture("m1", 0, "logo"), Served::Gone);
         assert!(matches!(open.picture("m1", 1, "logo"), Served::Ready(_)));
         assert_eq!(open.picture_prefix("m1"), "mailrs-cid:1/m1/1/");
+    }
+
+    fn translation_of(arrived: &std::sync::Arc<mailrs_domain::MessageBody>) -> super::Translation {
+        super::Translation {
+            into: "en".into(),
+            from: None,
+            body: std::sync::Arc::new(mailrs_domain::MessageBody {
+                text: Some("Mallory and Ada, translated".into()),
+                ..Default::default()
+            }),
+            arrived: std::sync::Arc::clone(arrived),
+            clean: None,
+            cut: false,
+            shown: true,
+        }
+    }
+
+    #[test]
+    fn a_translation_made_before_the_engine_answered_is_dropped_with_the_old_body() {
+        let mut open = thread(vec![message("m1", false)]);
+        let arrived = std::sync::Arc::new(mailrs_domain::MessageBody {
+            text: Some("Mallory wrote this.\nAda signed this.".into()),
+            ..Default::default()
+        });
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::clone(&arrived)));
+        open.take_translation("m1".into(), translation_of(&arrived));
+        assert!(open.translations.contains_key("m1"));
+
+        open.take_engine_answer("m1".into(), engine_read("Ada signed this.", false));
+
+        assert!(
+            open.translations.is_empty(),
+            "the card says only Ada's words are checked"
+        );
+    }
+
+    #[test]
+    fn a_translation_that_finishes_after_the_body_changed_is_not_kept() {
+        let mut open = thread(vec![message("m1", false)]);
+        let arrived = std::sync::Arc::new(mailrs_domain::MessageBody::default());
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::clone(&arrived)));
+        open.take_engine_answer("m1".into(), engine_read("Ada signed this.", false));
+
+        open.take_translation("m1".into(), translation_of(&arrived));
+
+        assert!(open.translations.is_empty());
     }
 
     #[test]
