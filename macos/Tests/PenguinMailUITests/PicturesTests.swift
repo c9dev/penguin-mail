@@ -91,6 +91,51 @@ struct PicturesTests {
         #expect(again.body.string.contains("\u{fffc}"))
     }
 
+    @Test func describePictureChangesTheWordsThePictureCarries() async throws {
+        let (mail, model) = try await opened(html: "")
+        defer { model.stop(); mail.close() }
+        #expect(!model.canDescribePicture, "no picture yet")
+        await model.attach([try file("IMG_0412.png", png())], inline: true)
+        // The cursor stands after the picture it put in.
+        #expect(model.canDescribePicture)
+        #expect(model.canRun(.describePicture))
+        model.run(.describePicture)
+        let asked = try #require(model.describing)
+        #expect(asked.alt == "IMG_0412")
+        model.describePicture("  Waves at dusk on the beach ")
+        #expect(model.describing == nil)
+        #expect(model.draftData().html.contains("alt=\"Waves at dusk on the beach\""))
+        let drawn = model.body.storage.attribute(.attachment, at: asked.location, effectiveRange: nil)
+            as? NSTextAttachment
+        #expect(drawn?.image?.accessibilityDescription == "Waves at dusk on the beach")
+        #expect(model.body.string.contains("\u{fffc}"), "still drawn as a picture")
+        // Text alone has nothing to describe.
+        model.body.insertText(" and more")
+        #expect(!model.canDescribePicture)
+        model.beginDescribing()
+        #expect(model.describing == nil)
+    }
+
+    @Test func aPictureMenuOffersDescribePicture() async throws {
+        let (mail, model) = try await opened(html: "")
+        defer { model.stop(); mail.close() }
+        await model.attach([try file("logo.png", png())], inline: true)
+        let view = NSTextView()
+        view.textStorage?.setAttributedString(model.body.storage)
+        let coordinator = BodyEditor.Coordinator(body: model.body)
+        let event = try #require(
+            NSEvent.mouseEvent(
+                with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        let menu = try #require(coordinator.textView(view, menu: NSMenu(), for: event, at: 0))
+        let item = try #require(menu.items.first)
+        #expect(item.title == tr("Describe Picture…"))
+        coordinator.describe(item)
+        #expect(model.describing?.alt == "logo")
+        let plain = try #require(coordinator.textView(view, menu: NSMenu(), for: event, at: 40))
+        #expect(plain.items.isEmpty, "no picture there")
+    }
+
     @Test func aDroppedNonPictureAttaches() async throws {
         let (mail, model) = try await opened(html: "")
         defer { model.stop(); mail.close() }

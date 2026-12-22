@@ -181,7 +181,21 @@ struct BodyEditor: NSViewRepresentable {
                 item.target = self
                 item.action = #selector(learn(_:))
             }
+            // A picture's menu offers its words first, as GTK's does.
+            if let picture = body.picture(near: charIndex) {
+                let describe = NSMenuItem(
+                    title: tr("Describe Picture…"), action: #selector(describe(_:)), keyEquivalent: "")
+                describe.target = self
+                describe.representedObject = picture.range.location
+                menu.insertItem(.separator(), at: 0)
+                menu.insertItem(describe, at: 0)
+            }
             return menu
+        }
+
+        @objc func describe(_ item: NSMenuItem) {
+            guard let location = item.representedObject as? Int else { return }
+            body.onDescribe(location)
         }
 
         @objc func learn(_ item: NSMenuItem) {

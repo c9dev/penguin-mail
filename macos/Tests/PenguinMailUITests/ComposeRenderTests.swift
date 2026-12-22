@@ -179,4 +179,16 @@ struct ComposeRenderTests {
             size: CGSize(width: 380, height: 220))
         #expect(drawn > 300)
     }
+
+    @Test func theDescribePictureSheetDraws() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let draft = try await mail.blank(account: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        let drawn = try ThreadRowRenderTests().render(
+            DescribePictureSheet(model: model, asked: .init(location: 0, alt: "Waves at dusk")),
+            named: "describe-picture", dark: false, size: CGSize(width: 380, height: 200))
+        #expect(drawn > 300)
+    }
 }

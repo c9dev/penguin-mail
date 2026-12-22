@@ -287,15 +287,6 @@ mac_has = [
     "Could not paste the image",
 ]
 
-[files."app/src/ui/composer/editor.rs"]
-why = "missing: Describe Picture (alt text for an inline picture, docs follow-up J22) and the composer's AI editing of a selection have no Mac counterpart."
-missing = [
-    "Describe Picture",
-    "Describe Picture…",
-    "Description",
-    "Screen readers read these words in place of the picture, and they show where the picture does not load.",
-]
-
 [files."app/src/ui/composer/files.rs"]
 why = "missing: the Mac composer cannot open or preview a file attached to the message being written; its chips only remove."
 missing = [

@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app's composer, Describe Picture, in a picture's menu and in the Format menu, sets the words screen readers read in place of the picture.
 - The Mac app's Format menu has Send as Plain Text, which sends the message as text alone, with no formatting.
 - In the Mac app, signing in to Gmail with an app password explains why Google's App passwords page may say the setting isn't available, and signing in again says that changing your Google password removes app passwords.
 - In the Mac app's Settings > Accounts, a Gmail account's signature has Import from Gmail, which brings in the signature Gmail holds for it.

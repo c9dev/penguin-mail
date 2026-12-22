@@ -16493,63 +16493,63 @@ msgstr "Gerir nas Definições"
 msgid "Go"
 msgstr "Ir"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:165
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
 msgid "Bcc Address Field"
 msgstr "Campo de endereço Bcc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:168
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:170
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:169
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
 msgid "Header Fields"
 msgstr "Campos do cabeçalho"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Negrito"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:178
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Itálico"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:208
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:209
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:30
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:212
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
 msgid "Bulleted List"
 msgstr "Lista com marcas"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:215
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
 msgid "Numbered List"
 msgstr "Lista numerada"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 msgid "To:"
 msgstr "Para:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:229
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:230
 msgid "Cc:"
 msgstr "Cc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:233
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 msgid "Bcc:"
 msgstr "Bcc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
 msgid "Subject:"
 msgstr "Assunto:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
 msgid "From:"
 msgstr "De:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:321
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:322
 msgid "Remove Link"
 msgstr "Remover ligação"
 
@@ -16561,15 +16561,15 @@ msgstr "Rasurado"
 msgid "Code"
 msgstr "Código"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:33
 msgid "Increase Quote Level"
 msgstr "Aumentar o nível de citação"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:33
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:34
 msgid "Decrease Quote Level"
 msgstr "Diminuir o nível de citação"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:148
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:152
 msgid "Paragraph Style"
 msgstr "Estilo de parágrafo"
 

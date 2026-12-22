@@ -32,6 +32,9 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     var onChange: () -> Void = {}
     /// Called after the selection moved.
     var onSelection: () -> Void = {}
+    /// Called with the place of a picture whose words the writer asked to
+    /// change from its menu.
+    var onDescribe: (Int) -> Void = { _ in }
     /// The pictures the body can draw, by the source a line names them by.
     var images: [String: NSImage] = [:]
     /// Called with pasted text and what the pasteboard offers, before the
@@ -318,6 +321,32 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let at = selection.location
         replace(selection, with: drawn)
         select(NSRange(location: at + drawn.length, length: 0))
+    }
+
+    /// The picture drawn at `location`, or just before it as the cursor
+    /// stands after one: its place in the storage and the words that
+    /// describe it.
+    func picture(near location: Int) -> (range: NSRange, alt: String)? {
+        for at in [location, location - 1] where at >= 0 && at < storage.length {
+            let attributes = storage.attributes(at: at, effectiveRange: nil)
+            if PictureAttachment.isDrawn(attributes) {
+                return (NSRange(location: at, length: 1), attributes[BodyKey.alt] as? String ?? "")
+            }
+        }
+        return nil
+    }
+
+    /// Describe Picture: gives the picture at `range` the words `alt`, which
+    /// screen readers read and the message carries as its alt text.
+    func describePicture(at range: NSRange, alt: String) {
+        guard range.location + range.length <= storage.length else { return }
+        var attributes = storage.attributes(at: range.location, effectiveRange: nil)
+        guard PictureAttachment.isDrawn(attributes),
+            let image = (attributes[.attachment] as? NSTextAttachment)?.image,
+            let source = attributes[BodyKey.picture] as? String
+        else { return }
+        attributes[.attachment] = nil
+        replace(range, with: PictureAttachment.drawn(image, source: source, alt: alt, attributes: attributes))
     }
 
     /// Takes the pictures named `source` out of the lines.

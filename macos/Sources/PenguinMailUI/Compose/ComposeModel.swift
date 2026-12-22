@@ -256,6 +256,46 @@ public final class ComposeModel {
         body.onPasteImage = { [weak self] data in self?.pasted(image: data) ?? false }
         body.onChange = { [weak self] in self?.bodyChanged() }
         body.onSelection = { [weak self] in self?.bodyState += 1 }
+        body.onDescribe = { [weak self] location in self?.beginDescribing(at: location) }
+    }
+
+    // MARK: Describe Picture
+
+    /// A picture whose words the writer is changing: where it is and the
+    /// words it has.
+    public struct PictureDescription: Identifiable, Equatable {
+        public let location: Int
+        public var alt: String
+        public var id: Int { location }
+    }
+
+    /// The Describe Picture sheet, while it is open.
+    public var describing: PictureDescription?
+
+    /// Whether a picture is at the cursor, for the Format menu's item.
+    public var canDescribePicture: Bool {
+        _ = bodyState
+        return phase == .editing && format == .rich
+            && body.picture(near: body.selection.location) != nil
+    }
+
+    /// Opens Describe Picture for the picture at `location`, or beside the
+    /// cursor when none is named.
+    public func beginDescribing(at location: Int? = nil) {
+        guard phase == .editing, format == .rich,
+            let picture = body.picture(near: location ?? body.selection.location)
+        else { return }
+        describing = PictureDescription(location: picture.range.location, alt: picture.alt)
+    }
+
+    /// Save in Describe Picture: the picture takes the words.
+    public func describePicture(_ alt: String) {
+        guard let asked = describing else { return }
+        describing = nil
+        guard phase == .editing,
+            let picture = body.picture(near: asked.location), picture.range.location == asked.location
+        else { return }
+        body.describePicture(at: picture.range, alt: alt.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// Whether the Bcc row may be hidden: not while it holds an address,

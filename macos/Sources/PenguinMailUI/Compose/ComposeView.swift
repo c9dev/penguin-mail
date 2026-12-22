@@ -113,6 +113,7 @@ public struct ComposeView: View {
         }
         .task { await model.start() }
         .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
+        .sheet(item: $model.describing) { asked in DescribePictureSheet(model: model, asked: asked) }
         .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
         .frame(minWidth: 480, minHeight: 380)
     }

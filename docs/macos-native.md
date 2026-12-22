@@ -392,8 +392,8 @@ with what it costs, so the owner can order it. Each has a task in
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **Alt text for an inline picture, and the folded reply quote.** The Mac
-  editor shows the quote in the body. (J22)
+- **The folded reply quote.** The Mac editor shows the quote in the body.
+  (J22)
 - **Every conversation with this person, and picking several contacts
   with a Select mode.** (J23)
 - **New Focus Time or Out of Office from a menu.** The calendar draws these
@@ -412,8 +412,8 @@ the strings of each, from `macos/parity.toml`.
 - **Composer formatting:** font, size, text and highlight color, underline
   and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
   them. Default Text Style in Settings goes with it. Medium to large.
-- **Describe Picture, opening an attached file, and the words of a link**
-  in the composer. Small each; Describe Picture is J22.
+- **Opening an attached file, and the words of a link** in the composer.
+  Small each.
 - **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
   token choice, the calendar app password and Use IMAP Instead; the POP3
   offer when a server has one; and "Could not reach {host}". ffi has most of

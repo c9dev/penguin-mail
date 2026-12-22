@@ -4,7 +4,7 @@ import SwiftUI
 
 /// What the Format menu and the composer's toolbar can do to the body.
 public enum FormatCommand: CaseIterable, Sendable, Hashable {
-    case bold, italic, strikethrough, code, link
+    case bold, italic, strikethrough, code, link, describePicture
     case paragraph, heading1, heading2, heading3, codeBlock
     case bulletedList, numberedList
     case increaseQuote, decreaseQuote
@@ -22,6 +22,7 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
         case .strikethrough: tr("Strikethrough")
         case .code: tr("Code")
         case .link: tr("Add Link")
+        case .describePicture: tr("Describe Picture…")
         case .paragraph: tr("Paragraph")
         case .heading1: tr("Heading 1")
         case .heading2: tr("Heading 2")
@@ -72,6 +73,7 @@ extension ComposeModel {
         case .strikethrough: toggle(.strike)
         case .code: toggle(.code)
         case .link: linkRequested = true
+        case .describePicture: beginDescribing()
         case .bulletedList: toggle(list: .bullets)
         case .numberedList: toggle(list: .numbers)
         case .increaseQuote: quote(by: 1)
@@ -111,6 +113,7 @@ extension ComposeModel {
         switch command {
         case .writeInMarkdown: phase == .editing && format == .rich
         case .turnMarkdownIntoFormatting, .sendAsPlainText: phase == .editing
+        case .describePicture: canDescribePicture
         default: canFormat
         }
     }
@@ -144,6 +147,7 @@ public struct FormatItems: View {
         item(.strikethrough)
         item(.code)
         item(.link)
+        item(.describePicture)
         Divider()
         Menu(tr("Paragraph Style")) {
             ForEach([FormatCommand.paragraph, .heading1, .heading2, .heading3, .codeBlock], id: \.self) {
