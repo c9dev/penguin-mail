@@ -134,16 +134,41 @@ fn redirect_parsing() {
             .unwrap(),
         "abc"
     );
-    assert!(matches!(
-        parse_redirect("GET /?code=abc&state=zz HTTP/1.1\r\n", "st"),
-        Some(Err(GmailError::OAuth(_)))
-    ));
+    assert!(parse_redirect("GET /?code=abc&state=zz HTTP/1.1\r\n", "st").is_none());
+    assert!(parse_redirect("GET /?error=x HTTP/1.1\r\n", "st").is_none());
     assert!(matches!(
         parse_redirect("GET /?error=access_denied&state=st HTTP/1.1\r\n", "st"),
         Some(Err(GmailError::OAuth(_)))
     ));
     assert!(parse_redirect("GET /favicon.ico HTTP/1.1\r\n", "st").is_none());
     assert!(parse_redirect("", "st").is_none());
+}
+
+/// A browser opens a spare connection and sends nothing, and a stray page
+/// asks for the port with an error: the sign-in goes on and takes the code.
+#[tokio::test]
+async fn a_silent_connection_and_a_stray_error_do_not_end_the_sign_in() {
+    let listener = LoopbackListener::bind().await.unwrap();
+    let addr = listener
+        .redirect_uri
+        .trim_start_matches("http://")
+        .to_string();
+    let waiting = tokio::spawn(listener.wait_for_code("st"));
+    let _silent = tokio::net::TcpStream::connect(&addr).await.unwrap();
+    for target in [
+        "/?error=x",
+        "/?code=evil&state=other",
+        "/?code=the-code&state=st",
+    ] {
+        let mut stream = tokio::net::TcpStream::connect(&addr).await.unwrap();
+        stream
+            .write_all(format!("GET {target} HTTP/1.1\r\nHost: {addr}\r\n\r\n").as_bytes())
+            .await
+            .unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).await.unwrap();
+    }
+    assert_eq!(waiting.await.unwrap().unwrap(), "the-code");
 }
 
 #[tokio::test]

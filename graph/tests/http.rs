@@ -332,3 +332,69 @@ async fn every_batch_entry_asks_for_immutable_ids() {
         "IdType=\"ImmutableId\", outlook.timezone=\"UTC\""
     );
 }
+
+/// An upload address carries the right to write to the draft. A failed
+/// piece must not put it in the error the log and the Outbox keep.
+#[tokio::test]
+async fn a_failed_upload_does_not_keep_the_upload_address() {
+    let server = wiremock::MockServer::start().await;
+    common::token_endpoint(&server, "r").await;
+    let graph = common::graph(&server);
+    let address = format!("{}/upload?authtoken=secret-value", server.uri());
+    drop(server);
+    let err = graph.upload(&address, 0, 4, b"data").await.unwrap_err();
+    assert!(!err.to_string().contains("secret-value"), "{err}");
+}
+
+/// A message of several megabytes on a slow line takes longer than the
+/// client's minute for small calls. The server runs on this runtime, so the
+/// paused clock can run its delay.
+#[tokio::test(start_paused = true)]
+async fn a_whole_message_may_take_longer_than_a_minute_to_arrive() {
+    use std::sync::Arc;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+        .await
+        .unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        loop {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            tokio::spawn(async move {
+                let mut head = Vec::new();
+                let mut byte = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") {
+                    if stream.read(&mut byte).await.unwrap_or(0) == 0 {
+                        return;
+                    }
+                    head.push(byte[0]);
+                }
+                let text = String::from_utf8_lossy(&head).to_ascii_lowercase();
+                let length: usize = text
+                    .lines()
+                    .find_map(|l| l.strip_prefix("content-length: "))
+                    .and_then(|n| n.trim().parse().ok())
+                    .unwrap_or(0);
+                let mut rest = vec![0u8; length];
+                let _ = stream.read_exact(&mut rest).await;
+                let answer = match text.contains(" /token ") {
+                    true => r#"{"access_token":"a","expires_in":3600,"refresh_token":"r"}"#,
+                    false => {
+                        tokio::time::sleep(Duration::from_secs(61)).await;
+                        "Subject: hi"
+                    }
+                };
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                    answer.len()
+                );
+                let _ = stream.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    let client = MicrosoftClient::new(CLIENT)
+        .with_endpoints(format!("{base}/authorize"), format!("{base}/token"));
+    let session = Arc::new(Session::new(client, "refresh-0"));
+    let graph = Graph::with_base(session, &format!("{base}/v1.0/")).unwrap();
+    assert_eq!(graph.raw("m1", 1 << 20).await.unwrap(), b"Subject: hi");
+}
