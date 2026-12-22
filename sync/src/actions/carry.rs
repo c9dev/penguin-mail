@@ -137,7 +137,7 @@ pub(super) async fn run<A: Accounts>(
         }
         results[index] = Some(
             actions
-                .carry_one(target, &dest, at, &place, &words, &mut undo.cross)
+                .carry_one(target, &dest, at, &place, &words, from, &mut undo.cross)
                 .await,
         );
     }
@@ -168,6 +168,9 @@ impl<A: Accounts> MailActions<A> {
     /// original stayed is reported as staying in both places, and not
     /// recorded for Undo: undoing half a carry would put a third copy
     /// in the world.
+    // The carry's own place, words and undo list travel together with the
+    // place the mail was dragged from; a struct for them would be used once.
+    #[expect(clippy::too_many_arguments)]
     async fn carry_one(
         &self,
         target: &Target,
@@ -175,6 +178,7 @@ impl<A: Accounts> MailActions<A> {
         at: &Mailbox,
         place: &str,
         words: &str,
+        from: &MovedFrom,
         cross: &mut Vec<CrossReversal>,
     ) -> Result<(), String> {
         let failed = |reason: String| {
@@ -204,7 +208,7 @@ impl<A: Accounts> MailActions<A> {
                 "That account cannot take its mail back, so this move cannot be undone.",
             )));
         }
-        let copies = match source.copies_to_carry(target).await {
+        let copies = match source.copies_to_carry(target, from.of(target.account_id)).await {
             Ok(copies) => copies,
             Err(err) => return Err(failed(err.to_string())),
         };
