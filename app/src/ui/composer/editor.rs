@@ -1137,6 +1137,26 @@ impl Editor {
         true
     }
 
+    /// Backspace right after a list item's marker, which cannot be deleted
+    /// as text: the item becomes a plain line. False when Backspace should
+    /// do what it always does.
+    pub fn backspace(&self) -> bool {
+        if self.format.get() != ComposeFormat::Rich || self.buffer.has_selection() {
+            return false;
+        }
+        let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
+        let line = cursor.line();
+        let listed = matches!(
+            richbuffer::kind_at(&self.buffer, line),
+            BlockKind::Bullet | BlockKind::Numbered
+        );
+        if !listed || cursor.offset() > richbuffer::text_start(&self.buffer, line).offset() {
+            return false;
+        }
+        self.set_block(BlockKind::Paragraph);
+        true
+    }
+
     /// Moves the body to the other way of writing. Rich text reads the
     /// buffer's text as Markdown and styles it, which is also how Format
     /// Markdown works while already in rich text. Markdown writes the
@@ -2251,6 +2271,10 @@ pub(super) mod checks {
                 "enter in a list replaces the selection",
                 enter_in_a_list_replaces_the_selection,
             ),
+            (
+                "backspace after a marker takes the item out of its list",
+                backspace_after_a_marker_takes_the_item_out_of_its_list,
+            ),
         ]);
     }
 
@@ -2288,6 +2312,50 @@ pub(super) mod checks {
         let blocks = editor.rich().blocks;
         assert_eq!(blocks[0].text(), "one ");
         assert_eq!(blocks.len(), 2, "{blocks:?}");
+    }
+
+    fn backspace_after_a_marker_takes_the_item_out_of_its_list() {
+        let start_of = |editor: &Editor, line: i32| {
+            let at = richbuffer::text_start(&editor.buffer, line).offset();
+            cursor_at(editor, at);
+        };
+        for (line, after) in [
+            (0, "one\n1. two\n2. three"),
+            (1, "1. one\ntwo\n1. three"),
+            (2, "1. one\n2. two\nthree"),
+        ] {
+            let (_view, editor) = opened("1. one\n2. **two**\n3. three");
+            let before = editor.rich();
+            start_of(&editor, line);
+            assert!(editor.backspace());
+            let changed = editor.rich();
+            // The buffer's own text, since `to_plain` counts by itself.
+            assert_eq!(editor.source(), after);
+            assert!(changed.blocks[1].spans[0].style.bold, "{changed:?}");
+            let cursor = editor.buffer.iter_at_mark(&editor.buffer.get_insert());
+            assert_eq!((cursor.line(), cursor.line_offset()), (line, 0));
+            // The next Backspace is the text view's own.
+            assert!(!editor.backspace());
+            editor.buffer.undo();
+            assert_eq!(editor.rich(), before);
+            editor.buffer.redo();
+            assert_eq!(editor.rich(), changed);
+        }
+        let (_view, editor) = opened("- soup\n- salad");
+        start_of(&editor, 1);
+        editor.buffer.insert_at_cursor("a ");
+        assert!(!editor.backspace(), "only right after the marker");
+        start_of(&editor, 1);
+        let at = editor.buffer.iter_at_mark(&editor.buffer.get_insert());
+        select(&editor, at.offset(), at.offset() + 2);
+        assert!(!editor.backspace(), "a selection is deleted as text");
+        // An item with no words yet.
+        let (_view, editor) = opened("- soup");
+        editor.buffer.place_cursor(&editor.buffer.end_iter());
+        assert!(editor.enter());
+        assert!(editor.backspace());
+        let kinds: Vec<BlockKind> = editor.rich().blocks.iter().map(|b| b.kind).collect();
+        assert_eq!(kinds, [BlockKind::Bullet, BlockKind::Paragraph]);
     }
 
     fn quote_depth_of(editor: &Editor, text: &str) -> u8 {
