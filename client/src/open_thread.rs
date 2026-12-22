@@ -702,13 +702,16 @@ impl OpenThread {
             .iter()
             .filter_map(|(id, body)| Some((id, body.as_ref().ok()?)))
             .filter(|(_, body)| {
-                body.attachments.iter().any(|a| {
+                let missing = |a: &mailrs_domain::Attachment| {
                     a.attachment_id
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !crate::render::shown_in_body(a, body)
-                })
+                };
+                body.attachments.iter().any(missing) && {
+                    let shown = crate::render::shown_images(body);
+                    (body.attachments.iter().enumerate()).any(|(i, a)| missing(a) && !shown[i])
+                }
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
             .collect()

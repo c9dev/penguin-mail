@@ -152,28 +152,40 @@ const SCHEME: &[u8] = b"cid:";
 /// Text that mentions the id, and a comment, point at nothing. The scheme
 /// may come in any case; the id is the sender's and keeps its own.
 pub fn refers_to_cid(html: &str, cid: &str) -> bool {
-    let names = |value: &str| {
-        let bytes = value.as_bytes();
-        (0..bytes.len()).any(|at| {
-            let Some(after) = bytes[at..]
-                .get(..SCHEME.len())
-                .filter(|scheme| scheme.eq_ignore_ascii_case(SCHEME))
-                // The scheme is ASCII, so the id starts on a character.
-                .and_then(|_| value[at + SCHEME.len()..].strip_prefix(cid))
-            else {
-                return false;
-            };
-            after.chars().next().is_none_or(|c| {
-                !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
-            })
-        })
-    };
-    let mut found = false;
+    refers_to_cids(html, &[cid])[0]
+}
+
+/// [`refers_to_cid`] for several ids at once, in one pass over the HTML:
+/// whether it points at each of them, in the order given. A message with
+/// many inline pictures asks about all of them together, since reading
+/// the HTML once for each took a megabyte of mail seconds.
+pub fn refers_to_cids(html: &str, cids: &[&str]) -> Vec<bool> {
+    let mut found = vec![false; cids.len()];
     walk(html, |piece| {
-        if let Piece::Tag(tag) = piece
-            && !found
-        {
-            found = tag.values().any(names);
+        let Piece::Tag(tag) = piece else {
+            return;
+        };
+        for value in tag.values() {
+            let bytes = value.as_bytes();
+            for at in 0..bytes.len() {
+                let Some(rest) = bytes[at..]
+                    .get(..SCHEME.len())
+                    .filter(|scheme| scheme.eq_ignore_ascii_case(SCHEME))
+                    // The scheme is ASCII, so the id starts on a character.
+                    .map(|_| &value[at + SCHEME.len()..])
+                else {
+                    continue;
+                };
+                for (seen, cid) in found.iter_mut().zip(cids) {
+                    *seen = *seen
+                        || rest.strip_prefix(cid).is_some_and(|after| {
+                            after.chars().next().is_none_or(|c| {
+                                !c.is_ascii_alphanumeric()
+                                    && !matches!(c, '-' | '_' | '.' | '@' | '+')
+                            })
+                        });
+                }
+            }
         }
     });
     found
@@ -353,6 +365,15 @@ impl Text {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn many_ids_are_checked_in_one_pass() {
+        let html = r#"<img src="cid:a"><td background="CID:b2"><p>cid:c</p><img src="cid:b">"#;
+        assert_eq!(
+            refers_to_cids(html, &["a", "b", "b2", "c", "zz"]),
+            [true, true, true, false, false]
+        );
+    }
 
     #[test]
     fn only_a_tag_refers_to_an_inline_image() {
