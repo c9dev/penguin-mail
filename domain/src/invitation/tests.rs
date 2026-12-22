@@ -511,6 +511,90 @@ fn a_daily_rule_on_weekdays_and_a_monthly_set_position_read_as_what_they_are() {
     );
 }
 
+/// Lisbon's rules under a name no table knows, as Exchange writes its own.
+fn customized_zone(start: &str) -> String {
+    ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:REQUEST",
+        "BEGIN:VTIMEZONE",
+        "TZID:Customized Time Zone",
+        "BEGIN:STANDARD",
+        "DTSTART:16011028T020000",
+        "TZOFFSETFROM:+0100",
+        "TZOFFSETTO:+0000",
+        "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=10",
+        "END:STANDARD",
+        "BEGIN:DAYLIGHT",
+        "DTSTART:16010325T010000",
+        "TZOFFSETFROM:+0000",
+        "TZOFFSETTO:+0100",
+        "RRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=3",
+        "END:DAYLIGHT",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        "UID:custom",
+        &format!("DTSTART;TZID=Customized Time Zone:{start}"),
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ])
+}
+
+#[test]
+fn a_zone_only_its_own_block_describes_keeps_its_summer_time() {
+    let starts = |text: String| {
+        let When::At { starts_at, .. } = read(&text).expect("an event").when.expect("a start")
+        else {
+            panic!("a timed event");
+        };
+        chrono::Utc
+            .timestamp_millis_opt(starts_at)
+            .unwrap()
+            .to_rfc3339()
+    };
+    // 15:00 in Lisbon in July is 14:00 UTC, and in January 15:00.
+    assert_eq!(starts(customized_zone("20260715T150000")), "2026-07-15T14:00:00+00:00");
+    assert_eq!(starts(customized_zone("20260115T150000")), "2026-01-15T15:00:00+00:00");
+}
+
+#[test]
+fn a_changed_date_of_a_series_is_kept_as_a_changed_date() {
+    let text = ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        "UID:wk",
+        "RECURRENCE-ID:20260317T090000Z",
+        "DTSTART:20260317T100000Z",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let event = read(&text).unwrap().to_event("primary", "UTC").unwrap();
+    let was = chrono::Utc
+        .with_ymd_and_hms(2026, 3, 17, 9, 0, 0)
+        .unwrap()
+        .timestamp_millis();
+    assert_eq!(event.original_start, Some(was));
+}
+
+#[test]
+fn a_guests_proposal_of_another_time_is_news_and_no_request() {
+    let text = ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:COUNTER",
+        "BEGIN:VEVENT",
+        "UID:counter",
+        "SEQUENCE:0",
+        "DTSTART:20260312T100000Z",
+        "ATTENDEE;CN=Ana:mailto:ana@example.com",
+        "ORGANIZER:mailto:me@example.com",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let invitation = read(&text).unwrap();
+    assert_eq!(invitation.method, Method::Counter);
+    assert_eq!(invitation.card(), Card::News);
+}
+
 #[test]
 fn a_bare_newline_and_a_byte_order_mark_do_not_stop_the_parser() {
     let invitation = read(

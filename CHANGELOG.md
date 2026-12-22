@@ -53,6 +53,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Opening one moved date of a repeating event, such as a second Tuesday moved to a Thursday, and changing its title no longer rewrites the repeat rule for every date. On Windows and macOS the calendar reads the computer's time zone from the same place the rest of Penguin Mail does, and after the computer changes zone repeats with no zone follow it without a restart.
 - Removing the events of a cancelled trip from its card and pressing Undo brings back every event, not only the last, and the booking stays filed when nothing was removed.
 - Answering No to one date of a weekly meeting no longer shows No on the card of the whole series, an update to one date no longer says the series moved, and mail from someone who is not the organizer can no longer hide a real update.
+- Add to Calendar for a file that holds a weekly series and one moved date adds both, whichever the file lists first. Invitations from Exchange with a custom time zone, or from a Windows zone Penguin Mail did not list, such as Azores, Egypt, Tasmania and Newfoundland, show the right hour in summer.
+- A guest's proposal of another time shows as a proposal, with who made it, and no longer reads as the meeting itself.
 
 ## 1.1.2 (2026-12-20)
 
