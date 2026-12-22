@@ -414,6 +414,7 @@ impl Tasks {
         narrow.connect_apply(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.narrow.set(true);
+                this.draw_head();
                 this.arrange();
             }
         });
@@ -421,6 +422,7 @@ impl Tasks {
         narrow.connect_unapply(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.narrow.set(false);
+                this.draw_head();
                 this.arrange();
             }
         });
@@ -847,10 +849,20 @@ impl Tasks {
         let (sub, filter) = {
             let state = self.state.borrow();
             let shown = state.rows.len();
-            let date = mailrs_client::calendar_words::full_date_words(state.today);
+            // A narrow header drops the free time first, and says the date
+            // short when even that does not fit.
+            let narrow = self.narrow.get();
+            let date = if narrow {
+                state
+                    .today
+                    .format_localized("%a %-d %b", mailrs_domain::translate::date_locale())
+                    .to_string()
+            } else {
+                mailrs_client::calendar_words::full_date_words(state.today)
+            };
             let sub = match (state.filter, &state.free) {
-                (Filter::Today, Some(free)) => format!("{date} \u{b7} {free}"),
-                (Filter::Today, None) => date,
+                (Filter::Today, Some(free)) if !narrow => format!("{date} \u{b7} {free}"),
+                (Filter::Today, _) => date,
                 _ => fill_plural(
                     "{count} task",
                     "{count} tasks",
@@ -1537,7 +1549,9 @@ pub(super) fn strip(
     let bar = gtk::Box::builder()
         .css_classes(["tk-strip".to_string(), format!("tk-hue-{hue}")])
         .build();
-    bar.append(&tasks.circle(task, hue));
+    let ring = tasks.circle(task, hue);
+    ring.set_valign(gtk::Align::Center);
+    bar.append(&ring);
     let text = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .hexpand(true)

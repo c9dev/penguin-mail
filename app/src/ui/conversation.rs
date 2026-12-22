@@ -2269,6 +2269,11 @@ impl ConversationView {
     /// On phone widths, secondary actions move into the "more" menu.
     pub fn set_compact(&self, compact: bool) {
         self.compact.set(compact);
+        if compact {
+            self.task_strips.add_css_class("narrow");
+        } else {
+            self.task_strips.remove_css_class("narrow");
+        }
         self.follow_holds();
     }
 

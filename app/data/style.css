@@ -2797,11 +2797,13 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
 .tk-make { padding: 10px; min-width: 300px; }
 .tk-make-title { font-weight: 800; font-size: 1.09em; margin-bottom: 4px; }
 .tk-make .tk-lbl { margin: 10px 0 2px; }
-.tk-why { font-size: 0.85em; color: alpha(currentColor, 0.72); }
+.tk-why { font-size: 0.85em; font-weight: 400; color: alpha(currentColor, 0.72); }
 .tk-make-foot { margin-top: 14px; }
 .tk-make .tk-pill { min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 0.89em; font-weight: 600; background: var(--pill-bg); box-shadow: none; }
 .tk-make .tk-pill:checked { background: color-mix(in srgb, var(--accent-bg-color) 24%, var(--view-bg-color)); color: var(--accent-color); }
-.tk-strips { padding: 8px 36px 0; border-spacing: 6px; }
+.tk-strips { padding: 8px 36px 0; border-spacing: 6px; background: var(--view-bg-color); }
+.tk-strips.narrow { padding-left: 14px; padding-right: 14px; }
+.tk-strip button.tk-ck { margin: 0 -6px; }
 .tk-strip { padding: 9px 10px; border-radius: 12px; border-spacing: 23px; background: color-mix(in srgb, var(--tk-c) 16%, var(--view-bg-color)); }
 .app-dark .tk-strip { background: color-mix(in srgb, var(--tk-c) 26%, var(--view-bg-color)); }
 .tk-strip .cts-btn { background: alpha(currentColor, 0.09); border-color: transparent; box-shadow: none; }
@@ -2818,3 +2820,13 @@ button.task-lane-title { padding: 0 4px; min-height: 24px; border-radius: 6px; f
 .task-lane-more { margin-left: 22px; }
 .task-lane-more > button { min-height: 24px; padding: 0 4px; font-size: 0.85em; font-weight: 700; color: var(--accent-color); }
 .task-lane-more-list { padding: 4px; min-width: 220px; }
+
+/* Month and Agenda draw a task as its ring, in its list's color, with no
+   fill behind it. */
+button.event-block.task-item, button.event-block.task-item:hover { background: none; box-shadow: none; }
+button.event-block.task-item:hover { background: alpha(currentColor, 0.06); }
+button.event-block.task-item .bar, .agenda-dot.task-item {
+  min-width: 12px; min-height: 12px; padding: 0; border-radius: 99px; background: none;
+  border: 2px solid color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color));
+}
+button.event-block.task-item .bar { margin: 0 6px 0 2px; }

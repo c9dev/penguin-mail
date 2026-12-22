@@ -945,7 +945,7 @@ msgstr ""
 "Nextcloud 등의 CalDAV 서버입니다. 2단계 로그인을 사용한다면 Penguin Mail용 "
 "앱 비밀번호를 만드세요."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/mod.rs:1200
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/mod.rs:1206
 #: app/src/ui/calendar/sidebar.rs:1637 app/src/ui/calendar/sidebar.rs:1648
 msgid "Add Calendar"
 msgstr "캘린더 추가"
@@ -1245,7 +1245,7 @@ msgstr "실행 중"
 
 #: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:286 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/rows.rs:224
+#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/rows.rs:224
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "완료"
@@ -1988,15 +1988,15 @@ msgstr "{name}, {address}"
 msgid "{person}, {source}"
 msgstr "{person}, {source}"
 
-#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:834
+#: app/src/ui/calendar/agenda.rs:482 app/src/ui/calendar/block.rs:834
 msgid "{title}, {kind}"
 msgstr "{title}, {kind}"
 
-#: app/src/ui/calendar/agenda.rs:474
+#: app/src/ui/calendar/agenda.rs:489
 msgid "{title}, {when}, {calendar}"
 msgstr "{title}, {when}, {calendar}"
 
-#: app/src/ui/calendar/agenda.rs:593
+#: app/src/ui/calendar/agenda.rs:608
 msgid "Nothing earlier on this computer"
 msgstr "이 컴퓨터에 더 이전 일정 없음"
 
@@ -2369,7 +2369,7 @@ msgstr "색"
 msgid "Calendar color"
 msgstr "캘린더 색"
 
-#: app/src/ui/calendar/editor.rs:2219 app/src/ui/calendar/mod.rs:2697
+#: app/src/ui/calendar/editor.rs:2219 app/src/ui/calendar/mod.rs:2703
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "일정"
@@ -2753,7 +2753,7 @@ msgstr ""
 "모든 기기의 Google Calendar 목록에서 제거합니다. 나중에 다시 구독할 수 있습니"
 "다."
 
-#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2491
+#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2496
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "구독 해지"
@@ -2851,7 +2851,7 @@ msgid "Could not add the holidays: {reason}"
 msgstr "공휴일을 추가할 수 없습니다: {reason}"
 
 #: app/src/ui/calendar/mod.rs:339 app/src/ui/tasks/make.rs:64
-#: app/src/ui/tasks/mod.rs:830 app/src/ui/tasks/mod.rs:1475
+#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/mod.rs:1487
 #: app/src/ui/tasks/pane.rs:521 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "오늘"
@@ -2861,7 +2861,7 @@ msgid "View"
 msgstr "보기"
 
 #: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:409
-#: app/src/ui/calendar/mod.rs:2682
+#: app/src/ui/calendar/mod.rs:2688
 msgid "New Event (N)"
 msgstr "새 일정(N)"
 
@@ -2890,74 +2890,74 @@ msgstr "캘린더 검색"
 msgid "Loading older events"
 msgstr "이전 일정 불러오는 중"
 
-#: app/src/ui/calendar/mod.rs:996 app/src/ui/window/shortcuts.rs:692
+#: app/src/ui/calendar/mod.rs:1002 app/src/ui/window/shortcuts.rs:692
 msgid "Go to date"
 msgstr "날짜로 이동"
 
-#: app/src/ui/calendar/mod.rs:1157
+#: app/src/ui/calendar/mod.rs:1163
 msgid "No Calendars Yet"
 msgstr "아직 캘린더가 없습니다"
 
-#: app/src/ui/calendar/mod.rs:1158
+#: app/src/ui/calendar/mod.rs:1164
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
 msgstr "공개 캘린더를 링크로 구독하거나 캘린더 계정을 추가하세요."
 
-#: app/src/ui/calendar/mod.rs:1161
+#: app/src/ui/calendar/mod.rs:1167
 msgid "Connect your Google calendar"
 msgstr "Google 캘린더 연결"
 
-#: app/src/ui/calendar/mod.rs:1162
+#: app/src/ui/calendar/mod.rs:1168
 msgid "Your browser opens once so you can allow it."
 msgstr "허용할 수 있도록 브라우저가 한 번 열립니다."
 
-#: app/src/ui/calendar/mod.rs:1185
+#: app/src/ui/calendar/mod.rs:1191
 msgid "Connect {account}"
 msgstr "{account} 연결"
 
-#: app/src/ui/calendar/mod.rs:1194 app/src/ui/calendar/sidebar.rs:1623
+#: app/src/ui/calendar/mod.rs:1200 app/src/ui/calendar/sidebar.rs:1623
 msgid "Subscribe to Calendar Link…"
 msgstr "캘린더 링크 구독…"
 
-#: app/src/ui/calendar/mod.rs:1505
+#: app/src/ui/calendar/mod.rs:1511
 msgid "Moved “{title}”"
 msgstr "\"{title}\" 이동됨"
 
-#: app/src/ui/calendar/mod.rs:1506
+#: app/src/ui/calendar/mod.rs:1512
 msgid "Could not move the event: {reason}"
 msgstr "일정을 이동할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1637
+#: app/src/ui/calendar/mod.rs:1643
 msgid "All-day events"
 msgstr "종일 일정"
 
-#: app/src/ui/calendar/mod.rs:1639
+#: app/src/ui/calendar/mod.rs:1645
 msgid "All-day"
 msgstr "종일"
 
-#: app/src/ui/calendar/mod.rs:1975 app/src/ui/calendar/mod.rs:3396
+#: app/src/ui/calendar/mod.rs:1981 app/src/ui/calendar/mod.rs:3402
 #: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1687
 #: app/src/ui/preferences.rs:1878
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2311
+#: app/src/ui/calendar/mod.rs:2317
 msgid "Removed “{title}” from your calendar"
 msgstr "캘린더에서 \"{title}\" 제거됨"
 
-#: app/src/ui/calendar/mod.rs:2312 app/src/ui/tasks/mod.rs:1324
+#: app/src/ui/calendar/mod.rs:2318 app/src/ui/tasks/mod.rs:1336
 msgid "Deleted “{title}”"
 msgstr "\"{title}\" 삭제됨"
 
-#: app/src/ui/calendar/mod.rs:2325
+#: app/src/ui/calendar/mod.rs:2331
 msgid "Could not delete the event: {reason}"
 msgstr "일정을 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2376
+#: app/src/ui/calendar/mod.rs:2382
 msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "캘린더에서 일정 {count}개 제거됨"
 
-#: app/src/ui/calendar/mod.rs:2443 app/src/ui/composer/mod.rs:1609
+#: app/src/ui/calendar/mod.rs:2449 app/src/ui/composer/mod.rs:1609
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:460
 #: app/src/ui/undo_lane.rs:30 app/src/ui/undo_lane.rs:58
 #: app/src/ui/window.rs:4646 app/src/ui/window/cards.rs:142
@@ -2966,23 +2966,23 @@ msgstr[0] "캘린더에서 일정 {count}개 제거됨"
 msgid "Undo"
 msgstr "실행 취소"
 
-#: app/src/ui/calendar/mod.rs:2623
+#: app/src/ui/calendar/mod.rs:2629
 msgid "Could not send your answer: {reason}"
 msgstr "응답을 보낼 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2686
+#: app/src/ui/calendar/mod.rs:2692
 msgid "None of your calendars take new events"
 msgstr "새 일정을 추가할 수 있는 캘린더가 없습니다"
 
-#: app/src/ui/calendar/mod.rs:2698 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2704 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "집중 시간"
 
-#: app/src/ui/calendar/mod.rs:2699 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2705 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/mod.rs:3078
+#: app/src/ui/calendar/mod.rs:3084
 msgid "Could not save the event: {reason}"
 msgstr "일정을 저장할 수 없습니다: {reason}"
 
@@ -3264,7 +3264,7 @@ msgstr "생일"
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2258
 #: app/src/ui/tasks/make.rs:112 app/src/ui/tasks/mod.rs:164
-#: app/src/ui/tasks/mod.rs:1052
+#: app/src/ui/tasks/mod.rs:1064
 msgid "Tasks"
 msgstr "할 일"
 
@@ -5361,23 +5361,23 @@ msgstr "읽지 않음으로 표시(U)"
 msgid "Task Added"
 msgstr "할 일 추가됨"
 
-#: app/src/ui/conversation.rs:2486
+#: app/src/ui/conversation.rs:2491
 msgid "This message is from a mailing list"
 msgstr "메일링 리스트에서 보낸 메시지입니다"
 
-#: app/src/ui/conversation.rs:2496
+#: app/src/ui/conversation.rs:2501
 msgid "Hide for This Sender"
 msgstr "이 보낸 사람에게는 숨기기"
 
-#: app/src/ui/conversation.rs:2502
+#: app/src/ui/conversation.rs:2507
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "이 보낸 사람의 메일링 리스트 안내 숨기기"
 
-#: app/src/ui/conversation.rs:2564
+#: app/src/ui/conversation.rs:2569
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}(Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2581 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2586 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "깃발 지우기"
 
@@ -8308,13 +8308,13 @@ msgstr "할 일"
 msgid "Due"
 msgstr "기한"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1476
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1488
 #: app/src/ui/tasks/pane.rs:527
 msgid "Tomorrow"
 msgstr "내일"
 
-#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1479
-#: app/src/ui/tasks/mod.rs:1558 app/src/ui/tasks/pane.rs:539
+#: app/src/ui/tasks/make.rs:67 app/src/ui/tasks/mod.rs:1491
+#: app/src/ui/tasks/mod.rs:1572 app/src/ui/tasks/pane.rs:539
 msgid "No date"
 msgstr "날짜 없음"
 
@@ -8363,82 +8363,82 @@ msgstr "인식된 내용"
 msgid "Search tasks and people"
 msgstr "할 일과 사람 검색"
 
-#: app/src/ui/tasks/mod.rs:658
+#: app/src/ui/tasks/mod.rs:660
 msgid "Could not load tasks: {reason}"
 msgstr "할 일을 불러올 수 없습니다: {reason}"
 
-#: app/src/ui/tasks/mod.rs:812
+#: app/src/ui/tasks/mod.rs:814
 msgid "free from {from} to {to}"
 msgstr "{from}부터 {to}까지 비어 있음"
 
-#: app/src/ui/tasks/mod.rs:831 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "다가오는 일정"
 
-#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "모든 할 일"
 
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "메일에서"
 
-#: app/src/ui/tasks/mod.rs:855
+#: app/src/ui/tasks/mod.rs:867
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "할 일 {count}개"
 
-#: app/src/ui/tasks/mod.rs:876 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:888 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "목록 이름 바꾸기"
 
-#: app/src/ui/tasks/mod.rs:877
+#: app/src/ui/tasks/mod.rs:889
 msgid "Change Color"
 msgstr "색상 변경"
 
-#: app/src/ui/tasks/mod.rs:878
+#: app/src/ui/tasks/mod.rs:890
 msgid "Delete List"
 msgstr "목록 삭제"
 
-#: app/src/ui/tasks/mod.rs:882 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:894 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "새 목록"
 
-#: app/src/ui/tasks/mod.rs:934
+#: app/src/ui/tasks/mod.rs:946
 msgid "Could not save the task: {reason}"
 msgstr "할 일을 저장할 수 없습니다: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1077
+#: app/src/ui/tasks/mod.rs:1089
 msgid "Added “{title}”"
 msgstr "“{title}” 추가됨"
 
-#: app/src/ui/tasks/mod.rs:1161 app/src/ui/window.rs:4691
+#: app/src/ui/tasks/mod.rs:1173 app/src/ui/window.rs:4691
 msgid "Done: “{title}”"
 msgstr "완료: “{title}”"
 
-#: app/src/ui/tasks/mod.rs:1301
+#: app/src/ui/tasks/mod.rs:1313
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "할 일 {count}개를 오늘로 옮겼습니다"
 
-#: app/src/ui/tasks/mod.rs:1474
+#: app/src/ui/tasks/mod.rs:1486
 msgid "Overdue"
 msgstr "기한 초과"
 
-#: app/src/ui/tasks/mod.rs:1477
+#: app/src/ui/tasks/mod.rs:1489
 msgid "This week"
 msgstr "이번 주"
 
-#: app/src/ui/tasks/mod.rs:1478
+#: app/src/ui/tasks/mod.rs:1490
 msgid "Later"
 msgstr "나중에"
 
-#: app/src/ui/tasks/mod.rs:1555
+#: app/src/ui/tasks/mod.rs:1569
 msgid "Due {day}"
 msgstr "기한 {day}"
 
-#: app/src/ui/tasks/mod.rs:1573
+#: app/src/ui/tasks/mod.rs:1587
 msgid "Show Task"
 msgstr "할 일 보기"
 

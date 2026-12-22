@@ -691,6 +691,12 @@ impl CalendarView {
             }
         });
 
+        let ticker = Rc::downgrade(&view);
+        task_lane::set_tick(Rc::new(move |id| {
+            if let Some(view) = ticker.upgrade() {
+                (view.hooks.tick_task)(id);
+            }
+        }));
         let weak = Rc::downgrade(&view);
         new_event.connect_clicked(move |_| {
             if let Some(view) = weak.upgrade() {
