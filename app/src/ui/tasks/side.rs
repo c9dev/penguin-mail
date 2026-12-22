@@ -298,9 +298,8 @@ impl Tasks {
             &gettext("Rename"),
             move |name| {
                 let Some(this) = weak.upgrade() else { return };
-                let before = list.clone();
                 let after = List {
-                    name,
+                    name: name.clone(),
                     ..list.clone()
                 };
                 this.run(
@@ -308,7 +307,7 @@ impl Tasks {
                     move |this, ()| {
                         this.reload();
                         this.tell(
-                            &fill(&gettext("Renamed to “{name}”"), &[("name", &before.name)]),
+                            &fill(&gettext("Renamed to “{name}”"), &[("name", &name)]),
                             None,
                         );
                     },

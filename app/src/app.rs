@@ -172,6 +172,11 @@ pub struct App {
     logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
+    /// Messages whose bytes are being built or written to the outbox, which
+    /// a quit waits for.
+    storing: Cell<usize>,
+    /// Quit has begun: the windows are hidden and what waits is going out.
+    quitting: Cell<bool>,
     /// Hunspell dictionaries already read, by the languages they cover.
     /// Every open composer shares them, because reading one is slow; they
     /// go when the last composer using them closes.
@@ -196,6 +201,9 @@ pub struct App {
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
+
+/// The longest a quit waits for the messages it sends on the way out.
+const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 
 impl App {
     pub fn new(
@@ -282,6 +290,8 @@ impl App {
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
             pending_sends: Cell::new(0),
+            storing: Cell::new(0),
+            quitting: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
             scheduler_running: Cell::new(false),
@@ -1680,30 +1690,107 @@ impl App {
         add("quit", Box::new(|app| app.quit()));
     }
 
-    /// Quits the whole process, tray included.
-    pub fn quit(&self) {
-        self.gio.quit();
+    /// Quits the whole process, tray included. See [`App::quit_with`].
+    pub fn quit(self: &Rc<Self>) {
+        self.quit_with(|_| true);
+    }
+
+    /// Quits, after `next` runs. The windows go at once. A message being
+    /// built or stored is waited for, and what waits out its Undo delay or
+    /// is on its way goes now. The app leaves when that is done or after
+    /// [`QUIT_WAIT`], except that it still waits for a message to be stored,
+    /// since that is local and losing the message is worse than a slow quit.
+    /// What is not out by then keeps its row and goes at the next start,
+    /// which looks in Sent before it sends. `next` starts the copy that
+    /// replaces this one, so it runs only once this one has let go of the
+    /// work, and answers whether to leave; the windows come back when it
+    /// says no. A second call leaves at once, unless a message is still
+    /// being stored.
+    pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
+        if self.quitting.replace(true) {
+            if self.storing.get() == 0 && next(self) {
+                self.gio.quit();
+            }
+            return;
+        }
+        if let Some(window) = self.window() {
+            window.tasks.commit_pane();
+        }
+        // A copy that restarted into the tray has no window and has not
+        // started GTK, which panics when asked for its windows.
+        let hidden: Vec<gtk::Widget> = match gtk::is_initialized_main_thread() {
+            true => gtk::Window::list_toplevels()
+                .into_iter()
+                .filter(|window| window.is_visible())
+                .collect(),
+            false => Vec::new(),
+        };
+        for window in &hidden {
+            window.set_visible(false);
+        }
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let sending = async {
+                this.stored().await;
+                let outbox = this.core.outbox();
+                this.core
+                    .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
+                    .await
+            };
+            match glib::future_with_timeout(QUIT_WAIT, sending).await {
+                Ok(Ok(drained)) => this.tasks_answered(sending::answered_by(&drained)).await,
+                Ok(Err(_)) => {}
+                Err(_) => {
+                    tracing::info!("a message is still on its way; it goes at the next start");
+                    this.stored().await;
+                }
+            }
+            match next(&this) {
+                true => this.gio.quit(),
+                false => {
+                    this.quitting.set(false);
+                    for window in &hidden {
+                        window.set_visible(true);
+                    }
+                }
+            }
+        });
+    }
+
+    /// Resolves once no message is being built or written to the outbox.
+    async fn stored(&self) {
+        while self.storing.get() > 0 {
+            glib::timeout_future(std::time::Duration::from_millis(50)).await;
+        }
     }
 
     /// Starts Penguin Mail again the way it was started, and quits this
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
-    pub fn restart(&self) {
+    pub fn restart(self: &Rc<Self>) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
-        if mailrs_client::exe::restarts_in_place() {
-            let err = self.exec_into(command);
-            tracing::warn!(error = %err, "could not restart in place");
-            return;
-        }
-        match command.spawn() {
-            Ok(_) => self.quit(),
-            Err(err) => tracing::warn!(error = %err, "could not start the new copy"),
-        }
+        // The new copy starts only once this one has sent what waits and
+        // let go of it: a copy that starts earlier finds the bus name taken,
+        // hands its start to this one and exits.
+        self.quit_with(move |app| {
+            if mailrs_client::exe::restarts_in_place() {
+                let err = app.exec_into(command);
+                tracing::warn!(error = %err, "could not restart in place");
+                return false;
+            }
+            match command.spawn() {
+                Ok(_) => true,
+                Err(err) => {
+                    tracing::warn!(error = %err, "could not start the new copy");
+                    false
+                }
+            }
+        });
     }
 
     fn compile_filter(self: &Rc<Self>) {

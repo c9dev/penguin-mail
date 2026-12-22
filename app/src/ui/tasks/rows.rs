@@ -163,14 +163,37 @@ impl Tasks {
     }
 
     pub(super) fn wire_rows(self: &Rc<Self>, factory: &gtk::SignalListItemFactory) {
-        factory.connect_setup(|_, item| {
+        let weak = Rc::downgrade(self);
+        factory.connect_setup(move |_, item| {
             let item = item.downcast_ref::<gtk::ListItem>().expect("list items");
-            item.set_child(Some(
-                &gtk::Box::builder()
-                    .orientation(gtk::Orientation::Vertical)
-                    .css_classes(["tk-item"])
-                    .build(),
-            ));
+            let holder = gtk::Box::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .css_classes(["tk-item"])
+                .build();
+            // GTK hands the same widget to another task as the list scrolls,
+            // so the pointer asks the row which task it holds now.
+            let motion = gtk::EventControllerMotion::new();
+            let (this, held) = (weak.clone(), item.downgrade());
+            motion.connect_enter(move |_, _, _| {
+                let id = held
+                    .upgrade()
+                    .and_then(|item| item.item())
+                    .and_then(|o| item_row(&o))
+                    .map(|row| row.task.id);
+                if let Some(this) = this.upgrade() {
+                    this.state.borrow_mut().hover = id;
+                    this.mark_rows();
+                }
+            });
+            let this = weak.clone();
+            motion.connect_leave(move |_| {
+                if let Some(this) = this.upgrade() {
+                    this.state.borrow_mut().hover = None;
+                    this.mark_rows();
+                }
+            });
+            holder.add_controller(motion);
+            item.set_child(Some(&holder));
         });
         let weak = Rc::downgrade(self);
         factory.connect_bind(move |_, item| {
@@ -249,26 +272,6 @@ impl Tasks {
         if let Some(heading) = &row.heading {
             holder.append(&self.heading_widget(heading));
         }
-        let motion = gtk::EventControllerMotion::new();
-        let (weak, id) = (Rc::downgrade(self), row.task.id);
-        motion.connect_enter(move |_, _, _| {
-            if let Some(this) = weak.upgrade() {
-                this.state.borrow_mut().hover = Some(id);
-                this.mark_rows();
-            }
-        });
-        let weak = Rc::downgrade(self);
-        motion.connect_leave(move |_| {
-            if let Some(this) = weak.upgrade() {
-                let mut state = this.state.borrow_mut();
-                if state.hover == Some(id) {
-                    state.hover = None;
-                }
-                drop(state);
-                this.mark_rows();
-            }
-        });
-        holder.add_controller(motion);
         let line = gtk::Box::builder().css_classes(["tk-task"]).build();
         if task.is_done() {
             line.add_css_class("done");

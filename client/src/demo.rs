@@ -3110,19 +3110,157 @@ const DEMO_LISTS: [(&str, usize); 5] = [
 ];
 
 const DEMO_TASKS: [DemoTask; 13] = [
-    DemoTask { title: "Answer Harbor Lane about the lease", day: Some(-1), list: 0, mail: Some("Question about the lease renewal"), remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Send Priya the offsite budget", day: Some(0), list: 2, mail: Some("Offsite logistics"), remind: Some((14, 0)), repeat: None, steps: &[("Get the hotel quote", true), ("Add the train tickets", false), ("Check the total with Jonas", false)], notes: "Needed for the board pack. Last year's sheet is in the shared folder.", done: false },
-    DemoTask { title: "Pick a venue from Priya's shortlist", day: Some(0), list: 3, mail: Some("Offsite logistics"), remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Water the greenhouse", day: Some(0), list: 4, mail: None, remind: Some((18, 0)), repeat: Some(mailrs_store::tasks::Repeat::Weekly), steps: &[], notes: "", done: false },
-    DemoTask { title: "Book the boiler service", day: Some(0), list: 1, mail: None, remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Write the agenda for the client workshop", day: Some(1), list: 2, mail: None, remind: Some((9, 0)), repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Pack boots and layers for the hike", day: Some(2), list: 0, mail: Some("Saturday hike?"), remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Print the offsite name badges", day: Some(2), list: 3, mail: None, remind: None, repeat: None, steps: &[("Get the guest list", true), ("Order the holders", true), ("Print two spares", false)], notes: "", done: false },
-    DemoTask { title: "Order seed potatoes", day: Some(5), list: 4, mail: None, remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Renew the parking permit", day: Some(8), list: 1, mail: None, remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Find a better desk lamp", day: None, list: 1, mail: None, remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Read the new expenses policy", day: None, list: 2, mail: None, remind: None, repeat: None, steps: &[], notes: "", done: false },
-    DemoTask { title: "Confirm the train to Porto", day: Some(0), list: 0, mail: Some("Your train to Porto"), remind: None, repeat: None, steps: &[], notes: "", done: true },
+    DemoTask {
+        title: "Answer Harbor Lane about the lease",
+        day: Some(-1),
+        list: 0,
+        mail: Some("Question about the lease renewal"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Send Priya the offsite budget",
+        day: Some(0),
+        list: 2,
+        mail: Some("Offsite logistics"),
+        remind: Some((14, 0)),
+        repeat: None,
+        steps: &[
+            ("Get the hotel quote", true),
+            ("Add the train tickets", false),
+            ("Check the total with Jonas", false),
+        ],
+        notes: "Needed for the board pack. Last year's sheet is in the shared folder.",
+        done: false,
+    },
+    DemoTask {
+        title: "Pick a venue from Priya's shortlist",
+        day: Some(0),
+        list: 3,
+        mail: Some("Offsite logistics"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Water the greenhouse",
+        day: Some(0),
+        list: 4,
+        mail: None,
+        remind: Some((18, 0)),
+        repeat: Some(mailrs_store::tasks::Repeat::Weekly),
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Book the boiler service",
+        day: Some(0),
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Write the agenda for the client workshop",
+        day: Some(1),
+        list: 2,
+        mail: None,
+        remind: Some((9, 0)),
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Pack boots and layers for the hike",
+        day: Some(2),
+        list: 0,
+        mail: Some("Saturday hike?"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Print the offsite name badges",
+        day: Some(2),
+        list: 3,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[
+            ("Get the guest list", true),
+            ("Order the holders", true),
+            ("Print two spares", false),
+        ],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Order seed potatoes",
+        day: Some(5),
+        list: 4,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Renew the parking permit",
+        day: Some(8),
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Find a better desk lamp",
+        day: None,
+        list: 1,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Read the new expenses policy",
+        day: None,
+        list: 2,
+        mail: None,
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: false,
+    },
+    DemoTask {
+        title: "Confirm the train to Porto",
+        day: Some(0),
+        list: 0,
+        mail: Some("Your train to Porto"),
+        remind: None,
+        repeat: None,
+        steps: &[],
+        notes: "",
+        done: true,
+    },
 ];
 
 /// Writes the demo's task lists and tasks, with the days counted from
@@ -3133,15 +3271,37 @@ pub fn seed_tasks(conn: &Connection, now: EpochMillis) -> Result<()> {
     let mut lists = Vec::new();
     for (name, hue) in DEMO_LISTS {
         let color = mailrs_domain::calendar::EVENT_COLORS[hue].1.to_string();
-        lists.push(store::save_list(conn, &List { id: 0, name: name.into(), color, position: 0 })?);
+        lists.push(store::save_list(
+            conn,
+            &List {
+                id: 0,
+                name: name.into(),
+                color,
+                position: 0,
+            },
+        )?);
     }
     for (at, demo) in DEMO_TASKS.iter().enumerate() {
-        let mut task = Task::new(lists[demo.list], demo.title, now - ((DEMO_TASKS.len() - at) as i64) * 60_000);
+        let mut task = Task::new(
+            lists[demo.list],
+            demo.title,
+            now - ((DEMO_TASKS.len() - at) as i64) * 60_000,
+        );
         task.due = demo.day.map(|d| today + chrono::Duration::days(d));
-        task.remind = demo.remind.and_then(|(h, m)| chrono::NaiveTime::from_hms_opt(h, m, 0));
+        task.remind = demo
+            .remind
+            .and_then(|(h, m)| chrono::NaiveTime::from_hms_opt(h, m, 0));
         task.repeat = demo.repeat;
         task.notes = demo.notes.into();
-        task.steps = demo.steps.iter().map(|(t, d)| Step { id: 0, title: (*t).into(), done: *d }).collect();
+        task.steps = demo
+            .steps
+            .iter()
+            .map(|(t, d)| Step {
+                id: 0,
+                title: (*t).into(),
+                done: *d,
+            })
+            .collect();
         task.done_at = demo.done.then_some(now - 3_600_000);
         if let Some(subject) = demo.mail {
             let found = conn
@@ -3572,6 +3732,7 @@ impl Sample {
             calendar: self.invitation.as_ref().map(|invite| (invite.ics)(now)),
             provenance: Provenance {
                 delivered_to: None,
+                reply_to: None,
                 mailed_by: Some(sender_domain(self.from.1)),
                 signed_by: Some(sender_domain(self.from.1)),
                 encrypted: Some(!self.in_the_clear),

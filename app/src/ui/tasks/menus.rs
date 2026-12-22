@@ -61,7 +61,11 @@ fn on(anchor: &gtk::Widget, child: &impl IsA<gtk::Widget>, label: &str) -> gtk::
     popover.update_property(&[gtk::accessible::Property::Label(label)]);
     popover.connect_closed(|popover| {
         let popover = popover.clone();
-        glib::idle_add_local_once(move || popover.unparent());
+        // Its buttons hold the popover, so taking them out lets it go.
+        glib::idle_add_local_once(move || {
+            popover.unparent();
+            popover.set_child(gtk::Widget::NONE);
+        });
     });
     popover
 }

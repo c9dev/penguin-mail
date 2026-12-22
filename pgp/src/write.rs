@@ -51,6 +51,22 @@ impl Pgp {
         sign_as: Option<&str>,
     ) -> Result<Vec<u8>, PgpError> {
         let inside = mime::canonical(part);
+        // The keys the composer showed are the keys the message goes to:
+        // named by fingerprint, since two keys can carry one address and
+        // gpg would pick between them by its own ranking.
+        let everyone: Vec<String> = readers
+            .named
+            .iter()
+            .chain(&readers.hidden)
+            .cloned()
+            .collect();
+        let held = self.keys_for(&everyone)?;
+        let key_for = |address: &String| {
+            held.iter()
+                .find(|held| held.address == *address)
+                .and_then(|held| held.key.as_ref())
+                .map_or_else(|| user_id(address), |key| key.fingerprint.clone())
+        };
         // Encrypting needs no secret key; signing inside it does.
         let pinentry = match sign_as {
             Some(_) => Pinentry::MayAsk,
@@ -74,10 +90,10 @@ impl Pgp {
             // still send the address out.
             command.args(["--auto-key-locate", "clear,local"]);
             for address in &readers.named {
-                command.arg("--recipient").arg(user_id(address));
+                command.arg("--recipient").arg(key_for(address));
             }
             for address in &readers.hidden {
-                command.arg("--hidden-recipient").arg(user_id(address));
+                command.arg("--hidden-recipient").arg(key_for(address));
             }
             if let Some(from) = sign_as {
                 command.args(["--sign", "--local-user"]).arg(user_id(from));

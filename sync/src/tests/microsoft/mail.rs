@@ -419,6 +419,22 @@ async fn a_large_message_reads_by_its_structure_with_part_paths() {
 }
 
 #[tokio::test]
+async fn a_large_message_keeps_the_address_its_sender_asked_replies_to_go_to() {
+    let h = outlook().await;
+    let id = h.fake.deliver(
+        &h.fake.folder_id("inbox"),
+        FakeMail {
+            reply_to: Some("customer@example.org"),
+            ..fresh()
+        },
+    );
+    let parts = h.sync.services().mail.fetch_structure(&id).await.unwrap();
+    let reply_to = mailrs_mime::body(&parts).provenance.reply_to.unwrap();
+    assert_eq!(reply_to.len(), 1);
+    assert_eq!(reply_to[0].email, "customer@example.org");
+}
+
+#[tokio::test]
 async fn the_grant_decides_what_is_withheld() {
     let h = outlook().await;
     assert!(h.sync.services().withheld().is_empty());

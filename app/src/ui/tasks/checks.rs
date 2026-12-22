@@ -106,6 +106,79 @@ fn within(report: &str, prefix: &str, wanted: &[(&str, f32)], what: &str) {
     assert!(seen > 0, "{what}: no line starts with {prefix}");
 }
 
+/// The first widget under `from`, itself included, that `wanted` accepts.
+fn find(from: &gtk::Widget, wanted: &dyn Fn(&gtk::Widget) -> bool) -> Option<gtk::Widget> {
+    if wanted(from) {
+        return Some(from.clone());
+    }
+    let mut child = from.first_child();
+    while let Some(widget) = child {
+        if let Some(found) = find(&widget, wanted) {
+            return Some(found);
+        }
+        child = widget.next_sibling();
+    }
+    None
+}
+
+/// Space presses the button that has the focus, and ticks a task only from
+/// its row.
+fn space_presses_buttons() {
+    use gtk::gdk::{Key, ModifierType};
+    let (window, tasks, _) = page(1392);
+    let link = find(tasks.view.upcast_ref(), &|w| w.has_css_class("tk-link"))
+        .expect("Move to Today shows over an overdue task");
+    assert!(link.grab_focus());
+    assert!(
+        !tasks.key(Key::space, ModifierType::empty()),
+        "Space on Move to Today went to the row"
+    );
+    assert!(tasks.state.borrow().tasks.iter().all(|t| !t.is_done()));
+    let row = tasks.state.borrow().shown[&3]
+        .upgrade()
+        .and_then(|h| h.parent());
+    assert!(row.expect("a row").grab_focus());
+    assert!(tasks.key(Key::space, ModifierType::empty()));
+    assert!(tasks.task(3).is_some_and(|t| t.is_done()));
+    window.close();
+    pump(100);
+}
+
+/// A menu of the open task stays while the page reads the store again, and
+/// a task on screen draws no frames while nothing changes.
+fn the_open_task_rests_and_keeps_its_menu() {
+    let (window, tasks, open) = page(1392);
+    tasks.open_task(open);
+    pump(800);
+    // A text cursor blinks by drawing frames, and that is GTK's own.
+    let focus = gtk::prelude::GtkWindowExt::focus(&window).map(|w| w.type_().to_string());
+    gtk::prelude::GtkWindowExt::set_focus(&window, gtk::Widget::NONE);
+    pump(100);
+    let clock = window.frame_clock().expect("a frame clock");
+    let before = clock.frame_counter();
+    pump(500);
+    let drawn = clock.frame_counter() - before;
+    assert!(
+        drawn < 10,
+        "{drawn} frames in half a second with nothing to draw; the focus was on {focus:?}"
+    );
+    let due = find(&tasks.page, &|w| w.has_css_class("tk-r")).expect("the Due row");
+    due.downcast_ref::<gtk::Button>()
+        .expect("a button")
+        .emit_clicked();
+    pump(300);
+    let shown = || find(&due, &|w| w.is::<gtk::Popover>() && w.is_mapped()).is_some();
+    assert!(shown(), "the Due menu opens");
+    tasks.after_load();
+    pump(300);
+    assert!(
+        due.root().is_some() && shown(),
+        "a reload closed the Due menu"
+    );
+    window.close();
+    pump(100);
+}
+
 pub(crate) fn run() {
     let css = gtk::CssProvider::new();
     css.load_from_string(include_str!("../../../data/style.css"));
@@ -140,5 +213,7 @@ pub(crate) fn run() {
         window.close();
         pump(100);
     }
+    space_presses_buttons();
+    the_open_task_rests_and_keeps_its_menu();
     gtk::style_context_remove_provider_for_display(&display, &css);
 }

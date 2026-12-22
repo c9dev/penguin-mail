@@ -63,7 +63,11 @@ impl Words {
             },
             [gettext("today"), "today".into()],
             [gettext("tomorrow"), "tomorrow".into()],
-            [gettext("in {count} days"), "in {count} days".into(), "in {count} day".into()],
+            [
+                gettext("in {count} days"),
+                "in {count} days".into(),
+                "in {count} day".into(),
+            ],
             order_of(&numeric),
         )
     }
@@ -74,7 +78,11 @@ impl Words {
             |day| day.to_string(),
             ["today".into(), "today".into()],
             ["tomorrow".into(), "tomorrow".into()],
-            ["in {count} days".into(), "in {count} days".into(), "in {count} day".into()],
+            [
+                "in {count} days".into(),
+                "in {count} days".into(),
+                "in {count} day".into(),
+            ],
             Order::DayMonthYear,
         )
     }
@@ -192,11 +200,12 @@ fn day_at(words: &Words, tokens: &[&str], at: usize, today: NaiveDate) -> Option
         return one(today.checked_add_days(Days::new(1))?);
     }
     if let Some((_, weekday)) = words.weekdays.iter().find(|(name, _)| *name == word) {
-        let ahead = (weekday.num_days_from_monday() + 7 - today.weekday().num_days_from_monday()) % 7;
+        let ahead =
+            (weekday.num_days_from_monday() + 7 - today.weekday().num_days_from_monday()) % 7;
         let ahead = if ahead == 0 { 7 } else { ahead };
         return one(today.checked_add_days(Days::new(u64::from(ahead)))?);
     }
-    if let Some(date) = numeric_day(&word, words.order, today) {
+    if let Some(date) = numeric_day(tokens[at], words.order, today) {
         return one(date);
     }
     for (before, after) in &words.in_days {
@@ -204,8 +213,14 @@ fn day_at(words: &Words, tokens: &[&str], at: usize, today: NaiveDate) -> Option
         let Some(span) = tokens.get(at..at + len) else {
             continue;
         };
-        let fits = span[..before.len()].iter().zip(before).all(|(t, w)| bare(t) == *w)
-            && span[before.len() + 1..].iter().zip(after).all(|(t, w)| bare(t) == *w);
+        let fits = span[..before.len()]
+            .iter()
+            .zip(before)
+            .all(|(t, w)| bare(t) == *w)
+            && span[before.len() + 1..]
+                .iter()
+                .zip(after)
+                .all(|(t, w)| bare(t) == *w);
         let count = span[before.len()].parse::<u64>().ok().filter(|n| *n <= 999);
         if let (true, Some(count)) = (fits, count) {
             return Some(Found {
@@ -218,19 +233,31 @@ fn day_at(words: &Words, tokens: &[&str], at: usize, today: NaiveDate) -> Option
     None
 }
 
-/// "3/12", "3.12.2026" or "2026-12-03", in the locale's order.
-fn numeric_day(word: &str, order: Order, today: NaiveDate) -> Option<NaiveDate> {
-    let parts: Vec<&str> = word.trim_end_matches(['/', '.', '-']).split(['/', '.', '-']).collect();
+/// "3/12", "3.12.", "3.12.2026" or "2026-12-03", in the locale's order. Two
+/// numbers alone are a date only with a slash or a closing dot, so "3.5 kg"
+/// and "pages 10-12" stay words.
+fn numeric_day(token: &str, order: Order, today: NaiveDate) -> Option<NaiveDate> {
+    let word = token.trim_end_matches([',', ';', '!', '?']);
+    let closed = word.ends_with('.');
+    let parts: Vec<&str> = word
+        .trim_end_matches(['/', '.', '-'])
+        .split(['/', '.', '-'])
+        .collect();
     if !(2..=3).contains(&parts.len())
-        || parts.iter().any(|p| p.is_empty() || p.len() > 4 || !p.bytes().all(|b| b.is_ascii_digit()))
+        || parts
+            .iter()
+            .any(|p| p.is_empty() || p.len() > 4 || !p.bytes().all(|b| b.is_ascii_digit()))
     {
+        return None;
+    }
+    if parts.len() == 2 && !word.contains('/') && !(closed && word.matches('.').count() == 2) {
         return None;
     }
     let n = |i: usize| parts.get(i).and_then(|p| p.parse::<i32>().ok());
     let iso = parts.len() == 3 && parts[0].len() == 4;
     let (year, month, day) = match (iso, order) {
         (true, _) | (_, Order::YearMonthDay) if parts.len() == 3 => (n(0), n(1)?, n(2)?),
-        (_, Order::MonthDayYear) => (n(2), n(0)?, n(1)?),
+        (_, Order::MonthDayYear | Order::YearMonthDay) => (n(2), n(0)?, n(1)?),
         _ => (n(2), n(1)?, n(0)?),
     };
     let (month, day) = (u32::try_from(month).ok()?, u32::try_from(day).ok()?);
@@ -244,7 +271,9 @@ fn numeric_day(word: &str, order: Order, today: NaiveDate) -> Option<NaiveDate> 
 }
 
 fn time_at(token: &str) -> Option<NaiveTime> {
-    let (hour, minute) = bare(token).split_once(':').map(|(h, m)| (h.to_string(), m.to_string()))?;
+    let (hour, minute) = bare(token)
+        .split_once(':')
+        .map(|(h, m)| (h.to_string(), m.to_string()))?;
     if hour.is_empty() || hour.len() > 2 || minute.len() != 2 {
         return None;
     }
@@ -256,7 +285,10 @@ fn list_at(token: &str, lists: &[List]) -> Option<i64> {
     if name.is_empty() {
         return None;
     }
-    lists.iter().find(|l| fold(&l.name).starts_with(&name)).map(|l| l.id)
+    lists
+        .iter()
+        .find(|l| fold(&l.name).starts_with(&name))
+        .map(|l| l.id)
 }
 
 /// [`read`] with the words of one language.
@@ -373,8 +405,35 @@ mod tests {
             read_with("Pay rent 12/3", today(), &[], &american).due,
             Some(day(12, 3))
         );
-        assert_eq!(read("Pay rent 3.12.2027").due, NaiveDate::from_ymd_opt(2027, 12, 3));
-        assert_eq!(read("Pay rent 2027-01-05").due, NaiveDate::from_ymd_opt(2027, 1, 5));
+        assert_eq!(
+            read("Pay rent 3.12.2027").due,
+            NaiveDate::from_ymd_opt(2027, 12, 3)
+        );
+        assert_eq!(
+            read("Pay rent 2027-01-05").due,
+            NaiveDate::from_ymd_opt(2027, 1, 5)
+        );
+    }
+
+    #[test]
+    fn amounts_and_ranges_are_not_dates() {
+        for text in ["Buy 3.5 kg of flour", "Read pages 10-12", "Install 1.1.2"] {
+            let found = read(text);
+            assert_eq!((found.title.as_str(), found.due), (text, None));
+        }
+        assert_eq!(read("Pay rent 3.12.").due, Some(day(12, 3)));
+    }
+
+    #[test]
+    fn a_short_date_is_month_first_where_the_year_comes_first() {
+        let japanese = Words {
+            order: Order::YearMonthDay,
+            ..Words::english()
+        };
+        assert_eq!(
+            read_with("Pay rent 12/3", today(), &[], &japanese).due,
+            Some(day(12, 3))
+        );
     }
 
     #[test]

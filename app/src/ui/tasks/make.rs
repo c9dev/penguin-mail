@@ -10,7 +10,7 @@ use mailrs_client::tasks::words;
 use mailrs_domain::translate::gettext;
 use mailrs_store::tasks::{Link, Task};
 
-use super::{Tasks, hue_of, now_millis};
+use super::{Tasks, now_millis};
 use crate::ui::contacts::parts;
 
 impl Tasks {
@@ -22,11 +22,9 @@ impl Tasks {
         link: Link,
         suggested: Suggested,
     ) {
-        let weak = Rc::downgrade(self);
         let anchor = anchor.clone();
         // The lists may not be read yet when the page was never opened.
         self.reload_then(move |this| {
-            let _ = &weak;
             this.build_new_task(&anchor, link, suggested);
         });
     }
@@ -88,12 +86,13 @@ impl Tasks {
             })
             .collect();
         for (at, button) in buttons.iter().enumerate() {
-            let (others, due, day) = (buttons.clone(), due.clone(), choices[at].1);
+            let others: Vec<_> = buttons.iter().map(|b| b.downgrade()).collect();
+            let (due, day) = (due.clone(), choices[at].1);
             button.connect_clicked(move |button| {
                 if button.is_active() {
                     due.set(day);
-                    for other in &others {
-                        if other != button {
+                    for other in others.iter().filter_map(|b| b.upgrade()) {
+                        if &other != button {
                             other.set_active(false);
                         }
                     }
@@ -138,7 +137,11 @@ impl Tasks {
         popover.set_parent(anchor);
         popover.connect_closed(|p| {
             let p = p.clone();
-            glib::idle_add_local_once(move || p.unparent());
+            // Its buttons hold the popover, so taking them out lets it go.
+            glib::idle_add_local_once(move || {
+                p.unparent();
+                p.set_child(gtk::Widget::NONE);
+            });
         });
         let shown = popover.clone();
         cancel.connect_clicked(move |_| shown.popdown());
@@ -162,7 +165,6 @@ impl Tasks {
         add.connect_clicked(move |_| g(&n, &l));
         let l = list.clone();
         name.connect_activate(move |n| go(n, &l));
-        let _ = hue_of;
         popover.popup();
         name.grab_focus();
     }

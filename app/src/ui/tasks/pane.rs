@@ -1,8 +1,9 @@
 //! One task, beside the list: its name, date, reminder, repeat and list, the
 //! message it came from, its steps and its notes.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::Duration;
 
 use adw::prelude::*;
 use chrono::NaiveTime;
@@ -30,7 +31,12 @@ pub(super) struct Pane {
     pub controls: gtk::WindowControls,
     body: gtk::Box,
     editing: RefCell<Option<Editing>>,
+    /// Counts the changes to the text, so a save waits for a pause.
+    typed: Cell<u64>,
 }
+
+/// How long the typing pauses before the name and the notes are saved.
+const SAVE_AFTER: Duration = Duration::from_millis(800);
 
 impl Pane {
     pub fn new() -> Pane {
@@ -79,6 +85,7 @@ impl Pane {
             controls,
             body,
             editing: RefCell::new(None),
+            typed: Cell::new(0),
         }
     }
 }
@@ -86,32 +93,41 @@ impl Pane {
 /// Sizes `view` to its wrapped text, between `least` and `most` pixels. Left
 /// to ask for its own height inside the pane's scrolled box, a text view
 /// wrapped its text at its narrowest and grew to hundreds of pixels, so the
-/// height is measured at the width it has and set.
+/// height is measured at the width it has and set: when the text changes and
+/// when the width does, which its own adjustment tells.
 fn fit_height(view: &gtk::TextView, least: i32, most: i32) {
-    let last = std::rc::Rc::new(std::cell::Cell::new(-1));
-    let again = last.clone();
-    view.buffer().connect_changed({
-        let view = view.downgrade();
-        move |_| {
-            if let Some(view) = view.upgrade() {
+    let queued = Rc::new(Cell::new(false));
+    let weak = view.downgrade();
+    // Idle runs after GTK has wrapped the text again.
+    let fit = Rc::new(move || {
+        if queued.replace(true) {
+            return;
+        }
+        let (weak, queued) = (weak.clone(), Rc::clone(&queued));
+        glib::idle_add_local_once(move || {
+            queued.set(false);
+            let Some(view) = weak.upgrade() else { return };
+            let width = view.width();
+            if width > 0 {
                 // Text that got shorter must be able to shrink the view.
                 view.set_height_request(-1);
-                again.set(-1);
+                let (_, natural, _, _) = view.measure(gtk::Orientation::Vertical, width);
+                view.set_height_request(natural.clamp(least, most));
             }
-        }
+        });
     });
-    view.add_tick_callback(move |view, _| {
-        let width = view.width();
-        if width > 0 {
-            let (_, natural, _, _) = view.measure(gtk::Orientation::Vertical, width);
-            let wanted = natural.clamp(least, most);
-            if last.get() != wanted {
-                last.set(wanted);
-                view.set_height_request(wanted);
+    let again = Rc::clone(&fit);
+    view.buffer().connect_changed(move |_| again());
+    if let Some(across) = view.hadjustment() {
+        // GTK reports the width at every layout, and setting a height is one,
+        // so only a width that differs asks for another measure.
+        let last = Cell::new(0.0);
+        across.connect_page_size_notify(move |across| {
+            if last.replace(across.page_size()) != across.page_size() {
+                fit();
             }
-        }
-        glib::ControlFlow::Continue
-    });
+        });
+    }
 }
 
 fn dim_label(text: &str, classes: &[&str]) -> gtk::Label {
@@ -199,7 +215,8 @@ impl Tasks {
         }
     }
 
-    /// Redraws the pane for the open task, unless the person is typing in it.
+    /// Redraws the pane for the open task, unless the person is typing in it
+    /// or has one of its menus open, which would go with the row it hangs on.
     pub(super) fn sync_pane(self: &Rc<Self>) {
         let typing = self.pane.root.focus_child().is_some()
             && self
@@ -207,7 +224,11 @@ impl Tasks {
                 .root
                 .root()
                 .and_then(|r| r.focus())
-                .is_some_and(|w| w.is::<gtk::Text>() || w.is::<gtk::TextView>());
+                .is_some_and(|w| {
+                    w.is::<gtk::Text>()
+                        || w.is::<gtk::TextView>()
+                        || w.ancestor(gtk::Popover::static_type()).is_some()
+                });
         if self.state.borrow().open.is_none() {
             self.arrange();
         } else if !typing {
@@ -220,8 +241,23 @@ impl Tasks {
         self.fill_pane();
     }
 
+    /// Saves the text once the typing pauses, so closing the app or a crash
+    /// loses no more than the last words.
+    fn save_soon(self: &Rc<Self>) {
+        let typed = self.pane.typed.get() + 1;
+        self.pane.typed.set(typed);
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local_once(SAVE_AFTER, move || {
+            if let Some(this) = weak.upgrade()
+                && this.pane.typed.get() == typed
+            {
+                this.commit_pane();
+            }
+        });
+    }
+
     /// Saves the name and the notes as typed.
-    fn commit_pane(self: &Rc<Self>) {
+    pub(crate) fn commit_pane(self: &Rc<Self>) {
         let (id, title, notes) = {
             let editing = self.pane.editing.borrow();
             let Some(e) = editing.as_ref() else { return };
@@ -271,6 +307,14 @@ impl Tasks {
         body.append(&self.steps_block(&task));
         let (notes_block, notes) = self.notes_block(&task);
         body.append(&notes_block);
+        for view in [&title, &notes] {
+            let weak = Rc::downgrade(self);
+            view.buffer().connect_changed(move |_| {
+                if let Some(this) = weak.upgrade() {
+                    this.save_soon();
+                }
+            });
+        }
         *self.pane.editing.borrow_mut() = Some(Editing {
             id: task.id,
             title,

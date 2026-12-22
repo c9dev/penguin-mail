@@ -1477,10 +1477,15 @@ impl HtmlBuilder {
     fn tag(&mut self, tag: &HtmlTag<'_>) {
         let (name, closing) = (tag.name, tag.closing);
         if let Some(hidden) = self.hidden.clone() {
-            if closing && hidden == name {
+            // A browser ends the head at the body, with or without `</head>`.
+            if hidden == "head" && name == "body" && !closing {
                 self.hidden = None;
+            } else {
+                if closing && hidden == name {
+                    self.hidden = None;
+                }
+                return;
             }
-            return;
         }
         match name {
             "style" | "script" | "head" | "title" | "noscript" if !closing => {
@@ -2248,6 +2253,13 @@ mod tests {
         assert_eq!(doc.blocks[2].spans[1], bold("Ann"));
         assert_eq!(doc.blocks[2].spans[3], linked("the menu", "https://e.com"));
         assert_eq!(doc.blocks[3].text(), "Second line.");
+    }
+
+    #[test]
+    fn a_head_that_is_never_closed_ends_at_the_body() {
+        let doc = RichBody::from_html("<html><head><title>x</title><body><p>Hello</p>");
+        let words: Vec<String> = doc.blocks.iter().map(|b| b.text()).collect();
+        assert_eq!(words, ["Hello"]);
     }
 
     #[test]

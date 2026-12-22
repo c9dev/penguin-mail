@@ -1972,6 +1972,14 @@ pub struct SmtpState {
     /// The server offers SMTPUTF8 (RFC 6531), which an address outside
     /// ASCII needs. On by default.
     pub smtp_utf8: bool,
+    /// A submission held by [`FakeSmtp::hold`], waiting before it answers.
+    hold: Option<SmtpHold>,
+}
+
+/// The fake's side of a held submission.
+struct SmtpHold {
+    entered: tokio::sync::oneshot::Sender<()>,
+    release: tokio::sync::oneshot::Receiver<()>,
 }
 
 impl Default for SmtpState {
@@ -1981,6 +1989,7 @@ impl Default for SmtpState {
             failures: VecDeque::new(),
             eight_bit_mime: true,
             smtp_utf8: true,
+            hold: None,
         }
     }
 }
@@ -2004,6 +2013,20 @@ impl FakeSmtp {
 
     pub fn fail_next(&self, err: ImapError) {
         self.with(|s| s.failures.push_back(err));
+    }
+
+    /// Holds the next submission after the server has taken the message and
+    /// before it answers, as a slow `250` does.
+    pub fn hold(&self) -> super::Held {
+        let (entered_tx, entered) = tokio::sync::oneshot::channel();
+        let (release, release_rx) = tokio::sync::oneshot::channel();
+        self.with(|s| {
+            s.hold = Some(SmtpHold {
+                entered: entered_tx,
+                release: release_rx,
+            })
+        });
+        super::Held { entered, release }
     }
 
     /// The latest messages handed over, oldest first.
@@ -2031,7 +2054,7 @@ impl Submit for FakeSmtp {
                 "a message needs at least one recipient".into(),
             ));
         }
-        self.with(|s| {
+        let taken = self.with(|s| {
             if let Some(err) = s.failures.pop_front() {
                 return Err(err);
             }
@@ -2057,8 +2080,13 @@ impl Submit for FakeSmtp {
                 to: to.to_vec(),
                 raw: raw.to_vec(),
             });
-            Ok(())
-        })
+            Ok(s.hold.take())
+        })?;
+        if let Some(hold) = taken {
+            let _ = hold.entered.send(());
+            let _ = hold.release.await;
+        }
+        Ok(())
     }
 }
 #[cfg(test)]

@@ -342,7 +342,7 @@ pub fn due_count(conn: &Connection, today: NaiveDate) -> Result<i64> {
     )?)
 }
 
-/// The task's own columns as `?1` to `?17`, in the order of [`NAMES`].
+/// The task's own columns, in the order of [`NAMES`].
 fn values(task: &Task) -> rusqlite::ParamsFromIter<Vec<Value>> {
     let link = task.link.as_ref();
     let text = |t: Option<String>| t.map_or(Value::Null, Value::Text);

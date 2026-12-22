@@ -826,6 +826,39 @@ pub fn still_held_line(count: usize) -> String {
     )
 }
 
+/// What Remove Account's confirmation adds when `count` messages of the
+/// account have not been sent: the removal deletes their rows. `None` when
+/// none waits.
+pub fn unsent_line(count: usize) -> Option<String> {
+    (count > 0).then(|| {
+        fill_plural(
+            "{count} message has not been sent. Removing the account deletes it.",
+            "{count} messages have not been sent. Removing the account deletes them.",
+            count,
+            &[("count", &count.to_string())],
+        )
+    })
+}
+
+/// What Remove Account asks before it goes ahead when the messages named
+/// by `subjects` could not be saved to Drafts.
+pub fn unsaved_line(subjects: &[String]) -> String {
+    let names = subjects
+        .iter()
+        .map(|subject| match subject.is_empty() {
+            true => gettext("(no subject)"),
+            false => fill(&gettext("“{subject}”"), &[("subject", subject)]),
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    fill_plural(
+        "Penguin Mail could not save {count} message to Drafts: {names}. Removing the account deletes it.",
+        "Penguin Mail could not save {count} messages to Drafts: {names}. Removing the account deletes them.",
+        subjects.len(),
+        &[("count", &subjects.len().to_string()), ("names", &names)],
+    )
+}
+
 /// About's line for each account whose mail lives only in the store.
 pub fn kept_here_lines(accounts: &[Account]) -> Vec<String> {
     accounts
@@ -1423,7 +1456,11 @@ mod tests {
             "a shortcut must not open an empty mail window"
         );
         // Tasks need no mail account: calendar accounts alone still get them.
-        assert!(super::may_show(Space::Tasks, switch_hidden, &calendars_alone));
+        assert!(super::may_show(
+            Space::Tasks,
+            switch_hidden,
+            &calendars_alone
+        ));
         assert!(super::may_show(Space::Mail, switch_hidden, &with_mail));
         assert!(
             !super::may_show(Space::Calendar, switch_hidden, &with_mail),

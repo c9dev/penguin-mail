@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use chrono::{Duration, NaiveDate, TimeZone};
+use chrono::{Duration, NaiveDateTime, NaiveTime, TimeZone};
 use mailrs_domain::EpochMillis;
 use mailrs_store::tasks::Task;
 
@@ -33,7 +33,9 @@ pub fn plan<Z: TimeZone>(
     };
     let today = local.date_naive();
     let mut plan = Plan {
-        next: at_midnight(today.succ_opt(), zone),
+        next: today
+            .succ_opt()
+            .and_then(|day| instant(day.and_time(NaiveTime::MIN), zone)),
         ..Plan::default()
     };
     let mut wake = |at: EpochMillis| {
@@ -45,8 +47,7 @@ pub fn plan<Z: TimeZone>(
             Some(&until) => Some(until),
             None if task.due == Some(today) && task.reminded != Some(today) => task
                 .remind
-                .and_then(|time| zone.from_local_datetime(&today.and_time(time)).earliest())
-                .map(|at| at.timestamp_millis()),
+                .and_then(|time| instant(today.and_time(time), zone)),
             None => None,
         };
         match at {
@@ -59,14 +60,13 @@ pub fn plan<Z: TimeZone>(
     plan
 }
 
-/// The instant `day` starts, or the hour after it where a clock change
-/// skips midnight.
-fn at_midnight<Z: TimeZone>(day: Option<NaiveDate>, zone: &Z) -> Option<EpochMillis> {
-    let start = day?.and_hms_opt(0, 0, 0)?;
-    zone.from_local_datetime(&start)
+/// The instant the local clock shows `at`, or an hour later where a clock
+/// change skips it.
+fn instant<Z: TimeZone>(at: NaiveDateTime, zone: &Z) -> Option<EpochMillis> {
+    zone.from_local_datetime(&at)
         .earliest()
         .or_else(|| {
-            zone.from_local_datetime(&(start + Duration::hours(1)))
+            zone.from_local_datetime(&(at + Duration::hours(1)))
                 .earliest()
         })
         .map(|at| at.timestamp_millis())
@@ -75,7 +75,7 @@ fn at_midnight<Z: TimeZone>(day: Option<NaiveDate>, zone: &Z) -> Option<EpochMil
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{NaiveTime, Utc};
+    use chrono::{NaiveDate, Utc};
 
     fn day(d: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(2026, 12, d).unwrap()

@@ -18,7 +18,10 @@ pub fn next(due: NaiveDate, repeat: Repeat, today: NaiveDate) -> NaiveDate {
 /// The next copy of a repeating task ticked on `today`: its due date and
 /// the day the repeat counts from. The repeat keeps the day it started
 /// from, so a task on the 31st comes back on the 31st after a short month.
-pub fn next_copy(task: &mailrs_store::tasks::Task, today: NaiveDate) -> Option<(NaiveDate, NaiveDate)> {
+pub fn next_copy(
+    task: &mailrs_store::tasks::Task,
+    today: NaiveDate,
+) -> Option<(NaiveDate, NaiveDate)> {
     let repeat = task.repeat?;
     let from = task.repeat_from.or(task.due).unwrap_or(today);
     let after = task.due.unwrap_or(today).max(today);
@@ -57,7 +60,12 @@ mod tests {
         let conn = mailrs_store::open_in_memory().unwrap();
         let list = mailrs_store::tasks::save_list(
             &conn,
-            &mailrs_store::tasks::List { id: 0, name: "A".into(), color: "#000000".into(), position: 0 },
+            &mailrs_store::tasks::List {
+                id: 0,
+                name: "A".into(),
+                color: "#000000".into(),
+                position: 0,
+            },
         )
         .unwrap();
         let mut task = mailrs_store::tasks::Task::new(list, "Rent", 1);
@@ -66,7 +74,11 @@ mod tests {
         let mut id = mailrs_store::tasks::save(&conn, &task).unwrap();
         let mut seen = Vec::new();
         for _ in 0..3 {
-            let open = mailrs_store::tasks::tasks(&conn).unwrap().into_iter().find(|t| t.id == id).unwrap();
+            let open = mailrs_store::tasks::tasks(&conn)
+                .unwrap()
+                .into_iter()
+                .find(|t| t.id == id)
+                .unwrap();
             let today = open.due.unwrap();
             let ticked = mailrs_store::tasks::tick(&conn, id, 5, next_copy(&open, today)).unwrap();
             let copy = ticked.next.unwrap();
@@ -90,7 +102,10 @@ mod tests {
     #[test]
     fn an_early_tick_lands_after_the_due_date() {
         let due = day(2026, 12, 9);
-        assert_eq!(next(due, Repeat::Weekly, day(2026, 12, 2)), day(2026, 12, 16));
+        assert_eq!(
+            next(due, Repeat::Weekly, day(2026, 12, 2)),
+            day(2026, 12, 16)
+        );
     }
 
     #[test]

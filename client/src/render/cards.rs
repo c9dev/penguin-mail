@@ -805,12 +805,7 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 .map(|n| short_day(n.date()))
                 .unwrap_or_default()
         );
-        let sub = [
-            gettext("Trip"),
-            dates,
-            plural("{count} passenger", "{count} passengers", 1),
-        ]
-        .join(" · ");
+        let sub = [gettext("Trip"), dates].join(" · ");
         let right = match &code {
             Some(code) => format!(
                 "<div class=\"bcode\"><span class=\"bl\">{}</span><span class=\"num\">{}</span>{}</div>",
@@ -1184,16 +1179,26 @@ fn track(parcel: &Parcel, ctx: &Ctx, placed: Option<NaiveDate>) -> String {
     out
 }
 
+/// The order sentence with its number in bold, in whatever place the
+/// language puts it. Eight languages write "#{number}" and ten write
+/// "n.º {number}" or "Nr. {number}", so the bold takes the `#` along only
+/// when the sentence has one.
+fn order_number(sentence: &str, number: &str) -> String {
+    let bold = |text: String| format!("<b class=\"num\">{text}</b>");
+    let said = escape(&fill(sentence, &[("number", "\u{1}")]));
+    let number = escape(number);
+    match said.contains("#\u{1}") {
+        true => said.replace("#\u{1}", &bold(format!("#{number}"))),
+        false => said.replace('\u{1}', &bold(number)),
+    }
+}
+
 fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     let b = &card.booking;
     let sub = {
         let mut parts = Vec::new();
         if let Some(n) = &o.number {
-            // The number stands out in bold, in whatever place the language puts it.
-            parts.push(
-                escape(&fill(&gettext("Order #{number}"), &[("number", "\u{1}")]))
-                    .replace("#\u{1}", &format!("<b class=\"num\">#{}</b>", escape(n))),
-            );
+            parts.push(order_number(&gettext("Order #{number}"), n));
         }
         if let Some(d) = o.placed.as_ref().and_then(date_of) {
             parts.push(escape(&fill(
@@ -2594,6 +2599,26 @@ pub fn css(dark: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_order_number_shows_in_every_languages_sentence() {
+        for (sentence, shown) in [
+            ("Order #{number}", "Order <b class=\"num\">#A-12</b>"),
+            (
+                "Encomenda n.º {number}",
+                "Encomenda n.º <b class=\"num\">A-12</b>",
+            ),
+            (
+                "Bestellung Nr. {number}",
+                "Bestellung Nr. <b class=\"num\">A-12</b>",
+            ),
+            ("Заказ № {number}", "Заказ № <b class=\"num\">A-12</b>"),
+        ] {
+            let line = order_number(sentence, "A-12");
+            assert_eq!(line, shown);
+            assert!(!line.contains('\u{1}'), "{line:?}");
+        }
+    }
     use mailrs_domain::booking::{Booking, Code, HttpsUrl, Key, Links, Source, State, Zoned, time};
 
     fn ctx() -> Ctx {
@@ -2708,6 +2733,18 @@ mod tests {
         card.reader = Some("Claude".into());
         let html = card_html(&card, &ctx());
         assert!(html.contains("Read by the assistant with Claude.</b>"));
+    }
+
+    #[test]
+    fn a_trip_of_several_flights_makes_no_claim_about_how_many_travel() {
+        let mut card = flight_card(None, None);
+        if let Kind::Flight(trip) = &mut card.booking.kind {
+            let back = trip.legs[0].clone();
+            trip.legs.push(back);
+        }
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("Trip"), "this is the trip card");
+        assert!(!html.to_lowercase().contains("passenger"), "{html}");
     }
 
     #[test]

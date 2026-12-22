@@ -47,10 +47,23 @@ fn automatic(message: &MessageMeta) -> bool {
 }
 
 fn automatic_address(from: &Address) -> bool {
-    let local = from.email.split('@').next().unwrap_or_default().to_lowercase();
-    ["noreply", "no-reply", "donotreply", "do-not-reply", "notification", "mailer-daemon", "newsletter"]
-        .iter()
-        .any(|word| local.contains(word))
+    let local = from
+        .email
+        .split('@')
+        .next()
+        .unwrap_or_default()
+        .to_lowercase();
+    [
+        "noreply",
+        "no-reply",
+        "donotreply",
+        "do-not-reply",
+        "notification",
+        "mailer-daemon",
+        "newsletter",
+    ]
+    .iter()
+    .any(|word| local.contains(word))
 }
 
 /// The task a message suggests. A bill is "Pay {sender}, {amount}", due on
@@ -59,7 +72,7 @@ fn automatic_address(from: &Address) -> bool {
 pub fn from_message(message: &MessageMeta, booking: Option<&Booking>) -> Suggested {
     let dated = |zoned: &mailrs_domain::booking::Zoned| zoned.day().and_then(|d| d.date());
     match booking.map(|b| &b.kind) {
-        Some(Kind::Bill(bill)) => {
+        Some(Kind::Bill(bill)) if !bill.paid => {
             let due = bill.due.as_ref().and_then(dated);
             let title = match &bill.amount {
                 Some(amount) => fill(
@@ -98,7 +111,11 @@ pub fn from_message(message: &MessageMeta, booking: Option<&Booking>) -> Suggest
     }
     let subject = plain_subject(&message.subject);
     Suggested {
-        title: if subject.is_empty() { gettext("(no subject)") } else { subject },
+        title: if subject.is_empty() {
+            gettext("(no subject)")
+        } else {
+            subject
+        },
         due: None,
         why: None,
         done_on_reply: booking.is_none() && !automatic(message),
@@ -166,11 +183,32 @@ mod tests {
             due: Some(zoned("2026-12-11")),
             paid: false,
         }));
-        let found = from_message(&message("Your November bill", "billing@northwind.example"), Some(&bill));
+        let found = from_message(
+            &message("Your November bill", "billing@northwind.example"),
+            Some(&bill),
+        );
         assert_eq!(found.title, "Pay Northwind Energy, €84.20");
         assert_eq!(found.due, NaiveDate::from_ymd_opt(2026, 12, 11));
         assert!(found.why.unwrap().ends_with("is the date on the bill."));
         assert!(!found.done_on_reply);
+    }
+
+    #[test]
+    fn a_bill_already_paid_asks_for_no_payment() {
+        let bill = booking(Kind::Bill(Bill {
+            biller: "Northwind Energy".into(),
+            amount: Money::parse("84.20", "EUR"),
+            due: Some(zoned("2026-12-11")),
+            paid: true,
+        }));
+        let found = from_message(
+            &message("Payment received", "billing@northwind.example"),
+            Some(&bill),
+        );
+        assert_eq!(
+            (found.title.as_str(), found.due),
+            ("Payment received", None)
+        );
     }
 
     #[test]
@@ -187,7 +225,10 @@ mod tests {
 
     #[test]
     fn other_mail_is_its_subject_with_no_date_and_a_reply_finishes_it() {
-        let found = from_message(&message("Re: Fwd: Budget for the offsite", "rita@example.org"), None);
+        let found = from_message(
+            &message("Re: Fwd: Budget for the offsite", "rita@example.org"),
+            None,
+        );
         assert_eq!(found.title, "Budget for the offsite");
         assert_eq!((found.due, found.why), (None, None));
         assert!(found.done_on_reply);
@@ -203,6 +244,9 @@ mod tests {
 
     #[test]
     fn an_empty_subject_still_gives_a_name() {
-        assert_eq!(from_message(&message("Re:", "a@example.org"), None).title, "(no subject)");
+        assert_eq!(
+            from_message(&message("Re:", "a@example.org"), None).title,
+            "(no subject)"
+        );
     }
 }

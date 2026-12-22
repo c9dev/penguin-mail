@@ -34,7 +34,10 @@ pub fn repeat_words(repeat: Repeat, due: Option<NaiveDate>) -> String {
             let day = due.unwrap_or(NaiveDate::from_ymd_opt(2026, 12, 7).unwrap_or_default());
             fill(
                 &gettext("Every {weekday}"),
-                &[("weekday", &day.format_localized("%A", date_locale()).to_string())],
+                &[(
+                    "weekday",
+                    &day.format_localized("%A", date_locale()).to_string(),
+                )],
             )
         }
         Repeat::Monthly => calendar_words::repeat_words(&Every::EveryMonth),
@@ -114,7 +117,10 @@ mod tests {
             (at(12, 0), at(13, 0)),
             (at(15, 0), at(16, 0)),
         ];
-        assert_eq!(longest_gap(&busy, at(8, 30), at(9, 0), at(18, 0)), Some((at(13, 0), at(15, 0))));
+        assert_eq!(
+            longest_gap(&busy, at(8, 30), at(9, 0), at(18, 0)),
+            Some((at(13, 0), at(15, 0)))
+        );
     }
 
     #[test]
@@ -122,7 +128,10 @@ mod tests {
         let busy = [(at(10, 0), at(17, 30))];
         assert_eq!(longest_gap(&busy, at(9, 30), at(9, 0), at(18, 0)), None);
         assert_eq!(longest_gap(&[], at(19, 0), at(9, 0), at(18, 0)), None);
-        assert_eq!(longest_gap(&[], at(14, 0), at(9, 0), at(18, 0)), Some((at(14, 0), at(18, 0))));
+        assert_eq!(
+            longest_gap(&[], at(14, 0), at(9, 0), at(18, 0)),
+            Some((at(14, 0), at(18, 0)))
+        );
     }
 
     #[test]
@@ -132,7 +141,10 @@ mod tests {
             account_id: Some(1),
             thread_id: "t".into(),
             message_id: "m".into(),
-            from: Address { name: Some("Harbor Lane Lettings".into()), email: "o@h.example".into() },
+            from: Address {
+                name: Some("Harbor Lane Lettings".into()),
+                email: "o@h.example".into(),
+            },
             subject: String::new(),
             snippet: String::new(),
             sent_at: None,
@@ -149,9 +161,18 @@ mod tests {
         let today = NaiveDate::from_ymd_opt(2026, 12, 2).unwrap();
         let on = |d| Some(NaiveDate::from_ymd_opt(2026, 12, d).unwrap());
         assert_eq!(moved_words("Call", on(2), today), "Moved “Call” to today");
-        assert_eq!(moved_words("Call", on(3), today), "Moved “Call” to tomorrow");
-        assert_eq!(moved_words("Call", on(10), today), "Moved “Call” to Thu, 10 Dec");
-        assert_eq!(moved_words("Call", None, today), "Removed the date from “Call”");
+        assert_eq!(
+            moved_words("Call", on(3), today),
+            "Moved “Call” to tomorrow"
+        );
+        assert_eq!(
+            moved_words("Call", on(10), today),
+            "Moved “Call” to Thu, 10 Dec"
+        );
+        assert_eq!(
+            moved_words("Call", None, today),
+            "Removed the date from “Call”"
+        );
     }
 
     #[test]

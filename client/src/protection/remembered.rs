@@ -9,6 +9,8 @@
 use std::collections::HashMap;
 use std::time::SystemTime;
 
+use mailrs_domain::AccountId;
+
 use super::Read;
 
 /// How many answers to keep before starting again. A reader who opens more
@@ -18,20 +20,26 @@ const KEPT: usize = 512;
 /// Bodies and files share one budget, regardless of message count.
 const KEPT_BYTES: usize = 8 << 20;
 
-/// The answers, by message id, each with the keyring it was read against.
+/// The answers, by account and message id (an id is unique within one
+/// account only), each with the keyring it was read against.
 #[derive(Default)]
 pub struct Verdicts {
-    kept: HashMap<String, (SystemTime, Read)>,
+    kept: HashMap<(AccountId, String), (SystemTime, Read)>,
     used: usize,
 }
 
 impl Verdicts {
-    /// The answer kept for `message_id`, while the keyring is the one it
-    /// was read against. A key imported, revoked or vouched for since
-    /// changes what the card should say, and the keyring's time changes
-    /// with it.
-    pub fn get(&self, message_id: &str, keyring: Option<SystemTime>) -> Option<Read> {
-        let (read_against, read) = self.kept.get(message_id)?;
+    /// The answer kept for `message_id` of `account_id`, while the keyring
+    /// is the one it was read against. A key imported, revoked or vouched
+    /// for since changes what the card should say, and the keyring's time
+    /// changes with it.
+    pub fn get(
+        &self,
+        account_id: AccountId,
+        message_id: &str,
+        keyring: Option<SystemTime>,
+    ) -> Option<Read> {
+        let (read_against, read) = self.kept.get(&(account_id, message_id.to_string()))?;
         (Some(*read_against) == keyring).then(|| read.clone())
     }
 
@@ -40,17 +48,24 @@ impl Verdicts {
     /// again is how to find out), nobody could check a certificate's
     /// revocation (the authority may answer next time), or there is no
     /// keyring time to check it against later.
-    pub fn keep(&mut self, message_id: String, keyring: Option<SystemTime>, read: &Read) {
+    pub fn keep(
+        &mut self,
+        account_id: AccountId,
+        message_id: String,
+        keyring: Option<SystemTime>,
+        read: &Read,
+    ) {
         let Some(keyring) = keyring else {
             return;
         };
         if read.sealed || read.body.is_none() || read.revocation_unchecked {
             return;
         }
-        if let Some((_, previous)) = self.kept.remove(&message_id) {
-            self.used -= bytes(&message_id, &previous);
+        let key = (account_id, message_id);
+        if let Some((_, previous)) = self.kept.remove(&key) {
+            self.used -= bytes(&key.1, &previous);
         }
-        let size = bytes(&message_id, read);
+        let size = bytes(&key.1, read);
         if size > KEPT_BYTES {
             return;
         }
@@ -59,7 +74,7 @@ impl Verdicts {
             self.used = 0;
         }
         self.used += size;
-        self.kept.insert(message_id, (keyring, read.clone()));
+        self.kept.insert(key, (keyring, read.clone()));
     }
 }
 
@@ -121,23 +136,32 @@ mod tests {
     fn a_signed_message_is_remembered_while_the_keyring_stays_put() {
         let mut verdicts = Verdicts::default();
         let then = SystemTime::UNIX_EPOCH + Duration::from_secs(100);
-        verdicts.keep("m1".into(), Some(then), &read(false));
+        verdicts.keep(1, "m1".into(), Some(then), &read(false));
 
-        assert!(verdicts.get("m1", Some(then)).is_some());
+        assert!(verdicts.get(1, "m1", Some(then)).is_some());
         let later = then + Duration::from_secs(1);
         assert!(
-            verdicts.get("m1", Some(later)).is_none(),
+            verdicts.get(1, "m1", Some(later)).is_none(),
             "a changed keyring asks again"
         );
-        assert!(verdicts.get("m2", Some(then)).is_none());
+        assert!(verdicts.get(1, "m2", Some(then)).is_none());
+    }
+
+    #[test]
+    fn another_accounts_message_with_the_same_id_is_not_the_one_remembered() {
+        let mut verdicts = Verdicts::default();
+        let then = SystemTime::UNIX_EPOCH;
+        verdicts.keep(1, "INBOX/1/7".into(), Some(then), &read(false));
+        assert!(verdicts.get(1, "INBOX/1/7", Some(then)).is_some());
+        assert!(verdicts.get(2, "INBOX/1/7", Some(then)).is_none());
     }
 
     #[test]
     fn what_came_out_of_an_encrypted_message_is_never_kept() {
         let mut verdicts = Verdicts::default();
         let then = SystemTime::UNIX_EPOCH;
-        verdicts.keep("m1".into(), Some(then), &read(true));
-        assert!(verdicts.get("m1", Some(then)).is_none());
+        verdicts.keep(1, "m1".into(), Some(then), &read(true));
+        assert!(verdicts.get(1, "m1", Some(then)).is_none());
     }
 
     #[test]
@@ -148,8 +172,8 @@ mod tests {
             body: None,
             ..read(false)
         };
-        verdicts.keep("m1".into(), Some(then), &refused);
-        assert!(verdicts.get("m1", Some(then)).is_none());
+        verdicts.keep(1, "m1".into(), Some(then), &refused);
+        assert!(verdicts.get(1, "m1", Some(then)).is_none());
     }
 
     #[test]
@@ -160,15 +184,15 @@ mod tests {
             revocation_unchecked: true,
             ..read(false)
         };
-        verdicts.keep("m1".into(), Some(then), &unchecked);
-        assert!(verdicts.get("m1", Some(then)).is_none());
+        verdicts.keep(1, "m1".into(), Some(then), &unchecked);
+        assert!(verdicts.get(1, "m1", Some(then)).is_none());
     }
 
     #[test]
     fn a_keyring_with_no_time_keeps_nothing() {
         let mut verdicts = Verdicts::default();
-        verdicts.keep("m1".into(), None, &read(false));
-        assert!(verdicts.get("m1", None).is_none());
+        verdicts.keep(1, "m1".into(), None, &read(false));
+        assert!(verdicts.get(1, "m1", None).is_none());
     }
     #[test]
     fn signed_bodies_and_files_share_one_memory_budget() {
@@ -177,7 +201,7 @@ mod tests {
         answer.body.as_mut().unwrap().html = Some("x".repeat(2 << 20));
         answer.files = vec![vec![1; 2 << 20]];
         for n in 0..4 {
-            verdicts.keep(format!("m{n}"), Some(SystemTime::UNIX_EPOCH), &answer);
+            verdicts.keep(1, format!("m{n}"), Some(SystemTime::UNIX_EPOCH), &answer);
             let payload: usize = verdicts
                 .kept
                 .values()
@@ -188,7 +212,11 @@ mod tests {
                 .sum();
             assert!(payload <= 8 << 20, "cached {payload} bytes of signed mail");
         }
-        assert!(verdicts.get("m3", Some(SystemTime::UNIX_EPOCH)).is_some());
+        assert!(
+            verdicts
+                .get(1, "m3", Some(SystemTime::UNIX_EPOCH))
+                .is_some()
+        );
     }
 
     #[test]
@@ -197,13 +225,13 @@ mod tests {
         let mut answer = read(false);
         answer.files = vec![vec![1; 3 << 20]];
         let keyring = Some(SystemTime::UNIX_EPOCH);
-        verdicts.keep("m1".into(), keyring, &answer);
-        verdicts.keep("m2".into(), keyring, &answer);
+        verdicts.keep(1, "m1".into(), keyring, &answer);
+        verdicts.keep(1, "m2".into(), keyring, &answer);
         answer.files[0].push(2);
-        verdicts.keep("m1".into(), keyring, &answer);
-        assert!(verdicts.get("m2", keyring).is_some());
+        verdicts.keep(1, "m1".into(), keyring, &answer);
+        assert!(verdicts.get(1, "m2", keyring).is_some());
         assert_eq!(
-            verdicts.get("m1", keyring).unwrap().files[0].len(),
+            verdicts.get(1, "m1", keyring).unwrap().files[0].len(),
             (3 << 20) + 1
         );
     }
@@ -213,10 +241,10 @@ mod tests {
         let mut verdicts = Verdicts::default();
         let mut answer = read(false);
         answer.files = vec![vec![1; 9 << 20]];
-        verdicts.keep("large".into(), Some(SystemTime::UNIX_EPOCH), &answer);
+        verdicts.keep(1, "large".into(), Some(SystemTime::UNIX_EPOCH), &answer);
         assert!(
             verdicts
-                .get("large", Some(SystemTime::UNIX_EPOCH))
+                .get(1, "large", Some(SystemTime::UNIX_EPOCH))
                 .is_none()
         );
         assert_eq!(

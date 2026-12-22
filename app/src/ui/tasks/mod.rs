@@ -550,7 +550,10 @@ impl Tasks {
                 true
             }
             Key::Escape => self.escape(),
-            Key::space if plain && !typing => self.focused_task().map(|id| self.tick(id)).is_some(),
+            // On a button inside the row, Space presses the button.
+            Key::space if plain && !typing && !focus.is_some_and(|w| w.is::<gtk::Button>()) => {
+                self.focused_task().map(|id| self.tick(id)).is_some()
+            }
             Key::Delete | Key::KP_Delete if plain && !typing => {
                 self.focused_task().map(|id| self.delete_task(id)).is_some()
             }

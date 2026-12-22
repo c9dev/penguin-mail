@@ -10,13 +10,14 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::Local;
 use gtk::{gio, glib};
-use mailrs_client::tasks::{reminders, repeat};
+use mailrs_client::tasks::{Replied, reminders, repeat, tick_replied};
 use mailrs_domain::EpochMillis;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::tasks as store;
 use mailrs_sync::now_millis;
 
 use super::App;
+use crate::ui::window::Notice;
 
 /// How long Snooze waits.
 const SNOOZE: EpochMillis = 5 * 60 * 1000;
@@ -67,6 +68,25 @@ impl App {
             window.tasks.day_may_have_turned();
         }
         plan.next
+    }
+
+    /// Ticks the tasks that waited for one of `replies`, with or without a
+    /// window: a Send Later reply goes out from the tray too. The window
+    /// says so and offers Undo.
+    pub(super) async fn tasks_answered(self: &Rc<Self>, replies: Vec<Replied>) {
+        if replies.is_empty() {
+            return;
+        }
+        let today = Local::now().date_naive();
+        match self
+            .core
+            .write(move |c| tick_replied(c, &replies, today, now_millis()))
+            .await
+        {
+            Ok(done) if done.is_empty() => {}
+            Ok(done) => self.tell_window(Notice::TasksAnswered(done)),
+            Err(err) => tracing::warn!(%err, "could not tick the tasks a reply finished"),
+        }
     }
 
     fn install_task_actions(self: &Rc<Self>) {
