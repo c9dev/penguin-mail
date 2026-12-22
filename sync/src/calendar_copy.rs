@@ -404,11 +404,10 @@ impl<A: Accounts> CalendarCopy<A> {
             // waiting for the read after it. Calls
             // the version that assumes the run lock is already held,
             // since `send`'s own lock is not reentrant.
-            match self.send_locked(account_id).await {
-                Ok(turned_down) => total.turned_down.extend(turned_down),
-                Err(err) => {
-                    tracing::warn!(account = account_id, %err, "could not send the calendar queue");
-                }
+            let (turned_down, failed) = self.send_locked(account_id).await;
+            total.turned_down.extend(turned_down);
+            if let Some(err) = failed {
+                tracing::warn!(account = account_id, %err, "could not send the calendar queue");
             }
             let last = self
                 .last_read
@@ -1142,6 +1141,18 @@ impl<A: Accounts> CalendarCopy<A> {
     /// account stops the send and leaves that change and the rest queued
     /// for next time.
     pub async fn send(&self, account_id: AccountId) -> Result<Vec<TurnedDown>, SyncError> {
+        match self.send_reporting(account_id).await {
+            (_, Some(err)) => Err(err),
+            (turned_down, None) => Ok(turned_down),
+        }
+    }
+
+    /// [`Self::send`] that hands over the changes it dropped also when a
+    /// later step fails, since the person has to hear of each of them.
+    pub async fn send_reporting(
+        &self,
+        account_id: AccountId,
+    ) -> (Vec<TurnedDown>, Option<SyncError>) {
         let _run = self.running.lock().await;
         self.send_locked(account_id).await
     }
@@ -1149,13 +1160,25 @@ impl<A: Accounts> CalendarCopy<A> {
     /// `send`'s body, for a caller that already holds `running`:
     /// `refresh_due` takes it once for the whole pass and calls this
     /// directly, since the lock is not reentrant.
-    async fn send_locked(&self, account_id: AccountId) -> Result<Vec<TurnedDown>, SyncError> {
+    async fn send_locked(&self, account_id: AccountId) -> (Vec<TurnedDown>, Option<SyncError>) {
+        let mut turned_down = Vec::new();
+        let failed = self.send_queue(account_id, &mut turned_down).await.err();
+        (turned_down, failed)
+    }
+
+    /// Walks the queue. Each change turned down goes into `turned_down` as
+    /// it happens, so an error later in the walk does not lose it.
+    async fn send_queue(
+        &self,
+        account_id: AccountId,
+        turned_down: &mut Vec<TurnedDown>,
+    ) -> Result<(), SyncError> {
         let Some(calendar) = self.calendar(account_id)? else {
-            return Ok(Vec::new());
+            return Ok(());
         };
         // The list goes first: an event below may sit on a calendar made
         // here, which has Google's id only once its creation went out.
-        let mut turned_down = self.send_list(&calendar, account_id).await?;
+        self.send_list(&calendar, account_id, turned_down).await?;
         self.retry_waiting_for_access(account_id).await?;
         self.note_switch(&calendar, account_id).await?;
         let mut after = 0;
@@ -1186,7 +1209,7 @@ impl<A: Accounts> CalendarCopy<A> {
             }
             if change.kind == store::ChangeKind::Move {
                 let turned_before = turned_down.len();
-                if let Some(first) = self.send_move(&calendar, &change, &mut turned_down).await? {
+                if let Some(first) = self.send_move(&calendar, &change, turned_down).await? {
                     after = after.min(first - 1);
                 }
                 if turned_down.len() > turned_before {
@@ -1196,8 +1219,7 @@ impl<A: Accounts> CalendarCopy<A> {
             }
             if change.kind == store::ChangeKind::Answer {
                 let turned_before = turned_down.len();
-                self.send_answer(&calendar, &change, &mut turned_down)
-                    .await?;
+                self.send_answer(&calendar, &change, turned_down).await?;
                 if turned_down.len() > turned_before {
                     after = 0;
                 }
@@ -1434,7 +1456,7 @@ impl<A: Accounts> CalendarCopy<A> {
                 after = 0;
             }
         }
-        Ok(turned_down)
+        Ok(())
     }
 
     /// Whether the account's list was last read from the kind of server
@@ -1682,9 +1704,15 @@ impl<A: Accounts> CalendarCopy<A> {
                 store::set_token(c, account_id, &cal, None, 0)
             })
             .await?;
+        // The token is cleared, so a read that fails here comes again at
+        // the next tick. It must not hide that the change was dropped.
         let now = crate::now_millis();
-        self.read_calendar(calendar, account_id, &change.calendar, now)
-            .await?;
+        if let Err(err) = self
+            .read_calendar(calendar, account_id, &change.calendar, now)
+            .await
+        {
+            tracing::warn!(account = account_id, %err, "could not read the calendar after turning a change down");
+        }
         Ok(TurnedDown {
             account_id,
             calendar: change.calendar.clone(),

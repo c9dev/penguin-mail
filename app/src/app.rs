@@ -1486,17 +1486,27 @@ impl App {
             let copy = this.core.calendar_copy();
             let sent = this
                 .core
-                .call(async move { copy.send(account_id).await })
+                .call(async move {
+                    Ok::<_, mailrs_sync::SyncError>(copy.send_reporting(account_id).await)
+                })
                 .await;
-            let Some(window) = this.window() else { return };
-            match sent {
-                Ok(turned_down) => {
-                    window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
-                        turned_down,
-                        ..mailrs_sync::calendar_copy::Refreshed::default()
-                    })
+            let (turned_down, failed) = match sent {
+                Ok(done) => done,
+                Err(err) => {
+                    tracing::info!(%err, "calendar changes wait for the next try");
+                    return;
                 }
-                Err(err) => tracing::info!(%err, "calendar changes wait for the next try"),
+            };
+            if let Some(err) = &failed {
+                tracing::info!(%err, "calendar changes wait for the next try");
+            }
+            let Some(window) = this.window() else { return };
+            // A failed send still tells of the changes it dropped first.
+            if failed.is_none() || !turned_down.is_empty() {
+                window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
+                    turned_down,
+                    ..mailrs_sync::calendar_copy::Refreshed::default()
+                });
             }
         });
     }

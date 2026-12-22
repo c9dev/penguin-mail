@@ -87,6 +87,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On an Exchange account, Undo after archiving or deleting a message finds the message again, and a reminder brings it back to the Inbox. Both failed before, because Exchange gives a moved message a new id.
 - A large message sent or opened over a slow line on an Exchange account no longer fails after 90 seconds. The call fails only when the line stops moving for a minute, or when the server takes two minutes to start its answer.
 - Changing a new event while it is still being created on Outlook no longer jumps it back to its old time, and Undo no longer leaves a second copy of it in your calendar.
+- A calendar change the server turned down is always reported, also when a later change in the same send fails. You were not told before, and the event went back to the server's version without a word.
 
 ## 1.1.2 (2026-12-20)
 
