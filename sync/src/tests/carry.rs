@@ -17,14 +17,14 @@ use crate::{AccountServices, AccountSync, History, MailAction, MailActions, Move
 
 /// A second Gmail account sharing the harness's store, bootstrapped
 /// empty, with its fake kept for the test to read.
-struct Other {
-    fake: Arc<FakeGmail>,
-    sync: Arc<AccountSync>,
+pub(super) struct Other {
+    pub(super) fake: Arc<FakeGmail>,
+    pub(super) sync: Arc<AccountSync>,
     /// Held so the sync's change events have somewhere to go.
     _events: async_channel::Receiver<ChangeEvent>,
 }
 
-async fn other(h: &Harness) -> Other {
+pub(super) async fn other(h: &Harness) -> Other {
     let account_id =
         h.db.write(|c| accounts::insert_account(c, "you@example.org", 0))
             .await
@@ -532,4 +532,35 @@ fn accounts_offer_a_landing_where_their_server_takes_one() {
         !graph.offers().lands_mail,
         "Graph cannot file into a folder"
     );
+}
+
+/// Dragging a conversation to another account takes what sits in the
+/// mailbox it was dragged from, as an ordinary move does, and leaves its
+/// draft, its sent reply and its trashed message where they are.
+#[tokio::test]
+async fn a_carry_leaves_the_drafts_sent_replies_and_trashed_messages_of_the_conversation() {
+    let h = harness().await;
+    let at = crate::now_millis() - 24 * 60 * 60 * 1000;
+    h.fake.seed(meta("a", "t1", at, &["INBOX"]));
+    h.fake.seed(meta("b", "t1", at + 1000, &["SENT"]));
+    h.fake.seed(meta("c", "t1", at + 2000, &["TRASH"]));
+    h.fake.seed(meta("d", "t1", at + 3000, &["DRAFT"]));
+    h.bootstrap_all().await;
+    let other = other(&h).await;
+    let actions = actions(&h, &other);
+
+    let outcome = actions
+        .run_from(
+            &[Target::thread(1, "t1")],
+            MailAction::MoveTo {
+                at: Box::new(travel()),
+            },
+            History::Record,
+            &MovedFrom::one(1, MailSet::Role(Role::Inbox)),
+        )
+        .await;
+
+    assert!(outcome.failed.is_empty(), "{:?}", outcome.failed);
+    assert_eq!(held(&other.fake).len(), 1, "only the Inbox message went");
+    assert_eq!(held(&h.fake).len(), 3, "the rest stayed at home");
 }

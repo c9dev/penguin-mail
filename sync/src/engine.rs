@@ -262,6 +262,34 @@ fn signs_in_with_password(services: &AccountServices) -> bool {
     matches!(services.mail, AnyMail::Imap(_) | AnyMail::Pop3(_))
 }
 
+/// What the account does about `err`, its `failures`th in a row.
+fn verdict(services: &AccountServices, err: &SyncError, failures: u32) -> Failure {
+    match (&services.mail, err) {
+        (AnyMail::Ews(_), SyncError::Backend(BackendError::NeedsReauth)) => {
+            exchange_refusal(failures)
+        }
+        _ => classify(err, signs_in_with_password(services)),
+    }
+}
+
+/// How many refusals in a row an Exchange account takes before it asks for
+/// a sign-in, and how long it waits between them. A Windows domain locks an
+/// account after a handful of wrong passwords, and a changed password
+/// looks the same as a server that lost its domain controller for a minute.
+const EXCHANGE_REFUSALS: u32 = 3;
+const EXCHANGE_WAIT: Duration = Duration::from_secs(5 * 60);
+
+/// What an Exchange account does after its `failures`th refusal in a row.
+fn exchange_refusal(failures: u32) -> Failure {
+    match failures < EXCHANGE_REFUSALS {
+        true => Failure::Retry {
+            state: AccountState::BackingOff,
+            retry_after: Some(EXCHANGE_WAIT),
+        },
+        false => Failure::Reauth,
+    }
+}
+
 /// `password` says the account signs in with a saved password. A mail
 /// server refuses every login while it restarts or updates, and the saved
 /// password is still right afterwards, so a refusal there waits and tries
@@ -318,6 +346,7 @@ async fn supervise(
     }
     let mut crashed = false;
     loop {
+        let started = std::time::Instant::now();
         let run = run_account(
             Arc::clone(&sync),
             Arc::clone(&poke),
@@ -328,6 +357,10 @@ async fn supervise(
             // The loop ends by itself only when Google rejects the refresh
             // token, and it has recorded that already.
             return;
+        }
+        // A crash long after the last one is a first crash again.
+        if started.elapsed() > Duration::from_secs(60 * 60) {
+            crashed = false;
         }
         if crashed {
             tracing::error!(
@@ -430,7 +463,7 @@ async fn run_account(
                     }
                 }
             }
-            Err(err) => match classify(&err, signs_in_with_password(sync.services())) {
+            Err(err) => match verdict(sync.services(), &err, failures) {
                 Failure::Reauth => {
                     tracing::warn!(
                         account = sync.account_id(),
@@ -625,6 +658,23 @@ mod tests {
         assert!(matches!(
             BackendError::from(refused),
             BackendError::Refused(_)
+        ));
+    }
+
+    #[test]
+    fn an_exchange_account_waits_out_a_few_refusals_and_then_asks() {
+        for failures in 0..EXCHANGE_REFUSALS {
+            assert!(matches!(
+                exchange_refusal(failures),
+                Failure::Retry {
+                    state: AccountState::BackingOff,
+                    retry_after: Some(EXCHANGE_WAIT)
+                }
+            ));
+        }
+        assert!(matches!(
+            exchange_refusal(EXCHANGE_REFUSALS),
+            Failure::Reauth
         ));
     }
 

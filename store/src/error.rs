@@ -15,6 +15,10 @@ pub enum StoreError {
     Held,
     #[error("could not copy the mail store before updating it: {0}")]
     SafetyCopy(String),
+    /// The store file is empty but a copy taken before a migration lies
+    /// beside it, so the empty file is not a new store.
+    #[error("the mail store is empty, but {} lies beside it and may hold the mail; move the empty store away to open that copy", .copy.display())]
+    EmptyBesideCopy { copy: PathBuf },
     /// A migration failed and the copy taken before it was put back.
     #[error("could not update the mail store to version {version}; the copy at {} was put back: {reason}", .kept.display())]
     Migration {

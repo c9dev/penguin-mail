@@ -332,10 +332,7 @@ impl AccountSync {
     /// asked nothing; a mailbox already followed is asked nothing either,
     /// since the slow poll covers it after its first successful load.
     pub async fn follow_mailbox(&self, mailbox: &str) -> Result<(), SyncError> {
-        let capabilities = self.mail.capabilities();
-        // A server that restates each changed message follows a folder by reading
-        // it in its feed, as one that renames does by polling it.
-        if !(self.renames() || capabilities.restates) || capabilities.labels {
+        if !self.mail.follows_mailboxes() {
             return Ok(());
         }
         if !self.network_available() {

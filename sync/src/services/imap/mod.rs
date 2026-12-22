@@ -111,6 +111,9 @@ struct Known {
     /// always keeps in step. Bounded by how many mailboxes a person opens,
     /// not by their size; a restart rebuilds it from the sync state.
     followed: BTreeSet<String>,
+    /// Followed mailboxes the server refused to open at the last look, so
+    /// the log names each once.
+    refused: BTreeSet<String>,
     /// Foreground loads started this run. A saved feed cursor follows a
     /// mailbox without proving its headers reached the store, so restoring
     /// that cursor never adds it here. Failed tentative loads are removed.

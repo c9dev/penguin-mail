@@ -40,6 +40,9 @@ impl<T: AsyncRead + AsyncWrite + Unpin + fmt::Debug + Send + 'static> Stream for
 
 /// The tag of the commands sent before async-imap takes over the stream.
 /// async-imap numbers its own `A0001` and up, so the two never meet.
+/// The most a set of UIDs may print to in one command (RFC 7162 section 4).
+const COMMAND_WORD: usize = 8000;
+
 const RAW_TAG: &str = "PM0";
 
 pub(crate) struct Conn<S: Stream> {
@@ -451,14 +454,20 @@ impl<S: Stream> Conn<S> {
         let modifier = changed_since
             .map(|m| format!(" (CHANGEDSINCE {m})"))
             .unwrap_or_default();
-        let mut reader = FlagsReader::new(uids);
-        self.exec(
-            &format!("UID FETCH {uids} (UID FLAGS{modseq}{gmail}){modifier}"),
-            Doing::Mailbox(mailbox),
-            &mut reader,
-        )
-        .await?;
-        Ok(reader.finish())
+        // A set of many runs is one word in the command, and servers take
+        // 8,000 bytes of it at most (Courier ends the connection past that).
+        let mut flags = Vec::new();
+        for part in uids.split(COMMAND_WORD) {
+            let mut reader = FlagsReader::new(&part);
+            self.exec(
+                &format!("UID FETCH {part} (UID FLAGS{modseq}{gmail}){modifier}"),
+                Doing::Mailbox(mailbox),
+                &mut reader,
+            )
+            .await?;
+            flags.extend(reader.finish());
+        }
+        Ok(flags)
     }
 
     pub(crate) async fn search(
@@ -772,8 +781,9 @@ impl<S: Stream> Conn<S> {
 
     pub(crate) async fn delete(&mut self, mailbox: &str) -> Result<(), ImapError> {
         let command = format!("DELETE {}", quoted(mailbox)?);
+        // Courier refuses to delete the folder this session has open.
         if self.selected.as_deref() == Some(mailbox) {
-            self.selected = None;
+            self.select("INBOX", None).await?;
         }
         self.exec(&command, Doing::Mailbox(mailbox), &mut ()).await
     }
@@ -2127,6 +2137,59 @@ mod tests {
         assert!(
             seen(&log).contains(&"UID FETCH 1:* (UID FLAGS MODSEQ) (CHANGEDSINCE 90)".to_string())
         );
+    }
+
+    /// Courier ends the connection at a word of 8,192 bytes and Exchange
+    /// refuses a command of 10,240: a mailbox with many gaps names too many
+    /// runs for one command.
+    #[tokio::test]
+    async fn flags_of_a_set_with_many_runs_go_in_commands_a_server_takes() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |command| match command {
+                c if c.starts_with("SELECT") => selected(),
+                c if c.len() > 8200 => vec!["{tag} BAD command too long".into()],
+                c if c.starts_with("UID FETCH") => vec!["{tag} OK".into()],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        let every_second = UidSet::from_uids((1..=4000).step_by(2));
+
+        conn.flags("INBOX", &every_second, None).await.unwrap();
+
+        let fetches = seen(&log)
+            .into_iter()
+            .filter(|c| c.starts_with("UID FETCH"))
+            .count();
+        assert!(fetches > 1, "{fetches}");
+    }
+
+    /// Courier refuses to delete the folder the session has open.
+    #[tokio::test]
+    async fn a_folder_open_on_the_connection_is_left_before_it_is_deleted() {
+        let log = log();
+        let mut open = String::new();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), move |command| match command {
+                c if c.starts_with("SELECT") => {
+                    open = c.split('"').nth(1).unwrap_or_default().to_string();
+                    selected()
+                }
+                c if c.starts_with("DELETE ")
+                    && c.split('"').nth(1).unwrap_or_default() == open =>
+                {
+                    vec!["{tag} NO Cannot delete currently-open folder".into()]
+                }
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        conn.select("Work", None).await.unwrap();
+
+        conn.delete("Work").await.unwrap();
     }
 
     /// Dovecot 2.4 answers `FETCH MODSEQ` on a `NOMODSEQ` mailbox with a NO.

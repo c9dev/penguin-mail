@@ -93,6 +93,17 @@ pub fn start_running(conn: &Connection, account_id: AccountId, now: EpochMillis)
     Ok(())
 }
 
+/// Sets the watermark to `now` whatever it held: the rule just added is the
+/// account's first since it had none, and mail that came in meanwhile is
+/// not its to touch.
+pub fn restart_running(conn: &Connection, account_id: AccountId, now: EpochMillis) -> Result<()> {
+    conn.execute(
+        "UPDATE accounts SET rules_ran_until = ?2 WHERE id = ?1",
+        params![account_id, now],
+    )?;
+    Ok(())
+}
+
 /// The newest INTERNALDATE the rules have looked at; `None` before the
 /// account had a rule.
 pub fn ran_until(conn: &Connection, account_id: AccountId) -> Result<Option<EpochMillis>> {

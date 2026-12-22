@@ -67,10 +67,14 @@ impl RulesService for LocalRules {
         let now = crate::now_millis();
         self.db
             .write(move |c| {
+                let first = local_rules::list(c, account_id)?.is_empty();
                 local_rules::add(c, account_id, &kept)?;
                 // The first rule runs on mail from now on, not on the
                 // Inbox the account already holds.
-                local_rules::start_running(c, account_id, now)
+                match first {
+                    true => local_rules::restart_running(c, account_id, now),
+                    false => local_rules::start_running(c, account_id, now),
+                }
             })
             .await
             .map_err(stored)?;
