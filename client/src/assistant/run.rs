@@ -2033,7 +2033,7 @@ fn instant(text: &str) -> Result<EpochMillis, String> {
 }
 
 /// As [`instant`], for a time something is to happen at.
-fn future_instant(text: &str) -> Result<EpochMillis, String> {
+pub(crate) fn future_instant(text: &str) -> Result<EpochMillis, String> {
     let at = instant(text)?;
     if at <= Local::now().timestamp_millis() {
         return Err("That time is in the past.".into());

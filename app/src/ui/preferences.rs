@@ -296,6 +296,7 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         .build();
     translation.add(&never_translate_row(app, settings));
     page.add(&translation);
+    page.add(&super::message_actions::group(app));
     page
 }
 

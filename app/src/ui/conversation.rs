@@ -861,6 +861,9 @@ impl ConversationView {
             Some("win.create-rule"),
         );
         more.append_section(None, &views);
+        // The person's own message actions, shared by every view and
+        // listed from the settings.
+        more.append_section(None, &crate::ui::message_actions::section());
         more.append(
             Some(&gettext("Customize Toolbar…")),
             Some("win.customize-toolbar"),

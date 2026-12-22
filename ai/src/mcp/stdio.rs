@@ -349,7 +349,7 @@ async fn read_stderr(
 /// `command.cmd` or `command.bat`, beside the path it names or on PATH, for
 /// a command given without an extension.
 #[cfg(windows)]
-fn script_for(command: &str) -> Option<String> {
+pub fn script_for(command: &str) -> Option<String> {
     use std::path::{Path, PathBuf};
     if Path::new(command).extension().is_some() {
         return None;

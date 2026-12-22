@@ -75,6 +75,7 @@ mod invitation;
 mod link_menu;
 mod listing;
 mod loose;
+mod message_actions;
 mod message_menu;
 mod notice;
 mod on_screen;
@@ -639,6 +640,7 @@ impl MainWindow {
             // sidebar shade an `AdwNavigationSplitView` pane takes by
             // default.
             let settings = app.settings();
+            crate::ui::message_actions::list(&settings.message_actions);
             let nav = adw::NavigationSplitView::builder()
                 .sidebar(&list.page)
                 .content(&conversation.page)
@@ -3148,6 +3150,21 @@ impl MainWindow {
         else {
             return;
         };
+        self.answer(&app, view, kind, answering, None);
+    }
+
+    /// Opens the composer on a reply to or a forward of the message in
+    /// `answering`, with `words` already written when there are any. `view`
+    /// holds the files a forward takes from the screen.
+    pub(super) fn answer(
+        self: &Rc<Self>,
+        app: &Rc<App>,
+        view: &Rc<ConversationView>,
+        kind: ReplyKind,
+        answering: mailrs_client::open_thread::Answering,
+        words: Option<&str>,
+    ) {
+        let app = Rc::clone(app);
         let mailrs_client::open_thread::Answering {
             account_id,
             target,
@@ -3195,6 +3212,9 @@ impl MainWindow {
                         .any(|own| own.email.eq_ignore_ascii_case(&cc.email))
                 });
             }
+        }
+        if let Some(words) = words {
+            draft.markdown = format!("{words}\n\n");
         }
         // A message that arrived encrypted is answered encrypted.
         draft.encrypt |= secret;
@@ -4255,6 +4275,8 @@ impl MainWindow {
                 win.dock_assistant(false);
                 win.conversation.stop_rendering();
                 win.previews.forget_decrypted();
+                // Nobody is left to read how a message action went.
+                mailrs_client::message_actions::stop_all();
                 // A held calendar change whose Undo toast is still up
                 // must not vanish with the window: nothing else would
                 // queue it (AGENTS.md "Late answers", carried from Task 4).
@@ -5362,6 +5384,7 @@ impl MainWindow {
                     view.set_hidden_lists(settings.hidden_list_notices.clone());
                 }
             }
+            Effect::MessageActions => crate::ui::message_actions::list(&settings.message_actions),
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());
