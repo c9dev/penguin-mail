@@ -534,6 +534,14 @@ pub fn writing(settings: &Settings) -> Vec<Group> {
                 )),
                 settings.autosave_drafts,
             ),
+            switch(
+                "signature-separator",
+                gettext("Signature Separator"),
+                Some(gettext(
+                    "Put a \"-- \" line above your signature, as mail programs have long done",
+                )),
+                settings.signature_separator,
+            ),
         ],
     )]
 }
@@ -653,6 +661,7 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         "show-declined-events" => Change::ShowDeclinedEvents(on),
         "check-attachments" => Change::CheckAttachments(on),
         "autosave-drafts" => Change::AutosaveDrafts(on),
+        "signature-separator" => Change::SignatureSeparator(on),
         "sign-by-default" => Change::SignByDefault(on),
         "encrypt-when-possible" => Change::EncryptWhenPossible(on),
         _ => return None,
@@ -734,6 +743,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_signature_separator_is_a_sending_switch() {
+        let on = Settings {
+            signature_separator: true,
+            ..Settings::default()
+        };
+        let row = all(&on)
+            .into_iter()
+            .find(|row| matches!(row, Row::Switch { key, .. } if key == "signature-separator"))
+            .expect("the switch is listed");
+        assert!(matches!(row, Row::Switch { on: true, .. }), "{row:?}");
+        let mut settings = Settings::default();
+        switch_change("signature-separator", true)
+            .unwrap()
+            .apply_to(&mut settings);
+        assert!(settings.signature_separator);
     }
 
     #[test]

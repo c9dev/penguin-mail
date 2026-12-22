@@ -541,7 +541,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/preferences.rs"]
-why = "linux_only: the AppImage update check, the tray icon and start-at-login, the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); missing: the Default Text Style group (font, size, color for new rich text; settings.compose_defaults is never read outside app/), the Signature Separator switch (ffi/src/compose.rs honours settings.signature_separator but no Mac row sets it), and Import from Gmail for a signature (follow-up J21)."
+why = "linux_only: the AppImage update check, the tray icon and start-at-login, the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); missing: the Default Text Style group (font, size, color for new rich text; settings.compose_defaults is never read outside app/), and Import from Gmail for a signature (follow-up J21)."
 linux_only = [
     "Check for Updates",
     "Hidden removes the icon; Penguin Mail keeps syncing",
@@ -568,8 +568,6 @@ missing = [
     "Gmail has no signature for this account",
     "Import from Gmail",
     "Imported the signature from Gmail",
-    "Put a \"-- \" line above your signature, as mail programs have long done",
-    "Signature Separator",
     "Size",
     "Text Color",
     "Used for what you type in new messages, replies and forwards. Rich text only; quoted text keeps its own look.",

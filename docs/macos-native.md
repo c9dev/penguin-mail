@@ -416,9 +416,8 @@ the strings of each, from `macos/parity.toml`.
   them. Default Text Style in Settings goes with it. Medium to large.
 - **Send as Plain Text, Describe Picture, opening an attached file, and the
   words of a link** in the composer. Small each; Describe Picture is J22.
-- **Signature tools:** the Signature Separator switch, Bold, Italic and Link
-  buttons with Command-B, I and K over the signature box, and its Preview.
-  Small.
+- **Signature tools:** Bold, Italic and Link buttons with Command-B, I and
+  K over the signature box, and its Preview. Small.
 - **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
   token choice, the calendar app password and Use IMAP Instead; the POP3
   offer when a server has one; and "Could not reach {host}". ffi has most of

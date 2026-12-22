@@ -40,6 +40,23 @@ struct SettingsModelTests {
         #expect(after == !before)
     }
 
+    @Test func theSignatureSeparatorSwitchIsInWriting() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.writing)
+        guard case .switch(_, let title, _, let before, _)? = row(model.writing, "signature-separator") else {
+            Issue.record("no Signature Separator switch")
+            return
+        }
+        #expect(title == tr("Signature Separator"))
+        await model.set("signature-separator", on: !before, in: .writing)
+        guard case .switch(_, _, _, let after, _)? = row(model.writing, "signature-separator") else {
+            Issue.record("the row went away")
+            return
+        }
+        #expect(after == !before, "Rust keeps it")
+    }
+
     @Test func aRowRustTurnsOffIsDisabled() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

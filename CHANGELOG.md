@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The Mac app's Settings > Writing has the Signature Separator switch, which puts a "-- " line above your signature.
 - In the Mac app's Settings > Accounts, each account can choose the calendar for invitations you accept and where new contacts are saved, and Find Again looks for its calendar, contacts and rules servers once more.
 - Trashing a conversation from a smart mailbox in the Mac app asks whether its matching sent messages go to the Trash too, so it leaves the smart mailbox, with Don't Ask Again for that smart mailbox.
 - The Mac app's Message menu has Flag Color, with Option-Command-1 to 7 for the seven colors, as in Mail.
