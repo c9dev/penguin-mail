@@ -359,6 +359,12 @@ Each is a ruling in the plan's ledger, and each can be turned around.
   http for an app.
 - **Toolbars and Settings.** No Customize Toolbar dialog (the system's own
   customizing applies) and no search field in Settings.
+- **Color themes.** No theme gallery, no light and dark theme, no Use the
+  Theme's Accent and no theme import. macOS draws the sidebar, toolbar,
+  menus, selection and Settings forms in its own materials, so a theme
+  could recolor only part of the window. The Mac follows the system's
+  appearance and accent color; Settings > Appearance > Style still picks
+  the system's, light or dark. Ruled by the owner on 2026-12-22.
 
 ## What is Linux only
 
@@ -419,10 +425,11 @@ the strings of each, from `macos/parity.toml`.
   moving or resizing an event with Shift and the arrow keys, which
   VoiceOver already announces. Small to medium.
 - **Tags** for Outlook accounts. Medium.
-- **Color themes** (the gallery, a light and a dark theme, Use the Theme's
-  Accent, theme import) and **Seasonal Touches**. Large, and each could be
-  ruled a difference: the Mac follows the system's appearance. Until the
-  owner rules, they are listed as missing.
+- **Seasonal Touches** (`ui/seasonal/`): the dressed-up penguin, the
+  holiday scenes in the empty reading pane with the greeting, the season's
+  accent, the moving decorations and the per-holiday switches. The owner
+  wants them ported (2026-12-22). `client::seasonal` already decides the
+  dates and the words. Large.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

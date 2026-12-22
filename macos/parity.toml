@@ -82,8 +82,8 @@ mac_has = [
 ]
 
 [files."app/src/theme/import.rs"]
-why = "missing: importing a theme file (VS Code or terminal theme) belongs to the color themes the Mac lacks."
-missing = [
+why = "linux_only: importing a theme file (VS Code or terminal theme) belongs to the color themes, which the owner ruled out on the Mac (docs/macos-native.md, Differences the owner decides on)."
+linux_only = [
     "A color is not written like #1a2b3c",
     "Imported Theme",
     "This is not a theme file",
@@ -593,14 +593,14 @@ linux_only = [
 ]
 
 [files."app/src/ui/seasonal/mod.rs"]
-why = "missing: the seasonal holiday look (sidebar penguin, empty-pane scenes, greeting toast with Turn Off); Effects.swift says the Mac app has no holiday look and docs/macos-native.md does not list it as decided."
+why = "missing: the seasonal holiday look (sidebar penguin, empty-pane scenes, greeting toast with Turn Off); the owner wants it ported (docs/macos-native.md Follow-ups)."
 missing = [
     "Nothing new in your inboxes.",
     "Pick a conversation to read it.",
 ]
 
 [files."app/src/ui/seasonal/prefs.rs"]
-why = "missing: Seasonal Touches (the dressed-up penguin, the season's color, moving decorations and the per-holiday switches); Effects.swift says 'The Mac app has no holiday look' and docs/macos-native.md lists it nowhere."
+why = "missing: Seasonal Touches (the dressed-up penguin, the season's color, moving decorations and the per-holiday switches); the owner wants them ported (docs/macos-native.md Follow-ups)."
 missing = [
     "Dates follow each year's calendar. Turn off the ones you don't celebrate.",
     "Moving Decorations",
@@ -637,8 +637,8 @@ mac_has = [
 ]
 
 [files."app/src/ui/theme_gallery.rs"]
-why = "missing: the colour theme gallery (pick, search, customize, import, export, delete and contrast-adjusted themes) has no Mac counterpart; the Mac applies only light, dark or system (ffi AppearanceData has just the scheme)."
-missing = [
+why = "linux_only: the color theme gallery (pick, search, customize, import, export, delete and contrast-adjusted themes); the owner ruled color themes out on the Mac, which follows the system's appearance and accent (docs/macos-native.md, Differences the owner decides on)."
+linux_only = [
     "A theme with that file name was saved since, so it was not brought back",
     "Accent",
     "Adjusted",
@@ -697,8 +697,8 @@ missing = [
 ]
 
 [files."app/src/ui/themes.rs"]
-why = "missing: color themes (a light and a dark theme from 175, Use the Theme's Accent); the Mac follows only the system Style and has no theme picker."
-missing = [
+why = "linux_only: color themes (a light and a dark theme from 175, Use the Theme's Accent); the owner ruled them out on the Mac, which follows the system's appearance and accent and keeps the Style choice."
+linux_only = [
     "Colors",
     "Dark Theme",
     "Light Theme",
