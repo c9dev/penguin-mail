@@ -169,11 +169,11 @@ msgstr "Una risposta, con la cronologia citata compressa"
 msgid "The assistant beside your mail"
 msgstr "L'assistente accanto alla posta"
 
-#: app/src/app.rs:569
+#: app/src/app.rs:573
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Impossibile segnare tutta la posta come letta: {reason}"
 
-#: app/src/app.rs:616
+#: app/src/app.rs:620
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -197,62 +197,62 @@ msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Quell'account non è connesso. Controlla il suo stato nella barra laterale."
 
-#: app/src/app/sending.rs:125 app/src/app/sending.rs:131
-#: app/src/app/sending.rs:332 app/src/app/sending.rs:375
-#: app/src/app/sending.rs:380
+#: app/src/app/sending.rs:139 app/src/app/sending.rs:145
+#: app/src/app/sending.rs:352 app/src/app/sending.rs:399
+#: app/src/app/sending.rs:404
 msgid "Not sent: {reason}"
 msgstr "Messaggio non inviato: {reason}"
 
-#: app/src/app/sending.rs:149
+#: app/src/app/sending.rs:163
 msgid "Too late to undo. It is already being sent."
 msgstr "Troppo tardi per annullare. Il messaggio è già in corso di invio."
 
-#: app/src/app/sending.rs:152
+#: app/src/app/sending.rs:166
 msgid "Could not undo: {reason}"
 msgstr "Impossibile annullare: {reason}"
 
-#: app/src/app/sending.rs:195 app/src/app/sending.rs:230
+#: app/src/app/sending.rs:209 app/src/app/sending.rs:247
 msgid "Could not build the message: {reason}"
 msgstr "Impossibile creare il messaggio: {reason}"
 
-#: app/src/app/sending.rs:251 app/src/app/sending.rs:303
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:320
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Messaggio non crittografato, quindi non inviato: {reason}"
 
-#: app/src/app/sending.rs:304
+#: app/src/app/sending.rs:321
 msgid "Not signed, so not sent: {reason}"
 msgstr "Messaggio non firmato, quindi non inviato: {reason}"
 
-#: app/src/app/sending.rs:362
+#: app/src/app/sending.rs:382
 msgid "Message sent"
 msgstr "Messaggio inviato"
 
-#: app/src/app/sending.rs:370
+#: app/src/app/sending.rs:391
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "In attesa in Posta in uscita. Verrà inviato appena possibile."
 
-#: app/src/app/sending.rs:404 app/src/app/sending.rs:415
-#: app/src/app/sending.rs:428
+#: app/src/app/sending.rs:455 app/src/app/sending.rs:466
+#: app/src/app/sending.rs:479
 msgid "Not scheduled: {reason}"
 msgstr "Invio non programmato: {reason}"
 
-#: app/src/app/sending.rs:421
+#: app/src/app/sending.rs:472
 msgid "Will send {when}"
 msgstr "Invio previsto {when}"
 
-#: app/src/app/sending.rs:479
+#: app/src/app/sending.rs:530
 msgid "Sent {message}"
 msgstr "Inviato {message}"
 
-#: app/src/app/sending.rs:488
+#: app/src/app/sending.rs:539
 msgid "Still in the Outbox: {message}"
 msgstr "Ancora in Posta in uscita: {message}"
 
-#: app/src/app/sending.rs:592
+#: app/src/app/sending.rs:676
 msgid "your message"
 msgstr "il tuo messaggio"
 
-#: app/src/app/sending.rs:594
+#: app/src/app/sending.rs:678
 msgid "“{subject}”"
 msgstr "«{subject}»"
 
@@ -9854,27 +9854,34 @@ msgstr "Solo dove esiste"
 msgid "Still not sent. It stays in the Outbox."
 msgstr "Ancora non inviato. Rimane in Posta in uscita."
 
-#: app/src/ui/window/outbox.rs:125
+#: app/src/ui/window/outbox.rs:104 app/src/ui/window/outbox.rs:127
 msgid "That message is no longer waiting."
 msgstr "Quel messaggio non è più in attesa."
 
-#: app/src/ui/window/outbox.rs:129
+#: app/src/ui/window/outbox.rs:133
+msgid ""
+"This message is encrypted, so it can be sent or deleted, but not edited."
+msgstr ""
+"Questo messaggio è cifrato, quindi si può inviare o eliminare, ma non "
+"modificare."
+
+#: app/src/ui/window/outbox.rs:138
 msgid "Penguin Mail cannot reopen this message. Send it as it is."
 msgstr "Penguin Mail non può riaprire questo messaggio. Invialo così com'è."
 
-#: app/src/ui/window/outbox.rs:138
+#: app/src/ui/window/outbox.rs:147
 msgid "Could not open it: {reason}"
 msgstr "Impossibile aprirlo: {reason}"
 
-#: app/src/ui/window/outbox.rs:162
+#: app/src/ui/window/outbox.rs:171
 msgid "Could not delete: {reason}"
 msgstr "Impossibile eliminare: {reason}"
 
-#: app/src/ui/window/outbox.rs:168
+#: app/src/ui/window/outbox.rs:177
 msgid "Deleted. It will not be sent."
 msgstr "Eliminato. Non verrà inviato."
 
-#: app/src/ui/window/outbox.rs:170
+#: app/src/ui/window/outbox.rs:179
 msgid "Deleted. They will not be sent."
 msgstr "Eliminati. Non verranno inviati."
 
@@ -16915,7 +16922,13 @@ msgid "It is being sent right now, so it could not be deleted."
 msgstr ""
 "Il messaggio è in corso di invio, quindi non è stato possibile eliminarlo."
 
-#: sync/src/outbox.rs:138
+#: sync/src/outbox.rs:133
+msgid "It is being sent right now, so it could not be opened for editing."
+msgstr ""
+"Il messaggio è in corso di invio, quindi non è stato possibile aprirlo per "
+"modificarlo."
+
+#: sync/src/outbox.rs:145
 msgid ""
 "The server still holds this message and could not be asked to let it go. Try "
 "again later."
@@ -16923,13 +16936,25 @@ msgstr ""
 "Il server conserva ancora questo messaggio e non è stato possibile "
 "chiedergli di rilasciarlo. Riprova più tardi."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
+#: sync/src/outbox.rs:550 sync/src/outbox.rs:1245
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Il messaggio è in corso di invio, quindi non è stato possibile cambiarne "
 "l’ora."
 
-#: sync/src/outbox.rs:1213
+#: sync/src/outbox.rs:774
+msgid "It is already being sent."
+msgstr "Il messaggio è già in corso di invio."
+
+#: sync/src/outbox.rs:1353
+msgid ""
+"This message is no longer in Drafts. It may have been sent: check Sent "
+"before you send it again."
+msgstr ""
+"Questo messaggio non è più nelle Bozze. Potrebbe essere stato inviato: "
+"controlla la posta inviata prima di inviarlo di nuovo."
+
+#: sync/src/outbox.rs:1357
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16937,7 +16962,7 @@ msgstr ""
 "Questo messaggio non è più nelle Bozze, quindi Penguin Mail non lo ha "
 "inviato. La tua copia modificata potrebbe trovarsi ancora lì."
 
-#: sync/src/outbox.rs:2001
+#: sync/src/outbox.rs:2153
 msgid "The server could not be asked to let go of the message."
 msgstr "Impossibile chiedere al server di rilasciare il messaggio."
 

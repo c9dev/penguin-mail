@@ -172,11 +172,11 @@ msgstr "Відповідь зі згорнутою цитованою істор
 msgid "The assistant beside your mail"
 msgstr "Асистент поруч із вашою поштою"
 
-#: app/src/app.rs:569
+#: app/src/app.rs:573
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Не вдалося позначити всю пошту як прочитану: {reason}"
 
-#: app/src/app.rs:616
+#: app/src/app.rs:620
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -201,62 +201,62 @@ msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Цей обліковий запис не під'єднано. Перевірте його стан на бічній панелі."
 
-#: app/src/app/sending.rs:125 app/src/app/sending.rs:131
-#: app/src/app/sending.rs:332 app/src/app/sending.rs:375
-#: app/src/app/sending.rs:380
+#: app/src/app/sending.rs:139 app/src/app/sending.rs:145
+#: app/src/app/sending.rs:352 app/src/app/sending.rs:399
+#: app/src/app/sending.rs:404
 msgid "Not sent: {reason}"
 msgstr "Не надіслано: {reason}"
 
-#: app/src/app/sending.rs:149
+#: app/src/app/sending.rs:163
 msgid "Too late to undo. It is already being sent."
 msgstr "Скасувати вже пізно. Повідомлення вже надсилається."
 
-#: app/src/app/sending.rs:152
+#: app/src/app/sending.rs:166
 msgid "Could not undo: {reason}"
 msgstr "Не вдалося скасувати: {reason}"
 
-#: app/src/app/sending.rs:195 app/src/app/sending.rs:230
+#: app/src/app/sending.rs:209 app/src/app/sending.rs:247
 msgid "Could not build the message: {reason}"
 msgstr "Не вдалося створити повідомлення: {reason}"
 
-#: app/src/app/sending.rs:251 app/src/app/sending.rs:303
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:320
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Не зашифровано, тому не надіслано: {reason}"
 
-#: app/src/app/sending.rs:304
+#: app/src/app/sending.rs:321
 msgid "Not signed, so not sent: {reason}"
 msgstr "Не підписано, тому не надіслано: {reason}"
 
-#: app/src/app/sending.rs:362
+#: app/src/app/sending.rs:382
 msgid "Message sent"
 msgstr "Повідомлення надіслано"
 
-#: app/src/app/sending.rs:370
+#: app/src/app/sending.rs:391
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Очікує у «Вихідних». Буде надіслано, щойно це стане можливим."
 
-#: app/src/app/sending.rs:404 app/src/app/sending.rs:415
-#: app/src/app/sending.rs:428
+#: app/src/app/sending.rs:455 app/src/app/sending.rs:466
+#: app/src/app/sending.rs:479
 msgid "Not scheduled: {reason}"
 msgstr "Не заплановано: {reason}"
 
-#: app/src/app/sending.rs:421
+#: app/src/app/sending.rs:472
 msgid "Will send {when}"
 msgstr "Буде надіслано {when}"
 
-#: app/src/app/sending.rs:479
+#: app/src/app/sending.rs:530
 msgid "Sent {message}"
 msgstr "Надіслано {message}"
 
-#: app/src/app/sending.rs:488
+#: app/src/app/sending.rs:539
 msgid "Still in the Outbox: {message}"
 msgstr "Досі у «Вихідних»: {message}"
 
-#: app/src/app/sending.rs:592
+#: app/src/app/sending.rs:676
 msgid "your message"
 msgstr "ваше повідомлення"
 
-#: app/src/app/sending.rs:594
+#: app/src/app/sending.rs:678
 msgid "“{subject}”"
 msgstr "«{subject}»"
 
@@ -9914,28 +9914,35 @@ msgstr "Лише там, де вона є"
 msgid "Still not sent. It stays in the Outbox."
 msgstr "Досі не надіслано. Повідомлення залишається у «Вихідних»."
 
-#: app/src/ui/window/outbox.rs:125
+#: app/src/ui/window/outbox.rs:104 app/src/ui/window/outbox.rs:127
 msgid "That message is no longer waiting."
 msgstr "Це повідомлення більше не очікує."
 
-#: app/src/ui/window/outbox.rs:129
+#: app/src/ui/window/outbox.rs:133
+msgid ""
+"This message is encrypted, so it can be sent or deleted, but not edited."
+msgstr ""
+"Це повідомлення зашифроване: його можна надіслати або видалити, але не "
+"редагувати."
+
+#: app/src/ui/window/outbox.rs:138
 msgid "Penguin Mail cannot reopen this message. Send it as it is."
 msgstr ""
 "Penguin Mail не може знову відкрити це повідомлення. Надішліть його як є."
 
-#: app/src/ui/window/outbox.rs:138
+#: app/src/ui/window/outbox.rs:147
 msgid "Could not open it: {reason}"
 msgstr "Не вдалося відкрити: {reason}"
 
-#: app/src/ui/window/outbox.rs:162
+#: app/src/ui/window/outbox.rs:171
 msgid "Could not delete: {reason}"
 msgstr "Не вдалося вилучити: {reason}"
 
-#: app/src/ui/window/outbox.rs:168
+#: app/src/ui/window/outbox.rs:177
 msgid "Deleted. It will not be sent."
 msgstr "Вилучено. Його не буде надіслано."
 
-#: app/src/ui/window/outbox.rs:170
+#: app/src/ui/window/outbox.rs:179
 msgid "Deleted. They will not be sent."
 msgstr "Вилучено. Їх не буде надіслано."
 
@@ -17026,7 +17033,13 @@ msgstr ""
 msgid "It is being sent right now, so it could not be deleted."
 msgstr "Повідомлення надсилається просто зараз, тому його не вдалося видалити."
 
-#: sync/src/outbox.rs:138
+#: sync/src/outbox.rs:133
+msgid "It is being sent right now, so it could not be opened for editing."
+msgstr ""
+"Повідомлення надсилається просто зараз, тому його не вдалося відкрити для "
+"редагування."
+
+#: sync/src/outbox.rs:145
 msgid ""
 "The server still holds this message and could not be asked to let it go. Try "
 "again later."
@@ -17034,12 +17047,24 @@ msgstr ""
 "Сервер досі тримає це повідомлення, і його не вдалося попросити відпустити "
 "лист. Спробуйте пізніше."
 
-#: sync/src/outbox.rs:476 sync/src/outbox.rs:1117
+#: sync/src/outbox.rs:550 sync/src/outbox.rs:1245
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Повідомлення надсилається просто зараз, тому його час не вдалося змінити."
 
-#: sync/src/outbox.rs:1213
+#: sync/src/outbox.rs:774
+msgid "It is already being sent."
+msgstr "Повідомлення вже надсилається."
+
+#: sync/src/outbox.rs:1353
+msgid ""
+"This message is no longer in Drafts. It may have been sent: check Sent "
+"before you send it again."
+msgstr ""
+"Цього повідомлення більше немає в чернетках. Можливо, його вже надіслано: "
+"перевірте «Надіслані», перш ніж надсилати знову."
+
+#: sync/src/outbox.rs:1357
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17047,7 +17072,7 @@ msgstr ""
 "Цього повідомлення більше немає в чернетках, тому Penguin Mail його не "
 "надіслав. Ваша змінена копія, можливо, досі там."
 
-#: sync/src/outbox.rs:2001
+#: sync/src/outbox.rs:2153
 msgid "The server could not be asked to let go of the message."
 msgstr "Не вдалося попросити сервер відпустити повідомлення."
 
