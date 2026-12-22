@@ -419,6 +419,16 @@ async fn serve_smtp(
             .unwrap_or_else(PoisonError::into_inner)
             .push(message);
         for line in answer(".") {
+            // "<wait 300>" holds the answer for that many seconds, as a
+            // server that scans the message first does.
+            if let Some(secs) = line
+                .strip_prefix("<wait ")
+                .and_then(|rest| rest.strip_suffix('>'))
+                .and_then(|secs| secs.parse().ok())
+            {
+                tokio::time::sleep(std::time::Duration::from_secs(secs)).await;
+                continue;
+            }
             if line == "<close>" || send(&mut write, &line).await.is_none() {
                 return;
             }

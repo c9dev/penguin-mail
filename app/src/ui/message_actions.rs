@@ -10,7 +10,10 @@ use gtk::{gio, glib};
 
 use crate::app::App;
 use mailrs_client::assistant::sources::mcp::{join_command_line, split_command_line};
-use mailrs_client::message_actions::{self as runner, Event, Facts, MessageAction, Outcome, Reply};
+use mailrs_client::message_actions::{
+    self as runner, Destination, Event, Facts, Leave, MessageAction, Outcome, Reply,
+};
+use mailrs_client::packaging::BUILT_FOR;
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
@@ -25,13 +28,19 @@ pub fn section() -> gio::Menu {
     SECTION.with(Clone::clone)
 }
 
+/// Whether the menus list `action`: it is on, and this package can start
+/// a program at all.
+fn listed(action: &MessageAction) -> bool {
+    action.enabled && runner::runs_in(BUILT_FOR)
+}
+
 /// Lists `actions` in the shared section. An item runs on what the view
 /// reaches, and a window that cannot run one, such as a loose message's,
 /// leaves it out.
 pub fn list(actions: &[MessageAction]) {
     SECTION.with(|section| {
         section.remove_all();
-        for action in actions.iter().filter(|a| a.in_menus()) {
+        for action in actions.iter().filter(|a| listed(a)) {
             let item = gio::MenuItem::new(Some(&action.name), None);
             item.set_action_and_target_value(
                 Some("win.run-action"),
@@ -48,7 +57,7 @@ pub fn list(actions: &[MessageAction]) {
 pub fn trouble(name: &str, outcome: &Outcome) -> Option<String> {
     let action = [("action", name)];
     Some(match outcome {
-        Outcome::Done(_) => return None,
+        Outcome::Done(_) | Outcome::Stopped => return None,
         Outcome::Failed {
             code: Some(code),
             said,
@@ -81,7 +90,7 @@ pub fn trouble(name: &str, outcome: &Outcome) -> Option<String> {
 /// the message id.
 pub fn for_message(actions: &[MessageAction], message_id: &str) -> gio::Menu {
     let section = gio::Menu::new();
-    for action in actions.iter().filter(|a| a.in_menus()) {
+    for action in actions.iter().filter(|a| listed(a)) {
         let item = gio::MenuItem::new(Some(&action.name), None);
         item.set_action_and_target_value(
             Some("win.message-run-action"),
@@ -97,11 +106,22 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Message Actions"))
         .description(gettext(
-            "Programs a message is handed to, from its menu or when new mail arrives. \
-             The program gets the message as an .eml file in place of %f, a JSON payload \
-             on its input, and its headers in variables that start with PENGUIN_MAIL_.",
+            "Programs a message can be handed to from its menu. The program gets the \
+             message as an .eml file in place of %f, a JSON payload on its input, and its \
+             headers in variables that start with PENGUIN_MAIL_. An encrypted message is \
+             handed over as it arrived, still encrypted.",
         ))
         .build();
+    if let Some(sandbox) = BUILT_FOR.sandbox_name() {
+        group.set_description(Some(&fill(
+            &gettext(
+                "Off in this package: {sandbox} keeps Penguin Mail from starting programs on \
+                 your computer. Install Penguin Mail another way to use message actions.",
+            ),
+            &[("sandbox", sandbox)],
+        )));
+        return group;
+    }
     let add = gtk::Button::builder()
         .icon_name("list-add-symbolic")
         .valign(gtk::Align::Center)
@@ -153,11 +173,8 @@ impl List {
         let command = join_command_line(&action.env, &action.command, &action.args);
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&action.name))
-            .subtitle(glib::markup_escape_text(&format!(
-                "{}\n{command}",
-                events_in_words(action)
-            )))
-            .subtitle_lines(3)
+            .subtitle(glib::markup_escape_text(&command))
+            .subtitle_lines(2)
             .build();
         // On and off in the list, as a webhook's Active box is, so pausing
         // an action keeps it whole for later.
@@ -248,32 +265,6 @@ impl List {
     }
 }
 
-/// The events `action` takes, in words for its row.
-fn events_in_words(action: &MessageAction) -> String {
-    let mut words = Vec::new();
-    if action.events.contains(&Event::Menu) {
-        words.push(gettext("Message menus"));
-    }
-    if action.events.contains(&Event::NewMail) {
-        words.push(if action.accounts.is_empty() {
-            gettext("new mail in every account")
-        } else {
-            fill(
-                &gettext("new mail in {accounts}"),
-                &[("accounts", &action.accounts.join(", "))],
-            )
-        });
-    }
-    if words.is_empty() {
-        return gettext("No events");
-    }
-    let mut said = words.join(", ");
-    if let Some(first) = said.get(..1) {
-        said = first.to_uppercase() + &said[1..];
-    }
-    said
-}
-
 /// What a test run came to, for the dialog's toast. A test changes
 /// nothing, so this says what the reply would have done.
 fn tested(name: &str, outcome: &Outcome) -> String {
@@ -301,16 +292,42 @@ fn asked_for(reply: &Reply) -> Vec<String> {
     if let Some(label) = &reply.label {
         asked.push(fill(&gettext("label {label}"), &[("label", label)]));
     }
-    if let Some(color) = reply.flag {
-        asked.push(fill(&gettext("{color} flag"), &[("color", &color.name())]));
+    if let Some(label) = &reply.remove_label {
+        asked.push(fill(
+            &gettext("take off label {label}"),
+            &[("label", label)],
+        ));
+    }
+    match reply.flag {
+        Some(Some(color)) => {
+            asked.push(fill(&gettext("{color} flag"), &[("color", &color.name())]));
+        }
+        Some(None) => asked.push(gettext("take off the flag")),
+        None => {}
     }
     match reply.mark_read {
         Some(true) => asked.push(gettext("mark read")),
         Some(false) => asked.push(gettext("mark unread")),
         None => {}
     }
-    if reply.archive {
-        asked.push(gettext("archive"));
+    if reply.draft_reply.is_some() {
+        asked.push(gettext("draft a reply"));
+    }
+    match reply.destination() {
+        Some(Destination::Junk) => asked.push(gettext("mark as junk")),
+        Some(Destination::NotJunk) => asked.push(gettext("mark as not junk")),
+        Some(Destination::Named(name)) => {
+            asked.push(fill(&gettext("move to {folder}"), &[("folder", name)]))
+        }
+        Some(Destination::Later(at)) => asked.push(fill(
+            &gettext("remind you {when}"),
+            &[(
+                "when",
+                &mailrs_client::format::future_date(at, chrono::Local::now()),
+            )],
+        )),
+        Some(Destination::Archive) => asked.push(gettext("archive")),
+        None => {}
     }
     asked
 }
@@ -318,11 +335,14 @@ fn asked_for(reply: &Reply) -> Vec<String> {
 /// Hands the newest message of the conversation open in the main window
 /// to `action` as a test, and says in `toasts` how it went. Nothing the
 /// program answers is carried out.
-fn test_run(app: &Rc<App>, action: MessageAction, toasts: &adw::ToastOverlay) {
+/// Runs `action` as Send Test Message does, and puts what came of it in
+/// `answer`, in full: a toast would cut a long answer short.
+fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
+    answer.set_visible(true);
     let Some(target) = app.window().and_then(|window| window.viewed()) else {
-        return toasts.add_toast(crate::ui::toast(&gettext(
+        return answer.set_label(&gettext(
             "Open a conversation in the window first, to test with its newest message",
-        )));
+        ));
     };
     let Some(account) = app
         .mail_accounts()
@@ -332,19 +352,17 @@ fn test_run(app: &Rc<App>, action: MessageAction, toasts: &adw::ToastOverlay) {
     else {
         return;
     };
-    toasts.add_toast(crate::ui::toast(&fill(
+    answer.set_label(&fill(
         &gettext("Testing {action}…"),
         &[("action", &action.name)],
-    )));
+    ));
     let (core, db, actions) = (
         Rc::clone(&app.core),
         app.core.db.clone(),
         app.core.actions(),
     );
-    let folder = mailrs_client::folders::cache()
-        .join(mailrs_sync::config::DIR_NAME)
-        .join("message-actions");
-    let toasts = toasts.downgrade();
+    let (folder, leave) = (runner::folder(), Leave::now());
+    let answer = answer.downgrade();
     glib::spawn_future_local(async move {
         let name = action.name.clone();
         let ran = core
@@ -360,11 +378,12 @@ fn test_run(app: &Rc<App>, action: MessageAction, toasts: &adw::ToastOverlay) {
                 let raw = actions.export_message(account_id, &meta.id).await?;
                 let facts = Facts::of(Event::Test, &meta, &account, "");
                 Ok::<_, anyhow::Error>(
-                    runner::run(&action, &raw, &facts, &folder, runner::TIMEOUT).await,
+                    runner::run(&action, &raw, &facts, &folder, runner::TIMEOUT, leave).await,
                 )
             })
             .await;
         let words = match ran {
+            Ok(Outcome::Stopped) => return,
             Ok(outcome) => tested(&name, &outcome),
             Err(err) => with_reason(
                 &gettext("Could not run {action}: {reason}"),
@@ -372,8 +391,8 @@ fn test_run(app: &Rc<App>, action: MessageAction, toasts: &adw::ToastOverlay) {
                 &[("action", &name)],
             ),
         };
-        if let Some(toasts) = toasts.upgrade() {
-            toasts.add_toast(crate::ui::toast(&words));
+        if let Some(answer) = answer.upgrade() {
+            answer.set_label(&words);
         }
     });
 }
@@ -401,73 +420,6 @@ fn editor(
     group.add(&name);
     group.add(&command);
 
-    // The events the action takes, as a webhook's form lists the ones it
-    // is sent. New mail is off until the person turns it on.
-    let events = adw::PreferencesGroup::builder()
-        .title(gettext("Events"))
-        .build();
-    let on_menu = adw::SwitchRow::builder()
-        .title(gettext("Message Menus"))
-        .subtitle(gettext("List it in a message's menu and the More menu"))
-        .active(true)
-        .build();
-    let on_new_mail = adw::SwitchRow::builder()
-        .title(gettext("New Mail"))
-        .subtitle(gettext(
-            "Hand it each new message in the inbox, while Penguin Mail is open",
-        ))
-        .build();
-    // Each choice of the Accounts row, and the accounts it stands for: all
-    // of them first, then each one.
-    let mut choices: Vec<(String, Vec<String>)> = vec![(gettext("All Accounts"), Vec::new())];
-    choices.extend(
-        app.mail_accounts()
-            .into_iter()
-            .map(|account| (account.email.clone(), vec![account.email])),
-    );
-    if let Some(action) = &saved
-        && !action.accounts.is_empty()
-        && !choices
-            .iter()
-            .any(|(_, accounts)| *accounts == action.accounts)
-    {
-        // Accounts written into the settings file by hand, or one that
-        // has been removed since, stay a choice so saving keeps them.
-        choices.push((action.accounts.join(", "), action.accounts.clone()));
-    }
-    let labels: Vec<&str> = choices.iter().map(|(label, _)| label.as_str()).collect();
-    let accounts = adw::ComboRow::builder()
-        .title(gettext("Accounts"))
-        .model(&gtk::StringList::new(&labels))
-        .build();
-    accounts.set_visible(false);
-    events.add(&on_menu);
-    events.add(&on_new_mail);
-    events.add(&accounts);
-    let caution = gettext(
-        "Anyone can send mail that reaches this program. If it is an AI agent, \
-         what a message says can steer it, so give it only the tools the job needs.",
-    );
-    let (shown, said) = (accounts.downgrade(), events.downgrade());
-    on_new_mail.connect_active_notify(move |row| {
-        if let Some(accounts) = shown.upgrade() {
-            accounts.set_visible(row.is_active());
-        }
-        if let Some(group) = said.upgrade() {
-            group.set_description(row.is_active().then_some(caution.as_str()));
-        }
-    });
-    if let Some(action) = &saved {
-        on_menu.set_active(action.events.contains(&Event::Menu));
-        on_new_mail.set_active(action.events.contains(&Event::NewMail));
-        if let Some(index) = choices
-            .iter()
-            .position(|(_, accounts)| *accounts == action.accounts)
-        {
-            accounts.set_selected(index as u32);
-        }
-    }
-
     // A test delivery, as webhooks offer: it runs the command as typed,
     // saved or not, and changes nothing.
     let trial = adw::PreferencesGroup::builder()
@@ -480,6 +432,17 @@ fn editor(
         .title(gettext("Send Test Message"))
         .build();
     trial.add(&test);
+    // What the last test came to, below the button, wrapped in full.
+    let answer = gtk::Label::builder()
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .xalign(0.0)
+        .selectable(true)
+        .margin_top(12)
+        .visible(false)
+        .build();
+    answer.update_property(&[gtk::accessible::Property::Label(&gettext("Test Result"))]);
+    trial.add(&answer);
     if let Some(action) = &saved {
         name.set_text(&action.name);
         command.set_text(&join_command_line(
@@ -491,7 +454,6 @@ fn editor(
 
     let page = adw::PreferencesPage::new();
     page.add(&group);
-    page.add(&events);
     page.add(&trial);
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&page));
@@ -520,7 +482,7 @@ fn editor(
             gettext("Add Action")
         })
         .content_width(560)
-        .content_height(640)
+        .content_height(440)
         .child(&toolbar)
         .build();
 
@@ -549,27 +511,11 @@ fn editor(
                 &[("problem", &problem)],
             )
         })?;
-        let mut events = Vec::new();
-        if on_menu.is_active() {
-            events.push(Event::Menu);
-        }
-        if on_new_mail.is_active() {
-            events.push(Event::NewMail);
-        }
-        if events.is_empty() {
-            return Err(gettext("Turn on at least one event"));
-        }
-        let picked = choices
-            .get(accounts.selected() as usize)
-            .map(|(_, accounts)| accounts.clone())
-            .unwrap_or_default();
         Ok(MessageAction {
             name: typed,
             command: line.command,
             args: line.args,
             env: line.env,
-            events,
-            accounts: picked,
             enabled,
         })
     };
@@ -581,7 +527,7 @@ fn editor(
             return;
         };
         match tester() {
-            Ok(action) => test_run(&app, action, &toasts),
+            Ok(action) => test_run(&app, action, &answer),
             Err(problem) => toasts.add_toast(crate::ui::toast(&problem)),
         }
     });

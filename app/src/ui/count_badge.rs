@@ -32,7 +32,7 @@ mod imp {
 
     impl WidgetImpl for CountBadge {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
-            let (ink, line) = self.layout().pixel_extents();
+            let (ink, line) = self.layout(&self.label.borrow()).pixel_extents();
             let size = if orientation == gtk::Orientation::Horizontal {
                 ink.width().max(line.width())
             } else {
@@ -43,13 +43,16 @@ mod imp {
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let badge = self.obj();
-            let layout = self.layout();
+            let layout = self.layout(&self.label.borrow());
             let (ink, _) = layout.extents();
+            let (digit, _) = self.layout("0").extents();
             snapshot.save();
             snapshot.translate(&ink_origin(
                 badge.width(),
                 badge.height(),
                 ink,
+                digit.y(),
+                layout.baseline(),
                 badge.scale_factor(),
             ));
             snapshot.append_layout(&layout, &badge.color());
@@ -68,8 +71,8 @@ mod imp {
             badge.notify_label();
         }
 
-        fn layout(&self) -> pango::Layout {
-            let layout = self.obj().create_pango_layout(Some(&self.label.borrow()));
+        fn layout(&self, text: &str) -> pango::Layout {
+            let layout = self.obj().create_pango_layout(Some(text));
             let attributes = pango::AttrList::new();
             attributes.insert(pango::AttrFontFeatures::new("tnum"));
             layout.set_attributes(Some(&attributes));
@@ -84,14 +87,26 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
-// The line box reserves space for marks and descenders the badge does not use.
-// The origin lands on a whole device pixel, so the digits stay sharp.
-fn ink_origin(width: i32, height: i32, ink: pango::Rectangle, scale: i32) -> graphene::Point {
+// The line box reserves space for marks and descenders the badge does not use,
+// so the digits are centred by their own height: from `digit_top`, the top of a
+// "0", down to the baseline. The baseline lands on a whole device pixel, which
+// keeps the digits sharp. GTK rounds a baseline between two pixels by itself,
+// and that drew the count a pixel high. Every count shares the "0", so badges
+// side by side sit on one line.
+fn ink_origin(
+    width: i32,
+    height: i32,
+    ink: pango::Rectangle,
+    digit_top: i32,
+    baseline: i32,
+    scale: i32,
+) -> graphene::Point {
     let pixels = |units: i32| units as f32 / pango::SCALE as f32;
     let snap = |at: f32| (at * scale as f32).round() / scale as f32;
+    let digits = pixels(baseline - digit_top);
     graphene::Point::new(
         snap((width as f32 - pixels(ink.width())) / 2.0 - pixels(ink.x())),
-        snap((height as f32 - pixels(ink.height())) / 2.0 - pixels(ink.y())),
+        snap((height as f32 + digits) / 2.0) - pixels(baseline),
     )
 }
 
@@ -103,7 +118,21 @@ mod tests {
     fn centers_ink_with_fractional_bearings() {
         let scale = pango::SCALE;
         let ink = pango::Rectangle::new(-scale / 4, 3 * scale / 2, 27 * scale / 2, 9 * scale);
-        assert_eq!(ink_origin(22, 18, ink, 2), graphene::Point::new(4.5, 3.0));
-        assert_eq!(ink_origin(22, 18, ink, 1), graphene::Point::new(5.0, 3.0));
+        let at = |device| ink_origin(22, 18, ink, 3 * scale / 2, 21 * scale / 2, device);
+        assert_eq!(at(2), graphene::Point::new(4.5, 3.0));
+        assert_eq!(at(1).x(), 5.0);
+    }
+
+    /// Ubuntu Sans at 11 px in the 18 px badge: "1" and "21" have tops at
+    /// different heights, and the baseline falls between two pixels.
+    #[test]
+    fn every_count_stands_on_the_same_whole_pixel_with_even_room() {
+        let units = |px: f32| (px * pango::SCALE as f32).round() as i32;
+        let (top, baseline) = (units(2.54), units(10.34));
+        for (y, height) in [(2.72, 7.62), (2.54, 7.96), (2.67, 7.82), (2.54, 7.80)] {
+            let ink = pango::Rectangle::new(0, units(y), units(6.0), units(height));
+            let line = ink_origin(18, 18, ink, top, baseline, 1).y() + 10.34;
+            assert!((line - 13.0).abs() < 0.01, "stands at {line}");
+        }
     }
 }

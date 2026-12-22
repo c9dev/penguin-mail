@@ -94,12 +94,15 @@ impl Effects for Ports {
         })
     }
 
-    fn remembered(&self, opening: Engine, message_id: &str) -> Option<Read> {
+    fn remembered(&self, opening: Engine, account_id: AccountId, message_id: &str) -> Option<Read> {
         let keyring = self.core.keyring_stamp(opening);
-        self.core.verdicts.borrow().get(message_id, keyring)
+        self.core
+            .verdicts
+            .borrow()
+            .get(account_id, message_id, keyring)
     }
 
-    fn remember(&self, opening: Engine, message_id: String, read: &Read) {
+    fn remember(&self, opening: Engine, account_id: AccountId, message_id: String, read: &Read) {
         // A loose message goes when its window does, and what was inside
         // its encryption goes with it rather than staying in the cache.
         if self.view.find(|open| open.raw_of(&message_id)).is_some() {
@@ -109,7 +112,7 @@ impl Effects for Ports {
         self.core
             .verdicts
             .borrow_mut()
-            .keep(message_id, keyring, read);
+            .keep(account_id, message_id, keyring, read);
     }
 
     /// Hands what the engine said to the thread run, which decides what

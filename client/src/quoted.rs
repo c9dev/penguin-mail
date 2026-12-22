@@ -15,8 +15,15 @@ pub fn history_in_html(html: &str) -> Option<Range<usize>> {
     unfolded_on_panic(|| html_history(html))
 }
 
+/// How many elements and text runs a body may hold and still be searched. No
+/// real message comes near it, and past it the search is left out.
+const MOST_NODES: usize = 20_000;
+
 fn html_history(html: &str) -> Option<Range<usize>> {
     let tree = Tree::parse(html);
+    if tree.nodes.len() > MOST_NODES {
+        return None;
+    }
     let first = tree.nodes.iter().find(|n| tree.visible(n))?.start;
     let last = tree.nodes.iter().rev().find(|n| tree.visible(n))?.start;
     (1..tree.nodes.len()).find_map(|at| {
@@ -664,6 +671,21 @@ mod tests {
             assert!(shown.contains("Approved."), "{from}: {shown}");
             assert!(hidden.contains("Can you approve?"), "{from}: {hidden}");
         }
+    }
+
+    /// Every quote looks for its place among its siblings, so the work grows
+    /// with the square of their number: a crafted mail kept a message on
+    /// "Loading" for minutes. A body past the limit is shown unfolded.
+    #[test]
+    fn a_body_with_more_nodes_than_any_real_mail_is_not_searched() {
+        let quotes = |count: usize| {
+            format!(
+                "<div>Yes, Thursday.</div><div><br>{}</div>",
+                "<blockquote type=\"cite\">q</blockquote>".repeat(count)
+            )
+        };
+        assert!(history_in_html(&quotes(10)).is_some());
+        assert!(history_in_html(&quotes(MOST_NODES)).is_none());
     }
 
     #[test]

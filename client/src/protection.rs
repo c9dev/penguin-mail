@@ -93,6 +93,22 @@ pub struct Held {
     pub smime: Option<Vec<mailrs_smime::Recipient>>,
 }
 
+/// Whether what the server holds of this message is ciphertext, or a
+/// signed blob that hides its text. Only the person who can open it knows
+/// what it says.
+pub fn ciphertext(body: &MessageBody) -> bool {
+    matches!(
+        engine(body),
+        Some(Engine::Pgp(pgp::Opening::Decrypt))
+            | Some(Engine::Smime(
+                smime::Opening::Decrypt | smime::Opening::Opaque
+            ))
+    ) || body
+        .text
+        .as_deref()
+        .is_some_and(|text| text.contains("-----BEGIN PGP MESSAGE-----"))
+}
+
 /// Which call `body` needs before it is drawn, from whichever engine. The
 /// wrapper the message arrived in names its standard, and a body with no
 /// wrapper is left to OpenPGP, which is the only one of the two that also

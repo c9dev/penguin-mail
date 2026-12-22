@@ -157,6 +157,8 @@ pub struct AttachmentInfo {
 #[serde(rename_all = "camelCase", default)]
 pub struct MessageBody {
     pub body: ItemBody,
+    /// Where the sender asked replies to go: the `Reply-To` header.
+    pub reply_to: Vec<Recipient>,
     pub attachments: Vec<AttachmentInfo>,
 }
 
@@ -481,7 +483,7 @@ impl Graph {
         self.get(
             &format!("me/messages/{id}"),
             &[
-                ("$select", "body,hasAttachments"),
+                ("$select", "body,hasAttachments,replyTo"),
                 (
                     "$expand",
                     // contentId is defined on fileAttachment, not attachment.

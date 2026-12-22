@@ -9,21 +9,28 @@
 //! smuggle in a command.
 //!
 //! The exit status says whether the hand-off worked. On success the
-//! program may answer on its standard output: one line of text for the
-//! toast, or one JSON object (the reply, see [`Reply`]) asking for a few
+//! program may answer on its standard output with one line, a JSON object
+//! (the reply, see [`Reply`]) with words for the toast and a few
 //! follow-ups the window carries out the way a press of its own buttons
 //! would. The reply is read as untrusted: keys outside the list are left
 //! out with a line in the log, and none of them can run anything.
+//!
+//! A program never outlives the window that started it: [`stop_all`] ends
+//! every run, with the processes it started, and takes its file away. A
+//! file a crash left behind goes at the next start, in [`sweep`].
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use mailrs_domain::{Address, FlagColor, MessageMeta};
-use mailrs_sync::{MailAction, TriageAction};
+use mailrs_domain::{Address, EpochMillis, FlagColor, MessageMeta, Role};
 use serde_json::Value;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 
-pub use crate::settings::message_actions::{Event, MessageAction};
+use crate::assistant::run::future_instant;
+use crate::packaging::Packaging;
+pub use crate::settings::message_actions::MessageAction;
 
 /// How long a program may take before the app stops it and says so.
 pub const TIMEOUT: Duration = Duration::from_secs(120);
@@ -37,6 +44,52 @@ pub const REPLY_VERSION: u64 = 1;
 
 /// The most characters of a program's words a toast carries.
 const SAID_CHARS: usize = 200;
+
+/// The most a program's reply may be. A longer one is no reply at all.
+const REPLY_BYTES: usize = 64 * 1024;
+
+/// How much of the end of a program's errors is kept.
+const ERROR_BYTES: usize = 4 * 1024;
+
+/// How long to wait for the rest of the output once the program has
+/// ended. A process it left behind can hold the pipes open for good.
+const LAST_WORDS: Duration = Duration::from_millis(500);
+
+/// Whether a build for `packaging` can start programs of this computer. A
+/// Flatpak and a snap see only the programs inside their own sandbox.
+pub fn runs_in(packaging: Packaging) -> bool {
+    packaging.sandbox_name().is_none()
+}
+
+/// The folder the messages' files are written to.
+pub fn folder() -> PathBuf {
+    crate::folders::cache()
+        .join(mailrs_sync::config::DIR_NAME)
+        .join("message-actions")
+}
+
+/// What hands a message to an action. The program learns which one as
+/// `event` in the payload on its standard input and as
+/// `PENGUIN_MAIL_EVENT`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Event {
+    /// The person picks the action from a message's menu, the More menu or
+    /// a list row's menu.
+    Menu,
+    /// The person presses Send Test Message in the action's dialog. The
+    /// reply changes nothing.
+    Test,
+}
+
+impl Event {
+    /// The name the payload and `PENGUIN_MAIL_EVENT` give it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Event::Menu => "menu",
+            Event::Test => "test",
+        }
+    }
+}
 
 /// What a program learns about the message besides its bytes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -134,11 +187,19 @@ fn written(address: &Address) -> String {
 
 /// The message a run hands over out of `messages`, a thread's stored
 /// messages oldest first: the one `message_id` names, or with none, the
-/// newest, which is the one a conversation's row shows.
+/// newest one that is not an unsent draft, as Reply picks it.
 pub fn pick(messages: Vec<MessageMeta>, message_id: Option<&str>) -> Option<MessageMeta> {
     match message_id {
         Some(id) => messages.into_iter().find(|m| m.id == id),
-        None => messages.into_iter().last(),
+        // An unsent draft of the person's own is not the conversation's
+        // news, as Reply skips it too.
+        None => {
+            let newest = messages.iter().rposition(|m| !m.in_role(Role::Drafts));
+            match newest {
+                Some(at) => messages.into_iter().nth(at),
+                None => messages.into_iter().last(),
+            }
+        }
     }
 }
 
@@ -168,6 +229,102 @@ pub enum Outcome {
     /// It never started: the file could not be written or the program
     /// could not be run, for this reason.
     NotStarted(String),
+    /// [`stop_all`] ended it, or came before it could start.
+    Stopped,
+}
+
+/// The programs running now, for [`stop_all`].
+static RUNNING: Mutex<Running> = Mutex::new(Running {
+    stops: 0,
+    programs: Vec::new(),
+});
+
+struct Running {
+    /// How often [`stop_all`] was called, which tells a run asked for
+    /// before the last time from one asked for since.
+    stops: u64,
+    programs: Vec<Program>,
+}
+
+struct Program {
+    /// Its process id, and on Unix its process group's.
+    id: u32,
+    file: PathBuf,
+}
+
+fn running() -> MutexGuard<'static, Running> {
+    RUNNING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Leave to run programs until the next [`stop_all`]. Taken when the
+/// person asks for a run, so a selection still being worked through when
+/// the window closes starts no more of them.
+#[derive(Debug, Clone, Copy)]
+pub struct Leave(u64);
+
+impl Leave {
+    pub fn now() -> Leave {
+        Leave(running().stops)
+    }
+}
+
+/// Ends every program an action started, with the processes it started in
+/// turn, and takes their files away, before this returns: the app may be
+/// about to exit.
+pub fn stop_all() {
+    let mut running = running();
+    running.stops += 1;
+    for program in running.programs.drain(..) {
+        kill(program.id);
+        let _ = std::fs::remove_file(&program.file);
+    }
+}
+
+/// Ends the program `id` and the processes it started.
+#[cfg(unix)]
+fn kill(id: u32) {
+    let Ok(group) = i32::try_from(id) else {
+        return;
+    };
+    // SAFETY: `kill` takes no pointers. The program leads a group of its
+    // own, so the negative id reaches it and what it started, and nothing
+    // of this app.
+    unsafe {
+        libc::kill(-group, libc::SIGKILL);
+    }
+}
+
+#[cfg(windows)]
+fn kill(id: u32) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let ended = std::process::Command::new("taskkill")
+        .args(["/T", "/F", "/PID", &id.to_string()])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    if let Err(err) = ended {
+        tracing::warn!(%err, "could not stop a message action's program");
+    }
+}
+
+/// Takes away the files a crash left in `folder`. Only for the start of
+/// the app, when no program runs yet.
+pub fn sweep(folder: &Path) {
+    let Ok(files) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for file in files.flatten() {
+        let name = file.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with("message-") && name.ends_with(".eml") {
+            let _ = std::fs::remove_file(file.path());
+        }
+    }
 }
 
 /// Hands `raw` to `action` in a file under `folder`, waits up to
@@ -178,6 +335,7 @@ pub async fn run(
     facts: &Facts,
     folder: &Path,
     timeout: Duration,
+    leave: Leave,
 ) -> Outcome {
     let file = match Handed::write(folder, raw).await {
         Ok(file) => file,
@@ -191,11 +349,27 @@ pub async fn run(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        // Dropping the wait, as the timeout does, stops the program.
         .kill_on_drop(true);
-    let mut child = match command.spawn() {
-        Ok(child) => child,
-        Err(err) => return Outcome::NotStarted(err.to_string()),
+    // A group of its own, so stopping it reaches what it started too.
+    #[cfg(unix)]
+    command.process_group(0);
+    let (mut child, id) = {
+        // Held from the check to the entry, so `stop_all` either keeps the
+        // program from starting or finds it in the list.
+        let mut running = running();
+        if running.stops != leave.0 {
+            return Outcome::Stopped;
+        }
+        let child = match command.spawn() {
+            Ok(child) => child,
+            Err(err) => return Outcome::NotStarted(err.to_string()),
+        };
+        let id = child.id().unwrap_or_default();
+        running.programs.push(Program {
+            id,
+            file: file.path.clone(),
+        });
+        (child, id)
     };
     // The payload is written beside the wait, so a program that never
     // reads its input cannot stall the run on a full pipe. It may also
@@ -203,25 +377,116 @@ pub async fn run(
     if let Some(mut input) = child.stdin.take() {
         let payload = facts.payload(&file.path);
         tokio::spawn(async move {
-            let _ = tokio::io::AsyncWriteExt::write_all(&mut input, payload.as_bytes()).await;
+            let _ = input.write_all(payload.as_bytes()).await;
         });
     }
-    let outcome = match tokio::time::timeout(timeout, child.wait_with_output()).await {
-        Err(_) => Outcome::TimedOut,
+    let said = Output::collect(child.stdout.take(), Keep::Start(REPLY_BYTES));
+    let errors = Output::collect(child.stderr.take(), Keep::End(ERROR_BYTES));
+    let ended = tokio::time::timeout(timeout, child.wait()).await;
+    let stopped = {
+        let mut running = running();
+        let before = running.programs.len();
+        running.programs.retain(|program| program.id != id);
+        running.programs.len() == before
+    };
+    match ended {
+        _ if stopped => Outcome::Stopped,
+        Err(_) => {
+            kill(id);
+            let _ = child.wait().await;
+            Outcome::TimedOut
+        }
         Ok(Err(err)) => Outcome::Failed {
             code: None,
             said: Some(err.to_string()),
         },
-        Ok(Ok(output)) if output.status.success() => {
-            Outcome::Done(read_reply(&String::from_utf8_lossy(&output.stdout)))
-        }
-        Ok(Ok(output)) => Outcome::Failed {
-            code: output.status.code(),
-            said: last_line(&String::from_utf8_lossy(&output.stderr)),
+        Ok(Ok(status)) if status.success() => match said.finish().await {
+            Some(said) => Outcome::Done(read_reply(&said)),
+            None => {
+                tracing::warn!("a message action printed too much to be a reply");
+                Outcome::Done(Reply::default())
+            }
         },
-    };
-    drop(file);
-    outcome
+        Ok(Ok(status)) => Outcome::Failed {
+            code: status.code(),
+            said: errors.finish().await.as_deref().and_then(last_line),
+        },
+    }
+}
+
+/// Which part of a program's output is kept.
+#[derive(Clone, Copy)]
+enum Keep {
+    /// All of it up to this many bytes, and nothing of a longer one.
+    Start(usize),
+    /// The last bytes, this many.
+    End(usize),
+}
+
+/// One of a program's output pipes, read to its end so the program never
+/// waits on a full one, and kept only up to a limit.
+struct Output {
+    kept: Arc<Mutex<Kept>>,
+    reading: tokio::task::JoinHandle<()>,
+}
+
+#[derive(Default)]
+struct Kept {
+    bytes: Vec<u8>,
+    too_long: bool,
+}
+
+impl Output {
+    fn collect(pipe: Option<impl AsyncRead + Unpin + Send + 'static>, keep: Keep) -> Output {
+        let kept = Arc::new(Mutex::new(Kept::default()));
+        let into = Arc::clone(&kept);
+        let reading = tokio::spawn(async move {
+            let Some(mut pipe) = pipe else { return };
+            let mut chunk = [0; 4096];
+            while let Ok(read @ 1..) = pipe.read(&mut chunk).await {
+                into.lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .take(&chunk[..read], keep);
+            }
+        });
+        Output { kept, reading }
+    }
+
+    /// What the program wrote, or `None` when it was longer than a
+    /// [`Keep::Start`] allows.
+    async fn finish(mut self) -> Option<String> {
+        if tokio::time::timeout(LAST_WORDS, &mut self.reading)
+            .await
+            .is_err()
+        {
+            self.reading.abort();
+        }
+        let kept = self
+            .kept
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        (!kept.too_long).then(|| String::from_utf8_lossy(&kept.bytes).into_owned())
+    }
+}
+
+impl Kept {
+    fn take(&mut self, chunk: &[u8], keep: Keep) {
+        match keep {
+            Keep::Start(most) => {
+                if self.too_long || self.bytes.len() + chunk.len() > most {
+                    self.too_long = true;
+                    self.bytes = Vec::new();
+                } else {
+                    self.bytes.extend_from_slice(chunk);
+                }
+            }
+            Keep::End(most) => {
+                self.bytes.extend_from_slice(chunk);
+                let over = self.bytes.len().saturating_sub(most);
+                self.bytes.drain(..over);
+            }
+        }
+    }
 }
 
 /// The message's file, which goes when this is dropped.
@@ -231,9 +496,14 @@ struct Handed {
 
 impl Handed {
     /// Writes `raw` to a new file only this user can read, under a name
-    /// nobody can guess, in `folder`.
+    /// nobody can guess, in `folder`, which only this user can open.
     async fn write(folder: &Path, raw: &[u8]) -> std::io::Result<Handed> {
         tokio::fs::create_dir_all(folder).await?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            tokio::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700)).await?;
+        }
         let path = folder.join(format!("message-{:016x}.eml", rand::random::<u64>()));
         let mut options = tokio::fs::OpenOptions::new();
         options.write(true).create_new(true);
@@ -241,8 +511,8 @@ impl Handed {
         options.mode(0o600);
         let mut file = options.open(&path).await?;
         let handed = Handed { path };
-        tokio::io::AsyncWriteExt::write_all(&mut file, raw).await?;
-        tokio::io::AsyncWriteExt::flush(&mut file).await?;
+        file.write_all(raw).await?;
+        file.flush().await?;
         Ok(handed)
     }
 }
@@ -261,69 +531,66 @@ pub struct Reply {
     pub toast: Option<String>,
     /// A label to add, by the name the sidebar shows.
     pub label: Option<String>,
-    /// A flag to put on, in this colour.
-    pub flag: Option<FlagColor>,
+    /// A label to take off, by the same name.
+    pub remove_label: Option<String>,
+    /// A flag to put on in this colour, or `Some(None)` to take it off.
+    pub flag: Option<Option<FlagColor>>,
     /// Mark the message read, or unread for `false`.
     pub mark_read: Option<bool>,
+    /// Words to open a reply to the message with. The person sends it, or
+    /// does not: nothing here sends mail.
+    pub draft_reply: Option<String>,
+    /// Mark the message as junk, or as not junk for `false`.
+    pub junk: Option<bool>,
+    /// The folder or label to move the message to, by the name the sidebar
+    /// shows.
+    pub move_to: Option<String>,
+    /// Archive the conversation and bring it back to the inbox then.
+    pub remind: Option<EpochMillis>,
     /// Archive the message.
     pub archive: bool,
 }
 
+/// Where a reply asks for its message to go.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Destination<'a> {
+    Junk,
+    NotJunk,
+    /// The folder or label with this name.
+    Named(&'a str),
+    /// Out of the inbox until this moment.
+    Later(EpochMillis),
+    Archive,
+}
+
 impl Reply {
-    /// Whether the reply asks the window to change the message.
-    pub fn changes_mail(&self) -> bool {
-        self.label.is_some() || self.flag.is_some() || self.mark_read.is_some() || self.archive
-    }
-}
-
-/// What `reply` asks for, as changes the engine can make with no window
-/// on screen, for a run that new mail started. A label goes by name and is
-/// never created: one the account lacks is skipped, as the window skips
-/// it. Archiving comes last, like the window's presses.
-pub fn changes(reply: &Reply) -> Vec<MailAction> {
-    let mut changes = Vec::new();
-    if let Some(label) = &reply.label {
-        changes.push(MailAction::Label {
-            add: vec![label.clone()],
-            remove: Vec::new(),
-            create: false,
+    /// The one place the message goes. A message can only go to one, so of
+    /// several asked for, junk wins over a folder, a folder over a
+    /// reminder and a reminder over the archive.
+    pub fn destination(&self) -> Option<Destination<'_>> {
+        let junk = self.junk.map(|junk| match junk {
+            true => Destination::Junk,
+            false => Destination::NotJunk,
         });
+        junk.or_else(|| self.move_to.as_deref().map(Destination::Named))
+            .or_else(|| self.remind.map(Destination::Later))
+            .or_else(|| self.archive.then_some(Destination::Archive))
     }
-    if let Some(color) = reply.flag {
-        changes.push(MailAction::Flag(Some(color)));
-    }
-    match reply.mark_read {
-        Some(true) => changes.push(MailAction::Triage(TriageAction::MarkRead)),
-        Some(false) => changes.push(MailAction::Triage(TriageAction::MarkUnread)),
-        None => {}
-    }
-    if reply.archive {
-        changes.push(MailAction::Triage(TriageAction::Archive));
-    }
-    changes
 }
 
-/// Reads a program's standard output. One JSON object is a [`Reply`];
-/// otherwise exactly one line of text is the toast, and anything else is
-/// no reply at all.
+/// Reads a program's standard output. One line that is a JSON object is a
+/// [`Reply`], and anything else is no reply at all.
 pub fn read_reply(stdout: &str) -> Reply {
     let text = stdout.trim();
-    if text.starts_with('{') {
-        return match serde_json::from_str::<Value>(text) {
-            Ok(Value::Object(keys)) => reply_of(keys),
-            _ => {
-                tracing::warn!("a message action printed something that is not a JSON object");
-                Reply::default()
-            }
-        };
+    if text.is_empty() {
+        return Reply::default();
     }
-    let mut lines = text.lines().filter(|line| !line.trim().is_empty());
-    match (lines.next(), lines.next()) {
-        (Some(line), None) => Reply {
-            toast: Some(cleaned(line)),
-            ..Reply::default()
-        },
-        _ => Reply::default(),
+    match serde_json::from_str::<Value>(text) {
+        Ok(Value::Object(keys)) if text.lines().count() == 1 => reply_of(keys),
+        _ => {
+            tracing::warn!("a message action printed something that is not a one-line reply");
+            Reply::default()
+        }
     }
 }
 
@@ -345,15 +612,42 @@ fn reply_of(keys: serde_json::Map<String, Value>) -> Reply {
                 reply.label = Some(name.trim().to_string());
                 true
             }
+            ("remove_label", Value::String(name)) if !name.trim().is_empty() => {
+                reply.remove_label = Some(name.trim().to_string());
+                true
+            }
+            ("remind", Value::String(when)) => match future_instant(when) {
+                Ok(at) => {
+                    reply.remind = Some(at);
+                    true
+                }
+                Err(_) => false,
+            },
+            ("flag", Value::String(color)) if color == "none" => {
+                reply.flag = Some(None);
+                true
+            }
             ("flag", Value::String(color)) => match color.parse() {
                 Ok(color) => {
-                    reply.flag = Some(color);
+                    reply.flag = Some(Some(color));
                     true
                 }
                 Err(_) => false,
             },
             ("mark_read", Value::Bool(read)) => {
                 reply.mark_read = Some(*read);
+                true
+            }
+            ("draft_reply", Value::String(words)) if !words.trim().is_empty() => {
+                reply.draft_reply = Some(drafted(words));
+                true
+            }
+            ("junk", Value::Bool(junk)) => {
+                reply.junk = Some(*junk);
+                true
+            }
+            ("move", Value::String(name)) if !name.trim().is_empty() => {
+                reply.move_to = Some(name.trim().to_string());
                 true
             }
             ("archive", Value::Bool(archive)) => {
@@ -370,6 +664,18 @@ fn reply_of(keys: serde_json::Map<String, Value>) -> Reply {
         }
     }
     reply
+}
+
+/// A program's words for a draft: line breaks and tabs stay, any other
+/// control character goes.
+fn drafted(words: &str) -> String {
+    words
+        .replace("\r\n", "\n")
+        .chars()
+        .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 /// The last line with words in it, for a failure's toast.
@@ -472,6 +778,15 @@ mod tests {
     }
 
     #[test]
+    fn a_conversation_hands_over_its_newest_message_that_is_no_draft() {
+        let mut draft = meta("m3");
+        draft.roles = vec![Role::Drafts];
+        let picked = pick(vec![meta("m1"), meta("m2"), draft.clone()], None);
+        assert_eq!(picked.map(|m| m.id), Some("m2".into()));
+        assert_eq!(pick(vec![draft], None).map(|m| m.id), Some("m3".into()));
+    }
+
+    #[test]
     fn a_conversation_hands_over_its_newest_message_and_a_message_row_itself() {
         let thread = vec![meta("a"), meta("b"), meta("c")];
         assert_eq!(pick(thread.clone(), None).map(|m| m.id), Some("c".into()));
@@ -483,39 +798,83 @@ mod tests {
     }
 
     #[test]
-    fn one_line_of_text_is_the_toast_and_more_is_nothing() {
+    fn only_one_line_of_json_is_a_reply() {
         assert_eq!(
-            read_reply("Saved as case 42\n").toast.as_deref(),
+            read_reply("{\"toast\": \"Saved as case 42\"}\n")
+                .toast
+                .as_deref(),
             Some("Saved as case 42")
         );
-        assert_eq!(read_reply("one\ntwo\n"), Reply::default());
+        assert_eq!(read_reply("Saved as case 42\n"), Reply::default());
+        assert_eq!(read_reply("{\n\"archive\": true\n}"), Reply::default());
+        assert_eq!(read_reply("done\n{\"archive\": true}"), Reply::default());
+        assert_eq!(read_reply("[true]"), Reply::default());
         assert_eq!(read_reply(""), Reply::default());
     }
 
     #[test]
     fn a_json_reply_asks_for_follow_ups_from_the_list_only() {
         let reply = read_reply(
-            r#"{"version": 1, "toast": "Filed", "label": " Filed ", "flag": "green",
-                "mark_read": true, "archive": true, "run": "rm -rf ~", "open_url": "https://example.com"}"#,
+            r#"{"version": 1, "toast": "Filed", "label": " Filed ", "remove_label": "To File", "flag": "green", "mark_read": true, "draft_reply": "Hi,\n\nthanks\u0007.\n", "junk": false, "move": " Cases ", "remind": "2999-01-02T03:04:05Z", "archive": true, "run": "rm -rf ~", "open_url": "https://example.com"}"#,
         );
         assert_eq!(
             reply,
             Reply {
                 toast: Some("Filed".into()),
                 label: Some("Filed".into()),
-                flag: Some(FlagColor::Green),
+                remove_label: Some("To File".into()),
+                flag: Some(Some(FlagColor::Green)),
                 mark_read: Some(true),
+                draft_reply: Some("Hi,\n\nthanks.".into()),
+                junk: Some(false),
+                move_to: Some("Cases".into()),
+                remind: Some(32_472_241_445_000),
                 archive: true,
             }
         );
-        assert!(reply.changes_mail());
+    }
+
+    #[test]
+    fn a_flag_comes_off_and_a_reminder_needs_a_time_to_come() {
+        assert_eq!(read_reply(r#"{"flag": "none"}"#).flag, Some(None));
+        assert!(
+            read_reply(r#"{"remind": "2999-01-02T09:00"}"#)
+                .remind
+                .is_some()
+        );
+        assert_eq!(read_reply(r#"{"remind": "2001-01-02T09:00"}"#).remind, None);
+        assert_eq!(read_reply(r#"{"remind": "soon"}"#).remind, None);
+    }
+
+    #[test]
+    fn a_message_goes_to_one_place() {
+        let to = |json: &str| {
+            let reply = read_reply(json);
+            reply.destination().map(|to| format!("{to:?}"))
+        };
+        assert_eq!(
+            to(r#"{"junk": true, "move": "Cases", "archive": true}"#).as_deref(),
+            Some("Junk")
+        );
+        assert_eq!(to(r#"{"junk": false}"#).as_deref(), Some("NotJunk"));
+        assert_eq!(
+            to(r#"{"move": "Cases", "archive": true}"#).as_deref(),
+            Some("Named(\"Cases\")")
+        );
+        assert_eq!(
+            to(r#"{"remind": "2999-01-02T03:04:05Z", "archive": true}"#).as_deref(),
+            Some("Later(32472241445000)")
+        );
+        assert_eq!(to(r#"{"archive": true}"#).as_deref(), Some("Archive"));
+        assert_eq!(to(r#"{"label": "Filed"}"#), None);
     }
 
     #[test]
     fn a_reply_key_of_the_wrong_kind_is_left_out() {
-        let reply = read_reply(r#"{"flag": "plaid", "archive": "yes", "label": 3}"#);
+        let reply = read_reply(
+            r#"{"flag": "plaid", "archive": "yes", "label": 3, "junk": 1, "move": " ", "draft_reply": ["Hi"]}"#,
+        );
         assert_eq!(reply, Reply::default());
-        assert!(!reply.changes_mail());
     }
 
     #[test]
@@ -527,7 +886,9 @@ mod tests {
     #[test]
     fn a_toast_is_one_short_line() {
         let long = "x".repeat(500);
-        let toast = read_reply(&long).toast.expect("a toast");
+        let toast = read_reply(&format!(r#"{{"toast": "{long}"}}"#))
+            .toast
+            .expect("a toast");
         assert_eq!(toast.chars().count(), SAID_CHARS + 1);
         let reply = read_reply(r#"{"toast": "two\nlines\u001b[31m"}"#);
         assert_eq!(reply.toast.as_deref(), Some("two lines [31m"));
@@ -546,11 +907,20 @@ mod tests {
     mod running {
         use super::*;
 
+        /// `stop_all` reaches every run of the process, so the test that
+        /// calls it must not share it with the others.
+        static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
         async fn run_sh(script: &str, timeout: Duration) -> Outcome {
+            let _alone = ONE_AT_A_TIME.lock().await;
+            run_sh_alone(script, timeout).await
+        }
+
+        async fn run_sh_alone(script: &str, timeout: Duration) -> Outcome {
             let folder = tempfile::tempdir().unwrap();
             let action = action("sh", &["-c", script, "sh", "%f"]);
             let raw = b"Subject: Kite plans\r\n\r\nHi";
-            let outcome = run(&action, raw, &facts(), folder.path(), timeout).await;
+            let outcome = run(&action, raw, &facts(), folder.path(), timeout, Leave::now()).await;
             let left: Vec<_> = std::fs::read_dir(folder.path()).unwrap().collect();
             assert!(left.is_empty(), "the message's file stays behind");
             outcome
@@ -560,7 +930,7 @@ mod tests {
         async fn the_program_reads_the_file_and_the_headers() {
             let outcome = run_sh(
                 r#"grep -q "Kite plans" "$1" && test "$1" = "$PENGUIN_MAIL_FILE" \
-                   && echo "$PENGUIN_MAIL_FROM""#,
+                   && printf '{"toast": "%s"}' "$PENGUIN_MAIL_FROM""#,
                 TIMEOUT,
             )
             .await;
@@ -576,7 +946,7 @@ mod tests {
         #[tokio::test]
         async fn the_program_gets_the_payload_on_its_input() {
             let outcome = run_sh(
-                r#"grep -q '"event":"menu"' && test "$PENGUIN_MAIL_EVENT" = menu && echo read"#,
+                r#"grep -q '"event":"menu"' && test "$PENGUIN_MAIL_EVENT" = menu && echo '{"toast": "read"}'"#,
                 TIMEOUT,
             )
             .await;
@@ -612,70 +982,140 @@ mod tests {
         async fn a_program_that_is_not_there_never_starts() {
             let folder = tempfile::tempdir().unwrap();
             let action = action("/nonexistent/penguin-mail-action", &[]);
-            let outcome = run(&action, b"", &facts(), folder.path(), TIMEOUT).await;
+            let _alone = ONE_AT_A_TIME.lock().await;
+            let outcome = run(&action, b"", &facts(), folder.path(), TIMEOUT, Leave::now()).await;
             assert!(matches!(outcome, Outcome::NotStarted(_)), "{outcome:?}");
+        }
+
+        #[tokio::test]
+        async fn the_file_and_its_folder_are_private() {
+            let outcome = run_sh(
+                r#"printf '{"toast": "%s %s"}' "$(stat -c %a "$1" || stat -f %Lp "$1")" \
+                   "$(stat -c %a "$(dirname "$1")" || stat -f %Lp "$(dirname "$1")")""#,
+                TIMEOUT,
+            )
+            .await;
+            let Outcome::Done(reply) = outcome else {
+                panic!("{outcome:?}");
+            };
+            assert_eq!(reply.toast.as_deref(), Some("600 700"));
+        }
+
+        #[tokio::test]
+        async fn a_flood_of_output_is_no_reply_and_holds_nothing_up() {
+            let outcome = run_sh(
+                "head -c 5000000 /dev/zero | tr '\\0' x; echo; echo '{\"archive\": true}'",
+                TIMEOUT,
+            )
+            .await;
+            assert_eq!(outcome, Outcome::Done(Reply::default()));
+        }
+
+        #[tokio::test]
+        async fn a_flood_of_errors_keeps_its_end() {
+            let outcome = run_sh(
+                "head -c 5000000 /dev/zero | tr '\\0' x >&2; echo >&2; echo nope >&2; exit 1",
+                TIMEOUT,
+            )
+            .await;
+            assert_eq!(
+                outcome,
+                Outcome::Failed {
+                    code: Some(1),
+                    said: Some("nope".into()),
+                }
+            );
+        }
+
+        #[tokio::test]
+        async fn a_process_left_behind_does_not_hold_up_the_answer() {
+            let outcome = run_sh(
+                "sleep 5 & echo '{\"toast\": \"done\"}'",
+                Duration::from_secs(3),
+            )
+            .await;
+            assert!(matches!(outcome, Outcome::Done(_)), "{outcome:?}");
+        }
+
+        #[tokio::test]
+        async fn a_timeout_ends_what_the_program_started_too() {
+            let mark = tempfile::tempdir().unwrap();
+            let late = mark.path().join("late");
+            let script = format!("(sleep 1; touch '{}') & wait", late.display());
+            assert_eq!(
+                run_sh(&script, Duration::from_millis(200)).await,
+                Outcome::TimedOut
+            );
+            tokio::time::sleep(Duration::from_millis(1500)).await;
+            assert!(!late.exists(), "a child outlived the timeout");
+        }
+
+        #[tokio::test]
+        async fn stopping_ends_a_run_and_refuses_the_ones_asked_for_before() {
+            let _alone = ONE_AT_A_TIME.lock().await;
+            let before = Leave::now();
+            let (outcome, ()) = tokio::join!(run_sh_alone("sleep 30", TIMEOUT), async {
+                while running().programs.is_empty() {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+                stop_all();
+            });
+            assert_eq!(outcome, Outcome::Stopped);
+            let folder = tempfile::tempdir().unwrap();
+            let action = action("true", &[]);
+            let next = run(&action, b"", &facts(), folder.path(), TIMEOUT, before).await;
+            assert_eq!(next, Outcome::Stopped);
+            assert_eq!(
+                run_sh_alone("true", TIMEOUT).await,
+                Outcome::Done(Reply::default())
+            );
         }
     }
 
     #[test]
-    fn a_reply_becomes_changes_with_archiving_last() {
-        let reply = read_reply(
-            r#"{"version":1,"archive":true,"label":"Filed","flag":"green","mark_read":true}"#,
-        );
-        assert_eq!(
-            changes(&reply),
-            vec![
-                MailAction::Label {
-                    add: vec!["Filed".to_string()],
-                    remove: Vec::new(),
-                    create: false,
-                },
-                MailAction::Flag(Some(FlagColor::Green)),
-                MailAction::Triage(TriageAction::MarkRead),
-                MailAction::Triage(TriageAction::Archive),
-            ]
-        );
-        assert!(changes(&read_reply("Filed")).is_empty());
+    fn a_sweep_takes_the_messages_a_crash_left_and_nothing_else() {
+        let folder = tempfile::tempdir().unwrap();
+        std::fs::write(folder.path().join("message-00.eml"), "x").unwrap();
+        std::fs::write(folder.path().join("notes.txt"), "x").unwrap();
+        sweep(folder.path());
+        let left: Vec<_> = std::fs::read_dir(folder.path())
+            .unwrap()
+            .map(|file| file.unwrap().file_name())
+            .collect();
+        assert_eq!(left, vec!["notes.txt"]);
+        sweep(&folder.path().join("missing"));
     }
 
     #[test]
-    fn new_mail_reaches_an_action_that_wants_it_for_that_account() {
-        let mut action = action("file-message", &["%f"]);
-        assert!(action.in_menus());
-        assert!(!action.runs_on_new_mail("me@example.com"));
-        action.events = vec![Event::NewMail];
-        assert!(!action.in_menus());
-        assert!(action.runs_on_new_mail("me@example.com"));
-        action.accounts = vec!["Me@Example.com".to_string()];
-        assert!(action.runs_on_new_mail("me@example.com"));
-        assert!(!action.runs_on_new_mail("other@example.com"));
-        action.enabled = false;
-        assert!(!action.runs_on_new_mail("me@example.com"));
+    fn a_package_in_a_sandbox_runs_no_programs() {
+        assert!(!runs_in(Packaging::Flatpak));
+        assert!(!runs_in(Packaging::Snap));
+        assert!(runs_in(Packaging::Native));
+        assert!(runs_in(Packaging::AppImage));
     }
 
     #[test]
-    fn an_action_saved_before_events_stays_a_menu_action() {
+    fn an_action_is_on_until_it_is_turned_off() {
         let saved: MessageAction =
             toml::from_str("name = \"File\"\ncommand = \"file-message\"\n").unwrap();
-        assert_eq!(saved.events, vec![Event::Menu]);
-        assert!(saved.enabled && saved.accounts.is_empty());
+        assert!(saved.enabled);
         let written = toml::to_string(&saved).unwrap();
         assert!(!written.contains("enabled"), "{written}");
-        let mut automatic = saved.clone();
-        automatic.events = vec![Event::Menu, Event::NewMail];
-        automatic.accounts = vec!["me@example.com".to_string()];
-        automatic.enabled = false;
-        let read: MessageAction = toml::from_str(&toml::to_string(&automatic).unwrap()).unwrap();
-        assert_eq!(read, automatic);
+        let off = MessageAction {
+            enabled: false,
+            ..saved
+        };
+        let read: MessageAction = toml::from_str(&toml::to_string(&off).unwrap()).unwrap();
+        assert_eq!(read, off);
     }
 
     #[test]
     fn the_payload_names_the_event_the_file_and_the_message() {
         let mut facts = facts();
-        facts.event = Event::NewMail;
+        facts.event = Event::Test;
         let payload: Value =
             serde_json::from_str(&facts.payload(Path::new("/cache/m.eml"))).unwrap();
-        assert_eq!(payload["event"], "new_mail");
+        assert_eq!(payload["event"], "test");
         assert_eq!(payload["file"], "/cache/m.eml");
         assert_eq!(payload["account"], "me@example.com");
         assert_eq!(payload["message"]["from"], "Ana <ana@example.com>");
