@@ -12,7 +12,10 @@ use crate::{AgentEvent, ProviderConfig, list_models};
 /// always says why it stopped, so a stream that names no reason gets `stop`.
 fn stream(chunks: &[Value]) -> ResponseTemplate {
     let mut body: String = chunks.iter().map(|c| format!("data: {c}\n\n")).collect();
-    if !chunks.iter().any(|c| c["choices"][0]["finish_reason"].is_string()) {
+    if !chunks
+        .iter()
+        .any(|c| c["choices"][0]["finish_reason"].is_string())
+    {
         let stop = json!({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]});
         body.push_str(&format!("data: {stop}\n\n"));
     }
@@ -814,11 +817,15 @@ async fn a_reply_that_was_cut_short_is_an_error() {
             "length limit",
         ),
         (
-            vec![json!({"choices": [{"index": 0, "delta": {}, "finish_reason": "content_filter"}]})],
+            vec![
+                json!({"choices": [{"index": 0, "delta": {}, "finish_reason": "content_filter"}]}),
+            ],
             "content filter",
         ),
         (
-            vec![json!({"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]})],
+            vec![
+                json!({"choices": [{"index": 0, "delta": {"content": "Half"}, "finish_reason": null}]}),
+            ],
             "closed before",
         ),
     ] {
@@ -856,9 +863,11 @@ async fn a_named_api_gets_the_reasoning_and_the_call_extras_back() {
     let first = stream(&[
         delta(json!({"reasoning_content": "I should "})),
         delta(json!({"reasoning_content": "look."})),
-        delta(json!({"tool_calls": [{"index": 0, "id": "call_1", "type": "function",
+        delta(
+            json!({"tool_calls": [{"index": 0, "id": "call_1", "type": "function",
             "extra_content": extra,
-            "function": {"name": "search_mail", "arguments": "{\"query\":\"x\"}"}}]})),
+            "function": {"name": "search_mail", "arguments": "{\"query\":\"x\"}"}}]}),
+        ),
         json!({"choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]}),
     ]);
     let second = stream(&[delta(json!({"content": "Done."}))]);

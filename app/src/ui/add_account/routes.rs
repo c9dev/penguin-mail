@@ -348,7 +348,9 @@ impl Dialog {
     pub(super) fn note_limits(&self) {
         self.limits_noted.set(true);
         let lede = self.finished.lede.text();
-        self.finished.lede.set_text(&add_account::with_limits(&lede));
+        self.finished
+            .lede
+            .set_text(&add_account::with_limits(&lede));
     }
 
     // ---- The app password page ---------------------------------------------------

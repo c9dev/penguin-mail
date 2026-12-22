@@ -1344,9 +1344,20 @@ impl MainWindow {
         let weak = Rc::downgrade(&window);
         glib::spawn_future_local(async move {
             while let Ok(request) = tool_calls.recv().await {
+                // Stop drops the receiver of every call still queued, and
+                // those calls must not run afterwards.
+                if request.reply.is_closed() {
+                    continue;
+                }
                 let Some(win) = weak.upgrade() else { break };
                 let outcome = win
-                    .run_tool(&request.name, request.input, request.picked_files, false)
+                    .run_tool(
+                        &request.name,
+                        request.input,
+                        request.picked_files,
+                        false,
+                        Some(&request.reply),
+                    )
                     .await;
                 let _ = request.reply.send(outcome).await;
             }
@@ -4456,6 +4467,10 @@ impl MainWindow {
             if std::env::var_os("MAILRS_DEMO_OFFLINE").is_some() {
                 this.calendar.synced(true);
                 this.calendar.synced(false);
+            }
+            if std::env::var_os("MAILRS_DEMO_ASSISTANT_CARD").is_some() {
+                this.assistant_split.set_show_sidebar(true);
+                this.assistant.demo_card();
             }
             if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
                 this.show_preferences_page(&page);

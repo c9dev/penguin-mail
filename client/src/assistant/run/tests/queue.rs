@@ -415,6 +415,34 @@ async fn undo_asks_then_takes_back_the_newest_change() {
     );
 }
 
+/// Allow on "Undo ..." takes back the action the card named, even when
+/// something newer happened while the card waited.
+#[tokio::test]
+async fn undo_takes_back_the_action_the_question_named() {
+    let h = harness().await;
+    h.ok(
+        "organize",
+        json!({"targets": [target("t1")], "action": "archive"}),
+    )
+    .await;
+    let (open, gate) = async_channel::bounded(1);
+    h.effects.asked.borrow_mut().gate = Some(gate);
+    let (undone, ()) = tokio::join!(h.run("undo", json!({})), async {
+        h.ok(
+            "organize",
+            json!({"targets": [target("t2")], "action": "archive"}),
+        )
+        .await;
+        open.send(()).await.unwrap();
+    });
+    assert!(undone.is_ok(), "{undone:?}");
+    assert!(h.labels_of("m1").await.contains(&gmail::INBOX.to_string()));
+    assert!(
+        !h.labels_of("m2").await.contains(&gmail::INBOX.to_string()),
+        "the newer archive stays"
+    );
+}
+
 #[tokio::test]
 async fn list_mail_reads_a_smart_mailbox_by_name() {
     let h = harness().await;

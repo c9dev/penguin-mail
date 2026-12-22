@@ -354,7 +354,10 @@ fn editor(
     // The keyring can keep the GTK thread waiting, so the saved token
     // arrives when it arrives. Save stays off until it has, since an empty
     // field saves as "no token" and would erase the one kept.
-    if let Some(server) = saved.as_ref().filter(|s| matches!(s.transport, McpTransport::Http { .. })) {
+    if let Some(server) = saved
+        .as_ref()
+        .filter(|s| matches!(s.transport, McpTransport::Http { .. }))
+    {
         save.set_sensitive(false);
         let (key, token, save) = (server.token_key(), token.clone(), save.clone());
         let app = Rc::clone(app);

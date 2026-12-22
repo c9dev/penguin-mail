@@ -509,6 +509,17 @@ impl<A: Accounts> Tools<A> {
         draft.cc = addresses(input, "cc").unwrap_or_default();
         draft.bcc = addresses(input, "bcc").unwrap_or_default();
         draft.subject = text(input, "subject").unwrap_or_default();
+        let odd = |s: &str| s.chars().any(char::is_control);
+        if odd(&draft.subject)
+            || [&draft.to, &draft.cc, &draft.bcc]
+                .into_iter()
+                .flatten()
+                .any(|a| odd(&a.email) || a.name.as_deref().is_some_and(odd))
+        {
+            return Err(
+                "A subject or a name holds a control character. Write it as plain text.".into(),
+            );
+        }
         draft.markdown = input
             .get("body")
             .and_then(Value::as_str)
@@ -1058,8 +1069,11 @@ fn edit_lines(edits: &Edits) -> Vec<String> {
             &[("subject", &subject_of(subject))],
         ));
     }
-    if edits.body.is_some() {
-        lines.push(gettext("New text in place of the old"));
+    if let Some(body) = &edits.body {
+        lines.push(fill(
+            &gettext("New text in place of the old:\n{body}"),
+            &[("body", body)],
+        ));
     }
     if !edits.remove.is_empty() {
         lines.push(fill(

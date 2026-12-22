@@ -636,7 +636,11 @@ mod tests {
             }
         }
         let (mut client, server) = tokio::io::duplex(4096);
-        let served = tokio::spawn(super::serve_connection(server, Arc::new(Stuck), Some(super::CALL)));
+        let served = tokio::spawn(super::serve_connection(
+            server,
+            Arc::new(Stuck),
+            Some(super::CALL),
+        ));
         client
             .write_all(b"{\"id\":1,\"method\":\"call\",\"name\":\"x\"}\n")
             .await

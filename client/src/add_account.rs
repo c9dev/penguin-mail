@@ -2306,7 +2306,10 @@ mod tests {
     #[test]
     fn the_limits_sentence_survives_the_next_line_of_words() {
         let progress = with_limits(&grant_lede(Provider::Gmail, 1, false));
-        assert!(progress.ends_with("aren't available this way."), "{progress}");
+        assert!(
+            progress.ends_with("aren't available this way."),
+            "{progress}"
+        );
     }
 
     #[test]

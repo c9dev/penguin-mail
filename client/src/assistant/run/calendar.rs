@@ -608,6 +608,15 @@ impl<A: Accounts> Tools<A> {
                 ],
             ),
         };
+        for (label, value) in [
+            (gettext("Where: {value}"), &edit.place),
+            (gettext("Description: {value}"), &edit.description),
+        ] {
+            if let Some(value) = value {
+                question.push_str("\n\n");
+                question.push_str(&fill(&label, &[("value", value)]));
+            }
+        }
         if let Some(invited) = edit.guests.as_ref().filter(|g| !g.is_empty()) {
             question.push_str("\n\n");
             question.push_str(&fill(
@@ -680,22 +689,38 @@ impl<A: Accounts> Tools<A> {
             line(gettext("Guests: {value}"), &guests.join(", "));
         }
         if let Some(description) = &edit.description {
-            let preview: String = description.chars().take(160).collect();
-            line(gettext("Description: {value}"), &preview);
+            line(gettext("Description: {value}"), description);
         }
-        let name = text(input, "current_title");
-        let mut question = match &name {
-            Some(title) => fill(
-                &gettext("Change “{title}” on the calendar for {account}?"),
-                &[("title", title), ("account", &account.email)],
-            ),
-            None => fill(
-                &gettext("Change an event on the calendar for {account}?"),
-                &[("account", &account.email)],
-            ),
-        };
-        self.say_who_hears(&mut question, &account, &id, Some(&edit))
-            .await;
+        let (mut question, asked) = self
+            .which_event(
+                &account,
+                &id,
+                Some(&edit),
+                &gettext("Change “{title}” ({when}) on the calendar for {account}?"),
+                &gettext(
+                    "Change every event of the series “{title}” on the calendar for {account}?",
+                ),
+            )
+            .await?;
+        self.say_who_hears(&mut question, &asked);
+        // `create_event` refuses an end before the start; so does this, by
+        // the times the event holds now.
+        let all_day = start.map_or(asked.all_day, |m| matches!(m, Moment::Day(_)));
+        if start.is_some() && all_day != asked.all_day && end.is_none() {
+            return Err(
+                "The start changes between a time and a whole day, so give the end too.".into(),
+            );
+        }
+        if end.is_some_and(|m| matches!(m, Moment::Day(_)) != all_day) {
+            return Err(
+                "Give start and end both as times, or both as days for an all-day event.".into(),
+            );
+        }
+        let from = edit.start.unwrap_or(asked.start);
+        let to = edit.end.unwrap_or(from + (asked.end - asked.start));
+        if to <= from {
+            return Err("The event must end after it starts.".into());
+        }
         let question = format!("{question}\n\n{}", changes.join("\n"));
         Ok(Plan::ask(question, async move {
             let calendar = Arc::clone(&self.modules.calendar);
@@ -717,17 +742,18 @@ impl<A: Accounts> Tools<A> {
             return Ok(Plan::without_asking(async move { Ok(answer) }));
         }
         let id = required(input, "id")?;
-        let mut question = match text(input, "title") {
-            Some(title) => fill(
-                &gettext("Delete “{title}” from the calendar for {account}?"),
-                &[("title", &title), ("account", &account.email)],
-            ),
-            None => fill(
-                &gettext("Delete an event from the calendar for {account}?"),
-                &[("account", &account.email)],
-            ),
-        };
-        self.say_who_hears(&mut question, &account, &id, None).await;
+        let (mut question, asked) = self
+            .which_event(
+                &account,
+                &id,
+                None,
+                &gettext("Delete “{title}” ({when}) from the calendar for {account}?"),
+                &gettext(
+                    "Delete every event of the series “{title}” from the calendar for {account}?",
+                ),
+            )
+            .await?;
+        self.say_who_hears(&mut question, &asked);
         Ok(Plan::ask(question, async move {
             let calendar = Arc::clone(&self.modules.calendar);
             let (account_id, gone) = (account.id, id.clone());
@@ -739,25 +765,49 @@ impl<A: Accounts> Tools<A> {
         }))
     }
 
-    /// Adds to `question` who gets mail of changing event `id` by `edit`,
-    /// or of deleting it, as the calendar's own question rule says. An
-    /// event the copy cannot find yet keeps the old promise that its
-    /// guests are told, rather than one of silence the write may break.
-    async fn say_who_hears(
+    /// The first words of a question about event `id`, with the title and
+    /// the time the calendar holds for it, never the model's own: `one`
+    /// for a single event, `series` when the id names a whole series.
+    async fn which_event(
         &self,
-        question: &mut String,
         account: &Account,
         id: &str,
         edit: Option<&EventEdit>,
-    ) {
-        let asked = self.modules.calendar.question(account.id, id, edit).await;
-        let line = match asked {
-            Ok(asked) if asked.told => {
-                gettext("The new guests get their invitation, and the others get an update.")
-            }
-            Ok(asked) if asked.guests_hear() => gettext("Its guests are told."),
-            Ok(_) => return,
-            Err(_) => gettext("Its guests are told."),
+        one: &str,
+        series: &str,
+    ) -> Result<(String, mailrs_sync::calendar::Asked), String> {
+        let asked = self
+            .modules
+            .calendar
+            .question(account.id, id, edit)
+            .await
+            .map_err(|err| err.to_string())?;
+        let when = match asked.all_day {
+            true => utc_date(asked.start)
+                .map(|day| moment_text(Moment::Day(day)))
+                .unwrap_or_default(),
+            false => moment_text(Moment::At(asked.start)),
+        };
+        let words = fill(
+            if asked.series { series } else { one },
+            &[
+                ("title", &asked.title),
+                ("when", &when),
+                ("account", &account.email),
+            ],
+        );
+        Ok((words, asked))
+    }
+
+    /// Adds to `question` who gets mail of the change, as the calendar's
+    /// own question rule says.
+    fn say_who_hears(&self, question: &mut String, asked: &mailrs_sync::calendar::Asked) {
+        let line = if asked.question.told {
+            gettext("The new guests get their invitation, and the others get an update.")
+        } else if asked.question.guests_hear() {
+            gettext("Its guests are told.")
+        } else {
+            return;
         };
         question.push(' ');
         question.push_str(&line);

@@ -663,11 +663,9 @@ mod tests {
                 self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             }
         }
-        let subscriber = tracing_subscriber::registry().with(
-            Count(lines.clone()).with_filter(tracing_subscriber::EnvFilter::new(
-                super::DEFAULT_LOG_FILTER,
-            )),
-        );
+        let subscriber = tracing_subscriber::registry().with(Count(lines.clone()).with_filter(
+            tracing_subscriber::EnvFilter::new(super::DEFAULT_LOG_FILTER),
+        ));
         tracing::subscriber::with_default(subscriber, || {
             tracing::info!(target: "mailrs_ai::guard", "outside tool call");
             tracing::info!(target: "mailrs_ai::other", "left out");

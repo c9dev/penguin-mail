@@ -632,7 +632,11 @@ async fn a_skill_with_the_network_cannot_reach_an_abstract_socket() {
         .await
         .expect("the sandbox starts");
     assert!(!run.output.contains("connected"), "{}", run.output);
-    assert!(run.output.contains("pair"), "socketpair stays: {}", run.output);
+    assert!(
+        run.output.contains("pair"),
+        "socketpair stays: {}",
+        run.output
+    );
 }
 
 /// A toolbox over one shell with the skill `s`, and the keys of the

@@ -483,8 +483,8 @@ impl wiremock::Respond for Forgetful {
             }
             Some("notifications/initialized") => ResponseTemplate::new(202),
             Some("tools/list") => answer(tool_list(&["lookup"])),
-            Some("tools/call") if session.as_deref() == Some("s1")
-                && self.restarted.load(Ordering::SeqCst) =>
+            Some("tools/call")
+                if session.as_deref() == Some("s1") && self.restarted.load(Ordering::SeqCst) =>
             {
                 ResponseTemplate::new(404)
             }

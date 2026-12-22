@@ -330,7 +330,10 @@ mod tests {
         std::fs::write(&path, b"threading = true\n# \xff\n").unwrap();
         let opened = open(&path);
         let aside = opened.broken.expect("the file moved aside");
-        assert_eq!(std::fs::read(&aside).unwrap(), b"threading = true\n# \xff\n");
+        assert_eq!(
+            std::fs::read(&aside).unwrap(),
+            b"threading = true\n# \xff\n"
+        );
         assert!(!path.exists());
     }
 

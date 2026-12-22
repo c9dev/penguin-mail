@@ -135,15 +135,15 @@ fn no_unix_sockets() -> Vec<u8> {
     // Each line is a `struct sock_filter`: code, jump if true, jump if
     // false, and a constant.
     let program: [(u16, u8, u8, u32); 9] = [
-        (LOAD, 0, 0, 4),                    // the architecture
-        (JEQ, 1, 0, ARCH.0),                // ours: go on
-        (RET, 0, 0, ERRNO | EPERM),         // another: refuse
-        (LOAD, 0, 0, 0),                    // the system call
-        (JEQ, 0, 3, ARCH.1),                // `socket`: look at its domain
-        (LOAD, 0, 0, 16),                   // its first argument
-        (JEQ, 0, 1, AF_UNIX),               // a Unix socket
-        (RET, 0, 0, ERRNO | EACCES),        // is refused
-        (RET, 0, 0, ALLOW),                 // anything else goes
+        (LOAD, 0, 0, 4),             // the architecture
+        (JEQ, 1, 0, ARCH.0),         // ours: go on
+        (RET, 0, 0, ERRNO | EPERM),  // another: refuse
+        (LOAD, 0, 0, 0),             // the system call
+        (JEQ, 0, 3, ARCH.1),         // `socket`: look at its domain
+        (LOAD, 0, 0, 16),            // its first argument
+        (JEQ, 0, 1, AF_UNIX),        // a Unix socket
+        (RET, 0, 0, ERRNO | EACCES), // is refused
+        (RET, 0, 0, ALLOW),          // anything else goes
     ];
     program
         .iter()

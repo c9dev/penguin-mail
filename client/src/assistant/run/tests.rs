@@ -1116,7 +1116,7 @@ async fn categorize_sender_asks_then_moves_their_mail_and_sorts_the_rest() {
     let done = h
         .ok(
             "categorize_sender",
-            json!({"account": ME, "email": "shop@example.com", "name": "The Kite Shop", "category": "social"}),
+            json!({"account": ME, "email": "shop@example.com", "name": "Trail Notes", "category": "social"}),
         )
         .await;
     assert_eq!(
@@ -1126,7 +1126,7 @@ async fn categorize_sender_asks_then_moves_their_mail_and_sorts_the_rest() {
     assert_eq!(
         h.asked().questions,
         [format!(
-            "Move mail from The Kite Shop to Social in {ME}, and add a Gmail rule for their future mail?"
+            "Move mail from shop@example.com to Social in {ME}, and add a Gmail rule for their future mail?"
         )]
     );
     // The answer comes once the work is done, so the mail has moved and
