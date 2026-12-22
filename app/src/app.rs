@@ -1869,25 +1869,16 @@ impl App {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
-        let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-        let mut command = std::process::Command::new(exe);
-        command.args(args);
-        // The new copy starts only once this one has sent what waits and
-        // let go of it: a copy that starts earlier finds the bus name taken,
-        // hands its start to this one and exits.
+        // No arguments: the first start's `--background`, or the file or
+        // link it was opened with, belong to that start. The window is
+        // open now, which is where the person pressed Restart.
+        let command = std::process::Command::new(exe);
+        // exec keeps the process, as the updater's restart does, so the new
+        // copy takes over the app's D-Bus name without racing this one.
         self.quit_with(move |app| {
-            if mailrs_client::exe::restarts_in_place() {
-                let err = app.exec_into(command);
-                tracing::warn!(error = %err, "could not restart in place");
-                return false;
-            }
-            match command.spawn() {
-                Ok(_) => true,
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not start the new copy");
-                    false
-                }
-            }
+            let err = app.exec_into(command);
+            tracing::warn!(error = %err, "could not restart");
+            false
         });
     }
 
