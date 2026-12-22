@@ -82,7 +82,7 @@ impl App {
         let Some(updater) = self.updater.clone() else {
             return;
         };
-        if matches!(updater.state(), State::Installing(_) | State::Installed(_)) {
+        if updater.state().installing() {
             return;
         }
         let settings = self.settings();
@@ -102,13 +102,25 @@ impl App {
                 .core
                 .call(async move { github::latest(&client).await })
                 .await;
+            // Install may have been pressed while GitHub answered, and the
+            // banner must not go back to offering it.
+            if updater.state().installing() {
+                return;
+            }
             let running = version::Version::running();
-            match found {
-                Ok(Some(release)) if release.version > running => {
-                    if version::pick(&release, updater.method()).is_none() {
+            // A release whose files for this install are still uploading
+            // counts as nothing to install yet.
+            let found = found.map(|release| {
+                release.filter(|release| {
+                    let usable = update::worth_offering(release, running, updater.method());
+                    if !usable && release.version > running {
                         tracing::info!(version = %release.version, "the release has no file for this install");
-                        return;
                     }
+                    usable
+                })
+            });
+            match found {
+                Ok(Some(release)) => {
                     let shown = release.version.to_string();
                     let new = this.settings().announced_update.as_deref() != Some(shown.as_str());
                     if new || asked {
