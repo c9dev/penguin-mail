@@ -25,6 +25,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
+- Verification codes are offered for mail on Outlook.com and Microsoft 365 accounts. Penguin Mail fetched these messages without the result of the sender checks, so it did not trust the code.
 - Backspace at the start of a bulleted or numbered item in the composer now takes the item out of the list.
 - Taking an item out of the middle of a numbered list now numbers the items after it from one again.
 - Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.

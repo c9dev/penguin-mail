@@ -620,6 +620,7 @@ pub(super) fn body(s: &mut GraphState, id: &str) -> Answer<MessageBody> {
         .unwrap_or_default();
     Ok(MessageBody {
         reply_to,
+        internet_message_headers: held.message.internet_message_headers.clone(),
         body: ItemBody {
             content_type: "text".into(),
             content: text,
