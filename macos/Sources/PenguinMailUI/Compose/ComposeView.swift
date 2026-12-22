@@ -10,6 +10,7 @@ public struct ComposeView: View {
     @Bindable var model: ComposeModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var address = ""
+    @State private var linkWords = ""
     @State private var dropping = false
 
     public init(model: ComposeModel) {
@@ -314,6 +315,8 @@ public struct ComposeView: View {
 
     private var linkForm: some View {
         VStack(alignment: .leading, spacing: 8) {
+            TextField(tr("Text"), text: $linkWords)
+                .frame(width: 260)
             TextField(tr("URL"), text: $address)
                 .frame(width: 260)
                 .onSubmit(applyLink)
@@ -329,17 +332,18 @@ public struct ComposeView: View {
                     .keyboardShortcut(.cancelAction)
                 Button(tr("Add"), action: applyLink)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(URL(string: address.trimmingCharacters(in: .whitespaces))?.scheme == nil)
+                    .disabled(newBodyLink(words: linkWords, address: address) == nil)
             }
         }
         .padding(12)
+        .onAppear {
+            linkWords = model.selectedWords
+            address = model.selectedLink?.absoluteString ?? ""
+        }
     }
 
     private func applyLink() {
-        guard let url = URL(string: address.trimmingCharacters(in: .whitespaces)), url.scheme != nil else {
-            return
-        }
-        model.setLink(url)
+        guard model.addLink(words: linkWords, address: address) else { return }
         model.linkRequested = false
     }
 

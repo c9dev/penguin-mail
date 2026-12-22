@@ -909,6 +909,23 @@ public final class ComposeModel {
         body.setLink(url)
     }
 
+    /// The selected words, which Add Link starts its Text field with.
+    public var selectedWords: String {
+        _ = bodyState
+        return body.substring(body.selection)
+    }
+
+    /// Add Link: links the selection, or the cursor's place, to the address
+    /// typed, showing `words`. Rust fills in a missing scheme and gives the
+    /// words when there are none. False when there is no address.
+    @discardableResult
+    public func addLink(words: String, address: String) -> Bool {
+        guard let made = newBodyLink(words: words, address: address), let url = URL(string: made.address)
+        else { return false }
+        body.link(url, words: made.words)
+        return true
+    }
+
     /// The link on the selection, if all of it has one.
     public var selectedLink: URL? {
         _ = bodyState

@@ -2934,23 +2934,12 @@ impl Composer {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let chosen = this.asking(dialog.choose_future(Some(&this.window))).await;
-            let address = url.text().trim().to_string();
-            if chosen.as_str() != "add" || address.is_empty() {
+            let link = mailrs_client::compose::links::new_link(&text.text(), &url.text());
+            let Some(link) = link.filter(|_| chosen.as_str() == "add") else {
                 this.editor.drop_link(held);
                 return;
-            }
-            let address = match address.contains(':') || address.starts_with("//") {
-                true => address,
-                false if address.contains('@') => format!("mailto:{address}"),
-                false => format!("https://{address}"),
             };
-            let shown = text.text().trim().to_string();
-            let shown = if shown.is_empty() {
-                address.clone()
-            } else {
-                shown
-            };
-            this.editor.link(held, &shown, &address);
+            this.editor.link(held, &link.words, &link.address);
             this.touch();
             this.body.grab_focus();
         });

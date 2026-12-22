@@ -245,6 +245,32 @@ struct ComposeModelTests {
         await model.discard()
     }
 
+    @Test func add_link_takes_the_words_and_fills_in_the_address() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.autosaveDelay = .seconds(600)
+        model.body.load([Self.line("Read our site")])
+        model.body.select(NSRange(location: 5, length: 8))
+        #expect(model.selectedWords == "our site")
+        #expect(model.addLink(words: "our site", address: "example.com"))
+        #expect(model.body.string == "Read our site", "the same words stay")
+        #expect(model.selectedLink == URL(string: "https://example.com"))
+        // New words take the place of the selected ones.
+        model.body.select(NSRange(location: 0, length: 4))
+        #expect(model.addLink(words: "See", address: "https://example.org/docs"))
+        #expect(model.body.string == "See our site")
+        #expect(model.selectedLink == URL(string: "https://example.org/docs"))
+        // With no selection the words go in at the cursor; no words show
+        // the address.
+        model.body.select(NSRange(location: model.body.string.utf16.count, length: 0))
+        #expect(model.addLink(words: "", address: "ann@example.com"))
+        #expect(model.body.string == "See our sitemailto:ann@example.com")
+        #expect(model.body.html().contains("href=\"mailto:ann@example.com\""))
+        #expect(!model.addLink(words: "x", address: "  "), "no address, no link")
+        await model.discard()
+    }
+
     @Test func code_does_not_leak_past_a_code_block() {
         let text = BodyText(lines: bodyLines(html: "<pre><code>x</code></pre><p>y</p>"))
         let kinds = text.lines().filter { !$0.spans.isEmpty }

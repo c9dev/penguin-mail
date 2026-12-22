@@ -518,6 +518,22 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         select(kept)
     }
 
+    /// Links the selection to `url` showing `words`, or puts the words in
+    /// at the cursor with no selection. Words other than the selected ones
+    /// take their place and their style.
+    public func link(_ url: URL, words: String) {
+        let kept = selection
+        if kept.length > 0, substring(kept) == words { return setLink(url) }
+        var attributes =
+            kept.length > 0 ? storage.attributes(at: kept.location, effectiveRange: nil) : typing()
+        for key in [BodyKey.marker, BodyKey.picture, BodyKey.alt, .attachment] { attributes[key] = nil }
+        if attributes[.font] == nil { attributes = BodyStyle.typing }
+        attributes[.link] = url
+        let made = NSAttributedString(string: words, attributes: attributes)
+        replace(kept, with: made)
+        select(NSRange(location: kept.location, length: made.length))
+    }
+
     /// The link on the selection, if all of it has one.
     public var selectedLink: URL? {
         var found: URL?

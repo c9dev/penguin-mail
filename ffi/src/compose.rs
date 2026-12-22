@@ -304,6 +304,24 @@ fn step(
 /// open composers to keep their words, in seconds. One number for both Mac
 /// apps and the GTK one: [`mailrs_client::sending::QUIT_PATIENCE`].
 /// The line under the title of a message that waits for its time:
+/// A link Add Link puts in the body: what it opens and the words it shows.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BodyLinkData {
+    pub address: String,
+    pub words: String,
+}
+
+/// Add Link: the link the writer asked for with `words` and the `address`
+/// they typed, or none with no address. A bare host becomes a web address
+/// and a bare email address a mail one; no words show the address.
+#[uniffi::export]
+pub fn new_body_link(words: String, address: String) -> Option<BodyLinkData> {
+    mailrs_client::compose::links::new_link(&words, &address).map(|link| BodyLinkData {
+        address: link.address,
+        words: link.words,
+    })
+}
+
 /// "Scheduled to send tomorrow at 8:00".
 #[uniffi::export]
 pub fn scheduled_line(at: i64) -> String {

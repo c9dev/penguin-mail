@@ -264,3 +264,14 @@ fn a_cid_with_no_part_goes_out_as_nothing() {
         assert!(html.contains("example.com/logo.png"), "{mode:?}: {html}");
     }
 }
+
+#[test]
+fn add_link_fills_in_the_scheme_and_the_words() {
+    let link = mailrs_ffi::new_body_link("".into(), "ann@example.com".into()).expect("a link");
+    assert_eq!(link.address, "mailto:ann@example.com");
+    assert_eq!(link.words, "mailto:ann@example.com");
+    let web = mailrs_ffi::new_body_link("Our site".into(), "example.com".into()).expect("a link");
+    assert_eq!(web.address, "https://example.com");
+    assert_eq!(web.words, "Our site");
+    assert_eq!(mailrs_ffi::new_body_link("x".into(), " ".into()), None);
+}

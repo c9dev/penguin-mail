@@ -155,9 +155,9 @@ pub use recipients::{
     SavedData,
 };
 pub use compose::{
-    AttachmentFile, DraftData, Identity, FromRowData, LaterChoice, LockedData, QuitOutcome, ReplyKindData,
+    AttachmentFile, BodyLinkData, DraftData, Identity, FromRowData, LaterChoice, LockedData, QuitOutcome, ReplyKindData,
     SendAnswer, SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData,
-    WritingFormat, quit_patience_seconds, scheduled_line,
+    WritingFormat, new_body_link, quit_patience_seconds, scheduled_line,
 
 
 };

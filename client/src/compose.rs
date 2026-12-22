@@ -10,6 +10,7 @@
 
 pub mod autosave;
 mod html_signature;
+pub mod links;
 pub mod outgoing;
 pub mod pictures;
 pub mod web_picture;

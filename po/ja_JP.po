@@ -455,7 +455,7 @@ msgstr "再試行"
 #: app/src/ui/calendar/manage.rs:363 app/src/ui/calendar/manage.rs:411
 #: app/src/ui/calendar/manage.rs:469 app/src/ui/composer/editor.rs:362
 #: app/src/ui/composer/mod.rs:2458 app/src/ui/composer/mod.rs:2928
-#: app/src/ui/composer/mod.rs:3384 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:3373 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
@@ -984,7 +984,7 @@ msgstr ""
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:330
-#: app/src/ui/composer/mod.rs:3379 app/src/ui/contacts/editor.rs:268
+#: app/src/ui/composer/mod.rs:3368 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -1021,7 +1021,7 @@ msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:337 app/src/ui/calendar/editor.rs:204
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:362
-#: app/src/ui/composer/mod.rs:3384 app/src/ui/contacts/editor.rs:458
+#: app/src/ui/composer/mod.rs:3373 app/src/ui/contacts/editor.rs:458
 #: app/src/ui/contacts/editor.rs:535 app/src/ui/dav_edit.rs:77
 #: app/src/ui/rules.rs:691 app/src/ui/sender_prefs.rs:187
 #: app/src/ui/sender_prefs/signature.rs:77 app/src/ui/smart_editor.rs:310
@@ -2267,17 +2267,17 @@ msgstr "不透明度"
 msgid "Hex color"
 msgstr "16進数の色"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3629
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3618
 msgid "Red"
 msgstr "赤"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3617
-#: app/src/ui/composer/mod.rs:3632
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3606
+#: app/src/ui/composer/mod.rs:3621
 msgid "Green"
 msgstr "緑"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3619
-#: app/src/ui/composer/mod.rs:3633
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3608
+#: app/src/ui/composer/mod.rs:3622
 msgid "Blue"
 msgstr "青"
 
@@ -2715,103 +2715,103 @@ msgstr "テキスト"
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2965
+#: app/src/ui/composer/mod.rs:2954
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:3108
+#: app/src/ui/composer/mod.rs:3097
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:3109
+#: app/src/ui/composer/mod.rs:3098
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:3143
+#: app/src/ui/composer/mod.rs:3132
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:3199
+#: app/src/ui/composer/mod.rs:3188
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:3204
+#: app/src/ui/composer/mod.rs:3193
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3251
+#: app/src/ui/composer/mod.rs:3240
 msgid "Could not read the file: {reason}"
 msgstr "ファイルを読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3325
+#: app/src/ui/composer/mod.rs:3314
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3373
+#: app/src/ui/composer/mod.rs:3362
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3375
+#: app/src/ui/composer/mod.rs:3364
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3403
+#: app/src/ui/composer/mod.rs:3392
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3411
+#: app/src/ui/composer/mod.rs:3400
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3414
+#: app/src/ui/composer/mod.rs:3403
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3537
+#: app/src/ui/composer/mod.rs:3526
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3543
+#: app/src/ui/composer/mod.rs:3532
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3544
+#: app/src/ui/composer/mod.rs:3533
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3550 app/src/ui/composer/mod.rs:3554
+#: app/src/ui/composer/mod.rs:3539 app/src/ui/composer/mod.rs:3543
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: app/src/ui/composer/mod.rs:3616 app/src/ui/composer/mod.rs:3631
+#: app/src/ui/composer/mod.rs:3605 app/src/ui/composer/mod.rs:3620
 msgid "Yellow"
 msgstr "黄"
 
-#: app/src/ui/composer/mod.rs:3618
+#: app/src/ui/composer/mod.rs:3607
 msgid "Teal"
 msgstr "青緑"
 
-#: app/src/ui/composer/mod.rs:3620
+#: app/src/ui/composer/mod.rs:3609
 msgid "Pink"
 msgstr "ピンク"
 
-#: app/src/ui/composer/mod.rs:3621 app/src/ui/composer/mod.rs:3634
+#: app/src/ui/composer/mod.rs:3610 app/src/ui/composer/mod.rs:3623
 msgid "Purple"
 msgstr "紫"
 
-#: app/src/ui/composer/mod.rs:3622 app/src/ui/composer/mod.rs:3630
+#: app/src/ui/composer/mod.rs:3611 app/src/ui/composer/mod.rs:3619
 msgid "Orange"
 msgstr "オレンジ"
 
-#: app/src/ui/composer/mod.rs:3623 app/src/ui/composer/mod.rs:3628
+#: app/src/ui/composer/mod.rs:3612 app/src/ui/composer/mod.rs:3617
 msgid "Gray"
 msgstr "灰色"
 
-#: app/src/ui/composer/mod.rs:3627
+#: app/src/ui/composer/mod.rs:3616
 msgid "Black"
 msgstr "黒"
 
-#: app/src/ui/composer/mod.rs:3724 app/src/ui/composer/mod.rs:3727
+#: app/src/ui/composer/mod.rs:3713 app/src/ui/composer/mod.rs:3716
 msgid "No Color"
 msgstr "色なし"
 
@@ -10066,60 +10066,60 @@ msgstr "Cc に移動"
 msgid "Move to Bcc"
 msgstr "Bcc に移動"
 
-#: client/src/compose.rs:714 client/src/compose.rs:4095
+#: client/src/compose.rs:715 client/src/compose.rs:4096
 msgid "Add at least one recipient."
 msgstr "宛先を少なくとも一つ追加してください。"
 
-#: client/src/compose.rs:723
+#: client/src/compose.rs:724
 msgid "“{address}” is not an email address."
 msgstr "「{address}」はメールアドレスではありません。"
 
-#: client/src/compose.rs:949 client/src/compose.rs:4101
+#: client/src/compose.rs:950 client/src/compose.rs:4102
 msgid "Choose a time in the future"
 msgstr "未来の時刻を選んでください"
 
-#: client/src/compose.rs:990
+#: client/src/compose.rs:991
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: client/src/compose.rs:992
+#: client/src/compose.rs:993
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: client/src/compose.rs:995
+#: client/src/compose.rs:996
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: client/src/compose.rs:996
+#: client/src/compose.rs:997
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: client/src/compose.rs:1004
+#: client/src/compose.rs:1005
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: client/src/compose.rs:1006
+#: client/src/compose.rs:1007
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: client/src/compose.rs:1010
+#: client/src/compose.rs:1011
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: client/src/compose.rs:1358
+#: client/src/compose.rs:1359
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}、{sender} は書きました:"
 
-#: client/src/compose.rs:1364
+#: client/src/compose.rs:1365
 msgid "{sender} wrote:"
 msgstr "{sender} は書きました:"
 
-#: client/src/compose.rs:1755
+#: client/src/compose.rs:1756
 msgid "Penguin Mail could not put the message together."
 msgstr "メッセージを組み立てられませんでした。"
 
-#: client/src/compose.rs:1779
+#: client/src/compose.rs:1780
 msgid "The list did not give one address to write to."
 msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
 
@@ -16161,72 +16161,72 @@ msgstr "Gmail の設定を変更"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:166
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:167
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "アドレスをコピーしました"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:169
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:170
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:172
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:173
 #, fuzzy
 msgid "Header Fields"
 msgstr "項目を削除"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:178
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:178
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "イタリア語"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:209
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:211
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:210
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:212
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:213
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
 #, fuzzy
 msgid "Bulleted List"
 msgstr "{list} を削除しました。"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:218
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
 #, fuzzy
 msgid "Numbered List"
 msgstr "繰り返す回数"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:228
 #, fuzzy
 msgid "To:"
 msgstr "宛先"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:230
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #, fuzzy
 msgid "Cc:"
 msgstr "Cc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:239
 #, fuzzy
 msgid "Subject:"
 msgstr "件名"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:244
 #, fuzzy
 msgid "From:"
 msgstr "差出人"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:322
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:325
 #, fuzzy
 msgid "Remove Link"
 msgstr "削除"
