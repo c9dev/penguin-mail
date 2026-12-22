@@ -35,6 +35,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A reply quotes the words it answers exactly. Numbers such as "15. März", asterisks, underscores, backslashes and angle brackets stay as written.
 - The order card shows the order number in Portuguese, Spanish, French, German, Italian, Polish, Romanian, Russian, Turkish and Ukrainian.
 - A file name no longer hides its kind with direction marks and other invisible characters. The row, the save dialog and the saved file show the same name.
+- A short Chinese message in GB2312 or GB18030, such as 谢谢, reads as Chinese instead of Cyrillic letters.
 - The unread numbers on Primary, Updates and the other inbox categories sit in the middle of their circles again. They stood a pixel too high.
 - Unsubscribe no longer fails on a newsletter whose unsubscribe link is broken, such as one with stray words in the middle of it. Penguin Mail skips that link and uses the next way out the message offers.
 - When a list's server turns down or never answers the one-click unsubscribe request, the message that says so has an Open Page button that opens the list's own page, where you can finish it.
