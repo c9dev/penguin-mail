@@ -1406,6 +1406,7 @@ mod tests {
         super::super::spell::checks::run();
         super::super::recipients::checks::run();
         crate::ui::assistant::checks::run();
+        crate::ui::invitation::checks::run();
         crate::ui::calendar::pager::checks::run();
         crate::ui::calendar::popover::checks::run();
         crate::ui::calendar::attachments::checks::run();
