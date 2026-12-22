@@ -199,6 +199,25 @@ async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
     assert!(cli.stdin(1).contains("hits"));
 }
 
+/// A summary chat's first message holds the mail, up to 64,000 bytes. A
+/// follow-up must still carry the start of it, not only the summary.
+#[tokio::test]
+async fn a_follow_up_keeps_the_start_of_a_first_message_that_is_too_long_to_hand_over() {
+    let answer = [
+        json!({"type": "text", "data": "The summary."}),
+        json!({"type": "end", "stopReason": "end_turn"}),
+    ];
+    let cli = fake(&[&answer, &answer]);
+    let mut chat = cli.chat(CliTool::Grok, None);
+    let mail = format!("MAILSTART {}", "x".repeat(63_000));
+    send(&mut chat, &mail).await.0.unwrap();
+    send(&mut chat, "Who has to answer?").await.0.unwrap();
+    let handed = cli.stdin(1);
+    assert!(handed.contains("MAILSTART"), "{}", &handed[..300]);
+    assert!(handed.contains("left out"));
+    assert!(handed.contains("The summary."));
+}
+
 #[tokio::test]
 async fn grok_answers_with_its_structured_output_not_the_placeholder_text() {
     let out = [

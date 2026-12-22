@@ -139,6 +139,10 @@ fn fake_mcp_server() {
                         {"type": "image", "data": "iVBOR", "mimeType": "image/png"},
                     ]})),
                     "pinged" => reply(text(if pinged { "yes" } else { "no" })),
+                    // Never reads another line, as a hung server would.
+                    "stall" => loop {
+                        std::thread::sleep(std::time::Duration::from_secs(3600));
+                    },
                     "grow" => {
                         tools.push("extra");
                         let mut changed =
@@ -200,6 +204,22 @@ async fn a_modern_stdio_server_lists_tools_across_pages_and_runs_them() {
         panic!("an unknown tool fails");
     };
     assert!(unknown.contains("Unknown tool"), "{unknown}");
+}
+
+#[tokio::test]
+async fn a_server_that_stops_reading_times_a_big_call_out_and_the_client_closes() {
+    let client = McpClient::connect("fake", fake("modern")).await.unwrap();
+    tokio::time::pause();
+    assert!(matches!(
+        client.call("stall", json!({})).await,
+        ToolOutcome::Err(_)
+    ));
+    let big = "x".repeat(1 << 20);
+    let ToolOutcome::Err(failure) = client.call("echo", json!({"text": big})).await else {
+        panic!("a call to a deaf server fails");
+    };
+    assert!(failure.contains("did not answer"), "{failure}");
+    assert!(!client.is_alive());
 }
 
 #[tokio::test]
@@ -432,6 +452,85 @@ async fn a_handshake_http_server_gets_initialize_and_keeps_its_session() {
     assert_eq!(
         client.call("lookup", json!({})).await,
         ToolOutcome::Ok(json!("found it"))
+    );
+}
+
+/// A server of the handshake era that restarts: its first session is gone,
+/// and it answers 404 to a request that carries it.
+struct Forgetful {
+    sessions: std::sync::atomic::AtomicUsize,
+    restarted: std::sync::atomic::AtomicBool,
+}
+
+impl wiremock::Respond for Forgetful {
+    fn respond(&self, request: &wiremock::Request) -> ResponseTemplate {
+        use std::sync::atomic::Ordering;
+        let body: Value = serde_json::from_slice(&request.body).unwrap();
+        let session = request
+            .headers
+            .get("mcp-session-id")
+            .and_then(|v| v.to_str().ok())
+            .map(String::from);
+        let answer = |result: Value| {
+            ResponseTemplate::new(200)
+                .set_body_json(json!({"jsonrpc": "2.0", "id": body["id"], "result": result}))
+        };
+        match body["method"].as_str() {
+            Some("initialize") => {
+                let n = self.sessions.fetch_add(1, Ordering::SeqCst) + 1;
+                answer(json!({"protocolVersion": "2025-11-25", "capabilities": {"tools": {}}}))
+                    .insert_header("mcp-session-id", format!("s{n}").as_str())
+            }
+            Some("notifications/initialized") => ResponseTemplate::new(202),
+            Some("tools/list") => answer(tool_list(&["lookup"])),
+            Some("tools/call") if session.as_deref() == Some("s1")
+                && self.restarted.load(Ordering::SeqCst) =>
+            {
+                ResponseTemplate::new(404)
+            }
+            Some("tools/call") => answer(json!({"content": [{"type": "text",
+                "text": format!("answered in {}", session.unwrap_or_default())}]})),
+            _ => ResponseTemplate::new(400),
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_server_that_forgot_the_session_gets_a_new_one_and_the_call_again() {
+    let server = MockServer::start().await;
+    let forgetful = std::sync::Arc::new(Forgetful {
+        sessions: Default::default(),
+        restarted: Default::default(),
+    });
+    struct Shared(std::sync::Arc<Forgetful>);
+    impl wiremock::Respond for Shared {
+        fn respond(&self, request: &wiremock::Request) -> ResponseTemplate {
+            self.0.respond(request)
+        }
+    }
+    Mock::given(method("POST"))
+        .respond_with(Shared(forgetful.clone()))
+        .mount(&server)
+        .await;
+    let client = McpClient::connect(
+        "old",
+        Transport::Http {
+            url: server.uri(),
+            token: None,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        client.call("lookup", json!({})).await,
+        ToolOutcome::Ok(json!("answered in s1"))
+    );
+    forgetful
+        .restarted
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    assert_eq!(
+        client.call("lookup", json!({})).await,
+        ToolOutcome::Ok(json!("answered in s2"))
     );
 }
 

@@ -425,7 +425,7 @@ async fn changing_the_model_resumes_the_session_and_can_hand_it_to_another_provi
     let server = wiremock::MockServer::start().await;
     wiremock::Mock::given(wiremock::matchers::method("POST"))
         .respond_with(wiremock::ResponseTemplate::new(200).set_body_string(
-            "data: {\"choices\":[{\"delta\":{\"content\":\"Still 2291.\"}}]}\n\ndata: [DONE]\n\n",
+            "data: {\"choices\":[{\"delta\":{\"content\":\"Still 2291.\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
         ))
         .mount(&server)
         .await;
@@ -452,7 +452,7 @@ async fn moving_to_claude_code_passes_the_previous_conversation_once() {
     let server = wiremock::MockServer::start().await;
     wiremock::Mock::given(wiremock::matchers::method("POST"))
         .respond_with(wiremock::ResponseTemplate::new(200).set_body_string(
-            "data: {\"choices\":[{\"delta\":{\"content\":\"Invoice 2291.\"}}]}\n\ndata: [DONE]\n\n",
+            "data: {\"choices\":[{\"delta\":{\"content\":\"Invoice 2291.\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
         ))
         .mount(&server)
         .await;

@@ -174,7 +174,7 @@ pub async fn serve(dir: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridg
     std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
     tracing::debug!(socket = %socket.display(), "tool bridge listening");
     let owner = transport::owner(&socket)?;
-    let task = tokio::spawn(accept_loop(listener, host, owner));
+    let task = tokio::spawn(accept_loop(listener, host, owner, None));
     Ok(Bridge {
         socket,
         dir: private,
@@ -254,7 +254,7 @@ pub async fn serve_standing(socket: &Path, host: Arc<dyn ToolHost>) -> std::io::
     #[cfg(unix)]
     std::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600))?;
     let owner = transport::owner(socket)?;
-    let task = tokio::spawn(accept_loop(listener, host, owner));
+    let task = tokio::spawn(accept_loop(listener, host, owner, Some(CALL)));
     Ok(Bridge {
         socket: socket.to_path_buf(),
         dir,
@@ -301,9 +301,11 @@ async fn accept_loop(
     mut listener: transport::Listener,
     host: Arc<dyn ToolHost>,
     owner: transport::Owner,
+    limit: Option<std::time::Duration>,
 ) {
     // Dropping the set when the task is aborted ends every open connection.
     let mut connections = JoinSet::new();
+    let mut failures = 0;
     loop {
         tokio::select! {
             accepted = transport::accept(&mut listener) => match accepted {
@@ -311,12 +313,20 @@ async fn accept_loop(
                     tracing::warn!("tool bridge is full, so it refused a connection");
                 }
                 Ok(stream) if transport::trusted(&stream, owner) => {
-                    connections.spawn(serve_connection(stream, host.clone()));
+                    failures = 0;
+                    connections.spawn(serve_connection(stream, host.clone(), limit));
                 }
                 Ok(_) => tracing::warn!("tool bridge refused a connection from another user"),
+                // A moment without file handles passes; only a listener that
+                // keeps failing is gone for good.
                 Err(e) => {
-                    tracing::warn!("tool bridge stopped accepting: {e}");
-                    return;
+                    failures += 1;
+                    if give_up(failures) {
+                        tracing::warn!("tool bridge stopped accepting: {e}");
+                        return;
+                    }
+                    tracing::warn!("tool bridge could not accept a connection: {e}");
+                    tokio::time::sleep(ACCEPT_RETRY).await;
                 }
             },
             Some(_) = connections.join_next(), if !connections.is_empty() => {}
@@ -324,7 +334,7 @@ async fn accept_loop(
     }
 }
 
-async fn serve_connection<S>(stream: S, host: Arc<dyn ToolHost>)
+async fn serve_connection<S>(stream: S, host: Arc<dyn ToolHost>, limit: Option<std::time::Duration>)
 where
     S: AsyncRead + AsyncWrite + Unpin,
 {
@@ -335,7 +345,7 @@ where
         if line.trim().is_empty() {
             continue;
         }
-        let reply = answer(&line, &host).await;
+        let reply = answer(&line, &host, limit).await;
         let mut out = reply.to_string();
         out.push('\n');
         if write.write_all(out.as_bytes()).await.is_err() {
@@ -347,7 +357,18 @@ where
 /// How long a connection may stay silent before it is closed.
 const IDLE: std::time::Duration = std::time::Duration::from_secs(120);
 
-/// How long one tool call may run before the caller is told it took too long.
+/// How many accepts in a row may fail before the listener is given up on.
+const MOST_ACCEPT_FAILURES: u32 = 20;
+
+fn give_up(failures: u32) -> bool {
+    failures >= MOST_ACCEPT_FAILURES
+}
+
+/// How long to wait after a failed accept.
+const ACCEPT_RETRY: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// How long a call from an outside app may run before its caller is told
+/// it took too long. The assistant's own bridge has no limit: Stop ends it.
 const CALL: std::time::Duration = std::time::Duration::from_secs(300);
 
 /// The most connections served at once. A relay opens one per call, so
@@ -380,7 +401,7 @@ async fn read_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> std::io::Result<O
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 
-async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
+async fn answer(line: &str, host: &Arc<dyn ToolHost>, limit: Option<std::time::Duration>) -> Value {
     let request: Value = match serde_json::from_str(line) {
         Ok(request) => request,
         Err(e) => return json!({"id": null, "error": format!("bad request: {e}")}),
@@ -396,11 +417,17 @@ async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
                 Value::Null => json!({}),
                 input => input.clone(),
             };
-            match tokio::time::timeout(CALL, host.call(name.to_string(), input)).await {
-                Ok(ToolOutcome::File(file)) => json!({"id": id, "file": file}),
-                Ok(ToolOutcome::Ok(result)) => json!({"id": id, "result": result}),
-                Ok(ToolOutcome::Err(error)) => json!({"id": id, "error": error}),
-                Err(_) => json!({"id": id, "error": "the tool took too long"}),
+            let call = host.call(name.to_string(), input);
+            let outcome = match limit {
+                Some(limit) => tokio::time::timeout(limit, call)
+                    .await
+                    .unwrap_or_else(|_| ToolOutcome::Err("the tool took too long".into())),
+                None => call.await,
+            };
+            match outcome {
+                ToolOutcome::File(file) => json!({"id": id, "file": file}),
+                ToolOutcome::Ok(result) => json!({"id": id, "result": result}),
+                ToolOutcome::Err(error) => json!({"id": id, "error": error}),
             }
         }
         _ => json!({"id": id, "error": "unknown method"}),
@@ -609,7 +636,7 @@ mod tests {
             }
         }
         let (mut client, server) = tokio::io::duplex(4096);
-        let served = tokio::spawn(super::serve_connection(server, Arc::new(Stuck)));
+        let served = tokio::spawn(super::serve_connection(server, Arc::new(Stuck), Some(super::CALL)));
         client
             .write_all(b"{\"id\":1,\"method\":\"call\",\"name\":\"x\"}\n")
             .await
@@ -620,6 +647,50 @@ mod tests {
         // Now silent: the server hangs up after the idle time.
         assert_eq!(lines.next_line().await.unwrap(), None);
         served.await.unwrap();
+    }
+
+    /// The assistant's own bridge has no limit on a call: a question waits
+    /// for a person, and Stop is what ends it.
+    #[tokio::test(start_paused = true)]
+    async fn a_call_that_answers_after_the_outside_limit_still_answers_on_the_assistants_bridge() {
+        use std::sync::Arc;
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+        struct Slow;
+        impl crate::ToolHost for Slow {
+            fn specs(&self) -> Vec<crate::ToolSpec> {
+                Vec::new()
+            }
+            fn call(
+                &self,
+                _: String,
+                _: serde_json::Value,
+            ) -> crate::BoxFuture<crate::ToolOutcome> {
+                Box::pin(async {
+                    tokio::time::sleep(std::time::Duration::from_secs(400)).await;
+                    crate::ToolOutcome::Ok(serde_json::json!("done"))
+                })
+            }
+        }
+        let (mut client, server) = tokio::io::duplex(4096);
+        tokio::spawn(super::serve_connection(server, Arc::new(Slow), None));
+        client
+            .write_all(b"{\"id\":1,\"method\":\"call\",\"name\":\"x\"}\n")
+            .await
+            .unwrap();
+        let reply = BufReader::new(&mut client)
+            .lines()
+            .next_line()
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(reply.contains("done"), "{reply}");
+    }
+
+    #[test]
+    fn a_listener_is_given_up_only_after_many_failures_in_a_row() {
+        assert!(!super::give_up(1));
+        assert!(super::give_up(super::MOST_ACCEPT_FAILURES));
     }
 
     #[test]
