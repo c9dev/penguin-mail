@@ -41,7 +41,7 @@ pub fn list(actions: &[MessageAction]) {
     SECTION.with(|section| {
         section.remove_all();
         for action in actions.iter().filter(|a| listed(a)) {
-            let item = gio::MenuItem::new(Some(&action.name), None);
+            let item = gio::MenuItem::new(Some(&menu_label(&action.name)), None);
             item.set_action_and_target_value(
                 Some("win.run-action"),
                 Some(&action.name.to_variant()),
@@ -86,12 +86,18 @@ pub fn trouble(name: &str, outcome: &Outcome) -> Option<String> {
     })
 }
 
+/// `name` as a menu shows it: GTK reads `_` in a menu label as the mark of
+/// a shortcut key, so each one is doubled to show as itself.
+fn menu_label(name: &str) -> String {
+    name.replace('_', "__")
+}
+
 /// The items for one message's menu: each action, carrying its name and
 /// the message id.
 pub fn for_message(actions: &[MessageAction], message_id: &str) -> gio::Menu {
     let section = gio::Menu::new();
     for action in actions.iter().filter(|a| listed(a)) {
-        let item = gio::MenuItem::new(Some(&action.name), None);
+        let item = gio::MenuItem::new(Some(&menu_label(&action.name)), None);
         item.set_action_and_target_value(
             Some("win.message-run-action"),
             Some(&(action.name.as_str(), message_id).to_variant()),
@@ -332,11 +338,10 @@ fn asked_for(reply: &Reply) -> Vec<String> {
     asked
 }
 
-/// Hands the newest message of the conversation open in the main window
-/// to `action` as a test, and says in `toasts` how it went. Nothing the
+/// Runs `action` as Send Test Message does, on the newest message of the
+/// conversation open in the main window, and puts what came of it in
+/// `answer`, in full: a toast would cut a long answer short. Nothing the
 /// program answers is carried out.
-/// Runs `action` as Send Test Message does, and puts what came of it in
-/// `answer`, in full: a toast would cut a long answer short.
 fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
     answer.set_visible(true);
     let Some(target) = app.window().and_then(|window| window.viewed()) else {
@@ -393,6 +398,12 @@ fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
         };
         if let Some(answer) = answer.upgrade() {
             answer.set_label(&words);
+            // A screen reader hears nothing of a label that changes on
+            // its own. The window says it: GTK sends nothing for an
+            // announcement made on the label itself.
+            if let Some(root) = answer.root() {
+                root.announce(&words, gtk::AccessibleAnnouncementPriority::Medium);
+            }
         }
     });
 }

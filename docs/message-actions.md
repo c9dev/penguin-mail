@@ -82,6 +82,11 @@ Its headers come as variables, so a short script need not read MIME:
 | `PENGUIN_MAIL_ACCOUNT` | The address of the account the message is in |
 | `PENGUIN_MAIL_MAILBOX` | The mailbox it was picked from, as the window names it, or empty for Send Test Message |
 
+A variable holds at most 16 KB. A longer one, such as the recipients of
+a message sent to thousands of people, is cut after the last whole
+recipient that fits, since the system would refuse to start the program
+otherwise. The payload keeps the full value.
+
 Standard input carries the same facts as one JSON object, the payload,
 the way a webhook's body does. A program can read it instead of the
 variables:
@@ -116,15 +121,19 @@ noted in the log. A reply reads like this:
 | --- | --- |
 | `version` | The format of the reply. This is version 1. |
 | `toast` | Words for the toast, shown as plain text and cut at 200 characters. |
-| `label` | Adds the label with this name, on an account that has labels. A label that does not exist is skipped. |
-| `remove_label` | Takes the label with this name off the message. |
+| `label` | Adds the label with this name, on an account that has labels. A label that does not exist is skipped, and a toast names it. |
+| `remove_label` | Takes the label with this name off the message. A label that does not exist is skipped, and a toast names it. |
 | `flag` | Flags the message in `red`, `orange`, `yellow`, `green`, `blue`, `purple` or `gray`. `none` takes the flag off. |
 | `mark_read` | `true` marks the message read, `false` unread. |
 | `draft_reply` | Opens a reply to the sender with this text (Markdown) above the quote. You read it, change it and send it. Penguin Mail never sends it for you. |
 | `junk` | `true` moves the message to Junk, `false` takes it back out. |
-| `move` | Moves the message to the folder with this name. On an account with labels, it adds the label and takes the message out of the mailbox you picked it from. A folder that does not exist is skipped. |
+| `move` | Moves the message to the folder with this name. On an account with labels, it adds the label and takes the message out of the mailbox you picked it from. A folder that does not exist is skipped, and a toast names it. |
 | `remind` | Archives the conversation and brings it back to the inbox at this time, such as `2030-05-17T09:00` in local time or with an offset. A time in the past is skipped. |
 | `archive` | `true` archives the message. |
+
+A label or folder inside another is named by its full path, such as
+`Work/Cases`, not by the last part the sidebar shows. Case does not
+matter.
 
 Every key is optional. The changes apply to what the action ran on: the
 conversation, or from a message's own menu that one message. Each is

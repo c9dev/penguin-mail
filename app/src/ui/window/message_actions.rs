@@ -178,7 +178,7 @@ impl MainWindow {
                 let said = reply.toast.is_some();
                 // A change says so in its own toast, with Undo. Only a run
                 // that changed nothing and said nothing needs these words.
-                if !self.follow_up(view, handed, reply) && !said {
+                if !self.follow_up(view, name, handed, reply) && !said {
                     self.toast(&fill(&gettext("{action} is done"), &[("action", name)]));
                 }
             }
@@ -191,12 +191,13 @@ impl MainWindow {
     }
 
     /// Carries out what a reply asks for on the message it answered, each
-    /// as the press the matching button makes. A label or folder the
-    /// account does not have is left out with a line in the log.
-    /// Makes the changes `reply` asks for, and says whether it made any.
+    /// as the press the matching button makes, and says whether any of
+    /// them changed something. A label or folder the account does not have
+    /// is left out, and a toast names it.
     fn follow_up(
         self: &Rc<Self>,
         view: &Rc<ConversationView>,
+        action: &str,
         handed: Handed,
         reply: Reply,
     ) -> bool {
@@ -217,24 +218,23 @@ impl MainWindow {
             }
         }
         let mut presses = Vec::new();
-        if let Some(name) = &reply.label {
-            match self
-                .label_named(target.account_id, name)
+        // The names the account has no label or folder for.
+        let mut missing = Vec::new();
+        let label_of = |name: &str| {
+            self.label_named(target.account_id, name)
                 .filter(|_| self.offers(target.account_id).labels)
-            {
+        };
+        if let Some(name) = &reply.label {
+            match label_of(name) {
                 Some(label) => presses.push(Press::Label(TriageAction::AddLabel(label.id))),
-                None => tracing::warn!(
-                    label = %name,
-                    "a message action asked for a label this account has not got"
-                ),
+                None => missing.push(name.as_str()),
             }
         }
-        if let Some(name) = &reply.remove_label
-            && let Some(label) = self
-                .label_named(target.account_id, name)
-                .filter(|_| self.offers(target.account_id).labels)
-        {
-            presses.push(Press::Label(TriageAction::RemoveLabel(label.id)));
+        if let Some(name) = &reply.remove_label {
+            match label_of(name) {
+                Some(label) => presses.push(Press::Label(TriageAction::RemoveLabel(label.id))),
+                None => missing.push(name.as_str()),
+            }
         }
         if let Some(color) = reply.flag {
             presses.push(Press::Flag(color));
@@ -264,10 +264,7 @@ impl MainWindow {
                     &shown_name(&label.name),
                     false,
                 )),
-                None => tracing::warn!(
-                    folder = %name,
-                    "a message action asked for a folder this account has not got"
-                ),
+                None => missing.push(name),
             },
             Some(Destination::Later(at)) => presses.push(Press::Remind {
                 at,
@@ -275,7 +272,14 @@ impl MainWindow {
             }),
             Some(Destination::Archive) => presses.push(Press::Button(Button::Archive)),
         }
-        let changed = drafted || !presses.is_empty();
+        for name in missing {
+            tracing::warn!(%name, "a message action asked for a label or folder the account has not got");
+            self.toast(&fill(
+                &gettext("{action} found no label or folder named “{name}”"),
+                &[("action", action), ("name", name)],
+            ));
+        }
+        let mut changed = drafted;
         for press in presses {
             // Read again for each press: the one before may have moved the
             // reader to another conversation.
@@ -302,7 +306,9 @@ impl MainWindow {
                 muted: false,
                 mailbox: from.clone(),
             };
-            self.press_on(view, reach, scope, press);
+            // A press can be refused, such as a move the account cannot
+            // make, and then it changed nothing.
+            changed |= self.press_on(view, reach, scope, press);
         }
         changed
     }

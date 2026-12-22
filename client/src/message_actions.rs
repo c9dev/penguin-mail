@@ -144,7 +144,7 @@ impl Facts {
         .into_iter()
         // A variable cannot hold a NUL, and one in a header would stop
         // the program from starting at all.
-        .map(|(name, value)| (name, value.replace('\0', "")))
+        .map(|(name, value)| (name, cut_variable(value.replace('\0', ""))))
         .collect()
     }
 }
@@ -171,6 +171,26 @@ impl Facts {
         })
         .to_string()
     }
+}
+
+/// The most a variable holds. Linux refuses to start a program with one
+/// over 128 KB and Windows takes 32,767 characters, so a message with
+/// thousands of recipients would not start at all. The payload on
+/// standard input keeps the full value.
+const VARIABLE_BYTES: usize = 16 * 1024;
+
+/// `value` cut to `VARIABLE_BYTES`, after the last whole recipient when it
+/// is a list of them.
+fn cut_variable(value: String) -> String {
+    if value.len() <= VARIABLE_BYTES {
+        return value;
+    }
+    let mut end = VARIABLE_BYTES;
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    let kept = &value[..end];
+    kept[..kept.rfind(", ").unwrap_or(end)].to_string()
 }
 
 /// An address as a header writes it: `Ana <ana@example.com>`.
@@ -285,7 +305,8 @@ pub fn stop_all() {
 /// Ends the program `id` and the processes it started.
 #[cfg(unix)]
 fn kill(id: u32) {
-    let Ok(group) = i32::try_from(id) else {
+    // 0 would reach this app's own group.
+    let Ok(group @ 1..) = i32::try_from(id) else {
         return;
     };
     // SAFETY: `kill` takes no pointers. The program leads a group of its
@@ -299,6 +320,9 @@ fn kill(id: u32) {
 #[cfg(windows)]
 fn kill(id: u32) {
     use std::os::windows::process::CommandExt;
+    if id == 0 {
+        return;
+    }
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let ended = std::process::Command::new("taskkill")
         .args(["/T", "/F", "/PID", &id.to_string()])
@@ -341,18 +365,24 @@ pub async fn run(
         Ok(file) => file,
         Err(err) => return Outcome::NotStarted(err.to_string()),
     };
-    let mut command = tokio::process::Command::new(&action.command);
-    command
-        .args(arguments(action, &file.path))
-        .envs(&action.env)
-        .envs(facts.environment(&file.path))
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
-    // A group of its own, so stopping it reaches what it started too.
-    #[cfg(unix)]
-    command.process_group(0);
+    let start = |program: &str| {
+        let mut command = tokio::process::Command::new(program);
+        command
+            .args(arguments(action, &file.path))
+            .envs(&action.env)
+            .envs(facts.environment(&file.path))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true);
+        // A group of its own, so stopping it reaches what it started too.
+        #[cfg(unix)]
+        command.process_group(0);
+        // No console window opens beside the app.
+        #[cfg(windows)]
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        command.spawn()
+    };
     let (mut child, id) = {
         // Held from the check to the entry, so `stop_all` either keeps the
         // program from starting or finds it in the list.
@@ -360,10 +390,21 @@ pub async fn run(
         if running.stops != leave.0 {
             return Outcome::Stopped;
         }
-        let child = match command.spawn() {
+        #[allow(unused_mut)]
+        let mut started = start(&action.command);
+        // Windows runs a `.cmd` or `.bat` script only by its full name.
+        #[cfg(windows)]
+        if matches!(&started, Err(err) if err.kind() == std::io::ErrorKind::NotFound)
+            && let Some(script) = mailrs_ai::mcp::script_for(&action.command)
+        {
+            started = start(&script);
+        }
+        let child = match started {
             Ok(child) => child,
             Err(err) => return Outcome::NotStarted(err.to_string()),
         };
+        // A program that has already ended has no id, and there is
+        // nothing left to stop.
         let id = child.id().unwrap_or_default();
         running.programs.push(Program {
             id,
@@ -751,6 +792,37 @@ mod tests {
     }
 
     #[test]
+    fn a_long_variable_is_cut_after_its_last_whole_recipient() {
+        let recipient = "Ana Lima <ana.lima@example.com>";
+        let many = vec![recipient; 10_000].join(", ");
+        let cut = cut_variable(many.clone());
+        assert!(cut.len() <= VARIABLE_BYTES);
+        assert!(cut.ends_with(recipient));
+        assert!(many.starts_with(&cut));
+        let short = "me@example.com".to_string();
+        assert_eq!(cut_variable(short.clone()), short);
+        // No separator to cut at, and a character across the limit.
+        let wide = "\u{e9}".repeat(VARIABLE_BYTES);
+        assert_eq!(cut_variable(wide).len(), VARIABLE_BYTES);
+    }
+
+    #[test]
+    fn a_huge_recipient_list_keeps_the_variable_short_and_the_payload_whole() {
+        let mut facts = facts();
+        facts.to = vec!["Ana Lima <ana.lima@example.com>"; 10_000].join(", ");
+        let file = Path::new("/tmp/m.eml");
+        let to = facts
+            .environment(file)
+            .into_iter()
+            .find(|(name, _)| *name == "PENGUIN_MAIL_TO")
+            .map(|(_, value)| value)
+            .unwrap();
+        assert!(to.len() <= VARIABLE_BYTES);
+        let payload: Value = serde_json::from_str(&facts.payload(file)).unwrap();
+        assert_eq!(payload["message"]["to"], facts.to.as_str());
+    }
+
+    #[test]
     fn the_facts_are_written_the_way_headers_write_them() {
         let facts = facts();
         assert_eq!(facts.message_id, "<kite@example.com>");
@@ -924,6 +996,39 @@ mod tests {
             let left: Vec<_> = std::fs::read_dir(folder.path()).unwrap().collect();
             assert!(left.is_empty(), "the message's file stays behind");
             outcome
+        }
+
+        #[test]
+        fn stopping_no_program_leaves_this_process_alone() {
+            // Id 0 is what a program that already ended reports. Sent on,
+            // it would reach this test's own process group.
+            kill(0);
+        }
+
+        #[tokio::test]
+        async fn a_message_to_thousands_of_recipients_still_starts_the_program() {
+            let _alone = ONE_AT_A_TIME.lock().await;
+            let folder = tempfile::tempdir().unwrap();
+            let script = r#"test ${#PENGUIN_MAIL_TO} -le 16384 \
+                && printf '{"toast": "%s"}' "$(wc -c)""#;
+            let action = action("sh", &["-c", script]);
+            let mut facts = facts();
+            // About 330 KB, over the 128 KB Linux takes in one variable.
+            facts.to = vec!["Ana Lima <ana.lima@example.com>"; 10_000].join(", ");
+            let outcome = run(
+                &action,
+                b"Subject: Kite plans\r\n\r\nHi",
+                &facts,
+                folder.path(),
+                Duration::from_secs(10),
+                Leave::now(),
+            )
+            .await;
+            let Outcome::Done(reply) = outcome else {
+                panic!("the program did not run: {outcome:?}");
+            };
+            let read: usize = reply.toast.unwrap().trim().parse().unwrap();
+            assert!(read > facts.to.len(), "the payload holds the full list");
         }
 
         #[tokio::test]

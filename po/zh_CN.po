@@ -690,7 +690,7 @@ msgstr "重试"
 #: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
-#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:468
+#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -1345,7 +1345,7 @@ msgstr "使用 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:127 app/src/ui/calendar/popover.rs:210
 #: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:328
-#: app/src/ui/message_actions.rs:214
+#: app/src/ui/message_actions.rs:220
 msgid "Edit"
 msgstr "编辑"
 
@@ -1355,7 +1355,7 @@ msgstr "编辑 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:224
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:3999
 msgid "Remove"
 msgstr "移除"
@@ -1403,7 +1403,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
 #: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:302
-#: app/src/ui/message_actions.rs:416 app/src/ui/smart_editor.rs:41
+#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1421,7 +1421,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "连接方式"
 
-#: app/src/ui/assistant_mcp_prefs.rs:280 app/src/ui/message_actions.rs:418
+#: app/src/ui/assistant_mcp_prefs.rs:280 app/src/ui/message_actions.rs:429
 msgid "Command Line"
 msgstr "命令行"
 
@@ -1442,7 +1442,7 @@ msgstr "测试"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
-#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:462
+#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:87 app/src/ui/smart_editor.rs:323
 #: app/src/ui/templates.rs:234 app/src/ui/vacation.rs:42
@@ -1451,7 +1451,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:464 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "添加"
@@ -1472,7 +1472,7 @@ msgstr "已有其他服务器使用此名称"
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "请输入以 http:// 或 https:// 开头的 URL"
 
-#: app/src/ui/assistant_mcp_prefs.rs:421 app/src/ui/message_actions.rs:510
+#: app/src/ui/assistant_mcp_prefs.rs:421 app/src/ui/message_actions.rs:521
 msgid "The command line does not read: {problem}"
 msgstr "无法解析命令行：{problem}"
 
@@ -6214,11 +6214,11 @@ msgstr "{action} 耗时过长，已停止"
 msgid "Could not start {action}: {reason}"
 msgstr "无法启动 {action}：{reason}"
 
-#: app/src/ui/message_actions.rs:107
+#: app/src/ui/message_actions.rs:113
 msgid "Message Actions"
 msgstr "邮件操作"
 
-#: app/src/ui/message_actions.rs:109
+#: app/src/ui/message_actions.rs:115
 msgid ""
 "Programs a message can be handed to from its menu. The program gets the "
 "message as an .eml file in place of %f, a JSON payload on its input, and its "
@@ -6229,7 +6229,7 @@ msgstr ""
 "收 JSON 负载，并在以 PENGUIN_MAIL_ 开头的变量中接收邮件头。加密邮件按收到时的"
 "原样交出，仍为加密状态。"
 
-#: app/src/ui/message_actions.rs:118
+#: app/src/ui/message_actions.rs:124
 msgid ""
 "Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
 "your computer. Install Penguin Mail another way to use message actions."
@@ -6237,105 +6237,105 @@ msgstr ""
 "此软件包中已关闭：{sandbox} 不允许 Penguin Mail 启动您计算机上的程序。要使用"
 "邮件操作，请以其他方式安装 Penguin Mail。"
 
-#: app/src/ui/message_actions.rs:129 app/src/ui/message_actions.rs:131
-#: app/src/ui/message_actions.rs:482
+#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
+#: app/src/ui/message_actions.rs:493
 msgid "Add Action"
 msgstr "添加操作"
 
-#: app/src/ui/message_actions.rs:188
+#: app/src/ui/message_actions.rs:194
 msgid "Turn {action} On or Off"
 msgstr "开启或关闭 {action}"
 
-#: app/src/ui/message_actions.rs:218
+#: app/src/ui/message_actions.rs:224
 msgid "Edit {action}"
 msgstr "编辑 {action}"
 
-#: app/src/ui/message_actions.rs:228
+#: app/src/ui/message_actions.rs:234
 msgid "Remove {action}"
 msgstr "移除 {action}"
 
-#: app/src/ui/message_actions.rs:276
+#: app/src/ui/message_actions.rs:282
 msgid "It worked and asked for nothing"
 msgstr "运行成功，未提出请求"
 
-#: app/src/ui/message_actions.rs:277
+#: app/src/ui/message_actions.rs:283
 msgid "It worked and said: {said}"
 msgstr "运行成功，回复：{said}"
 
-#: app/src/ui/message_actions.rs:279
+#: app/src/ui/message_actions.rs:285
 msgid "It worked and asked for: {changes}"
 msgstr "运行成功，请求：{changes}"
 
-#: app/src/ui/message_actions.rs:283
+#: app/src/ui/message_actions.rs:289
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "运行成功，回复：{said}。请求：{changes}"
 
-#: app/src/ui/message_actions.rs:293
+#: app/src/ui/message_actions.rs:299
 msgid "label {label}"
 msgstr "标签 {label}"
 
-#: app/src/ui/message_actions.rs:297
+#: app/src/ui/message_actions.rs:303
 msgid "take off label {label}"
 msgstr "移除标签 {label}"
 
-#: app/src/ui/message_actions.rs:303
+#: app/src/ui/message_actions.rs:309
 msgid "{color} flag"
 msgstr "{color}旗标"
 
-#: app/src/ui/message_actions.rs:305
+#: app/src/ui/message_actions.rs:311
 msgid "take off the flag"
 msgstr "移除旗标"
 
-#: app/src/ui/message_actions.rs:309
+#: app/src/ui/message_actions.rs:315
 msgid "mark read"
 msgstr "标为已读"
 
-#: app/src/ui/message_actions.rs:310
+#: app/src/ui/message_actions.rs:316
 msgid "mark unread"
 msgstr "标为未读"
 
-#: app/src/ui/message_actions.rs:314
+#: app/src/ui/message_actions.rs:320
 msgid "draft a reply"
 msgstr "起草回复"
 
-#: app/src/ui/message_actions.rs:317
+#: app/src/ui/message_actions.rs:323
 msgid "mark as junk"
 msgstr "标记为垃圾邮件"
 
-#: app/src/ui/message_actions.rs:318
+#: app/src/ui/message_actions.rs:324
 msgid "mark as not junk"
 msgstr "标记为非垃圾邮件"
 
-#: app/src/ui/message_actions.rs:320
+#: app/src/ui/message_actions.rs:326
 msgid "move to {folder}"
 msgstr "移动到 {folder}"
 
-#: app/src/ui/message_actions.rs:323
+#: app/src/ui/message_actions.rs:329
 msgid "remind you {when}"
 msgstr "{when}提醒您"
 
-#: app/src/ui/message_actions.rs:329
+#: app/src/ui/message_actions.rs:335
 msgid "archive"
 msgstr "归档"
 
-#: app/src/ui/message_actions.rs:344
+#: app/src/ui/message_actions.rs:349
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr "请先在窗口中打开一个会话，以便用其最新邮件测试"
 
-#: app/src/ui/message_actions.rs:356
+#: app/src/ui/message_actions.rs:361
 msgid "Testing {action}…"
 msgstr "正在测试 {action}…"
 
-#: app/src/ui/message_actions.rs:377
+#: app/src/ui/message_actions.rs:382
 msgid "the message is gone"
 msgstr "邮件已不存在"
 
-#: app/src/ui/message_actions.rs:389
+#: app/src/ui/message_actions.rs:394
 msgid "Could not run {action}: {reason}"
 msgstr "无法运行 {action}：{reason}"
 
-#: app/src/ui/message_actions.rs:411
+#: app/src/ui/message_actions.rs:422
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -6344,7 +6344,7 @@ msgstr ""
 "命令在本机运行，不经过 shell，例如 file-message --to support %f。在前面写 "
 "NAME=value 设置环境变量。退出状态 0 表示成功。"
 
-#: app/src/ui/message_actions.rs:427
+#: app/src/ui/message_actions.rs:438
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -6352,23 +6352,23 @@ msgstr ""
 "以 test 事件将打开会话中的最新邮件交给程序，并显示它的回复。不会执行它请求的"
 "任何操作。"
 
-#: app/src/ui/message_actions.rs:432
+#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "发送测试邮件"
 
-#: app/src/ui/message_actions.rs:444
+#: app/src/ui/message_actions.rs:455
 msgid "Test Result"
 msgstr "测试结果"
 
-#: app/src/ui/message_actions.rs:480
+#: app/src/ui/message_actions.rs:491
 msgid "Edit Action"
 msgstr "编辑操作"
 
-#: app/src/ui/message_actions.rs:497
+#: app/src/ui/message_actions.rs:508
 msgid "Give the action a name"
 msgstr "请为操作命名"
 
-#: app/src/ui/message_actions.rs:506
+#: app/src/ui/message_actions.rs:517
 msgid "Another action has that name"
 msgstr "已有其他操作使用此名称"
 
@@ -10082,7 +10082,11 @@ msgstr "正在运行 {action}…"
 msgid "{action} is done"
 msgstr "{action} 已完成"
 
-#: app/src/ui/window/message_actions.rs:365
+#: app/src/ui/window/message_actions.rs:278
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} 找不到名为「{name}」的标签或文件夹"
+
+#: app/src/ui/window/message_actions.rs:371
 msgid "Could not open the reply: {reason}"
 msgstr "无法打开回复：{reason}"
 

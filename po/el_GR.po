@@ -727,7 +727,7 @@ msgstr "Δοκιμή ξανά"
 #: app/src/ui/composer/mod.rs:3708 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
-#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:468
+#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -1406,7 +1406,7 @@ msgstr "Χρήση του {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:127 app/src/ui/calendar/popover.rs:210
 #: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:328
-#: app/src/ui/message_actions.rs:214
+#: app/src/ui/message_actions.rs:220
 msgid "Edit"
 msgstr "Επεξεργασία"
 
@@ -1416,7 +1416,7 @@ msgstr "Επεξεργασία του {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2841 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:224
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:3999
 msgid "Remove"
 msgstr "Αφαίρεση"
@@ -1466,7 +1466,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:432
 #: app/src/ui/composer/mod.rs:3703 app/src/ui/contacts/editor.rs:302
-#: app/src/ui/message_actions.rs:416 app/src/ui/smart_editor.rs:41
+#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1484,7 +1484,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Σύνδεση με"
 
-#: app/src/ui/assistant_mcp_prefs.rs:280 app/src/ui/message_actions.rs:418
+#: app/src/ui/assistant_mcp_prefs.rs:280 app/src/ui/message_actions.rs:429
 msgid "Command Line"
 msgstr "Γραμμή εντολών"
 
@@ -1505,7 +1505,7 @@ msgstr "Δοκιμή"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3708
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
-#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:462
+#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:87 app/src/ui/smart_editor.rs:323
 #: app/src/ui/templates.rs:234 app/src/ui/vacation.rs:42
@@ -1514,7 +1514,7 @@ msgid "Save"
 msgstr "Αποθήκευση"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:464 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "Προσθήκη"
@@ -1535,7 +1535,7 @@ msgstr "Υπάρχει ήδη άλλος διακομιστής με αυτό τ
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "Εισαγάγετε ένα URL που αρχίζει με http:// ή https://"
 
-#: app/src/ui/assistant_mcp_prefs.rs:421 app/src/ui/message_actions.rs:510
+#: app/src/ui/assistant_mcp_prefs.rs:421 app/src/ui/message_actions.rs:521
 msgid "The command line does not read: {problem}"
 msgstr "Η γραμμή εντολών δεν είναι έγκυρη: {problem}"
 
@@ -6523,11 +6523,11 @@ msgstr "Η ενέργεια «{action}» άργησε πολύ και διακό
 msgid "Could not start {action}: {reason}"
 msgstr "Δεν ήταν δυνατή η έναρξη της ενέργειας «{action}»: {reason}"
 
-#: app/src/ui/message_actions.rs:107
+#: app/src/ui/message_actions.rs:113
 msgid "Message Actions"
 msgstr "Ενέργειες μηνυμάτων"
 
-#: app/src/ui/message_actions.rs:109
+#: app/src/ui/message_actions.rs:115
 msgid ""
 "Programs a message can be handed to from its menu. The program gets the "
 "message as an .eml file in place of %f, a JSON payload on its input, and its "
@@ -6540,7 +6540,7 @@ msgstr ""
 "PENGUIN_MAIL_. Ένα κρυπτογραφημένο μήνυμα παραδίδεται όπως έφτασε, ακόμη "
 "κρυπτογραφημένο."
 
-#: app/src/ui/message_actions.rs:118
+#: app/src/ui/message_actions.rs:124
 msgid ""
 "Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
 "your computer. Install Penguin Mail another way to use message actions."
@@ -6549,106 +6549,106 @@ msgstr ""
 "ξεκινά προγράμματα στον υπολογιστή σας. Εγκαταστήστε το Penguin Mail με "
 "άλλον τρόπο για να χρησιμοποιήσετε τις ενέργειες μηνυμάτων."
 
-#: app/src/ui/message_actions.rs:129 app/src/ui/message_actions.rs:131
-#: app/src/ui/message_actions.rs:482
+#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
+#: app/src/ui/message_actions.rs:493
 msgid "Add Action"
 msgstr "Προσθήκη ενέργειας"
 
-#: app/src/ui/message_actions.rs:188
+#: app/src/ui/message_actions.rs:194
 msgid "Turn {action} On or Off"
 msgstr "Ενεργοποίηση ή απενεργοποίηση του {action}"
 
-#: app/src/ui/message_actions.rs:218
+#: app/src/ui/message_actions.rs:224
 msgid "Edit {action}"
 msgstr "Επεξεργασία «{action}»"
 
-#: app/src/ui/message_actions.rs:228
+#: app/src/ui/message_actions.rs:234
 msgid "Remove {action}"
 msgstr "Αφαίρεση «{action}»"
 
-#: app/src/ui/message_actions.rs:276
+#: app/src/ui/message_actions.rs:282
 msgid "It worked and asked for nothing"
 msgstr "Λειτούργησε και δεν ζήτησε τίποτα"
 
-#: app/src/ui/message_actions.rs:277
+#: app/src/ui/message_actions.rs:283
 msgid "It worked and said: {said}"
 msgstr "Λειτούργησε και είπε: {said}"
 
-#: app/src/ui/message_actions.rs:279
+#: app/src/ui/message_actions.rs:285
 msgid "It worked and asked for: {changes}"
 msgstr "Λειτούργησε και ζήτησε: {changes}"
 
-#: app/src/ui/message_actions.rs:283
+#: app/src/ui/message_actions.rs:289
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "Λειτούργησε και είπε: {said}. Ζήτησε: {changes}"
 
-#: app/src/ui/message_actions.rs:293
+#: app/src/ui/message_actions.rs:299
 msgid "label {label}"
 msgstr "ετικέτα {label}"
 
-#: app/src/ui/message_actions.rs:297
+#: app/src/ui/message_actions.rs:303
 msgid "take off label {label}"
 msgstr "αφαίρεση ετικέτας {label}"
 
-#: app/src/ui/message_actions.rs:303
+#: app/src/ui/message_actions.rs:309
 msgid "{color} flag"
 msgstr "σημαία {color}"
 
-#: app/src/ui/message_actions.rs:305
+#: app/src/ui/message_actions.rs:311
 msgid "take off the flag"
 msgstr "αφαίρεση σημαίας"
 
-#: app/src/ui/message_actions.rs:309
+#: app/src/ui/message_actions.rs:315
 msgid "mark read"
 msgstr "σήμανση ως αναγνωσμένο"
 
-#: app/src/ui/message_actions.rs:310
+#: app/src/ui/message_actions.rs:316
 msgid "mark unread"
 msgstr "σήμανση ως μη αναγνωσμένο"
 
-#: app/src/ui/message_actions.rs:314
+#: app/src/ui/message_actions.rs:320
 msgid "draft a reply"
 msgstr "πρόχειρο απάντησης"
 
-#: app/src/ui/message_actions.rs:317
+#: app/src/ui/message_actions.rs:323
 msgid "mark as junk"
 msgstr "σήμανση ως ανεπιθύμητο"
 
-#: app/src/ui/message_actions.rs:318
+#: app/src/ui/message_actions.rs:324
 msgid "mark as not junk"
 msgstr "σήμανση ως μη ανεπιθύμητο"
 
-#: app/src/ui/message_actions.rs:320
+#: app/src/ui/message_actions.rs:326
 msgid "move to {folder}"
 msgstr "μετακίνηση στο {folder}"
 
-#: app/src/ui/message_actions.rs:323
+#: app/src/ui/message_actions.rs:329
 msgid "remind you {when}"
 msgstr "υπενθύμιση {when}"
 
-#: app/src/ui/message_actions.rs:329
+#: app/src/ui/message_actions.rs:335
 msgid "archive"
 msgstr "αρχειοθέτηση"
 
-#: app/src/ui/message_actions.rs:344
+#: app/src/ui/message_actions.rs:349
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr ""
 "Ανοίξτε πρώτα μια συνομιλία στο παράθυρο, για δοκιμή με το νεότερο μήνυμά της"
 
-#: app/src/ui/message_actions.rs:356
+#: app/src/ui/message_actions.rs:361
 msgid "Testing {action}…"
 msgstr "Δοκιμή του {action}…"
 
-#: app/src/ui/message_actions.rs:377
+#: app/src/ui/message_actions.rs:382
 msgid "the message is gone"
 msgstr "το μήνυμα δεν υπάρχει πια"
 
-#: app/src/ui/message_actions.rs:389
+#: app/src/ui/message_actions.rs:394
 msgid "Could not run {action}: {reason}"
 msgstr "Δεν ήταν δυνατή η εκτέλεση της ενέργειας «{action}»: {reason}"
 
-#: app/src/ui/message_actions.rs:411
+#: app/src/ui/message_actions.rs:422
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -6658,7 +6658,7 @@ msgstr ""
 "--to support %f. Βάλτε ΟΝΟΜΑ=τιμή μπροστά για το περιβάλλον. Κατάσταση "
 "εξόδου 0 σημαίνει επιτυχία."
 
-#: app/src/ui/message_actions.rs:427
+#: app/src/ui/message_actions.rs:438
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -6666,23 +6666,23 @@ msgstr ""
 "Παραδίδει στο πρόγραμμα το νεότερο μήνυμα της ανοιχτής συνομιλίας με το "
 "συμβάν test και δείχνει τι απάντησε. Τίποτα από όσα ζητά δεν γίνεται."
 
-#: app/src/ui/message_actions.rs:432
+#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Αποστολή δοκιμαστικού μηνύματος"
 
-#: app/src/ui/message_actions.rs:444
+#: app/src/ui/message_actions.rs:455
 msgid "Test Result"
 msgstr "Αποτέλεσμα δοκιμής"
 
-#: app/src/ui/message_actions.rs:480
+#: app/src/ui/message_actions.rs:491
 msgid "Edit Action"
 msgstr "Επεξεργασία ενέργειας"
 
-#: app/src/ui/message_actions.rs:497
+#: app/src/ui/message_actions.rs:508
 msgid "Give the action a name"
 msgstr "Δώστε ένα όνομα στην ενέργεια"
 
-#: app/src/ui/message_actions.rs:506
+#: app/src/ui/message_actions.rs:517
 msgid "Another action has that name"
 msgstr "Υπάρχει ήδη άλλη ενέργεια με αυτό το όνομα"
 
@@ -10611,7 +10611,11 @@ msgstr "Εκτέλεση «{action}»…"
 msgid "{action} is done"
 msgstr "Η ενέργεια «{action}» ολοκληρώθηκε"
 
-#: app/src/ui/window/message_actions.rs:365
+#: app/src/ui/window/message_actions.rs:278
+msgid "{action} found no label or folder named “{name}”"
+msgstr "Το {action} δεν βρήκε ετικέτα ή φάκελο με όνομα «{name}»"
+
+#: app/src/ui/window/message_actions.rs:371
 msgid "Could not open the reply: {reason}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της απάντησης: {reason}"
 
