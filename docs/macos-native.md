@@ -421,8 +421,6 @@ the strings of each, from `macos/parity.toml`.
 - **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
   token choice, the calendar app password and Use IMAP Instead; and the
   POP3 offer when a server has one. ffi has most of the parts. Medium.
-- **Calendar:** moving or resizing an event with Shift and the arrow keys,
-  which VoiceOver already announces. Small.
 - **Tags** for Outlook accounts. Medium.
 - **Seasonal Touches** (`ui/seasonal/`): the dressed-up penguin, the
   holiday scenes in the empty reading pane with the greeting, the season's
