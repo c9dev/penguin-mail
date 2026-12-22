@@ -750,6 +750,10 @@ impl<D: DavApi> CalendarService for CalDav<D> {
         )))
     }
 
+    async fn delete_file(&self, _file_id: &str) -> Result<(), BackendError> {
+        Err(BackendError::Unsupported)
+    }
+
     async fn move_event(
         &self,
         event: &model::Event,

@@ -16607,11 +16607,11 @@ msgstr "Thư này không yêu cầu xác nhận đã đọc."
 msgid "The server refused this request."
 msgstr "Máy chủ từ chối yêu cầu này."
 
-#: sync/src/account/writes.rs:825
+#: sync/src/account/writes.rs:830
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} đang bận. Vẫn đang xử lý {conversations}."
 
-#: sync/src/account/writes.rs:848
+#: sync/src/account/writes.rs:853
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -16619,7 +16619,7 @@ msgstr ""
 "{provider} đang bận nên “{action}” chưa thực hiện được cho {conversations}. "
 "Thử lại sau một lát."
 
-#: sync/src/account/writes.rs:857
+#: sync/src/account/writes.rs:862
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -16627,20 +16627,20 @@ msgstr ""
 "{provider} vẫn bận sau {waited} nên “{action}” chưa thực hiện được cho "
 "{conversations}."
 
-#: sync/src/account/writes.rs:864
+#: sync/src/account/writes.rs:869
 msgid "{action} failed: {reason}"
 msgstr "{action} thất bại: {reason}"
 
-#: sync/src/account/writes.rs:882
+#: sync/src/account/writes.rs:887
 msgid "a moment"
 msgstr "một lát"
 
-#: sync/src/account/writes.rs:884
+#: sync/src/account/writes.rs:889
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} giây"
 
-#: sync/src/account/writes.rs:889
+#: sync/src/account/writes.rs:894
 msgid "a minute"
 msgstr "một phút"
 
@@ -16701,23 +16701,23 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} sẽ nhận các nhãn mới."
 
-#: sync/src/calendar_copy.rs:1179
+#: sync/src/calendar_copy.rs:1202
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "lịch của tài khoản này đã chuyển sang máy chủ khác không có sự kiện này"
 
-#: sync/src/calendar_copy.rs:1365 sync/src/calendar_copy.rs:1506
-#: sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
+#: sync/src/calendar_copy.rs:1620
 msgid "deleted elsewhere"
 msgstr "đã xóa ở nơi khác"
 
-#: sync/src/calendar_copy.rs:1373
+#: sync/src/calendar_copy.rs:1430
 msgid "the calendar is gone"
 msgstr "lịch không còn tồn tại"
 
-#: sync/src/calendar_copy.rs:2400
+#: sync/src/calendar_copy.rs:2463
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17005,11 +17005,11 @@ msgstr "Lịch CalDAV không thể lưu tệp đính kèm."
 msgid "A CalDAV calendar has no files to share."
 msgstr "Lịch CalDAV không có tệp để chia sẻ."
 
-#: sync/src/services/caldav.rs:805
+#: sync/src/services/caldav.rs:809
 msgid "You are not a guest of this event."
 msgstr "Bạn không phải khách của sự kiện này."
 
-#: sync/src/services/caldav.rs:814
+#: sync/src/services/caldav.rs:818
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ CalDAV."
 
@@ -17089,7 +17089,7 @@ msgstr "Nhập mật khẩu cho tên người dùng đó."
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail chỉ truy cập máy chủ lịch và danh bạ qua HTTPS."
 
-#: sync/src/services/google/mod.rs:914
+#: sync/src/services/google/mod.rs:918
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Quy tắc Gmail không hỗ trợ điều kiện tên miền người gửi này."
 
@@ -17161,7 +17161,7 @@ msgstr "Penguin Mail không thể đính kèm tệp vào sự kiện trên lịc
 msgid "This JMAP calendar has no files to share."
 msgstr "Lịch JMAP này không có tệp để chia sẻ."
 
-#: sync/src/services/jmap/calendar.rs:1269
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ JMAP."
 
@@ -17281,23 +17281,23 @@ msgstr "Outlook không thể đính kèm tệp vào sự kiện."
 msgid "Outlook has no files to share."
 msgstr "Outlook không có tệp để chia sẻ."
 
-#: sync/src/services/microsoft/calendar.rs:1035
+#: sync/src/services/microsoft/calendar.rs:1039
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook không thể chuyển sự kiện sang lịch khác."
 
-#: sync/src/services/microsoft/calendar.rs:1099
+#: sync/src/services/microsoft/calendar.rs:1103
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook không thể xóa lịch khỏi danh sách."
 
-#: sync/src/services/microsoft/calendar.rs:1104
+#: sync/src/services/microsoft/calendar.rs:1108
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook không thể ẩn lịch trên mọi thiết bị."
 
-#: sync/src/services/microsoft/calendar.rs:1109
+#: sync/src/services/microsoft/calendar.rs:1113
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook không thể đăng ký lịch bằng địa chỉ."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1117
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook không có lịch khác để thêm."
 

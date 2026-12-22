@@ -9,6 +9,7 @@ use mailrs_store::{accounts, mailboxes, messages, window};
 
 use super::fetch::store_fetched;
 use super::{AccountSync, window_longer, window_reach};
+use crate::services::AnyMail;
 use crate::{BackendError, MailBackend, RemoteRef, SyncError, Want};
 
 const DAY_MILLIS: i64 = 24 * 60 * 60 * 1000;
@@ -254,7 +255,9 @@ impl AccountSync {
         let listed = server.window_ids(self.window_days, None).await?;
         // A label server lists per label even when it keeps refs: its
         // ids do not say which mailbox holds a message.
-        if self.renames() && !self.mail.capabilities().labels {
+        // An Exchange item id says nothing of its folder either.
+        if self.renames() && !self.mail.capabilities().labels && !matches!(server, AnyMail::Ews(_))
+        {
             let members = mailboxes_holding(&listed);
             return Ok((listed, members));
         }

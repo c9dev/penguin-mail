@@ -803,6 +803,10 @@ impl<G: GmailApi> CalendarService for Google<G> {
         Ok(self.gmail.share_file(file_id, email).await?)
     }
 
+    async fn delete_file(&self, file_id: &str) -> Result<(), BackendError> {
+        Ok(self.gmail.delete_file(file_id).await?)
+    }
+
     async fn move_event(
         &self,
         event: &model::Event,
