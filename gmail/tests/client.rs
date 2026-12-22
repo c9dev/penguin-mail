@@ -618,6 +618,56 @@ async fn one_click_unsubscribe_posts_the_form() {
         .unwrap();
 }
 
+/// Many lists take the post and answer with the address of a page that says
+/// so. The page is not fetched.
+#[tokio::test]
+async fn a_one_click_post_answered_with_a_page_to_see_is_done() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/u/1"))
+        .respond_with(ResponseTemplate::new(303).insert_header("Location", "/goodbye"))
+        .mount(&server)
+        .await;
+    Mock::given(path("/goodbye"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&server)
+        .await;
+    mailrs_gmail::one_click_unsubscribe(&format!("{}/u/1", server.uri()))
+        .await
+        .expect("the list took the post");
+}
+
+/// A sender's 307 to an address on the person's own network is not followed.
+#[tokio::test]
+async fn a_one_click_post_follows_no_redirect() {
+    let server = MockServer::start().await;
+    let elsewhere = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/u/1"))
+        .respond_with(
+            ResponseTemplate::new(307)
+                .insert_header("Location", format!("{}/inside", elsewhere.uri())),
+        )
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&elsewhere)
+        .await;
+    let err = mailrs_gmail::one_click_unsubscribe(&format!("{}/u/1", server.uri()))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(
+            err,
+            mailrs_gmail::OneClickError::Refused { status: 307, .. }
+        ),
+        "{err:?}"
+    );
+}
+
 #[tokio::test]
 async fn a_one_click_refusal_names_the_lists_server_and_its_answer() {
     let server = MockServer::start().await;

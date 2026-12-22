@@ -120,6 +120,13 @@ async fn read_all(h: &super::Outlook) -> mailrs_domain::calendar::EventPage {
         .unwrap()
 }
 
+fn computers_zone() -> String {
+    match mailrs_domain::calendar::local::zone().name() {
+        "Etc/UTC" => "UTC".to_string(),
+        name => name.to_string(),
+    }
+}
+
 fn millis(text: &str) -> i64 {
     chrono::DateTime::parse_from_rfc3339(text)
         .unwrap()
@@ -519,7 +526,7 @@ async fn a_weekly_lisbon_meeting_stays_at_nine_after_the_clocks_change() {
 }
 
 #[tokio::test]
-async fn a_zone_outlook_names_that_the_table_lacks_reads_as_utc() {
+async fn a_zone_outlook_names_that_the_table_lacks_reads_in_the_computers_zone() {
     let h = outlook().await;
     let (master, first) = first_of_lisbon(GraphEvent {
         original_start_time_zone: Some("Mars Standard Time".into()),
@@ -530,7 +537,7 @@ async fn a_zone_outlook_names_that_the_table_lacks_reads_as_utc() {
     let page = read_all(&h).await;
     assert_eq!(
         page.events.iter().find(|e| e.id == "m2").unwrap().zone,
-        "UTC"
+        computers_zone()
     );
 }
 
@@ -596,6 +603,8 @@ async fn teams_is_requested_with_the_invitation_and_read_back_as_a_join_link() {
     let mut local = Event {
         calendar: "cal-1".into(),
         id: "pmteams".into(),
+        // The retry finds the first try's event by this.
+        uid: "teams@penguin".into(),
         title: "Planning".into(),
         start: 1_790_000_000_000,
         end: 1_790_003_600_000,
@@ -623,7 +632,8 @@ async fn teams_is_requested_with_the_invitation_and_read_back_as_a_join_link() {
     assert_eq!(made.id, retried.id);
     assert_eq!(made.conference, retried.conference);
     h.fake.with(|s| {
-        let body = s.event_bodies.last().unwrap();
+        // The first try's body; the retry went as a change of the event.
+        let body = s.event_bodies.first().unwrap();
         assert_eq!(
             body["attendees"][0]["emailAddress"]["address"],
             "ana@example.com"
@@ -973,6 +983,26 @@ async fn an_organization_that_blocks_the_calendar_turns_it_off() {
         .await;
     assert!(matches!(answer, Err(BackendError::Unsupported)));
     assert!(!h.sync.services().offers().calendar);
+}
+
+/// A colleague takes back a shared calendar: Graph's 403 for that calendar
+/// is its own, and leaves the account's calendar service on.
+#[tokio::test]
+async fn one_calendar_that_says_no_leaves_the_calendar_service_on() {
+    let h = outlook().await;
+    h.fake.refuse(
+        Area::Calendar,
+        GraphError::AccessDenied {
+            code: "ErrorAccessDenied".into(),
+        },
+    );
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let answer = calendar.event_changes("cal-1", None, None, 0).await;
+    assert!(
+        matches!(answer, Err(BackendError::Forbidden(_))),
+        "{answer:?}"
+    );
+    assert!(h.sync.services().offers().calendar);
 }
 
 #[tokio::test]
@@ -1513,7 +1543,7 @@ async fn an_out_of_office_made_here_goes_to_graph_as_oof_and_comes_back_as_one()
 }
 
 #[tokio::test]
-async fn an_edit_that_keeps_the_repeat_sends_it_again() {
+async fn an_edit_that_leaves_the_repeat_and_the_times_sends_neither() {
     let h = outlook().await;
     let made = weekly_made_here(&h).await;
     let calendar = h.sync.services().calendar.clone().unwrap();
@@ -1530,8 +1560,239 @@ async fn an_edit_that_keeps_the_repeat_sends_it_again() {
         .await
         .unwrap();
     let sent = h.fake.with(|s| s.event_bodies.last().cloned()).unwrap();
-    assert!(sent["recurrence"].is_object(), "{sent}");
+    for key in ["recurrence", "start", "end", "isAllDay"] {
+        assert!(sent.get(key).is_none(), "{key} in {sent}");
+    }
+    assert_eq!(sent["subject"], "Weekly, renamed");
     assert!(h.fake.with(|s| s.events[&made.id].1.recurrence.is_some()));
+}
+
+#[tokio::test]
+async fn an_edit_that_changes_the_repeat_sends_it() {
+    let h = outlook().await;
+    let made = weekly_made_here(&h).await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    calendar
+        .put_event(
+            &Event {
+                rules: vec!["RRULE:FREQ=WEEKLY;BYDAY=TU".into()],
+                ..made.clone()
+            },
+            None,
+            false,
+            Notify::Guests,
+        )
+        .await
+        .unwrap();
+    let sent = h.fake.with(|s| s.event_bodies.last().cloned()).unwrap();
+    assert!(sent["recurrence"].is_object(), "{sent}");
+}
+
+/// Outlook keeps more than the copy: tentative, a confidential mark and a
+/// place with an address. A new title must not flatten them.
+#[tokio::test]
+async fn a_new_title_leaves_show_as_privacy_and_place_alone() {
+    let h = outlook().await;
+    h.fake.put_event(
+        "cal-1",
+        GraphEvent {
+            id: "t1".into(),
+            subject: Some("Talk".into()),
+            start: Some(at("2026-10-06T10:00:00.0000000")),
+            end: Some(at("2026-10-06T11:00:00.0000000")),
+            show_as: Some("tentative".into()),
+            sensitivity: Some("confidential".into()),
+            location: Some(mailrs_graph::Location {
+                display_name: "Room 1".into(),
+            }),
+            ..GraphEvent::default()
+        },
+    );
+    let page = read_all(&h).await;
+    let held = page.events.iter().find(|e| e.id == "t1").unwrap().clone();
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    calendar
+        .put_event(
+            &Event {
+                title: "Talk, renamed".into(),
+                ..held
+            },
+            None,
+            false,
+            Notify::Guests,
+        )
+        .await
+        .unwrap();
+    let sent = h.fake.with(|s| s.event_bodies.last().cloned()).unwrap();
+    for key in ["showAs", "sensitivity", "location"] {
+        assert!(sent.get(key).is_none(), "{key} in {sent}");
+    }
+    let kept = h.fake.with(|s| s.events["t1"].1.clone());
+    assert_eq!(
+        (kept.show_as.as_deref(), kept.sensitivity.as_deref()),
+        (Some("tentative"), Some("confidential"))
+    );
+}
+
+/// "This event only" on an occurrence nobody changed before: Graph answers
+/// with an id of its own, and the copy must keep one row for the day.
+#[tokio::test]
+async fn an_occurrence_changed_here_is_one_row_under_graphs_id() {
+    use crate::calendar_copy::event_change::{Choice, Edit, EventChange, Undo};
+    use mailrs_domain::calendar::series::RepeatScope;
+    let h = outlook().await;
+    h.fake.put_event("cal-1", weekly_standup());
+    h.fake.put_event(
+        "cal-1",
+        occurrence("o2", "2026-10-26T09:00:00.0000000", "Standup", "occurrence"),
+    );
+    let copy = copy_of(&h);
+    copy.refresh(h.account_id, millis("2026-10-20T00:00:00Z"))
+        .await
+        .unwrap();
+    let (account, from) = (h.account_id, millis("2026-10-26T00:00:00Z"));
+    let opened =
+        h.db.read(move |c| {
+            store::occurrences(
+                c,
+                &[account],
+                from,
+                from + 86_400_000,
+                store::CalendarScope::Shown,
+            )
+        })
+        .await
+        .unwrap()
+        .remove(0);
+    let edited = Event {
+        title: "Standup, long one".into(),
+        ..Event::clone(&opened.event)
+    };
+    let change = EventChange::Edit {
+        occurrence: opened,
+        edited,
+        how: Edit {
+            seen: true,
+            ..Edit::default()
+        },
+    };
+    let choice = Choice {
+        scope: Some(RepeatScope::This),
+        notify: Notify::Guests,
+    };
+    copy.change(h.account_id, change, choice, Undo::Skip)
+        .await
+        .unwrap();
+    copy.send(h.account_id).await.unwrap();
+    assert_eq!(shown_on(&h, "2026-10-26").await, ["09:00"]);
+    let waiting: i64 =
+        h.db.read(move |c| {
+            Ok(c.query_row(
+                "SELECT COUNT(*) FROM events WHERE account_id = ?1 AND pending = 1",
+                [account],
+                |r| r.get(0),
+            )?)
+        })
+        .await
+        .unwrap();
+    assert_eq!(waiting, 0, "no row waits for a send that went out");
+}
+
+/// A range read of a series that still runs gives the series, not each of
+/// its occurrences as an event of their own.
+#[tokio::test]
+async fn an_older_range_gives_the_series_whole_and_no_plain_occurrences() {
+    let h = outlook().await;
+    h.fake.put_event("cal-1", weekly_standup());
+    h.fake.put_event(
+        "cal-1",
+        occurrence("o1", "2026-10-05T09:00:00.0000000", "Standup", "occurrence"),
+    );
+    h.fake.put_event(
+        "cal-1",
+        occurrence(
+            "o3",
+            "2026-10-19T09:00:00.0000000",
+            "Standup, long",
+            "exception",
+        ),
+    );
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let page = calendar
+        .event_range(
+            "cal-1",
+            millis("2026-10-01T00:00:00Z"),
+            millis("2026-11-01T00:00:00Z"),
+            None,
+        )
+        .await
+        .unwrap();
+    let mut ids: Vec<&str> = page.events.iter().map(|e| e.id.as_str()).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, ["m1", "o3"], "{ids:?}");
+    let master = page.events.iter().find(|e| e.id == "m1").unwrap();
+    assert!(master.rules.iter().any(|r| r.starts_with("RRULE:")));
+    let changed = page.events.iter().find(|e| e.id == "o3").unwrap();
+    assert_eq!(changed.original_start, Some(millis("2026-10-19T09:00:00Z")));
+}
+
+/// A create whose answer was lost: Graph refuses the second one with
+/// `ErrorDuplicateTransactionId`. The retry finds the event by its UID and
+/// sends the body, with the edit made meanwhile, as a change of it.
+#[tokio::test]
+async fn a_create_retried_after_a_lost_answer_updates_the_event_it_made() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let first = Event {
+        calendar: "cal-1".into(),
+        id: "pmlost".into(),
+        uid: "lost@penguin".into(),
+        title: "Lunch".into(),
+        start: millis("2026-10-06T12:00:00Z"),
+        end: millis("2026-10-06T13:00:00Z"),
+        zone: "UTC".into(),
+        busy: true,
+        ..Event::default()
+    };
+    calendar
+        .put_event(&first, None, true, Notify::Guests)
+        .await
+        .unwrap();
+    let retry = Event {
+        title: "Lunch, later".into(),
+        ..first
+    };
+    let made = calendar
+        .put_event(&retry, None, true, Notify::Guests)
+        .await
+        .unwrap();
+    assert_eq!(h.fake.with(|s| s.events.len()), 1);
+    assert_eq!(
+        h.fake
+            .with(|s| s.events[&made.id].1.subject.clone())
+            .as_deref(),
+        Some("Lunch, later")
+    );
+}
+
+/// Graph takes a calendar view of five years at most: the first read of a
+/// copy that went back six years asks for nothing longer, and the older
+/// months come in views of their own.
+#[tokio::test]
+async fn a_whole_read_from_six_years_back_asks_no_view_longer_than_graph_takes() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let now = crate::now_millis();
+    calendar
+        .event_changes("cal-1", None, None, now - 6 * 365 * 86_400_000)
+        .await
+        .unwrap();
+    let asks = h.fake.with(|s| s.view_asks.clone());
+    assert!(asks.len() >= 2, "{asks:?}");
+    for (start, end) in asks {
+        let days = (millis(&end) - millis(&start)) / 86_400_000;
+        assert!(days <= 1825, "{start} to {end} is {days} days");
+    }
 }
 
 /// The owner's live run on 2026-10-05: Monday's occurrence moved to 08:30
@@ -2004,12 +2265,12 @@ async fn a_one_off_event_keeps_the_zone_it_was_made_in_and_its_instants() {
 }
 
 #[tokio::test]
-async fn a_one_off_event_in_a_zone_the_table_lacks_stays_utc() {
+async fn a_one_off_event_in_a_zone_the_table_lacks_reads_in_the_computers_zone() {
     let h = outlook().await;
     h.fake
         .put_event("cal-1", berlin_call("tzone://Microsoft/Custom"));
     let page = read_all(&h).await;
     let call = page.events.iter().find(|e| e.id == "s1").unwrap();
-    assert_eq!(call.zone, "UTC");
+    assert_eq!(call.zone, computers_zone());
     assert_eq!(call.start, millis("2026-10-05T17:30:00Z"));
 }
