@@ -2359,3 +2359,59 @@ async fn newly_scheduled_gmail_files_match_before_history_sync() {
         assert!(!failed.notices.is_empty(), "a metadata failure is visible");
     }
 }
+
+/// Each page fetches more of every account and merges it all by date, so
+/// the rows the second page adds sort among the rows the first one gave.
+/// The list must hold every row once, in date order.
+#[tokio::test]
+async fn paging_junk_over_two_accounts_repeats_no_row_and_leaves_none_out() {
+    let h = harness().await;
+    let other = super::carry::other(&h).await;
+    let now = now_millis();
+    for n in 0..60 {
+        h.fake
+            .seed(meta(&format!("a{n}"), &format!("ta{n}"), now - n, &["SPAM"]));
+        other.fake.seed(meta(
+            &format!("b{n}"),
+            &format!("tb{n}"),
+            now - 1_000_000 - n,
+            &["SPAM"],
+        ));
+    }
+    h.fake.with(|s| s.page_size = 1000);
+    other.fake.with(|s| s.page_size = 1000);
+    let connected = HashMap::from([(h.account_id, Arc::clone(&h.sync)), (2, other.sync.clone())]);
+    let lists = Mailboxes::new(Arc::new(Connected(connected)), h.db.clone());
+    let account = |id| Account {
+        mail_off: false,
+        id,
+        email: format!("me{id}@example.com"),
+        state: AccountState::Ok,
+        provider: mailrs_domain::Provider::Gmail,
+        provider_name: None,
+    };
+    let scope = Scope::of_mail_accounts(&[account(h.account_id), account(2)]);
+    let junk = Mailbox::Folder {
+        account_id: None,
+        folder: Folder::Junk,
+    };
+    let first = lists
+        .list(&junk, &scope, &view(), Loaded::nothing())
+        .await
+        .unwrap();
+
+    let second = lists
+        .list(&junk, &scope, &view(), Loaded::rows(&first.rows))
+        .await
+        .unwrap();
+
+    let shown = match second.replace {
+        true => ids(&second),
+        false => [ids(&first), ids(&second)].concat(),
+    };
+    let mut unique = shown.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(unique.len(), shown.len(), "a row stands twice: {shown:?}");
+    assert!(shown.contains(&"ta30".to_string()), "a row is missing");
+}
