@@ -55,12 +55,15 @@ mod assistant;
 mod attachments;
 mod cards;
 mod categories;
+#[cfg(test)]
+pub(crate) mod checks;
 mod column_width;
 mod customize_mailboxes;
 #[cfg(test)]
 pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
+mod editing;
 mod export;
 mod flags;
 mod followup;
@@ -168,6 +171,8 @@ pub struct MainWindow {
     /// back to the space it showed last.
     space_restored: Cell<bool>,
     startup_account_applied: Cell<bool>,
+    /// The drafts being opened or open in a composer.
+    editing: editing::Editing<crate::ui::composer::Composer>,
     sidebar: Rc<Sidebar>,
     list: Rc<ThreadList>,
     conversation: Rc<ConversationView>,
@@ -1204,6 +1209,7 @@ impl MainWindow {
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
+                editing: editing::Editing::default(),
                 sidebar,
                 list,
                 conversation,
@@ -3294,6 +3300,11 @@ impl MainWindow {
         let Some(sync) = self.core.account(account_id) else {
             return;
         };
+        let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
+            editing::Ask::Free(claim) => claim,
+            editing::Ask::Open(composer) => return composer.window().present(),
+            editing::Ask::Loading => return,
+        };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let (s, m) = (sync.clone(), message.id.clone());
@@ -3408,6 +3419,7 @@ impl MainWindow {
             let Some(composer) = app.open_composer(draft, Signature::AsWritten) else {
                 return;
             };
+            claim.keep(&composer);
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
             if let Some(id) = reopened {
