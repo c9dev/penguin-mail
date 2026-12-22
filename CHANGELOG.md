@@ -45,6 +45,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The event popover and the agenda name the day an event ends when it is not the day it starts, such as Friday 18:00 to Monday 08:00.
 - A reminder at the start of an event with no length goes up, and reminders for all-day events on CalDAV and JMAP calendars with no time zone go up at the right hour.
 - A card under Waiting for your answer names the date, such as "14 Oct 10:00", for an invitation more than a week away.
+- In Week view, dragging an event that runs past midnight, such as a 22:00 to 06:00 shift, keeps its whole length, and pulling its bottom edge keeps its end. Shift+arrow moves across the night the clocks go forward keep the length, and a click on empty time picks the right half hour in Nepal and the Chatham Islands.
+- Dropping an event and pressing again at once no longer puts it back where it was.
 
 ## 1.1.2 (2026-12-20)
 
