@@ -681,14 +681,10 @@ fn add_vevent(
     } else {
         event.uid.clone()
     };
-    let lines = vec![format!("UID:{uid}")];
-    let comp = components(&format!(
-        "BEGIN:VEVENT\r\n{}\r\nEND:VEVENT\r\n",
-        lines.join("\r\n")
-    ))?
-    .into_iter()
-    .next()
-    .ok_or_else(|| DavError::Parse("an empty VEVENT did not read back".into()))?;
+    let comp = components(&format!("BEGIN:VEVENT\r\nUID:{uid}\r\nEND:VEVENT\r\n"))?
+        .into_iter()
+        .next()
+        .ok_or_else(|| DavError::Parse("an empty VEVENT did not read back".into()))?;
     ical.components.push(comp);
     let at = ical.components.len() - 1;
     ical.components[0].component_ids.push(at as u32);

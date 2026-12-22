@@ -574,7 +574,7 @@ mod tests {
             rule,
             "RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28,29,30,31;BYSETPOS=-1"
         );
-        let back = recurrence_of(&[rule.clone()], start(), UTC)
+        let back = recurrence_of(std::slice::from_ref(&rule), start(), UTC)
             .unwrap()
             .unwrap();
         assert_eq!(

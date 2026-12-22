@@ -102,7 +102,7 @@ impl<G: GraphApi> Microsoft<G> {
         // immutable ids the sent message keeps the draft's id, so a message
         // that is no longer a draft has gone out, and deleting it would move
         // the sent copy to Deleted Items, where the next look for it fails.
-        let held = self.graph().messages(&[made.id.clone()]).await;
+        let held = self.graph().messages(std::slice::from_ref(&made.id)).await;
         match held.ok().and_then(|mut got| got.pop()) {
             Some(Ok(message)) if message.is_draft == Some(false) => Ok(()),
             Some(Ok(_)) => {
