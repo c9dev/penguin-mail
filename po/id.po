@@ -1152,7 +1152,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5517 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5518 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "Tutup"
 
@@ -1715,7 +1715,7 @@ msgstr "Terjemahan Email"
 msgid "Reading Bookings"
 msgstr "Membaca Pemesanan"
 
-#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:931
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:934
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Percakapan"
@@ -2778,7 +2778,7 @@ msgstr "Hapus “{calendar}”?"
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/calendar/popover.rs:218
 #: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
 #: app/src/ui/calendar/scope.rs:151 app/src/ui/contacts/person.rs:821
-#: app/src/ui/conversation.rs:812 app/src/ui/hide_my_email.rs:577
+#: app/src/ui/conversation.rs:815 app/src/ui/hide_my_email.rs:577
 #: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
 #: app/src/ui/tasks/side.rs:240 app/src/ui/tasks/side.rs:391
 #: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:130
@@ -2806,7 +2806,7 @@ msgstr ""
 "Kalender ini dihapus dari daftar kalender Google Calendar di semua "
 "perangkat. Anda dapat berlangganan lagi nanti."
 
-#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2519
+#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2518
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Berhenti Berlangganan"
@@ -2934,7 +2934,7 @@ msgid "Show Calendars"
 msgstr "Tampilkan Kalender"
 
 #: app/src/ui/calendar/mod.rs:431 app/src/ui/calendar/mod.rs:435
-#: app/src/ui/conversation.rs:800 app/src/ui/conversation.rs:804
+#: app/src/ui/conversation.rs:803 app/src/ui/conversation.rs:807
 msgid "Assistant (Ctrl+J)"
 msgstr "Asisten (Ctrl+J)"
 
@@ -3462,7 +3462,7 @@ msgstr "Ganti Nama…"
 msgid "Delete…"
 msgstr "Hapus…"
 
-#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:867
+#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:870
 msgid "Unsubscribe…"
 msgstr "Berhenti Berlangganan…"
 
@@ -3743,7 +3743,7 @@ msgstr "Enkripsi"
 msgid "Request Read Receipt"
 msgstr "Minta Konfirmasi Baca"
 
-#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2152
+#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2156
 msgid "Choose a Time…"
 msgstr "Pilih Waktu…"
 
@@ -3956,7 +3956,7 @@ msgid "Save as Draft?"
 msgstr "Simpan sebagai Draf?"
 
 #: app/src/ui/composer/mod.rs:2688 app/src/ui/contacts/mod.rs:1692
-#: app/src/ui/mod.rs:324
+#: app/src/ui/mod.rs:337
 msgid "Discard"
 msgstr "Buang"
 
@@ -4803,7 +4803,7 @@ msgstr "Buang Perubahan Kontak?"
 msgid "Your changes have not been saved to the account."
 msgstr "Perubahan Anda belum disimpan ke akun."
 
-#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:323
+#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:336
 msgid "Keep Editing"
 msgstr "Lanjutkan Mengedit"
 
@@ -5163,7 +5163,7 @@ msgstr "Gunakan {host} untuk {account}"
 msgid "Find Again"
 msgstr "Cari Lagi"
 
-#: app/src/ui/contacts_prefs.rs:195 app/src/ui/conversation.rs:810
+#: app/src/ui/contacts_prefs.rs:195 app/src/ui/conversation.rs:813
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2495
 msgid "Edit…"
 msgstr "Edit…"
@@ -5227,292 +5227,292 @@ msgstr "Tambahkan {account} ke Akun Daring GNOME"
 msgid "Not allowed when you signed in"
 msgstr "Tidak diizinkan saat Anda masuk"
 
-#: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:820
+#: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:823
 #: app/src/ui/tasks/pane.rs:791 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "Balas"
 
-#: app/src/ui/conversation.rs:441 app/src/ui/conversation.rs:821
+#: app/src/ui/conversation.rs:441 app/src/ui/conversation.rs:824
 #: app/src/ui/toolbar/customize.rs:17 app/src/ui/window/message_menu.rs:131
 msgid "Reply All"
 msgstr "Balas Semua"
 
-#: app/src/ui/conversation.rs:442 app/src/ui/conversation.rs:822
+#: app/src/ui/conversation.rs:442 app/src/ui/conversation.rs:825
 #: app/src/ui/toolbar/customize.rs:18 app/src/ui/window/message_menu.rs:132
 #: app/src/ui/window/shortcuts.rs:584
 msgid "Forward"
 msgstr "Teruskan"
 
-#: app/src/ui/conversation.rs:445 app/src/ui/conversation.rs:733
-#: app/src/ui/conversation.rs:853 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:445 app/src/ui/conversation.rs:736
+#: app/src/ui/conversation.rs:856 app/src/ui/toolbar/customize.rs:27
 msgid "Print…"
 msgstr "Cetak…"
 
-#: app/src/ui/conversation.rs:446 app/src/ui/conversation.rs:734
-#: app/src/ui/conversation.rs:854 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:446 app/src/ui/conversation.rs:737
+#: app/src/ui/conversation.rs:857 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "Lihat Sumber"
 
-#: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:855
+#: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:858
 #: app/src/ui/window/message_menu.rs:144
 msgid "Export…"
 msgstr "Ekspor…"
 
-#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:862
+#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:865
 #: app/src/ui/window.rs:4292
 msgid "Customize Toolbar…"
 msgstr "Sesuaikan Bilah Alat…"
 
-#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:869
+#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:872
 msgid "Always Load Images…"
 msgstr "Selalu Muat Gambar…"
 
-#: app/src/ui/conversation.rs:628
+#: app/src/ui/conversation.rs:630
 msgid "No Conversation Selected"
 msgstr "Tidak Ada Percakapan Dipilih"
 
-#: app/src/ui/conversation.rs:634
+#: app/src/ui/conversation.rs:636
 msgid "Remote images are hidden to protect your privacy"
 msgstr "Gambar jarak jauh disembunyikan untuk melindungi privasi Anda"
 
-#: app/src/ui/conversation.rs:635 app/src/ui/window/images.rs:88
+#: app/src/ui/conversation.rs:637 app/src/ui/window/images.rs:88
 msgid "Load Images"
 msgstr "Muat Gambar"
 
-#: app/src/ui/conversation.rs:647 app/src/ui/conversation.rs:826
-#: app/src/ui/conversation.rs:1370 app/src/ui/smart_editor.rs:122
+#: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:829
+#: app/src/ui/conversation.rs:1374 app/src/ui/smart_editor.rs:122
 #: app/src/ui/toolbar/customize.rs:20 app/src/ui/window/message_menu.rs:133
 #: app/src/ui/window/shortcuts.rs:492
 msgid "Archive"
 msgstr "Arsipkan"
 
-#: app/src/ui/conversation.rs:648 app/src/ui/conversation.rs:1414
+#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:1418
 #: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:600
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Tandai Sudah Dibaca"
 
-#: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:1421
+#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1425
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Beri Bendera"
 
-#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:836
-#: app/src/ui/conversation.rs:1187 app/src/ui/conversation.rs:1426
+#: app/src/ui/conversation.rs:652 app/src/ui/conversation.rs:839
+#: app/src/ui/conversation.rs:1191 app/src/ui/conversation.rs:1430
 msgid "Mute"
 msgstr "Bisukan"
 
-#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:828
-#: app/src/ui/conversation.rs:1363 app/src/ui/smart_editor.rs:123
+#: app/src/ui/conversation.rs:653 app/src/ui/conversation.rs:831
+#: app/src/ui/conversation.rs:1367 app/src/ui/smart_editor.rs:123
 #: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:511
 msgid "Junk"
 msgstr "Spam"
 
-#: app/src/ui/conversation.rs:652 app/src/ui/conversation.rs:827
-#: app/src/ui/conversation.rs:1358 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
+#: app/src/ui/conversation.rs:1362 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Pindahkan ke Sampah"
 
-#: app/src/ui/conversation.rs:679
+#: app/src/ui/conversation.rs:681
 msgid "Several Conversations Selected"
 msgstr "Beberapa Percakapan Dipilih"
 
-#: app/src/ui/conversation.rs:681
+#: app/src/ui/conversation.rs:683
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Tindakan dan pintasan berlaku untuk semuanya. Esc menghapus pilihan."
 
-#: app/src/ui/conversation.rs:740 app/src/ui/conversation.rs:745
-#: app/src/ui/conversation.rs:2254 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:743 app/src/ui/conversation.rs:748
+#: app/src/ui/conversation.rs:2258 app/src/ui/tasks/make.rs:127
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Tambah tugas"
 
-#: app/src/ui/conversation.rs:743
+#: app/src/ui/conversation.rs:746
 msgid "Add a task for this message"
 msgstr "Tambah tugas untuk pesan ini"
 
-#: app/src/ui/conversation.rs:750
+#: app/src/ui/conversation.rs:753
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Arsipkan (E atau Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:752 app/src/ui/conversation.rs:1341
+#: app/src/ui/conversation.rs:755 app/src/ui/conversation.rs:1345
 msgid "Move to Trash (Delete)"
 msgstr "Pindahkan ke Sampah (Delete)"
 
-#: app/src/ui/conversation.rs:753 app/src/ui/conversation.rs:1351
+#: app/src/ui/conversation.rs:756 app/src/ui/conversation.rs:1355
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Spam (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:756
+#: app/src/ui/conversation.rs:759
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Tandai Belum Dibaca (Ctrl+Shift+U)"
 
-#: app/src/ui/conversation.rs:761 app/src/ui/conversation.rs:765
-#: app/src/ui/conversation.rs:2198
+#: app/src/ui/conversation.rs:764 app/src/ui/conversation.rs:768
+#: app/src/ui/conversation.rs:2202
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Beri Bendera (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:762 app/src/ui/conversation.rs:768
+#: app/src/ui/conversation.rs:765 app/src/ui/conversation.rs:771
 msgid "Choose Flag Color"
 msgstr "Pilih Warna Bendera"
 
-#: app/src/ui/conversation.rs:769
+#: app/src/ui/conversation.rs:772
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "Beri bendera dengan warna terakhir yang dipilih, atau hapus bendera"
 
-#: app/src/ui/conversation.rs:773
+#: app/src/ui/conversation.rs:776
 msgid "Reply (Ctrl+R)"
 msgstr "Balas (Ctrl+R)"
 
-#: app/src/ui/conversation.rs:776
+#: app/src/ui/conversation.rs:779
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "Balas Semua (Ctrl+Shift+R)"
 
-#: app/src/ui/conversation.rs:778
+#: app/src/ui/conversation.rs:781
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "Teruskan (Ctrl+Shift+F)"
 
-#: app/src/ui/conversation.rs:780 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:783 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "Edit Draf"
 
-#: app/src/ui/conversation.rs:787 app/src/ui/conversation.rs:790
+#: app/src/ui/conversation.rs:790 app/src/ui/conversation.rs:793
 msgid "More Actions"
 msgstr "Tindakan Lainnya"
 
-#: app/src/ui/conversation.rs:811 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:814 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "Kirim Sekarang"
 
-#: app/src/ui/conversation.rs:831
+#: app/src/ui/conversation.rs:834
 msgid "Flag or Unflag"
 msgstr "Beri atau Hapus Bendera"
 
-#: app/src/ui/conversation.rs:833 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:836 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "Tandai Sudah atau Belum Dibaca"
 
-#: app/src/ui/conversation.rs:841 app/src/ui/window/message_menu.rs:143
+#: app/src/ui/conversation.rs:844 app/src/ui/window/message_menu.rs:143
 msgid "Tags…"
 msgstr "Tag…"
 
-#: app/src/ui/conversation.rs:844
+#: app/src/ui/conversation.rs:847
 msgid "Add Task…"
 msgstr "Tambah tugas…"
 
-#: app/src/ui/conversation.rs:846 app/src/ui/sidebar.rs:1810
+#: app/src/ui/conversation.rs:849 app/src/ui/sidebar.rs:1810
 #: app/src/ui/sidebar.rs:2387 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "Ingatkan Saya"
 
-#: app/src/ui/conversation.rs:850
+#: app/src/ui/conversation.rs:853
 msgid "Open in New Window"
 msgstr "Buka di Jendela Baru"
 
-#: app/src/ui/conversation.rs:857 app/src/ui/window/message_menu.rs:146
+#: app/src/ui/conversation.rs:860 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
 msgstr "Buat Aturan dari Pesan Ini…"
 
-#: app/src/ui/conversation.rs:866 app/src/ui/conversation.rs:1154
+#: app/src/ui/conversation.rs:869 app/src/ui/conversation.rs:1158
 msgid "Add Sender to VIPs"
 msgstr "Tambahkan Pengirim ke VIP"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:874
+#: app/src/ui/conversation.rs:877
 msgid "Block Sender…"
 msgstr "Blokir Pengirim…"
 
-#: app/src/ui/conversation.rs:882 app/src/ui/conversation.rs:1174
+#: app/src/ui/conversation.rs:885 app/src/ui/conversation.rs:1178
 msgid "Categorize Sender"
 msgstr "Kategorikan Pengirim"
 
-#: app/src/ui/conversation.rs:914 app/src/ui/conversation.rs:916
+#: app/src/ui/conversation.rs:917 app/src/ui/conversation.rs:919
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "Tag"
 
-#: app/src/ui/conversation.rs:1152
+#: app/src/ui/conversation.rs:1156
 msgid "Remove Sender from VIPs"
 msgstr "Hapus Pengirim dari VIP"
 
-#: app/src/ui/conversation.rs:1185 app/src/ui/conversation.rs:1424
+#: app/src/ui/conversation.rs:1189 app/src/ui/conversation.rs:1428
 msgid "Unmute"
 msgstr "Bunyikan Kembali"
 
-#: app/src/ui/conversation.rs:1340
+#: app/src/ui/conversation.rs:1344
 msgid "Delete Forever (Delete)"
 msgstr "Hapus Permanen (Delete)"
 
-#: app/src/ui/conversation.rs:1349
+#: app/src/ui/conversation.rs:1353
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Bukan Spam (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1357 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1361 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Hapus Permanen"
 
-#: app/src/ui/conversation.rs:1362
+#: app/src/ui/conversation.rs:1366
 msgid "Not Junk"
 msgstr "Bukan Spam"
 
-#: app/src/ui/conversation.rs:1416 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1420 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "Tandai Belum Dibaca"
 
-#: app/src/ui/conversation.rs:1419 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1423 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Hapus Bendera"
 
-#: app/src/ui/conversation.rs:1435
+#: app/src/ui/conversation.rs:1439
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "{count} Percakapan Dipilih"
 msgstr[1] "{count} Percakapan Dipilih"
 
-#: app/src/ui/conversation.rs:1441
+#: app/src/ui/conversation.rs:1445
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} Pesan Dipilih"
 msgstr[1] "{count} Pesan Dipilih"
 
-#: app/src/ui/conversation.rs:2197
+#: app/src/ui/conversation.rs:2201
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Hapus Bendera (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2210
+#: app/src/ui/conversation.rs:2214
 msgid "Mark as Read (U)"
 msgstr "Tandai Sudah Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2211
+#: app/src/ui/conversation.rs:2215
 msgid "Mark as Unread (U)"
 msgstr "Tandai Belum Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2252
+#: app/src/ui/conversation.rs:2256
 msgid "Task Added"
 msgstr "Tugas ditambahkan"
 
-#: app/src/ui/conversation.rs:2514
+#: app/src/ui/conversation.rs:2513
 msgid "This message is from a mailing list"
 msgstr "Pesan ini berasal dari milis"
 
-#: app/src/ui/conversation.rs:2524
+#: app/src/ui/conversation.rs:2523
 msgid "Hide for This Sender"
 msgstr "Sembunyikan untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2530
+#: app/src/ui/conversation.rs:2529
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Sembunyikan Pemberitahuan Milis untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2592
+#: app/src/ui/conversation.rs:2591
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2609 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2608 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Hapus Bendera"
 
@@ -6396,11 +6396,11 @@ msgstr "Akun ini belum menyinkronkan"
 msgid "Could not change the subscription: {reason}"
 msgstr "Tidak dapat mengubah langganan: {reason}"
 
-#: app/src/ui/mod.rs:319
+#: app/src/ui/mod.rs:332
 msgid "Discard Changes?"
 msgstr "Buang perubahan?"
 
-#: app/src/ui/mod.rs:320
+#: app/src/ui/mod.rs:333
 msgid "What you wrote has not been saved."
 msgstr "Tulisan Anda belum disimpan."
 
@@ -9327,48 +9327,48 @@ msgstr "Pulihkan Bawaan"
 msgid "Customize Toolbar"
 msgstr "Sesuaikan Bilah Alat"
 
-#: app/src/ui/translation.rs:60 app/src/ui/translation.rs:123
-#: app/src/ui/translation.rs:165
+#: app/src/ui/translation.rs:60 app/src/ui/translation.rs:136
+#: app/src/ui/translation.rs:178
 msgid "Translate"
 msgstr "Terjemahkan"
 
-#: app/src/ui/translation.rs:103
+#: app/src/ui/translation.rs:116
 msgid "Never Translate {language}"
 msgstr "Jangan Terjemahkan {language}"
 
-#: app/src/ui/translation.rs:116
+#: app/src/ui/translation.rs:129
 msgid "This message is in {language}"
 msgstr "Pesan ini dalam bahasa {language}"
 
-#: app/src/ui/translation.rs:119
+#: app/src/ui/translation.rs:132
 msgid "This message is in another language"
 msgstr "Pesan ini dalam bahasa lain"
 
-#: app/src/ui/translation.rs:130
+#: app/src/ui/translation.rs:143
 msgid "Translating…"
 msgstr "Menerjemahkan…"
 
-#: app/src/ui/translation.rs:140
+#: app/src/ui/translation.rs:153
 msgid "Showing the message as it arrived"
 msgstr "Menampilkan pesan sebagaimana diterima"
 
-#: app/src/ui/translation.rs:142
+#: app/src/ui/translation.rs:155
 msgid "Translated from {language}"
 msgstr "Diterjemahkan dari {language}"
 
-#: app/src/ui/translation.rs:145
+#: app/src/ui/translation.rs:158
 msgid "Translated"
 msgstr "Diterjemahkan"
 
-#: app/src/ui/translation.rs:148
+#: app/src/ui/translation.rs:161
 msgid "The message was long, so only the start of it was translated."
 msgstr "Pesan terlalu panjang, sehingga hanya bagian awal yang diterjemahkan."
 
-#: app/src/ui/translation.rs:154
+#: app/src/ui/translation.rs:167
 msgid "Show Original"
 msgstr "Tampilkan Asli"
 
-#: app/src/ui/translation.rs:155
+#: app/src/ui/translation.rs:168
 msgid "Show Translation"
 msgstr "Tampilkan Terjemahan"
 
@@ -9811,36 +9811,36 @@ msgid_plural "Sent. {count} tasks done"
 msgstr[0] "Terkirim. {count} tugas selesai"
 msgstr[1] "Terkirim. {count} tugas selesai"
 
-#: app/src/ui/window.rs:4981
+#: app/src/ui/window.rs:4982
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "Pesan tidak termuat, jadi belum ada yang bisa dibalas"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5093
+#: app/src/ui/window.rs:5094
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender dan kontak {account} telah terhubung."
 
-#: app/src/ui/window.rs:5209
+#: app/src/ui/window.rs:5210
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:5399
+#: app/src/ui/window.rs:5400
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:5401 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5402 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:5466
+#: app/src/ui/window.rs:5467
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:5492
+#: app/src/ui/window.rs:5493
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:5494
+#: app/src/ui/window.rs:5495
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
