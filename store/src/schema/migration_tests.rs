@@ -1477,13 +1477,13 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
     assert_eq!(sign_in.goa_id(), None);
 }
 
-/// The eighth to last migration copies the wrapper of each cached body onto
+/// The tenth to last migration copies the wrapper of each cached body onto
 /// its message, so the list can mark mail whose body is no longer cached.
 #[test]
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 10]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 11]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1510,13 +1510,13 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     assert_eq!(security, 0);
 }
 
-/// The sixth to last migration marks the events a booking already filed as filed
+/// The eighth to last migration marks the events a booking already filed as filed
 /// from no version, so a changed booking offers Update Calendar.
 #[test]
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1539,7 +1539,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1606,7 +1606,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 3]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1696,7 +1696,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 2]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 3]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1811,4 +1811,23 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
         (account, calendar, contacts),
         (None, Some("work".into()), None)
     );
+}
+
+/// The last migration adds the task tables to a store that already holds
+/// accounts and mail, and leaves them alone.
+#[test]
+fn the_task_tables_arrive_beside_the_mail_already_stored() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    configure(&conn).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
+    )
+    .unwrap();
+    migrate(&mut conn, MIGRATIONS).unwrap();
+    assert_eq!(schema_version(&conn).unwrap(), MIGRATIONS.len() as i64);
+    assert_eq!(rows(&conn, "accounts"), 1);
+    for table in ["task_lists", "tasks", "task_steps"] {
+        assert_eq!(rows(&conn, table), 0, "{table}");
+    }
 }
