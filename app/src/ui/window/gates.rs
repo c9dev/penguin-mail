@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     fn main_and_detached_agree_on_what_both_hold() {
-        for space in [Space::Mail, Space::Calendar, Space::Contacts] {
+        for space in [Space::Mail, Space::Calendar, Space::Tasks, Space::Contacts] {
             for mailbox in mailboxes() {
                 for offers in kinds() {
                     let main = table(&scene(space, &mailbox, offers, false));
@@ -234,6 +234,7 @@ mod tests {
         for (space, shown) in [
             (Space::Mail, false),
             (Space::Calendar, true),
+            (Space::Tasks, false),
             (Space::Contacts, false),
         ] {
             let main = table(&scene(space, &inbox, Offers::EVERYTHING, false));

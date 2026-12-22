@@ -14,6 +14,7 @@ use mailrs_store::contacts::Correspondent;
 use mailrs_store::image_senders::ImageSender;
 
 use crate::app::App;
+use crate::ui::undo_lane::Lane;
 use mailrs_client::format::account_label;
 use mailrs_client::settings::Change;
 
@@ -122,7 +123,6 @@ pub(super) struct State {
     pub mail: HashMap<String, MailWith>,
     pub keys: HashMap<String, bool>,
     pub generation: u64,
-    pub lane_timer: Option<glib::SourceId>,
     /// Which contact each seg of the merge page keeps, by pair row id.
     pub keep: HashMap<String, usize>,
     /// Whose name a link shows.
@@ -161,9 +161,7 @@ pub struct Contacts {
     pub(super) view: gtk::ListView,
     pub(super) pane: gtk::Box,
     pub(super) nav: adw::NavigationSplitView,
-    pub(super) lane: gtk::Revealer,
-    pub(super) lane_text: gtk::Label,
-    pub(super) lane_undo: gtk::Button,
+    pub(super) lane: Lane,
     pub(super) state: RefCell<State>,
     pub(super) quiet: Cell<bool>,
     pub(super) back: gtk::Button,
@@ -286,27 +284,7 @@ impl Contacts {
         ));
         fold.add_setter(&nav, "collapsed", Some(&true.to_value()));
         bin.add_breakpoint(fold);
-        let lane_text = gtk::Label::builder()
-            .wrap(true)
-            .xalign(0.0)
-            .max_width_chars(60)
-            .build();
-        let lane_undo = gtk::Button::builder()
-            .label(gettext("Undo"))
-            .css_classes(["flat"])
-            .build();
-        let pill = gtk::Box::builder()
-            .spacing(12)
-            .halign(gtk::Align::Center)
-            .css_classes(["cts-toast"])
-            .build();
-        pill.append(&lane_text);
-        pill.append(&lane_undo);
-        let lane = gtk::Revealer::builder()
-            .transition_type(gtk::RevealerTransitionType::SlideUp)
-            .transition_duration(200)
-            .child(&pill)
-            .build();
+        let lane = Lane::new();
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-page"])
@@ -318,7 +296,7 @@ impl Contacts {
             .build();
         page.append(&banner);
         page.append(&bin);
-        page.append(&lane);
+        page.append(&lane.revealer);
         let side_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(2)
@@ -359,8 +337,6 @@ impl Contacts {
             pane,
             nav,
             lane,
-            lane_text,
-            lane_undo,
             state: RefCell::default(),
             quiet: Cell::new(false),
             back,
@@ -574,7 +550,7 @@ impl Contacts {
             }
         });
         let weak = Rc::downgrade(self);
-        self.lane_undo.connect_clicked(move |_| {
+        self.lane.undo.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.undo();
             }
@@ -1541,42 +1517,20 @@ impl Contacts {
     pub(super) fn tell(self: &Rc<Self>, words: &str, undo: Option<UndoRun>) {
         // A lane that replaces one holding a delete lets it go.
         self.send_held_deletes();
-        self.lane_text.set_label(words);
-        self.lane_undo.set_visible(undo.is_some());
-        super::name(&self.lane_undo, &gettext("Undo"));
-        {
-            let mut state = self.state.borrow_mut();
-            state.undo = undo;
-            if let Some(old) = state.lane_timer.take() {
-                old.remove();
-            }
-        }
-        self.lane.set_reveal_child(true);
-        self.lane_text
-            .announce(words, gtk::AccessibleAnnouncementPriority::Medium);
+        let undoable = undo.is_some();
+        self.state.borrow_mut().undo = undo;
         let weak = Rc::downgrade(self);
-        let id = glib::timeout_add_local_once(std::time::Duration::from_secs(10), move || {
+        self.lane.say(words, undoable, move || {
             if let Some(this) = weak.upgrade() {
-                let mut state = this.state.borrow_mut();
-                state.lane_timer = None;
-                state.undo = None;
-                drop(state);
-                this.lane.set_reveal_child(false);
+                this.state.borrow_mut().undo = None;
                 this.send_held_deletes();
             }
         });
-        self.state.borrow_mut().lane_timer = Some(id);
     }
 
     fn undo(self: &Rc<Self>) {
-        let run = {
-            let mut state = self.state.borrow_mut();
-            if let Some(timer) = state.lane_timer.take() {
-                timer.remove();
-            }
-            state.undo.take()
-        };
-        self.lane.set_reveal_child(false);
+        let run = self.state.borrow_mut().undo.take();
+        self.lane.hide();
         if let Some(run) = run {
             run(self);
         }

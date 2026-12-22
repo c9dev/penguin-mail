@@ -1356,6 +1356,56 @@ CREATE INDEX accounts_by_address ON accounts(email);
     r#"
 ALTER TABLE outbox ADD COLUMN undoing INTEGER NOT NULL DEFAULT 0;
 "#,
+    // Tasks kept on this computer: lists, tasks and their steps. A task made
+    // from a message keeps the sender, subject and snippet, so it still says
+    // where it came from after the message or its account is gone;
+    // `account_id` is the only part that clears. `due` is an ISO date,
+    // `remind` is HH:MM and `reminded` the date a reminder last went up.
+    // `repeat_from` is the day a repeat started from, so a monthly task on the
+    // 31st comes back on the 31st after a short month. Ids are never reused,
+    // so putting a deleted task back cannot overwrite a newer one.
+    r#"
+CREATE TABLE task_lists (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    name     TEXT NOT NULL,
+    color    TEXT NOT NULL,
+    position INTEGER NOT NULL
+);
+CREATE TABLE tasks (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    list_id       INTEGER NOT NULL REFERENCES task_lists(id) ON DELETE CASCADE,
+    title         TEXT NOT NULL,
+    notes         TEXT NOT NULL DEFAULT '',
+    due           TEXT,
+    remind        TEXT,
+    repeat        TEXT CHECK (repeat IS NULL OR repeat IN ('daily', 'weekly', 'monthly', 'yearly')),
+    done_at       INTEGER,
+    created_at    INTEGER NOT NULL,
+    account_id    INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    thread_id     TEXT,
+    message_id    TEXT,
+    from_name     TEXT,
+    from_email    TEXT,
+    subject       TEXT,
+    snippet       TEXT,
+    done_on_reply INTEGER NOT NULL DEFAULT 0,
+    reminded      TEXT,
+    repeat_from   TEXT,
+    sent_at       INTEGER,
+    outgoing      INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX tasks_by_list ON tasks(list_id);
+CREATE INDEX tasks_by_due ON tasks(due) WHERE due IS NOT NULL;
+CREATE INDEX tasks_by_thread ON tasks(account_id, thread_id) WHERE thread_id IS NOT NULL;
+CREATE TABLE task_steps (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id  INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    title    TEXT NOT NULL,
+    done     INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX task_steps_by_task ON task_steps(task_id, position);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

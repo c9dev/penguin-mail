@@ -49,6 +49,7 @@ mod reminders;
 mod sending;
 pub(crate) use sending::Storing;
 mod storage;
+mod task_reminders;
 mod tray_feed;
 
 pub use composing::Signature;
@@ -158,6 +159,9 @@ pub struct App {
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
+    /// Whether the Tasks space shows, which the window's room follows as it
+    /// does Contacts'.
+    pub tasks_visible: Cell<bool>,
     /// The person heard this run that the Calendar API is off in their
     /// own project. A read that works clears it, so a later switch-off
     /// is told again.
@@ -284,6 +288,7 @@ impl App {
             contacts_stale: Cell::new(true),
             contacts_api_off: RefCell::new(None),
             contacts_visible: Cell::new(false),
+            tasks_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
@@ -367,6 +372,7 @@ impl App {
         app.start_scheduler();
         app.start_storage_checks();
         app.start_event_reminders();
+        app.start_task_reminders();
         app.watch_contacts();
         app.watch_calendars();
         app.watch_rules();
@@ -1732,6 +1738,7 @@ impl App {
         // waits for it as it does for a message being stored.
         if let Some(window) = self.window() {
             window.contacts.send_held_deletes();
+            window.tasks.commit_pane();
         }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
@@ -1754,9 +1761,13 @@ impl App {
                     .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
                     .await
             };
-            if glib::future_with_timeout(QUIT_WAIT, sending).await.is_err() {
-                tracing::info!("a message is still on its way; it goes at the next start");
-                this.stored().await;
+            match glib::future_with_timeout(QUIT_WAIT, sending).await {
+                Ok(Ok(drained)) => this.tasks_answered(sending::answered_by(&drained)).await,
+                Ok(Err(_)) => {}
+                Err(_) => {
+                    tracing::info!("a message is still on its way; it goes at the next start");
+                    this.stored().await;
+                }
             }
             match next(&this) {
                 true => this.gio.quit(),

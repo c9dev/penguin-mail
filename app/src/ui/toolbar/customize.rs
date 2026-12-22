@@ -26,6 +26,7 @@ fn label(slot: Slot) -> String {
         Slot::Tags => gettext("Tags"),
         Slot::Print => gettext("Print…"),
         Slot::Source => gettext("View Source"),
+        Slot::AddTask => gettext("Add Task"),
     }
 }
 
