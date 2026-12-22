@@ -39,6 +39,16 @@ struct SettingsRenderTests {
         return (model, mail)
     }
 
+    @Test func anAliasModelCarriesItsMark() throws {
+        let alias = PickRowData(id: "m-latest", name: "M latest", alias: true, chosen: true, subtitle: "m-latest")
+        let own = PickRowData(id: "m-1", name: "M 1", alias: false, chosen: false, subtitle: nil)
+        #expect(PickRow.mark(alias) == tr("alias"))
+        #expect(PickRow.mark(own) == nil, "a model of its own has no mark")
+        try render(
+            VStack { PickRow(pick: alias); PickRow(pick: own) }.padding(), named: "settings-ai-alias",
+            size: CGSize(width: 320, height: 90))
+    }
+
     @Test func theReadingAndAppearancePanesDraw() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }

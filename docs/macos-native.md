@@ -439,8 +439,6 @@ the strings of each, from `macos/parity.toml`.
   on the language notice, the follow-up banner over All Inboxes, the "On the
   server" chip on a Send Later row, a refused rule change, and the notice
   that the preferences file could not be read. Small each, apart from Tags.
-- **The "alias" mark on a model** in Settings > AI, which ffi already sends.
-  Small.
 - **Color themes** (the gallery, a light and a dark theme, Use the Theme's
   Accent, theme import) and **Seasonal Touches**. Large, and each could be
   ruled a difference: the Mac follows the system's appearance. Until the

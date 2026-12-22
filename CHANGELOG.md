@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app's Settings > AI, a model that is only another name for a model, such as a "latest" name, carries an "alias" mark, as in the Linux app.
 - A conversation is marked read after you have had it open for two seconds, as in Mail on the Mac, instead of the moment it opens. Settings > Reading can bring the old behavior back.
 - In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.
 - In the Mac app, each account in the sidebar has a dot in its color, and its mail in All Inboxes carries a short bar in the same color before the sender, as in the Linux app, instead of a second round dot that looked like an unread mark. Point at the bar to see whose account it is.

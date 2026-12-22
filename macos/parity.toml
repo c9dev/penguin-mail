@@ -204,12 +204,6 @@ mac_has = [
     "Removed {server}",
 ]
 
-[files."app/src/ui/assistant_prefs.rs"]
-why = "mac_has: Settings > AI draws the same rows from client::preferences::ai and ai::connections (AIPane.swift, ConnectionsGroup.swift, UsedForGroup.swift); missing: the two attachment switches, and the 'alias' mark on a model row, which ffi sends (ModelRowData.alias) but no Swift view draws."
-missing = [
-    "alias",
-]
-
 [files."app/src/ui/autocomplete.rs"]
 why = "mac_has: RecipientField.swift suggestions name the person, the address and the source."
 mac_has = [

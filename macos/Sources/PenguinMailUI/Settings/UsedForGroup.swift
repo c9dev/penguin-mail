@@ -80,18 +80,7 @@ private struct UseRow: View {
                                 listing = false
                                 Task { await model.chooseModel(row.key, pick.id) }
                             } label: {
-                                HStack {
-                                    Image(systemName: "checkmark").opacity(pick.chosen ? 1 : 0)
-                                        .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(pick.name)
-                                        if let subtitle = pick.subtitle {
-                                            Text(subtitle).font(.caption).foregroundStyle(.secondary)
-                                        }
-                                    }
-                                    Spacer()
-                                }
-                                .contentShape(Rectangle())
+                                PickRow(pick: pick)
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(pick.chosen ? .isSelected : [])
@@ -112,5 +101,35 @@ private struct UseRow: View {
     private func matches(_ pick: PickRowData) -> Bool {
         query.isEmpty || pick.name.localizedCaseInsensitiveContains(query)
             || pick.id.localizedCaseInsensitiveContains(query)
+    }
+}
+
+/// One model in a connection's list. A model the provider names as an
+/// alias of another, such as "latest", carries a small "alias" mark, as the
+/// GTK row does.
+struct PickRow: View {
+    let pick: PickRowData
+
+    /// The mark after the name, or nil for a model of its own.
+    static func mark(_ pick: PickRowData) -> String? {
+        pick.alias ? tr("alias") : nil
+    }
+
+    var body: some View {
+        HStack {
+            Image(systemName: "checkmark").opacity(pick.chosen ? 1 : 0)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(pick.name)
+                if let subtitle = pick.subtitle {
+                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if let mark = Self.mark(pick) {
+                Text(mark).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
