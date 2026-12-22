@@ -2098,7 +2098,13 @@ impl App {
             return;
         }
         if button == notify::Button::CopyCode {
-            if let Some(code) = self.notice_code(account_id, message.id.clone()).await
+            // A copy that started in the tray has not started GTK, and
+            // without it there is no display to hold the clipboard.
+            let code = self.notice_code(account_id, message.id.clone()).await;
+            if code.is_some() {
+                crate::ensure_gtk();
+            }
+            if let Some(code) = code
                 && let Some(display) = gtk::gdk::Display::default()
             {
                 display.clipboard().set_text(&code);
