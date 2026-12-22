@@ -60,6 +60,20 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 - On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- On Outlook and JMAP accounts, a server error such as a 502 or 504 no longer throws away the calendar change you made or stops the message. It waits and goes out when the server answers.
+- On Outlook, a repeating event keeps the days you deleted and moved, also after you change its title or reminder. Tentative, Confidential and events with several places keep those settings when you edit them here.
+- On Outlook, one day of a repeating event that you change with "This event only" shows once, and older months of a repeating event no longer show every meeting twice.
+- On Outlook, an event whose answer was lost is saved once, with the edit you made meanwhile, instead of being turned down. Outlook events that repeat on the 29th, 30th or 31st show in short months, and events in a custom time zone keep their hour when the clocks change.
+- On Outlook, a message over 3 MB whose last answer was lost goes out once, a draft with files over 3 MB saves, and a retry before the folders have loaded looks in Sent first.
+- Sending, saving and opening a message with files works on a slow connection with Gmail and Outlook. A call no longer stops after 30 seconds while the message is still going up.
+- Editing an Outlook rule keeps its place in the order and its name. A flag or a category set elsewhere on a message in one of your own Outlook folders arrives.
+- A calendar that Outlook refuses no longer turns off the whole Outlook calendar, and going back more than three years in an Outlook calendar no longer stops it from updating.
+- On CalDAV, a change that tells the guests tells them also after an earlier change that did not. Changing one day of a series keeps the guests' answers, the organizer and the meeting link, and moving a series moves its changed days with it.
+- An address book with photos loads over CardDAV, and a contact saved again after a failure is not made twice.
+- On JMAP, a second phone number can be removed or corrected, and contacts after the first page arrive from servers that send short pages.
+- Changing the company of a Google contact with two jobs keeps the other job, and a Google Drive upload that makes no progress gives up instead of starting over.
+- A stray request to the sign-in port of Google or Microsoft, or a browser's idle connection, no longer stops the sign-in. The address of a failed upload stays out of the log and the Outbox. The one-click unsubscribe follows no redirect.
+- Searching `newer_than:300000y` no longer stops the search on Outlook and JMAP, and a rule limited to some months is not sent to Outlook as every month.
 
 ## 1.1.2 (2026-12-20)
 
