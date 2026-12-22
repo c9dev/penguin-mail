@@ -321,6 +321,23 @@ fn a_failed_migration_puts_the_copy_back_and_says_where_it_is() {
 }
 
 #[test]
+fn an_empty_store_beside_a_copy_is_not_taken_for_a_new_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mailrs.db");
+    drop(open_with(&path, &MIGRATIONS[..25]).unwrap());
+    let mut next = MIGRATIONS[..25].to_vec();
+    next.push("CREATE TABLE later (x INTEGER);");
+    drop(open_with(&path, &next).unwrap());
+    // A power cut left the store file empty.
+    std::fs::write(&path, "").unwrap();
+
+    let err = open_with(&path, &next).unwrap_err();
+
+    assert!(err.to_string().contains("mailrs.db.before-26"), "{err}");
+    assert!(dir.path().join("mailrs.db.before-26").exists());
+}
+
+#[test]
 fn copies_go_once_they_are_a_week_old() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mailrs.db");
