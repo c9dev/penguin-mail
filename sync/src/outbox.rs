@@ -981,6 +981,8 @@ impl<A: Accounts> Outbox<A> {
                 && let Err(err) = self.save_draft(&item).await
             {
                 tracing::info!(error = %err, "could not save a cancelled message to Drafts");
+                // Let go, so the caller that reopens it can delete the row.
+                self.release(item.id).await?;
                 cancelled.unsaved.push(item);
                 continue;
             }
