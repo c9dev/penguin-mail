@@ -226,7 +226,14 @@ fn leg(t: &Thing) -> Option<Leg> {
         .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_alphanumeric()))
         .map(|c| c.to_ascii_uppercase());
     let raw = flight.text(&["flightNumber"])?;
-    let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
+    // The airline's own code leads the number when the sender repeats it,
+    // and may hold a digit of its own, as U2 and W6 do.
+    let compact = raw.replace(' ', "").to_ascii_uppercase();
+    let numeral = code
+        .as_deref()
+        .and_then(|code| compact.strip_prefix(code))
+        .unwrap_or(&compact);
+    let digits: String = numeral.chars().filter(char::is_ascii_digit).collect();
     if digits.is_empty()
         || digits.len() > 4
         || raw.chars().any(|c| !c.is_ascii_alphanumeric() && c != ' ')
@@ -797,8 +804,10 @@ pub fn from_things(things: &[Thing], mail: &Mail) -> Vec<Booking> {
 fn flight_number(text: &str) -> Option<String> {
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .find_map(|word| {
-            let (letters, digits) = word.split_at(word.find(|c: char| c.is_ascii_digit())?);
-            let carrier = letters.len() == 2
+            // The carrier is the first two characters, one of which may be
+            // a digit (U2, W6).
+            let (letters, digits) = word.split_at_checked(2)?;
+            let carrier = letters.bytes().any(|b| b.is_ascii_uppercase())
                 && letters
                     .bytes()
                     .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit());
@@ -1005,6 +1014,32 @@ mod tests {
                 ),
             ],
         )
+    }
+
+    #[test]
+    fn an_airline_code_with_a_digit_is_not_doubled_into_the_number() {
+        let leg = |number: &str| {
+            let mut thing = flight_thing(number, "LIS", "LHR", "2026-10-15T07:05:00+01:00", "K1");
+            let Some((_, Value::Thing(flight))) =
+                thing.props.iter_mut().find(|(n, _)| n == "reservationFor")
+            else {
+                panic!("a flight")
+            };
+            let Some((_, Value::Thing(airline))) =
+                flight.props.iter_mut().find(|(n, _)| n == "airline")
+            else {
+                panic!("an airline")
+            };
+            airline.props.retain(|(n, _)| n != "iataCode");
+            airline.props.push(("iataCode".into(), text("U2")));
+            let Kind::Flight(trip) = from_things(&[thing], &mail(true)).remove(0).kind else {
+                panic!("a flight")
+            };
+            trip.legs[0].number.clone()
+        };
+        assert_eq!(leg("U2 123"), "U2123");
+        assert_eq!(leg("U2 1234"), "U21234");
+        assert_eq!(flight_number("U21234").as_deref(), Some("U21234"));
     }
 
     #[test]
