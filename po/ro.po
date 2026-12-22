@@ -12236,44 +12236,44 @@ msgstr "Așteaptă să se termine încărcarea conversației, apoi încearcă di
 msgid "This message's headers are too large to analyze."
 msgstr "Antetele acestui mesaj sunt prea mari pentru a fi analizate."
 
-#: client/src/assistant/run.rs:1173
+#: client/src/assistant/run.rs:1182
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mutați {count} conversație în Coșul de gunoi?"
 msgstr[1] "Mutați {count} conversații în Coșul de gunoi?"
 msgstr[2] "Mutați {count} de conversații în Coșul de gunoi?"
 
-#: client/src/assistant/run.rs:1343
+#: client/src/assistant/run.rs:1352
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "„Nu permite” etichetează doar corespondența din conturile care au deja "
 "eticheta."
 
-#: client/src/assistant/run.rs:1380
+#: client/src/assistant/run.rs:1389
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Blocați {address}? Mesajele viitoare de la această adresă vor ajunge direct "
 "în Coșul de gunoi."
 
-#: client/src/assistant/run.rs:1462 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1471 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
-#: client/src/assistant/run.rs:1468
+#: client/src/assistant/run.rs:1477
 msgid " from {first} to {last}"
 msgstr " de la {first} până la {last}"
 
-#: client/src/assistant/run.rs:1471
+#: client/src/assistant/run.rs:1480
 msgid " until {last}"
 msgstr " până la {last}"
 
-#: client/src/assistant/run.rs:1472
+#: client/src/assistant/run.rs:1481
 msgid " from {first}"
 msgstr " de la {first}"
 
-#: client/src/assistant/run.rs:1478
+#: client/src/assistant/run.rs:1487
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -12285,31 +12285,31 @@ msgstr ""
 "„{subject}”\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1489
+#: client/src/assistant/run.rs:1498
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Dezactivați răspunsul automat pentru {account}?"
 
-#: client/src/assistant/run.rs:1592
+#: client/src/assistant/run.rs:1601
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Creați o regulă pentru {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1635
+#: client/src/assistant/run.rs:1644
 msgid "Delete a rule from {account}?"
 msgstr "Ștergeți o regulă din {account}?"
 
-#: client/src/assistant/run.rs:1686
+#: client/src/assistant/run.rs:1695
 msgid "Load remote images from every sender?"
 msgstr "Încărcați imaginile la distanță de la toți expeditorii?"
 
-#: client/src/assistant/run.rs:1694
+#: client/src/assistant/run.rs:1703
 msgid "Change the setting {name} to {value}?"
 msgstr "Schimbați setarea {name} la {value}?"
 
-#: client/src/assistant/run.rs:1723
+#: client/src/assistant/run.rs:1732
 msgid "Remove your signature for {account}?"
 msgstr "Eliminați semnătura pentru {account}?"
 
-#: client/src/assistant/run.rs:1727
+#: client/src/assistant/run.rs:1736
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -12319,7 +12319,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:1874
+#: client/src/assistant/run.rs:1883
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -12327,18 +12327,18 @@ msgstr ""
 "Hide My Email necesită adrese mascate sau etichete, iar {provider} nu oferă "
 "niciuna dintre ele pentru acest cont."
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1951
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Dezactivați {address}? Mesajele trimise la această adresă vor ajunge în "
 "Coșul de gunoi."
 
-#: client/src/assistant/run.rs:1946
+#: client/src/assistant/run.rs:1955
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Reactivați {address}? Mesajele trimise la această adresă vor sosi din nou."
 
-#: client/src/assistant/run.rs:2055
+#: client/src/assistant/run.rs:2064
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -12346,7 +12346,7 @@ msgstr ""
 "Mutați mesajele de la {sender} în {category} din {account} și trimiteți și "
 "mesajele viitoare tot acolo?"
 
-#: client/src/assistant/run.rs:2067
+#: client/src/assistant/run.rs:2076
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -12715,15 +12715,15 @@ msgstr "Se răspunde la o invitație"
 msgid "Working"
 msgstr "Se lucrează"
 
-#: client/src/assistant/run/mail.rs:268
+#: client/src/assistant/run/mail.rs:269
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Trimiteți „{subject}” către {recipients} {when}?"
 
-#: client/src/assistant/run/mail.rs:416
+#: client/src/assistant/run/mail.rs:418
 msgid "Each account's server"
 msgstr "Serverul fiecărui cont"
 
-#: client/src/assistant/run/mail.rs:419
+#: client/src/assistant/run/mail.rs:421
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -12957,77 +12957,81 @@ msgid "Signed and encrypted with {standard}"
 msgstr "Semnat și criptat cu {standard}"
 
 #: client/src/assistant/run/writing.rs:309
+msgid "Copy to {recipients}"
+msgstr "Copie către {recipients}"
+
+#: client/src/assistant/run/writing.rs:315
 msgid "Blind copy to {recipients}"
 msgstr "Copie ascunsă către {recipients}"
 
-#: client/src/assistant/run/writing.rs:315
+#: client/src/assistant/run/writing.rs:321
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Redirecționează „{subject}” de la {sender}"
 
-#: client/src/assistant/run/writing.rs:341
+#: client/src/assistant/run/writing.rs:347
 msgid "From this computer: {files}"
 msgstr "De pe acest calculator: {files}"
 
-#: client/src/assistant/run/writing.rs:373
+#: client/src/assistant/run/writing.rs:379
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Puneți un fișier de pe acest calculator într-o ciornă?"
 msgstr[1] "Puneți {count} fișiere de pe acest calculator într-o ciornă?"
 msgstr[2] "Puneți {count} de fișiere de pe acest calculator într-o ciornă?"
 
-#: client/src/assistant/run/writing.rs:405
+#: client/src/assistant/run/writing.rs:411
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Trimiteți „{subject}” către {recipients}?"
 
-#: client/src/assistant/run/writing.rs:880
+#: client/src/assistant/run/writing.rs:886
 msgid "Change the draft “{subject}”?"
 msgstr "Modificați ciorna „{subject}”?"
 
-#: client/src/assistant/run/writing.rs:1035
+#: client/src/assistant/run/writing.rs:1041
 msgid "nobody"
 msgstr "nimeni"
 
-#: client/src/assistant/run/writing.rs:1041
+#: client/src/assistant/run/writing.rs:1047
 msgid "To: {recipients}"
 msgstr "Către: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1044
+#: client/src/assistant/run/writing.rs:1050
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1047
+#: client/src/assistant/run/writing.rs:1053
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1051
+#: client/src/assistant/run/writing.rs:1057
 msgid "Subject: {subject}"
 msgstr "Subiect: {subject}"
 
-#: client/src/assistant/run/writing.rs:1056
+#: client/src/assistant/run/writing.rs:1062
 msgid "New text in place of the old"
 msgstr "Text nou în locul celui vechi"
 
-#: client/src/assistant/run/writing.rs:1060
+#: client/src/assistant/run/writing.rs:1066
 msgid "Takes out: {files}"
 msgstr "Elimină: {files}"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1081
 msgid "Goes out encrypted"
 msgstr "Se trimite criptat"
 
-#: client/src/assistant/run/writing.rs:1076
+#: client/src/assistant/run/writing.rs:1082
 msgid "Goes out unencrypted"
 msgstr "Se trimite necriptat"
 
-#: client/src/assistant/run/writing.rs:1080
+#: client/src/assistant/run/writing.rs:1086
 msgid "Goes out signed"
 msgstr "Se trimite semnat"
 
-#: client/src/assistant/run/writing.rs:1081
+#: client/src/assistant/run/writing.rs:1087
 msgid "Goes out unsigned"
 msgstr "Se trimite nesemnat"
 
-#: client/src/assistant/run/writing.rs:1091
+#: client/src/assistant/run/writing.rs:1097
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Ștergeți ciorna „{subject}”? {provider} nu o mai poate recupera."
 

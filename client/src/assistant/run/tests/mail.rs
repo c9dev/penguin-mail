@@ -157,6 +157,34 @@ async fn reading_mail_names_its_labels_and_marks_not_gmail_ids() {
     assert_eq!(sent["messages"][0]["category"], json!("Social"));
 }
 
+/// A contact form asks for replies at the visitor's address. The model picks
+/// who a reply goes to, so it has to see that.
+#[tokio::test]
+async fn reading_mail_says_where_its_sender_wants_replies() {
+    let h = harness().await;
+    let read = json!({"account": ME, "thread_id": "t1"});
+    let plain = h.ok("read_conversation", read.clone()).await;
+    assert!(plain["messages"][0].get("answer_to").is_none(), "{plain}");
+
+    let mut body = mailrs_domain::MessageBody {
+        text: Some("A question from the contact form".into()),
+        ..Default::default()
+    };
+    body.provenance.delivered_to = Some(Vec::new());
+    body.provenance.reply_to = Some(vec![mailrs_domain::Address {
+        name: Some("Vera".into()),
+        email: "vera@example.net".into(),
+    }]);
+    h.db.write(move |c| mailrs_store::bodies::put_body(c, 1, "m1", &body, NOW))
+        .await
+        .unwrap();
+    let asked = h.ok("read_conversation", read).await;
+    assert_eq!(
+        asked["messages"][0]["answer_to"],
+        json!(["Vera <vera@example.net>"])
+    );
+}
+
 #[tokio::test]
 async fn delete_forever_asks_then_erases() {
     let h = harness().await;
@@ -608,6 +636,28 @@ async fn send_later_keeps_a_saved_drafts_blind_copy_and_files() {
     assert_eq!(draft.bcc, written.bcc);
     assert_eq!(draft.in_reply_to, written.in_reply_to);
     assert_eq!(draft.attachments, written.attachments);
+    let question = &asked.questions[0];
+    assert!(
+        question.contains("Blind copy to bo@example.com"),
+        "{question}"
+    );
+    assert!(question.contains("Attached: ferns.txt"), "{question}");
+}
+
+#[tokio::test]
+async fn the_question_before_send_later_names_every_recipient() {
+    let h = harness().await;
+    h.ok(
+        "send_later",
+        json!({"to": ["ann@example.com"], "cc": ["cy@example.com"], "bcc": ["di@example.com"],
+               "subject": "Kites", "body": "Hi", "at": later()}),
+    )
+    .await;
+    let question = &h.asked().questions[0];
+    assert!(
+        question.ends_with("Copy to cy@example.com\nBlind copy to di@example.com"),
+        "{question}"
+    );
 }
 
 #[tokio::test]
