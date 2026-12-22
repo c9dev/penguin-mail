@@ -93,17 +93,20 @@ fn days_of<Z: TimeZone>(occurrences: &[Occurrence], zone: &Z) -> Vec<(NaiveDate,
     days
 }
 
-/// The occurrences that group under `first` or a later day. A read of
-/// later days also returns an event that began before them and runs
-/// into them, which the list already shows under its own first day.
+/// The occurrences that group under `first` to `last`. A read of later
+/// days also returns an event that began before them and runs into them,
+/// which the list already shows under its own first day, and one that
+/// begins after them, since a read ends at local midnight, which west of
+/// UTC is after the UTC midnight an all-day event begins at.
 fn starting_from<Z: TimeZone>(
     occurrences: &[Occurrence],
     first: NaiveDate,
+    last: NaiveDate,
     zone: &Z,
 ) -> Vec<Occurrence> {
     occurrences
         .iter()
-        .filter(|o| agenda_date(o, zone) >= first)
+        .filter(|o| (first..=last).contains(&agenda_date(o, zone)))
         .cloned()
         .collect()
 }
@@ -706,13 +709,14 @@ impl Agenda {
         &self,
         occurrences: &[Occurrence],
         first: NaiveDate,
+        last: NaiveDate,
         calendars: &HashMap<(AccountId, String), Calendar>,
         zone: &chrono::Local,
     ) {
         self.calendars
             .borrow_mut()
             .extend(calendars.iter().map(|(k, v)| (k.clone(), v.clone())));
-        let rows = sorted_rows(&starting_from(occurrences, first, zone), zone);
+        let rows = sorted_rows(&starting_from(occurrences, first, last, zone), zone);
         self.model.append_rows(rows);
     }
 
@@ -892,9 +896,30 @@ mod tests {
         // The store returns a multi-day event again when a later read
         // overlaps it; its own start still sits before that read.
         let found = [timed(at(23, 22)), timed(at(24, 9))];
-        let kept = starting_from(&found, d(2026, 9, 24), &zone);
+        let kept = starting_from(&found, d(2026, 9, 24), d(2026, 9, 30), &zone);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].start, at(24, 9));
+    }
+
+    #[test]
+    fn an_all_day_event_on_the_next_read_s_first_day_is_not_in_this_read_west_of_utc() {
+        // The first read ends at local midnight, which is 05:00 UTC in
+        // New York, so it also takes an all-day event that starts at
+        // 00:00 UTC of the day after it.
+        let new_york = chrono_tz::America::New_York;
+        let midnight = chrono::Utc
+            .with_ymd_and_hms(2026, 9, 25, 0, 0, 0)
+            .unwrap()
+            .timestamp_millis();
+        let mut all_day = timed(midnight);
+        all_day.event = std::sync::Arc::new(mailrs_domain::calendar::Event {
+            all_day: true,
+            start: midnight,
+            end: midnight + 86_400_000,
+            ..Default::default()
+        });
+        let kept = starting_from(&[all_day], d(2026, 9, 1), d(2026, 9, 24), &new_york);
+        assert!(kept.is_empty());
     }
 
     #[test]

@@ -48,6 +48,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In Week view, dragging an event that runs past midnight, such as a 22:00 to 06:00 shift, keeps its whole length, and pulling its bottom edge keeps its end. Shift+arrow moves across the night the clocks go forward keep the length, and a click on empty time picks the right half hour in Nepal and the Chatham Islands.
 - Dropping an event and pressing again at once no longer puts it back where it was.
 - Show in Calendar and event reminders open the event's popover in a tall window that shows all 24 hours.
+- In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
 
 ## 1.1.2 (2026-12-20)
 
