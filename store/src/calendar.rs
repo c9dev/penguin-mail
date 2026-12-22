@@ -2152,7 +2152,15 @@ pub fn finish_change(
             enqueue(conn, account_id, ChangeKind::Remove, &gone)?;
             Ok(false)
         }
-        Some(body) if body.as_deref() == Some(json(attempted).as_str()) => {
+        // The body is compared as an event: one queued by an older version
+        // lacks a field the new one writes, and is the same event.
+        Some(body)
+            if body
+                .as_deref()
+                .and_then(|text| serde_json::from_str::<Event>(text).ok())
+                .as_ref()
+                == Some(attempted) =>
+        {
             conn.execute("DELETE FROM calendar_changes WHERE seq = ?1", params![seq])?;
             Ok(true)
         }
@@ -3600,6 +3608,26 @@ mod tests {
         let lunch = event("primary", "lunch", MONDAY, 1);
         enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
         let seq = queued(&conn, id).unwrap()[0].seq;
+        assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
+        assert!(queued(&conn, id).unwrap().is_empty());
+    }
+
+    /// An update that adds a field to `Event` leaves a queued body without
+    /// it. The body still means the same event, so the change comes off the
+    /// queue instead of going out again at every tick.
+    #[test]
+    fn a_queued_body_from_an_older_version_still_finishes_when_the_event_is_unchanged() {
+        let (conn, id) = store();
+        let lunch = event("primary", "lunch", MONDAY, 1);
+        enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
+        let seq = queued(&conn, id).unwrap()[0].seq;
+        let mut body: serde_json::Value = serde_json::from_str(&json(&lunch)).unwrap();
+        body.as_object_mut().unwrap().remove("teams_request");
+        conn.execute(
+            "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
+            params![seq, body.to_string()],
+        )
+        .unwrap();
         assert!(finish_change(&conn, id, seq, &lunch, "\"2\"").unwrap());
         assert!(queued(&conn, id).unwrap().is_empty());
     }
