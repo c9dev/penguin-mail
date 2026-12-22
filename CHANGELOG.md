@@ -49,6 +49,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Dropping an event and pressing again at once no longer puts it back where it was.
 - Show in Calendar and event reminders open the event's popover in a tall window that shows all 24 hours.
 - In New York and other zones west of UTC, the agenda no longer lists an all-day event twice where two reads of it meet.
+- The agenda keeps loading when a month has no events, so a trip four months away shows up, and Show in Calendar for an event on a hidden calendar no longer opens its popover later, over what you are doing.
 
 ## 1.1.2 (2026-12-20)
 
