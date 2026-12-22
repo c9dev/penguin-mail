@@ -40,8 +40,11 @@ fn closed<T>() -> Result<T, String> {
 }
 
 /// Whether a scrolled window's content has a height to scroll in.
-fn has_height(adjustment: &gtk::Adjustment) -> bool {
-    adjustment.page_size() > 0.0 && adjustment.upper() > adjustment.page_size()
+///
+/// A window tall enough for all 24 hours leaves the page as tall as the
+/// grid, so `upper` is no more than `page`; the grid's own height counts.
+fn has_height(page: f64, upper: f64) -> bool {
+    page > 0.0 && (upper > page || upper >= f64::from(super::time_grid::HOUR) * 24.0)
 }
 
 impl Ports {
@@ -376,7 +379,7 @@ impl Effects for Ports {
             return Box::pin(async {});
         };
         let adjustment = scroller.vadjustment();
-        if has_height(&adjustment) {
+        if has_height(adjustment.page_size(), adjustment.upper()) {
             return Box::pin(async {});
         }
         let (send, receive) = oneshot::channel::<()>();
@@ -384,7 +387,7 @@ impl Effects for Ports {
         let handler: Rc<RefCell<Option<glib::SignalHandlerId>>> = Rc::new(RefCell::new(None));
         let slot = Rc::clone(&handler);
         let id = adjustment.connect_changed(move |adjustment| {
-            if !has_height(adjustment) {
+            if !has_height(adjustment.page_size(), adjustment.upper()) {
                 return;
             }
             if let Some(id) = slot.borrow_mut().take() {
@@ -528,8 +531,13 @@ impl Effects for Ports {
     fn append_list(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) {
         let Some(view) = self.view() else { return };
         let found = view.agenda_events(found, first, last);
-        view.list
-            .append(&found, first, &view.calendars.borrow(), &chrono::Local);
+        view.list.append(
+            &found,
+            first,
+            last,
+            &view.calendars.borrow(),
+            &chrono::Local,
+        );
     }
 
     fn no_earlier(&self) {
@@ -639,5 +647,19 @@ impl Effects for Ports {
         if let Some(view) = self.view() {
             (view.hooks.push)(account_id);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_tall_enough_for_all_24_hours_counts_as_laid_out() {
+        // 24 hours of 62 pixels is 1488, and the page is taller.
+        assert!(has_height(1500.0, 1488.0));
+        assert!(has_height(600.0, 1488.0));
+        assert!(!has_height(0.0, 1488.0));
+        assert!(!has_height(600.0, 0.0));
     }
 }

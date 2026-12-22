@@ -5,39 +5,13 @@ use std::rc::Rc;
 
 use anyhow::{Result, anyhow};
 use gtk::glib;
-use mailrs_domain::contact::Changes;
+use mailrs_domain::contact::Field;
 use mailrs_domain::translate::gettext;
 use mailrs_gmail::ContactFields;
-use mailrs_store::address_book::{self, Contact, Link};
+use mailrs_store::address_book::{self, Contact};
 use mailrs_sync::Permitted;
 
 use crate::app::App;
-
-/// Every field of `contact`, to write it again after a delete.
-pub fn fields_of(contact: &Contact) -> ContactFields {
-    let d = &contact.details;
-    let phones = if d.phones.is_empty() {
-        contact.phone.iter().cloned().collect()
-    } else {
-        d.phones.clone()
-    };
-    ContactFields {
-        name: contact.name.clone(),
-        organization: contact.organization.clone(),
-        emails: Some(contact.emails.clone()),
-        phones: Some(phones),
-        details: Changes {
-            birthday: Some(d.birthday.clone()),
-            notes: Some(d.notes.clone()),
-            addresses: Some(d.addresses.clone()),
-            urls: Some(d.urls.clone()),
-            groups: Some(d.groups.clone()),
-            dates: Some(d.dates.clone()),
-            custom: Some(d.custom.clone()),
-        },
-        ..Default::default()
-    }
-}
 
 /// Writes a new contact into `account`, or the changes to `original`, and
 /// answers the contact as saved. `demo` is the contact as the demo store
@@ -136,76 +110,229 @@ pub async fn delete(app: &Rc<App>, contact: Contact) -> Result<()> {
     Ok(())
 }
 
-/// The photo bytes of `contact`, read before a delete removes the file.
-pub fn photo_of(app: &Rc<App>, contact: &Contact) -> Option<Vec<u8>> {
-    let file = contact.photo_file.as_ref()?;
-    std::fs::read(app.core.contacts().photo_dir().join(file)).ok()
-}
-
-/// What Undo needs to put a deleted contact back: its photo, read before
-/// the delete removes the file, and the links the delete takes with it.
-pub struct Gone {
+/// What merging `drop` into `keep` does: the fields to write to `keep`,
+/// `keep` as it will stand, what it gains from `drop`, and the one-value
+/// fields where both have their own and `drop`'s is left out.
+pub struct Merged {
+    pub fields: ContactFields,
     pub contact: Contact,
-    pub photo: Option<Vec<u8>>,
-    pub links: Vec<Link>,
+    /// Label and value of each thing `keep` gains.
+    pub added: Vec<(String, String)>,
+    /// Label and value of what `drop` holds and `keep` does not take.
+    pub left_out: Vec<(String, String)>,
 }
 
-/// Reads what [`restore`] needs, before `contact` is deleted.
-pub fn gone(app: &Rc<App>, contact: Contact, links: &[Link]) -> Gone {
-    let key = (contact.account_id, contact.resource.clone());
-    Gone {
-        photo: photo_of(app, &contact),
-        links: links
-            .iter()
-            .filter(|l| l.a == key || l.b == key)
-            .cloned()
-            .collect(),
-        contact,
+impl Merged {
+    pub fn changes_anything(&self) -> bool {
+        !self.added.is_empty()
     }
 }
 
-/// Puts a deleted contact back, and its links on the copy the server made.
-pub async fn restore(app: &Rc<App>, gone: Gone) -> Result<()> {
-    let Gone {
-        contact,
-        photo,
-        links,
-    } = gone;
-    let old = (contact.account_id, contact.resource.clone());
-    let saved = if app.core.demo {
-        let saved = contact.clone();
-        app.core
-            .write(move |c| address_book::save(c, &[contact]))
-            .await?;
-        saved
+fn digits(number: &str) -> String {
+    number.chars().filter(char::is_ascii_digit).collect()
+}
+
+fn numbers_of(contact: &Contact) -> Vec<String> {
+    let d = &contact.details;
+    if d.phones.is_empty() {
+        contact.phone.iter().cloned().collect()
     } else {
-        let mut fields = fields_of(&contact);
-        fields.photo = photo;
-        let account = contact.account_id;
-        save(app, account, None, fields, contact).await?
-    };
-    let new = (saved.account_id, saved.resource);
-    let links: Vec<Link> = links
-        .into_iter()
-        .map(|mut l| {
-            for side in [&mut l.a, &mut l.b] {
-                if *side == old {
-                    *side = new.clone();
-                }
-            }
-            l
-        })
-        .collect();
-    if !links.is_empty() {
-        app.core
-            .write(move |c| links.iter().try_for_each(|l| address_book::link(c, l)))
-            .await?;
+        d.phones.clone()
     }
-    Ok(())
+}
+
+/// Adds to `keep` whatever it lacks from `drop`, which the merge then deletes. A field that holds one
+/// value keeps `keep`'s, and `drop`'s goes on `left_out` to show.
+pub fn merge_into(keep: &Contact, drop: &Contact) -> Merged {
+    let mut contact = keep.clone();
+    let mut fields = ContactFields::default();
+    let mut added = Vec::new();
+    let mut left_out = Vec::new();
+    let mut emails = keep.emails.clone();
+    for email in &drop.emails {
+        if !emails.iter().any(|e| e.eq_ignore_ascii_case(email)) {
+            added.push((gettext("Email"), email.clone()));
+            emails.push(email.clone());
+        }
+    }
+    if emails.len() > keep.emails.len() {
+        contact.emails = emails.clone();
+        fields.emails = Some(emails);
+    }
+    let mut urls = keep.details.urls.clone();
+    for url in &drop.details.urls {
+        if !urls.contains(url) {
+            added.push((gettext("Website"), url.clone()));
+            urls.push(url.clone());
+        }
+    }
+    if urls.len() > keep.details.urls.len() {
+        contact.details.urls = urls.clone();
+        fields.details.urls = Some(urls);
+    }
+    // The dates and the fields the person named themselves.
+    let mut labelled = |mine: &[Field], theirs: &[Field]| -> Option<Vec<Field>> {
+        let mut all = mine.to_vec();
+        for field in theirs {
+            if !all.contains(field) {
+                added.push((field.label.clone(), field.value.clone()));
+                all.push(field.clone());
+            }
+        }
+        (all.len() > mine.len()).then_some(all)
+    };
+    if let Some(dates) = labelled(&keep.details.dates, &drop.details.dates) {
+        contact.details.dates = dates.clone();
+        fields.details.dates = Some(dates);
+    }
+    if let Some(custom) = labelled(&keep.details.custom, &drop.details.custom) {
+        contact.details.custom = custom.clone();
+        fields.details.custom = Some(custom);
+    }
+    let mut phones = numbers_of(keep);
+    let before = phones.len();
+    for number in numbers_of(drop) {
+        if !phones.iter().any(|p| digits(p) == digits(&number)) {
+            added.push((gettext("Phone"), number.clone()));
+            phones.push(number);
+        }
+    }
+    if phones.len() > before {
+        contact.phone = phones.first().cloned();
+        contact.details.phones = phones.clone();
+        fields.phones = Some(phones);
+    }
+    let mut addresses = keep.details.addresses.clone();
+    let before = addresses.len();
+    for address in &drop.details.addresses {
+        if !addresses.contains(address) {
+            let line = address
+                .iter()
+                .filter(|part| !part.is_empty())
+                .map(|part| part.replace('\n', ", "))
+                .collect::<Vec<_>>()
+                .join(", ");
+            added.push((gettext("Address"), line));
+            addresses.push(address.clone());
+        }
+    }
+    if addresses.len() > before {
+        contact.details.addresses = addresses.clone();
+        fields.details.addresses = Some(addresses);
+    }
+    let mut one = |label: String, mine: &str, theirs: &str| -> Option<String> {
+        if theirs.is_empty() || mine == theirs {
+            None
+        } else if mine.is_empty() {
+            added.push((label, theirs.to_string()));
+            Some(theirs.to_string())
+        } else {
+            left_out.push((label, theirs.to_string()));
+            None
+        }
+    };
+    if let Some(organization) = one(
+        gettext("Organization"),
+        keep.organization.as_deref().unwrap_or_default(),
+        drop.organization.as_deref().unwrap_or_default(),
+    ) {
+        contact.organization = Some(organization.clone());
+        fields.organization = Some(organization);
+    }
+    if let Some(birthday) = one(
+        gettext("Birthday"),
+        &keep.details.birthday,
+        &drop.details.birthday,
+    ) {
+        contact.details.birthday = birthday.clone();
+        fields.details.birthday = Some(birthday);
+    }
+    if let Some(notes) = one(gettext("Notes"), &keep.details.notes, &drop.details.notes) {
+        contact.details.notes = notes.clone();
+        fields.details.notes = Some(notes);
+    }
+    let mut groups = keep.details.groups.clone();
+    let before = groups.len();
+    for group in &drop.details.groups {
+        if !groups.contains(group) {
+            added.push((gettext("Groups"), group.clone()));
+            groups.push(group.clone());
+        }
+    }
+    if groups.len() > before {
+        fields.expected_groups = Some(keep.details.groups.clone());
+        contact.details.groups = groups.clone();
+        fields.details.groups = Some(groups);
+    }
+    Merged {
+        fields,
+        contact,
+        added,
+        left_out,
+    }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    fn card(name: &str) -> Contact {
+        Contact {
+            account_id: 1,
+            resource: name.into(),
+            name: Some(name.into()),
+            emails: vec!["ann@example.com".into()],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_merge_adds_what_only_the_deleted_contact_holds() {
+        let mut keep = card("keep");
+        keep.details.phones = vec!["+1 555 0100".into()];
+        keep.details.notes = "Keep's note".into();
+        let mut drop = card("drop");
+        drop.details.phones = vec!["+1 (555) 0100".into(), "+1 555 0199".into()];
+        drop.details.birthday = "1990-04-12".into();
+        drop.details.notes = "Drop's note".into();
+        drop.details.groups = vec!["Family".into()];
+        let merged = merge_into(&keep, &drop);
+        assert_eq!(merged.contact.details.birthday, "1990-04-12");
+        assert_eq!(
+            merged.contact.details.phones.len(),
+            2,
+            "a number is added once"
+        );
+        assert_eq!(merged.contact.details.groups, ["Family"]);
+        assert_eq!(merged.contact.details.notes, "Keep's note");
+        assert_eq!(
+            merged.left_out,
+            [("Notes".to_string(), "Drop's note".to_string())]
+        );
+        assert_eq!(
+            merged.fields.details.birthday.as_deref(),
+            Some("1990-04-12")
+        );
+        assert!(merge_into(&keep, &keep).added.is_empty());
+
+        let mut drop = card("drop");
+        drop.emails = vec!["ANN@example.com".into(), "ann@home.example".into()];
+        drop.organization = Some("Harbor Lane".into());
+        drop.details.urls = vec!["https://ann.example".into()];
+        drop.details.dates = vec![Field {
+            label: "Anniversary".into(),
+            value: "2015-06-01".into(),
+        }];
+        let merged = merge_into(&keep, &drop);
+        assert_eq!(
+            merged.fields.emails.as_deref(),
+            Some(&["ann@example.com".to_string(), "ann@home.example".into()][..])
+        );
+        assert_eq!(merged.fields.organization.as_deref(), Some("Harbor Lane"));
+        assert_eq!(merged.contact.details.urls, ["https://ann.example"]);
+        assert_eq!(merged.contact.details.dates.len(), 1);
+        assert_eq!(merged.added.len(), 4, "each one shows on the page");
+    }
     #[test]
     fn a_whole_href_and_a_path_compare_by_path() {
         assert_eq!(
