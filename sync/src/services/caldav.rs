@@ -399,14 +399,19 @@ impl<D: DavApi> CalDav<D> {
     /// marked `SCHEDULE-AGENT=CLIENT`, saved first when it was not. A
     /// DELETE or a move would otherwise make the server mail a
     /// cancellation, and DavApi sends no `Schedule-Reply` header to stop
-    /// it. Any other `notify` leaves the resource as it is.
+    /// it. For one that tells the guests: the resource with the mark taken
+    /// off, saved first when it had it.
     async fn silenced(
         &self,
         calendar: &str,
         current: Fetched,
         notify: Notify,
     ) -> Result<Fetched, BackendError> {
-        if notify != Notify::Nobody {
+        // A change that tells the guests clears the mark an earlier quiet
+        // change left, or the server would tell nobody and the app sends
+        // no mail of its own.
+        let quiet = notify == Notify::Nobody;
+        if !quiet && !current.body.contains("SCHEDULE-AGENT=CLIENT") {
             return Ok(current);
         }
         let me = self.me().await?;
@@ -423,13 +428,14 @@ impl<D: DavApi> CalDav<D> {
             &master,
             &me,
             crate::now_millis(),
-            Notify::Nobody,
+            notify,
         )
         .map_err(refused)?;
-        // The writer rewrites a file in its own layout, so only a new
+        // The writer rewrites a file in its own layout, so only a changed
         // SCHEDULE-AGENT line is worth a PUT.
-        if text.matches("SCHEDULE-AGENT").count() <= current.body.matches("SCHEDULE-AGENT").count()
-        {
+        let held = current.body.matches("SCHEDULE-AGENT").count();
+        let now = text.matches("SCHEDULE-AGENT").count();
+        if (quiet && now <= held) || (!quiet && now >= held) {
             return Ok(current);
         }
         let etag = self
