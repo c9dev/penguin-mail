@@ -160,11 +160,11 @@ msgstr "撰寫回覆，並收合先前郵件的引用內容"
 msgid "The assistant beside your mail"
 msgstr "郵件旁的助理"
 
-#: app/src/app.rs:586
+#: app/src/app.rs:591
 msgid "Could not mark all mail as read: {reason}"
 msgstr "無法將所有郵件標示為已讀：{reason}"
 
-#: app/src/app.rs:633
+#: app/src/app.rs:638
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -393,7 +393,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知選項 {option}"
 
 #: app/src/main.rs:348 app/src/main.rs:619 app/src/ui/about.rs:128
-#: app/src/ui/window.rs:1126
+#: app/src/ui/window.rs:1128
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -446,7 +446,7 @@ msgstr "開啟 Penguin Mail"
 msgid "New Message"
 msgstr "新增郵件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4292
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4314
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
@@ -460,11 +460,11 @@ msgstr "{version} 的新功能"
 
 #: app/src/tray.rs:318 app/src/ui/about.rs:201 app/src/ui/about.rs:325
 #: app/src/ui/about.rs:333 app/src/ui/about.rs:340
-#: app/src/ui/preferences.rs:1504 app/src/update/mod.rs:121
+#: app/src/ui/preferences.rs:1505 app/src/update/mod.rs:121
 msgid "Check for Updates"
 msgstr "檢查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4314
+#: app/src/tray.rs:323 app/src/ui/window.rs:4336
 #: app/src/ui/window/shortcuts.rs:761
 msgid "Quit"
 msgstr "結束"
@@ -506,7 +506,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "網站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4313
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4335
 msgid "Donate"
 msgstr "捐款"
 
@@ -518,7 +518,7 @@ msgstr "圖示集及其授權"
 msgid "License"
 msgstr "授權條款"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4312
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4334
 msgid "About Penguin Mail"
 msgstr "關於 Penguin Mail"
 
@@ -690,8 +690,9 @@ msgstr "重試"
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
-#: app/src/ui/contacts/person.rs:988 app/src/ui/preferences/keyboard.rs:166
-#: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
+#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
+#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
+#: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
 #: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:126
@@ -860,7 +861,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail 會在此電腦上保留下載的每封郵件。"
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1874
+#: app/src/ui/preferences.rs:1875
 msgid "Days"
 msgstr "天數"
 
@@ -1026,7 +1027,7 @@ msgstr "再次使用你的 Google 專案"
 
 #: app/src/ui/add_account.rs:4178 app/src/ui/contacts/mod.rs:295
 #: app/src/ui/contacts/mod.rs:585 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2553
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2555
 msgid "Open Google Cloud"
 msgstr "開啟 Google Cloud"
 
@@ -1116,14 +1117,14 @@ msgstr "解釋此對話"
 msgid "Choose a Model"
 msgstr "選擇模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4433
-#: app/src/ui/window.rs:4434
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4455
+#: app/src/ui/window.rs:4456
 msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5522 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5545 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "關閉"
 
@@ -1342,6 +1343,7 @@ msgstr "使用 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:127 app/src/ui/calendar/popover.rs:210
 #: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:328
+#: app/src/ui/message_actions.rs:220
 msgid "Edit"
 msgstr "編輯"
 
@@ -1351,8 +1353,8 @@ msgstr "編輯 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:781 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3990
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
+#: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:4010
 msgid "Remove"
 msgstr "移除"
 
@@ -1365,7 +1367,7 @@ msgid "Removed {server}"
 msgstr "已移除 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1432 app/src/ui/tasks/pane.rs:453
+#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:453
 #: app/src/ui/tasks/pane.rs:609
 msgid "Off"
 msgstr "關閉"
@@ -1399,8 +1401,9 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:276 app/src/ui/calendar/manage.rs:432
 #: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
-#: app/src/ui/smart_editor.rs:41 app/src/ui/tasks/menus.rs:154
-#: app/src/ui/templates.rs:191 app/src/ui/theme_gallery.rs:927
+#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
+#: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
+#: app/src/ui/theme_gallery.rs:927
 msgid "Name"
 msgstr "名稱"
 
@@ -1416,7 +1419,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "連線方式"
 
-#: app/src/ui/assistant_mcp_prefs.rs:284
+#: app/src/ui/assistant_mcp_prefs.rs:284 app/src/ui/message_actions.rs:429
 msgid "Command Line"
 msgstr "指令列"
 
@@ -1437,16 +1440,17 @@ msgstr "測試"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
-#: app/src/ui/dav_edit.rs:91 app/src/ui/rules.rs:693
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
-#: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
-#: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/save_contacts.rs:125
+#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
+#: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
+#: app/src/ui/sender_prefs/signature.rs:87 app/src/ui/smart_editor.rs:323
+#: app/src/ui/templates.rs:234 app/src/ui/vacation.rs:42
+#: app/src/ui/window/arrange.rs:170 app/src/ui/window/save_contacts.rs:125
 msgid "Save"
 msgstr "儲存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/tasks/mod.rs:224 app/src/ui/window/cards.rs:357
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "新增"
 
@@ -1466,7 +1470,7 @@ msgstr "已有其他伺服器使用此名稱"
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "請輸入以 http:// 或 https:// 開頭的 URL"
 
-#: app/src/ui/assistant_mcp_prefs.rs:436
+#: app/src/ui/assistant_mcp_prefs.rs:436 app/src/ui/message_actions.rs:521
 msgid "The command line does not read: {problem}"
 msgstr "無法解析指令列：{problem}"
 
@@ -1666,7 +1670,7 @@ msgstr "郵件翻譯"
 msgid "Reading Bookings"
 msgstr "讀取訂位"
 
-#: app/src/ui/assistant_prefs.rs:375 app/src/ui/conversation.rs:934
+#: app/src/ui/assistant_prefs.rs:375 app/src/ui/conversation.rs:937
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "對話"
@@ -1844,7 +1848,7 @@ msgstr ""
 "各技能必須手動啟用。技能中的指令稿會在沙箱中執行，無法存取郵件、金鑰或家目"
 "錄，且助理會在每次執行指令前詢問。"
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:711
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:712
 msgid "Not Available"
 msgstr "無法使用"
 
@@ -2033,7 +2037,7 @@ msgstr "已取消"
 msgid "Tentative"
 msgstr "暫定"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1671
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1672
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -2145,11 +2149,11 @@ msgstr "結束日期"
 msgid "End time"
 msgstr "結束時間"
 
-#: app/src/ui/calendar/editor.rs:767 app/src/ui/preferences.rs:1826
+#: app/src/ui/calendar/editor.rs:767 app/src/ui/preferences.rs:1827
 msgid "Starts"
 msgstr "開始"
 
-#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1828
+#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1829
 msgid "Ends"
 msgstr "結束"
 
@@ -2724,7 +2728,7 @@ msgid ""
 "subscribe to it again later."
 msgstr "所有裝置的 Google 日曆清單都會移除此行事曆。之後仍可重新訂閱。"
 
-#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2518
+#: app/src/ui/calendar/manage.rs:401 app/src/ui/conversation.rs:2521
 #: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消訂閱"
@@ -2906,8 +2910,8 @@ msgid "All-day"
 msgstr "全天"
 
 #: app/src/ui/calendar/mod.rs:1986 app/src/ui/calendar/mod.rs:3443
-#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1691
-#: app/src/ui/preferences.rs:1882
+#: app/src/ui/calendar/sidebar.rs:394 app/src/ui/preferences.rs:1692
+#: app/src/ui/preferences.rs:1883
 msgid "%a"
 msgstr "%a"
 
@@ -2932,7 +2936,7 @@ msgstr[0] "已從行事曆中移除 {count} 個活動"
 #: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4805 app/src/ui/window/cards.rs:151
+#: app/src/ui/window.rs:4827 app/src/ui/window/cards.rs:151
 #: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3358,7 +3362,7 @@ msgstr "將提醒靜音"
 msgid "Original Color"
 msgstr "原始顏色"
 
-#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4273
+#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4295
 msgid "Refresh"
 msgstr "重新整理"
 
@@ -3372,7 +3376,7 @@ msgstr "重新命名…"
 msgid "Delete…"
 msgstr "刪除…"
 
-#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:870
+#: app/src/ui/calendar/sidebar.rs:1716 app/src/ui/conversation.rs:873
 msgid "Unsubscribe…"
 msgstr "取消訂閱…"
 
@@ -3645,7 +3649,7 @@ msgstr "加密"
 msgid "Request Read Receipt"
 msgstr "要求讀取回條"
 
-#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2156
+#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2159
 msgid "Choose a Time…"
 msgstr "選擇時間…"
 
@@ -3852,7 +3856,7 @@ msgid "Save as Draft?"
 msgstr "是否儲存為草稿？"
 
 #: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1692
-#: app/src/ui/mod.rs:337
+#: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "捨棄"
 
@@ -3885,7 +3889,7 @@ msgstr "正在讀取 {file}"
 msgid "Default Font"
 msgstr "預設字型"
 
-#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1009
+#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1010
 msgid "Font"
 msgstr "字型"
 
@@ -3893,11 +3897,11 @@ msgstr "字型"
 msgid "Default Size"
 msgstr "預設大小"
 
-#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:986
+#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:987
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1026
+#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1027
 msgid "Size"
 msgstr "大小"
 
@@ -3921,7 +3925,7 @@ msgstr "刪除線（Ctrl+Shift+X）"
 msgid "Code (Ctrl+E)"
 msgstr "程式碼（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1043
+#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1044
 msgid "Text Color"
 msgstr "文字顏色"
 
@@ -4442,7 +4446,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:486
 #: app/src/ui/sidebar.rs:958 app/src/ui/sidebar.rs:2269
-#: app/src/ui/window.rs:4293
+#: app/src/ui/window.rs:4315
 msgid "Contacts"
 msgstr "聯絡人"
 
@@ -4670,7 +4674,7 @@ msgstr "捨棄對聯絡人的變更？"
 msgid "Your changes have not been saved to the account."
 msgstr "您的變更尚未儲存到帳號。"
 
-#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:336
+#: app/src/ui/contacts/mod.rs:1691 app/src/ui/mod.rs:337
 msgid "Keep Editing"
 msgstr "繼續編輯"
 
@@ -4983,8 +4987,8 @@ msgstr "一個帳號中的兩個聯絡人共用地址。合併會刪除其中一
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "兩個帳號中的相近名稱。連結不會刪除任何內容。"
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:587
-#: app/src/ui/preferences.rs:594 app/src/ui/sidebar/sections.rs:28
+#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:588
+#: app/src/ui/preferences.rs:595 app/src/ui/sidebar/sections.rs:28
 #: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "帳號"
@@ -5018,7 +5022,7 @@ msgstr "再次尋找"
 msgid "Edit…"
 msgstr "編輯…"
 
-#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:681
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:682
 msgid "Shared mailboxes support mail only."
 msgstr "共用信箱僅支援郵件功能。"
 
@@ -5103,12 +5107,12 @@ msgstr "檢視原始碼"
 msgid "Export…"
 msgstr "匯出…"
 
-#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:865
-#: app/src/ui/window.rs:4303
+#: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:868
+#: app/src/ui/window.rs:4325
 msgid "Customize Toolbar…"
 msgstr "自訂工具列…"
 
-#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:872
+#: app/src/ui/conversation.rs:455 app/src/ui/conversation.rs:875
 msgid "Always Load Images…"
 msgstr "一律載入圖片…"
 
@@ -5125,36 +5129,36 @@ msgid "Load Images"
 msgstr "載入圖片"
 
 #: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:829
-#: app/src/ui/conversation.rs:1374 app/src/ui/smart_editor.rs:122
+#: app/src/ui/conversation.rs:1377 app/src/ui/smart_editor.rs:122
 #: app/src/ui/toolbar/customize.rs:20 app/src/ui/window/message_menu.rs:133
 #: app/src/ui/window/shortcuts.rs:492
 msgid "Archive"
 msgstr "封存"
 
-#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:1418
+#: app/src/ui/conversation.rs:650 app/src/ui/conversation.rs:1421
 #: app/src/ui/preferences.rs:189 app/src/ui/rules.rs:600
 #: app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "標示為已讀"
 
-#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1425
+#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1428
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "旗標"
 
 #: app/src/ui/conversation.rs:652 app/src/ui/conversation.rs:839
-#: app/src/ui/conversation.rs:1191 app/src/ui/conversation.rs:1430
+#: app/src/ui/conversation.rs:1194 app/src/ui/conversation.rs:1433
 msgid "Mute"
 msgstr "靜音"
 
 #: app/src/ui/conversation.rs:653 app/src/ui/conversation.rs:831
-#: app/src/ui/conversation.rs:1367 app/src/ui/smart_editor.rs:123
+#: app/src/ui/conversation.rs:1370 app/src/ui/smart_editor.rs:123
 #: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:511
 msgid "Junk"
 msgstr "垃圾郵件"
 
 #: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
-#: app/src/ui/conversation.rs:1362 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1365 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "移至垃圾桶"
@@ -5168,7 +5172,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "操作與快速鍵會套用至所有選取的對話。Esc 可清除選取。"
 
 #: app/src/ui/conversation.rs:743 app/src/ui/conversation.rs:748
-#: app/src/ui/conversation.rs:2258 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:2261 app/src/ui/tasks/make.rs:127
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "新增待辦事項"
@@ -5181,11 +5185,11 @@ msgstr "為此郵件新增待辦事項"
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "封存（E 或 Ctrl+Alt+A）"
 
-#: app/src/ui/conversation.rs:755 app/src/ui/conversation.rs:1345
+#: app/src/ui/conversation.rs:755 app/src/ui/conversation.rs:1348
 msgid "Move to Trash (Delete)"
 msgstr "移至垃圾桶（Delete）"
 
-#: app/src/ui/conversation.rs:756 app/src/ui/conversation.rs:1355
+#: app/src/ui/conversation.rs:756 app/src/ui/conversation.rs:1358
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "垃圾郵件（Ctrl+Shift+J）"
 
@@ -5194,7 +5198,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "標示為未讀（Ctrl+Shift+U）"
 
 #: app/src/ui/conversation.rs:764 app/src/ui/conversation.rs:768
-#: app/src/ui/conversation.rs:2202
+#: app/src/ui/conversation.rs:2205
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "旗標（Ctrl+Shift+L）"
 
@@ -5260,101 +5264,101 @@ msgstr "在新視窗中開啟"
 msgid "Create Rule from This Message…"
 msgstr "根據此郵件建立規則…"
 
-#: app/src/ui/conversation.rs:869 app/src/ui/conversation.rs:1158
+#: app/src/ui/conversation.rs:872 app/src/ui/conversation.rs:1161
 msgid "Add Sender to VIPs"
 msgstr "將寄件者加入 VIP"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:877
+#: app/src/ui/conversation.rs:880
 msgid "Block Sender…"
 msgstr "封鎖寄件者…"
 
-#: app/src/ui/conversation.rs:885 app/src/ui/conversation.rs:1178
+#: app/src/ui/conversation.rs:888 app/src/ui/conversation.rs:1181
 msgid "Categorize Sender"
 msgstr "將寄件者分類"
 
-#: app/src/ui/conversation.rs:917 app/src/ui/conversation.rs:919
+#: app/src/ui/conversation.rs:920 app/src/ui/conversation.rs:922
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "標記"
 
-#: app/src/ui/conversation.rs:1156
+#: app/src/ui/conversation.rs:1159
 msgid "Remove Sender from VIPs"
 msgstr "將寄件者從 VIP 移除"
 
-#: app/src/ui/conversation.rs:1189 app/src/ui/conversation.rs:1428
+#: app/src/ui/conversation.rs:1192 app/src/ui/conversation.rs:1431
 msgid "Unmute"
 msgstr "取消靜音"
 
-#: app/src/ui/conversation.rs:1344
+#: app/src/ui/conversation.rs:1347
 msgid "Delete Forever (Delete)"
 msgstr "永久刪除（Delete）"
 
-#: app/src/ui/conversation.rs:1353
+#: app/src/ui/conversation.rs:1356
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "非垃圾郵件（Ctrl+Shift+J）"
 
-#: app/src/ui/conversation.rs:1361 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1364 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "永久刪除"
 
-#: app/src/ui/conversation.rs:1366
+#: app/src/ui/conversation.rs:1369
 msgid "Not Junk"
 msgstr "非垃圾郵件"
 
-#: app/src/ui/conversation.rs:1420 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1423 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "標示為未讀"
 
-#: app/src/ui/conversation.rs:1423 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1426 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "移除旗標"
 
-#: app/src/ui/conversation.rs:1439
+#: app/src/ui/conversation.rs:1442
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "已選取 {count} 個對話"
 
-#: app/src/ui/conversation.rs:1445
+#: app/src/ui/conversation.rs:1448
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "已選取 {count} 封郵件"
 
-#: app/src/ui/conversation.rs:2201
+#: app/src/ui/conversation.rs:2204
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "移除旗標（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:2214
+#: app/src/ui/conversation.rs:2217
 msgid "Mark as Read (U)"
 msgstr "標示為已讀（U）"
 
-#: app/src/ui/conversation.rs:2215
+#: app/src/ui/conversation.rs:2218
 msgid "Mark as Unread (U)"
 msgstr "標示為未讀（U）"
 
-#: app/src/ui/conversation.rs:2256
+#: app/src/ui/conversation.rs:2259
 msgid "Task Added"
 msgstr "已新增待辦事項"
 
-#: app/src/ui/conversation.rs:2513
+#: app/src/ui/conversation.rs:2516
 msgid "This message is from a mailing list"
 msgstr "此郵件來自郵件群組"
 
-#: app/src/ui/conversation.rs:2523
+#: app/src/ui/conversation.rs:2526
 msgid "Hide for This Sender"
 msgstr "對此寄件者隱藏"
 
-#: app/src/ui/conversation.rs:2529
+#: app/src/ui/conversation.rs:2532
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "對此寄件者隱藏郵件群組提示"
 
-#: app/src/ui/conversation.rs:2591
+#: app/src/ui/conversation.rs:2594
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2608 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2611 app/src/ui/window/message_menu.rs:281
 msgid "Clear Flag"
 msgstr "清除旗標"
 
@@ -5740,7 +5744,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允許隱藏電子郵件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4529
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4551
 msgid "Add an account first"
 msgstr "請先新增帳號"
 
@@ -5795,11 +5799,11 @@ msgid "Icon Style"
 msgstr "圖示樣式"
 
 #: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
-#: app/src/ui/preferences.rs:2048
+#: app/src/ui/preferences.rs:2049
 msgid "Follow System"
 msgstr "跟隨系統"
 
-#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:978
+#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:979
 #: app/src/ui/preferences/destinations.rs:95
 #: app/src/ui/preferences/destinations.rs:168
 msgid "Default"
@@ -6183,7 +6187,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}，一律顯示"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:833
+#: app/src/ui/preferences.rs:834
 msgid "This account is not syncing yet"
 msgstr "此帳號尚未開始同步"
 
@@ -6191,11 +6195,193 @@ msgstr "此帳號尚未開始同步"
 msgid "Could not change the subscription: {reason}"
 msgstr "無法變更訂閱：{reason}"
 
-#: app/src/ui/mod.rs:332
+#: app/src/ui/message_actions.rs:69
+msgid "{action} failed with status {code}: {reason}"
+msgstr "{action} 失敗，狀態 {code}：{reason}"
+
+#: app/src/ui/message_actions.rs:73
+msgid "{action} failed with status {code}"
+msgstr "{action} 失敗，狀態 {code}"
+
+#: app/src/ui/message_actions.rs:77
+msgid "{action} failed: {reason}"
+msgstr "{action} 失敗：{reason}"
+
+#: app/src/ui/message_actions.rs:78
+msgid "{action} was stopped"
+msgstr "{action} 已停止"
+
+#: app/src/ui/message_actions.rs:80
+msgid "{action} took too long and was stopped"
+msgstr "{action} 耗時過久，已停止"
+
+#: app/src/ui/message_actions.rs:82
+msgid "Could not start {action}: {reason}"
+msgstr "無法啟動 {action}：{reason}"
+
+#: app/src/ui/message_actions.rs:113
+msgid "Message Actions"
+msgstr "郵件動作"
+
+#: app/src/ui/message_actions.rs:115
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"可從郵件選單接收郵件的程式。程式以 .eml 檔案（取代 %f）接收郵件，在輸入中接"
+"收 JSON 承載，並在以 PENGUIN_MAIL_ 開頭的變數中接收標頭。加密郵件會依收到時的"
+"原樣交出，仍為加密狀態。"
+
+#: app/src/ui/message_actions.rs:124
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"此套件中已關閉：{sandbox} 不允許 Penguin Mail 啟動您電腦上的程式。若要使用郵"
+"件動作，請以其他方式安裝 Penguin Mail。"
+
+#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
+#: app/src/ui/message_actions.rs:493
+msgid "Add Action"
+msgstr "新增動作"
+
+#: app/src/ui/message_actions.rs:194
+msgid "Turn {action} On or Off"
+msgstr "開啟或關閉 {action}"
+
+#: app/src/ui/message_actions.rs:224
+msgid "Edit {action}"
+msgstr "編輯 {action}"
+
+#: app/src/ui/message_actions.rs:234
+msgid "Remove {action}"
+msgstr "移除 {action}"
+
+#: app/src/ui/message_actions.rs:282
+msgid "It worked and asked for nothing"
+msgstr "執行成功，未提出要求"
+
+#: app/src/ui/message_actions.rs:283
+msgid "It worked and said: {said}"
+msgstr "執行成功，回覆：{said}"
+
+#: app/src/ui/message_actions.rs:285
+msgid "It worked and asked for: {changes}"
+msgstr "執行成功，要求：{changes}"
+
+#: app/src/ui/message_actions.rs:289
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "執行成功，回覆：{said}。要求：{changes}"
+
+#: app/src/ui/message_actions.rs:299
+msgid "label {label}"
+msgstr "標籤 {label}"
+
+#: app/src/ui/message_actions.rs:303
+msgid "take off label {label}"
+msgstr "移除標籤 {label}"
+
+#: app/src/ui/message_actions.rs:309
+msgid "{color} flag"
+msgstr "{color}旗標"
+
+#: app/src/ui/message_actions.rs:311
+msgid "take off the flag"
+msgstr "移除旗標"
+
+#: app/src/ui/message_actions.rs:315
+msgid "mark read"
+msgstr "標為已讀"
+
+#: app/src/ui/message_actions.rs:316
+msgid "mark unread"
+msgstr "標為未讀"
+
+#: app/src/ui/message_actions.rs:320
+msgid "draft a reply"
+msgstr "草擬回覆"
+
+#: app/src/ui/message_actions.rs:323
+msgid "mark as junk"
+msgstr "標示為垃圾郵件"
+
+#: app/src/ui/message_actions.rs:324
+msgid "mark as not junk"
+msgstr "標示為非垃圾郵件"
+
+#: app/src/ui/message_actions.rs:326
+msgid "move to {folder}"
+msgstr "移到 {folder}"
+
+#: app/src/ui/message_actions.rs:329
+msgid "remind you {when}"
+msgstr "{when}提醒您"
+
+#: app/src/ui/message_actions.rs:335
+msgid "archive"
+msgstr "封存"
+
+#: app/src/ui/message_actions.rs:349
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr "請先在視窗中開啟一個對話，以便用其最新郵件測試"
+
+#: app/src/ui/message_actions.rs:361
+msgid "Testing {action}…"
+msgstr "正在測試 {action}…"
+
+#: app/src/ui/message_actions.rs:382
+msgid "the message is gone"
+msgstr "郵件已不存在"
+
+#: app/src/ui/message_actions.rs:394
+msgid "Could not run {action}: {reason}"
+msgstr "無法執行 {action}：{reason}"
+
+#: app/src/ui/message_actions.rs:422
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"指令在這台電腦上執行，不經過 shell，例如 file-message --to support %f。在前面"
+"寫 NAME=value 設定環境變數。結束狀態 0 表示成功。"
+
+#: app/src/ui/message_actions.rs:438
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"以 test 事件將開啟對話中的最新郵件交給程式，並顯示它的回覆。不會執行它要求的"
+"任何操作。"
+
+#: app/src/ui/message_actions.rs:443
+msgid "Send Test Message"
+msgstr "傳送測試郵件"
+
+#: app/src/ui/message_actions.rs:455
+msgid "Test Result"
+msgstr "測試結果"
+
+#: app/src/ui/message_actions.rs:491
+msgid "Edit Action"
+msgstr "編輯動作"
+
+#: app/src/ui/message_actions.rs:508
+msgid "Give the action a name"
+msgstr "請為動作命名"
+
+#: app/src/ui/message_actions.rs:517
+msgid "Another action has that name"
+msgstr "已有其他動作使用此名稱"
+
+#: app/src/ui/mod.rs:333
 msgid "Discard Changes?"
 msgstr "要捨棄變更嗎？"
 
-#: app/src/ui/mod.rs:333
+#: app/src/ui/mod.rs:334
 msgid "What you wrote has not been saved."
 msgstr "你寫的內容尚未儲存。"
 
@@ -6489,71 +6675,71 @@ msgstr "當寄件者想知道您是否已讀其郵件時"
 msgid "Translation"
 msgstr "翻譯"
 
-#: app/src/ui/preferences.rs:304
+#: app/src/ui/preferences.rs:305
 msgid "Appearance"
 msgstr "外觀"
 
-#: app/src/ui/preferences.rs:311
+#: app/src/ui/preferences.rs:312
 msgid "Style"
 msgstr "樣式"
 
-#: app/src/ui/preferences.rs:318
+#: app/src/ui/preferences.rs:319
 msgid "Text Size"
 msgstr "文字大小"
 
-#: app/src/ui/preferences.rs:325
+#: app/src/ui/preferences.rs:326
 msgid "Message Preview"
 msgstr "郵件預覽"
 
-#: app/src/ui/preferences.rs:326
+#: app/src/ui/preferences.rs:327
 msgid "Lines of message text below the subject"
 msgstr "主旨下方顯示的郵件內文行數"
 
-#: app/src/ui/preferences.rs:332
+#: app/src/ui/preferences.rs:333
 msgid "List Density"
 msgstr "清單密度"
 
-#: app/src/ui/preferences.rs:333
+#: app/src/ui/preferences.rs:334
 msgid "Compact shows a message on one line"
 msgstr "緊湊模式將每封郵件顯示在一行"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:340
 msgid "List Layout"
 msgstr "清單版面"
 
-#: app/src/ui/preferences.rs:341
+#: app/src/ui/preferences.rs:342
 msgid "Full window width shows the list alone until you open a message"
 msgstr "整個視窗寬度會在您開啟郵件之前只顯示清單"
 
-#: app/src/ui/preferences.rs:348
+#: app/src/ui/preferences.rs:349
 msgid "Bold Unread Messages"
 msgstr "未讀郵件使用粗體"
 
-#: app/src/ui/preferences.rs:350
+#: app/src/ui/preferences.rs:351
 msgid "Use heavier text for unread senders, subjects, and dates"
 msgstr "未讀郵件的寄件者、主旨與日期使用粗體"
 
-#: app/src/ui/preferences.rs:357
+#: app/src/ui/preferences.rs:358
 msgid "Always Bold Senders"
 msgstr "寄件者一律使用粗體"
 
-#: app/src/ui/preferences.rs:359
+#: app/src/ui/preferences.rs:360
 msgid "Use heavier sender text for both read and unread messages"
 msgstr "已讀與未讀郵件的寄件者皆使用粗體"
 
-#: app/src/ui/preferences.rs:366
+#: app/src/ui/preferences.rs:367
 msgid "Show Avatars"
 msgstr "顯示大頭貼"
 
-#: app/src/ui/preferences.rs:368
+#: app/src/ui/preferences.rs:369
 msgid "Show contact pictures or initials in the message list"
 msgstr "在郵件列表中顯示聯絡人照片或姓名縮寫"
 
-#: app/src/ui/preferences.rs:375
+#: app/src/ui/preferences.rs:376
 msgid "Show Security Marks"
 msgstr "顯示安全標記"
 
-#: app/src/ui/preferences.rs:377
+#: app/src/ui/preferences.rs:378
 msgid ""
 "Mark messages that arrived encrypted or signed, and show whether the sender "
 "passed the checks the mail server ran. A message shows its marks once it has "
@@ -6562,129 +6748,129 @@ msgstr ""
 "標記以加密或簽章方式送達的郵件，並顯示寄件者是否通過郵件伺服器的檢查。郵件開"
 "啟或下載後才會顯示標記"
 
-#: app/src/ui/preferences.rs:388
+#: app/src/ui/preferences.rs:389
 msgid "Draw Messages Without the GPU"
 msgstr "不使用 GPU 繪製郵件"
 
-#: app/src/ui/preferences.rs:390
+#: app/src/ui/preferences.rs:391
 msgid ""
 "Turn on when messages show blank or garbled. Takes effect after a restart"
 msgstr "郵件顯示空白或錯亂時啟用。重新啟動後生效"
 
-#: app/src/ui/preferences.rs:407 app/src/ui/preferences.rs:412
+#: app/src/ui/preferences.rs:408 app/src/ui/preferences.rs:413
 msgid "Notifications"
 msgstr "通知"
 
-#: app/src/ui/preferences.rs:416
+#: app/src/ui/preferences.rs:417
 msgid "Notify About New Mail"
 msgstr "通知新郵件"
 
-#: app/src/ui/preferences.rs:423
+#: app/src/ui/preferences.rs:424
 msgid "Show Sender and Subject"
 msgstr "顯示寄件者與主旨"
 
-#: app/src/ui/preferences.rs:424
+#: app/src/ui/preferences.rs:425
 msgid "Turn off to see only how much mail arrived"
 msgstr "關閉後僅顯示收到的郵件數量"
 
-#: app/src/ui/preferences.rs:434
+#: app/src/ui/preferences.rs:435
 msgid "Show Message Preview"
 msgstr "顯示郵件預覽"
 
-#: app/src/ui/preferences.rs:436
+#: app/src/ui/preferences.rs:437
 msgid "Include a short extract of the message below the subject"
 msgstr "在主旨下方包含郵件的簡短摘錄"
 
-#: app/src/ui/preferences.rs:457
+#: app/src/ui/preferences.rs:458
 msgid "Bold Subject"
 msgstr "主旨粗體"
 
-#: app/src/ui/preferences.rs:474
+#: app/src/ui/preferences.rs:475
 msgid "Message Preview Length"
 msgstr "郵件預覽長度"
 
-#: app/src/ui/preferences.rs:476
+#: app/src/ui/preferences.rs:477
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr "桌面可能會顯示較少的字元，以配合通知"
 
-#: app/src/ui/preferences.rs:494
+#: app/src/ui/preferences.rs:495
 msgid "Only for VIPs"
 msgstr "僅限 VIP"
 
-#: app/src/ui/preferences.rs:495
+#: app/src/ui/preferences.rs:496
 msgid "Stay quiet about mail from everyone else"
 msgstr "不通知其他寄件者的郵件"
 
-#: app/src/ui/preferences.rs:505
+#: app/src/ui/preferences.rs:506
 msgid "Buttons"
 msgstr "按鈕"
 
-#: app/src/ui/preferences.rs:507
+#: app/src/ui/preferences.rs:508
 msgid "What a notification offers besides opening the conversation"
 msgstr "通知除了開啟對話外，還提供哪些操作"
 
-#: app/src/ui/preferences.rs:543
+#: app/src/ui/preferences.rs:544
 msgid "Event Reminders"
 msgstr "活動提醒"
 
-#: app/src/ui/preferences.rs:545
+#: app/src/ui/preferences.rs:546
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活動或行事曆設定的時間，在每個活動開始前通知"
 
-#: app/src/ui/preferences.rs:553 app/src/ui/window.rs:4277
+#: app/src/ui/preferences.rs:554 app/src/ui/window.rs:4299
 msgid "Show Declined Events"
 msgstr "顯示已婉拒的活動"
 
-#: app/src/ui/preferences.rs:555
+#: app/src/ui/preferences.rs:556
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr "您已婉拒或已取消的活動會保留在行事曆中，以淡色和刪除線顯示"
 
-#: app/src/ui/preferences.rs:595
+#: app/src/ui/preferences.rs:596
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
 msgstr "簽名、寄件地址、伺服器、聯絡人，以及伺服器回報的儲存空間。"
 
-#: app/src/ui/preferences.rs:600 app/src/ui/preferences.rs:896
+#: app/src/ui/preferences.rs:601 app/src/ui/preferences.rs:897
 msgid "No Accounts Yet"
 msgstr "尚無帳號"
 
-#: app/src/ui/preferences.rs:602 app/src/ui/preferences.rs:898
+#: app/src/ui/preferences.rs:603 app/src/ui/preferences.rs:899
 msgid "Add an account to choose a sender and write signatures."
 msgstr "請新增帳號以選擇寄件者及撰寫簽名。"
 
-#: app/src/ui/preferences.rs:654
+#: app/src/ui/preferences.rs:655
 msgid "Mailbox storage is not available through this connection."
 msgstr "此連線無法提供信箱儲存空間資訊。"
 
-#: app/src/ui/preferences.rs:656
+#: app/src/ui/preferences.rs:657
 msgid "The server has not reported its storage usage."
 msgstr "伺服器尚未回報儲存空間用量。"
 
-#: app/src/ui/preferences.rs:659
+#: app/src/ui/preferences.rs:660
 msgid "Space on the Server"
 msgstr "伺服器上的空間"
 
-#: app/src/ui/preferences.rs:674
+#: app/src/ui/preferences.rs:675
 msgid "Shared Mailbox"
 msgstr "共用信箱"
 
-#: app/src/ui/preferences.rs:678
+#: app/src/ui/preferences.rs:679
 msgid "Signed in through {account}"
 msgstr "透過 {account} 登入"
 
-#: app/src/ui/preferences.rs:691
+#: app/src/ui/preferences.rs:692
 msgid "Add Microsoft Teams to New Calendar Invitations"
 msgstr "在新的日曆邀請中新增 Microsoft Teams"
 
-#: app/src/ui/preferences.rs:771 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:772 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "簽名"
 
-#: app/src/ui/preferences.rs:785
+#: app/src/ui/preferences.rs:786
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -6693,85 +6879,85 @@ msgstr ""
 "此帳號與未另設簽名的地址會使用此簽名。支援 Markdown 與 HTML。<email> 會替換為"
 "包含字尾的寄件地址；<domain> 則替換為該地址的網域。"
 
-#: app/src/ui/preferences.rs:794 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:795 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "{account} 的簽名"
 
-#: app/src/ui/preferences.rs:813
+#: app/src/ui/preferences.rs:814
 msgid "Import from Gmail"
 msgstr "從 Gmail 匯入"
 
-#: app/src/ui/preferences.rs:849
+#: app/src/ui/preferences.rs:850
 msgid "Imported the signature from Gmail"
 msgstr "已從 Gmail 匯入簽名"
 
-#: app/src/ui/preferences.rs:853
+#: app/src/ui/preferences.rs:854
 msgid "Gmail has no signature for this account"
 msgstr "此帳號在 Gmail 中沒有簽名"
 
-#: app/src/ui/preferences.rs:856
+#: app/src/ui/preferences.rs:857
 msgid "Could not import: {reason}"
 msgstr "無法匯入：{reason}"
 
-#: app/src/ui/preferences.rs:891 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:892 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "撰寫"
 
-#: app/src/ui/preferences.rs:907 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:908 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "新郵件"
 
-#: app/src/ui/preferences.rs:911
+#: app/src/ui/preferences.rs:912
 msgid "New Messages Start As"
 msgstr "新郵件初始格式"
 
-#: app/src/ui/preferences.rs:913
+#: app/src/ui/preferences.rs:914
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr "富文字直接呈現文字樣式；Markdown 則顯示標記"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:920 app/src/ui/sidebar.rs:75
+#: app/src/ui/preferences.rs:921 app/src/ui/sidebar.rs:75
 #: app/src/ui/sidebar.rs:88
 msgid "Undo Send"
 msgstr "取消傳送"
 
-#: app/src/ui/preferences.rs:922
+#: app/src/ui/preferences.rs:923
 msgid "How long you can take a message back after sending it"
 msgstr "傳送後可取消的時間"
 
-#: app/src/ui/preferences.rs:929
+#: app/src/ui/preferences.rs:930
 msgid "Check for Missing Attachments"
 msgstr "檢查遺漏的附件"
 
-#: app/src/ui/preferences.rs:931
+#: app/src/ui/preferences.rs:932
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr "郵件提到檔案卻沒有附件時，傳送前詢問"
 
-#: app/src/ui/preferences.rs:938
+#: app/src/ui/preferences.rs:939
 msgid "Save Drafts While Writing"
 msgstr "撰寫時儲存草稿"
 
-#: app/src/ui/preferences.rs:940
+#: app/src/ui/preferences.rs:941
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr "在撰寫時將開啟的郵件保存在草稿中，提早關閉也不會遺失任何內容"
 
-#: app/src/ui/preferences.rs:947
+#: app/src/ui/preferences.rs:948
 msgid "Signature Separator"
 msgstr "簽名分隔線"
 
-#: app/src/ui/preferences.rs:949
+#: app/src/ui/preferences.rs:950
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "在簽名上方加一行「-- 」，郵件程式一向都這樣做"
 
-#: app/src/ui/preferences.rs:971
+#: app/src/ui/preferences.rs:972
 msgid "Default Text Style"
 msgstr "預設文字樣式"
 
-#: app/src/ui/preferences.rs:973
+#: app/src/ui/preferences.rs:974
 msgid ""
 "Used for what you type in new messages, replies and forwards. Rich text "
 "only; quoted text keeps its own look."
@@ -6779,60 +6965,60 @@ msgstr ""
 "適用於您在新郵件、回覆和轉寄中輸入的內容。僅適用於格式化文字；引用的文字會保"
 "持原本的外觀。"
 
-#: app/src/ui/preferences.rs:1080
+#: app/src/ui/preferences.rs:1081
 msgid "Signing and Encryption"
 msgstr "簽署與加密"
 
-#: app/src/ui/preferences.rs:1082
+#: app/src/ui/preferences.rs:1083
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
 msgstr ""
 "Penguin Mail 透過 GnuPG 簽署與加密。GnuPG 會保管金鑰，並自行要求輸入密語。"
 
-#: app/src/ui/preferences.rs:1087
+#: app/src/ui/preferences.rs:1088
 msgid "Your OpenPGP Keys"
 msgstr "OpenPGP 金鑰"
 
-#: app/src/ui/preferences.rs:1088
+#: app/src/ui/preferences.rs:1089
 msgid "Asking gpg…"
 msgstr "正在查詢 gpg…"
 
-#: app/src/ui/preferences.rs:1092
+#: app/src/ui/preferences.rs:1093
 msgid "Your S/MIME Certificates"
 msgstr "S/MIME 憑證"
 
-#: app/src/ui/preferences.rs:1093
+#: app/src/ui/preferences.rs:1094
 msgid "Asking gpgsm…"
 msgstr "正在查詢 gpgsm…"
 
-#: app/src/ui/preferences.rs:1100
+#: app/src/ui/preferences.rs:1101
 msgid "Sign My Messages by Default"
 msgstr "預設簽署郵件"
 
-#: app/src/ui/preferences.rs:1101
+#: app/src/ui/preferences.rs:1102
 msgid "New messages open with Sign turned on"
 msgstr "開啟新郵件時，自動啟用 [簽署]"
 
-#: app/src/ui/preferences.rs:1107
+#: app/src/ui/preferences.rs:1108
 msgid "Encrypt When I Can"
 msgstr "可加密時加密"
 
-#: app/src/ui/preferences.rs:1109
+#: app/src/ui/preferences.rs:1110
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "每位收件者都有金鑰或憑證時，立即啟用 [加密]"
 
-#: app/src/ui/preferences.rs:1201
+#: app/src/ui/preferences.rs:1202
 msgid "gpg could not be asked: {reason}"
 msgstr "無法查詢 gpg：{reason}"
 
-#: app/src/ui/preferences.rs:1220
+#: app/src/ui/preferences.rs:1221
 msgid "gpgsm could not be asked: {reason}"
 msgstr "無法查詢 gpgsm：{reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1231
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -6843,7 +7029,7 @@ msgstr[0] ""
 "Penguin Mail 透過 {programs} 簽署與加密。這些程式會保管金鑰，並自行要求輸入密"
 "語。"
 
-#: app/src/ui/preferences.rs:1254
+#: app/src/ui/preferences.rs:1255
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -6852,7 +7038,7 @@ msgstr ""
 "尚未安裝字典，因此 Penguin Mail 不會檢查拼字。請安裝 hunspell-en-us 或 "
 "hunspell-pt-pt 等 Hunspell 字典，再重新開啟郵件編輯器。"
 
-#: app/src/ui/preferences.rs:1267
+#: app/src/ui/preferences.rs:1268
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -6860,227 +7046,227 @@ msgstr ""
 "尚未安裝字典，因此 Penguin Mail 不會檢查拼字。請將字典的 .aff 和 .dic 檔案放"
 "入 {folder}，再重新開啟郵件編輯器。"
 
-#: app/src/ui/preferences.rs:1288 app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1289 app/src/ui/preferences.rs:1298
 msgid "Spelling"
 msgstr "拼字"
 
-#: app/src/ui/preferences.rs:1299
+#: app/src/ui/preferences.rs:1300
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "各帳號的拼字檢查語言。已安裝的字典：{languages}。"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1312
 msgid "System: {language}"
 msgstr "系統：{language}"
 
-#: app/src/ui/preferences.rs:1326
+#: app/src/ui/preferences.rs:1327
 msgid "All Installed Languages"
 msgstr "所有已安裝的語言"
 
-#: app/src/ui/preferences.rs:1369
+#: app/src/ui/preferences.rs:1370
 msgid "Sync"
 msgstr "同步"
 
-#: app/src/ui/preferences.rs:1377
+#: app/src/ui/preferences.rs:1378
 msgid "Checking"
 msgstr "檢查"
 
-#: app/src/ui/preferences.rs:1383
+#: app/src/ui/preferences.rs:1384
 msgid "Check for New Mail"
 msgstr "檢查新郵件"
 
-#: app/src/ui/preferences.rs:1392
+#: app/src/ui/preferences.rs:1393
 msgid "Storage"
 msgstr "儲存空間"
 
-#: app/src/ui/preferences.rs:1400
+#: app/src/ui/preferences.rs:1401
 msgid "Keep Mail on This Computer For"
 msgstr "此電腦上的郵件保留期間"
 
-#: app/src/ui/preferences.rs:1421
+#: app/src/ui/preferences.rs:1422
 msgid "Message text kept for opening offline"
 msgstr "為離線開啟而保存的郵件內文"
 
-#: app/src/ui/preferences.rs:1424
+#: app/src/ui/preferences.rs:1425
 msgid "Message Cache"
 msgstr "郵件快取"
 
-#: app/src/ui/preferences.rs:1433
+#: app/src/ui/preferences.rs:1434
 msgid "100 messages"
 msgstr "100 封郵件"
 
-#: app/src/ui/preferences.rs:1434
+#: app/src/ui/preferences.rs:1435
 msgid "300 messages"
 msgstr "300 封郵件"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1436
 msgid "1,000 messages"
 msgstr "1,000 封郵件"
 
-#: app/src/ui/preferences.rs:1439
+#: app/src/ui/preferences.rs:1440
 msgid "Download Recent Inbox Messages"
 msgstr "下載收件匣中的近期郵件"
 
-#: app/src/ui/preferences.rs:1440
+#: app/src/ui/preferences.rs:1441
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
 msgstr ""
 "下載每個帳號的郵件內文，以便更快開啟並離線閱讀。不會下載附件和遠端圖片。"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1468
 msgid "Startup"
 msgstr "啟動"
 
-#: app/src/ui/preferences.rs:1470
+#: app/src/ui/preferences.rs:1471
 msgid "Start in the Tray at Login"
 msgstr "登入時在系統匣中啟動"
 
-#: app/src/ui/preferences.rs:1485
+#: app/src/ui/preferences.rs:1486
 msgid "Not available in demo mode"
 msgstr "示範模式無法使用"
 
-#: app/src/ui/preferences.rs:1493
+#: app/src/ui/preferences.rs:1494
 msgid "Top Bar Icon"
 msgstr "頂端列圖示"
 
-#: app/src/ui/preferences.rs:1495
+#: app/src/ui/preferences.rs:1496
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "「隱藏」會移除圖示；Penguin Mail 會繼續同步"
 
-#: app/src/ui/preferences.rs:1505
+#: app/src/ui/preferences.rs:1506
 msgid "Look for a new release once a day"
 msgstr "每天檢查一次新版本"
 
-#: app/src/ui/preferences.rs:1512
+#: app/src/ui/preferences.rs:1513
 msgid "Updates"
 msgstr "更新"
 
-#: app/src/ui/preferences.rs:1546
+#: app/src/ui/preferences.rs:1547
 msgid "{used} of {limit}"
 msgstr "{used} / {limit}"
 
-#: app/src/ui/preferences.rs:1558
+#: app/src/ui/preferences.rs:1559
 msgid "{amount} · Full"
 msgstr "{amount} · 已滿"
 
-#: app/src/ui/preferences.rs:1560
+#: app/src/ui/preferences.rs:1561
 msgid "{amount} · Nearly full"
 msgstr "{amount} · 快滿了"
 
-#: app/src/ui/preferences.rs:1572
+#: app/src/ui/preferences.rs:1573
 msgid "Senders Who May Load Images"
 msgstr "允許載入圖片的寄件者"
 
-#: app/src/ui/preferences.rs:1573 app/src/ui/preferences.rs:1582
+#: app/src/ui/preferences.rs:1574 app/src/ui/preferences.rs:1583
 msgid "Nobody yet"
 msgstr "尚無寄件者"
 
-#: app/src/ui/preferences.rs:1584
+#: app/src/ui/preferences.rs:1585
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} 位寄件者"
 
-#: app/src/ui/preferences.rs:1594
+#: app/src/ui/preferences.rs:1595
 msgid "Anyone at this domain"
 msgstr "此網域的所有人"
 
-#: app/src/ui/preferences.rs:1596
+#: app/src/ui/preferences.rs:1597
 msgid "This address"
 msgstr "此地址"
 
-#: app/src/ui/preferences.rs:1601
+#: app/src/ui/preferences.rs:1602
 msgid "Stop Loading Images from This Sender"
 msgstr "停止載入此寄件者的圖片"
 
-#: app/src/ui/preferences.rs:1608
+#: app/src/ui/preferences.rs:1609
 msgid "Stop loading images from {sender}"
 msgstr "停止載入 {sender} 的圖片"
 
-#: app/src/ui/preferences.rs:1684
+#: app/src/ui/preferences.rs:1685
 msgid "Monday to Friday"
 msgstr "星期一至星期五"
 
-#: app/src/ui/preferences.rs:1685
+#: app/src/ui/preferences.rs:1686
 msgid "Every day of the week"
 msgstr "每一天"
 
-#: app/src/ui/preferences.rs:1686
+#: app/src/ui/preferences.rs:1687
 msgid "No days"
 msgstr "未選擇工作日"
 
-#: app/src/ui/preferences.rs:1693
+#: app/src/ui/preferences.rs:1694
 msgid ", "
 msgstr "、"
 
-#: app/src/ui/preferences.rs:1696
+#: app/src/ui/preferences.rs:1697
 msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
-#: app/src/ui/preferences.rs:1762
+#: app/src/ui/preferences.rs:1763
 msgid "Time Format"
 msgstr "時間格式"
 
-#: app/src/ui/preferences.rs:1766
+#: app/src/ui/preferences.rs:1767
 msgid "Automatic follows the system clock format"
 msgstr "自動使用系統時鐘格式"
 
-#: app/src/ui/preferences.rs:1780
+#: app/src/ui/preferences.rs:1781
 msgid "Week Starts On"
 msgstr "每週起始日"
 
-#: app/src/ui/preferences.rs:1785
+#: app/src/ui/preferences.rs:1786
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "[自動] 會使用語系的每週起始日"
 
-#: app/src/ui/preferences.rs:1799
+#: app/src/ui/preferences.rs:1800
 msgid "Working Hours"
 msgstr "工作時間"
 
-#: app/src/ui/preferences.rs:1818
+#: app/src/ui/preferences.rs:1819
 msgid "Hours"
 msgstr "時段"
 
-#: app/src/ui/preferences.rs:1869
+#: app/src/ui/preferences.rs:1870
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1892
+#: app/src/ui/preferences.rs:1893
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1927
+#: app/src/ui/preferences.rs:1928
 msgid "Show Only Subscribed Folders"
 msgstr "僅顯示已訂閱的資料夾"
 
-#: app/src/ui/preferences.rs:1929
+#: app/src/ui/preferences.rs:1930
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr "未訂閱的資料夾不會顯示在側邊欄。請在帳號選單的「管理資料夾」中選擇。"
 
-#: app/src/ui/preferences.rs:1973
+#: app/src/ui/preferences.rs:1974
 msgid "Could not change the folders: {reason}"
 msgstr "無法變更資料夾：{reason}"
 
-#: app/src/ui/preferences.rs:2017
+#: app/src/ui/preferences.rs:2018
 msgid "Never Translate"
 msgstr "不翻譯"
 
-#: app/src/ui/preferences.rs:2019
+#: app/src/ui/preferences.rs:2020
 msgid "Messages in these languages get no offer to translate them"
 msgstr "不提供翻譯這些語言郵件的選項"
 
-#: app/src/ui/preferences.rs:2052
+#: app/src/ui/preferences.rs:2053
 msgid "Language"
 msgstr "語言"
 
-#: app/src/ui/preferences.rs:2053
+#: app/src/ui/preferences.rs:2054
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/preferences.rs:2134 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:2135 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "無簽名"
 
@@ -7202,7 +7388,7 @@ msgstr "這個帳號"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4310 app/src/ui/window/shortcuts.rs:733
+#: app/src/ui/window.rs:4332 app/src/ui/window/shortcuts.rs:733
 msgid "Preferences"
 msgstr "偏好設定"
 
@@ -8019,7 +8205,7 @@ msgstr "自動回覆…"
 msgid "Rules…"
 msgstr "規則…"
 
-#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4296
+#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4318
 msgid "Hide My Email…"
 msgstr "隱藏電子郵件地址…"
 
@@ -8343,7 +8529,7 @@ msgstr "無法儲存待辦事項：{reason}"
 msgid "Added “{title}”"
 msgstr "已新增「{title}」"
 
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4845
+#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4867
 msgid "Done: “{title}”"
 msgstr "已完成：「{title}」"
 
@@ -8942,7 +9128,7 @@ msgstr "無法對此列表排序"
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:177 app/src/ui/window.rs:446
+#: app/src/ui/thread_row.rs:177 app/src/ui/window.rs:447
 msgid "Muted"
 msgstr "已靜音"
 
@@ -9156,355 +9342,355 @@ msgid ""
 "Choose where your mail lives. You can add more later from the main menu."
 msgstr "請選擇郵件服務。之後可從主選單新增其他帳號。"
 
-#: app/src/ui/window.rs:307
+#: app/src/ui/window.rs:308
 msgid "Deleted forever"
 msgstr "已永久刪除"
 
-#: app/src/ui/window.rs:309
+#: app/src/ui/window.rs:310
 msgid "Deleted {count} conversation forever"
 msgid_plural "Deleted {count} conversations forever"
 msgstr[0] "已永久刪除 {count} 個對話"
 
-#: app/src/ui/window.rs:315
+#: app/src/ui/window.rs:316
 msgid "Deleted {count} message forever"
 msgid_plural "Deleted {count} messages forever"
 msgstr[0] "已永久刪除 {count} 封郵件"
 
-#: app/src/ui/window.rs:328
+#: app/src/ui/window.rs:329
 msgid "{label}, on this mail"
 msgstr "{label}，此郵件已套用"
 
-#: app/src/ui/window.rs:377
+#: app/src/ui/window.rs:378
 msgid "Added {person} to VIPs"
 msgstr "已將 {person} 加入 VIP"
 
-#: app/src/ui/window.rs:378
+#: app/src/ui/window.rs:379
 msgid "Removed {person} from VIPs"
 msgstr "已將 {person} 從 VIP 移除"
 
-#: app/src/ui/window.rs:384
+#: app/src/ui/window.rs:385
 msgid "Could not load mail: {reason}"
 msgstr "無法載入郵件：{reason}"
 
-#: app/src/ui/window.rs:394
+#: app/src/ui/window.rs:395
 msgid "Added {account}. Downloading mail…"
 msgstr "已新增 {account}。正在下載郵件…"
 
-#: app/src/ui/window.rs:398 app/src/ui/window.rs:3519
+#: app/src/ui/window.rs:399 app/src/ui/window.rs:3539
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登入。"
 
-#: app/src/ui/window.rs:417
+#: app/src/ui/window.rs:418
 msgid "Made a folder called “{name}” on {provider} for archived mail"
 msgstr "已建立「{name}」資料夾，位於 {provider}，用於封存郵件"
 
-#: app/src/ui/window.rs:426
+#: app/src/ui/window.rs:427
 msgid "Flagged red"
 msgstr "已加上紅色旗標"
 
-#: app/src/ui/window.rs:427
+#: app/src/ui/window.rs:428
 msgid "Flagged orange"
 msgstr "已加上橙色旗標"
 
-#: app/src/ui/window.rs:428
+#: app/src/ui/window.rs:429
 msgid "Flagged yellow"
 msgstr "已加上黃色旗標"
 
-#: app/src/ui/window.rs:429
+#: app/src/ui/window.rs:430
 msgid "Flagged green"
 msgstr "已加上綠色旗標"
 
-#: app/src/ui/window.rs:430
+#: app/src/ui/window.rs:431
 msgid "Flagged blue"
 msgstr "已加上藍色旗標"
 
-#: app/src/ui/window.rs:431
+#: app/src/ui/window.rs:432
 msgid "Flagged purple"
 msgstr "已加上紫色旗標"
 
-#: app/src/ui/window.rs:432
+#: app/src/ui/window.rs:433
 msgid "Flagged gray"
 msgstr "已加上灰色旗標"
 
-#: app/src/ui/window.rs:443 app/src/ui/window.rs:543
+#: app/src/ui/window.rs:444 app/src/ui/window.rs:544
 msgid "Labels changed"
 msgstr "已變更標籤"
 
-#: app/src/ui/window.rs:447
+#: app/src/ui/window.rs:448
 msgid "Unmuted"
 msgstr "已取消靜音"
 
-#: app/src/ui/window.rs:449
+#: app/src/ui/window.rs:450
 msgid "Muted {count} conversation"
 msgid_plural "Muted {count} conversations"
 msgstr[0] "已將 {count} 個對話靜音"
 
-#: app/src/ui/window.rs:455
+#: app/src/ui/window.rs:456
 msgid "Muted {count} message"
 msgid_plural "Muted {count} messages"
 msgstr[0] "已將 {count} 封郵件靜音"
 
-#: app/src/ui/window.rs:461
+#: app/src/ui/window.rs:462
 msgid "Unmuted {count} conversation"
 msgid_plural "Unmuted {count} conversations"
 msgstr[0] "已取消 {count} 個對話的靜音"
 
-#: app/src/ui/window.rs:467
+#: app/src/ui/window.rs:468
 msgid "Unmuted {count} message"
 msgid_plural "Unmuted {count} messages"
 msgstr[0] "已取消 {count} 封郵件的靜音"
 
-#: app/src/ui/window.rs:479
+#: app/src/ui/window.rs:480
 msgid "Dismissed {count} follow-up"
 msgid_plural "Dismissed {count} follow-ups"
 msgstr[0] "已解除 {count} 個追蹤"
 
-#: app/src/ui/window.rs:488
+#: app/src/ui/window.rs:489
 msgid "Archived"
 msgstr "已封存"
 
-#: app/src/ui/window.rs:490
+#: app/src/ui/window.rs:491
 msgid "Archived {count} conversation"
 msgid_plural "Archived {count} conversations"
 msgstr[0] "已封存 {count} 個對話"
 
-#: app/src/ui/window.rs:496
+#: app/src/ui/window.rs:497
 msgid "Archived {count} message"
 msgid_plural "Archived {count} messages"
 msgstr[0] "已封存 {count} 封郵件"
 
-#: app/src/ui/window.rs:501
+#: app/src/ui/window.rs:502
 msgid "Moved to Trash"
 msgstr "已移至垃圾桶"
 
-#: app/src/ui/window.rs:503
+#: app/src/ui/window.rs:504
 msgid "Moved {count} conversation to Trash"
 msgid_plural "Moved {count} conversations to Trash"
 msgstr[0] "已將 {count} 個對話移至垃圾桶"
 
-#: app/src/ui/window.rs:509
+#: app/src/ui/window.rs:510
 msgid "Moved {count} message to Trash"
 msgid_plural "Moved {count} messages to Trash"
 msgstr[0] "已將 {count} 封郵件移至垃圾桶"
 
-#: app/src/ui/window.rs:514
+#: app/src/ui/window.rs:515
 msgid "Marked as junk"
 msgstr "已標示為垃圾郵件"
 
-#: app/src/ui/window.rs:516
+#: app/src/ui/window.rs:517
 msgid "Marked {count} conversation as junk"
 msgid_plural "Marked {count} conversations as junk"
 msgstr[0] "已將 {count} 個對話標示為垃圾郵件"
 
-#: app/src/ui/window.rs:522
+#: app/src/ui/window.rs:523
 msgid "Marked {count} message as junk"
 msgid_plural "Marked {count} messages as junk"
 msgstr[0] "已將 {count} 封郵件標示為垃圾郵件"
 
-#: app/src/ui/window.rs:527
+#: app/src/ui/window.rs:528
 msgid "Moved to the Inbox"
 msgstr "已移至收件匣"
 
-#: app/src/ui/window.rs:529
+#: app/src/ui/window.rs:530
 msgid "Moved {count} conversation to the Inbox"
 msgid_plural "Moved {count} conversations to the Inbox"
 msgstr[0] "已將 {count} 個對話移至收件匣"
 
-#: app/src/ui/window.rs:535
+#: app/src/ui/window.rs:536
 msgid "Moved {count} message to the Inbox"
 msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "已將 {count} 封郵件移至收件匣"
 
-#: app/src/ui/window.rs:1124
+#: app/src/ui/window.rs:1126
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（示範）"
 
-#: app/src/ui/window.rs:1629
+#: app/src/ui/window.rs:1631
 msgid "Could not read accounts: {reason}"
 msgstr "無法讀取帳號：{reason}"
 
-#: app/src/ui/window.rs:1883
+#: app/src/ui/window.rs:1885
 msgid "Could not keep the certificate"
 msgstr "無法儲存憑證"
 
-#: app/src/ui/window.rs:2438
+#: app/src/ui/window.rs:2440
 msgid "Could not delete the mail: {reason}"
 msgstr "無法刪除郵件：{reason}"
 
-#: app/src/ui/window.rs:2551
+#: app/src/ui/window.rs:2553
 msgid "Turn On the {service}"
 msgstr "啟用 {service}"
 
-#: app/src/ui/window.rs:2756 app/src/ui/window.rs:2759
+#: app/src/ui/window.rs:2758 app/src/ui/window.rs:2761
 msgid "Move to Inbox"
 msgstr "移至收件匣"
 
-#: app/src/ui/window.rs:2936
+#: app/src/ui/window.rs:2938
 msgid "Search all folders"
 msgstr "搜尋所有資料夾"
 
-#: app/src/ui/window.rs:3000
+#: app/src/ui/window.rs:3002
 msgid "Select mail from one account to tag it."
 msgstr "請選取同一帳號中的郵件以加上標記。"
 
-#: app/src/ui/window.rs:3012
+#: app/src/ui/window.rs:3014
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此帳號尚無標記。請在 Outlook 中建立。"
 
-#: app/src/ui/window.rs:3133
+#: app/src/ui/window.rs:3135
 msgid "Add an account to reply or forward"
 msgstr "新增帳號後即可回覆或轉寄"
 
-#: app/src/ui/window.rs:3142
+#: app/src/ui/window.rs:3144
 msgid "Could not load the message, so it was not forwarded."
 msgstr "無法載入郵件，因此沒有轉寄。"
 
-#: app/src/ui/window.rs:3251
+#: app/src/ui/window.rs:3271
 msgid "Could not include {file}: {reason}"
 msgstr "無法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3276
+#: app/src/ui/window.rs:3296
 msgid "Loading the message to forward…"
 msgstr "正在載入要轉寄的郵件…"
 
-#: app/src/ui/window.rs:3373
+#: app/src/ui/window.rs:3393
 msgid "The server had already sent this message."
 msgstr "伺服器已經寄出這封郵件。"
 
-#: app/src/ui/window.rs:3378
+#: app/src/ui/window.rs:3398
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "這封郵件已在其他應用程式中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3394 app/src/ui/window.rs:3417
+#: app/src/ui/window.rs:3414 app/src/ui/window.rs:3437
 msgid "Could not open the draft: {reason}"
 msgstr "無法開啟草稿：{reason}"
 
-#: app/src/ui/window.rs:3727
+#: app/src/ui/window.rs:3747
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Microsoft 登入功能。"
 
-#: app/src/ui/window.rs:3742 app/src/ui/window.rs:3754
+#: app/src/ui/window.rs:3762 app/src/ui/window.rs:3774
 msgid "Continue in your browser"
 msgstr "請在瀏覽器中繼續"
 
-#: app/src/ui/window.rs:3805
+#: app/src/ui/window.rs:3825
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登入功能。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3808
+#: app/src/ui/window.rs:3828
 msgid "Set up your own Google project"
 msgstr "設定您自己的 Google 專案"
 
-#: app/src/ui/window.rs:3827
+#: app/src/ui/window.rs:3847
 msgid "Get a Release"
 msgstr "取得發行版本"
 
-#: app/src/ui/window.rs:3951
+#: app/src/ui/window.rs:3971
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "無法檢查伺服器保留待稍後寄出的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3969
+#: app/src/ui/window.rs:3989
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr "無法檢查未傳送的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3987
+#: app/src/ui/window.rs:4007
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:4005
+#: app/src/ui/window.rs:4025
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr "無法儲存其未傳送的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:4024
+#: app/src/ui/window.rs:4044
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:4037
+#: app/src/ui/window.rs:4057
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:4039
+#: app/src/ui/window.rs:4059
 msgid "Could not remove {account}: {reason}"
 msgstr "無法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4286 app/src/ui/window.rs:4386
+#: app/src/ui/window.rs:4308 app/src/ui/window.rs:4408
 msgid "Assistant"
 msgstr "助理"
 
-#: app/src/ui/window.rs:4294
+#: app/src/ui/window.rs:4316
 msgid "Add Account…"
 msgstr "新增帳號…"
 
-#: app/src/ui/window.rs:4295
+#: app/src/ui/window.rs:4317
 msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
-#: app/src/ui/window.rs:4307
+#: app/src/ui/window.rs:4329
 msgid "Customize Mailboxes…"
 msgstr "自訂信箱…"
 
-#: app/src/ui/window.rs:4311 app/src/ui/window/shortcuts.rs:1078
+#: app/src/ui/window.rs:4333 app/src/ui/window/shortcuts.rs:1078
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
-#: app/src/ui/window.rs:4320 app/src/ui/window.rs:4322
+#: app/src/ui/window.rs:4342 app/src/ui/window.rs:4344
 msgid "Main Menu"
 msgstr "主選單"
 
-#: app/src/ui/window.rs:4398 app/src/ui/window.rs:4399
+#: app/src/ui/window.rs:4420 app/src/ui/window.rs:4421
 msgid "Dock"
 msgstr "停駐"
 
-#: app/src/ui/window.rs:4479
+#: app/src/ui/window.rs:4501
 msgid "Open a conversation first."
 msgstr "請先開啟一段對話。"
 
-#: app/src/ui/window.rs:4530
+#: app/src/ui/window.rs:4552
 msgid "Add a mail account first"
 msgstr "請先新增郵件帳號"
 
-#: app/src/ui/window.rs:4778
+#: app/src/ui/window.rs:4800
 msgid "Sent. Task done: {task}"
 msgstr "已傳送。待辦事項已完成：{task}"
 
-#: app/src/ui/window.rs:4782
+#: app/src/ui/window.rs:4804
 msgid "Sent. {count} task done"
 msgid_plural "Sent. {count} tasks done"
 msgstr[0] "已傳送。{count} 項待辦事項已完成"
 
-#: app/src/ui/window.rs:4986
+#: app/src/ui/window.rs:5008
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "郵件未能載入，所以暫時沒有可回覆的內容"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5098
+#: app/src/ui/window.rs:5120
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的行事曆和聯絡人已連接。"
 
-#: app/src/ui/window.rs:5214
+#: app/src/ui/window.rs:5236
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:5404
+#: app/src/ui/window.rs:5427
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:5406 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5429 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:5471
+#: app/src/ui/window.rs:5494
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:5497
+#: app/src/ui/window.rs:5520
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:5499
+#: app/src/ui/window.rs:5522
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9899,19 +10085,35 @@ msgstr "複製不含追蹤參數的連結"
 msgid "Attached to {subject}"
 msgstr "附加於 {subject}"
 
+#: app/src/ui/window/message_actions.rs:98
+msgid "Running {action}…"
+msgstr "正在執行 {action}…"
+
+#: app/src/ui/window/message_actions.rs:182
+msgid "{action} is done"
+msgstr "{action} 已完成"
+
+#: app/src/ui/window/message_actions.rs:278
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} 找不到名為「{name}」的標籤或資料夾"
+
+#: app/src/ui/window/message_actions.rs:371
+msgid "Could not open the reply: {reason}"
+msgstr "無法開啟回覆：{reason}"
+
 #: app/src/ui/window/message_menu.rs:140
 msgid "Flag Color"
 msgstr "旗標顏色"
 
-#: app/src/ui/window/message_menu.rs:236
+#: app/src/ui/window/message_menu.rs:242
 msgid "Message from {sender}"
 msgstr "{sender} 的郵件"
 
-#: app/src/ui/window/message_menu.rs:237
+#: app/src/ui/window/message_menu.rs:243
 msgid "This Message"
 msgstr "此郵件"
 
-#: app/src/ui/window/message_menu.rs:404 app/src/ui/window/shortcuts.rs:1266
+#: app/src/ui/window/message_menu.rs:417 app/src/ui/window/shortcuts.rs:1266
 msgid "Copied {address}"
 msgstr "已複製 {address}"
 
@@ -12253,68 +12455,68 @@ msgstr "已變更「{title}」"
 msgid "Delete the task “{title}”?"
 msgstr "是否刪除待辦事項「{title}」？"
 
-#: client/src/assistant/run/writing.rs:295
+#: client/src/assistant/run/writing.rs:279
 msgid "Signed with {standard}"
 msgstr "以 {standard} 簽署"
 
-#: client/src/assistant/run/writing.rs:296
+#: client/src/assistant/run/writing.rs:280
 msgid "Encrypted with {standard}"
 msgstr "以 {standard} 加密"
 
-#: client/src/assistant/run/writing.rs:297
+#: client/src/assistant/run/writing.rs:281
 msgid "Signed and encrypted with {standard}"
 msgstr "以 {standard} 簽署並加密"
 
-#: client/src/assistant/run/writing.rs:309
+#: client/src/assistant/run/writing.rs:293
 msgid "Copy to {recipients}"
 msgstr "副本寄至 {recipients}"
 
-#: client/src/assistant/run/writing.rs:315
+#: client/src/assistant/run/writing.rs:299
 msgid "Blind copy to {recipients}"
 msgstr "密件副本寄至 {recipients}"
 
-#: client/src/assistant/run/writing.rs:321
+#: client/src/assistant/run/writing.rs:305
 msgid "Forwards “{subject}” from {sender}"
 msgstr "轉寄「{subject}」，原寄件者為 {sender}"
 
-#: client/src/assistant/run/writing.rs:347
+#: client/src/assistant/run/writing.rs:331
 msgid "From this computer: {files}"
 msgstr "來自此電腦：{files}"
 
-#: client/src/assistant/run/writing.rs:379
+#: client/src/assistant/run/writing.rs:363
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "是否將此電腦的 {count} 個檔案加入草稿？"
 
-#: client/src/assistant/run/writing.rs:411
+#: client/src/assistant/run/writing.rs:395
 msgid "Send “{subject}” to {recipients}?"
 msgstr "是否傳送「{subject}」給 {recipients}？"
 
-#: client/src/assistant/run/writing.rs:897
+#: client/src/assistant/run/writing.rs:881
 msgid "Change the draft “{subject}”?"
 msgstr "是否變更「{subject}」草稿？"
 
-#: client/src/assistant/run/writing.rs:1052
+#: client/src/assistant/run/writing.rs:1036
 msgid "nobody"
 msgstr "無人"
 
-#: client/src/assistant/run/writing.rs:1058
+#: client/src/assistant/run/writing.rs:1042
 msgid "To: {recipients}"
 msgstr "收件者：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1061
+#: client/src/assistant/run/writing.rs:1045
 msgid "Cc: {recipients}"
 msgstr "副本：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1064
+#: client/src/assistant/run/writing.rs:1048
 msgid "Bcc: {recipients}"
 msgstr "密件副本：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1068
+#: client/src/assistant/run/writing.rs:1052
 msgid "Subject: {subject}"
 msgstr "主旨：{subject}"
 
-#: client/src/assistant/run/writing.rs:1074
+#: client/src/assistant/run/writing.rs:1058
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -12322,27 +12524,27 @@ msgstr ""
 "以新文字取代原文：\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1080
+#: client/src/assistant/run/writing.rs:1064
 msgid "Takes out: {files}"
 msgstr "移除：{files}"
 
-#: client/src/assistant/run/writing.rs:1095
+#: client/src/assistant/run/writing.rs:1079
 msgid "Goes out encrypted"
 msgstr "加密後傳送"
 
-#: client/src/assistant/run/writing.rs:1096
+#: client/src/assistant/run/writing.rs:1080
 msgid "Goes out unencrypted"
 msgstr "不加密傳送"
 
-#: client/src/assistant/run/writing.rs:1100
+#: client/src/assistant/run/writing.rs:1084
 msgid "Goes out signed"
 msgstr "簽署後傳送"
 
-#: client/src/assistant/run/writing.rs:1101
+#: client/src/assistant/run/writing.rs:1085
 msgid "Goes out unsigned"
 msgstr "不簽署傳送"
 
-#: client/src/assistant/run/writing.rs:1111
+#: client/src/assistant/run/writing.rs:1095
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "是否刪除「{subject}」草稿？{provider} 無法還原。"
 
@@ -14289,264 +14491,264 @@ msgstr "此郵件過大，無法開啟。"
 msgid "gpg failed: {reason}"
 msgstr "gpg 失敗：{reason}"
 
-#: client/src/protection.rs:124
+#: client/src/protection.rs:140
 msgid "{smime} {pgp}"
 msgstr "{smime} {pgp}"
 
-#: client/src/protection.rs:137
+#: client/src/protection.rs:153
 msgid "This computer has nothing to encrypt with."
 msgstr "此電腦沒有可用於加密的金鑰或憑證。"
 
-#: client/src/protection.rs:144
+#: client/src/protection.rs:160
 msgid ""
 "S/MIME names every recipient inside an encrypted message, so a blind copy "
 "would not stay blind."
 msgstr "S/MIME 會在加密郵件中列出每位收件者，因此密件副本無法隱藏收件者。"
 
-#: client/src/protection.rs:260
+#: client/src/protection.rs:276
 msgid "Signed and encrypted"
 msgstr "已簽署並加密"
 
-#: client/src/protection.rs:269
+#: client/src/protection.rs:285
 msgid "Encrypt this message to the recipients' keys"
 msgstr "使用收件者的金鑰加密此郵件"
 
-#: client/src/protection.rs:270
+#: client/src/protection.rs:286
 msgid "Encrypt this message to the recipients' certificates"
 msgstr "使用收件者的憑證加密此郵件"
 
-#: client/src/protection.rs:296
+#: client/src/protection.rs:312
 msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
 msgstr "gpg 沒有 {addresses} 的金鑰，gpgsm 也沒有可信任的憑證。"
 
-#: client/src/protection.rs:304
+#: client/src/protection.rs:320
 msgid "A message goes out under one standard or the other. {pgp} {smime}"
 msgstr "郵件只能採用其中一種標準傳送。{pgp} {smime}"
 
-#: client/src/protection.rs:569
+#: client/src/protection.rs:585
 msgid ""
 "This key does not name {sender}, the address the message says it is from."
 msgstr "此金鑰未列出郵件所宣稱的寄件地址 {sender}。"
 
-#: client/src/protection.rs:573
+#: client/src/protection.rs:589
 msgid ""
 "This certificate does not name {sender}, the address the message says it is "
 "from."
 msgstr "此憑證未列出郵件所宣稱的寄件地址 {sender}。"
 
-#: client/src/protection.rs:582
+#: client/src/protection.rs:598
 msgid "Signed by {signer}"
 msgstr "由 {signer} 簽署"
 
-#: client/src/protection.rs:588
+#: client/src/protection.rs:604
 msgid "This message changed after it was signed"
 msgstr "此郵件在簽署後遭到變更"
 
-#: client/src/protection.rs:590
+#: client/src/protection.rs:606
 msgid "The signature of {signer} does not match what arrived."
 msgstr "{signer} 的簽章與收到的內容不符。"
 
-#: client/src/protection.rs:597
+#: client/src/protection.rs:613
 msgid "Signed by {signer}, whose key has expired"
 msgstr "由 {signer} 簽署，但金鑰已過期"
 
-#: client/src/protection.rs:601
+#: client/src/protection.rs:617
 msgid "The text is as it was written, and the key behind it ran out."
 msgstr "文字仍與撰寫時相同，但簽署使用的金鑰已過期。"
 
-#: client/src/protection.rs:607
+#: client/src/protection.rs:623
 msgid "Signed by {signer}, whose certificate has run out"
 msgstr "由 {signer} 簽署，但憑證已過期"
 
-#: client/src/protection.rs:611
+#: client/src/protection.rs:627
 msgid ""
 "The text is as it was written, and the certificate behind it has expired."
 msgstr "文字仍與撰寫時相同，但簽署使用的憑證已過期。"
 
-#: client/src/protection.rs:617
+#: client/src/protection.rs:633
 msgid "Signed by {signer}, who took this key back"
 msgstr "由 {signer} 簽署，但已撤銷此金鑰"
 
-#: client/src/protection.rs:621
+#: client/src/protection.rs:637
 msgid "The owner revoked it, so it says nothing about who wrote this."
 msgstr "擁有者已撤銷金鑰，因此無法據此確認作者身分。"
 
-#: client/src/protection.rs:627
+#: client/src/protection.rs:643
 msgid "Signed by {signer}, whose certificate was taken back"
 msgstr "由 {signer} 簽署，但憑證已撤銷"
 
-#: client/src/protection.rs:631
+#: client/src/protection.rs:647
 msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
 msgstr "核發者已撤銷憑證，因此無法據此確認作者身分。"
 
-#: client/src/protection.rs:637
+#: client/src/protection.rs:653
 msgid "Signed by {signer}, and the signature has run out"
 msgstr "由 {signer} 簽署，但簽章已過期"
 
-#: client/src/protection.rs:641
+#: client/src/protection.rs:657
 msgid "It carried a date to stop being good on, and that date has passed."
 msgstr "簽章指定的有效期限已過。"
 
-#: client/src/protection.rs:646
+#: client/src/protection.rs:662
 msgid "Signed by a key this computer does not hold"
 msgstr "簽署使用的金鑰不在此電腦上"
 
-#: client/src/protection.rs:648
+#: client/src/protection.rs:664
 msgid "Nothing here can check it. Ask gpg for key {key}."
 msgstr "此電腦無法驗證。請透過 gpg 取得 {key} 金鑰。"
 
-#: client/src/protection.rs:655
+#: client/src/protection.rs:671
 msgid "it names"
 msgstr "郵件指定的"
 
-#: client/src/protection.rs:661
+#: client/src/protection.rs:677
 msgid "Signed by a certificate this computer does not hold"
 msgstr "簽署使用的憑證不在此電腦上"
 
-#: client/src/protection.rs:663
+#: client/src/protection.rs:679
 msgid ""
 "The message carried none either, so there is nothing here to check it "
 "against."
 msgstr "郵件也未附上憑證，因此無法驗證。"
 
-#: client/src/protection.rs:669
+#: client/src/protection.rs:685
 msgid "gpg could not check this signature"
 msgstr "gpg 無法驗證此簽章"
 
-#: client/src/protection.rs:674
+#: client/src/protection.rs:690
 msgid "gpgsm could not check this signature"
 msgstr "gpgsm 無法驗證此簽章"
 
-#: client/src/protection.rs:697
+#: client/src/protection.rs:713
 msgid "Encrypted, and signed by {signer}"
 msgstr "已加密，並由 {signer} 簽署"
 
-#: client/src/protection.rs:706
+#: client/src/protection.rs:722
 msgid "Encrypted. {what}"
 msgstr "已加密。{what}"
 
-#: client/src/protection.rs:712
+#: client/src/protection.rs:728
 msgid "This message arrived encrypted"
 msgstr "此郵件送達時已加密"
 
-#: client/src/protection.rs:714
+#: client/src/protection.rs:730
 msgid "Nobody signed it, so it says nothing about who sent it."
 msgstr "郵件未經簽署，因此無法確認寄件者身分。"
 
-#: client/src/protection.rs:722
+#: client/src/protection.rs:738
 msgid "{detail} {files}"
 msgstr "{detail} {files}"
 
-#: client/src/protection.rs:736
+#: client/src/protection.rs:752
 msgid "This message is encrypted to a key you do not hold"
 msgstr "此郵件使用此電腦沒有的金鑰加密"
 
-#: client/src/protection.rs:738
+#: client/src/protection.rs:754
 msgid "Whoever sent it used a key gpg has no secret half of."
 msgstr "寄件者使用的金鑰沒有對應的私密金鑰儲存在 gpg 中。"
 
-#: client/src/protection.rs:743
+#: client/src/protection.rs:759
 msgid "This message is encrypted to a certificate you do not hold"
 msgstr "此郵件使用此電腦沒有的憑證加密"
 
-#: client/src/protection.rs:745
+#: client/src/protection.rs:761
 msgid "Whoever sent it used a certificate gpgsm has no secret key for."
 msgstr "寄件者使用的憑證沒有對應的私密金鑰儲存在 gpgsm 中。"
 
-#: client/src/protection.rs:751
+#: client/src/protection.rs:767
 msgid "This message says it is OpenPGP and is not"
 msgstr "此郵件聲稱採用 OpenPGP，但格式不符"
 
-#: client/src/protection.rs:752
+#: client/src/protection.rs:768
 msgid "This message says it is S/MIME and is not"
 msgstr "此郵件聲稱採用 S/MIME，但格式不符"
 
-#: client/src/protection.rs:755
+#: client/src/protection.rs:771
 msgid "Its parts are not where a signed or encrypted message keeps them."
 msgstr "郵件各部分的位置不符合簽署或加密郵件的格式。"
 
-#: client/src/protection.rs:760
+#: client/src/protection.rs:776
 msgid "This message is too large to open"
 msgstr "此郵件過大，無法開啟"
 
-#: client/src/protection.rs:762
+#: client/src/protection.rs:778
 msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
 msgstr "解開後超過 {size} MB，因此 Penguin Mail 已停止讀取。"
 
-#: client/src/protection.rs:769
+#: client/src/protection.rs:785
 msgid "gpg could not open this message"
 msgstr "gpg 無法開啟此郵件"
 
-#: client/src/protection.rs:770
+#: client/src/protection.rs:786
 msgid "gpgsm could not open this message"
 msgstr "gpgsm 無法開啟此郵件"
 
-#: client/src/protection.rs:783
+#: client/src/protection.rs:799
 msgid "You marked this key as one not to trust."
 msgstr "已將此金鑰標示為不信任。"
 
-#: client/src/protection.rs:784
+#: client/src/protection.rs:800
 msgid "This is one of your own keys."
 msgstr "這是自己的金鑰。"
 
-#: client/src/protection.rs:785
+#: client/src/protection.rs:801
 msgid "You have vouched for this key."
 msgstr "已為此金鑰的身分作保。"
 
-#: client/src/protection.rs:787
+#: client/src/protection.rs:803
 msgid ""
 "Only people you partly trust have vouched for this key, so it is not fully "
 "checked."
 msgstr "只有部分信任的人為此金鑰作保，因此尚未充分驗證。"
 
-#: client/src/protection.rs:790
+#: client/src/protection.rs:806
 msgid "Nobody has vouched for this key, so it names no one."
 msgstr "沒有人為此金鑰作保，因此無法確認身分。"
 
-#: client/src/protection.rs:793
+#: client/src/protection.rs:809
 msgid ""
 "Its certificate leads back to an authority you trust, but this computer "
 "could not check whether it was revoked."
 msgstr "憑證可追溯至信任的憑證機構，但此電腦無法檢查憑證是否已撤銷。"
 
-#: client/src/protection.rs:797
+#: client/src/protection.rs:813
 msgid "Its certificate leads back to an authority you trust."
 msgstr "憑證可追溯至信任的憑證機構。"
 
-#: client/src/protection.rs:800
+#: client/src/protection.rs:816
 msgid "Its certificate leads back to nobody you trust, so it names no one."
 msgstr "憑證無法追溯至信任的憑證機構，因此無法確認身分。"
 
-#: client/src/protection.rs:803
+#: client/src/protection.rs:819
 msgid "Nothing here says who that certificate belongs to."
 msgstr "此電腦上沒有可確認憑證擁有者的資訊。"
 
-#: client/src/protection.rs:839
+#: client/src/protection.rs:855
 msgid "key {key}"
 msgstr "金鑰 {key}"
 
-#: client/src/protection.rs:842
+#: client/src/protection.rs:858
 msgid "a key gpg would not name"
 msgstr "gpg 無法辨識身分的金鑰"
 
-#: client/src/protection.rs:843
+#: client/src/protection.rs:859
 msgid "a certificate gpgsm would not name"
 msgstr "gpgsm 無法辨識身分的憑證"
 
-#: client/src/protection.rs:854
+#: client/src/protection.rs:870
 msgid "It carries a file, kept in this window only."
 msgstr "附有一個檔案，僅保留在此視窗中。"
 
-#: client/src/protection.rs:856
+#: client/src/protection.rs:872
 msgid "It carries {count} file, kept in this window only."
 msgid_plural "It carries {count} files, kept in this window only."
 msgstr[0] "附有 {count} 個檔案，僅保留在此視窗中。"
 
-#: client/src/protection.rs:886
+#: client/src/protection.rs:902
 msgid "{names} or {last}"
 msgstr "{names} 或 {last}"
 
-#: client/src/protection.rs:898
+#: client/src/protection.rs:914
 msgid "{names} and {last}"
 msgstr "{names} 和 {last}"
 
@@ -15525,233 +15727,233 @@ msgstr "{host} 拒絕登入：{reason}"
 msgid "Rules"
 msgstr "規則"
 
-#: client/src/settings/mod.rs:334
+#: client/src/settings/mod.rs:338
 msgid "Local Server"
 msgstr "本機伺服器"
 
-#: client/src/settings/mod.rs:335
+#: client/src/settings/mod.rs:339
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: client/src/settings/mod.rs:336
+#: client/src/settings/mod.rs:340
 msgid "Claude Subscription"
 msgstr "Claude 訂閱"
 
-#: client/src/settings/mod.rs:340
+#: client/src/settings/mod.rs:344
 msgid "API Key"
 msgstr "API 金鑰"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:393
+#: client/src/settings/mod.rs:397
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "取消訂閱"
 
-#: client/src/settings/mod.rs:400
+#: client/src/settings/mod.rs:404
 msgid "Answers questions and acts on your mail"
 msgstr "回答問題並處理郵件"
 
-#: client/src/settings/mod.rs:401
+#: client/src/settings/mod.rs:405
 msgid "Translates a message when you ask"
 msgstr "依要求翻譯郵件"
 
-#: client/src/settings/mod.rs:403
+#: client/src/settings/mod.rs:407
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "規則無法處理時，讀取電子報的取消訂閱頁面"
 
-#: client/src/settings/mod.rs:406
+#: client/src/settings/mod.rs:410
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "為沒有內建詳細資料的訂位郵件填寫卡片"
 
-#: client/src/settings/mod.rs:444
+#: client/src/settings/mod.rs:448
 msgid "Same as the Assistant"
 msgstr "與助理相同"
 
-#: client/src/settings/mod.rs:590
+#: client/src/settings/mod.rs:594
 msgid "Claude's own only"
 msgstr "僅限 Claude 內建搜尋"
 
-#: client/src/settings/mod.rs:591
+#: client/src/settings/mod.rs:595
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:592
+#: client/src/settings/mod.rs:596
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:593
+#: client/src/settings/mod.rs:597
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:836
+#: client/src/settings/mod.rs:841
 msgid "Rich text"
 msgstr "富文字"
 
-#: client/src/settings/mod.rs:837
+#: client/src/settings/mod.rs:842
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:879
+#: client/src/settings/mod.rs:884
 msgid "12-hour (AM/PM)"
 msgstr "12 小時制（AM/PM）"
 
-#: client/src/settings/mod.rs:880
+#: client/src/settings/mod.rs:885
 msgid "24-hour"
 msgstr "24 小時制"
 
-#: client/src/settings/mod.rs:918
+#: client/src/settings/mod.rs:923
 msgid "When opened"
 msgstr "開啟時"
 
-#: client/src/settings/mod.rs:919
+#: client/src/settings/mod.rs:924
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: client/src/settings/mod.rs:920
+#: client/src/settings/mod.rs:925
 msgid "Only when I choose"
 msgstr "僅在手動選擇時"
 
-#: client/src/settings/mod.rs:936 client/src/settings/mod.rs:954
+#: client/src/settings/mod.rs:941 client/src/settings/mod.rs:959
 msgid "Ask each time"
 msgstr "每次詢問"
 
-#: client/src/settings/mod.rs:937
+#: client/src/settings/mod.rs:942
 msgid "Always load"
 msgstr "一律載入"
 
-#: client/src/settings/mod.rs:955
+#: client/src/settings/mod.rs:960
 msgid "Never ask"
 msgstr "永不詢問"
 
-#: client/src/settings/mod.rs:982
+#: client/src/settings/mod.rs:987
 msgid "No Preview"
 msgstr "不顯示預覽"
 
-#: client/src/settings/mod.rs:983
+#: client/src/settings/mod.rs:988
 msgid "1 Line"
 msgstr "1 行"
 
-#: client/src/settings/mod.rs:984
+#: client/src/settings/mod.rs:989
 msgid "2 Lines"
 msgstr "2 行"
 
-#: client/src/settings/mod.rs:1017
+#: client/src/settings/mod.rs:1022
 msgid "Comfortable"
 msgstr "舒適"
 
-#: client/src/settings/mod.rs:1018
+#: client/src/settings/mod.rs:1023
 msgid "Compact"
 msgstr "緊湊"
 
-#: client/src/settings/mod.rs:1043
+#: client/src/settings/mod.rs:1048
 msgid "Beside the Message"
 msgstr "在郵件旁邊"
 
-#: client/src/settings/mod.rs:1044
+#: client/src/settings/mod.rs:1049
 msgid "Full Window Width"
 msgstr "整個視窗寬度"
 
-#: client/src/settings/mod.rs:1071
+#: client/src/settings/mod.rs:1076
 msgid "Short (80 Characters)"
 msgstr "簡短（80 個字元）"
 
-#: client/src/settings/mod.rs:1072
+#: client/src/settings/mod.rs:1077
 msgid "Medium (140 Characters)"
 msgstr "中等（140 個字元）"
 
-#: client/src/settings/mod.rs:1073
+#: client/src/settings/mod.rs:1078
 msgid "Long (280 Characters)"
 msgstr "較長（280 個字元）"
 
-#: client/src/settings/mod.rs:1091
+#: client/src/settings/mod.rs:1096
 msgid "With Unread Count"
 msgstr "顯示未讀數"
 
-#: client/src/settings/mod.rs:1092
+#: client/src/settings/mod.rs:1097
 msgid "Icon Only"
 msgstr "僅圖示"
 
-#: client/src/settings/mod.rs:1093
+#: client/src/settings/mod.rs:1098
 msgid "Hidden"
 msgstr "隱藏"
 
-#: client/src/settings/mod.rs:1127
+#: client/src/settings/mod.rs:1132
 msgid "Small"
 msgstr "小"
 
-#: client/src/settings/mod.rs:1129
+#: client/src/settings/mod.rs:1134
 msgid "Large"
 msgstr "大"
 
-#: client/src/settings/mod.rs:1130
+#: client/src/settings/mod.rs:1135
 msgid "Larger"
 msgstr "更大"
 
-#: client/src/settings/mod.rs:1168
+#: client/src/settings/mod.rs:1173
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: client/src/settings/mod.rs:1169
+#: client/src/settings/mod.rs:1174
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: client/src/settings/mod.rs:1170
+#: client/src/settings/mod.rs:1175
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: client/src/settings/mod.rs:1171
+#: client/src/settings/mod.rs:1176
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: client/src/settings/mod.rs:1188
+#: client/src/settings/mod.rs:1193
 msgid "Follow system"
 msgstr "跟隨系統"
 
-#: client/src/settings/mod.rs:1189
+#: client/src/settings/mod.rs:1194
 msgid "Light"
 msgstr "淺色"
 
-#: client/src/settings/mod.rs:1190
+#: client/src/settings/mod.rs:1195
 msgid "Dark"
 msgstr "深色"
 
-#: client/src/settings/mod.rs:1227
+#: client/src/settings/mod.rs:1232
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: client/src/settings/mod.rs:1235
+#: client/src/settings/mod.rs:1240
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "每 {count} 分鐘"
 
-#: client/src/settings/mod.rs:1252
+#: client/src/settings/mod.rs:1257
 msgid "2 weeks"
 msgstr "2 週"
 
-#: client/src/settings/mod.rs:1253
+#: client/src/settings/mod.rs:1258
 msgid "30 days"
 msgstr "30 天"
 
-#: client/src/settings/mod.rs:1254
+#: client/src/settings/mod.rs:1259
 msgid "90 days"
 msgstr "90 天"
 
-#: client/src/settings/mod.rs:1255
+#: client/src/settings/mod.rs:1260
 msgid "1 year"
 msgstr "1 年"
 
-#: client/src/settings/mod.rs:1256
+#: client/src/settings/mod.rs:1261
 msgid "2 years"
 msgstr "2 年"
 
-#: client/src/settings/mod.rs:1257
+#: client/src/settings/mod.rs:1262
 msgid "5 years"
 msgstr "5 年"
 
-#: client/src/settings/mod.rs:1279
+#: client/src/settings/mod.rs:1284
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15759,19 +15961,19 @@ msgstr ""
 "每封郵件都會保留在此電腦上。大型帳號會占用大量磁碟空間和記憶體，較舊的郵件會"
 "在背景下載。"
 
-#: client/src/settings/mod.rs:1281
+#: client/src/settings/mod.rs:1286
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "收件匣中的所有郵件也會保留，較舊的郵件仍可搜尋"
 
-#: client/src/settings/mod.rs:1288
+#: client/src/settings/mod.rs:1293
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1289
+#: client/src/settings/mod.rs:1294
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1290
+#: client/src/settings/mod.rs:1295
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16354,10 +16556,6 @@ msgid ""
 "{conversations}."
 msgstr ""
 "{provider} 持續忙碌了 {waited}，因此「{action}」未能套用至 {conversations}。"
-
-#: sync/src/account/writes.rs:869
-msgid "{action} failed: {reason}"
-msgstr "{action} 失敗：{reason}"
 
 #: sync/src/account/writes.rs:887
 msgid "a moment"

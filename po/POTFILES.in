@@ -112,6 +112,7 @@ app/src/ui/conversation.rs
 app/src/ui/eml_file.rs
 app/src/ui/link_preview.rs
 app/src/ui/manage_folders.rs
+app/src/ui/message_actions.rs
 app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs
@@ -181,6 +182,7 @@ app/src/ui/window/in_flight.rs
 app/src/ui/window/invitation.rs
 app/src/ui/window/loose.rs
 app/src/ui/window/link_menu.rs
+app/src/ui/window/message_actions.rs
 app/src/ui/window/message_menu.rs
 app/src/ui/window/notice.rs
 app/src/ui/window/on_screen.rs

@@ -83,6 +83,29 @@ pub struct Answering {
     pub secret: bool,
 }
 
+impl Answering {
+    /// What a reply to `target` starts from when its thread is not on
+    /// screen. An encrypted message has only ciphertext to give here, so
+    /// nothing of it is quoted.
+    pub fn off_screen(target: MessageMeta, thread: Vec<MessageMeta>, body: &MessageBody) -> Self {
+        let secret = protection::ciphertext(body);
+        Answering {
+            account_id: target.account_id,
+            delivered_to: body.provenance.delivery_addresses().to_vec(),
+            reply_to: body.provenance.reply_to.clone().unwrap_or_default(),
+            text: match secret {
+                true => String::new(),
+                false => crate::compose::body_text(body),
+            },
+            html: None,
+            thread,
+            attachments: Vec::new(),
+            secret,
+            target,
+        }
+    }
+}
+
 /// Everything shown for one open thread.
 pub struct OpenThread {
     pub account_id: AccountId,
@@ -738,8 +761,8 @@ impl OpenThread {
 
 #[cfg(test)]
 mod tests {
-    use super::OpenThread;
-    use mailrs_domain::{Memberships, MessageMeta};
+    use super::{Answering, OpenThread};
+    use mailrs_domain::{Memberships, MessageBody, MessageMeta};
     use std::collections::{HashMap, HashSet};
 
     /// One message of a thread, read unless `unread`.
@@ -765,6 +788,21 @@ mod tests {
             list_unsubscribe: None,
             one_click: false,
         }
+    }
+
+    #[test]
+    fn a_reply_off_screen_quotes_the_words_but_never_ciphertext() {
+        let answer = |text: &str| {
+            let body = MessageBody {
+                text: Some(text.to_string()),
+                ..MessageBody::default()
+            };
+            Answering::off_screen(message("m1", false), Vec::new(), &body)
+        };
+        let plain = answer("Noon?");
+        assert_eq!((plain.text.as_str(), plain.secret), ("Noon?", false));
+        let sealed = answer("-----BEGIN PGP MESSAGE-----\nhQEMA");
+        assert_eq!((sealed.text.as_str(), sealed.secret), ("", true));
     }
 
     /// A thread with these messages on screen and nothing else filled in.

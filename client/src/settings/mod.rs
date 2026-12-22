@@ -14,6 +14,7 @@ mod accounts;
 mod change;
 mod file;
 pub mod mcp;
+pub mod message_actions;
 mod sidebar;
 mod signatures;
 
@@ -150,6 +151,9 @@ pub struct Settings {
     /// MCP servers whose tools the assistant may use, in the order the AI
     /// page lists them.
     pub mcp_servers: Vec<mcp::McpServer>,
+    /// Programs a message can be handed to from its menu, in the order the
+    /// menu lists them.
+    pub message_actions: Vec<message_actions::MessageAction>,
     /// Lets outside AI tools (Claude Desktop, Claude Code) read and change
     /// mail, calendar and contacts through a socket only this user can
     /// reach, with no question asked per action. Off until switched on.
@@ -724,6 +728,7 @@ impl Default for Settings {
             account_colors: BTreeMap::new(),
             account_names: BTreeMap::new(),
             mcp_servers: Vec::new(),
+            message_actions: Vec::new(),
             mcp_server: false,
             ai: AiSettings::default(),
             assistant_details_expanded: false,

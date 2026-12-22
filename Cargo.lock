@@ -2574,6 +2574,7 @@ dependencies = [
  "dirs",
  "futures",
  "gettext-rs",
+ "libc",
  "mail-builder 2.0.2",
  "mail-parser 1.0.6",
  "mailrs-ai",
