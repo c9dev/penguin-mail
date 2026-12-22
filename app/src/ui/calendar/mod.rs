@@ -29,6 +29,8 @@ pub mod headings;
 pub mod holding;
 pub mod holidays;
 pub mod kinds;
+#[cfg(test)]
+pub(crate) mod checks;
 mod manage;
 pub mod month;
 pub mod next;
@@ -2452,7 +2454,9 @@ impl CalendarView {
     /// own button does: Ctrl+Z while the toast would still be up. Does
     /// nothing once it has gone, however it went.
     pub fn undo_last_held(self: &Rc<Self>) {
-        if let Some(id) = self.holding.borrow().last_id() {
+        // The borrow ends here: `undo_held` borrows `holding` to write.
+        let last = self.holding.borrow().last_id();
+        if let Some(id) = last {
             self.undo_held(id);
         }
     }

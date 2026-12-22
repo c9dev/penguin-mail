@@ -28,6 +28,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts reconnect within seconds after the computer wakes from sleep or changes network, and Check for Mail reconnects an offline account at once. In 1.1.2 they could stay offline for ten minutes.
 - On Microsoft accounts, the older versions of a draft you keep writing no longer come back into the conversation a moment after each save. Exchange keeps a deleted message in a hidden folder, and Penguin Mail took it for a move.
 - Answering No to an Outlook meeting, or to one occurrence of it, no longer says "deleted elsewhere" and puts the answer back. Outlook had taken the decline, then removed the meeting from your calendar as it always does.
+- Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
 
 ## 1.1.2 (2026-12-20)
 
