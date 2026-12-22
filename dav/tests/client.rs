@@ -908,3 +908,40 @@ async fn sync_collection_sends_depth_one_only_where_asked() {
     let plain = client_of(&server, Kind::AddressBook);
     assert_eq!(plain.sync("/book/", "t1").await.unwrap().token, "t2");
 }
+
+/// Fifty contacts with photos pass the limit on one answer: the batch is
+/// split until each part fits, and every card arrives.
+#[tokio::test]
+async fn a_batch_too_large_for_one_answer_is_asked_for_in_halves() {
+    let server = MockServer::start().await;
+    let card = "x".repeat(700 * 1024);
+    Mock::given(method("REPORT"))
+        .and(path("/card/book/"))
+        .respond_with(move |request: &wiremock::Request| {
+            let asked = String::from_utf8_lossy(&request.body).into_owned();
+            let responses: String = asked
+                .split("<D:href>")
+                .skip(1)
+                .filter_map(|part| part.split("</D:href>").next())
+                .map(|href| {
+                    format!(
+                        "<d:response><d:href>{href}</d:href><d:propstat><d:prop>\
+                         <d:getetag>\"1\"</d:getetag><card:address-data>{card}</card:address-data>\
+                         </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+                    )
+                })
+                .collect();
+            multistatus(format!(
+                "<d:multistatus xmlns:d=\"DAV:\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\">{responses}</d:multistatus>"
+            ))
+        })
+        .mount(&server)
+        .await;
+    let hrefs: Vec<String> = (0..8).map(|n| format!("/card/book/{n}.vcf")).collect();
+    let got = client_of(&server, Kind::AddressBook)
+        .fetch("/card/book/", Kind::AddressBook, &hrefs)
+        .await
+        .unwrap();
+    assert_eq!(got.found.len(), 8);
+    assert!(got.too_large.is_empty());
+}

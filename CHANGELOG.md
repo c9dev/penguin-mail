@@ -22,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Dragging a repeating event to a day after the clocks change no longer puts every meeting of the series an hour off.
 - Quitting Penguin Mail, or restarting it for a new language, now asks about an open message or an unsaved contact first. It used to close them and lose what you had typed since the last save.
 - A message no longer goes out without a file you attached. Send waits for a file that is still being read, which shows in the list with a spinner, and says which file when it cannot be read.
 - Saving a draft with Ctrl+S, or pasting a picture, no longer swallows the next things you type.
@@ -118,6 +119,20 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - If a power cut empties the mail store while an update is put back, Penguin Mail says where the copy is instead of starting empty.
 - Exchange accounts open folders that have no special role with their mail, empty Trash and Junk, mark all as read, wake up quickly after sleep, and wait out a refused sign-in a few times before asking again.
 - An automatic reply written with Windows line endings is found again, and rules or text added by hand to the Sieve script stay when you change a rule.
+- On Outlook and JMAP accounts, a server error such as a 502 or 504 no longer throws away the calendar change you made or stops the message. It waits and goes out when the server answers.
+- On Outlook, a repeating event keeps the days you deleted and moved, also after you change its title or reminder. Tentative, Confidential and events with several places keep those settings when you edit them here.
+- On Outlook, one day of a repeating event that you change with "This event only" shows once, and older months of a repeating event no longer show every meeting twice.
+- On Outlook, an event whose answer was lost is saved once, with the edit you made meanwhile, instead of being turned down. Outlook events that repeat on the 29th, 30th or 31st show in short months, and events in a custom time zone keep their hour when the clocks change.
+- On Outlook, a message over 3 MB whose last answer was lost goes out once, a draft with files over 3 MB saves, and a retry before the folders have loaded looks in Sent first.
+- Sending, saving and opening a message with files works on a slow connection with Gmail and Outlook. A call no longer stops after 30 seconds while the message is still going up.
+- Editing an Outlook rule keeps its place in the order and its name. A flag or a category set elsewhere on a message in one of your own Outlook folders arrives.
+- A calendar that Outlook refuses no longer turns off the whole Outlook calendar, and going back more than three years in an Outlook calendar no longer stops it from updating.
+- On CalDAV, a change that tells the guests tells them also after an earlier change that did not. Changing one day of a series keeps the guests' answers, the organizer and the meeting link, and moving a series moves its changed days with it.
+- An address book with photos loads over CardDAV, and a contact saved again after a failure is not made twice.
+- On JMAP, a second phone number can be removed or corrected, and contacts after the first page arrive from servers that send short pages.
+- Changing the company of a Google contact with two jobs keeps the other job, and a Google Drive upload that makes no progress gives up instead of starting over.
+- A stray request to the sign-in port of Google or Microsoft, or a browser's idle connection, no longer stops the sign-in. The address of a failed upload stays out of the log and the Outbox. The one-click unsubscribe follows no redirect.
+- Searching `newer_than:300000y` no longer stops the search on Outlook and JMAP, and a rule limited to some months is not sent to Outlook as every month.
 - Pressing Ctrl+Z in the calendar while the Undo bar is showing takes the change back. It used to close Penguin Mail, and the event you wanted to keep was deleted.
 - Opening a calendar file or a mail with an invitation no longer closes Penguin Mail when the file holds an absurdly long event length or a repeat rule with an odd weekday. The card shows what it can read.
 - In the event editor, an all-day event now shows the last day it covers under Ends, and saves the days you see. A one-day event no longer reads "Starts 24, Ends 25", and picking dates no longer shifts the event a day when your computer's time zone is west of UTC or crosses a clock change.

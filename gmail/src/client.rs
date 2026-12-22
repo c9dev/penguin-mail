@@ -93,14 +93,17 @@ pub mod cost {
 /// [`GmailClient`] held. See the field's own doc for what it must not do.
 type GrantedHook = std::sync::Arc<dyn Fn(&Granted) + Send + Sync>;
 
+/// The limit on a call that carries a message or a file in either direction:
+/// 5 MB of attachment is 9 MB of base64 in JSON, which a 2 Mbit/s uplink needs
+/// 40 seconds for.
+// shortcut: a stalled transfer waits this long, since reqwest reports no
+// progress on a request body; upgrade to a body stream that counts bytes.
+const BULK: Duration = Duration::from_secs(30 * 60);
+
 /// The HTTP client a [`GmailClient`] built with [`GmailClient::with_source`]
-/// sends through: Google's calls wait at most 30 seconds, as the OAuth
-/// client's do.
+/// sends through, with the OAuth client's limits ([`crate::oauth::http_client`]).
 pub fn api_http_client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .build()
-        .expect("the TLS backend initializes")
+    crate::oauth::http_client()
 }
 
 /// Where an access token comes from when the client does not refresh its
@@ -328,6 +331,7 @@ impl GmailClient {
         self.call_message(cost::GET, || {
             self.http()
                 .get(self.url(&format!("messages/{id}")))
+                .timeout(BULK)
                 .query(&[("format", "full")])
         })
         .await
@@ -453,7 +457,10 @@ impl GmailClient {
     pub async fn send(&self, raw: &[u8], thread_id: Option<&str>) -> Result<Message, GmailError> {
         let body = raw_message(raw, thread_id);
         self.call(cost::SEND, || {
-            self.http().post(self.url("messages/send")).json(&body)
+            self.http()
+                .post(self.url("messages/send"))
+                .timeout(BULK)
+                .json(&body)
         })
         .await
     }
@@ -476,7 +483,10 @@ impl GmailClient {
             body["internalDate"] = json!(at.to_string());
         }
         self.call(cost::INSERT, || {
-            self.http().post(self.url("messages")).json(&body)
+            self.http()
+                .post(self.url("messages"))
+                .timeout(BULK)
+                .json(&body)
         })
         .await
     }
@@ -488,7 +498,10 @@ impl GmailClient {
     ) -> Result<Draft, GmailError> {
         let body = json!({"message": raw_message(raw, thread_id)});
         self.call(cost::DRAFT_CREATE, || {
-            self.http().post(self.url("drafts")).json(&body)
+            self.http()
+                .post(self.url("drafts"))
+                .timeout(BULK)
+                .json(&body)
         })
         .await
     }
@@ -503,6 +516,7 @@ impl GmailClient {
         self.call(cost::DRAFT_UPDATE, || {
             self.http()
                 .put(self.url(&format!("drafts/{id}")))
+                .timeout(BULK)
                 .json(&body)
         })
         .await
@@ -707,6 +721,7 @@ impl GmailClient {
             .call_message(cost::GET, || {
                 self.http()
                     .get(self.url(&format!("messages/{id}")))
+                    .timeout(BULK)
                     .query(&[("format", "raw")])
             })
             .await?;
@@ -723,9 +738,11 @@ impl GmailClient {
     ) -> Result<Vec<u8>, GmailError> {
         let body: AttachmentBody = self
             .call_message(cost::ATTACHMENT, || {
-                self.http().get(self.url(&format!(
-                    "messages/{message_id}/attachments/{attachment_id}"
-                )))
+                self.http()
+                    .get(self.url(&format!(
+                        "messages/{message_id}/attachments/{attachment_id}"
+                    )))
+                    .timeout(BULK)
             })
             .await?;
         let data = body.data.unwrap_or_default();
@@ -1412,8 +1429,11 @@ fn api_disabled(body: &str) -> Option<GmailError> {
 /// unsubscribe link. It is not a Gmail call, so it carries no token, and
 /// a failure names the list's server rather than Gmail.
 pub async fn one_click_unsubscribe(url: &str) -> Result<(), OneClickError> {
+    // A redirect would let the sender point the app at an address on the
+    // person's own network, so none is followed.
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
+        .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|e| OneClickError::unreachable(url, e))?;
     let response = client
@@ -1423,10 +1443,13 @@ pub async fn one_click_unsubscribe(url: &str) -> Result<(), OneClickError> {
         .send()
         .await
         .map_err(|e| OneClickError::unreachable(url, e))?;
-    if response.status().is_success() {
+    let status = response.status();
+    // 301 to 303 answer a post that was taken by naming a page to show, as
+    // many lists do. 307 and 308 ask for the post again somewhere else.
+    if status.is_success() || matches!(status.as_u16(), 301..=303) {
         Ok(())
     } else {
-        Err(OneClickError::refused(url, response.status().as_u16()))
+        Err(OneClickError::refused(url, status.as_u16()))
     }
 }
 

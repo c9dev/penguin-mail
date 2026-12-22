@@ -146,6 +146,27 @@ async fn adding_and_changing_a_contact_write_graphs_fields() {
     );
 }
 
+/// The contact is made and the photo fails: Save pressed again, with the
+/// editor's key, changes that contact and makes no second one.
+#[tokio::test]
+async fn saving_again_after_a_failed_photo_makes_one_contact() {
+    let h = outlook().await;
+    let contacts = h.sync.services().contacts.clone().unwrap();
+    let fields = ContactFields {
+        name: Some("Cy".into()),
+        emails: Some(vec!["cy@example.com".into()]),
+        photo: Some(vec![1, 2, 3]),
+        creation_key: Some("editor-1".into()),
+        ..ContactFields::default()
+    };
+    h.fake
+        .with(|s| s.photo_fails_once = Some(mailrs_graph::GraphError::Network("reset".into())));
+    assert!(contacts.create_contact(&fields).await.is_err());
+    let made = contacts.create_contact(&fields).await.unwrap();
+    assert_eq!(made.name.as_deref(), Some("Cy"));
+    assert_eq!(h.fake.with(|s| s.contacts.len()), 1);
+}
+
 #[tokio::test]
 async fn a_delta_link_graph_refuses_reads_the_book_whole_once() {
     let h = outlook().await;

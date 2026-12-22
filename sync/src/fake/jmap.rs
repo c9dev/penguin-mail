@@ -149,6 +149,9 @@ pub struct JmapState {
     pub vacation: VacationResponse,
     /// Contact cards by id, as JSContact JSON.
     pub cards: BTreeMap<String, Value>,
+    /// The most cards the server hands out in one get, as `maxObjectsInGet`
+    /// says; `None` for no limit below the asked one.
+    pub cards_per_get: Option<usize>,
     pub books: Vec<AddressBook>,
     /// Sieve scripts by id: name, text, whether active.
     pub scripts: BTreeMap<String, (String, String, bool)>,
@@ -562,6 +565,7 @@ impl FakeJmap {
             refuse_mailbox_creates: false,
             vacation: VacationResponse::default(),
             cards: BTreeMap::new(),
+            cards_per_get: None,
             books: vec![AddressBook {
                 id: "AB1".into(),
                 name: "Personal".into(),
@@ -1810,7 +1814,7 @@ impl JmapApi for FakeJmap {
                 .cards
                 .values()
                 .skip(position as usize)
-                .take(limit)
+                .take(s.cards_per_get.map_or(limit, |cap| cap.min(limit)))
                 .cloned()
                 .collect(),
             position,

@@ -201,10 +201,6 @@ impl MailBackend for Ews {
         self.client.reset();
     }
 
-    fn follows_mailboxes(&self) -> bool {
-        true
-    }
-
     fn set_window_open(&self, open: bool) {
         self.known().window_open = open;
     }

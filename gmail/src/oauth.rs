@@ -329,14 +329,22 @@ impl TokenResponse {
     }
 }
 
+/// The client every Google call goes through. A small call gives up when
+/// the connection takes 15 seconds or the whole call 30. One that carries a
+/// message or a file sets a limit of its own on the request.
+pub(crate) fn http_client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(30))
+        .build()
+        .expect("the TLS backend initializes")
+}
+
 impl OAuthClient {
     /// A client for Google's endpoints. Google issues installed-app secrets to
     /// identify the app; they are not confidential.
     pub fn new(client_id: impl Into<String>, client_secret: impl Into<String>) -> Self {
-        let http = reqwest::Client::builder()
-            .timeout(Duration::from_secs(30))
-            .build()
-            .expect("the TLS backend initializes");
+        let http = http_client();
         OAuthClient {
             http,
             client_id: client_id.into(),
@@ -529,24 +537,63 @@ impl LoopbackListener {
         })
     }
 
-    /// Answers requests until one carries the authorization code or an error.
+    /// Answers requests until one carries the authorization code or an
+    /// error under this sign-in's `state`. Connections are read side by
+    /// side, each for at most [`REQUEST_WAIT`], so a browser's spare
+    /// connection that sends nothing holds nobody up.
     pub async fn wait_for_code(self, expected_state: &str) -> Result<String, GmailError> {
+        let mut reading = tokio::task::JoinSet::new();
         loop {
-            let (mut stream, _) = self.listener.accept().await.map_err(io_error)?;
-            let mut buf = vec![0u8; 8192];
-            let n = stream.read(&mut buf).await.map_err(io_error)?;
-            let outcome = parse_redirect(&String::from_utf8_lossy(&buf[..n]), expected_state);
-            let (status, body) = mailrs_domain::sign_in_page::page(finished(&outcome));
-            let response = format!(
-                "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            );
-            let _ = stream.write_all(response.as_bytes()).await;
-            if let Some(result) = outcome {
-                return result;
+            tokio::select! {
+                accepted = self.listener.accept(), if reading.len() < MOST_CONNECTIONS => {
+                    match accepted {
+                        Ok((stream, _)) => { reading.spawn(read_request(stream)); }
+                        // A connection aborted before it was taken ends no sign-in.
+                        Err(_) => tokio::time::sleep(Duration::from_millis(50)).await,
+                    }
+                }
+                Some(read) = reading.join_next() => {
+                    let Ok(Some((mut stream, request))) = read else { continue };
+                    let outcome = parse_redirect(&String::from_utf8_lossy(&request), expected_state);
+                    let (status, body) = mailrs_domain::sign_in_page::page(finished(&outcome));
+                    let response = format!(
+                        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = stream.write_all(response.as_bytes()).await;
+                    if let Some(result) = outcome {
+                        return result;
+                    }
+                }
             }
         }
     }
+}
+
+/// How long a connection may take to send its request, and how many are
+/// read at once.
+const REQUEST_WAIT: Duration = Duration::from_secs(10);
+const MOST_CONNECTIONS: usize = 16;
+const REQUEST_LIMIT: usize = 8192;
+
+/// The request head from one connection, up to the blank line that ends
+/// the headers. `None` when the connection sends nothing in time or fails.
+async fn read_request(
+    mut stream: tokio::net::TcpStream,
+) -> Option<(tokio::net::TcpStream, Vec<u8>)> {
+    let mut request = Vec::with_capacity(1024);
+    let mut chunk = [0u8; 1024];
+    let reading = async {
+        while request.len() < REQUEST_LIMIT && !request.windows(4).any(|w| w == b"\r\n\r\n") {
+            let room = (REQUEST_LIMIT - request.len()).min(chunk.len());
+            match stream.read(&mut chunk[..room]).await {
+                Ok(0) | Err(_) => break,
+                Ok(n) => request.extend_from_slice(&chunk[..n]),
+            }
+        }
+    };
+    tokio::time::timeout(REQUEST_WAIT, reading).await.ok()?;
+    (!request.is_empty()).then_some((stream, request))
 }
 
 /// Which of the shared sign-in pages an outcome ends on.
@@ -566,21 +613,21 @@ fn io_error(err: std::io::Error) -> GmailError {
 }
 
 /// Reads the OAuth redirect out of a raw HTTP request. `None` means the
-/// request was something else, such as a favicon fetch.
+/// request was something else, such as a favicon fetch or an answer under
+/// another `state`.
 pub fn parse_redirect(request: &str, expected_state: &str) -> Option<Result<String, GmailError>> {
     let target = request.lines().next()?.split_whitespace().nth(1)?;
     let url = Url::parse(&format!("http://127.0.0.1{target}")).ok()?;
     let params: HashMap<String, String> = url.query_pairs().into_owned().collect();
+    // A request under another state, or none, is not this sign-in's: any page
+    // or program on the computer may ask for the port.
+    if params.get("state").map(String::as_str) != Some(expected_state) {
+        return None;
+    }
     if let Some(error) = params.get("error") {
         return Some(Err(GmailError::OAuth(format!("Google returned {error}"))));
     }
-    let code = params.get("code")?;
-    if params.get("state").map(String::as_str) != Some(expected_state) {
-        return Some(Err(GmailError::OAuth(
-            "the redirect's state did not match; try again".into(),
-        )));
-    }
-    Some(Ok(code.clone()))
+    Some(Ok(params.get("code")?.clone()))
 }
 
 #[cfg(test)]
