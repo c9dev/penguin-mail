@@ -2,25 +2,9 @@
 
 use crate::APP_ID;
 use gtk::{gdk, glib, prelude::*};
-use mailrs_domain::AccountId;
-use mailrs_domain::translate::{fill, gettext};
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum TrayCommand {
-    ReadAll,
-    Toggle,
-    Open,
-    /// Show the window on this account's inbox.
-    OpenInbox(AccountId),
-    Compose,
-    Check,
-    CheckForUpdates,
-    InstallUpdate,
-    WhatsNew,
-    Quit,
-}
-
-pub use mailrs_client::tray_menu::{AccountLine, AccountUnread, account_lines, summary};
+pub use mailrs_client::tray_menu::{AccountUnread, MenuRow, TrayCommand};
+use mailrs_client::tray_menu::{Tray, label, menu_rows, title};
 
 pub struct MailTray {
     pub unread: i64,
@@ -153,32 +137,6 @@ fn argb(rgba: &[u8], width: usize, height: usize, stride: usize) -> Vec<u8> {
         .collect()
 }
 
-/// The text beside the icon for `unread`: the count, held to four
-/// characters, and nothing when nothing is unread.
-fn label(unread: i64) -> String {
-    match unread {
-        ..=0 => String::new(),
-        1..=999 => unread.to_string(),
-        _ => "999+".into(),
-    }
-}
-
-/// One row of the tray menu, drawn from the same state on every shell.
-#[derive(Clone, Debug, PartialEq)]
-pub enum MenuRow {
-    /// A row that sends `command` when chosen.
-    Item {
-        label: String,
-        enabled: bool,
-        command: TrayCommand,
-    },
-    /// A greyed row that sends nothing, like "No unread mail".
-    Disabled {
-        label: String,
-    },
-    Separator,
-}
-
 /// The handle `App::tray` holds: on Linux the StatusNotifierItem's, on
 /// Windows the notification-area icon's. Both take `update` closures.
 #[cfg(not(windows))]
@@ -193,10 +151,6 @@ impl MailTray {
         let _ = self.commands.try_send(command);
     }
 
-    fn summary(&self) -> String {
-        summary(self.unread)
-    }
-
     fn shown_label(&self) -> String {
         if self.show_count {
             label(self.unread)
@@ -208,55 +162,13 @@ impl MailTray {
     /// The full menu as platform-neutral rows, so the AppIndicator menu
     /// and the Windows context menu stay the same menu.
     pub fn menu_model(&self) -> Vec<MenuRow> {
-        let mut rows: Vec<MenuRow> = account_lines(&self.accounts)
-            .into_iter()
-            .map(|line| match line {
-                AccountLine::Unread { id, label } => MenuRow::Item {
-                    label,
-                    enabled: true,
-                    command: TrayCommand::OpenInbox(id),
-                },
-                AccountLine::NoUnread(label) => MenuRow::Disabled { label },
-            })
-            .collect();
-        if !rows.is_empty() {
-            rows.push(MenuRow::Separator);
-        }
-        let item = |label: String, command: TrayCommand| MenuRow::Item {
-            label,
-            enabled: true,
-            command,
-        };
-        rows.push(MenuRow::Item {
-            label: gettext("Mark All as Read"),
-            enabled: self.unread > 0,
-            command: TrayCommand::ReadAll,
-        });
-        rows.push(item(gettext("Open Penguin Mail"), TrayCommand::Open));
-        rows.push(item(gettext("New Message"), TrayCommand::Compose));
-        rows.push(item(gettext("Check for Mail"), TrayCommand::Check));
-        if let Some(version) = &self.update {
-            rows.push(MenuRow::Separator);
-            rows.push(item(
-                fill(
-                    &gettext("Install Update {version}"),
-                    &[("version", version)],
-                ),
-                TrayCommand::InstallUpdate,
-            ));
-            rows.push(item(
-                fill(&gettext("What's New in {version}"), &[("version", version)]),
-                TrayCommand::WhatsNew,
-            ));
-        } else if self.can_update {
-            rows.push(item(
-                gettext("Check for Updates"),
-                TrayCommand::CheckForUpdates,
-            ));
-        }
-        rows.push(MenuRow::Separator);
-        rows.push(item(gettext("Quit"), TrayCommand::Quit));
-        rows
+        menu_rows(Tray {
+            unread: self.unread,
+            accounts: &self.accounts,
+            event: None,
+            can_update: self.can_update,
+            update: self.update.as_deref(),
+        })
     }
 }
 
@@ -266,10 +178,7 @@ impl ksni::Tray for MailTray {
     }
 
     fn title(&self) -> String {
-        fill(
-            &gettext("Penguin Mail: {summary}"),
-            &[("summary", &self.summary())],
-        )
+        title(self.unread)
     }
 
     fn icon_theme_path(&self) -> String {
@@ -325,10 +234,7 @@ impl ksni::Tray for MailTray {
 
     fn tool_tip(&self) -> ksni::ToolTip {
         ksni::ToolTip {
-            title: fill(
-                &gettext("Penguin Mail: {summary}"),
-                &[("summary", &self.summary())],
-            ),
+            title: title(self.unread),
             description: self
                 .accounts
                 .iter()
@@ -375,7 +281,9 @@ impl ksni::Tray for MailTray {
 
 #[cfg(test)]
 mod tests {
-    use super::{AccountId, AccountUnread};
+    use mailrs_domain::AccountId;
+
+    use super::AccountUnread;
 
     fn unread(id: AccountId, email: &str, unread: i64) -> AccountUnread {
         AccountUnread {
