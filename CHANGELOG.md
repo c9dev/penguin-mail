@@ -69,6 +69,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- The Mac app no longer crashes now and then after it reads an unsubscribe page.
 - In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
 - New Task links the message it was opened on, even when a reply arrives while it is open.
 - The Mac calendar's hours line up with the days when scroll bars always show.

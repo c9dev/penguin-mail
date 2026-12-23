@@ -94,7 +94,9 @@ final class UnsubscribeWebHost: NSObject, UnsubscribeHost, @unchecked Sendable {
         weak var host: UnsubscribeWebHost?
         private(set) var view: WKWebView
         private(set) var views = 1
-        private let world = WKContentWorld.world(name: "penguin-mail-unsubscribe")
+        /// One for as long as the app runs. WebKit shares a named world between
+        /// views, and crashed now and then when the last holder let it go.
+        private static let world = WKContentWorld.world(name: "penguin-mail-unsubscribe")
         private var filter: WKContentRuleList?
         private let filters: URL
 
@@ -160,7 +162,7 @@ final class UnsubscribeWebHost: NSObject, UnsubscribeHost, @unchecked Sendable {
         }
 
         func run(_ token: UInt64, _ script: String) {
-            view.evaluateJavaScript(script, in: nil, in: world) { [weak self] result in
+            view.evaluateJavaScript(script, in: nil, in: Self.world) { [weak self] result in
                 MainActor.assumeIsolated {
                     switch result {
                     case .success(let value):
