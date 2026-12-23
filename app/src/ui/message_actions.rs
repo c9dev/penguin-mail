@@ -28,10 +28,10 @@ pub fn section() -> gio::Menu {
     SECTION.with(Clone::clone)
 }
 
-/// Whether the menus list `action`: it is on, and this package can start
-/// a program at all.
+/// Whether the menus list `action`, and this package can start a program
+/// at all.
 fn listed(action: &MessageAction) -> bool {
-    action.enabled && runner::runs_in(BUILT_FOR)
+    action.listed() && runner::runs_in(BUILT_FOR)
 }
 
 /// Lists `actions` in the shared section. An item runs on what the view
@@ -177,10 +177,15 @@ impl List {
 
     fn row(self: &Rc<Self>, action: &MessageAction) -> adw::ActionRow {
         let command = join_command_line(&action.env, &action.command, &action.args);
+        // What runs with nobody pressing anything is said in the list.
+        let said = match new_mail_in_words(action) {
+            Some(words) => format!("{command}\n{words}"),
+            None => command,
+        };
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&action.name))
-            .subtitle(glib::markup_escape_text(&command))
-            .subtitle_lines(2)
+            .subtitle(glib::markup_escape_text(&said))
+            .subtitle_lines(3)
             .build();
         // On and off in the list, as a webhook's Active box is, so pausing
         // an action keeps it whole for later.
@@ -269,6 +274,19 @@ impl List {
             }
         });
     }
+}
+
+/// Which new mail runs `action`, for its row, or `None` when none does.
+fn new_mail_in_words(action: &MessageAction) -> Option<String> {
+    action
+        .on_new_mail
+        .then(|| match action.accounts.is_empty() {
+            true => gettext("Runs on new mail in every account"),
+            false => fill(
+                &gettext("Runs on new mail in {accounts}"),
+                &[("accounts", &action.accounts.join(", "))],
+            ),
+        })
 }
 
 /// What a test run came to, for the dialog's toast. A test changes
@@ -431,6 +449,67 @@ fn editor(
     group.add(&name);
     group.add(&command);
 
+    // What hands the program a message, as a webhook's form lists the
+    // events it is sent. New mail is off until the person turns it on.
+    let events = adw::PreferencesGroup::builder()
+        .title(gettext("Runs On"))
+        .build();
+    let in_menus = adw::SwitchRow::builder()
+        .title(gettext("Message Menus"))
+        .subtitle(gettext("List it in a message's menu and the More menu"))
+        .active(saved.as_ref().is_none_or(|action| action.in_menus))
+        .build();
+    let on_new_mail = adw::SwitchRow::builder()
+        .title(gettext("New Mail"))
+        .subtitle(gettext(
+            "Hand it each new message in the inbox while Penguin Mail runs",
+        ))
+        .active(saved.as_ref().is_some_and(|action| action.on_new_mail))
+        .build();
+    // Each choice of the Accounts row and the accounts it stands for: all
+    // of them first, then each one.
+    let mut choices: Vec<(String, Vec<String>)> = vec![(gettext("All Accounts"), Vec::new())];
+    choices.extend(
+        app.mail_accounts()
+            .into_iter()
+            .map(|account| (account.email.clone(), vec![account.email])),
+    );
+    let watched = saved
+        .as_ref()
+        .map(|action| action.accounts.clone())
+        .unwrap_or_default();
+    // Several accounts written into the settings file by hand, or one
+    // removed since, stay a choice, so saving keeps them.
+    let chosen = choices
+        .iter()
+        .position(|(_, accounts)| *accounts == watched)
+        .unwrap_or_else(|| {
+            choices.push((watched.join(", "), watched));
+            choices.len() - 1
+        });
+    let labels: Vec<&str> = choices.iter().map(|(label, _)| label.as_str()).collect();
+    let accounts = adw::ComboRow::builder()
+        .title(gettext("Accounts"))
+        .model(&gtk::StringList::new(&labels))
+        .selected(chosen as u32)
+        .build();
+    events.add(&in_menus);
+    events.add(&on_new_mail);
+    events.add(&accounts);
+    let caution = gettext(
+        "Anyone can send mail that reaches this program. If it is an AI agent, what a \
+         message says can steer it, so give it only the tools the job needs.",
+    );
+    let (shown, said) = (accounts.downgrade(), events.downgrade());
+    let explain = move |row: &adw::SwitchRow| {
+        if let (Some(accounts), Some(group)) = (shown.upgrade(), said.upgrade()) {
+            accounts.set_visible(row.is_active());
+            group.set_description(row.is_active().then_some(caution.as_str()));
+        }
+    };
+    explain(&on_new_mail);
+    on_new_mail.connect_active_notify(explain);
+
     // A test delivery, as webhooks offer: it runs the command as typed,
     // saved or not, and changes nothing.
     let trial = adw::PreferencesGroup::builder()
@@ -465,6 +544,7 @@ fn editor(
 
     let page = adw::PreferencesPage::new();
     page.add(&group);
+    page.add(&events);
     page.add(&trial);
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&page));
@@ -493,7 +573,7 @@ fn editor(
             gettext("Add Action")
         })
         .content_width(560)
-        .content_height(440)
+        .content_height(640)
         .child(&toolbar)
         .build();
 
@@ -522,12 +602,21 @@ fn editor(
                 &[("problem", &problem)],
             )
         })?;
+        if !in_menus.is_active() && !on_new_mail.is_active() {
+            return Err(gettext("Turn on Message Menus or New Mail"));
+        }
         Ok(MessageAction {
             name: typed,
             command: line.command,
             args: line.args,
             env: line.env,
             enabled,
+            in_menus: in_menus.is_active(),
+            on_new_mail: on_new_mail.is_active(),
+            accounts: choices
+                .get(accounts.selected() as usize)
+                .map(|(_, accounts)| accounts.clone())
+                .unwrap_or_default(),
         })
     };
     let read = Rc::new(read);

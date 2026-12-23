@@ -38,6 +38,7 @@ const BLOCK_REMOTE_RULES: &str = r#"[
 ]"#;
 
 mod announce;
+mod automatic;
 mod calendar_file;
 mod composing;
 mod dictionaries;
@@ -112,6 +113,8 @@ pub struct App {
     /// acts only on mail this copy announced.
     issued: RefCell<notify::Issued>,
     notifications: notifications::Notifications,
+    /// The message actions new mail started, waiting for their turn.
+    automatic: automatic::Queue,
     skip_first_window: Cell<bool>,
     filter_requested: Cell<bool>,
     /// Main window plus open composers.
@@ -261,6 +264,7 @@ impl App {
             chosen,
             issued: RefCell::default(),
             notifications: notifications::Notifications::new(gio_app, core_demo),
+            automatic: automatic::Queue::default(),
             skip_first_window: Cell::new(background),
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
@@ -2147,11 +2151,13 @@ impl App {
         }
     }
 
-    /// Runs local rules over new mail before it is announced, so mail a
-    /// rule files away or marks read raises no notification. An account
+    /// Runs local rules over new mail before it is announced and handed to
+    /// the message actions, so mail a rule files away reaches neither and
+    /// mail it marks read raises no notification. An account
     /// whose rules run on the server announces at once.
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
         if !self.core.rules_here(account_id) {
+            self.read_for_actions(account_id, message_ids.clone());
             return self.announce(account_id, message_ids);
         }
         let this = Rc::clone(self);
@@ -2167,7 +2173,10 @@ impl App {
                 .read(move |c| announced(c, account_id, &message_ids))
                 .await
             {
-                Ok(found) => this.announce_found(account_id, found),
+                Ok(found) => {
+                    this.hand_to_actions(account_id, &found);
+                    this.announce_found(account_id, found);
+                }
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
                 }
