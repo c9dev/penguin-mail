@@ -76,6 +76,31 @@ pub struct Request {
     pub body: String,
 }
 
+// A list's name and the mail that leaves it come from the sender, who could
+// hide in them what the person agrees to. What goes out is kept apart from
+// these, so marking them changes only the card.
+
+impl Line {
+    fn marked(self) -> Line {
+        Line {
+            name: super::show_marks(&self.name),
+            text: super::show_marks(&self.text),
+            request: self.request.map(Request::marked),
+            ..self
+        }
+    }
+}
+
+impl Request {
+    fn marked(self) -> Request {
+        Request {
+            to: super::show_marks(&self.to),
+            subject: super::show_marks(&self.subject),
+            body: super::show_marks(&self.body),
+        }
+    }
+}
+
 /// One row under "What it did", in the order things happened.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Row {
@@ -529,6 +554,12 @@ impl Pane {
         stop.try_send(()).is_ok()
     }
 
+    /// Whether Stop was pressed on the turn still running. Its questions
+    /// are answered at once, before the model's side has heard of it.
+    pub fn stopped(&self) -> bool {
+        self.live.as_ref().is_some_and(|live| live.stop.is_none())
+    }
+
     /// One event of the running turn's.
     pub fn event(&mut self, turn: u64, event: AgentEvent) {
         self.event_at(turn, event, Instant::now());
@@ -729,8 +760,8 @@ impl Pane {
         }
         self.change_card(card, |card| {
             if let Some(line) = card.lines.get_mut(index) {
-                line.text = text;
-                line.request = request;
+                line.text = super::show_marks(&text);
+                line.request = request.map(Request::marked);
                 // A line that has been read is offered ticked, as the
                 // window's dialog does.
                 line.ready = true;
@@ -779,7 +810,7 @@ impl Pane {
             question: super::show_marks(&question),
             always,
             answer: None,
-            lines,
+            lines: lines.into_iter().map(Line::marked).collect(),
         };
         self.pending.push(Pending {
             card: id,

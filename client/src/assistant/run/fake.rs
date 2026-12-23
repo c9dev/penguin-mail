@@ -163,6 +163,8 @@ pub struct Asked {
     pub reopened: Vec<Draft>,
     /// How often the queue's lists were asked to read again.
     pub queue_changed: usize,
+    /// Stop was pressed on the turn.
+    pub stopped: bool,
     /// What each undo put back.
     pub undone: Vec<Outcome>,
     /// How often a tool told the window to read the image senders again.
@@ -389,6 +391,10 @@ impl Effects for FakeEffects {
 
     fn queue_changed(&self) {
         self.asked.borrow_mut().queue_changed += 1;
+    }
+
+    fn stopped(&self) -> bool {
+        self.asked.borrow().stopped
     }
 
     fn undone(&self, outcome: &Outcome) {

@@ -679,3 +679,43 @@ fn a_question_shows_its_hidden_characters() {
     };
     assert_eq!(card.question, "Send to ann⟨U+202E⟩moc.example?");
 }
+
+#[test]
+fn a_list_on_a_card_shows_what_the_sender_hid_in_it() {
+    let (mut pane, _, _) = pane();
+    let _started = asked(&mut pane);
+    let hiding = Request {
+        to: "leave\u{200B}@x.example".into(),
+        subject: "bye\u{202E}".into(),
+        body: "ok\u{2060}".into(),
+    };
+    let first = Line {
+        request: Some(hiding.clone()),
+        ..line("One\u{202E}", true)
+    };
+    let (card, _answer) = pane.confirm_lines("Leave?".into(), vec![first, line("Two", false)]);
+    pane.set_line(card, 1, "goes\u{200B}".into(), Some(hiding));
+    let Row::Card(card) = the_turn(&pane).rows[0].clone() else {
+        panic!("a card");
+    };
+    assert_eq!(card.lines[0].name, "One⟨U+202E⟩");
+    assert_eq!(card.lines[1].text, "goes⟨U+200B⟩");
+    for line in &card.lines {
+        let request = line.request.as_ref().unwrap();
+        assert_eq!(request.to, "leave⟨U+200B⟩@x.example");
+        assert_eq!(request.subject, "bye⟨U+202E⟩");
+        assert_eq!(request.body, "ok⟨U+2060⟩");
+    }
+}
+
+#[test]
+fn a_turn_is_stopped_from_the_press_until_it_ends() {
+    let (mut pane, _, _) = pane();
+    assert!(!pane.stopped());
+    let started = asked(&mut pane);
+    assert!(!pane.stopped());
+    assert!(pane.stop());
+    assert!(pane.stopped());
+    pane.answered(started.turn, Err("Stopped.".into()));
+    assert!(!pane.stopped());
+}

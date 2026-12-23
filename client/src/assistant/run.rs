@@ -193,6 +193,8 @@ pub trait Effects {
     /// Counts, the Send Later and Outbox lists, and a queued message on
     /// screen again, after a queued message went, moved, or left.
     fn queue_changed(&self);
+    /// Whether the person pressed Stop on the turn this call belongs to.
+    fn stopped(&self) -> bool;
     /// Redraws what an undo put back.
     fn undone(&self, outcome: &Outcome);
 
@@ -549,9 +551,20 @@ impl<A: Accounts> Tools<A> {
         self
     }
 
-    /// Whether anyone still waits for this call's answer.
+    /// Whether anyone still waits for this call's answer. Stop answers an
+    /// open question before the caller has let go, so the window is asked
+    /// about it too.
     fn caller_waits(&self) -> bool {
         self.caller.as_ref().is_none_or(|reply| !reply.is_closed())
+            && (self.external || !self.effects.stopped())
+    }
+
+    /// Ends a call nobody waits for any more.
+    fn still_wanted(&self) -> Result<(), String> {
+        match self.caller_waits() {
+            true => Ok(()),
+            false => Err("The call was given up.".into()),
+        }
     }
 
     /// Files selected by the user for this request, independent of model input.
@@ -1308,15 +1321,16 @@ impl<A: Accounts> Tools<A> {
                 .collect()
         });
         let kept = plan.kept(&targets);
-        if !self.caller_waits() {
-            return Err("The call was given up.".into());
-        }
+        self.still_wanted()?;
         let create = plan.is_empty()
             || !self.asks()
             || self
                 .effects
                 .confirm(self.new_labels_question(&plan, !kept.is_empty()))
                 .await;
+        // Stop answers the question with a no, which must not label the mail
+        // that needs no new label either.
+        self.still_wanted()?;
         let targets = if create { targets } else { kept };
         if targets.is_empty() {
             return Err("The user declined.".into());

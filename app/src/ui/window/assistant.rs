@@ -250,6 +250,10 @@ impl Effects for Ports {
         self.0.scheduled_changed();
     }
 
+    fn stopped(&self) -> bool {
+        self.0.assistant.stopped()
+    }
+
     fn undone(&self, outcome: &Outcome) {
         self.0.in_flight.forget_newest();
         self.0.after_mail(Cause::Undid, outcome, None);
