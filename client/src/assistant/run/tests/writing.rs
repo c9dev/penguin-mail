@@ -945,10 +945,8 @@ fn the_delete_draft_question_names_the_accounts_provider() {
     );
 }
 
-#[tokio::test]
-async fn deleting_a_draft_that_is_waiting_to_go_out_points_at_cancel_send() {
-    let h = with_draft(&fern_swap()).await;
-    // Send Later holds the Gmail draft this message goes out from.
+/// Puts the draft of [`with_draft`] in Send Later.
+async fn wait_in_send_later(h: &Harness) {
     h.db.write(|c| {
         mailrs_store::outbox::put(
             c,
@@ -965,6 +963,45 @@ async fn deleting_a_draft_that_is_waiting_to_go_out_points_at_cancel_send() {
     })
     .await
     .expect("the row is stored");
+}
+
+#[tokio::test]
+async fn signing_a_draft_in_send_later_changes_nothing_and_says_so() {
+    let h = with_draft(&fern_swap()).await;
+    wait_in_send_later(&h).await;
+    let before = gmail_draft(&h);
+
+    let refused = h
+        .run(
+            "edit_draft",
+            json!({"account": ME, "message_id": "d1", "sign": true}),
+        )
+        .await;
+    assert!(
+        refused
+            .as_ref()
+            .is_err_and(|said| said.contains("Send Later")),
+        "{refused:?}"
+    );
+    assert_eq!(gmail_draft(&h), before);
+    assert_eq!(
+        h.db.read(mailrs_store::outbox::list).await.unwrap().len(),
+        1
+    );
+
+    // New words keep the message in Send Later, so they are fine.
+    h.ok(
+        "edit_draft",
+        json!({"account": ME, "message_id": "d1", "body": "Saturday?"}),
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn deleting_a_draft_that_is_waiting_to_go_out_points_at_cancel_send() {
+    let h = with_draft(&fern_swap()).await;
+    // Send Later holds the Gmail draft this message goes out from.
+    wait_in_send_later(&h).await;
 
     let refused = h
         .run("delete_draft", json!({"account": ME, "message_id": "d1"}))

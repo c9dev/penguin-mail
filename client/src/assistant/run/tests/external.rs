@@ -6,6 +6,18 @@ use serde_json::json;
 use super::super::fake::ME;
 use super::harness;
 
+#[test]
+fn no_outside_tool_says_that_someone_approves_or_names_a_tool_it_lacks() {
+    let (requests, _kept) = async_channel::unbounded();
+    let specs = crate::assistant::external::host(requests).specs();
+    assert_eq!(specs.len(), crate::assistant::external::TOOLS.len());
+    for spec in specs {
+        let text = &spec.description;
+        assert!(!text.contains("approve"), "{}: {text}", spec.name);
+        assert!(!text.contains("undo takes"), "{}: {text}", spec.name);
+    }
+}
+
 #[tokio::test]
 async fn an_outside_call_sends_without_asking_even_when_asking_is_on() {
     let mut h = harness().await;

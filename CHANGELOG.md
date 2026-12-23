@@ -26,6 +26,17 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Quit works again after you save a contact. The app used to ask itself about the closed form without end.
+- Archive and Delete reach the conversation on screen when you move away from it and straight back.
+- A reply quotes indented code, such as a command or a Windows path, without adding backslashes.
+- The note that a reply goes to another address also shows when only a second reply address is elsewhere.
+- Escape while rules run no longer closes a rule you opened since, or hides the run's Undo.
+- A step typed for a task but not entered yet stays when you change the task, and is added when you close it.
+- Undoing a change to a repeating task's date keeps the day of the month it repeats on.
+- An account that stopped syncing through Online Accounts shows a card over the list again, not only the bell.
+- The first screen of the snap says again when the keyring is not connected.
+- The assistant no longer takes a signed or encrypted message out of Send Later without saying so, and can rename an event that has no length.
+- A VS Code theme with a comment after its last entry imports.
 - A signature copied from another mail app or a web page keeps its table, colors and logo when you paste it into Preferences. Before, only the words, bold and links stayed. HTML copied from an editor that colors its text now pastes as it is too.
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - The assistant's questions show everything they are about. A long question scrolls instead of stopping after a few lines, a tool from another program shows each of its fields in full, and an automatic reply, a template, a calendar event, a new draft text and the conversations you are about to delete forever show their whole text or their subjects. A character that cannot be seen, such as a zero byte, shows as a mark instead of hiding the rest.

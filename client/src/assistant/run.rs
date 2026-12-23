@@ -1705,7 +1705,7 @@ impl<A: Accounts> Tools<A> {
             }
             rules.retain(|r| r.id.as_deref().is_some_and(|id| wanted.contains(&id)));
         }
-        let left_out: Vec<Value> = rules
+        let mut left_out: Vec<Value> = rules
             .iter()
             .filter_map(|r| Some(json!({"id": r.id, "why": crate::rules::why_not_run(r)?})))
             .collect();
@@ -1730,6 +1730,11 @@ impl<A: Accounts> Tools<A> {
                 "messages": p.targets.len(),
             })).collect::<Vec<_>>(),
         });
+        // The engine also leaves out what this account cannot carry out.
+        let unsupported = plan.left_out.saturating_sub(left_out.len());
+        if unsupported > 0 {
+            left_out.push(json!({"count": unsupported, "why": "This account cannot do what the rule does to mail in this place."}));
+        }
         if !left_out.is_empty() {
             told["left_out"] = json!(left_out);
         }

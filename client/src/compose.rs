@@ -1045,8 +1045,8 @@ pub fn respond(
                 vec![sender.clone()]
             } else {
                 draft.redirected = asked
-                    .first()
-                    .filter(|a| domain_of(&a.email) != domain_of(&sender.email))
+                    .iter()
+                    .find(|a| domain_of(&a.email) != domain_of(&sender.email))
                     .map(|a| (a.email.clone(), sender.display().to_string()));
                 asked
             };
@@ -1139,31 +1139,93 @@ fn prefixed(prefix: &str, subject: &str, existing: &[&str]) -> String {
 /// marks it opens with stay Markdown, so an earlier quote's `>` lines are
 /// quoted again as a level deeper and a `- ` item stays an item.
 fn quote(text: &str) -> String {
+    let mut place = QuotePlace::default();
     text.trim_end()
         .lines()
         .map(|line| match line.is_empty() {
-            true => ">".to_string(),
-            false => format!("> {}", marked_up(line)),
+            true => {
+                place.after_blank = true;
+                ">".to_string()
+            }
+            false => format!("> {}", marked_up(line, &mut place)),
         })
         .collect::<Vec<_>>()
         .join("\n")
 }
 
-/// One line of a quote as Markdown: its leading `>` marks and a `- ` item
-/// mark as they are, the words after them escaped.
-fn marked_up(line: &str) -> String {
+/// Where the line before left off, which decides whether Markdown reads an
+/// indented line as code. Code shows its backslashes, so nothing in it is
+/// escaped.
+struct QuotePlace {
+    /// Nothing, a blank line or code came before, not words.
+    after_blank: bool,
+    /// How many `>` marks the line before opened with.
+    depth: usize,
+    /// Inside a `- ` item, whose own words are indented by two.
+    in_item: bool,
+}
+
+impl Default for QuotePlace {
+    fn default() -> QuotePlace {
+        QuotePlace {
+            after_blank: true,
+            depth: 0,
+            in_item: false,
+        }
+    }
+}
+
+/// One line of a quote as Markdown: its leading `>` marks, its indent and a
+/// `- ` item mark as they are, the words after them escaped.
+fn marked_up(line: &str, place: &mut QuotePlace) -> String {
     let mut rest = line;
     let mut out = String::new();
+    let mut depth = 0;
     while let Some(after) = rest.strip_prefix('>') {
         out.push_str("> ");
         rest = after.strip_prefix(' ').unwrap_or(after);
+        depth += 1;
     }
-    if let Some(item) = rest.strip_prefix("- ") {
+    if depth > place.depth {
+        // A deeper quote is a block of its own.
+        *place = QuotePlace::default();
+    }
+    place.depth = depth;
+    let words = rest.trim_start_matches([' ', '\t']);
+    let indent = &rest[..rest.len() - words.len()];
+    if words.is_empty() {
+        place.after_blank = true;
+        return out.trim_end_matches(' ').to_string();
+    }
+    let width = indent_width(indent, 2 * (depth + 1));
+    if place.after_blank && width < 2 {
+        place.in_item = false;
+    }
+    let code_from = if place.in_item { 6 } else { 4 };
+    if place.after_blank && width >= code_from {
+        out.push_str(rest);
+        return out.trim_end_matches(' ').to_string();
+    }
+    place.after_blank = false;
+    out.push_str(indent);
+    let mut words = words;
+    if let Some(item) = words.strip_prefix("- ") {
         out.push_str("- ");
-        rest = item;
+        words = item;
+        place.in_item = true;
     }
-    escape_words(rest, &mut out);
+    escape_words(words, &mut out);
     out.trim_end_matches(' ').to_string()
+}
+
+/// How many columns `indent` takes when it starts at `column`. A tab goes
+/// to the next multiple of four, counted from the start of the line.
+fn indent_width(indent: &str, column: usize) -> usize {
+    let end = indent.chars().fold(column, |at, c| match c {
+        '\t' => at / 4 * 4 + 4,
+        _ => at + 1,
+    });
+    end - column
 }
 
 /// `words` with what Markdown would read as syntax escaped, and little
@@ -1217,11 +1279,18 @@ fn plain_quote(markdown: &str) -> String {
 /// The Markdown for a quote read back from the plain text of a saved
 /// draft: the lines that begin with `>` marked up again, the rest as is.
 fn requote(plain: &str) -> String {
+    let mut place = QuotePlace::default();
     plain
         .lines()
-        .map(|line| match line.starts_with('>') {
-            true => marked_up(line),
-            false => line.to_string(),
+        .map(|line| match line.strip_prefix('>') {
+            Some(rest) => {
+                let rest = marked_up(rest.strip_prefix(' ').unwrap_or(rest), &mut place);
+                format!("> {rest}").trim_end_matches(' ').to_string()
+            }
+            None => {
+                place = QuotePlace::default();
+                line.to_string()
+            }
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -2494,6 +2563,65 @@ mod tests {
             let (_, html) = parts(&build_mime(&markdown, 0, "id@example.com").unwrap());
             assert!(html.contains(&escaped_for_html(line)), "{line}: {html}");
         }
+    }
+
+    /// Whole messages whose indented lines Markdown may read as code.
+    const INDENTED: [(&str, &str); 6] = [
+        (
+            "Run this:\n\n    my_command --flag *.txt",
+            "my_command --flag *.txt",
+        ),
+        ("    C:\\tools\\my_app\n    a_b[0]", "C:\\tools\\my_app"),
+        ("See:\n\n\t\tsnake_case = 1", "snake_case = 1"),
+        // Indented right under words, or inside an item, it is no code.
+        ("Totals\n    *net* of tax", "*net* of tax"),
+        ("- one\n\n    *two* of three", "*two* of three"),
+        ("Hi\n # note to self", "# note to self"),
+    ];
+
+    #[test]
+    fn a_reply_quotes_indented_lines_as_they_arrived() {
+        for (body, words) in INDENTED {
+            let quoted = quote(body);
+            let (html, plain) = (
+                markdown_to_html(&quoted),
+                RichBody::from_markdown(&quoted).to_plain(),
+            );
+            assert!(html.contains(words), "{quoted}\n{html}");
+            assert!(plain.contains(words), "{quoted}\n{plain}");
+            assert_eq!(
+                requote(&format!("> {}", body.replace('\n', "\n> "))),
+                quoted
+            );
+        }
+    }
+
+    #[test]
+    fn a_reply_says_when_any_address_it_goes_to_is_elsewhere() {
+        let original = message(
+            "m1",
+            addr(Some("Bank"), "a@bank.example"),
+            vec![me()],
+            vec![],
+        );
+        let asked = [
+            addr(None, "help@bank.example"),
+            addr(None, "x@elsewhere.example"),
+        ];
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "Hi",
+            None,
+            &[],
+            &asked,
+        );
+        assert_eq!(
+            draft.redirected.map(|(to, _)| to).as_deref(),
+            Some("x@elsewhere.example")
+        );
     }
 
     #[test]
