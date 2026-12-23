@@ -22,7 +22,7 @@ pub(crate) fn backend(err: GraphError) -> BackendError {
         GraphError::MailboxOnPremises => BackendError::Refused(gettext(
             "This mailbox is on your organization's own Exchange server, which Penguin Mail cannot reach.",
         )),
-        other if other.is_transient() => BackendError::Offline(other.to_string()),
+        other if other.is_transient() => BackendError::ServerFault(other.to_string()),
         other => BackendError::Refused(other.to_string()),
     }
 }
@@ -42,7 +42,10 @@ mod tests {
                 code: String::new(),
                 message: String::new(),
             };
-            assert!(matches!(backend(err), BackendError::Offline(_)), "{status}");
+            assert!(
+                matches!(backend(err), BackendError::ServerFault(_)),
+                "{status}"
+            );
         }
         let bad = GraphError::Http {
             status: 400,

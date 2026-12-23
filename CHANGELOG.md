@@ -232,6 +232,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
 - Removing an account, or using Cancel Send, saves the last words you typed to Drafts, not an older save of the message.
 - If you call off removing an account, a message already saved to Drafts is sent from that draft, and trying again makes no second copy.
+- A calendar change the server fails on for hours no longer holds back every later change. Penguin Mail gives up on that one and tells you.
 - When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)

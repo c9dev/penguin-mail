@@ -29,12 +29,12 @@ pub(crate) fn backend(err: JmapError) -> BackendError {
         }
         // A server's own trouble keeps the change for a later try.
         JmapError::Method { ref kind, .. } if kind == "serverFail" => {
-            BackendError::Offline(kind.clone())
+            BackendError::ServerFault(kind.clone())
         }
         JmapError::Problem {
             status: status @ 500..,
             ..
-        } => BackendError::Offline(format!("HTTP {status}")),
+        } => BackendError::ServerFault(format!("HTTP {status}")),
         JmapError::Method { .. } => {
             BackendError::Refused(gettext("The server refused this request."))
         }
@@ -106,7 +106,7 @@ mod tests {
         for error in [method, gateway] {
             let mapped = backend(error);
             assert!(
-                matches!(mapped, crate::BackendError::Offline(_)),
+                matches!(mapped, crate::BackendError::ServerFault(_)),
                 "{mapped:?}"
             );
             assert!(!format!("{mapped:?}").contains("ada@example.com"));

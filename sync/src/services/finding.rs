@@ -106,7 +106,9 @@ fn miss_of(tried: Result<Result<(), BackendError>, tokio::time::error::Elapsed>)
     match tried {
         Ok(Ok(())) => None,
         Ok(Err(BackendError::NeedsReauth)) => Some(Miss::Refused),
-        Ok(Err(BackendError::Offline(_))) | Err(_) => Some(Miss::Unreachable),
+        Ok(Err(BackendError::Offline(_) | BackendError::ServerFault(_))) | Err(_) => {
+            Some(Miss::Unreachable)
+        }
         Ok(Err(_)) => Some(Miss::NotFound),
     }
 }
