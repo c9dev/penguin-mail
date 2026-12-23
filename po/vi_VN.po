@@ -17349,11 +17349,11 @@ msgstr "Đây không phải liên kết lịch."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail không thể kết nối với máy chủ."
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "Nhập mật khẩu cho tên người dùng đó."
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail chỉ truy cập máy chủ lịch và danh bạ qua HTTPS."
 

@@ -18051,11 +18051,11 @@ msgstr "Acesta nu este un link de calendar."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail nu a putut contacta serverul."
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "Introduceți parola pentru acest nume de utilizator."
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail se conectează la serverele de calendar și de contacte doar prin "

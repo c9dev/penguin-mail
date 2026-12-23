@@ -17977,11 +17977,11 @@ msgstr "Это не ссылка на календарь."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail не смог связаться с сервером."
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "Введите пароль для этого имени пользователя."
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail подключается к серверам календарей и контактов только по HTTPS."

@@ -17317,11 +17317,11 @@ msgstr "캘린더 링크가 아닙니다."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail이 서버에 연결할 수 없었습니다."
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "해당 사용자 이름의 비밀번호를 입력하세요."
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail은 HTTPS로만 캘린더 및 연락처 서버에 연결합니다."
 

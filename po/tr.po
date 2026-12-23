@@ -17682,11 +17682,11 @@ msgstr "Bu bir takvim bağlantısı değil."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail sunucuya ulaşamadı."
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "Bu kullanıcı adı için parolayı girin."
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail, takvim ve kişi sunucularına yalnızca HTTPS üzerinden erişir."
