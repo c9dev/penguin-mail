@@ -311,7 +311,9 @@ Message actions, the programs a message can be handed to, are in Settings >
 Reading with Send Test Message, and run from the Message menu, a row's menu
 and the menu of one message. What the program answers and what it asks for are
 one toast with one Undo, where the GTK app shows a toast for each. A main
-window that closes stops the programs still running.
+window that closes stops the programs a person started. An action can also run
+on new mail (`client/src/message_actions/new_mail.rs`, which both apps drive):
+those runs go on with only the menu bar icon, and stop when the app quits.
 
 Differences from the GTK app the owner decides on: three fixed columns, the
 contact form in place of the page rather than a sheet, picking several rows
@@ -359,8 +361,13 @@ quits as Command-Q does, so every composer keeps its words. With the core
 closed, `finish_update` exchanges the two apps in one step and leaves a
 script that opens the new one. The old app is deleted once the new one is
 up. If the new one never comes up, the script puts the old one back, and
-that one says the update failed. Quitting without Restart drops the
-download, and the release is offered again.
+that one says the update failed. The old app's own program does that
+(`--put-back`, answered before SwiftUI starts) with one exchange; two
+renames stand in only when it cannot run. A new version that runs but
+cannot open its store stays on its start page, which offers Go Back to the
+version it replaced. An app put back on a store the newer one had already
+changed says so. Quitting without Restart drops the download, and the
+release is offered again.
 
 A release without an Apple certificate has a new identity each time, so the
 keychain may ask for the login password after an update.

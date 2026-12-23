@@ -84,9 +84,9 @@ limits:
   when the message has left the inbox.
 
 New mail counts while Penguin Mail runs, with its window open or in the
-tray. Mail that came while it was closed counts when the account catches
-up after the next start. Closing the window leaves these runs going, and
-quitting stops them.
+tray (the menu bar on a Mac). Mail that came while it was closed counts
+when the account catches up after the next start. Closing the window
+leaves these runs going, and quitting stops them.
 
 A toast shows the program's own words, or what went wrong. A run that
 worked and said nothing shows none.
