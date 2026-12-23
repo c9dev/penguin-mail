@@ -749,6 +749,21 @@ struct CommandTests {
         try await until("the row to come back") { model.row(key) != nil }
     }
 
+    @Test func theUndoKeyWalksBackThroughOlderActions() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let (first, second) = (model.rows[0].key, model.rows[1].key)
+        await model.perform(.archive, on: first)
+        await model.perform(.flagColor(color: .red), on: second)
+        try await until("the row to go") { model.row(first) == nil }
+        await model.undoLast()
+        try await until("the flag to go") { model.row(second)?.flagged == false }
+        #expect(model.row(first) == nil, "the newest one goes first")
+        await model.undoLast()
+        try await until("the row to come back") { model.row(first) != nil }
+        #expect(!model.toastCanUndo)
+    }
+
     @Test func aClosedWindowHearsNoLateActionAnswer() async throws {
         let (model, mail) = try await opened()
         defer { mail.close() }

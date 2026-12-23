@@ -45,7 +45,7 @@ struct MenuBar: Commands {
                 case .tasks:
                     if let core { Task { await core.main.tasks.undo() } }
                 case .mail:
-                    if let core { Task { await core.main.undo() } }
+                    if let core { Task { await core.main.undoLast() } }
                 case .nothing: break
                 }
             }

@@ -139,7 +139,7 @@ extension MainModel {
             default: searching = true
             }
         case .selectAll: select(many: Set(rows.map(\.key)))
-        case .undo: await undo()
+        case .undo: await undoLast()
         case .goTo(let name):
             if let key = Self.mailbox(named: name) { select(mailbox: key) }
         }

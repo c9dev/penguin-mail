@@ -357,6 +357,8 @@ impl Effects for AssistantEffects {
 
     fn mail_changed(&self, action: &MailAction, outcome: &Outcome) {
         if let Ok(owned) = self.owned() {
+            // The keyboard's Undo reaches this change first.
+            owned.undos.passed_by(outcome);
             let listener = Arc::clone(&owned.listener);
             crate::actions::after_mail(
                 &owned,
@@ -403,7 +405,7 @@ impl Effects for AssistantEffects {
 
     fn undone(&self, outcome: &Outcome) {
         if let Ok(owned) = self.owned() {
-            owned.in_flight.forget_newest();
+            owned.undos.newest.set(None);
             let listener = Arc::clone(&owned.listener);
             crate::actions::after_mail(&owned, &listener, Cause::Undid, outcome);
         }

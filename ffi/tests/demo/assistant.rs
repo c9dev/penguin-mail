@@ -383,6 +383,72 @@ fn a_task_the_assistant_adds_is_said_with_undo() {
 }
 
 #[test]
+fn the_undo_key_reaches_what_the_assistant_did_before_an_older_press() {
+    use crate::common::list::{Shown, key};
+    use mailrs_ffi::{MailCommand, MailboxKey, StandardBox};
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "organize",
+            arguments: r#"{"targets":[{"account":"dana.reyes@example.com","thread_id":"t-recipes"}],"action":"mark_read"}"#,
+        },
+        Reply::Text("Read."),
+    ]);
+    let mut chat = Chat::open(&model);
+    let mail = Arc::clone(&chat.running.mail);
+    let inbox = MailboxKey::Unified {
+        standard: StandardBox::Inbox,
+    };
+    let mut shown = Shown::open(&chat.running);
+    shown.list.show(inbox.clone());
+    shown.until(&mut chat.running, "the inbox", |shown| shown.rows.len() > 3);
+    let row = shown.rows.iter().find(|row| row.thread_id != "t-recipes");
+    let archived = key(row.unwrap());
+    let unread = |running: &mut Running| {
+        let mail = Arc::clone(&running.mail);
+        let read = mail.on_owner(
+            |core| -> futures::future::LocalBoxFuture<'static, bool> {
+                Box::pin(async move {
+                    core.read(|c| {
+                        Ok(c.query_row(
+                            "SELECT unread FROM threads WHERE id = 't-recipes'",
+                            [],
+                            |row| row.get(0),
+                        )?)
+                    })
+                    .await
+                    .unwrap()
+                })
+            },
+        );
+        running.wait(30, read).unwrap()
+    };
+    let thread = ThreadKey {
+        account: archived.account,
+        thread_id: "t-recipes".into(),
+        message_id: None,
+    };
+    let mark = mail.act(MailCommand::MarkUnread, vec![thread], inbox.clone());
+    let marked = chat.running.wait(30, mark).unwrap();
+    assert!(marked.undo.is_some());
+    while !unread(&mut chat.running) {}
+    let archive = mail.act(MailCommand::Archive, vec![archived.clone()], inbox);
+    chat.running.wait(30, archive).unwrap();
+    shown.until(&mut chat.running, "the row to go", |shown| {
+        shown.rows.iter().all(|row| key(row) != archived)
+    });
+    chat.ask("Mark it read");
+    assert!(!unread(&mut chat.running));
+    chat.running.wait(30, mail.undo_newest()).unwrap();
+    assert!(unread(&mut chat.running), "the assistant's change goes first");
+    assert!(shown.rows.iter().all(|row| key(row) != archived));
+    chat.running.wait(30, mail.undo_newest()).unwrap();
+    shown.until(&mut chat.running, "the row back", |shown| {
+        shown.rows.iter().any(|row| key(row) == archived)
+    });
+}
+
+#[test]
 fn a_card_waits_for_its_verdict_and_deny_reaches_the_tool() {
     let _demo = demo_lock();
     let model = Model::serving(vec![

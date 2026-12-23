@@ -354,7 +354,10 @@ impl OpenAssistant {
                         self.desk() as Rc<dyn Desk>,
                         self.effects(),
                     )
-                    .with_picked_files(request.picked_files.clone());
+                    .with_picked_files(request.picked_files.clone())
+                    // Stop drops the other end, which calls the tool off
+                    // before it asks or changes anything.
+                    .with_caller(request.reply.clone());
                     tools.run(&request.name, request.input.clone()).await
                 }
                 _ => assistant::ToolOutcome::Err("The app is closing.".into()),

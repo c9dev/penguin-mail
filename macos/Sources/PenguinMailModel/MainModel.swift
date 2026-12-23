@@ -1333,6 +1333,22 @@ public final class MainModel {
         }
     }
 
+    /// Edit > Undo and its key: takes back the newest change, whether a
+    /// button here or the assistant made it, and then the ones before it.
+    /// A toast's own button is `undo`.
+    public func undoLast() async {
+        if taskToken != nil { return await undo() }
+        undoToken = nil
+        do {
+            let said = try await mail.undoNewest()
+            guard !closed else { return }
+            say(said)
+        } catch {
+            guard !closed else { return }
+            say((error as? FfiError).flatMap(\.reason) ?? error.localizedDescription)
+        }
+    }
+
     /// The row of the conversation shown.
     public var selectedRow: ThreadRow? {
         selection.flatMap(row)

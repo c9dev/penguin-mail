@@ -419,6 +419,32 @@ impl PenguinMail {
         .await?
     }
 
+    /// Takes back the newest change of mail, whoever made it: the last
+    /// press, or what the assistant did after it, and with neither the top
+    /// of the engine's undo stack. This is Edit > Undo, where
+    /// [`PenguinMail::undo`] is a toast's button. Answers what to tell the
+    /// person.
+    pub async fn undo_newest(&self) -> Result<String, FfiError> {
+        let listener = Arc::clone(&self.listener);
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Result<String, FfiError>> {
+                Box::pin(async move {
+                    if let Some(token) = owned.undos.newest.get()
+                        && owned.undos.find(token).is_some()
+                    {
+                        return undo(owned, listener, token).await;
+                    }
+                    let undone = owned.core.undo().await;
+                    if let Some(undone) = &undone {
+                        after_mail(&owned, &listener, Cause::Undid, &undone.outcome);
+                    }
+                    Ok(words::undone(undone.as_ref()))
+                })
+            },
+        )
+        .await?
+    }
+
     /// Answers the question `token` names. A yes goes on with the command,
     /// which is the answer's own outcome; a no drops it. Fails for a token
     /// that names no question, or one answered already.
@@ -1080,6 +1106,10 @@ pub(crate) struct Undos {
     /// The token of the toast on screen, and when it last counted an
     /// action.
     shown: Cell<Option<(u64, Instant)>>,
+    /// The token of the newest change, which the keyboard's Undo takes
+    /// back. None once it is undone, or something other than a press of the
+    /// window's changed mail: the engine's own stack answers then.
+    pub(crate) newest: Cell<Option<u64>>,
 }
 
 /// An Undo [`Undos::gather`] made.
@@ -1149,6 +1179,7 @@ impl Undos {
             }
         };
         self.shown.set(Some((token, Instant::now())));
+        self.newest.set(Some(token));
         (run, token, ending, shared)
     }
 
@@ -1191,6 +1222,7 @@ impl Undos {
         while runs.len() > KEPT {
             runs.pop_first();
         }
+        self.newest.set(Some(token));
         Some(Gathered { token, apart: true })
     }
 
@@ -1202,7 +1234,18 @@ impl Undos {
         self.runs.borrow().get(&token).cloned()
     }
 
+    /// The assistant changed mail, with `outcome`: what it recorded is on
+    /// top of the engine's stack now.
+    pub(crate) fn passed_by(&self, outcome: &Outcome) {
+        if outcome.recorded.is_some() {
+            self.newest.set(None);
+        }
+    }
+
     fn forget(&self, token: u64) {
+        if self.newest.get() == Some(token) {
+            self.newest.set(None);
+        }
         self.runs.borrow_mut().remove(&token);
     }
 }
