@@ -64,6 +64,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Mac app, Command-Z over the calendar, contacts or tasks no longer brings back mail you archived earlier, once the line that offered Undo has gone.
 - Import from Gmail no longer brings in a signature that would send a picture file from your computer with every message.
 - In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
 - The Mac app's Settings no longer shows a Pull to Check for Mail switch that did nothing there.

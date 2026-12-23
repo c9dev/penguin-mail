@@ -2,7 +2,8 @@
 enum UndoRoute: Equatable {
     /// The window in front has something of its own to take back.
     case window
-    /// The main window's last mail action, as its toast's Undo does.
+    /// The main window's last mail action, as its toast's Undo does. Only
+    /// while Mail shows or that toast is up.
     case mail
     /// The newest change to an event, while the calendar shows and its Undo
     /// offer is up.
@@ -18,12 +19,13 @@ enum UndoRoute: Equatable {
     /// window must not archive a thread back from another window.
     static func route(
         windowCanUndo: Bool, mainWindowIsKey: Bool, calendarCanUndo: Bool = false,
-        contactsCanUndo: Bool = false, tasksCanUndo: Bool = false
+        contactsCanUndo: Bool = false, tasksCanUndo: Bool = false, actionCanUndo: Bool = true
     ) -> UndoRoute {
         if windowCanUndo { return .window }
         guard mainWindowIsKey else { return .nothing }
         if contactsCanUndo { return .contacts }
         if tasksCanUndo { return .tasks }
-        return calendarCanUndo ? .calendar : .mail
+        if calendarCanUndo { return .calendar }
+        return actionCanUndo ? .mail : .nothing
     }
 }

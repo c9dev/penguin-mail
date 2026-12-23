@@ -1190,6 +1190,11 @@ public final class MainModel {
         toastButton = button
     }
 
+    /// Whether Edit > Undo takes the last action back: Mail shows, or the
+    /// toast that offers Undo is up. Over another space with no toast it
+    /// would bring back mail the person cannot see.
+    public var actionCanUndo: Bool { showsMail || (toast != nil && toastCanUndo) }
+
     /// Whether Edit > Undo takes a change of an event back: the calendar
     /// shows and an Undo offer is up.
     public var calendarCanUndo: Bool { spaces.shown == .calendar && eventChanges.canUndo }
@@ -1225,6 +1230,8 @@ public final class MainModel {
 
     /// Says `text` at the bottom of the window, as an action's answer does.
     public func say(_ text: String) {
+        // A tick said before is not what this line's Undo takes back.
+        taskToken = nil
         toastButton = nil
         toast = text
     }

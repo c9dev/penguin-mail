@@ -34,7 +34,8 @@ struct MenuBar: Commands {
                     windowCanUndo: manager?.canUndo == true, mainWindowIsKey: target is MainModel,
                     calendarCanUndo: (target as? MainModel)?.calendarCanUndo == true,
                     contactsCanUndo: (target as? MainModel)?.contactsCanUndo == true,
-                    tasksCanUndo: (target as? MainModel)?.tasksCanUndo == true)
+                    tasksCanUndo: (target as? MainModel)?.tasksCanUndo == true,
+                    actionCanUndo: (target as? MainModel)?.actionCanUndo == true)
                 {
                 case .window: manager?.undo()
                 case .calendar:

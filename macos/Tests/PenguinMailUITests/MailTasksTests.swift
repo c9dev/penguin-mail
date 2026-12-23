@@ -96,6 +96,20 @@ struct MailTasksTests {
         try await leaveOnMail(model.spaces)
     }
 
+    @Test func undoOverTasksLeavesHiddenMailAlone() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        _ = try await openMarked(model)
+        await model.perform(.archive)
+        try await until("the toast") { model.toast != nil && model.toastCanUndo }
+        try await showTasks(model)
+        #expect(model.actionCanUndo, "its toast is still up")
+        model.dismissToast()
+        #expect(!model.actionCanUndo, "nothing on screen says what would come back")
+        try await leaveOnMail(model.spaces)
+        #expect(model.actionCanUndo)
+    }
+
     @Test func theLetterKeysReachThePage() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

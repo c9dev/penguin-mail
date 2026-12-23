@@ -430,6 +430,8 @@ struct MenuBarTests {
             UndoRoute.route(windowCanUndo: true, mainWindowIsKey: true, tasksCanUndo: true) == .window)
         #expect(
             UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false, tasksCanUndo: true) == .nothing)
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true, actionCanUndo: false) == .nothing)
     }
 
     @Test func undoInTheMenuTakesTheLastContactChangeBackOnlyWhileContactsShows() {
