@@ -208,6 +208,10 @@ pub(crate) struct Owned {
     pub(crate) space_restored: std::cell::Cell<bool>,
     /// The Contacts spaces Swift has open, by their handle's key.
     pub(crate) contacts_open: RefCell<HashMap<u64, Rc<crate::contacts::OpenContacts>>>,
+    /// The Tasks pages Swift has open.
+    pub(crate) tasks_open: RefCell<HashMap<u64, Rc<crate::tasks::Run>>>,
+    /// What the newest offers to take back a change of tasks hold.
+    pub(crate) task_undos: RefCell<std::collections::BTreeMap<u64, Vec<mailrs_client::tasks::Undo>>>,
     /// The calendars Swift has open, by their handle's key.
     pub(crate) calendars_open: RefCell<HashMap<u64, Rc<crate::calendar::OpenCalendar>>>,
     /// The event editors Swift has open, by their handle's key.
@@ -215,6 +219,9 @@ pub(crate) struct Owned {
     pub(crate) next: RefCell<Option<crate::calendar::OwnedNext>>,
     /// The event reminder checks, once the calendars start.
     pub(crate) reminders: RefCell<Option<Rc<crate::calendar::OwnedReminders>>>,
+    pub(crate) task_reminders: RefCell<Option<Rc<crate::calendar::OwnedTaskReminders>>>,
+    /// The day the tasks were last read on, which midnight turns.
+    pub(crate) tasks_day: std::cell::Cell<Option<chrono::NaiveDate>>,
     /// The host's reminder poster and what waits for its answers.
     pub(crate) reminder_ports: RefCell<crate::calendar::Ports>,
     pub(crate) editors: RefCell<HashMap<u64, Rc<crate::calendar::OpenEditor>>>,
@@ -345,9 +352,13 @@ impl Owned {
             keeper: RefCell::new(None),
             contacts_keeper: RefCell::new(None),
             contacts_open: RefCell::default(),
+            tasks_open: RefCell::default(),
+            task_undos: RefCell::default(),
             calendars_open: RefCell::default(),
             next: RefCell::default(),
             reminders: RefCell::default(),
+            task_reminders: RefCell::default(),
+            tasks_day: std::cell::Cell::new(None),
             reminder_ports: RefCell::default(),
             editors: RefCell::default(),
             calendar_changes: crate::calendar::OwnedChanges::default(),
@@ -747,6 +758,7 @@ impl Owner {
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
                 let owned = Rc::new(Owned::new(core, Rc::new(settings), Arc::clone(&listener)));
                 owned.flow.desk().bind(&owned);
+                owned.composing.belong_to(&owned);
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));

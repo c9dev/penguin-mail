@@ -54,10 +54,10 @@ pub use records::{
     CalendarSheetData, CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData,
     EventLookKind, EventSpotData, EventStateKind, EventTypeData, EventTypeKind, HiddenCalendarData,
     HolidayRegionData, MiniDayData, MiniMonthData, MonthBarData, MonthDayData, MonthWeekData,
-    MoreCardData, NewEventData, NowLineData, StripCardData, TimedBlockData, ViewChoiceData,
-    WaitingCardData, WorkingBandData,
+    MoreCardData, NewEventData, NowLineData, StripCardData, TaskLaneDayData, TaskRingData,
+    TimedBlockData, ViewChoiceData, WaitingCardData, WorkingBandData,
 };
-pub(crate) use reminders::{OwnedReminders, Ports};
+pub(crate) use reminders::{OwnedReminders, OwnedTaskReminders, Ports};
 pub use reminders::{
     ReminderButtonData, ReminderButtonKind, ReminderNoticeData, ReminderOutcome, ReminderPoster,
 };

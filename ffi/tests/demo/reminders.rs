@@ -15,11 +15,11 @@ const MINUTE: i64 = 60_000;
 
 /// A notification service that records what it is given and answers, from
 /// the post itself, whether it took it.
-struct Desktop {
+pub(super) struct Desktop {
     mail: OnceLock<Arc<PenguinMail>>,
     takes: AtomicBool,
-    posted: Mutex<Vec<ReminderNoticeData>>,
-    withdrawn: Mutex<Vec<String>>,
+    pub(super) posted: Mutex<Vec<ReminderNoticeData>>,
+    pub(super) withdrawn: Mutex<Vec<String>>,
 }
 
 impl ReminderPoster for Desktop {
@@ -36,7 +36,7 @@ impl ReminderPoster for Desktop {
     }
 }
 
-fn desktop(w: &mut Window, takes: bool) -> Arc<Desktop> {
+pub(super) fn desktop(w: &mut Window, takes: bool) -> Arc<Desktop> {
     let desktop = Arc::new(Desktop {
         mail: OnceLock::new(),
         takes: AtomicBool::new(takes),
@@ -50,7 +50,7 @@ fn desktop(w: &mut Window, takes: bool) -> Arc<Desktop> {
     desktop
 }
 
-fn check(w: &mut Window, at: i64) {
+pub(super) fn check(w: &mut Window, at: i64) {
     let mail = Arc::clone(&w.running.mail);
     w.running.wait(30, mail.check_reminders_for_tests(at));
 }
@@ -74,7 +74,11 @@ fn call(desktop: &Desktop) -> Option<ReminderNoticeData> {
         .cloned()
 }
 
-fn choose(w: &mut Window, target: String, button: Option<ReminderButtonKind>) -> ReminderOutcome {
+pub(super) fn choose(
+    w: &mut Window,
+    target: String,
+    button: Option<ReminderButtonKind>,
+) -> ReminderOutcome {
     let mail = Arc::clone(&w.running.mail);
     w.running
         .wait(30, mail.reminder_chosen(target, button))

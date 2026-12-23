@@ -3,7 +3,8 @@
 //! reminder to the host's notification service and waits for it to say
 //! whether the system took it. A reminder nobody took, or that nobody
 //! answered in five seconds, is not recorded as shown, so the next check or
-//! a restart posts it again.
+//! a restart posts it again. The task reminders go through the same poster
+//! and share the timer.
 
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};
@@ -12,8 +13,10 @@ use std::time::Duration;
 
 use futures::future::{Either, LocalBoxFuture, select};
 use mailrs_client::event_reminders::notice::{self, Button, Notice};
+use mailrs_client::event_reminders::plan;
 use mailrs_client::event_reminders::run::{CoreSource, Poster, Read, Reminders, Reminding, Source};
 use mailrs_client::sending::Clock;
+use mailrs_client::tasks::reminding::{self, TaskReminders};
 use mailrs_domain::EpochMillis;
 use mailrs_domain::calendar::Event;
 use mailrs_store::event_reminders::Key;
@@ -39,6 +42,8 @@ pub trait ReminderPoster: Send + Sync {
 pub enum ReminderButtonKind {
     Join,
     Snooze,
+    /// Ticks the task a reminder is for.
+    MarkDone,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -65,9 +70,11 @@ pub enum ReminderOutcome {
     Show { spot: EventSpotData },
     /// Open this address in the browser.
     Join { url: String },
+    /// Show this task on the Tasks page.
+    ShowTask { id: i64 },
     /// The reminder comes back in five minutes.
     Snoozed,
-    /// Nothing to do: the event is gone.
+    /// Nothing to do: the event is gone, or the task is ticked.
     Done,
 }
 
@@ -95,11 +102,31 @@ fn data_of(notice: Notice) -> ReminderNoticeData {
     }
 }
 
+fn task_data_of(notice: reminding::Notice) -> ReminderNoticeData {
+    ReminderNoticeData {
+        target: notice.id.clone(),
+        id: notice.id,
+        title: notice.title,
+        body: notice.body,
+        buttons: reminding::Button::ALL
+            .map(|button| ReminderButtonData {
+                kind: match button {
+                    reminding::Button::Done => ReminderButtonKind::MarkDone,
+                    reminding::Button::Snooze => ReminderButtonKind::Snooze,
+                },
+                title: button.label(),
+            })
+            .into(),
+    }
+}
+
 /// The host's poster and the posts still waiting for its answer.
 #[derive(Default)]
 pub(crate) struct Ports {
     poster: Option<Arc<dyn ReminderPoster>>,
     waiting: HashMap<String, futures::channel::oneshot::Sender<bool>>,
+    /// Ends the wait for the next check.
+    wake: Option<futures::channel::oneshot::Sender<()>>,
     /// A test's own clock for the checks, in milliseconds.
     now: Option<EpochMillis>,
 }
@@ -108,8 +135,9 @@ pub(crate) struct Ports {
 /// the owner keeps the run.
 pub(crate) struct OwnerPoster(Weak<Owned>);
 
-impl Poster for OwnerPoster {
-    fn post(&self, notice: Notice) -> LocalBoxFuture<'_, bool> {
+impl OwnerPoster {
+    /// Hands `notice` to the host and waits for its answer.
+    fn hand_over(&self, notice: ReminderNoticeData) -> LocalBoxFuture<'_, bool> {
         Box::pin(async move {
             let Some(owned) = self.0.upgrade() else {
                 return false;
@@ -124,7 +152,7 @@ impl Poster for OwnerPoster {
                 poster
             };
             let id = notice.id.clone();
-            poster.post(data_of(notice));
+            poster.post(notice);
             let clock = OwnerClock {
                 core: Rc::clone(&owned.core),
                 tasks: owned.tasks.spawner(),
@@ -139,7 +167,7 @@ impl Poster for OwnerPoster {
         })
     }
 
-    fn withdraw(&self, id: &str) {
+    fn take_down(&self, id: &str) {
         let Some(owned) = self.0.upgrade() else {
             return;
         };
@@ -147,6 +175,26 @@ impl Poster for OwnerPoster {
         if let Some(poster) = poster {
             poster.withdraw(vec![id.to_string()]);
         }
+    }
+}
+
+impl Poster for OwnerPoster {
+    fn post(&self, notice: Notice) -> LocalBoxFuture<'_, bool> {
+        self.hand_over(data_of(notice))
+    }
+
+    fn withdraw(&self, id: &str) {
+        self.take_down(id);
+    }
+}
+
+impl reminding::Poster for OwnerPoster {
+    fn post(&self, notice: reminding::Notice) -> LocalBoxFuture<'_, bool> {
+        self.hand_over(task_data_of(notice))
+    }
+
+    fn withdraw(&self, id: &str) {
+        self.take_down(id);
     }
 }
 
@@ -199,6 +247,7 @@ impl Source for OwnerSource {
 }
 
 pub(crate) type OwnedReminders = Reminders<OwnerPoster, OwnerSource>;
+pub(crate) type OwnedTaskReminders = TaskReminders<OwnerPoster>;
 
 impl Owned {
     /// Starts the reminder checks: one now, then one when the last said to
@@ -218,14 +267,29 @@ impl Owned {
         };
         let reminders = Rc::new(Reminders::new(OwnerPoster(weak.clone()), source));
         *self.reminders.borrow_mut() = Some(Rc::clone(&reminders));
+        *self.task_reminders.borrow_mut() = Some(Rc::new(TaskReminders::new(
+            Rc::clone(&self.core),
+            OwnerPoster(weak.clone()),
+        )));
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),
         };
         self.tasks.spawner().spawn(Box::pin(async move {
             loop {
-                let wait = reminders.check().await.unwrap_or(Duration::from_secs(60));
-                clock.sleep(wait).await;
+                let mut wait = reminders.check().await.unwrap_or(Duration::from_secs(60));
+                if let Some(owned) = weak.upgrade() {
+                    let next = owned.check_task_reminders().await;
+                    wait = wait.min(plan::wait(next, owned.reminders_now()));
+                }
+                // A task whose reminder moved ends the wait early.
+                let (wake, woken) = futures::channel::oneshot::channel();
+                match weak.upgrade() {
+                    Some(owned) => owned.reminder_ports.borrow_mut().wake = Some(wake),
+                    None => return,
+                }
+                let slept = std::pin::pin!(clock.sleep(wait));
+                select(slept, woken).await;
                 if weak.upgrade().is_none() {
                     return;
                 }
@@ -235,12 +299,65 @@ impl Owned {
 
     /// A check now, on the owner's tasks: the copy changed, or the host
     /// gave its poster.
-    pub(crate) fn check_reminders(&self) {
+    pub(crate) fn check_reminders(self: &Rc<Self>) {
         let reminders = self.reminders.borrow().clone();
-        if let Some(reminders) = reminders {
-            self.tasks.spawner().spawn(Box::pin(async move {
+        let owned = Rc::clone(self);
+        self.tasks.spawner().spawn(Box::pin(async move {
+            if let Some(reminders) = reminders {
                 reminders.check().await;
-            }));
+            }
+            owned.check_task_reminders().await;
+        }));
+    }
+
+    /// A task changed, and with it perhaps when the next reminder is due.
+    pub(crate) fn wake_reminders(&self) {
+        let wake = self.reminder_ports.borrow_mut().wake.take();
+        if let Some(wake) = wake {
+            let _ = wake.send(());
+        }
+    }
+
+    /// The clock the reminders run on, which a test sets.
+    fn reminders_now(&self) -> EpochMillis {
+        let set = self.reminder_ports.borrow().now;
+        set.unwrap_or_else(mailrs_sync::now_millis)
+    }
+
+    /// Posts the task reminders due now and says when to look again. The
+    /// check comes at midnight too, when the badge, Today, the strips and
+    /// the calendar move on.
+    async fn check_task_reminders(&self) -> Option<EpochMillis> {
+        let today = chrono::Local::now().date_naive();
+        if self.tasks_day.replace(Some(today)).is_some_and(|day| day != today) {
+            self.tasks_changed();
+        }
+        let reminders = self.task_reminders.borrow().clone()?;
+        reminders.check(self.reminders_now()).await
+    }
+
+    /// What a click on a task's reminder, or one of its buttons, does.
+    async fn task_reminder_chosen(
+        self: &Rc<Self>,
+        task: i64,
+        button: Option<ReminderButtonKind>,
+    ) -> ReminderOutcome {
+        let Some(reminders) = self.task_reminders.borrow().clone() else {
+            return ReminderOutcome::Done;
+        };
+        match button {
+            Some(ReminderButtonKind::Snooze) => {
+                reminders.snooze(task, self.reminders_now());
+                ReminderOutcome::Snoozed
+            }
+            Some(ReminderButtonKind::MarkDone) => {
+                if reminders.done(task, self.reminders_now()).await.is_some() {
+                    self.tasks_changed();
+                }
+                ReminderOutcome::Done
+            }
+            Some(ReminderButtonKind::Join) => ReminderOutcome::Done,
+            None => ReminderOutcome::ShowTask { id: task },
         }
     }
 }
@@ -278,6 +395,9 @@ impl PenguinMail {
     ) -> Result<ReminderOutcome, FfiError> {
         self.run(move |owned| {
             Box::pin(async move {
+                if let Some(task) = reminding::task_of(&target) {
+                    return owned.task_reminder_chosen(task, button).await;
+                }
                 let Some(key) = notice::key_of(&target) else {
                     return ReminderOutcome::Done;
                 };
@@ -294,6 +414,7 @@ impl PenguinMail {
                         reminders.snooze(key).await;
                         ReminderOutcome::Snoozed
                     }
+                    Some(ReminderButtonKind::MarkDone) => ReminderOutcome::Done,
                     None => match reminders.source().event(key.clone()).await {
                         Some(event) => ReminderOutcome::Show {
                             spot: EventSpotData {
@@ -332,6 +453,7 @@ impl PenguinMail {
                     while reminders.check().await.is_none() {
                         clock.sleep(Duration::from_millis(20)).await;
                     }
+                    owned.check_task_reminders().await;
                 })
             })
             .await;

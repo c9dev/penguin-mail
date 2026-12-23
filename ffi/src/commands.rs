@@ -125,6 +125,7 @@ const COMMANDS: &[(CommandId, &str, MenuKind)] = &[
     (CommandId::Trash, "win.trash", MenuKind::Message),
     (CommandId::Junk, "win.junk", MenuKind::Message),
     (CommandId::Label, "win.label", MenuKind::Message),
+    (CommandId::AddTask, "win.add-task", MenuKind::Message),
     (CommandId::CreateRule, "win.create-rule", MenuKind::Message),
     (CommandId::Unsubscribe, "win.unsubscribe", MenuKind::Message),
     (
@@ -173,6 +174,7 @@ fn title(id: CommandId) -> String {
         CommandId::Trash => words.trash,
         CommandId::Junk => words.junk,
         CommandId::Label => gettext("Labels"),
+        CommandId::AddTask => gettext("Add Task…"),
         CommandId::CreateRule => gettext("Create Rule from This Message…"),
         CommandId::Unsubscribe => gettext("Unsubscribe"),
         CommandId::BlockSender => gettext("Block Sender…"),

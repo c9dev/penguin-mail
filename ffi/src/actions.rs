@@ -202,6 +202,7 @@ pub enum CommandId {
     CancelReminder,
     DismissFollowUp,
     DeleteForever,
+    AddTask,
     CreateRule,
     Export,
     ViewSource,
@@ -326,6 +327,12 @@ async fn commands(
         state(MoveTo, any, word("Move to")),
         state(Tag, any && gate("tag"), word("Tags")),
         state(Remind, any, word("Remind Me")),
+        // A task keeps a link to one message, so a draft has nothing to link.
+        state(
+            AddTask,
+            one && mailbox.standard() != Some(mailrs_sync::mailbox::Standard::Drafts),
+            word("Add Task…"),
+        ),
         state(CancelReminder, any, word("Cancel Reminder")),
         state(
             DismissFollowUp,

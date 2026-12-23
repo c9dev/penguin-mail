@@ -518,6 +518,9 @@ pub(crate) struct Composing {
     pub(crate) people: crate::recipients::People,
     /// What an offer to save recipients is worked out with.
     desk: RefCell<Option<Desk>>,
+    /// The owner these composers belong to, which says what a reply did to
+    /// the tasks waiting for it.
+    owned: RefCell<std::rc::Weak<Owned>>,
 }
 
 /// The owner's core and task queue, for work that follows a send.
@@ -534,6 +537,11 @@ impl Composing {
     /// Gives the composers what the offer to save recipients needs.
     pub(crate) fn work_with(&self, core: Rc<Core>, spawner: crate::owner::TaskSpawner) {
         self.desk.replace(Some(Desk { core, spawner }));
+    }
+
+    /// Tells the composers whose they are.
+    pub(crate) fn belong_to(&self, owned: &Rc<Owned>) {
+        self.owned.replace(Rc::downgrade(owned));
     }
 
     #[cfg(feature = "fake")]
@@ -882,6 +890,13 @@ impl SendNotices for Composing {
     fn outbox_changed(&self) {}
 
     fn reminders_returned(&self, _: Vec<MessageMeta>) {}
+
+    fn tasks_answered(&self, done: Vec<mailrs_client::tasks::Done>) {
+        let owned = self.owned.borrow().upgrade();
+        if let (Some(owned), Some(said)) = (owned, mailrs_client::tasks::change::answered(done)) {
+            owned.offer_task_undo(said);
+        }
+    }
 }
 
 /// What the own thread's sending reads of the person's settings.

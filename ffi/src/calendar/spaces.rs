@@ -30,10 +30,10 @@ static ON_SCREEN: AtomicU8 = AtomicU8::new(0);
 
 fn code(space: Space) -> u8 {
     match space {
-        // The Mac has no Tasks space yet, so it stands on mail.
-        Space::Mail | Space::Tasks => 0,
+        Space::Mail => 0,
         Space::Calendar => 1,
         Space::Contacts => 2,
+        Space::Tasks => 3,
     }
 }
 
@@ -42,6 +42,7 @@ pub(crate) fn on_screen() -> Space {
     match ON_SCREEN.load(Ordering::SeqCst) {
         1 => Space::Calendar,
         2 => Space::Contacts,
+        3 => Space::Tasks,
         _ => Space::Mail,
     }
 }
@@ -57,14 +58,16 @@ pub enum SpaceKind {
     Mail,
     Calendar,
     Contacts,
+    Tasks,
 }
 
 impl From<Space> for SpaceKind {
     fn from(space: Space) -> Self {
         match space {
-            Space::Mail | Space::Tasks => SpaceKind::Mail,
+            Space::Mail => SpaceKind::Mail,
             Space::Calendar => SpaceKind::Calendar,
             Space::Contacts => SpaceKind::Contacts,
+            Space::Tasks => SpaceKind::Tasks,
         }
     }
 }
@@ -75,6 +78,7 @@ impl From<SpaceKind> for Space {
             SpaceKind::Mail => Space::Mail,
             SpaceKind::Calendar => Space::Calendar,
             SpaceKind::Contacts => Space::Contacts,
+            SpaceKind::Tasks => Space::Tasks,
         }
     }
 }
@@ -86,8 +90,8 @@ pub struct SpaceToggleData {
     pub title: String,
     /// What a screen reader says, with the count the badge shows.
     pub spoken: String,
-    /// What the badge counts: unread mail, or invitations waiting for an
-    /// answer. It counts only while the other space shows.
+    /// What the badge counts: unread mail, invitations waiting for an
+    /// answer, or tasks due. It counts only while the other space shows.
     pub badge: u32,
     /// The badge as it reads, "99+" past 99; none at zero.
     pub badge_text: Option<String>,
@@ -179,6 +183,7 @@ pub enum CalendarCommandKind {
     ShowMail,
     ShowCalendar,
     ShowContacts,
+    ShowTasks,
     NewEvent,
     Delete,
     Day,
@@ -278,6 +283,12 @@ fn calendar_commands_in(map: &Keymap) -> Vec<CalendarCommandData> {
             MenuKind::View,
             gettext("Contacts"),
             action_chord(map, "win.show-contacts"),
+        ),
+        command(
+            CalendarCommandKind::ShowTasks,
+            MenuKind::View,
+            gettext("Tasks"),
+            action_chord(map, "win.show-tasks"),
         ),
         command(
             CalendarCommandKind::NewEvent,
@@ -398,17 +409,21 @@ impl Owned {
             self.put_on_screen(space);
         }
         if shown.switch_visible && !self.space_restored.replace(true) {
-            // The first read goes back to the space shown last. The Mac has no
-            // Tasks space yet, and leaves the GTK app's choice as it is.
-            if remembered != Space::Tasks
-                && offered::may_show(remembered, shown.calendar_offered, &accounts) {
+            // The first read goes back to the space shown last.
+            if offered::may_show(remembered, shown.calendar_offered, &accounts) {
                 self.put_on_screen(remembered);
             }
         }
         let on_screen = self.space.get();
         let unread = self.latest.all_inboxes.get();
         let waiting_count = self.waiting_count(asked).await;
-        let badges = space_badges(on_screen, unread, waiting_count, 0);
+        let today = chrono::Local::now().date_naive();
+        let due = self
+            .core
+            .read(move |c| mailrs_store::tasks::due_count(c, today))
+            .await
+            .unwrap_or(0);
+        let badges = space_badges(on_screen, unread, waiting_count, due);
         let toggle = |space: Space, count: i64, enabled: bool| SpaceToggleData {
             kind: space.into(),
             title: toggle_name(space, 0),
@@ -425,6 +440,8 @@ impl Owned {
         // with mail to switch from.
         if shown.switch_visible {
             toggles.push(toggle(Space::Contacts, 0, true));
+            // Last, where its key, 4, puts it.
+            toggles.push(toggle(Space::Tasks, badges.tasks, true));
         }
         SpaceSwitchData {
             shown: on_screen.into(),

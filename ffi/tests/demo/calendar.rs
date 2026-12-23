@@ -1006,7 +1006,7 @@ fn show(running: &mut Running, space: SpaceKind) -> SpaceSwitchData {
 }
 
 #[test]
-fn the_demo_offers_mail_calendar_and_contacts() {
+fn the_demo_offers_mail_calendar_contacts_and_tasks() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
@@ -1015,13 +1015,20 @@ fn the_demo_offers_mail_calendar_and_contacts() {
         let kinds: Vec<SpaceKind> = now.toggles.iter().map(|t| t.kind).collect();
         assert_eq!(
             kinds,
-            [SpaceKind::Mail, SpaceKind::Calendar, SpaceKind::Contacts]
+            [
+                SpaceKind::Mail,
+                SpaceKind::Calendar,
+                SpaceKind::Contacts,
+                SpaceKind::Tasks
+            ]
         );
         assert_eq!(now.shown, SpaceKind::Mail);
         assert_eq!(now.toggles[0].title, "Mail");
         assert_eq!(now.toggles[1].title, "Calendar");
         assert_eq!(now.toggles[2].title, "Contacts");
         assert_eq!(now.toggles[2].badge, 0);
+        assert_eq!(now.toggles[3].title, "Tasks");
+        assert_eq!(now.toggles[3].badge, 5, "the demo has five tasks due");
         running.mail.close();
     }
 }

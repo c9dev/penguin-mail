@@ -37,7 +37,8 @@ use super::records::{
     CalendarEditOutcome, CalendarEmptyData, CalendarMetricsData, CalendarPageData,
     CalendarSheetData, CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData,
     EventSpotData, HolidayRegionData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData,
-    NowLineData, StripCardData, TimedBlockData, WaitingCardData, WorkingBandData,
+    NowLineData, StripCardData, TaskLaneDayData, TimedBlockData, WaitingCardData,
+    WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -304,7 +305,8 @@ impl OpenCalendar {
             &muted,
             settings.show_contact_birthdays,
         );
-        let data = CalendarSidebarData::of(&side);
+        let mut data = CalendarSidebarData::of(&side);
+        data.tasks = settings.show_tasks_in_calendar;
         if self.sidebar_sent.borrow().as_ref() != Some(&data) {
             self.sidebar_sent.replace(Some(data.clone()));
             self.sink.sidebar(data);
@@ -343,6 +345,10 @@ impl OpenCalendar {
     /// The color and name of the calendar `o` is on, empty when the
     /// calendar list has not arrived.
     fn colour_name(&self, o: &Occurrence) -> (String, String) {
+        // A task is on no calendar; it says Tasks where an event says its own.
+        if mailrs_client::tasks::calendar::task_of(o).is_some() {
+            return (String::new(), mailrs_domain::translate::gettext("Tasks"));
+        }
         match self
             .calendars
             .borrow()
@@ -615,6 +621,16 @@ impl OpenCalendar {
             .into_iter()
             .filter(|o| shown::keep(o, settings.show_declined_events, pending.as_ref()))
             .collect();
+        // The Tasks row takes the tasks; the grid and the all-day row draw
+        // the events.
+        let tasks = mailrs_client::tasks::calendar::lane(&days, &found)
+            .into_iter()
+            .map(TaskLaneDayData::from)
+            .collect();
+        let found: Vec<Occurrence> = found
+            .into_iter()
+            .filter(|o| mailrs_client::tasks::calendar::task_of(o).is_none())
+            .collect();
         let colour_name = |o: &Occurrence| self.colour_name(o);
         let movable = |o: &Occurrence| self.movable(o);
         let today = chrono::Local::now().date_naive();
@@ -743,6 +759,7 @@ impl OpenCalendar {
             now: now_line,
             working,
             weeks: Vec::new(),
+            tasks,
         }
     }
 }
@@ -759,6 +776,7 @@ fn empty_page(view: ViewKind) -> CalendarPageData {
         now: None,
         working: Vec::new(),
         weeks: Vec::new(),
+        tasks: Vec::new(),
     }
 }
 
@@ -897,13 +915,13 @@ impl Effects for Ports {
         };
         let birthdays = open.birthday_accounts();
         // Cancelled events show beside declined ones, under the same switch.
-        let cancelled = open
-            .owned
-            .upgrade()
-            .is_some_and(|owned| owned.settings.settings().show_declined_events);
+        let (cancelled, tasks) = open.owned.upgrade().map_or((false, false), |owned| {
+            let settings = owned.settings.settings();
+            (settings.show_declined_events, settings.show_tasks_in_calendar)
+        });
         open.held(
             "page",
-            calendar.occurrences(accounts, birthdays, cancelled, false, from, to),
+            calendar.occurrences(accounts, birthdays, cancelled, tasks, from, to),
         )
     }
 
@@ -1827,6 +1845,18 @@ impl CalendarHandle {
         self.on_open(move |owned, open| {
             Box::pin(async move {
                 owned.change_settings(Change::ShowContactBirthdays(on));
+                open.show_sidebar();
+                owned.reload_calendars();
+            })
+        })
+        .await
+    }
+
+    /// Shows the tasks with a date in the calendar, or hides them.
+    pub async fn set_tasks(&self, on: bool) -> Result<(), FfiError> {
+        self.on_open(move |owned, open| {
+            Box::pin(async move {
+                owned.change_settings(Change::ShowTasksInCalendar(on));
                 open.show_sidebar();
                 owned.reload_calendars();
             })

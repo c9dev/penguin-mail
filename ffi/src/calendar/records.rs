@@ -8,6 +8,7 @@ use mailrs_client::calendar::block::{self, AnswerState};
 use mailrs_client::calendar::draft::TypeChoice;
 use mailrs_client::calendar::kinds::{self, Look};
 use mailrs_client::calendar::range::ViewKind;
+use mailrs_client::tasks::calendar::{Item, LaneDay};
 use mailrs_domain::calendar::Occurrence;
 
 /// The view on screen.
@@ -298,6 +299,54 @@ pub struct EventBlockData {
     /// block with the keyboard.
     pub hint: String,
     pub tooltip: String,
+    /// The task it stands for, in Month and in the agenda: a ring that ticks
+    /// it, and a press on the name opens it.
+    #[uniffi(default = None)]
+    pub task: Option<TaskRingData>,
+}
+
+/// A task in the calendar: its ring in its list's color, and its name.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TaskRingData {
+    pub id: i64,
+    pub title: String,
+    pub color: String,
+    pub tick_help: String,
+    pub tick_name: String,
+}
+
+impl From<Item> for TaskRingData {
+    fn from(item: Item) -> Self {
+        use mailrs_domain::translate::{fill, gettext};
+        TaskRingData {
+            id: item.id,
+            color: mailrs_client::tasks::page::hue_color(item.hue).to_string(),
+            tick_help: gettext("Mark done"),
+            tick_name: fill(&gettext("Mark done: {title}"), &[("title", &item.title)]),
+            title: item.title,
+        }
+    }
+}
+
+/// One day of the Tasks row over the all-day events.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TaskLaneDayData {
+    pub shown: Vec<TaskRingData>,
+    /// What "N more" lists, with the words of its button.
+    pub rest: Vec<TaskRingData>,
+    pub more: Option<String>,
+}
+
+impl From<LaneDay> for TaskLaneDayData {
+    fn from(day: LaneDay) -> Self {
+        let more = (!day.rest.is_empty())
+            .then(|| mailrs_client::tasks::calendar::more_words(day.rest.len()));
+        TaskLaneDayData {
+            shown: day.shown.into_iter().map(Into::into).collect(),
+            rest: day.rest.into_iter().map(Into::into).collect(),
+            more,
+        }
+    }
 }
 
 impl EventBlockData {
@@ -337,6 +386,7 @@ impl EventBlockData {
             tooltip: spoken.clone(),
             spoken,
             hint,
+            task: mailrs_client::tasks::calendar::item_of(o).map(Into::into),
         }
     }
 }
@@ -494,6 +544,10 @@ pub struct CalendarPageData {
     pub working: Vec<WorkingBandData>,
     /// The month's week rows; empty for a day or a week.
     pub weeks: Vec<MonthWeekData>,
+    /// The Tasks row of a day or a week, one entry to a day; empty while no
+    /// day on screen has a task.
+    #[uniffi(default = [])]
+    pub tasks: Vec<TaskLaneDayData>,
 }
 
 /// The sizes the page's drawing shares with Rust's placement.
@@ -658,6 +712,9 @@ pub struct CalendarSidebarData {
     pub accounts: Vec<CalendarAccountData>,
     /// The Birthdays toggle, on or off.
     pub birthdays: bool,
+    /// The Tasks toggle, on or off.
+    #[uniffi(default = true)]
+    pub tasks: bool,
     pub hidden_title: Option<String>,
     pub hidden: Vec<HiddenCalendarData>,
     pub add: Vec<AddCalendarData>,
@@ -786,6 +843,7 @@ impl CalendarSidebarData {
                 })
                 .collect(),
             birthdays: side.birthdays,
+            tasks: true,
             hidden_title: side.hidden_title.clone(),
             hidden: side
                 .hidden

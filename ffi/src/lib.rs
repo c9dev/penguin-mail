@@ -57,6 +57,7 @@ mod smart;
 mod spelling;
 mod storage_bands;
 mod switch;
+mod tasks;
 mod templates;
 mod thread;
 mod unread;
@@ -112,8 +113,8 @@ pub use calendar::{
     MonthDayData, MonthWeekData, MoreCardData, NewEventData, NextEventData, NoteRunData,
     NowLineData, QuickCalendarData, QuickEventData, QuickWhenData, ReminderButtonData,
     ReminderButtonKind, ReminderNoticeData, ReminderOutcome, ReminderPoster, RepeatEndKind,
-    RepeatUnitKind, SpaceKind, SpaceSwitchData, SpaceToggleData, StripCardData, TimedBlockData,
-    UploadStateKind, ViewChoiceData, WaitingCardData, WorkingBandData, custom_repeat_units,
+    RepeatUnitKind, SpaceKind, SpaceSwitchData, SpaceToggleData, StripCardData, TaskLaneDayData,
+    TaskRingData, TimedBlockData, UploadStateKind, ViewChoiceData, WaitingCardData, WorkingBandData, custom_repeat_units,
     custom_repeat_words, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot, drag_edge_at,
     drag_follow, drag_grab, drag_handle_at, drag_instant, drag_is_click, drag_month_day_at,
     drag_resize_days, drag_selection, drag_settle, drag_strip_landing, drag_timed_at,
@@ -253,6 +254,12 @@ pub use storage_bands::StorageBandData;
 #[cfg(feature = "fake")]
 pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
+pub use tasks::{
+    NewTaskData, TaskChoiceData, TaskColorData, TaskDayData, TaskEditData, TaskFilterKind,
+    TaskHeadingData, TaskListChoiceData, TaskListQuestionData, TaskMarkData, TaskMarkKind, TaskMessageData, TaskNavData, TaskPaneData,
+    TaskRowData, TaskStepData, TaskStripData, TaskThreadData, TasksEmptyData, TasksHandle, TasksKeyKind,
+    TasksLaneData, TasksPageData, TasksSink,
+};
 pub use templates::{ComposerTemplate, SavedTemplate};
 #[cfg(feature = "fake")]
 pub use templates::TemplatesHold;

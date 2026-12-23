@@ -62,6 +62,8 @@ mod space;
 mod spelling;
 mod storage_bands;
 mod switch;
+mod tasks;
+mod tasks_mail;
 mod templates;
 mod thread;
 mod wake;

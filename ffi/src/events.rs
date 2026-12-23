@@ -70,6 +70,13 @@ pub enum EngineEvent {
     /// changed: Contacts, the composers' suggestions and the contact
     /// photos read again.
     ContactsChanged,
+    /// A task or a list of tasks changed: the marks in the list and the
+    /// strips over a conversation read again.
+    TasksChanged,
+    /// Something outside the Tasks page changed tasks: the assistant, a
+    /// reply that went out or a ring in the calendar. The main window says
+    /// `line` with Undo, which is `undo_tasks` with `token`.
+    TasksSaid { line: String, token: u64 },
     /// An account's reported space on the server changed.
     StorageChanged,
     /// The calendar copy changed: a read of a provider found events, or

@@ -409,9 +409,11 @@ impl Effects for AssistantEffects {
         }
     }
 
-    /// The Mac shows no tasks yet, so there is no list to read again and no
-    /// page to offer the Undo on.
-    fn tasks_changed(&self, _words: String, _undo: Vec<mailrs_client::tasks::Undo>) {}
+    fn tasks_changed(&self, words: String, undo: Vec<mailrs_client::tasks::Undo>) {
+        if let Ok(owned) = self.owned() {
+            owned.offer_task_undo(mailrs_client::tasks::change::Said { words, undo });
+        }
+    }
 
     /// Each conversation reads the senders whose pictures load from the
     /// store when it shows a thread, so there is no copy to bring in line.

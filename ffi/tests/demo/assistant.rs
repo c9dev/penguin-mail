@@ -365,6 +365,24 @@ fn a_tool_call_runs_on_the_owner_and_its_result_reaches_the_model() {
 }
 
 #[test]
+fn a_task_the_assistant_adds_is_said_with_undo() {
+    let _demo = demo_lock();
+    let model = Model::serving(vec![
+        Reply::Tool {
+            name: "create_task",
+            arguments: r#"{"title":"Buy string"}"#,
+        },
+        Reply::Text("Added."),
+    ]);
+    let mut chat = Chat::open(&model);
+    chat.ask("Remind me to buy string");
+    let (line, token) = super::tasks_mail::said(&mut chat.running);
+    assert_eq!(line, "Added “Buy string”");
+    let mail = Arc::clone(&chat.running.mail);
+    assert!(chat.running.wait(30, mail.undo_tasks(token)).unwrap());
+}
+
+#[test]
 fn a_card_waits_for_its_verdict_and_deny_reaches_the_tool() {
     let _demo = demo_lock();
     let model = Model::serving(vec![
