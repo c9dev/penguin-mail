@@ -1173,6 +1173,9 @@ async fn run_jmap_browser(
     let (Some(proposal), Some(address)) = (proposal, address) else {
         return BrowserResult::Nothing;
     };
+    if !setup.on_held(&form) {
+        return BrowserResult::Nothing;
+    }
     if !add_account::can_sign_in_jmap_browser(&proposal, form.confirmed, false)
         || setup.cancel.borrow().is_some()
     {

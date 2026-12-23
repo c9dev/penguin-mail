@@ -16020,7 +16020,7 @@ msgstr "이 대화"
 msgid "That account is gone."
 msgstr "해당 계정이 연결되어 있지 않습니다."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "세션 URL"

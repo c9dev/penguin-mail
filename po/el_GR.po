@@ -16725,7 +16725,7 @@ msgstr "Αυτή η συζήτηση"
 msgid "That account is gone."
 msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμένος."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "URL συνεδρίας"

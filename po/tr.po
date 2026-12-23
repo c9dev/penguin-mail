@@ -16355,7 +16355,7 @@ msgstr "Bu yazışma"
 msgid "That account is gone."
 msgstr "Bu hesap bağlı değil."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "Oturum URL'si"

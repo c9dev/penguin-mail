@@ -16685,7 +16685,7 @@ msgstr "Această conversație"
 msgid "That account is gone."
 msgstr "Acel cont nu este conectat."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "URL-ul sesiunii"

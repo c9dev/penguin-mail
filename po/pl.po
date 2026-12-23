@@ -16588,7 +16588,7 @@ msgstr "Ta rozmowa"
 msgid "That account is gone."
 msgstr "To konto nie jest połączone."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "Adres URL sesji"

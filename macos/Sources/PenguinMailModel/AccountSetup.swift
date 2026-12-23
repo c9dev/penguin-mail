@@ -492,7 +492,9 @@ public final class AccountSetup {
             case .password(let from) = page,
             let waiting = try? await handle.jmapBrowserPage(), !closed
         else { return }
-        let handedOver = form
+        // The browser takes no secret; a token typed and left is not sent.
+        var handedOver = form
+        handedOver.secret = ""
         davPassword = ""
         failure = nil
         isWorking = true
@@ -541,6 +543,26 @@ public final class AccountSetup {
         return false
     }
 
+    /// Shows `last`, a page Back returns to. A password page has Rust hold
+    /// its servers again, since a later page held others; until then Rust
+    /// refuses a form from it. A yes given to other servers is not a yes to
+    /// these, so it goes.
+    private func leave(to last: Page) {
+        page = last
+        guard case .password(let shown) = last else { return }
+        confirmed = false
+        password = ""
+        canSignIn = false
+        canSignInWithBrowser = false
+        guard let handle else { return }
+        Task { [weak self] in
+            _ = try? await handle.holdPage(page: shown.page)
+            guard let self, !closed, page == .password(shown) else { return }
+            askBrowserOffer()
+            await checkReady()
+        }
+    }
+
     /// A by-hand row of the provider list.
     public func chooseByHand(_ kind: ByHandKind) {
         trail = []
@@ -569,7 +591,7 @@ public final class AccountSetup {
         serverProblem = nil
         addProblem = nil
         if let last = trail.popLast() {
-            page = last
+            leave(to: last)
             return
         }
         switch page {
@@ -768,7 +790,7 @@ public final class AccountSetup {
     private var form: SignInForm {
         let shown = passwordPage
         return SignInForm(
-            secret: password, smtpSecret: smtpPassword,
+            page: shown?.page ?? 0, secret: password, smtpSecret: smtpPassword,
             davSecret: shown?.asksDavPassword == true ? davPassword : "",
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             token: shown?.token ?? false, confirmed: confirmed)

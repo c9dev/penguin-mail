@@ -27,8 +27,9 @@ fn open(running: &Running) -> Arc<SetupHandle> {
     Arc::clone(&running.mail).open_setup(Arc::new(Asked::default()))
 }
 
-fn form(secret: &str) -> SignInForm {
+fn form(page: u64, secret: &str) -> SignInForm {
     SignInForm {
+        page,
         secret: secret.into(),
         smtp_secret: String::new(),
         dav_secret: String::new(),
@@ -103,10 +104,20 @@ fn the_demo_refuses_a_real_sign_in_with_a_failure_card() {
         assert_eq!(page.title, "icloud.com uses iCloud");
         assert_eq!(page.field_title, "App Password");
         assert_eq!(page.servers.len(), 2);
-        assert!(!running.wait(30, setup.ready(form(""))).unwrap());
-        assert!(running.wait(30, setup.ready(form("abcd-efgh"))).unwrap());
+        assert!(!running.wait(30, setup.ready(form(page.page, ""))).unwrap());
+        assert!(
+            running
+                .wait(30, setup.ready(form(page.page, "abcd-efgh")))
+                .unwrap()
+        );
+        assert!(
+            !running
+                .wait(30, setup.ready(form(page.page + 1, "abcd-efgh")))
+                .unwrap(),
+            "a form from another page goes nowhere"
+        );
         let signed = running
-            .wait(60, setup.sign_in(form("abcd-efgh")))
+            .wait(60, setup.sign_in(form(page.page, "abcd-efgh")))
             .expect("an answer");
         let SignedIn::Failed { card } = signed else {
             panic!("the demo adds no account: {signed:?}");

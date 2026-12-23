@@ -192,6 +192,9 @@ pub struct AgreeData {
 /// The password page, for IMAP, POP3 or JMAP servers.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct PasswordPageData {
+    /// The page's id, which the form typed on it hands back, so a secret
+    /// goes only to the servers this page shows.
+    pub page: u64,
     pub title: String,
     pub lede: String,
     /// What the secret field is called: Password, App Password, API Token.
@@ -310,6 +313,8 @@ impl From<Failure> for FailureCard {
 /// What the person typed on the password page.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct SignInForm {
+    /// The id of the page it was typed on, from its `PasswordPageData`.
+    pub page: u64,
     /// The password, app password or token. Rust clears nothing; Swift
     /// clears its copy once this is handed over.
     pub secret: String,
@@ -419,6 +424,11 @@ pub(crate) struct OpenSetup {
     declined: RefCell<Option<Address>>,
     proposal: RefCell<Option<Proposal>>,
     jmap: RefCell<Option<JmapProposal>>,
+    /// Every password page shown, by its id, so Back can hold one again
+    /// and a sign-in goes only to the servers of the page on show.
+    shown: RefCell<HashMap<u64, Shown>>,
+    /// The id of the page whose servers are held.
+    held: Cell<u64>,
     asked: Cell<u64>,
     /// Ends the wait for the browser.
     cancel: RefCell<Option<async_channel::Sender<()>>>,
@@ -444,6 +454,8 @@ impl OpenSetup {
             declined: RefCell::default(),
             proposal: RefCell::default(),
             jmap: RefCell::default(),
+            shown: RefCell::default(),
+            held: Cell::new(0),
             asked: Cell::new(0),
             cancel: RefCell::default(),
             url: RefCell::default(),
@@ -517,6 +529,11 @@ impl Asker for Asks {
 
     fn trying(&self, next: &Proposal) {
         self.0.proposal.replace(Some(next.clone()));
+        // Sign In again on the same page goes on from the servers tried.
+        let held = self.0.held.get();
+        if let Some(shown) = self.0.shown.borrow_mut().get_mut(&held) {
+            shown.servers = Held::Servers(next.clone());
+        }
     }
 }
 
@@ -541,6 +558,7 @@ pub(crate) fn civil(epoch: i64) -> String {
 
 fn password_page(page: pages::PasswordPage) -> PasswordPageData {
     PasswordPageData {
+        page: 0,
         title: page.title,
         lede: page.lede,
         field_title: page.field_title,
@@ -570,6 +588,7 @@ fn password_page(page: pages::PasswordPage) -> PasswordPageData {
 
 fn jmap_page(page: pages::JmapPage, token: bool) -> PasswordPageData {
     PasswordPageData {
+        page: 0,
         title: page.title,
         lede: page.lede,
         field_title: page.field_title,
@@ -593,14 +612,74 @@ fn jmap_page(page: pages::JmapPage, token: bool) -> PasswordPageData {
     }
 }
 
+/// The servers a password page signs in to.
+#[derive(Clone)]
+enum Held {
+    Servers(Proposal),
+    Session(JmapProposal),
+}
+
+/// A password page shown: its servers, and the address it was for.
+#[derive(Clone)]
+struct Shown {
+    servers: Held,
+    typed: Option<Address>,
+}
+
 impl OpenSetup {
+    /// Keeps `servers` as the page about to show and holds them, giving
+    /// the page its id.
+    fn keep(&self, servers: Held) -> u64 {
+        let id = self.shown.borrow().len() as u64 + 1;
+        let typed = self.typed.borrow().clone();
+        self.shown.borrow_mut().insert(
+            id,
+            Shown {
+                servers: servers.clone(),
+                typed,
+            },
+        );
+        self.keep_held(id, servers);
+        id
+    }
+
+    /// Holds the servers of page `id` again, as Back shows it. False for a
+    /// page this sheet never showed.
+    fn hold(&self, id: u64) -> bool {
+        let Some(shown) = self.shown.borrow().get(&id).cloned() else {
+            return false;
+        };
+        self.typed.replace(shown.typed);
+        self.keep_held(id, shown.servers);
+        true
+    }
+
+    fn keep_held(&self, id: u64, servers: Held) {
+        self.held.set(id);
+        match servers {
+            Held::Servers(proposal) => {
+                self.jmap.replace(None);
+                self.proposal.replace(Some(proposal));
+            }
+            Held::Session(proposal) => {
+                self.proposal.replace(None);
+                self.jmap.replace(Some(proposal));
+            }
+        }
+    }
+
+    /// Whether `form` was typed on the page whose servers are held: a
+    /// secret typed on one page never goes to another page's servers.
+    fn on_held(&self, form: &SignInForm) -> bool {
+        form.page == self.held.get()
+    }
+
     /// The password page for `proposal`, held for the sign-in.
     fn show_password(&self, proposal: Proposal) -> PasswordPageData {
         let typed = self.typed.borrow().clone();
         let again = self.again.borrow().clone();
-        let page = password_page(pages::password(&proposal, typed.as_ref(), again.as_ref()));
-        self.jmap.replace(None);
-        self.proposal.replace(Some(proposal));
+        let mut page = password_page(pages::password(&proposal, typed.as_ref(), again.as_ref()));
+        page.page = self.keep(Held::Servers(proposal));
         page
     }
 
@@ -620,9 +699,10 @@ impl OpenSetup {
             ),
             token,
         );
-        self.proposal.replace(None);
-        self.jmap.replace(Some(proposal));
-        page
+        PasswordPageData {
+            page: self.keep(Held::Session(proposal)),
+            ..page
+        }
     }
 }
 
@@ -816,9 +896,14 @@ impl SetupHandle {
                     let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
                         return false;
                     };
+                    if !setup.on_held(&form) {
+                        return false;
+                    }
                     let proposal = setup.proposal.borrow().clone();
                     let jmap = setup.jmap.borrow().clone();
                     match (proposal, jmap) {
+                        // A token is for a JMAP session, never an IMAP login.
+                        (Some(_), _) if form.token => false,
                         (Some(proposal), _) => {
                             add_account::can_sign_in(&form.secret, &proposal, form.confirmed, false)
                         }
@@ -866,6 +951,23 @@ impl SetupHandle {
                     })
                 },
             )
+            .await
+    }
+
+    /// Holds the servers of password page `page` again, as Back shows it,
+    /// so what is typed there goes to them. False for a page this sheet
+    /// never showed.
+    pub async fn hold_page(&self, page: u64) -> Result<bool, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move {
+                    match owned.setups.borrow().get(&key).cloned() {
+                        Some(setup) => setup.hold(page),
+                        None => false,
+                    }
+                })
+            })
             .await
     }
 
@@ -1130,12 +1232,18 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
     let Some(address) = setup.typed.borrow().clone() else {
         return SignedIn::Nothing;
     };
+    if !setup.on_held(&form) {
+        return SignedIn::Nothing;
+    }
     let ticket = setup.asking.ask();
     let again = setup.again.borrow().is_some();
     let proposal = setup.proposal.borrow().clone();
     let jmap = setup.jmap.borrow().clone();
     let still = || setup.asking.wants(ticket);
     let ended = match (proposal, jmap) {
+        // A page that took a token shows a JMAP session; servers held in its
+        // place would get the token as a password.
+        (Some(_), _) if form.token => return SignedIn::Nothing,
         (Some(proposal), _) => {
             if !add_account::can_sign_in(&form.secret, &proposal, form.confirmed, false) {
                 return SignedIn::Nothing;

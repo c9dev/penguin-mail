@@ -16055,7 +16055,7 @@ msgstr "Cuộc hội thoại này"
 msgid "That account is gone."
 msgstr "Tài khoản đó chưa kết nối."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "URL phiên"

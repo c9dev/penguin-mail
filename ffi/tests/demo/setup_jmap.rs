@@ -6,7 +6,7 @@ use std::sync::Arc;
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     BrowserResult, CertificateReview, LookedUp, PasswordPageData, ProtocolKind, SetupHandle,
-    SetupHold, SetupSink, SignInForm,
+    SetupHold, SetupSink, SignInForm, SignedIn,
 };
 
 struct Deaf;
@@ -21,8 +21,9 @@ fn open(running: &Running) -> Arc<SetupHandle> {
     Arc::clone(&running.mail).open_setup(Arc::new(Deaf))
 }
 
-fn form(name: &str) -> SignInForm {
+fn form(page: u64, name: &str) -> SignInForm {
     SignInForm {
+        page,
         secret: String::new(),
         smtp_secret: String::new(),
         dav_secret: String::new(),
@@ -105,13 +106,43 @@ fn imap_instead_shows_the_imap_servers_and_their_pop3_offer() {
 }
 
 #[test]
+fn back_to_a_page_holds_its_servers_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let session = page_for(&mut running, &setup, "dana@fastmail.com");
+        let imap = running.wait(30, setup.use_imap_instead()).unwrap().unwrap();
+        assert_ne!(session.page, imap.page);
+        let token = SignInForm {
+            secret: "fmu1-token".into(),
+            token: true,
+            confirmed: true,
+            ..form(session.page, "")
+        };
+        // A token typed on the session's page goes nowhere while the IMAP
+        // servers are held: it would reach them as a password.
+        assert!(!running.wait(30, setup.ready(token.clone())).unwrap());
+        assert_eq!(
+            running.wait(60, setup.sign_in(token.clone())).unwrap(),
+            SignedIn::Nothing
+        );
+        assert!(running.wait(30, setup.hold_page(session.page)).unwrap());
+        let held = running.wait(30, setup.server_settings()).unwrap().unwrap();
+        assert_eq!(held.protocol, ProtocolKind::Jmap);
+        assert!(running.wait(30, setup.ready(token)).unwrap());
+        assert!(!running.wait(30, setup.hold_page(999)).unwrap());
+    }
+}
+
+#[test]
 fn the_jmap_browser_wait_is_ten_minutes_and_the_demo_refuses_it() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
         let setup = open(&running);
         assert_eq!(running.wait(30, setup.jmap_browser_page()).unwrap(), None);
-        let _ = page_for(&mut running, &setup, "dana@fastmail.com");
+        let session = page_for(&mut running, &setup, "dana@fastmail.com");
         let page = running
             .wait(30, setup.jmap_browser_page())
             .unwrap()
@@ -122,7 +153,7 @@ fn the_jmap_browser_wait_is_ten_minutes_and_the_demo_refuses_it() {
         assert_eq!(page.steps.len(), 2);
         assert_eq!(page.stamp.letter, "F");
         let ended = running
-            .wait(60, setup.sign_in_jmap_browser(form("Dana Reyes")))
+            .wait(60, setup.sign_in_jmap_browser(form(session.page, "Dana Reyes")))
             .unwrap();
         let BrowserResult::Failed { card } = ended else {
             panic!("the demo adds no account: {ended:?}");
@@ -161,10 +192,10 @@ fn closing_the_setup_drops_a_jmap_browser_answer() {
         let (let_go, release) = async_channel::bounded(1);
         let setup = Arc::clone(&running.mail)
             .open_setup_holding(Arc::new(Deaf), Arc::new(HoldBrowser { reached, release }));
-        let _ = page_for(&mut running, &setup, "dana@fastmail.com");
+        let session = page_for(&mut running, &setup, "dana@fastmail.com");
         let late = running.call({
             let setup = Arc::clone(&setup);
-            async move { setup.sign_in_jmap_browser(form("")).await }
+            async move { setup.sign_in_jmap_browser(form(session.page, "")).await }
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
         setup.close();

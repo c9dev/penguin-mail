@@ -16463,7 +16463,7 @@ msgstr "Esta conversa não tem rascunho."
 msgid "That account is gone."
 msgstr "Essa conta já não existe."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 msgid "Session"
 msgstr "Sessão"
 

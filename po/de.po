@@ -16643,7 +16643,7 @@ msgstr "Diese Unterhaltung"
 msgid "That account is gone."
 msgstr "Dieses Konto ist nicht verbunden."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "Sitzungs-URL"

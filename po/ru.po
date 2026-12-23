@@ -16611,7 +16611,7 @@ msgstr "Эта цепочка"
 msgid "That account is gone."
 msgstr "Эта учётная запись не подключена."
 
-#: ffi/src/setup.rs:579
+#: ffi/src/setup.rs:598
 #, fuzzy
 msgid "Session"
 msgstr "URL сеанса"
