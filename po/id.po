@@ -13550,7 +13550,7 @@ msgstr "Belum ada jawaban"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4522
+#: client/src/compose.rs:718 client/src/compose.rs:4532
 msgid "Add at least one recipient."
 msgstr "Tambahkan setidaknya satu penerima."
 
@@ -13558,19 +13558,19 @@ msgstr "Tambahkan setidaknya satu penerima."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bukan alamat email."
 
-#: client/src/compose.rs:1447
+#: client/src/compose.rs:1452
 msgid "On {date}, {sender} wrote:"
 msgstr "Pada {date}, {sender} menulis:"
 
-#: client/src/compose.rs:1453
+#: client/src/compose.rs:1458
 msgid "{sender} wrote:"
 msgstr "{sender} menulis:"
 
-#: client/src/compose.rs:1830
+#: client/src/compose.rs:1835
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail tidak dapat menyusun pesan."
 
-#: client/src/compose.rs:1854
+#: client/src/compose.rs:1859
 msgid "The list did not give one address to write to."
 msgstr "Daftar tidak menyediakan satu alamat tujuan."
 

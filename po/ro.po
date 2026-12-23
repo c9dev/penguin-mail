@@ -13780,7 +13780,7 @@ msgstr "Niciun răspuns încă"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4522
+#: client/src/compose.rs:718 client/src/compose.rs:4532
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -13788,19 +13788,19 @@ msgstr "Adăugați cel puțin un destinatar."
 msgid "“{address}” is not an email address."
 msgstr "„{address}” nu este o adresă de e-mail."
 
-#: client/src/compose.rs:1447
+#: client/src/compose.rs:1452
 msgid "On {date}, {sender} wrote:"
 msgstr "La {date}, {sender} a scris:"
 
-#: client/src/compose.rs:1453
+#: client/src/compose.rs:1458
 msgid "{sender} wrote:"
 msgstr "{sender} a scris:"
 
-#: client/src/compose.rs:1830
+#: client/src/compose.rs:1835
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nu a putut compune mesajul."
 
-#: client/src/compose.rs:1854
+#: client/src/compose.rs:1859
 msgid "The list did not give one address to write to."
 msgstr "Lista nu a indicat nicio adresă la care să scrieți."
 

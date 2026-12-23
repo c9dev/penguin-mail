@@ -209,6 +209,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// answer may, else a [`WINDOW`] at a time. Some servers number mail by
     /// the clock (UIDNEXT near 1.7 billion), and walking such a mailbox by
     /// windows costs 34,000 commands for a handful of messages.
+    // shortcut: such a mailbox with more than WINDOW messages still walks;
+    // ask by message sequence number, which has no gaps, if one turns up.
     pub(super) fn spans(&self, mailbox: &str, from: u32, to: u32) -> Vec<RangeInclusive<u32>> {
         let from = from.max(1);
         match self.fits_one_answer(mailbox) && to >= from {

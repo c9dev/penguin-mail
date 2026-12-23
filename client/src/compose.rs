@@ -1183,6 +1183,11 @@ fn marked_up(line: &str) -> (String, String) {
 /// go back only when the parser still reads the same lines as code after.
 fn code_as_written(lines: Vec<(String, String)>) -> String {
     let (escaped, raw): (Vec<String>, Vec<String>) = lines.into_iter().unzip();
+    // Markdown ends a line at a bare carriage return, so one of ours could
+    // be words and code at once.
+    if escaped.iter().any(|line| line.contains('\r')) {
+        return escaped.join("\n");
+    }
     let code = indented_code(&escaped);
     let written: Vec<String> = escaped
         .iter()
@@ -2593,6 +2598,8 @@ mod tests {
             " > a\n",
             "> - a\n>\n> ",
             "text\n",
+            // Two lines to Markdown, one to Rust.
+            "    a\r\r",
             // Not blank to Markdown, though Rust trims them.
             "    a\n\u{a0}\n",
             "    a\n\u{2028}\n",
@@ -2604,25 +2611,28 @@ mod tests {
             for indent in 0..14 {
                 for lead in ["", "\t", ">", "> ", "- ", "\t\t"] {
                     let body = format!("{before}{}{lead}{live}", " ".repeat(indent));
-                    for quoted in [
-                        quote(&body),
-                        requote(&format!("> {}", body.replace('\n', "\n> "))),
-                    ] {
-                        for event in Parser::new_ext(&quoted, MARKDOWN) {
-                            assert!(
-                                !matches!(
-                                    event,
-                                    Event::Html(_)
-                                        | Event::InlineHtml(_)
-                                        | Event::Code(_)
-                                        | Event::Start(
-                                            pulldown_cmark::Tag::Link { .. }
-                                                | pulldown_cmark::Tag::Image { .. }
-                                                | pulldown_cmark::Tag::Emphasis
-                                        )
-                                ),
-                                "{body:?} became {quoted:?}"
-                            );
+                    let tail = format!("{body}\r\r    y");
+                    for body in [body, tail] {
+                        for quoted in [
+                            quote(&body),
+                            requote(&format!("> {}", body.replace('\n', "\n> "))),
+                        ] {
+                            for event in Parser::new_ext(&quoted, MARKDOWN) {
+                                assert!(
+                                    !matches!(
+                                        event,
+                                        Event::Html(_)
+                                            | Event::InlineHtml(_)
+                                            | Event::Code(_)
+                                            | Event::Start(
+                                                pulldown_cmark::Tag::Link { .. }
+                                                    | pulldown_cmark::Tag::Image { .. }
+                                                    | pulldown_cmark::Tag::Emphasis
+                                            )
+                                    ),
+                                    "{body:?} became {quoted:?}"
+                                );
+                            }
                         }
                     }
                 }
