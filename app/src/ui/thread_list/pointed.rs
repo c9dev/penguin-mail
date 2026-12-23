@@ -9,8 +9,8 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gdk, glib};
 use mailrs_domain::ThreadSummary;
 
 use super::Row;
@@ -80,10 +80,48 @@ impl Pointed {
         let this = Rc::clone(self);
         motion.connect_leave(move |_| this.moved(None));
         view.add_controller(motion);
+        view.add_controller(self.clicks());
         if let Some(adjustment) = view.vadjustment() {
             let this = Rc::clone(self);
             adjustment.connect_value_changed(move |_| this.look_again());
         }
+    }
+
+    /// Clicks on the buttons, found by where the pointer is. An update
+    /// puts a new row under a pointer that rests, and GTK sends the next
+    /// click to where the old one was, so the buttons would miss it.
+    fn clicks(self: &Rc<Self>) -> gtk::GestureClick {
+        let click = gtk::GestureClick::builder()
+            .button(gdk::BUTTON_PRIMARY)
+            .propagation_phase(gtk::PropagationPhase::Capture)
+            .build();
+        let down: Rc<glib::WeakRef<gtk::Button>> = Rc::default();
+        let (this, pressed) = (Rc::clone(self), Rc::clone(&down));
+        click.connect_pressed(move |click, _, x, y| {
+            let button = this.button_at(x, y);
+            pressed.set(button.as_ref());
+            if button.is_some() {
+                click.set_state(gtk::EventSequenceState::Claimed);
+            }
+        });
+        let this = Rc::clone(self);
+        click.connect_released(move |_, _, x, y| {
+            let button = this.button_at(x, y);
+            if button.is_some() && button == down.upgrade() {
+                button.inspect(|button| button.emit_clicked());
+            }
+        });
+        click
+    }
+
+    /// The row button at a place in the list, if one shows there.
+    fn button_at(&self, x: f64, y: f64) -> Option<gtk::Button> {
+        self.view
+            .upgrade()?
+            .pick(x, y, gtk::PickFlags::DEFAULT)?
+            .ancestor(gtk::Button::static_type())
+            .and_downcast::<gtk::Button>()
+            .filter(|button| button.has_css_class("row-button"))
     }
 
     fn moved(&self, to: Option<(f64, f64)>) {

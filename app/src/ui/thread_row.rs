@@ -97,9 +97,11 @@ mod imp {
         /// The list item that holds the row, so the list can ask which
         /// position the focused row shows.
         pub item: glib::WeakRef<gtk::ListItem>,
+        /// The end of the sender's line: the flag and the date, or the
+        /// buttons in their place.
+        pub end: OnceCell<gtk::Stack>,
         /// Move to Trash and Flag, which show while the pointer is over
         /// the row (`show_buttons`).
-        pub buttons: OnceCell<gtk::Box>,
         pub trash_button: OnceCell<gtk::Button>,
         pub flag_button: OnceCell<gtk::Button>,
     }
@@ -199,14 +201,35 @@ mod imp {
                     .build(),
             );
             held.append(&gtk::Label::new(Some(&gettext("On the server"))));
+            let when = gtk::Box::builder()
+                .spacing(6)
+                .halign(gtk::Align::End)
+                .build();
+            when.append(&star);
+            when.append(&date);
+            let trash_button = row_button("user-trash-symbolic", &gettext("Move to Trash"));
+            trash_button.add_css_class("trash");
+            let flag_button = row_button("penguin-mail-flag-outline-symbolic", &gettext("Flag"));
+            let buttons = gtk::Box::builder()
+                .spacing(2)
+                .halign(gtk::Align::End)
+                .valign(gtk::Align::Center)
+                .css_classes(["row-buttons"])
+                .build();
+            buttons.append(&trash_button);
+            buttons.append(&flag_button);
+            // As wide as the wider of the two, so nothing in the row moves
+            // when one takes the other's place.
+            let end = gtk::Stack::new();
+            end.add_named(&when, Some("when"));
+            end.add_named(&buttons, Some("buttons"));
             for widget in [
                 account.upcast_ref::<gtk::Widget>(),
                 vip.upcast_ref(),
                 sender.upcast_ref(),
                 clip.upcast_ref(),
                 mute.upcast_ref(),
-                star.upcast_ref(),
-                date.upcast_ref(),
+                end.upcast_ref(),
                 held.upcast_ref(),
             ] {
                 top.append(widget);
@@ -235,20 +258,7 @@ mod imp {
                 .css_classes(["count"])
                 .valign(gtk::Align::Center)
                 .build();
-            // Right after the subject, which gives them their room: the
-            // marks, the count and the date stay where they are.
-            let trash_button = row_button("user-trash-symbolic", &gettext("Move to Trash"));
-            let flag_button = row_button("penguin-mail-flag-outline-symbolic", &gettext("Flag"));
-            let buttons = gtk::Box::builder()
-                .spacing(2)
-                .valign(gtk::Align::Center)
-                .css_classes(["row-buttons"])
-                .visible(false)
-                .build();
-            buttons.append(&trash_button);
-            buttons.append(&flag_button);
             middle.append(&subject);
-            middle.append(&buttons);
             middle.append(&task);
             middle.append(&invite);
             middle.append(&secure);
@@ -303,7 +313,7 @@ mod imp {
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
             let _ = self.note.set(note);
-            let _ = self.buttons.set(buttons);
+            let _ = self.end.set(end);
             let _ = self.trash_button.set(trash_button);
             let _ = self.flag_button.set(flag_button);
         }
@@ -535,15 +545,20 @@ impl ThreadRow {
         )
     }
 
-    /// Shows the buttons `offered` and puts the others away.
+    /// Shows the buttons `offered` in the date's place, or the date when
+    /// there are none.
     pub fn show_buttons(&self, offered: RowButtons) {
-        let imp = self.imp();
         let RowButtons { trash, flag } = offered;
+        let end = self.imp().end.get().expect("end of the line exists");
+        if !(trash || flag) {
+            // The buttons keep the room they asked for.
+            end.set_visible_child_name("when");
+            return;
+        }
         let (trash_button, flag_button) = self.buttons();
         trash_button.set_visible(trash);
         flag_button.set_visible(flag);
-        let buttons = imp.buttons.get().expect("buttons exist");
-        buttons.set_visible(trash || flag);
+        end.set_visible_child_name("buttons");
     }
 
     /// Opens the row's menu over the row, and says whether it has one.
@@ -742,7 +757,10 @@ impl ThreadRow {
         imp.floor.replace(address_floor_markup(&name, email));
         let date = get(&imp.date);
         // A Send Later row's preview says when it goes.
-        date.set_visible(!thread.scheduled);
+        imp.end
+            .get()
+            .expect("end of the line exists")
+            .set_visible(!thread.scheduled);
         imp.held
             .get()
             .expect("held chip exists")
@@ -1211,22 +1229,30 @@ pub(crate) fn check_appearance() {
     assert!(imp.sender.get().unwrap().tooltip_text().is_none());
 
     // The buttons under the pointer: none until asked for, never a Tab
-    // stop, right after the subject, and the flag says what it will do.
+    // stop, in the date's place, and the flag says what it will do.
     let (trash, flag) = row.buttons();
-    let buttons = imp.buttons.get().unwrap();
-    assert!(!buttons.is_visible());
+    let end = imp.end.get().unwrap();
+    let shown = || end.visible_child_name();
+    assert_eq!(shown().as_deref(), Some("when"));
     assert!(!trash.is_focusable() && !flag.is_focusable());
-    assert_eq!(
-        buttons.prev_sibling(),
-        imp.subject.get().map(|s| s.clone().upcast())
-    );
+    let wide = end.measure(gtk::Orientation::Horizontal, -1).1;
     row.show_buttons(RowButtons {
         trash: false,
         flag: true,
     });
-    assert!(buttons.is_visible() && flag.is_visible() && !trash.is_visible());
+    assert_eq!(shown().as_deref(), Some("buttons"));
+    assert!(flag.is_visible() && !trash.is_visible());
+    row.show_buttons(RowButtons {
+        trash: true,
+        flag: true,
+    });
+    assert_eq!(
+        end.measure(gtk::Orientation::Horizontal, -1).1,
+        wide,
+        "the row moves when the buttons come up"
+    );
     row.show_buttons(RowButtons::default());
-    assert!(!buttons.is_visible());
+    assert_eq!(shown().as_deref(), Some("when"));
     let mut thread = thread;
     for (starred, said) in [(true, "Unflag"), (false, "Flag")] {
         thread.starred = starred;

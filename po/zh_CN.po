@@ -5142,7 +5142,7 @@ msgid "Mark as Read"
 msgstr "标记为已读"
 
 #: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1428
-#: app/src/ui/thread_row.rs:241 app/src/ui/thread_row.rs:793
+#: app/src/ui/thread_row.rs:212 app/src/ui/thread_row.rs:811
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "标记"
@@ -5159,7 +5159,7 @@ msgid "Junk"
 msgstr "垃圾邮件"
 
 #: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
-#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:240
+#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:210
 #: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
@@ -5314,7 +5314,7 @@ msgstr "非垃圾邮件"
 msgid "Mark as Unread"
 msgstr "标记为未读"
 
-#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:792
+#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:810
 #: app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "移除标记"
@@ -9128,51 +9128,51 @@ msgstr "排序邮件"
 msgid "This list can't be sorted"
 msgstr "无法对此列表排序"
 
-#: app/src/ui/thread_row.rs:154
+#: app/src/ui/thread_row.rs:156
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:182 app/src/ui/window.rs:450
+#: app/src/ui/thread_row.rs:184 app/src/ui/window.rs:450
 msgid "Muted"
 msgstr "已静音"
 
-#: app/src/ui/thread_row.rs:201
+#: app/src/ui/thread_row.rs:203
 msgid "On the server"
 msgstr "在服务器上"
 
-#: app/src/ui/thread_row.rs:220
+#: app/src/ui/thread_row.rs:243
 msgid "Invitation"
 msgstr "邀请"
 
-#: app/src/ui/thread_row.rs:223
+#: app/src/ui/thread_row.rs:246
 msgid "Has a task"
 msgstr "有任务"
 
-#: app/src/ui/thread_row.rs:440
+#: app/src/ui/thread_row.rs:450
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "未读邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:441
+#: app/src/ui/thread_row.rs:451
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "未读，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:442
+#: app/src/ui/thread_row.rs:452
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:443
+#: app/src/ui/thread_row.rs:453
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:602 app/src/ui/thread_row.rs:758
+#: app/src/ui/thread_row.rs:617 app/src/ui/thread_row.rs:776
 msgid "(no subject)"
 msgstr "（无主题）"
 
-#: app/src/ui/thread_row.rs:734
+#: app/src/ui/thread_row.rs:749
 msgid "Unknown sender"
 msgstr "未知发件人"
 
-#: app/src/ui/thread_row.rs:867
+#: app/src/ui/thread_row.rs:885
 msgid "On the server, {lines}"
 msgstr "在服务器上，{lines}"
 
