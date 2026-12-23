@@ -206,7 +206,12 @@ final class AppCore {
             self?.refreshMenuBarIcon()
             Task { await self?.update.refresh() }
         }
-        update.formOpen = { NSApp.windows.contains { $0.attachedSheet != nil } }
+        // New Task and the calendar's quick event are popovers with words in
+        // them, which no window counts as a sheet.
+        update.formOpen = { [weak self] in
+            NSApp.windows.contains { $0.attachedSheet != nil } || self?.main.conversation.newTask != nil
+                || self?.main.calendar.quick != nil
+        }
         update.restartNow = { Relaunch.intoUpdate() }
         // Without a notification center the line in the main window does.
         main.updateFound = { [weak self] title, _ in self?.main.say(title) }

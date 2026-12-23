@@ -28,6 +28,10 @@ use crate::{FfiError, PenguinMail};
 const FIRST_CHECK: Duration = Duration::from_secs(5 * 60);
 const TICK: Duration = Duration::from_secs(60 * 60);
 
+/// How long the app is up before its predecessor goes: long enough for the
+/// first window to draw.
+const SETTLED: Duration = Duration::from_secs(10);
+
 /// What a button about the update does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum UpdateStep {
@@ -85,6 +89,8 @@ pub(crate) struct Updates {
     problem: RefCell<Option<String>>,
     /// The page of the last release found.
     page: RefCell<Option<String>>,
+    /// The delete of the last update's files, while it may still run.
+    clearing: RefCell<Option<tokio::task::JoinHandle<()>>>,
 }
 
 /// How long a restart waits for sync or Undo Send before it looks again,
@@ -105,6 +111,7 @@ impl Updates {
             state: RefCell::new(State::Idle),
             problem: RefCell::new(None),
             page: RefCell::new(None),
+            clearing: RefCell::new(None),
         }
     }
 
@@ -177,11 +184,11 @@ impl Owned {
         if !self.updates.can_check() {
             return;
         }
-        self.clear_last_update();
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),
         };
+        self.clear_last_update(&clock);
         let weak = Rc::downgrade(self);
         self.tasks.spawner().spawn(Box::pin(async move {
             Clock::sleep(&clock, FIRST_CHECK).await;
@@ -193,27 +200,33 @@ impl Owned {
         }));
     }
 
-    /// Takes away what the last update left beside the app. When that
-    /// update did not go in, the main window and the About window say so.
-    fn clear_last_update(self: &Rc<Self>) {
+    /// Says so when the last update did not go in, and once the app has been
+    /// up a while takes away what that update left beside it. A new version
+    /// that ends before then has its predecessor put back.
+    fn clear_last_update(self: &Rc<Self>, clock: &OwnerClock) {
         let Some(site) = Site::of_this_copy() else {
             return;
         };
-        let weak = Rc::downgrade(self);
-        let cleared = self
-            .core
-            .runtime()
-            .spawn_blocking(move || site.clear());
+        let failed = site.failed();
+        if let Some(version) = failed {
+            tracing::warn!(%version, "the update did not go in");
+            let why = gettext("The new version could not take over, so this one stays.");
+            self.update_failed(version, why);
+        }
+        let (weak, up) = (Rc::downgrade(self), Clock::sleep(clock, SETTLED));
         self.tasks.spawner().spawn(Box::pin(async move {
-            let (Ok(Some(version)), Some(owned)) = (cleared.await, weak.upgrade()) else {
-                return;
-            };
-            tracing::warn!(%version, "the update did not start");
-            let why = gettext("The new version did not start, so the old one is back.");
-            owned.update_failed(version, why);
-            owned.listener.changed(EngineEvent::Notice {
-                line: update::failed_line(version),
-            });
+            up.await;
+            let Some(owned) = weak.upgrade() else { return };
+            if let Some(version) = failed {
+                owned.listener.changed(EngineEvent::Notice {
+                    line: update::failed_line(version),
+                });
+            }
+            // An install begun meanwhile took it away already.
+            if !owned.updates.state.borrow().installing() {
+                let clearing = owned.core.runtime().spawn_blocking(move || site.clear());
+                owned.updates.clearing.replace(Some(clearing));
+            }
         }));
     }
 
@@ -236,6 +249,11 @@ impl Owned {
         };
         let version = release.version;
         self.set_update(State::Installing(version));
+        // Both work on the folder beside the app.
+        let clearing = self.updates.clearing.take();
+        if let Some(clearing) = clearing {
+            let _ = clearing.await;
+        }
         let client = self.updates.client();
         let done = self
             .core
@@ -308,8 +326,10 @@ impl Owned {
             .core
             .call(async move { mac::newer(&client, running).await })
             .await;
-        // A check the person asked for meanwhile has the say.
-        if !asked && *self.updates.state.borrow() == State::Checking {
+        // Install may have been pressed while GitHub answered, and a check the
+        // person asked for meanwhile has the say.
+        let now = self.updates.state.borrow().clone();
+        if update::overtaken(&now, asked) {
             return None;
         }
         let announced = self.settings.settings().announced_update;

@@ -17066,13 +17066,13 @@ msgstr "перегляд зник"
 msgid "the plan would type something other than the address"
 msgstr "план ввів би щось інше, ніж адресу"
 
-#: client/src/update/mac_install.rs:86
+#: client/src/update/mac_install.rs:91
 #, fuzzy
 #| msgid "The server has no mailbox for this."
 msgid "This release has no app for this Mac."
 msgstr "На сервері немає поштової скриньки для цього."
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:96
 #, fuzzy
 #| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgid ""
@@ -17080,71 +17080,71 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail не може змінювати список календарів сервера JMAP."
 
-#: client/src/update/mac_install.rs:244
+#: client/src/update/mac_install.rs:280
 #, fuzzy
 #| msgid "Your organization does not allow Penguin Mail to use this calendar."
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 "Ваша організація не дозволяє Penguin Mail використовувати цей календар."
 
-#: client/src/update/mod.rs:130
+#: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
 msgstr "У вас найновіша версія Penguin Mail {version}"
 
-#: client/src/update/mod.rs:142
+#: client/src/update/mod.rs:149
 msgid "Could not reach GitHub to check for updates"
 msgstr "Не вдалося під'єднатися до GitHub для перевірки оновлень"
 
-#: client/src/update/mod.rs:166
+#: client/src/update/mod.rs:173
 msgid "Installing Update…"
 msgstr "Встановлення оновлення…"
 
-#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
 msgid "Restart to Update"
 msgstr "Перезапустити для оновлення"
 
-#: client/src/update/mod.rs:168
+#: client/src/update/mod.rs:175
 msgid "Show Update Log"
 msgstr "Показати журнал оновлення"
 
-#: client/src/update/mod.rs:169
+#: client/src/update/mod.rs:176
 msgid "Checking for Updates…"
 msgstr "Пошук оновлень…"
 
-#: client/src/update/mod.rs:194
+#: client/src/update/mod.rs:201
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail має найновішу версію"
 
-#: client/src/update/mod.rs:196
+#: client/src/update/mod.rs:203
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 "Не вдалося з'єднатися з GitHub. Перевірте з'єднання й повторіть спробу."
 
-#: client/src/update/mod.rs:199
+#: client/src/update/mod.rs:206
 msgid "Install {version}"
 msgstr "Встановити {version}"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:209
 msgid "Version {version} is available"
 msgstr "Доступна версія {version}"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:214
 msgid "Installing…"
 msgstr "Встановлення…"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:217
 msgid "Installing version {version}"
 msgstr "Встановлення версії {version}"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:225
 msgid "Version {version} is installed"
 msgstr "Версію {version} встановлено"
 
-#: client/src/update/mod.rs:243
+#: client/src/update/mod.rs:250
 msgid "The update to {version} failed"
 msgstr "Не вдалося оновити до {version}"
 
-#: client/src/update/mod.rs:248
+#: client/src/update/mod.rs:255
 msgid "Penguin Mail {version} is available"
 msgstr "Доступна версія Penguin Mail {version}"
 
@@ -17490,27 +17490,27 @@ msgstr "URL сеансу"
 msgid "That template is gone."
 msgstr "Шаблон збережено"
 
-#: ffi/src/update.rs:149
+#: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:212
+#: ffi/src/update.rs:213
 #, fuzzy
 #| msgid "The server did not take the rules."
-msgid "The new version did not start, so the old one is back."
+msgid "The new version could not take over, so this one stays."
 msgstr "Сервер не прийняв правила."
 
-#: ffi/src/update.rs:271
+#: ffi/src/update.rs:289
 #, fuzzy
 #| msgid "Penguin Mail's own list"
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Власний список Penguin Mail"
 
-#: ffi/src/update.rs:274
+#: ffi/src/update.rs:292
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:331
+#: ffi/src/update.rs:351
 msgid "Click to see it and install it."
 msgstr ""
 

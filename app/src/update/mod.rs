@@ -12,7 +12,7 @@ use mailrs_domain::translate::{fill, gettext};
 
 use crate::APP_ID;
 pub use mailrs_client::update::{
-    About, Blockers, Restart, State, Step, about, available_line, checked, failed_line, github, may_check, menu, version, when_to_restart, worth_offering,
+    About, Blockers, Restart, State, Step, about, available_line, checked, failed_line, github, may_check, menu, overtaken, version, when_to_restart, worth_offering,
 };
 use version::{Method, Version};
 

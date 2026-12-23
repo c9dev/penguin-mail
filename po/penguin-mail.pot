@@ -15948,77 +15948,77 @@ msgstr ""
 msgid "the plan would type something other than the address"
 msgstr ""
 
-#: client/src/update/mac_install.rs:86
+#: client/src/update/mac_install.rs:91
 msgid "This release has no app for this Mac."
 msgstr ""
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:96
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr ""
 
-#: client/src/update/mac_install.rs:244
+#: client/src/update/mac_install.rs:280
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 
-#: client/src/update/mod.rs:130
+#: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
 msgstr ""
 
-#: client/src/update/mod.rs:142
+#: client/src/update/mod.rs:149
 msgid "Could not reach GitHub to check for updates"
 msgstr ""
 
-#: client/src/update/mod.rs:166
+#: client/src/update/mod.rs:173
 msgid "Installing Update…"
 msgstr ""
 
-#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
 msgid "Restart to Update"
 msgstr ""
 
-#: client/src/update/mod.rs:168
+#: client/src/update/mod.rs:175
 msgid "Show Update Log"
 msgstr ""
 
-#: client/src/update/mod.rs:169
+#: client/src/update/mod.rs:176
 msgid "Checking for Updates…"
 msgstr ""
 
-#: client/src/update/mod.rs:194
+#: client/src/update/mod.rs:201
 msgid "Penguin Mail is up to date"
 msgstr ""
 
-#: client/src/update/mod.rs:196
+#: client/src/update/mod.rs:203
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 
-#: client/src/update/mod.rs:199
+#: client/src/update/mod.rs:206
 msgid "Install {version}"
 msgstr ""
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:209
 msgid "Version {version} is available"
 msgstr ""
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:214
 msgid "Installing…"
 msgstr ""
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:217
 msgid "Installing version {version}"
 msgstr ""
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:225
 msgid "Version {version} is installed"
 msgstr ""
 
-#: client/src/update/mod.rs:243
+#: client/src/update/mod.rs:250
 msgid "The update to {version} failed"
 msgstr ""
 
-#: client/src/update/mod.rs:248
+#: client/src/update/mod.rs:255
 msgid "Penguin Mail {version} is available"
 msgstr ""
 
@@ -16343,23 +16343,23 @@ msgstr ""
 msgid "That template is gone."
 msgstr ""
 
-#: ffi/src/update.rs:149
+#: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:212
-msgid "The new version did not start, so the old one is back."
+#: ffi/src/update.rs:213
+msgid "The new version could not take over, so this one stays."
 msgstr ""
 
-#: ffi/src/update.rs:271
+#: ffi/src/update.rs:289
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr ""
 
-#: ffi/src/update.rs:274
+#: ffi/src/update.rs:292
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:331
+#: ffi/src/update.rs:351
 msgid "Click to see it and install it."
 msgstr ""
 

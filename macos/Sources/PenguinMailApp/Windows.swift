@@ -14,20 +14,30 @@ struct WindowOpener: ViewModifier {
 
     func body(content: Content) -> some View {
         content.onAppear {
-            core.showComposer = { openWindow(id: "composer", value: $0) }
-            core.showConversation = { openWindow(id: "conversation", value: $0) }
-            core.showSourceWindow = { openWindow(id: "source", value: $0) }
-            core.showLooseWindow = { openWindow(id: "loose", value: $0) }
-            core.showProblemWindow = { openWindow(id: "problem", value: $0) }
-            core.showCalendarFileWindow = { openWindow(id: "calendar-file", value: $0) }
-            core.showWindow = { openWindow(id: $0) }
-            core.showSettings = { openSettings() }
-            // The assistant's detached window: the one model shows in it
-            // while it is open, and in the inspector otherwise.
-            core.main.assistant.openDetached = { openWindow(id: "assistant") }
-            core.main.assistant.closeDetached = { dismissWindow(id: "assistant") }
-            core.windowsReady()
+            core.opensWindows(openWindow, settings: openSettings, dismiss: dismissWindow)
         }
+    }
+}
+
+extension AppCore {
+    /// Takes the system's ways to open and close windows.
+    func opensWindows(
+        _ openWindow: OpenWindowAction, settings openSettings: OpenSettingsAction,
+        dismiss dismissWindow: DismissWindowAction
+    ) {
+        showComposer = { openWindow(id: "composer", value: $0) }
+        showConversation = { openWindow(id: "conversation", value: $0) }
+        showSourceWindow = { openWindow(id: "source", value: $0) }
+        showLooseWindow = { openWindow(id: "loose", value: $0) }
+        showProblemWindow = { openWindow(id: "problem", value: $0) }
+        showCalendarFileWindow = { openWindow(id: "calendar-file", value: $0) }
+        showWindow = { openWindow(id: $0) }
+        showSettings = { openSettings() }
+        // The assistant's detached window: the one model shows in it
+        // while it is open, and in the inspector otherwise.
+        main.assistant.openDetached = { openWindow(id: "assistant") }
+        main.assistant.closeDetached = { dismissWindow(id: "assistant") }
+        windowsReady()
     }
 }
 

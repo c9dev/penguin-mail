@@ -17109,13 +17109,13 @@ msgstr "die Ansicht ist verschwunden"
 msgid "the plan would type something other than the address"
 msgstr "der Plan würde etwas anderes als die Adresse eingeben"
 
-#: client/src/update/mac_install.rs:86
+#: client/src/update/mac_install.rs:91
 #, fuzzy
 #| msgid "The server has no mailbox for this."
 msgid "This release has no app for this Mac."
 msgstr "Der Server hat dafür kein Postfach."
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:96
 #, fuzzy
 #| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgid ""
@@ -17123,72 +17123,72 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail kann die Kalenderliste eines JMAP-Servers nicht ändern."
 
-#: client/src/update/mac_install.rs:244
+#: client/src/update/mac_install.rs:280
 #, fuzzy
 #| msgid "Your organization does not allow Penguin Mail to use this calendar."
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 "Ihre Organisation erlaubt Penguin Mail nicht, diesen Kalender zu verwenden."
 
-#: client/src/update/mod.rs:130
+#: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} ist aktuell"
 
-#: client/src/update/mod.rs:142
+#: client/src/update/mod.rs:149
 msgid "Could not reach GitHub to check for updates"
 msgstr "GitHub war für die Suche nach Aktualisierungen nicht erreichbar"
 
-#: client/src/update/mod.rs:166
+#: client/src/update/mod.rs:173
 msgid "Installing Update…"
 msgstr "Aktualisierung wird installiert …"
 
-#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
 msgid "Restart to Update"
 msgstr "Zum Aktualisieren neu starten"
 
-#: client/src/update/mod.rs:168
+#: client/src/update/mod.rs:175
 msgid "Show Update Log"
 msgstr "Aktualisierungsprotokoll anzeigen"
 
-#: client/src/update/mod.rs:169
+#: client/src/update/mod.rs:176
 msgid "Checking for Updates…"
 msgstr "Suche nach Aktualisierungen …"
 
-#: client/src/update/mod.rs:194
+#: client/src/update/mod.rs:201
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail ist aktuell"
 
-#: client/src/update/mod.rs:196
+#: client/src/update/mod.rs:203
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 "GitHub ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es "
 "erneut."
 
-#: client/src/update/mod.rs:199
+#: client/src/update/mod.rs:206
 msgid "Install {version}"
 msgstr "{version} installieren"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:209
 msgid "Version {version} is available"
 msgstr "Version {version} ist verfügbar"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:214
 msgid "Installing…"
 msgstr "Wird installiert …"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:217
 msgid "Installing version {version}"
 msgstr "Version {version} wird installiert"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:225
 msgid "Version {version} is installed"
 msgstr "Version {version} ist installiert"
 
-#: client/src/update/mod.rs:243
+#: client/src/update/mod.rs:250
 msgid "The update to {version} failed"
 msgstr "Die Aktualisierung auf {version} ist fehlgeschlagen"
 
-#: client/src/update/mod.rs:248
+#: client/src/update/mod.rs:255
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} ist verfügbar"
 
@@ -17529,27 +17529,27 @@ msgstr "Sitzungs-URL"
 msgid "That template is gone."
 msgstr "Vorlage gespeichert"
 
-#: ffi/src/update.rs:149
+#: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:212
+#: ffi/src/update.rs:213
 #, fuzzy
 #| msgid "The server did not take the rules."
-msgid "The new version did not start, so the old one is back."
+msgid "The new version could not take over, so this one stays."
 msgstr "Der Server hat die Regeln nicht angenommen."
 
-#: ffi/src/update.rs:271
+#: ffi/src/update.rs:289
 #, fuzzy
 #| msgid "Penguin Mail's own list"
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mails eigene Liste"
 
-#: ffi/src/update.rs:274
+#: ffi/src/update.rs:292
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:331
+#: ffi/src/update.rs:351
 msgid "Click to see it and install it."
 msgstr ""
 

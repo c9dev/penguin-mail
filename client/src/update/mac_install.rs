@@ -29,6 +29,11 @@ const PROGRAM: &str = "Contents/MacOS/PenguinMailApp";
 /// it shows that this person may change the app at all.
 const STAGE: &str = ".Penguin Mail update";
 
+/// What a stage is called while it is being deleted. A rename takes it from
+/// the script in one step, where a delete that stops halfway would leave it
+/// half an app to put back.
+const LEAVING: &str = ".Penguin Mail update leaving";
+
 /// In the stage: the version it holds, and the same file renamed once that
 /// version did not go in.
 const HOLDS: &str = "version";
@@ -116,34 +121,45 @@ impl Site {
         checked.await.map_err(|err| err.to_string())?
     }
 
-    /// Removes what the last update left, and says which version did not go
-    /// in when one did not. The script in [`Site::reopen`] takes the old
-    /// app's going for the sign that the new one is up, so only an app that
-    /// has started calls this.
-    pub fn clear(&self) -> Option<Version> {
-        let stage = self.stage();
-        let failed = std::fs::read_to_string(stage.join(FAILED)).ok();
-        match std::fs::remove_dir_all(&stage) {
-            Err(err) if err.kind() != io::ErrorKind::NotFound => {
-                tracing::info!(error = %err, "could not remove an old update");
-            }
-            _ => {}
-        }
-        failed.and_then(|version| Version::parse(version.trim()))
+    /// The version that did not go in, when the last update failed.
+    pub fn failed(&self) -> Option<Version> {
+        let version = std::fs::read_to_string(self.stage().join(FAILED)).ok()?;
+        Version::parse(version.trim())
     }
 
-    /// Exchanges the app and the one [`Site::prepare`] checked. On an error
-    /// the app is where it was, and the next start says the update failed.
-    pub fn swap(&self) -> io::Result<()> {
-        let stage = self.stage();
-        if !stage.join(HOLDS).is_file() {
-            return Err(io::Error::other("no update was prepared"));
+    /// Removes what the last update left. The script in [`Site::reopen`]
+    /// takes the old app's going for the sign that the new one is up, so
+    /// only an app whose window has been up a while calls this.
+    pub fn clear(&self) {
+        if let Err(err) = discard(&self.stage()) {
+            tracing::info!(error = %err, "could not remove an old update");
         }
-        let swapped = exchange(&stage.join(APP), &self.app);
+    }
+
+    /// Exchanges the app and the one [`Site::prepare`] checked. Days may lie
+    /// between the two, so it is checked again, and an app that is as new by
+    /// now stays. On an error the app is where it was, and the next start
+    /// says the update failed.
+    pub fn swap(&self) -> Result<(), String> {
+        let stage = self.stage();
+        let holds = std::fs::read_to_string(stage.join(HOLDS)).ok();
+        let version = holds
+            .and_then(|version| Version::parse(&version))
+            .ok_or("no update was prepared")?;
+        let swapped = self.swap_in(&stage.join(APP), version);
         if swapped.is_err() {
             let _ = std::fs::rename(stage.join(HOLDS), stage.join(FAILED));
         }
         swapped
+    }
+
+    fn swap_in(&self, new: &Path, version: Version) -> Result<(), String> {
+        check_app(new, version)?;
+        let here = plist(&self.app, "CFBundleShortVersionString")?;
+        if Version::parse(&here).is_some_and(|here| here >= version) {
+            return Err(format!("the app is {here} already"));
+        }
+        exchange(new, &self.app).map_err(|err| err.to_string())
     }
 
     /// Starts the script that opens the app with `arguments` once the
@@ -207,14 +223,34 @@ mv "$stage/version" "$stage/failed"
 
 /// An empty stage only this person can read.
 fn make_stage(stage: &Path) -> io::Result<()> {
-    match std::fs::remove_dir_all(stage) {
-        Err(err) if err.kind() != io::ErrorKind::NotFound => return Err(err),
-        _ => {}
-    }
-    let mut folder = std::fs::DirBuilder::new();
+    discard(stage)?;
     #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o700);
-    folder.create(stage)
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        std::fs::DirBuilder::new().mode(0o700).create(stage)
+    }
+    #[cfg(not(unix))]
+    std::fs::create_dir(stage)
+}
+
+/// Deletes a stage, if there is one, out of the script's sight.
+fn discard(stage: &Path) -> io::Result<()> {
+    let gone = |done: io::Result<()>| match done {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+        done => done,
+    };
+    let leaving = stage.with_file_name(LEAVING);
+    gone(std::fs::remove_dir_all(&leaving))?;
+    gone(std::fs::rename(stage, &leaving))?;
+    gone(std::fs::remove_dir_all(&leaving))
+}
+
+/// One value of an app's Info.plist.
+fn plist(app: &Path, key: &str) -> Result<String, String> {
+    let list = app.join("Contents/Info.plist");
+    let arguments = ["-extract", key, "raw", "-o", "-"].map(std::ffi::OsStr::new);
+    let arguments = [&arguments[..], &[list.as_os_str()]].concat();
+    system("/usr/bin/plutil", &arguments)
 }
 
 /// Runs one of the system's own programs and gives what it printed.
@@ -247,12 +283,7 @@ fn check_app(app: &Path, version: Version) -> Result<(), String> {
     if !whole || !app.join(PROGRAM).is_file() {
         return Err(refuse("the app is not in it".into()));
     }
-    let list = app.join("Contents/Info.plist");
-    let read = |key: &str| {
-        let arguments = ["-extract", key, "raw", "-o", "-"].map(std::ffi::OsStr::new);
-        let arguments = [&arguments[..], &[list.as_os_str()]].concat();
-        system("/usr/bin/plutil", &arguments).map_err(refuse)
-    };
+    let read = |key: &str| plist(app, key).map_err(refuse);
     let wanted = version.to_string();
     for (key, value) in [
         ("CFBundleIdentifier", "io.github.c9dev.PenguinMail"),
@@ -470,8 +501,29 @@ mod tests {
         site.swap().unwrap();
         assert_eq!(version_at(&site.app), NEW);
         assert_eq!(version_at(&site.stage().join(APP)), "1.0.0");
-        assert_eq!(site.clear(), None);
-        assert!(!site.stage().exists());
+        assert_eq!(site.failed(), None);
+        site.clear();
+        let left = std::fs::read_dir(site.app.parent().unwrap()).unwrap();
+        assert_eq!(left.count(), 1, "only the app is left");
+    }
+
+    #[tokio::test]
+    async fn an_update_that_waited_is_checked_again_before_it_goes_in() {
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        // Something changed the app that waits.
+        let (_dir, site) = applications();
+        prepare(&site, &release).await.unwrap();
+        let waits = site.stage().join(APP);
+        std::fs::write(waits.join("Contents/extra"), "x").unwrap();
+        assert!(site.swap().unwrap_err().contains("does not hold"));
+        assert_eq!(version_at(&site.app), "1.0.0");
+        assert_eq!(site.failed(), Version::parse(NEW));
+        // The person put the same version in by hand meanwhile.
+        let (_dir, site) = applications();
+        prepare(&site, &release).await.unwrap();
+        std::fs::remove_dir_all(&site.app).unwrap();
+        app(&site.app, NEW, OURS, ENDS);
+        assert!(site.swap().unwrap_err().contains("already"));
     }
 
     #[tokio::test]
@@ -558,7 +610,7 @@ mod tests {
         assert_eq!(version_at(&site.app), NEW);
         let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
         assert_eq!(opened, "--two words\n");
-        assert_eq!(site.clear(), None);
+        assert_eq!(site.failed(), None);
     }
 
     #[test]
@@ -567,7 +619,8 @@ mod tests {
         assert_eq!(version_at(&site.app), "1.0.0");
         let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
         assert_eq!(opened.lines().count(), 2, "the old one was opened again");
-        assert_eq!(site.clear(), Version::parse(NEW));
+        assert_eq!(site.failed(), Version::parse(NEW));
+        site.clear();
         assert!(!site.stage().exists());
     }
 

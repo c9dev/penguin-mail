@@ -16916,11 +16916,11 @@ msgstr "a vista fechou-se"
 msgid "the plan would type something other than the address"
 msgstr "o plano escreveria algo que não o endereço"
 
-#: client/src/update/mac_install.rs:86
+#: client/src/update/mac_install.rs:91
 msgid "This release has no app for this Mac."
 msgstr "Esta versão não tem uma aplicação para este Mac."
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:96
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
@@ -16928,68 +16928,68 @@ msgstr ""
 "O Penguin Mail não consegue alterar a pasta onde está. Descarregue a versão "
 "a partir da sua página."
 
-#: client/src/update/mac_install.rs:244
+#: client/src/update/mac_install.rs:280
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "A transferência não contém um Penguin Mail que funcione neste Mac."
 
-#: client/src/update/mod.rs:130
+#: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
 msgstr "O Penguin Mail {version} está atualizado"
 
-#: client/src/update/mod.rs:142
+#: client/src/update/mod.rs:149
 msgid "Could not reach GitHub to check for updates"
 msgstr "Não foi possível contactar o GitHub para procurar atualizações"
 
-#: client/src/update/mod.rs:166
+#: client/src/update/mod.rs:173
 msgid "Installing Update…"
 msgstr "A instalar a atualização…"
 
-#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
 msgid "Restart to Update"
 msgstr "Reiniciar para atualizar"
 
-#: client/src/update/mod.rs:168
+#: client/src/update/mod.rs:175
 msgid "Show Update Log"
 msgstr "Mostrar o registo da atualização"
 
-#: client/src/update/mod.rs:169
+#: client/src/update/mod.rs:176
 msgid "Checking for Updates…"
 msgstr "A procurar atualizações…"
 
-#: client/src/update/mod.rs:194
+#: client/src/update/mod.rs:201
 msgid "Penguin Mail is up to date"
 msgstr "O Penguin Mail está atualizado"
 
-#: client/src/update/mod.rs:196
+#: client/src/update/mod.rs:203
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 "Não foi possível contactar o GitHub. Verifique a ligação e tente de novo."
 
-#: client/src/update/mod.rs:199
+#: client/src/update/mod.rs:206
 msgid "Install {version}"
 msgstr "Instalar a {version}"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:209
 msgid "Version {version} is available"
 msgstr "A versão {version} está disponível"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:214
 msgid "Installing…"
 msgstr "A instalar…"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:217
 msgid "Installing version {version}"
 msgstr "A instalar a versão {version}"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:225
 msgid "Version {version} is installed"
 msgstr "A versão {version} está instalada"
 
-#: client/src/update/mod.rs:243
+#: client/src/update/mod.rs:250
 msgid "The update to {version} failed"
 msgstr "A atualização para a versão {version} falhou"
 
-#: client/src/update/mod.rs:248
+#: client/src/update/mod.rs:255
 msgid "Penguin Mail {version} is available"
 msgstr "O Penguin Mail {version} está disponível"
 
@@ -17320,23 +17320,23 @@ msgstr "Sessão"
 msgid "That template is gone."
 msgstr "Esse modelo já não existe."
 
-#: ffi/src/update.rs:149
+#: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
 msgstr "O Homebrew atualiza esta cópia"
 
-#: ffi/src/update.rs:212
-msgid "The new version did not start, so the old one is back."
-msgstr "A nova versão não arrancou, por isso a anterior está de volta."
+#: ffi/src/update.rs:213
+msgid "The new version could not take over, so this one stays."
+msgstr "A nova versão não conseguiu substituir esta, por isso esta mantém-se."
 
-#: ffi/src/update.rs:271
+#: ffi/src/update.rs:289
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "O Penguin Mail reinicia assim que o seu correio for enviado"
 
-#: ffi/src/update.rs:274
+#: ffi/src/update.rs:292
 msgid "Finish or close the open form first, then restart"
 msgstr "Termine ou feche primeiro o formulário aberto e depois reinicie"
 
-#: ffi/src/update.rs:331
+#: ffi/src/update.rs:351
 msgid "Click to see it and install it."
 msgstr "Clique para a ver e instalar."
 

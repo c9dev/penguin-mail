@@ -45,6 +45,9 @@ enum Launcher {
 struct PenguinMailApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var start = Start.open()
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
+    @Environment(\.dismissWindow) private var dismissWindow
 
     private var core: AppCore? {
         if case .running(let core) = start { core } else { nil }
@@ -70,6 +73,13 @@ struct PenguinMailApp: App {
         // whether macOS started the app at login.
         .defaultLaunchBehavior(holdsFirstWindow ? .suppressed : .automatic)
         .restorationBehavior(holdsFirstWindow ? .disabled : .automatic)
+        // A launch that holds its window has no view to do this, and macOS
+        // may leave no room for the menu bar icon, so it is the app's to do.
+        .onChange(of: holdsFirstWindow, initial: true) {
+            guard holdsFirstWindow else { return }
+            core?.opensWindows(openWindow, settings: openSettings, dismiss: dismissWindow)
+            delegate.start = start
+        }
         .commands {
             MenuBar(core: { if case .running(let core) = start { core } else { nil } }())
             // About is a window of Rust's words, which has the links and,
@@ -119,8 +129,6 @@ struct PenguinMailApp: App {
         } label: {
             if let core {
                 MenuBarIconLabel(menu: core.menuBarIcon.menu)
-                    .modifier(WindowOpener(core: core))
-                    .onAppear { delegate.start = start }
             }
         }
 
