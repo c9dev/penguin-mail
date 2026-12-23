@@ -41,7 +41,10 @@ extension Conversation {
         guard let key, !isLoose, newTask == nil else { return }
         guard let data = (try? await mail.newTask(key: key)) ?? nil else { return }
         guard self.key == key else { return }
-        newTask = NewTaskForm(key: key, data: data)
+        // The message the form was read from, so a reply that arrives while
+        // it is open does not take its place.
+        let about = ThreadKey(account: key.account, threadId: key.threadId, messageId: data.message)
+        newTask = NewTaskForm(key: about, data: data)
     }
 
     /// Makes the task. The main window says so, with Undo.

@@ -29,6 +29,10 @@ impl Drawn {
         self.page.lock().unwrap().clone().expect("a page")
     }
 
+    fn lane_token(&self) -> u64 {
+        self.lane.lock().unwrap().as_ref().expect("a lane").token
+    }
+
     fn words(&self) -> String {
         self.lane.lock().unwrap().clone().expect("a lane").words
     }
@@ -88,7 +92,7 @@ fn a_typed_task_is_read_made_ticked_and_taken_back() {
         assert!(row(&drawn).unwrap().leaving);
         running.wait(30, tasks.gone(made.id)).unwrap();
         assert!(row(&drawn).is_none());
-        running.wait(30, tasks.undo()).unwrap();
+        running.wait(30, tasks.undo(drawn.lane_token())).unwrap();
         assert!(!row(&drawn).unwrap().done);
         running.mail.close();
     }
@@ -142,7 +146,7 @@ fn a_list_asks_before_it_takes_its_tasks() {
         assert_eq!(asked.unwrap().heading, "Delete “Work”?");
         running.wait(30, tasks.delete_list(id)).unwrap();
         assert_eq!(drawn.now().lists.len(), 4);
-        running.wait(30, tasks.undo()).unwrap();
+        running.wait(30, tasks.undo(drawn.lane_token())).unwrap();
         assert_eq!(drawn.now().lists.len(), 5);
         running.mail.close();
     }

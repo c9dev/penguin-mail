@@ -453,5 +453,6 @@ ffi/src/shared.rs
 ffi/src/switch.rs
 ffi/src/update.rs
 ffi/src/tasks/records.rs
+ffi/src/tasks/mail.rs
 ffi/src/thread.rs
 ffi/src/thread/files.rs

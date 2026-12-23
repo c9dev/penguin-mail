@@ -16077,71 +16077,71 @@ msgstr "이번 주"
 msgid "Later"
 msgstr "나중에"
 
-#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:592
-#: client/src/tasks/page.rs:647 client/src/tasks/page.rs:673
+#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:602
+#: client/src/tasks/page.rs:657 client/src/tasks/page.rs:683
 msgid "No date"
 msgstr "날짜 없음"
 
-#: client/src/tasks/page.rs:362
+#: client/src/tasks/page.rs:372
 msgid "Upcoming"
 msgstr "다가오는 일정"
 
-#: client/src/tasks/page.rs:363
+#: client/src/tasks/page.rs:373
 msgid "All Tasks"
 msgstr "모든 할 일"
 
-#: client/src/tasks/page.rs:364
+#: client/src/tasks/page.rs:374
 msgid "From Mail"
 msgstr "메일에서"
 
-#: client/src/tasks/page.rs:376
+#: client/src/tasks/page.rs:386
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "할 일 {count}개"
 
-#: client/src/tasks/page.rs:405
+#: client/src/tasks/page.rs:415
 msgid "No task matches"
 msgstr "일치하는 할 일이 없습니다"
 
-#: client/src/tasks/page.rs:406
+#: client/src/tasks/page.rs:416
 msgid "Try a word from the task, or the name of the person who wrote to you."
 msgstr "할 일에 있는 단어나 메일을 보낸 사람의 이름으로 검색해 보세요."
 
-#: client/src/tasks/page.rs:410
+#: client/src/tasks/page.rs:420
 msgid "Nothing left for today"
 msgstr "오늘 남은 일이 없습니다"
 
-#: client/src/tasks/page.rs:412
+#: client/src/tasks/page.rs:422
 msgid "Add a task above, or make one from a message."
 msgstr "위에서 할 일을 추가하거나 메시지에서 만드세요."
 
-#: client/src/tasks/page.rs:414
+#: client/src/tasks/page.rs:424
 msgid "{count} task is coming up."
 msgid_plural "{count} tasks are coming up."
 msgstr[0] "다가오는 할 일이 {count}개 있습니다."
 
-#: client/src/tasks/page.rs:423
+#: client/src/tasks/page.rs:433
 msgid "Nothing done yet"
 msgstr "아직 완료한 일이 없습니다"
 
-#: client/src/tasks/page.rs:424
+#: client/src/tasks/page.rs:434
 msgid "Tasks you tick off stay here for 30 days."
 msgstr "완료한 할 일은 30일 동안 여기에 남아 있습니다."
 
-#: client/src/tasks/page.rs:428
+#: client/src/tasks/page.rs:438
 msgid "No tasks here"
 msgstr "여기에는 할 일이 없습니다"
 
-#: client/src/tasks/page.rs:429
+#: client/src/tasks/page.rs:439
 msgid "Add one above, or press Add Task on a message."
 msgstr "위에서 추가하거나 메시지에서 할 일 추가를 누르세요."
 
-#: client/src/tasks/page.rs:452
+#: client/src/tasks/page.rs:462
 msgid "{name}, {count} task"
 msgid_plural "{name}, {count} tasks"
 msgstr[0] "{name}, 할 일 {count}개"
 
-#: client/src/tasks/page.rs:536
+#: client/src/tasks/page.rs:546
 msgid ""
 "The {count} task in this list is deleted with it. You can undo this right "
 "after."
@@ -16152,23 +16152,23 @@ msgstr[0] ""
 "이 목록의 할 일 {count}개가 목록과 함께 삭제됩니다. 바로 뒤에 실행 취소할 수 "
 "있습니다."
 
-#: client/src/tasks/page.rs:589
+#: client/src/tasks/page.rs:599
 msgid "Next week"
 msgstr "다음 주"
 
-#: client/src/tasks/page.rs:591
+#: client/src/tasks/page.rs:601
 msgid "Pick a date…"
 msgstr "날짜 선택…"
 
-#: client/src/tasks/page.rs:615
+#: client/src/tasks/page.rs:625
 msgid "Pick a time…"
 msgstr "시간 선택…"
 
-#: client/src/tasks/page.rs:670
+#: client/src/tasks/page.rs:680
 msgid "Due {day}"
 msgstr "기한 {day}"
 
-#: client/src/tasks/page.rs:741
+#: client/src/tasks/page.rs:751
 msgid "free from {from} to {to}"
 msgstr "{from}부터 {to}까지 비어 있음"
 

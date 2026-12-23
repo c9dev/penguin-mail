@@ -14977,96 +14977,96 @@ msgstr "This week"
 msgid "Later"
 msgstr "Later"
 
-#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:592
-#: client/src/tasks/page.rs:647 client/src/tasks/page.rs:673
+#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:602
+#: client/src/tasks/page.rs:657 client/src/tasks/page.rs:683
 msgid "No date"
 msgstr "No date"
 
-#: client/src/tasks/page.rs:362
+#: client/src/tasks/page.rs:372
 msgid "Upcoming"
 msgstr "Upcoming"
 
-#: client/src/tasks/page.rs:363
+#: client/src/tasks/page.rs:373
 msgid "All Tasks"
 msgstr "All Tasks"
 
-#: client/src/tasks/page.rs:364
+#: client/src/tasks/page.rs:374
 msgid "From Mail"
 msgstr "From Mail"
 
-#: client/src/tasks/page.rs:376
+#: client/src/tasks/page.rs:386
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} task"
 msgstr[1] "{count} tasks"
 
-#: client/src/tasks/page.rs:405
+#: client/src/tasks/page.rs:415
 msgid "No task matches"
 msgstr "No task matches"
 
-#: client/src/tasks/page.rs:406
+#: client/src/tasks/page.rs:416
 msgid "Try a word from the task, or the name of the person who wrote to you."
 msgstr "Try a word from the task, or the name of the person who wrote to you."
 
-#: client/src/tasks/page.rs:410
+#: client/src/tasks/page.rs:420
 msgid "Nothing left for today"
 msgstr "Nothing left for today"
 
-#: client/src/tasks/page.rs:412
+#: client/src/tasks/page.rs:422
 msgid "Add a task above, or make one from a message."
 msgstr "Add a task above, or make one from a message."
 
-#: client/src/tasks/page.rs:414
+#: client/src/tasks/page.rs:424
 msgid "{count} task is coming up."
 msgid_plural "{count} tasks are coming up."
 msgstr[0] "{count} task is coming up."
 msgstr[1] "{count} tasks are coming up."
 
-#: client/src/tasks/page.rs:423
+#: client/src/tasks/page.rs:433
 msgid "Nothing done yet"
 msgstr "Nothing done yet"
 
-#: client/src/tasks/page.rs:424
+#: client/src/tasks/page.rs:434
 msgid "Tasks you tick off stay here for 30 days."
 msgstr "Tasks you tick off stay here for 30 days."
 
-#: client/src/tasks/page.rs:428
+#: client/src/tasks/page.rs:438
 msgid "No tasks here"
 msgstr "No tasks here"
 
-#: client/src/tasks/page.rs:429
+#: client/src/tasks/page.rs:439
 msgid "Add one above, or press Add Task on a message."
 msgstr "Add one above, or press Add Task on a message."
 
-#: client/src/tasks/page.rs:452
+#: client/src/tasks/page.rs:462
 msgid "{name}, {count} task"
 msgid_plural "{name}, {count} tasks"
 msgstr[0] "{name}, {count} task"
 msgstr[1] "{name}, {count} tasks"
 
-#: client/src/tasks/page.rs:536
+#: client/src/tasks/page.rs:546
 msgid "The {count} task in this list is deleted with it. You can undo this right after."
 msgid_plural "The {count} tasks in this list are deleted with it. You can undo this right after."
 msgstr[0] "The {count} task in this list is deleted with it. You can undo this right after."
 msgstr[1] "The {count} tasks in this list are deleted with it. You can undo this right after."
 
-#: client/src/tasks/page.rs:589
+#: client/src/tasks/page.rs:599
 msgid "Next week"
 msgstr "Next week"
 
-#: client/src/tasks/page.rs:591
+#: client/src/tasks/page.rs:601
 msgid "Pick a date…"
 msgstr "Pick a date…"
 
-#: client/src/tasks/page.rs:615
+#: client/src/tasks/page.rs:625
 msgid "Pick a time…"
 msgstr "Pick a time…"
 
-#: client/src/tasks/page.rs:670
+#: client/src/tasks/page.rs:680
 msgid "Due {day}"
 msgstr "Due {day}"
 
-#: client/src/tasks/page.rs:741
+#: client/src/tasks/page.rs:751
 msgid "free from {from} to {to}"
 msgstr "free from {from} to {to}"
 

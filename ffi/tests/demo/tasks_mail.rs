@@ -86,6 +86,13 @@ fn a_task_made_from_a_message_shows_over_it_until_it_is_taken_back() {
         let mail = Arc::clone(&running.mail);
         let form = running.wait(30, mail.new_task(key.clone())).unwrap().unwrap();
         assert!(!form.title.is_empty() && !form.lists.is_empty());
+        // The form names the message it was read from, which adding links.
+        let key = ThreadKey {
+            message_id: Some(form.message.clone()),
+            ..key
+        };
+        let read_again = running.wait(30, mail.new_task(key.clone())).unwrap().unwrap();
+        assert_eq!(read_again.message, form.message);
         assert!(form.days.iter().any(|d| d.day == form.day), "its day is among the pills");
         let before = strips(&mut running, &key).len();
         let list = form.lists[0].id;

@@ -9,6 +9,7 @@ use futures::future::LocalBoxFuture;
 use mailrs_client::tasks::change;
 use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::tasks::page;
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::tasks as store;
 
 use super::records::{TaskThreadData, date_text, day_of, tick_words};
@@ -33,6 +34,9 @@ pub struct TaskListChoiceData {
 /// What New Task opens with, read from a message.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct NewTaskData {
+    /// The message it was read from. `add_task` with it links that one, though
+    /// a reply arrives meanwhile.
+    pub message: String,
     pub title: String,
     pub days: Vec<TaskDayData>,
     /// The day chosen to begin with.
@@ -70,8 +74,10 @@ impl Owned {
             })
             .await;
         let (from, lists) = found.ok()?;
-        let suggested = from?.suggested;
+        let from = from?;
+        let suggested = from.suggested;
         Some(NewTaskData {
+            message: from.link.message_id,
             days: page::new_task_days(suggested.due, today())
                 .into_iter()
                 .map(|(label, day)| TaskDayData {
@@ -136,6 +142,13 @@ impl Owned {
                 false
             }
         }
+    }
+
+    /// Says an Undo that did not reach the store.
+    pub(super) fn tasks_undo_failed(&self, reason: &str) {
+        self.listener.changed(crate::EngineEvent::WriteFailed {
+            message: fill(&gettext("Could not undo: {reason}"), &[("reason", reason)]),
+        });
     }
 
     /// Says a change that did not reach the store.

@@ -210,6 +210,9 @@ impl PenguinMail {
                 };
                 let done = owned.core.write(move |c| change::take_back(c, undo)).await;
                 owned.tasks_changed();
+                if let Err(err) = &done {
+                    owned.tasks_undo_failed(&err.to_string());
+                }
                 done.is_ok()
             })
         })
@@ -432,10 +435,12 @@ impl TasksHandle {
         .await
     }
 
-    /// Takes back what the lane says.
-    pub async fn undo(&self) -> Result<(), FfiError> {
-        self.on_open((), |run| Box::pin(async move { run.undo().await }))
-            .await
+    /// Takes back what the lane `token` names, while it is still up.
+    pub async fn undo(&self, token: u64) -> Result<(), FfiError> {
+        self.on_open((), move |run| {
+            Box::pin(async move { run.undo_lane(token).await })
+        })
+        .await
     }
 
     /// The lane `token` names has had its time.

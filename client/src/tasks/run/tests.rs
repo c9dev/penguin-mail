@@ -284,3 +284,36 @@ async fn a_closed_page_draws_nothing() {
     run.show(Filter::All);
     assert_eq!(drawn.draws.get(), before);
 }
+
+#[tokio::test]
+async fn a_task_ticked_in_the_pane_during_a_search_opens_again_there() {
+    let (run, _) = run().await;
+    let id = id_of(&run, "Late");
+    run.open(Some(id));
+    run.search(Some("soon".into()));
+    run.tick(id).await;
+    assert!(run.with(|p| p.task(id).unwrap().is_done()));
+    // Its row is not on screen, so nothing fades and calls `gone`.
+    run.tick(id).await;
+    assert!(!run.with(|p| p.task(id).unwrap().is_done()));
+    // A row on screen still waits for its fade.
+    run.search(None);
+    run.tick(id).await;
+    run.tick(id).await;
+    assert!(run.with(|p| p.task(id).unwrap().is_done()));
+}
+
+#[tokio::test]
+async fn undo_takes_back_only_the_lane_it_was_pressed_in() {
+    let (run, drawn) = run().await;
+    let (late, soon) = (id_of(&run, "Late"), id_of(&run, "Soon"));
+    run.move_to(late, None).await;
+    let pressed = drawn.lane.borrow().as_ref().unwrap().token;
+    run.move_to(soon, None).await;
+    run.undo_lane(pressed).await;
+    let due = |id| run.with(|p| p.task(id).unwrap().due);
+    assert_eq!((due(late), due(soon)), (None, None));
+    let pressed = drawn.lane.borrow().as_ref().unwrap().token;
+    run.undo_lane(pressed).await;
+    assert_eq!((due(late), due(soon)), (None, Some(day(20))));
+}

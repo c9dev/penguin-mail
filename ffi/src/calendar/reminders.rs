@@ -277,17 +277,20 @@ impl Owned {
         };
         self.tasks.spawner().spawn(Box::pin(async move {
             loop {
+                // Made before the check, so a task that changes while the
+                // check waits for the host is not missed: its reminder may
+                // be due before the wait this check is about to give.
+                let (wake, woken) = futures::channel::oneshot::channel();
+                match weak.upgrade() {
+                    Some(owned) => owned.reminder_ports.borrow_mut().wake = Some(wake),
+                    None => return,
+                }
                 let mut wait = reminders.check().await.unwrap_or(Duration::from_secs(60));
                 if let Some(owned) = weak.upgrade() {
                     let next = owned.check_task_reminders().await;
                     wait = wait.min(plan::wait(next, owned.reminders_now()));
                 }
                 // A task whose reminder moved ends the wait early.
-                let (wake, woken) = futures::channel::oneshot::channel();
-                match weak.upgrade() {
-                    Some(owned) => owned.reminder_ports.borrow_mut().wake = Some(wake),
-                    None => return,
-                }
                 let slept = std::pin::pin!(clock.sleep(wait));
                 select(slept, woken).await;
                 if weak.upgrade().is_none() {

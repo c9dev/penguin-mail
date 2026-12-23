@@ -140,6 +140,9 @@ struct StartFailure: View {
             Text(reason)
         } actions: {
             Button(tr("Quit")) { NSApp.terminate(nil) }
+            Link(
+                tr("Report a Problem"),
+                destination: URL(string: "https://github.com/c9dev/penguin-mail/issues/new/choose")!)
         }
         .frame(minWidth: 420, minHeight: 240)
     }

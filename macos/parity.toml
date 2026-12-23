@@ -59,7 +59,7 @@ linux_only = [
 ]
 
 [files."app/src/main.rs"]
-why = "mac_has: StartFailure in Windows.swift shows why the app could not start; linux_only: the GTK command-line usage text; missing: the Report a Problem link on that start failure page (About has one)."
+why = "mac_has: StartFailure in Windows.swift shows why the app could not start; linux_only: the GTK command-line usage text."
 linux_only = [
     "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] [FILE.ics]\n\n  --version      print the version and quit\n  --background   start in the tray without opening a window\n  --demo         open sample mail in a throwaway store; nothing syncs\n  --compose      open a new message, addressed to ADDRESS when given\n  mailto:...     the same as --compose mailto:...\n  FILE.ics       open a calendar file, to add its events to a calendar",
     "penguin-mail: unknown option {option}",
@@ -314,7 +314,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/conversation.rs"]
-why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
+why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference and the Tags picker for accounts with tags (TagsButton in LabelPicker.swift). The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
 linux_only = [
     "Customize Toolbar…",
 ]

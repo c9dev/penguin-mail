@@ -151,6 +151,7 @@ impl<P: Port, D: Desk> TasksRun<P, D> {
     }
 
     fn draw(&self) {
+        self.page.borrow_mut().let_hidden_go();
         if !self.closed.get() && self.loaded.get() {
             self.desk.page(&self.page.borrow());
         }
@@ -450,6 +451,14 @@ impl<P: Port, D: Desk> TasksRun<P, D> {
         };
         self.write(move |c| Ok(((), Some(change::delete_list(c, &list)?))))
             .await;
+    }
+
+    /// Takes back what the lane `token` names, while it is the one up. A
+    /// press that waited behind a slow change must not take that back.
+    pub async fn undo_lane(&self, token: u64) {
+        if self.lane.get() == token {
+            self.undo().await;
+        }
     }
 
     /// Takes back what the lane says.

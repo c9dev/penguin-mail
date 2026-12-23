@@ -231,8 +231,11 @@ public final class TasksModel {
     }
 
     public func undo() async {
+        // The press is for the lane on screen now, whatever is still on its
+        // way to Rust ahead of it.
+        guard let token = lane?.token else { return }
         saveText()
-        await send { _ = try? await $0.undo() }.value
+        await send { _ = try? await $0.undo(token: token) }.value
     }
 
     public var canUndo: Bool { lane?.undo ?? false }
