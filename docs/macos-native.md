@@ -446,9 +446,6 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **Assistant (small to medium).** Undo does not reach what the assistant
-  did. Stop pressed before a question shows does not call it off. Links in an
-  answer skip the look-alike check, and hidden characters in a question are not marked.
 - **Reading and settings (small each).** A notification clicked on Calendar or
   Contacts opens the mail behind them. No to All Events does not ask first,
   and the chooser keeps its choice for a second invitation. A page that

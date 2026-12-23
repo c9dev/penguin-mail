@@ -65,6 +65,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Mac app, Undo takes back what the assistant did, and pressed again it goes on to the change before. Stop calls off a question the assistant has not asked yet.
+- In the Mac app, a link in the assistant's answer says which site it goes to, and one that poses as another site no longer opens. Hidden characters in its questions are marked.
 - In the Mac app, Command-Z over the calendar, contacts or tasks no longer brings back mail you archived earlier, once the line that offered Undo has gone.
 - Import from Gmail no longer brings in a signature that would send a picture file from your computer with every message.
 - In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.

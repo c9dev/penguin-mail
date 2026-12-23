@@ -7871,76 +7871,76 @@ msgstr "Terminez la connexion à Microsoft, puis revenez ici."
 msgid "Canceled."
 msgstr "Annulé."
 
-#: client/src/assistant.rs:195
+#: client/src/assistant.rs:196
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "L’assistant est désactivé. Choisissez un modèle dans les Préférences."
 
-#: client/src/assistant.rs:197
+#: client/src/assistant.rs:198
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "La traduction n’a pas de modèle. Choisissez-en un dans les Préférences, à la "
 "page IA."
 
-#: client/src/assistant.rs:200
+#: client/src/assistant.rs:201
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Le désabonnement n’a pas de modèle. Choisissez-en un dans les Préférences, à "
 "la page IA."
 
-#: client/src/assistant.rs:203
+#: client/src/assistant.rs:204
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "La lecture des réservations n’a pas de modèle. Choisissez-en un dans les "
 "Préférences, à la page IA."
 
-#: client/src/assistant.rs:209
+#: client/src/assistant.rs:210
 msgid "Choose a model for the local server in Preferences."
 msgstr "Choisissez un modèle pour le serveur local dans les Préférences."
 
-#: client/src/assistant.rs:221
+#: client/src/assistant.rs:222
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Ajoutez une clé d’API Anthropic dans les Préférences."
 
-#: client/src/assistant.rs:228 client/src/assistant.rs:251
+#: client/src/assistant.rs:229 client/src/assistant.rs:252
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Choisissez un modèle pour {provider} dans les Préférences."
 
-#: client/src/assistant.rs:236
+#: client/src/assistant.rs:237
 msgid "Add a {provider} API key in Preferences."
 msgstr "Ajoutez une clé d’API {provider} dans les Préférences."
 
-#: client/src/assistant.rs:257
+#: client/src/assistant.rs:258
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} n’est pas installé. Installez-le, connectez-vous, puis réessayez."
 
-#: client/src/assistant.rs:337
+#: client/src/assistant.rs:338
 msgid ""
 "Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
 "Copiez Claude Code dans le dossier commun du snap et connectez-vous depuis "
 "le snap."
 
-#: client/src/assistant.rs:339
+#: client/src/assistant.rs:340
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code n’est pas installé. Installez-le et connectez-vous, puis "
 "réessayez."
 
-#: client/src/assistant.rs:353 client/src/assistant/words.rs:59
+#: client/src/assistant.rs:354 client/src/assistant/words.rs:59
 msgid "Summarize this conversation"
 msgstr "Résumer cette conversation"
 
-#: client/src/assistant.rs:354 client/src/assistant/words.rs:64
+#: client/src/assistant.rs:355 client/src/assistant/words.rs:64
 msgid "Explain this conversation"
 msgstr "Expliquer cette conversation"
 
-#: client/src/assistant.rs:387
+#: client/src/assistant.rs:388
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Attendez la fin du chargement de la conversation, puis réessayez."
 
-#: client/src/assistant.rs:412
+#: client/src/assistant.rs:413
 msgid "This message's headers are too large to analyze."
 msgstr "Les en-têtes de ce message sont trop volumineux pour être analysés."
 
@@ -7971,36 +7971,36 @@ msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mettre {count} conversation à la corbeille ?"
 msgstr[1] "Mettre {count} conversations à la corbeille ?"
 
-#: client/src/assistant/run.rs:1385
+#: client/src/assistant/run.rs:1388
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "Ne pas autoriser n’étiquette que le courrier des comptes qui ont déjà "
 "l’étiquette."
 
-#: client/src/assistant/run.rs:1422
+#: client/src/assistant/run.rs:1425
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Bloquer {address} ? Ses prochains messages iront directement à la corbeille."
 
-#: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1507 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1510
+#: client/src/assistant/run.rs:1513
 msgid " from {first} to {last}"
 msgstr " du {first} au {last}"
 
-#: client/src/assistant/run.rs:1513
+#: client/src/assistant/run.rs:1516
 msgid " until {last}"
 msgstr " jusqu’au {last}"
 
-#: client/src/assistant/run.rs:1514
+#: client/src/assistant/run.rs:1517
 msgid " from {first}"
 msgstr " à partir du {first}"
 
-#: client/src/assistant/run.rs:1519
+#: client/src/assistant/run.rs:1522
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -8012,15 +8012,15 @@ msgstr ""
 "« {subject} »\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1530
+#: client/src/assistant/run.rs:1533
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Désactiver la réponse automatique pour {account} ?"
 
-#: client/src/assistant/run.rs:1634
+#: client/src/assistant/run.rs:1637
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Créer une règle pour {account} : {when} → {then} ?"
 
-#: client/src/assistant/run.rs:1757
+#: client/src/assistant/run.rs:1760
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
@@ -8031,29 +8031,29 @@ msgstr[1] ""
 "Exécuter des règles sur {mailbox} dans {account} ? {count} messages "
 "changent : {rules}"
 
-#: client/src/assistant/run.rs:1814
+#: client/src/assistant/run.rs:1817
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Supprimer la règle de {account} : {when} → {then} ?"
 
-#: client/src/assistant/run.rs:1875
+#: client/src/assistant/run.rs:1878
 msgid "Load remote images from every sender?"
 msgstr "Charger les images distantes de tous les expéditeurs ?"
 
-#: client/src/assistant/run.rs:1876 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1879 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Charger une image distante indique à l’expéditeur quand vous avez ouvert son "
 "message."
 
-#: client/src/assistant/run.rs:1883
+#: client/src/assistant/run.rs:1886
 msgid "Change the setting {name} to {value}?"
 msgstr "Changer le paramètre {name} en {value} ?"
 
-#: client/src/assistant/run.rs:1912
+#: client/src/assistant/run.rs:1915
 msgid "Remove your signature for {account}?"
 msgstr "Supprimer votre signature pour {account} ?"
 
-#: client/src/assistant/run.rs:1916
+#: client/src/assistant/run.rs:1919
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -8063,7 +8063,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2062
+#: client/src/assistant/run.rs:2065
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -8071,17 +8071,17 @@ msgstr ""
 "Masquer mon adresse a besoin d’adresses masquées ou d’étiquettes, et "
 "{provider} ne propose ni l’un ni l’autre sur ce compte."
 
-#: client/src/assistant/run.rs:2130
+#: client/src/assistant/run.rs:2133
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Désactiver {address} ? Le courrier envoyé à cette adresse ira à la corbeille."
 
-#: client/src/assistant/run.rs:2134
+#: client/src/assistant/run.rs:2137
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Réactiver {address} ? Le courrier envoyé à cette adresse arrivera de nouveau."
 
-#: client/src/assistant/run.rs:2243
+#: client/src/assistant/run.rs:2246
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -8089,7 +8089,7 @@ msgstr ""
 "Déplacer le courrier de {sender} vers {category} dans {account}, et y "
 "envoyer aussi ses prochains messages ?"
 
-#: client/src/assistant/run.rs:2255
+#: client/src/assistant/run.rs:2258
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -8182,311 +8182,311 @@ msgstr "Ses invités sont prévenus."
 msgid "Answer {answer} to “{title}”?"
 msgstr "Répondre {answer} à « {title} » ?"
 
-#: client/src/assistant/run/catalog.rs:288
+#: client/src/assistant/run/catalog.rs:293
 msgid "Looking at the screen"
 msgstr "Examen de l’écran"
 
-#: client/src/assistant/run/catalog.rs:296
+#: client/src/assistant/run/catalog.rs:301
 msgid "Listing the accounts"
 msgstr "Liste des comptes"
 
-#: client/src/assistant/run/catalog.rs:304
+#: client/src/assistant/run/catalog.rs:309
 msgid "Reading a mailbox"
 msgstr "Lecture d’une boîte aux lettres"
 
-#: client/src/assistant/run/catalog.rs:323
+#: client/src/assistant/run/catalog.rs:328
 msgid "Searching mail"
 msgstr "Recherche dans le courrier"
 
-#: client/src/assistant/run/catalog.rs:337
+#: client/src/assistant/run/catalog.rs:342
 msgid "Reading a conversation"
 msgstr "Lecture d’une conversation"
 
-#: client/src/assistant/run/catalog.rs:354
+#: client/src/assistant/run/catalog.rs:359
 msgid "Organizing mail"
 msgstr "Rangement du courrier"
 
-#: client/src/assistant/run/catalog.rs:369
+#: client/src/assistant/run/catalog.rs:374
 msgid "Changing labels"
 msgstr "Modification des étiquettes"
 
-#: client/src/assistant/run/catalog.rs:384
+#: client/src/assistant/run/catalog.rs:389
 msgid "Setting reminders"
 msgstr "Programmation de rappels"
 
-#: client/src/assistant/run/catalog.rs:398
+#: client/src/assistant/run/catalog.rs:403
 msgid "Writing a draft"
 msgstr "Rédaction d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:406
+#: client/src/assistant/run/catalog.rs:411
 msgid "Sending mail"
 msgstr "Envoi de courrier"
 
-#: client/src/assistant/run/catalog.rs:414
+#: client/src/assistant/run/catalog.rs:419
 msgid "Reading drafts"
 msgstr "Lecture des brouillons"
 
-#: client/src/assistant/run/catalog.rs:422
+#: client/src/assistant/run/catalog.rs:427
 msgid "Changing a draft"
 msgstr "Modification d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:444
+#: client/src/assistant/run/catalog.rs:449
 msgid "Deleting a draft"
 msgstr "Suppression d’un brouillon"
 
-#: client/src/assistant/run/catalog.rs:457
+#: client/src/assistant/run/catalog.rs:462
 msgid "Blocking a sender"
 msgstr "Blocage d’un expéditeur"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:475
 msgid "Checking the automatic reply"
 msgstr "Vérification de la réponse automatique"
 
-#: client/src/assistant/run/catalog.rs:478
+#: client/src/assistant/run/catalog.rs:483
 msgid "Setting the automatic reply"
 msgstr "Réglage de la réponse automatique"
 
-#: client/src/assistant/run/catalog.rs:496
+#: client/src/assistant/run/catalog.rs:501
 msgid "Reading rules"
 msgstr "Lecture des règles"
 
-#: client/src/assistant/run/catalog.rs:504
+#: client/src/assistant/run/catalog.rs:509
 msgid "Creating a rule"
 msgstr "Création d’une règle"
 
-#: client/src/assistant/run/catalog.rs:528
+#: client/src/assistant/run/catalog.rs:533
 msgid "Running rules"
 msgstr "Exécution des règles"
 
-#: client/src/assistant/run/catalog.rs:543
+#: client/src/assistant/run/catalog.rs:548
 msgid "Deleting a rule"
 msgstr "Suppression d’une règle"
 
-#: client/src/assistant/run/catalog.rs:551
+#: client/src/assistant/run/catalog.rs:556
 msgid "Creating a label"
 msgstr "Création d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:559
+#: client/src/assistant/run/catalog.rs:564
 msgid "Renaming a label"
 msgstr "Renommage d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:573
+#: client/src/assistant/run/catalog.rs:578
 msgid "Coloring a label"
 msgstr "Coloration d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:587
+#: client/src/assistant/run/catalog.rs:592
 msgid "Deleting a label"
 msgstr "Suppression d’une étiquette"
 
-#: client/src/assistant/run/catalog.rs:595
+#: client/src/assistant/run/catalog.rs:600
 msgid "Reading smart mailboxes"
 msgstr "Lecture des boîtes intelligentes"
 
-#: client/src/assistant/run/catalog.rs:603
+#: client/src/assistant/run/catalog.rs:608
 msgid "Changing a smart mailbox"
 msgstr "Modification d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:631
+#: client/src/assistant/run/catalog.rs:636
 msgid "Deleting a smart mailbox"
 msgstr "Suppression d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:639
+#: client/src/assistant/run/catalog.rs:644
 msgid "Saving a template"
 msgstr "Enregistrement d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:653
+#: client/src/assistant/run/catalog.rs:658
 msgid "Deleting a template"
 msgstr "Suppression d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:661
+#: client/src/assistant/run/catalog.rs:666
 msgid "Adding a contact"
 msgstr "Ajout d’un contact"
 
-#: client/src/assistant/run/catalog.rs:677
+#: client/src/assistant/run/catalog.rs:682
 msgid "Changing a contact"
 msgstr "Modification d’un contact"
 
-#: client/src/assistant/run/catalog.rs:694
+#: client/src/assistant/run/catalog.rs:699
 msgid "Deleting a contact"
 msgstr "Suppression d’un contact"
 
-#: client/src/assistant/run/catalog.rs:707
+#: client/src/assistant/run/catalog.rs:712
 msgid "Reading who may load images"
 msgstr "Lecture des autorisations d’images"
 
-#: client/src/assistant/run/catalog.rs:715
+#: client/src/assistant/run/catalog.rs:720
 msgid "Allowing remote images"
 msgstr "Autorisation des images distantes"
 
-#: client/src/assistant/run/catalog.rs:728
+#: client/src/assistant/run/catalog.rs:733
 msgid "Blocking remote images"
 msgstr "Blocage des images distantes"
 
-#: client/src/assistant/run/catalog.rs:736
+#: client/src/assistant/run/catalog.rs:741
 msgid "Exporting mail"
 msgstr "Exportation du courrier"
 
-#: client/src/assistant/run/catalog.rs:749
+#: client/src/assistant/run/catalog.rs:754
 msgid "Reading settings"
 msgstr "Lecture des paramètres"
 
-#: client/src/assistant/run/catalog.rs:757
+#: client/src/assistant/run/catalog.rs:762
 msgid "Changing a setting"
 msgstr "Modification d’un paramètre"
 
-#: client/src/assistant/run/catalog.rs:770
+#: client/src/assistant/run/catalog.rs:775
 msgid "Setting a signature"
 msgstr "Réglage d’une signature"
 
-#: client/src/assistant/run/catalog.rs:778
+#: client/src/assistant/run/catalog.rs:783
 msgid "Updating VIPs"
 msgstr "Mise à jour des VIP"
 
-#: client/src/assistant/run/catalog.rs:792
+#: client/src/assistant/run/catalog.rs:797
 msgid "Creating a smart mailbox"
 msgstr "Création d’une boîte intelligente"
 
-#: client/src/assistant/run/catalog.rs:818
+#: client/src/assistant/run/catalog.rs:823
 msgid "Sorting a sender"
 msgstr "Classement d’un expéditeur"
 
-#: client/src/assistant/run/catalog.rs:832
+#: client/src/assistant/run/catalog.rs:837
 msgid "Dismissing a follow-up"
 msgstr "Abandon d’une relance"
 
-#: client/src/assistant/run/catalog.rs:840
+#: client/src/assistant/run/catalog.rs:845
 msgid "Reading hidden addresses"
 msgstr "Lecture des adresses masquées"
 
-#: client/src/assistant/run/catalog.rs:848
+#: client/src/assistant/run/catalog.rs:853
 msgid "Making a hidden address"
 msgstr "Création d’une adresse masquée"
 
-#: client/src/assistant/run/catalog.rs:862
+#: client/src/assistant/run/catalog.rs:867
 msgid "Changing a hidden address"
 msgstr "Modification d’une adresse masquée"
 
-#: client/src/assistant/run/catalog.rs:870
+#: client/src/assistant/run/catalog.rs:875
 msgid "Opening a conversation"
 msgstr "Ouverture d’une conversation"
 
-#: client/src/assistant/run/catalog.rs:878
+#: client/src/assistant/run/catalog.rs:883
 msgid "Muting conversations"
 msgstr "Mise en sourdine de conversations"
 
-#: client/src/assistant/run/catalog.rs:892
+#: client/src/assistant/run/catalog.rs:897
 msgid "Deleting mail forever"
 msgstr "Suppression définitive de courrier"
 
-#: client/src/assistant/run/catalog.rs:900
+#: client/src/assistant/run/catalog.rs:905
 msgid "Scheduling a message"
 msgstr "Programmation d’un message"
 
-#: client/src/assistant/run/catalog.rs:922
+#: client/src/assistant/run/catalog.rs:927
 msgid "Sending a waiting message"
 msgstr "Envoi d’un message en attente"
 
-#: client/src/assistant/run/catalog.rs:930
+#: client/src/assistant/run/catalog.rs:935
 msgid "Canceling a scheduled message"
 msgstr "Annulation d’un message programmé"
 
-#: client/src/assistant/run/catalog.rs:938
+#: client/src/assistant/run/catalog.rs:943
 msgid "Deleting from the Outbox"
 msgstr "Suppression depuis la Boîte d’envoi"
 
-#: client/src/assistant/run/catalog.rs:946
+#: client/src/assistant/run/catalog.rs:951
 msgid "Changing when a message goes"
 msgstr "Changement de l’heure d’envoi d’un message"
 
-#: client/src/assistant/run/catalog.rs:959
+#: client/src/assistant/run/catalog.rs:964
 msgid "Reading reminders"
 msgstr "Lecture des rappels"
 
-#: client/src/assistant/run/catalog.rs:967
+#: client/src/assistant/run/catalog.rs:972
 msgid "Canceling a reminder"
 msgstr "Annulation d’un rappel"
 
-#: client/src/assistant/run/catalog.rs:975
+#: client/src/assistant/run/catalog.rs:980
 msgid "Changing a reminder"
 msgstr "Modification d’un rappel"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:993
 msgid "Unmuting conversations"
 msgstr "Fin de la sourdine de conversations"
 
-#: client/src/assistant/run/catalog.rs:996
+#: client/src/assistant/run/catalog.rs:1001
 msgid "Undoing the last change"
 msgstr "Annulation de la dernière modification"
 
-#: client/src/assistant/run/catalog.rs:1004
+#: client/src/assistant/run/catalog.rs:1009
 msgid "Reading templates"
 msgstr "Lecture des modèles"
 
-#: client/src/assistant/run/catalog.rs:1012
+#: client/src/assistant/run/catalog.rs:1017
 msgid "Writing from a template"
 msgstr "Rédaction à partir d’un modèle"
 
-#: client/src/assistant/run/catalog.rs:1027
+#: client/src/assistant/run/catalog.rs:1032
 msgid "Finding your newsletters"
 msgstr "Recherche de vos lettres d’information"
 
-#: client/src/assistant/run/catalog.rs:1040
+#: client/src/assistant/run/catalog.rs:1045
 msgid "Unsubscribing"
 msgstr "Désabonnement"
 
-#: client/src/assistant/run/catalog.rs:1071 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1076 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Lecture d’une pièce jointe"
 
-#: client/src/assistant/run/catalog.rs:1087
+#: client/src/assistant/run/catalog.rs:1092
 msgid "Looking up a contact"
 msgstr "Recherche d’un contact"
 
-#: client/src/assistant/run/catalog.rs:1095
+#: client/src/assistant/run/catalog.rs:1100
 msgid "Reading the calendar"
 msgstr "Lecture de l’agenda"
 
-#: client/src/assistant/run/catalog.rs:1109
+#: client/src/assistant/run/catalog.rs:1114
 msgid "Finding free time"
 msgstr "Recherche de créneaux libres"
 
-#: client/src/assistant/run/catalog.rs:1127
+#: client/src/assistant/run/catalog.rs:1132
 msgid "Listing the calendars"
 msgstr "Liste des agendas"
 
-#: client/src/assistant/run/catalog.rs:1135
+#: client/src/assistant/run/catalog.rs:1140
 msgid "Adding an event"
 msgstr "Ajout d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1154
+#: client/src/assistant/run/catalog.rs:1159
 msgid "Changing an event"
 msgstr "Modification d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1173
+#: client/src/assistant/run/catalog.rs:1178
 msgid "Deleting an event"
 msgstr "Suppression d’un événement"
 
-#: client/src/assistant/run/catalog.rs:1186
+#: client/src/assistant/run/catalog.rs:1191
 msgid "Answering an invitation"
 msgstr "Réponse à une invitation"
 
-#: client/src/assistant/run/catalog.rs:1200
+#: client/src/assistant/run/catalog.rs:1205
 msgid "Reading tasks"
 msgstr "Lecture des tâches"
 
-#: client/src/assistant/run/catalog.rs:1215
+#: client/src/assistant/run/catalog.rs:1220
 msgid "Adding a task"
 msgstr "Ajout d’une tâche"
 
-#: client/src/assistant/run/catalog.rs:1237
+#: client/src/assistant/run/catalog.rs:1242
 msgid "Changing a task"
 msgstr "Modification d’une tâche"
 
-#: client/src/assistant/run/catalog.rs:1251
+#: client/src/assistant/run/catalog.rs:1256
 msgid "Deleting a task"
 msgstr "Suppression d’une tâche"
 
-#: client/src/assistant/run/catalog.rs:1291 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1296 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Travail en cours"
 
@@ -8734,7 +8734,7 @@ msgstr "Supprimer la tâche « {title} » ?"
 msgid "Deleted “{title}”"
 msgstr "« {title} » supprimé"
 
-#: client/src/assistant/run/unsubscribe.rs:394
+#: client/src/assistant/run/unsubscribe.rs:397
 msgid "this list"
 msgstr "cette liste"
 

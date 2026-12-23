@@ -7690,69 +7690,69 @@ msgstr "Hoàn tất đăng nhập Microsoft rồi quay lại đây."
 msgid "Canceled."
 msgstr "Đã hủy."
 
-#: client/src/assistant.rs:195
+#: client/src/assistant.rs:196
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Trợ lý đang tắt. Chọn mô hình trong Tùy chọn."
 
-#: client/src/assistant.rs:197
+#: client/src/assistant.rs:198
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "Chưa có mô hình để dịch. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: client/src/assistant.rs:200
+#: client/src/assistant.rs:201
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Chưa có mô hình để hủy đăng ký. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: client/src/assistant.rs:203
+#: client/src/assistant.rs:204
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Chưa có mô hình để đọc đặt chỗ. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: client/src/assistant.rs:209
+#: client/src/assistant.rs:210
 msgid "Choose a model for the local server in Preferences."
 msgstr "Chọn mô hình cho máy chủ cục bộ trong Tùy chọn."
 
-#: client/src/assistant.rs:221
+#: client/src/assistant.rs:222
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Thêm khóa API Anthropic trong Tùy chọn."
 
-#: client/src/assistant.rs:228 client/src/assistant.rs:251
+#: client/src/assistant.rs:229 client/src/assistant.rs:252
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Chọn một mô hình cho {provider} trong Tùy chọn."
 
-#: client/src/assistant.rs:236
+#: client/src/assistant.rs:237
 msgid "Add a {provider} API key in Preferences."
 msgstr "Thêm khóa API {provider} trong Tùy chọn."
 
-#: client/src/assistant.rs:257
+#: client/src/assistant.rs:258
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} chưa được cài đặt. Hãy cài đặt, đăng nhập rồi thử lại."
 
-#: client/src/assistant.rs:337
+#: client/src/assistant.rs:338
 msgid ""
 "Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
 "Sao chép Claude Code vào thư mục dùng chung của gói snap rồi đăng nhập từ "
 "bên trong gói."
 
-#: client/src/assistant.rs:339
+#: client/src/assistant.rs:340
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
 
-#: client/src/assistant.rs:353 client/src/assistant/words.rs:59
+#: client/src/assistant.rs:354 client/src/assistant/words.rs:59
 msgid "Summarize this conversation"
 msgstr "Tóm tắt cuộc hội thoại này"
 
-#: client/src/assistant.rs:354 client/src/assistant/words.rs:64
+#: client/src/assistant.rs:355 client/src/assistant/words.rs:64
 msgid "Explain this conversation"
 msgstr "Giải thích cuộc hội thoại này"
 
-#: client/src/assistant.rs:387
+#: client/src/assistant.rs:388
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Chờ cuộc hội thoại tải xong rồi thử lại."
 
-#: client/src/assistant.rs:412
+#: client/src/assistant.rs:413
 msgid "This message's headers are too large to analyze."
 msgstr "Tiêu đề của thư này quá lớn để phân tích."
 
@@ -7781,33 +7781,33 @@ msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Chuyển {count} cuộc hội thoại vào Thùng rác?"
 
-#: client/src/assistant/run.rs:1385
+#: client/src/assistant/run.rs:1388
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "Không cho phép chỉ gắn nhãn cho thư trong các tài khoản đã có nhãn đó."
 
-#: client/src/assistant/run.rs:1422
+#: client/src/assistant/run.rs:1425
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "Chặn {address}? Thư sau này từ địa chỉ này sẽ vào thẳng Thùng rác."
 
-#: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1507 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a, %-d/%-m"
 
-#: client/src/assistant/run.rs:1510
+#: client/src/assistant/run.rs:1513
 msgid " from {first} to {last}"
 msgstr " từ {first} đến {last}"
 
-#: client/src/assistant/run.rs:1513
+#: client/src/assistant/run.rs:1516
 msgid " until {last}"
 msgstr " đến {last}"
 
-#: client/src/assistant/run.rs:1514
+#: client/src/assistant/run.rs:1517
 msgid " from {first}"
 msgstr " từ {first}"
 
-#: client/src/assistant/run.rs:1519
+#: client/src/assistant/run.rs:1522
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7819,42 +7819,42 @@ msgstr ""
 "“{subject}”\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1530
+#: client/src/assistant/run.rs:1533
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Tắt trả lời tự động cho {account}?"
 
-#: client/src/assistant/run.rs:1634
+#: client/src/assistant/run.rs:1637
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Tạo quy tắc cho {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1757
+#: client/src/assistant/run.rs:1760
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 msgstr[0] ""
 "Chạy quy tắc trên {mailbox} trong {account}? {count} thư sẽ thay đổi: {rules}"
 
-#: client/src/assistant/run.rs:1814
+#: client/src/assistant/run.rs:1817
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Xóa quy tắc của {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1875
+#: client/src/assistant/run.rs:1878
 msgid "Load remote images from every sender?"
 msgstr "Tải hình ảnh từ xa từ mọi người gửi?"
 
-#: client/src/assistant/run.rs:1876 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1879 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "Tải hình ảnh từ xa cho người gửi biết khi bạn mở thư."
 
-#: client/src/assistant/run.rs:1883
+#: client/src/assistant/run.rs:1886
 msgid "Change the setting {name} to {value}?"
 msgstr "Đổi cài đặt {name} thành {value}?"
 
-#: client/src/assistant/run.rs:1912
+#: client/src/assistant/run.rs:1915
 msgid "Remove your signature for {account}?"
 msgstr "Xóa chữ ký cho {account}?"
 
-#: client/src/assistant/run.rs:1916
+#: client/src/assistant/run.rs:1919
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7864,7 +7864,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2062
+#: client/src/assistant/run.rs:2065
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -7872,15 +7872,15 @@ msgstr ""
 "Ẩn email của tôi cần địa chỉ ẩn hoặc nhãn, nhưng {provider} không cung cấp "
 "cả hai cho tài khoản này."
 
-#: client/src/assistant/run.rs:2130
+#: client/src/assistant/run.rs:2133
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "Tắt {address}? Thư gửi đến địa chỉ này sẽ vào Thùng rác."
 
-#: client/src/assistant/run.rs:2134
+#: client/src/assistant/run.rs:2137
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "Bật lại {address}? Thư gửi đến địa chỉ này sẽ lại được nhận."
 
-#: client/src/assistant/run.rs:2243
+#: client/src/assistant/run.rs:2246
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7888,7 +7888,7 @@ msgstr ""
 "Chuyển thư từ {sender} vào {category} trong {account} và chuyển cả thư sau "
 "này của họ vào đó?"
 
-#: client/src/assistant/run.rs:2255
+#: client/src/assistant/run.rs:2258
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -7975,311 +7975,311 @@ msgstr "Khách của sự kiện sẽ được thông báo."
 msgid "Answer {answer} to “{title}”?"
 msgstr "Trả lời {answer} cho “{title}”?"
 
-#: client/src/assistant/run/catalog.rs:288
+#: client/src/assistant/run/catalog.rs:293
 msgid "Looking at the screen"
 msgstr "Đang xem màn hình"
 
-#: client/src/assistant/run/catalog.rs:296
+#: client/src/assistant/run/catalog.rs:301
 msgid "Listing the accounts"
 msgstr "Đang liệt kê các tài khoản"
 
-#: client/src/assistant/run/catalog.rs:304
+#: client/src/assistant/run/catalog.rs:309
 msgid "Reading a mailbox"
 msgstr "Đang đọc hộp thư"
 
-#: client/src/assistant/run/catalog.rs:323
+#: client/src/assistant/run/catalog.rs:328
 msgid "Searching mail"
 msgstr "Đang tìm thư"
 
-#: client/src/assistant/run/catalog.rs:337
+#: client/src/assistant/run/catalog.rs:342
 msgid "Reading a conversation"
 msgstr "Đang đọc cuộc hội thoại"
 
-#: client/src/assistant/run/catalog.rs:354
+#: client/src/assistant/run/catalog.rs:359
 msgid "Organizing mail"
 msgstr "Đang sắp xếp thư"
 
-#: client/src/assistant/run/catalog.rs:369
+#: client/src/assistant/run/catalog.rs:374
 msgid "Changing labels"
 msgstr "Đang đổi nhãn"
 
-#: client/src/assistant/run/catalog.rs:384
+#: client/src/assistant/run/catalog.rs:389
 msgid "Setting reminders"
 msgstr "Đang đặt lời nhắc"
 
-#: client/src/assistant/run/catalog.rs:398
+#: client/src/assistant/run/catalog.rs:403
 msgid "Writing a draft"
 msgstr "Đang viết thư nháp"
 
-#: client/src/assistant/run/catalog.rs:406
+#: client/src/assistant/run/catalog.rs:411
 msgid "Sending mail"
 msgstr "Đang gửi thư"
 
-#: client/src/assistant/run/catalog.rs:414
+#: client/src/assistant/run/catalog.rs:419
 msgid "Reading drafts"
 msgstr "Đang đọc thư nháp"
 
-#: client/src/assistant/run/catalog.rs:422
+#: client/src/assistant/run/catalog.rs:427
 msgid "Changing a draft"
 msgstr "Đang sửa thư nháp"
 
-#: client/src/assistant/run/catalog.rs:444
+#: client/src/assistant/run/catalog.rs:449
 msgid "Deleting a draft"
 msgstr "Đang xóa thư nháp"
 
-#: client/src/assistant/run/catalog.rs:457
+#: client/src/assistant/run/catalog.rs:462
 msgid "Blocking a sender"
 msgstr "Đang chặn người gửi"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:475
 msgid "Checking the automatic reply"
 msgstr "Đang kiểm tra trả lời tự động"
 
-#: client/src/assistant/run/catalog.rs:478
+#: client/src/assistant/run/catalog.rs:483
 msgid "Setting the automatic reply"
 msgstr "Đang thiết lập trả lời tự động"
 
-#: client/src/assistant/run/catalog.rs:496
+#: client/src/assistant/run/catalog.rs:501
 msgid "Reading rules"
 msgstr "Đang đọc quy tắc"
 
-#: client/src/assistant/run/catalog.rs:504
+#: client/src/assistant/run/catalog.rs:509
 msgid "Creating a rule"
 msgstr "Đang tạo quy tắc"
 
-#: client/src/assistant/run/catalog.rs:528
+#: client/src/assistant/run/catalog.rs:533
 msgid "Running rules"
 msgstr "Đang chạy quy tắc"
 
-#: client/src/assistant/run/catalog.rs:543
+#: client/src/assistant/run/catalog.rs:548
 msgid "Deleting a rule"
 msgstr "Đang xóa quy tắc"
 
-#: client/src/assistant/run/catalog.rs:551
+#: client/src/assistant/run/catalog.rs:556
 msgid "Creating a label"
 msgstr "Đang tạo nhãn"
 
-#: client/src/assistant/run/catalog.rs:559
+#: client/src/assistant/run/catalog.rs:564
 msgid "Renaming a label"
 msgstr "Đang đổi tên nhãn"
 
-#: client/src/assistant/run/catalog.rs:573
+#: client/src/assistant/run/catalog.rs:578
 msgid "Coloring a label"
 msgstr "Đang đổi màu nhãn"
 
-#: client/src/assistant/run/catalog.rs:587
+#: client/src/assistant/run/catalog.rs:592
 msgid "Deleting a label"
 msgstr "Đang xóa nhãn"
 
-#: client/src/assistant/run/catalog.rs:595
+#: client/src/assistant/run/catalog.rs:600
 msgid "Reading smart mailboxes"
 msgstr "Đang đọc hộp thư thông minh"
 
-#: client/src/assistant/run/catalog.rs:603
+#: client/src/assistant/run/catalog.rs:608
 msgid "Changing a smart mailbox"
 msgstr "Đang sửa hộp thư thông minh"
 
-#: client/src/assistant/run/catalog.rs:631
+#: client/src/assistant/run/catalog.rs:636
 msgid "Deleting a smart mailbox"
 msgstr "Đang xóa hộp thư thông minh"
 
-#: client/src/assistant/run/catalog.rs:639
+#: client/src/assistant/run/catalog.rs:644
 msgid "Saving a template"
 msgstr "Đang lưu mẫu thư"
 
-#: client/src/assistant/run/catalog.rs:653
+#: client/src/assistant/run/catalog.rs:658
 msgid "Deleting a template"
 msgstr "Đang xóa mẫu thư"
 
-#: client/src/assistant/run/catalog.rs:661
+#: client/src/assistant/run/catalog.rs:666
 msgid "Adding a contact"
 msgstr "Đang thêm liên hệ"
 
-#: client/src/assistant/run/catalog.rs:677
+#: client/src/assistant/run/catalog.rs:682
 msgid "Changing a contact"
 msgstr "Đang sửa liên hệ"
 
-#: client/src/assistant/run/catalog.rs:694
+#: client/src/assistant/run/catalog.rs:699
 msgid "Deleting a contact"
 msgstr "Đang xóa liên hệ"
 
-#: client/src/assistant/run/catalog.rs:707
+#: client/src/assistant/run/catalog.rs:712
 msgid "Reading who may load images"
 msgstr "Đang đọc danh sách được phép tải hình ảnh"
 
-#: client/src/assistant/run/catalog.rs:715
+#: client/src/assistant/run/catalog.rs:720
 msgid "Allowing remote images"
 msgstr "Đang cho phép hình ảnh từ xa"
 
-#: client/src/assistant/run/catalog.rs:728
+#: client/src/assistant/run/catalog.rs:733
 msgid "Blocking remote images"
 msgstr "Đang chặn hình ảnh từ xa"
 
-#: client/src/assistant/run/catalog.rs:736
+#: client/src/assistant/run/catalog.rs:741
 msgid "Exporting mail"
 msgstr "Đang xuất thư"
 
-#: client/src/assistant/run/catalog.rs:749
+#: client/src/assistant/run/catalog.rs:754
 msgid "Reading settings"
 msgstr "Đang đọc cài đặt"
 
-#: client/src/assistant/run/catalog.rs:757
+#: client/src/assistant/run/catalog.rs:762
 msgid "Changing a setting"
 msgstr "Đang đổi cài đặt"
 
-#: client/src/assistant/run/catalog.rs:770
+#: client/src/assistant/run/catalog.rs:775
 msgid "Setting a signature"
 msgstr "Đang đặt chữ ký"
 
-#: client/src/assistant/run/catalog.rs:778
+#: client/src/assistant/run/catalog.rs:783
 msgid "Updating VIPs"
 msgstr "Đang cập nhật người quan trọng"
 
-#: client/src/assistant/run/catalog.rs:792
+#: client/src/assistant/run/catalog.rs:797
 msgid "Creating a smart mailbox"
 msgstr "Đang tạo hộp thư thông minh"
 
-#: client/src/assistant/run/catalog.rs:818
+#: client/src/assistant/run/catalog.rs:823
 msgid "Sorting a sender"
 msgstr "Đang phân loại người gửi"
 
-#: client/src/assistant/run/catalog.rs:832
+#: client/src/assistant/run/catalog.rs:837
 msgid "Dismissing a follow-up"
 msgstr "Đang bỏ theo dõi"
 
-#: client/src/assistant/run/catalog.rs:840
+#: client/src/assistant/run/catalog.rs:845
 msgid "Reading hidden addresses"
 msgstr "Đang đọc địa chỉ ẩn"
 
-#: client/src/assistant/run/catalog.rs:848
+#: client/src/assistant/run/catalog.rs:853
 msgid "Making a hidden address"
 msgstr "Đang tạo địa chỉ ẩn"
 
-#: client/src/assistant/run/catalog.rs:862
+#: client/src/assistant/run/catalog.rs:867
 msgid "Changing a hidden address"
 msgstr "Đang đổi địa chỉ ẩn"
 
-#: client/src/assistant/run/catalog.rs:870
+#: client/src/assistant/run/catalog.rs:875
 msgid "Opening a conversation"
 msgstr "Đang mở cuộc hội thoại"
 
-#: client/src/assistant/run/catalog.rs:878
+#: client/src/assistant/run/catalog.rs:883
 msgid "Muting conversations"
 msgstr "Đang tắt thông báo cuộc hội thoại"
 
-#: client/src/assistant/run/catalog.rs:892
+#: client/src/assistant/run/catalog.rs:897
 msgid "Deleting mail forever"
 msgstr "Đang xóa thư vĩnh viễn"
 
-#: client/src/assistant/run/catalog.rs:900
+#: client/src/assistant/run/catalog.rs:905
 msgid "Scheduling a message"
 msgstr "Đang lên lịch gửi thư"
 
-#: client/src/assistant/run/catalog.rs:922
+#: client/src/assistant/run/catalog.rs:927
 msgid "Sending a waiting message"
 msgstr "Đang gửi thư chờ"
 
-#: client/src/assistant/run/catalog.rs:930
+#: client/src/assistant/run/catalog.rs:935
 msgid "Canceling a scheduled message"
 msgstr "Đang hủy thư đã lên lịch"
 
-#: client/src/assistant/run/catalog.rs:938
+#: client/src/assistant/run/catalog.rs:943
 msgid "Deleting from the Outbox"
 msgstr "Đang xóa khỏi Hộp thư đi"
 
-#: client/src/assistant/run/catalog.rs:946
+#: client/src/assistant/run/catalog.rs:951
 msgid "Changing when a message goes"
 msgstr "Đang đổi thời gian gửi thư"
 
-#: client/src/assistant/run/catalog.rs:959
+#: client/src/assistant/run/catalog.rs:964
 msgid "Reading reminders"
 msgstr "Đang đọc lời nhắc"
 
-#: client/src/assistant/run/catalog.rs:967
+#: client/src/assistant/run/catalog.rs:972
 msgid "Canceling a reminder"
 msgstr "Đang hủy lời nhắc"
 
-#: client/src/assistant/run/catalog.rs:975
+#: client/src/assistant/run/catalog.rs:980
 msgid "Changing a reminder"
 msgstr "Đang đổi lời nhắc"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:993
 msgid "Unmuting conversations"
 msgstr "Đang bật lại thông báo cuộc hội thoại"
 
-#: client/src/assistant/run/catalog.rs:996
+#: client/src/assistant/run/catalog.rs:1001
 msgid "Undoing the last change"
 msgstr "Đang hoàn tác thay đổi cuối"
 
-#: client/src/assistant/run/catalog.rs:1004
+#: client/src/assistant/run/catalog.rs:1009
 msgid "Reading templates"
 msgstr "Đang đọc mẫu thư"
 
-#: client/src/assistant/run/catalog.rs:1012
+#: client/src/assistant/run/catalog.rs:1017
 msgid "Writing from a template"
 msgstr "Đang viết từ mẫu thư"
 
-#: client/src/assistant/run/catalog.rs:1027
+#: client/src/assistant/run/catalog.rs:1032
 msgid "Finding your newsletters"
 msgstr "Đang tìm bản tin của bạn"
 
-#: client/src/assistant/run/catalog.rs:1040
+#: client/src/assistant/run/catalog.rs:1045
 msgid "Unsubscribing"
 msgstr "Đang hủy đăng ký"
 
-#: client/src/assistant/run/catalog.rs:1071 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1076 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Đang đọc tệp đính kèm"
 
-#: client/src/assistant/run/catalog.rs:1087
+#: client/src/assistant/run/catalog.rs:1092
 msgid "Looking up a contact"
 msgstr "Đang tra cứu liên hệ"
 
-#: client/src/assistant/run/catalog.rs:1095
+#: client/src/assistant/run/catalog.rs:1100
 msgid "Reading the calendar"
 msgstr "Đang đọc lịch"
 
-#: client/src/assistant/run/catalog.rs:1109
+#: client/src/assistant/run/catalog.rs:1114
 msgid "Finding free time"
 msgstr "Đang tìm thời gian rảnh"
 
-#: client/src/assistant/run/catalog.rs:1127
+#: client/src/assistant/run/catalog.rs:1132
 msgid "Listing the calendars"
 msgstr "Đang liệt kê lịch"
 
-#: client/src/assistant/run/catalog.rs:1135
+#: client/src/assistant/run/catalog.rs:1140
 msgid "Adding an event"
 msgstr "Đang thêm sự kiện"
 
-#: client/src/assistant/run/catalog.rs:1154
+#: client/src/assistant/run/catalog.rs:1159
 msgid "Changing an event"
 msgstr "Đang sửa sự kiện"
 
-#: client/src/assistant/run/catalog.rs:1173
+#: client/src/assistant/run/catalog.rs:1178
 msgid "Deleting an event"
 msgstr "Đang xóa sự kiện"
 
-#: client/src/assistant/run/catalog.rs:1186
+#: client/src/assistant/run/catalog.rs:1191
 msgid "Answering an invitation"
 msgstr "Đang trả lời lời mời"
 
-#: client/src/assistant/run/catalog.rs:1200
+#: client/src/assistant/run/catalog.rs:1205
 msgid "Reading tasks"
 msgstr "Đang đọc công việc"
 
-#: client/src/assistant/run/catalog.rs:1215
+#: client/src/assistant/run/catalog.rs:1220
 msgid "Adding a task"
 msgstr "Đang thêm công việc"
 
-#: client/src/assistant/run/catalog.rs:1237
+#: client/src/assistant/run/catalog.rs:1242
 msgid "Changing a task"
 msgstr "Đang sửa công việc"
 
-#: client/src/assistant/run/catalog.rs:1251
+#: client/src/assistant/run/catalog.rs:1256
 msgid "Deleting a task"
 msgstr "Đang xóa công việc"
 
-#: client/src/assistant/run/catalog.rs:1291 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1296 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Đang làm việc"
 
@@ -8495,7 +8495,7 @@ msgstr "Xóa công việc “{title}”?"
 msgid "Deleted “{title}”"
 msgstr "Đã xóa “{title}”"
 
-#: client/src/assistant/run/unsubscribe.rs:394
+#: client/src/assistant/run/unsubscribe.rs:397
 msgid "this list"
 msgstr "danh sách này"
 
