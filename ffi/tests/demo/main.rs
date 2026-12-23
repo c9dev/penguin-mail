@@ -51,6 +51,7 @@ mod reminders;
 mod rules;
 mod settings;
 mod setup;
+mod setup_jmap;
 mod shared;
 mod sidebar;
 mod signature;

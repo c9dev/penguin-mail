@@ -1308,12 +1308,8 @@ fn password_page() -> PasswordPage {
 /// What an account signing in again kept from before.
 enum Saved {
     Mail(add_account::Kept),
-    /// The session row, and the calendar and contacts servers that
-    /// refused a browser sign-in.
-    Jmap(
-        mailrs_store::jmap::JmapSaved,
-        Vec<mailrs_store::services::ServiceKind>,
-    ),
+    /// The session row, and what the account kept from before.
+    Jmap(mailrs_store::jmap::JmapSaved, add_account::pages::JmapAgain),
 }
 
 struct ClosedPage {
@@ -1996,13 +1992,10 @@ struct Dialog {
     done: Box<dyn Fn(Done)>,
     /// The account signing in again, when that is why the dialog opened.
     again: Option<Account>,
-    /// The account signing in again signed in through the browser, and a
-    /// calendar or contacts server refused that sign-in: the password page
-    /// asks for the calendar's app password.
-    again_dav_refused: Cell<bool>,
-    /// The account signing in again signed in through the browser, so the
-    /// password page asks it to do so again.
-    again_browser: Cell<bool>,
+    /// What the JMAP account signing in again kept from before: whether
+    /// it signed in through the browser, and whether its calendar refused
+    /// that sign-in.
+    again_jmap: Cell<add_account::pages::JmapAgain>,
     /// The tile picked, whose stamp the address page shows until the
     /// address names a provider.
     tile: Cell<Option<Tile>>,
@@ -2192,8 +2185,7 @@ impl Dialog {
             running: Running::default(),
             done,
             again,
-            again_dav_refused: Cell::new(false),
-            again_browser: Cell::new(false),
+            again_jmap: Cell::new(Default::default()),
             tile: Cell::new(None),
             by_hand: Cell::new(false),
             typed: RefCell::new(None),
@@ -3003,7 +2995,7 @@ impl Dialog {
             typed.as_ref(),
             token,
             self.again.as_ref(),
-            self.again_browser.get(),
+            self.again_jmap.get(),
         );
         let provider = words.provider.clone();
         if self.again.is_some() || typed.is_some() {
@@ -3110,12 +3102,12 @@ impl Dialog {
             typed.as_ref(),
             token,
             self.again.as_ref(),
-            self.again_browser.get(),
+            self.again_jmap.get(),
         );
         page.password.set_title(&words.field_title);
         crate::ui::name(&page.password, &words.field_title);
         page.dav_password
-            .set_visible(words.asks_dav_password || self.again_dav_refused.get());
+            .set_visible(words.asks_dav_password);
         match &words.hint {
             Some(advice) => page.hint.show(
                 "advice",
@@ -3706,15 +3698,8 @@ impl Dialog {
             let saved = this
                 .core
                 .read(move |c| {
-                    if let Some(saved) = mailrs_store::jmap::load(c, id)? {
-                        let refused = mailrs_store::services::all_misses(c)?
-                            .into_iter()
-                            .filter(|(account, _, miss)| {
-                                *account == id && *miss == mailrs_store::services::Miss::Refused
-                            })
-                            .map(|(_, kind, _)| kind)
-                            .collect();
-                        return Ok(Some(Saved::Jmap(saved, refused)));
+                    if let Some((saved, kept)) = add_account::pages::saved_jmap(c, id)? {
+                        return Ok(Some(Saved::Jmap(saved, kept)));
                     }
                     if let Some(servers) = servers::load(c, id)? {
                         return Ok(Some(Saved::Mail(add_account::Kept::Imap(servers))));
@@ -3727,11 +3712,8 @@ impl Dialog {
                 })
                 .await;
             match saved {
-                Ok(Some(Saved::Jmap(saved, refused))) => {
-                    this.again_dav_refused
-                        .set(add_account::asks_dav_password_again(&saved, &refused));
-                    this.again_browser
-                        .set(saved.auth == mailrs_store::jmap::JmapAuth::OAuth);
+                Ok(Some(Saved::Jmap(saved, kept))) => {
+                    this.again_jmap.set(kept);
                     this.show_jmap(add_account::saved_jmap(&account, &saved));
                 }
                 Ok(Some(Saved::Mail(kept))) => {
@@ -4328,12 +4310,8 @@ impl Dialog {
         let name = Some(self.password.name.text().trim().to_string())
             .filter(|name| !name.is_empty() && self.again.is_none());
         self.stop_browser();
-        let provider = post::short_name(&proposal.provider_name);
-        let stamp = match proposal.provider.is_some() {
-            true => post::stamp_for(&proposal.provider_name),
-            false => post::ANY_SERVER,
-        };
-        self.show_jmap_waiting(&provider, stamp);
+        let stamp = add_account::pages::jmap_stamp(&proposal);
+        self.show_jmap_waiting(&proposal, stamp);
         self.browser_jmap.replace(Some(proposal.clone()));
         self.browser_canceling.set(false);
         self.update_sign_in();
@@ -4416,23 +4394,15 @@ impl Dialog {
     }
 
     /// The browser page as it waits for a JMAP server's own sign-in page.
-    fn show_jmap_waiting(&self, provider: &str, stamp: Stamp) {
+    fn show_jmap_waiting(&self, proposal: &JmapProposal, stamp: Stamp) {
+        let provider = post::short_name(&proposal.provider_name);
         let page = &self.browser;
-        let named = [("provider", provider)];
-        page.title.set_text(&fill(
-            &gettext("Sign in with {provider} in your browser"),
-            &named,
-        ));
-        page.lede.set_text(&fill(
-            &gettext(
-                "{provider}'s sign-in page is open in your browser. When you finish there, this window moves on.",
-            ),
-            &named,
-        ));
-        fill_steps(&page.steps, &add_account::jmap_browser_steps(provider));
-        self.browser_wait.set(mailrs_sync::sign_in::BROWSER_WAIT);
-        page.note
-            .set_text(&gettext("Penguin Mail stops waiting after ten minutes."));
+        let words = add_account::pages::jmap_browser(proposal);
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        fill_steps(&page.steps, &words.steps);
+        self.browser_wait.set(words.wait);
+        page.note.set_text(&words.note);
         page.steps.set_visible(true);
         page.failed.hide();
         page.waiting.set_visible(true);
@@ -4441,7 +4411,7 @@ impl Dialog {
         page.retry.set_visible(false);
         page.cancel.set_label(&gettext("Cancel"));
         page.cancel.set_sensitive(true);
-        self.set_band("browser", Step::Browser, Some(stamp), Some(provider));
+        self.set_band("browser", Step::Browser, Some(stamp), Some(&provider));
     }
 
     /// Ends the wait for a JMAP sign-in. Once the browser has come back
@@ -4909,7 +4879,7 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
             match stage {
                 "jmap-browser-waiting" | "jmap-browser-canceling" => {
                     let stamp = post::stamp_for("Fastmail");
-                    this.show_jmap_waiting("Fastmail", stamp);
+                    this.show_jmap_waiting(&proposal, stamp);
                     this.push("browser");
                     this.count_down(Instant::now() + Duration::from_secs(512));
                     if stage == "jmap-browser-canceling" {

@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use futures::future::LocalBoxFuture;
-use mailrs_client::add_account;
+use mailrs_client::add_account::{self, JmapProposal};
 use mailrs_client::add_account::browser::{self, BackTo, BrowserEnded, Flow, Preflight};
 use mailrs_client::add_account::post::{self, Browser, BrowserWords};
 use mailrs_client::own_project::{self, Step};
@@ -18,8 +18,8 @@ use mailrs_sync::sign_in::ClientSource;
 use mailrs_sync::sign_in::own_client::{self, OwnClient};
 
 use super::{
-    AddedElsewhere, CertificateReview, FailureCard, LinkData, OpenSetup, SetupHandle, StampData,
-    added, review_of,
+    AddedElsewhere, CertificateReview, FailureCard, LinkData, OpenSetup, SetupHandle, SignInForm,
+    StampData, added, review_of,
 };
 use crate::PenguinMail;
 use crate::error::FfiError;
@@ -60,6 +60,8 @@ pub struct BrowserPageData {
     pub note: String,
     pub provider: String,
     pub stamp: StampData,
+    /// How long the sign-in waits for the person, which `note` says.
+    pub wait_seconds: u32,
 }
 
 /// What a browser sign-in needs before the page opens.
@@ -429,6 +431,7 @@ impl OpenSetup {
             note: String::new(),
             provider: browser.name().to_string(),
             stamp: post::stamp_for(browser.name()).into(),
+            wait_seconds: 0,
         }
     }
 
@@ -445,6 +448,21 @@ impl OpenSetup {
             note: page.note,
             provider: browser.name().to_string(),
             stamp: post::stamp_for(browser.name()).into(),
+            wait_seconds: page.wait.as_secs() as u32,
+        }
+    }
+
+    /// The page that waits for a JMAP server's own sign-in page.
+    fn jmap_browser_page(proposal: &JmapProposal) -> BrowserPageData {
+        let page = add_account::pages::jmap_browser(proposal);
+        BrowserPageData {
+            title: page.title,
+            lede: page.lede,
+            steps: page.steps,
+            note: page.note,
+            provider: post::short_name(&proposal.provider_name),
+            stamp: add_account::pages::jmap_stamp(proposal).into(),
+            wait_seconds: page.wait.as_secs() as u32,
         }
     }
 }
@@ -546,6 +564,40 @@ impl SetupHandle {
                         Some(account) => owned.core.consent_through_built_in(account).await,
                         None => false,
                     }
+                })
+            })
+            .await
+    }
+
+    /// The page that waits for Sign In With Browser on the JMAP session
+    /// the password page shows. None when it shows none.
+    pub async fn jmap_browser_page(&self) -> Result<Option<BrowserPageData>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(
+                move |owned| -> LocalBoxFuture<'static, Option<BrowserPageData>> {
+                    Box::pin(async move {
+                        let setup = owned.setups.borrow().get(&key).cloned()?;
+                        let proposal = setup.jmap.borrow().clone()?;
+                        Some(OpenSetup::jmap_browser_page(&proposal))
+                    })
+                },
+            )
+            .await
+    }
+
+    /// Sign In With Browser on a JMAP server: the sheet's sink hears the
+    /// server's page to open, and this answers when the sign-in ends. The
+    /// form's name and calendar password go with it; its secret is unused.
+    pub async fn sign_in_jmap_browser(&self, form: SignInForm) -> Result<BrowserResult, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, BrowserResult> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return BrowserResult::Nothing;
+                    };
+                    run_jmap_browser(&owned, &setup, form).await
                 })
             })
             .await
@@ -1105,6 +1157,77 @@ async fn run_browser(
             }
         }
         BrowserEnded::Left => BrowserResult::Nothing,
+    }
+}
+
+/// Runs Sign In With Browser for the JMAP session the sheet holds. A
+/// cancel that comes once the browser came back waits for the account to
+/// be kept, so the run answers only when it is.
+async fn run_jmap_browser(
+    owned: &Rc<Owned>,
+    setup: &Rc<OpenSetup>,
+    form: SignInForm,
+) -> BrowserResult {
+    let proposal = setup.jmap.borrow().clone();
+    let address = setup.typed.borrow().clone();
+    let (Some(proposal), Some(address)) = (proposal, address) else {
+        return BrowserResult::Nothing;
+    };
+    if !add_account::can_sign_in_jmap_browser(&proposal, form.confirmed, false)
+        || setup.cancel.borrow().is_some()
+    {
+        return BrowserResult::Nothing;
+    }
+    let ticket = setup.asking.ask();
+    let (urls, hearing) = async_channel::unbounded();
+    let (stop, cancel) = async_channel::bounded(1);
+    setup.cancel.replace(Some(stop));
+    setup.url.replace(None);
+    let again = setup.again.borrow().is_some();
+    let dav_password = Some(form.dav_secret).filter(|secret| !secret.is_empty());
+    // Cancel takes the sender, so a run that ends without it was stopped
+    // by the person and failed at nothing.
+    let canceling = || setup.cancel.borrow().is_none();
+    let still = || setup.asking.wants(ticket);
+    let running = browser::jmap(
+        &owned.core,
+        &address,
+        &proposal,
+        dav_password,
+        urls,
+        cancel,
+        (canceling, still),
+    );
+    let forwarding = async {
+        while let Ok(url) = hearing.recv().await {
+            setup.url.replace(Some(url.clone()));
+            setup.sink.open_url(url);
+        }
+    };
+    let (ended, ()) = futures::join!(running, forwarding);
+    setup.cancel.replace(None);
+    #[cfg(feature = "fake")]
+    if let Some(held) = setup.hold.as_ref().and_then(|hold| hold.browser_ended()) {
+        held.await;
+    }
+    let wanted = setup.asking.wants(ticket);
+    match ended {
+        // The account is kept whether or not the sheet is still open.
+        browser::JmapEnded::Signed(account) => {
+            let _ = added(owned, &account, Some(&form.name), again);
+            match wanted {
+                true => BrowserResult::Added {
+                    account: account.id,
+                    again,
+                    withheld: Vec::new(),
+                },
+                false => BrowserResult::Nothing,
+            }
+        }
+        browser::JmapEnded::Failed(failure) if wanted => BrowserResult::Failed {
+            card: failure.into(),
+        },
+        browser::JmapEnded::Failed(_) | browser::JmapEnded::Left => BrowserResult::Nothing,
     }
 }
 

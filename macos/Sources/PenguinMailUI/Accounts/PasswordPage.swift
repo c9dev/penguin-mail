@@ -3,7 +3,9 @@ import PenguinMailModel
 import SwiftUI
 
 /// Step two: the servers found and the password for them. Sign In waits
-/// until Rust says the form is ready.
+/// until Rust says the form is ready. A JMAP server that takes a sign-in
+/// on its own page leads with Sign In With Browser, the token one step
+/// deeper.
 struct PasswordPage: View {
     @Bindable var setup: AccountSetup
     let page: PasswordPageData
@@ -19,18 +21,48 @@ struct PasswordPage: View {
                 Text(setup.failure?.pageLede ?? page.lede)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                if let hint = page.hint { AdviceCard(advice: hint) }
-                Form {
-                    if page.asksName {
-                        TextField(tr("Your Name"), text: $setup.name)
+                if let offer = setup.browserOffer { browser(offer) }
+                if let hint = page.hint, setup.tokenOpen { AdviceCard(advice: hint) }
+                if rows > 0 {
+                    Form {
+                        if page.asksName {
+                            TextField(tr("Your Name"), text: $setup.name)
+                        }
+                        if setup.tokenOpen {
+                            SecureField(page.fieldTitle, text: $setup.password)
+                                .onSubmit { Task { await setup.signIn() } }
+                            if page.offersToken {
+                                Toggle(
+                                    tr("Sign In With a Token"),
+                                    isOn: Binding(
+                                        get: { page.token },
+                                        set: { on in Task { await setup.useToken(on) } }))
+                            }
+                        }
+                        if page.asksDavPassword {
+                            SecureField(tr("App Password for Calendar"), text: $setup.davPassword)
+                                .help(
+                                    tr(
+                                        "Optional. Make an app password with calendar access in the provider's settings."
+                                    ))
+                        }
                     }
-                    SecureField(page.fieldTitle, text: $setup.password)
-                        .onSubmit { Task { await setup.signIn() } }
+                    .formStyle(.grouped)
+                    .scrollDisabled(true)
+                    .frame(height: CGFloat(40 + 38 * rows))
                 }
-                .formStyle(.grouped)
-                .scrollDisabled(true)
-                .frame(height: page.asksName ? 130 : 80)
                 servers
+                if let pop3 = page.pop3Line {
+                    OfferRow(
+                        title: pop3, line: tr("Keep this account's mail on this computer alone"),
+                        systemImage: "desktopcomputer"
+                    ) { Task { await setup.usePop3() } }
+                }
+                if let imap = page.imapInstead {
+                    OfferRow(title: imap.title, line: imap.line, systemImage: "tray.2") {
+                        Task { await setup.useImapInstead() }
+                    }
+                }
                 if let agree = page.agree {
                     Toggle(isOn: $setup.confirmed) {
                         VStack(alignment: .leading) {
@@ -43,16 +75,53 @@ struct PasswordPage: View {
                 if let failure = setup.failure { FailureCardView(card: failure) }
                 Button(tr("Server Settings")) { Task { await setup.editServers() } }
                     .buttonStyle(.link)
-                HStack {
-                    if setup.isWorking { ProgressView().controlSize(.small) }
-                    Button(tr("Sign In")) { Task { await setup.signIn() } }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(!setup.canSignIn)
+                if setup.tokenOpen {
+                    HStack {
+                        if setup.isWorking { ProgressView().controlSize(.small) }
+                        Button(tr("Sign In")) { Task { await setup.signIn() } }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .keyboardShortcut(.defaultAction)
+                            .disabled(!setup.canSignIn)
+                    }
                 }
             }
             .padding(24)
+        }
+    }
+
+    /// The rows the form holds: the name, the secret with its switch, and
+    /// the calendar's app password.
+    private var rows: Int {
+        var rows = page.asksName ? 1 : 0
+        if setup.tokenOpen { rows += page.offersToken ? 2 : 1 }
+        if page.asksDavPassword { rows += 1 }
+        return rows
+    }
+
+    /// Sign In With Browser and the line under it. It leads the page while
+    /// the token field is folded away behind "Use an API Token Instead".
+    @ViewBuilder private func browser(_ offer: String) -> some View {
+        VStack(spacing: 6) {
+            Button { Task { await setup.signInWithBrowser() } } label: {
+                Label(tr("Sign In With Browser"), systemImage: "globe")
+                    .frame(maxWidth: 280)
+            }
+            .buttonStyle(BrowserButtonStyle(leads: !setup.tokenOpen))
+            .controlSize(.large)
+            .disabled(!setup.canSignInWithBrowser)
+            .accessibilityHint(offer)
+            Text(offer)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityHidden(true)
+            if !setup.tokenOpen {
+                Button { setup.openToken() } label: {
+                    Label(tr("Use an API Token Instead"), systemImage: "key")
+                }
+                .buttonStyle(.link)
+            }
         }
     }
 
@@ -69,6 +138,48 @@ struct PasswordPage: View {
             }
         }
         .padding(.horizontal, 12)
+    }
+}
+
+/// The prominent style while Sign In With Browser leads the page, the
+/// plain bordered one once the token field is open beside it.
+private struct BrowserButtonStyle: PrimitiveButtonStyle {
+    let leads: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if leads {
+            Button(configuration).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+        } else {
+            Button(configuration).buttonStyle(.bordered)
+        }
+    }
+}
+
+/// Another way in, one step deeper: Use IMAP Instead, or the POP3 server
+/// the provider offers beside IMAP.
+struct OfferRow: View {
+    let title: String
+    let line: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: systemImage).foregroundStyle(.secondary).frame(width: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                    Text(line).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

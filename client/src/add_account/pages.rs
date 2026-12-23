@@ -242,20 +242,52 @@ pub struct JmapPage {
     pub provider: String,
 }
 
+/// What a JMAP account signing in again kept from before.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct JmapAgain {
+    /// It signed in through the browser, so it has no password to give.
+    pub browser: bool,
+    /// Its calendar or contacts server refused that sign-in, so the page
+    /// asks for their app password.
+    pub dav_refused: bool,
+}
+
+/// The saved JMAP sign-in of account `id` and what it kept, or None for
+/// an account on other servers.
+pub fn saved_jmap(
+    c: &rusqlite::Connection,
+    id: mailrs_domain::AccountId,
+) -> mailrs_store::Result<Option<(mailrs_store::jmap::JmapSaved, JmapAgain)>> {
+    let Some(saved) = mailrs_store::jmap::load(c, id)? else {
+        return Ok(None);
+    };
+    let refused: Vec<_> = mailrs_store::services::all_misses(c)?
+        .into_iter()
+        .filter(|(account, _, miss)| {
+            *account == id && *miss == mailrs_store::services::Miss::Refused
+        })
+        .map(|(_, kind, _)| kind)
+        .collect();
+    let kept = JmapAgain {
+        browser: saved.auth == mailrs_store::jmap::JmapAuth::OAuth,
+        dav_refused: super::asks_dav_password_again(&saved, &refused),
+    };
+    Ok(Some((saved, kept)))
+}
+
 /// The page for `proposal` with the field as `token` says. `again` is the
-/// account signing in again and `again_browser` whether it signed in
-/// through the browser.
+/// account signing in again and `kept` what it kept from before.
 pub fn jmap(
     proposal: &JmapProposal,
     typed: Option<&Address>,
     token: bool,
     again: Option<&Account>,
-    again_browser: bool,
+    kept: JmapAgain,
 ) -> JmapPage {
     let (title, lede) = match (again, typed) {
         (Some(account), _) => (
             account.email.clone(),
-            match again_browser {
+            match kept.browser {
                 true => again_browser_line(account),
                 false => again_line(account),
             },
@@ -265,10 +297,6 @@ pub fn jmap(
             jmap_found_line(proposal, typed),
         ),
         (None, None) => (String::new(), String::new()),
-    };
-    let stamp = match proposal.provider.is_some() {
-        true => post::stamp_for(&proposal.provider_name),
-        false => post::ANY_SERVER,
     };
     JmapPage {
         title,
@@ -286,10 +314,18 @@ pub fn jmap(
             (true, Some(typed)) => Some(jmap_agree(proposal, typed, token)),
             _ => None,
         },
-        asks_dav_password: asks_dav_password(proposal, token),
+        asks_dav_password: asks_dav_password(proposal, token) || kept.dav_refused,
         asks_name: again.is_none(),
-        stamp,
+        stamp: jmap_stamp(proposal),
         provider: post::short_name(&proposal.provider_name),
+    }
+}
+
+/// The mark of a JMAP server: its provider's, or the one for any server.
+pub fn jmap_stamp(proposal: &JmapProposal) -> Stamp {
+    match proposal.provider.is_some() {
+        true => post::stamp_for(&proposal.provider_name),
+        false => post::ANY_SERVER,
     }
 }
 
@@ -300,6 +336,8 @@ pub struct BrowserPage {
     pub lede: String,
     pub steps: Vec<String>,
     pub note: String,
+    /// How long the sign-in waits for the person, which `note` says.
+    pub wait: std::time::Duration,
 }
 
 /// The waiting page for `browser`. `source` is the own client Google is
@@ -325,6 +363,26 @@ pub fn browser(browser: Browser, source: Option<ClientSource>) -> BrowserPage {
         lede,
         steps: browser.steps(),
         note: gettext("Penguin Mail stops waiting after five minutes."),
+        wait: crate::core::BROWSER_WAIT,
+    }
+}
+
+/// The waiting page for a JMAP server's own sign-in page, which waits
+/// longer than Google's and Microsoft's.
+pub fn jmap_browser(proposal: &JmapProposal) -> BrowserPage {
+    let provider = post::short_name(&proposal.provider_name);
+    let named = [("provider", provider.as_str())];
+    BrowserPage {
+        title: fill(&gettext("Sign in with {provider} in your browser"), &named),
+        lede: fill(
+            &gettext(
+                "{provider}'s sign-in page is open in your browser. When you finish there, this window moves on.",
+            ),
+            &named,
+        ),
+        steps: super::jmap_browser_steps(&provider),
+        note: gettext("Penguin Mail stops waiting after ten minutes."),
+        wait: mailrs_sync::sign_in::BROWSER_WAIT,
     }
 }
 
@@ -470,5 +528,78 @@ mod tests {
             lookup_title(&address("dana@fastmail.com")),
             "Looking up fastmail.com"
         );
+    }
+
+    fn fastmail_jmap() -> JmapProposal {
+        let found = mailrs_discover::JmapFound {
+            session_url: "https://api.fastmail.com/jmap/session".into(),
+            source: mailrs_discover::Source::Table,
+            confirm: false,
+            provider: mailrs_discover::jmap_named("Fastmail"),
+        };
+        crate::add_account::jmap_proposal(found, None, &address("dana@fastmail.com"))
+    }
+
+    #[test]
+    fn a_jmap_browser_sign_in_waits_ten_minutes_and_says_so() {
+        let page = jmap_browser(&fastmail_jmap());
+        assert_eq!(page.title, "Sign in with Fastmail in your browser");
+        assert_eq!(page.note, "Penguin Mail stops waiting after ten minutes.");
+        assert_eq!(page.wait, std::time::Duration::from_secs(600));
+        assert_eq!(page.steps[0], "Sign in to Fastmail if it asks.");
+        assert_eq!(
+            browser(Browser::Google, None).wait,
+            std::time::Duration::from_secs(300)
+        );
+    }
+
+    #[test]
+    fn a_browser_account_signing_in_again_is_told_to_use_the_browser() {
+        let mut me = account("dana@fastmail.com");
+        me.provider = Provider::Jmap;
+        let kept = JmapAgain {
+            browser: true,
+            dav_refused: true,
+        };
+        let page = jmap(&fastmail_jmap(), None, false, Some(&me), kept);
+        assert_eq!(
+            page.lede,
+            "Choose Sign In With Browser to sign in to dana@fastmail.com again."
+        );
+        assert!(page.asks_dav_password, "the calendar refused the browser's sign-in");
+        let plain = jmap(&fastmail_jmap(), None, false, Some(&me), JmapAgain::default());
+        assert!(!plain.asks_dav_password);
+        assert_ne!(plain.lede, page.lede);
+    }
+
+    #[test]
+    fn a_saved_browser_sign_in_whose_calendar_refused_it_asks_again() {
+        use mailrs_store::jmap::{JmapAuth, JmapSaved};
+        use mailrs_store::services::{Miss, ServiceKind};
+        let conn = mailrs_store::open_in_memory().unwrap();
+        let id = mailrs_store::accounts::insert_account(&conn, "dana@fastmail.com", 0).unwrap();
+        assert!(saved_jmap(&conn, id).unwrap().is_none(), "no JMAP row yet");
+        let saved = JmapSaved {
+            session_url: "https://api.fastmail.com/jmap/session".into(),
+            auth: JmapAuth::OAuth,
+            user_name: None,
+            labels: false,
+            capabilities: Vec::new(),
+            oauth: None,
+            owner: None,
+        };
+        mailrs_store::jmap::save(&conn, id, &saved).unwrap();
+        let (_, kept) = saved_jmap(&conn, id).unwrap().unwrap();
+        assert_eq!(
+            kept,
+            JmapAgain {
+                browser: true,
+                dav_refused: false
+            }
+        );
+        mailrs_store::services::save_miss(&conn, id, ServiceKind::CalDav, Some(Miss::Refused))
+            .unwrap();
+        let (_, kept) = saved_jmap(&conn, id).unwrap().unwrap();
+        assert!(kept.dav_refused);
     }
 }

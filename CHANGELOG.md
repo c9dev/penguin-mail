@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app, Add Account on Fastmail and other JMAP servers signs in through the server's own page in the browser, takes an API token with an optional calendar app password, or uses IMAP instead. A provider that also offers POP3 says so, and picking it opens Server Settings with POP3 chosen.
 - In the Mac app, an Outlook account's mail has a Tags button over the conversation and Tags in a message's menu, to put a tag on or take it off.
 - The Mac app's Rules settings have Run Rule Now and Run All Rules Now: pick a folder, see what would change, run, and Undo.
 - The Mac app's Format menu has Remove Quoted Text, which takes a reply's quote out of the message, with Undo to put it back.

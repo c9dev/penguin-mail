@@ -40,7 +40,8 @@ struct BrowserPage: View {
                 }
                 if setup.projectProblem == nil {
                     HStack {
-                        if setup.pageURL != nil {
+                        // Nothing waits for the page while a cancel ends.
+                        if setup.pageURL != nil && !setup.canceling {
                             Button(tr("Open Page Again")) { setup.openPageAgain() }
                             Button(tr("Copy Link")) {
                                 guard let link = setup.pageURL else { return }
@@ -53,7 +54,10 @@ struct BrowserPage: View {
                             Button(tr("Try Again")) { again() }
                                 .buttonStyle(.borderedProminent)
                         }
-                        Button(tr("Cancel")) { setup.cancelBrowser() }
+                        Button(setup.canceling ? tr("Canceling…") : tr("Cancel")) {
+                            setup.cancelBrowser()
+                        }
+                        .disabled(setup.canceling)
                     }
                     if setup.linkWasCopied {
                         Text(tr("Link copied")).font(.caption).foregroundStyle(.secondary)

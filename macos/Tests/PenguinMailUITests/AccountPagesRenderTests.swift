@@ -1,6 +1,6 @@
 import AppKit
 import PenguinMailFFI
-import PenguinMailModel
+@testable import PenguinMailModel
 import PenguinMailTestSupport
 import SwiftUI
 import Testing
@@ -52,6 +52,51 @@ struct AccountPagesRenderTests {
         }
         setup.password = "abcd-efgh-ijkl-mnop"
         try render(PasswordPage(setup: setup, page: page), named: "password")
+    }
+
+    @Test func theJmapPagesDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let setup = AccountSetup(mail: mail)
+        defer { setup.close() }
+        // The demo asks no server whether it takes the browser sign-in.
+        setup.browserOfferAsk = { _ in "Sign in on Fastmail's own page instead of making a token." }
+        let (ends, end) = AsyncStream<BrowserResult>.makeStream()
+        setup.jmapBrowserRun = { _, _ in
+            for await ended in ends { return ended }
+            return nil
+        }
+        defer { end.yield(.nothing) }
+        await setup.start(.tile(.fastmail))
+        setup.address = "dana@fastmail.com"
+        await setup.look()
+        guard case .password(let page) = setup.page else {
+            Issue.record("Fastmail's page: \(setup.page)")
+            return
+        }
+        let tall = CGSize(width: 560, height: 700)
+        let limit = ContinuousClock.now + .seconds(10)
+        while !setup.canSignInWithBrowser, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try render(PasswordPage(setup: setup, page: page), named: "jmap-browser", size: tall)
+        setup.openToken()
+        try render(PasswordPage(setup: setup, page: page), named: "jmap-token", size: tall)
+        let run = Task { await setup.signInWithBrowser() }
+        while ContinuousClock.now < limit {
+            if case .browser = setup.page { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        setup.cancelBrowser()
+        if case .browser(let waiting) = setup.page {
+            try render(BrowserPage(setup: setup, page: waiting) {}, named: "jmap-canceling")
+        }
+        end.yield(.nothing)
+        await run.value
+        await setup.useImapInstead()
+        if case .password(let imap) = setup.page {
+            try render(PasswordPage(setup: setup, page: imap), named: "imap-pop3", size: tall)
+        }
     }
 
     @Test func theServerSettingsAndTheExchangePagesDraw() async throws {

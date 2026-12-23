@@ -111,6 +111,22 @@ public final class AccountSetup {
     public var password = "" { didSet { passwordChanged() } }
     /// The outgoing server's own password, when it takes one.
     public var smtpPassword = ""
+    /// The calendar's app password a JMAP token sign-in may ask for.
+    public var davPassword = ""
+    /// The line under Sign In With Browser, when the JMAP server on the
+    /// password page takes a sign-in on its own page.
+    public private(set) var browserOffer: String?
+    /// Whether the token field shows while Sign In With Browser leads the
+    /// page. The browser is the easier way in, so the field folds away
+    /// behind "Use an API Token Instead" until the person opens it.
+    public private(set) var tokenOpen = true
+    /// Whether Sign In With Browser can go, as Rust's rules say.
+    public private(set) var canSignInWithBrowser = false
+    /// A JMAP browser sign-in is out.
+    public private(set) var jmapBrowserRunning = false
+    /// Cancel was pressed while the JMAP browser sign-in runs: it ends once
+    /// the account the browser may have given is kept.
+    public private(set) var canceling = false
     /// What to call the account.
     public var name = ""
     /// The person said yes to servers Penguin Mail guessed.
@@ -187,6 +203,14 @@ public final class AccountSetup {
     public var signedInAgain: (String) -> Void = { _ in }
     /// Opens the inbox of the account just added.
     public var openInbox: (Int64) -> Void = { _ in }
+
+    /// Asks whether the JMAP server on show takes the browser sign-in.
+    /// Tests stand in for the demo, which asks no server.
+    var browserOfferAsk: (SetupHandle) async -> String? = { try? await $0.jmapBrowserOffer() }
+    /// The JMAP browser run. Tests hold it to see the page while it waits.
+    var jmapBrowserRun: (SetupHandle, SignInForm) async -> BrowserResult? = {
+        try? await $0.signInJmapBrowser(form: $1)
+    }
 
     /// How long the answer takes before the lookup page shows.
     static let lookupShowsAfter = Duration.milliseconds(400)
@@ -390,9 +414,120 @@ public final class AccountSetup {
     private func show(password data: PasswordPageData) {
         password = ""
         smtpPassword = ""
+        davPassword = ""
         confirmed = false
         failure = nil
         go(.password(data))
+        askBrowserOffer()
+    }
+
+    /// The password page on show, when the sheet shows one.
+    private var passwordPage: PasswordPageData? {
+        if case .password(let data) = page { return data }
+        return nil
+    }
+
+    // MARK: JMAP
+
+    /// Asks Rust whether the JMAP server on show takes a sign-in on its own
+    /// page, and offers Sign In With Browser when it does and the page
+    /// still shows that server.
+    private func askBrowserOffer() {
+        browserOffer = nil
+        tokenOpen = true
+        // Rust answers None for a page that shows no JMAP session.
+        guard let shown = passwordPage, let handle else { return }
+        let ask = browserOfferAsk
+        Task { [weak self] in
+            let offer = await ask(handle)
+            guard let self, !closed, let offer, passwordPage == shown else { return }
+            browserOffer = offer
+            // A token already typed keeps its field open.
+            tokenOpen = !password.isEmpty
+            await checkReady()
+        }
+    }
+
+    /// "Use an API Token Instead": the token field under Sign In With
+    /// Browser.
+    public func openToken() {
+        tokenOpen = true
+    }
+
+    /// The Sign In With a Token switch: Rust words the page for a token or
+    /// a password.
+    public func useToken(_ on: Bool) async {
+        guard let handle, !closed, let next = try? await handle.jmapPage(token: on), !closed
+        else { return }
+        if case .password = page { page = .password(next) }
+        if !next.asksDavPassword { davPassword = "" }
+        await checkReady()
+    }
+
+    /// Use IMAP Instead: the IMAP servers discovery found beside the JMAP
+    /// session. Back returns to the session.
+    public func useImapInstead() async {
+        guard let handle, !closed, let imap = try? await handle.useImapInstead(), !closed
+        else { return }
+        show(password: imap)
+    }
+
+    /// The POP3 offer: Server Settings with POP3 picked, for the POP3
+    /// server the provider offers beside IMAP.
+    public func usePop3() async {
+        guard let handle, !closed, let form = try? await handle.pop3Settings(), !closed
+        else { return }
+        server = form
+        serverNote = nil
+        serverProblem = nil
+        await refreshRemovalTitles()
+        go(.servers)
+    }
+
+    /// Sign In With Browser on a JMAP server: the page that waits, then the
+    /// server's own page through the host. A failure shows on the password
+    /// page under the button, which is how the person tries again.
+    public func signInWithBrowser() async {
+        guard let handle, canSignInWithBrowser, !isWorking, !closed,
+            case .password(let from) = page,
+            let waiting = try? await handle.jmapBrowserPage(), !closed
+        else { return }
+        let handedOver = form
+        davPassword = ""
+        failure = nil
+        isWorking = true
+        jmapBrowserRunning = true
+        canceling = false
+        canSignIn = false
+        canSignInWithBrowser = false
+        go(.browser(waiting))
+        startCountdown(seconds: Int(waiting.waitSeconds))
+        let ended = await jmapBrowserRun(handle, handedOver)
+        isWorking = false
+        jmapBrowserRunning = false
+        stopCountdown()
+        pageURL = nil
+        let canceled = canceling
+        canceling = false
+        guard !closed, let ended else { return }
+        switch ended {
+        case .failed(let card):
+            backTo(from)
+            failure = card
+        case .nothing where canceled:
+            if case .browser = page { backTo(from) }
+        default:
+            await endBrowser(ended)
+        }
+        await checkReady()
+    }
+
+    /// Back to the password page `from`, dropping the pages after it.
+    private func backTo(_ from: PasswordPageData) {
+        while let last = trail.popLast() {
+            if last == .password(from) { break }
+        }
+        page = .password(from)
     }
 
     /// Shows `next`, remembering the page it leaves for Back.
@@ -426,8 +561,10 @@ public final class AccountSetup {
         }
     }
 
-    /// Back to where the person came from.
+    /// Back to where the person came from. Back from the page that waits
+    /// for a JMAP sign-in ends the wait, as Cancel does.
     public func back() {
+        if jmapBrowserRunning { return cancelBrowser() }
         failure = nil
         serverProblem = nil
         addProblem = nil
@@ -629,10 +766,12 @@ public final class AccountSetup {
 
     /// The form as typed, for Rust to judge and to send.
     private var form: SignInForm {
-        SignInForm(
-            secret: password, smtpSecret: smtpPassword, davSecret: "",
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines), token: false,
-            confirmed: confirmed)
+        let shown = passwordPage
+        return SignInForm(
+            secret: password, smtpSecret: smtpPassword,
+            davSecret: shown?.asksDavPassword == true ? davPassword : "",
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            token: shown?.token ?? false, confirmed: confirmed)
     }
 
     private func passwordChanged() {
@@ -647,8 +786,13 @@ public final class AccountSetup {
         let mine = readyAsk
         let asked = form
         let ready = (try? await handle.ready(form: asked)) ?? false
+        var browser = false
+        if browserOffer != nil {
+            browser = (try? await handle.jmapBrowserReady(confirmed: asked.confirmed)) ?? false
+        }
         guard mine == readyAsk, !closed else { return }
         canSignIn = ready && !isWorking
+        canSignInWithBrowser = browser && !isWorking
     }
 
     /// Hands the password over, clears it, and shows how the sign-in ended.
@@ -657,6 +801,7 @@ public final class AccountSetup {
         let handedOver = form
         password = ""
         smtpPassword = ""
+        davPassword = ""
         failure = nil
         isWorking = true
         canSignIn = false
@@ -781,8 +926,8 @@ public final class AccountSetup {
             return
         case .go(let page):
             go(.browser(page))
+            startCountdown(seconds: Int(page.waitSeconds))
         }
-        startCountdown()
         guard let ended = try? await handle.signInBrowser(browser: browser, expected: expected),
             !closed
         else { return }
@@ -815,6 +960,7 @@ public final class AccountSetup {
         switch route {
         case .go(let page):
             go(.browser(page))
+            startCountdown(seconds: Int(page.waitSeconds))
         case .refused(let page, let card):
             go(.browser(page))
             failure = card
@@ -822,7 +968,6 @@ public final class AccountSetup {
         case .ownProject:
             return
         }
-        startCountdown()
         guard let ended = try? await handle.consentBrowser(account: account), !closed else {
             return
         }
@@ -846,8 +991,17 @@ public final class AccountSetup {
     }
 
     /// Cancel on the waiting page: the wait ends without a failure and the
-    /// sheet goes back.
+    /// sheet goes back. A JMAP sign-in whose browser came back keeps the
+    /// account before it stops, so its page says Canceling… and goes when
+    /// the run ends.
     public func cancelBrowser() {
+        if jmapBrowserRunning {
+            guard !canceling else { return }
+            canceling = true
+            handle?.cancelBrowser()
+            stopCountdown()
+            return
+        }
         handle?.cancelBrowser()
         stopCountdown()
         failure = nil
@@ -881,9 +1035,9 @@ public final class AccountSetup {
         if let url = URL(string: url) { openURL(url) }
     }
 
-    private func startCountdown() {
+    private func startCountdown(seconds: Int) {
         countdown?.cancel()
-        let total = Int(browserWaitSeconds())
+        let total = seconds > 0 ? seconds : Int(browserWaitSeconds())
         let end = ContinuousClock.now + .seconds(total)
         secondsLeft = total
         countdown = Task { [weak self] in
@@ -1096,6 +1250,9 @@ public final class AccountSetup {
         address = ""
         password = ""
         smtpPassword = ""
+        davPassword = ""
+        browserOffer = nil
+        canceling = false
         name = ""
         confirmed = false
         failure = nil

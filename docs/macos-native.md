@@ -117,11 +117,14 @@ Accounts and signing in are all here. A first start opens a welcome, and the
 sidebar's plus button and Penguin Mail > Add Account open the same sheet. It
 signs in with a password or an app password, with Server Settings typed by
 hand, with Exchange or a calendar alone, through the browser for Google
-and Microsoft, and through a Google project of the person's own. Switch to
-JMAP signs a JMAP server in through the browser; Add Account does not yet. A server certificate the system does not trust is shown for review
-before anything is kept. An account's menu in the sidebar holds Sign In
-Again, Review Certificate, Switch to JMAP, Add Shared Mailbox (Microsoft
-365) and Hide My Email. A secret the keychain refuses or lacks shows "Sign in
+and Microsoft, and through a Google project of the person's own. On a JMAP
+server such as Fastmail it takes a token or a password, signs in through the
+server's own page in the browser, or turns to the IMAP servers found beside
+it, and a provider that also offers POP3 says so. Switch to JMAP signs a
+JMAP server in through the browser too. A server certificate the system
+does not trust is shown for review before anything is kept. An account's
+menu in the sidebar holds Sign In Again, Review Certificate, Switch to JMAP,
+Add Shared Mailbox (Microsoft 365) and Hide My Email. A secret the keychain refuses or lacks shows "Sign in
 again", never a hang, and a start with no network shows the stored mail and
 tries again when the network returns.
 
@@ -286,8 +289,8 @@ Mac app hides.
 ## Signing in
 
 The browser opens for the Google project and Microsoft sign-ins, where the
-sheet waits for it for five minutes, and for Switch to JMAP, which waits ten.
-Add Account does not yet sign a JMAP server in through the browser. The keychain holds every secret
+sheet waits for it for five minutes, and for a JMAP server, in Add Account
+and Switch to JMAP, which waits ten. The keychain holds every secret
 under the same names as the legacy app, so either app finds what the other
 stored, though each asks once for an item it did not make.
 
@@ -416,9 +419,6 @@ the strings of each, from `macos/parity.toml`.
 - **Composer formatting:** font, size, text and highlight color, underline
   and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
   them. Default Text Style in Settings goes with it. Medium to large.
-- **Add Account on a JMAP server** (Fastmail): Sign In With Browser, the
-  token choice, the calendar app password and Use IMAP Instead; and the
-  POP3 offer when a server has one. ffi has most of the parts. Medium.
 - **Seasonal Touches** (`ui/seasonal/`): the dressed-up penguin, the
   holiday scenes in the empty reading pane with the greeting, the season's
   accent, the moving decorations and the per-holiday switches. The owner

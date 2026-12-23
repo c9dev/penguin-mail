@@ -334,7 +334,7 @@ msgstr ""
 msgid "Command copied"
 msgstr ""
 
-#: app/src/ui/add_account.rs:709 app/src/ui/add_account.rs:2159
+#: app/src/ui/add_account.rs:709 app/src/ui/add_account.rs:2152
 msgid "Add Account"
 msgstr ""
 
@@ -343,7 +343,7 @@ msgid "Your Email Address"
 msgstr ""
 
 #: app/src/ui/add_account.rs:751 app/src/ui/add_account.rs:754
-#: app/src/ui/add_account.rs:1903 app/src/ui/gmail_password_page.rs:99
+#: app/src/ui/add_account.rs:1899 app/src/ui/gmail_password_page.rs:99
 #: app/src/ui/gmail_password_page.rs:102 app/src/ui/sender_prefs.rs:146
 msgid "Email Address"
 msgstr ""
@@ -407,8 +407,8 @@ msgstr ""
 msgid "Try Again"
 msgstr ""
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4383
-#: app/src/ui/add_account.rs:4442 app/src/ui/assistant_mcp_prefs.rs:343
+#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4361
+#: app/src/ui/add_account.rs:4412 app/src/ui/assistant_mcp_prefs.rs:343
 #: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
 #: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
 #: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
@@ -431,9 +431,9 @@ msgid "Cancel"
 msgstr ""
 
 #: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
-#: app/src/ui/add_account.rs:1933 app/src/ui/add_account.rs:3247
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3781
-#: app/src/ui/add_account.rs:3950 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3239
+#: app/src/ui/add_account.rs:3314 app/src/ui/add_account.rs:3763
+#: app/src/ui/add_account.rs:3932 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
@@ -444,8 +444,8 @@ msgid "Your Name"
 msgstr ""
 
 #: app/src/ui/add_account.rs:1120 app/src/ui/add_account.rs:1122
-#: app/src/ui/add_account.rs:1841 app/src/ui/add_account.rs:1843
-#: app/src/ui/add_account.rs:1909 app/src/ui/add_account.rs:1911
+#: app/src/ui/add_account.rs:1837 app/src/ui/add_account.rs:1839
+#: app/src/ui/add_account.rs:1905 app/src/ui/add_account.rs:1907
 msgid "Password"
 msgstr ""
 
@@ -472,7 +472,7 @@ msgid ""
 "settings."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1179 app/src/ui/add_account.rs:1808
+#: app/src/ui/add_account.rs:1179 app/src/ui/add_account.rs:1804
 msgid "Server Settings"
 msgstr ""
 
@@ -480,7 +480,7 @@ msgstr ""
 msgid "Incoming"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
+#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3372
 msgid "Outgoing"
 msgstr ""
 
@@ -493,7 +493,7 @@ msgid "Servers"
 msgstr ""
 
 #: app/src/ui/add_account.rs:1218 app/src/ui/add_account.rs:1220
-#: app/src/ui/add_account.rs:2932
+#: app/src/ui/add_account.rs:2924
 msgid "Use these servers"
 msgstr ""
 
@@ -503,8 +503,8 @@ msgid ""
 "you check the box."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1228 app/src/ui/add_account.rs:1529
-#: app/src/ui/add_account.rs:1764
+#: app/src/ui/add_account.rs:1228 app/src/ui/add_account.rs:1525
+#: app/src/ui/add_account.rs:1760
 msgid "Server"
 msgstr ""
 
@@ -512,87 +512,87 @@ msgstr ""
 msgid "Use IMAP Instead"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1328
+#: app/src/ui/add_account.rs:1324
 msgid "No Other Mail Apps"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1334
+#: app/src/ui/add_account.rs:1330
 msgid "Use another address"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1335
+#: app/src/ui/add_account.rs:1331
 msgid "Change the address and look it up again"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1341
+#: app/src/ui/add_account.rs:1337
 msgid "Choose another provider"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1342
+#: app/src/ui/add_account.rs:1338
 msgid "Back to the list"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1388
+#: app/src/ui/add_account.rs:1384
 msgid "Account Added"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1411
+#: app/src/ui/add_account.rs:1407
 msgctxt "mailbox"
 msgid "Archive"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1445
+#: app/src/ui/add_account.rs:1441
 msgid ""
 "Grant Access opens Google's page again. You can also do it later in "
 "Preferences."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1449
+#: app/src/ui/add_account.rs:1445
 msgid "Open Inbox"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1451
+#: app/src/ui/add_account.rs:1447
 msgid "Add Another Account"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1453 app/src/ui/confirm.rs:46
+#: app/src/ui/add_account.rs:1449 app/src/ui/confirm.rs:46
 #: app/src/ui/route_page.rs:138
 msgid "Not Now"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1458 app/src/ui/calendar/editor.rs:1831
+#: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1831
 #: app/src/ui/calendar/sidebar.rs:674 app/src/ui/contacts_prefs.rs:427
 #: app/src/ui/invitation.rs:383 app/src/ui/notices.rs:165
 #: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1532 app/src/ui/add_account.rs:1533
+#: app/src/ui/add_account.rs:1528 app/src/ui/add_account.rs:1529
 msgid "Port"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1543 app/src/ui/add_account.rs:1544
+#: app/src/ui/add_account.rs:1539 app/src/ui/add_account.rs:1540
 msgid "Security"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1605
+#: app/src/ui/add_account.rs:1601
 msgid "Mail on the Server"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1607
+#: app/src/ui/add_account.rs:1603
 msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1612 app/src/ui/add_account.rs:1613
+#: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
 #: app/src/ui/preferences.rs:1650
 msgid "Days"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1687 app/src/ui/add_account.rs:1765
+#: app/src/ui/add_account.rs:1683 app/src/ui/add_account.rs:1761
 msgid "Incoming User Name"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1688
+#: app/src/ui/add_account.rs:1684
 msgid "Outgoing User Name"
 msgstr ""
 
@@ -600,149 +600,135 @@ msgstr ""
 #. text draws over the title. The rule goes in a tooltip, since a
 #. second line under the group would push this row off a 768-pixel
 #. screen.
-#: app/src/ui/add_account.rs:1694
+#: app/src/ui/add_account.rs:1690
 msgid "Leave it empty to use the incoming user name."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1697 app/src/ui/add_account.rs:1699
+#: app/src/ui/add_account.rs:1693 app/src/ui/add_account.rs:1695
 msgid "Outgoing Password"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1701
+#: app/src/ui/add_account.rs:1697
 msgid "Leave it empty to use the password you sign in with."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1704
+#: app/src/ui/add_account.rs:1700
 msgid "Incoming Mail"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1713 app/src/ui/add_account.rs:1714
+#: app/src/ui/add_account.rs:1709 app/src/ui/add_account.rs:1710
 msgid "Protocol"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1721
+#: app/src/ui/add_account.rs:1717
 msgid "Sign-In"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1723 app/src/ui/add_account.rs:1766
+#: app/src/ui/add_account.rs:1719 app/src/ui/add_account.rs:1762
 msgid "Leave the user names empty to sign in with your address."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1727
+#: app/src/ui/add_account.rs:1723
 msgid "Outgoing Mail"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1759
+#: app/src/ui/add_account.rs:1755
 msgid "Session URL"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1760 app/src/ui/add_account.rs:1839
-#: app/src/ui/add_account.rs:1907
+#: app/src/ui/add_account.rs:1756 app/src/ui/add_account.rs:1835
+#: app/src/ui/add_account.rs:1903
 msgid "User Name"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1761
+#: app/src/ui/add_account.rs:1757
 msgid "Leave the user name empty to sign in with your address."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1797 app/src/ui/add_account.rs:3694
+#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3686
 msgid "Use These Settings"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1837 app/src/ui/add_account.rs:1905
+#: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
 #: app/src/ui/assistant_prefs.rs:133
 msgid "Server Address"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1852
+#: app/src/ui/add_account.rs:1848
 msgid "Calendar Server"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1854
+#: app/src/ui/add_account.rs:1850
 msgid ""
 "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an "
 "app password for Penguin Mail."
 msgstr ""
 
-#: app/src/ui/add_account.rs:1864 app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1159
 #: app/src/ui/calendar/sidebar.rs:1170
 msgid "Add Calendar"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1876
+#: app/src/ui/add_account.rs:1872
 msgid "Add a Calendar"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1920 app/src/ui/add_account.rs:1945
+#: app/src/ui/add_account.rs:1916 app/src/ui/add_account.rs:1941
 msgid "Exchange Server"
 msgstr ""
 
-#: app/src/ui/add_account.rs:1922
+#: app/src/ui/add_account.rs:1918
 msgid ""
 "Your company's Exchange server. The server address looks like https://"
 "mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if "
 "your company signs in that way; leave it empty to use your email address."
 msgstr ""
 
-#: app/src/ui/add_account.rs:3239 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3839 app/src/ui/add_account.rs:3944
-#: app/src/ui/add_account.rs:4835 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3231 app/src/ui/add_account.rs:3309
+#: app/src/ui/add_account.rs:3821 app/src/ui/add_account.rs:3926
+#: app/src/ui/add_account.rs:4805 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr ""
 
-#: app/src/ui/add_account.rs:3672
+#: app/src/ui/add_account.rs:3664
 msgid "Looking Up…"
 msgstr ""
 
-#: app/src/ui/add_account.rs:3758 app/src/ui/add_account.rs:4059
+#: app/src/ui/add_account.rs:3740 app/src/ui/add_account.rs:4041
 msgid "Could not sign in"
 msgstr ""
 
-#: app/src/ui/add_account.rs:3780 app/src/ui/add_account.rs:3885
+#: app/src/ui/add_account.rs:3762 app/src/ui/add_account.rs:3867
 #: app/src/ui/calendar/sidebar.rs:973 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4306 app/src/ui/window/shortcuts.rs:408
+#: app/src/ui/add_account.rs:4288 app/src/ui/window/shortcuts.rs:408
 msgid "Link copied"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4423
-msgid "Sign in with {provider} in your browser"
-msgstr ""
-
 #: app/src/ui/add_account.rs:4428
-msgid ""
-"{provider}'s sign-in page is open in your browser. When you finish there, "
-"this window moves on."
-msgstr ""
-
-#: app/src/ui/add_account.rs:4435
-msgid "Penguin Mail stops waiting after ten minutes."
-msgstr ""
-
-#: app/src/ui/add_account.rs:4458
 msgid "Canceling…"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4522
+#: app/src/ui/add_account.rs:4492
 msgid "{account} is added"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4542
+#: app/src/ui/add_account.rs:4512
 msgid "{account} is ready"
 msgstr ""
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4677
+#: app/src/ui/add_account.rs:4647
 msgid "Go to Step {number}"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4764
+#: app/src/ui/add_account.rs:4734
 msgid "Looking up {domain}"
 msgstr ""
 
-#: app/src/ui/add_account.rs:4838
+#: app/src/ui/add_account.rs:4808
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -7116,10 +7102,24 @@ msgstr ""
 msgid "Open {provider}'s Settings"
 msgstr ""
 
-#: client/src/add_account/pages.rs:311
+#: client/src/add_account/pages.rs:349
 msgid ""
 "Signing in with your own Google client. Google's sign-in page is open in "
 "your browser. When you finish there, this window moves on."
+msgstr ""
+
+#: client/src/add_account/pages.rs:353 client/src/add_account/pages.rs:379
+msgid ""
+"{provider}'s sign-in page is open in your browser. When you finish there, "
+"this window moves on."
+msgstr ""
+
+#: client/src/add_account/pages.rs:360 client/src/add_account/pages.rs:376
+msgid "Sign in with {provider} in your browser"
+msgstr ""
+
+#: client/src/add_account/pages.rs:384
+msgid "Penguin Mail stops waiting after ten minutes."
 msgstr ""
 
 #: client/src/add_account/post.rs:67
@@ -15529,7 +15529,7 @@ msgstr ""
 msgid "That account is gone."
 msgstr ""
 
-#: ffi/src/setup.rs:568
+#: ffi/src/setup.rs:579
 msgid "Session"
 msgstr ""
 

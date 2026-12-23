@@ -284,6 +284,90 @@ struct AccountSetupTests {
         #expect(setup.failure == nil, "a failure goes unsaid on a sheet that is gone")
     }
 
+    // MARK: JMAP
+
+    /// The sheet on Fastmail's JMAP page.
+    func onFastmail(_ setup: AccountSetup) async throws -> PasswordPageData {
+        await setup.start(.tile(.fastmail))
+        setup.address = "dana@fastmail.com"
+        await setup.look()
+        guard case .password(let page) = setup.page else {
+            Issue.record("Fastmail's session is listed: \(setup.page)")
+            throw CancellationError()
+        }
+        return page
+    }
+
+    @Test func fastmailTakesATokenAndOffersImapAndItsPop3() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let jmap = try await onFastmail(setup)
+        #expect(jmap.fieldTitle == tr("API Token"))
+        #expect(jmap.token, "Fastmail takes a token alone, so the sign-in sends one")
+        #expect(jmap.asksDavPassword)
+        #expect(setup.browserOffer == nil, "the demo asks no server for its browser sign-in")
+        await setup.useImapInstead()
+        guard case .password(let imap) = setup.page else {
+            Issue.record("Use IMAP Instead shows the IMAP servers: \(setup.page)")
+            return
+        }
+        #expect(imap.fieldTitle == tr("App Password"))
+        #expect(imap.pop3Line == "Fastmail also offers POP3")
+        await setup.usePop3()
+        #expect(setup.page == .servers)
+        #expect(setup.server.protocol == .pop3)
+        #expect(setup.server.incoming.host == "pop.fastmail.com")
+        setup.back()
+        setup.back()
+        #expect(setup.page == .password(jmap), "Back returns to the session")
+    }
+
+    @Test func theBrowserLeadsAndAFailureComesBackToThePasswordPage() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        setup.browserOfferAsk = { _ in "Sign in on Fastmail's own page instead of making a token." }
+        let jmap = try await onFastmail(setup)
+        try await until("the browser offer") { setup.browserOffer != nil }
+        #expect(!setup.tokenOpen, "the token folds away behind the browser")
+        try await until("Sign In With Browser to be ready") { setup.canSignInWithBrowser }
+        await setup.signInWithBrowser()
+        #expect(setup.page == .password(jmap))
+        #expect(setup.failure?.body.contains("Demo mode cannot add real accounts") == true)
+        setup.openToken()
+        #expect(setup.tokenOpen)
+    }
+
+    @Test func cancelingAJmapBrowserWaitSaysCancelingUntilTheRunEnds() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        setup.browserOfferAsk = { _ in "Sign in on Fastmail's own page instead of making a token." }
+        let (ends, end) = AsyncStream<BrowserResult>.makeStream()
+        setup.jmapBrowserRun = { _, _ in
+            for await ended in ends { return ended }
+            return nil
+        }
+        let jmap = try await onFastmail(setup)
+        try await until("Sign In With Browser to be ready") { setup.canSignInWithBrowser }
+        let run = Task { await setup.signInWithBrowser() }
+        try await until("the waiting page") {
+            if case .browser = setup.page { true } else { false }
+        }
+        guard case .browser(let waiting) = setup.page else { return }
+        #expect(waiting.note == "Penguin Mail stops waiting after ten minutes.")
+        #expect(setup.timeLeft == "10:00 left" || setup.timeLeft == "9:59 left")
+        setup.cancelBrowser()
+        #expect(setup.canceling)
+        guard case .browser = setup.page else {
+            Issue.record("the page stays until the run ends: \(setup.page)")
+            return
+        }
+        end.yield(.nothing)
+        await run.value
+        #expect(setup.page == .password(jmap))
+        #expect(!setup.canceling)
+        #expect(setup.failure == nil)
+    }
+
     // MARK: The own Google project
 
     @Test func theSetupResumesWhereItStopped() async throws {

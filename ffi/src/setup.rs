@@ -206,7 +206,12 @@ pub struct PasswordPageData {
     pub asks_name: bool,
     /// A JMAP page may take a token in place of a password.
     pub offers_token: bool,
+    /// Whether the field takes a token, which the sign-in hands back.
+    pub token: bool,
     pub asks_dav_password: bool,
+    /// The IMAP servers discovery found beside a JMAP session, one step
+    /// away: the row's title and line.
+    pub imap_instead: Option<ServerRow>,
     pub stamp: StampData,
     pub provider: String,
 }
@@ -408,6 +413,8 @@ pub(crate) struct OpenSetup {
     microsoft: bool,
     hold: Option<Holding>,
     again: RefCell<Option<Account>>,
+    /// What the JMAP account signing in again kept from before.
+    again_jmap: Cell<pages::JmapAgain>,
     typed: RefCell<Option<Address>>,
     declined: RefCell<Option<Address>>,
     proposal: RefCell<Option<Proposal>>,
@@ -432,6 +439,7 @@ impl OpenSetup {
             microsoft,
             hold,
             again: RefCell::default(),
+            again_jmap: Cell::default(),
             typed: RefCell::default(),
             declined: RefCell::default(),
             proposal: RefCell::default(),
@@ -463,6 +471,7 @@ impl OpenSetup {
         };
         if !same {
             self.again.replace(None);
+            self.again_jmap.take();
         }
     }
 
@@ -551,13 +560,15 @@ fn password_page(page: pages::PasswordPage) -> PasswordPageData {
         pop3_line: page.pop3_line,
         asks_name: page.asks_name,
         offers_token: false,
+        token: false,
         asks_dav_password: false,
+        imap_instead: None,
         stamp: page.stamp.into(),
         provider: page.provider,
     }
 }
 
-fn jmap_page(page: pages::JmapPage) -> PasswordPageData {
+fn jmap_page(page: pages::JmapPage, token: bool) -> PasswordPageData {
     PasswordPageData {
         title: page.title,
         lede: page.lede,
@@ -572,7 +583,11 @@ fn jmap_page(page: pages::JmapPage) -> PasswordPageData {
         pop3_line: None,
         asks_name: page.asks_name,
         offers_token: page.offers_token_switch,
+        token,
         asks_dav_password: page.asks_dav_password,
+        imap_instead: page
+            .imap_instead
+            .map(|(title, line)| ServerRow { title, line }),
         stamp: page.stamp.into(),
         provider: page.provider,
     }
@@ -592,13 +607,19 @@ impl OpenSetup {
     fn show_jmap(&self, proposal: JmapProposal, token: bool) -> PasswordPageData {
         let typed = self.typed.borrow().clone();
         let again = self.again.borrow().clone();
-        let page = jmap_page(pages::jmap(
-            &proposal,
-            typed.as_ref(),
-            token || proposal.token,
-            again.as_ref(),
-            false,
-        ));
+        // A server that takes nothing but a token shows no switch, so its
+        // field is a token whatever the switch said.
+        let token = token || proposal.token || add_account::token_only(&proposal);
+        let page = jmap_page(
+            pages::jmap(
+                &proposal,
+                typed.as_ref(),
+                token,
+                again.as_ref(),
+                self.again_jmap.get(),
+            ),
+            token,
+        );
         self.proposal.replace(None);
         self.jmap.replace(Some(proposal));
         page
@@ -831,6 +852,83 @@ impl SetupHandle {
             .await
     }
 
+    /// Use IMAP Instead: the password page for the IMAP servers discovery
+    /// found beside the JMAP session. None when it found none.
+    pub async fn use_imap_instead(&self) -> Result<Option<PasswordPageData>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(
+                move |owned| -> LocalBoxFuture<'static, Option<PasswordPageData>> {
+                    Box::pin(async move {
+                        let setup = owned.setups.borrow().get(&key).cloned()?;
+                        let imap = setup.jmap.borrow().as_ref()?.imap.clone()?;
+                        Some(setup.show_password(*imap))
+                    })
+                },
+            )
+            .await
+    }
+
+    /// Server Settings with POP3 picked, for the POP3 server the password
+    /// page offers. None when it offers none.
+    pub async fn pop3_settings(&self) -> Result<Option<ServerForm>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(
+                move |owned| -> LocalBoxFuture<'static, Option<ServerForm>> {
+                    Box::pin(async move {
+                        let setup = owned.setups.borrow().get(&key).cloned()?;
+                        setup.pop3_form()
+                    })
+                },
+            )
+            .await
+    }
+
+    /// Whether the JMAP session on show takes a sign-in on its own page:
+    /// the line under Sign In With Browser when it does. None when it does
+    /// not, or the page moved on while the server answered.
+    pub async fn jmap_browser_offer(&self) -> Result<Option<String>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, Option<String>> {
+                Box::pin(async move {
+                    let setup = owned.setups.borrow().get(&key).cloned()?;
+                    let proposal = setup.jmap.borrow().clone()?;
+                    let ready = owned
+                        .core
+                        .jmap_browser_ready(add_account::jmap_browser(&proposal))
+                        .await;
+                    let showing = setup
+                        .jmap
+                        .borrow()
+                        .as_ref()
+                        .is_some_and(|held| held.session_url == proposal.session_url);
+                    (ready && showing).then(|| add_account::browser_line(&proposal))
+                })
+            })
+            .await
+    }
+
+    /// Whether Sign In With Browser can go: the person said yes to a
+    /// session outside their domain, and nothing else is running.
+    pub async fn jmap_browser_ready(&self, confirmed: bool) -> Result<bool, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return false;
+                    };
+                    let jmap = setup.jmap.borrow().clone();
+                    jmap.is_some_and(|jmap| {
+                        add_account::can_sign_in_jmap_browser(&jmap, confirmed, false)
+                    })
+                })
+            })
+            .await
+    }
+
     /// The person's answer to a certificate question.
     pub fn answer_certificate(&self, ask: u64, accept: bool) {
         let key = self.key;
@@ -982,7 +1080,7 @@ async fn again(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, id: i64) -> Option<Look
     let saved = owned
         .core
         .read(move |c| {
-            if let Some(saved) = mailrs_store::jmap::load(c, account_id)? {
+            if let Some(saved) = pages::saved_jmap(c, account_id)? {
                 return Ok(Err(saved));
             }
             if let Some(servers) = mailrs_store::servers::load(c, account_id)? {
@@ -997,9 +1095,12 @@ async fn again(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, id: i64) -> Option<Look
         .await
         .ok()?;
     Some(match saved {
-        Err(saved) => LookedUp::Password {
-            page: setup.show_jmap(add_account::saved_jmap(&account, &saved), false),
-        },
+        Err((saved, kept)) => {
+            setup.again_jmap.set(kept);
+            LookedUp::Password {
+                page: setup.show_jmap(add_account::saved_jmap(&account, &saved), false),
+            }
+        }
         Ok(Some(kept)) => {
             let outgoing = owned
                 .core
@@ -1256,6 +1357,7 @@ impl OpenSetup {
     /// servers on the password page, or a guess for the address typed.
     fn server_form(&self, smtp_secret: &str) -> Option<ServerForm> {
         let address = self.typed.borrow().clone()?;
+        let proposal = self.proposal.borrow().clone();
         if let Some(jmap) = self.jmap.borrow().as_ref() {
             let blank = mailrs_discover::Server {
                 host: jmap.session_url.clone(),
@@ -1273,17 +1375,19 @@ impl OpenSetup {
                 days: add_account::DEFAULT_DAYS,
             });
         }
-        let proposal = self
-            .proposal
-            .borrow()
-            .clone()
-            .unwrap_or_else(|| add_account::guess(&address));
+        let proposal = proposal.unwrap_or_else(|| add_account::guess(&address));
+        Some(Self::proposal_form(&proposal, smtp_secret))
+    }
+
+    /// Server Settings for `proposal`, with the outgoing password typed
+    /// when the server takes one of its own.
+    fn proposal_form(proposal: &Proposal, smtp_secret: &str) -> ServerForm {
         let smtp_user = proposal
             .smtp_user
             .as_deref()
             .filter(|user| Some(*user) != proposal.incoming_user.as_deref());
         let (removal, days) = add_account::removal_of(proposal.pop3_remove.unwrap_or_default());
-        Some(ServerForm {
+        ServerForm {
             protocol: match proposal.protocol {
                 Protocol::Imap => ProtocolKind::Imap,
                 Protocol::Pop3 => ProtocolKind::Pop3,
@@ -1296,7 +1400,14 @@ impl OpenSetup {
             },
             removal: removal_row(removal),
             days,
-        })
+        }
+    }
+
+    /// Server Settings with POP3 picked, for the POP3 server discovery
+    /// found beside the IMAP one on the password page.
+    fn pop3_form(&self) -> Option<ServerForm> {
+        let proposal = self.proposal.borrow().as_ref().and_then(add_account::as_pop3)?;
+        Some(Self::proposal_form(&proposal, ""))
     }
 
     /// `form` after `change`, as the GTK rows move: ports follow the
