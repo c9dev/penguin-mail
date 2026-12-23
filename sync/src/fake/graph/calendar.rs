@@ -290,7 +290,7 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         .is_some_and(|id| s.events.contains_key(id))
     {
         return Err(GraphError::Http {
-            status: 400,
+            status: if s.duplicate_conflicts { 409 } else { 400 },
             code: "ErrorDuplicateTransactionId".into(),
             message: "A transaction with this id already ran.".into(),
         });

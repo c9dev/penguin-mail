@@ -235,6 +235,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A calendar change the server fails on for hours no longer holds back every later change. Penguin Mail gives up on that one and tells you.
 - Moving a message on an IMAP account no longer goes wrong when the connection drops and the folder already holds another copy.
 - A Remind Me for a conversation that was deleted for good goes away two weeks after its time.
+- An Outlook event saved over a poor connection no longer says it has no Teams meeting when it has one.
 - When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)
