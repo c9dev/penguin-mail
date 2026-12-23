@@ -5950,11 +5950,12 @@ fn arranged_room(
     let columns = columns.downgrade();
     let conversation = Rc::downgrade(conversation);
     let apply = move |arranged: room::Arrangement| {
-        if let Some(conversation) = conversation.upgrade() {
-            conversation.set_compact(arranged.bar_compact);
-        }
         if let Some(columns) = columns.upgrade() {
             columns.set_collapsed(arranged.columns_fold);
+        }
+        // After the columns: folded, the bar also has a Back button to fit.
+        if let Some(conversation) = conversation.upgrade() {
+            conversation.set_compact(arranged.bar_compact);
         }
         if let Some(split) = split_weak.upgrade()
             && split.is_collapsed() != arranged.mailboxes_fold

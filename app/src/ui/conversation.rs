@@ -2735,6 +2735,20 @@ pub(crate) fn check_custom_theme_accent() {
     );
 }
 
+/// The window decides from this width whether the bar goes compact, so a
+/// compact bar that asked for less would come back in full at once.
+#[cfg(test)]
+pub(crate) fn check_compact_bar_asks_for_all_its_buttons() {
+    let view = ConversationView::new(|_| {});
+    view.apply_toolbar(Holds::Message);
+    let short = || crate::ui::header_least(&view.header).0;
+    let (full, asked) = (short(), view.least_width().0);
+    view.compact.set(true);
+    view.apply_toolbar(Holds::Message);
+    assert!(short() < full, "the compact bar is shorter");
+    assert_eq!(view.least_width().0, asked);
+}
+
 /// How soon after a redraw a page that crashes again stays as it is.
 const CRASH_REDRAW_GAP: std::time::Duration = std::time::Duration::from_secs(5);
 

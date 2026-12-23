@@ -188,6 +188,9 @@ mod imp {
             };
             self.width.set(width);
             self.decide(true);
+            // What was just applied can change what the panes need, such as
+            // a bar whose label grew while it was short.
+            self.decide(false);
             let (min, _, _, _) = child.measure(gtk::Orientation::Horizontal, height);
             child.allocate(width.max(min), height, baseline, None);
         }
