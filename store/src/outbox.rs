@@ -362,8 +362,8 @@ pub fn claim(
 }
 
 /// Keeps the claim on the message `id` for another stretch, for a try that
-/// is still running. A claim that has lapsed and been taken is not
-/// touched.
+/// is still running. It does not check whose claim it is: the caller keeps
+/// anyone else from taking the row while its try runs.
 pub fn renew(conn: &Connection, id: i64, now: EpochMillis) -> Result<()> {
     conn.execute(
         "UPDATE outbox_claims SET claimed_at = ?2 WHERE id = ?1",

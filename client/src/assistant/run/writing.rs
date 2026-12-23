@@ -883,6 +883,11 @@ impl<A: Accounts> Tools<A> {
             ),
             &lines,
         );
+        let waiting = Target {
+            account_id: account.id,
+            thread_id: stored.thread_id.clone(),
+            message_id: Some(message_id.clone()),
+        };
         Ok(Plan::ask(question, async move {
             let key = stored.thread_id.clone();
             let thread = self
@@ -907,6 +912,18 @@ impl<A: Accounts> Tools<A> {
             draft.draft_id = Some(draft_id);
             draft.thread_id = (thread.len() > 1).then_some(stored.thread_id.clone());
             let missing = self.apply(&mut draft, edits).await?;
+            // Saving a signed or encrypted draft takes its message out of
+            // Send Later, so it would quietly never go out.
+            if draft.sign || draft.encrypt {
+                let outbox = self.outbox();
+                if !self
+                    .call(async move { outbox.named(&[waiting]).await })
+                    .await?
+                    .is_empty()
+                {
+                    return Err("That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.".into());
+                }
+            }
             self.effects.save_draft(draft.clone()).await?;
             let mut result = json!({
                 "saved": true,

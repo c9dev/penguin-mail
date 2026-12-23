@@ -1109,10 +1109,10 @@ impl<A: Accounts> Outbox<A> {
                     }
                 },
             };
-            // A message Gmail never had goes to Drafts now, so cancelling
-            // does not throw away the only copy.
-            if item.draft_id.is_none()
-                && let Err(err) = self.save_draft(&item).await
+            // The words the row holds go to Drafts now, over any older
+            // autosave, so cancelling does not throw away the only copy.
+            if item.raw.is_some()
+                && let Err(err) = self.while_claimed(item.id, self.save_draft(&item)).await
             {
                 tracing::info!(error = %err, "could not save a cancelled message to Drafts");
                 // Let go, so the caller that reopens it can delete the row.
@@ -1183,8 +1183,7 @@ impl<A: Accounts> Outbox<A> {
                 let Some(here) = self.cancel_held(item, &mut cancelled).await? else {
                     continue;
                 };
-                if let Err(err) = self.save_draft(&here).await {
-                    tracing::info!(error = %err, "could not put a message the server never held in Drafts");
+                if !self.move_to_drafts(here).await? {
                     left.unsaved.push(subject);
                 }
                 continue;
@@ -1194,21 +1193,49 @@ impl<A: Accounts> Outbox<A> {
                 left.unsaved.push(subject);
                 continue;
             };
-            // A draft already holds the bytes of a message Gmail or IMAP
-            // keeps as one.
-            if item.draft_id.is_none()
-                && item.raw.is_some()
-                && let Err(err) = self.save_draft(&item).await
-            {
-                tracing::info!(error = %err, "could not save an unsent message to Drafts");
+            if !self.move_to_drafts(item).await? {
                 left.unsaved.push(subject);
             }
-            self.release(item.id).await?;
         }
         left.held += cancelled.still_held + cancelled.unconfirmed;
         left.unsaved
             .extend(cancelled.unsaved.iter().map(|m| m.subject.clone()));
         Ok(left)
+    }
+
+    /// Saves the words the claimed row `item` holds to Drafts, over any
+    /// older autosave, and leaves the row naming that draft: the person may
+    /// keep the account, and then the draft is what a later send sends and a
+    /// second removal finds. `false` when they could not be saved.
+    async fn move_to_drafts(&self, mut item: Queued) -> Result<bool, SyncError> {
+        if item.raw.is_none() {
+            self.release(item.id).await?;
+            return Ok(true);
+        }
+        // An earlier try whose answer was lost may have sent it. Such a row
+        // keeps its words, so the next pass finds it in Sent.
+        if item.attempts > 0
+            && let Some(sync) = self.accounts.account(item.account_id)
+            && self.went_out(&sync, &item).await
+        {
+            self.release(item.id).await?;
+            return Ok(true);
+        }
+        match self.while_claimed(item.id, self.save_draft(&item)).await {
+            Ok(saved) => {
+                item.draft_id = Some(saved.draft_id);
+                item.message_id = Some(saved.message_id);
+                item.thread_id = Some(saved.thread_id);
+                item.raw = None;
+                self.store(&item).await?;
+                Ok(true)
+            }
+            Err(err) => {
+                tracing::info!(error = %err, "could not save an unsent message to Drafts");
+                self.release(item.id).await?;
+                Ok(false)
+            }
+        }
     }
 
     /// The waiting messages, in Send Later and the Outbox alike, that the

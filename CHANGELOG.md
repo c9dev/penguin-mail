@@ -14,7 +14,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
 - Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
-- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
+- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 173 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
 - Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
 
 ### Improved
@@ -27,6 +27,19 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- IMAP accounts on servers that number mail by the clock, such as Coremail, no longer hang and go offline after the first sync, for folders of up to 50,000 messages.
+- Quit works again after you save a contact. The app used to ask itself about the closed form without end.
+- Archive and Delete reach the conversation on screen when you move away from it and straight back.
+- A reply quotes indented code, such as a command or a Windows path, without adding backslashes.
+- The note that a reply goes to another address also shows when only a second reply address is elsewhere.
+- Escape while rules run no longer closes a rule you opened since, or hides the run's Undo.
+- A step typed for a task but not entered yet stays when you change the task, and is added when you close it.
+- Undoing a change to a repeating task's date keeps the day of the month it repeats on.
+- An account that stopped syncing through Online Accounts shows a card over the list again, not only the bell.
+- The first screen of the snap says again when the keyring is not connected.
+- The assistant no longer takes a signed or encrypted message out of Send Later without saying so, and can rename an event that has no length.
+- A VS Code theme with a comment after its last entry imports.
+- Notifications on Linux name the app "Penguin Mail" on desktops that show the name they are sent, such as niri with DankMaterialShell. They used to show `io.github.c9dev.PenguinMail`.
 - A signature copied from another mail app or a web page keeps its table, colors and logo when you paste it into Preferences. Before, only the words, bold and links stayed. HTML copied from an editor that colors its text now pastes as it is too.
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - The assistant's questions show everything they are about. A long question scrolls instead of stopping after a few lines, a tool from another program shows each of its fields in full, and an automatic reply, a template, a calendar event, a new draft text and the conversations you are about to delete forever show their whole text or their subjects. A character that cannot be seen, such as a zero byte, shows as a mark instead of hiding the rest.
@@ -231,6 +244,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
 - The message list no longer wakes the computer at every frame while the window sits idle.
 - The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
+- Removing an account, or using Cancel Send, saves the last words you typed to Drafts, not an older save of the message.
+- If you call off removing an account, a message already saved to Drafts is sent from that draft, and trying again makes no second copy.
+- A calendar change the server fails on for hours no longer holds back every later change. Penguin Mail gives up on that one and tells you.
+- Moving a message on an IMAP account no longer goes wrong when the connection drops and the folder already holds another copy.
+- A Remind Me for a conversation that was deleted for good goes away two weeks after its time.
+- An Outlook event saved over a poor connection no longer says it has no Teams meeting when it has one.
+- When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)
 

@@ -276,8 +276,10 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// A move that was cut off, tried again. What reached `to` is found by
     /// Message-ID and is not copied a second time: a server without MOVE
     /// only has its mark and expunge finished, and the rest moves as new.
-    /// shortcut: a message without a Message-ID cannot be told from one
-    /// never copied, so it is moved again; fix when such mail matters.
+    /// With MOVE, a message still in the source has not moved, whatever
+    /// `to` holds under its Message-ID.
+    /// shortcut: without MOVE, a message without a Message-ID cannot be told
+    /// from one never copied, so it is moved again; fix when such mail matters.
     async fn resume_move(
         &self,
         run: &[Location],
@@ -297,7 +299,18 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             });
             error
         };
-        let mut relocated = match self.find_moved(run, &names, to).await {
+        let left = match capabilities.moves {
+            true => match self.still_in_place(run).await {
+                Ok(there) => run
+                    .iter()
+                    .filter(|at| !there.contains(&at.uid))
+                    .cloned()
+                    .collect(),
+                Err(error) => return Err(again(error, names)),
+            },
+            false => run.to_vec(),
+        };
+        let mut relocated = match self.find_moved(&left, &names, to).await {
             Ok(found) => found,
             Err(error) => return Err(again(error, names)),
         };
@@ -324,12 +337,33 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 return Err(again(error, names));
             }
         }
+        // A message that left and was not found is not there to move again.
+        let rest: Vec<Location> = rest
+            .into_iter()
+            .filter(|at| !capabilities.moves || !left.contains(at))
+            .cloned()
+            .collect();
         if !rest.is_empty() {
-            let rest: Vec<Location> = rest.into_iter().cloned().collect();
             let uids = UidSet::from_uids(rest.iter().map(|at| at.uid));
             relocated.extend(self.move_run(from, &rest, &uids, to, capabilities).await?);
         }
         Ok(relocated)
+    }
+
+    /// The UIDs of `run` its mailbox still holds.
+    async fn still_in_place(&self, run: &[Location]) -> Result<Vec<u32>, BackendError> {
+        let Some(first) = run.first() else {
+            return Ok(Vec::new());
+        };
+        // After a UIDVALIDITY change the same UIDs name other messages.
+        if self.select(&first.mailbox, None).await?.uidvalidity != first.uidvalidity {
+            return Err(BackendError::NotFound);
+        }
+        let uids = UidSet::from_uids(run.iter().map(|at| at.uid));
+        Ok(self
+            .api
+            .search(&first.mailbox, &format!("UID {uids}"))
+            .await?)
     }
 
     /// The Message-IDs recorded for `run` when an earlier try moved it to

@@ -21,7 +21,7 @@ use mailrs_imap::{Capabilities, FlagsOf, ImapError, Selected, Since, UidSet};
 
 use super::keywords::{flag_changes, is_deleted, keywords_of};
 use super::state::{ImapState, Kept};
-use super::window::{window_keys, windows};
+use super::window::window_keys;
 use super::{Imap, ImapApi, Submit};
 use crate::BackendError;
 use crate::services::{Changes, KeywordsOf, KeywordsPage, MailBackend, RemoteChange, SyncState};
@@ -376,7 +376,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         modseq: u64,
         changes: &mut Vec<RemoteChange>,
     ) -> Result<Option<RangeInclusive<u32>>, BackendError> {
-        for window in windows(met.0, met.1) {
+        for window in self.spans(look.mailbox, met.0, met.1) {
             let uids = UidSet::range(*window.start(), *window.end());
             match self.api.flags(look.mailbox, &uids, Some(modseq)).await {
                 Ok(flags) => look.flags(&flags, changes),
@@ -387,8 +387,8 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         Ok(None)
     }
 
-    /// The keywords of the window's messages in `mailbox` in the lowest
-    /// [`WINDOW`](super::window::WINDOW) UIDs of `uids`, as they stand now,
+    /// The keywords of the window's messages in `mailbox` in the first of
+    /// the [`spans`](Self::spans) `uids` is asked about in, as they stand now,
     /// for the engine to compare with the store's. A mailbox whose UIDs no
     /// longer belong to `uidvalidity` answers nothing; the next look
     /// reports it renumbered.
@@ -398,12 +398,13 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         uidvalidity: u32,
         uids: RangeInclusive<u32>,
     ) -> Result<KeywordsPage, BackendError> {
-        let Some(window) = windows(*uids.start(), *uids.end()).next() else {
-            return Ok(KeywordsPage::default());
-        };
         if self.select(mailbox, None).await?.uidvalidity != uidvalidity {
             return Ok(KeywordsPage::default());
         }
+        let spans = self.spans(mailbox, *uids.start(), *uids.end());
+        let Some(window) = spans.into_iter().next() else {
+            return Ok(KeywordsPage::default());
+        };
         let keys = window_keys(
             mailbox,
             self.settings.window_days,

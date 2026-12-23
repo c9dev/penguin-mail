@@ -32,10 +32,10 @@ pub fn empty_line(place: RulesPlace, provider: &str) -> String {
 }
 
 /// Why Run Rule Now is not offered for `rule`, in words, or `None` when it
-/// can run.
-pub fn why_not_run(rule: &Filter) -> Option<String> {
+/// can run. `gmail` says the rule is Gmail's own.
+pub fn why_not_run(rule: &Filter, gmail: bool) -> Option<String> {
     use mailrs_sync::rules::run_now::{Unavailable, unavailable};
-    Some(match unavailable(rule)? {
+    Some(match unavailable(rule, gmail)? {
         Unavailable::Off => gettext("This rule is turned off."),
         Unavailable::Unreadable => gettext(
             "Penguin Mail cannot read all of this rule, or it is turned off, so it cannot run it.",

@@ -89,7 +89,8 @@ pub fn classify(status: u16, code: &str, message: &str) -> GraphError {
             code: code.to_string(),
         },
         404 => GraphError::NotFound,
-        409 => GraphError::Conflict,
+        // Its code tells a create that already went through from a clash.
+        409 if lower != "errorduplicatetransactionid" => GraphError::Conflict,
         412 => GraphError::PreconditionFailed,
         429 | 503 => GraphError::Throttled { retry_after: None },
         _ => GraphError::Http {
@@ -125,6 +126,10 @@ mod tests {
         assert!(matches!(
             classify(412, "ErrorIrresolvableConflict", ""),
             GraphError::PreconditionFailed
+        ));
+        assert!(matches!(
+            classify(409, "ErrorDuplicateTransactionId", ""),
+            GraphError::Http { status: 409, .. }
         ));
         assert!(matches!(
             classify(409, "ErrorItemAlreadyExists", ""),

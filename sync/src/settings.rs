@@ -117,6 +117,8 @@ pub struct RuleList {
     /// Blocks the server holds that nobody here wrote, shown read-only.
     pub elsewhere: Vec<String>,
     pub place: RulesPlace,
+    /// The rules are Gmail's own, which reads their words its own way.
+    pub gmail: bool,
     /// The rules that run on this computer beside the server's, by id.
     pub here: Vec<String>,
     /// The server is not answering: the list is the last one read, with
@@ -198,6 +200,7 @@ impl<A: Accounts> AccountSettings<A> {
                     rules: filters,
                     elsewhere,
                     place: rules.place(),
+                    gmail: matches!(rules, AnyRules::Google(_)),
                     here,
                     waiting: false,
                 };
@@ -211,6 +214,7 @@ impl<A: Accounts> AccountSettings<A> {
                     rules: Vec::new(),
                     elsewhere: Vec::new(),
                     place: rules.place(),
+                    gmail: matches!(rules, AnyRules::Google(_)),
                     here: Vec::new(),
                     waiting: true,
                 });
