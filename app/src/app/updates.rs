@@ -198,7 +198,8 @@ impl App {
                             .await
                             .map_err(fetch_failed)?;
                         let sum =
-                            install::verify(&package, &sums, &package_name).map_err(failed)?;
+                            signature::verify(&package, &sums, &package_name)
+                                .map_err(failed)?;
                         install::run(&method, version, &package, &sum, &work).await
                     }
                     .await;

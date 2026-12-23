@@ -106,6 +106,11 @@ pub fn tarball_name(version: &Version) -> String {
     format!("penguin-mail-{version}-{TARBALL_ARCH}")
 }
 
+/// The name of the SwiftUI app's notarized zip.
+pub(super) fn mac_zip_name(version: &Version) -> String {
+    format!("penguin-mail-{version}-macos-{MAC_ARCH}.zip")
+}
+
 /// The package this install method needs from a release, the sums to check
 /// it by, and their signature. A release missing the package or the sums
 /// offers nothing.
@@ -118,10 +123,10 @@ pub fn pick<'a>(release: &'a Release, method: &Method) -> Option<Download<'a>> {
         Method::WindowsInstaller => format!("penguin-mail-{v}-setup.exe"),
         Method::MacApp => {
             // A build without Apple's certificates says so in its name.
-            let signed = format!("penguin-mail-{v}-macos-{MAC_ARCH}.zip");
+            let signed = mac_zip_name(&v);
             match find(&signed) {
                 Some(_) => signed,
-                None => format!("penguin-mail-{v}-macos-{MAC_ARCH}-unsigned.zip"),
+                None => signed.replace(".zip", "-unsigned.zip"),
             }
         }
     };

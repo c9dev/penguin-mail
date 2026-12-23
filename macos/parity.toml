@@ -83,21 +83,12 @@ linux_only = [
 ]
 
 [files."app/src/ui/about.rs"]
-why = "mac_has: About Penguin Mail is a window (About/AboutView.swift); linux_only: installing an update in the app and its log, and the Credits dialog for GTK icon sets, which the Mac does not draw (docs/macos-native.md lists the install as Linux only; the Mac's About has the check in its own words)."
+why = "mac_has: About Penguin Mail is a window (About/AboutView.swift); linux_only: the Credits dialog for GTK icon sets, which the Mac does not draw."
 linux_only = [
-    "Could not reach GitHub. Check your connection and try again.",
     "Credits",
     "Icon Sets",
     "Icon sets and their licenses",
-    "Install {version}",
-    "Installing version {version}",
-    "Installing…",
     "Penguin Mail can draw its icons in these sets, each used under its own license.",
-    "Restart to Update",
-    "Show Log",
-    "The update to {version} failed",
-    "Version {version} is available",
-    "Version {version} is installed",
 ]
 
 [files."app/src/ui/add_account.rs"]
@@ -756,24 +747,16 @@ mac_has = [
 ]
 
 [files."app/src/update/mod.rs"]
-why = "linux_only: installing an update in the app, listed as Linux only in docs/macos-native.md."
+why = "linux_only: the update banner above the panes and the words about the tray; the Mac's About window has the steps (docs/macos-native.md)."
 linux_only = [
     "Install",
     "Install it now, or later from the tray.",
     "Installing Penguin Mail {version}",
-    "Installing Update…",
-    "Restart to Update",
-    "Restart to finish updating",
-    "Show Log",
-    "Show Update Log",
-    "The update to {version} failed",
 ]
 
 [files."app/src/update/signature.rs"]
-why = "linux_only: the signature check before an update is installed."
+why = "linux_only: what gpgv and gpg can go wrong with; the Mac checks the signature itself (client/src/update/signature.rs)."
 linux_only = [
     "Checking the release's signature needs gpgv or gpg, and neither is installed.",
     "Penguin Mail could not check the release's signature: {reason}",
-    "This release has no signature, so Penguin Mail will not install it.",
-    "This release is not signed with Penguin Mail's key, so Penguin Mail will not install it.",
 ]

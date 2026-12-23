@@ -1,0 +1,580 @@
+//! Putting a new release of the SwiftUI app in this one's place.
+//!
+//! [`Site::prepare`] downloads the release into a folder beside the app,
+//! and refuses it unless the project's key signed its checksum and the app
+//! inside is the right one. Nothing the person runs changes until they
+//! restart. Then the app quits the usual way, [`Site::swap`] exchanges the
+//! two apps in one step, and [`Site::reopen`] leaves a small script that
+//! opens the new one once this process has ended. The old app waits in the
+//! folder until the new one is up, and comes back if it never is.
+//!
+//! The exchange waits for the quit because macOS checks a running app's
+//! signature against its files, and the keychain turns away an app whose
+//! files changed under it.
+
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use mailrs_domain::translate::gettext;
+
+use super::version::{self, Method, Release, Version};
+use super::{github, signature};
+
+const APP: &str = "Penguin Mail.app";
+const PROGRAM: &str = "Contents/MacOS/PenguinMailApp";
+
+/// The folder beside the app that holds the update, hidden in the Finder.
+/// It is on the app's own disk, so the exchange moves no bytes, and making
+/// it shows that this person may change the app at all.
+const STAGE: &str = ".Penguin Mail update";
+
+/// In the stage: the version it holds, and the same file renamed once that
+/// version did not go in.
+const HOLDS: &str = "version";
+const FAILED: &str = "failed";
+
+/// Where this copy of the app is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Site {
+    app: PathBuf,
+}
+
+impl Site {
+    /// The site of the running app, or `None` outside a bundle.
+    pub fn of_this_copy() -> Option<Site> {
+        let exe = crate::exe::path().ok()?;
+        let app = exe.ancestors().nth(3)?;
+        (app.join(PROGRAM) == exe).then(|| Site::at(app))
+    }
+
+    fn at(app: &Path) -> Site {
+        Site { app: app.into() }
+    }
+
+    fn stage(&self) -> PathBuf {
+        self.app.with_file_name(STAGE)
+    }
+
+    /// Downloads `release`, checks it and unpacks it beside the app. An
+    /// error says why in words for the person, and leaves nothing behind.
+    pub async fn prepare(&self, client: &github::Client, release: &Release) -> Result<(), String> {
+        self.prepare_with(client, release, signature::RELEASE_KEY)
+            .await
+    }
+
+    async fn prepare_with(
+        &self,
+        client: &github::Client,
+        release: &Release,
+        key: &[u8],
+    ) -> Result<(), String> {
+        let done = self.fetch_and_check(client, release, key).await;
+        if done.is_err() {
+            let _ = tokio::fs::remove_dir_all(self.stage()).await;
+        }
+        done
+    }
+
+    async fn fetch_and_check(
+        &self,
+        client: &github::Client,
+        release: &Release,
+        key: &[u8],
+    ) -> Result<(), String> {
+        let files = version::pick(release, &Method::MacApp)
+            .ok_or_else(|| gettext("This release has no app for this Mac."))?;
+        let stage = self.stage();
+        make_stage(&stage).map_err(|err| {
+            tracing::warn!(error = %err, "could not make the update's folder");
+            gettext(
+                "Penguin Mail cannot change the folder it is in. Download the release from its page instead.",
+            )
+        })?;
+        // The sums count only once the project's key has signed them, and
+        // the zip only once it matches them, so both checks come before
+        // anything is unpacked.
+        let words = |err: anyhow::Error| err.to_string();
+        let sums = github::text(client, files.sums).await.map_err(words)?;
+        let by = files.signature.ok_or_else(signature::unsigned_words)?;
+        let by = github::text(client, by).await.map_err(words)?;
+        if !signature::signed(sums.as_bytes(), &by, key) {
+            return Err(signature::not_ours_words());
+        }
+        let zip = stage.join("download.zip");
+        github::download(client, files.package, &zip)
+            .await
+            .map_err(words)?;
+        let (name, version) = (files.package.name.clone(), release.version);
+        let checked = tokio::task::spawn_blocking(move || {
+            signature::verify(&zip, &sums, &name)?;
+            unpack(&zip, &stage)?;
+            std::fs::remove_file(&zip).map_err(|err| err.to_string())?;
+            check_app(&stage.join(APP), version)?;
+            std::fs::write(stage.join(HOLDS), version.to_string()).map_err(|err| err.to_string())
+        });
+        checked.await.map_err(|err| err.to_string())?
+    }
+
+    /// Removes what the last update left, and says which version did not go
+    /// in when one did not. The script in [`Site::reopen`] takes the old
+    /// app's going for the sign that the new one is up, so only an app that
+    /// has started calls this.
+    pub fn clear(&self) -> Option<Version> {
+        let stage = self.stage();
+        let failed = std::fs::read_to_string(stage.join(FAILED)).ok();
+        match std::fs::remove_dir_all(&stage) {
+            Err(err) if err.kind() != io::ErrorKind::NotFound => {
+                tracing::info!(error = %err, "could not remove an old update");
+            }
+            _ => {}
+        }
+        failed.and_then(|version| Version::parse(version.trim()))
+    }
+
+    /// Exchanges the app and the one [`Site::prepare`] checked. On an error
+    /// the app is where it was, and the next start says the update failed.
+    pub fn swap(&self) -> io::Result<()> {
+        let stage = self.stage();
+        if !stage.join(HOLDS).is_file() {
+            return Err(io::Error::other("no update was prepared"));
+        }
+        let swapped = exchange(&stage.join(APP), &self.app);
+        if swapped.is_err() {
+            let _ = std::fs::rename(stage.join(HOLDS), stage.join(FAILED));
+        }
+        swapped
+    }
+
+    /// Starts the script that opens the app with `arguments` once the
+    /// process `pid` has ended, and puts the old app back if the new one
+    /// does not come up.
+    pub fn reopen(&self, pid: u32, arguments: &[String]) -> io::Result<()> {
+        self.script(pid, "/usr/bin/open", arguments).spawn().map(drop)
+    }
+
+    fn script(&self, pid: u32, opener: &str, arguments: &[String]) -> Command {
+        let mut command = Command::new("/bin/sh");
+        command
+            .args(["-c", REOPEN, "sh"])
+            .arg(pid.to_string())
+            .arg(&self.app)
+            .arg(self.stage())
+            .arg(opener)
+            .args(arguments)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        // A group of its own, so nothing that ends this app's group ends it.
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(&mut command, 0);
+        command
+    }
+}
+
+/// `$1` is the process to wait for, `$2` the app, `$3` the stage and `$4`
+/// what opens an app; the rest goes to the app. Paths are only ever quoted
+/// arguments. The new app clears the stage as it starts, which takes the
+/// old app away and ends the watch. A new app that ran and ended before
+/// that, or did not run within a minute, has failed.
+const REOPEN: &str = r#"
+pid=$1 app=$2 stage=$3 opener=$4
+shift 4
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+old="$stage/Penguin Mail.app"
+while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
+"$opener" "$app" --args "$@"
+[ -e "$stage/failed" ] && exit 0
+ran=
+tries=0
+while [ "$tries" -lt 120 ]; do
+    [ -d "$old" ] || exit 0
+    if ps -axww -o comm= | grep -Fxq "$app/Contents/MacOS/PenguinMailApp"; then
+        ran=1
+    elif [ -n "$ran" ]; then
+        break
+    fi
+    tries=$((tries + 1))
+    sleep 0.5
+done
+if [ -n "$ran" ] && [ "$tries" -ge 120 ]; then exit 0; fi
+[ -d "$old" ] || exit 0
+mkdir -p "$stage/new" && mv "$app" "$stage/new/" || exit 1
+mv "$old" "$app" || { mv "$stage/new/${app##*/}" "$app"; exit 1; }
+mv "$stage/version" "$stage/failed"
+"$opener" "$app" --args "$@"
+"#;
+
+/// An empty stage only this person can read.
+fn make_stage(stage: &Path) -> io::Result<()> {
+    match std::fs::remove_dir_all(stage) {
+        Err(err) if err.kind() != io::ErrorKind::NotFound => return Err(err),
+        _ => {}
+    }
+    let mut folder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o700);
+    folder.create(stage)
+}
+
+/// Runs one of the system's own programs and gives what it printed.
+fn system(program: &str, arguments: &[&std::ffi::OsStr]) -> Result<String, String> {
+    let out = Command::new(program)
+        .args(arguments)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|err| format!("{program}: {err}"))?;
+    if !out.status.success() {
+        let said = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        return Err(format!("{program}: {said}"));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+fn unpack(zip: &Path, stage: &Path) -> Result<(), String> {
+    let arguments = ["-x".as_ref(), "-k".as_ref(), zip.as_os_str(), stage.as_os_str()];
+    system("/usr/bin/ditto", &arguments).map(drop)
+}
+
+/// Whether `app` is the SwiftUI Penguin Mail of `version`, whole, and runs
+/// on this Mac.
+fn check_app(app: &Path, version: Version) -> Result<(), String> {
+    let refuse = |why: String| {
+        tracing::warn!(reason = %why, "the downloaded app is not one to install");
+        gettext("The download does not hold a Penguin Mail that runs on this Mac.")
+    };
+    let whole = std::fs::symlink_metadata(app).is_ok_and(|found| found.is_dir());
+    if !whole || !app.join(PROGRAM).is_file() {
+        return Err(refuse("the app is not in it".into()));
+    }
+    let list = app.join("Contents/Info.plist");
+    let read = |key: &str| {
+        let arguments = ["-extract", key, "raw", "-o", "-"].map(std::ffi::OsStr::new);
+        let arguments = [&arguments[..], &[list.as_os_str()]].concat();
+        system("/usr/bin/plutil", &arguments).map_err(refuse)
+    };
+    let wanted = version.to_string();
+    for (key, value) in [
+        ("CFBundleIdentifier", "io.github.c9dev.PenguinMail"),
+        ("CFBundleExecutable", "PenguinMailApp"),
+        ("CFBundleShortVersionString", &wanted),
+    ] {
+        let found = read(key)?;
+        if found != value {
+            return Err(refuse(format!("{key} is {found}")));
+        }
+    }
+    let needs = read("LSMinimumSystemVersion")?;
+    let runs = system("/usr/bin/sw_vers", &["-productVersion".as_ref()]).map_err(refuse)?;
+    if numbers(&needs) > numbers(&runs) {
+        return Err(refuse(format!("it needs macOS {needs}")));
+    }
+    let arguments = ["--verify", "--deep", "--strict"].map(std::ffi::OsStr::new);
+    let arguments = [&arguments[..], &[app.as_os_str()]].concat();
+    system("/usr/bin/codesign", &arguments).map_err(refuse)?;
+    Ok(())
+}
+
+/// "26.1" as numbers to compare, without zeros at the end.
+fn numbers(version: &str) -> Vec<u64> {
+    let mut parts: Vec<u64> = version.split('.').map(|p| p.parse().unwrap_or(0)).collect();
+    while parts.last() == Some(&0) {
+        parts.pop();
+    }
+    parts
+}
+
+/// Exchanges two folders on one disk. macOS does it in one step, so no
+/// moment has no app; a disk that cannot gets three renames.
+fn exchange(new: &Path, app: &Path) -> io::Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let path = |path: &Path| std::ffi::CString::new(path.as_os_str().as_bytes());
+        let (from, to) = (path(new)?, path(app)?);
+        // SAFETY: both are strings that end in a zero and outlive the call.
+        if unsafe { libc::renamex_np(from.as_ptr(), to.as_ptr(), libc::RENAME_SWAP) } == 0 {
+            return Ok(());
+        }
+        let err = io::Error::last_os_error();
+        if err.raw_os_error() != Some(libc::ENOTSUP) {
+            return Err(err);
+        }
+    }
+    let aside = new.with_extension("old");
+    std::fs::rename(app, &aside)?;
+    if let Err(err) = std::fs::rename(new, app) {
+        std::fs::rename(&aside, app)?;
+        return Err(err);
+    }
+    std::fs::rename(&aside, new)
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+    use crate::update::version::Asset;
+
+    const NEW: &str = "9.9.9";
+
+    /// An app whose program is `source` in C, signed ad hoc.
+    fn app(at: &Path, version: &str, identifier: &str, source: &str) {
+        let program = at.join(PROGRAM);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        let list = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
+            <key>CFBundleIdentifier</key><string>{identifier}</string>
+            <key>CFBundleExecutable</key><string>PenguinMailApp</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>{version}</string>
+            <key>LSMinimumSystemVersion</key><string>26.0</string></dict></plist>"#
+        );
+        std::fs::write(at.join("Contents/Info.plist"), list).unwrap();
+        let code = at.with_extension("c");
+        std::fs::write(&code, source).unwrap();
+        run("/usr/bin/cc", &["-o", text(&program), text(&code)]);
+        std::fs::remove_file(&code).unwrap();
+        run("/usr/bin/codesign", &["--force", "--sign", "-", text(at)]);
+    }
+
+    fn text(path: &Path) -> &str {
+        path.to_str().unwrap()
+    }
+
+    fn run(program: &str, arguments: &[&str]) {
+        let out = Command::new(program).args(arguments).output().unwrap();
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{program}: {said}");
+    }
+
+    const OURS: &str = "io.github.c9dev.PenguinMail";
+    const ENDS: &str = "int main(void) { return 1; }";
+
+    /// Applications, with version 1.0.0 in it.
+    fn applications() -> (tempfile::TempDir, Site) {
+        let dir = tempfile::tempdir().unwrap();
+        // The script finds the app by the path `ps` prints, which has no
+        // links in it.
+        let root = dir.path().canonicalize().unwrap();
+        let site = Site::at(&root.join(APP));
+        app(&site.app, "1.0.0", OURS, ENDS);
+        (dir, site)
+    }
+
+    /// A key pair that signs as the release workflow's gpg does.
+    struct Signer(aws_lc_rs::signature::Ed25519KeyPair);
+
+    impl Signer {
+        fn new() -> Signer {
+            Signer(aws_lc_rs::signature::Ed25519KeyPair::from_seed_unchecked(&[7; 32]).unwrap())
+        }
+
+        fn keyring(&self) -> Vec<u8> {
+            use aws_lc_rs::signature::KeyPair;
+            let mut key = signature::RELEASE_KEY[..53].to_vec();
+            key[21..].copy_from_slice(self.0.public_key().as_ref());
+            key
+        }
+
+        fn sign(&self, text: &str) -> String {
+            use base64::Engine;
+            use sha2::Digest;
+            let head = [4, 0, 22, 8, 0, 0];
+            let end = [4, 0xff, 0, 0, 0, 6];
+            let digest = sha2::Sha256::digest([text.as_bytes(), &head, &end].concat());
+            let made = self.0.sign(&digest);
+            let mut body = [&head[..], &[0, 0], &digest[..2]].concat();
+            for half in made.as_ref().chunks(32) {
+                let from = half.iter().position(|byte| *byte != 0).unwrap();
+                let bits = (32 - from) as u32 * 8 - half[from].leading_zeros();
+                body.extend_from_slice(&(bits as u16).to_be_bytes());
+                body.extend_from_slice(&half[from..]);
+            }
+            let packet = [&[0x88, body.len() as u8], &body[..]].concat();
+            let body = base64::engine::general_purpose::STANDARD.encode(packet);
+            format!("-----BEGIN PGP SIGNATURE-----\n\n{body}\n-----END PGP SIGNATURE-----\n")
+        }
+    }
+
+    /// A release server with `identifier`'s app of version `inside`, and
+    /// the release that names its files.
+    async fn release(
+        inside: &str,
+        identifier: &str,
+        change: impl FnOnce(&mut Vec<u8>, &mut String),
+    ) -> (wiremock::MockServer, Release) {
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers};
+        let dir = tempfile::tempdir().unwrap();
+        let built = dir.path().join(APP);
+        app(&built, inside, identifier, ENDS);
+        let zip = dir.path().join("a.zip");
+        run(
+            "/usr/bin/ditto",
+            &["-c", "-k", "--keepParent", text(&built), text(&zip)],
+        );
+        let mut bytes = std::fs::read(&zip).unwrap();
+        let wanted = Release {
+            version: Version::parse(NEW).unwrap(),
+            page: String::new(),
+            assets: Vec::new(),
+        };
+        let name = version::mac_zip_name(&wanted.version);
+        let sum: String = {
+            use sha2::Digest;
+            let sum = sha2::Sha256::digest(&bytes);
+            sum.iter().map(|byte| format!("{byte:02x}")).collect()
+        };
+        let sums = format!("{sum}  {name}\n");
+        let mut signature = Signer::new().sign(&sums);
+        change(&mut bytes, &mut signature);
+        let server = MockServer::start().await;
+        let mut assets = Vec::new();
+        for (name, body) in [
+            (name, bytes),
+            ("SHA256SUMS".into(), sums.into_bytes()),
+            ("SHA256SUMS.asc".into(), signature.into_bytes()),
+        ] {
+            Mock::given(matchers::path(format!("/{name}")))
+                .respond_with(ResponseTemplate::new(200).set_body_bytes(body))
+                .mount(&server)
+                .await;
+            assets.push(Asset {
+                url: format!("{}/{name}", server.uri()),
+                name,
+                api: None,
+                size: None,
+            });
+        }
+        (server, Release { assets, ..wanted })
+    }
+
+    async fn prepare(site: &Site, release: &Release) -> Result<(), String> {
+        let key = Signer::new().keyring();
+        site.prepare_with(&github::client(), release, &key).await
+    }
+
+    fn version_at(app: &Path) -> String {
+        let list = app.join("Contents/Info.plist");
+        let list = std::fs::read_to_string(list).unwrap();
+        let versions = ["1.0.0", NEW];
+        let found = versions.iter().find(|v| list.contains(**v));
+        found.unwrap().to_string()
+    }
+
+    #[tokio::test]
+    async fn a_checked_release_waits_beside_the_app_and_then_takes_its_place() {
+        let (_dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        prepare(&site, &release).await.unwrap();
+        assert_eq!(version_at(&site.app), "1.0.0", "nothing changes yet");
+        site.swap().unwrap();
+        assert_eq!(version_at(&site.app), NEW);
+        assert_eq!(version_at(&site.stage().join(APP)), "1.0.0");
+        assert_eq!(site.clear(), None);
+        assert!(!site.stage().exists());
+    }
+
+    #[tokio::test]
+    async fn a_release_that_fails_a_check_leaves_the_app_alone() {
+        let (_dir, site) = applications();
+        let refused = async |release: &Release| {
+            let why = prepare(&site, release).await.unwrap_err();
+            assert_eq!(version_at(&site.app), "1.0.0");
+            assert!(!site.stage().exists(), "nothing is left: {why}");
+            assert!(site.swap().is_err(), "and nothing can go in");
+            why
+        };
+        let (_a, changed) = release(NEW, OURS, |zip, _| zip[200] ^= 1).await;
+        assert!(refused(&changed).await.contains("checksum"));
+        let (_b, forged) = release(NEW, OURS, |_, by| *by = Signer::new().sign("other")).await;
+        assert_eq!(refused(&forged).await, signature::not_ours_words());
+        let (_c, mut unsigned) = release(NEW, OURS, |_, _| {}).await;
+        unsigned.assets.pop();
+        assert_eq!(refused(&unsigned).await, signature::unsigned_words());
+        // The GTK app, and an older version under the new name.
+        for (inside, identifier) in [(NEW, "io.github.c9dev.PenguinMail.Legacy"), ("1.0.0", OURS)] {
+            let (_d, wrong) = release(inside, identifier, |_, _| {}).await;
+            assert!(refused(&wrong).await.contains("does not hold"));
+        }
+        // The project's real key refuses what the test's key signed.
+        let (_e, ours) = release(NEW, OURS, |_, _| {}).await;
+        let why = site.prepare(&github::client(), &ours).await.unwrap_err();
+        assert_eq!(why, signature::not_ours_words());
+    }
+
+    #[tokio::test]
+    async fn a_folder_the_person_may_not_change_says_so() {
+        use std::os::unix::fs::PermissionsExt;
+        let (dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        let mode = |mode| {
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        mode(0o555);
+        let why = prepare(&site, &release).await;
+        mode(0o755);
+        assert!(why.unwrap_err().contains("cannot change the folder"));
+    }
+
+    /// Swaps in an app whose program is `source` and runs the script to its
+    /// end. The opener starts the app's program, as `open` does.
+    fn restart(source: &str) -> (tempfile::TempDir, Site) {
+        let (dir, site) = applications();
+        let root = site.app.parent().unwrap();
+        make_stage(&site.stage()).unwrap();
+        app(&site.stage().join(APP), NEW, OURS, source);
+        std::fs::write(site.stage().join(HOLDS), NEW).unwrap();
+        site.swap().unwrap();
+        let opener = root.join("opener");
+        let script = format!(
+            "#!/bin/sh\necho \"$3\" >> \"{}\"\n\"$1/{PROGRAM}\" \"{}\" &\n",
+            text(&root.join("opened")),
+            text(&site.stage()),
+        );
+        std::fs::write(&opener, script).unwrap();
+        run("/bin/chmod", &["+x", text(&opener)]);
+        let mut waited = Command::new("/bin/sleep").arg("1").spawn().unwrap();
+        let mut script = site
+            .script(waited.id(), text(&opener), &["--two words".into()])
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        assert!(!root.join("opened").exists(), "it waits for the old process");
+        waited.wait().unwrap();
+        script.wait().unwrap();
+        (dir, site)
+    }
+
+    #[test]
+    fn a_new_app_that_comes_up_stays() {
+        // It takes the old app away, as `clear` does.
+        let (dir, site) = restart(
+            r#"#include <stdio.h>
+            #include <stdlib.h>
+            #include <unistd.h>
+            int main(int c, char **v) { char s[4096]; sleep(1);
+              snprintf(s, sizeof s, "rm -rf '%s'", v[1]); system(s); sleep(1); return 0; }"#,
+        );
+        assert_eq!(version_at(&site.app), NEW);
+        let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
+        assert_eq!(opened, "--two words\n");
+        assert_eq!(site.clear(), None);
+    }
+
+    #[test]
+    fn a_new_app_that_ends_at_once_gives_the_old_one_back() {
+        let (dir, site) = restart("#include <unistd.h>\nint main(void) { sleep(2); return 1; }");
+        assert_eq!(version_at(&site.app), "1.0.0");
+        let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
+        assert_eq!(opened.lines().count(), 2, "the old one was opened again");
+        assert_eq!(site.clear(), Version::parse(NEW));
+        assert!(!site.stage().exists());
+    }
+
+    #[test]
+    fn a_system_version_compares_by_its_numbers() {
+        assert!(numbers("26.0") <= numbers("26"));
+        assert!(numbers("26.10") > numbers("26.9"));
+        assert!(numbers("27.0") > numbers("26.4.1"));
+    }
+}

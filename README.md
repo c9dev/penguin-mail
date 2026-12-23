@@ -604,11 +604,12 @@ The rpm leaves updates to dnf, and the snap to the Snap Store. Those
 copies never check GitHub and offer no Install of their own; Preferences
 and the About window say who brings updates.
 
-The macOS app has no in-app installer. A copy from the Homebrew tap updates
-with `brew upgrade penguin-mail`. A copy from a zip looks for a new release
-once a day and opens its page; turn that off under Settings, Sync. It
-updates by downloading the next macOS zip from the releases page and replacing `Penguin Mail.app`
-in Applications.
+On macOS, a copy from the Homebrew tap updates with
+`brew upgrade penguin-mail`. A copy from a zip looks for a new release once a
+day; turn that off under Settings, Sync. **Install** in the About window
+downloads it, checks it against the same key and sums, and **Restart to
+Update** puts it in. If the new version does not start, the old one comes
+back.
 
 To update by hand, download the new release and install it the same way as
 the first time. For a copy built from source, pull and run

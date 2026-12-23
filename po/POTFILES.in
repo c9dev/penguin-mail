@@ -317,6 +317,8 @@ client/src/invitation/answers.rs
 client/src/cards/run.rs
 client/src/tray_menu.rs
 client/src/update/mod.rs
+client/src/update/signature.rs
+client/src/update/mac_install.rs
 client/src/unsubscribe/run.rs
 client/src/open_thread/translation_card.rs
 client/src/images.rs

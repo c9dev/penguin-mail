@@ -79,8 +79,10 @@ struct PenguinMailApp: App {
                     if case .running(let core) = start { core.showWindow("about") }
                 }
                 .disabled({ if case .running = start { false } else { true } }())
-                Button(tr("Check for Updates")) { core?.checkForUpdates() }
-                    .disabled(core?.update.canCheck != true)
+                Button(core?.update.menuTitle ?? tr("Check for Updates")) {
+                    if let step = core?.update.menuStep { core?.takeUpdate(step) }
+                }
+                .disabled(core?.update.menuStep == nil)
             }
             // Mail keeps Add Account beside its Settings.
             CommandGroup(after: .appSettings) {

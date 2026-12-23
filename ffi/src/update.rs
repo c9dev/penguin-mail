@@ -1,8 +1,9 @@
-//! Looking for a newer release of the Mac app, for Swift. The rules are
-//! `mailrs_client::update`, which the GTK app follows too. This copy only
-//! says that a release is out and where its page is; it installs nothing.
+//! Looking for a newer release of the Mac app and putting it in, for Swift.
+//! The rules are `mailrs_client::update`, which the GTK app follows too,
+//! and the install is `mailrs_client::update::mac_install`.
 
 use std::cell::{OnceCell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -11,8 +12,9 @@ use mailrs_client::about::REPOSITORY;
 use mailrs_client::sending::Clock;
 use mailrs_client::settings::Change;
 use mailrs_client::update::mac::{self, Copy};
+use mailrs_client::update::mac_install::Site;
 use mailrs_client::update::version::Version;
-use mailrs_client::update::{self, State, github};
+use mailrs_client::update::{self, Blockers, Restart, State, Step, github};
 use mailrs_domain::translate::gettext;
 
 use crate::events::EngineEvent;
@@ -26,25 +28,52 @@ use crate::{FfiError, PenguinMail};
 const FIRST_CHECK: Duration = Duration::from_secs(5 * 60);
 const TICK: Duration = Duration::from_secs(60 * 60);
 
-/// A release that is out.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct UpdateOfferData {
-    /// "Penguin Mail 1.2.0 is available".
-    pub title: String,
-    /// The release's page on GitHub.
-    pub page: String,
+/// What a button about the update does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum UpdateStep {
+    Check,
+    Install,
+    Restart,
 }
 
-/// Where the check for a newer release stands.
+/// A button or a menu entry, greyed out without a step.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct UpdateButtonData {
+    pub title: String,
+    pub step: Option<UpdateStep>,
+    /// The one most people want to press now.
+    pub suggested: bool,
+}
+
+/// Where the check for a newer release and its install stand.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct UpdateStatusData {
-    /// False for the demo, a build tree and a copy Homebrew updates, which
-    /// offer no check.
-    pub can_check: bool,
-    pub checking: bool,
+    /// The app menu's entry.
+    pub menu: UpdateButtonData,
+    /// The About window's button. None for the demo, a build tree and a
+    /// copy Homebrew updates, which offer no check.
+    pub button: Option<UpdateButtonData>,
+    /// A check or an install is running.
+    pub busy: bool,
     /// What the About window says of it, when there is something to say.
     pub line: Option<String>,
-    pub offer: Option<UpdateOfferData>,
+    /// Why an install did not work.
+    pub detail: Option<String>,
+    /// The release's page on GitHub, once one is out.
+    pub page: Option<String>,
+}
+
+/// Whether the app may restart into the new version now.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum UpdateRestart {
+    Now,
+    /// Something finishes on its own, such as a message inside its Undo
+    /// Send delay: ask again in `seconds`, and say `line` meanwhile.
+    Later { seconds: u32, line: String },
+    /// The person has something open that a restart would lose.
+    Ask { line: String },
+    /// No update waits for a restart.
+    Nothing,
 }
 
 /// The owner's side of the check.
@@ -52,22 +81,40 @@ pub(crate) struct Updates {
     copy: Copy,
     client: OnceCell<github::Client>,
     state: RefCell<State>,
+    /// Why the last install did not work, when more than that is known.
+    problem: RefCell<Option<String>>,
+    /// The page of the last release found.
+    page: RefCell<Option<String>>,
 }
+
+/// How long a restart waits for sync or Undo Send before it looks again,
+/// as in the GTK app.
+const RETRY_RESTART: u32 = 10;
 
 impl Updates {
     pub(crate) fn new(demo: bool) -> Updates {
+        // As in the GTK app, a demo pointed at a test release server looks
+        // for releases, so the update can be tried without an account.
+        let build = demo && std::env::var_os("PENGUIN_MAIL_RELEASES_URL").is_none();
         Updates {
-            copy: match demo {
+            copy: match build {
                 true => Copy::Build,
                 false => mac::this_copy(),
             },
             client: OnceCell::new(),
             state: RefCell::new(State::Idle),
+            problem: RefCell::new(None),
+            page: RefCell::new(None),
         }
     }
 
     pub(crate) fn can_check(&self) -> bool {
         self.copy == Copy::Zip
+    }
+
+    /// Whether the menu bar icon's menu offers a check: not over an install.
+    pub(crate) fn offers_check(&self) -> bool {
+        self.can_check() && !self.state.borrow().installing()
     }
 
     /// The version of the release that is out.
@@ -78,32 +125,48 @@ impl Updates {
         }
     }
 
+    fn client(&self) -> github::Client {
+        self.client.get_or_init(github::client).clone()
+    }
+
     fn status(&self) -> UpdateStatusData {
         let state = self.state.borrow();
-        let offer = match &*state {
-            State::Available(release) => Some(UpdateOfferData {
-                title: update::available_line(release.version),
-                // Built here rather than taken from the answer, so what
-                // opens is the project's own page.
-                page: format!("{REPOSITORY}/releases/tag/v{}", release.version),
-            }),
-            _ => None,
+        let step = |step| match step {
+            Step::Install => UpdateStep::Install,
+            Step::Restart => UpdateStep::Restart,
+            // The reason stands in the About window, so there is no log to
+            // open: another check offers the release again.
+            Step::Check | Step::Log => UpdateStep::Check,
+        };
+        let failed = matches!(*state, State::Failed { .. });
+        let check = update::about(&State::Idle);
+        let about = update::about(&state);
+        let (menu, menu_step) = match failed {
+            true => update::menu(&State::Idle),
+            false => update::menu(&state),
         };
         let line = match (self.copy, &*state) {
             (Copy::Homebrew, _) => Some(gettext("Homebrew updates this copy")),
             (Copy::Build, _) => None,
-            (Copy::Zip, State::Checking) => Some(gettext("Checking for Updates…")),
-            (Copy::Zip, State::Current) => Some(gettext("Penguin Mail is up to date")),
-            (Copy::Zip, State::Unreachable) => {
-                Some(gettext("Could not reach GitHub to check for updates"))
-            }
-            (Copy::Zip, _) => None,
+            // It is checked and waits beside the app until the restart.
+            (Copy::Zip, State::Installed(_)) => Some(gettext("Restart to finish updating")),
+            (Copy::Zip, _) => about.line,
         };
         UpdateStatusData {
-            can_check: self.can_check(),
-            checking: *state == State::Checking,
+            menu: UpdateButtonData {
+                title: menu,
+                step: menu_step.map(step).filter(|_| self.can_check()),
+                suggested: false,
+            },
+            button: self.can_check().then(|| UpdateButtonData {
+                title: if failed { check.label } else { about.label },
+                step: about.step.map(step),
+                suggested: about.suggested,
+            }),
+            busy: about.busy,
             line,
-            offer,
+            detail: self.problem.borrow().clone().filter(|_| failed),
+            page: self.page.borrow().clone(),
         }
     }
 }
@@ -114,6 +177,7 @@ impl Owned {
         if !self.updates.can_check() {
             return;
         }
+        self.clear_last_update();
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
             tasks: self.tasks.spawner(),
@@ -127,6 +191,89 @@ impl Owned {
                 Clock::sleep(&clock, TICK).await;
             }
         }));
+    }
+
+    /// Takes away what the last update left beside the app. When that
+    /// update did not go in, the main window and the About window say so.
+    fn clear_last_update(self: &Rc<Self>) {
+        let Some(site) = Site::of_this_copy() else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        let cleared = self
+            .core
+            .runtime()
+            .spawn_blocking(move || site.clear());
+        self.tasks.spawner().spawn(Box::pin(async move {
+            let (Ok(Some(version)), Some(owned)) = (cleared.await, weak.upgrade()) else {
+                return;
+            };
+            tracing::warn!(%version, "the update did not start");
+            let why = gettext("The new version did not start, so the old one is back.");
+            owned.update_failed(version, why);
+            owned.listener.changed(EngineEvent::Notice {
+                line: update::failed_line(version),
+            });
+        }));
+    }
+
+    fn update_failed(&self, version: Version, why: String) {
+        self.updates.problem.replace(Some(why));
+        self.set_update(State::Failed {
+            version,
+            log: PathBuf::new(),
+        });
+    }
+
+    /// Downloads the release that is out and checks it. The app changes
+    /// only when it restarts.
+    async fn install_update(&self) {
+        let State::Available(release) = self.updates.state.borrow().clone() else {
+            return;
+        };
+        let Some(site) = Site::of_this_copy() else {
+            return;
+        };
+        let version = release.version;
+        self.set_update(State::Installing(version));
+        let client = self.updates.client();
+        let done = self
+            .core
+            .call(async move { anyhow::Ok(site.prepare(&client, &release).await) })
+            .await;
+        match done.map_err(|err| err.to_string()).flatten() {
+            Ok(()) => {
+                tracing::info!(%version, "the update waits for a restart");
+                self.set_update(State::Installed(version));
+            }
+            Err(why) => {
+                tracing::warn!(%version, reason = %why, "the update failed");
+                self.update_failed(version, why);
+            }
+        }
+    }
+
+    fn update_restart(&self, form_open: bool) -> UpdateRestart {
+        if !matches!(*self.updates.state.borrow(), State::Installed(_)) {
+            return UpdateRestart::Nothing;
+        }
+        let blockers = Blockers {
+            syncing: self.core.busy(),
+            sending: self.sending.holding() > 0,
+            // The quit itself keeps every composer's words, so only a form
+            // that has no draft stands in the way.
+            composing: form_open,
+        };
+        match update::when_to_restart(blockers) {
+            Restart::Now => UpdateRestart::Now,
+            Restart::Later => UpdateRestart::Later {
+                seconds: RETRY_RESTART,
+                line: gettext("Penguin Mail restarts once your mail is sent"),
+            },
+            Restart::Ask => UpdateRestart::Ask {
+                line: gettext("Finish or close the open form first, then restart"),
+            },
+        }
     }
 
     fn set_update(&self, state: State) {
@@ -155,7 +302,7 @@ impl Owned {
         if asked {
             self.set_update(State::Checking);
         }
-        let client = self.updates.client.get_or_init(github::client).clone();
+        let client = self.updates.client();
         let running = Version::running();
         let found = self
             .core
@@ -171,14 +318,17 @@ impl Owned {
         if let Some(version) = done.announce {
             self.change_settings(Change::UpdateAnnounced(version.to_string()));
         }
+        if let State::Available(release) = &done.state {
+            // Built here rather than taken from the answer, so what opens
+            // is the project's own page.
+            let page = format!("{REPOSITORY}/releases/tag/v{}", release.version);
+            self.updates.page.replace(Some(page));
+        }
         self.set_update(done.state);
-        if tells.is_some()
-            && let Some(offer) = self.updates.status().offer
-        {
+        if let Some(version) = tells {
             self.listener.changed(EngineEvent::UpdateFound {
-                title: offer.title,
-                body: gettext("Get it from its page on GitHub."),
-                page: offer.page,
+                title: update::available_line(version),
+                body: gettext("Click to see it and install it."),
             });
         }
         done.answer
@@ -194,6 +344,22 @@ impl PenguinMail {
             .await
     }
 
+    /// Downloads and checks the release that is out, and answers when that
+    /// is over. `update_status` says how it went.
+    pub async fn install_update(&self) -> Result<(), FfiError> {
+        self.run(|owned| -> LocalBoxFuture<'static, ()> {
+            Box::pin(async move { owned.install_update().await })
+        })
+        .await
+    }
+
+    /// Whether the app may quit now to restart into the update. `form_open`
+    /// says a sheet is up in one of the windows.
+    pub async fn update_restart(&self, form_open: bool) -> Result<UpdateRestart, FfiError> {
+        self.run(move |owned| Box::pin(async move { owned.update_restart(form_open) }))
+            .await
+    }
+
     /// Check for Updates. Gives the words to say when nothing newer is out
     /// or GitHub did not answer; a release that is out is in
     /// `update_status`.
@@ -203,4 +369,24 @@ impl PenguinMail {
         })
         .await
     }
+}
+
+/// The last thing an app that restarts into an update does, once its core
+/// is closed: puts the new app in its place and leaves a script that opens
+/// it with `arguments` after this process ends. When the new app cannot go
+/// in, the same script opens this one again, which then says so. False when
+/// nothing will open the app.
+#[uniffi::export]
+pub fn finish_update(arguments: Vec<String>) -> bool {
+    let Some(site) = Site::of_this_copy() else {
+        return false;
+    };
+    if let Err(err) = site.swap() {
+        tracing::warn!(error = %err, "the update could not go in");
+    }
+    let started = site.reopen(std::process::id(), &arguments);
+    if let Err(err) = &started {
+        tracing::warn!(error = %err, "nothing will open the app again");
+    }
+    started.is_ok()
 }

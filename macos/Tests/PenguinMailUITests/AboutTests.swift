@@ -54,15 +54,15 @@ struct AboutTests {
         let about = try await aboutOfDemo()
         let model = AboutModel(read: { about })
         await model.load()
-        let offer = UpdateOfferData(
-            title: "Penguin Mail 1.2.0 is available",
+        let button = UpdateButtonData(title: "Install 1.2.0", step: .install, suggested: true)
+        let offer = UpdateStatusData(
+            menu: button, button: button, busy: false, line: "Version 1.2.0 is available", detail: nil,
             page: "https://github.com/c9dev/penguin-mail/releases/tag/v1.2.0")
-        let update = UpdateModel(
-            read: { UpdateStatusData(canCheck: true, checking: false, line: nil, offer: offer) }, ask: { nil })
+        let update = UpdateModel(core: .init(status: { offer }))
         await update.refresh()
         let drawn = try ThreadRowRenderTests().render(
             AboutView(model: model, update: update), named: "about-update", dark: false,
-            size: CGSize(width: 380, height: 620))
+            size: CGSize(width: 380, height: 640))
         #expect(drawn > 500, "the window draws: \(drawn) inked pixels")
     }
 }

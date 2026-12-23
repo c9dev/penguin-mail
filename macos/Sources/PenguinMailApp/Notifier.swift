@@ -160,7 +160,8 @@ extension ReminderButtonKind {
     var foreground: Bool { self == .join }
 }
 
-/// Says a newer release is out. A click opens its page.
+/// Says a newer release is out. A click opens the About window, which
+/// installs it.
 @MainActor
 enum UpdateNotice {
     /// What a click on it carries, which no reminder does.
@@ -237,7 +238,7 @@ final class NoticeResponses {
     var showEvent: (EventSpotData) async -> Void = { _ in }
     var showTask: (Int64) async -> Void = { _ in }
     var open: (URL) -> Void = { _ in }
-    /// Opens the page of the release a notification was about.
+    /// Shows the release a notification was about.
     var showUpdate: () -> Void = {}
 
     /// `action` is the center's action id: nil for a click on the notice

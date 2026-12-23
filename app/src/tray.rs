@@ -168,7 +168,6 @@ impl MailTray {
             event: None,
             can_update: self.can_update,
             update: self.update.as_deref(),
-            installs: true,
         })
     }
 }

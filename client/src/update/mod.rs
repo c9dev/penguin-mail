@@ -4,6 +4,8 @@
 
 pub mod github;
 pub mod mac;
+pub mod mac_install;
+pub mod signature;
 pub mod version;
 
 use std::path::PathBuf;
@@ -143,12 +145,107 @@ pub fn checked(
     }
 }
 
+/// What a button about the update does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    Check,
+    Install,
+    Restart,
+    /// Opens the log of an install that failed.
+    Log,
+}
+
+/// The main menu's entry for `state`. No step greys it out, which is right
+/// while a check or an install is running.
+pub fn menu(state: &State) -> (String, Option<Step>) {
+    match state {
+        State::Available(release) => (
+            with_version(&gettext("Install Update {version}"), release.version),
+            Some(Step::Install),
+        ),
+        State::Installing(_) => (gettext("Installing Update…"), None),
+        State::Installed(_) => (gettext("Restart to Update"), Some(Step::Restart)),
+        State::Failed { .. } => (gettext("Show Update Log"), Some(Step::Log)),
+        State::Checking => (gettext("Checking for Updates…"), None),
+        State::Idle | State::Current | State::Unreachable => {
+            (gettext("Check for Updates"), Some(Step::Check))
+        }
+    }
+}
+
+/// The About window's button and the line beside it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct About {
+    pub label: String,
+    pub step: Option<Step>,
+    /// A check or an install is running.
+    pub busy: bool,
+    /// The button is what most people want to press now.
+    pub suggested: bool,
+    pub line: Option<String>,
+}
+
+/// How the About window shows `state`.
+pub fn about(state: &State) -> About {
+    let check = |line| (gettext("Check for Updates"), Some(Step::Check), line);
+    let (label, step, line) = match state {
+        State::Idle => check(None),
+        State::Checking => (gettext("Checking…"), None, None),
+        State::Current => check(Some(gettext("Penguin Mail is up to date"))),
+        State::Unreachable => check(Some(gettext(
+            "Could not reach GitHub. Check your connection and try again.",
+        ))),
+        State::Available(release) => (
+            with_version(&gettext("Install {version}"), release.version),
+            Some(Step::Install),
+            Some(with_version(
+                &gettext("Version {version} is available"),
+                release.version,
+            )),
+        ),
+        State::Installing(version) => (
+            gettext("Installing…"),
+            None,
+            Some(with_version(
+                &gettext("Installing version {version}"),
+                *version,
+            )),
+        ),
+        State::Installed(version) => (
+            gettext("Restart to Update"),
+            Some(Step::Restart),
+            Some(with_version(
+                &gettext("Version {version} is installed"),
+                *version,
+            )),
+        ),
+        State::Failed { version, .. } => (
+            gettext("Show Log"),
+            Some(Step::Log),
+            Some(failed_line(*version)),
+        ),
+    };
+    About {
+        label,
+        step,
+        busy: matches!(state, State::Checking | State::Installing(_)),
+        suggested: matches!(step, Some(Step::Install | Step::Restart)),
+        line,
+    }
+}
+
+fn with_version(words: &str, version: Version) -> String {
+    fill(words, &[("version", &version.to_string())])
+}
+
+/// The line that says an install did not work.
+pub fn failed_line(version: Version) -> String {
+    with_version(&gettext("The update to {version} failed"), version)
+}
+
 /// The line that says a release is out.
 pub fn available_line(version: Version) -> String {
-    fill(
-        &gettext("Penguin Mail {version} is available"),
-        &[("version", &version.to_string())],
-    )
+    with_version(&gettext("Penguin Mail {version} is available"), version)
 }
 
 #[cfg(test)]
@@ -236,6 +333,28 @@ mod tests {
         assert!(!may_check(&idle, false, true, Some(0), 1));
         let installing = State::Installing(version("0.2.0"));
         assert!(!may_check(&installing, true, true, None, 1));
+    }
+
+    #[test]
+    fn the_button_offers_the_next_step_and_none_while_one_runs() {
+        let about_and_menu = |state: State| {
+            let (shown, (_, step)) = (about(&state), menu(&state));
+            assert_eq!(shown.step, step);
+            assert_eq!(shown.step.is_none(), shown.busy);
+            (shown.label, step, shown.line)
+        };
+        let out = about_and_menu(State::Available(release("0.2.0")));
+        assert_eq!(out.0, "Install 0.2.0");
+        assert_eq!(out.1, Some(Step::Install));
+        assert_eq!(out.2.as_deref(), Some("Version 0.2.0 is available"));
+        assert_eq!(about_and_menu(State::Checking).1, None);
+        assert_eq!(
+            about_and_menu(State::Installing(version("0.2.0"))).1,
+            None
+        );
+        let ready = about_and_menu(State::Installed(version("0.2.0")));
+        assert_eq!(ready.1, Some(Step::Restart));
+        assert_eq!(about_and_menu(State::Unreachable).1, Some(Step::Check));
     }
 
     #[test]

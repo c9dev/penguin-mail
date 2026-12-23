@@ -84,24 +84,44 @@ public struct AboutView: View {
     }
 }
 
-/// Whether a newer release is out, with the way to its page, or the button
-/// that asks.
+/// Whether a newer release is out, with the button for the next step: check,
+/// install, restart.
 private struct UpdateLine: View {
     let update: UpdateModel
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(spacing: 6) {
-            if let line = update.line {
-                Text(line).font(.callout).multilineTextAlignment(.center)
+            if let line = update.status?.line { words(line) }
+            if let detail = update.status?.detail { words(detail).foregroundStyle(.secondary) }
+            HStack {
+                if let button = update.status?.button {
+                    if button.suggested {
+                        press(button).buttonStyle(.borderedProminent)
+                    } else {
+                        press(button)
+                    }
+                }
+                if update.status?.busy == true { ProgressView().controlSize(.small) }
             }
-            if update.status?.offer != nil {
-                Button(tr("Open Release Page")) { openURL(update.page) }
-            } else if update.canCheck {
-                Button(tr("Check for Updates")) { Task { await update.check() } }
-                    .disabled(update.isChecking)
+            if let waiting = update.waiting { words(waiting).foregroundStyle(.secondary) }
+            if update.status?.page != nil {
+                Button(tr("Open Release Page")) { openURL(update.page) }.buttonStyle(.link)
             }
         }
         .controlSize(.small)
+    }
+
+    private func words(_ text: String) -> some View {
+        Text(text).font(.callout).multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func press(_ button: UpdateButtonData) -> some View {
+        Button(button.title) {
+            guard let step = button.step else { return }
+            Task { await update.take(step) }
+        }
+        .disabled(button.step == nil)
     }
 }

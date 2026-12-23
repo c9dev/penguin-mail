@@ -732,7 +732,7 @@ public final class MainModel {
             toast = message
         case .updateChanged:
             updateChanged()
-        case .updateFound(let title, let body, _):
+        case .updateFound(let title, let body):
             updateFound(title, body)
         case .notice(let line):
             // Nobody pressed anything, so there is nothing to take back.

@@ -117,10 +117,8 @@ pub struct Tray<'a> {
     pub event: Option<(&'a str, &'a str)>,
     /// This copy can look for a newer release, so the menu offers to.
     pub can_update: bool,
-    /// A newer release that is out.
+    /// A newer release waiting to be installed.
     pub update: Option<&'a str>,
-    /// This copy can install that release itself.
-    pub installs: bool,
 }
 
 /// The icon's name for a screen reader, which its count belongs in.
@@ -173,15 +171,13 @@ pub fn menu_rows(tray: Tray) -> Vec<MenuRow> {
     rows.push(item(gettext("Check for Mail"), TrayCommand::Check));
     if let Some(version) = tray.update {
         rows.push(MenuRow::Separator);
-        if tray.installs {
-            rows.push(item(
-                fill(
-                    &gettext("Install Update {version}"),
-                    &[("version", version)],
-                ),
-                TrayCommand::InstallUpdate,
-            ));
-        }
+        rows.push(item(
+            fill(
+                &gettext("Install Update {version}"),
+                &[("version", version)],
+            ),
+            TrayCommand::InstallUpdate,
+        ));
         rows.push(item(
             fill(&gettext("What's New in {version}"), &[("version", version)]),
             TrayCommand::WhatsNew,
@@ -369,15 +365,7 @@ mod tests {
             ..can_update
         });
         assert!(!waiting.contains(&TrayCommand::CheckForUpdates));
-        // A copy that cannot install it still says what is new.
-        assert!(!waiting.contains(&TrayCommand::InstallUpdate));
-        assert!(waiting.contains(&TrayCommand::WhatsNew));
-        let installs = commands(Tray {
-            update: Some("1.2.0"),
-            installs: true,
-            ..can_update
-        });
-        assert!(installs.contains(&TrayCommand::InstallUpdate));
+        assert!(waiting.contains(&TrayCommand::InstallUpdate));
         assert!(!commands(Tray::default()).contains(&TrayCommand::CheckForUpdates));
     }
 

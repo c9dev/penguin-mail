@@ -6,7 +6,7 @@ use std::sync::Arc;
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     CommandId, DockRowKind, FlagColorKind, KeyPlanData, KeyPressData, LetterAction,
-    MenuCommandData, MenuKind,
+    MenuCommandData, MenuKind, UpdateRestart,
 };
 
 fn press(key_code: u16, characters: &str, command: bool, shift: bool) -> KeyPressData {
@@ -369,8 +369,12 @@ fn the_demo_looks_for_no_release_and_offers_no_switch_for_it() {
         let status = running
             .wait(30, async move { mail.update_status().await })
             .unwrap();
-        assert!(!status.can_check && !status.checking, "{mode:?}");
-        assert_eq!((status.line, status.offer), (None, None), "{mode:?}");
+        assert!(status.button.is_none() && !status.busy, "{mode:?}");
+        assert!(status.menu.step.is_none(), "{mode:?}");
+        assert_eq!((status.line, status.page), (None, None), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let restart = running.wait(30, async move { mail.update_restart(false).await });
+        assert_eq!(restart.unwrap(), UpdateRestart::Nothing, "{mode:?}");
         let mail = Arc::clone(&running.mail);
         let answer = running.wait(30, async move { mail.check_for_updates().await });
         assert_eq!(answer.unwrap(), None, "{mode:?}");

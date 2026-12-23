@@ -8,7 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_client::about::Page;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 
 use crate::update::State;
 
@@ -307,76 +307,14 @@ impl About {
         if !self.updates.is_visible() {
             return;
         }
-        let version = |v: &crate::update::version::Version| v.to_string();
-        let (label, action, busy, suggested, status) = match state {
-            State::Idle => (
-                gettext("Check for Updates"),
-                Some("app.check-for-updates"),
-                false,
-                false,
-                None,
-            ),
-            State::Checking => (gettext("Checking…"), None, true, false, None),
-            State::Current => (
-                gettext("Check for Updates"),
-                Some("app.check-for-updates"),
-                false,
-                false,
-                Some(gettext("Penguin Mail is up to date")),
-            ),
-            State::Unreachable => (
-                gettext("Check for Updates"),
-                Some("app.check-for-updates"),
-                false,
-                false,
-                Some(gettext(
-                    "Could not reach GitHub. Check your connection and try again.",
-                )),
-            ),
-            State::Available(release) => (
-                fill(
-                    &gettext("Install {version}"),
-                    &[("version", &version(&release.version))],
-                ),
-                Some("app.install-update"),
-                false,
-                true,
-                Some(fill(
-                    &gettext("Version {version} is available"),
-                    &[("version", &version(&release.version))],
-                )),
-            ),
-            State::Installing(v) => (
-                gettext("Installing…"),
-                None,
-                true,
-                false,
-                Some(fill(
-                    &gettext("Installing version {version}"),
-                    &[("version", &version(v))],
-                )),
-            ),
-            State::Installed(v) => (
-                gettext("Restart to Update"),
-                Some("app.restart-for-update"),
-                false,
-                true,
-                Some(fill(
-                    &gettext("Version {version} is installed"),
-                    &[("version", &version(v))],
-                )),
-            ),
-            State::Failed { version: v, .. } => (
-                gettext("Show Log"),
-                Some("app.update-log"),
-                false,
-                false,
-                Some(fill(
-                    &gettext("The update to {version} failed"),
-                    &[("version", &version(v))],
-                )),
-            ),
-        };
+        let crate::update::About {
+            label,
+            step,
+            busy,
+            suggested,
+            line: status,
+        } = crate::update::about(state);
+        let action = step.map(crate::update::action);
         self.label.set_label(&label);
         // The label sits inside a box, which a screen reader does not read
         // as the button's name.

@@ -12,7 +12,7 @@ use mailrs_domain::translate::{fill, gettext};
 
 use crate::APP_ID;
 pub use mailrs_client::update::{
-    Blockers, Restart, State, available_line, checked, github, may_check, version, when_to_restart, worth_offering,
+    About, Blockers, Restart, State, Step, about, available_line, checked, failed_line, github, may_check, menu, version, when_to_restart, worth_offering,
 };
 use version::{Method, Version};
 
@@ -40,24 +40,22 @@ pub struct Banner {
     pub button: Option<(String, &'static str)>,
 }
 
+/// The app action a step runs.
+pub fn action(step: Step) -> &'static str {
+    match step {
+        Step::Check => "app.check-for-updates",
+        Step::Install => "app.install-update",
+        Step::Restart => "app.restart-for-update",
+        Step::Log => "app.update-log",
+    }
+}
+
 /// How the window shows `state`.
 pub fn shown(state: &State) -> Shown {
-    let entry = |label: String, action| MenuEntry { label, action };
-    let menu = match state {
-        State::Available(release) => entry(
-            fill(
-                &gettext("Install Update {version}"),
-                &[("version", &release.version.to_string())],
-            ),
-            Some("app.install-update"),
-        ),
-        State::Installing(_) => entry(gettext("Installing Update…"), None),
-        State::Installed(_) => entry(gettext("Restart to Update"), Some("app.restart-for-update")),
-        State::Failed { .. } => entry(gettext("Show Update Log"), Some("app.update-log")),
-        State::Checking => entry(gettext("Checking for Updates…"), None),
-        State::Idle | State::Current | State::Unreachable => {
-            entry(gettext("Check for Updates"), Some("app.check-for-updates"))
-        }
+    let (label, step) = menu(state);
+    let menu = MenuEntry {
+        label,
+        action: step.map(action),
     };
     let banner = match state {
         // These answer a check; the About window and a toast say so.
@@ -78,10 +76,7 @@ pub fn shown(state: &State) -> Shown {
             button: Some((gettext("Restart"), "app.restart-for-update")),
         }),
         State::Failed { version, .. } => Some(Banner {
-            title: fill(
-                &gettext("The update to {version} failed"),
-                &[("version", &version.to_string())],
-            ),
+            title: failed_line(*version),
             button: Some((gettext("Show Log"), "app.update-log")),
         }),
     };

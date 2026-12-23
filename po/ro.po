@@ -277,9 +277,7 @@ msgstr ""
 msgid "Credits"
 msgstr "Mulțumiri"
 
-#: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
-#: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:59
+#: app/src/ui/about.rs:196 app/src/ui/preferences.rs:1364
 msgid "Check for Updates"
 msgstr "Caută actualizări"
 
@@ -290,51 +288,6 @@ msgstr "Seturi de pictograme și licențele lor"
 #: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "Despre Penguin Mail"
-
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
-msgid "Checking…"
-msgstr "Se verifică…"
-
-#: app/src/ui/about.rs:325
-msgid "Penguin Mail is up to date"
-msgstr "Penguin Mail este actualizat"
-
-#: app/src/ui/about.rs:333
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr ""
-"GitHub nu a putut fi accesat. Verificați conexiunea și încercați din nou."
-
-#: app/src/ui/about.rs:338
-msgid "Install {version}"
-msgstr "Instalează {version}"
-
-#: app/src/ui/about.rs:345
-msgid "Version {version} is available"
-msgstr "Versiunea {version} este disponibilă"
-
-#: app/src/ui/about.rs:350
-msgid "Installing…"
-msgstr "Se instalează…"
-
-#: app/src/ui/about.rs:355
-msgid "Installing version {version}"
-msgstr "Se instalează versiunea {version}"
-
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
-msgid "Restart to Update"
-msgstr "Repornește pentru actualizare"
-
-#: app/src/ui/about.rs:365
-msgid "Version {version} is installed"
-msgstr "Versiunea {version} este instalată"
-
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
-msgid "Show Log"
-msgstr "Arată jurnalul"
-
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
-msgid "The update to {version} failed"
-msgstr "Actualizarea la {version} a eșuat"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:119
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
@@ -5095,6 +5048,10 @@ msgstr "Dosar"
 msgid "Run"
 msgstr "Rulează"
 
+#: app/src/ui/rules/run.rs:163
+msgid "Checking…"
+msgstr "Se verifică…"
+
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
 msgstr "Verifică din nou"
@@ -6326,7 +6283,7 @@ msgstr "Deschideți mai întâi un mesaj de la persoana respectivă"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după o repornire"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:76
 msgid "Restart"
 msgstr "Repornește"
 
@@ -6687,56 +6644,31 @@ msgstr "Link copiat fără urmăritoare"
 msgid "Show Event"
 msgstr "Afișează evenimentul"
 
-#: app/src/update/mod.rs:49
-msgid "Install Update {version}"
-msgstr "Instalează actualizarea {version}"
-
-#: app/src/update/mod.rs:54
-msgid "Installing Update…"
-msgstr "Se instalează actualizarea…"
-
-#: app/src/update/mod.rs:56
-msgid "Show Update Log"
-msgstr "Afișează jurnalul actualizării"
-
-#: app/src/update/mod.rs:57
-msgid "Checking for Updates…"
-msgstr "Se caută actualizări…"
-
-#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
+#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
 msgid "Install"
 msgstr "Instalează"
 
-#: app/src/update/mod.rs:71
+#: app/src/update/mod.rs:69
 msgid "Installing Penguin Mail {version}"
 msgstr "Se instalează Penguin Mail {version}"
 
-#: app/src/update/mod.rs:77
+#: app/src/update/mod.rs:75
 msgid "Restart to finish updating"
 msgstr "Reporniți pentru a finaliza actualizarea"
 
-#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
+#: app/src/update/mod.rs:80
+msgid "Show Log"
+msgstr "Arată jurnalul"
+
+#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
 msgid "Install it now, or later from the tray."
 msgstr "Instalați-o acum sau mai târziu din bara de sistem."
 
-#: app/src/update/signature.rs:42
-msgid "This release has no signature, so Penguin Mail will not install it."
-msgstr ""
-"Această versiune nu are semnătură, așa că Penguin Mail nu o va instala."
-
-#: app/src/update/signature.rs:128
+#: app/src/update/signature.rs:124
 msgid "Penguin Mail could not check the release's signature: {reason}"
 msgstr "Penguin Mail nu a putut verifica semnătura versiunii: {reason}"
 
-#: app/src/update/signature.rs:179
-msgid ""
-"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
-"install it."
-msgstr ""
-"Această versiune nu este semnată cu cheia Penguin Mail, așa că Penguin Mail "
-"nu o va instala."
-
-#: app/src/update/signature.rs:183
+#: app/src/update/signature.rs:177
 msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr ""
@@ -17062,15 +16994,19 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Nicio corespondență necitită"
 
-#: client/src/tray_menu.rs:129
+#: client/src/tray_menu.rs:127
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:171
+#: client/src/tray_menu.rs:169
 msgid "Open Penguin Mail"
 msgstr "Deschide Penguin Mail"
 
-#: client/src/tray_menu.rs:186
+#: client/src/tray_menu.rs:176
+msgid "Install Update {version}"
+msgstr "Instalează actualizarea {version}"
+
+#: client/src/tray_menu.rs:182
 msgid "What's New in {version}"
 msgstr "Noutăți în {version}"
 
@@ -17212,17 +17148,101 @@ msgstr "vizualizarea a dispărut"
 msgid "the plan would type something other than the address"
 msgstr "planul ar fi tastat altceva decât adresa"
 
-#: client/src/update/mod.rs:128
+#: client/src/update/mac_install.rs:86
+#, fuzzy
+#| msgid "The server has no mailbox for this."
+msgid "This release has no app for this Mac."
+msgstr "Serverul nu are o căsuță poștală pentru aceasta."
+
+#: client/src/update/mac_install.rs:91
+#, fuzzy
+#| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
+msgid ""
+"Penguin Mail cannot change the folder it is in. Download the release from "
+"its page instead."
+msgstr "Penguin Mail nu poate modifica lista de calendare a unui server JMAP."
+
+#: client/src/update/mac_install.rs:244
+#, fuzzy
+#| msgid "Your organization does not allow Penguin Mail to use this calendar."
+msgid "The download does not hold a Penguin Mail that runs on this Mac."
+msgstr ""
+"Organizația dumneavoastră nu permite ca Penguin Mail să folosească acest "
+"calendar."
+
+#: client/src/update/mod.rs:130
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} este la zi"
 
-#: client/src/update/mod.rs:140
+#: client/src/update/mod.rs:142
 msgid "Could not reach GitHub to check for updates"
 msgstr "GitHub nu a putut fi accesat pentru verificarea actualizărilor"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:166
+msgid "Installing Update…"
+msgstr "Se instalează actualizarea…"
+
+#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+msgid "Restart to Update"
+msgstr "Repornește pentru actualizare"
+
+#: client/src/update/mod.rs:168
+msgid "Show Update Log"
+msgstr "Afișează jurnalul actualizării"
+
+#: client/src/update/mod.rs:169
+msgid "Checking for Updates…"
+msgstr "Se caută actualizări…"
+
+#: client/src/update/mod.rs:194
+msgid "Penguin Mail is up to date"
+msgstr "Penguin Mail este actualizat"
+
+#: client/src/update/mod.rs:196
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr ""
+"GitHub nu a putut fi accesat. Verificați conexiunea și încercați din nou."
+
+#: client/src/update/mod.rs:199
+msgid "Install {version}"
+msgstr "Instalează {version}"
+
+#: client/src/update/mod.rs:202
+msgid "Version {version} is available"
+msgstr "Versiunea {version} este disponibilă"
+
+#: client/src/update/mod.rs:207
+msgid "Installing…"
+msgstr "Se instalează…"
+
+#: client/src/update/mod.rs:210
+msgid "Installing version {version}"
+msgstr "Se instalează versiunea {version}"
+
+#: client/src/update/mod.rs:218
+msgid "Version {version} is installed"
+msgstr "Versiunea {version} este instalată"
+
+#: client/src/update/mod.rs:243
+msgid "The update to {version} failed"
+msgstr "Actualizarea la {version} a eșuat"
+
+#: client/src/update/mod.rs:248
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} este disponibil"
+
+#: client/src/update/signature.rs:19
+msgid "This release has no signature, so Penguin Mail will not install it."
+msgstr ""
+"Această versiune nu are semnătură, așa că Penguin Mail nu o va instala."
+
+#: client/src/update/signature.rs:25
+msgid ""
+"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
+"install it."
+msgstr ""
+"Această versiune nu este semnată cu cheia Penguin Mail, așa că Penguin Mail "
+"nu o va instala."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17522,15 +17542,15 @@ msgstr "Mergi la dată"
 msgid "Allow Categorize Sender"
 msgstr "Clasifică expeditorul"
 
-#: ffi/src/commands.rs:199
+#: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:202
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Dimensiune normală a textului"
@@ -17555,12 +17575,28 @@ msgstr "URL-ul sesiunii"
 msgid "That template is gone."
 msgstr "Șablonul a fost salvat"
 
-#: ffi/src/update.rs:93
+#: ffi/src/update.rs:149
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:180
-msgid "Get it from its page on GitHub."
+#: ffi/src/update.rs:212
+#, fuzzy
+#| msgid "The server did not take the rules."
+msgid "The new version did not start, so the old one is back."
+msgstr "Serverul nu a acceptat regulile."
+
+#: ffi/src/update.rs:271
+#, fuzzy
+#| msgid "Penguin Mail's own list"
+msgid "Penguin Mail restarts once your mail is sent"
+msgstr "Lista proprie Penguin Mail"
+
+#: ffi/src/update.rs:274
+msgid "Finish or close the open form first, then restart"
+msgstr ""
+
+#: ffi/src/update.rs:331
+msgid "Click to see it and install it."
 msgstr ""
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
@@ -17577,7 +17613,7 @@ msgstr "Editează ciorna"
 msgid "Mailbox"
 msgstr "Poșta"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
 #, fuzzy
 #| msgid "Open Page"
 msgid "Open Release Page"

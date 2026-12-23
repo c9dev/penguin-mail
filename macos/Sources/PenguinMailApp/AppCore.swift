@@ -206,6 +206,8 @@ final class AppCore {
             self?.refreshMenuBarIcon()
             Task { await self?.update.refresh() }
         }
+        update.formOpen = { NSApp.windows.contains { $0.attachedSheet != nil } }
+        update.restartNow = { Relaunch.intoUpdate() }
         // Without a notification center the line in the main window does.
         main.updateFound = { [weak self] title, _ in self?.main.say(title) }
         main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
@@ -950,7 +952,7 @@ final class AppCore {
             await self?.main.showTask(id)
         }
         notices.open = { NSWorkspace.shared.open($0) }
-        notices.showUpdate = { [weak self] in self?.openReleasePage() }
+        notices.showUpdate = { [weak self] in self?.showAbout() }
         guard let center else { return }
         // Mail and reminders go through one center and one authorization.
         let desk = NoticeDesk(center: center)
@@ -972,11 +974,16 @@ final class AppCore {
         }
     }
 
-    /// Check for Updates: the About window says what comes of it.
-    func checkForUpdates() {
+    /// The next step of an update, from a menu: the About window says what
+    /// comes of it.
+    func takeUpdate(_ step: UpdateStep) {
+        showAbout()
+        Task { await update.take(step) }
+    }
+
+    func showAbout() {
         showWindow("about")
         NSApp.activate()
-        Task { await update.check() }
     }
 
     func openReleasePage() { NSWorkspace.shared.open(update.page) }

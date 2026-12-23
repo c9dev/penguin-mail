@@ -280,6 +280,9 @@ pub use thread::{
     SealData, SealTone, SourceData, StripBlockData, StripHourData, ThemeKind, ThreadHandle,
     ThreadSink, TranslationCardData, UnsubscribeLineData, UnsubscribeStep,
 };
+pub use update::{
+    UpdateButtonData, UpdateRestart, UpdateStatusData, UpdateStep, finish_update,
+};
 pub use unsubscribe_page::{UnsubscribeHost, UnsubscribePage};
 pub use words::{Pair, fill, tr, tr_plural};
 

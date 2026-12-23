@@ -88,11 +88,11 @@ pub enum EngineEvent {
     /// The check for a newer release went on: read `update_status` again.
     UpdateChanged,
     /// The daily check found a release the person has not heard of: a
-    /// notification says `title` and `body`, and a click opens `page`.
+    /// notification says `title` and `body`, and a click opens the About
+    /// window.
     UpdateFound {
         title: String,
         body: String,
-        page: String,
     },
     /// The switch between spaces may read differently: an account came or
     /// went, a calendar became available, the counts on the toggles moved.

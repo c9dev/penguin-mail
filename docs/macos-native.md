@@ -341,10 +341,29 @@ release, and an answer to a check the person asks for. A Mac needs more
 (`update/mac.rs`): releases up to 1.1.3 carry the GTK app under the zip name
 the SwiftUI app has now, so the check reads the list of files at the zip's
 end and offers only a release with `Contents/MacOS/PenguinMailApp` in it.
-Check for Updates in the app menu opens the About window, which says what
-came of it and has the button to the release's page. A copy Homebrew
+Check for Updates in the app menu opens the About window, which has the
+button for each next step: check, install, restart. A copy Homebrew
 installed leaves updates to `brew upgrade`, and the demo and a build tree
-never check. Nothing is downloaded or installed.
+never check.
+
+**Installing a release** (`client/src/update/mac_install.rs`). Install
+downloads the zip into `.Penguin Mail update`, a hidden folder beside the
+app. It goes no further unless the project's key signed `SHA256SUMS`, the
+zip matches it, and the app inside is the SwiftUI app of that version with a
+whole signature. A Mac has no gpgv, so `update/signature.rs` reads the
+signature itself and checks it with the crypto library TLS already uses. The
+running app stays untouched until the person presses Restart, because the
+keychain turns away an app whose files changed under it. A restart waits for
+a message inside its Undo Send delay, stops at an open sheet, and otherwise
+quits as Command-Q does, so every composer keeps its words. With the core
+closed, `finish_update` exchanges the two apps in one step and leaves a
+script that opens the new one. The old app is deleted once the new one is
+up. If the new one never comes up, the script puts the old one back, and
+that one says the update failed. Quitting without Restart drops the
+download, and the release is offered again.
+
+A release without an Apple certificate has a new identity each time, so the
+keychain may ask for the login password after an update.
 
 ## Signing in
 
@@ -451,24 +470,17 @@ the system's own way of doing each.
 - **Flatpak and sandbox setup** (`ui/sandbox_setup.rs`). It helps a Linux user
   allow `bwrap`. The Mac cannot run skill scripts, so the Skills group says
   so.
-- **Installing an update in the app** (`client/src/appimage.rs`,
-  `app/src/update/install.rs`, `update/signature.rs`, the banner and its
-  log). The Mac app says that a release is out and opens its page; see "What
-  it does so far".
+- **The AppImage's own files** (`client/src/appimage.rs`) and the banner
+  above the panes with its update log. The Mac's About window has the steps
+  and says why an install failed.
 - **Pull to check for mail** (`ui/thread_list/pull.rs`). A Mac has Check for
   Mail, Command-Shift-N.
 
 ## Follow-ups
 
-Parity means what works in the GTK app on macOS today. What is missing,
-with what it costs, so the owner can order it. Each has a task in
-`docs/superpowers/plans/2026-12-15-macos-full-swiftui.md` (J19 onward),
-or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
-the ones that came with `main`.
-
-- **Installing an update.** The Mac app finds a release and opens its page.
-  Installing one needs a way to check the project's signature without gpgv,
-  and builds that Gatekeeper lets open.
+Parity means what works in the GTK app on macOS today. Nothing on that list
+is missing now. A GTK feature that arrives before its Mac side goes here,
+with what it costs, and its words go in `macos/parity.toml` as `missing`.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

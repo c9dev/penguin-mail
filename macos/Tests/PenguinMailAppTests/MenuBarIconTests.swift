@@ -114,32 +114,63 @@ struct MenuBarIconTests {
         #expect(LoginItem.model(demo: true).state == .unavailable)
     }
 
-    @Test func aCheckSaysWhatRustAnswersAndAnOfferTakesItsPlace() async {
-        var status = UpdateStatusData(canCheck: true, checking: false, line: nil, offer: nil)
-        var asks = 0
-        let update = UpdateModel(
-            read: { status },
-            ask: {
-                asks += 1
-                return "Penguin Mail 1.1.2 is up to date"
-            })
-        await update.check()
-        #expect(asks == 0, "before Rust says this copy looks for releases, nothing is asked")
-        await update.refresh()
-        await update.check()
-        #expect(asks == 1 && update.line == "Penguin Mail 1.1.2 is up to date")
-        #expect(update.page.absoluteString.hasSuffix("/releases/latest"))
-        let page = "https://github.com/c9dev/penguin-mail/releases/tag/v1.2.0"
-        status.offer = UpdateOfferData(title: "Penguin Mail 1.2.0 is available", page: page)
-        await update.refresh()
-        #expect(update.line == "Penguin Mail 1.2.0 is available" && update.page.absoluteString == page)
-        status.checking = true
-        await update.refresh()
-        await update.check()
-        #expect(asks == 1, "one check at a time")
+    /// A status whose button and menu entry do `step`.
+    private func status(_ step: UpdateStep?, page: String? = nil) -> UpdateStatusData {
+        let button = UpdateButtonData(title: "Next", step: step, suggested: false)
+        return UpdateStatusData(
+            menu: button, button: button, busy: step == nil, line: nil, detail: nil, page: page)
     }
 
-    @Test func aNoticeAboutAReleaseOpensItsPage() async {
+    @Test func eachStepAsksRustAndReadsWhereThingsStand() async {
+        var now = status(.check)
+        var asked: [String] = []
+        let page = "https://github.com/c9dev/penguin-mail/releases/tag/v1.2.0"
+        let update = UpdateModel(
+            core: .init(
+                status: { now },
+                check: {
+                    asked.append("check")
+                    now = self.status(.install, page: page)
+                    return nil
+                },
+                install: {
+                    asked.append("install")
+                    now = self.status(.restart, page: page)
+                }))
+        #expect(update.menuStep == nil, "nothing to press before Rust answers")
+        #expect(update.page.absoluteString.hasSuffix("/releases/latest"))
+        await update.take(.check)
+        #expect(update.menuStep == .install && update.page.absoluteString == page)
+        await update.take(.install)
+        #expect(update.menuStep == .restart && asked == ["check", "install"])
+    }
+
+    @Test func aRestartWaitsForMailOnItsWayAndStopsAtAnOpenForm() async {
+        var answers: [UpdateRestart] = []
+        var forms: [Bool] = [], pauses: [UInt32] = [], restarts = 0
+        let update = UpdateModel(
+            core: .init(
+                status: { nil },
+                restart: {
+                    forms.append($0)
+                    return answers.removeFirst()
+                },
+                pause: { pauses.append($0) }))
+        update.restartNow = { restarts += 1 }
+        update.formOpen = { true }
+        answers = [.ask(line: "Close it")]
+        await update.take(.restart)
+        #expect(restarts == 0 && update.waiting == "Close it" && forms == [true])
+        update.formOpen = { false }
+        answers = [.later(seconds: 10, line: "Soon"), .now]
+        await update.take(.restart)
+        #expect(restarts == 1 && pauses == [10] && update.waiting == nil && forms == [true, false, false])
+        answers = [.nothing]
+        await update.take(.restart)
+        #expect(restarts == 1)
+    }
+
+    @Test func aNoticeAboutAReleaseShowsIt() async {
         final class Center: NoticeCenter {
             var posted: [PostedNotice] = []
             func authorize() async -> Bool { true }

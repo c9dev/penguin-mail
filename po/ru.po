@@ -275,9 +275,7 @@ msgstr ""
 msgid "Credits"
 msgstr "Благодарности"
 
-#: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
-#: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:59
+#: app/src/ui/about.rs:196 app/src/ui/preferences.rs:1364
 msgid "Check for Updates"
 msgstr "Проверить обновления"
 
@@ -288,51 +286,6 @@ msgstr "Наборы значков и их лицензии"
 #: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "О программе Penguin Mail"
-
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
-msgid "Checking…"
-msgstr "Проверка…"
-
-#: app/src/ui/about.rs:325
-msgid "Penguin Mail is up to date"
-msgstr "Установлена последняя версия Penguin Mail"
-
-#: app/src/ui/about.rs:333
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr ""
-"Не удалось связаться с GitHub. Проверьте подключение и повторите попытку."
-
-#: app/src/ui/about.rs:338
-msgid "Install {version}"
-msgstr "Установить {version}"
-
-#: app/src/ui/about.rs:345
-msgid "Version {version} is available"
-msgstr "Доступна версия {version}"
-
-#: app/src/ui/about.rs:350
-msgid "Installing…"
-msgstr "Установка…"
-
-#: app/src/ui/about.rs:355
-msgid "Installing version {version}"
-msgstr "Установка версии {version}"
-
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
-msgid "Restart to Update"
-msgstr "Перезапустить для обновления"
-
-#: app/src/ui/about.rs:365
-msgid "Version {version} is installed"
-msgstr "Версия {version} установлена"
-
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
-msgid "Show Log"
-msgstr "Показать журнал"
-
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
-msgid "The update to {version} failed"
-msgstr "Не удалось обновить до версии {version}"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:119
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
@@ -5085,6 +5038,10 @@ msgstr "Папка"
 msgid "Run"
 msgstr "Выполнить"
 
+#: app/src/ui/rules/run.rs:163
+msgid "Checking…"
+msgstr "Проверка…"
+
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
 msgstr "Проверить снова"
@@ -6315,7 +6272,7 @@ msgstr "Сначала откройте сообщение от этого че�
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покажет новый язык после перезапуска"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:76
 msgid "Restart"
 msgstr "Перезапустить"
 
@@ -6673,56 +6630,31 @@ msgstr "Ссылка скопирована без трекеров"
 msgid "Show Event"
 msgstr "Показать событие"
 
-#: app/src/update/mod.rs:49
-msgid "Install Update {version}"
-msgstr "Установить обновление {version}"
-
-#: app/src/update/mod.rs:54
-msgid "Installing Update…"
-msgstr "Установка обновления…"
-
-#: app/src/update/mod.rs:56
-msgid "Show Update Log"
-msgstr "Показать журнал обновления"
-
-#: app/src/update/mod.rs:57
-msgid "Checking for Updates…"
-msgstr "Проверка обновлений…"
-
-#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
+#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
 msgid "Install"
 msgstr "Установить"
 
-#: app/src/update/mod.rs:71
+#: app/src/update/mod.rs:69
 msgid "Installing Penguin Mail {version}"
 msgstr "Установка Penguin Mail {version}"
 
-#: app/src/update/mod.rs:77
+#: app/src/update/mod.rs:75
 msgid "Restart to finish updating"
 msgstr "Перезапустите, чтобы завершить обновление"
 
-#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
+#: app/src/update/mod.rs:80
+msgid "Show Log"
+msgstr "Показать журнал"
+
+#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
 msgid "Install it now, or later from the tray."
 msgstr "Установите сейчас или позже из системного лотка."
 
-#: app/src/update/signature.rs:42
-msgid "This release has no signature, so Penguin Mail will not install it."
-msgstr ""
-"У этого выпуска нет подписи, поэтому Penguin Mail не будет его устанавливать."
-
-#: app/src/update/signature.rs:128
+#: app/src/update/signature.rs:124
 msgid "Penguin Mail could not check the release's signature: {reason}"
 msgstr "Penguin Mail не удалось проверить подпись выпуска: {reason}"
 
-#: app/src/update/signature.rs:179
-msgid ""
-"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
-"install it."
-msgstr ""
-"Этот выпуск не подписан ключом Penguin Mail, поэтому Penguin Mail не будет "
-"его устанавливать."
-
-#: app/src/update/signature.rs:183
+#: app/src/update/signature.rs:177
 msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr ""
@@ -16992,15 +16924,19 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Нет непрочитанной почты"
 
-#: client/src/tray_menu.rs:129
+#: client/src/tray_menu.rs:127
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:171
+#: client/src/tray_menu.rs:169
 msgid "Open Penguin Mail"
 msgstr "Открыть Penguin Mail"
 
-#: client/src/tray_menu.rs:186
+#: client/src/tray_menu.rs:176
+msgid "Install Update {version}"
+msgstr "Установить обновление {version}"
+
+#: client/src/tray_menu.rs:182
 msgid "What's New in {version}"
 msgstr "Что нового в {version}"
 
@@ -17142,17 +17078,100 @@ msgstr "представление было закрыто"
 msgid "the plan would type something other than the address"
 msgstr "план предполагал ввести что-то кроме адреса"
 
-#: client/src/update/mod.rs:128
+#: client/src/update/mac_install.rs:86
+#, fuzzy
+#| msgid "The server has no mailbox for this."
+msgid "This release has no app for this Mac."
+msgstr "На сервере нет почтового ящика для этого."
+
+#: client/src/update/mac_install.rs:91
+#, fuzzy
+#| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
+msgid ""
+"Penguin Mail cannot change the folder it is in. Download the release from "
+"its page instead."
+msgstr "Penguin Mail не может изменить список календарей на сервере JMAP."
+
+#: client/src/update/mac_install.rs:244
+#, fuzzy
+#| msgid "Your organization does not allow Penguin Mail to use this calendar."
+msgid "The download does not hold a Penguin Mail that runs on this Mac."
+msgstr ""
+"Ваша организация не разрешает Penguin Mail использовать этот календарь."
+
+#: client/src/update/mod.rs:130
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} — последняя версия"
 
-#: client/src/update/mod.rs:140
+#: client/src/update/mod.rs:142
 msgid "Could not reach GitHub to check for updates"
 msgstr "Не удалось подключиться к GitHub для проверки обновлений"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:166
+msgid "Installing Update…"
+msgstr "Установка обновления…"
+
+#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+msgid "Restart to Update"
+msgstr "Перезапустить для обновления"
+
+#: client/src/update/mod.rs:168
+msgid "Show Update Log"
+msgstr "Показать журнал обновления"
+
+#: client/src/update/mod.rs:169
+msgid "Checking for Updates…"
+msgstr "Проверка обновлений…"
+
+#: client/src/update/mod.rs:194
+msgid "Penguin Mail is up to date"
+msgstr "Установлена последняя версия Penguin Mail"
+
+#: client/src/update/mod.rs:196
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr ""
+"Не удалось связаться с GitHub. Проверьте подключение и повторите попытку."
+
+#: client/src/update/mod.rs:199
+msgid "Install {version}"
+msgstr "Установить {version}"
+
+#: client/src/update/mod.rs:202
+msgid "Version {version} is available"
+msgstr "Доступна версия {version}"
+
+#: client/src/update/mod.rs:207
+msgid "Installing…"
+msgstr "Установка…"
+
+#: client/src/update/mod.rs:210
+msgid "Installing version {version}"
+msgstr "Установка версии {version}"
+
+#: client/src/update/mod.rs:218
+msgid "Version {version} is installed"
+msgstr "Версия {version} установлена"
+
+#: client/src/update/mod.rs:243
+msgid "The update to {version} failed"
+msgstr "Не удалось обновить до версии {version}"
+
+#: client/src/update/mod.rs:248
 msgid "Penguin Mail {version} is available"
 msgstr "Доступна версия Penguin Mail {version}"
+
+#: client/src/update/signature.rs:19
+msgid "This release has no signature, so Penguin Mail will not install it."
+msgstr ""
+"У этого выпуска нет подписи, поэтому Penguin Mail не будет его устанавливать."
+
+#: client/src/update/signature.rs:25
+msgid ""
+"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
+"install it."
+msgstr ""
+"Этот выпуск не подписан ключом Penguin Mail, поэтому Penguin Mail не будет "
+"его устанавливать."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17451,15 +17470,15 @@ msgstr "Перейти к дате"
 msgid "Allow Categorize Sender"
 msgstr "Назначить категорию отправителю"
 
-#: ffi/src/commands.rs:199
+#: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:202
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Обычный размер текста"
@@ -17484,12 +17503,28 @@ msgstr "URL сеанса"
 msgid "That template is gone."
 msgstr "Шаблон сохранён"
 
-#: ffi/src/update.rs:93
+#: ffi/src/update.rs:149
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:180
-msgid "Get it from its page on GitHub."
+#: ffi/src/update.rs:212
+#, fuzzy
+#| msgid "The server did not take the rules."
+msgid "The new version did not start, so the old one is back."
+msgstr "Сервер не принял правила."
+
+#: ffi/src/update.rs:271
+#, fuzzy
+#| msgid "Penguin Mail's own list"
+msgid "Penguin Mail restarts once your mail is sent"
+msgstr "Собственный список Penguin Mail"
+
+#: ffi/src/update.rs:274
+msgid "Finish or close the open form first, then restart"
+msgstr ""
+
+#: ffi/src/update.rs:331
+msgid "Click to see it and install it."
 msgstr ""
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
@@ -17506,7 +17541,7 @@ msgstr "Изменить черновик"
 msgid "Mailbox"
 msgstr "Почта"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
 #, fuzzy
 #| msgid "Open Page"
 msgid "Open Release Page"

@@ -125,6 +125,7 @@ pub enum MenuBarRowKind {
     NewMessage,
     CheckMail,
     CheckForUpdates,
+    InstallUpdate,
     /// Opens the page of the release that is out.
     WhatsNew,
     Quit,
@@ -478,9 +479,8 @@ async fn menu_bar(owned: &Rc<crate::owner::Owned>) -> MenuBarMenuData {
         unread,
         accounts: &accounts,
         event: event.as_ref().map(|e| (e.when.as_str(), e.what.as_str())),
-        can_update: owned.updates.can_check(),
+        can_update: owned.updates.offers_check(),
         update: owned.updates.offered().as_deref(),
-        installs: false,
     });
     MenuBarMenuData {
         shown: owned.settings.settings().menu_bar_icon,
@@ -511,9 +511,9 @@ fn menu_bar_row(row: MenuRow) -> Option<MenuBarRowData> {
                 TrayCommand::Quit => (MenuBarRowKind::Quit, None),
                 TrayCommand::CheckForUpdates => (MenuBarRowKind::CheckForUpdates, None),
                 TrayCommand::WhatsNew => (MenuBarRowKind::WhatsNew, None),
-                // A click on the icon opens its menu here, and this app
-                // installs no update.
-                TrayCommand::Toggle | TrayCommand::InstallUpdate => return None,
+                TrayCommand::InstallUpdate => (MenuBarRowKind::InstallUpdate, None),
+                // A click on the icon opens its menu here.
+                TrayCommand::Toggle => return None,
             };
             (kind, label, account, enabled)
         }

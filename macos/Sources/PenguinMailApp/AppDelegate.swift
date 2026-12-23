@@ -127,10 +127,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             let leave = await core.prepareToQuit()
             if leave {
                 core.close()
-                if Relaunch.wanted { Relaunch.afterThisCopyEnds() }
+                Relaunch.leaving()
             } else {
                 // A composer kept the app open: Restart waits for the next ask.
-                Relaunch.wanted = false
+                Relaunch.wanted = nil
             }
             sender.reply(toApplicationShouldTerminate: leave)
         }
@@ -155,18 +155,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 }
 
-/// Restart, which a new language waits for: the app quits the usual way,
+/// Restart, which a new language and a new version wait for: the app quits the usual way,
 /// with every composer kept, and a small shell starts it again once this
 /// process has ended, so the two copies never open the store together.
 @MainActor
 enum Relaunch {
+    enum Kind { case sameVersion, update }
+
     /// Restart asked the app to quit.
-    static var wanted = false
+    static var wanted: Kind?
 
     /// Quits, and starts again after.
-    static func now() {
-        wanted = true
-        NSApp.terminate(nil)
+    static func now() { quit(.sameVersion) }
+
+    /// Quits, puts the new version in and starts that.
+    static func intoUpdate() { quit(.update) }
+
+    private static func quit(_ kind: Kind) {
+        wanted = kind
+        // The quit waits in a run loop of its own while a task keeps the
+        // composers. Started from inside a task, it would hold the main
+        // queue that task needs, and never end.
+        RunLoop.main.perform {
+            MainActor.assumeIsolated { NSApp.terminate(nil) }
+        }
+    }
+
+    /// The last step before the app goes, with its core closed.
+    static func leaving() {
+        switch wanted {
+        case .sameVersion: afterThisCopyEnds()
+        case .update:
+            if !finishUpdate(arguments: Array(CommandLine.arguments.dropFirst())) { afterThisCopyEnds() }
+        case nil: break
+        }
     }
 
     /// Starts a shell that waits for this process to end and opens the

@@ -7,7 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
-- The Mac app looks for a new release once a day, says when one is out and opens its page. Check for Updates is in the app menu, and the switch is under Settings > Sync.
+- The Mac app looks for a new release once a day and says when one is out. Install in the About window downloads and checks it, and Restart to Update puts it in. The switch for the daily check is under Settings > Sync.
 - The Mac app can show an icon in the menu bar with your unread mail and the next event. Turn on Menu Bar Icon under Settings > Sync.
 - The Mac app can start at login, and with the icon in the menu bar it opens no window then. Turn on Start at Login under Settings > Sync.
 - The Mac app has a Mailbox menu: Command-1 to 9 open the first nine mailboxes of the sidebar.

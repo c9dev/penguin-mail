@@ -277,9 +277,7 @@ msgstr ""
 msgid "Credits"
 msgstr "Crédits"
 
-#: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
-#: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:59
+#: app/src/ui/about.rs:196 app/src/ui/preferences.rs:1364
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
@@ -290,50 +288,6 @@ msgstr "Jeux d’icônes et leurs licences"
 #: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
-
-#: app/src/ui/about.rs:319 app/src/ui/rules/run.rs:163
-msgid "Checking…"
-msgstr "Vérification…"
-
-#: app/src/ui/about.rs:325
-msgid "Penguin Mail is up to date"
-msgstr "Penguin Mail est à jour"
-
-#: app/src/ui/about.rs:333
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez."
-
-#: app/src/ui/about.rs:338
-msgid "Install {version}"
-msgstr "Installer {version}"
-
-#: app/src/ui/about.rs:345
-msgid "Version {version} is available"
-msgstr "La version {version} est disponible"
-
-#: app/src/ui/about.rs:350
-msgid "Installing…"
-msgstr "Installation…"
-
-#: app/src/ui/about.rs:355
-msgid "Installing version {version}"
-msgstr "Installation de la version {version}"
-
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
-msgid "Restart to Update"
-msgstr "Redémarrer pour mettre à jour"
-
-#: app/src/ui/about.rs:365
-msgid "Version {version} is installed"
-msgstr "La version {version} est installée"
-
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
-msgid "Show Log"
-msgstr "Afficher le journal"
-
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
-msgid "The update to {version} failed"
-msgstr "La mise à jour vers {version} a échoué"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:119
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
@@ -5097,6 +5051,10 @@ msgstr "Dossier"
 msgid "Run"
 msgstr "Exécuter"
 
+#: app/src/ui/rules/run.rs:163
+msgid "Checking…"
+msgstr "Vérification…"
+
 #: app/src/ui/sandbox_setup.rs:30
 msgid "Check Again"
 msgstr "Vérifier à nouveau"
@@ -6332,7 +6290,7 @@ msgstr "Ouvrez d’abord un message de cette personne"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:76
 msgid "Restart"
 msgstr "Redémarrer"
 
@@ -6692,56 +6650,31 @@ msgstr "Lien copié sans traceurs"
 msgid "Show Event"
 msgstr "Afficher l’événement"
 
-#: app/src/update/mod.rs:49
-msgid "Install Update {version}"
-msgstr "Installer la mise à jour {version}"
-
-#: app/src/update/mod.rs:54
-msgid "Installing Update…"
-msgstr "Installation de la mise à jour…"
-
-#: app/src/update/mod.rs:56
-msgid "Show Update Log"
-msgstr "Afficher le journal de mise à jour"
-
-#: app/src/update/mod.rs:57
-msgid "Checking for Updates…"
-msgstr "Recherche de mises à jour…"
-
-#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
+#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
 msgid "Install"
 msgstr "Installer"
 
-#: app/src/update/mod.rs:71
+#: app/src/update/mod.rs:69
 msgid "Installing Penguin Mail {version}"
 msgstr "Installation de Penguin Mail {version}"
 
-#: app/src/update/mod.rs:77
+#: app/src/update/mod.rs:75
 msgid "Restart to finish updating"
 msgstr "Redémarrer pour terminer la mise à jour"
 
-#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
+#: app/src/update/mod.rs:80
+msgid "Show Log"
+msgstr "Afficher le journal"
+
+#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
 msgid "Install it now, or later from the tray."
 msgstr "Installez-la maintenant, ou plus tard depuis la zone de notification."
 
-#: app/src/update/signature.rs:42
-msgid "This release has no signature, so Penguin Mail will not install it."
-msgstr ""
-"Cette version n’a pas de signature, Penguin Mail ne l’installera donc pas."
-
-#: app/src/update/signature.rs:128
+#: app/src/update/signature.rs:124
 msgid "Penguin Mail could not check the release's signature: {reason}"
 msgstr "Penguin Mail n’a pas pu vérifier la signature de la version : {reason}"
 
-#: app/src/update/signature.rs:179
-msgid ""
-"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
-"install it."
-msgstr ""
-"Cette version n’est pas signée avec la clé de Penguin Mail, Penguin Mail ne "
-"l’installera donc pas."
-
-#: app/src/update/signature.rs:183
+#: app/src/update/signature.rs:177
 msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr ""
@@ -16969,15 +16902,19 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Aucun message non lu"
 
-#: client/src/tray_menu.rs:129
+#: client/src/tray_menu.rs:127
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail : {summary}"
 
-#: client/src/tray_menu.rs:171
+#: client/src/tray_menu.rs:169
 msgid "Open Penguin Mail"
 msgstr "Ouvrir Penguin Mail"
 
-#: client/src/tray_menu.rs:186
+#: client/src/tray_menu.rs:176
+msgid "Install Update {version}"
+msgstr "Installer la mise à jour {version}"
+
+#: client/src/tray_menu.rs:182
 msgid "What's New in {version}"
 msgstr "Nouveautés de la version {version}"
 
@@ -17118,17 +17055,99 @@ msgstr "la vue a disparu"
 msgid "the plan would type something other than the address"
 msgstr "le plan saisirait autre chose que l’adresse"
 
-#: client/src/update/mod.rs:128
+#: client/src/update/mac_install.rs:86
+#, fuzzy
+#| msgid "The server has no mailbox for this."
+msgid "This release has no app for this Mac."
+msgstr "Le serveur n’a pas de boîte aux lettres pour cela."
+
+#: client/src/update/mac_install.rs:91
+#, fuzzy
+#| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
+msgid ""
+"Penguin Mail cannot change the folder it is in. Download the release from "
+"its page instead."
+msgstr ""
+"Penguin Mail ne peut pas modifier la liste des agendas d’un serveur JMAP."
+
+#: client/src/update/mac_install.rs:244
+#, fuzzy
+#| msgid "Your organization does not allow Penguin Mail to use this calendar."
+msgid "The download does not hold a Penguin Mail that runs on this Mac."
+msgstr "Votre organisation n’autorise pas Penguin Mail à utiliser cet agenda."
+
+#: client/src/update/mod.rs:130
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} est à jour"
 
-#: client/src/update/mod.rs:140
+#: client/src/update/mod.rs:142
 msgid "Could not reach GitHub to check for updates"
 msgstr "Impossible de joindre GitHub pour vérifier les mises à jour"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:166
+msgid "Installing Update…"
+msgstr "Installation de la mise à jour…"
+
+#: client/src/update/mod.rs:167 client/src/update/mod.rs:215
+msgid "Restart to Update"
+msgstr "Redémarrer pour mettre à jour"
+
+#: client/src/update/mod.rs:168
+msgid "Show Update Log"
+msgstr "Afficher le journal de mise à jour"
+
+#: client/src/update/mod.rs:169
+msgid "Checking for Updates…"
+msgstr "Recherche de mises à jour…"
+
+#: client/src/update/mod.rs:194
+msgid "Penguin Mail is up to date"
+msgstr "Penguin Mail est à jour"
+
+#: client/src/update/mod.rs:196
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez."
+
+#: client/src/update/mod.rs:199
+msgid "Install {version}"
+msgstr "Installer {version}"
+
+#: client/src/update/mod.rs:202
+msgid "Version {version} is available"
+msgstr "La version {version} est disponible"
+
+#: client/src/update/mod.rs:207
+msgid "Installing…"
+msgstr "Installation…"
+
+#: client/src/update/mod.rs:210
+msgid "Installing version {version}"
+msgstr "Installation de la version {version}"
+
+#: client/src/update/mod.rs:218
+msgid "Version {version} is installed"
+msgstr "La version {version} est installée"
+
+#: client/src/update/mod.rs:243
+msgid "The update to {version} failed"
+msgstr "La mise à jour vers {version} a échoué"
+
+#: client/src/update/mod.rs:248
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} est disponible"
+
+#: client/src/update/signature.rs:19
+msgid "This release has no signature, so Penguin Mail will not install it."
+msgstr ""
+"Cette version n’a pas de signature, Penguin Mail ne l’installera donc pas."
+
+#: client/src/update/signature.rs:25
+msgid ""
+"This release is not signed with Penguin Mail's key, so Penguin Mail will not "
+"install it."
+msgstr ""
+"Cette version n’est pas signée avec la clé de Penguin Mail, Penguin Mail ne "
+"l’installera donc pas."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17421,15 +17440,15 @@ msgstr "Aller à la date"
 msgid "Allow Categorize Sender"
 msgstr "Classer l’expéditeur"
 
-#: ffi/src/commands.rs:199
+#: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:202
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Taille de texte normale"
@@ -17454,12 +17473,28 @@ msgstr "URL de session"
 msgid "That template is gone."
 msgstr "Modèle enregistré"
 
-#: ffi/src/update.rs:93
+#: ffi/src/update.rs:149
 msgid "Homebrew updates this copy"
 msgstr ""
 
-#: ffi/src/update.rs:180
-msgid "Get it from its page on GitHub."
+#: ffi/src/update.rs:212
+#, fuzzy
+#| msgid "The server did not take the rules."
+msgid "The new version did not start, so the old one is back."
+msgstr "Le serveur n’a pas accepté les règles."
+
+#: ffi/src/update.rs:271
+#, fuzzy
+#| msgid "Penguin Mail's own list"
+msgid "Penguin Mail restarts once your mail is sent"
+msgstr "La liste de Penguin Mail"
+
+#: ffi/src/update.rs:274
+msgid "Finish or close the open form first, then restart"
+msgstr ""
+
+#: ffi/src/update.rs:331
+msgid "Click to see it and install it."
 msgstr ""
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
@@ -17476,7 +17511,7 @@ msgstr "Modifier le brouillon"
 msgid "Mailbox"
 msgstr "Boîtes aux lettres"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
 #, fuzzy
 #| msgid "Open Page"
 msgid "Open Release Page"
