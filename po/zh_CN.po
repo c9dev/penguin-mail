@@ -16618,22 +16618,26 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "将为 {accounts} 添加标签。"
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "此账号的日历已移到另一台服务器，那里没有这个活动"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "已在其他地方删除"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "日历已不存在"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "服务器无法接受此请求。"
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -16661,29 +16665,29 @@ msgstr "此日历只能阅读。"
 msgid "Message text could not be fetched completely"
 msgstr "无法完整获取邮件正文"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} 要求 Penguin Mail 稍候"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "服务器要求 Penguin Mail 稍候"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail 保留「{name}」作为自己的标签。请选择其他名称。"
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
 msgstr "Google 日历会自行创建「{title}」，因此仅能由 Google 日历更改。"
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} 拒绝取消订阅请求（HTTP {status}）"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "无法连接至 {host}"
 
@@ -16870,7 +16874,7 @@ msgid ""
 "again later."
 msgstr "服务器仍保留这封邮件，且无法请求它取消发送。请稍后再试。"
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "这封邮件正在发送，因此无法更改时间。"
 
@@ -16878,13 +16882,13 @@ msgstr "这封邮件正在发送，因此无法更改时间。"
 msgid "It is already being sent."
 msgstr "邮件已在发送。"
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
 msgstr "这封邮件已不在草稿中，可能已经发出：再次发送前，请先查看已发送邮件。"
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -16892,7 +16896,7 @@ msgstr ""
 "这封邮件已不在草稿中，所以 Penguin Mail 没有发送它。您修改后的副本可能仍在草"
 "稿中。"
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "无法请求服务器取消发送此邮件。"
 
@@ -16986,11 +16990,11 @@ msgstr "这不是日历链接。"
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail 无法连接到服务器。"
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "请输入该用户名的密码。"
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail 仅通过 HTTPS 连接至日历及联系人服务器。"
 
@@ -17073,10 +17077,6 @@ msgstr "Penguin Mail 无法更改 JMAP 服务器的日历列表。"
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "服务器不允许此操作。"
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "服务器无法接受此请求。"
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -17172,31 +17172,31 @@ msgstr "此为只读规则，Penguin Mail 会保留原样。"
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook 无法以此方式重复活动。"
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook 无法将文件附加至活动。"
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "Outlook 没有可共享的文件。"
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook 无法将活动移至其他日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook 无法从列表移除日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook 无法在所有设备上隐藏日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook 无法使用网址订阅日历。"
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook 没有可添加的其他日历。"
 

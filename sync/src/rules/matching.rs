@@ -5,10 +5,33 @@
 
 use mailrs_domain::{FilterCriteria, MessageMeta};
 
+/// Whether `needle` is anywhere in `haystack`, as Sieve, Outlook and local
+/// rules read "contains".
 fn has(haystack: &str, needle: &str) -> bool {
     haystack
         .to_lowercase()
         .contains(&needle.trim().to_lowercase())
+}
+
+/// Whether `needle` is in `haystack` as whole words, as Gmail reads its
+/// filters: "sale" is not in "wholesale".
+fn has_words(haystack: &str, needle: &str) -> bool {
+    let (haystack, needle) = (haystack.to_lowercase(), needle.trim().to_lowercase());
+    // Chinese, Japanese, Thai and their neighbours put no space between
+    // words, so a word there can stand right beside the next one.
+    let joins = |c: Option<char>| {
+        c.is_some_and(|c| {
+            c.is_alphanumeric()
+                && !matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}'
+                    | '\u{1780}'..='\u{17FF}' | '\u{2E80}'..)
+        })
+    };
+    let (first, last) = (needle.chars().next(), needle.chars().next_back());
+    haystack.match_indices(&needle).any(|(at, found)| {
+        let before = haystack[..at].chars().next_back();
+        let after = haystack[at + found.len()..].chars().next();
+        !(joins(before) && joins(first) || joins(last) && joins(after))
+    })
 }
 
 /// The words a query term stands for once the search syntax is gone, or
@@ -26,6 +49,20 @@ pub fn needs_body(criteria: &FilterCriteria) -> bool {
 /// words are looked for in the subject and the snippet. A chat is a Gmail
 /// idea no IMAP message has, so `exclude_chats` never keeps a message out.
 pub fn matches(criteria: &FilterCriteria, meta: &MessageMeta, body: Option<&str>) -> bool {
+    matches_by(has, criteria, meta, body)
+}
+
+/// [`matches`] for a rule Gmail runs, which compares whole words.
+pub fn matches_gmail(criteria: &FilterCriteria, meta: &MessageMeta, body: Option<&str>) -> bool {
+    matches_by(has_words, criteria, meta, body)
+}
+
+fn matches_by(
+    has: fn(&str, &str) -> bool,
+    criteria: &FilterCriteria,
+    meta: &MessageMeta,
+    body: Option<&str>,
+) -> bool {
     let sender = meta
         .from
         .as_ref()
@@ -183,6 +220,32 @@ mod tests {
             ..FilterCriteria::default()
         };
         assert!(!matches(&hasnt, &from_ann(), Some("Your RECEIPT.")));
+    }
+
+    #[test]
+    fn gmail_compares_whole_words_and_other_rules_any_text() {
+        let has = |word: &str| FilterCriteria {
+            query: Some(word.into()),
+            ..FilterCriteria::default()
+        };
+        let body = Some("Wholesale prices. Élan, 電子發票通知");
+        assert!(matches(&has("sale"), &from_ann(), body));
+        assert!(!matches_gmail(&has("sale"), &from_ann(), body));
+        for word in ["wholesale", "prices", "élan", "invoice", "發票"] {
+            assert!(matches_gmail(&has(word), &from_ann(), body), "{word}");
+        }
+        let hasnt = FilterCriteria {
+            negated_query: Some("sale".into()),
+            ..FilterCriteria::default()
+        };
+        assert!(matches_gmail(&hasnt, &from_ann(), body));
+        assert!(!matches_gmail(&hasnt, &from_ann(), Some("A sale!")));
+        let from = |text: &str| FilterCriteria {
+            from: Some(text.into()),
+            ..FilterCriteria::default()
+        };
+        assert!(matches_gmail(&from("example.com"), &from_ann(), None));
+        assert!(!matches_gmail(&from("xample.com"), &from_ann(), None));
     }
 
     #[test]

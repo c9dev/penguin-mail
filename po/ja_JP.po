@@ -17045,7 +17045,7 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts}に新しいラベルを作成します。"
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17053,16 +17053,20 @@ msgstr ""
 "このアカウントのカレンダーは別のサーバーに移動し、そのサーバーにはこの予定が"
 "ありません"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "別の場所で削除されました"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "カレンダーがありません"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "サーバーはこのリクエストを受け付けられませんでした。"
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17092,19 +17096,19 @@ msgstr "このカレンダーは読み取り専用です。"
 msgid "Message text could not be fetched completely"
 msgstr "メッセージ本文をすべて取得できませんでした"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider}から待機を求められました"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "サーバーから待機を求められました"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "「{name}」はGmailのラベル用の名前です。別の名前を選んでください。"
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -17112,11 +17116,11 @@ msgstr ""
 "「{title}」はGoogleカレンダーが作成する予定のため、Googleカレンダーでのみ変更"
 "できます。"
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host}が配信停止のリクエストを拒否しました（HTTP {status}）"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "{host}に接続できませんでした"
 
@@ -17307,7 +17311,7 @@ msgstr ""
 "サーバーがこのメッセージを保持していますが、解放を依頼できませんでした。後で"
 "再試行してください。"
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "このメッセージは今送信中のため、時刻を変更できませんでした。"
 
@@ -17315,7 +17319,7 @@ msgstr "このメッセージは今送信中のため、時刻を変更できま
 msgid "It is already being sent."
 msgstr "すでに送信中です。"
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17323,7 +17327,7 @@ msgstr ""
 "このメッセージは下書きにありません。送信済みの可能性があります。もう一度送る"
 "前に送信済みを確認してください。"
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17331,7 +17335,7 @@ msgstr ""
 "このメッセージは下書きにないため、Penguin Mail は送信しませんでした。変更した"
 "コピーはまだ下書きに残っている可能性があります。"
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "サーバーにメッセージの解放を依頼できませんでした。"
 
@@ -17434,11 +17438,11 @@ msgstr "カレンダーのリンクではありません。"
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail はサーバーに接続できませんでした。"
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "そのユーザー名のパスワードを入力してください。"
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin MailはHTTPS経由でのみカレンダーと連絡先のサーバーに接続します。"
@@ -17522,10 +17526,6 @@ msgstr "Penguin MailはJMAPサーバーのカレンダー一覧を変更でき�
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "サーバーがこの操作を許可していません。"
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "サーバーはこのリクエストを受け付けられませんでした。"
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -17631,31 +17631,31 @@ msgstr "このルールは読み取り専用のため、変更しません。"
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlookはこの形式の繰り返しに対応していません。"
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlookでは予定にファイルを添付できません。"
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "Outlookには共有するファイルがありません。"
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlookでは予定を別のカレンダーに移動できません。"
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlookではカレンダーを一覧から削除できません。"
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlookではすべての端末でカレンダーを非表示にできません。"
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlookではアドレスを指定したカレンダーの購読に対応していません。"
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "Outlookには追加できるほかのカレンダーがありません。"
 

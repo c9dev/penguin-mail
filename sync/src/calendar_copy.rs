@@ -126,6 +126,19 @@ pub fn new_event_id() -> String {
     id
 }
 
+/// How many server faults one queued change may meet before it counts as
+/// refused. The app sends the queue every 15 seconds, so this is about four
+/// hours of tries: longer than most outages, and a change the server can
+/// never take still lets the ones behind it go.
+pub(crate) const MOST_FAULTS: u32 = 960;
+
+/// The two queues a calendar account has, each with row numbers of its own.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Queue {
+    Events,
+    List,
+}
+
 pub struct CalendarCopy<A: Accounts> {
     accounts: Arc<A>,
     db: Db,
@@ -170,6 +183,10 @@ pub struct CalendarCopy<A: Accounts> {
     /// against the answer's etag, and a revert puts the answer back in
     /// place of the row as it was before the hold.
     landed: Arc<Mutex<Vec<Landed>>>,
+    /// How many times each queued change met a server fault, by its queue
+    /// and its row. A restart starts the count again, which only gives the
+    /// change more tries.
+    faults: Mutex<HashMap<(Queue, i64), u32>>,
     /// The one held change whose Undo toast is up. Holding another commits
     /// it first. Locked for the whole of `hold`, `commit` and `revert`, so
     /// two of them never interleave their writes.
@@ -295,6 +312,7 @@ impl<A: Accounts> CalendarCopy<A> {
             reaching: tokio::sync::Mutex::new(()),
             held: Arc::new(Mutex::new(Vec::new())),
             landed: Arc::new(Mutex::new(Vec::new())),
+            faults: Mutex::new(HashMap::new()),
             waiting: tokio::sync::Mutex::new(None),
             serial: AtomicU64::new(0),
         }
@@ -1276,6 +1294,7 @@ impl<A: Accounts> CalendarCopy<A> {
                     }
                 }
             };
+            let answer = self.count_fault(Queue::Events, seq, answer);
             let turned_before = turned_down.len();
             match (change.kind, answer) {
                 (_, Ok(Some(mut sent))) => {
@@ -1460,6 +1479,39 @@ impl<A: Accounts> CalendarCopy<A> {
         Ok(())
     }
 
+    /// What sending the row `seq` came to. A server fault holds the queue,
+    /// so one the server meets every time would hold it for good: the
+    /// [`MOST_FAULTS`]th answers as a refusal instead.
+    fn count_fault<T>(
+        &self,
+        queue: Queue,
+        seq: i64,
+        sent: Result<T, BackendError>,
+    ) -> Result<T, BackendError> {
+        let mut faults = self.faults.lock().expect("copy poisoned");
+        match &sent {
+            Err(
+                BackendError::ServerFault(_)
+                | BackendError::Gmail(mailrs_gmail::GmailError::Http { status: 500.., .. }),
+            ) => {
+                let count = faults.entry((queue, seq)).or_default();
+                *count += 1;
+                if *count < MOST_FAULTS {
+                    return sent;
+                }
+                faults.remove(&(queue, seq));
+                Err(BackendError::Refused(gettext(
+                    "The server could not take this request.",
+                )))
+            }
+            Err(err) if holds_the_queue(err) => sent,
+            _ => {
+                faults.remove(&(queue, seq));
+                sent
+            }
+        }
+    }
+
     /// Whether the account's list was last read from the kind of server
     /// that serves its calendar now.
     fn listed_from_here(&self, account_id: AccountId, calendar: &AnyCalendar) -> bool {
@@ -1541,10 +1593,10 @@ impl<A: Accounts> CalendarCopy<A> {
             calendar: change.calendar.clone(),
             ..body.clone()
         };
-        match calendar
+        let sent = calendar
             .move_event(&moving, &body.calendar, change.notify)
-            .await
-        {
+            .await;
+        match self.count_fault(Queue::Events, seq, sent) {
             Ok(mut sent) => {
                 sent.pending = false;
                 let (id, etag) = (change.event.clone(), sent.etag.clone());
@@ -1607,7 +1659,7 @@ impl<A: Accounts> CalendarCopy<A> {
                 reply.note.as_deref(),
             )
             .await;
-        match sent {
+        match self.count_fault(Queue::Events, seq, sent) {
             Ok(written) => {
                 let (cal, id) = (change.calendar.clone(), change.event.clone());
                 self.db

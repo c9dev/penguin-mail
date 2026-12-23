@@ -186,6 +186,8 @@ pub struct GraphState {
     /// What a create that asks for a Teams meeting answers, as a tenant
     /// that turned Teams off does.
     pub teams_refused: Option<GraphError>,
+    /// A second create under one `transactionId` answers 409, not 400.
+    pub duplicate_conflicts: bool,
     pub granted: Option<Granted>,
 }
 

@@ -655,6 +655,40 @@ async fn a_reminder_gmail_refuses_waits_for_the_next_pass() {
     assert_eq!(h.threads(MailSet::Role(Role::Inbox)).await, ["t1"]);
 }
 
+/// The conversation was deleted for good, so no pass can bring it back and
+/// no list shows the reminder to clear it from.
+#[tokio::test]
+async fn a_reminder_for_a_conversation_that_is_gone_goes_after_two_weeks() {
+    let h = harness().await;
+    h.bootstrap_all().await;
+    let actions = actions(&h);
+    let due = now_millis();
+    let reminder = reminders::Reminder {
+        account_id: h.account_id,
+        thread_id: "gone".into(),
+        subject: "Gone".into(),
+        remind_at: due,
+    };
+    h.db.write(move |c| reminders::set(c, &reminder))
+        .await
+        .unwrap();
+    let day = 24 * 60 * 60 * 1000;
+
+    assert!(actions.return_due(due + 13 * day).await.unwrap().is_empty());
+    assert_eq!(h.db.read(reminders::count).await.unwrap(), 1, "it waits");
+
+    h.fake.fail_next(GmailError::Network("offline".into()));
+    assert!(actions.return_due(due + 15 * day).await.unwrap().is_empty());
+    assert_eq!(
+        h.db.read(reminders::count).await.unwrap(),
+        1,
+        "offline says nothing about the conversation"
+    );
+
+    assert!(actions.return_due(due + 15 * day).await.unwrap().is_empty());
+    assert_eq!(h.db.read(reminders::count).await.unwrap(), 0);
+}
+
 #[tokio::test]
 async fn muting_labels_the_thread_and_takes_it_out_of_the_inbox() {
     let h = harness().await;

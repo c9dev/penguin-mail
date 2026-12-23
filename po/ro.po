@@ -17651,7 +17651,7 @@ msgstr[0] "{accounts} va primi o etichetă nouă."
 msgstr[1] "{accounts} va primi etichete noi."
 msgstr[2] "{accounts} va primi etichete noi."
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17659,16 +17659,20 @@ msgstr ""
 "calendarele acestui cont s-au mutat pe alt server, care nu are acest "
 "eveniment"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "șters în altă parte"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "calendarul nu mai există"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "Serverul nu a putut prelua această cerere."
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17698,19 +17702,19 @@ msgstr "Acest calendar poate fi doar citit."
 msgid "Message text could not be fetched completely"
 msgstr "Textul mesajului nu a putut fi descărcat complet"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} a cerut ca Penguin Mail să aștepte"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "Serverul a cerut ca Penguin Mail să aștepte"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail rezervă „{name}” pentru propria etichetă. Alegeți alt nume."
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -17718,11 +17722,11 @@ msgstr ""
 "Google Calendar creează singur „{title}”, așa că doar Google Calendar îl "
 "poate modifica."
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} a refuzat cererea de dezabonare (HTTP {status})"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "nu s-a putut contacta {host}"
 
@@ -17926,7 +17930,7 @@ msgstr ""
 "Serverul încă păstrează acest mesaj și nu i s-a putut cere să-l elibereze. "
 "Încercați din nou mai târziu."
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Mesajul se trimite chiar acum, așa că ora lui nu a putut fi schimbată."
 
@@ -17934,7 +17938,7 @@ msgstr "Mesajul se trimite chiar acum, așa că ora lui nu a putut fi schimbată
 msgid "It is already being sent."
 msgstr "Mesajul se trimite deja."
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17942,7 +17946,7 @@ msgstr ""
 "Acest mesaj nu mai este în Ciorne. Poate că a fost trimis: verifică Trimise "
 "înainte să-l trimiți din nou."
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17950,7 +17954,7 @@ msgstr ""
 "Acest mesaj nu mai este în Ciorne, așa că Penguin Mail nu l-a trimis. Copia "
 "ta modificată ar putea fi încă acolo."
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "Serverului nu i s-a putut cere să elibereze mesajul."
 
@@ -18053,11 +18057,11 @@ msgstr "Acesta nu este un link de calendar."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail nu a putut contacta serverul."
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "Introduceți parola pentru acest nume de utilizator."
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail se conectează la serverele de calendar și de contacte doar prin "
@@ -18144,10 +18148,6 @@ msgstr "Penguin Mail nu poate modifica lista de calendare a unui server JMAP."
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "Serverul nu permite acest lucru."
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "Serverul nu a putut prelua această cerere."
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -18255,32 +18255,32 @@ msgstr ""
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook nu poate repeta un eveniment în acest fel."
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook nu poate atașa un fișier la un eveniment."
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "Outlook nu are fișiere de partajat."
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook nu poate muta un eveniment în alt calendar."
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook nu poate scoate un calendar din listă."
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr ""
 "Outlook nu poate ascunde un calendar pe toate dispozitivele dumneavoastră."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook nu se poate abona la un calendar după adresa lui."
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook nu are alte calendare de adăugat."
 

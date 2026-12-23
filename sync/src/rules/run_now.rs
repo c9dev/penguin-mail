@@ -16,7 +16,8 @@ use mailrs_store::{bodies, messages};
 
 use super::{RulesEngine, matching};
 use crate::{
-    Accounts, BackendError, History, MailAction, MovedFrom, Recorded, SyncError, TriageAction,
+    Accounts, AnyRules, BackendError, History, MailAction, MovedFrom, Recorded, SyncError,
+    TriageAction,
 };
 
 /// Messages read, and targets changed, at a time. The undo stack keeps 20
@@ -49,7 +50,8 @@ pub fn unavailable(rule: &Filter) -> Option<Unavailable> {
         return Some(Unavailable::Forwards);
     }
     let words = [&rule.criteria.query, &rule.criteria.negated_query];
-    if words.into_iter().flatten().any(|q| !plain_words(q)) {
+    let negated = rule.criteria.negated_query.as_deref();
+    if words.into_iter().flatten().any(|q| !plain_words(q)) || negated.is_some_and(several_words) {
         return Some(Unavailable::Operators);
     }
     None
@@ -59,7 +61,9 @@ pub fn unavailable(rule: &Filter) -> Option<Unavailable> {
 /// `label:` and the like mean more than the words, and the local matcher
 /// would read them as text.
 // shortcut: several plain words match as one phrase, a stricter test than
-// Gmail's "all of these words"; upgrade when the matcher splits words.
+// Gmail's "all of these words"; upgrade when the matcher splits words. For
+// words a message must not have the phrase is the looser test, so
+// `several_words` keeps those rules from running.
 fn plain_words(query: &str) -> bool {
     let mut quoted = false;
     let outside: String = query
@@ -75,6 +79,18 @@ fn plain_words(query: &str) -> bool {
             || word.ends_with('}')
             || matches!(word, "OR" | "AND"))
     })
+}
+
+/// Whether `query` holds more than one word or quoted phrase.
+fn several_words(query: &str) -> bool {
+    let terms = query.split('"').enumerate().map(|(part, text)| {
+        // Every second part sits between quotes and counts as one.
+        match part % 2 {
+            0 => text.split_whitespace().count(),
+            _ => usize::from(!text.trim().is_empty()),
+        }
+    });
+    terms.sum::<usize>() > 1
 }
 
 /// What one run has done so far, which the window reads while the work
@@ -172,12 +188,17 @@ impl Held {
 /// whether a word rule had to skip it for lack of text. `rules` pairs each
 /// rule with whether its action takes the message out of the folder, after
 /// which no later rule sees it. A rule that stops processing ends the pass
-/// whether or not it changed anything.
+/// whether or not it changed anything. `gmail` says the rules are Gmail's.
 pub fn route(
+    gmail: bool,
     rules: &[(&Filter, bool)],
     meta: &MessageMeta,
     body: Option<&str>,
 ) -> (Vec<usize>, bool) {
+    let matches = match gmail {
+        true => matching::matches_gmail,
+        false => matching::matches,
+    };
     let (mut hits, mut unchecked, mut held) = (Vec::new(), false, Held::default());
     for (index, (rule, leaves)) in rules.iter().enumerate() {
         let words = matching::needs_body(&rule.criteria);
@@ -185,7 +206,7 @@ pub fn route(
             unchecked = true;
             continue;
         }
-        if !matching::matches(&rule.criteria, meta, body) {
+        if !matches(&rule.criteria, meta, body) {
             continue;
         }
         if held.changes(meta, &rule.action) {
@@ -223,6 +244,7 @@ impl<A: Accounts> RulesEngine<A> {
             .accounts
             .account(account_id)
             .ok_or(SyncError::UnknownAccount(account_id))?;
+        let gmail = matches!(sync.services().rules, Some(AnyRules::Google(_)));
         let mut kept: Vec<(&Filter, bool)> = Vec::new();
         let mut left_out = 0;
         for rule in rules {
@@ -289,7 +311,7 @@ impl<A: Accounts> RulesEngine<A> {
             for (meta, text) in metas.iter().zip(&texts) {
                 // Rules that read no words never need the text, so they
                 // see the message with or without it.
-                let (hits, unchecked) = route(&kept, meta, text.as_deref());
+                let (hits, unchecked) = route(gmail, &kept, meta, text.as_deref());
                 plan.unchecked += usize::from(unchecked);
                 for index in hits {
                     plan.rules[index].targets.push(Target {

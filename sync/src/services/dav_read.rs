@@ -97,7 +97,7 @@ pub(super) fn backend(err: DavError, refused: &Mutex<Option<String>>) -> Backend
         DavError::Certificate(issue) => BackendError::Certificate(issue),
         DavError::Network(detail) => BackendError::Offline(detail),
         DavError::Http { status, detail } if status >= 500 => {
-            BackendError::Offline(format!("HTTP {status}: {detail}"))
+            BackendError::ServerFault(format!("HTTP {status}: {detail}"))
         }
         other => BackendError::Refused(other.to_string()),
     }
@@ -176,7 +176,7 @@ mod tests {
                 },
                 &refused
             ),
-            BackendError::Offline(_)
+            BackendError::ServerFault(_)
         ));
     }
 }
