@@ -26,6 +26,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- The Nix package brings the Adwaita icons it draws, so the sidebar has its icons on a system without them.
 - IMAP accounts on servers that number mail by the clock, such as Coremail, no longer hang and go offline after the first sync, for folders of up to 50,000 messages.
 - Quit works again after you save a contact. The app used to ask itself about the closed form without end.
 - Archive and Delete reach the conversation on screen when you move away from it and straight back.
