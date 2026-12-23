@@ -50,6 +50,20 @@ lints the Linux build from macOS. Neither runs Linux's tests.
   a thread that never ends: WebKit takes that thread as its main thread,
   and when it ended WebKit sometimes deadlocked tearing down its run
   loop, which hung the whole suite.
+- **Xvfb session, backend and screen size.** Run the GTK checks with a
+  session bus and force GTK onto the hidden X server:
+
+  ```sh
+  dbus-run-session -- env -u WAYLAND_DISPLAY GDK_BACKEND=x11 \
+    xvfb-run -a --server-args="-screen 0 1400x900x24" cargo test --workspace
+  ```
+
+  Without the backend override, checks that need XTest and an X clipboard
+  quietly run against the desktop's Wayland session instead. Without the
+  session bus the geometry checks can read a half-laid-out table as final.
+  The composer geometry checks also resize windows up to 900 px wide;
+  the 640x480 default some `xvfb-run` scripts carry makes those checks
+  fail before the resize reaches the table.
 - **Picture decoding.** GDK decodes PNG, JPEG and TIFF in this process;
   every other format, and every gdk-pixbuf load or save, goes to
   glycin's sandboxed loader. Go through `app/src/ui/texture.rs` rather

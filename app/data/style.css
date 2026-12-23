@@ -2730,6 +2730,48 @@ button.tk-swatch:focus-visible { outline: 2px solid var(--accent-color); outline
 /* The arrow that folds a folder's subfolders, in the gutter left of its icon. */
 .mailbox-row .fold-arrow { -gtk-icon-size: 12px; }
 
+/* The composer's editable table. Borders share edges the way HTML's
+   border-collapse does: the grid carries the top and left, each cell the
+   right and bottom, so every line is one pixel. The colour follows the
+   theme instead of fixing a grey, since the composer ships a dark one. */
+.penguin-table-scroll {
+  margin-bottom: 0.5em;
+}
+.penguin-table {
+  border-top: 1px solid alpha(currentColor, 0.25);
+  border-left: 1px solid alpha(currentColor, 0.25);
+  background-clip: padding-box;
+}
+.penguin-table-cell {
+  border-right: 1px solid alpha(currentColor, 0.25);
+  border-bottom: 1px solid alpha(currentColor, 0.25);
+}
+.penguin-table-cell text {
+  padding: 4px 8px;
+}
+/* The header row reads as one: shaded a touch and bold. */
+.penguin-table-header {
+  background: alpha(currentColor, 0.06);
+}
+.penguin-table-header text {
+  font-weight: bold;
+}
+
+/* Resize edges stay out of the painted table until hovered or focused,
+   but keep their pixels clickable and visible to keyboard focus. */
+.penguin-table-resizer {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+}
+.penguin-table-resizer:hover,
+.penguin-table-resizer:focus-visible {
+  background: alpha(var(--accent-bg-color), 0.45);
+}
 /* Seasonal touches. The window carries `seasonal` and the holiday's own
    class (`season-christmas`) while a holiday is on, and `season-colour`
    while the season's accent applies. The accents are libadwaita's own

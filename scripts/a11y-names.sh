@@ -19,6 +19,10 @@
 # route, app password and consent pages, and reads each. Last it goes
 # through the own Google project setup with the keyboard alone, and checks
 # that a failed sign-in through it leads back to the step that fixes it.
+# One last start inserts a table in the composer, renames its cells from
+# their headers, then opens a cell's menu with the keyboard and edits the
+# grid's rows and columns through it, reading the focus and the cell
+# names after each mutation.
 #
 # The hidden display needs Xvfb and xvfb-run, dbus-run-session,
 # at-spi2-core, python3 with the GObject and AT-SPI bindings, and the XTest
@@ -275,10 +279,9 @@ class Input:
         self.x11.XFlush(self.display)
         time.sleep(0.05)
 
-    def focus_largest(self):
-        """Gives the keyboard focus back to the largest top-level window,
-        as a window manager would once a dialog in front of it closes. The
-        hidden display has none, so the focus otherwise stays nowhere."""
+    def top_windows(self):
+        """Every top-level window in stacking order, bottom first, as
+        (id, width, height, map_state)."""
         import ctypes
 
         # XWindowAttributes up to map_state, then room for the rest.
@@ -300,19 +303,43 @@ class Input:
         count = ctypes.c_uint()
         self.x11.XQueryTree(self.display, ctypes.c_ulong(root), ctypes.byref(root_ret),
                             ctypes.byref(parent), ctypes.byref(children), ctypes.byref(count))
-        best, area = None, 0
+        windows = []
         for index in range(count.value):
             attributes = Attributes()
             self.x11.XGetWindowAttributes(self.display, ctypes.c_ulong(children[index]),
                                           ctypes.byref(attributes))
+            windows.append((children[index], attributes.width, attributes.height, attributes.map_state))
+        return windows
+
+    def focus_window(self, window):
+        import ctypes
+
+        self.x11.XSetInputFocus(self.display, ctypes.c_ulong(window), 2, 0)
+        self.x11.XFlush(self.display)
+        time.sleep(0.3)
+
+    def focus_largest(self):
+        """Gives the keyboard focus back to the largest top-level window,
+        as a window manager would once a dialog in front of it closes. The
+        hidden display has none, so the focus otherwise stays nowhere."""
+        best, area = None, 0
+        for window, width, height, map_state in self.top_windows():
             # A window that is not viewable (map_state 2) cannot take the
             # focus: X answers BadMatch, which ends the walk.
-            if attributes.map_state == 2 and attributes.width * attributes.height > area:
-                best, area = children[index], attributes.width * attributes.height
+            if map_state == 2 and width * height > area:
+                best, area = window, width * height
         if best is not None:
-            self.x11.XSetInputFocus(self.display, ctypes.c_ulong(best), 2, 0)
-            self.x11.XFlush(self.display)
-            time.sleep(0.3)
+            self.focus_window(best)
+
+    def focus_topmost(self):
+        """Gives the keyboard focus to the first viewable window in
+        reverse stacking order, the one drawn over every other, as a
+        window manager would for a window that just opened. focus_largest
+        can pick the main window instead of the composer in front of it."""
+        for window, width, height, map_state in reversed(self.top_windows()):
+            if map_state == 2 and width and height:
+                self.focus_window(window)
+                return
 
     def escape(self):
         code = self.x11.XKeysymToKeycode(self.display, 0xFF1B)
@@ -977,7 +1004,7 @@ def walk_calendar(keys):
     return len(unnamed)
 
 
-def walk_composer():
+def walk_composer(table_only=False):
     """Answers the open conversation with Reply and with Forward, and walks
     each composer twice: with its history folded behind the "•••" button,
     and after that button has put a reply's quote in the body or shown the
@@ -1029,6 +1056,315 @@ def walk_composer():
 
     composer_found = []
     missing = 0
+
+    def complain(message):
+        nonlocal missing
+        print(message, file=sys.stderr)
+        missing += 1
+
+    def exercise_table(window):
+        """Inserts a grid in the Reply composer and reads its cells and
+        dividers while a header changes, then opens the cell's context
+        menu with the keyboard, activates each structure row it offers
+        and reads the grid again once it is back at its starting shape.
+        AT-SPI carries the editing here: the GTK checks drive the
+        keyboard and drag controllers, and XTest coordinates inside the
+        composer's embedded window do not line up under Xvfb."""
+        nonlocal missing
+        table_errors = missing
+
+        def button_named(name):
+            # A GtkMenuButton arrives as a toggle, while GTK plain buttons
+            # have appeared under both button spellings. Pick the acting
+            # control before a wrapper that happens to carry its name.
+            for role in ("toggle button", "push button", "button"):
+                node = named(role, name, window)
+                if node is not None:
+                    return node
+            return None
+
+        def text_named(name):
+            return named("text", name, window)
+
+        def require(role, name):
+            node = named(role, name, window)
+            if node is None:
+                complain("The composer's table has no %s named %r." % (role, name))
+            return node
+
+        def require_button(name):
+            node = button_named(name)
+            if node is None:
+                complain("The composer's table has no button named %r." % name)
+            return node
+
+        def insert_is_ready():
+            return button_named("Insert") is not None
+
+        table_button = button_named("Insert Table")
+        if table_button is None:
+            complain("The composer has no Insert Table button by name.")
+            return
+        press(table_button)
+        if not wait_until(insert_is_ready, 5.0):
+            # A composer writing Markdown cannot mount a grid. Use the
+            # formatting menu's own route back to rich text, then try the
+            # same button once more.
+            more = button_named("More Formatting")
+            if more is not None:
+                press(more)
+                item = named("menu item", "Turn Markdown into Formatting", window)
+                if item is not None:
+                    press(item)
+                    time.sleep(0.5)
+            table_button = button_named("Insert Table")
+            if table_button is not None:
+                press(table_button)
+        if not wait_until(insert_is_ready, 5.0):
+            complain("Insert Table never offered an Insert button.")
+            return
+        insert = button_named("Insert")
+        press(insert)
+
+        def insert_dialog_gone():
+            try:
+                return not insert.get_state_set().contains(Atspi.StateType.SHOWING)
+            except Exception:
+                return True
+
+        wait_until(insert_dialog_gone, 5.0)
+        row1_name = "Row 1, column 1"
+        row2_name = "Row 2, column 1"
+        row2_q_name = "Row 2, column 1, q"
+        row1_col2_name = "Row 1, column 2"
+        if not wait_until(lambda: text_named(row1_name) is not None, 5.0):
+            complain("Insert did not mount a table cell named %r." % row1_name)
+            return
+        row1 = require("text", row1_name)
+        row2 = require("text", row2_name)
+        column = require_button("Resize column 1")
+        row_handle = require_button("Resize row 1")
+        second = require("text", row1_col2_name)
+        if any(node is None for node in (row1, row2, column, row_handle, second)):
+            return
+
+        Atspi.EditableText.set_text_contents(row1, "q")
+        if not wait_until(lambda: text_named(row2_q_name) is not None, 5.0):
+            complain("Setting the header to q did not rename the column %r." % row2_q_name)
+        Atspi.EditableText.set_text_contents(row1, "")
+        if not wait_until(lambda: text_named(row2_name) is not None, 5.0):
+            complain("Clearing the header did not restore the bare column name %r." % row2_name)
+
+        table_found = []
+        walk(window, ["Composer Reply, table"], table_found)
+        table_unnamed = [row for row in table_found if not row[1]]
+        print(
+            "composer table walk: %d controls including the editable grid, %d unnamed"
+            % (len(table_found), len(table_unnamed))
+        )
+        for role, _, path in table_unnamed:
+            print("  %s" % path)
+        missing += len(table_unnamed)
+
+        # The cell menu's structure rows, exercised with the keyboard:
+        # Shift+F10 opens the cell's context menu and its items are
+        # activated through the bus, never by coordinates, for the reason
+        # the docstring gives. The real right-click path is the GTK
+        # harness's, so this script never clicks inside the composer.
+        structure_items = [
+            "Insert Row Above", "Insert Row Below",
+            "Insert Column Before", "Insert Column After",
+            "Delete Row", "Delete Column",
+        ]
+        keys = Input()
+
+        def menu_item_named(name):
+            # GTK does not always parent a context menu under the window
+            # it opened from in the accessible tree, so the search covers
+            # the whole application.
+            for app in penguins()[0]:
+                for node in nodes(app):
+                    try:
+                        if (node.get_name() or "").strip() != name:
+                            continue
+                        if not node.get_state_set().contains(Atspi.StateType.SHOWING):
+                            continue
+                        if node.get_action_iface() is not None:
+                            return node
+                    except Exception:
+                        continue
+            return None
+
+        def open_cell_menu():
+            # Activation closes the menu; Escape is the fallback for an
+            # activation that did not, so the key never lands in a menu
+            # left open.
+            if showing_menus():
+                keys.escape()
+                wait_until(lambda: not showing_menus(), 1.0)
+            keys.key(0xFFC7, held=(0xFFE1,))
+            if wait_until(showing_menus, 3.0):
+                return True
+            print("cell menu diag: focus is %r" % focused_name(), file=sys.stderr)
+            roles = {}
+            for node in nodes(window):
+                try:
+                    roles[node.get_role_name()] = roles.get(node.get_role_name(), 0) + 1
+                except Exception:
+                    continue
+            print("cell menu diag: roles under the composer: %s" % sorted(roles.items()),
+                  file=sys.stderr)
+            for app in penguins()[0]:
+                for index in range(app.get_child_count()):
+                    top = app.get_child_at_index(index)
+                    try:
+                        print("cell menu diag: top-level %s %r"
+                              % (top.get_role_name(), (top.get_name() or "")[:40]), file=sys.stderr)
+                    except Exception:
+                        continue
+            return False
+
+        def activate_item(name):
+            node = menu_item_named(name)
+            if node is None:
+                complain("The table cell menu showed no item named %r." % name)
+                return False
+            node.get_action_iface().do_action(0)
+            return True
+
+        def require_focus(name, when):
+            if wait_until(lambda: focused_name() == name, 3.0):
+                return True
+            complain("After %s the focus is on %r, not on %r." % (when, focused_name(), name))
+            return False
+
+        def cell_place(name):
+            found = re.match(r"^Row (\d+), column (\d+)", name)
+            return (int(found.group(1)), int(found.group(2))) if found else None
+
+        def focus_cell(name):
+            """Steps the focus through the grid with Tab and Shift+Tab
+            until `name` is the focused cell, choosing the direction by
+            reading order. The bus's grab_focus on a cell raises instead
+            of moving the focus, so the keyboard is the only way in: the
+            walk relies on the insertion having put the cursor in the
+            first cell, and a focus outside the grid fails the exercise."""
+            for _ in range(6):
+                current = focused_name()
+                if current == name:
+                    return True
+                here, there = cell_place(current), cell_place(name)
+                if here is None or there is None:
+                    return False
+                keys.key(TAB, held=() if there > here else (SHIFT,))
+                wait_until(lambda: focused_name() != current, 1.0)
+            return focused_name() == name
+
+        def edit_structure():
+            nonlocal missing
+            # The composer window is smaller than the mail window behind
+            # it, so the focus goes to the topmost window, not the biggest.
+            keys.focus_topmost()
+            if not require_focus(row1_name, "the table's insertion"):
+                return
+            if not focus_cell(row2_name):
+                complain("Tab never put the focus on the cell %r; it is on %r."
+                         % (row2_name, focused_name()))
+                return
+            if not open_cell_menu():
+                complain("Shift+F10 opened no menu on the table cell.")
+                return
+            six_named = lambda: all(menu_item_named(item) is not None for item in structure_items)
+            if not wait_until(six_named, 4.0):
+                complain("The table cell menu did not name all six structure rows.")
+                return
+            record("composer table cell")
+
+            row3_name = "Row 3, column 1"
+            if not activate_item("Insert Row Below"):
+                return
+            if not wait_until(lambda: text_named(row3_name) is not None, 5.0):
+                complain("Insert Row Below added no cell named %r." % row3_name)
+                return
+            if not require_focus(row3_name, "Insert Row Below"):
+                return
+
+            if not open_cell_menu():
+                complain("Shift+F10 did not reopen the cell menu for Delete Row.")
+                return
+            if not activate_item("Delete Row"):
+                return
+            if not wait_until(lambda: text_named(row3_name) is None, 5.0):
+                complain("Delete Row kept a cell named %r." % row3_name)
+                return
+            if not require_focus(row2_name, "deleting the last row"):
+                return
+
+            last_column = "Row 1, column 2"
+            if text_named(last_column) is None:
+                complain("The composer's table has no cell named %r." % last_column)
+                return
+            if not focus_cell(last_column):
+                complain("Tab never put the focus on the cell %r; it is on %r."
+                         % (last_column, focused_name()))
+                return
+
+            if not open_cell_menu():
+                complain("Shift+F10 did not reopen the cell menu for Insert Column After.")
+                return
+            new_column = "Row 1, column 3"
+            if not activate_item("Insert Column After"):
+                return
+            if not wait_until(lambda: text_named(new_column) is not None, 5.0):
+                complain("Insert Column After added no cell named %r." % new_column)
+                return
+            if not require_focus(new_column, "Insert Column After"):
+                return
+
+            if not open_cell_menu():
+                complain("Shift+F10 did not reopen the cell menu for Delete Column.")
+                return
+            if not activate_item("Delete Column"):
+                return
+            if not wait_until(lambda: text_named(new_column) is None, 5.0):
+                complain("Delete Column kept a cell named %r." % new_column)
+                return
+            if not require_focus(last_column, "deleting the last column"):
+                return
+
+            edited = []
+            walk(window, ["Composer Reply, table after structure editing"], edited)
+            edited_unnamed = [row for row in edited if not row[1]]
+            print(
+                "composer table re-walk: %d controls after the structure edits, %d unnamed"
+                % (len(edited), len(edited_unnamed))
+            )
+            for role, _, path in edited_unnamed:
+                print("  %s" % path)
+            missing += len(edited_unnamed)
+            positions = set()
+            for node in nodes(window):
+                try:
+                    if node.get_role_name() == "text":
+                        spoken = (node.get_name() or "").strip()
+                        if re.match(r"^Row \d+, column \d+", spoken):
+                            positions.add(spoken)
+                except Exception:
+                    continue
+            expected = {
+                "Row 1, column 1", "Row 1, column 2",
+                "Row 2, column 1", "Row 2, column 2",
+            }
+            if positions != expected:
+                complain(
+                    "After the structure edits the cells read %s, not the four original positions."
+                    % sorted(positions)
+                )
+
+        edit_structure()
+        if missing == table_errors:
+            print("composer table: names, renaming and structure editing passed")
+
     for action, prefix, drop in (
         ("Reply", "Re:", "Remove Quoted Text"),
         ("Forward", "Fwd:", "Do Not Forward the Original"),
@@ -1044,6 +1380,11 @@ def walk_composer():
             missing += 1
             continue
         window = frame_starting(prefix)
+        if table_only:
+            exercise_table(window)
+            if not close(window, prefix):
+                complain("The table composer would not close.")
+            return missing
         wait_until(lambda: named("button", "Show trimmed content", window) is not None, 10.0)
         pill = named("button", "Show trimmed content", window)
         if pill is None or named("button", drop, window) is None:
@@ -1216,6 +1557,7 @@ def walk_switch_jmap(keys):
 
 
 RETURN, TAB, LEFT, ALT, CONTROL, KEY_L = 0xFF0D, 0xFF09, 0xFF51, 0xFFE9, 0xFFE3, 0x6C
+SHIFT = 0xFFE1
 OWN_HEADINGS = [
     "Your own Google project", "Make a project", "Turn on Gmail, Calendar and Contacts",
     "Name the sign-in screen", "Publish it", "Make the key for Penguin Mail",
@@ -1430,6 +1772,9 @@ if sys.argv[1:2] == ["--shown"]:
 
     if not wait_until(stage_read, 30):
         sys.exit("The demo did not show %s %r." % (want_role, want_name))
+if sys.argv[1:] == ["--composer-table"]:
+    conversation_unnamed = walk_conversation(Input())
+    composer_unnamed = walk_composer(table_only=True)
 if sys.argv[1:] == ["--menus"]:
     conversation_unnamed = walk_conversation(Input())
     composer_unnamed = walk_composer()
@@ -1569,7 +1914,8 @@ walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && WALK_SPACE=calendar walk_dem
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=goa-other --shown 'button' 'Use It' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=goa-snap --shown 'button' 'Copy' \
     && walk_demo 'MAILRS_DEMO_ADD_ACCOUNT=own-intro GDK_DEBUG=no-portals' --own-project \
-    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=own-denied --own-denied
+    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=own-denied --own-denied \
+    && walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --composer-table
 status=\$?
 # A failed run says why the app did what it did: a crash or a warning in
 # its log is often the whole answer, and CI keeps nothing else.

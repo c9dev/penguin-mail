@@ -451,8 +451,8 @@ msgstr "Đánh dấu tất cả đã đọc"
 msgid "Open Penguin Mail"
 msgstr "Mở Penguin Mail"
 
-#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:460
-#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1866
+#: app/src/tray.rs:301 app/src/ui/composer/mod.rs:468
+#: app/src/ui/composer/mod.rs:829 app/src/ui/composer/mod.rs:1890
 #: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:666
@@ -700,9 +700,10 @@ msgstr "Thử lại"
 #: app/src/ui/calendar/editor.rs:201 app/src/ui/calendar/manage.rs:311
 #: app/src/ui/calendar/manage.rs:465 app/src/ui/calendar/manage.rs:519
 #: app/src/ui/calendar/manage.rs:579 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
-#: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:470 app/src/ui/composer/mod.rs:2452
+#: app/src/ui/composer/mod.rs:2719 app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3605 app/src/ui/composer/mod.rs:3927
+#: app/src/ui/composer/mod.rs:4309 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
@@ -1167,7 +1168,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:615 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2343
+#: app/src/ui/composer/mod.rs:483 app/src/ui/composer/mod.rs:2367
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Gửi"
@@ -1336,7 +1337,7 @@ msgid "No models found."
 msgstr "Không tìm thấy mô hình."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2851
+#: app/src/ui/composer/mod.rs:2875
 msgid "Remove {file}"
 msgstr "Xóa {file}"
 
@@ -1381,7 +1382,7 @@ msgid "Edit {server}"
 msgstr "Sửa {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
-#: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2871 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:4050
 msgid "Remove"
@@ -1429,7 +1430,7 @@ msgstr ""
 "thiết lập môi trường. URL kết nối tới máy chủ qua HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:276 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
+#: app/src/ui/composer/mod.rs:3922 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
@@ -1467,7 +1468,7 @@ msgstr "Thử"
 
 #: app/src/ui/assistant_mcp_prefs.rs:345 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
+#: app/src/ui/composer/editor.rs:470 app/src/ui/composer/mod.rs:3927
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
@@ -2175,7 +2176,7 @@ msgstr "Chỉ mới"
 msgid "New and existing"
 msgstr "Mới và hiện có"
 
-#: app/src/ui/calendar/editor.rs:653 app/src/ui/composer/mod.rs:710
+#: app/src/ui/calendar/editor.rs:653 app/src/ui/composer/mod.rs:718
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:296
 #: app/src/ui/vacation.rs:324 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -2372,7 +2373,7 @@ msgstr "Không thể đính kèm {file}: {reason}"
 msgid "Time zone"
 msgstr "Múi giờ"
 
-#: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
+#: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:513
 #: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
 #: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:500
 #: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
@@ -2993,7 +2994,7 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Đã xóa {count} sự kiện khỏi lịch của bạn"
 
-#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
+#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1711
 #: app/src/ui/rules/run.rs:297 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4867 app/src/ui/window/cards.rs:151
@@ -3518,17 +3519,17 @@ msgstr "Độ mờ đục"
 msgid "Hex color"
 msgstr "Màu thập lục phân"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3962
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:5118
 msgid "Red"
 msgstr "Đỏ"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3950
-#: app/src/ui/composer/mod.rs:3965
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:5106
+#: app/src/ui/composer/mod.rs:5121
 msgid "Green"
 msgstr "Xanh lá"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3952
-#: app/src/ui/composer/mod.rs:3966
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:5108
+#: app/src/ui/composer/mod.rs:5122
 msgid "Blue"
 msgstr "Xanh dương"
 
@@ -3630,8 +3631,8 @@ msgstr "Không thể tạo gợi ý: {reason}"
 msgid "No suggestion was applied."
 msgstr "Chưa áp dụng gợi ý nào."
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2653
-#: app/src/ui/composer/mod.rs:2656
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2677
+#: app/src/ui/composer/mod.rs:2680
 msgid "That account is not connected."
 msgstr "Tài khoản đó chưa kết nối."
 
@@ -3639,19 +3640,33 @@ msgstr "Tài khoản đó chưa kết nối."
 msgid "The original conversation is no longer available."
 msgstr "Cuộc hội thoại gốc không còn khả dụng."
 
-#: app/src/ui/composer/clipboard.rs:50
+#: app/src/ui/composer/clipboard.rs:173
+#, fuzzy
+#| msgid "Could not open the reply: {reason}"
+msgid "Could not copy the selection"
+msgstr "Không thể mở thư trả lời: {reason}"
+
+#: app/src/ui/composer/clipboard.rs:181 app/src/ui/composer/clipboard.rs:202
+msgid "This selection cannot be cut without losing content."
+msgstr ""
+
+#: app/src/ui/composer/clipboard.rs:235 app/src/ui/composer/clipboard.rs:241
+msgid "This selection cannot be pasted without losing content."
+msgstr ""
+
+#: app/src/ui/composer/clipboard.rs:296
 msgid "Could not paste the image"
 msgstr "Không thể dán hình ảnh"
 
-#: app/src/ui/composer/editor.rs:359
+#: app/src/ui/composer/editor.rs:427
 msgid "Describe Picture…"
 msgstr "Mô tả hình ảnh…"
 
-#: app/src/ui/composer/editor.rs:390
+#: app/src/ui/composer/editor.rs:458
 msgid "Describe Picture"
 msgstr "Mô tả hình ảnh"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:460
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -3659,15 +3674,15 @@ msgstr ""
 "Trình đọc màn hình đọc nội dung này thay cho hình ảnh; nội dung cũng được "
 "hiển thị khi hình ảnh không tải được."
 
-#: app/src/ui/composer/editor.rs:396 app/src/ui/composer/editor.rs:400
+#: app/src/ui/composer/editor.rs:464 app/src/ui/composer/editor.rs:468
 msgid "Description"
 msgstr "Mô tả"
 
-#: app/src/ui/composer/editor.rs:915
+#: app/src/ui/composer/editor.rs:1214
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "Chữ ký đã thay đổi. Chọn văn bản bạn muốn AI chỉnh sửa."
 
-#: app/src/ui/composer/editor.rs:967
+#: app/src/ui/composer/editor.rs:1271
 msgid "Select text without inline images to edit with AI."
 msgstr "Chọn văn bản không có ảnh nội tuyến để chỉnh sửa bằng AI."
 
@@ -3687,529 +3702,607 @@ msgstr "Không thể mở {file}: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:161
+#: app/src/ui/composer/mod.rs:169
 msgid "Attach Files…"
 msgstr "Đính kèm tệp…"
 
-#: app/src/ui/composer/mod.rs:164 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:172 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Mẫu thư"
 
-#: app/src/ui/composer/mod.rs:165 app/src/ui/composer/mod.rs:1249
+#: app/src/ui/composer/mod.rs:173 app/src/ui/composer/mod.rs:1273
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Xem trước"
 
-#: app/src/ui/composer/mod.rs:166
+#: app/src/ui/composer/mod.rs:174
 msgid "Send as Plain Text"
 msgstr "Gửi dưới dạng văn bản thuần"
 
-#: app/src/ui/composer/mod.rs:170
+#: app/src/ui/composer/mod.rs:178
 msgid "Sign"
 msgstr "Ký"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:179
 msgid "Encrypt"
 msgstr "Mã hóa"
 
-#: app/src/ui/composer/mod.rs:179
+#: app/src/ui/composer/mod.rs:187
 msgid "Request Read Receipt"
 msgstr "Yêu cầu xác nhận đã đọc"
 
-#: app/src/ui/composer/mod.rs:469 app/src/ui/conversation.rs:2168
+#: app/src/ui/composer/mod.rs:477 app/src/ui/conversation.rs:2168
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
-#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2444
+#: app/src/ui/composer/mod.rs:488 app/src/ui/composer/mod.rs:2468
 #: app/src/ui/sidebar.rs:1802 app/src/ui/sidebar.rs:2381
 msgid "Send Later"
 msgstr "Gửi sau"
 
-#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1910
+#: app/src/ui/composer/mod.rs:490 app/src/ui/composer/mod.rs:1934
 msgid "Send (Ctrl+Enter)"
 msgstr "Gửi (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:486
+#: app/src/ui/composer/mod.rs:494
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Đính kèm tệp (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:493
+#: app/src/ui/composer/mod.rs:501
 msgid "Save as Template…"
 msgstr "Lưu làm mẫu thư…"
 
-#: app/src/ui/composer/mod.rs:511
+#: app/src/ui/composer/mod.rs:519
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Thêm người nhận mà máy tính này có thể mã hóa thư cho họ."
 
-#: app/src/ui/composer/mod.rs:556
+#: app/src/ui/composer/mod.rs:564
 msgid "Recipients"
 msgstr "Người nhận"
 
-#: app/src/ui/composer/mod.rs:557
+#: app/src/ui/composer/mod.rs:565
 msgid "Carbon copy"
 msgstr "Bản sao"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:566
 msgid "Blind carbon copy"
 msgstr "Bản sao ẩn"
 
-#: app/src/ui/composer/mod.rs:577
+#: app/src/ui/composer/mod.rs:585
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1460
+#: app/src/ui/composer/mod.rs:586 app/src/ui/composer/mod.rs:1484
 msgid "Show Cc and Bcc"
 msgstr "Hiện Cc và Bcc"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:600
 msgid "+suffix or .suffix"
 msgstr "+hậu_tố hoặc .hậu_tố"
 
-#: app/src/ui/composer/mod.rs:595
+#: app/src/ui/composer/mod.rs:603
 msgid "Address Suffix"
 msgstr "Hậu tố địa chỉ"
 
-#: app/src/ui/composer/mod.rs:607 app/src/ui/composer/mod.rs:612
+#: app/src/ui/composer/mod.rs:615 app/src/ui/composer/mod.rs:620
 msgid "New Masked Address"
 msgstr "Địa chỉ ẩn mới"
 
-#: app/src/ui/composer/mod.rs:629
+#: app/src/ui/composer/mod.rs:637
 msgid "Masked"
 msgstr "Đã ẩn"
 
-#: app/src/ui/composer/mod.rs:657 app/src/ui/composer/mod.rs:658
+#: app/src/ui/composer/mod.rs:665 app/src/ui/composer/mod.rs:666
 #: app/src/ui/rules.rs:492 app/src/ui/rules.rs:521
 #: app/src/ui/thread_list/sort.rs:57
 msgid "From"
 msgstr "Từ"
 
-#: app/src/ui/composer/mod.rs:663 app/src/ui/rules.rs:493
+#: app/src/ui/composer/mod.rs:671 app/src/ui/rules.rs:493
 msgid "To"
 msgstr "Đến"
 
-#: app/src/ui/composer/mod.rs:686
+#: app/src/ui/composer/mod.rs:694
 msgid "Cc"
 msgstr "Cc"
 
-#: app/src/ui/composer/mod.rs:688
+#: app/src/ui/composer/mod.rs:696
 msgid "Bcc"
 msgstr "Bcc"
 
-#: app/src/ui/composer/mod.rs:698 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:706 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:58 app/src/ui/vacation.rs:285
 msgid "Subject"
 msgstr "Tiêu đề"
 
-#: app/src/ui/composer/mod.rs:738 app/src/ui/composer/mod.rs:742
+#: app/src/ui/composer/mod.rs:746 app/src/ui/composer/mod.rs:750
 msgid "Show trimmed content"
 msgstr "Hiện nội dung đã thu gọn"
 
-#: app/src/ui/composer/mod.rs:763
+#: app/src/ui/composer/mod.rs:771
 msgid "Formatting"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1653
+#: app/src/ui/composer/mod.rs:800 app/src/ui/composer/mod.rs:1677
 msgid "Forwarded Message"
 msgstr "Thư được chuyển tiếp"
 
-#: app/src/ui/composer/mod.rs:1168
+#: app/src/ui/composer/mod.rs:1038
+msgid "One table is too complex to edit as a table and stays as plain text"
+msgid_plural ""
+"{count} tables are too complex to edit as tables and stay as plain text"
+msgstr[0] ""
+
+#: app/src/ui/composer/mod.rs:1192
 msgid "Choose a time in the future"
 msgstr "Chọn thời gian trong tương lai"
 
-#: app/src/ui/composer/mod.rs:1458
+#: app/src/ui/composer/mod.rs:1482
 msgid "Hide Cc and Bcc"
 msgstr "Ẩn Cc và Bcc"
 
-#: app/src/ui/composer/mod.rs:1567
+#: app/src/ui/composer/mod.rs:1591
 msgid "Remove Quoted Text"
 msgstr "Xóa văn bản trích dẫn"
 
-#: app/src/ui/composer/mod.rs:1568
+#: app/src/ui/composer/mod.rs:1592
 msgid "Do Not Forward the Original"
 msgstr "Không chuyển tiếp thư gốc"
 
-#: app/src/ui/composer/mod.rs:1682
+#: app/src/ui/composer/mod.rs:1706
 msgid "Quoted text removed"
 msgstr "Đã xóa văn bản trích dẫn"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1707
 msgid "Forwarded message removed"
 msgstr "Đã xóa thư được chuyển tiếp"
 
-#: app/src/ui/composer/mod.rs:1799
+#: app/src/ui/composer/mod.rs:1823
 msgid "Sending from {address}"
 msgstr "Đang gửi từ {address}"
 
-#: app/src/ui/composer/mod.rs:1805
+#: app/src/ui/composer/mod.rs:1829
 msgid "Could not make a masked address: {reason}"
 msgstr "Không thể tạo địa chỉ ẩn: {reason}"
 
-#: app/src/ui/composer/mod.rs:1874
+#: app/src/ui/composer/mod.rs:1898
 msgid "Scheduled to send {when}"
 msgstr "Đã lên lịch gửi {when}"
 
-#: app/src/ui/composer/mod.rs:1898 app/src/ui/composer/mod.rs:2466
+#: app/src/ui/composer/mod.rs:1922 app/src/ui/composer/mod.rs:2490
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Chọn người gửi và nhập hậu tố địa chỉ được phép."
 
-#: app/src/ui/composer/mod.rs:2036
+#: app/src/ui/composer/mod.rs:2060
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Thư trả lời cho thư này sẽ được gửi đến {address}, không phải {sender}."
 
-#: app/src/ui/composer/mod.rs:2093 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2117 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:496
 msgid "Cancel Send"
 msgstr "Hủy gửi"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2187
 msgid "Its time has passed. Send it now or pick a new time."
 msgstr "Đã quá giờ hẹn. Hãy gửi ngay hoặc chọn giờ mới."
 
-#: app/src/ui/composer/mod.rs:2329 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2353 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Đang gửi…"
 
-#: app/src/ui/composer/mod.rs:2391
+#: app/src/ui/composer/mod.rs:2415
 msgid "Attachment Missing?"
 msgstr "Thiếu tệp đính kèm?"
 
-#: app/src/ui/composer/mod.rs:2393
+#: app/src/ui/composer/mod.rs:2417
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Thư ghi “{sentence}” nhưng không kèm tệp."
 
-#: app/src/ui/composer/mod.rs:2398
+#: app/src/ui/composer/mod.rs:2422
 msgid "Add Attachment"
 msgstr "Thêm tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2399
+#: app/src/ui/composer/mod.rs:2423
 msgid "Send Anyway"
 msgstr "Vẫn gửi"
 
-#: app/src/ui/composer/mod.rs:2421
+#: app/src/ui/composer/mod.rs:2445
 msgid "Send Without Encryption?"
 msgstr "Gửi không mã hóa?"
 
-#: app/src/ui/composer/mod.rs:2423
+#: app/src/ui/composer/mod.rs:2447
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Thư này được dự định gửi có mã hóa nhưng không thể mã hóa. {reason}"
 
-#: app/src/ui/composer/mod.rs:2429
+#: app/src/ui/composer/mod.rs:2453
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:2469
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail gửi vào thời gian này khi ứng dụng chạy, kể cả trong khay hệ "
 "thống."
 
-#: app/src/ui/composer/mod.rs:2446
+#: app/src/ui/composer/mod.rs:2470
 msgid "Schedule"
 msgstr "Lên lịch"
 
-#: app/src/ui/composer/mod.rs:2561
+#: app/src/ui/composer/mod.rs:2585
 msgid ""
 "Saved as a draft. Choose Send Later again to send it signed or encrypted."
 msgstr ""
 "Đã lưu thành thư nháp. Hãy chọn lại Gửi sau để gửi thư có chữ ký hoặc đã mã "
 "hóa."
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2590
 msgid "Draft saved, encrypted to your own key"
 msgstr "Đã lưu thư nháp, mã hóa bằng khóa của bạn"
 
-#: app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2592
 msgid "Draft saved"
 msgstr "Đã lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2714
 msgid "Save as Draft?"
 msgstr "Lưu làm thư nháp?"
 
-#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1698
+#: app/src/ui/composer/mod.rs:2718 app/src/ui/contacts/mod.rs:1698
 #: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "Bỏ"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2720
 msgid "Save Draft"
 msgstr "Lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2738
+#: app/src/ui/composer/mod.rs:2762
 msgid "Attach Files"
 msgstr "Đính kèm tệp"
 
-#: app/src/ui/composer/mod.rs:2789
+#: app/src/ui/composer/mod.rs:2813
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2794
+#: app/src/ui/composer/mod.rs:2818
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2835
+#: app/src/ui/composer/mod.rs:2859
 msgid "Open {file}"
 msgstr "Mở {file}"
 
-#: app/src/ui/composer/mod.rs:2888
+#: app/src/ui/composer/mod.rs:2912
 msgid "Reading {file}"
 msgstr "Đang đọc {file}"
 
-#: app/src/ui/composer/mod.rs:2913
+#: app/src/ui/composer/mod.rs:2937
 msgid "Default Font"
 msgstr "Phông chữ mặc định"
 
-#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1010
+#: app/src/ui/composer/mod.rs:2944 app/src/ui/preferences.rs:1010
 msgid "Font"
 msgstr "Phông chữ"
 
-#: app/src/ui/composer/mod.rs:2932
+#: app/src/ui/composer/mod.rs:2956
 msgid "Default Size"
 msgstr "Cỡ chữ mặc định"
 
-#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:987
+#: app/src/ui/composer/mod.rs:2959 app/src/ui/preferences.rs:987
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1027
+#: app/src/ui/composer/mod.rs:2967 app/src/ui/preferences.rs:1027
 msgid "Size"
 msgstr "Cỡ chữ"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2983 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Đậm (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2960 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2984 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Nghiêng (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2961
+#: app/src/ui/composer/mod.rs:2985
 msgid "Underline (Ctrl+U)"
 msgstr "Gạch chân (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2964
+#: app/src/ui/composer/mod.rs:2988
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Gạch ngang (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2967
+#: app/src/ui/composer/mod.rs:2991
 msgid "Code (Ctrl+E)"
 msgstr "Mã (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1044
+#: app/src/ui/composer/mod.rs:3012 app/src/ui/preferences.rs:1044
 msgid "Text Color"
 msgstr "Màu chữ"
 
-#: app/src/ui/composer/mod.rs:2989
+#: app/src/ui/composer/mod.rs:3013
 msgid "Highlight Color"
 msgstr "Màu tô sáng"
 
-#: app/src/ui/composer/mod.rs:3013 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3037 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Liên kết (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:3023
+#: app/src/ui/composer/mod.rs:3047
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Danh sách dấu đầu dòng (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:3028
+#: app/src/ui/composer/mod.rs:3052
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Danh sách đánh số (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:3033
+#: app/src/ui/composer/mod.rs:3057
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Trích dẫn (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3049
+#: app/src/ui/composer/mod.rs:3073
 msgid "Align Left"
 msgstr "Căn trái"
 
-#: app/src/ui/composer/mod.rs:3050
+#: app/src/ui/composer/mod.rs:3074
 msgid "Align Center"
 msgstr "Căn giữa"
 
-#: app/src/ui/composer/mod.rs:3051
+#: app/src/ui/composer/mod.rs:3075
 msgid "Align Right"
 msgstr "Căn phải"
 
-#: app/src/ui/composer/mod.rs:3052
+#: app/src/ui/composer/mod.rs:3076
 msgid "Justify"
 msgstr "Căn đều hai bên"
 
-#: app/src/ui/composer/mod.rs:3063 app/src/ui/composer/mod.rs:3067
+#: app/src/ui/composer/mod.rs:3087 app/src/ui/composer/mod.rs:3091
 msgid "Alignment"
 msgstr "Căn lề"
 
-#: app/src/ui/composer/mod.rs:3078
+#: app/src/ui/composer/mod.rs:3102
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Chèn hình ảnh (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3088
+#: app/src/ui/composer/mod.rs:3113
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
-#: app/src/ui/composer/mod.rs:3089
+#: app/src/ui/composer/mod.rs:3114
 msgid "Heading 1"
 msgstr "Tiêu đề 1"
 
-#: app/src/ui/composer/mod.rs:3090
+#: app/src/ui/composer/mod.rs:3115
 msgid "Heading 2"
 msgstr "Tiêu đề 2"
 
-#: app/src/ui/composer/mod.rs:3091
+#: app/src/ui/composer/mod.rs:3116
 msgid "Heading 3"
 msgstr "Tiêu đề 3"
 
-#: app/src/ui/composer/mod.rs:3092
+#: app/src/ui/composer/mod.rs:3117
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: app/src/ui/composer/mod.rs:3106
+#: app/src/ui/composer/mod.rs:3131
 msgid "Turn Markdown into Formatting"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3110
+#: app/src/ui/composer/mod.rs:3135
 msgid "Clear Formatting"
 msgstr "Xóa định dạng"
 
-#: app/src/ui/composer/mod.rs:3116
+#: app/src/ui/composer/mod.rs:3141
 msgid "Write in Markdown"
 msgstr "Viết bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:3123 app/src/ui/composer/mod.rs:3127
+#: app/src/ui/composer/mod.rs:3148 app/src/ui/composer/mod.rs:3152
 msgid "More Formatting"
 msgstr "Thêm định dạng"
 
-#: app/src/ui/composer/mod.rs:3185
+#: app/src/ui/composer/mod.rs:3211
+msgid "There are too many cells to insert another editable table."
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:3223 app/src/ui/composer/mod.rs:3226
+msgid "Insert Table"
+msgstr "Chèn bảng"
+
+#: app/src/ui/composer/mod.rs:3241
+msgid "Rows"
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:3242
+msgid "Columns"
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:3270 app/src/ui/composer/mod.rs:3273
+#, fuzzy
+#| msgid "Insert Image"
+msgid "Insert"
+msgstr "Chèn hình ảnh"
+
+#: app/src/ui/composer/mod.rs:3318
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:3191 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3324 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "Văn bản"
 
-#: app/src/ui/composer/mod.rs:3203
+#: app/src/ui/composer/mod.rs:3336
 msgid "Add Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:3239
+#: app/src/ui/composer/mod.rs:3373
 msgid "Markdown formatted"
 msgstr "Đã định dạng Markdown"
 
-#: app/src/ui/composer/mod.rs:3378
+#: app/src/ui/composer/mod.rs:3538
 msgid "Pasted as rich text"
 msgstr "Đã dán dưới dạng văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3379
+#: app/src/ui/composer/mod.rs:3539
 msgid "Paste as Plain Text"
 msgstr "Dán dưới dạng văn bản thuần"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3580
+#, fuzzy
+#| msgid "Style"
+msgid "styles"
+msgstr "Kiểu"
+
+#: app/src/ui/composer/mod.rs:3583
+msgid "links"
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:3586
+#, fuzzy
+#| msgid "Picture"
+msgid "pictures"
+msgstr "Hình ảnh"
+
+#: app/src/ui/composer/mod.rs:3589
+#, fuzzy
+#| msgid "Colors"
+msgid "colors"
+msgstr "Màu sắc"
+
+#: app/src/ui/composer/mod.rs:3592
+#, fuzzy
+#| msgid "Alignment"
+msgid "alignments"
+msgstr "Căn lề"
+
+#: app/src/ui/composer/mod.rs:3595
+msgid "table structure"
+msgstr ""
+
+#: app/src/ui/composer/mod.rs:3598
+#, fuzzy
+#| msgid "Switch to JMAP"
+msgid "Switch to Markdown?"
+msgstr "Chuyển sang JMAP"
+
+#: app/src/ui/composer/mod.rs:3600
+#, fuzzy
+#| msgid "Editing as Markdown"
+msgid "Editing as Markdown would lose: {losses}."
+msgstr "Đang sửa bằng Markdown"
+
+#: app/src/ui/composer/mod.rs:3606 app/src/ui/composer/mod.rs:4339
+#, fuzzy
+#| msgid "Editing as Markdown"
+msgid "Edit as Markdown"
+msgstr "Đang sửa bằng Markdown"
+
+#: app/src/ui/composer/mod.rs:3626
 msgid "Editing as Markdown"
 msgstr "Đang sửa bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:3469
+#: app/src/ui/composer/mod.rs:3682
 msgid "Images"
 msgstr "Hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3474
+#: app/src/ui/composer/mod.rs:3687
 msgid "Insert Image"
 msgstr "Chèn hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3545 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3758 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "Không thể đọc {file}: {reason}"
 
-#: app/src/ui/composer/mod.rs:3647
+#: app/src/ui/composer/mod.rs:3860
 msgid "No Templates Yet"
 msgstr "Chưa có mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3703
+#: app/src/ui/composer/mod.rs:3916
 msgid "Save as Template"
 msgstr "Lưu làm mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3705
+#: app/src/ui/composer/mod.rs:3918
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Các chỗ giữ chỗ như {{first_name}} được điền mỗi khi bạn dùng mẫu."
 
-#: app/src/ui/composer/mod.rs:3733 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3946 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "Đặt tên cho mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3742
+#: app/src/ui/composer/mod.rs:3955
 msgid "Template saved without its pictures"
 msgstr "Đã lưu mẫu không kèm hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3743
+#: app/src/ui/composer/mod.rs:3956
 msgid "Template saved"
 msgstr "Đã lưu mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3747
+#: app/src/ui/composer/mod.rs:3960
 msgid "Template not saved: {reason}"
 msgstr "Chưa lưu mẫu thư: {reason}"
 
-#: app/src/ui/composer/mod.rs:3870
+#: app/src/ui/composer/mod.rs:5026
 msgid "This looks like Markdown"
 msgstr "Nội dung này có vẻ là Markdown"
 
-#: app/src/ui/composer/mod.rs:3876
+#: app/src/ui/composer/mod.rs:5032
 msgid "Format"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:3877
+#: app/src/ui/composer/mod.rs:5033
 msgid "Turn the Markdown into rich text"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3883 app/src/ui/composer/mod.rs:3887
+#: app/src/ui/composer/mod.rs:5039 app/src/ui/composer/mod.rs:5043
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: app/src/ui/composer/mod.rs:3949 app/src/ui/composer/mod.rs:3964
+#: app/src/ui/composer/mod.rs:5105 app/src/ui/composer/mod.rs:5120
 msgid "Yellow"
 msgstr "Vàng"
 
-#: app/src/ui/composer/mod.rs:3951
+#: app/src/ui/composer/mod.rs:5107
 msgid "Teal"
 msgstr "Xanh mòng két"
 
-#: app/src/ui/composer/mod.rs:3953
+#: app/src/ui/composer/mod.rs:5109
 msgid "Pink"
 msgstr "Hồng"
 
-#: app/src/ui/composer/mod.rs:3954 app/src/ui/composer/mod.rs:3967
+#: app/src/ui/composer/mod.rs:5110 app/src/ui/composer/mod.rs:5123
 msgid "Purple"
 msgstr "Tím"
 
-#: app/src/ui/composer/mod.rs:3955 app/src/ui/composer/mod.rs:3963
+#: app/src/ui/composer/mod.rs:5111 app/src/ui/composer/mod.rs:5119
 msgid "Orange"
 msgstr "Cam"
 
-#: app/src/ui/composer/mod.rs:3956 app/src/ui/composer/mod.rs:3961
+#: app/src/ui/composer/mod.rs:5112 app/src/ui/composer/mod.rs:5117
 msgid "Gray"
 msgstr "Xám"
 
-#: app/src/ui/composer/mod.rs:3960
+#: app/src/ui/composer/mod.rs:5116
 msgid "Black"
 msgstr "Đen"
 
-#: app/src/ui/composer/mod.rs:4059 app/src/ui/composer/mod.rs:4062
+#: app/src/ui/composer/mod.rs:5215 app/src/ui/composer/mod.rs:5218
 msgid "No Color"
 msgstr "Không màu"
 
-#: app/src/ui/composer/mod.rs:4191
+#: app/src/ui/composer/mod.rs:5347
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Thư nháp được giữ trên máy tính này để bạn có thể hoàn tất sau tại đây."
 
-#: app/src/ui/composer/mod.rs:4195
+#: app/src/ui/composer/mod.rs:5351
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Thư nháp được giữ trong {provider} để bạn có thể hoàn tất sau trên mọi thiết "
 "bị."
 
-#: app/src/ui/composer/mod.rs:4199
+#: app/src/ui/composer/mod.rs:5355
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4240,7 +4333,7 @@ msgstr "Xóa {recipient}"
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Nhấn Delete để xóa hoặc phím Menu để chuyển"
 
-#: app/src/ui/composer/richbuffer.rs:47
+#: app/src/ui/composer/richbuffer.rs:48
 msgid "Picture"
 msgstr "Hình ảnh"
 
@@ -4255,6 +4348,54 @@ msgstr "Thêm vào từ điển"
 #: app/src/ui/composer/spell.rs:683
 msgid "Ignore"
 msgstr "Bỏ qua"
+
+#: app/src/ui/composer/table.rs:408
+msgid "Row {row}, column {column}, {heading}"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:416
+msgid "Row {row}, column {column}"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:577
+msgid "Resize column {column}"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:580 app/src/ui/composer/table.rs:587
+msgid "Use arrow keys to resize. Enter restores automatic sizing."
+msgstr ""
+
+#: app/src/ui/composer/table.rs:584
+msgid "Resize row {row}"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:1369
+msgid "Insert Row Above"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:1370
+msgid "Insert Row Below"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:1371
+msgid "Insert Column Before"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:1372
+msgid "Insert Column After"
+msgstr ""
+
+#: app/src/ui/composer/table.rs:1381
+#, fuzzy
+#| msgid "Delete Rule"
+msgid "Delete Row"
+msgstr "Xóa quy tắc"
+
+#: app/src/ui/composer/table.rs:1382
+#, fuzzy
+#| msgid "Delete {count}"
+msgid "Delete Column"
+msgstr "Xóa {count}"
 
 #: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:264
 msgid "Contact"
@@ -13270,7 +13411,7 @@ msgstr "Chưa có câu trả lời"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4532
+#: client/src/compose.rs:718 client/src/compose.rs:4990
 msgid "Add at least one recipient."
 msgstr "Thêm ít nhất một người nhận."
 
@@ -13278,19 +13419,19 @@ msgstr "Thêm ít nhất một người nhận."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” không phải địa chỉ email."
 
-#: client/src/compose.rs:1452
+#: client/src/compose.rs:1619
 msgid "On {date}, {sender} wrote:"
 msgstr "Vào {date}, {sender} đã viết:"
 
-#: client/src/compose.rs:1458
+#: client/src/compose.rs:1625
 msgid "{sender} wrote:"
 msgstr "{sender} đã viết:"
 
-#: client/src/compose.rs:1835
+#: client/src/compose.rs:2061
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail không thể tạo thư."
 
-#: client/src/compose.rs:1859
+#: client/src/compose.rs:2085
 msgid "The list did not give one address to write to."
 msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
 

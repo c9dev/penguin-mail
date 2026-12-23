@@ -5,6 +5,252 @@ fn offers_image(texture: bool, mime_types: &[&str]) -> bool {
     texture || mime_types.iter().any(|mime| mime.starts_with("image/"))
 }
 
+fn image_cids(body: &RichBody) -> Vec<&str> {
+    let mut cids = Vec::new();
+    for span in body.blocks.iter().flat_map(|block| block.spans.iter()) {
+        let Some(cid) = span
+            .image
+            .as_deref()
+            .and_then(|src| src.strip_prefix("cid:"))
+        else {
+            continue;
+        };
+        if !cids.contains(&cid) {
+            cids.push(cid);
+        }
+    }
+    cids
+}
+
+fn referenced_parts(
+    body: &RichBody,
+    attachments: &[OutgoingAttachment],
+) -> Vec<OutgoingAttachment> {
+    image_cids(body)
+        .into_iter()
+        .filter_map(|cid| {
+            attachments
+                .iter()
+                .find(|part| part.content_id.as_deref() == Some(cid))
+                .cloned()
+        })
+        .collect()
+}
+
+fn pictures_resolved(body: &RichBody, attachments: &[OutgoingAttachment]) -> bool {
+    body.blocks
+        .iter()
+        .flat_map(|block| block.spans.iter())
+        .filter_map(|span| span.image.as_deref())
+        .all(|src| {
+            src.strip_prefix("cid:").is_some_and(|cid| {
+                attachments
+                    .iter()
+                    .any(|part| part.content_id.as_deref() == Some(cid))
+            })
+        })
+}
+
+fn local_target(target: &str) -> bool {
+    let lower = target.to_ascii_lowercase();
+    let windows_drive = target.len() >= 3
+        && target.as_bytes()[0].is_ascii_alphabetic()
+        && target.as_bytes()[1] == b':'
+        && matches!(target.as_bytes()[2], b'/' | b'\\');
+    lower.starts_with("file:")
+        || target.starts_with('/')
+        || target.starts_with("\\")
+        || windows_drive
+}
+
+fn external_projection(body: &RichBody) -> RichBody {
+    let mut projected = body.clone();
+    for span in projected
+        .blocks
+        .iter_mut()
+        .flat_map(|block| block.spans.iter_mut())
+    {
+        if span.link.as_deref().is_some_and(local_target) {
+            span.link = None;
+        }
+        if span.image.as_deref().is_some_and(local_target) {
+            span.image = Some(String::new());
+        }
+    }
+    projected
+}
+
+fn merge_parts(
+    attachments: &[OutgoingAttachment],
+    parts: &[OutgoingAttachment],
+) -> Option<(Vec<OutgoingAttachment>, Vec<OutgoingAttachment>)> {
+    let mut available = Vec::new();
+    let mut additions = Vec::new();
+    for part in parts {
+        let Some(cid) = part.content_id.as_deref() else {
+            continue;
+        };
+        if let Some(held) = available
+            .iter()
+            .find(|held: &&OutgoingAttachment| held.content_id.as_deref() == Some(cid))
+        {
+            if held.data != part.data {
+                return None;
+            }
+            continue;
+        }
+        if let Some(held) = attachments
+            .iter()
+            .find(|held| held.content_id.as_deref() == Some(cid))
+        {
+            if held.data != part.data {
+                return None;
+            }
+            available.push(held.clone());
+            continue;
+        }
+        available.push(part.clone());
+        additions.push(part.clone());
+    }
+    Some((available, additions))
+}
+
+impl Composer {
+    pub(super) fn copy_or_cut_structured(
+        self: &Rc<Self>,
+        view: &gtk::TextView,
+        cut: bool,
+        body: RichBody,
+        exact: bool,
+        publish: impl FnOnce(&gdk::ContentProvider) -> bool,
+    ) {
+        let buffer = view.buffer();
+        let selected = buffer
+            .selection_bounds()
+            .map(|(start, end)| (start.offset(), end.offset()));
+        let attachments = self.attachments.borrow();
+        let parts = referenced_parts(&body, &attachments);
+        let internal = exact && pictures_resolved(&body, &attachments);
+        let mut external = external_projection(&body);
+        let plain = external.to_plain_fragment();
+        for span in external
+            .blocks
+            .iter_mut()
+            .flat_map(|block| &mut block.spans)
+        {
+            if let Some(src) = &mut span.image
+                && let Some(cid) = src.strip_prefix("cid:")
+                && let Some(part) = parts
+                    .iter()
+                    .find(|part| part.content_id.as_deref() == Some(cid))
+            {
+                *src = mailrs_client::compose::with_parts_as_data(
+                    src.clone(),
+                    std::slice::from_ref(part),
+                );
+            }
+        }
+        let html = mailrs_client::sanitize::sanitize_html(&external.to_html(), None);
+        drop(attachments);
+        let mut providers = vec![
+            gdk::ContentProvider::for_value(&plain.to_value()),
+            gdk::ContentProvider::for_bytes(
+                "text/html",
+                &glib::Bytes::from_owned(html.into_bytes()),
+            ),
+        ];
+        if internal {
+            providers.push(gdk::ContentProvider::for_value(
+                &ClipboardBody {
+                    body: body.clone(),
+                    parts,
+                }
+                .to_value(),
+            ));
+        }
+        let provider = gdk::ContentProvider::new_union(&providers);
+        if !publish(&provider) {
+            self.toast(&gettext("Could not copy the selection"));
+            return;
+        }
+        if !cut {
+            return;
+        }
+        if !internal {
+            self.toast(&gettext(
+                "This selection cannot be cut without losing content.",
+            ));
+            return;
+        }
+        if !view.is_editable() || self.locked.get() {
+            return;
+        }
+        let unchanged = buffer
+            .selection_bounds()
+            .map(|(start, end)| (start.offset(), end.offset()))
+            == selected
+            && self
+                .editor
+                .selected_body_with_tables()
+                .is_some_and(|(current, exact_now)| exact_now && current == body);
+        if unchanged {
+            buffer.begin_user_action();
+            buffer.delete_selection(true, true);
+            buffer.end_user_action();
+        } else {
+            self.toast(&gettext(
+                "This selection cannot be cut without losing content.",
+            ));
+        }
+    }
+
+    pub(super) fn paste_structured(self: &Rc<Self>, view: &gtk::TextView) -> bool {
+        if self.editor.format() != ComposeFormat::Rich {
+            return false;
+        }
+        let clipboard = view.clipboard();
+        if !clipboard.is_local() {
+            return false;
+        }
+        let Some(content) = clipboard.content() else {
+            return false;
+        };
+        let held = content
+            .value(ClipboardBody::static_type())
+            .ok()
+            .and_then(|value| value.get::<ClipboardBody>().ok());
+        let Some(held) = held else {
+            return false;
+        };
+        view.stop_signal_emission_by_name("paste-clipboard");
+        if self.locked.get() || self.work.is_busy() || !view.is_editable() {
+            return true;
+        }
+        let merged = {
+            let attachments = self.attachments.borrow();
+            merge_parts(&attachments, &held.parts)
+        };
+        let Some((parts, additions)) = merged else {
+            self.toast(&gettext(
+                "This selection cannot be pasted without losing content.",
+            ));
+            return true;
+        };
+        if !self.editor.paste_rich_fragment(&held.body, &parts) {
+            self.toast(&gettext(
+                "This selection cannot be pasted without losing content.",
+            ));
+            return true;
+        }
+        if !additions.is_empty() {
+            self.attachments.borrow_mut().extend(additions);
+            self.refresh_files();
+        }
+        self.touch();
+        true
+    }
+}
+
 impl Composer {
     pub(super) fn paste_image(self: &Rc<Self>, view: &gtk::TextView) -> bool {
         let clipboard = view.clipboard();
