@@ -90,6 +90,7 @@ mod read_folder;
 mod reminders;
 mod reveal;
 mod room;
+mod row_buttons;
 mod rule_from;
 mod save_contacts;
 mod scheduled;
@@ -1410,6 +1411,24 @@ impl MainWindow {
             }
         });
         let weak = Rc::downgrade(&window);
+        window.list.connect_row_buttons(
+            {
+                let weak = weak.clone();
+                move |row| {
+                    weak.upgrade()
+                        .map(|win| win.row_buttons(row))
+                        .unwrap_or_default()
+                }
+            },
+            {
+                let weak = weak.clone();
+                move |row, button| {
+                    if let Some(win) = weak.upgrade() {
+                        win.press_row(row, button);
+                    }
+                }
+            },
+        );
         window.list.connect_more(move || {
             if let Some(win) = weak.upgrade() {
                 win.listing.scrolled_to_end();

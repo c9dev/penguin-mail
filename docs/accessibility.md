@@ -197,6 +197,12 @@ else (`thread_list/entry.rs`). Each list item carries the row's spoken
 name, so a screen reader reads the row the focus reaches. GTK draws
 libadwaita's focus ring on a row the arrows reach in a list view, so
 this list needs none of the sidebar's `keyed` class.
+
+The row under the pointer shows Move to Trash and Flag. Both have names,
+and neither takes the focus, so the list stays one Tab stop. Delete,
+Ctrl+Shift+L and the row's menu do the same from the keyboard and by
+touch.
+
 ## Menus
 
 A thread row's menu holds `Export…`, and in the Outbox `Edit…`, `Send

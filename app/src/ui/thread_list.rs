@@ -4,6 +4,7 @@
 
 mod entry;
 mod filters;
+mod pointed;
 mod pull;
 mod sort;
 
@@ -18,7 +19,7 @@ use gtk::{gdk, gio, glib, graphene};
 use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
-use super::thread_row::{Avatar, OpenMenu, ThreadRow};
+use super::thread_row::{Avatar, OpenMenu, RowButton, RowButtons, ThreadRow};
 use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
@@ -182,6 +183,8 @@ pub struct ThreadList {
     /// The menu a right click on a row opens. It has no model until the
     /// window hands over the conversation's own through `set_row_menu`.
     row_popover: gtk::PopoverMenu,
+    /// The row under the pointer and the buttons it shows.
+    pointed: Rc<pointed::Pointed>,
 }
 
 impl ThreadList {
@@ -203,6 +206,8 @@ impl ThreadList {
         let making = Rc::clone(&made);
         let (all, drag_rows, picked) = (Rc::clone(&rows), Rc::clone(&dragged), selection.clone());
         let menu = row_popover.clone();
+        let pointed = Rc::new(pointed::Pointed::new(Rc::clone(&rows)));
+        let (row_acts, redrawn) = (pointed.acts(), Rc::clone(&pointed));
         factory.connect_setup(move |_, item| {
             let item = item
                 .downcast_ref::<gtk::ListItem>()
@@ -211,6 +216,7 @@ impl ThreadList {
             row.set_item(item);
             making.borrow_mut().push(row.downgrade());
             context_menu(&row, item, &picked, &menu);
+            pointed::wire(&row, &all, &row_acts);
             // Dragging a selected row takes the whole selection along.
             let source = gtk::DragSource::new();
             source.set_actions(gdk::DragAction::MOVE);
@@ -330,6 +336,7 @@ impl ThreadList {
             row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
+            redrawn.look_again();
         });
         let binds = Rc::clone(&bind);
         factory.connect_bind(move |_, item| {
@@ -350,6 +357,7 @@ impl ThreadList {
             .build();
         view.add_controller(menu_keys());
         land_on_selection(&view, &selection);
+        pointed.follow(&view);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
@@ -558,6 +566,7 @@ impl ThreadList {
             muted: Cell::new(false),
             navigation: RefCell::new(Navigation::default()),
             row_popover,
+            pointed,
         });
         // A row's date says "Yesterday", a weekday or a date only for
         // the day it was drawn. A list left open past midnight redraws its
@@ -1002,6 +1011,7 @@ impl ThreadList {
                 }
             }
         }
+        self.pointed.look_again();
         self.reselect(&keys);
         self.navigation.borrow_mut().position = self.single_position();
         self.muted.set(false);
@@ -1321,6 +1331,16 @@ impl ThreadList {
                 open(row);
             }
         });
+    }
+
+    /// Asks `offers` which buttons a row shows under the pointer, and
+    /// runs `press` with the row whose button was clicked.
+    pub fn connect_row_buttons(
+        &self,
+        offers: impl Fn(&ThreadSummary) -> RowButtons + 'static,
+        press: impl Fn(&ThreadSummary, RowButton) + 'static,
+    ) {
+        self.pointed.connect(offers, press);
     }
 
     /// The rows of the last drag.

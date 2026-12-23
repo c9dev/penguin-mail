@@ -97,6 +97,11 @@ mod imp {
         /// The list item that holds the row, so the list can ask which
         /// position the focused row shows.
         pub item: glib::WeakRef<gtk::ListItem>,
+        /// Move to Trash and Flag, which show while the pointer is over
+        /// the row (`show_buttons`).
+        pub buttons: OnceCell<gtk::Box>,
+        pub trash_button: OnceCell<gtk::Button>,
+        pub flag_button: OnceCell<gtk::Button>,
     }
 
     #[glib::object_subclass]
@@ -230,7 +235,20 @@ mod imp {
                 .css_classes(["count"])
                 .valign(gtk::Align::Center)
                 .build();
+            // Right after the subject, which gives them their room: the
+            // marks, the count and the date stay where they are.
+            let trash_button = row_button("user-trash-symbolic", &gettext("Move to Trash"));
+            let flag_button = row_button("penguin-mail-flag-outline-symbolic", &gettext("Flag"));
+            let buttons = gtk::Box::builder()
+                .spacing(2)
+                .valign(gtk::Align::Center)
+                .css_classes(["row-buttons"])
+                .visible(false)
+                .build();
+            buttons.append(&trash_button);
+            buttons.append(&flag_button);
             middle.append(&subject);
+            middle.append(&buttons);
             middle.append(&task);
             middle.append(&invite);
             middle.append(&secure);
@@ -285,6 +303,9 @@ mod imp {
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
             let _ = self.note.set(note);
+            let _ = self.buttons.set(buttons);
+            let _ = self.trash_button.set(trash_button);
+            let _ = self.flag_button.set(flag_button);
         }
     }
 
@@ -298,6 +319,22 @@ mod imp {
             .width_chars(1)
             .css_classes([class])
             .build()
+    }
+
+    /// A small flat button that shows with the pointer. It takes no
+    /// focus, so the list stays one Tab stop; the keys and the row's menu
+    /// do the same things.
+    fn row_button(icon: &str, said: &str) -> gtk::Button {
+        let button = gtk::Button::builder()
+            .icon_name(icon)
+            .tooltip_text(said)
+            .focusable(false)
+            .focus_on_click(false)
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "row-button"])
+            .build();
+        button.update_property(&[gtk::accessible::Property::Label(said)]);
+        button
     }
 
     fn marker(icon: &str) -> gtk::Image {
@@ -442,6 +479,21 @@ fn with_booking(thread: &ThreadSummary, described: String) -> String {
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
 
+/// One of the buttons a row shows under the pointer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowButton {
+    Trash,
+    /// Flags the row, or takes its flag off.
+    Flag,
+}
+
+/// Which of its buttons a row shows under the pointer.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RowButtons {
+    pub trash: bool,
+    pub flag: bool,
+}
+
 /// What a row shows where a face goes: nothing while contacts are off,
 /// the contact's photo, or their initials.
 pub enum Avatar<'a> {
@@ -471,6 +523,27 @@ impl ThreadRow {
     pub fn position(&self) -> Option<u32> {
         let position = self.imp().item.upgrade()?.position();
         (position != gtk::INVALID_LIST_POSITION).then_some(position)
+    }
+
+    /// The row's Move to Trash and Flag buttons, which the list wires to
+    /// the row they sit on.
+    pub fn buttons(&self) -> (gtk::Button, gtk::Button) {
+        let imp = self.imp();
+        (
+            imp.trash_button.get().expect("trash button exists").clone(),
+            imp.flag_button.get().expect("flag button exists").clone(),
+        )
+    }
+
+    /// Shows the buttons `offered` and puts the others away.
+    pub fn show_buttons(&self, offered: RowButtons) {
+        let imp = self.imp();
+        let RowButtons { trash, flag } = offered;
+        let (trash_button, flag_button) = self.buttons();
+        trash_button.set_visible(trash);
+        flag_button.set_visible(flag);
+        let buttons = imp.buttons.get().expect("buttons exist");
+        buttons.set_visible(trash || flag);
     }
 
     /// Opens the row's menu over the row, and says whether it has one.
@@ -713,6 +786,23 @@ impl ThreadRow {
                 flag.remove_css_class(class);
             }
             flag.add_css_class(wanted);
+        }
+        let button = self.buttons().1;
+        let said = match thread.starred {
+            true => gettext("Unflag"),
+            false => gettext("Flag"),
+        };
+        button.set_icon_name(match thread.starred {
+            true => "penguin-mail-flag-symbolic",
+            false => "penguin-mail-flag-outline-symbolic",
+        });
+        button.set_tooltip_text(Some(&said));
+        button.update_property(&[gtk::accessible::Property::Label(&said)]);
+        for class in FLAG_CLASSES {
+            button.remove_css_class(class);
+        }
+        if thread.starred {
+            button.add_css_class(wanted);
         }
         imp.clip
             .get()
@@ -1119,6 +1209,31 @@ pub(crate) fn check_appearance() {
     );
     assert!(imp.snippet.get().unwrap().is_visible());
     assert!(imp.sender.get().unwrap().tooltip_text().is_none());
+
+    // The buttons under the pointer: none until asked for, never a Tab
+    // stop, right after the subject, and the flag says what it will do.
+    let (trash, flag) = row.buttons();
+    let buttons = imp.buttons.get().unwrap();
+    assert!(!buttons.is_visible());
+    assert!(!trash.is_focusable() && !flag.is_focusable());
+    assert_eq!(
+        buttons.prev_sibling(),
+        imp.subject.get().map(|s| s.clone().upcast())
+    );
+    row.show_buttons(RowButtons {
+        trash: false,
+        flag: true,
+    });
+    assert!(buttons.is_visible() && flag.is_visible() && !trash.is_visible());
+    row.show_buttons(RowButtons::default());
+    assert!(!buttons.is_visible());
+    let mut thread = thread;
+    for (starred, said) in [(true, "Unflag"), (false, "Flag")] {
+        thread.starred = starred;
+        row.bind(&thread, false, false, Avatar::Hidden, false);
+        assert_eq!(flag.tooltip_text().as_deref(), Some(said));
+        assert_eq!(flag.has_css_class("flag-red"), starred);
+    }
 }
 
 #[cfg(test)]
