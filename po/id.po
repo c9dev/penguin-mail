@@ -17365,23 +17365,27 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} akan mendapat label baru."
 msgstr[1] "{accounts} akan mendapat label baru."
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "kalender akun ini dipindahkan ke server lain yang tidak memiliki acara ini"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "dihapus di tempat lain"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "kalender sudah tidak ada"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "Server tidak dapat menerima permintaan ini."
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17411,19 +17415,19 @@ msgstr "Kalender ini hanya bisa dibaca."
 msgid "Message text could not be fetched completely"
 msgstr "Teks pesan tidak dapat diambil sepenuhnya"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} meminta Penguin Mail menunggu"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "Server meminta Penguin Mail menunggu"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail menggunakan “{name}” untuk labelnya sendiri. Pilih nama lain."
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -17431,11 +17435,11 @@ msgstr ""
 "Google Calendar membuat “{title}” sendiri, sehingga hanya Google Calendar "
 "yang dapat mengubahnya."
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} menolak permintaan berhenti berlangganan (HTTP {status})"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "tidak dapat menghubungi {host}"
 
@@ -17631,7 +17635,7 @@ msgstr ""
 "Server masih menahan pesan ini dan belum dapat diminta melepasnya. Coba lagi "
 "nanti."
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Pesan ini sedang dikirim sekarang, jadi waktunya tidak bisa diubah."
 
@@ -17639,7 +17643,7 @@ msgstr "Pesan ini sedang dikirim sekarang, jadi waktunya tidak bisa diubah."
 msgid "It is already being sent."
 msgstr "Pesan ini sudah sedang dikirim."
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17647,7 +17651,7 @@ msgstr ""
 "Pesan ini sudah tidak ada di Draf. Mungkin sudah terkirim: periksa Terkirim "
 "sebelum mengirimnya lagi."
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17655,7 +17659,7 @@ msgstr ""
 "Pesan ini sudah tidak ada di Draf, jadi Penguin Mail tidak mengirimnya. "
 "Salinan Anda yang sudah diubah mungkin masih ada di sana."
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "Server tidak dapat diminta melepas pesan."
 
@@ -17754,11 +17758,11 @@ msgstr "Ini bukan tautan kalender."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail tidak dapat menjangkau server."
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "Masukkan sandi untuk nama pengguna itu."
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail hanya mengakses server kalender dan kontak melalui HTTPS."
 
@@ -17842,10 +17846,6 @@ msgstr "Penguin Mail tidak dapat mengubah daftar kalender server JMAP."
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "Server tidak mengizinkan tindakan ini."
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "Server tidak dapat menerima permintaan ini."
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -17950,31 +17950,31 @@ msgstr ""
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook tidak dapat mengulangi acara dengan cara tersebut."
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook tidak dapat melampirkan berkas ke acara."
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "Outlook tidak memiliki berkas untuk dibagikan."
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook tidak dapat memindahkan acara ke kalender lain."
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook tidak dapat menghapus kalender dari daftar."
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook tidak dapat menyembunyikan kalender di semua perangkat Anda."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook tidak dapat berlangganan kalender melalui alamatnya."
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook tidak memiliki kalender lain untuk ditambahkan."
 

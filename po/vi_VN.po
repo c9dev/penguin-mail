@@ -16969,23 +16969,27 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} sẽ nhận các nhãn mới."
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "lịch của tài khoản này đã chuyển sang máy chủ khác không có sự kiện này"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "đã xóa ở nơi khác"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "lịch không còn tồn tại"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "Máy chủ không thể nhận yêu cầu này."
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17015,29 +17019,29 @@ msgstr "Lịch này chỉ có thể đọc."
 msgid "Message text could not be fetched completely"
 msgstr "Không thể tải đầy đủ nội dung thư"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} yêu cầu Penguin Mail chờ"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "Máy chủ yêu cầu Penguin Mail chờ"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr "Gmail dành “{name}” cho nhãn của mình. Chọn tên khác."
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
 msgstr "Google Calendar tự tạo “{title}” nên chỉ Google Calendar sửa được."
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} từ chối yêu cầu hủy đăng ký (HTTP {status})"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "không thể kết nối tới {host}"
 
@@ -17225,7 +17229,7 @@ msgid ""
 "again later."
 msgstr "Máy chủ vẫn giữ thư này nhưng không thể yêu cầu gửi ngay. Thử lại sau."
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr "Thư đang được gửi nên không thể đổi giờ."
 
@@ -17233,7 +17237,7 @@ msgstr "Thư đang được gửi nên không thể đổi giờ."
 msgid "It is already being sent."
 msgstr "Thư đã đang được gửi."
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17241,7 +17245,7 @@ msgstr ""
 "Thư này không còn trong Thư nháp. Có thể thư đã được gửi: hãy kiểm tra Thư "
 "đã gửi trước khi gửi lại."
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17249,7 +17253,7 @@ msgstr ""
 "Thư này không còn trong Thư nháp nên Penguin Mail đã không gửi. Bản đã chỉnh "
 "sửa của bạn có thể vẫn còn ở đó."
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "Không thể yêu cầu máy chủ gửi thư ngay."
 
@@ -17349,11 +17353,11 @@ msgstr "Đây không phải liên kết lịch."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail không thể kết nối với máy chủ."
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "Nhập mật khẩu cho tên người dùng đó."
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail chỉ truy cập máy chủ lịch và danh bạ qua HTTPS."
 
@@ -17436,10 +17440,6 @@ msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ JMAP
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "Máy chủ không cho phép thao tác này."
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "Máy chủ không thể nhận yêu cầu này."
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -17541,31 +17541,31 @@ msgstr "Quy tắc này chỉ đọc nên Penguin Mail giữ nguyên."
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook không thể lặp lại sự kiện theo cách đó."
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook không thể đính kèm tệp vào sự kiện."
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "Outlook không có tệp để chia sẻ."
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook không thể chuyển sự kiện sang lịch khác."
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook không thể xóa lịch khỏi danh sách."
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook không thể ẩn lịch trên mọi thiết bị."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook không thể đăng ký lịch bằng địa chỉ."
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook không có lịch khác để thêm."
 

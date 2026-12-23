@@ -17578,7 +17578,7 @@ msgstr[0] "{accounts}: появится новый ярлык."
 msgstr[1] "{accounts}: появятся новые ярлыки."
 msgstr[2] "{accounts}: появятся новые ярлыки."
 
-#: sync/src/calendar_copy.rs:1202
+#: sync/src/calendar_copy.rs:1220
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17586,16 +17586,20 @@ msgstr ""
 "календари этой учётной записи переехали на другой сервер, где этого события "
 "нет"
 
-#: sync/src/calendar_copy.rs:1422 sync/src/calendar_copy.rs:1563
-#: sync/src/calendar_copy.rs:1620
+#: sync/src/calendar_copy.rs:1441 sync/src/calendar_copy.rs:1615
+#: sync/src/calendar_copy.rs:1672
 msgid "deleted elsewhere"
 msgstr "удалено в другом месте"
 
-#: sync/src/calendar_copy.rs:1430
+#: sync/src/calendar_copy.rs:1449
 msgid "the calendar is gone"
 msgstr "календарь больше не существует"
 
-#: sync/src/calendar_copy.rs:2463
+#: sync/src/calendar_copy.rs:1504
+msgid "The server could not take this request."
+msgstr "Сервер не смог принять этот запрос."
+
+#: sync/src/calendar_copy.rs:2515
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -17625,20 +17629,20 @@ msgstr "Этот календарь доступен только для чте�
 msgid "Message text could not be fetched completely"
 msgstr "Не удалось полностью получить текст письма"
 
-#: sync/src/error.rs:194
+#: sync/src/error.rs:199
 msgid "{provider} asked Penguin Mail to wait"
 msgstr "{provider} попросил Penguin Mail подождать"
 
-#: sync/src/error.rs:204
+#: sync/src/error.rs:209
 msgid "The server asked Penguin Mail to wait"
 msgstr "Сервер попросил Penguin Mail подождать"
 
-#: sync/src/error.rs:226
+#: sync/src/error.rs:231
 msgid "Gmail keeps “{name}” for its own label. Choose another name."
 msgstr ""
 "Gmail использует «{name}» для собственного ярлыка. Выберите другое название."
 
-#: sync/src/error.rs:233
+#: sync/src/error.rs:238
 msgid ""
 "Google Calendar makes “{title}” itself, so only Google Calendar can change "
 "it."
@@ -17646,11 +17650,11 @@ msgstr ""
 "Google Календарь создаёт «{title}» сам, поэтому изменить его может только "
 "Google Календарь."
 
-#: sync/src/error.rs:241
+#: sync/src/error.rs:246
 msgid "{host} refused the request to unsubscribe (HTTP {status})"
 msgstr "{host} отклонил запрос на отписку (HTTP {status})"
 
-#: sync/src/error.rs:245
+#: sync/src/error.rs:250
 msgid "could not reach {host}"
 msgstr "не удалось связаться с {host}"
 
@@ -17852,7 +17856,7 @@ msgstr ""
 "Сервер всё ещё хранит это сообщение, и его не удалось попросить отпустить "
 "его. Попробуйте позже."
 
-#: sync/src/outbox.rs:553 sync/src/outbox.rs:1251
+#: sync/src/outbox.rs:553 sync/src/outbox.rs:1278
 msgid "It is being sent right now, so its time could not be changed."
 msgstr ""
 "Сообщение отправляется прямо сейчас, поэтому его время не удалось изменить."
@@ -17861,7 +17865,7 @@ msgstr ""
 msgid "It is already being sent."
 msgstr "Сообщение уже отправляется."
 
-#: sync/src/outbox.rs:1359
+#: sync/src/outbox.rs:1386
 msgid ""
 "This message is no longer in Drafts. It may have been sent: check Sent "
 "before you send it again."
@@ -17869,7 +17873,7 @@ msgstr ""
 "Этого сообщения больше нет в черновиках. Возможно, оно отправлено: проверьте "
 "«Отправленные», прежде чем отправлять его снова."
 
-#: sync/src/outbox.rs:1363
+#: sync/src/outbox.rs:1390
 msgid ""
 "This message is no longer in Drafts, so Penguin Mail did not send it. Your "
 "changed copy may still be there."
@@ -17877,7 +17881,7 @@ msgstr ""
 "Этого сообщения больше нет в черновиках, поэтому Penguin Mail его не "
 "отправил. Ваша изменённая копия, возможно, всё ещё там."
 
-#: sync/src/outbox.rs:2159
+#: sync/src/outbox.rs:2186
 msgid "The server could not be asked to let go of the message."
 msgstr "Не удалось попросить сервер отпустить сообщение."
 
@@ -17977,11 +17981,11 @@ msgstr "Это не ссылка на календарь."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail не смог связаться с сервером."
 
-#: sync/src/services/finding.rs:411
+#: sync/src/services/finding.rs:413
 msgid "Enter the password for that user name."
 msgstr "Введите пароль для этого имени пользователя."
 
-#: sync/src/services/finding.rs:469
+#: sync/src/services/finding.rs:471
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail подключается к серверам календарей и контактов только по HTTPS."
@@ -18066,10 +18070,6 @@ msgstr "Penguin Mail не может изменить список календ�
 #: sync/src/services/jmap/errors.rs:28
 msgid "The server does not allow this."
 msgstr "Сервер не разрешает это."
-
-#: sync/src/services/jmap/errors.rs:42
-msgid "The server could not take this request."
-msgstr "Сервер не смог принять этот запрос."
 
 #: sync/src/services/jmap/jscal.rs:1556
 msgid ""
@@ -18178,31 +18178,31 @@ msgstr ""
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook не умеет повторять событие таким образом."
 
-#: sync/src/services/microsoft/calendar.rs:1020
+#: sync/src/services/microsoft/calendar.rs:1026
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook не может прикрепить файл к событию."
 
-#: sync/src/services/microsoft/calendar.rs:1025
+#: sync/src/services/microsoft/calendar.rs:1031
 msgid "Outlook has no files to share."
 msgstr "В Outlook нет файлов для общего доступа."
 
-#: sync/src/services/microsoft/calendar.rs:1039
+#: sync/src/services/microsoft/calendar.rs:1045
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook не может переместить событие в другой календарь."
 
-#: sync/src/services/microsoft/calendar.rs:1103
+#: sync/src/services/microsoft/calendar.rs:1109
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook не может убрать календарь из списка."
 
-#: sync/src/services/microsoft/calendar.rs:1108
+#: sync/src/services/microsoft/calendar.rs:1114
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook не может скрыть календарь на всех ваших устройствах."
 
-#: sync/src/services/microsoft/calendar.rs:1113
+#: sync/src/services/microsoft/calendar.rs:1119
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook не может подписаться на календарь по его адресу."
 
-#: sync/src/services/microsoft/calendar.rs:1117
+#: sync/src/services/microsoft/calendar.rs:1123
 msgid "Outlook has no other calendars to add."
 msgstr "В Outlook нет других календарей для добавления."
 
