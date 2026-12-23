@@ -5,6 +5,31 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 use crate::ProviderConfig;
 use crate::detect::{Probe, probe_servers};
 
+#[test]
+fn a_config_never_prints_its_key() {
+    let (key, model) = ("sk-made-up".to_string(), "some-model".to_string());
+    for config in [
+        ProviderConfig::OpenAiCompatible {
+            base_url: "http://localhost:1234/v1".into(),
+            api_key: Some(key.clone()),
+            model: model.clone(),
+        },
+        ProviderConfig::Anthropic {
+            api_key: key.clone(),
+            model: model.clone(),
+        },
+        ProviderConfig::Api {
+            provider: crate::ApiProvider::OpenAi,
+            api_key: key.clone(),
+            model: model.clone(),
+        },
+    ] {
+        let printed = format!("{config:?}");
+        assert!(!printed.contains(&key), "{printed}");
+        assert!(printed.contains(&model), "{printed}");
+    }
+}
+
 #[tokio::test]
 async fn finds_servers_that_answer_and_skips_the_rest() {
     let lm_studio = MockServer::start().await;

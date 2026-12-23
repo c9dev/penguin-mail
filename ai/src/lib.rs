@@ -82,7 +82,7 @@ impl ToolHost for NoTools {
 pub const DEFAULT_ROUNDS: usize = 25;
 
 /// Where the model runs. Chosen in Preferences.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub enum ProviderConfig {
     /// Any server speaking OpenAI's chat completions API: LM Studio, Ollama,
@@ -111,6 +111,47 @@ pub enum ProviderConfig {
         api_key: String,
         model: String,
     },
+}
+
+/// Leaves the keys out, so a config can go in a log line or a failed check.
+impl std::fmt::Debug for ProviderConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ProviderConfig::OpenAiCompatible {
+                base_url, model, ..
+            } => f
+                .debug_struct("OpenAiCompatible")
+                .field("base_url", base_url)
+                .field("model", model)
+                .finish_non_exhaustive(),
+            ProviderConfig::Anthropic { model, .. } => f
+                .debug_struct("Anthropic")
+                .field("model", model)
+                .finish_non_exhaustive(),
+            ProviderConfig::ClaudeCode { command, model } => f
+                .debug_struct("ClaudeCode")
+                .field("command", command)
+                .field("model", model)
+                .finish(),
+            ProviderConfig::Cli {
+                tool,
+                command,
+                model,
+            } => f
+                .debug_struct("Cli")
+                .field("tool", tool)
+                .field("command", command)
+                .field("model", model)
+                .finish(),
+            ProviderConfig::Api {
+                provider, model, ..
+            } => f
+                .debug_struct("Api")
+                .field("provider", provider)
+                .field("model", model)
+                .finish_non_exhaustive(),
+        }
+    }
 }
 
 /// Progress of one turn, streamed to the UI.

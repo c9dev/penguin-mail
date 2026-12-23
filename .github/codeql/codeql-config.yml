@@ -4,3 +4,13 @@ name: Penguin Mail CodeQL
 paths-ignore:
   - '**/tests/**'
   - 'testmail/**'
+# paths-ignore cannot reach a test module inside a source file, and all
+# 340 alerts reviewed from these two rules by December 2026 were false alarms,
+# nearly all from such modules. sync/src/tests/log_lines.rs fails on a
+# log line that names an address, a password or a token, and secret scanning
+# looks for real keys.
+query-filters:
+  - exclude:
+      id: rust/hard-coded-cryptographic-value
+  - exclude:
+      id: rust/cleartext-logging
