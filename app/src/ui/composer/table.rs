@@ -890,9 +890,9 @@ impl TableWidget {
         let mut new_cells = Vec::with_capacity(rows);
         let mut new_overlays = Vec::with_capacity(rows);
         let mut new_alignments = Vec::with_capacity(rows);
-        for row in 0..rows {
+        for (row, &header) in headers.iter().enumerate().take(rows) {
             let align = snapshot.map_or(Align::Left, |snapshot| snapshot.cells[row].align);
-            let (overlay, cell) = build_cell(&[], align, headers[row]);
+            let (overlay, cell) = build_cell(&[], align, header);
             if let Some(snapshot) = snapshot {
                 // Restored content is table history, not typing for local undo.
                 cell.buffer().set_enable_undo(false);
