@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use mailrs_domain::ThreadSummary;
+use mailrs_domain::{Target, ThreadSummary};
 
 use super::Row;
 use crate::ui::thread_row::{RowButton, RowButtons, ThreadRow};
@@ -36,8 +36,12 @@ pub(super) struct Pointed {
     view: glib::WeakRef<gtk::ListView>,
     /// Where the pointer is in the list, while it is over it.
     at: Cell<Option<(f64, f64)>>,
-    /// The row that shows its buttons.
+    /// The row that shows its buttons, and the mail it showed then.
     over: glib::WeakRef<ThreadRow>,
+    mail: RefCell<Option<Target>>,
+    offered: Cell<RowButtons>,
+    /// The button the pointer went down on.
+    down: glib::WeakRef<gtk::Button>,
     /// A look is on its way.
     looking: Cell<bool>,
 }
@@ -50,6 +54,9 @@ impl Pointed {
             view: glib::WeakRef::new(),
             at: Cell::new(None),
             over: glib::WeakRef::new(),
+            mail: RefCell::default(),
+            offered: Cell::default(),
+            down: glib::WeakRef::new(),
             looking: Cell::new(false),
         }
     }
@@ -95,23 +102,33 @@ impl Pointed {
             .button(gdk::BUTTON_PRIMARY)
             .propagation_phase(gtk::PropagationPhase::Capture)
             .build();
-        let down: Rc<glib::WeakRef<gtk::Button>> = Rc::default();
-        let (this, pressed) = (Rc::clone(self), Rc::clone(&down));
-        click.connect_pressed(move |click, _, x, y| {
-            let button = this.button_at(x, y);
-            pressed.set(button.as_ref());
-            if button.is_some() {
+        let this = Rc::clone(self);
+        click.connect_pressed(move |click, count, x, y| {
+            if this.pressed(count, x, y) {
                 click.set_state(gtk::EventSequenceState::Claimed);
             }
         });
         let this = Rc::clone(self);
-        click.connect_released(move |_, _, x, y| {
-            let button = this.button_at(x, y);
-            if button.is_some() && button == down.upgrade() {
-                button.inspect(|button| button.emit_clicked());
-            }
-        });
+        click.connect_released(move |_, _, x, y| this.released(x, y));
         click
+    }
+
+    /// Takes a press at a place in the list, and says whether it was on a
+    /// button. The first click of a double-click can take its row out of
+    /// the list, and the second would reach the mail that moved up, so only
+    /// the first counts.
+    fn pressed(&self, count: i32, x: f64, y: f64) -> bool {
+        let button = self.button_at(x, y);
+        self.down.set(button.as_ref().filter(|_| count == 1));
+        button.is_some()
+    }
+
+    fn released(&self, x: f64, y: f64) {
+        let down = self.down.upgrade();
+        self.down.set(None);
+        if let Some(button) = down.filter(|down| self.button_at(x, y).as_ref() == Some(down)) {
+            button.emit_clicked();
+        }
     }
 
     /// The row button at a place in the list, if one shows there.
@@ -127,6 +144,22 @@ impl Pointed {
     fn moved(&self, to: Option<(f64, f64)>) {
         self.at.set(to);
         self.look();
+    }
+
+    /// `widget` now shows `row`. The buttons are on it from its first frame
+    /// when the pointer rests on that mail, and gone when the widget went to
+    /// other mail. The list may be in the middle of a change, so the window
+    /// is not asked here.
+    pub(super) fn drawn(self: &Rc<Self>, widget: &ThreadRow, row: &ThreadSummary) {
+        if self.at.get().is_some() {
+            if self.mail.borrow().as_ref() == Some(&Target::from_row(row)) {
+                widget.show_buttons(self.offered.get(), false);
+                self.over.set(Some(widget));
+            } else if self.over.upgrade().as_ref() == Some(widget) {
+                widget.show_buttons(RowButtons::default(), false);
+            }
+        }
+        self.look_again();
     }
 
     /// Looks again once the list has laid out what just changed. Costs
@@ -156,14 +189,19 @@ impl Pointed {
         if let Some(before) = self.over.upgrade()
             && Some(&before) != now.as_ref()
         {
-            before.show_buttons(RowButtons::default());
+            before.show_buttons(RowButtons::default(), true);
         }
         self.over.set(now.as_ref());
-        if let Some(widget) = now
-            && let Some(row) = shown(&widget, &self.rows)
-            && let Some(acts) = self.acts.borrow().as_ref()
-        {
-            widget.show_buttons((acts.offers)(&row));
+        let row = now.as_ref().and_then(|widget| shown(widget, &self.rows));
+        let mail = row.as_deref().map(Target::from_row);
+        // The same mail in a new row was only redrawn, as after a click, so
+        // its buttons stay up rather than fade in again.
+        let fade = self.mail.replace(mail.clone()) != mail;
+        let acts = self.acts.borrow().clone();
+        if let (Some(widget), Some(row), Some(acts)) = (now, row, acts) {
+            let offered = (acts.offers)(&row);
+            self.offered.set(offered);
+            widget.show_buttons(offered, fade);
         }
     }
 }
@@ -189,5 +227,87 @@ pub(super) fn wire(row: &ThreadRow, rows: &Rc<RefCell<Vec<Row>>>, acts: &Shared)
                 (acts.press)(&mail, which);
             }
         });
+    }
+}
+
+#[cfg(test)]
+pub(super) mod checks {
+    use super::*;
+    use crate::ui::thread_list::ThreadList;
+
+    fn spin() {
+        let context = glib::MainContext::default();
+        let end = std::time::Instant::now() + std::time::Duration::from_millis(400);
+        while std::time::Instant::now() < end {
+            while context.iteration(false) {}
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    fn mail(id: &str) -> Row {
+        Rc::new(ThreadSummary {
+            account_id: 1,
+            id: id.into(),
+            subject: id.into(),
+            ..ThreadSummary::default()
+        })
+    }
+
+    /// With the pointer at rest on Trash, a double-click takes one row out,
+    /// and the row that moves up offers its own buttons.
+    pub(in crate::ui::thread_list) fn a_double_click_trashes_one_row() {
+        let list = ThreadList::new(|_| {}, |_| {});
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .default_height(500)
+            .child(&list.page)
+            .build();
+        window.present();
+        let set = |rows| list.set_rows(rows, "No Mail", "mail-unread-symbolic");
+        set(vec![mail("a"), mail("b"), mail("c")]);
+        let trashed: Rc<RefCell<Vec<String>>> = Rc::default();
+        let gone = Rc::clone(&trashed);
+        let both = RowButtons {
+            trash: true,
+            flag: true,
+        };
+        list.connect_row_buttons(
+            move |_| both,
+            move |row, _| gone.borrow_mut().push(row.id.clone()),
+        );
+        spin();
+        let pointed = &list.pointed;
+        let view = pointed.view.upgrade().expect("the list has a view");
+        let over = |x, y| {
+            view.pick(x, y, gtk::PickFlags::DEFAULT)
+                .and_then(|under| under.ancestor(ThreadRow::static_type()))
+                .and_downcast::<ThreadRow>()
+        };
+        let row = over(60.0, 20.0).expect("a row at the top of the list");
+        pointed.moved(Some((60.0, 20.0)));
+        spin();
+        let trash = row.buttons().0;
+        let middle =
+            gtk::graphene::Point::new(trash.width() as f32 / 2.0, trash.height() as f32 / 2.0);
+        let at = trash
+            .compute_point(&view, &middle)
+            .expect("the button is in the list");
+        let (x, y) = (f64::from(at.x()), f64::from(at.y()));
+        pointed.moved(Some((x, y)));
+
+        assert!(pointed.pressed(1, x, y), "the press missed the button");
+        pointed.released(x, y);
+        assert_eq!(*trashed.borrow(), ["a"]);
+        set(vec![mail("b"), mail("c")]);
+        spin();
+        let next = pointed.button_at(x, y);
+        assert!(next.is_some(), "the row that moved up shows no buttons");
+        assert!(pointed.pressed(2, x, y));
+        pointed.released(x, y);
+        assert_eq!(*trashed.borrow(), ["a"], "a double-click took two rows");
+        assert!(pointed.pressed(1, x, y));
+        pointed.released(x, y);
+        assert_eq!(*trashed.borrow(), ["a", "b"]);
+        window.close();
     }
 }

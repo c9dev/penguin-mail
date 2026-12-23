@@ -97,9 +97,11 @@ mod imp {
         /// The list item that holds the row, so the list can ask which
         /// position the focused row shows.
         pub item: glib::WeakRef<gtk::ListItem>,
-        /// The end of the sender's line: the flag and the date, or the
-        /// buttons in their place.
-        pub end: OnceCell<gtk::Stack>,
+        /// The end of the sender's line: the flag and the date, with the
+        /// buttons over them.
+        pub end: OnceCell<gtk::Overlay>,
+        /// Fades the one into the other, once a pointer came by.
+        pub fade: OnceCell<adw::TimedAnimation>,
         /// Move to Trash and Flag, which show while the pointer is over
         /// the row (`show_buttons`).
         pub trash_button: OnceCell<gtk::Button>,
@@ -215,14 +217,17 @@ mod imp {
                 .halign(gtk::Align::End)
                 .valign(gtk::Align::Center)
                 .css_classes(["row-buttons"])
+                .visible(false)
                 .build();
             buttons.append(&trash_button);
             buttons.append(&flag_button);
-            // As wide as the wider of the two, so nothing in the row moves
-            // when one takes the other's place.
-            let end = gtk::Stack::new();
-            end.add_named(&when, Some("when"));
-            end.add_named(&buttons, Some("buttons"));
+            // Never narrower than the buttons (style.css), so nothing in the
+            // row moves when they take the date's place.
+            let end = gtk::Overlay::builder()
+                .child(&when)
+                .css_classes(["row-end"])
+                .build();
+            end.add_overlay(&buttons);
             for widget in [
                 account.upcast_ref::<gtk::Widget>(),
                 vip.upcast_ref(),
@@ -489,6 +494,9 @@ fn with_booking(thread: &ThreadSummary, described: String) -> String {
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
 
+/// How long the date takes to fade into the buttons, and back.
+const FADE_MS: u32 = 160;
+
 /// One of the buttons a row shows under the pointer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowButton {
@@ -546,19 +554,70 @@ impl ThreadRow {
     }
 
     /// Shows the buttons `offered` in the date's place, or the date when
-    /// there are none.
-    pub fn show_buttons(&self, offered: RowButtons) {
+    /// there are none. With `fade` one fades into the other, from wherever
+    /// an earlier fade had got to.
+    pub fn show_buttons(&self, offered: RowButtons, fade: bool) {
         let RowButtons { trash, flag } = offered;
-        let end = self.imp().end.get().expect("end of the line exists");
-        if !(trash || flag) {
-            // The buttons keep the room they asked for.
-            end.set_visible_child_name("when");
+        let on = trash || flag;
+        let Some(buttons) = self.row_buttons() else {
+            return;
+        };
+        if on {
+            let (trash_button, flag_button) = self.buttons();
+            trash_button.set_visible(trash);
+            flag_button.set_visible(flag);
+        }
+        // On their way out they take no more clicks.
+        buttons.set_can_target(on);
+        let to = f64::from(on);
+        let animation = self.imp().fade.get();
+        // Every move of the pointer comes through here; a fade on its way
+        // runs on.
+        if animation.map_or(0.0, |a| a.value_to()) == to {
             return;
         }
-        let (trash_button, flag_button) = self.buttons();
-        trash_button.set_visible(trash);
-        flag_button.set_visible(flag);
-        end.set_visible_child_name("buttons");
+        let animation = animation.cloned().unwrap_or_else(|| self.new_fade());
+        let from = match buttons.is_visible() {
+            true => buttons.opacity(),
+            false => 0.0,
+        };
+        animation.set_value_from(from);
+        animation.set_value_to(to);
+        if on {
+            buttons.set_opacity(from);
+            buttons.set_visible(true);
+        }
+        animation.reset();
+        animation.play();
+        if !fade {
+            animation.skip();
+        }
+    }
+
+    /// The box the two buttons sit in.
+    fn row_buttons(&self) -> Option<gtk::Widget> {
+        self.imp().trash_button.get()?.parent()
+    }
+
+    fn new_fade(&self) -> adw::TimedAnimation {
+        let weak = self.downgrade();
+        let target = adw::CallbackAnimationTarget::new(move |shown| {
+            let Some(row) = weak.upgrade() else { return };
+            let when = row.imp().end.get().and_then(|end| end.child());
+            if let (Some(when), Some(buttons)) = (when, row.row_buttons()) {
+                when.set_opacity(1.0 - shown);
+                buttons.set_opacity(shown);
+                // Gone, they are nothing a screen reader could find.
+                buttons.set_visible(shown > 0.0 || buttons.can_target());
+            }
+        });
+        let fade = adw::TimedAnimation::builder()
+            .widget(self)
+            .duration(FADE_MS)
+            .easing(adw::Easing::EaseOutCubic)
+            .target(&target)
+            .build();
+        self.imp().fade.get_or_init(|| fade).clone()
     }
 
     /// Opens the row's menu over the row, and says whether it has one.
@@ -1231,28 +1290,20 @@ pub(crate) fn check_appearance() {
     // The buttons under the pointer: none until asked for, never a Tab
     // stop, in the date's place, and the flag says what it will do.
     let (trash, flag) = row.buttons();
-    let end = imp.end.get().unwrap();
-    let shown = || end.visible_child_name();
-    assert_eq!(shown().as_deref(), Some("when"));
+    let (end, buttons) = (imp.end.get().unwrap(), row.row_buttons().unwrap());
+    let when = end.child().unwrap();
+    assert!(!buttons.is_visible());
     assert!(!trash.is_focusable() && !flag.is_focusable());
-    let wide = end.measure(gtk::Orientation::Horizontal, -1).1;
-    row.show_buttons(RowButtons {
+    let only_flag = RowButtons {
         trash: false,
         flag: true,
-    });
-    assert_eq!(shown().as_deref(), Some("buttons"));
+    };
+    row.show_buttons(only_flag, false);
     assert!(flag.is_visible() && !trash.is_visible());
-    row.show_buttons(RowButtons {
-        trash: true,
-        flag: true,
-    });
-    assert_eq!(
-        end.measure(gtk::Orientation::Horizontal, -1).1,
-        wide,
-        "the row moves when the buttons come up"
-    );
-    row.show_buttons(RowButtons::default());
-    assert_eq!(shown().as_deref(), Some("when"));
+    assert_eq!((when.opacity(), buttons.opacity()), (0.0, 1.0));
+    assert!(buttons.can_target());
+    row.show_buttons(RowButtons::default(), false);
+    assert_eq!((when.opacity(), buttons.is_visible()), (1.0, false));
     let mut thread = thread;
     for (starred, said) in [(true, "Unflag"), (false, "Flag")] {
         thread.starred = starred;

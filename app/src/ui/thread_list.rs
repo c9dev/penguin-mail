@@ -336,7 +336,7 @@ impl ThreadList {
             row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
-            redrawn.look_again();
+            redrawn.drawn(&row, &thread);
         });
         let binds = Rc::clone(&bind);
         factory.connect_bind(move |_, item| {
@@ -357,12 +357,13 @@ impl ThreadList {
             .build();
         view.add_controller(menu_keys());
         land_on_selection(&view, &selection);
-        pointed.follow(&view);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
             .child(&view)
             .build();
+        // The scroller gives the list the position it follows.
+        pointed.follow(&view);
         // A compact row sizes its sender from the list's width, one width
         // for every row, so the rows tell the list's width to the rows made.
         // The scroller's adjustment says when that width changes, which a
@@ -1452,6 +1453,13 @@ fn land_on_selection(view: &gtk::ListView, selection: &gtk::MultiSelection) {
     press.set_propagation_phase(gtk::PropagationPhase::Capture);
     let held = Rc::clone(&pressed);
     press.connect_pressed(move |_, _, _, _| held.set(true));
+    // A press on a row's button brings no focus in. One that does has by
+    // the time this runs.
+    let held = Rc::clone(&pressed);
+    press.connect_end(move |_, _| {
+        let held = Rc::clone(&held);
+        glib::idle_add_local_once(move || held.set(false));
+    });
     view.add_controller(press);
     let focus = gtk::EventControllerFocus::new();
     let held = Rc::clone(&pressed);
@@ -1580,6 +1588,7 @@ pub(crate) mod checks {
 
     pub(crate) fn run() {
         an_idle_list_does_not_wake_the_frame_clock();
+        super::pointed::checks::a_double_click_trashes_one_row();
         super::pull::checks::run();
         crate::ui::thread_row::check_appearance();
         filters::check();

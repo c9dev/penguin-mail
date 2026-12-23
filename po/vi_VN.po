@@ -455,7 +455,7 @@ msgstr "Mở Penguin Mail"
 #: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1866
 #: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:665
+#: app/src/ui/thread_list.rs:666
 msgid "New Message"
 msgstr "Thư mới"
 
@@ -2374,8 +2374,8 @@ msgstr "Múi giờ"
 
 #: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
 #: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:499
-#: app/src/ui/thread_list.rs:505 app/src/ui/thread_list.rs:1593
+#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:500
+#: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
 msgid "More"
 msgstr "Thêm"
 
@@ -4800,7 +4800,7 @@ msgstr "Thêm {name} vào VIP"
 msgid "Every conversation with this person"
 msgstr "Mọi cuộc trò chuyện với người này"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:450
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:451
 msgid "New Message (C)"
 msgstr "Thư mới (C)"
 
@@ -4830,7 +4830,7 @@ msgid_plural "{count} conversations"
 msgstr[0] "{count} cuộc hội thoại"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:470
-#: app/src/ui/sidebar.rs:2267 app/src/ui/thread_list.rs:520
+#: app/src/ui/sidebar.rs:2267 app/src/ui/thread_list.rs:521
 msgid "Mail"
 msgstr "Thư"
 
@@ -5244,7 +5244,7 @@ msgid "Mark as Read"
 msgstr "Đánh dấu đã đọc"
 
 #: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1428
-#: app/src/ui/thread_row.rs:212 app/src/ui/thread_row.rs:811
+#: app/src/ui/thread_row.rs:214 app/src/ui/thread_row.rs:870
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Gắn cờ"
@@ -5261,7 +5261,7 @@ msgid "Junk"
 msgstr "Thư rác"
 
 #: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
-#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:210
+#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:212
 #: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
@@ -5416,7 +5416,7 @@ msgstr "Không phải thư rác"
 msgid "Mark as Unread"
 msgstr "Đánh dấu chưa đọc"
 
-#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:810
+#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:869
 #: app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Bỏ cờ"
@@ -7500,7 +7500,7 @@ msgstr "Tài khoản lịch dùng gần nhất"
 msgid "Same as New Messages"
 msgstr "Giống như thư mới"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:425
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:426
 msgid "All Inboxes"
 msgstr "Mọi hộp thư đến"
 
@@ -9209,30 +9209,30 @@ msgstr "Khi tắt, giữ màu nhấn của máy tính hoặc của mùa"
 msgid "Use the Theme's Accent"
 msgstr "Dùng màu nhấn của chủ đề"
 
-#: app/src/ui/thread_list.rs:386
+#: app/src/ui/thread_list.rs:387
 msgid "No Mail"
 msgstr "Không có thư"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:406
+#: app/src/ui/thread_list.rs:407
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Tìm thư, ví dụ: from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:445 app/src/ui/thread_list.rs:465
+#: app/src/ui/thread_list.rs:446 app/src/ui/thread_list.rs:466
 msgid "Show Mailboxes"
 msgstr "Hiện hộp thư"
 
-#: app/src/ui/thread_list.rs:455
+#: app/src/ui/thread_list.rs:456
 msgid "Search (/)"
 msgstr "Tìm kiếm (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:464
+#: app/src/ui/thread_list.rs:465
 msgid "Search mail"
 msgstr "Tìm thư"
 
-#: app/src/ui/thread_list.rs:1022 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:1023 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "Hộp thư đến trống"
 
@@ -9310,51 +9310,51 @@ msgstr "Sắp xếp thư"
 msgid "This list can't be sorted"
 msgstr "Không thể sắp xếp danh sách này"
 
-#: app/src/ui/thread_row.rs:156
+#: app/src/ui/thread_row.rs:158
 msgid "VIP"
 msgstr "Người quan trọng"
 
-#: app/src/ui/thread_row.rs:184 app/src/ui/window.rs:450
+#: app/src/ui/thread_row.rs:186 app/src/ui/window.rs:450
 msgid "Muted"
 msgstr "Đã tắt thông báo"
 
-#: app/src/ui/thread_row.rs:203
+#: app/src/ui/thread_row.rs:205
 msgid "On the server"
 msgstr "Trên máy chủ"
 
-#: app/src/ui/thread_row.rs:243
+#: app/src/ui/thread_row.rs:248
 msgid "Invitation"
 msgstr "Lời mời"
 
-#: app/src/ui/thread_row.rs:246
+#: app/src/ui/thread_row.rs:251
 msgid "Has a task"
 msgstr "Có công việc"
 
-#: app/src/ui/thread_row.rs:450
+#: app/src/ui/thread_row.rs:455
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Lời mời chưa đọc, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:451
+#: app/src/ui/thread_row.rs:456
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Chưa đọc, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:452
+#: app/src/ui/thread_row.rs:457
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Lời mời, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:453
+#: app/src/ui/thread_row.rs:458
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:617 app/src/ui/thread_row.rs:776
+#: app/src/ui/thread_row.rs:676 app/src/ui/thread_row.rs:835
 msgid "(no subject)"
 msgstr "(không có tiêu đề)"
 
-#: app/src/ui/thread_row.rs:749
+#: app/src/ui/thread_row.rs:808
 msgid "Unknown sender"
 msgstr "Người gửi không xác định"
 
-#: app/src/ui/thread_row.rs:885
+#: app/src/ui/thread_row.rs:944
 msgid "On the server, {lines}"
 msgstr "Trên máy chủ, {lines}"
 

@@ -460,7 +460,7 @@ msgstr "Penguin Mail'i Aç"
 #: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1866
 #: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
-#: app/src/ui/thread_list.rs:665
+#: app/src/ui/thread_list.rs:666
 msgid "New Message"
 msgstr "Yeni İleti"
 
@@ -2392,8 +2392,8 @@ msgstr "Saat dilimi"
 
 #: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
 #: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:499
-#: app/src/ui/thread_list.rs:505 app/src/ui/thread_list.rs:1593
+#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:500
+#: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
 msgid "More"
 msgstr "Diğer"
 
@@ -4840,7 +4840,7 @@ msgstr "{name} kişisini VIP’lere ekle"
 msgid "Every conversation with this person"
 msgstr "Bu kişiyle olan tüm yazışmalar"
 
-#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:450
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:451
 msgid "New Message (C)"
 msgstr "Yeni İleti (C)"
 
@@ -4871,7 +4871,7 @@ msgstr[0] "{count} yazışma"
 msgstr[1] "{count} yazışma"
 
 #: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:470
-#: app/src/ui/sidebar.rs:2267 app/src/ui/thread_list.rs:520
+#: app/src/ui/sidebar.rs:2267 app/src/ui/thread_list.rs:521
 msgid "Mail"
 msgstr "Posta"
 
@@ -5293,7 +5293,7 @@ msgid "Mark as Read"
 msgstr "Okundu İşaretle"
 
 #: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:1428
-#: app/src/ui/thread_row.rs:212 app/src/ui/thread_row.rs:811
+#: app/src/ui/thread_row.rs:214 app/src/ui/thread_row.rs:870
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Bayrak Ekle"
@@ -5310,7 +5310,7 @@ msgid "Junk"
 msgstr "Gereksiz"
 
 #: app/src/ui/conversation.rs:654 app/src/ui/conversation.rs:830
-#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:210
+#: app/src/ui/conversation.rs:1365 app/src/ui/thread_row.rs:212
 #: app/src/ui/toolbar/customize.rs:21 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
@@ -5465,7 +5465,7 @@ msgstr "Gereksiz Değil"
 msgid "Mark as Unread"
 msgstr "Okunmadı İşaretle"
 
-#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:810
+#: app/src/ui/conversation.rs:1426 app/src/ui/thread_row.rs:869
 #: app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Bayrağı Kaldır"
@@ -7585,7 +7585,7 @@ msgstr "Son Kullanılan Takvim Hesabı"
 msgid "Same as New Messages"
 msgstr "Yeni İletilerle Aynı"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:425
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:426
 msgid "All Inboxes"
 msgstr "Tüm Gelen Kutuları"
 
@@ -9326,30 +9326,30 @@ msgstr "Kapalıyken masaüstünün veya mevsimin vurgu rengi kalır"
 msgid "Use the Theme's Accent"
 msgstr "Temanın Vurgusunu Kullan"
 
-#: app/src/ui/thread_list.rs:386
+#: app/src/ui/thread_list.rs:387
 msgid "No Mail"
 msgstr "Posta Yok"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:406
+#: app/src/ui/thread_list.rs:407
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Posta ara, ör. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:445 app/src/ui/thread_list.rs:465
+#: app/src/ui/thread_list.rs:446 app/src/ui/thread_list.rs:466
 msgid "Show Mailboxes"
 msgstr "Posta Kutularını Göster"
 
-#: app/src/ui/thread_list.rs:455
+#: app/src/ui/thread_list.rs:456
 msgid "Search (/)"
 msgstr "Ara (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:464
+#: app/src/ui/thread_list.rs:465
 msgid "Search mail"
 msgstr "Posta ara"
 
-#: app/src/ui/thread_list.rs:1022 app/src/ui/window/searching.rs:128
+#: app/src/ui/thread_list.rs:1023 app/src/ui/window/searching.rs:128
 msgid "Inbox Zero"
 msgstr "Gelen Kutusu Boş"
 
@@ -9427,51 +9427,51 @@ msgstr "İletileri Sırala"
 msgid "This list can't be sorted"
 msgstr "Bu liste sıralanamaz"
 
-#: app/src/ui/thread_row.rs:156
+#: app/src/ui/thread_row.rs:158
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:184 app/src/ui/window.rs:450
+#: app/src/ui/thread_row.rs:186 app/src/ui/window.rs:450
 msgid "Muted"
 msgstr "Sessize alınmış"
 
-#: app/src/ui/thread_row.rs:203
+#: app/src/ui/thread_row.rs:205
 msgid "On the server"
 msgstr "Sunucuda"
 
-#: app/src/ui/thread_row.rs:243
+#: app/src/ui/thread_row.rs:248
 msgid "Invitation"
 msgstr "Davet"
 
-#: app/src/ui/thread_row.rs:246
+#: app/src/ui/thread_row.rs:251
 msgid "Has a task"
 msgstr "Görevi var"
 
-#: app/src/ui/thread_row.rs:450
+#: app/src/ui/thread_row.rs:455
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:451
+#: app/src/ui/thread_row.rs:456
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:452
+#: app/src/ui/thread_row.rs:457
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:453
+#: app/src/ui/thread_row.rs:458
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:617 app/src/ui/thread_row.rs:776
+#: app/src/ui/thread_row.rs:676 app/src/ui/thread_row.rs:835
 msgid "(no subject)"
 msgstr "(konu yok)"
 
-#: app/src/ui/thread_row.rs:749
+#: app/src/ui/thread_row.rs:808
 msgid "Unknown sender"
 msgstr "Bilinmeyen gönderen"
 
-#: app/src/ui/thread_row.rs:885
+#: app/src/ui/thread_row.rs:944
 msgid "On the server, {lines}"
 msgstr "Sunucuda, {lines}"
 

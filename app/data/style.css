@@ -166,6 +166,7 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 /* Move to Trash and Flag, in the date's place while the pointer is over the
    row. The negative margin keeps them from making the line taller. The
    trash can fills more of its box than the row's other marks. */
+.thread-row .row-end { min-width: 42px; }
 .thread-row .row-buttons { margin: -6px 0; }
 .thread-row .row-button {
   min-width: 20px; min-height: 20px; padding: 0; border-radius: 5px;
