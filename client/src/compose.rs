@@ -1145,7 +1145,7 @@ fn quote(text: &str) -> String {
     let lines = text.trim_end().lines().map(|line| {
         let (escaped, raw) = marked_up(line);
         (
-            format!("> {escaped}").trim_end().to_string(),
+            format!("> {escaped}").trim_end_matches(' ').to_string(),
             format!("> {raw}"),
         )
     });
@@ -1179,14 +1179,30 @@ fn marked_up(line: &str) -> (String, String) {
 /// The escaped lines as one text, with the lines Markdown reads as indented
 /// code put back as they arrived, since code shows its backslashes. The
 /// parser says which those are: a guess that took a paragraph for code
-/// would let the sender's own markup through. Only the indent makes such a
-/// line code, so putting its words back leaves it code.
+/// would let the sender's own markup through. For the same reason the words
+/// go back only when the parser still reads the same lines as code after.
 fn code_as_written(lines: Vec<(String, String)>) -> String {
+    let (escaped, raw): (Vec<String>, Vec<String>) = lines.into_iter().unzip();
+    let code = indented_code(&escaped);
+    let written: Vec<String> = escaped
+        .iter()
+        .zip(raw)
+        .zip(&code)
+        .map(|((escaped, raw), code)| if *code { raw } else { escaped.clone() })
+        .collect();
+    match indented_code(&written) == code {
+        true => written.join("\n"),
+        false => escaped.join("\n"),
+    }
+}
+
+/// Which of `lines` Markdown reads as indented code.
+fn indented_code(lines: &[String]) -> Vec<bool> {
     let mut starts = Vec::with_capacity(lines.len());
     let mut whole = String::new();
-    for (escaped, _) in &lines {
+    for line in lines {
         starts.push(whole.len());
-        whole.push_str(escaped);
+        whole.push_str(line);
         whole.push('\n');
     }
     let line_at = |at: usize| starts.partition_point(|start| *start <= at) - 1;
@@ -1204,12 +1220,7 @@ fn code_as_written(lines: Vec<(String, String)>) -> String {
             _ => {}
         }
     }
-    lines
-        .into_iter()
-        .zip(code)
-        .map(|((escaped, raw), code)| if code { raw } else { escaped })
-        .collect::<Vec<_>>()
-        .join("\n")
+    code
 }
 
 /// `words` with what Markdown would read as syntax escaped, and little
@@ -2582,6 +2593,10 @@ mod tests {
             " > a\n",
             "> - a\n>\n> ",
             "text\n",
+            // Not blank to Markdown, though Rust trims them.
+            "    a\n\u{a0}\n",
+            "    a\n\u{2028}\n",
+            "    a\n\u{3000}\n",
             "1. one\n\n",
             "\t- a\n\n",
             "    code\n",
