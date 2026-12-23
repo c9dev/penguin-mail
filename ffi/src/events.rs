@@ -130,6 +130,7 @@ pub enum EffectKind {
     Seasonal,
     IconStyle,
     MessageActions,
+    MenuBarIcon,
 }
 
 impl From<Effect> for EffectKind {
@@ -159,6 +160,7 @@ impl From<Effect> for EffectKind {
             Effect::Seasonal => EffectKind::Seasonal,
             Effect::IconStyle => EffectKind::IconStyle,
             Effect::MessageActions => EffectKind::MessageActions,
+            Effect::MenuBarIcon => EffectKind::MenuBarIcon,
         }
     }
 }

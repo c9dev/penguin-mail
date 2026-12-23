@@ -324,3 +324,38 @@ fn the_first_nine_mailboxes_carry_command_one_to_nine() {
         running.mail.close();
     }
 }
+
+#[test]
+fn the_menu_bar_icon_lists_the_inboxes_and_follows_its_setting() {
+    use mailrs_ffi::MenuBarRowKind as Kind;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        assert!(!running.mail.menu_bar_icon_at_start(), "{mode:?}");
+        let mut read = || {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, async move { mail.menu_bar_menu().await })
+                .unwrap()
+        };
+        let mut menu = read();
+        for _ in 0..100 {
+            if menu.rows[0].kind == Kind::Inbox {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            menu = read();
+        }
+        assert!(!menu.shown, "{mode:?}: off until asked for");
+        assert!(menu.spoken.contains(&menu.count), "{mode:?}: {menu:?}");
+        assert!(menu.rows[0].kind == Kind::Inbox && menu.rows[0].account.is_some());
+        assert_eq!(menu.rows.last().unwrap().kind, Kind::Quit, "{mode:?}");
+        let event = menu.rows.iter().any(|r| r.kind == Kind::Event);
+        assert_eq!(event, menu.event.is_some(), "{mode:?}");
+        running.mail.show_menu_bar_icon(true);
+        let mail = Arc::clone(&running.mail);
+        let after = running.wait(30, async move { mail.menu_bar_menu().await });
+        assert!(after.unwrap().shown, "{mode:?}");
+        running.mail.close();
+    }
+}

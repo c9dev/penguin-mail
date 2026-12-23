@@ -67,6 +67,7 @@ pub enum Change {
     NotificationBoldSubject(bool),
     NotificationPreviewLength(super::NotificationPreviewLength),
     TopBarIcon(super::TopBarIcon),
+    MenuBarIcon(bool),
     Seasonal(crate::seasonal::SeasonalChange),
     NotifyVipsOnly(bool),
     /// Puts one button on new-mail notifications, or takes it off.
@@ -412,6 +413,7 @@ impl Change {
                 settings.notification_preview_length = length
             }
             Change::TopBarIcon(icon) => settings.top_bar_icon = icon,
+            Change::MenuBarIcon(on) => settings.menu_bar_icon = on,
             Change::Seasonal(change) => change.apply_to(&mut settings.seasonal),
             Change::NotifyVipsOnly(on) => settings.notify_vips_only = on,
             Change::NotificationButton { button, show } => {
@@ -937,6 +939,7 @@ settable! {
         notification_preview_length,
         // The tray icon is the app's own to show or hide, not the assistant's.
         top_bar_icon,
+        menu_bar_icon,
         // Dressing the window up is the person's choice, not the assistant's.
         seasonal,
         // Colour themes name files on disk, so only Preferences picks one.
@@ -1037,12 +1040,14 @@ pub enum Effect {
     ListNotices,
     /// The message actions, which the More menu lists.
     MessageActions,
+    /// Whether the Mac's menu bar carries the app's icon.
+    MenuBarIcon,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 24] = [
+    pub const ALL: [Effect; 25] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
@@ -1067,6 +1072,7 @@ impl Effect {
         Effect::Seasonal,
         Effect::ListNotices,
         Effect::MessageActions,
+        Effect::MenuBarIcon,
     ];
 }
 
@@ -1180,6 +1186,7 @@ impl Effects {
             notification_message_preview,
             notification_bold_subject,
             notification_preview_length,
+            menu_bar_icon,
             top_bar_icon,
             seasonal,
             event_reminders,
@@ -1387,6 +1394,7 @@ impl Effects {
                 Effect::Seasonal => *seasonal != before.seasonal,
                 Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::MessageActions => *message_actions != before.message_actions,
+                Effect::MenuBarIcon => *menu_bar_icon != before.menu_bar_icon,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -2430,6 +2438,7 @@ mod tests {
                 args: Vec::new(),
                 ..Default::default()
             });
+        after.menu_bar_icon = true;
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2647,6 +2656,7 @@ mod tests {
                     ..Default::default()
                 },
             },
+            Change::MenuBarIcon(true),
         ];
         let mut seen: Vec<Effect> = Vec::new();
         for change in changes {

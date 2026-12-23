@@ -113,6 +113,8 @@ pub struct Settings {
     pub notification_preview_length: NotificationPreviewLength,
     /// What the top bar's tray icon shows, if the desktop has one.
     pub top_bar_icon: TopBarIcon,
+    /// Whether the Mac app shows its icon in the menu bar.
+    pub menu_bar_icon: bool,
     /// Holiday dress for the sidebar's penguin, the empty panes and the icon.
     pub seasonal: crate::seasonal::Seasonal,
     /// The general default account; each task can follow it or keep its context.
@@ -711,6 +713,7 @@ impl Default for Settings {
             notification_bold_subject: false,
             notification_preview_length: NotificationPreviewLength::Medium,
             top_bar_icon: TopBarIcon::default(),
+            menu_bar_icon: false,
             seasonal: crate::seasonal::Seasonal::default(),
             never_translate: Vec::new(),
             default_account: None,

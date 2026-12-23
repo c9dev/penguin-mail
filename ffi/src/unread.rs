@@ -54,7 +54,7 @@ impl Latest {
 }
 
 impl Owned {
-    /// Starts the counts, and says `UnreadChanged` when All Inboxes moves.
+    /// Starts the counts, and says `UnreadChanged` when an inbox's count moves.
     pub(crate) fn start_unread(&self) {
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
@@ -64,22 +64,23 @@ impl Owned {
         self.tasks.spawner().spawn(Box::pin(run));
         let (latest, listener) = (Rc::clone(&self.latest), Arc::clone(&self.listener));
         self.unread.listen(Box::new(move |counted: &Counted| {
-            latest.inboxes.replace(
-                counted
-                    .counts
-                    .mailboxes
-                    .iter()
-                    .filter_map(|(mailbox, count)| match mailbox {
-                        mailrs_sync::mailbox::Mailbox::Standard {
-                            account_id,
-                            which: mailrs_sync::mailbox::Standard::Inbox,
-                        } => Some((*account_id, *count)),
-                        _ => None,
-                    })
-                    .collect(),
-            );
+            let inboxes: HashMap<AccountId, i64> = counted
+                .counts
+                .mailboxes
+                .iter()
+                .filter_map(|(mailbox, count)| match mailbox {
+                    mailrs_sync::mailbox::Mailbox::Standard {
+                        account_id,
+                        which: mailrs_sync::mailbox::Standard::Inbox,
+                    } => Some((*account_id, *count)),
+                    _ => None,
+                })
+                .collect();
             let total = counted.all_inboxes();
-            if latest.all_inboxes.replace(total) != total {
+            // A message read in one inbox as another arrives elsewhere leaves
+            // the total, and still changes the lines of the menus.
+            let moved = latest.inboxes.replace(inboxes.clone()) != inboxes;
+            if latest.all_inboxes.replace(total) != total || moved {
                 listener.changed(EngineEvent::UnreadChanged {
                     all_inboxes: u32::try_from(total.max(0)).unwrap_or(u32::MAX),
                 });

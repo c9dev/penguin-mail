@@ -721,6 +721,8 @@ pub(crate) struct Owner {
     /// before it, which a blocking receive would stop.
     commands: Mutex<Option<async_channel::Sender<Command>>>,
     thread: Mutex<Option<JoinHandle<()>>>,
+    /// What the settings said about the menu bar icon as the core opened.
+    pub(crate) menu_bar_icon: bool,
 }
 
 impl Owner {
@@ -738,7 +740,7 @@ impl Owner {
         listener: Arc<dyn EngineListener>,
     ) -> Result<Owner, FfiError> {
         let (commands, inbox) = async_channel::unbounded::<Command>();
-        let (opened, open) = std::sync::mpsc::sync_channel::<Result<(), FfiError>>(1);
+        let (opened, open) = std::sync::mpsc::sync_channel::<Result<bool, FfiError>>(1);
         let thread = std::thread::Builder::new()
             .name("penguin-mail-core".into())
             // The size of a main thread's stack, which the GTK app runs
@@ -754,7 +756,8 @@ impl Owner {
                         return;
                     }
                 };
-                let _ = opened.send(Ok(()));
+                let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
+                let _ = opened.send(Ok(settings.settings().menu_bar_icon));
                 // The files a crash left behind. The demo shares the cache
                 // folder with the real app, which may have a program at
                 // work on one.
@@ -762,7 +765,6 @@ impl Owner {
                     use mailrs_client::message_actions::{folder, sweep};
                     sweep(&folder());
                 }
-                let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
                 let owned = Rc::new(Owned::new(core, Rc::new(settings), Arc::clone(&listener)));
                 owned.flow.desk().bind(&owned);
                 owned.composing.belong_to(&owned);
@@ -807,7 +809,8 @@ impl Owner {
             })
             .map_err(FfiError::failed)?;
         match open.recv() {
-            Ok(Ok(())) => Ok(Owner {
+            Ok(Ok(menu_bar_icon)) => Ok(Owner {
+                menu_bar_icon,
                 commands: Mutex::new(Some(commands)),
                 thread: Mutex::new(Some(thread)),
             }),

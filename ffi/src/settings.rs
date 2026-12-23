@@ -340,6 +340,14 @@ impl SettingsHandle {
         .await
     }
 
+    /// The Startup rows, which the Sync pane shows under its own.
+    pub async fn startup(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::startup(&owned.settings.settings())) })
+        })
+        .await
+    }
+
     /// The Sync pane's rows.
     pub async fn sync(&self) -> Result<Vec<PaneGroup>, FfiError> {
         self.ask(|owned, _| {

@@ -126,7 +126,8 @@ pub use calendar_file::{
 };
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
 pub use commands::{
-    DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuCommandData, MenuKind,
+    DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuBarMenuData, MenuBarRowData,
+    MenuBarRowKind, MenuCommandData, MenuKind,
 };
 pub use compose::{
     AttachmentFile, BodyLinkData, DraftData, EditedDraft, FromRowData, Identity, LaterChoice,
@@ -327,6 +328,22 @@ impl PenguinMail {
             Box::pin(async move { line })
         })
         .await
+    }
+
+    /// Whether the settings showed the icon in the menu bar as the core
+    /// opened. It answers at once, since the app decides with it which
+    /// windows to open. A `SettingsChanged` naming `MenuBarIcon` and
+    /// `menu_bar_menu` say what comes after.
+    pub fn menu_bar_icon_at_start(&self) -> bool {
+        self.owner.menu_bar_icon
+    }
+
+    /// Shows the icon in the menu bar, or takes it away, as dragging it out
+    /// of the menu bar does.
+    pub fn show_menu_bar_icon(&self, on: bool) {
+        self.post(move |owned| {
+            owned.change_settings(mailrs_client::settings::Change::MenuBarIcon(on));
+        });
     }
 
     /// Says Swift's main window opened (`true`) or closed. Sync looks at

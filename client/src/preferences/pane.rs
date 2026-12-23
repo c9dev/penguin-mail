@@ -638,6 +638,20 @@ pub fn sync(config: &SyncConfig) -> Vec<Group> {
     ]
 }
 
+/// The rows about the app when no window is open. Start at Login is the
+/// system's to answer for, so the window draws it above these.
+pub fn startup(settings: &Settings) -> Vec<Group> {
+    vec![group(
+        Some(gettext("Startup")),
+        vec![switch(
+            "menu-bar-icon",
+            gettext("Menu Bar Icon"),
+            Some(gettext("Shows unread mail and the next event")),
+            settings.menu_bar_icon,
+        )],
+    )]
+}
+
 /// `config` with the sync row `key` set to its choice `index`, or `None`
 /// for a key or index that names nothing.
 pub fn set_sync(config: &SyncConfig, key: &str, index: usize) -> Option<SyncConfig> {
@@ -689,6 +703,7 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         "notification-previews" => Change::NotificationPreviews(on),
         "notification-bold-subject" => Change::NotificationBoldSubject(on),
         "notification-message-preview" => Change::NotificationMessagePreview(on),
+        "menu-bar-icon" => Change::MenuBarIcon(on),
         "event-reminders" => Change::EventReminders(on),
         "show-declined-events" => Change::ShowDeclinedEvents(on),
         "check-attachments" => Change::CheckAttachments(on),

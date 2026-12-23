@@ -13,7 +13,7 @@ use mailrs_client::shortcuts::edit::{KEYMAP, Keymap};
 use mailrs_client::shortcuts::letters::{self, Letter};
 use mailrs_client::shortcuts::mac::Press;
 use mailrs_client::shortcuts::{Argument, Place, lines_for, names};
-use mailrs_client::tray_menu::{DockKind, dock_rows};
+use mailrs_client::tray_menu::{self, AccountUnread, DockKind, MenuRow, TrayCommand, dock_rows};
 use mailrs_domain::FlagColor;
 use mailrs_domain::translate::gettext;
 
@@ -108,6 +108,46 @@ pub struct DockRowData {
     pub title: String,
     pub account: Option<i64>,
     pub enabled: bool,
+}
+
+/// What a row of the menu bar icon's menu does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MenuBarRowKind {
+    /// Words only, such as "No unread mail" or when the next event is.
+    Words,
+    Separator,
+    /// Shows the inbox of the account the row names.
+    Inbox,
+    /// Shows the calendar on `MenuBarMenuData::event`.
+    Event,
+    MarkAllRead,
+    Open,
+    NewMessage,
+    CheckMail,
+    Quit,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MenuBarRowData {
+    pub kind: MenuBarRowKind,
+    pub title: String,
+    pub account: Option<i64>,
+    pub enabled: bool,
+}
+
+/// The icon in the menu bar and its menu, as they are now.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MenuBarMenuData {
+    /// The setting: false takes the icon away.
+    pub shown: bool,
+    /// The icon carries its dot.
+    pub unread: bool,
+    /// The number beside the icon; empty with nothing unread.
+    pub count: String,
+    /// What a screen reader says for the icon.
+    pub spoken: String,
+    pub rows: Vec<MenuBarRowData>,
+    pub event: Option<crate::calendar::EventSpotData>,
 }
 
 /// The table's action names for the commands the menus carry, and where
@@ -393,6 +433,16 @@ impl PenguinMail {
         .await
     }
 
+    /// The menu bar icon with its menu, read again after `UnreadChanged`,
+    /// `AccountsChanged`, `NextEventChanged` and a `SettingsChanged` naming
+    /// `MenuBarIcon`.
+    pub async fn menu_bar_menu(&self) -> Result<MenuBarMenuData, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, MenuBarMenuData> {
+            Box::pin(async move { menu_bar(&owned).await })
+        })
+        .await
+    }
+
     /// Marks the unread mail in every inbox read, and says how many
     /// conversations that was, in words for a toast.
     pub async fn mark_inboxes_read(&self) -> Result<String, FfiError> {
@@ -403,7 +453,8 @@ impl PenguinMail {
     }
 }
 
-async fn dock(owned: &Rc<crate::owner::Owned>) -> Vec<DockRowData> {
+/// Each mail account with its inbox's unread count.
+async fn inboxes(owned: &Rc<crate::owner::Owned>) -> Vec<AccountUnread> {
     let settings = owned.settings.settings();
     let named: Vec<(i64, String)> = match crate::accounts::read(&owned.core, &settings).await {
         Ok(read) => read
@@ -413,7 +464,66 @@ async fn dock(owned: &Rc<crate::owner::Owned>) -> Vec<DockRowData> {
             .collect(),
         Err(_) => Vec::new(),
     };
-    let accounts = owned.latest.accounts(&named);
+    owned.latest.accounts(&named)
+}
+
+async fn menu_bar(owned: &Rc<crate::owner::Owned>) -> MenuBarMenuData {
+    let accounts = inboxes(owned).await;
+    let unread = owned.latest.all_inboxes.get();
+    let event = owned.next_card();
+    let rows = tray_menu::menu_rows(tray_menu::Tray {
+        unread,
+        accounts: &accounts,
+        event: event.as_ref().map(|e| (e.when.as_str(), e.what.as_str())),
+        ..Default::default()
+    });
+    MenuBarMenuData {
+        shown: owned.settings.settings().menu_bar_icon,
+        unread: unread > 0,
+        count: tray_menu::label(unread),
+        spoken: tray_menu::title(unread),
+        rows: rows.into_iter().filter_map(menu_bar_row).collect(),
+        event: event.map(|e| e.spot),
+    }
+}
+
+fn menu_bar_row(row: MenuRow) -> Option<MenuBarRowData> {
+    let (kind, title, account, enabled) = match row {
+        MenuRow::Separator => (MenuBarRowKind::Separator, String::new(), None, false),
+        MenuRow::Disabled { label } => (MenuBarRowKind::Words, label, None, false),
+        MenuRow::Item {
+            label,
+            enabled,
+            command,
+        } => {
+            let (kind, account) = match command {
+                TrayCommand::OpenInbox(id) => (MenuBarRowKind::Inbox, Some(id)),
+                TrayCommand::ShowEvent => (MenuBarRowKind::Event, None),
+                TrayCommand::ReadAll => (MenuBarRowKind::MarkAllRead, None),
+                TrayCommand::Open => (MenuBarRowKind::Open, None),
+                TrayCommand::Compose => (MenuBarRowKind::NewMessage, None),
+                TrayCommand::Check => (MenuBarRowKind::CheckMail, None),
+                TrayCommand::Quit => (MenuBarRowKind::Quit, None),
+                // A click on the icon opens its menu here, and this menu
+                // was not asked for the update rows.
+                TrayCommand::Toggle
+                | TrayCommand::CheckForUpdates
+                | TrayCommand::InstallUpdate
+                | TrayCommand::WhatsNew => return None,
+            };
+            (kind, label, account, enabled)
+        }
+    };
+    Some(MenuBarRowData {
+        kind,
+        title,
+        account,
+        enabled,
+    })
+}
+
+async fn dock(owned: &Rc<crate::owner::Owned>) -> Vec<DockRowData> {
+    let accounts = inboxes(owned).await;
     dock_rows(&accounts, owned.latest.all_inboxes.get())
         .into_iter()
         .map(|row| DockRowData {

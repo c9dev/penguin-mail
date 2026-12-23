@@ -98,6 +98,8 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> 
         }
     }
     rows(Place::Sync, pane::sync(sync), &mut out);
+    heading(Place::Sync, gettext("Start at Login"), &mut out);
+    rows(Place::Sync, pane::startup(settings), &mut out);
     let ai_page = ai::page(settings);
     for group in [&ai_page.safety, &ai_page.reasoning] {
         if let Some(title) = &group.title {

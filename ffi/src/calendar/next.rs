@@ -143,6 +143,16 @@ impl Owned {
     }
 }
 
+impl Owned {
+    /// The card as it stands.
+    pub(crate) fn next_card(&self) -> Option<NextEventData> {
+        self.next
+            .borrow()
+            .as_ref()
+            .and_then(|n| n.latest.borrow().clone())
+    }
+}
+
 #[uniffi::export]
 impl PenguinMail {
     /// The card as it stands: none while no event is under way or due
@@ -150,11 +160,7 @@ impl PenguinMail {
     pub async fn next_event(&self) -> Result<Option<NextEventData>, FfiError> {
         self.run(|owned| {
             Box::pin(async move {
-                owned
-                    .next
-                    .borrow()
-                    .as_ref()
-                    .and_then(|n| n.latest.borrow().clone())
+                owned.next_card()
             })
         })
         .await
