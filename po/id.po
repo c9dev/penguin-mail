@@ -17258,11 +17258,11 @@ msgstr "URL Sesi"
 msgid "That template is gone."
 msgstr "Templat disimpan"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:52
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:113
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
 #, fuzzy
 msgid "Card"
 msgstr "Edit Draf"

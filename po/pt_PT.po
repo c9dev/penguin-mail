@@ -17297,11 +17297,11 @@ msgstr "Sessão"
 msgid "That template is gone."
 msgstr "Esse modelo já não existe."
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:52
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr "Refazer"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:113
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
 msgid "Card"
 msgstr "Cartão"
 

@@ -16946,11 +16946,11 @@ msgstr "セッション URL"
 msgid "That template is gone."
 msgstr "テンプレートを保存しました"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:52
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:113
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
 #, fuzzy
 msgid "Card"
 msgstr "下書きを編集"

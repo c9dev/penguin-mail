@@ -16525,11 +16525,11 @@ msgstr "会话网址"
 msgid "That template is gone."
 msgstr "已保存模板"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:52
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:113
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
 #, fuzzy
 msgid "Card"
 msgstr "编辑草稿"

@@ -15718,11 +15718,11 @@ msgstr "Session"
 msgid "That template is gone."
 msgstr "That template is gone."
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:52
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr "Redo"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:113
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
 msgid "Card"
 msgstr "Card"
 
