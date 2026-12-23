@@ -1599,6 +1599,8 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
 }
 
 fn whole_copy(copy: &Path, aside: &Path) -> io::Result<()> {
+    // SQLite would roll a journal an earlier try left into this copy.
+    remove_if_present(&beside(aside, "-journal"))?;
     std::fs::copy(copy, aside)?;
     // Before the swap, so an app that stops during it loses no mark.
     mark_tally_stale(aside).map_err(io::Error::other)?;
