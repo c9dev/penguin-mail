@@ -3905,8 +3905,8 @@ msgstr "Mensagem reencaminhada"
 msgid "One table is too complex to edit as a table and stays as plain text"
 msgid_plural ""
 "{count} tables are too complex to edit as tables and stay as plain text"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Uma tabela é demasiado complexa para a editar como tabela e fica como texto simples"
+msgstr[1] "{count} tabelas são demasiado complexas para as editar como tabelas e ficam como texto simples"
 
 #: app/src/ui/composer/mod.rs:1192
 msgid "Choose a time in the future"
@@ -4422,7 +4422,7 @@ msgstr "Redimensionar a coluna {column}"
 
 #: app/src/ui/composer/table.rs:580 app/src/ui/composer/table.rs:587
 msgid "Use arrow keys to resize. Enter restores automatic sizing."
-msgstr ""
+msgstr "Utilize as teclas de seta para redimensionar. Enter repõe o tamanho automático."
 
 #: app/src/ui/composer/table.rs:584
 msgid "Resize row {row}"
