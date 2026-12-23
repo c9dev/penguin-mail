@@ -32,6 +32,9 @@ struct ContactForm: View {
                         Button(delete, role: .destructive) { model.deleteFormContact() }
                     }
                 }
+                // The fields stop taking text while a save runs, so nothing
+                // typed after Save is thrown away by its answer.
+                .disabled(form.saving)
                 .padding(24)
                 .frame(maxWidth: 560, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -158,6 +161,7 @@ struct ContactForm: View {
             Spacer()
             Button(tr("Cancel"), role: .cancel) { model.cancelForm() }
                 .keyboardShortcut(.cancelAction)
+                .disabled(form.saving)
             Button(tr("Save")) { Task { await model.saveForm() } }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent).seasonFilled()

@@ -481,6 +481,27 @@ struct SettingsModelTests {
         #expect(rules.form == nil, "a closed Rules opens no form")
     }
 
+    @Test func aSheetKnowsWhetherClosingItLosesSomething() async throws {
+        let template = TemplateDraft(id: 3, name: "Thanks", subject: "", markdown: "Hi")
+        #expect(!template.changed)
+        template.name = " Thanks "
+        #expect(!template.changed, "spaces around a name are not kept anyway")
+        template.markdown = "Hi there"
+        #expect(template.changed)
+        template.markdown = "Hi"
+        #expect(!template.changed, "taken back")
+
+        let signature = SenderSignatureDraft(
+            account: 1, email: "me@example.org",
+            data: SenderSignatureData(title: "", help: "", modes: ["a", "b"], selected: 1, text: "Dana"))
+        #expect(!signature.changed)
+        signature.mode = 0
+        #expect(signature.changed)
+        signature.mode = 1
+        signature.text = "Dana R."
+        #expect(signature.changed)
+    }
+
     @Test func theAutomaticReplySheetLoadsSavesAndSaysItsLine() async throws {
         let (_, mail) = try await opened()
         defer { mail.close() }
@@ -493,7 +514,11 @@ struct SettingsModelTests {
         var said: String?
         reply.saved = { said = $0 }
         reply.enabled = true
+        reply.enabled = false
+        #expect(!reply.changed, "as it was loaded")
+        reply.enabled = true
         reply.body = "Back soon."
+        #expect(reply.changed, "closing the sheet would lose the words")
         await reply.save()
         #expect(said == "Automatic reply is on")
     }

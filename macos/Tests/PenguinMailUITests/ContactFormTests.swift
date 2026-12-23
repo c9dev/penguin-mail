@@ -177,6 +177,40 @@ struct ContactFormTests {
         #expect(model.form == nil)
     }
 
+    @Test func quittingWithTypingInTheFormAsksFirst() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { model.close(); mail.close() }
+        #expect(await model.mayLeaveForm(), "no form, nothing to lose")
+        let form = try await editForm(model)
+        #expect(await model.mayLeaveForm(), "nothing typed yet")
+        #expect(model.form === form, "and the form stays as it was")
+        form.values.organization = "Typing"
+        #expect(model.holdsTyping)
+        for discard in [false, true] {
+            let leaving = Task { await model.mayLeaveForm() }
+            try await until("the question") { model.question != nil }
+            #expect(await model.mayLeaveForm() == false, "a second quit does not get past the first question")
+            await model.answer(discard: discard)
+            #expect(await leaving.value == discard)
+            #expect((model.form == nil) == discard, "Keep Editing keeps the form")
+        }
+        #expect(!model.holdsTyping)
+    }
+
+    @Test func closingTheSpaceLetsAWaitingQuitGo() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { mail.close() }
+        let form = try await editForm(model)
+        form.values.organization = "Typing"
+        let leaving = Task { await model.mayLeaveForm() }
+        try await until("the question") { model.question != nil }
+        try await Task.sleep(for: .milliseconds(30))
+        model.close()
+        #expect(await leaving.value)
+    }
+
     @Test func theCropAsksRustForItsSquare() async throws {
         let mail = try demo()
         let model = try await opened(mail)

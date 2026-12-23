@@ -25,8 +25,7 @@ struct TemplateSheet: View {
                 Text(problem).foregroundStyle(.red)
             }
             HStack {
-                Button(tr("Cancel")) { model.editing = nil }
-                    .keyboardShortcut(.cancelAction)
+                DiscardingCancel(changed: draft.changed) { model.editing = nil }
                 Spacer()
                 Button(draft.isNew ? tr("Create") : tr("Save")) {
                     Task { await model.saveTemplate() }

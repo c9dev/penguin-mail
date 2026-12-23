@@ -50,6 +50,7 @@ private struct Held<Model, Content: View>: View {
 /// The main window: Mail's three columns, or the welcome with no account.
 struct MainWindow: View {
     let core: AppCore
+    @State private var window: NSWindow?
 
     var body: some View {
         Group {
@@ -61,6 +62,11 @@ struct MainWindow: View {
         }
         .frame(minWidth: 720, minHeight: 480)
         .modifier(WindowOpener(core: core))
+        .background(
+            CloseGuard(
+                allowed: { !core.main.contacts.holdsTyping },
+                ask: { Task { if await core.mayLeaveContact() { window?.close() } } },
+                found: { window = $0 }))
         // Every way into Add Account, the welcome's tiles among them,
         // opens this one sheet.
         .sheet(

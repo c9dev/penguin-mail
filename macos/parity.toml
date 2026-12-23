@@ -499,13 +499,6 @@ missing = [
     "{color} flag",
 ]
 
-[files."app/src/ui/mod.rs"]
-why = "missing (small): asking before Escape throws away a signature, template or automatic reply."
-missing = [
-    "Discard Changes?",
-    "What you wrote has not been saved.",
-]
-
 [files."app/src/ui/notices.rs"]
 why = "linux_only: the Secret portal/snap keyring notice and GNOME Online Accounts; mac_has: the Mac shows each notice in place rather than in a bell popover: Sign In Again and Review Certificate in the sidebar account menu (Main/Sidebar.swift), storage in StorageBandView.swift, the permission question as an alert in MainView.swift."
 linux_only = [

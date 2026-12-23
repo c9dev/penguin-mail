@@ -131,6 +131,7 @@ public final class ContactsModel {
         chain = nil
         marked = []
         turnOffAsk = nil
+        letGo(true)
         handle?.close()
         handle = nil
         bridge = nil
@@ -383,6 +384,34 @@ public final class ContactsModel {
     public func answer(discard: Bool) async {
         question = nil
         await perform { _ = try? await $0.left(discard: discard) }
+        letGo(discard)
+    }
+
+    /// Who waits to hear whether the person lets go of the form.
+    @ObservationIgnored private var leaving: CheckedContinuation<Bool, Never>?
+
+    private func letGo(_ gone: Bool) {
+        leaving?.resume(returning: gone)
+        leaving = nil
+    }
+
+    /// Whether the form holds typing that closing the window or quitting
+    /// would lose, a save still on its way included.
+    public var holdsTyping: Bool { form.map { $0.dirty || $0.saving } ?? false }
+
+    /// Whether the person lets go of the open form: true at once when it
+    /// holds nothing unsaved, else after Rust's question. A save on its way
+    /// is waited for first.
+    public func mayLeaveForm() async -> Bool {
+        while form?.saving == true, !closed { try? await Task.sleep(for: .milliseconds(10)) }
+        guard !closed, holdsTyping else { return true }
+        // Another quit or close asks already.
+        guard leaving == nil else { return false }
+        await perform { _ = try? await $0.cancelForm() }
+        // Rust's question, or its page without the form, comes on its own.
+        while question == nil, form != nil, !closed { try? await Task.sleep(for: .milliseconds(10)) }
+        guard question != nil, !closed, leaving == nil else { return form == nil }
+        return await withCheckedContinuation { leaving = $0 }
     }
 
     /// Save. Rust writes what changed and draws the person; if it refuses,

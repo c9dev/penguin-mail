@@ -257,6 +257,16 @@ final class AppCore {
         mail.close()
     }
 
+    /// Whether the contact form lets the main window go, or the app: Rust
+    /// asks when it holds typing, over the form, wherever the window was.
+    func mayLeaveContact() async -> Bool {
+        guard main.contacts.holdsTyping else { return true }
+        NSApp.activate()
+        showWindow("main")
+        await main.spaces.show(.contacts)
+        return await main.contacts.mayLeaveForm()
+    }
+
     /// Keeps what a quit would lose: every open composer's words, then every
     /// message held for Undo Send. True when the app may go. False when it
     /// stays open, because a composer could not save or a message could be
@@ -267,6 +277,8 @@ final class AppCore {
         quitting = true
         defer { quitting = false }
         let patience = Duration.seconds(Int64(quitPatienceSeconds()))
+        // A person reading the question takes the time they need.
+        guard await mayLeaveContact() else { return false }
         guard await composers.saveAll(patience: patience) else { return false }
         do {
             switch try await mail.prepareToQuit() {

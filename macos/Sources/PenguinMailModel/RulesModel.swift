@@ -357,6 +357,7 @@ public final class AutoReplyModel {
             subject = f.subject
             body = f.body
             contactsOnly = f.contactsOnly
+            loaded = typed
             phase = .form
         case .elsewhere(let line, let url, let label): phase = .elsewhere(line: line, url: url, label: label)
         case .notSyncing(let line): phase = .problem(heading: tr("Could Not Load the Automatic Reply"), line: line)
@@ -372,10 +373,7 @@ public final class AutoReplyModel {
         guard let handle, !saving else { return }
         saving = true
         failure = nil
-        let answer = try? await handle.save(
-            typed: AutoReplyInput(
-                enabled: enabled, dated: dated, first: Self.text(first), last: Self.text(last),
-                subject: subject, body: body, contactsOnly: contactsOnly))
+        let answer = try? await handle.save(typed: typed)
         saving = false
         guard !closed, let answer else { return }
         switch answer {
@@ -385,6 +383,19 @@ public final class AutoReplyModel {
         case .nothing: break
         }
     }
+
+    /// What the sheet holds, as Rust reads it.
+    private var typed: AutoReplyInput {
+        AutoReplyInput(
+            enabled: enabled, dated: dated, first: Self.text(first), last: Self.text(last),
+            subject: subject, body: body, contactsOnly: contactsOnly)
+    }
+
+    /// The reply as it was loaded.
+    private var loaded: AutoReplyInput?
+
+    /// Whether closing the sheet would lose something.
+    public var changed: Bool { phase == .form && loaded.map { $0 != typed } ?? false }
 
     public func allow() {
         grant(account)

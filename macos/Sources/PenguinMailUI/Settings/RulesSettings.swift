@@ -366,7 +366,7 @@ public struct AutoReplySheet: View {
                 }
             }
             HStack {
-                Button(tr("Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+                DiscardingCancel(changed: model.changed, close: dismiss)
                 Spacer()
                 Button(tr("Save")) { Task { await model.save() } }
                     .buttonStyle(.borderedProminent)

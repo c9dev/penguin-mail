@@ -737,11 +737,21 @@ public final class TemplateDraft: Identifiable {
 
     public var isNew: Bool { id == 0 }
 
+    private let was: [String]
+
+    /// Whether closing the editor would lose something.
+    public var changed: Bool { Self.words(name, subject, markdown) != was }
+
+    private static func words(_ name: String, _ subject: String, _ markdown: String) -> [String] {
+        [name, subject].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } + [markdown]
+    }
+
     init(id: Int64, name: String, subject: String, markdown: String) {
         self.id = id
         self.name = name
         self.subject = subject
         self.markdown = markdown
+        was = Self.words(name, subject, markdown)
     }
 }
 
@@ -815,5 +825,11 @@ public final class SenderSignatureDraft: Identifiable {
         modes = data.modes
         mode = data.selected
         text = data.text
+        was = (data.selected, data.text)
     }
+
+    private let was: (mode: UInt32, text: String)
+
+    /// Whether closing the sheet would lose something.
+    public var changed: Bool { was != (mode, text) }
 }

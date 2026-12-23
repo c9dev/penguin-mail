@@ -74,7 +74,7 @@ struct CalendarModelTests {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
         model.setView(.agenda)
-        try await until("the agenda") { model.bar?.view == .agenda }
+        try await until("the agenda") { model.bar?.view == .agenda && model.page?.view == .agenda }
         model.run(.newEvent)
         try await until("the editor") { model.editor != nil }
         #expect(model.quick == nil, "no popover hangs off the agenda")

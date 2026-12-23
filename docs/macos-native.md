@@ -430,9 +430,6 @@ the ones that came with `main`.
   then a window left on Tasks opens on Mail.
 - **Message actions (medium).** The list, editor and test in Settings >
   Reading, and running one from a message's menu.
-- **Losing what was typed (small).** Quitting or closing the main window drops
-  an unsaved contact form, and so does typing on after Save. Escape closes a
-  signature, template or automatic reply without asking.
 - **Assistant (small to medium).** Undo does not reach what the assistant
   did. Stop pressed before a question shows does not call it off. Links in an
   answer skip the look-alike check, and hidden characters in a question are not marked.

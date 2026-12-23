@@ -70,7 +70,7 @@ struct SenderSignatureSheet: View {
                 Text(draft.help).font(.callout).foregroundStyle(.secondary)
             }
             HStack {
-                Button(tr("Cancel")) { model.senderSignature = nil }.keyboardShortcut(.cancelAction)
+                DiscardingCancel(changed: draft.changed) { model.senderSignature = nil }
                 Spacer()
                 Button(tr("Save")) { Task { await model.saveSenderSignature() } }
                     .buttonStyle(.borderedProminent)
