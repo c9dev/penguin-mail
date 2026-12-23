@@ -206,6 +206,9 @@ pub(crate) fn check_height_follows_width() {
     );
     let height = |width| card.widget.measure(gtk::Orientation::Vertical, width).0;
     let inside = card.widget.child().expect("the clamp holds the card");
-    assert!(height(400) > height(1000), "the strip kept one line's height");
+    assert!(
+        height(400) > height(1000),
+        "the strip kept one line's height"
+    );
     assert!(height(400) >= inside.measure(gtk::Orientation::Vertical, 400).0);
 }

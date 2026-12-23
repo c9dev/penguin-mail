@@ -20,6 +20,7 @@ mod removals;
 mod richbuffer;
 mod saving;
 pub mod spell;
+mod table;
 mod web_picture;
 mod work;
 
@@ -55,6 +56,13 @@ use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_sync::MailBackend;
 
 pub use mailrs_client::compose::Identity;
+
+#[derive(Clone, glib::Boxed)]
+#[boxed_type(name = "PenguinMailClipboardBody")]
+struct ClipboardBody {
+    body: RichBody,
+    parts: Vec<OutgoingAttachment>,
+}
 
 /// What the composer needs from the app beyond the draft itself: every
 /// address the accounts send as, the one each account last used, the
@@ -1019,6 +1027,20 @@ impl Composer {
         };
         self.editor
             .fill(&markdown, rich.as_ref(), &self.attachments.borrow());
+        self.warn_pipe_tables(self.editor.pipe_tables());
+    }
+
+    /// Warns that imported tables stayed as pipe lines.
+    fn warn_pipe_tables(&self, pipe_tables: usize) {
+        if pipe_tables > 0 {
+            let count = pipe_tables.to_string();
+            self.toast_wrapping(&fill_plural(
+                "One table is too complex to edit as a table and stays as plain text",
+                "{count} tables are too complex to edit as tables and stay as plain text",
+                pipe_tables,
+                &[("count", &count)],
+            ));
+        }
     }
 
     fn wire(self: &Rc<Self>, attach: &gtk::Button) {
@@ -1080,6 +1102,8 @@ impl Composer {
         self.body.buffer().connect_changed(move |_| mark());
         let mark = mark_dirty.clone();
         self.editor.connect_described(mark);
+        let mark = mark_dirty.clone();
+        self.editor.connect_tables_changed(mark);
         let weak = Rc::downgrade(self);
         self.body.buffer().connect_cursor_position_notify(move |_| {
             if let Some(c) = weak.upgrade() {
@@ -2922,7 +2946,7 @@ impl Composer {
             move |font| {
                 if let Some(c) = weak.upgrade() {
                     c.editor.set_font(font);
-                    c.body.grab_focus();
+                    c.editor.restore_focus();
                 }
             },
         );
@@ -2945,7 +2969,7 @@ impl Composer {
             move |points| {
                 if let Some(c) = weak.upgrade() {
                     c.editor.set_size(points);
-                    c.body.grab_focus();
+                    c.editor.restore_focus();
                 }
             },
         );
@@ -3082,6 +3106,7 @@ impl Composer {
                 c.pick_images();
             }
         });
+        extras.append(&self.table_button());
         let menu = gio::Menu::new();
         let paragraph = gio::Menu::new();
         for (label, kind) in [
@@ -3134,19 +3159,28 @@ impl Composer {
 
     /// Turns a style on or off: over the selection, or for what comes next.
     fn style(self: &Rc<Self>, tag: &'static str) {
-        self.editor.toggle(tag);
-        self.body.grab_focus();
+        // A press that rewrites written words dirties the letter; one
+        // that only sets what typing takes next does not.
+        if self.editor.toggle(tag) {
+            self.touch();
+        }
+        self.editor.restore_focus();
         self.refresh_toggles();
     }
 
     /// Paints the selection or the next typing `color`, or clears it.
     fn paint(self: &Rc<Self>, color: Option<[u8; 3]>, background: bool) {
-        self.editor.paint(color, background);
-        self.body.grab_focus();
+        if self.editor.paint(color, background) {
+            self.touch();
+        }
+        self.editor.restore_focus();
     }
 
     /// Makes the lines the cursor touches a list, or plain again.
     fn list(self: &Rc<Self>, kind: BlockKind) {
+        if self.editor.focus_in_table() {
+            return;
+        }
         self.editor.list(kind);
         self.touch();
         self.body.grab_focus();
@@ -3154,9 +3188,105 @@ impl Composer {
 
     /// Quotes the lines the cursor touches, or takes a level of quote off.
     fn quote(self: &Rc<Self>) {
+        if self.editor.focus_in_table() {
+            return;
+        }
         self.editor.quote();
         self.touch();
         self.body.grab_focus();
+    }
+
+    /// Starts an empty table of `rows` by `columns` at the cursor.
+    fn insert_table(self: &Rc<Self>, rows: usize, columns: usize) {
+        if self.editor.focus_in_table() {
+            return;
+        }
+        if self.editor.format() == ComposeFormat::Rich && self.editor.has_selection() {
+            return;
+        }
+        if self.editor.insert_table(rows, columns) {
+            self.touch();
+        } else {
+            self.toast(&gettext(
+                "There are too many cells to insert another editable table.",
+            ));
+        }
+    }
+
+    /// The format bar's table button: a menu button holding the
+    /// dimensions popover, two labeled numbers with their summary and
+    /// the insert button, since a table the writer cannot size is a
+    /// table they did not mean.
+    fn table_button(self: &Rc<Self>) -> gtk::MenuButton {
+        let button = gtk::MenuButton::builder()
+            .icon_name("penguin-mail-table-symbolic")
+            .tooltip_text(gettext("Insert Table"))
+            .css_classes(["flat"])
+            .build();
+        name(&button, &gettext("Insert Table"));
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        content.set_margin_top(9);
+        content.set_margin_bottom(9);
+        content.set_margin_start(9);
+        content.set_margin_end(9);
+        let grid = gtk::Grid::builder()
+            .row_spacing(6)
+            .column_spacing(9)
+            .build();
+        let rows = gtk::SpinButton::with_range(2.0, 20.0, 1.0);
+        let columns = gtk::SpinButton::with_range(1.0, 8.0, 1.0);
+        rows.set_value(2.0);
+        columns.set_value(2.0);
+        for (label, spin, row) in [
+            (&gettext("Rows"), &rows, 0),
+            (&gettext("Columns"), &columns, 1),
+        ] {
+            let caption = gtk::Label::new(Some(label));
+            caption.set_halign(gtk::Align::Start);
+            grid.attach(&caption, 0, row, 1, 1);
+            name(spin, label);
+            grid.attach(spin, 1, row, 1, 1);
+        }
+        content.append(&grid);
+        // The summary reads the dimensions back as they will count in
+        // the letter: heading included in the rows.
+        let summary = gtk::Label::new(None);
+        let (telling_rows, telling_columns) = (rows.clone(), columns.clone());
+        let telling = move |summary: &gtk::Label| {
+            summary.set_label(&format!(
+                "{} × {}",
+                telling_rows.value_as_int(),
+                telling_columns.value_as_int()
+            ));
+        };
+        telling(&summary);
+        for spin in [&rows, &columns] {
+            let (summary, telling) = (summary.clone(), telling.clone());
+            spin.connect_value_changed(move |_| telling(&summary));
+        }
+        summary.set_halign(gtk::Align::Center);
+        content.append(&summary);
+        let insert = gtk::Button::builder()
+            .label(gettext("Insert"))
+            .css_classes(["suggested-action"])
+            .build();
+        name(&insert, &gettext("Insert"));
+        let weak = Rc::downgrade(self);
+        let popover = gtk::Popover::new();
+        popover.set_child(Some(&content));
+        let pop = popover.clone();
+        insert.connect_clicked(move |_| {
+            pop.popdown();
+            if let Some(c) = weak.upgrade() {
+                c.insert_table(
+                    rows.value_as_int() as usize,
+                    columns.value_as_int() as usize,
+                );
+            }
+        });
+        content.append(&insert);
+        button.set_popover(Some(&popover));
+        button
     }
 
     /// The menu's paragraph kinds, which do not toggle back off.
@@ -3171,11 +3301,14 @@ impl Composer {
     fn align(self: &Rc<Self>, align: Align) {
         self.editor.align(align);
         self.touch();
-        self.body.grab_focus();
+        self.editor.restore_focus();
     }
 
     /// Asks for an address and links the selected words to it.
     fn link(self: &Rc<Self>) {
+        if self.editor.focus_in_table() {
+            return;
+        }
         // The dialog takes the focus, so the editor holds the words being
         // linked with marks, which survive the wait and any edit under them.
         let Some(held) = self.editor.start_link() else {
@@ -3234,6 +3367,7 @@ impl Composer {
     fn format_markdown(self: &Rc<Self>) {
         self.editor
             .switch_format(ComposeFormat::Rich, &self.attachments.borrow());
+        self.warn_pipe_tables(self.editor.pipe_tables());
         self.touch();
         self.refresh_toggles();
         self.toast(&gettext("Markdown formatted"));
@@ -3264,9 +3398,33 @@ impl Composer {
             }
         });
         let weak = Rc::downgrade(self);
+        self.body.connect_copy_clipboard(move |view| {
+            let Some(c) = weak.upgrade() else { return };
+            let Some((body, exact)) = c.editor.selected_body_with_tables() else {
+                return;
+            };
+            view.stop_signal_emission_by_name("copy-clipboard");
+            let clipboard = view.clipboard();
+            c.copy_or_cut_structured(view, false, body, exact, |provider| {
+                clipboard.set_content(Some(provider)).is_ok()
+            });
+        });
+        let weak = Rc::downgrade(self);
+        self.body.connect_cut_clipboard(move |view| {
+            let Some(c) = weak.upgrade() else { return };
+            let Some((body, exact)) = c.editor.selected_body_with_tables() else {
+                return;
+            };
+            view.stop_signal_emission_by_name("cut-clipboard");
+            let clipboard = view.clipboard();
+            c.copy_or_cut_structured(view, true, body, exact, |provider| {
+                clipboard.set_content(Some(provider)).is_ok()
+            });
+        });
+        let weak = Rc::downgrade(self);
         self.body.connect_paste_clipboard(move |view| {
             let Some(c) = weak.upgrade() else { return };
-            if c.paste_image(view) {
+            if c.paste_structured(view) || c.paste_image(view) {
                 return;
             }
             let clipboard = view.clipboard();
@@ -3360,6 +3518,7 @@ impl Composer {
     /// The bar's Format: styles the Markdown where it stands.
     fn format_typed_markdown(self: &Rc<Self>) {
         if self.editor.format_stray_markdown() {
+            self.warn_pipe_tables(self.editor.pipe_tables());
             self.touch();
             self.refresh_toggles();
         }
@@ -3371,6 +3530,7 @@ impl Composer {
     /// toast for a writer who meant the marks.
     fn paste_markdown(self: &Rc<Self>, text: &str) {
         let pasted = self.editor.paste_markdown(text);
+        self.warn_pipe_tables(pasted.pipe_tables);
         self.touch();
         self.body
             .scroll_mark_onscreen(&self.body.buffer().get_insert());
@@ -3406,6 +3566,59 @@ impl Composer {
         if self.editor.format() == ComposeFormat::Markdown {
             return self.format_markdown();
         }
+        // Before the switch the representable semantics are compared
+        // there and back: whatever the Markdown text cannot carry is
+        // named to the writer, and cancelling leaves the body and its
+        // selection exactly as they were.
+        let losses = self.editor.rich().markdown_losses();
+        if !losses.any() {
+            self.switch_to_markdown();
+            return;
+        }
+        let mut missing = Vec::new();
+        if losses.styles {
+            missing.push(gettext("styles"));
+        }
+        if losses.links {
+            missing.push(gettext("links"));
+        }
+        if losses.images {
+            missing.push(gettext("pictures"));
+        }
+        if losses.colors {
+            missing.push(gettext("colors"));
+        }
+        if losses.alignments {
+            missing.push(gettext("alignments"));
+        }
+        if losses.tables {
+            missing.push(gettext("table structure"));
+        }
+        let dialog = adw::AlertDialog::new(
+            Some(&gettext("Switch to Markdown?")),
+            Some(&fill(
+                &gettext("Editing as Markdown would lose: {losses}."),
+                &[("losses", &missing.join(", "))],
+            )),
+        );
+        dialog.add_responses(&[
+            ("cancel", &gettext("Cancel")),
+            ("markdown", &gettext("Edit as Markdown")),
+        ]);
+        dialog.set_response_appearance("markdown", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let me = self.clone();
+        glib::spawn_future_local(async move {
+            let answer = me.asking(dialog.choose_future(Some(&me.window))).await;
+            if answer == "markdown" && me.editor.format() != ComposeFormat::Markdown {
+                me.switch_to_markdown();
+            }
+        });
+    }
+
+    /// The plain switch to Markdown, once any warning is answered.
+    fn switch_to_markdown(self: &Rc<Self>) {
         self.editor
             .switch_format(ComposeFormat::Markdown, &self.attachments.borrow());
         self.touch();
@@ -3678,7 +3891,7 @@ impl Composer {
             filling.subject = self.subject.text().trim().to_string();
         }
         let body = templates::fill(&RichBody::from_markdown(&template.markdown), &filling);
-        self.editor.insert_body(&body);
+        self.warn_pipe_tables(self.editor.insert_body(&body));
         self.touch();
         self.body.grab_focus();
     }
@@ -3763,6 +3976,949 @@ fn release_content_on_close(window: &adw::Window) {
 #[cfg(test)]
 pub(crate) mod checks {
     use super::*;
+
+    /// Inserting a table in a live composer, with every wire the window
+    /// carries. The mount's buffer surgery fires the composer's own
+    /// cursor-position and change handlers mid-replay, and a panic in any
+    /// of them cannot unwind through GTK's signal trampolines: it takes
+    /// the process down. Editor-only checks never see it.
+    pub async fn inserting_a_table_in_a_live_composer() {
+        let core = Core::open(true).expect("isolated demo core");
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let c = Composer::open(
+            core,
+            Writing {
+                identities: vec![Identity {
+                    suffixes: Default::default(),
+                    account_id: 1,
+                    account_email: address.email.clone(),
+                    address: address.clone(),
+                    signature: String::new(),
+                    default: true,
+                    masks: false,
+                }],
+                signature: String::new(),
+                last_used: Vec::new(),
+                dictionaries: Box::pin(async { Rc::new(spell::Dictionaries::load(&[], &[])) }),
+                remember: Rc::new(|_| {}),
+                check_attachments: false,
+                autosave_drafts: Rc::new(|| false),
+                ai: Rc::new(mailrs_client::settings::AiSettings::default),
+                compose_defaults: Rc::new(TypeDefaults::default),
+                sign_by_default: false,
+                encrypt_when_possible: false,
+            },
+            Default::default(),
+            Draft::new(1, address),
+            ComposeFormat::Rich,
+            |_, _, _| {},
+        );
+        c.editor.insert_table(2, 2);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(c.editor.html().contains("<table"), "the table mounts");
+        // Undo and redo replay the mount through GTK's history, which is
+        // where the mount's surgery meets the composer's wiring.
+        c.body.buffer().undo();
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(!c.editor.html().contains("<table"), "undo takes it out");
+        c.body.buffer().redo();
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(c.editor.html().contains("<table"), "redo brings it back");
+        c.dirty.set(false);
+        c.window.close();
+    }
+
+    /// A real click and a real key in a live composer reach the table
+    /// cell under the pointer, with the window's own shortcut wiring in
+    /// place. Editor-only input checks miss that wiring.
+    pub async fn a_click_into_a_table_cell_takes_real_typing_in_a_live_composer() {
+        if std::env::var("GDK_BACKEND").ok().as_deref() != Some("x11")
+            || !super::editor::checks::xtest_input_is_available()
+        {
+            eprintln!("skipping: real-input composer checks need X11 XTest input");
+            return;
+        }
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let c = open_composer(Draft::new(1, address));
+        c.editor.insert_table(2, 2);
+        let cell = c
+            .editor
+            .cell_widget_for_test(0, 0, 1)
+            .expect("the inserted table mounted");
+        for _ in 0..100 {
+            if cell.width() > 20 && cell.height() > 8 {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            cell.width() > 20 && cell.height() > 8,
+            "the cell is laid out"
+        );
+        // Let the insertion-time focus grab finish before the check moves
+        // the focus itself.
+        super::editor::checks::after_idle().await;
+        let window = c.window.clone().upcast::<gtk::Window>();
+        let container = c
+            .editor
+            .tables_container_for_test(0)
+            .expect("the table container");
+        let corner = container
+            .compute_point(&window, &gtk::graphene::Point::new(0.0, 0.0))
+            .expect("the table has a position in the window");
+        let below =
+            (corner.y() + container.height() as f32 + 20.0).min(window.height() as f32 - 12.0);
+        super::editor::checks::xtest_click(12, below.round() as i32);
+        for _ in 0..100 {
+            if super::editor::checks::focuses(&window, c.body.upcast_ref()) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            super::editor::checks::focuses(&window, c.body.upcast_ref()),
+            "the body starts focused"
+        );
+        super::editor::checks::xtest_type(u32::from(b'z'));
+        for _ in 0..100 {
+            if c.editor.markdown().trim_end().ends_with('z') {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            c.editor.markdown().trim_end().ends_with('z'),
+            "the composer body takes its own typing first"
+        );
+        let point = cell
+            .compute_point(&window, &gtk::graphene::Point::new(12.0, 12.0))
+            .expect("the cell has a position in the window");
+        super::editor::checks::xtest_click(point.x().round() as i32, point.y().round() as i32);
+        for _ in 0..100 {
+            if super::editor::checks::focuses(&window, cell.upcast_ref()) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        super::editor::checks::xtest_type(u32::from(b'q'));
+        for _ in 0..100 {
+            let text = cell.buffer().text(
+                &cell.buffer().start_iter(),
+                &cell.buffer().end_iter(),
+                false,
+            );
+            if text.as_str() == "q" {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            super::editor::checks::focuses(&window, cell.upcast_ref()),
+            "the click leaves the composer's cell focused"
+        );
+        let text = cell.buffer().text(
+            &cell.buffer().start_iter(),
+            &cell.buffer().end_iter(),
+            false,
+        );
+        assert_eq!(
+            text.as_str(),
+            "q",
+            "real typing lands in the live composer's cell"
+        );
+        let markdown = c.editor.markdown();
+        assert!(
+            markdown.contains("|  | q |") && markdown.trim_end().ends_with('z'),
+            "the key stays in the cell and leaves the body alone: {markdown}"
+        );
+        super::editor::checks::xtest_backspace();
+        for _ in 0..100 {
+            let text = cell.buffer().text(
+                &cell.buffer().start_iter(),
+                &cell.buffer().end_iter(),
+                false,
+            );
+            if text.is_empty() {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let text = cell.buffer().text(
+            &cell.buffer().start_iter(),
+            &cell.buffer().end_iter(),
+            false,
+        );
+        assert!(text.is_empty(), "Backspace edits the live composer's cell");
+        super::editor::checks::xtest_backspace();
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let markdown = c.editor.markdown();
+        assert!(
+            markdown.contains("| --- | --- |") && markdown.trim_end().ends_with('z'),
+            "Backspace in an empty cell does not reach the composer body: {markdown}"
+        );
+        c.dirty.set(false);
+        c.window.close();
+    }
+
+    /// Builds a live composer over `draft`, with every wire the window
+    /// carries, for the checks that exercise saving and targeting.
+    fn open_composer(draft: Draft) -> Rc<Composer> {
+        let core = Core::open(true).expect("isolated demo core");
+        let address = draft.from.clone();
+        Composer::open(
+            core,
+            Writing {
+                identities: vec![Identity {
+                    suffixes: Default::default(),
+                    account_id: 1,
+                    account_email: address.email.clone(),
+                    address: address.clone(),
+                    signature: String::new(),
+                    default: true,
+                    masks: false,
+                }],
+                signature: String::new(),
+                last_used: Vec::new(),
+                dictionaries: Box::pin(async { Rc::new(spell::Dictionaries::load(&[], &[])) }),
+                remember: Rc::new(|_| {}),
+                check_attachments: false,
+                autosave_drafts: Rc::new(|| false),
+                ai: Rc::new(mailrs_client::settings::AiSettings::default),
+                compose_defaults: Rc::new(TypeDefaults::default),
+                sign_by_default: false,
+                encrypt_when_possible: false,
+            },
+            Default::default(),
+            draft,
+            ComposeFormat::Rich,
+            |_, _, _| {},
+        )
+    }
+
+    fn png(red: u8, green: u8, blue: u8) -> Vec<u8> {
+        let texture = gdk::MemoryTexture::new(
+            1,
+            1,
+            gdk::MemoryFormat::R8g8b8a8,
+            &glib::Bytes::from(&[red, green, blue, 255][..]),
+            4,
+        );
+        texture.save_to_png_bytes().to_vec()
+    }
+
+    fn button_carrying(widget: &gtk::Widget, label: &str) -> Option<gtk::Button> {
+        fn has_label(widget: &gtk::Widget, label: &str) -> bool {
+            if let Some(button) = widget.downcast_ref::<gtk::Button>()
+                && button.label().as_deref() == Some(label)
+            {
+                return true;
+            }
+            if let Some(text) = widget.downcast_ref::<gtk::Label>()
+                && text.label() == label
+            {
+                return true;
+            }
+            let mut child = widget.first_child();
+            while let Some(widget) = child {
+                if has_label(&widget, label) {
+                    return true;
+                }
+                child = widget.next_sibling();
+            }
+            false
+        }
+
+        if let Some(button) = widget.downcast_ref::<gtk::Button>()
+            && has_label(button.upcast_ref(), label)
+        {
+            return Some(button.clone());
+        }
+        let mut child = widget.first_child();
+        while let Some(widget) = child {
+            if let Some(button) = button_carrying(&widget, label) {
+                return Some(button);
+            }
+            child = widget.next_sibling();
+        }
+        None
+    }
+
+    /// The loss warning is a real dialog: Cancel leaves the selection and
+    /// rich body untouched, while Edit as Markdown accepts the loss and a
+    /// return to rich text mounts the table again with the semantics the
+    /// text form can carry.
+    pub async fn edit_as_markdown_warns_and_the_table_round_trips() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let mut draft = Draft::new(1, address);
+        let body = RichBody::from_html(concat!(
+            "<table>",
+            "<tr><th>Head</th><th></th></tr>",
+            "<tr><td><a href=\"https://example.com\">A | B</a></td>",
+            "<td><span style=\"color:#c00000\">red</span></td></tr>",
+            "</table><p>after</p>"
+        ));
+        draft.markdown = body.to_markdown();
+        draft.rich = Some(body);
+        let c = open_composer(draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let header = c
+            .editor
+            .cell_buffer_for_test(0, 0, 0)
+            .expect("the fixture table mounted");
+        header.set_text("  Head  ");
+        assert!(
+            c.editor.rich().markdown_losses().tables,
+            "the edge spaces are table structure Markdown cannot keep"
+        );
+        let buffer = c.body.buffer();
+        buffer.select_range(&buffer.start_iter(), &buffer.end_iter());
+        let selected = buffer
+            .selection_bounds()
+            .map(|(start, end)| (start.offset(), end.offset()))
+            .expect("the whole body is selected");
+        let before = c.editor.rich();
+        c.edit_as_markdown();
+        let mut dialog = None;
+        for _ in 0..100 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+            dialog = c.window.visible_dialog().and_downcast::<adw::AlertDialog>();
+            if dialog.is_some() {
+                break;
+            }
+        }
+        let dialog = dialog.expect("the loss warning is a visible alert dialog");
+        let cancel = button_carrying(dialog.upcast_ref(), &gettext("Cancel"))
+            .expect("the dialog has a real Cancel button");
+        cancel.emit_clicked();
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(
+            c.editor.format(),
+            ComposeFormat::Rich,
+            "Cancel never switches"
+        );
+        assert_eq!(c.editor.rich(), before, "Cancel never rewrites the body");
+        assert_eq!(
+            buffer
+                .selection_bounds()
+                .map(|(start, end)| (start.offset(), end.offset())),
+            Some(selected),
+            "Cancel never loses the selection"
+        );
+
+        c.edit_as_markdown();
+        let mut dialog = None;
+        for _ in 0..100 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+            dialog = c.window.visible_dialog().and_downcast::<adw::AlertDialog>();
+            if dialog.is_some() {
+                break;
+            }
+        }
+        let dialog = dialog.expect("the warning returns for the second request");
+        let accept = button_carrying(dialog.upcast_ref(), &gettext("Edit as Markdown"))
+            .expect("the dialog has a real Edit as Markdown button");
+        accept.emit_clicked();
+        for _ in 0..100 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+            if c.editor.format() == ComposeFormat::Markdown {
+                break;
+            }
+        }
+        assert_eq!(
+            c.editor.format(),
+            ComposeFormat::Markdown,
+            "the destructive answer switches"
+        );
+        let markdown = c.editor.source();
+        assert!(
+            markdown.contains("A \\| B"),
+            "the pipe stays escaped: {markdown}"
+        );
+        assert!(
+            markdown.contains("after"),
+            "the following paragraph stays: {markdown}"
+        );
+
+        c.format_markdown();
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(c.editor.format(), ComposeFormat::Rich);
+        let rich = c.editor.rich();
+        let row_count = rich
+            .blocks
+            .iter()
+            .filter(|block| block.kind == BlockKind::TableRow)
+            .count();
+        assert_eq!(row_count, 2, "the table returns as rows: {rich:?}");
+        assert!(
+            c.editor.cell_buffer_for_test(0, 0, 0).is_some(),
+            "the returned table mounts as a grid"
+        );
+        let html = rich.to_html();
+        assert_eq!(
+            html.matches("<th").count(),
+            2,
+            "the empty header cell survives: {html}"
+        );
+        assert!(
+            html.contains(">A | B</a>"),
+            "the pipe survives in its cell: {html}"
+        );
+        assert!(
+            html.contains("href=\"https://example.com\""),
+            "the link survives: {html}"
+        );
+        assert!(html.contains("color:#c00000"), "the color survives: {html}");
+        assert!(
+            html.contains(">red</span>"),
+            "the colored words survive: {html}"
+        );
+        assert_eq!(
+            rich.blocks.last().map(|block| block.text()),
+            Some("after".to_string()),
+            "the paragraph after the table survives: {rich:?}"
+        );
+        c.window.close();
+    }
+
+    /// A structured cut carries the selection's tables, pictures, links and
+    /// A structured cut carries the selection's tables, pictures, links and
+    /// exact text through the local clipboard, while a failed publication or
+    /// a shape the fragment cannot represent leaves the source untouched.
+    pub async fn structured_cut_keeps_tables_pictures_and_selection() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let mut draft = Draft::new(1, address.clone());
+        draft.markdown = "LEFT  <mark>  [link](https://example.com)\n\n| Head | Other |\n| :---: | ---: |\n| A \\| B | |\n\n  tail  RIGHT".into();
+        let source = open_composer(draft);
+        let destination = open_composer(Draft::new(1, address.clone()));
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            source.editor.html().contains("<table"),
+            "the fixture table mounted"
+        );
+
+        let first = source.editor.rich().blocks[0].text();
+        assert_eq!(first, "LEFT  <mark>  link");
+        let buffer = source.body.buffer();
+        buffer.place_cursor(&buffer.iter_at_offset(first.len() as i32));
+        source.add_inline_image("one.png".into(), "one", "image/png".into(), png(255, 0, 0));
+        source.add_inline_image("two.png".into(), "two", "image/png".into(), png(0, 0, 255));
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let original = source.editor.rich();
+        assert_eq!(
+            original
+                .blocks
+                .iter()
+                .flat_map(|block| block.spans.iter())
+                .filter(|span| span.image.is_some())
+                .count(),
+            2,
+            "both pictures sit in the body"
+        );
+        let parts = source.attachments.borrow().clone();
+        assert_eq!(parts.len(), 2);
+
+        let end = buffer.end_iter().offset() - "RIGHT".len() as i32;
+        buffer.select_range(&buffer.iter_at_offset(4), &buffer.iter_at_offset(end));
+        let selected = buffer
+            .selection_bounds()
+            .map(|(start, end)| (start.offset(), end.offset()))
+            .expect("the fixture selection");
+        let (expected, exact) = source
+            .editor
+            .selected_body_with_tables()
+            .expect("the selection holds the mounted table");
+        assert!(exact, "the fixture itself must be safe to cut");
+
+        source.copy_or_cut_structured(&source.body, true, expected.clone(), exact, |_| false);
+        assert_eq!(
+            source.editor.rich(),
+            original,
+            "failed publication changed the body"
+        );
+        assert_eq!(
+            buffer
+                .selection_bounds()
+                .map(|(start, end)| (start.offset(), end.offset())),
+            Some(selected),
+            "failed publication changed the selection"
+        );
+
+        source.body.emit_by_name::<()>("cut-clipboard", &[]);
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            !source.editor.html().contains("<table"),
+            "a successful structured cut deletes the table"
+        );
+        let clipboard = source.body.clipboard();
+        let plain = clipboard
+            .read_text_future()
+            .await
+            .expect("plain text reads")
+            .expect("plain text is offered")
+            .to_string();
+        assert!(plain.contains("A \\| B"), "{plain}");
+        let (stream, mime) = clipboard
+            .read_future(&["text/html"], glib::Priority::DEFAULT)
+            .await
+            .expect("HTML clipboard bytes read");
+        assert_eq!(mime.as_str(), "text/html");
+        let mut html_bytes = Vec::new();
+        loop {
+            let chunk = stream
+                .read_bytes_future(8192, glib::Priority::DEFAULT)
+                .await
+                .expect("the HTML stream reads");
+            if chunk.is_empty() {
+                break;
+            }
+            html_bytes.extend_from_slice(&chunk);
+        }
+        let html = std::str::from_utf8(&html_bytes).expect("HTML is UTF-8");
+        assert!(html.contains("&lt;mark&gt;"), "{html}");
+        assert_eq!(html.matches("data:image/png").count(), 2, "{html}");
+        assert!(!html.contains("cid:"), "{html}");
+        assert!(!html.contains("file:"), "{html}");
+
+        destination.body.emit_by_name::<()>("paste-clipboard", &[]);
+        for _ in 0..80 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(destination.editor.rich(), expected);
+        assert_eq!(*destination.attachments.borrow(), parts);
+
+        source.body.buffer().undo();
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(
+            source.editor.rich(),
+            original,
+            "undo restores the cut fragment"
+        );
+        source.window.close();
+
+        // A selection ending at the next line's first character carries the
+        // newline as a real trailing empty block, not as the line a mounted
+        // table needs below it.
+        let mut terminal_draft = Draft::new(1, address.clone());
+        terminal_draft.markdown = "| H |\n| --- |\n| x |\n\nnext".into();
+        let terminal = open_composer(terminal_draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let terminal_buffer = terminal.body.buffer();
+        let Some(line_start) = terminal_buffer.iter_at_line(0) else {
+            panic!("the terminal fixture's table anchor line")
+        };
+        let Some(next_line) = terminal_buffer.iter_at_line(2) else {
+            panic!("the terminal fixture's following paragraph")
+        };
+        terminal_buffer.select_range(&line_start, &next_line);
+        let (terminal_expected, terminal_exact) = terminal
+            .editor
+            .selected_body_with_tables()
+            .expect("the terminal selection holds the table");
+        assert!(terminal_exact, "the terminal fixture must be safe to copy");
+        assert_eq!(
+            terminal_expected.blocks.last().map(|block| block.text()),
+            Some(String::new()),
+            "the selected newline is a trailing empty block"
+        );
+        terminal.body.emit_by_name::<()>("copy-clipboard", &[]);
+        let terminal_plain = terminal
+            .body
+            .clipboard()
+            .read_text_future()
+            .await
+            .expect("terminal plain text reads")
+            .expect("terminal plain text is offered")
+            .to_string();
+        assert_eq!(terminal_plain, terminal_expected.to_plain_fragment());
+        assert!(terminal_plain.ends_with('\n'), "{terminal_plain:?}");
+        let destination_buffer = destination.body.buffer();
+        destination_buffer.select_range(
+            &destination_buffer.start_iter(),
+            &destination_buffer.end_iter(),
+        );
+        destination.body.emit_by_name::<()>("paste-clipboard", &[]);
+        for _ in 0..80 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(destination.editor.rich(), terminal_expected);
+
+        // Text sharing the anchor's physical line cannot round-trip through
+        // the flattened fragment, so cutting publishes external forms but
+        // must not delete the source.
+        terminal_buffer.place_cursor(&terminal_buffer.iter_at_line(0).unwrap());
+        terminal_buffer.insert_at_cursor("before");
+        let mut line_end = terminal_buffer.iter_at_line(0).unwrap();
+        line_end.forward_to_line_end();
+        terminal_buffer.insert(&mut line_end, "after");
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let unsafe_before = terminal.editor.rich();
+        let unsafe_start = terminal_buffer.iter_at_line(0).unwrap();
+        let mut unsafe_end = terminal_buffer.iter_at_line(0).unwrap();
+        unsafe_end.forward_to_line_end();
+        terminal_buffer.select_range(&unsafe_start, &unsafe_end);
+        let (_, unsafe_exact) = terminal
+            .editor
+            .selected_body_with_tables()
+            .expect("the table is still selected");
+        assert!(
+            !unsafe_exact,
+            "same-line text makes the table fragment inexact"
+        );
+        terminal.body.emit_by_name::<()>("cut-clipboard", &[]);
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(
+            terminal.editor.rich(),
+            unsafe_before,
+            "an unsafe cut deleted content"
+        );
+        terminal.window.close();
+
+        // Two tables brought onto adjacent lines would read back as one
+        // table, so they are not a destructive fragment either.
+        let mut adjacent_draft = Draft::new(1, address);
+        adjacent_draft.markdown = "| H |\n| --- |\n| x |\n\n| J |\n| --- |\n| y |".into();
+        let adjacent = open_composer(adjacent_draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let adjacent_buffer = adjacent.body.buffer();
+        let mut blank_start = adjacent_buffer
+            .iter_at_line(1)
+            .expect("the separating empty line");
+        let mut blank_end = adjacent_buffer
+            .iter_at_line(2)
+            .expect("the second table line");
+        adjacent_buffer.begin_user_action();
+        adjacent_buffer.delete(&mut blank_start, &mut blank_end);
+        adjacent_buffer.end_user_action();
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let adjacent_before = adjacent.editor.rich();
+        assert_eq!(
+            adjacent.editor.html().matches("<table").count(),
+            2,
+            "adjacent mounted grids serialize as two tables"
+        );
+        assert_eq!(
+            RichBody::from_markdown(&adjacent.editor.markdown())
+                .to_html()
+                .matches("<table")
+                .count(),
+            2,
+            "a Markdown round trip keeps the grids apart"
+        );
+        let adjacent_start = adjacent_buffer
+            .iter_at_line(0)
+            .expect("the first table line");
+        let mut adjacent_end = adjacent_buffer
+            .iter_at_line(1)
+            .expect("the adjacent second table line");
+        adjacent_end.forward_to_line_end();
+        adjacent_buffer.select_range(&adjacent_start, &adjacent_end);
+        let (_, adjacent_exact) = adjacent
+            .editor
+            .selected_body_with_tables()
+            .expect("both tables are selected");
+        assert!(
+            !adjacent_exact,
+            "adjacent tables would merge in the fragment"
+        );
+        adjacent.body.emit_by_name::<()>("cut-clipboard", &[]);
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert_eq!(
+            adjacent.editor.rich(),
+            adjacent_before,
+            "an unsafe adjacent-table cut deleted content"
+        );
+        adjacent.window.close();
+        destination.window.close();
+    }
+
+    /// P0-1: a draft reopened with its table starts clean, and changing
+    /// only one cell marks it dirty the same as typing in the body:
+    /// autosave and the close both wait on that flag, and the window
+    /// loses the edit without it.
+    pub async fn a_cell_edit_in_an_imported_table_marks_the_draft() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let mut draft = Draft::new(1, address);
+        draft.markdown = "hello\n\n| H1 | H2 |\n| --- | --- |\n| a | b |\n".into();
+        let c = open_composer(draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(c.editor.html().contains("<table"), "the table mounted");
+        assert!(!c.dirty.get(), "a freshly opened draft is clean");
+        let edits = c.edits.get();
+        let cell = c
+            .editor
+            .cell_buffer_for_test(0, 1, 0)
+            .expect("the imported table's first body cell");
+        cell.insert_at_cursor("changed");
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            c.dirty.get(),
+            "P0-1 REPRODUCTION: a cell edit in the imported table must dirty the draft"
+        );
+        assert!(c.edits.get() > edits, "the edit count follows");
+        c.window.close();
+    }
+
+    /// P0-2: a style that rewrites written words dirties the letter the
+    /// same as typing does; one that only sets what typing takes next,
+    /// the press with no selection, does not.
+    pub async fn a_style_on_written_words_marks_the_draft() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let mut draft = Draft::new(1, address.clone());
+        draft.markdown = "words already written".into();
+        let c = open_composer(draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(!c.dirty.get(), "a freshly opened draft is clean");
+        // No selection: the press only sets what typing takes next.
+        c.style("bold");
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            !c.dirty.get(),
+            "a press with no selection changes nothing written"
+        );
+        // The same press over written words is an edit of the letter.
+        let buffer = c.body.buffer();
+        buffer.select_range(&buffer.start_iter(), &buffer.end_iter());
+        c.style("bold");
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            c.dirty.get(),
+            "P0-2 REPRODUCTION: bolding written words must dirty the draft"
+        );
+        c.window.close();
+        // A color over written words is an edit the same way.
+        let mut draft = Draft::new(1, address);
+        draft.markdown = "words already written".into();
+        let c = open_composer(draft);
+        for _ in 0..50 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let buffer = c.body.buffer();
+        buffer.select_range(&buffer.start_iter(), &buffer.end_iter());
+        c.paint(Some([0xff, 0x00, 0x00]), false);
+        for _ in 0..20 {
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            c.dirty.get(),
+            "P0-2 REPRODUCTION: painting written words must dirty the draft"
+        );
+        c.window.close();
+    }
+
+    /// The bar can act on a cell and hand the writing focus back to it:
+    /// a style press followed by an alignment press still means the same
+    /// cell, not the body line that carries the table.
+    pub async fn table_cell_formatting_survives_the_format_bar_round_trip() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let c = open_composer(Draft::new(1, address));
+        c.editor.insert_table(3, 2);
+        let cell = c
+            .editor
+            .cell_widget_for_test(0, 1, 0)
+            .expect("the inserted table mounted");
+        cell.buffer().set_text("alpha beta");
+        for _ in 0..100 {
+            cell.grab_focus();
+            if super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let buffer = cell.buffer();
+        buffer.select_range(&buffer.iter_at_offset(0), &buffer.iter_at_offset(5));
+        let bold = c
+            .toggles
+            .borrow()
+            .iter()
+            .find(|(_, tag)| *tag == "bold")
+            .map(|(button, _)| button.clone())
+            .expect("the bar has a bold toggle");
+        // The bar roves as one stop and its buttons never take the focus,
+        // so a press leaves the writing focus in the cell it acts on.
+        bold.emit_clicked();
+        for _ in 0..100 {
+            if super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ),
+            "styling a cell hands the writing focus back to that cell"
+        );
+        c.align
+            .borrow()
+            .as_ref()
+            .expect("the composer has an alignment action")
+            .activate(Some(&"center".to_variant()));
+        for _ in 0..100 {
+            if super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        assert!(
+            super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ),
+            "aligning a cell hands the writing focus back to that cell"
+        );
+        assert_eq!(cell.justification(), gtk::Justification::Center);
+        let rows: Vec<_> = c
+            .editor
+            .rich()
+            .blocks
+            .iter()
+            .filter_map(|block| block.table.as_ref())
+            .map(|row| row.alignments.clone())
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                vec![Align::Left, Align::Left],
+                vec![Align::Center, Align::Left],
+                vec![Align::Left, Align::Left],
+            ],
+            "the bar round trip still aligns only the cell it started from"
+        );
+        let html = c.editor.rich().to_html();
+        assert!(html.contains("<strong>alpha</strong>"), "{html}");
+        assert!(!html.contains("<strong>beta</strong>"), "{html}");
+        assert_eq!(html.matches("text-align:center").count(), 1, "{html}");
+        c.dirty.set(false);
+        c.window.close();
+    }
+
+    /// A font or size chosen from the bar lands in the cell being edited
+    /// rather than on the body line under the table, and both survive the
+    /// way out to HTML. The pickers answer to the same target the styles
+    /// do; before they did, a font picked in a cell painted the body.
+    pub async fn table_cell_takes_font_and_size_from_the_format_bar() {
+        let address = Address {
+            name: Some("Writer".into()),
+            email: "writer@example.com".into(),
+        };
+        let c = open_composer(Draft::new(1, address));
+        c.editor.insert_table(2, 2);
+        let cell = c
+            .editor
+            .cell_widget_for_test(0, 1, 0)
+            .expect("the inserted table mounted");
+        cell.buffer().set_text("alpha beta");
+        for _ in 0..100 {
+            cell.grab_focus();
+            if super::editor::checks::focuses(
+                &c.window.clone().upcast::<gtk::Window>(),
+                cell.upcast_ref(),
+            ) {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let buffer = cell.buffer();
+        buffer.select_range(&buffer.iter_at_offset(0), &buffer.iter_at_offset(5));
+        c.editor.set_font(Some(Font::Courier));
+        c.editor.set_size(Some(18));
+        for _ in 0..100 {
+            if cell
+                .buffer()
+                .iter_at_offset(0)
+                .tags()
+                .iter()
+                .filter_map(|tag| tag.name())
+                .any(|name| name.starts_with("font:"))
+            {
+                break;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(10)).await;
+        }
+        let here = c.editor.style_here();
+        assert_eq!(here.font, Some(Font::Courier), "the bar reads the cell");
+        assert_eq!(here.size, Some(18), "the bar reads the cell");
+        let html = c.editor.rich().to_html();
+        assert_eq!(html.matches("'Courier New'").count(), 1, "{html}");
+        assert_eq!(html.matches("font-size:18pt").count(), 1, "{html}");
+        c.dirty.set(false);
+        c.window.close();
+    }
 
     pub async fn closing_releases_the_body() {
         let body = gtk::TextView::new();
@@ -4131,8 +5287,8 @@ fn choice_picker<T: Copy + 'static>(
 }
 
 /// The formatting menu's name for a paragraph style, the target of
-/// `composer.block`. Lists and quotes are buttons on the bar, not menu
-/// items, so a line of one marks no item.
+/// `composer.block`. Lists, quotes and table rows are not menu items, so
+/// a line of one marks no item.
 fn block_name(kind: BlockKind) -> &'static str {
     match kind {
         BlockKind::Paragraph => "paragraph",
@@ -4140,7 +5296,7 @@ fn block_name(kind: BlockKind) -> &'static str {
         BlockKind::Heading(2) => "heading2",
         BlockKind::Heading(_) => "heading3",
         BlockKind::Code => "code",
-        BlockKind::Bullet | BlockKind::Numbered => "",
+        BlockKind::Bullet | BlockKind::Numbered | BlockKind::TableRow => "",
     }
 }
 
@@ -4278,6 +5434,7 @@ mod tests {
     #[test]
     fn a_list_line_marks_no_paragraph_style_in_the_menu() {
         assert_eq!(block_name(BlockKind::Bullet), "");
+        assert_eq!(block_name(BlockKind::TableRow), "");
     }
 
     /// What a check item's handler heard, in order.

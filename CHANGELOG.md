@@ -8,6 +8,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
+- Tables are editable grids in the composer. Insert Table in the formatting bar asks how many rows and columns, and the grid opens with the cursor in its first cell. Clicking a cell keeps the cursor there for typing. Tab and Shift+Tab walk the cells, Enter moves a row down, and Escape or a border cell leaves the table. Bold, italic, color and the rest of the bar work inside cells, alignment moves only the cell being edited, and a table in a draft or in mail you answer opens as the same grid. A cell's menu inserts or deletes rows and columns. Undo and Redo inside the table use the cell's own typing first, then those row and column changes. Column and row dividers resize a table with the pointer or the arrow keys, F6 and Shift+F6 reach them from a cell, Enter restores automatic sizing, and the sizes stay with the draft on this computer rather than going into the mail. Big tables, and tables with pictures in their cells, keep the pipe form they had, where nothing is lost.
+- Tables in the composer open at 60% of the writing width, grow or shrink with their text up to the full width, and show a horizontal scroller only when even their narrowest readable columns cannot fit.
 
 ## 1.1.3 (2026-12-23)
 

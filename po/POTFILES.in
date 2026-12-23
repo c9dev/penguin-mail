@@ -105,6 +105,7 @@ app/src/ui/composer/files.rs
 app/src/ui/composer/recipients.rs
 app/src/ui/composer/richbuffer.rs
 app/src/ui/composer/spell.rs
+app/src/ui/composer/table.rs
 app/src/ui/confirm.rs
 app/src/ui/contact_card.rs
 app/src/ui/contacts_prefs.rs
