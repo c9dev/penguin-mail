@@ -877,6 +877,36 @@ async fn cancelling_a_message_gmail_never_had_while_gmail_is_away_keeps_it() {
     );
 }
 
+/// A Send Later message the server could not take keeps its final words
+/// here beside the draft an earlier autosave made.
+#[tokio::test]
+async fn cancelling_send_later_saves_the_final_words_over_an_older_autosave() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let old = h
+        .sync
+        .save_draft(b"Subject: Wednesday\r\n\r\nhel".to_vec(), None, None)
+        .await
+        .unwrap();
+    let mut later = message(h.account_id, "Wednesday");
+    later.send_at = now_millis() + 24 * 60 * 60 * 1000;
+    later.draft_id = Some(old.draft_id.clone());
+    let words = later.raw.clone().unwrap();
+    h.fake.fail_next(GmailError::Network("offline".into()));
+    let Posted::Waiting(id) = outbox.schedule(later).await.unwrap() else {
+        panic!("Send Later keeps a message it could not hand to Gmail");
+    };
+
+    let cancelled = outbox
+        .cancel_scheduled(&[Target::thread(h.account_id, outbox_row(id))])
+        .await
+        .unwrap();
+
+    assert_eq!(cancelled.in_drafts, 1);
+    assert_eq!(h.fake.with(|s| s.drafts[&old.draft_id].clone()), words);
+    assert_eq!(h.fake.with(|s| s.drafts.len()), 1);
+}
+
 /// A pass sending the message at its hour has claimed it: the cancel
 /// leaves it to that pass, rather than save a draft of mail that is going
 /// out.
@@ -1455,9 +1485,108 @@ async fn removing_an_account_saves_its_unsent_messages_and_names_the_rest() {
     assert_eq!(left, crate::Left::default());
     assert_eq!(h.fake.with(|s| s.drafts.len()), 1, "saved to Drafts");
 
+    let mut later = message(h.account_id, "Later");
+    later.problem = Some("Network error".into());
+    h.db.write(move |c| outbox::put(c, &later)).await.unwrap();
     h.fake.fail_next(GmailError::Network("offline".into()));
     let left = outbox.call_back_account(h.account_id).await.unwrap();
-    assert_eq!(left.unsaved, ["Stuck"], "named when it could not be saved");
+    assert_eq!(left.unsaved, ["Later"], "named when it could not be saved");
+}
+
+/// The row holds the final words and names an older autosave. The words go
+/// over that autosave, and a removal called off and tried again, or a send
+/// after it, uses the same draft.
+#[tokio::test]
+async fn removing_an_account_saves_the_final_words_once_and_a_later_send_uses_them() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let old = h
+        .sync
+        .save_draft(b"Subject: Stuck\r\n\r\nhel".to_vec(), None, None)
+        .await
+        .unwrap();
+    let mut typed_on = message(h.account_id, "Stuck");
+    let words = typed_on.raw.clone().unwrap();
+    typed_on.problem = Some("Network error".into());
+    typed_on.attempts = 1;
+    typed_on.draft_id = Some(old.draft_id);
+    let mut new = message(h.account_id, "New");
+    new.problem = Some("Network error".into());
+    h.db.write(move |c| {
+        outbox::put(c, &typed_on)?;
+        outbox::put(c, &new)
+    })
+    .await
+    .unwrap();
+
+    for _ in 0..2 {
+        let left = outbox.call_back_account(h.account_id).await.unwrap();
+        assert_eq!(left, crate::Left::default());
+        let drafts: Vec<Vec<u8>> = h.fake.with(|s| s.drafts.values().cloned().collect());
+        assert_eq!(drafts.len(), 2, "one draft a message");
+        assert!(drafts.contains(&words), "with the last words typed");
+    }
+
+    let sent = outbox.send_due(now_millis()).await.unwrap().sent;
+    assert_eq!(sent.len(), 2);
+    assert!(h.fake.with(|s| s.drafts.is_empty()), "no draft stays");
+}
+
+/// A slow upload outlasts the claim, and the pass that sends what is due
+/// comes round meanwhile.
+#[tokio::test]
+async fn a_message_being_saved_for_a_removal_is_not_sent_by_the_pass() {
+    let h = harness().await;
+    let outbox = queue(&h);
+    let mut stuck = message(h.account_id, "Stuck");
+    stuck.problem = Some("Network error".into());
+    let id = h.db.write(move |c| outbox::put(c, &stuck)).await.unwrap();
+    let mut held = h.fake.hold("users.drafts.create");
+
+    let saving = outbox.call_back_account(h.account_id);
+    let passing = async {
+        held.entered().await;
+        h.db.write(move |c| {
+            c.execute(
+                "UPDATE outbox_claims SET claimed_at = 1 WHERE id = ?1",
+                [id],
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+        let pass = outbox.send_due(now_millis()).await.unwrap();
+        held.release();
+        pass
+    };
+    let (left, pass) = tokio::join!(saving, passing);
+
+    assert_eq!(left.unwrap(), crate::Left::default());
+    assert!(pass.sent.is_empty(), "{pass:?}");
+    assert_eq!(h.fake.with(|s| s.sent.len()), 0);
+}
+
+/// The answer to an earlier try was lost and the message is in Sent. A
+/// draft of it would go out a second time if the account stays.
+#[tokio::test]
+async fn removing_an_account_makes_no_draft_of_a_message_already_in_sent() {
+    let h = harness().await;
+    keep_sent_copies(&h);
+    let outbox = queue(&h);
+    let raw = b"Message-ID: <went@example.com>\r\nSubject: Went\r\n\r\nhello".to_vec();
+    h.sync.send(raw.clone(), None, None).await.unwrap();
+    let mut went = message(h.account_id, "Went");
+    went.raw = Some(raw);
+    went.problem = Some("Network error".into());
+    went.attempts = 1;
+    h.db.write(move |c| outbox::put(c, &went)).await.unwrap();
+
+    let left = outbox.call_back_account(h.account_id).await.unwrap();
+    assert_eq!(left, crate::Left::default());
+    assert!(h.fake.with(|s| s.drafts.is_empty()));
+    outbox.send_due(now_millis()).await.unwrap();
+    assert_eq!(h.fake.with(|s| s.sent.len()), 1, "sent once");
+    assert!(h.db.read(outbox::list).await.unwrap().is_empty());
 }
 
 // ---- Review of the Undo delay ---------------------------------------------

@@ -230,6 +230,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
 - The message list no longer wakes the computer at every frame while the window sits idle.
 - The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
+- Removing an account, or using Cancel Send, saves the last words you typed to Drafts, not an older save of the message.
+- If you call off removing an account, a message already saved to Drafts is sent from that draft, and trying again makes no second copy.
 - When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)
