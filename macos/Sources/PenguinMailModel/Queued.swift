@@ -24,16 +24,17 @@ extension MainModel {
 
     /// Send Now: Rust sends the waiting messages and words each outcome.
     public func sendQueued() async {
-        let keys = queuedKeys
+        let (keys, shown) = (queuedKeys, conversation.key)
         guard !keys.isEmpty, let lines = try? await mail.sendQueued(keys: keys), !isClosed else { return }
         if let line = lines.last { say(line) }
-        await queuedChanged()
+        await queuedChanged(shown)
     }
 
     /// Edit: the message leaves the outbox and its draft opens in a
     /// composer, so the writer decides again when it goes.
     public func editQueued() async {
         guard let key = queuedKeys.first else { return }
+        let shown = conversation.key
         do {
             let draft: DraftData
             if let queuedEdit { draft = try await queuedEdit(key) } else { draft = try await mail.editQueued(key: key) }
@@ -42,7 +43,7 @@ extension MainModel {
             // has closed meanwhile.
             reopen(draft)
             guard !isClosed else { return }
-            await queuedChanged()
+            await queuedChanged(shown)
         } catch {
             guard !isClosed else { return }
             say((error as? FfiError).flatMap(\.reason) ?? error.localizedDescription)
@@ -51,13 +52,13 @@ extension MainModel {
 
     /// Delete: nothing goes out and nothing is kept.
     public func dropQueued() async {
-        let keys = queuedKeys
+        let (keys, shown) = (queuedKeys, conversation.key)
         guard !keys.isEmpty else { return }
         do {
             let line = try await mail.dropQueued(keys: keys)
             guard !isClosed else { return }
             say(line)
-            await queuedChanged()
+            await queuedChanged(shown)
         } catch {
             guard !isClosed else { return }
             say((error as? FfiError).flatMap(\.reason) ?? error.localizedDescription)
@@ -67,7 +68,7 @@ extension MainModel {
     /// Cancel Send: each message ends up in the server's Drafts; one the
     /// server could not take opens in a composer.
     public func cancelScheduled() async {
-        let keys = queuedKeys
+        let (keys, shown) = (queuedKeys, conversation.key)
         guard !keys.isEmpty else { return }
         do {
             let done = try await mail.cancelScheduled(keys: keys)
@@ -76,17 +77,18 @@ extension MainModel {
             for draft in done.reopen { reopen(draft) }
             guard !isClosed else { return }
             for line in done.lines { say(line) }
-            await queuedChanged()
+            await queuedChanged(shown)
         } catch {
             guard !isClosed else { return }
             say((error as? FfiError).flatMap(\.reason) ?? error.localizedDescription)
         }
     }
 
-    /// The outbox changed: the list and the sidebar read it again.
-    private func queuedChanged() async {
+    /// The outbox changed: the list and the sidebar read it again. `shown`
+    /// is the conversation that was open when the button was pressed.
+    private func queuedChanged(_ shown: ThreadKey?) async {
         reload()
         await refreshSidebar()
-        conversation.queuedAnswer(nil)
+        conversation.queuedLeft(shown)
     }
 }

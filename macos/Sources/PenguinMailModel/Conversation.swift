@@ -57,7 +57,11 @@ public final class Conversation {
         queued = card
     }
 
-    func queuedAnswer(_ card: QueuedCardData?) { queued = card }
+    /// The message of the conversation `thread` left the outbox, so its card
+    /// goes. The card of a conversation opened meanwhile stays.
+    func queuedLeft(_ thread: ThreadKey?) {
+        if key == thread { queued = nil }
+    }
 
     /// The senders of a conversation whose remote pictures the person is
     /// being asked about, while the question is up.
@@ -156,6 +160,8 @@ public final class Conversation {
     public var unsubscribing: UnsubscribeQuestion?
     /// True from a yes to the sheet until Rust has answered it.
     public internal(set) var unsubscribeWorking = false
+    /// The question before a No to a whole series goes out, while it is up.
+    public var declining: DeclineAsk?
     /// The question about blocking the sender, while it is up.
     public var blocking: QuestionData?
     /// The mailbox the conversation was picked from, which blocking moves
@@ -270,6 +276,7 @@ public final class Conversation {
         unsubscribing = nil
         unsubscribeWorking = false
         blocking = nil
+        declining = nil
         pass = nil
         calendarChoice = nil
         seal = nil
@@ -425,7 +432,7 @@ public final class Conversation {
 
     /// Asks where to save an attachment, then saves it there.
     public func save(_ item: AttachmentRow) async {
-        guard let url = await chooseFile(item.filename) else { return }
+        guard let url = await chooseFile(offeredFileName(name: item.filename)) else { return }
         await saveAttachment(item, to: url)
     }
 

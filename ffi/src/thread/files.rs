@@ -27,6 +27,21 @@ use crate::{FfiError, PenguinMail};
 /// Shrinks a picture for an attachment row. Swift implements it with
 /// ImageIO, so this crate adds no image decoder. Called on a worker
 /// thread.
+/// The name Save As offers for an attachment the sender called `name`: one
+/// every file system takes, with its extension kept.
+#[uniffi::export]
+pub fn offered_file_name(name: String) -> String {
+    mailrs_client::attachments::attachment_name(&name)
+}
+
+/// Whether a page whose web process ended is drawn again. `parsed` says it
+/// had loaded before, and `since` is how many milliseconds ago the last
+/// redraw after a crash was.
+#[uniffi::export]
+pub fn page_redraws_after_crash(parsed: bool, since: Option<u64>) -> bool {
+    mailrs_client::page_crash::redraws(parsed, since.map(std::time::Duration::from_millis))
+}
+
 #[uniffi::export(with_foreign)]
 pub trait Scaler: Send + Sync {
     /// `bytes` as a PNG whose long edge is at most `edge` pixels, or None

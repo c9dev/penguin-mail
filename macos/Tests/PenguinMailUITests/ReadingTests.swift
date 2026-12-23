@@ -4,6 +4,7 @@ import PenguinMailFFI
 import PenguinMailTestSupport
 import SwiftUI
 import Testing
+import WebKit
 
 @testable import PenguinMailModel
 @testable import PenguinMailUI
@@ -162,5 +163,38 @@ struct ReadingTests {
                 dark: dark, size: CGSize(width: 640, height: 420))
             #expect(drawn > 500, "the source draws its text: \(drawn) inked pixels")
         }
+    }
+
+    @Test func saveAsOffersANameEveryDiskTakes() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let conversation = Conversation(mail: mail)
+        var asked: String?
+        conversation.chooseFile = { name in
+            asked = name
+            return nil
+        }
+        await conversation.save(
+            AttachmentRow(
+                id: "m/0", messageId: "m", filename: String(repeating: "a", count: 400) + "/plan.pdf",
+                mimeType: "application/pdf", size: 1))
+        let name = try #require(asked)
+        #expect(name.utf8.count <= 240 && name.hasSuffix(".pdf") && !name.contains("/"))
+    }
+
+    @Test func aPageThatEndsItsProcessAgainAtOnceStaysBlank() {
+        let page = WebPage.Coordinator()
+        var drawn = 0
+        page.needsWhole = { drawn += 1 }
+        let first = ContinuousClock.now
+        page.crashed(at: first)
+        #expect(drawn == 0, "a page that never loaded is not drawn again")
+        page.webView(WKWebView(), didFinish: nil)
+        page.crashed(at: first)
+        #expect(drawn == 1)
+        page.crashed(at: first + .seconds(1))
+        #expect(drawn == 1)
+        page.crashed(at: first + .seconds(7))
+        #expect(drawn == 2)
     }
 }

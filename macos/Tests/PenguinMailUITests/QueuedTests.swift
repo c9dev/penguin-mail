@@ -98,6 +98,21 @@ struct QueuedTests {
         #expect(model.toast?.isEmpty == false, "Rust's line is said")
     }
 
+    @Test func aMessageThatLeftTakesOnlyItsOwnCard() async throws {
+        let (model, mail) = try await opened(.outbox)
+        defer { model.stop(); mail.close() }
+        try await showFirst(model)
+        let shown = try #require(model.conversation.key)
+        #expect(model.conversation.queued != nil)
+        var other = shown
+        other.threadId = "another"
+        other.messageId = "another"
+        model.conversation.queuedLeft(other)
+        #expect(model.conversation.queued != nil, "the card of the conversation opened meanwhile stays")
+        model.conversation.queuedLeft(shown)
+        #expect(model.conversation.queued == nil)
+    }
+
     @Test func aCardForAThreadThatLeftIsNeverKept() async throws {
         let (model, mail) = try await opened(.outbox)
         defer { model.stop(); mail.close() }

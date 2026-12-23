@@ -811,15 +811,12 @@ impl ConversationView {
             if let Some(view) = weak.upgrade() {
                 let parsed = view.ready.get() == view.loads.get();
                 view.change(OpenThread::page_lost);
-                // WebKit ends the process of an unseen window or pane to
-                // give its memory back, and the person finds the open
-                // conversation as it was. A page that went before it was
-                // parsed is not drawn again, or it would end the process
-                // in a loop.
-                // A page that crashes again soon after its redraw is drawing
-                // the crash itself, a broken image for one, and stays blank.
                 let now = std::time::Instant::now();
-                if parsed && may_redraw_after_crash(view.crash_redraw.get(), now) {
+                let since = view
+                    .crash_redraw
+                    .get()
+                    .map(|last| now.saturating_duration_since(last));
+                if mailrs_client::page_crash::redraws(parsed, since) {
                     view.crash_redraw.set(Some(now));
                     view.render(false);
                 }
@@ -2367,15 +2364,6 @@ pub(crate) fn check_custom_theme_accent() {
     );
 }
 
-/// How soon after a redraw a page that crashes again stays as it is.
-const CRASH_REDRAW_GAP: std::time::Duration = std::time::Duration::from_secs(5);
-
-/// Whether a page that crashed at `now` is drawn again, given when it was
-/// last drawn after a crash.
-fn may_redraw_after_crash(last: Option<std::time::Instant>, now: std::time::Instant) -> bool {
-    last.is_none_or(|last| now.saturating_duration_since(last) >= CRASH_REDRAW_GAP)
-}
-
 /// Which way a menu opened at `x` grows: rightwards from a point in the
 /// left half of a view `width` wide, leftwards from one in the right half,
 /// so it stays inside a narrow window instead of running past its edge.
@@ -2389,18 +2377,7 @@ fn opens_towards(x: i32, width: i32) -> gtk::Align {
 
 #[cfg(test)]
 mod tests {
-    use super::{CRASH_REDRAW_GAP, may_redraw_after_crash, opens_towards, script_id};
-
-    #[test]
-    fn a_page_that_crashes_again_at_once_is_not_drawn_again() {
-        let first = std::time::Instant::now();
-        assert!(may_redraw_after_crash(None, first));
-        assert!(!may_redraw_after_crash(Some(first), first));
-        assert!(may_redraw_after_crash(
-            Some(first),
-            first + CRASH_REDRAW_GAP
-        ));
-    }
+    use super::{opens_towards, script_id};
 
     #[test]
     fn a_menu_opened_in_the_right_half_grows_leftwards() {

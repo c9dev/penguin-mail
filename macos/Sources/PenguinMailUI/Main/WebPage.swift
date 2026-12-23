@@ -296,6 +296,17 @@ struct WebPage: NSViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            crashed(at: .now)
+        }
+
+        private var redrawnAfterCrash: ContinuousClock.Instant?
+
+        /// Draws the page again unless Rust says it is the page that ends
+        /// the process, which then stays blank.
+        func crashed(at now: ContinuousClock.Instant) {
+            let since = redrawnAfterCrash.map { UInt64(max(0, ($0.duration(to: now)) / .milliseconds(1))) }
+            guard pageRedrawsAfterCrash(parsed: parsed, since: since) else { return }
+            redrawnAfterCrash = now
             needsWhole()
         }
 
