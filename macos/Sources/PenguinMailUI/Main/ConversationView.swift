@@ -62,7 +62,7 @@ struct ConversationView: View {
                             card: card,
                             model: EventCardActions(
                                 answer: { kind, series, note in
-                                    Task { await conversation.answerInvitation(kind, series: series, note: note) }
+                                    Task { await conversation.pressInvitation(kind, series: series, note: note) }
                                 },
                                 propose: { time, series in
                                     Task { await conversation.proposeInvitation(at: time, series: series) }
@@ -76,6 +76,9 @@ struct ConversationView: View {
                                 },
                                 showInCalendar: { Task { await conversation.showInCalendar() } },
                                 grantAccess: { Task { await conversation.grantCalendarAccess() } }))
+                            // What was chosen and typed belongs to one
+                            // invitation, not to the next one shown here.
+                            .id(InvitationKey(thread: conversation.key, uid: card.uid))
                     }
                     if let note = conversation.cardUndo {
                         CardUndoBar(
@@ -182,6 +185,15 @@ struct ConversationView: View {
             }
         }
         .alert(
+            conversation.declining?.line ?? "",
+            isPresented: Binding(
+                get: { conversation.declining != nil }, set: { if !$0 { conversation.declining = nil } }),
+            presenting: conversation.declining
+        ) { _ in
+            Button(tr("Decline"), role: .destructive) { Task { await conversation.answerDecline(true) } }
+            Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerDecline(false) } }
+        }
+        .alert(
             conversation.blocking?.heading ?? "",
             isPresented: Binding(
                 get: { conversation.blocking != nil }, set: { if !$0 { conversation.dropBlock() } }),
@@ -275,6 +287,12 @@ private struct Files: View {
         }
         .background(.bar)
     }
+}
+
+/// The invitation a card shows, in the conversation it shows it in.
+private struct InvitationKey: Hashable {
+    let thread: ThreadKey?
+    let uid: String
 }
 
 /// A line at the bottom of the window that goes after a few seconds,

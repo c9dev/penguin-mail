@@ -5,6 +5,26 @@ import PenguinMailFFI
 /// words every answer; this asks, holds what a sheet needs, and says the
 /// line when the conversation that asked is still on screen.
 extension Conversation {
+    /// A press of an answer: sent to the organizer at once, unless Rust has
+    /// a question first, as before a No to every meeting of a series.
+    public func pressInvitation(_ kind: InvitationAnswerKind, series: Bool = false, note: String? = nil) async {
+        guard let asked = session else { return }
+        let line = (try? await asked.handle.declineQuestion(kind: kind, series: series)) ?? nil
+        guard session?.id == asked.id else { return }
+        if let line {
+            declining = DeclineAsk(line: line, kind: kind, note: note)
+        } else {
+            await answerInvitation(kind, series: series, note: note)
+        }
+    }
+
+    /// The person's word on the question above. A no sends nothing.
+    public func answerDecline(_ yes: Bool) async {
+        guard let ask = declining else { return }
+        declining = nil
+        if yes { await answerInvitation(ask.kind, series: true, note: ask.note) }
+    }
+
     /// Sends the answer to the organizer, for this occurrence or the whole
     /// series, with the note written under the buttons.
     public func answerInvitation(_ kind: InvitationAnswerKind, series: Bool = false, note: String? = nil) async {
@@ -181,6 +201,14 @@ extension Conversation {
         if case FfiError.Failed(let reason) = error { return reason }
         return error.localizedDescription
     }
+}
+
+/// The question before the whole series is declined, and the answer it
+/// holds back.
+public struct DeclineAsk: Equatable, Sendable {
+    public var line: String
+    public var kind: InvitationAnswerKind
+    public var note: String?
 }
 
 /// An Undo for a report, while the bar offers it.

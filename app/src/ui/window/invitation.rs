@@ -21,7 +21,7 @@ use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::{Action, Proposal};
 use mailrs_client::invitation::{AddTo, answers};
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
     /// Offers Grant Access on the card when the account has a calendar
@@ -56,28 +56,6 @@ impl MainWindow {
         }
     }
 
-    /// Asks whether to decline every meeting of a series, naming how many
-    /// when the series ends.
-    async fn confirm_decline_all(&self, over: &gtk::Window, left: Option<usize>) -> bool {
-        let heading = match left {
-            Some(count) => fill_plural(
-                "Decline all {count} meetings of this series?",
-                "Decline all {count} meetings of this series?",
-                count,
-                &[("count", &count.to_string())],
-            ),
-            None => gettext("Decline every meeting of this series?"),
-        };
-        crate::ui::confirm::confirm(
-            &heading,
-            "",
-            &gettext("Decline"),
-            crate::ui::confirm::Tone::Destructive,
-        )
-        .ask(over)
-        .await
-    }
-
     /// Sends the answer and says where it went.
     fn answer_invitation(
         self: &Rc<Self>,
@@ -104,26 +82,20 @@ impl MainWindow {
         let before = view.with_invitation(|showing| showing.answer).flatten();
         let uid = invitation.uid.clone();
         let invitations = self.core.invitations();
-        // Declining a whole series is no small answer: say how many
-        // meetings it covers before it goes out.
-        let asks_first =
-            answer == Answer::No && scope == Scope::Series && invitation.occurrence.is_some();
-        let counted = invitation.clone();
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            if asks_first {
-                let counting = this.core.invitations();
-                let left = this
-                    .core
-                    .call(async move {
-                        counting
-                            .meetings_left(account_id, &counted, now_millis())
-                            .await
-                    })
-                    .await
-                    .ok()
-                    .flatten();
-                if !this.confirm_decline_all(&this.parent_of(&view), left).await {
+            let question =
+                answers::decline_question(&this.core, account_id, &invitation, answer, scope).await;
+            if let Some(question) = question {
+                let yes = crate::ui::confirm::confirm(
+                    &question,
+                    "",
+                    &gettext("Decline"),
+                    crate::ui::confirm::Tone::Destructive,
+                )
+                .ask(&this.parent_of(&view))
+                .await;
+                if !yes {
                     view.invitation_answered(&uid, before);
                     return;
                 }

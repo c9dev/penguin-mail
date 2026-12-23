@@ -747,14 +747,10 @@ mac_has = [
 ]
 
 [files."app/src/ui/window/invitation.rs"]
-why = "mac_has: replies and Propose New Time with the organizer line are in EventCard.swift and InvitationActions.swift, errors in Rust words. missing (small): asking before No to All Events declines a series."
+why = "mac_has: replies and Propose New Time with the organizer line are in EventCard.swift and InvitationActions.swift, errors in Rust words."
 mac_has = [
     "Nobody",
     "The organizer decides. {organizer} hears what you suggest.",
-]
-missing = [
-    "Decline all {count} meetings of this series?",
-    "Decline every meeting of this series?",
 ]
 
 [files."app/src/ui/window/message_menu.rs"]

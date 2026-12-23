@@ -168,6 +168,27 @@ struct CardsTests {
         try await until("the card to go") { conversation.invitation == nil }
     }
 
+    @Test func aNoToAWholeSeriesIsAskedAboutFirst() async throws {
+        let (model, mail) = try await shown("Updated invitation: Sprint planning")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the invitation card") { conversation.invitation != nil }
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        await conversation.pressInvitation(.no, series: true, note: "Sorry")
+        let ask = try #require(conversation.declining)
+        #expect(ask.line.contains("of this series?") && ask.note == "Sorry")
+        #expect(said.isEmpty, "nothing goes out before the person says so")
+        await conversation.answerDecline(false)
+        #expect(conversation.declining == nil && said.isEmpty)
+        await conversation.pressInvitation(.no, series: true)
+        await conversation.answerDecline(true)
+        #expect(said.count == 1)
+        // One meeting is a small answer.
+        await conversation.pressInvitation(.no)
+        #expect(conversation.declining == nil && said.count == 2)
+    }
+
     @Test func acceptingSaysRustsLine() async throws {
         let (model, mail) = try await shown("Invitation: Offline editor design review")
         defer { model.stop(); mail.close() }

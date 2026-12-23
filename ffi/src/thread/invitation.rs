@@ -365,6 +365,24 @@ pub(crate) fn answer_of(kind: InvitationAnswerKind) -> Answer {
 
 #[uniffi::export]
 impl ThreadHandle {
+    /// The question to put to the person before `answer_invitation` with the
+    /// same answer, such as how many meetings a No to the whole series
+    /// declines. None when nothing has to be asked.
+    pub async fn decline_question(
+        &self,
+        kind: InvitationAnswerKind,
+        series: bool,
+    ) -> Result<Option<String>, FfiError> {
+        let scope = match series {
+            true => Scope::Series,
+            false => Scope::Occurrence,
+        };
+        self.on_conversation(move |open| {
+            Box::pin(async move { Ok(open.decline_question(answer_of(kind), scope).await) })
+        })
+        .await
+    }
+
     /// Sends the answer to the organizer, for the one occurrence or the
     /// whole series, with the note written under the buttons. Fails with
     /// words for a toast.
@@ -472,6 +490,17 @@ impl OpenConversation {
         let run = self.run();
         self.ports
             .spawn(Box::pin(async move { run.calendar_read().await }));
+    }
+
+    async fn decline_question(&self, answer: Answer, scope: Scope) -> Option<String> {
+        let account_id = self.view.find(|open| Some(open.account_id))?;
+        let invitation = self
+            .view
+            .invitation
+            .borrow()
+            .as_ref()
+            .map(|held| held.showing().invitation.clone())?;
+        answers::decline_question(&self.ports.core, account_id, &invitation, answer, scope).await
     }
 
     async fn answer_invitation(

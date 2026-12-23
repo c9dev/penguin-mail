@@ -540,6 +540,33 @@ fn closing_the_conversation_drops_the_card() {
 }
 
 #[test]
+fn a_no_to_a_whole_series_is_asked_about_with_its_meetings() {
+    use mailrs_ffi::InvitationAnswerKind::{No, Yes};
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let planning = demo_thread(&mut running, "Updated invitation: Sprint planning");
+        let mut open = Shown::open(&running);
+        open.thread.show(planning.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        let thread = Arc::clone(&open.thread);
+        let mut asked = |kind, series| {
+            let thread = Arc::clone(&thread);
+            running
+                .wait(30, async move { thread.decline_question(kind, series).await })
+                .unwrap()
+        };
+        let line = asked(No, true).expect("a No to every meeting is asked about");
+        assert!(line.starts_with("Decline "), "{line}");
+        assert!(line.contains("of this series?"), "{line}");
+        assert_eq!(asked(No, false), None);
+        assert_eq!(asked(Yes, true), None);
+    }
+}
+
+#[test]
 fn answering_the_demo_invitation_says_the_calendar_changed() {
     let _demo = demo_lock();
     for mode in BOTH {

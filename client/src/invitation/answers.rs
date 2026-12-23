@@ -7,7 +7,7 @@
 //! calls, so a test hands in a `Sent` and reads the lines.
 
 use mailrs_domain::invitation::{Answer, Invitation, Scope, When};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Address, EpochMillis};
 use mailrs_sync::calendar::Added;
 use mailrs_sync::{Permitted, Sent, Spot, Told};
@@ -68,6 +68,48 @@ pub fn answered(
             .as_ref()
             .map(|off| (off.service.clone(), off.enable_url.clone())),
     }
+}
+
+/// Whether `answer` waits for the person's word: declining a whole series
+/// is no small answer.
+fn asks_first(answer: Answer, scope: Scope, invitation: &Invitation) -> bool {
+    answer == Answer::No && scope == Scope::Series && invitation.occurrence.is_some()
+}
+
+/// The question before declining a series with `left` meetings to come, or
+/// one that does not end.
+fn decline_all_line(left: Option<usize>) -> String {
+    match left {
+        Some(count) => fill_plural(
+            "Decline all {count} meetings of this series?",
+            "Decline all {count} meetings of this series?",
+            count,
+            &[("count", &count.to_string())],
+        ),
+        None => gettext("Decline every meeting of this series?"),
+    }
+}
+
+/// The question to put before this answer goes out, naming how many
+/// meetings it declines, or none when nothing has to be asked.
+pub async fn decline_question(
+    core: &Core,
+    account_id: mailrs_domain::AccountId,
+    invitation: &Invitation,
+    answer: Answer,
+    scope: Scope,
+) -> Option<String> {
+    if !asks_first(answer, scope, invitation) {
+        return None;
+    }
+    let (invitations, counted) = (core.invitations(), invitation.clone());
+    let now = chrono::Utc::now().timestamp_millis();
+    let left = core
+        .call(async move { invitations.meetings_left(account_id, &counted, now).await })
+        .await
+        .ok()
+        .flatten();
+    Some(decline_all_line(left))
 }
 
 /// Sends the answer to the invitation `showing` holds.
@@ -345,6 +387,29 @@ mod tests {
             needs_permission: false,
             api_off: None,
         }
+    }
+
+    #[test]
+    fn only_a_no_to_a_whole_series_asks_first() {
+        let single = a_meeting();
+        let series = mailrs_domain::invitation::read(
+            "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:a@x\r\n\
+             DTSTART:20261105T083000Z\r\nRECURRENCE-ID:20261105T080000Z\r\n\
+             SUMMARY:Review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        )
+        .expect("one meeting of a series");
+        assert!(asks_first(Answer::No, Scope::Series, &series));
+        assert!(!asks_first(Answer::No, Scope::Occurrence, &series));
+        assert!(!asks_first(Answer::Yes, Scope::Series, &series));
+        assert!(!asks_first(Answer::No, Scope::Series, &single));
+        assert_eq!(
+            decline_all_line(Some(6)),
+            "Decline all 6 meetings of this series?"
+        );
+        assert_eq!(
+            decline_all_line(None),
+            "Decline every meeting of this series?"
+        );
     }
 
     #[test]
