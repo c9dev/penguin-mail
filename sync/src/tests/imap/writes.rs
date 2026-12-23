@@ -259,6 +259,26 @@ async fn a_move_whose_answer_was_lost_keeps_the_stored_message_with_it() {
     );
 }
 
+/// The connection drops before the MOVE, and Archive already holds another
+/// message with the same Message-ID. The message is still in the Inbox, so
+/// the retry moves it rather than take the older one for it.
+#[tokio::test]
+async fn a_message_already_in_archive_does_not_pass_for_a_move_that_never_ran() {
+    let imap = FakeImap::new();
+    imap.deliver_flagged("Archive", &message("a", "Older", ""), &[], days_ago(3));
+    let (h, thread) = one_message_on(imap).await;
+    h.imap.fail_on("move", ImapError::Network("reset".into()));
+
+    archive(&h, &thread).await;
+
+    assert_eq!(undeleted(&h, "Archive").await, [1, 2]);
+    assert!(undeleted(&h, "INBOX").await.is_empty());
+    assert_eq!(
+        h.location("INBOX/1001/1").await.as_deref(),
+        Some("Archive/1006/2")
+    );
+}
+
 /// A message that reached the person twice carries one Message-ID in two
 /// UIDs. Each copy must find its own new place.
 #[tokio::test]
