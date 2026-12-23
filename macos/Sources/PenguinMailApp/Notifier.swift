@@ -211,7 +211,7 @@ final class MacReminders: PenguinMailFFI.ReminderPoster, @unchecked Sendable {
 final class NoticeResponses {
     /// Asks Rust what the pick means: `PenguinMail.notificationChosen`.
     var choose: (String, NoticeButtonKind?) async -> NoticeOutcome = { _, _ in .done }
-    var reveal: (ThreadKey) -> Void = { _ in }
+    var reveal: (ThreadKey) async -> Void = { _ in }
     var reply: (ThreadKey) async -> Void = { _ in }
     var copy: (String) -> Void = { _ in }
     /// Asks Rust what a pick on a reminder means: `PenguinMail.reminderChosen`.
@@ -231,9 +231,9 @@ final class NoticeResponses {
         // An action this app did not register asks for nothing.
         if action != nil, kind == nil { return }
         switch await choose(id, kind) {
-        case .open(let key): reveal(key)
+        case .open(let key): await reveal(key)
         case .reply(let key):
-            reveal(key)
+            await reveal(key)
             await reply(key)
         case .copied(let code): copy(code)
         case .done: break

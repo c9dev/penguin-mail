@@ -872,6 +872,8 @@ final class AppCore {
         notices.reveal = { [weak self] key in
             self?.showWindow("main")
             NSApp.activate()
+            // Calendar or Contacts may be what the window shows.
+            await self?.main.spaces.show(.mail)
             self?.main.reveal(thread: key)
         }
         notices.reply = { [weak self] key in await self?.main.respond(.reply, to: key) }
