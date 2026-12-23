@@ -54,7 +54,7 @@ impl MainWindow {
         }
     }
 
-    fn press_notice(self: &Rc<Self>, act: Act) {
+    pub(super) fn press_notice(self: &Rc<Self>, act: Act) {
         match act {
             Act::Action(name) => {
                 if let Err(err) = self.window.activate_action(name, None) {

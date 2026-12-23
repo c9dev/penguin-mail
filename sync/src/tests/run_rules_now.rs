@@ -253,8 +253,8 @@ fn a_rule_the_matcher_cannot_check_exactly_is_unavailable() {
             ..FilterCriteria::default()
         })
     };
-    assert_eq!(unavailable(&words("receipt")), None);
-    assert_eq!(unavailable(&words("\"has:drive\" receipt")), None);
+    assert_eq!(unavailable(&words("receipt"), true), None);
+    assert_eq!(unavailable(&words("\"has:drive\" receipt"), true), None);
     for operator in [
         "has:drive",
         "a OR b",
@@ -264,14 +264,14 @@ fn a_rule_the_matcher_cannot_check_exactly_is_unavailable() {
         "a AND b",
     ] {
         assert_eq!(
-            unavailable(&words(operator)),
+            unavailable(&words(operator), true),
             Some(Unavailable::Operators),
             "{operator}"
         );
     }
     let mut negated = archive(from("ann@"));
     negated.criteria.negated_query = Some("from:bob".into());
-    assert_eq!(unavailable(&negated), Some(Unavailable::Operators));
+    assert_eq!(unavailable(&negated, true), Some(Unavailable::Operators));
     // Mail with one of the words alone is mail Gmail leaves out.
     for (words, runs) in [
         ("invoice receipt", false),
@@ -280,17 +280,19 @@ fn a_rule_the_matcher_cannot_check_exactly_is_unavailable() {
         ("\"due today\"", true),
     ] {
         negated.criteria.negated_query = Some(words.into());
-        assert_eq!(unavailable(&negated).is_none(), runs, "{words}");
+        assert_eq!(unavailable(&negated, true).is_none(), runs, "{words}");
+        // Elsewhere the words are one phrase when mail arrives, and here too.
+        assert_eq!(unavailable(&negated, false), None, "{words}");
     }
     let mut forwards = archive(from("ann@"));
     forwards.action.forward = Some("you@example.com".into());
-    assert_eq!(unavailable(&forwards), Some(Unavailable::Forwards));
+    assert_eq!(unavailable(&forwards, true), Some(Unavailable::Forwards));
     let mut read_only = archive(from("ann@"));
     read_only.read_only = true;
-    assert_eq!(unavailable(&read_only), Some(Unavailable::Unreadable));
+    assert_eq!(unavailable(&read_only, true), Some(Unavailable::Unreadable));
     let mut off = archive(from("ann@"));
     off.off = true;
-    assert_eq!(unavailable(&off), Some(Unavailable::Off));
+    assert_eq!(unavailable(&off, true), Some(Unavailable::Off));
 }
 
 /// Gmail leaves "Wholesale" alone when a filter asks for "sale".

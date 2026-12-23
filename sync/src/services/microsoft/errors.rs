@@ -22,6 +22,10 @@ pub(crate) fn backend(err: GraphError) -> BackendError {
         GraphError::MailboxOnPremises => BackendError::Refused(gettext(
             "This mailbox is on your organization's own Exchange server, which Penguin Mail cannot reach.",
         )),
+        // The server is down or a proxy found nothing behind it.
+        down @ GraphError::Http {
+            status: 502..=504, ..
+        } => BackendError::Offline(down.to_string()),
         other if other.is_transient() => BackendError::ServerFault(other.to_string()),
         other => BackendError::Refused(other.to_string()),
     }
@@ -36,14 +40,19 @@ mod tests {
 
     #[test]
     fn a_server_error_is_worth_another_try() {
-        for status in [500, 502, 504] {
+        for (status, down) in [(500, false), (502, true), (504, true)] {
             let err = GraphError::Http {
                 status,
                 code: String::new(),
                 message: String::new(),
             };
+            // Only the server failing on the request itself counts against it.
             assert!(
-                matches!(backend(err), BackendError::ServerFault(_)),
+                match backend(err) {
+                    BackendError::ServerFault(_) => !down,
+                    BackendError::Offline(_) => down,
+                    _ => false,
+                },
                 "{status}"
             );
         }

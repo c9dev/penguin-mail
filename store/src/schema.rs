@@ -1589,25 +1589,37 @@ fn beside(path: &Path, suffix: &str) -> PathBuf {
 /// store and its log as they were.
 fn restore(path: &Path, copy: &Path) -> io::Result<()> {
     let aside = beside(path, ".restoring");
-    std::fs::copy(copy, &aside)?;
+    if let Err(err) = whole_copy(copy, &aside) {
+        // On a full disk the piece written would hold the last space.
+        let _ = remove_if_present(&aside);
+        return Err(err);
+    }
+    std::fs::rename(&aside, beside(path, READY))?;
+    finish_restore(path)
+}
+
+fn whole_copy(copy: &Path, aside: &Path) -> io::Result<()> {
+    std::fs::copy(copy, aside)?;
+    // Before the swap, so an app that stops during it loses no mark.
+    mark_tally_stale(aside).map_err(io::Error::other)?;
     // Windows flushes only a file opened for writing.
     std::fs::OpenOptions::new()
         .write(true)
-        .open(&aside)?
-        .sync_all()?;
-    std::fs::rename(&aside, beside(path, READY))?;
-    finish_restore(path)
+        .open(aside)?
+        .sync_all()
 }
 
 /// Swaps the whole copy in for the store. The write-ahead log and its index
 /// belong to the store the failed migration left, so they go first. The
 /// next start does this again if the app stops partway.
+// shortcut: an older version run between the two starts knows nothing of the
+// waiting copy, and what it saved goes when the copy is swapped in; date the
+// copy if people are seen to go back after a failed update.
 fn finish_restore(path: &Path) -> io::Result<()> {
     for suffix in ["-wal", "-shm"] {
         remove_if_present(&beside(path, suffix))?;
     }
-    std::fs::rename(beside(path, READY), path)?;
-    mark_tally_stale(path).map_err(io::Error::other)
+    std::fs::rename(beside(path, READY), path)
 }
 
 /// The copy came from a VACUUM, which may number the messages' rowids

@@ -46,6 +46,7 @@ pub(crate) async fn run() {
     a_thread_no_row_holds_still_opens(&win).await;
     leaving_the_queue_keeps_what_was_opened_since(&win);
     going_back_drops_the_conversation_on_its_way(&win);
+    the_first_screen_copies_the_keyring_command(&win).await;
     a_question_comes_up_over_the_window_of_its_view(&win);
     win.window.destroy();
 }
@@ -117,6 +118,16 @@ fn leaving_the_queue_keeps_what_was_opened_since(win: &std::rc::Rc<MainWindow>) 
     assert!(
         win.conversation.read(|_| ()).is_none(),
         "its own message stays"
+    );
+}
+
+/// The keyring notice of the first screen has a button that works.
+async fn the_first_screen_copies_the_keyring_command(win: &std::rc::Rc<MainWindow>) {
+    win.keyring_banner.emit_by_name::<()>("button-clicked", &[]);
+    let copied = win.window.clipboard().read_text_future().await;
+    assert_eq!(
+        copied.ok().flatten().as_deref(),
+        Some(mailrs_client::keyring_plug::COMMAND)
     );
 }
 

@@ -44,7 +44,7 @@ impl Rules {
 
     /// The row menu's button, with Run Rule Now in it. When the rule
     /// cannot run, the item is off and the words say why.
-    pub(super) fn run_menu(self: &Rc<Self>, filter: &Filter) -> gtk::MenuButton {
+    pub(super) fn run_menu(self: &Rc<Self>, filter: &Filter, gmail: bool) -> gtk::MenuButton {
         let item = gtk::Button::builder()
             .label(gettext("Run Rule Now"))
             .css_classes(["flat"])
@@ -54,7 +54,7 @@ impl Rules {
             .spacing(6)
             .build();
         body.append(&item);
-        if let Some(reason) = why_not_run(filter) {
+        if let Some(reason) = why_not_run(filter, gmail) {
             item.set_sensitive(false);
             item.set_tooltip_text(Some(&reason));
             body.append(

@@ -128,8 +128,9 @@ pub fn new_event_id() -> String {
 
 /// How many server faults one queued change may meet before it counts as
 /// refused. The app sends the queue every 15 seconds, so this is about four
-/// hours of tries: longer than most outages, and a change the server can
-/// never take still lets the ones behind it go.
+/// hours of tries. A server that is down answers 502 to 504, which does not
+/// count, so this is a change the server can never take, and the ones
+/// behind it get to go.
 pub(crate) const MOST_FAULTS: u32 = 960;
 
 /// The two queues a calendar account has, each with row numbers of its own.
@@ -1492,7 +1493,10 @@ impl<A: Accounts> CalendarCopy<A> {
         match &sent {
             Err(
                 BackendError::ServerFault(_)
-                | BackendError::Gmail(mailrs_gmail::GmailError::Http { status: 500.., .. }),
+                | BackendError::Gmail(mailrs_gmail::GmailError::Http {
+                    status: 500 | 501 | 505..,
+                    ..
+                }),
             ) => {
                 let count = faults.entry((queue, seq)).or_default();
                 *count += 1;

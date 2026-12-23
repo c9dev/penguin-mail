@@ -1490,6 +1490,12 @@ impl MainWindow {
         window.refresh_accounts(Reload::Yes);
         window.reload_image_senders();
         window.check_keyring_plug();
+        let weak = Rc::downgrade(&window);
+        window.keyring_banner.connect_button_clicked(move |_| {
+            if let Some(win) = weak.upgrade() {
+                win.press_notice(notices::Act::CopyCommand);
+            }
+        });
         // Copies another program opened in an earlier run have had their
         // chance; nothing else deletes them.
         // The handle is dropped; the sweep runs on to the end regardless.
@@ -2102,13 +2108,13 @@ impl MainWindow {
 
     fn open_thread(self: &Rc<Self>, summary: ThreadSummary) {
         self.nav.set_show_content(true);
+        self.follow_sender_actions(summary.account_id);
         if self.conversation.is_showing_row(&summary) {
             // Coming back before another one loaded: drop that one, or the
             // next key would reach it.
             self.conversation.stop_loading_another();
             return;
         }
-        self.follow_sender_actions(summary.account_id);
         self.load_into(Rc::clone(&self.conversation), summary);
         self.refresh_task_strips();
     }

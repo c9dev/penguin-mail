@@ -38,8 +38,10 @@ pub enum Unavailable {
     Operators,
 }
 
-/// Why `rule` cannot run now, or `None` when it can.
-pub fn unavailable(rule: &Filter) -> Option<Unavailable> {
+/// Why `rule` cannot run now, or `None` when it can. `gmail` says the rule
+/// is Gmail's, which reads several words one by one; the others read them
+/// as one phrase, as the local matcher does.
+pub fn unavailable(rule: &Filter, gmail: bool) -> Option<Unavailable> {
     if rule.off {
         return Some(Unavailable::Off);
     }
@@ -51,7 +53,9 @@ pub fn unavailable(rule: &Filter) -> Option<Unavailable> {
     }
     let words = [&rule.criteria.query, &rule.criteria.negated_query];
     let negated = rule.criteria.negated_query.as_deref();
-    if words.into_iter().flatten().any(|q| !plain_words(q)) || negated.is_some_and(several_words) {
+    if words.into_iter().flatten().any(|q| !plain_words(q))
+        || (gmail && negated.is_some_and(several_words))
+    {
         return Some(Unavailable::Operators);
     }
     None
@@ -248,7 +252,7 @@ impl<A: Accounts> RulesEngine<A> {
         let mut kept: Vec<(&Filter, bool)> = Vec::new();
         let mut left_out = 0;
         for rule in rules {
-            if unavailable(rule).is_some() {
+            if unavailable(rule, gmail).is_some() {
                 left_out += 1;
                 continue;
             }

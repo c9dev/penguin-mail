@@ -204,7 +204,10 @@ impl Items {
     pub fn put(&mut self, new: Item) {
         match self.items.iter_mut().find(|i| i.kind == new.kind) {
             Some(old) => {
-                let stays = old.epoch == new.epoch;
+                // One Online Accounts notice stands for them all, so another
+                // text there is another notice.
+                let stays =
+                    old.epoch == new.epoch && (new.kind != Kind::Goa || old.detail == new.detail);
                 let (hidden, card_closed) = (old.hidden && stays, old.card_closed && stays);
                 *old = new;
                 old.hidden = hidden;
@@ -576,6 +579,22 @@ mod tests {
             items.put(Item::goa(&shown(&notice)));
             assert_eq!(items.cards().len(), usize::from(card), "{notice:?}");
         }
+    }
+
+    #[test]
+    fn a_new_online_accounts_notice_shows_after_an_older_one_was_hidden() {
+        use mailrs_client::goa_notice::{Notice, shown};
+        let address = "a@b.c".to_string();
+        let mut items = Items::default();
+        let off = Notice::MailOff {
+            address: address.clone(),
+        };
+        items.put(Item::goa(&shown(&off)));
+        items.hide(Kind::Goa);
+        items.put(Item::goa(&shown(&off)));
+        assert_eq!(items.count(), 0, "the same notice stays hidden");
+        items.put(Item::goa(&shown(&Notice::SignInAgain { address })));
+        assert_eq!(items.cards().len(), 1);
     }
 
     #[test]
