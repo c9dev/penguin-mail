@@ -24,6 +24,7 @@ enum FlagTint {
 /// show; this draws them. Text is shown as the core sent it, in whatever
 /// script, with the writing direction left to the text itself.
 struct ThreadRowView: View {
+    @Environment(\.accent) private var accent
     let row: ThreadRow
     let look: ListLookData?
     let faces: Faces
@@ -35,7 +36,7 @@ struct ThreadRowView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Circle()
-                .fill(row.unread ? Color.accentColor : .clear)
+                .fill(row.unread ? accent : .clear)
                 .frame(width: 9, height: 9)
                 .frame(width: 14)
                 .accessibilityHidden(true)

@@ -64,7 +64,7 @@ struct CalendarChoiceSheet: View {
                 Spacer()
                 Button(tr("Cancel"), action: cancel).keyboardShortcut(.cancelAction)
                 Button(tr("Add")) { add(choice.targets[min(chosen, choice.targets.count - 1)]) }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
             }
         }
         .padding(20)

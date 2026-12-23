@@ -49,6 +49,7 @@ struct CategoryBar: View {
 
 /// One chip of the bar.
 private struct CategoryChip: View {
+    @Environment(\.accent) private var accent
     let chip: CategoryChipData
     let chosen: Bool
     let icons: Icons
@@ -72,7 +73,7 @@ private struct CategoryChip: View {
             .font(.caption.weight(.medium))
             .foregroundStyle(chosen ? Color.white : Color.primary)
             .padding(.horizontal, 7).padding(.vertical, 4)
-            .background(chosen ? Color.accentColor : Color.primary.opacity(0.1), in: Capsule())
+            .background(chosen ? accent : Color.primary.opacity(0.1), in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

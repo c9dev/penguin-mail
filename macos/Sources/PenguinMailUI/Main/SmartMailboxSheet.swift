@@ -26,7 +26,7 @@ struct SmartMailboxSheet: View {
                     Button(tr("Cancel"), role: .cancel) { model.endSmartEditor() }
                         .keyboardShortcut(.cancelAction)
                     Button(data.choices.verb) { Task { await editor.save() } }
-                        .keyboardShortcut(.defaultAction)
+                        .keyboardShortcut(.defaultAction).seasonFilled()
                         .disabled(editor.working)
                 }
             } else {

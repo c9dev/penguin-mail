@@ -87,6 +87,7 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> 
     rows(Place::Calendar, pane::calendar(settings), &mut out);
     heading(Place::Calendar, gettext("Working Hours"), &mut out);
     rows(Place::Appearance, pane::appearance(settings), &mut out);
+    heading(Place::Appearance, gettext("Holidays"), &mut out);
     heading(Place::Appearance, gettext("Never Translate"), &mut out);
     let keys = keyboard::pane(settings);
     heading(Place::Keyboard, keys.preset_title.clone(), &mut out);

@@ -523,27 +523,6 @@ linux_only = [
     "The sandbox still cannot start",
 ]
 
-[files."app/src/ui/seasonal/mod.rs"]
-why = "missing: the seasonal holiday look (sidebar penguin, empty-pane scenes, greeting toast with Turn Off); the owner wants it ported (docs/macos-native.md Follow-ups)."
-missing = [
-    "Nothing new in your inboxes.",
-    "Pick a conversation to read it.",
-]
-
-[files."app/src/ui/seasonal/prefs.rs"]
-why = "missing: Seasonal Touches (the dressed-up penguin, the season's color, moving decorations and the per-holiday switches); the owner wants them ported (docs/macos-native.md Follow-ups)."
-missing = [
-    "Dates follow each year's calendar. Turn off the ones you don't celebrate.",
-    "Moving Decorations",
-    "Off keeps your own accent color all year",
-    "Seasonal Touches",
-    "Snow, confetti and lanterns. Always still when the system asks for less motion",
-    "The dressed-up penguin, the season's color and a greeting",
-    "The penguin dresses up for a few days around each holiday. Your mail and what you send never change.",
-    "Use the Season's Color",
-    "{dates} {year}",
-]
-
 [files."app/src/ui/sidebar.rs"]
 why = "mac_has: Sidebar.swift and SidebarMenus.swift draw client::sidebar rows and menus (counts, account and mailbox menus, VIPs, Outbox, group rows unselectable), SendingPanel.swift has Undo Send, NextEventCard.swift has Show in Calendar, SpaceSwitch.swift has Mail/Calendar/Contacts."
 mac_has = [

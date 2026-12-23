@@ -33,7 +33,7 @@ struct LinkPage: View {
                 }
                 ContactCard(card: page.shows, model: model, palette: palette)
                 Button(page.link) { Task { await model.link() } }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .buttonStyle(.borderedProminent).seasonFilled().controlSize(.large)
             }
             .padding(24)
             .frame(maxWidth: 560, alignment: .leading)

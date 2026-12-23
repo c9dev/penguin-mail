@@ -23,6 +23,8 @@ use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
 use mailrs_client::listing::navigation::{Navigation, neighbour};
+use mailrs_client::seasonal::look::is_inbox_zero;
+use mailrs_client::seasonal::play::inbox_emptied;
 use mailrs_domain::translate::gettext;
 
 /// The keys that open the menu of the row with the focus, in GTK's
@@ -994,7 +996,7 @@ impl ThreadList {
         self.empty.set_icon_name(Some(empty_icon));
         let was_empty = old.is_empty();
         let now_empty = self.rows.borrow().is_empty();
-        self.zero_inbox.set(empty_title == gettext("Inbox Zero"));
+        self.zero_inbox.set(is_inbox_zero(empty_title));
         let page = if !now_empty {
             "list"
         } else if self.season.get().is_some() && self.zero_inbox.get() {
@@ -1005,7 +1007,7 @@ impl ThreadList {
         // The burst marks the moment the inbox empties, not each refresh
         // of one that already is.
         if page == "zero"
-            && !was_empty
+            && inbox_emptied(was_empty, now_empty, self.zero_inbox.get())
             && self.stack.visible_child_name().as_deref() == Some("list")
         {
             self.zero.burst();

@@ -6,6 +6,7 @@ import SwiftUI
 /// coming, what else is on, and the buttons. Rust words every line and
 /// says which buttons show; this draws them and sends the presses back.
 struct EventCard: View {
+    @Environment(\.accent) private var accent
     let card: InvitationCardData
     let model: EventCardActions
     @State private var series = false
@@ -24,7 +25,7 @@ struct EventCard: View {
                     .foregroundStyle(news.tone == .cancelled ? Color.red : Color.orange)
             }
             HStack(alignment: .top, spacing: 10) {
-                RoundedRectangle(cornerRadius: 2).fill(Color.accentColor).frame(width: 4)
+                RoundedRectangle(cornerRadius: 2).fill(accent).frame(width: 4)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(card.title).font(.headline)
                     if let when = card.when { Text(when).foregroundStyle(.secondary) }
@@ -102,7 +103,7 @@ struct EventCard: View {
                         model.answer(button.kind, series, noting && !note.isEmpty ? note : nil)
                     }
                     .buttonStyle(.bordered)
-                    .tint(button.filled ? Color.accentColor : nil)
+                    .tint(button.filled ? accent : nil)
                     .accessibilityAddTraits(button.pressed ? .isSelected : [])
                 }
                 Menu(tr("More Answers")) {
@@ -136,7 +137,7 @@ struct EventCard: View {
                         proposing = false
                         model.propose(proposedTime, series)
                     }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                 }
             }
             .padding()
@@ -196,6 +197,7 @@ struct EventCardActions {
 /// The hours around the event, with the account's other events as blocks and
 /// this one dashed until answered. Rust says where each block sits.
 struct DayStrip: View {
+    @Environment(\.accent) private var accent
     let strip: DayStripData
 
     var body: some View {
@@ -247,7 +249,7 @@ struct DayStrip: View {
     private func color(_ block: StripBlockData) -> Color {
         guard block.colour.hasPrefix("#"), block.colour.count == 7,
             let value = UInt32(block.colour.dropFirst(), radix: 16)
-        else { return .accentColor }
+        else { return accent }
         return Color(
             red: Double((value >> 16) & 255) / 255, green: Double((value >> 8) & 255) / 255,
             blue: Double(value & 255) / 255)

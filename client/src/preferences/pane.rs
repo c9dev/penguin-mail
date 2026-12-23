@@ -344,7 +344,10 @@ pub fn appearance(settings: &Settings) -> Vec<Group> {
         selected: language::row_of(&languages, &settings.language) as usize,
         enabled: true,
     });
-    vec![group(None, rows)]
+    vec![
+        group(None, rows),
+        crate::seasonal::look::switches(&settings.seasonal),
+    ]
 }
 
 pub fn notifications(settings: &Settings) -> Vec<Group> {
@@ -661,6 +664,9 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
     if let Some(name) = key.strip_prefix("button.") {
         let button = crate::notify::Button::ALL.into_iter().find(|b| b.key() == name)?;
         return Some(Change::NotificationButton { button, show: on });
+    }
+    if let Some(change) = crate::seasonal::look::switched(key, on) {
+        return Some(Change::Seasonal(change));
     }
     Some(match key {
         "threading" => Change::Threading(on),

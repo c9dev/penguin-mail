@@ -26,13 +26,14 @@ extension WaitingCardData {
 }
 
 struct WaitingCardView: View {
+    @Environment(\.accentText) private var accentText
     let card: WaitingCardData
     let open: () -> Void
     let mail: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "envelope.badge").foregroundStyle(Color.accentColor)
+            Image(systemName: "envelope.badge").foregroundStyle(accentText)
             VStack(alignment: .leading, spacing: 1) {
                 Button(action: open) {
                     Text(card.title).lineLimit(1)

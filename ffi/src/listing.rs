@@ -28,6 +28,8 @@ use mailrs_client::listing::row::{self, RowContext};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
 use mailrs_client::listing::{header, selected};
 use mailrs_client::press::aftermath::{Aftermath, Cause};
+use mailrs_client::seasonal::look::is_inbox_zero;
+use mailrs_client::seasonal::play::inbox_emptied;
 use mailrs_client::sending::Clock;
 use mailrs_domain::security::Level;
 use mailrs_domain::translate::{gettext, with_reason};
@@ -299,6 +301,8 @@ pub struct EmptyData {
     pub title: String,
     pub icon: String,
     pub description: String,
+    /// An inbox with nothing in it, which a season dresses.
+    pub inbox: bool,
 }
 
 /// What stands over a list of rows.
@@ -420,6 +424,9 @@ pub trait ListSink: Send + Sync {
     fn header(&self, header: ListHeader);
     /// A mailbox is on its way: the spinner in place of the rows.
     fn loading(&self);
+    /// The last row of an inbox just left it, which a season marks with
+    /// confetti.
+    fn emptied(&self);
     /// Listing failed, in words for the person.
     fn failed(&self, reason: String);
     /// The list now shows `mailbox`: a search it started, or the mailbox
@@ -846,6 +853,14 @@ impl Shared {
             .collect()
     }
 
+    /// Tells Swift that the inbox lost the last of its `before` rows.
+    fn say_emptied(&self, before: usize) {
+        let inbox = (self.header.borrow().as_ref()).is_some_and(|header| header.empty.inbox);
+        if inbox_emptied(before == 0, self.rows.borrow().is_empty(), inbox) {
+            self.sink.emptied();
+        }
+    }
+
     /// Where the open row is now: rows that arrived above it, or left, move
     /// it, and the direction the reader is going is read against that.
     fn reposition(&self) {
@@ -1262,7 +1277,9 @@ impl Pane for ListPane {
         let more = listing.more;
         // A new mailbox starts without a direction, as the GTK list does.
         *self.0.navigation.borrow_mut() = Navigation::default();
-        *self.0.rows.borrow_mut() = listing.rows.clone();
+        // Another mailbox cleared the rows on its way in, so rows here are
+        // this one's.
+        let before = self.0.rows.replace(listing.rows.clone()).len();
         let header = ListHeader {
             title: listing.title.clone(),
             subtitle: (!listing.subtitle.is_empty()).then(|| listing.subtitle.clone()),
@@ -1271,6 +1288,7 @@ impl Pane for ListPane {
                 title: listing.empty.title.clone(),
                 icon: listing.empty.icon.to_owned(),
                 description: listing.empty.description.clone(),
+                inbox: is_inbox_zero(&listing.empty.title),
             },
             notices: listing.notices.clone(),
         };
@@ -1279,6 +1297,7 @@ impl Pane for ListPane {
             .set_rows(self.0.shown(listing.rows), listing.title, more);
         *self.0.header.borrow_mut() = Some(header.clone());
         self.0.sink.header(header);
+        self.0.say_emptied(before);
     }
 
     fn append(&self, listing: Listing) {
@@ -1294,6 +1313,7 @@ impl Pane for ListPane {
         // As the GTK list does: the changed threads' rows go, and their
         // fresh rows go in where the list's order puts them.
         let sort = self.0.settings.settings().list_sort;
+        let before = self.0.rows.borrow().len();
         let held = {
             let mut held = self.0.rows.borrow_mut();
             held.retain(|row| {
@@ -1321,6 +1341,7 @@ impl Pane for ListPane {
         if let Some(header) = moved {
             self.0.sink.header(header);
         }
+        self.0.say_emptied(before);
     }
 
     fn drop_rows(&self, gone: &[Target]) {
@@ -1334,12 +1355,14 @@ impl Pane for ListPane {
             })
             .collect();
         let next = self.0.next_after(&leaving);
+        let before = self.0.rows.borrow().len();
         self.0
             .rows
             .borrow_mut()
             .retain(|row| !gone.contains(&Target::from_row(row)));
         self.0.reposition();
         self.0.sink.drop_rows(leaving, next);
+        self.0.say_emptied(before);
     }
 
     fn preview_arrived(&self, _target: &Target, _text: &str) {

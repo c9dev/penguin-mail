@@ -16,6 +16,9 @@ struct ConversationView: View {
     /// Summarize and Explain for the conversation shown, or nil where the
     /// window has no assistant to ask.
     var analysis: AnalysisActions?
+    /// The holiday dressing the main window, whose scene stands in for the
+    /// empty pane.
+    var season: SeasonData?
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
@@ -23,7 +26,11 @@ struct ConversationView: View {
     var body: some View {
         Group {
             if conversation.key == nil {
-                ContentUnavailableView(tr("No Conversation Selected"), systemImage: "envelope")
+                if let season {
+                    SeasonPage(dress: season, words: season.reading)
+                } else {
+                    ContentUnavailableView(tr("No Conversation Selected"), systemImage: "envelope")
+                }
             } else {
                 VStack(spacing: 0) {
                     if let analysis {
@@ -268,6 +275,7 @@ struct ToastBar: View {
     var body: some View {
         if let text {
             HStack {
+                if let holiday = button?.holiday { SeasonMark(holiday: holiday, width: 30) }
                 Text(text)
                 if canUndo {
                     Button(tr("Undo")) { Task { await undo() } }

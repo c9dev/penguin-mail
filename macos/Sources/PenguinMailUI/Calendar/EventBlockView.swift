@@ -20,11 +20,12 @@ struct BlockSpeech: Equatable {
 /// office, with an icon for focus time and birthdays, and a small clock
 /// while a change waits to be sent. Every block is a button.
 struct EventBlockView: View {
+    @Environment(\.accent) private var accent
     let block: EventBlockData
     let open: (EventSpotData) -> Void
     @Environment(CalendarModel.self) private var calendar: CalendarModel?
 
-    private var tint: Color { block.color.isEmpty ? .accentColor : Color(hex: block.color) }
+    private var tint: Color { block.color.isEmpty ? accent : Color(hex: block.color) }
     private var struck: Bool { block.state == .declined || block.state == .canceled }
 
     var body: some View {

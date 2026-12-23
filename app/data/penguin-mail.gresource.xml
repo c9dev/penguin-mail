@@ -75,18 +75,6 @@
     <file>band/error.svg</file>
     <file>band/unreachable.svg</file>
     <file>band/success.svg</file>
-    <file compressed="true">seasonal/christmas.json</file>
-    <file>seasonal/icon-christmas.svg</file>
-    <file compressed="true">seasonal/newyear.json</file>
-    <file>seasonal/icon-newyear.svg</file>
-    <file compressed="true">seasonal/lunar.json</file>
-    <file>seasonal/icon-lunar.svg</file>
-    <file compressed="true">seasonal/valentine.json</file>
-    <file>seasonal/icon-valentine.svg</file>
-    <file compressed="true">seasonal/easter.json</file>
-    <file>seasonal/icon-easter.svg</file>
-    <file compressed="true">seasonal/halloween.json</file>
-    <file>seasonal/icon-halloween.svg</file>
     <!-- icon-styles:begin (scripts/icon-styles.py writes this block) -->
     <file compressed="true">icon-styles/lucide/alarm-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/application-certificate-symbolic.svg</file>

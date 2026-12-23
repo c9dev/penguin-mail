@@ -2,7 +2,9 @@
 
 use std::sync::Arc;
 
-use crate::common::{BOTH, Running, demo_lock};
+use mailrs_ffi::HolidayKind;
+
+use crate::common::{BOTH, DemoVar, Running, demo_lock};
 
 #[test]
 fn the_about_page_names_the_mac_and_has_the_five_links() {
@@ -51,6 +53,22 @@ fn the_demos_pop3_account_makes_about_name_the_file_to_back_up() {
             about.kept_here
         );
         assert!(!about.kept_here.is_empty(), "{mode:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn about_wears_the_hat_of_the_season_and_none_outside_it() {
+    let _demo = demo_lock();
+    for (day, hat) in [
+        ("2027-02-14", Some(HolidayKind::Valentines)),
+        ("2026-07-01", None),
+    ] {
+        let _today = DemoVar::set("PENGUIN_MAIL_TODAY", day);
+        let mut running = Running::open(BOTH[0]);
+        let mail = Arc::clone(&running.mail);
+        let about = running.wait(30, mail.about()).unwrap();
+        assert_eq!(about.season, hat, "{day}");
         running.mail.close();
     }
 }

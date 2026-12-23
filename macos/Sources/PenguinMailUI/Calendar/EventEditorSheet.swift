@@ -7,6 +7,7 @@ import SwiftUI
 /// may not change (a guest of someone else's event); this draws them and
 /// hands every pick back.
 struct EventEditorSheet: View {
+    @Environment(\.accent) private var accent
     @Bindable var editor: EventEditorModel
     /// The sheet's height; a render of every row asks for more.
     var height: CGFloat = 660
@@ -49,7 +50,7 @@ struct EventEditorSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(tr("Save")) { Task { await editor.save() } }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(!editor.canSave || editor.saving)
             }
             .padding(12)
@@ -207,7 +208,7 @@ struct EventEditorSheet: View {
                     ForEach(Array(form.calendars.enumerated()), id: \.offset) { index, calendar in
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(calendar.color.isEmpty ? Color.accentColor : Color(hex: calendar.color))
+                                .fill(calendar.color.isEmpty ? accent : Color(hex: calendar.color))
                                 .frame(width: 9, height: 9)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(calendar.name)

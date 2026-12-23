@@ -31,7 +31,7 @@ public struct MainView: View {
         .onChange(of: model.spaces.shown) { searchShown = false }
         .modifier(MainHosts(model: model))
         .environment(titlebar)
-        .titlebarSwitch(model.spaces, titlebar)
+        .titlebarSwitch(model.spaces, model.season, titlebar)
         // The assistant docks as the trailing inspector. Detached, it has
         // a window of its own and none shows here.
         .inspector(
@@ -55,6 +55,7 @@ public struct MainView: View {
                 text: model.toast, canUndo: model.undoToken != nil, button: model.toastButton,
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
+        .modifier(SeasonColor(accent: model.season.dress?.accent))
         .task { await model.start() }
     }
 
@@ -78,7 +79,8 @@ public struct MainView: View {
                         palette: model.listLook?.palette ?? [],
                         analysis: AnalysisActions(
                             title: { model.assistant.title(of: $0) },
-                            run: { kind in Task { await model.assistant.analyze(kind) } })
+                            run: { kind in Task { await model.assistant.analyze(kind) } }),
+                        season: model.season.dress
                     ) { link in
                         Task { await model.mailto(link) }
                     }

@@ -19,7 +19,7 @@ struct GoToDateSheet: View {
                 Button(tr("Cancel")) { model.dateAsked = false }
                     .keyboardShortcut(.cancelAction)
                 Button(tr("Go")) { model.goToDate(Self.text(of: day)) }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
             }
         }
         .padding(16)

@@ -13,6 +13,11 @@ struct AppearancePane: View {
                 groups: model.appearance,
                 setSwitch: { key, on in Task { await model.set(key, on: on, in: .appearance) } },
                 choose: { key, index in Task { await model.choose(key, index, in: .appearance) } })
+            if let holidays = model.holidays {
+                HolidaysSection(holidays: holidays) { key, on in
+                    Task { await model.set(key, on: on, in: .appearance) }
+                }
+            }
             if !model.neverTranslate.isEmpty {
                 Section {
                     DisclosureGroup {

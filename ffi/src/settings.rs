@@ -219,7 +219,7 @@ impl SettingsHandle {
     /// Runs `job` on the owner for this window. Its answer is dropped, and
     /// the call ends Closed, when the window closed meanwhile; a change the
     /// job made still stands.
-    async fn ask<T: Send + 'static>(
+    pub(crate) async fn ask<T: Send + 'static>(
         &self,
         job: impl FnOnce(Rc<Owned>, Rc<OpenSettings>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {

@@ -6,6 +6,7 @@ import SwiftUI
 /// line for when ("Next · in 20 min") and a bold one for what. A click
 /// shows the calendar on the event. Rust words both lines.
 struct NextEventCard: View {
+    @Environment(\.accent) private var accent
     let model: NextEventModel
     let card: NextEventData
 
@@ -15,7 +16,7 @@ struct NextEventCard: View {
         } label: {
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(card.color.isEmpty ? Color.accentColor : Color(hex: card.color))
+                    .fill(card.color.isEmpty ? accent : Color(hex: card.color))
                     .frame(width: 4)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(card.when).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -32,7 +33,7 @@ struct NextEventCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 8).padding(.top, 8)
+        .padding(.horizontal, 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.spoken)
         .accessibilityAddTraits(.isButton)

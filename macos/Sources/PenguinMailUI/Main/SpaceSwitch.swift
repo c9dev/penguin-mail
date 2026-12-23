@@ -44,6 +44,7 @@ struct SpaceSwitchView: View {
 
 /// One icon of the switch, with the count Rust gives it on its corner.
 private struct SpaceButton: View {
+    @Environment(\.accent) private var accent
     let toggle: SpaceToggleData
     let chosen: Bool
     let choose: () -> Void
@@ -61,7 +62,7 @@ private struct SpaceButton: View {
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4).frame(minWidth: 14, minHeight: 14)
-                            .background(Color.accentColor, in: Capsule())
+                            .background(accent, in: Capsule())
                             .offset(x: 4, y: -4)
                     }
                 }

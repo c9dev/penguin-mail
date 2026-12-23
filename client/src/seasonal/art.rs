@@ -1,18 +1,18 @@
 //! The seasonal art: a tree of moving groups and static pictures, made
-//! by `scripts/seasonal-art.mjs` from the approved mockup, and the
-//! textures its pictures are drawn to.
+//! by `scripts/seasonal-art.mjs` from the approved mockup, and the walk
+//! that says where each picture stands at a moment.
 //!
 //! Each static run of shapes (a leaf) is a piece of SVG. All of a tree's
-//! leaves go into one SVG sheet, drawn once through gdk-pixbuf (glycin)
-//! on a thread of its own, and cut into one texture each, so the sheet
-//! is dropped at once and only the textures stay. The app moves the
-//! groups and draws the textures in `snapshot`; no web view takes part.
+//! leaves go into one SVG [`Sheet`], which a front end draws once with
+//! what its system has and cuts into one picture each. Then [`walk`]
+//! hands the groups and the pictures to a front end's [`Painter`], frame
+//! by frame; no web view takes part.
 
-use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
 use serde::Deserialize;
 
-use super::anim::{Anim, Ease, Kind};
+use super::Holiday;
+use super::anim::{Anim, Ease, Kind, Pose};
+use super::play;
 
 /// What `scripts/seasonal-art.mjs` wrote for one moving or static group.
 #[derive(Debug, Deserialize)]
@@ -80,10 +80,10 @@ pub struct Rect {
 #[derive(Debug)]
 pub enum Node {
     Group(Group),
-    /// A texture, by its place in [`Art::textures`], and where it goes.
+    /// A picture, by its place in [`Sketch::pieces`], and where it goes.
     Leaf {
         at: Rect,
-        texture: usize,
+        picture: usize,
     },
 }
 
@@ -101,17 +101,6 @@ pub struct Group {
 pub struct Piece {
     pub at: Rect,
     pub svg: String,
-}
-
-/// The drawn art.
-pub struct Art {
-    pub w: f32,
-    pub h: f32,
-    pub tree: Vec<Node>,
-    pub confetti: Vec<Node>,
-    pub textures: Vec<gdk::Texture>,
-    /// The device pixels to a unit of art the textures were drawn at.
-    pub scale: f32,
 }
 
 /// The colours and style a sheet is drawn in.
@@ -179,7 +168,7 @@ fn grow(raw: &[Raw], look: &Look, pieces: &mut Vec<Piece>) -> Vec<Node> {
                 });
                 nodes.push(Node::Leaf {
                     at,
-                    texture: pieces.len() - 1,
+                    picture: pieces.len() - 1,
                 });
             }
             Raw::Group {
@@ -325,76 +314,191 @@ fn paint(svg: &str, sketch: &Sketch, look: &Look) -> String {
         .replace("class=\"pbody\"", outline)
 }
 
-/// A texture of a pixbuf's pixels, without the deprecated conversion.
-pub fn texture_of(pixbuf: &gtk::gdk_pixbuf::Pixbuf) -> gdk::Texture {
-    let format = if pixbuf.has_alpha() {
-        gdk::MemoryFormat::R8g8b8a8
-    } else {
-        gdk::MemoryFormat::R8g8b8
-    };
-    gdk::MemoryTexture::new(
-        pixbuf.width(),
-        pixbuf.height(),
-        format,
-        &pixbuf.read_pixel_bytes(),
-        pixbuf.rowstride() as usize,
-    )
-    .upcast()
+/// What a front end does with the art. [`walk`] calls it in drawing order,
+/// with every [`Painter::enter`] matched by a [`Painter::leave`].
+pub trait Painter {
+    /// Opens a group: its matrix, then its clip, then the pose around the
+    /// animation's origin, then the pose's opacity. The pose is none for a
+    /// group that stands still.
+    fn enter(&mut self, group: &Group, pose: Option<Pose>);
+    fn picture(&mut self, picture: usize, at: Rect);
+    fn leave(&mut self, group: &Group, pose: Option<Pose>);
 }
 
-/// Draws the sheet and cuts it into one texture per cell. Run on a thread
-/// of its own: glycin may take a while to answer.
-pub fn render(sketch: &Sketch, look: &Look) -> Option<Vec<gdk::Texture>> {
-    if sketch.pieces.is_empty() {
-        return Some(Vec::new());
-    }
-    let Sheet {
-        svg,
-        width,
-        height,
-        cells,
-    } = sheet(sketch, look);
-    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(svg.into_bytes()));
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
-        &stream,
-        width as i32,
-        height as i32,
-        false,
-        gio::Cancellable::NONE,
-    )
-    .map_err(|err| tracing::warn!(error = %err, "could not draw the seasonal art"))
-    .ok()?;
-    let pixels = pixbuf.read_pixel_bytes();
-    let stride = pixbuf.rowstride() as usize;
-    let channels = pixbuf.n_channels() as usize;
-    if channels != 4 || pixbuf.width() as u32 != width {
-        tracing::warn!(
-            channels,
-            "the seasonal art came back without an alpha channel"
-        );
-        return None;
-    }
-    Some(
-        cells
-            .into_iter()
-            .map(|(x, y, w, h)| {
-                let mut rows = Vec::with_capacity((w * h * 4) as usize);
-                for row in y..y + h {
-                    let from = row as usize * stride + x as usize * 4;
-                    rows.extend_from_slice(&pixels[from..from + w as usize * 4]);
+/// Hands `nodes` to `painter` as they stand at `seconds` into the motion,
+/// or at rest for none.
+pub fn walk(nodes: &[Node], seconds: Option<f64>, painter: &mut impl Painter) {
+    for node in nodes {
+        match node {
+            Node::Leaf { at, picture } => painter.picture(*picture, *at),
+            Node::Group(group) => {
+                let pose = match (&group.anim, seconds) {
+                    (Some(anim), Some(s)) => Some(anim.pose(s)),
+                    _ => None,
+                };
+                // A piece that faded out and has not begun again has
+                // nothing to draw.
+                if pose.is_some_and(|pose| pose.opacity <= 0.002) {
+                    continue;
                 }
-                gdk::MemoryTexture::new(
-                    w as i32,
-                    h as i32,
-                    gdk::MemoryFormat::R8g8b8a8,
-                    &glib::Bytes::from_owned(rows),
-                    w as usize * 4,
-                )
-                .upcast()
-            })
-            .collect(),
-    )
+                painter.enter(group, pose);
+                walk(&group.kids, seconds, painter);
+                painter.leave(group, pose);
+            }
+        }
+    }
 }
+
+/// A matrix as SVG writes one: `x' = a x + c y + e`, `y' = b x + d y + f`.
+pub type Matrix = [f64; 6];
+
+const UNMOVED: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+
+/// `inner` first, then `outer`.
+fn both(outer: Matrix, inner: Matrix) -> Matrix {
+    let [a, b, c, d, e, f] = outer;
+    let [p, q, r, s, t, u] = inner;
+    [
+        a * p + c * q,
+        b * p + d * q,
+        a * r + c * s,
+        b * r + d * s,
+        a * t + c * u + e,
+        b * t + d * u + f,
+    ]
+}
+
+/// A pose around its animation's origin.
+fn posed(pose: Pose, origin: (f32, f32)) -> Matrix {
+    let (ox, oy) = (f64::from(origin.0), f64::from(origin.1));
+    let (sin, cos) = pose.rot.to_radians().sin_cos();
+    let turned = [
+        cos * pose.sx,
+        sin * pose.sx,
+        -sin * pose.sy,
+        cos * pose.sy,
+        ox + pose.tx,
+        oy + pose.ty,
+    ];
+    both(turned, [1.0, 0.0, 0.0, 1.0, -ox, -oy])
+}
+
+/// One step of a frame, for a front end that draws from a plain list. The
+/// matrices are whole: each places its picture or clip in the scene, not
+/// in the group around it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Step {
+    Picture {
+        picture: usize,
+        at: Rect,
+        matrix: Matrix,
+    },
+    /// Everything up to the matching [`Step::Close`] is cut to the ellipse
+    /// (centre and radii) and drawn together at `opacity`.
+    Open {
+        clip: Option<([f32; 4], Matrix)>,
+        opacity: f64,
+    },
+    Close,
+}
+
+/// The painter that writes a frame down as [`Step`]s.
+struct Listing {
+    steps: Vec<Step>,
+    matrices: Vec<Matrix>,
+}
+
+impl Listing {
+    fn matrix(&self) -> Matrix {
+        self.matrices.last().copied().unwrap_or(UNMOVED)
+    }
+
+    /// Whether a group needs steps of its own around its contents.
+    fn wraps(group: &Group, pose: Option<Pose>) -> bool {
+        group.clip.is_some() || pose.is_some_and(|pose| pose.opacity < 0.999)
+    }
+}
+
+impl Painter for Listing {
+    fn enter(&mut self, group: &Group, pose: Option<Pose>) {
+        let mut matrix = self.matrix();
+        if let Some(own) = group.matrix {
+            matrix = both(matrix, own.map(f64::from));
+        }
+        if Listing::wraps(group, pose) {
+            self.steps.push(Step::Open {
+                clip: group.clip.map(|clip| (clip, matrix)),
+                opacity: pose.map_or(1.0, |pose| pose.opacity),
+            });
+        }
+        if let (Some(anim), Some(pose)) = (&group.anim, pose) {
+            matrix = both(matrix, posed(pose, anim.origin));
+        }
+        self.matrices.push(matrix);
+    }
+
+    fn picture(&mut self, picture: usize, at: Rect) {
+        let matrix = self.matrix();
+        self.steps.push(Step::Picture {
+            picture,
+            at,
+            matrix,
+        });
+    }
+
+    fn leave(&mut self, group: &Group, pose: Option<Pose>) {
+        self.matrices.pop();
+        if Listing::wraps(group, pose) {
+            self.steps.push(Step::Close);
+        }
+    }
+}
+
+impl Sketch {
+    /// One frame as a list: the scene `seconds` into its motion, or at
+    /// rest for none, with the confetti over it while a burst runs.
+    pub fn steps(&self, seconds: Option<f64>, burst: Option<f64>) -> Vec<Step> {
+        let mut listing = Listing {
+            steps: Vec::new(),
+            matrices: Vec::new(),
+        };
+        walk(&self.tree, seconds, &mut listing);
+        if let Some(since) = burst.filter(|&since| play::bursting(since)) {
+            walk(&self.confetti, Some(since), &mut listing);
+        }
+        listing.steps
+    }
+}
+
+/// The scene drawn for `holiday`, or none when its file does not read,
+/// which a test rules out.
+pub fn scene(holiday: Holiday) -> Option<RawScene> {
+    serde_json::from_str(match holiday {
+        Holiday::Christmas => include_str!("../../data/seasonal/christmas.json"),
+        Holiday::NewYear => include_str!("../../data/seasonal/newyear.json"),
+        Holiday::LunarNewYear => include_str!("../../data/seasonal/lunar.json"),
+        Holiday::Valentines => include_str!("../../data/seasonal/valentine.json"),
+        Holiday::Easter => include_str!("../../data/seasonal/easter.json"),
+        Holiday::Halloween => include_str!("../../data/seasonal/halloween.json"),
+    })
+    .map_err(|err| tracing::warn!(?holiday, error = %err, "no seasonal art"))
+    .ok()
+}
+
+/// The hatted mark's picture, [`ICON`] units wide and tall.
+pub fn icon(holiday: Holiday) -> &'static str {
+    match holiday {
+        Holiday::Christmas => include_str!("../../data/seasonal/icon-christmas.svg"),
+        Holiday::NewYear => include_str!("../../data/seasonal/icon-newyear.svg"),
+        Holiday::LunarNewYear => include_str!("../../data/seasonal/icon-lunar.svg"),
+        Holiday::Valentines => include_str!("../../data/seasonal/icon-valentine.svg"),
+        Holiday::Easter => include_str!("../../data/seasonal/icon-easter.svg"),
+        Holiday::Halloween => include_str!("../../data/seasonal/icon-halloween.svg"),
+    }
+}
+
+/// The hatted mark's width and height in its own units.
+pub const ICON: (i32, i32) = (316, 326);
 
 #[cfg(test)]
 mod tests {
@@ -497,16 +601,9 @@ mod tests {
 
     #[test]
     fn every_art_file_reads_and_names_only_known_animations() {
-        for key in [
-            "christmas",
-            "newyear",
-            "lunar",
-            "valentine",
-            "easter",
-            "halloween",
-        ] {
-            let text = std::fs::read_to_string(format!("data/seasonal/{key}.json")).unwrap();
-            let scene: RawScene = serde_json::from_str(&text).unwrap();
+        for holiday in Holiday::ALL {
+            let key = holiday.key();
+            let scene = scene(holiday).unwrap();
             let look = Look {
                 dark: false,
                 scale: 1.0,
@@ -520,6 +617,108 @@ mod tests {
             for name in names {
                 assert!(Kind::named(&name).is_some(), "{key}: {name}");
             }
+        }
+    }
+
+    /// Where a step's matrix puts a point.
+    fn put(m: Matrix, x: f64, y: f64) -> (f64, f64) {
+        (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+    }
+
+    #[test]
+    fn a_frame_at_rest_lists_each_picture_where_it_was_drawn() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, true);
+        let steps = sketch.steps(None, None);
+        assert_eq!(steps.len(), 3, "the confetti waits for a burst");
+        for step in steps {
+            let Step::Picture { matrix, .. } = step else {
+                panic!("nothing at rest is cut or faded: {step:?}");
+            };
+            assert_eq!(matrix, UNMOVED);
+        }
+    }
+
+    #[test]
+    fn a_moving_frame_carries_the_pose_around_the_origin() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, false);
+        let steps = sketch.steps(Some(0.0), None);
+        // The fall is 2 of its 9 seconds in: 330 units a cycle.
+        let Step::Picture { matrix, .. } = steps[1] else {
+            panic!("the falling picture")
+        };
+        assert!((put(matrix, 0.0, 0.0).1 - 330.0 * 2.0 / 9.0).abs() < 1e-6);
+        // The sway starts at -13 degrees and turns around (5, 0), which
+        // stays where it is.
+        let Step::Picture { matrix, .. } = steps[2] else {
+            panic!("the swaying picture")
+        };
+        let (x, y) = put(matrix, 5.0, 0.0);
+        assert!((x - 5.0).abs() < 1e-6 && y.abs() < 1e-6);
+        let (x, _) = put(matrix, 5.0, 10.0);
+        assert!((x - (5.0 + 10.0 * 13f64.to_radians().sin())).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_burst_fades_its_pieces_and_ends() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, true);
+        let late = sketch.steps(Some(1.0), Some(0.4 + 1.6 * 0.95));
+        let opened = late.iter().find_map(|step| match step {
+            Step::Open { opacity, .. } => Some(*opacity),
+            _ => None,
+        });
+        assert!(opened.is_some_and(|o| o > 0.0 && o < 1.0), "{late:?}");
+        assert_eq!(late.last(), Some(&Step::Close));
+        assert_eq!(sketch.steps(Some(9.0), Some(play::BURST_SECONDS)).len(), 3);
+    }
+
+    #[test]
+    fn a_clip_keeps_the_place_of_its_own_group() {
+        let raw: RawScene = serde_json::from_str(
+            r##"{"w":10,"h":10,"tree":[{"t":"g","m":[2,0,0,2,5,0],"clip":[1,1,1,1],"kids":[
+                {"t":"g","m":[1,0,0,1,3,0],"kids":[{"t":"l","x":0,"y":0,"w":1,"h":1,"svg":"<rect/>"}]}]}]}"##,
+        )
+        .unwrap();
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let steps = raw.sketch(&look, false).steps(None, None);
+        let [
+            Step::Open {
+                clip: Some((_, clip)),
+                ..
+            },
+            Step::Picture { matrix, .. },
+            Step::Close,
+        ] = steps[..]
+        else {
+            panic!("{steps:?}")
+        };
+        assert_eq!(put(clip, 0.0, 0.0), (5.0, 0.0));
+        assert_eq!(put(matrix, 0.0, 0.0), (11.0, 0.0));
+    }
+
+    #[test]
+    fn every_hatted_mark_has_the_size_the_front_ends_draw() {
+        for holiday in Holiday::ALL {
+            let (w, h) = ICON;
+            assert!(icon(holiday).contains(&format!(" {w} {h}\"")), "{holiday:?}");
         }
     }
 }

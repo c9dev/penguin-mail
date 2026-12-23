@@ -160,7 +160,7 @@ struct ContactForm: View {
                 .keyboardShortcut(.cancelAction)
             Button(tr("Save")) { Task { await model.saveForm() } }
                 .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).seasonFilled()
                 .disabled(!form.canSave)
         }
         .padding(.horizontal, 20).padding(.vertical, 10)

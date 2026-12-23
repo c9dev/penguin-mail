@@ -6,6 +6,7 @@ import SwiftUI
 /// suggestions under it, a row per guest, and the call's switch. Rust words
 /// each row and says which are locked; this draws them.
 struct EditorGuestsSections: View {
+    @Environment(\.accent) private var accent
     @Bindable var editor: EventEditorModel
     @FocusState private var typing: Bool
 
@@ -62,7 +63,7 @@ struct EditorGuestsSections: View {
                             }
                         }
                         .padding(.vertical, 2).padding(.horizontal, 4)
-                        .background(editor.chosen == index ? Color.accentColor.opacity(0.18) : .clear)
+                        .background(editor.chosen == index ? accent.opacity(0.18) : .clear)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

@@ -17,7 +17,7 @@ struct AccountNamingSheet: View {
                 Button(tr("Cancel")) { sheets.naming = nil }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(tr("Save")) { Task { await sheets.saveRename() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).seasonFilled()
                     .keyboardShortcut(.defaultAction)
             }
         }

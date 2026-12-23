@@ -109,10 +109,10 @@ struct CalendarEmptyPage: View {
             VStack(spacing: 12) {
                 ForEach(empty.connect, id: \.account) { offer in
                     Button(offer.title) { model.side.fix(offer.account, .connect) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).seasonFilled()
                 }
                 if empty.linkSuggested {
-                    Button(empty.link, action: link).buttonStyle(.borderedProminent)
+                    Button(empty.link, action: link).buttonStyle(.borderedProminent).seasonFilled()
                 } else {
                     Button(empty.link, action: link).buttonStyle(.bordered)
                 }

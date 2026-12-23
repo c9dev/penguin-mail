@@ -38,7 +38,7 @@ struct ManageFoldersSheet: View {
             }
             HStack {
                 Spacer()
-                Button(tr("Done")) { model.endManageFolders() }.keyboardShortcut(.defaultAction)
+                Button(tr("Done")) { model.endManageFolders() }.keyboardShortcut(.defaultAction).seasonFilled()
             }
         }
         .padding(20)

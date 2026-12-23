@@ -49,7 +49,7 @@ struct CustomizeMailboxesSheet: View {
             HStack {
                 Button(tr("Restore Defaults")) { Task { await customize.make(.restore) } }
                 Spacer()
-                Button(tr("Done")) { model.endCustomize() }.keyboardShortcut(.defaultAction)
+                Button(tr("Done")) { model.endCustomize() }.keyboardShortcut(.defaultAction).seasonFilled()
             }
         }
         .padding(20)

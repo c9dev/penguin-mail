@@ -271,7 +271,7 @@ msgstr "Buka Penguin Mail"
 #: app/src/ui/composer/mod.rs:775 app/src/ui/composer/mod.rs:1775
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:300
 #: app/src/ui/contacts/person.rs:305 app/src/ui/contacts/person.rs:308
-#: app/src/ui/thread_list.rs:649
+#: app/src/ui/thread_list.rs:651
 msgid "New Message"
 msgstr "Pesan Baru"
 
@@ -1758,8 +1758,8 @@ msgid "Time zone"
 msgstr "Zona waktu"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
-#: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:487
+#: app/src/ui/thread_list.rs:493 app/src/ui/thread_list.rs:1494
 msgid "More"
 msgstr "Lainnya"
 
@@ -2845,7 +2845,7 @@ msgstr "Lihat Foto"
 msgid "Every conversation with this person"
 msgstr "Semua percakapan dengan orang ini"
 
-#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:436
+#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:438
 msgid "New Message (C)"
 msgstr "Pesan Baru (C)"
 
@@ -5061,72 +5061,6 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "Kotak pasir masih tidak dapat dimulai"
 
-#: app/src/ui/seasonal/mod.rs:154
-msgid "Pick a conversation to read it."
-msgstr "Pilih percakapan untuk membacanya."
-
-#: app/src/ui/seasonal/mod.rs:159
-msgid "Nothing new in your inboxes."
-msgstr "Tidak ada yang baru di kotak masuk Anda."
-
-#: app/src/ui/seasonal/mod.rs:394
-msgid "Turn Off"
-msgstr "Matikan"
-
-#: app/src/ui/seasonal/prefs.rs:20 app/src/ui/seasonal/prefs.rs:42
-msgid "Seasonal Touches"
-msgstr "Sentuhan Musiman"
-
-#: app/src/ui/seasonal/prefs.rs:22
-msgid ""
-"The penguin dresses up for a few days around each holiday. Your mail and "
-"what you send never change."
-msgstr ""
-"Penguin berdandan selama beberapa hari di sekitar setiap hari raya. Email "
-"Anda dan apa yang Anda kirim tidak pernah berubah."
-
-#: app/src/ui/seasonal/prefs.rs:43
-msgid "The dressed-up penguin, the season's color and a greeting"
-msgstr "Penguin berkostum, warna musim ini, dan ucapan selamat"
-
-#: app/src/ui/seasonal/prefs.rs:48
-msgid "Use the Season's Color"
-msgstr "Gunakan Warna Musim"
-
-#: app/src/ui/seasonal/prefs.rs:49
-msgid "Off keeps your own accent color all year"
-msgstr "Jika nonaktif, warna aksen Anda sendiri dipakai sepanjang tahun"
-
-#: app/src/ui/seasonal/prefs.rs:54
-msgid "Moving Decorations"
-msgstr "Dekorasi Bergerak"
-
-#: app/src/ui/seasonal/prefs.rs:55
-msgid ""
-"Snow, confetti and lanterns. Always still when the system asks for less "
-"motion"
-msgstr ""
-"Salju, konfeti, dan lampion. Diam saat sistem meminta gerakan lebih sedikit"
-
-#: app/src/ui/seasonal/prefs.rs:64
-msgid "Holidays"
-msgstr "Hari Raya"
-
-#: app/src/ui/seasonal/prefs.rs:66
-msgid ""
-"Dates follow each year's calendar. Turn off the ones you don't celebrate."
-msgstr ""
-"Tanggal mengikuti kalender setiap tahun. Matikan hari raya yang tidak Anda "
-"rayakan."
-
-#: app/src/ui/seasonal/prefs.rs:190
-msgid "{from} to {to}"
-msgstr "{from} sampai {to}"
-
-#: app/src/ui/seasonal/prefs.rs:196
-msgid "{dates} {year}"
-msgstr "{dates} {year}"
-
 #: app/src/ui/sender_prefs.rs:25
 msgid "Addresses You Send From"
 msgstr "Alamat Pengirim Anda"
@@ -5189,7 +5123,7 @@ msgid "Mailboxes"
 msgstr "Kotak Surat"
 
 #: app/src/ui/sidebar.rs:525 app/src/ui/sidebar.rs:595
-#: app/src/ui/thread_list.rs:506
+#: app/src/ui/thread_list.rs:508
 msgid "Mail"
 msgstr "Email"
 
@@ -5748,36 +5682,32 @@ msgstr "Jika mati, warna aksen desktop atau musim tetap dipakai"
 msgid "Use the Theme's Accent"
 msgstr "Pakai Aksen Tema"
 
-#: app/src/ui/thread_list.rs:372
+#: app/src/ui/thread_list.rs:374
 msgid "No Mail"
 msgstr "Tidak Ada Email"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:392
+#: app/src/ui/thread_list.rs:394
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Cari email, misalnya from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:411
+#: app/src/ui/thread_list.rs:413
 msgid "All Inboxes"
 msgstr "Semua Kotak Masuk"
 
-#: app/src/ui/thread_list.rs:431 app/src/ui/thread_list.rs:451
+#: app/src/ui/thread_list.rs:433 app/src/ui/thread_list.rs:453
 msgid "Show Mailboxes"
 msgstr "Tampilkan Kotak Surat"
 
-#: app/src/ui/thread_list.rs:441
+#: app/src/ui/thread_list.rs:443
 msgid "Search (/)"
 msgstr "Cari (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:450
+#: app/src/ui/thread_list.rs:452
 msgid "Search mail"
 msgstr "Cari email"
-
-#: app/src/ui/thread_list.rs:997 app/src/ui/window/searching.rs:125
-msgid "Inbox Zero"
-msgstr "Kotak Masuk Kosong"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
@@ -8787,6 +8717,10 @@ msgstr "%a, %-d %b %Y"
 msgid "%a %-d"
 msgstr "%a %-d"
 
+#: client/src/booking_words.rs:89
+msgid "{from} to {to}"
+msgstr "{from} sampai {to}"
+
 #: client/src/booking_words.rs:109
 msgid "{count} night"
 msgid_plural "{count} nights"
@@ -10599,6 +10533,10 @@ msgid ""
 msgstr ""
 "Matikan kontak untuk {account}? Kontaknya dihapus dari komputer ini; server "
 "tetap menyimpannya."
+
+#: client/src/contacts/lists.rs:682
+msgid "Turn Off"
+msgstr "Matikan"
 
 #: client/src/contacts/ops.rs:221
 msgid "Grant contacts permission in Preferences, then try again."
@@ -13301,7 +13239,11 @@ msgstr "Tidak dapat meminta gpg: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpgsm: {reason}"
 
-#: client/src/preferences/search.rs:110
+#: client/src/preferences/search.rs:90
+msgid "Holidays"
+msgstr "Hari Raya"
+
+#: client/src/preferences/search.rs:111
 msgid "Rules"
 msgstr "Aturan"
 
@@ -15136,81 +15078,139 @@ msgstr "Kepada {person}"
 msgid "In {label}"
 msgstr "Di {label}"
 
-#: client/src/seasonal.rs:170
+#: client/src/seasonal.rs:176
 msgid "Christmas"
 msgstr "Natal"
 
-#: client/src/seasonal.rs:171
+#: client/src/seasonal.rs:177
 msgid "New Year"
 msgstr "Tahun Baru"
 
-#: client/src/seasonal.rs:172
+#: client/src/seasonal.rs:178
 msgid "Lunar New Year"
 msgstr "Tahun Baru Imlek"
 
-#: client/src/seasonal.rs:173
+#: client/src/seasonal.rs:179
 msgid "Valentine's Day"
 msgstr "Hari Valentine"
 
-#: client/src/seasonal.rs:174
+#: client/src/seasonal.rs:180
 msgid "Easter"
 msgstr "Paskah"
 
-#: client/src/seasonal.rs:175
+#: client/src/seasonal.rs:181
 msgid "Halloween"
 msgstr "Halloween"
 
-#: client/src/seasonal.rs:182
+#: client/src/seasonal.rs:188
 msgid "Merry Christmas"
 msgstr "Selamat Natal"
 
-#: client/src/seasonal.rs:183
+#: client/src/seasonal.rs:189
 msgid "Happy New Year"
 msgstr "Selamat Tahun Baru"
 
-#: client/src/seasonal.rs:184
+#: client/src/seasonal.rs:190
 msgid "Happy Lunar New Year"
 msgstr "Selamat Tahun Baru Imlek"
 
-#: client/src/seasonal.rs:185
+#: client/src/seasonal.rs:191
 msgid "Happy Valentine's Day"
 msgstr "Selamat Hari Valentine"
 
-#: client/src/seasonal.rs:186
+#: client/src/seasonal.rs:192
 msgid "Happy Easter"
 msgstr "Selamat Paskah"
 
-#: client/src/seasonal.rs:187
+#: client/src/seasonal.rs:193
 msgid "Happy Halloween"
 msgstr "Selamat Halloween"
 
-#: client/src/seasonal.rs:194
+#: client/src/seasonal.rs:200
 msgid "All caught up for Christmas"
 msgstr "Semua sudah terbaca untuk Natal"
 
-#: client/src/seasonal.rs:195
+#: client/src/seasonal.rs:201
 msgid "A clean start for the new year"
 msgstr "Awal yang bersih untuk tahun baru"
 
-#: client/src/seasonal.rs:196
+#: client/src/seasonal.rs:202
 msgid "All caught up. Good fortune!"
 msgstr "Semua sudah terbaca. Semoga beruntung!"
 
-#: client/src/seasonal.rs:197
+#: client/src/seasonal.rs:203
 msgid "All caught up. Go see someone you love"
 msgstr "Semua sudah terbaca. Temui orang yang Anda sayangi"
 
-#: client/src/seasonal.rs:198
+#: client/src/seasonal.rs:204
 msgid "All caught up. Go find some eggs"
 msgstr "Semua sudah terbaca. Cari telur Paskah"
 
-#: client/src/seasonal.rs:199
+#: client/src/seasonal.rs:205
 msgid "All caught up. Nothing scary in here"
 msgstr "Semua sudah terbaca. Tidak ada yang menakutkan di sini"
 
-#: client/src/seasonal.rs:207
+#: client/src/seasonal.rs:213
 msgid "{greeting} from Penguin Mail"
 msgstr "{greeting} dari Penguin Mail"
+
+#: client/src/seasonal/look.rs:89
+msgid "Pick a conversation to read it."
+msgstr "Pilih percakapan untuk membacanya."
+
+#: client/src/seasonal/look.rs:93
+msgid "Nothing new in your inboxes."
+msgstr "Tidak ada yang baru di kotak masuk Anda."
+
+#: client/src/seasonal/look.rs:102
+msgid "Inbox Zero"
+msgstr "Kotak Masuk Kosong"
+
+#: client/src/seasonal/look.rs:127 client/src/seasonal/look.rs:134
+msgid "Seasonal Touches"
+msgstr "Sentuhan Musiman"
+
+#: client/src/seasonal/look.rs:129
+msgid ""
+"The penguin dresses up for a few days around each holiday. Your mail and "
+"what you send never change."
+msgstr ""
+"Penguin berdandan selama beberapa hari di sekitar setiap hari raya. Email "
+"Anda dan apa yang Anda kirim tidak pernah berubah."
+
+#: client/src/seasonal/look.rs:135
+msgid "The dressed-up penguin, the season's color and a greeting"
+msgstr "Penguin berkostum, warna musim ini, dan ucapan selamat"
+
+#: client/src/seasonal/look.rs:141
+msgid "Use the Season's Color"
+msgstr "Gunakan Warna Musim"
+
+#: client/src/seasonal/look.rs:142
+msgid "Off keeps your own accent color all year"
+msgstr "Jika nonaktif, warna aksen Anda sendiri dipakai sepanjang tahun"
+
+#: client/src/seasonal/look.rs:148
+msgid "Moving Decorations"
+msgstr "Dekorasi Bergerak"
+
+#: client/src/seasonal/look.rs:150
+msgid ""
+"Snow, confetti and lanterns. Always still when the system asks for less "
+"motion"
+msgstr ""
+"Salju, konfeti, dan lampion. Diam saat sistem meminta gerakan lebih sedikit"
+
+#: client/src/seasonal/look.rs:183
+msgid ""
+"Dates follow each year's calendar. Turn off the ones you don't celebrate."
+msgstr ""
+"Tanggal mengikuti kalender setiap tahun. Matikan hari raya yang tidak Anda "
+"rayakan."
+
+#: client/src/seasonal/look.rs:233
+msgid "{dates} {year}"
+msgstr "{dates} {year}"
 
 #: client/src/security_words.rs:26
 msgid "Sender checks passed"
@@ -16590,7 +16590,7 @@ msgstr "“{name}” dibuat"
 msgid "Show in Contacts"
 msgstr "Tampilkan kontak"
 
-#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
 #, fuzzy
 msgid "Add Shared Mailbox…"
 msgstr "Tambahkan Kotak Surat Bersama"

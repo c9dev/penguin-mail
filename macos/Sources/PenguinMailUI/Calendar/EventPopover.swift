@@ -7,6 +7,7 @@ import SwiftUI
 /// and where the focus starts; this draws them and hands back what was
 /// pressed.
 struct EventPopoverView: View {
+    @Environment(\.accent) private var accent
     @Bindable var model: EventPopover
     @FocusState private var focus: Field?
     @State private var customTime = Date()
@@ -17,7 +18,7 @@ struct EventPopoverView: View {
     }
 
     private var details: EventDetailsData { model.details }
-    private var tint: Color { details.color.isEmpty ? .accentColor : Color(hex: details.color) }
+    private var tint: Color { details.color.isEmpty ? accent : Color(hex: details.color) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -66,7 +67,7 @@ struct EventPopoverView: View {
                 } label: {
                     Label(join.title, systemImage: "video")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).seasonFilled()
                 .focused($focus, equals: .join)
                 .accessibilityLabel(join.spoken)
             }
@@ -226,7 +227,7 @@ struct EventPopoverView: View {
     private func answerButton(_ button: EventAnswerData, first: Bool) -> some View {
         let press: () -> Void = { Task { await model.answer(button.kind) } }
         if button.filled {
-            Button(button.title, action: press).buttonStyle(.borderedProminent)
+            Button(button.title, action: press).buttonStyle(.borderedProminent).seasonFilled()
                 .focused($focus, equals: .answer)
                 .accessibilityLabel(button.spoken)
         } else {
@@ -253,7 +254,7 @@ struct EventPopoverView: View {
                     customizing = false
                     Task { await model.propose(at: Int64(customTime.timeIntervalSince1970 * 1000)) }
                 }
-                .keyboardShortcut(.defaultAction)
+                .keyboardShortcut(.defaultAction).seasonFilled()
             }
             .padding(12)
         }

@@ -22,8 +22,8 @@ extension View {
     }
 
     /// Puts the switch into the title bar of the window this view is in.
-    func titlebarSwitch(_ spaces: Spaces, _ place: TitlebarSwitch) -> some View {
-        background(TitlebarSwitchHost(spaces: spaces, place: place))
+    func titlebarSwitch(_ spaces: Spaces, _ season: SeasonModel, _ place: TitlebarSwitch) -> some View {
+        background(TitlebarSwitchHost(spaces: spaces, season: season, place: place))
     }
 }
 
@@ -44,14 +44,27 @@ private struct SpaceSwitchPlace: ViewModifier {
     }
 }
 
+/// The switch in the season's color. The title bar holds it outside the
+/// window's own views, so it hears of the season itself.
+private struct SeasonedSwitch: View {
+    let spaces: Spaces
+    let season: SeasonModel
+
+    var body: some View {
+        SpaceSwitchView(spaces: spaces).modifier(SeasonColor(accent: season.dress?.accent))
+    }
+}
+
 /// An empty view that adds the switch to its window's title bar.
 private struct TitlebarSwitchHost: NSViewRepresentable {
     let spaces: Spaces
+    let season: SeasonModel
     let place: TitlebarSwitch
 
     func makeNSView(context: Context) -> HostView {
         let view = HostView()
         view.spaces = spaces
+        view.season = season
         view.place = place
         return view
     }
@@ -68,6 +81,7 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
     @MainActor
     final class HostView: NSView {
         var spaces: Spaces?
+        var season: SeasonModel?
         var place: TitlebarSwitch?
         /// The switch is turned on in the settings.
         var wanted = false { didSet { update() } }
@@ -86,8 +100,8 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
             observers = []
             switchView?.removeFromSuperview()
             switchView = nil
-            guard let window, let spaces else { return }
-            let hosting = NSHostingView(rootView: AnyView(SpaceSwitchView(spaces: spaces)))
+            guard let window, let spaces, let season else { return }
+            let hosting = NSHostingView(rootView: AnyView(SeasonedSwitch(spaces: spaces, season: season)))
             hosting.frame.size = Self.size
             hosting.autoresizingMask = [.minYMargin, .maxYMargin]
             // The superview of the window buttons is the title bar's own view.

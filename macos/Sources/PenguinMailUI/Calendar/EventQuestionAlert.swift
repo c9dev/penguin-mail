@@ -57,7 +57,7 @@ struct EventQuestionSheet: View {
         case .suggested:
             Button(response.title, action: press)
                 .keyboardShortcut(response.id == question.defaultResponse ? .defaultAction : nil)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).seasonFilled()
         case .plain:
             Button(response.title, action: press)
                 .keyboardShortcut(response.id == question.defaultResponse ? .defaultAction : nil)

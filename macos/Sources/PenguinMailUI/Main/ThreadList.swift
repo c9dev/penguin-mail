@@ -43,9 +43,15 @@ struct ThreadList: View {
                 ProgressView(tr("Loading…"))
             case .loaded where model.rows.isEmpty:
                 if let empty = model.header?.empty {
+                    if empty.inbox, let dress = model.season.dress {
+                        SeasonPage(
+                            dress: dress, words: dress.zero, title: .title3.weight(.heavy),
+                            bursts: model.season.bursts, takeBurst: { model.season.takeBurst() })
+                    } else {
                     ContentUnavailableView(
                         empty.title, systemImage: ListSymbols.symbol(forEmpty: empty.icon),
                         description: empty.description.isEmpty ? nil : Text(empty.description))
+                    }
                 }
             case .failed(let reason):
                 VStack {

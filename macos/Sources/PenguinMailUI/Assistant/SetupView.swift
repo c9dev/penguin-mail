@@ -15,7 +15,7 @@ struct SetupView: View {
             Text(words.setupBody)
         } actions: {
             Button(words.setupButton) { model.openSettings?() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).seasonFilled()
         }
     }
 }

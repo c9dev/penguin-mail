@@ -89,7 +89,7 @@ struct RepeatSheet: View {
                     editor.custom = page
                     editor.doneCustom()
                 }
-                .keyboardShortcut(.defaultAction)
+                .keyboardShortcut(.defaultAction).seasonFilled()
             }
             .padding(12)
         }

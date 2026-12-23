@@ -22,7 +22,7 @@ struct PhotoCropSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Button(tr("Use Photo")) { form.usePhoto() }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).seasonFilled()
             }
         }
         .padding(20)

@@ -279,7 +279,7 @@ msgstr "Открыть Penguin Mail"
 #: app/src/ui/composer/mod.rs:775 app/src/ui/composer/mod.rs:1775
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:300
 #: app/src/ui/contacts/person.rs:305 app/src/ui/contacts/person.rs:308
-#: app/src/ui/thread_list.rs:649
+#: app/src/ui/thread_list.rs:651
 msgid "New Message"
 msgstr "Новое сообщение"
 
@@ -1776,8 +1776,8 @@ msgid "Time zone"
 msgstr "Часовой пояс"
 
 #: app/src/ui/calendar/editor.rs:2135 app/src/ui/composer/mod.rs:478
-#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:485
-#: app/src/ui/thread_list.rs:491 app/src/ui/thread_list.rs:1492
+#: app/src/ui/rules/run.rs:70 app/src/ui/thread_list.rs:487
+#: app/src/ui/thread_list.rs:493 app/src/ui/thread_list.rs:1494
 msgid "More"
 msgstr "Ещё"
 
@@ -2866,7 +2866,7 @@ msgstr "Посмотреть фото"
 msgid "Every conversation with this person"
 msgstr "Вся переписка с этим человеком"
 
-#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:436
+#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:438
 msgid "New Message (C)"
 msgstr "Новое сообщение (C)"
 
@@ -5097,72 +5097,6 @@ msgstr ""
 msgid "The sandbox still cannot start"
 msgstr "Песочница всё ещё не запускается"
 
-#: app/src/ui/seasonal/mod.rs:154
-msgid "Pick a conversation to read it."
-msgstr "Выберите беседу, чтобы прочитать её."
-
-#: app/src/ui/seasonal/mod.rs:159
-msgid "Nothing new in your inboxes."
-msgstr "В ваших входящих нет ничего нового."
-
-#: app/src/ui/seasonal/mod.rs:394
-msgid "Turn Off"
-msgstr "Отключить"
-
-#: app/src/ui/seasonal/prefs.rs:20 app/src/ui/seasonal/prefs.rs:42
-msgid "Seasonal Touches"
-msgstr "Сезонные штрихи"
-
-#: app/src/ui/seasonal/prefs.rs:22
-msgid ""
-"The penguin dresses up for a few days around each holiday. Your mail and "
-"what you send never change."
-msgstr ""
-"Несколько дней вокруг каждого праздника пингвин наряжается. Ваша почта и то, "
-"что вы отправляете, не меняются."
-
-#: app/src/ui/seasonal/prefs.rs:43
-msgid "The dressed-up penguin, the season's color and a greeting"
-msgstr "Наряженный пингвин, цвет сезона и поздравление"
-
-#: app/src/ui/seasonal/prefs.rs:48
-msgid "Use the Season's Color"
-msgstr "Использовать цвет сезона"
-
-#: app/src/ui/seasonal/prefs.rs:49
-msgid "Off keeps your own accent color all year"
-msgstr "Если выключено, весь год используется ваш собственный цвет акцента"
-
-#: app/src/ui/seasonal/prefs.rs:54
-msgid "Moving Decorations"
-msgstr "Движущиеся украшения"
-
-#: app/src/ui/seasonal/prefs.rs:55
-msgid ""
-"Snow, confetti and lanterns. Always still when the system asks for less "
-"motion"
-msgstr ""
-"Снег, конфетти и фонарики. Замирают, когда система просит меньше движения"
-
-#: app/src/ui/seasonal/prefs.rs:64
-msgid "Holidays"
-msgstr "Праздники"
-
-#: app/src/ui/seasonal/prefs.rs:66
-msgid ""
-"Dates follow each year's calendar. Turn off the ones you don't celebrate."
-msgstr ""
-"Даты следуют календарю каждого года. Отключите праздники, которые вы не "
-"отмечаете."
-
-#: app/src/ui/seasonal/prefs.rs:190
-msgid "{from} to {to}"
-msgstr "с {from} по {to}"
-
-#: app/src/ui/seasonal/prefs.rs:196
-msgid "{dates} {year}"
-msgstr "{dates} {year}"
-
 #: app/src/ui/sender_prefs.rs:25
 msgid "Addresses You Send From"
 msgstr "Адреса отправки"
@@ -5225,7 +5159,7 @@ msgid "Mailboxes"
 msgstr "Почта"
 
 #: app/src/ui/sidebar.rs:525 app/src/ui/sidebar.rs:595
-#: app/src/ui/thread_list.rs:506
+#: app/src/ui/thread_list.rs:508
 msgid "Mail"
 msgstr "Почта"
 
@@ -5788,36 +5722,32 @@ msgstr "Если выключено, остаётся акцентный цве�
 msgid "Use the Theme's Accent"
 msgstr "Использовать акцент темы"
 
-#: app/src/ui/thread_list.rs:372
+#: app/src/ui/thread_list.rs:374
 msgid "No Mail"
 msgstr "Нет писем"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:392
+#: app/src/ui/thread_list.rs:394
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Поиск писем, например from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:411
+#: app/src/ui/thread_list.rs:413
 msgid "All Inboxes"
 msgstr "Все входящие"
 
-#: app/src/ui/thread_list.rs:431 app/src/ui/thread_list.rs:451
+#: app/src/ui/thread_list.rs:433 app/src/ui/thread_list.rs:453
 msgid "Show Mailboxes"
 msgstr "Показать почтовые ящики"
 
-#: app/src/ui/thread_list.rs:441
+#: app/src/ui/thread_list.rs:443
 msgid "Search (/)"
 msgstr "Поиск (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:450
+#: app/src/ui/thread_list.rs:452
 msgid "Search mail"
 msgstr "Поиск писем"
-
-#: app/src/ui/thread_list.rs:997 app/src/ui/window/searching.rs:125
-msgid "Inbox Zero"
-msgstr "Входящие пусты"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
@@ -8863,6 +8793,10 @@ msgstr "%a, %-d %b %Y"
 msgid "%a %-d"
 msgstr "%a %-d"
 
+#: client/src/booking_words.rs:89
+msgid "{from} to {to}"
+msgstr "с {from} по {to}"
+
 #: client/src/booking_words.rs:109
 msgid "{count} night"
 msgid_plural "{count} nights"
@@ -10712,6 +10646,10 @@ msgid ""
 msgstr ""
 "Отключить контакты для {account}? Они будут удалены с этого компьютера; "
 "сервер их сохранит."
+
+#: client/src/contacts/lists.rs:682
+msgid "Turn Off"
+msgstr "Отключить"
 
 #: client/src/contacts/ops.rs:221
 msgid "Grant contacts permission in Preferences, then try again."
@@ -13450,7 +13388,11 @@ msgstr "Не удалось обратиться к gpg: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Не удалось обратиться к gpgsm: {reason}"
 
-#: client/src/preferences/search.rs:110
+#: client/src/preferences/search.rs:90
+msgid "Holidays"
+msgstr "Праздники"
+
+#: client/src/preferences/search.rs:111
 msgid "Rules"
 msgstr "Правила"
 
@@ -15315,81 +15257,139 @@ msgstr "Кому: {person}"
 msgid "In {label}"
 msgstr "В {label}"
 
-#: client/src/seasonal.rs:170
+#: client/src/seasonal.rs:176
 msgid "Christmas"
 msgstr "Рождество"
 
-#: client/src/seasonal.rs:171
+#: client/src/seasonal.rs:177
 msgid "New Year"
 msgstr "Новый год"
 
-#: client/src/seasonal.rs:172
+#: client/src/seasonal.rs:178
 msgid "Lunar New Year"
 msgstr "Лунный Новый год"
 
-#: client/src/seasonal.rs:173
+#: client/src/seasonal.rs:179
 msgid "Valentine's Day"
 msgstr "День святого Валентина"
 
-#: client/src/seasonal.rs:174
+#: client/src/seasonal.rs:180
 msgid "Easter"
 msgstr "Пасха"
 
-#: client/src/seasonal.rs:175
+#: client/src/seasonal.rs:181
 msgid "Halloween"
 msgstr "Хэллоуин"
 
-#: client/src/seasonal.rs:182
+#: client/src/seasonal.rs:188
 msgid "Merry Christmas"
 msgstr "С Рождеством"
 
-#: client/src/seasonal.rs:183
+#: client/src/seasonal.rs:189
 msgid "Happy New Year"
 msgstr "С Новым годом"
 
-#: client/src/seasonal.rs:184
+#: client/src/seasonal.rs:190
 msgid "Happy Lunar New Year"
 msgstr "С Лунным Новым годом"
 
-#: client/src/seasonal.rs:185
+#: client/src/seasonal.rs:191
 msgid "Happy Valentine's Day"
 msgstr "С Днём святого Валентина"
 
-#: client/src/seasonal.rs:186
+#: client/src/seasonal.rs:192
 msgid "Happy Easter"
 msgstr "Со Светлой Пасхой"
 
-#: client/src/seasonal.rs:187
+#: client/src/seasonal.rs:193
 msgid "Happy Halloween"
 msgstr "Весёлого Хэллоуина"
 
-#: client/src/seasonal.rs:194
+#: client/src/seasonal.rs:200
 msgid "All caught up for Christmas"
 msgstr "Всё прочитано к Рождеству"
 
-#: client/src/seasonal.rs:195
+#: client/src/seasonal.rs:201
 msgid "A clean start for the new year"
 msgstr "Чистый лист для нового года"
 
-#: client/src/seasonal.rs:196
+#: client/src/seasonal.rs:202
 msgid "All caught up. Good fortune!"
 msgstr "Всё прочитано. Удачи!"
 
-#: client/src/seasonal.rs:197
+#: client/src/seasonal.rs:203
 msgid "All caught up. Go see someone you love"
 msgstr "Всё прочитано. Навестите тех, кого любите"
 
-#: client/src/seasonal.rs:198
+#: client/src/seasonal.rs:204
 msgid "All caught up. Go find some eggs"
 msgstr "Всё прочитано. Отправляйтесь искать яйца"
 
-#: client/src/seasonal.rs:199
+#: client/src/seasonal.rs:205
 msgid "All caught up. Nothing scary in here"
 msgstr "Всё прочитано. Ничего страшного здесь нет"
 
-#: client/src/seasonal.rs:207
+#: client/src/seasonal.rs:213
 msgid "{greeting} from Penguin Mail"
 msgstr "{greeting} от Penguin Mail"
+
+#: client/src/seasonal/look.rs:89
+msgid "Pick a conversation to read it."
+msgstr "Выберите беседу, чтобы прочитать её."
+
+#: client/src/seasonal/look.rs:93
+msgid "Nothing new in your inboxes."
+msgstr "В ваших входящих нет ничего нового."
+
+#: client/src/seasonal/look.rs:102
+msgid "Inbox Zero"
+msgstr "Входящие пусты"
+
+#: client/src/seasonal/look.rs:127 client/src/seasonal/look.rs:134
+msgid "Seasonal Touches"
+msgstr "Сезонные штрихи"
+
+#: client/src/seasonal/look.rs:129
+msgid ""
+"The penguin dresses up for a few days around each holiday. Your mail and "
+"what you send never change."
+msgstr ""
+"Несколько дней вокруг каждого праздника пингвин наряжается. Ваша почта и то, "
+"что вы отправляете, не меняются."
+
+#: client/src/seasonal/look.rs:135
+msgid "The dressed-up penguin, the season's color and a greeting"
+msgstr "Наряженный пингвин, цвет сезона и поздравление"
+
+#: client/src/seasonal/look.rs:141
+msgid "Use the Season's Color"
+msgstr "Использовать цвет сезона"
+
+#: client/src/seasonal/look.rs:142
+msgid "Off keeps your own accent color all year"
+msgstr "Если выключено, весь год используется ваш собственный цвет акцента"
+
+#: client/src/seasonal/look.rs:148
+msgid "Moving Decorations"
+msgstr "Движущиеся украшения"
+
+#: client/src/seasonal/look.rs:150
+msgid ""
+"Snow, confetti and lanterns. Always still when the system asks for less "
+"motion"
+msgstr ""
+"Снег, конфетти и фонарики. Замирают, когда система просит меньше движения"
+
+#: client/src/seasonal/look.rs:183
+msgid ""
+"Dates follow each year's calendar. Turn off the ones you don't celebrate."
+msgstr ""
+"Даты следуют календарю каждого года. Отключите праздники, которые вы не "
+"отмечаете."
+
+#: client/src/seasonal/look.rs:233
+msgid "{dates} {year}"
+msgstr "{dates} {year}"
 
 #: client/src/security_words.rs:26
 msgid "Sender checks passed"
@@ -16777,7 +16777,7 @@ msgstr "Создано: «{name}»"
 msgid "Show in Contacts"
 msgstr "Показать контакты"
 
-#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:71
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
 #, fuzzy
 msgid "Add Shared Mailbox…"
 msgstr "Добавить общий почтовый ящик"

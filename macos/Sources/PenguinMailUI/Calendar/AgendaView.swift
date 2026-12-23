@@ -6,11 +6,12 @@ import SwiftUI
 /// color, the time, the title and Rust's second line. The dot is a ring
 /// while the invitation is unanswered and faded when declined.
 struct AgendaRowView: View {
+    @Environment(\.accent) private var accent
     let row: AgendaRowData
     let open: (EventSpotData) -> Void
 
     private var tint: Color {
-        row.block.color.isEmpty ? .accentColor : Color(hex: row.block.color)
+        row.block.color.isEmpty ? accent : Color(hex: row.block.color)
     }
     private var struck: Bool { row.block.state == .declined || row.block.state == .canceled }
 

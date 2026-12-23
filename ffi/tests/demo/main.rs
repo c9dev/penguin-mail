@@ -49,6 +49,7 @@ mod queued;
 mod recipients;
 mod reminders;
 mod rules;
+mod seasonal;
 mod settings;
 mod setup;
 mod setup_jmap;

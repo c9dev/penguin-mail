@@ -30,6 +30,7 @@ pub enum Heard {
         header: ListHeader,
     },
     Loading,
+    Emptied,
     Failed {
         reason: String,
     },
@@ -58,6 +59,9 @@ impl ListSink for Recorder {
     }
     fn loading(&self) {
         let _ = self.0.try_send(Heard::Loading);
+    }
+    fn emptied(&self) {
+        let _ = self.0.try_send(Heard::Emptied);
     }
     fn failed(&self, reason: String) {
         let _ = self.0.try_send(Heard::Failed { reason });
@@ -114,7 +118,7 @@ impl Shown {
             Heard::SetRows { rows, .. } | Heard::Replace { rows } => self.rows = rows.clone(),
             Heard::Append { rows } => self.rows.extend(rows.iter().cloned()),
             Heard::DropRows { gone, .. } => self.rows.retain(|row| !gone.contains(&key(row))),
-            Heard::Header { .. } => {}
+            Heard::Header { .. } | Heard::Emptied => {}
             Heard::Loading => self.rows.clear(),
             Heard::Failed { reason } => panic!("listing failed: {reason}"),
             Heard::Showing { .. } => {}

@@ -156,6 +156,8 @@ public final class MainModel {
     public let contacts: ContactsModel
     /// The next event, under the mailboxes.
     public let next: NextEventModel
+    /// The holiday dressing the window.
+    public let season: SeasonModel
     /// What Rust tells the window of changes to events: the question, the
     /// Undo offer, a change the provider turned down.
     public let eventChanges: CalendarChanges
@@ -326,6 +328,7 @@ public final class MainModel {
     /// nothing on screen.
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var dayTask: Task<Void, Never>?
+    @ObservationIgnored private var greetTask: Task<Void, Never>?
     /// The sidebar's naming and removal sheets.
     public let accountSheets: AccountSheets
     private var list: ListHandle?
@@ -369,6 +372,7 @@ public final class MainModel {
         contacts = ContactsModel(mail: mail)
         eventChanges = CalendarChanges(mail: mail)
         next = NextEventModel(mail: mail)
+        season = SeasonModel(mail: mail)
         menus = SidebarMenus(mail: mail)
         organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
@@ -529,6 +533,8 @@ public final class MainModel {
         eventChanges.start()
         next.start()
         Task { await next.refresh() }
+        season.start()
+        Task { await season.refresh() }
         menus.reopen()
         organize.reopen()
         if list == nil {
@@ -564,6 +570,8 @@ public final class MainModel {
                 for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
                     self?.list?.dayChanged()
                     self?.calendar.dayChanged()
+                    await self?.season.refresh()
+                    self?.greetSeason()
                 }
             }
         }
@@ -572,6 +580,26 @@ public final class MainModel {
             select(mailbox: .unified(standard: .inbox))
         }
         await sayBrokenSettings()
+        greetSeason()
+    }
+
+    /// Says the greeting a holiday still owes, once the window has settled
+    /// and nothing else is being said. Turn Off switches Seasonal Touches
+    /// off. Rust counts the greeting as shown when it is asked for.
+    func greetSeason(after wait: Duration = .milliseconds(900)) {
+        greetTask?.cancel()
+        greetTask = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled, let self, !self.closed else { return }
+            } while self?.toast != nil
+            guard let self, let greeting = await season.greeting(), !closed else { return }
+            say(
+                greeting.line,
+                button: ToastButton(title: greeting.button, holiday: greeting.holiday) { [weak self] in
+                    self?.season.turnOff()
+                })
+        }
     }
 
     /// Shows the conversation `key`, as a notification asks, in the
@@ -598,6 +626,9 @@ public final class MainModel {
         menus.close()
         eventChanges.stop()
         next.stop()
+        season.stop()
+        greetTask?.cancel()
+        greetTask = nil
         calendar.close()
         contacts.close()
         listTask?.cancel()
@@ -906,6 +937,8 @@ public final class MainModel {
             refreshCommands()
         case .loading:
             listState = .loading
+        case .emptied:
+            season.emptied()
         case .failed(let reason):
             listState = .failed(reason)
         case .showing(let key):
@@ -1071,11 +1104,18 @@ public final class MainModel {
         /// holds until the person acts, such as a restart a new language
         /// waits for.
         public let lasting: Bool
+        /// The holiday whose hatted mark stands before the line of a
+        /// season's greeting.
+        public let holiday: HolidayKind?
         public let action: () -> Void
 
-        public init(title: String, lasting: Bool = false, action: @escaping () -> Void) {
+        public init(
+            title: String, lasting: Bool = false, holiday: HolidayKind? = nil,
+            action: @escaping () -> Void
+        ) {
             self.title = title
             self.lasting = lasting
+            self.holiday = holiday
             self.action = action
         }
     }
@@ -1383,6 +1423,7 @@ enum ListEvent: Sendable {
     case dropRows([ThreadKey], next: ThreadKey?)
     case header(ListHeader)
     case loading
+    case emptied
     case failed(String)
     case showing(MailboxKey)
 }
@@ -1409,6 +1450,7 @@ final class ListBridge: ListSink {
     func dropRows(gone: [ThreadKey], next: ThreadKey?) { events.yield(.dropRows(gone, next: next)) }
     func header(header: ListHeader) { events.yield(.header(header)) }
     func loading() { events.yield(.loading) }
+    func emptied() { events.yield(.emptied) }
     func failed(reason: String) { events.yield(.failed(reason)) }
     func showing(mailbox: MailboxKey) { events.yield(.showing(mailbox)) }
 }

@@ -27,6 +27,7 @@ enum MonthLayout {
 /// A day's number opens that day; an event that runs over days is one bar
 /// that carries on across the weeks; a day with more than fits says "N more".
 struct MonthView: View {
+    @Environment(\.accent) private var accent
     let page: CalendarPageData
     let metrics: CalendarMetricsData
     let model: CalendarModel
@@ -117,7 +118,7 @@ struct MonthView: View {
                                 day.today ? Color.white : (day.inMonth ? Color.primary : Color.secondary)
                             )
                             .padding(.horizontal, 6)
-                            .background(day.today ? Color.accentColor : .clear, in: Capsule())
+                            .background(day.today ? accent : .clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(day.spoken)
@@ -142,6 +143,7 @@ struct MonthView: View {
 /// color when it runs over days (square where it carries on past a week's
 /// edge), a dot, the title and the start time when it does not.
 struct MonthChip: View {
+    @Environment(\.accent) private var accent
     let bar: MonthBarData
     let model: CalendarModel
     let open: (EventSpotData) -> Void
@@ -150,7 +152,7 @@ struct MonthChip: View {
     @State private var travel: CGSize?
 
     private var block: EventBlockData { bar.block }
-    private var tint: Color { block.color.isEmpty ? .accentColor : Color(hex: block.color) }
+    private var tint: Color { block.color.isEmpty ? accent : Color(hex: block.color) }
     private var struck: Bool { block.state == .declined || block.state == .canceled }
 
     var body: some View {

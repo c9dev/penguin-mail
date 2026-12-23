@@ -60,7 +60,7 @@ struct ContactStatus: View {
                 .multilineTextAlignment(.center)
             if let account = status.turnOn {
                 Button(tr("Turn On")) { Task { await model.turnOn(account) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).seasonFilled()
                     .padding(.top, 4)
             }
         }

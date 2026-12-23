@@ -47,6 +47,7 @@ struct MiniMonthView: View {
 }
 
 struct MiniDayView: View {
+    @Environment(\.accent) private var accent
     let day: MiniDayData
     let pick: (String) -> Void
     let column: Int
@@ -60,16 +61,16 @@ struct MiniDayView: View {
                     .font(.caption.weight(day.today ? .bold : .regular))
                     .foregroundStyle(day.today ? Color.white : (day.inMonth ? Color.primary : Color.secondary))
                     .frame(width: 22, height: 22)
-                    .background(day.today ? Color.accentColor : .clear, in: Circle())
+                    .background(day.today ? accent : .clear, in: Circle())
                     .overlay {
                         if day.picked && !day.today {
-                            Circle().strokeBorder(Color.accentColor, lineWidth: 1.5)
+                            Circle().strokeBorder(accent, lineWidth: 1.5)
                         }
                     }
                 Circle().fill(day.busy ? Color.secondary : .clear).frame(width: 3, height: 3)
             }
             .frame(maxWidth: .infinity)
-            .background(day.inView ? Color.accentColor.opacity(0.12) : .clear)
+            .background(day.inView ? accent.opacity(0.12) : .clear)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(day.spoken)

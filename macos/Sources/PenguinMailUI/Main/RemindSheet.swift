@@ -24,7 +24,7 @@ struct RemindSheet: View {
                 DatePicker(tr("Custom…"), selection: $custom, in: Date()...)
                     .datePickerStyle(.graphical)
                 Button(tr("Remind Me")) { remind(custom) }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(working)
             } else {
                 Button(tr("Custom…")) { choosingCustom = true }

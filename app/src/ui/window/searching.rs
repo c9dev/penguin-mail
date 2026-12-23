@@ -10,7 +10,6 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Target, ThreadSummary};
 use mailrs_sync::{Listing, Loaded, Scope, View};
 
@@ -122,7 +121,7 @@ impl Pane for ListPane {
         let mut listing = listing;
         if win.core.demo
             && let Ok(hook) = std::env::var("MAILRS_DEMO_EMPTY_INBOX")
-            && listing.empty.title == gettext("Inbox Zero")
+            && mailrs_client::seasonal::look::is_inbox_zero(&listing.empty.title)
         {
             // "later" shows the mail first and empties the list five
             // seconds on, as archiving the last of it would; the lists

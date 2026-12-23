@@ -48,6 +48,7 @@ mod queued;
 mod recipients;
 mod relay;
 mod rules;
+mod seasonal;
 mod settings;
 mod setup;
 mod shared;
@@ -201,6 +202,12 @@ pub use rules::{
     BannerData, RuleFormData, RuleFormInput, RuleFromData, RuleLabelData, RuleRowData, RuleSaved,
     RuleSourceData, RulesHandle, RulesLoad, RulesPageData, RunCheck, RunOutcome, RunRowData,
 };
+pub use seasonal::{
+    HolidayKind, HolidayTileData, HolidaysData, SeasonAccentData, SeasonClip, SeasonCornerData,
+    SeasonData, SeasonFrame, SeasonGreetingData, SeasonMatrix, SeasonRect, SeasonScene,
+    SeasonSheet, SeasonStep, SeasonWordsData, season_corner, season_corner_sunk, season_icon,
+    season_scene,
+};
 #[cfg(feature = "fake")]
 pub use settings::SettingsHold;
 pub use settings::{
@@ -290,6 +297,7 @@ impl PenguinMail {
         listener: Arc<dyn EngineListener>,
     ) -> Result<Arc<PenguinMail>, FfiError> {
         bind_language();
+        mailrs_client::seasonal::look::init(demo);
         // A new owner starts on mail, whatever the last one was showing.
         calendar::start_on_mail();
         let owner = Owner::own_thread(demo, Arc::clone(&listener))?;

@@ -15,25 +15,14 @@ use adw::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, gio, glib, graphene, gsk};
 use mailrs_client::seasonal::Holiday;
-
-use super::anim::Pose;
-use super::art::{Art, Group, Look, Node, RawScene, Rect};
+use mailrs_client::seasonal::anim::Pose;
+use mailrs_client::seasonal::art::{
+    self, Group, Look, Node, Painter, Rect, Sheet, Sketch, sheet, walk,
+};
+use mailrs_client::seasonal::play::{SETTLE_SECONDS, bursting, fade, moves, settled};
 
 /// How long art stays drawn after its widget leaves the screen.
 const KEEP: u32 = 30;
-/// How long the confetti runs: its longest delay and its duration.
-const BURST_SECONDS: f64 = 2.2;
-/// The scene fades in over this long, as the mockup's `.scene-wrap`.
-const FADE_SECONDS: f64 = 0.4;
-/// How long the art plays after it comes into view. Then the tick stops
-/// and the last frame stays, so an idle window costs no frames.
-const SETTLE_SECONDS: f64 = 8.0;
-
-/// Whether the art has played long enough to stop. A burst of confetti
-/// finishes first.
-fn settled(elapsed: f64, burst_on: bool) -> bool {
-    elapsed >= SETTLE_SECONDS && !burst_on
-}
 
 /// What a canvas draws.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -94,7 +83,7 @@ impl Canvas {
         // The scene may not be drawn yet: the inbox empties as its page
         // appears, so the burst waits for the first frame that moves.
         let imp = self.imp();
-        if !imp.still.get() && imp.motion.get() && animations_on() {
+        if !imp.still.get() && moves(imp.motion.get(), !animations_on()) {
             imp.burst_due.set(true);
             imp.retick();
             self.queue_draw();
@@ -111,34 +100,102 @@ fn animations_on() -> bool {
     gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations())
 }
 
-/// The art's file, read and drawn to textures on the thread that calls.
-fn make(want: Want, part: Part) -> Option<Art> {
-    let name = want.holiday.key();
-    let read = |file: String| {
-        let path = format!("/io/github/c9dev/PenguinMail/seasonal/{file}");
-        gio::resources_lookup_data(&path, gio::ResourceLookupFlags::NONE)
-            .map_err(|err| tracing::warn!(%path, error = %err, "no seasonal art"))
-            .ok()
-    };
-    let scale = want.eighths as f32 / 8.0;
+/// Drawn art: the tree, and a texture for each picture in it.
+pub struct Art {
+    w: f32,
+    h: f32,
+    tree: Vec<Node>,
+    confetti: Vec<Node>,
+    textures: Vec<gdk::Texture>,
+}
+
+/// The art, read and drawn to textures on the thread that calls.
+fn make(want: Want) -> Option<Art> {
     let look = Look {
         dark: want.dark,
-        scale,
+        scale: want.eighths as f32 / 8.0,
         still: want.still,
     };
-    let raw: RawScene = match part {
-        Part::Scene { .. } => serde_json::from_slice(&read(format!("{name}.json"))?).ok()?,
-    };
-    let sketch = raw.sketch(&look, matches!(part, Part::Scene { .. }) && !want.still);
-    let textures = super::art::render(&sketch, &look)?;
+    let sketch = art::scene(want.holiday)?.sketch(&look, !want.still);
+    let textures = render(&sketch, &look)?;
     Some(Art {
         w: sketch.w,
         h: sketch.h,
         tree: sketch.tree,
         confetti: sketch.confetti,
         textures,
-        scale,
     })
+}
+
+/// A texture of a pixbuf's pixels, without the deprecated conversion.
+pub fn texture_of(pixbuf: &gtk::gdk_pixbuf::Pixbuf) -> gdk::Texture {
+    let format = if pixbuf.has_alpha() {
+        gdk::MemoryFormat::R8g8b8a8
+    } else {
+        gdk::MemoryFormat::R8g8b8
+    };
+    gdk::MemoryTexture::new(
+        pixbuf.width(),
+        pixbuf.height(),
+        format,
+        &pixbuf.read_pixel_bytes(),
+        pixbuf.rowstride() as usize,
+    )
+    .upcast()
+}
+
+/// Draws the sheet and cuts it into one texture per cell. Run on a thread
+/// of its own: glycin may take a while to answer.
+pub fn render(sketch: &Sketch, look: &Look) -> Option<Vec<gdk::Texture>> {
+    if sketch.pieces.is_empty() {
+        return Some(Vec::new());
+    }
+    let Sheet {
+        svg,
+        width,
+        height,
+        cells,
+    } = sheet(sketch, look);
+    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(svg.into_bytes()));
+    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
+        &stream,
+        width as i32,
+        height as i32,
+        false,
+        gio::Cancellable::NONE,
+    )
+    .map_err(|err| tracing::warn!(error = %err, "could not draw the seasonal art"))
+    .ok()?;
+    let pixels = pixbuf.read_pixel_bytes();
+    let stride = pixbuf.rowstride() as usize;
+    let channels = pixbuf.n_channels() as usize;
+    if channels != 4 || pixbuf.width() as u32 != width {
+        tracing::warn!(
+            channels,
+            "the seasonal art came back without an alpha channel"
+        );
+        return None;
+    }
+    Some(
+        cells
+            .into_iter()
+            .map(|(x, y, w, h)| {
+                let mut rows = Vec::with_capacity((w * h * 4) as usize);
+                for row in y..y + h {
+                    let from = row as usize * stride + x as usize * 4;
+                    rows.extend_from_slice(&pixels[from..from + w as usize * 4]);
+                }
+                gdk::MemoryTexture::new(
+                    w as i32,
+                    h as i32,
+                    gdk::MemoryFormat::R8g8b8a8,
+                    &glib::Bytes::from_owned(rows),
+                    w as usize * 4,
+                )
+                .upcast()
+            })
+            .collect(),
+    )
 }
 
 mod imp {
@@ -289,24 +346,28 @@ mod imp {
                 Part::Scene { .. } => ((width - art.w * fit) / 2.0, (height - art.h * fit) / 2.0),
             };
             let seconds = self.seconds();
-            let fade = match (self.moving(), seconds) {
-                (true, Some(s)) => ease_out((s / FADE_SECONDS).min(1.0)) as f32,
+            let shown = match (self.moving(), seconds) {
+                (true, Some(s)) => fade(s) as f32,
                 _ => 1.0,
             };
             snapshot.save();
             snapshot.translate(&graphene::Point::new(left, top));
             snapshot.scale(fit, fit);
-            if fade < 1.0 {
-                snapshot.push_opacity(f64::from(fade));
+            if shown < 1.0 {
+                snapshot.push_opacity(f64::from(shown));
             }
-            draw(snapshot, &art.tree, &art.textures, seconds);
+            let mut brush = Brush {
+                snapshot,
+                textures: &art.textures,
+            };
+            walk(&art.tree, seconds, &mut brush);
             if let Some(began) = self.burst_began.get() {
                 let since = (self.now.get() - began) as f64 / 1e6;
-                if self.moving() && since < BURST_SECONDS {
-                    draw(snapshot, &art.confetti, &art.textures, Some(since));
+                if self.moving() && bursting(since) {
+                    walk(&art.confetti, Some(since), &mut brush);
                 }
             }
-            if fade < 1.0 {
+            if shown < 1.0 {
                 snapshot.pop();
             }
             snapshot.restore();
@@ -317,8 +378,7 @@ mod imp {
         /// Whether the art moves now.
         pub fn moving(&self) -> bool {
             !self.still.get()
-                && self.motion.get()
-                && animations_on()
+                && moves(self.motion.get(), !animations_on())
                 && self.obj().is_mapped()
                 && self.art.borrow().is_some()
         }
@@ -402,7 +462,6 @@ mod imp {
                 return;
             }
             self.loading.set(Some(want));
-            let part = self.part.get();
             let weak = self.obj().downgrade();
             glib::spawn_future_local(async move {
                 let turn = TURN.with(Rc::clone);
@@ -412,7 +471,7 @@ mod imp {
                     return;
                 }
                 let art = crate::ui::texture::off_thread(crate::ui::texture::WAIT, move || {
-                    make(want, part)
+                    make(want)
                 })
                 .await
                 .flatten();
@@ -473,7 +532,7 @@ mod imp {
                         imp.burst_began.set(Some(now));
                     }
                     if let Some(began) = imp.burst_began.get()
-                        && (now - began) as f64 / 1e6 >= BURST_SECONDS
+                        && !bursting((now - began) as f64 / 1e6)
                     {
                         imp.burst_began.set(None);
                     }
@@ -565,103 +624,74 @@ mod imp {
     }
 }
 
-fn ease_out(x: f64) -> f64 {
-    super::anim::Ease::Bezier(0.0, 0.0, 0.58, 1.0).at(x)
-}
-
 fn rect(r: Rect) -> graphene::Rect {
     graphene::Rect::new(r.x, r.y, r.w, r.h)
 }
 
-/// Draws nodes at `seconds` into the motion, or at rest for none.
-fn draw(snapshot: &gtk::Snapshot, nodes: &[Node], textures: &[gdk::Texture], seconds: Option<f64>) {
-    for node in nodes {
-        match node {
-            Node::Leaf { at, texture } => {
-                if let Some(texture) = textures.get(*texture) {
-                    snapshot.append_texture(texture, &rect(*at));
-                }
-            }
-            Node::Group(group) => draw_group(snapshot, group, textures, seconds),
+/// Draws the art's walk into a snapshot.
+struct Brush<'a> {
+    snapshot: &'a gtk::Snapshot,
+    textures: &'a [gdk::Texture],
+}
+
+impl Brush<'_> {
+    fn faded(pose: Option<Pose>) -> Option<f64> {
+        pose.map(|pose| pose.opacity).filter(|&o| o < 0.999)
+    }
+}
+
+impl Painter for Brush<'_> {
+    fn enter(&mut self, group: &Group, pose: Option<Pose>) {
+        let snapshot = self.snapshot;
+        snapshot.save();
+        if let Some([a, b, c, d, e, f]) = group.matrix {
+            let matrix = graphene::Matrix::from_2d(
+                f64::from(a),
+                f64::from(b),
+                f64::from(c),
+                f64::from(d),
+                f64::from(e),
+                f64::from(f),
+            );
+            snapshot.transform(Some(&gsk::Transform::new().matrix(&matrix)));
+        }
+        if let Some([cx, cy, rx, ry]) = group.clip {
+            let size = graphene::Size::new(rx, ry);
+            let ellipse = gsk::RoundedRect::new(
+                graphene::Rect::new(cx - rx, cy - ry, rx * 2.0, ry * 2.0),
+                size,
+                size,
+                size,
+                size,
+            );
+            snapshot.push_rounded_clip(&ellipse);
+        }
+        if let (Some(anim), Some(pose)) = (&group.anim, pose) {
+            let (ox, oy) = anim.origin;
+            snapshot.translate(&graphene::Point::new(ox, oy));
+            snapshot.translate(&graphene::Point::new(pose.tx as f32, pose.ty as f32));
+            snapshot.rotate(pose.rot as f32);
+            snapshot.scale(pose.sx as f32, pose.sy as f32);
+            snapshot.translate(&graphene::Point::new(-ox, -oy));
+        }
+        if let Some(opacity) = Brush::faded(pose) {
+            snapshot.push_opacity(opacity);
         }
     }
-}
 
-fn draw_group(
-    snapshot: &gtk::Snapshot,
-    group: &Group,
-    textures: &[gdk::Texture],
-    seconds: Option<f64>,
-) {
-    let pose = match (&group.anim, seconds) {
-        (Some(anim), Some(s)) => anim.pose(s),
-        _ => Pose::REST,
-    };
-    // A piece that faded out and has not begun again has nothing to draw.
-    if pose.opacity <= 0.002 {
-        return;
-    }
-    snapshot.save();
-    if let Some([a, b, c, d, e, f]) = group.matrix {
-        let matrix = graphene::Matrix::from_2d(
-            f64::from(a),
-            f64::from(b),
-            f64::from(c),
-            f64::from(d),
-            f64::from(e),
-            f64::from(f),
-        );
-        snapshot.transform(Some(&gsk::Transform::new().matrix(&matrix)));
-    }
-    let clipped = group.clip.is_some();
-    if let Some([cx, cy, rx, ry]) = group.clip {
-        let size = graphene::Size::new(rx, ry);
-        let ellipse = gsk::RoundedRect::new(
-            graphene::Rect::new(cx - rx, cy - ry, rx * 2.0, ry * 2.0),
-            size,
-            size,
-            size,
-            size,
-        );
-        snapshot.push_rounded_clip(&ellipse);
-    }
-    if let (Some(anim), Some(_)) = (&group.anim, seconds) {
-        let (ox, oy) = anim.origin;
-        snapshot.translate(&graphene::Point::new(ox, oy));
-        snapshot.translate(&graphene::Point::new(pose.tx as f32, pose.ty as f32));
-        snapshot.rotate(pose.rot as f32);
-        snapshot.scale(pose.sx as f32, pose.sy as f32);
-        snapshot.translate(&graphene::Point::new(-ox, -oy));
-    }
-    let faded = pose.opacity < 0.999;
-    if faded {
-        snapshot.push_opacity(pose.opacity);
-    }
-    draw(snapshot, &group.kids, textures, seconds);
-    if faded {
-        snapshot.pop();
-    }
-    if clipped {
-        snapshot.pop();
-    }
-    snapshot.restore();
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{SETTLE_SECONDS, settled};
-
-    #[test]
-    fn the_art_plays_for_its_time_and_then_stands_still() {
-        assert!(!settled(0.0, false));
-        assert!(!settled(SETTLE_SECONDS - 0.1, false));
-        assert!(settled(SETTLE_SECONDS, false));
-        assert!(settled(SETTLE_SECONDS + 30.0, false));
+    fn picture(&mut self, picture: usize, at: Rect) {
+        if let Some(texture) = self.textures.get(picture) {
+            self.snapshot.append_texture(texture, &rect(at));
+        }
     }
 
-    #[test]
-    fn a_burst_of_confetti_plays_out_before_the_art_settles() {
-        assert!(!settled(SETTLE_SECONDS + 1.0, true));
-        assert!(settled(SETTLE_SECONDS + 1.0, false));
+    fn leave(&mut self, group: &Group, pose: Option<Pose>) {
+        if Brush::faded(pose).is_some() {
+            self.snapshot.pop();
+        }
+        if group.clip.is_some() {
+            self.snapshot.pop();
+        }
+        self.snapshot.restore();
     }
 }

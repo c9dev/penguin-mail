@@ -16,10 +16,14 @@ public struct AboutView: View {
         ScrollView {
             if let about = model.about {
                 VStack(spacing: 6) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .frame(width: 128, height: 128)
-                        .accessibilityHidden(true)
+                    if let holiday = about.season {
+                        SeasonMark(holiday: holiday, width: 128)
+                    } else {
+                        Image(nsImage: NSApp.applicationIconImage)
+                            .resizable()
+                            .frame(width: 128, height: 128)
+                            .accessibilityHidden(true)
+                    }
                     Text(tr("Penguin Mail")).font(.largeTitle.weight(.semibold))
                     if let url = URL(string: about.developerUrl) {
                         Link(about.developer, destination: url)

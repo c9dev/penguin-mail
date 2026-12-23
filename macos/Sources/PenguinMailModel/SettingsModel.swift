@@ -21,6 +21,8 @@ public final class SettingsModel {
 
     public private(set) var reading: [PaneGroup] = []
     public private(set) var appearance: [PaneGroup] = []
+    /// The holidays of Seasonal Touches, under the Appearance rows.
+    public private(set) var holidays: HolidaysData?
     public private(set) var neverTranslate: [NeverRowData] = []
     public private(set) var imageSenders: ImageSenders?
     public private(set) var notifications: [PaneGroup] = []
@@ -157,8 +159,10 @@ public final class SettingsModel {
         case .appearance:
             let rows = try? await handle.appearanceRows()
             let never = try? await handle.neverTranslate()
+            let days = try? await handle.holidays()
             guard !closed else { return }
             if let rows { appearance = rows }
+            if let days { holidays = days }
             if let never { neverTranslate = never }
         case .notifications:
             let rows = try? await handle.notifications()

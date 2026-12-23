@@ -8,11 +8,13 @@ import SwiftUI
 /// order, their nesting and their words; this draws them.
 struct Sidebar: View {
     let model: MainModel
+    @State private var tall = true
 
     var body: some View {
         SidebarList(model: model)
         .spaceSwitch(model.spaces)
-        .safeAreaBar(edge: .bottom) { SidebarFoot(model: model) }
+        .safeAreaBar(edge: .bottom) { SidebarFoot(model: model, penguin: tall) }
+        .onGeometryChange(for: Bool.self) { $0.size.height >= seasonCorner().tallEnough } action: { tall = $0 }
         .navigationTitle(tr("Mail"))
     }
 }
@@ -20,13 +22,21 @@ struct Sidebar: View {
 /// Add Account and Preferences, under either sidebar.
 struct SidebarFoot: View {
     let model: MainModel
+    /// Whether the season's penguin stands on the card: in the mail
+    /// sidebar, while it is tall enough.
+    var penguin = false
+    @Environment(\.seasonText) private var seasonText
 
     var body: some View {
         VStack(spacing: 0) {
             if let card = model.next.card {
+                if penguin, let dress = model.season.dress {
+                    SeasonCorner(dress: dress)
+                }
                 NextEventCard(model: model.next, card: card)
+                    .padding(.top, penguin && model.season.dress != nil ? 0 : 8)
             }
-            buttons
+            buttons.tint(seasonText)
         }
     }
 
@@ -157,6 +167,7 @@ struct SidebarList: View {
 /// One row: its symbol in the label's own color when it has one, the
 /// title, and the count Rust gives, with the words a screen reader says.
 struct SidebarRowView: View {
+    @Environment(\.accentText) private var accentText
     let model: MainModel
     let row: SidebarRowData
     /// The depth of the shallowest row of the section, which sits flush.
@@ -206,7 +217,7 @@ struct SidebarRowView: View {
     private var tint: Color {
         if row.warning { return .orange }
         if let hex = row.color { return Color(hex: hex) }
-        return .accentColor
+        return accentText
     }
 }
 

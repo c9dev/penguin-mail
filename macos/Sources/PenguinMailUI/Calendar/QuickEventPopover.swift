@@ -7,6 +7,7 @@ import SwiftUI
 /// goes on, and Return to save. Rust words the lines and says what each
 /// calendar takes; this draws them.
 struct QuickEventPopover: View {
+    @Environment(\.accent) private var accent
     @Bindable var quick: QuickEventModel
     @FocusState private var titleFocused: Bool
 
@@ -35,7 +36,7 @@ struct QuickEventPopover: View {
                 Button(tr("More Details")) { Task { await quick.moreDetails() } }
                 Spacer()
                 Button(tr("Save")) { Task { await quick.save() } }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(!quick.canSave)
             }
         }
@@ -61,7 +62,7 @@ struct QuickEventPopover: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Circle().fill(current.color.isEmpty ? Color.accentColor : Color(hex: current.color))
+                Circle().fill(current.color.isEmpty ? accent : Color(hex: current.color))
                     .frame(width: 9, height: 9)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(current.name)

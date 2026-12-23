@@ -66,7 +66,7 @@ struct UnsubscribeSheet: View {
                 Spacer()
                 Button(tr("Cancel")) { answer(false) }.keyboardShortcut(.cancelAction)
                     .disabled(working)
-                Button(question.verb) { answer(true) }.keyboardShortcut(.defaultAction)
+                Button(question.verb) { answer(true) }.keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(working)
             }
         }

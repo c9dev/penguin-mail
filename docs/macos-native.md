@@ -165,6 +165,16 @@ follow-ups and Send Later work as in the GTK app. Unsubscribe and Block Sender
 ask first and say what happened, Create Rule from a message opens Rules
 prefilled, and the search field suggests contacts and labels as you type.
 
+Seasonal Touches dresses the main window around six holidays, as in the GTK
+app: the penguin on the Next event card, the scenes in the empty reading pane
+and an empty inbox, the season's color, a greeting with Turn Off, and the
+switches in Settings > Appearance. `client::seasonal` has the dates, the
+words, the colors, the art and its motion; `ffi` hands Swift one SVG sheet,
+which AppKit draws once, and a list of steps for each frame, which a SwiftUI
+`Canvas` follows. The art plays for eight seconds and then holds, and stays
+still when the system asks for less motion. `PENGUIN_MAIL_TODAY=2026-12-24`
+gives the demo another day.
+
 The menu bar holds the mail commands with the keys Rust gives them, so a key
 recorded in Settings > Keyboard moves the menu item at once. With the Gmail
 preset, single letters and two-key sequences such as `g` then `i` work in
@@ -369,6 +379,10 @@ Each is a ruling in the plan's ledger, and each can be turned around.
   folded behind a button; Format > Remove Quoted Text takes it out and Undo
   brings it back. A forward's original shows under the editor with Do Not
   Forward the Original. Ruled by the owner on 2026-12-22.
+- **Seasonal Touches.** The season's color dresses the main window's icons,
+  dots, chips and filled buttons; plain buttons stay neutral, as GTK's do. The selected row keeps the system's accent,
+  since AppKit draws it. About wears the hatted mark; the Dock icon does not,
+  where the GTK app hats its tray icon.
 - **Toolbars and Settings.** No Customize Toolbar dialog (the system's own
   customizing applies) and no search field in Settings.
 - **Color themes.** No theme gallery, no light and dark theme, no Use the
@@ -415,16 +429,6 @@ with what it costs, so the owner can order it. Each has a task in
 - **A menu bar extra, start at login, and an update check.** New on a
   Mac rather than a gap: they need decisions about a Login Item and where the
   app is updated from.
-
-The sweep of 2026-12-21 compared every string only the GTK app shows with
-the Mac app and found these besides. `scripts/mac-parity.py --missing` lists
-the strings of each, from `macos/parity.toml`.
-
-- **Seasonal Touches** (`ui/seasonal/`): the dressed-up penguin, the
-  holiday scenes in the empty reading pane with the greeting, the season's
-  accent, the moving decorations and the per-holiday switches. The owner
-  wants them ported (2026-12-22). `client::seasonal` already decides the
-  dates and the words. Large.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

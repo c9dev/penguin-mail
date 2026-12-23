@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 /// Demo cores share the demo's folders, a sweep of the temporary folder and
@@ -41,8 +42,19 @@ public struct TakesTurns: SuiteTrait, TestTrait, TestScoping {
         // The suite's own scope would hold the gate while its tests wait
         // for it.
         guard testCase != nil else { return try await function() }
-        try await CoreGate.shared.run(function)
+        try await CoreGate.shared.run {
+            // A core reads the day as it opens. An ordinary one, or every
+            // test run in December would wear its Christmas dress; a test
+            // of a season names a day of its own.
+            pretendToday("2026-07-01")
+            try await function()
+        }
     }
+}
+
+/// The date the next core to open takes for today, as `YYYY-MM-DD`.
+public func pretendToday(_ day: String) {
+    setenv("PENGUIN_MAIL_TODAY", day, 1)
 }
 
 extension Trait where Self == TakesTurns {

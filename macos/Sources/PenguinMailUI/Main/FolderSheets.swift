@@ -27,7 +27,7 @@ struct FolderFormSheet: View {
                 Button(tr("Cancel"), role: .cancel) { organize.cancelForm() }
                     .keyboardShortcut(.cancelAction)
                 Button(form.data.verb) { Task { await organize.submit() } }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(form.working || form.text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

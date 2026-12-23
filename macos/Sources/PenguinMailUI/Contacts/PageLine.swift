@@ -6,6 +6,7 @@ import SwiftUI
 /// under them. A line with a link is a button, so the keyboard and
 /// VoiceOver reach it too.
 struct PageLine: View {
+    @Environment(\.accentText) private var accentText
     let line: ContactLineData
     let model: ContactsModel
     let writeFrom: Int64
@@ -31,7 +32,7 @@ struct PageLine: View {
             Image(systemName: Self.symbol(line.icon))
                 .frame(width: 18).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(line.text).foregroundStyle(linked ? Color.accentColor : .primary)
+                Text(line.text).foregroundStyle(linked ? accentText : .primary)
                     .textSelection(.enabled)
                 if !line.sub.isEmpty {
                     Text(line.sub).font(.caption).foregroundStyle(.secondary)

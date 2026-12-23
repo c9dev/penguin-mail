@@ -54,7 +54,7 @@ struct CalendarSheetView: View {
                 Button(tr("Cancel")) { side.cancelSheet() }
                     .keyboardShortcut(.cancelAction)
                 Button(verb, action: save)
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
                     .disabled(!state.canSave)
             }
         }
@@ -116,7 +116,7 @@ struct HolidaysSheet: View {
             HStack {
                 Spacer()
                 Button(tr("Done")) { side.closeHolidays() }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.defaultAction).seasonFilled()
             }
             .padding(12)
         }

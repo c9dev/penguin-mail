@@ -278,8 +278,7 @@ domain/src/contact.rs
 app/src/ui/composer/ai.rs
 app/src/ui/window/rule_from.rs
 client/src/seasonal.rs
-app/src/ui/seasonal/mod.rs
-app/src/ui/seasonal/prefs.rs
+client/src/seasonal/look.rs
 app/src/ui/window/searching.rs
 client/src/add_account/added.rs
 client/src/add_account/browser.rs

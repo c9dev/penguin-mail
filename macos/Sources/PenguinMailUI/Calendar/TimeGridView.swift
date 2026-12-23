@@ -8,6 +8,7 @@ import SwiftUI
 /// and the red line at now. Rust placed every block; this draws them where
 /// it said.
 struct TimeGridView: View {
+    @Environment(\.accent) private var accent
     let page: CalendarPageData
     let metrics: CalendarMetricsData
     let scroll: CalendarModel.ScrollRequest?
@@ -113,7 +114,7 @@ struct TimeGridView: View {
                                 .font(.title3.weight(day.today ? .bold : .regular))
                                 .foregroundStyle(day.today ? Color.white : Color.primary)
                                 .padding(.horizontal, 6)
-                                .background(day.today ? Color.accentColor : .clear, in: Capsule())
+                                .background(day.today ? accent : .clear, in: Capsule())
                         }
                         if let place = day.place {
                             Text(place).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
@@ -265,12 +266,13 @@ extension TimeGridView {
 
 /// The mark of the time quick create points at.
 struct GhostBlock: View {
+    @Environment(\.accent) private var accent
     var body: some View {
         RoundedRectangle(cornerRadius: 5)
-            .fill(Color.accentColor.opacity(0.18))
+            .fill(accent.opacity(0.18))
             .overlay {
                 RoundedRectangle(cornerRadius: 5)
-                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    .strokeBorder(accent, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

@@ -71,7 +71,7 @@ struct FromMailPage: View {
                         let account = target ?? page.targets.first?.account ?? 0
                         Task { await model.saveFromMail(to: account) }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).seasonFilled()
                 }
             }
         }
